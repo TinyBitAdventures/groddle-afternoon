@@ -20,6 +20,20 @@ function partHtml(part, ctx) {
   ].filter(Boolean).join('\n        ');
 }
 
+/**
+ * Encyclopedia review I7 (Austin 2026-12-10): a guide's "You'll need" card, each line with the picture of the
+ * first page it links (an item, a skill, a store), so the things a guide asks for are scannable before its steps.
+ */
+function needHtml(g, ctx, P) {
+  if (!g.need?.length) return '';
+  const rows = g.need.map((t) => {
+    const first = linksIn(t).find(({ key }) => !/^(?:list|search|page|how):/.test(key));
+    const pic = first ? ctx.info(first.key)?.icon : null;
+    return `<li>${P.img(pic, 'ency-card-ic how-need-ic', 32)}<span>${guideHtml(t, { ...ctx, p: '../../../' })}</span></li>`;
+  });
+  return `<aside class="how-need" aria-labelledby="need-h"><h2 id="need-h">You'll need</h2><ul>${rows.join('')}</ul></aside>`;
+}
+
 /** The pages a guide links, in the order it first names them: entries as tiles, lists and pages as chips. */
 function pagesUsed(g, ctx, P, p) {
   const seen = new Set();
@@ -53,6 +67,7 @@ export function guidePages(ctx) {
       </div>
     </section>`).join('');
     const used = pagesUsed(g, ctx, P, p);
+    const need = needHtml(g, ctx, P);
     const usedAlt = g.parts.length % 2 ? ' band-alt' : '';
     const body = `
   <header class="masthead note-head cat-head how-head">
@@ -66,7 +81,8 @@ export function guidePages(ctx) {
     </div>
   </header>
 
-  <main>${parts}
+  <main>${need ? `
+    <section class="band how-need-band"><div class="wrap">${need}</div></section>` : ''}${parts}
     <section class="band${usedAlt} ency-band how-pages" aria-labelledby="used-h">
       <div class="wrap">
         <h2 id="used-h">Pages this guide uses</h2>

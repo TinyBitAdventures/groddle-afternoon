@@ -39,7 +39,15 @@ import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } 
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=91042442';
 import { esc } from './parts.mjs';
-import { sellBack } from '../../public/js/quarter.js?v=3f25d223';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=3f25d223';
+import { HOME_STYLES } from '../../public/js/homes.js?v=2c83fdc3';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=c4fc76f9';
+import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=aff8ab1c';
+import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=385b1f46';
+import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=2a0a39bc';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=359f0a2f';
+import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=c0133e7d';
+import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c88ad5cb';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=053d0ea1';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=99ff7bac';
 import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=99fa591e';
@@ -87,6 +95,30 @@ const hallsCount = hallJobs().length;
 const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const hoursWords = (m) => (m % 60 === 0 ? `${m / 60} hours` : `${m} minutes`);
 const hallStreetOf = (id) => HALLS.jobs[id] && HALL_STREETS[id]?.name;
+
+/*
+ * Encyclopedia review (Austin 2026-12-10): the homes guide is drawn from the homes' own data (js/quarter.js QUARTERS
+ * and its prices, js/home-tower.js TOWER_JOBS), so its quarters, prices and the Tower's project are the game's.
+ */
+const n0 = (n) => Number(n).toLocaleString('en-US');
+const lotQuarters = QUARTERS.filter((q) => q.style !== 'apartment');
+const aptQuarters = QUARTERS.filter((q) => q.style === 'apartment');
+const lotPrice = one(lotQuarters.map((q) => q.pol.price));
+const aptPrice = one(aptQuarters.map((q) => q.pol.price));
+const orList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
+const andWords = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const quarterWhere = (list) => orList(list.map((q) => `[[streets:${slugOf(q.parentLabel)}]] (${q.hubName})`));
+const aptFloors = aptQuarters.map((q) => `${q.parentLabel} has ${words[q.blocks.length]} floors`);
+const plural = (cls, n) => (n === 1 ? `[[item:${cls}]]` : `[[item:${cls}|${(PLURALS[cls] || `${cls}s`)}]]`);
+const PLURALS = { grade_aa_earth_block: 'Grade AA Earth Blocks', snail: 'snails', girder: 'girders', wall_segment: 'wall segments', general_building_permit: 'General Building Permits' };
+/** One bucket of the Tower's project, in words: "bring 20 [[..]], 1 [[..]] and 200 [[..]], then work with a [[shovel]]". */
+const towerBucket = (b) => {
+  const reqs = TOWER_JOBS.job_cult_tower.requirements.filter((r) => r.bucket === b);
+  const items = reqs.filter((r) => r.type === 'item').map((r) => `${n0(r.num)} ${plural(r.classId, r.num)}`);
+  const work = reqs.filter((r) => r.type === 'work').map((r) => `[[item:${r.classId}]]`);
+  return `bring ${andWords(items)}, then work on it with a ${orList(work)}`;
+};
+const towerLine = `The plan becomes a project. First ${towerBucket(1)}. Then ${towerBucket(2)}.`;
 
 export const HOW_PATH = 'encyclopedia/how/';
 export const HOW_TITLE = 'How do I…';
@@ -443,6 +475,112 @@ export const GUIDES = [
     ],
   },
   /*
+   * 10. Getting a home (Encyclopedia review 2026-12-10, gap 1). Glitch 2012: the Magic Rock's ticket and the Home Street
+   * Selection Machine (items/homestreet_ticket.js, homestreet_ticket_dispenser.js); 2011 houses were bought with currants
+   * and Your Papers (inc_pols.js). The remake: js/home-ticket.js, js/homes.js, js/quarter.js (lots and apartments),
+   * js/home-tower.js, js/home-sale.js, js/home-buyback.js, js/old-house-storage.js (what a first claim brings).
+   */
+  {
+    slug: 'get-a-home',
+    question: 'How do I get a home?',
+    short: 'Getting a home',
+    answer: 'Your first home is free: the [[people:magic_rock]] gives you a [[item:homestreet_ticket]], and picking a street style with it makes your home street, with your house on it. A Quarter lot, an apartment, a treehouse and a Tower can come after.',
+    icon: `item:${HOME_TICKET_CLASS}`,
+    words: 'home house get a home first house home street ticket home street selection machine quarter lot apartment apartments tower towers buy a house sell house move house house style second home',
+    queries: ['get a home', 'home street', 'apartment', 'quarter lot', 'buy a house', 'tower'],
+    need: [
+      'A [[item:homestreet_ticket]], free from the [[people:magic_rock]]',
+      `For a Quarter lot: ${n0(lotPrice)} currants`,
+      `For an apartment: ${n0(aptPrice)} currants`,
+      `For a Tower: level ${TOWER_MIN_LEVEL}, ${n0(TOWER_IMG_COST)} iMG and the items its project asks for`,
+    ],
+    parts: [
+      { h: 'Your first home', steps: [
+        `Play the new player tutorial. Near its end the [[people:magic_rock]] hands you a [[item:homestreet_ticket]], and the [[item:homestreet_ticket_dispenser|Home Street Selection Machine]] offers ${orList(HOME_MACHINE.styles.map((k) => HOME_STYLES[k].label))} style.`,
+        'Skipped the tutorial? Open the Home window with Shift+H. The rock gives you the ticket there, and the window works as the machine.',
+        'Pick a style. The ticket is used up and you are taken to your new home street, with your house on it.',
+        'It costs nothing: no currants and no papers. You can have one home street, and it cannot be sold.',
+      ] },
+      { h: 'Making it yours', list: [
+        `Change Style in the Home window changes your street's look for 10 iMG per level of yours (at least ${styleSwitchCost(1)}). Your house is separate.`,
+        `Click your house and choose Customize to pick one of the ${words[HOUSE_STYLE_IDS.length]} house styles and its parts. Every house style is free.`,
+        'For more room inside, see [[how:house-floors]]. For people dropping by, see [[how:get-visitors]].',
+      ] },
+      { h: 'A Quarter lot', steps: [
+        'Have your home street and finish the tutorial first.',
+        `Go to ${quarterWhere(lotQuarters)} and take its QUARTER signpost to the blocks of lots.`,
+        `Click a lot that is for sale and choose Buy this lot, for ${n0(lotPrice)} currants.`,
+        'A lot is not a second house: its front leads to your home street, and your house shows on it.',
+      ] },
+      { h: 'An apartment', steps: [
+        `Go to ${quarterWhere(aptQuarters)} and ride the lift to a floor. ${aptFloors.join(', and ')}, with ${words[APARTMENT_SLOTS.length]} doors on each.`,
+        `Click a door that is for sale and choose Buy this apartment, for ${n0(aptPrice)} currants.`,
+        'Behind the door is a room of your own to decorate, with a balcony and a garden bed. Your furniture storage is the same as your house\'s.',
+      ] },
+      { h: 'A Tower', steps: [
+        `Reach level ${TOWER_MIN_LEVEL}. The rock also offers the quest [[quests:build_a_tower]].`,
+        `On your home street (not the back yard), open Cultivate mode with Shift+C and choose the Tower. Its plan costs ${n0(TOWER_IMG_COST)} iMG.`,
+        towerLine,
+        `A Tower starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}. Each new floor is a project of its own, run from its [[item:${TOWER_EXPANDER}|Workbench]].`,
+        `Its ${words[Object.keys(TOWER_STYLES).length]} styles are all free. You can have one Tower, and once it is built it stays.`,
+      ] },
+      { h: 'Good to know', list: [
+        'A treehouse is a second home of its own, bought with a Groddle Gazette: see [[how:get-a-treehouse]].',
+        'You can hold one Quarter lot and one apartment at the same time, and one treehouse.',
+        'Your first Quarter lot or apartment comes with a cabinet and a trophy case for your house.',
+        `To sell a lot, an apartment or a treehouse, click its door and choose Sell. You get back ${Math.round(SELL_BACK * 100)}% of what you paid, and one you got free brings nothing back.`,
+        'What its cabinets, display boxes and floor held is packed into a [[item:bag_moving_box]] in your house.',
+        'Changed your mind? Buy it back within a Groddle day (four real hours) and it is put back as it was.',
+        'In Glitch a player held one home of any kind; Groddle lets you hold one of each.',
+      ] },
+    ],
+    covers: () => [`item:${HOME_TICKET_CLASS}`, 'item:homestreet_ticket_dispenser', 'item:bag_moving_box', `quests:${BUILD_A_TOWER.id}`, 'item:furniture_tower_chassis',
+      ...QUARTERS.flatMap((q) => [`streets:${slugOf(q.parentLabel)}`, ...(q.style === 'apartment' ? [] : q.blocks.map((b) => `streets:${slugOf(blockLabel(q.name, b.x, b.y))}`))])],
+    facts: [
+      { say: 'Your first home is free', ok: () => says('js/home-ticket.js', 'currants and no Your Papers: that gate belonged') && says('js/homes.js', "The remake's old 1,000-currant deed is retired") },
+      { say: 'Home Street Selection Machine', ok: () => HOME_MACHINE.label === 'Home Street Selection Machine' },
+      { say: `offers ${orList(HOME_MACHINE.styles.map((k) => HOME_STYLES[k].label))} style`, ok: () => HOME_MACHINE.styles.join() === 'meadow,firebog,uralia' },
+      { say: 'Open the Home window with Shift+H', ok: () => says('js/ui/imagination-hub.js', 'Shift+H opens the Home window from anywhere') },
+      { say: 'The rock gives you the ticket there', ok: () => says('js/home-ticket.js', 'gets the same free ticket from the rock the first') },
+      { say: 'The ticket is used up', ok: () => says('js/home-ticket.js', 'removeItem(inv, HOME_TICKET_CLASS, 1);') },
+      { say: 'You can have one home street, and it cannot be sold', ok: () => !HOME_SALE_KINDS.includes('home') && says('js/homes.js', "if (home.owned) return { ok: false, reason: 'already_owned' };") },
+      { say: `10 iMG per level of yours (at least ${styleSwitchCost(1)})`, ok: () => styleSwitchCost(1) === 40 && styleSwitchCost(4) === 40 && styleSwitchCost(7) === 70 && styleSwitchCost(30) === 300 },
+      { say: 'Your house is separate', ok: () => STYLE_TEXT.houseNote === 'Change Style changes your street. Your house is separate.' },
+      { say: 'choose Customize', ok: () => says('js/features/homes-feature.js', "picked and customized with the house's Customize verb") },
+      { say: `the ${words[HOUSE_STYLE_IDS.length]} house styles`, ok: () => HOUSE_STYLE_IDS.length === 10 },
+      { say: 'Every house style is free', ok: () => says('js/home-house.js', 'house and part is free, as Tower styles are') },
+      { say: 'Have your home street and finish the tutorial first', ok: () => QUARTER_TEXT.noHome === 'You need a home street first.' && /finish the tutorial/.test(QUARTER_TEXT.newxp) },
+      { say: quarterWhere(lotQuarters), ok: () => lotQuarters.length === 3 && lotQuarters.every((q) => q.hubName && q.parentLabel) },
+      { say: 'QUARTER signpost', ok: () => says('js/quarter.js', "export const QUARTER_PARENT_SIGN_ID = 'signpost_quarter';") },
+      { say: 'Buy this lot', ok: () => QUARTER_TEXT.claimVerb === 'Buy this lot' },
+      { say: `${n0(lotPrice)} currants`, ok: () => lotPrice === 4000 },
+      { say: 'its front leads to your home street, and your house shows on it', ok: () => says('js/quarter.js', "A claimed lot leads to its owner's home street through the visit") && /shows on this lot and on your home street/.test(QUARTER_TEXT.houseTip) },
+      { say: quarterWhere(aptQuarters), ok: () => aptQuarters.length === 2 },
+      { say: aptFloors.join(', and '), ok: () => aptQuarters.every((q) => q.blocks.length >= 3) },
+      { say: `${words[APARTMENT_SLOTS.length]} doors on each`, ok: () => APARTMENT_SLOTS.length === 8 },
+      { say: 'Buy this apartment', ok: () => APARTMENT_TEXT.claimVerb === 'Buy this apartment' },
+      { say: `${n0(aptPrice)} currants`, ok: () => aptPrice === 1500 },
+      { say: 'with a balcony and a garden bed', ok: () => says('js/home-cultivation.js', 'export const BALCONY_BED = Object.freeze({') },
+      { say: `level ${TOWER_MIN_LEVEL}`, ok: () => TOWER_MIN_LEVEL === 18 },
+      { say: 'The rock also offers the quest', ok: () => BUILD_A_TOWER.giver === 'magic_rock' },
+      { say: '(not the back yard)', ok: () => says('js/home-cultivation.js', 'no Tower choice once one is cultivated or built, and none off the street') },
+      { say: `${n0(TOWER_IMG_COST)} iMG`, ok: () => TOWER_IMG_COST === 20_000 },
+      { say: towerLine, ok: () => TOWER_JOBS.job_cult_tower.requirements.length === 7 },
+      { say: `starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}`, ok: () => TOWER_CONFIG.START_FLOORS === 2 && TOWER_CONFIG.MAX_FLOORS === 9 },
+      { say: 'Workbench', ok: () => says('js/home-tower.js', 'the Workbench that runs a floor project') },
+      { say: `Its ${words[Object.keys(TOWER_STYLES).length]} styles are all free`, ok: () => Object.keys(TOWER_STYLES).length === 6 },
+      { say: 'once it is built it stays', ok: () => says('js/home-cultivation.js', "You can't place any more of those.") && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
+      { say: 'one Quarter lot and one apartment at the same time, and one treehouse', ok: () => HOME_KINDS.join() === 'lot,apartment' && says('js/quarter.js', 'One of each kind (Austin 2026-11-30)') && says('js/features/treehouse-feature.js', "'have'") },
+      { say: 'comes with a cabinet and a trophy case', ok: () => Object.values(HOUSE_FURNISHINGS).every((f) => f.length === 2 && f.some((c) => c.startsWith('bag_cabinet_')) && f.some((c) => c.startsWith('bag_trophycase_'))) },
+      { say: `${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(1500) === 1200 && HOME_SALE_KINDS.join() === 'apartment,treehouse,lot' },
+      { say: 'choose Sell', ok: () => [QUARTER_TEXT.sellVerb, APARTMENT_TEXT.sellVerb].every((v) => v.startsWith('Sell ')) },
+      { say: 'one you got free brings nothing back', ok: () => QUARTER_TEXT.sellTip(0).includes('brings nothing back') },
+      { say: 'is packed into a', ok: () => says('js/home-sale.js', 'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house.') },
+      { say: 'within a Groddle day (four real hours)', ok: () => HOME_BUYBACK_MS === 4 * 3600 * 1000 },
+      { say: 'In Glitch a player held one home of any kind', ok: () => says('js/quarter.js', 'one Quarter lot across every block of every quarter and one apartment') },
+    ],
+  },
+  /*
    * 7. A treehouse (lane treehome1206, ours: Glitch sold houses through its Realty pages and had no paper).
    * The remake: js/treehouse.js (the lots and the price), js/treehouse-listing.js (the listing: every free lot),
    * js/gazette.js and features/gazette-feature.js (the paper), features/treehouse-feature.js (buying).
@@ -599,8 +737,8 @@ function readImaginationCard() {
 /** Every [[key]] / [[key|words]] in a text: [{ key, words }]. */
 export const linksIn = (text) => [...String(text).matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)].map(([, key, words]) => ({ key, words: words || '' }));
 
-/** All of a guide's text: answer, then every part, in page order. */
-export const guideTexts = (g) => [g.answer, ...g.parts.flatMap((part) => [...(part.p || []), ...(part.steps || []), ...(part.list || [])])];
+/** All of a guide's text: answer, its "You'll need" lines, then every part, in page order. */
+export const guideTexts = (g) => [g.answer, ...(g.need || []), ...g.parts.flatMap((part) => [...(part.p || []), ...(part.steps || []), ...(part.list || [])])];
 
 /** Where a link key points, from the site root ('' when it names nothing the encyclopedia builds). */
 export function hrefOf(key, info) {
