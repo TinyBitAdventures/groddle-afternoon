@@ -2818,9 +2818,14 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6228,
+  "commits": 6230,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Seats and the guides keep the imports the Copy a note landing dropped"
+   },
    {
     "date": "2026-12-10",
     "kind": "fix",
@@ -2935,11 +2940,6 @@
     "date": "2026-12-10",
     "kind": "new",
     "text": "The Groddle Gazette's picture on the treehouse loading card, and its own Encyclopedia page (I382)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "Dim or turn off home lights, and add under-shelf lights (#1152)"
    }
   ]
  },
