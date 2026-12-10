@@ -24,7 +24,7 @@ import { isStorageClass } from '../public/js/home-storage.js?v=751d93f1';
 import { worldArtFor } from '../public/js/world-art.js?v=950c8816';
 import { itemZ } from '../public/js/item-bands.js?v=66a98f62';
 import { nearestPlotIndex } from '../public/js/garden-view.js?v=2fbeb9cc';
-import { PICK_REACH, SOLID_ALPHA, pickByRectangle, pickFront, pickTarget, resetPickMasks, pickStats } from '../public/js/pick.js?v=3631b14c';
+import { PICK_REACH, SOLID_ALPHA, pickByRectangle, pickFront, pickTarget, resetPickMasks, pickStats } from '../public/js/pick.js?v=634401b1';
 
 let magick = true;
 try {

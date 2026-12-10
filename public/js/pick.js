@@ -250,6 +250,9 @@ function byArea(hits, x, y, nearestPlotIndex) {
  */
 function targetArt(t, PIXI, artParts) {
   if (t.classId === 'garden_plot') return [];
+  // A hit box over a piece lying flat on the floor (the Rug, #1167: `pickByBox`) whose art is its rim
+  // only: picked by its box, so what lies on it (a dropped stack) wins between its own pixels (#729).
+  if (t.sprite?.pickByBox) return [];
   let parts = [];
   try {
     parts = artParts ? artParts(t) : PIXI ? rimArtParts(t.sprite, PIXI) : [];

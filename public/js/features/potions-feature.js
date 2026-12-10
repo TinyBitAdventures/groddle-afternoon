@@ -1330,6 +1330,9 @@ function syncRugs(engine) {
     spr._worldHitW = w;
     spr._worldHitH = Math.max(h, 40);
     spr.rimArt = () => homesFeature._state?.()?.scene?.furnitureViews?.get(row.id)?.art || null;
+    // Picked by its box, not its art (js/pick.js targetArt): a stack set down on the Rug takes the
+    // pointer over the whole of its own rectangle, as before the box moved onto the Rug (#729).
+    spr.pickByBox = true;
     engine.entityLayer.addChild(spr);
     rugTargets.push(engine.register({
       classId: RUG_MUNCH.classTsid,
