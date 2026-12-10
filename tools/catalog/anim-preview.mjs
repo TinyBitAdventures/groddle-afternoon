@@ -39,38 +39,46 @@ export function isAnimated(classTsid) {
 const bandFields = (row) => ({ fps: row.fps, seq: [...row.seq], cols: row.cols, band: [...row.band], still: [...row.still], sheets: [...row.sheets] });
 
 /**
- * The preview of a class: { cfg, w, h, caption } (cfg the player's JSON: k 'band' with the still's
+ * The preview of a class, no side past `box` CSS px: { cfg, w, h, caption } (cfg the player's JSON: k 'band' with the still's
  * picture and the band atlas, or k 'packed' with the strip), or null when nothing of it moves.
  */
-export function previewOf(classTsid) {
+export function previewOf(classTsid, { box = BOX } = {}) {
   const base = FURNITURE_ANIM[`${classTsid}/${BASE}`];
   if (base) {
-    return withSize({ k: 'band', src: `assets/sprites/furniture/${classTsid}@3x.webp`, ...bandFields(base) }, base.still, `As it moves in a room: ${frames(base.seq.length, base.fps)}.`);
+    return withSize({ k: 'band', src: `assets/sprites/furniture/${classTsid}@3x.webp`, ...bandFields(base) }, base.still, `As it moves in a room: ${frames(base.seq.length, base.fps)}.`, box);
   }
   const state = itemStates(classTsid)[0];
   if (state) {
     const row = ITEM_ANIM[`${classTsid}/${state}`];
-    return withSize({ k: 'band', src: `assets/sprites/item-anim/${classTsid}/${state}-still.webp`, ...bandFields(row) }, row.still, `As it stands on a street: ${frames(row.seq.length, row.fps)}.`);
+    return withSize({ k: 'band', src: `assets/sprites/item-anim/${classTsid}/${state}-still.webp`, ...bandFields(row) }, row.still, `As it stands on a street: ${frames(row.seq.length, row.fps)}.`, box);
   }
   const def = packedOf(classTsid);
   if (def) {
     const seq = def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i);
-    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`);
+    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
   }
   const styles = movingStyles(classTsid);
   if (styles.length) {
-    const s = styles[0];
-    const row = FURNITURE_ANIM[`${classTsid}/${s.id}`];
     const more = styles.length > 1 ? `, one of ${styles.length} styles that move` : ', the style that moves';
-    return withSize({ k: 'band', src: s.art.path, ...bandFields(row) }, row.still, `The ${s.name}${more} (Styles, below): ${frames(row.seq.length, row.fps)}.`);
+    return stylePreviewOf(classTsid, styles[0], (s, row) => `The ${s.name}${more} (Styles, below): ${frames(row.seq.length, row.fps)}.`, box);
   }
   return null;
 }
 
+/**
+ * One moving style's preview, the same shape as previewOf's (the restored animations page draws every
+ * style, tools/anim-showcase). `caption(style, row)` words it; null when the style does not move.
+ */
+export function stylePreviewOf(classTsid, s, caption = (_s, row) => `${frames(row.seq.length, row.fps)}.`, box = BOX) {
+  const row = FURNITURE_ANIM[`${classTsid}/${s.id}`];
+  if (!row) return null;
+  return withSize({ k: 'band', src: s.art.path, ...bandFields(row) }, row.still, caption(s, row), box);
+}
+
 const frames = (n, fps) => `${n} frames at ${fps} frames a second, as Glitch played it`;
 
-function withSize(cfg, [w, h], caption) {
-  const k = Math.min(MAX_UP, BOX / Math.max(w, h));
+function withSize(cfg, [w, h], caption, box = BOX) {
+  const k = Math.min(MAX_UP, box / Math.max(w, h));
   return { cfg, w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)), caption };
 }
 
