@@ -167,7 +167,9 @@ describe('room composition (inc_homes.js homes_rebuild_floor)', () => {
     const house = roomPieces({ layout: 'house', walls: Array(6).fill('creamy_stripes'), floor: 'woodpanel', ceiling: 'wood' });
     assert.equal(house.clip, undefined, 'a house is drawn as before');
     const homes = readFileSync(join(pub, 'js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /const piecesHost = room\.clip \? new PIXI\.Container\(\) : container;/);
+    // #1150 (night lighting): the pieces always have their own container now; a clip box masks it.
+    assert.match(homes, /const piecesHost = new PIXI\.Container\(\);/);
+    assert.match(homes, /if \(room\.clip\) \{\s*const clip = /);
     assert.match(homes, /new PIXI\.Graphics\(\)\.rect\(room\.clip\.x, top, room\.clip\.w, bottom - top\)\.fill\(0xffffff\);\n\s+piecesHost\.addChild\(clip\);\n\s+piecesHost\.mask = clip;/);
   });
 

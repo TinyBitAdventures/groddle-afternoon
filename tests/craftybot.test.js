@@ -622,7 +622,7 @@ describe('craftybot feature: the ingredient source and the job menu', async () =
     it('game.js sends every drop of it to the feature, and draws no second Drop row', () => {
       const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
       assert.match(game, /if \(!isElementClass\(classTsid\) && !DROP_HIDDEN\.has\(classTsid\) && !features\.query\('packOwnDrop', classTsid, engine\)\) rows\.push\(\{\s*attrs: 'data-pack-drop',/);
-      assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null \} = \{\}\) \{[\s\S]{0,360}const own = features\.query\('packDrop', classTsid, \{ x, y, [^}]*\} : \{\}\), [^}]*\} : \{\}\) \}, engine\);\s*if \(own\?\.ok\) closePackPopover\(\);\s*if \(own\) return own;\s*if \(blocked\)/);
+      assert.match(game, /dropPackStackAt\(classTsid, count, x, y, \{ beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = '' \} = \{\}\) \{[\s\S]{0,520}const own = features\.query\('packDrop', classTsid, \{ x, y, [^}]*\} : \{\}\), [^}]*\} : \{\}\) \}, engine\);\s*if \(own\?\.ok\) closePackPopover\(\);\s*if \(own\) return own;\s*if \(blocked\)/);
       // #1086 (bagid): dropPackItem names the bag it drops and answers whether it went (true or false).
       assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '' \} = \{\}\) \{[\s\S]{0,320}const own = features\.query\('packDrop', classTsid, null, engine\);\s*if \(own\) \{[\s\S]{0,120}return Boolean\(own\.ok\);\s*\}\s*if \(blocked\) \{/);
       // The item keeps no_drop, so storage boxes, the butler and trades still leave it alone.

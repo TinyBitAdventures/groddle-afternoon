@@ -960,10 +960,11 @@ describe('G192 the GPS arrow walks you there', () => {
       }
       for (const [to, n] of posts) if (n > 1) multi.push([tsid, to]);
     }
-    assert.equal(new Set(multi.map(([t]) => t)).size, 15, 'Groddle Heights and Northwest Passage');
+    // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end.
+    assert.equal(new Set(multi.map(([t]) => t)).size, 18, 'Groddle Heights, Northwest Passage and three Doon Way Treehouses blocks');
     const oneWay = JSON.parse(read(join(PUBLIC, 'assets/content/one-way-roads.json'))).streets;
     assert.ok(multi.every(([t]) => !oneWay[t] && !oneWay[`L${t.slice(1)}`]), 'none is a one-way street');
-    for (const [tsid, to] of multi.filter((_, i) => i % 4 === 0)) {
+    for (const [tsid, to] of multi.filter(([t], i) => i % 4 === 0 || t.startsWith('GTRDW'))) {
       mapRoutesFeature._reset();
       mapRoutesFeature._setGraph(GRAPH_JSON);
       const engine = onStreet(tsid);

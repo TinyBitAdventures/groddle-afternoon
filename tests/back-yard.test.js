@@ -371,7 +371,7 @@ describe('G226 follow-ups', () => {
     const src = readFileSync(join(pub, 'js/features/craftybot-feature.js'), 'utf8');
     // G1249: each floor's room x 0 (the ground floor's past the back yard, an upper floor's at 0), as the bot's floor sees it.
     assert.match(src, /return floor > 0 \? 0 : homesFeature\.roomWorldX\?\.\(\) \|\| 0;/);
-    assert.match(src, /const here = floorX0\(botFloor\(\)\);[\s\S]{0,900}x: here \+ p\.x, sdb: true/);
+    assert.match(src, /const here = floorX0\(botFloor\(\)\);[\s\S]{0,1400}x: here \+ p\.x, sdb: true/);
     homesFeature.restore({ decor: {}, cult: {}, backYard: { yardLeft: 2 }, houseX: 1050 });
     assert.equal(homesFeature.roomWorldX(), 1050, 'the x the indoor stacks were saved against');
     homesFeature.restore(undefined);

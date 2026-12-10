@@ -392,7 +392,11 @@ describe('giving up the apartment: the balcony goes back to its 2 x 2 garden, wh
     // The balcony is the template's again (pols_reset): its one garden, empty, the next time.
     assert.equal(homesFeature._state().aptCult, null);
     assert.equal(homesFeature.save().apartment?.balcony, undefined);
+    // #1146 (gate1210): giving it back forgets where it was, so a refused join can't send you back into it.
+    assert.ok(!homesFeature.save().apartmentAt, 'no apartment to return to');
+    // The next apartment: bought again (its spot set as a purchase sets it), from what the save kept.
     const eng2 = homeEngine();
+    homesFeature.restore({ ...homesFeature.save(), apartmentAt: AT }, eng2);
     enterApartment(eng2);
     assert.deepEqual(homesFeature._state().aptCult.items.map((r) => [r.protoClass, r.rx]), [['proto_crop_garden_small', SPOT_A.x]]);
     assert.equal(eng2.gardens.length, 1);

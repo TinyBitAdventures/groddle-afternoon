@@ -110,7 +110,10 @@ test('game.js sizes the canvas from the rule, live', () => {
   assert.match(game, /if \(bgLayer !== viewSceneLayer\) syncLocationViewHeight\(\);/);
   // #681: streetCameraAnchor takes the view it asks for, LOCATION_VIEW_H by default.
   assert.match(game, /function streetCameraAnchor\(\{ viewH = LOCATION_VIEW_H, scale = STAGE_SCALE \} = \{\}\)/);
-  assert.match(game, /yCamOffsetAnchor\(Number\.isFinite\(offset\) \? offset : 150, viewH\)/);
+  // jumpcam (f56677e67d3): the default 150 moved into movement.js effectiveYCamOffset (finite(baseOffset, 150)).
+  assert.match(game, /const anchor = yCamOffsetAnchor\(offset, viewH\);/);
+  assert.match(game, /const offset = effectiveYCamOffset\(currentStreet\?\.physics\?\.setting\?\.y_cam_offset, \{/);
+  assert.match(fs.readFileSync(path.join(root, 'public/js/movement.js'), 'utf8'), /const base = finite\(baseOffset, 150\);/);
   // The renderer follows both axes, and its density follows the scale.
   assert.match(game, /app\.renderer\.resize\(VIEW_W, VIEW_H, resolution\)/);
   // Authored scenes keep the 540 px canvas they were drawn for.
