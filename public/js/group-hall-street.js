@@ -49,7 +49,7 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=f40bc957';
+import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=bf0ae0dc';
 import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=bb3e3cc7';
 import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=e7843c54';
 
@@ -281,6 +281,27 @@ export function hallStreetJob(tsid) {
 
 /** The built hall street of a hall job, or null. */
 export const hallStreetOf = (jobId) => HALL_STREET_JOBS[String(jobId || '')] || null;
+
+/**
+ * #1168: the group in the site's list (Groups::answer: { id, name, role, hall }) that owns hall `job`,
+ * or null. The hall room trusts it (features/group-hall-social-feature.js ownerOf); the hall street's
+ * gate falls back to it before the server's hall row has come (that row comes only on the lot street).
+ */
+export function groupOwningHall(groups, job) {
+  const j = String(job || '');
+  if (!j || !Array.isArray(groups)) return null;
+  return groups.find((g) => g && g.id != null && String(g?.hall?.job || '') === j) || null;
+}
+
+/**
+ * The hall's owner for its gate (hallEntry's `owner`): the server's row when it says the hall is
+ * built, else the hall your group owns in the site's list, else the row as it is (or null).
+ */
+export function hallOwnerRow(job, { row = null, groups = null } = {}) {
+  if (row?.owned) return row;
+  const mine = groupOwningHall(groups, job);
+  return mine ? { owned: true, group: { id: Number(mine.id), name: String(mine.name || '') }, fromGroups: true } : row || null;
+}
 
 /**
  * pols_canEnter for a hall street, as the game can tell before the server's word:

@@ -49,9 +49,9 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=f40bc957';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=bf0ae0dc';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=3bc9dc11';
+import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallStreetJob } from '../group-hall-street.js?v=ea3f9b7b';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -84,12 +84,12 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=726a73c9';
+} from '../group-hall-social.js?v=48683d72';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25a0adfc';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c6ef1e7f';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=e069ffa4';
-import { enterHall } from './group-hall-street-feature.js?v=c14d90e4';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=69a1df25';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=0f59de58';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=a9692b8b';
+import { enterHall } from './group-hall-street-feature.js?v=0ed701e1';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -241,7 +241,7 @@ const myGroups = (engine) => (demoPage(engine) ? hallDemoGroups() : engine?.quer
 
 /** The group that owns hall `job`: yours from the site's list, the server's hall row, or the open house's. */
 function ownerOf(engine, job) {
-  const mine = myGroups(engine).find((g) => String(g?.hall?.job || '') === String(job));
+  const mine = groupOwningHall(myGroups(engine), job);
   if (mine) return { id: Number(mine.id), name: String(mine.name || ''), mine };
   const row = engine?.query?.('groupHallOwner', job);
   if (row?.group?.id) return { id: Number(row.group.id), name: String(row.group.name || ''), mine: null };

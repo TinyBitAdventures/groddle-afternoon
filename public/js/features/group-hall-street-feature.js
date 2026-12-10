@@ -42,15 +42,16 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=3bc9dc11';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=25a0adfc';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=f40bc957';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=ff5bd08b';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerRow, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=ea3f9b7b';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=69a1df25';
+import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=48683d72';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=ad42aafc';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=a795644d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=ff5bd08b';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=c6ef1e7f';
+import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=ad42aafc';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=0f59de58';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -104,12 +105,20 @@ function replanIfBuiltUp(engine) {
 }
 
 /** The game's view of whether you may go into hall `job` (js/group-hall-street.js hallEntry). */
+/**
+ * #1168: who owns hall `job`, as its gate asks: the server's row (street-jobs, learnt on the lot
+ * street), or before it has come the site's groups list, as the hall room does (ownerOf).
+ */
+function hallOwnerFor(engine, job) {
+  return hallOwnerRow(job, { row: engine.query?.('groupHallOwner', job) || null, groups: engine.query?.('myGroupList', engine) || null });
+}
+
 export function hallEntryFor(engine, job) {
   const c = client(engine);
   const entry = hallEntry({
     mp: mp(engine),
     online: c?.state === 'online',
-    owner: engine.query?.('groupHallOwner', job) || null,
+    owner: hallOwnerFor(engine, job),
     // The solo hall demo's group list stands in for the site's (js/hall-demo.js hallDemoGroups).
     myGroups: hallDemo() && engine?.mode !== 'multiplayer' ? (hallDemoGroups() || []).map((g) => g.id) : engine.query?.('myGroupIds', engine) ?? null,
     open: hallStreetOpen(job),
@@ -143,7 +152,7 @@ export function enterHall(engine, job) {
     engine.toast?.(entry.text, 3600);
     return false;
   }
-  const owner = engine.query?.('groupHallOwner', job);
+  const owner = hallOwnerFor(engine, job);
   engine.travel?.(hall.tsid, { label: hallLabel(owner?.group?.name), arrive: { ...hall.inside }, via: 'door' });
   return true;
 }
@@ -353,6 +362,18 @@ export const groupHallStreetFeature = {
     const hall = HALL_STREET_JOBS[job];
     toLot = { job, until: Date.now() + LOT_WAIT_MS };
     return { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y };
+  },
+
+  /**
+   * #1168: Back to world from home after a Teleport home from a hall, its machine room or its Hall
+   * Room leads to the hall's lot street, at the lot, as a reload there does (reloadLocation): the
+   * hall is checked again from the lot, where the server sends its row.
+   */
+  homeReturnTo(back) {
+    const job = hallPlaceJob(back?.tsid) || hallClubJob(back?.tsid);
+    const hall = job ? HALL_STREET_JOBS[job] : null;
+    if (!hall?.lot) return null;
+    return { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y, label: hallStreetName(job) || '', hubName: '' };
   },
 
   onStreetEnter(street, engine) {

@@ -13,9 +13,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LOT_BUILDINGS, LOT_BUILDING_SETBACK, LOT_FIT_SCALES, lotBuilding, lotBuildingTop, lotLayout } from '../public/js/group-hall-lot.js?v=f40bc957';
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_SETBACK, MEADOW_HALL_BUILDINGS, hallBuildingFor, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=ff5bd08b';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=3bc9dc11';
+import { LOT_BUILDINGS, LOT_BUILDING_SETBACK, LOT_FIT_SCALES, lotBuilding, lotBuildingTop, lotLayout } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_SETBACK, MEADOW_HALL_BUILDINGS, hallBuildingFor, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=ad42aafc';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ea3f9b7b';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';
 
