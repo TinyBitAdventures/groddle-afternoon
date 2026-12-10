@@ -45,10 +45,13 @@ export const HALL_TEMPLATES = Object.freeze({
     /** Each place: x and the walk line's y there, near enough to pick the floor (the composer finds it). */
     arrive: Object.freeze({ x: -2640, y: -64 }),
     hut: Object.freeze({ x: -2000, y: -59 }),
-    charter: Object.freeze({ x: 350, y: -92 }),
-    bookcase: Object.freeze({ x: -1500, y: -62 }),
+    // #1144: charter (the Group Board) beside the hall (500 px from hut, matching the other three
+    // templates, down from 2,350 px at x 350); bookcase right beside it, clear of the rocks.
+    charter: Object.freeze({ x: -1500, y: -58 }),
+    bookcase: Object.freeze({ x: -1300, y: -89 }),
     garden: Object.freeze({ x: -150, y: -114 }),
     mine: Object.freeze({ x: -790, y: -133 }),
+    shrine: Object.freeze({ x: 900, y: -65 }),
   }),
   'meadow-2': Object.freeze({
     kind: 'meadow',
@@ -63,6 +66,7 @@ export const HALL_TEMPLATES = Object.freeze({
     bookcase: Object.freeze({ x: 40, y: -50 }),
     garden: Object.freeze({ x: 1500, y: -49 }),
     mine: Object.freeze({ x: 2190, y: -32 }),
+    shrine: Object.freeze({ x: 600, y: -45 }),
   }),
   'forest-1': Object.freeze({
     kind: 'forest',
@@ -77,6 +81,7 @@ export const HALL_TEMPLATES = Object.freeze({
     bookcase: Object.freeze({ x: 1060, y: -53 }),
     garden: Object.freeze({ x: -1280, y: -31 }),
     mine: Object.freeze({ x: 250, y: -40 }),
+    shrine: Object.freeze({ x: -600, y: -41 }),
   }),
   'forest-2': Object.freeze({
     kind: 'forest',
@@ -91,6 +96,7 @@ export const HALL_TEMPLATES = Object.freeze({
     bookcase: Object.freeze({ x: 1210, y: -370 }),
     garden: Object.freeze({ x: -600, y: -109 }),
     mine: Object.freeze({ x: -1650, y: -94 }),
+    shrine: Object.freeze({ x: -1100, y: -107 }),
   }),
 });
 
@@ -118,6 +124,7 @@ export const HALL_PLACE_ROOM = Object.freeze({
   mine: Object.freeze({ half: 300, up: 260 }),
   charter: Object.freeze({ half: 130, up: 260 }),
   bookcase: Object.freeze({ half: 110, up: 260 }),
+  shrine: Object.freeze({ half: 160, up: 360 }),
 });
 
 /** The Mining Area's rocks, from its middle (js/group-hall-upgrades.js: two Metal, a Dullite, a Beryl; shapes 1 and 2 fit 140 px apart). */
@@ -212,6 +219,7 @@ export function templatePlaces(t, platforms, bounds) {
     bookcase: at(t.bookcase),
     garden: at(t.garden),
     mine,
+    shrine: t.shrine ? at(t.shrine) : null,
     rocks: HALL_MINE_ROCKS.map((r) => ({ ...on(mine.x + r.dx, mine.y), shape: r.shape })),
   };
 }
@@ -234,12 +242,23 @@ export function composeTemplateStreet(base, backdrop, hall) {
   const ground = HALL_GROUND[t.kind];
   const places = templatePlaces(t, s.platforms, B);
   // Every place's room (world px): [x0, x1, floor, top].
-  const rooms = ['hut', 'garden', 'mine', 'charter', 'bookcase'].map((k) => {
-    const p = places[k];
-    const r = HALL_PLACE_ROOM[k];
-    return { k, x0: p.x - r.half, x1: p.x + r.half, floor: p.y, top: p.y - r.up };
-  });
+  const roomOf = (k, p, r) => ({ k, x0: p.x - r.half, x1: p.x + r.half, floor: p.y, top: p.y - r.up });
+  const rooms = ['hut', 'garden', 'mine', 'charter', 'bookcase'].map((k) => roomOf(k, places[k], HALL_PLACE_ROOM[k]));
+  // #1144: front layers (z > 0) draw over working objects, so keep every non-ground front deco off
+  // all of them (including shrine, Giant's Request board and mystery seed, and shorter bushes/grass).
+  const frontRooms = [...rooms];
+  if (places.shrine) frontRooms.push(roomOf('shrine', places.shrine, HALL_PLACE_ROOM.shrine));
+  const goalSide = places.charter.x > places.hut.x ? 1 : -1;
+  let goalBoardX = places.charter.x + goalSide * 220;
+  let goalBoardY = places.charter.y;
+  if (Math.abs(goalBoardX - places.bookcase.x) < 200 || Math.abs(goalBoardX - places.mine.x) < 410) {
+    goalBoardX = places.hut.x - goalSide * 490;
+    goalBoardY = places.hut.y;
+  }
+  frontRooms.push(roomOf('goalBoard', { x: goalBoardX, y: goalBoardY }, { half: 110, up: 220 }));
+  frontRooms.push(roomOf('goalSeed', { x: places.garden.x + (HALL_GARDEN_BED.cols * 50) / 2 + 110, y: places.garden.y }, { half: 100, up: 260 }));
   const inRoom = (x0, x1, top, bottom) => rooms.find((r) => x1 > r.x0 && x0 < r.x1 && top < r.floor - 30 && bottom > r.top);
+  const inFrontRoom = (x0, x1, top, bottom) => frontRooms.find((r) => x1 > r.x0 && x0 < r.x1 && top < r.floor && bottom > r.top);
   const kept = [];
   const back = (backdrop.layers || []).filter((l) => (Number(l.z) || 0) < 0).map(clone);
   for (const layer of s.layers || []) {
@@ -253,11 +272,12 @@ export function composeTemplateStreet(base, backdrop, hall) {
     } else if (layer.w > 0) {
       // A near layer slides past: where a deco shows when the camera is on it, about its share of the street.
       const k = W / layer.w;
+      const ky = (B.b - B.t) / (layer.h || (B.b - B.t));
       layer.decos = (layer.decos || []).filter((d) => {
-        if (ground.test(d.sprite) || d.h < 120) return true;
+        if (ground.test(d.sprite)) return true;
         const x = B.l + d.x * k;
-        const y = B.t + d.y * ((B.b - B.t) / (layer.h || (B.b - B.t)));
-        return !inRoom(x - (d.w / 2) * k, x + (d.w / 2) * k, y - d.h, y);
+        const y = B.t + d.y * ky;
+        return !inFrontRoom(x - (d.w / 2) * k, x + (d.w / 2) * k, y - d.h, y);
       });
     }
     kept.push(layer);

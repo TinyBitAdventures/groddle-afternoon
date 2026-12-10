@@ -292,13 +292,21 @@ export const GOAL_PLACES_BY_HAND = Object.freeze({
   697: Object.freeze({ board: Object.freeze({ x: -120, y: -82 }), seed: Object.freeze({ x: 1560, y: -46 }) }),
 });
 
-/** A template hall's places from its layout ({ charter, garden }): the board 220 px from the charter, the seed past the bed. */
+/** A template hall's places from its layout ({ charter, garden }): the board 220 px from the charter (or beside the hut if crowded), the seed past the bed. */
 export function goalPlacesFrom(layout) {
   if (!layout?.charter || !layout?.garden) return null;
   const side = layout.charter.x > (layout.hut?.x ?? 0) ? 1 : -1;
   const bedW = (Number(layout.garden.cols) || 4) * 50;
+  let boardX = layout.charter.x + side * 220;
+  let boardY = layout.charter.y;
+  // #1144: on meadow-1, bookcase sits beside charter on the hut's right, so place the request board
+  // on the hut's arrival side rather than overlapping bookcase or mining rocks.
+  if (layout.hut && ((layout.bookcase && Math.abs(boardX - layout.bookcase.x) < 200) || (layout.mine && Math.abs(boardX - layout.mine.x) < 410))) {
+    boardX = layout.hut.x - side * 490;
+    boardY = layout.hut.y;
+  }
   return {
-    board: { x: layout.charter.x + side * 220, y: layout.charter.y },
+    board: { x: boardX, y: boardY },
     seed: { x: layout.garden.x + bedW / 2 + 110, y: layout.garden.y },
   };
 }

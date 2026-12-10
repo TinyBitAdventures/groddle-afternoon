@@ -23,12 +23,12 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -58
    },
    "charter": {
-    "x": 350,
-    "y": -92
-   },
-   "bookcase": {
     "x": -1500,
     "y": -58
+   },
+   "bookcase": {
+    "x": -1300,
+    "y": -89
    },
    "garden": {
     "x": -150,
@@ -37,6 +37,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": -790,
     "y": -134
+   },
+   "shrine": {
+    "x": 900,
+    "y": -65
    },
    "rocks": [
     {
@@ -96,6 +100,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": 2190,
     "y": -31
    },
+   "shrine": {
+    "x": 600,
+    "y": -45
+   },
    "rocks": [
     {
      "x": 1980,
@@ -154,6 +162,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": -2190,
     "y": -31
    },
+   "shrine": {
+    "x": -600,
+    "y": -45
+   },
    "rocks": [
     {
      "x": -2400,
@@ -197,12 +209,12 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "y": -58
    },
    "charter": {
-    "x": -350,
-    "y": -92
-   },
-   "bookcase": {
     "x": 1500,
     "y": -58
+   },
+   "bookcase": {
+    "x": 1300,
+    "y": -89
    },
    "garden": {
     "x": 150,
@@ -211,6 +223,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": 790,
     "y": -134
+   },
+   "shrine": {
+    "x": -900,
+    "y": -65
    },
    "rocks": [
     {
@@ -270,6 +286,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": 250,
     "y": -40
    },
+   "shrine": {
+    "x": -600,
+    "y": -41
+   },
    "rocks": [
     {
      "x": 40,
@@ -327,6 +347,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": -250,
     "y": -40
+   },
+   "shrine": {
+    "x": 600,
+    "y": -41
    },
    "rocks": [
     {
@@ -386,6 +410,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": -1650,
     "y": -94
    },
+   "shrine": {
+    "x": -1100,
+    "y": -107
+   },
    "rocks": [
     {
      "x": -1860,
@@ -443,6 +471,10 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": 1650,
     "y": -94
+   },
+   "shrine": {
+    "x": 1100,
+    "y": -107
    },
    "rocks": [
     {
