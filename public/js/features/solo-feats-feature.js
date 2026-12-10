@@ -126,7 +126,7 @@ import {
   streakCheck,
   takeHeldNotices,
   takePending,
-} from '../solo-feats.js?v=60dae717';
+} from '../solo-feats.js?v=c3dfb3f8';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   capHeld,
@@ -142,7 +142,7 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=5d4b6a97';
+} from '../feat-owed.js?v=1f6fada9';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { GIANTS } from '../shrines.js?v=148965af';
@@ -163,7 +163,7 @@ import {
   runFromServer,
   vogFor,
   youLine,
-} from '../feats-mp.js?v=1c69f49e';
+} from '../feats-mp.js?v=085950a9';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */
@@ -337,6 +337,14 @@ function increment(engine, featId, amount, opts = {}) {
   return settle(engine, incrementFeat(state, featId, amount, opts, now));
 }
 
+/**
+ * Austin 2026-12-10 ("that Whoops message keeps spamming me ... turn it off"): a harvest, milking,
+ * nibble or fecundity powder no longer loses the kindnesses waiting on the street. Glitch switched
+ * the same check off after the Feat ran (inc_feats.js 332-336 feats_reset_commit starts with return).
+ * The reset rules stay in solo-feats.js as the record of what the source counted.
+ */
+const LOSE_ON_TAKE = false;
+
 function onFeatEvent(engine, counter, amount, detail) {
   // Before the caps are read: a reopened Feat frees its own.
   reopenDue(engine);
@@ -360,7 +368,7 @@ function onFeatEvent(engine, counter, amount, detail) {
         render();
         publish(engine);
       }
-    } else if (row.mode === 'reset' && state.pending > 0) {
+    } else if (row.mode === 'reset' && state.pending > 0 && LOSE_ON_TAKE) {
       resetPending(state);
       last = 'pending:lost';
       engine.pushActivity?.(LOST_COMMIT_TEXT);

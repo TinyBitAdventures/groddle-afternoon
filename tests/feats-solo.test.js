@@ -41,10 +41,10 @@ import {
   reopenDueFeats,
   reopenText,
   reopensAt,
-} from '../public/js/solo-feats.js?v=60dae717';
+} from '../public/js/solo-feats.js?v=c3dfb3f8';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=e84bbc31';
-import { FEATURES } from '../public/js/features/index.js?v=2cfc180c';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=5ed6396f';
+import { FEATURES } from '../public/js/features/index.js?v=70a184fd';
 import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=73ed4d87';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=04608277';
 
@@ -263,16 +263,17 @@ describe('Solo Feats feature', () => {
     assert.equal(soloFeatsFeature.save().pending, 30);
   });
 
-  it('commits the pile on leaving a street and loses it on a harvest', () => {
+  it('commits the pile on leaving a street, and a harvest no longer loses it (Austin 2026-12-10, as Glitch after the Feat)', () => {
     const engine = fakeEngine();
     soloFeatsFeature.restore(undefined, engine);
     soloFeatsFeature.onEvent('trants_petted:trant_fruit', 1, engine);
     soloFeatsFeature.onEvent('trants_harvested:trant_fruit', 1, engine);
-    assert.ok(engine.calls.activity.includes(LOST_COMMIT_TEXT));
+    assert.ok(!engine.calls.activity.includes(LOST_COMMIT_TEXT));
+    assert.ok(!(engine.calls.toast || []).some((t) => String(t).includes('lost your contribution')));
     soloFeatsFeature.onEvent('trants_watered:trant_fruit', 1, engine);
     soloFeatsFeature.onEvent('wood_tree:pet', 1, engine);
     soloFeatsFeature.onStreetClear(engine);
-    assert.equal(soloFeatsFeature.save().progress.pet_only.value, 2);
+    assert.equal(soloFeatsFeature.save().progress.pet_only.value, 3);
     assert.equal(soloFeatsFeature.save().pending, 0);
   });
 
@@ -415,15 +416,15 @@ describe('G173: the missing increments', () => {
     assert.equal(salmon.inv.petrified_rock_small, 1);
   });
 
-  it('piles up Fertilidust kindness and loses it to a fecundity powder', () => {
+  it('piles up Fertilidust kindness and keeps it through a fecundity powder', () => {
     const engine = fakeEngine();
     soloFeatsFeature.restore(undefined, engine);
     soloFeatsFeature.onEvent('fertilidust:trees_grown', 1, engine);
     soloFeatsFeature.onEvent('fertilidust_lite:sprinkle', 1, engine);
     assert.equal(soloFeatsFeature.save().pending, 4);
     soloFeatsFeature.onEvent('powder_of_mild_fecundity:disperse', 1, engine);
-    assert.equal(soloFeatsFeature.save().pending, 0);
-    assert.ok(engine.calls.activity.includes(LOST_COMMIT_TEXT));
+    assert.equal(soloFeatsFeature.save().pending, 4);
+    assert.ok(!engine.calls.activity.includes(LOST_COMMIT_TEXT));
   });
 
   // QA oddity: a fresh game's first quest gave Feat First, Quick on Your Feat

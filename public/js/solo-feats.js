@@ -238,7 +238,7 @@ export const SOLO_FEATS = Object.freeze([
     epic_id: 4,
     goal: 30,
     unit: 'kindnesses',
-    what: 'Pet, water, massage and sing to things, then leave the street. Harvesting, milking or nibbling there first loses what you gave.',
+    what: 'Pet, water, massage and sing to things, then leave the street: your kindnesses count as you go.',
     source: 'feats_increment_for_commit / feats_reset_commit (inc_feats.js 321-345, disabled after the Feat); counted on leaving the location (vog_text)',
     commit: true,
   }),
