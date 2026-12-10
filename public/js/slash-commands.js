@@ -320,12 +320,13 @@ export function unknownLine(text) {
  * any home travel. #827: first Teleport home's own refusal (game.js homeTripBlock, ctx.homeTrip), a
  * quest's in the source's words; then the other places with their own way out. Another player's home
  * (ctx.homeVisit) is a scene the trip home leaves, as Teleport home does (homeTripSource keeps the
- * street before the visit as the way back).
+ * street before the visit as the way back). #1176: a room that holds nobody (ctx.freeScene: a group hall's
+ * room, a Bureaucratic Hall) is left the same way.
  */
 function travelBlock(ctx) {
   const trip = ctx.homeTrip;
   if (trip) return trip.reason === 'quest' ? SLASH_TEXT.finishQuest : trip.msg || SLASH_TEXT.ownWayOut;
-  if (ctx.instance && !ctx.homeVisit) return ctx.quest || ctx.questRoom ? SLASH_TEXT.finishQuest : SLASH_TEXT.ownWayOut;
+  if (ctx.instance && !ctx.homeVisit && !ctx.freeScene) return ctx.quest || ctx.questRoom ? SLASH_TEXT.finishQuest : SLASH_TEXT.ownWayOut;
   if (ctx.dead) return SLASH_TEXT.dead;
   if (ctx.busy) return SLASH_TEXT.busy;
   return '';

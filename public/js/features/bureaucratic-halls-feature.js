@@ -76,7 +76,7 @@ import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { parseQuestConversation } from '../quests.js?v=f79d8d61';
 import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, getWater, getWaterState } from '../water-cooler.js?v=1cf1b040';
 import { BUREAUCRAT_CLASS, HALL, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=e012138a';
-import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=a98fedbe';
+import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=d868107d';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
 import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -571,6 +571,8 @@ export function enterHall(engine, def, door = null) {
     spawn: { x: ROOM.spawnX, y: ROOM.spawnY },
     returnTo,
     ownLight: true,
+    // #1176: the hall holds nobody (a quest's own hold is homeTripBlock's); /home and teleports leave it.
+    leaveFree: true,
   });
   // A quest's application made here (Legalize It in the Grange's hall): its script, or null.
   const visit = engine.hallVisit?.(def.tsid) || null;
