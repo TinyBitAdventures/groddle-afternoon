@@ -21,7 +21,10 @@
  * The JPEXS frame export crops every symbol to its own bounds and moves it
  * to the origin. The client adds every layer at the card's top-left
  * (ImgCardUI.buildFront), so the crop offset is undone here and every SVG
- * gets a 0 0 230 310 viewBox. Coordinates are rounded to 2 decimals.
+ * gets a 0 0 230 310 viewBox. Coordinates are rounded to 2 decimals. The
+ * seams where two fills of a shape meet are sealed with a hairline underlay
+ * (tools/imagination-card-seams.mjs, #1174): browsers anti-alias each fill on
+ * its own and showed the background through every shared edge.
  *
  * Export the layers first (once):
  *   java -jar tools/ffdec/ffdec.jar -format sprite:svg -export sprite \
@@ -36,6 +39,7 @@ import vm from 'node:vm';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sealSeams } from './tools/imagination-card-seams.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const AUDIT = join(process.env.HOME || '', 'Documents/glitch-audit');
@@ -117,6 +121,7 @@ if (existsSync(LAYERS)) {
 }
 const art = [];
 const missingArt = [];
+const sealed = { shapes: 0, byUse: 0, edges: 0 };
 for (const name of [...wanted].sort()) {
   const file = layers[name];
   if (!file || !existsSync(file)) {
@@ -132,7 +137,8 @@ for (const name of [...wanted].sort()) {
       `<svg${pre}width="230" height="310" viewBox="0 0 230 310"${post}>\n  <g transform="matrix(${a}, ${b}, ${c}, ${d}, 0, 0)">`
   );
   if (!svg.includes('viewBox="0 0 230 310"')) throw new Error(`could not normalise ${name}`);
-  writeFileSync(join(ART_OUT, `${name}.svg`), round(svg));
+  // #1174: seal the pale seams where two of a shape's fills meet (tools/imagination-card-seams.mjs).
+  writeFileSync(join(ART_OUT, `${name}.svg`), sealSeams(round(svg), sealed));
   art.push(name);
 }
 if (existsSync(LAYERS) && missingArt.length) throw new Error(`missing card layers: ${missingArt.join(', ')}`);
@@ -154,3 +160,4 @@ export const CARD_ART_LAYERS = Object.freeze(${JSON.stringify(art)});
 `;
 writeFileSync(OUT, body);
 console.log(`${Object.keys(upgrades).length} upgrades, ${SHUFFLE_CARD_COST.length} shuffle costs, ${art.length} art layers → ${OUT}`);
+if (art.length) console.log(`seams sealed in ${sealed.shapes} shapes: ${sealed.byUse} whole fills, ${sealed.edges} shared edges`);
