@@ -171,8 +171,12 @@ describe('encyclopedia streets', () => {
 describe('encyclopedia stores', () => {
   it('has one page per store, with every offer at its price and every street that has one', { skip }, () => {
     const stores = [...d.entries.values()].filter((e) => e.section === 'stores');
-    assert.deepEqual(stores.map((e) => e.id).sort(), Object.keys(VENDOR_PROFILES).sort());
+    // The five stores with no vendor profile (tools/encyclopedia/stores.mjs specialStores) are checked in
+    // tests/encyclopedia-stores-own.test.js.
+    const OWN = ['furniture', 'fox_ranger', 'race_tickets', 'bureaucratic_hall', 'rare_items'];
+    assert.deepEqual(stores.map((e) => e.id).sort(), [...Object.keys(VENDOR_PROFILES), ...OWN].sort());
     for (const e of stores) {
+      if (OWN.includes(e.id)) continue;
       const html = pageOf(e.key);
       for (const o of VENDOR_PROFILES[e.id].offers) {
         const re = new RegExp(`encyclopedia/items/${o.classTsid}/"[^]*?<span>${o.buyPrice.toLocaleString('en-US')} currants</span>`);

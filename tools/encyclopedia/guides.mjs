@@ -822,7 +822,7 @@ export const GUIDES = [
     question: 'What do I do in a Rook attack?',
     short: 'Rook attacks',
     answer: 'Stun the Rook with a Focusing Orb, then prime the street\'s shrine and strike it with offerings until it is driven off. Afterwards, revive the trees and animals it left rooked.',
-    icon: 'item:focusing_orb',
+    icon: 'item:potion_rook_balm', // the Focusing Orb's sharp render was refused (page-art plan.json); 64 css px needs one
     words: 'rook rook attack rooked attack the rook stun focusing orb shrine strike offering revive rook balm rookswort der rook iz coming',
     queries: ['rook attack', 'rook', 'rooked', 'revive rooked'],
     need: [

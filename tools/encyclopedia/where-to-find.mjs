@@ -106,10 +106,12 @@ export function sourcesOf(id, ency) {
     if (linked(key) && !out.has(key)) out.set(key, { key, kind: 'store', price: s.price, n: ency.storeStreets(s.store) });
   }
   const backs = ency.back?.get(own) || [];
-  // A person who sells it from a store with no Stores page of its own (the Fox Ranger, the Bureaucrat).
+  // A person who sells it from a store of their own (the Fox Ranger, the Bureaucrat), unless a Stores
+  // tile above already names that store with its price: a page of its own is not enough, since the
+  // own-store pages (stores.mjs) are not in ency.sellers.
   for (const b of backs) {
     const e = ency.entries.get(b.from);
-    if (b.rel !== 'sells' || !b.from.startsWith('people:') || !e?.store || ency.entries.has(`stores:${e.store.key}`) || out.has(b.from)) continue;
+    if (b.rel !== 'sells' || !b.from.startsWith('people:') || !e?.store || out.has(`stores:${e.store.key}`) || out.has(b.from)) continue;
     out.set(b.from, { key: b.from, kind: 'seller', price: b.price, n: ency.streetsHaving(e.id) || null });
   }
   const givers = [];
