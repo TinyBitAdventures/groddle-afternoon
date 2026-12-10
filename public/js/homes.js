@@ -381,6 +381,21 @@ export function isHomePlaceTsid(tsid) {
 }
 
 /**
+ * #1141 (R73): the loading view a feature's way into one of your home places (engine.enter) runs, or null
+ * for none. A trip from away (a world street, an instance, a scene: Le Voyage Violet, Game of Crowns, a
+ * race, a puzzle, a quest room, Hog Haul, a visit) is a location move, and Glitch drew every one with its
+ * loading view (instances_exit for the voyage: catalog_buffs.js 2027-2031), so it gets the home card as
+ * a street trip back home does (game.js arriveInHome): `{ pol }`. A move between your own places (a
+ * house floor's Door, the Tower elevator) stays a cut, as does a caller that draws its own
+ * (`useTransition: false`). `here` is the place you are leaving (game.js currentStreetTsid). PURE.
+ */
+export function homeEnterTransition(tsid, { here = '', pol = null, useTransition } = {}) {
+  if (pol) return { pol };
+  if (useTransition === false || !isHomePlaceTsid(tsid) || isHomePlaceTsid(here)) return null;
+  return { pol: { type: tsid === HOME_STREET_TSID ? 'exterior' : 'interior' } };
+}
+
+/**
  * Ticket 67: whether your stay at home goes on after a street trip lands on `arrived`. Your own
  * home is a stay. A world street ends it, unless it is an instance (a quest street, a race)
  * whose way back (`wayBack`) is your home: Glitch kept your own house as an instance's way back

@@ -176,7 +176,7 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } fro
 import { upgradeSource } from '../sprite-hires.js?v=a86369c5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=1e4b3984';
-import { HOME_MACHINE } from '../home-ticket.js?v=7511558f';
+import { HOME_MACHINE } from '../home-ticket.js?v=59afd9ca';
 import { createAnimalState } from '../animals.js?v=95ae2a24';
 import {
   AK_ANIMALS,
@@ -2340,7 +2340,8 @@ async function runHouse(t) {
   const style = save.homeStyle || 'meadow';
   const owned = engine.homeOwned?.() || engine.grantHome?.(style) === true;
   if (owned) {
-    await engine.enter(HOME_STREET_TSID, { spawnX: 250 });
+    // #1141: the stage's own fade (fadeOut before it, fadeIn here) is this trip's transition.
+    await engine.enter(HOME_STREET_TSID, { spawnX: 250, useTransition: false });
   }
   fadeIn();
   alive(t);

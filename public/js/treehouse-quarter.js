@@ -21,10 +21,10 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=a38503e5';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=3c71f758';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
-export { TREEHOUSE_QUARTERS } from './treehouse.js?v=a38503e5';
+export { TREEHOUSE_QUARTERS } from './treehouse.js?v=3c71f758';
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,

@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c90d8f23';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3ee9e991';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=acb19892';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -606,7 +606,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=d4ccda18';
+} from './js/player-save.js?v=a8252b81';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -628,10 +628,11 @@ import {
   homeStayAfterArrival,
   imagineHome,
   isHomePlaceTsid,
+  homeEnterTransition,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=7f44793a';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7511558f';
+} from './js/homes.js?v=2343f17a';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=59afd9ca';
 import { houseLabel, shownHouse } from './js/home-house.js?v=6f711252';
 import { houseThumb } from './js/ui/house-picker.js?v=f32a45a0';
 import { towerThumb } from './js/apartment-tower-look.js?v=fa8639ab';
@@ -735,7 +736,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=23152d32';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5e2453ca';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=910118a7';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -810,7 +811,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=a9a3c5ca';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=1e773d9a';
+import { bootHouseFile } from './js/house-file-loader.js?v=c8ce7b22';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -960,7 +961,7 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=59e566dd';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=a7b2b418';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=419870d2';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=5689b40a';
@@ -1164,7 +1165,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=926f5204';
+} from './js/map-graph.js?v=569b92f8';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=93d76fe3';
@@ -1267,7 +1268,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ee65b64d';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=62af2b67';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1279,7 +1280,7 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=192bc929';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=fac1454e';
 import * as textureUrls from './js/textures.js?v=6850f108';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=6850f108';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -17989,14 +17990,19 @@ const engine = {
         return false;
       }
       const was = { inHome: homeState.inHome, room: homeState.room };
+      const from = currentStreetTsid;
       homeState.inHome = true;
       // Your apartment is a room of your home as the house is (features/homes-feature.js apartmentScene).
       homeState.room = tsid === HOME_STREET_TSID ? 'street' : 'interior';
       // #1009: a roof hatch's way out names the spot on the roof (spawnX, spawnY), taken exactly.
       const at = Number.isFinite(opts.spawnY) && Number.isFinite(opts.spawnX) ? { spawnY: opts.spawnY, arrive: 'exact' } : {};
       const load = () => renderHomeScene(homeState.room, { spawnX: opts.spawnX, ...at });
-      // G249: a feature's own door into a home place (the Tower's) shows the home card.
-      const ok = await enterResult(() => (opts.pol ? showLocationTransition({ pol: opts.pol, load }) : load()), { say, warn, label: 'your home' });
+      // G249: a feature's own door into a home place (the Tower's) shows the home card. #1141 (R73): so does
+      // any way back from away (an instance, a scene, a world street), as arriveInHome's; a move between your
+      // own places stays a cut (js/homes.js homeEnterTransition).
+      const fx = homeEnterTransition(tsid, { here: from, pol: opts.pol, useTransition: opts.useTransition });
+      const card = fx && !opts.pol ? { fromLabel: currentStreet?.label || '', fromHub: currentStreet?.hubName || '', toLabel: homeRoomLabel(homeState.room), toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home` } : {};
+      const ok = await enterResult(() => (fx ? showLocationTransition({ ...card, pol: fx.pol, load }) : load()), { say, warn, label: 'your home' });
       if (!ok) Object.assign(homeState, was);
       return ok;
     }
