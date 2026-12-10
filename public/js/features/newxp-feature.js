@@ -154,7 +154,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=d7c4e3ec';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=8e0b0c72';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
-import { IMAGINATION_UPGRADES } from '../imagination.js?v=db4f5b36';
+import { IMAGINATION_UPGRADES } from '../imagination.js?v=03c4661a';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=f79d8d61';
 import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=3b9f9d39';

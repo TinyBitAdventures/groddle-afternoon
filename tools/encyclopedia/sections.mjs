@@ -5,6 +5,8 @@
  *
  *   key, label, one, blurb   as data.mjs ALL_SECTIONS rows
  *   groupWord                the section list's filter label ("Kind")
+ *   statusFilter             optional: true for a Status filter beside it (All,
+ *                            In Groddle, Not in Groddle; #1172)
  *   sample                   the entry whose picture its home card shows
  *   css                      an extra stylesheet for its pages, or ''
  *   tilePic(e)               optional: the section list's card picture as tile

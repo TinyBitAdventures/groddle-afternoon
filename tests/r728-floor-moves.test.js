@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as walk from '../public/js/walk-surface.js?v=fa5ff992';
-import * as homes from '../public/js/features/homes-feature.js?v=c8c1313d';
+import * as homes from '../public/js/features/homes-feature.js?v=503d9a2a';
 import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=ced1c477';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=0404bd77';
 import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=05bf5a7b';

@@ -35,7 +35,7 @@ import {
   reshuffleHand,
   resurrectionCardCost,
   upgradeStatus,
-} from '../public/js/imagination.js?v=db4f5b36';
+} from '../public/js/imagination.js?v=03c4661a';
 import { resolveTokens } from './css-tokens.js';
 import { parseColour } from '../tools/tokens/colour.mjs';
 
@@ -409,7 +409,7 @@ describe('report 135: search and a kind filter on Your upgrades', () => {
 
 describe('#333 (G751): buying an upgrade card plays YOU_WIN', () => {
   it('ImaginationPurchaseUpgradeUI.as 226: the purchase plays YOU_WIN, warmed when the panel opens', async () => {
-    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=df70bf34');
+    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=44bb9665');
     assert.equal(PURCHASE_SOUND, 'YOU_WIN');
     const { resolveSound } = await import('../public/js/sound-board.js?v=0cf77e29');
     const sound = resolveSound(PURCHASE_SOUND);

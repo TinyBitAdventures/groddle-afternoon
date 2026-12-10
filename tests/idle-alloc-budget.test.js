@@ -23,7 +23,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { IMAGINATION_UPGRADES, imaginationPhysics, SOURCE_DEFAULT_PHYSICS } from '../public/js/imagination.js?v=db4f5b36';
+import { IMAGINATION_UPGRADES, imaginationPhysics, SOURCE_DEFAULT_PHYSICS } from '../public/js/imagination.js?v=03c4661a';
 import { urDate } from '../public/js/seasons.js?v=3d9220d4';
 import { newUrMidnights, newUrMoment, urMidnightOf } from '../public/js/new-ur.js?v=f3abcc71';
 import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=d04b8238';

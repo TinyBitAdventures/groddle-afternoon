@@ -17,7 +17,7 @@
 import {
   BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_LIMIT, DEALT_SECRET_CARDS, ENERGY_TANK_AMOUNTS, IMAGINATION_UPGRADES,
   JUMP_CARDS, QUOIN_MULTIPLIER_AMOUNTS, QUOIN_MULTIPLIER_LIMIT, SHUFFLE_CARD_COST, STARTER_UPGRADES, upgradeKind,
-} from '../../public/js/imagination.js?v=db4f5b36';
+} from '../../public/js/imagination.js?v=03c4661a';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../../public/js/imagination-remake.js?v=99997003';
 import { andList, esc, fmt } from './parts.mjs';
 import { tablesForCard, timeLead, timeTableHtml } from './skill-times.mjs';
@@ -151,7 +151,7 @@ ${band('remake-h', 'In the remake', `<div class="cat-remake-body">${remakeWords(
 }
 
 export const SECTION = {
-  key: 'imagination', label: 'Imagination upgrades', one: 'card', groupWord: 'Kind', sample: 'imagination:jump_triple_1', css: 'encyclopedia/sections.css',
+  key: 'imagination', label: 'Imagination upgrades', one: 'card', groupWord: 'Kind', statusFilter: true, sample: 'imagination:jump_triple_1', css: 'encyclopedia/sections.css',
   blurb: 'Every upgrade card: what it costs, what it needs, what it opens and what it does in the remake.',
   add, page,
 };

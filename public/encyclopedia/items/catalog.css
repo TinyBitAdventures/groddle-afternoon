@@ -338,6 +338,7 @@ a.ency-card:hover { border-color: var(--moss); }
 }
 .cbx-list li img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .cbx-noic { width: 22px; flex: none; }
+.cbx-dot { display: inline-flex; align-items: center; justify-content: center; }
 .cbx-text { flex: 1; min-width: 0; }
 .cbx-count { font-size: 12px; font-weight: 700; color: var(--muted); }
 .cbx-list li.cbx-all { color: var(--muted); }

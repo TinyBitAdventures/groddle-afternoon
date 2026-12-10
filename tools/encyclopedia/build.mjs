@@ -1097,15 +1097,31 @@ function questStatusParts(list) {
   return { chips, section };
 }
 
+/**
+ * #1172: a section's Status filter beside its Kind (sec.statusFilter): All, In Groddle and Not in Groddle with
+ * their counts, the items catalog's words, each option wearing its pill's colour (combobox.js data-dot). Like Kind
+ * it is a plain <select> without JavaScript, and encyclopedia.js filters the tiles by their data-here with it.
+ */
+const hereOf = (e) => (inRemake(e.status) ? 'yes' : 'no');
+const statusSelect = (list, inCount) => `          <label><span>Status</span>
+            <select id="here" data-here>
+              <option value="">All (${fmt(list.length)})</option>
+              <option value="yes" data-dot="source">In Groddle (${fmt(inCount)})</option>
+              <option value="no" data-dot="missing">Not in Groddle (${fmt(list.length - inCount)})</option>
+            </select>
+          </label>
+`;
+
 function sectionIndex(sec, list, info, nameOf) {
   const p = '../../';
   const P = makeParts(p, info, nameOf);
   const groups = [...new Set(list.map((e) => e.group))];
   const inCount = list.filter((e) => inRemake(e.status)).length;
   const byStatus = sec.key === 'quests' ? questStatusParts(list) : null;
+  const here = Boolean(sec.statusFilter);
   const groupHtml = groups.map((g) => {
     // A section's tilePic draws its cards with another picture than the entry's icon (the Giants' portraits).
-    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}>`));
+    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}${here ? ` data-here="${hereOf(e)}"` : ''}>`));
     return `<section class="ency-group" aria-label="${esc(g)}" data-group="${esc(g)}"><h2>${esc(g)} <span class="count">${fmt(rows.length)}</span></h2>${P.tiles(rows, 'ency-grid')}</section>`;
   }).join('\n      ');
   const body = `
@@ -1132,7 +1148,7 @@ ${groups.length > 1 ? `        <div class="cat-selects">
 ${groups.map((g) => { const pic = list.find((e) => e.group === g && e.icon)?.icon; return `              <option value="${esc(g)}"${pic ? ` data-icon="${p}${esc(pic.src)}"` : ''}>${esc(g)} (${fmt(list.filter((e) => e.group === g).length)})</option>`; }).join('\n')}
             </select>
           </label>
-        </div>\n` : ''}
+${here ? statusSelect(list, inCount) : ''}        </div>\n` : ''}
       </div>
       <p class="cat-count" id="count" aria-live="polite">${fmt(list.length)} ${esc(sec.noun || sec.label.toLowerCase())}</p>
       ${groupHtml}${byStatus ? `\n      ${byStatus.section}` : ''}
