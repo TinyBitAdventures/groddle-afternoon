@@ -6,7 +6,11 @@
  * picture elements" the rule; both windows use it.
  * - pure: panelRedraw() and pictureKeeper();
  * - WebKit as an iPhone 15 Pro (402 x 812): Achievements and Buffs stay open through several HUD updates and
- *   not one picture element is removed or replaced; the Buffs clock still counts down.
+ *   not one picture element is removed or replaced; the Buffs clock still counts down. Achievements opens
+ *   as the game starts and is watched 8 s, past the first poll (about 6 s in): the currant badges' first look (their
+ *   rows show the currants held) ran at that poll and moved three badges into the list while it sat
+ *   open, so every card was drawn again (the test passed only when the poll fell outside its watch);
+ *   that look now runs as the game starts.
  * Run: node --test tests/panel-redraw-879.test.js
  */
 import { describe, it, before, after } from 'node:test';
@@ -112,11 +116,11 @@ describe('#879 on Safari\'s engine (WebKit, iPhone 15 Pro, 402 x 812)', { skip: 
     tab.on('pageerror', (e) => errors.push(String(e.message || e)));
     await tab.goto(`http://127.0.0.1:${server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&seasonnotice=off&awardautoclose=1&buffdemo=rookswort&buffactivate=1`);
     await tab.waitForFunction(() => document.getElementById('overlay')?.classList.contains('hidden'), null, { timeout: 60_000 });
-    await tab.waitForTimeout(2000);
+    // Opened as the game starts and watched 8 s: past the game's first poll (300 frames, about 6 s in), where the
+    // currant badges' first look used to land and reorder the list (it now runs in game.js beginGame).
     await tab.evaluate(() => document.getElementById('achieve-btn')?.click());
     await tab.waitForFunction(() => document.querySelectorAll('#achieve-body img.badge-art').length > 0, null, { timeout: 15_000 });
-    await tab.waitForTimeout(1000);
-    const badges = await watchPictures(tab, '#achieve-body', 3000);
+    const badges = await watchPictures(tab, '#achieve-body', 8000);
     await tab.evaluate(() => document.getElementById('buffs-btn')?.click());
     await tab.waitForFunction(() => { const p = document.getElementById('buffs-panel'); return p && !p.hidden && document.querySelector('#buffs-body img'); }, null, { timeout: 15_000 });
     // Start an effect from the pack (the demo's Rookswort, 300 s) if none runs yet, so the window has a clock.

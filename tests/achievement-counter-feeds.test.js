@@ -186,6 +186,9 @@ describe('#860 currants: inc_stats.js stats_add_currants 813-836', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /function noteCurrantsBadges\(\) \{[\s\S]*?currantsAchievementUpdates\(achieveState, held, currantsBadgeSeen, pc\)/);
     assert.match(game, /notePlayedTime\(\);\n\s*noteCurrantsBadges\(\);/);
+    // #879: the first look runs as the game starts (beginGame), not at the first poll about 6 s in,
+    // where it moved three badges into an open Achievements window's list.
+    assert.match(game, /async function beginGame\(\) \{[\s\S]*?state\.started = true;\n(?:\s*\/\/.*\n)*\s*noteCurrantsBadges\(\);/);
   });
 
   it('the row reads Currants', () => {

@@ -20070,7 +20070,7 @@ function installPlayedClock() {
 /**
  * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
  * come when a gain leaves that many currants held; their rows show the currants held. Polled
- * with the time played: the first look after a load only shows the balance.
+ * with the time played: the first look after a load (at the start, beginGame) only shows the balance.
  */
 function noteCurrantsBadges() {
   if (!state.started) return;
@@ -40897,6 +40897,9 @@ async function main() {
     document.getElementById('overlay').classList.add('hidden');
     stopStartStreet();
     state.started = true;
+    // #879: the currant badges' first look (their rows show the currants held) at the start, not at the
+    // first poll about 5 s in, so an Achievements window opened early does not reorder its list under you.
+    noteCurrantsBadges();
     // LOOKHOLD: with "Customize look first" it all waits for the builder to close instead.
     if (openBuilderOnStart) startLookHold = true;
     // STARTCARD: what was raised while the card was up goes now, in order (screens, the
