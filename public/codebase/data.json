@@ -174,25 +174,25 @@
    "id": "server",
    "name": "groddle-afternoon-server",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-server",
-   "ref": "v0.71.0",
-   "commit": "8369ddfa",
+   "ref": "v0.71.1",
+   "commit": "0792377b",
    "licence": "MIT",
    "history": {
-    "commits": 544,
+    "commits": 545,
     "first": "2026-10-25",
-    "latest": "2026-12-09"
+    "latest": "2026-12-10"
    },
    "code": {
-    "files": 356,
-    "lines": 125796,
-    "bytes": 4576452
+    "files": 357,
+    "lines": 125858,
+    "bytes": 4579039
    },
    "languages": [
     {
      "id": "go",
      "label": "Go",
-     "files": 353,
-     "lines": 125726
+     "files": 354,
+     "lines": 125788
     },
     {
      "id": "shell",
@@ -206,15 +206,15 @@
      "id": "tests",
      "label": "Tests",
      "path": "*_test.go",
-     "files": 201,
-     "lines": 56081
+     "files": 202,
+     "lines": 56120
     },
     {
      "id": "modules",
      "label": "Shared-world modules",
      "path": "*.go that register a module",
      "files": 77,
-     "lines": 49322
+     "lines": 49345
     },
     {
      "id": "core",
@@ -273,10 +273,10 @@
      "bytes": 5283
     }
    ],
-   "totalFiles": 398,
+   "totalFiles": 399,
    "tests": {
-    "files": 201,
-    "cases": 1266,
+    "files": 202,
+    "cases": 1268,
     "runner": "go test"
    }
   },
