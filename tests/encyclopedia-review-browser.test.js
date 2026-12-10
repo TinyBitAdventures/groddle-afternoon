@@ -8,6 +8,9 @@
  * - B1: on a phone the hero picture hung out of its 136 px frame (the image kept its 181 px height):
  *   it now fits inside the frame on item, recipe, person, store and card pages.
  *
+ * - B4: titles and tile names broke mid-word ("Overwhelmi / ng", "Gasmogrificati / on": overflow-wrap
+ *   anywhere). They break between words or hyphenate, and a phone's title is a size smaller.
+ *
  * Run: node --test tests/encyclopedia-review-browser.test.js (holds the browser lock under 55 s).
  */
 import assert from 'node:assert/strict';
@@ -71,6 +74,34 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
           return { f: [f.left, f.top, f.right, f.bottom], i: [i.left, i.top, i.right, i.bottom] };
         });
         assert.ok(box.i[0] >= box.f[0] - 0.5 && box.i[1] >= box.f[1] - 0.5 && box.i[2] <= box.f[2] + 0.5 && box.i[3] <= box.f[3] + 0.5, `${path}: picture ${box.i.map(Math.round)} outside frame ${box.f.map(Math.round)}`);
+      } finally { await close(); }
+    }
+  });
+  /** Names in the page that a line break splits inside a word, as "Overwhel|ming" (a hyphenated break counts too). */
+  const splitWords = () => {
+    const out = [];
+    for (const el of document.querySelectorAll('.cat-hero h1, .ency-tile-name, .cat-name')) {
+      const t = [...el.childNodes].find((n) => n.nodeType === 3);
+      if (!t) continue;
+      const r = document.createRange();
+      let top = null;
+      for (let i = 0; i < t.length; i += 1) {
+        r.setStart(t, i); r.setEnd(t, i + 1);
+        const rect = r.getClientRects()[0];
+        if (!rect) continue;
+        if (top !== null && rect.top > top + 2 && /\w/.test(t.data[i - 1] || '') && /\w/.test(t.data[i])) out.push(`${t.data.slice(0, i)}|${t.data.slice(i)}`);
+        top = rect.top;
+      }
+    }
+    return out;
+  };
+
+  it('B4: titles and tile names never break inside a word', async () => {
+    for (const [path, width] of [['/encyclopedia/buffs/ancestral_nostalgia/', 390], ['/encyclopedia/giants/alph/', 1440], ['/encyclopedia/giants/alph/', 390]]) {
+      const { page, close } = await h.page(path, { width, height: 900 });
+      try {
+        assert.deepEqual(await page.evaluate(splitWords), [], `${path} at ${width} px`);
+        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.cat-hero h1')).overflowWrap), 'anywhere');
       } finally { await close(); }
     }
   });
