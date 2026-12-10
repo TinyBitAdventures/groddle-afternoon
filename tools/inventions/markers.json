@@ -754,6 +754,7 @@
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "invented: the attic stays owner-only like furniture (inventions": "attic-owner-only",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
+    "ours: * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its": "home-buyback",
     "ours: * #1151 (ours, inventions house-roof-walk): where a stack let": "house-roof-walk",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
@@ -1331,6 +1332,9 @@
   },
   "public/js/hidden-floors.js": {
     "not-source: * Inferred, not in source: every teleporter's box and landing point": "ours-hidden-floors"
+  },
+  "public/js/home-buyback.js": {
+    "ours: * #1123 part 2 (ours): a home sold by mistake, bought straight back,": "home-buyback"
   },
   "public/js/home-cultivation.js": {
     "guess: * Speck's apartment_2 bed. Guessed: the spots' places on the art's": "apartment-balcony",

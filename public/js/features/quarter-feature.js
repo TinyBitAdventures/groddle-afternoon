@@ -119,6 +119,7 @@ import {
 } from '../quarter.js?v=e95b5cdd';
 import { isTreehouseBlock } from '../treehouse.js?v=3799f2b3';
 import { homeSaleDialog } from '../home-sale.js?v=23cc7b9f';
+import { buybackLine } from '../home-buyback.js';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -734,12 +735,17 @@ function ensureOnline(engine) {
       // The site's ledger moved these currants under this op: the purse follows, once (ledgerReceipt).
       const currants = applyReceipt(engine, msg, released ? 1 : -1);
       const kind = homeKind(street);
+      // #1123 part 2: what a rebuy within a game day puts back, read before the lot leaves (its sign, the plaque).
+      const keep = released ? { street: blockOf(street)?.tsid || street, lot, settings: homeSettings(engine, kind, lot) } : null;
       // A new lot shows your house style as it is; its own house is yours only once you pick it (the site stores 0).
       held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants, homeHouse: kind === 'lot' ? false : null };
       syncLotHouse(engine);
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
-      if (released) apartmentGone(engine, name, street);
+      if (released && kind === 'lot') homesFeature.homeBuybackKeep?.(engine, { kind, ...keep });
+      if (released) apartmentGone(engine, name, street, keep);
       if (!released) settleHomestead(engine, street);
+      // #1123 part 2: the same home bought back within a game day: its room, and its settings at the site.
+      if (!released) boughtBack(engine, kind, held[kind]);
       refresh(engine, { force: true });
     } else {
       tell(engine, msg?.text || refusal(msg?.why, street));
@@ -921,11 +927,13 @@ function claim(engine, lot) {
       soloLook = normalizeLotLook(null);
       soloHomeHouse = false;
     } else soloAptLook = normalizeLotLook(null);
+    tell(engine, quarterTextFor(street).claimed(lotName(lot, street), price));
+    // #1123 part 2: the same home bought back within a game day comes back as it was, its sign or plaque too.
+    boughtBack(engine, kind, slice[kind]);
     lots = soloLots(engine);
     syncLotHouse(engine);
     engine.save?.();
     draw(engine);
-    tell(engine, quarterTextFor(street).claimed(lotName(lot, street), price));
     settleHomestead(engine, street);
     return true;
   }
@@ -956,6 +964,9 @@ function release(engine) {
       engine.pc.currants = purse(engine) + back;
       engine.updateHud?.();
     }
+    // #1123 part 2: what a rebuy within a game day puts back, read before the sale clears it.
+    const keep = { street: slice[kind].street, lot, settings: homeSettings(engine, kind, lot) };
+    if (kind === 'lot') homesFeature.homeBuybackKeep?.(engine, { kind, ...keep });
     slice = { ...slice, [kind]: noHolding() };
     if (kind === 'lot') {
       soloLook = normalizeLotLook(null);
@@ -964,7 +975,7 @@ function release(engine) {
     lots = soloLots(engine);
     // Sold: your house style is your last Glitch style again (homes.js `house`; Austin 2026-12-04).
     syncLotHouse(engine);
-    apartmentGone(engine, lotName(lot, street), street);
+    apartmentGone(engine, lotName(lot, street), street, keep);
     engine.save?.();
     draw(engine);
     return tell(engine, QUARTER_TEXT.released(lotName(lot, street), back));
@@ -984,15 +995,62 @@ function release(engine) {
  * a give-up on an apartment floor counts, never what the site says about the lot you hold) sends
  * its furniture back to your furniture storage and what it held to a Moving Box in your house
  * (homes-feature apartmentGiveBack), and says so. `street` the floor it was on (nothing for a lot).
+ * #1123 part 2: `keep` ({ street, lot, settings }) sets how it was aside for a rebuy within a game day.
  */
-function apartmentGone(engine, label, street) {
+function apartmentGone(engine, label, street, keep = null) {
   if (street && !isApartmentStreet(street)) return;
-  const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label });
+  const res = homesFeature.homeApartmentGiveBack?.(engine, { where: label, ...(keep ? { keep } : {}) });
   // Refused (the check before the sale passed, so only online when the save changed meanwhile): it all
   // stays in the apartment's save, counted by the ledger as before.
   if (res?.ok === false) return tell(engine, APARTMENT_ROOM_TEXT.packKept);
   if (!res || !(res.pieces || res.items)) return;
   tell(engine, APARTMENT_ROOM_TEXT.givenBack(res));
+}
+
+/**
+ * #1123 part 2: the settings of your home of `kind` (lot `lot`) a rebuy within a game day puts back: an
+ * apartment's door plaque ({ showName }), a Quarter lot's sign and whether its house is your house style
+ * ({ showName, name, homeHouse }). Solo the feature's own; online the site's, as this page last read it.
+ */
+function homeSettings(engine, kind, lot) {
+  const row = multiplayer(engine) ? lots.get(lot) : null;
+  if (kind === 'apartment') return { showName: (multiplayer(engine) ? normalizeLotLook(row) : soloAptLook).showName };
+  const look = multiplayer(engine) ? normalizeLotLook(row) : soloLook;
+  return { showName: look.showName, name: look.name, homeHouse: multiplayer(engine) ? held.lot.homeHouse === true : soloHomeHouse };
+}
+
+/**
+ * #1123 part 2 (js/home-buyback.js): a home of `kind` just bought (`h` { street, lot }). The same one within a
+ * game day of its sale: homes-feature sets its room out again from the Furniture tab, and its settings come
+ * back here (solo at once; online through the site's look route, as setLotLook sends them). Says so.
+ */
+function boughtBack(engine, kind, h) {
+  const back = homesFeature.homeBuybackRestore?.(engine, { kind, street: h?.street, lot: h?.lot });
+  if (!back) return null;
+  const s = back.settings || {};
+  if (!multiplayer(engine)) {
+    if (kind === 'apartment') soloAptLook = normalizeLotLook({ showName: s.showName !== false });
+    else {
+      soloLook = normalizeLotLook({ showName: s.showName !== false, name: s.name || '' });
+      soloHomeHouse = s.homeHouse === true;
+    }
+  } else {
+    // Only what differs from a new home's (name shown, no name, your own house style); the site checks each.
+    const body = kind === 'apartment' ? { kind: 'apartment' } : {};
+    if (s.showName === false && (kind !== 'apartment' || aptSignOk)) body.showName = false;
+    if (kind === 'lot' && s.name) body.name = s.name;
+    if (kind === 'lot' && s.homeHouse === true) body.homeHouse = true;
+    if (Object.keys(body).some((k) => k !== 'kind') && online?.account?.quarterLook) {
+      online.account.quarterLook(body).then((saved) => {
+        if (kind === 'lot') held.lot = { ...held.lot, homeHouse: saved?.homeHouse === true };
+        syncLotHouse(engine);
+        online?.client?.emote?.(QUARTER_LOT_WORD);
+        refresh(engine, { force: true });
+      }).catch((err) => tell(engine, err?.message || QUARTER_TEXT.off));
+    }
+  }
+  tell(engine, buybackLine(kind, back));
+  return back;
 }
 
 /**

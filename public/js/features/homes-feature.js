@@ -373,6 +373,8 @@ import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=9740cd08';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=8c939d32';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=3799f2b3';
+// #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js';
 
 export const HOMES_FEATURE_ID = 'homes';
 /** #1060: the treehouse yard's Back Gate (treehouseGateSprite). */
@@ -748,6 +750,11 @@ let aptDecor = null;
  */
 let treeDecor = null;
 let treeAt = null;
+/**
+ * #1123 part 2 (js/home-buyback.js): what the last sale of each kind of home set aside, for a rebuy within a
+ * game day ({ apartment?, treehouse?, lot? }: the home, when, the room's arrangement and looks, its settings).
+ */
+let buyback = {};
 /** Last treehouse spot entered (used by prepareHomePlace to return after a refused join). */
 let lastTreeAt = null;
 let treeLive = false;
@@ -11180,9 +11187,11 @@ function apartmentScene(engine) {
  * a copy, and a census of what leaves is compared with what would arrive; on any difference nothing
  * moves and it answers { ok: false, refused, short, msg }. `dryRun`: only that check (quarter-feature
  * asks before a sale). `copy`: the stack copy (wholeStacks; tests pass a lossy one).
+ * #1123 part 2: `keep` ({ street, lot, settings }: a sale) sets the arrangement aside first, for a rebuy
+ * within a game day (keepBuyback).
  * Returns { ok, pieces, items, plantings } moved (zeros when nothing was there).
  */
-export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = wholeStacks } = {}) {
+export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = wholeStacks, keep = null } = {}) {
   const out = { pieces: 0, items: 0, plantings: 0 };
   // What grew on the balcony comes back as garden.js plotGivenBack says (nothing changes yet).
   const grownStacks = [];
@@ -11220,6 +11229,8 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
     return { ...out, ok: false, refused: true, short, msg: APARTMENT_ROOM_TEXT.packRefused };
   }
   if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
+  // #1123 part 2: how it was set out, before anything moves (a rebuy within a game day puts it back).
+  if (keep) keepBuyback(engine, 'apartment', keep, aptDecor ? apartmentDecor() : null);
   // It all fits: now for real, the same steps on the place itself.
   if (aptCult) {
     for (const item of aptCult.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, aptCult), { dropRow: true });
@@ -11855,9 +11866,10 @@ function treehouseFurnish(engine, { place = false } = {}) {
  * Your treehouse is no longer yours (the QA clear): as apartmentGiveBack, its pieces back into furniture
  * storage (trophies with their case), what its cabinets held and the stacks on its deck (RH_HOME_TREE) into
  * a Moving Box that waits in your house; tried first on a copy and refused, nothing moved, on any
- * difference (#873). Returns { ok, pieces, items } or { ok: false, refused, short, msg }.
+ * difference (#873). `keep` ({ street, lot, settings }: a sale, #1123 part 2) sets the room aside first, for a
+ * rebuy within a game day (keepBuyback). Returns { ok, pieces, items } or { ok: false, refused, short, msg }.
  */
-export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks } = {}) {
+export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, keep = null } = {}) {
   const out = { pieces: 0, items: 0 };
   // Lane treeyard: what grows in its yard's garden comes back as the balcony's does (garden.js plotGivenBack).
   const grownStacks = [];
@@ -11890,6 +11902,8 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks }
     return { ...out, ok: false, refused: true, short, msg: TREEHOUSE_TEXT.clearRefused };
   }
   if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
+  // #1123 part 2: how it was set out and its walls, floor and ceiling, before anything moves.
+  if (keep) keepBuyback(engine, 'treehouse', keep, treeDecor ? treehouseDecor() : null);
   if (treeDecor) out.pieces = liftApartmentDecor(treehouseDecor(), copy).pieces;
   if (treeCult) {
     treeCult = null;
@@ -11913,6 +11927,50 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks }
   engine.setData?.('homeTreehouseGiveBack', `${out.pieces}:${out.items}`);
   engine.save?.();
   return { ...out, ok: true };
+}
+
+/**
+ * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its snapshot set aside, replacing any of
+ * that kind (`home` { street, lot, settings }; `room` its decor, none for a Quarter lot). Kept in the save.
+ */
+function keepBuyback(engine, kind, home, room = null) {
+  const snap = homeBuybackSnapshot({ kind, street: home?.street, lot: home?.lot, at: Date.now(), room, settings: home?.settings });
+  if (!snap) return null;
+  buyback = { ...buyback, [kind]: snap };
+  engine?.setData?.('homeBuyback', Object.keys(buyback).join(','));
+  return snap;
+}
+
+/**
+ * #1123 part 2: a home of `kind` bought ({ street, lot }). The same one, within a game day of its sale: its
+ * room set out again from the Furniture tab (restoreBuybackRoom: what is no longer there is skipped), its
+ * walls, floor and ceiling and its House Radio choice as they were; answers { settings, placed, skipped }
+ * for the feature that sold it to put its settings back. Anything else (another home, a day gone, no
+ * snapshot) answers null. Either way the snapshot of that kind is used up.
+ */
+function restoreBuyback(engine, kind, home) {
+  const snap = buyback[kind];
+  if (!snap) return null;
+  const { [kind]: _, ...rest } = buyback;
+  buyback = rest;
+  engine?.setData?.('homeBuyback', Object.keys(buyback).join(','));
+  if (!buybackDue(snap, home, Date.now())) return null;
+  let res = { placed: [], skipped: [] };
+  const kept = snap.room;
+  if (kept && (kind === 'apartment' || kind === 'treehouse')) {
+    const room = kind === 'apartment' ? apartmentDecor() : treehouseDecor();
+    // Its looks, each checked as a swatch for that room (setHomeTexture refuses one it doesn't have).
+    for (const k of ['floor', 'ceiling']) if (kept[k]) setHomeTexture(room, k, kept[k]);
+    if (kept.wall) setHomeTexture(room, 'wall', kept.wall);
+    (kept.walls || []).forEach((key, segment) => {
+      if (key && room.walls?.[segment] !== key) setHomeTexture(room, 'wall', key, { segment });
+    });
+    if (kept.houseRadio) room.houseRadio = normalizeHouseRadio(kept.houseRadio);
+    res = restoreBuybackRoom(room, kept);
+  }
+  engine?.setData?.('homeBuybackLast', `${kind}:${res.placed.length}:${res.skipped.length}`);
+  engine?.save?.();
+  return { settings: { ...(snap.settings || {}) }, placed: res.placed, skipped: res.skipped };
 }
 
 /** The style a Door draws in: the one the picker previews on it, else its own (G1137). */
@@ -12832,6 +12890,11 @@ export const homesFeature = {
       // Lane treeyard: and its garden yard (TREE_YARD_BED), so a visitor let in sees its garden (the site sends `treehouse` whole).
       ...(treeDecor || treeCult ? { treehouse: { ...(treeDecor ? (({ storage, styles, houseRadio, yard, ...rest }) => rest)(treeDecor) : {}), ...(treeDecor && houseRadioState().owned ? { houseRadio: treeRadioState() } : {}), ...(treeCult ? { yard: treeCult } : {}) } } : {}),
       ...(treeAt ? { treehouseAt: treeAt } : {}),
+      // #1123 part 2: the last sale of each kind, for a rebuy within a game day (a stale one is not saved).
+      ...((() => {
+        const live = normalizeBuyback(buyback, Date.now());
+        return Object.keys(live).length ? { buyback: live } : {};
+      })()),
       streetGround: savedStreetGround,
       houseVisits,
       streetStyle,
@@ -12887,6 +12950,8 @@ export const homesFeature = {
     treeAt = normalizeTreehouseAt(slice?.treehouseAt);
     lastTreeAt = treeAt;
     treeLive = false;
+    // #1123 part 2: a sale's snapshot, while its game day lasts.
+    buyback = normalizeBuyback(slice?.buyback, Date.now());
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
       .map((row) => normalizeHomeDecorState({ ...row, wallSegments: TOWER_GEO.wallSegments, layout: 'tower', starterKit: true }));
@@ -13025,6 +13090,24 @@ export const homesFeature = {
   /** features/quarter-feature.js: your apartment is no longer yours; its furniture comes home ({ pieces, items }). */
   homeApartmentGiveBack(engine, opts = {}) {
     return apartmentGiveBack(engine, opts);
+  },
+
+  /**
+   * #1123 part 2: features/quarter-feature.js, a Quarter lot sold ({ kind: 'lot', street, lot, settings }): its
+   * settings set aside for a rebuy within a game day. An apartment's and a treehouse's are set aside by their
+   * give-back (`keep`), with the room.
+   */
+  homeBuybackKeep(engine, { kind, street, lot, settings } = {}) {
+    if (kind !== 'lot') return null;
+    return keepBuyback(engine, kind, { street, lot, settings });
+  },
+
+  /**
+   * #1123 part 2: features/quarter-feature.js and treehouse-feature.js, a home bought ({ kind, street, lot }):
+   * the same one within a game day of its sale comes back as it was ({ settings, placed, skipped }), else null.
+   */
+  homeBuybackRestore(engine, { kind, street, lot } = {}) {
+    return restoreBuyback(engine, kind, { street, lot });
   },
 
   /** features/quarter-feature.js: through your apartment door ({ street, lot, label, hall }); resolves true once in. */
@@ -13568,7 +13651,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
 
   /**

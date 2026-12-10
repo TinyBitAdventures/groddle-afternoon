@@ -13353,6 +13353,45 @@
    "rows": []
   },
   {
+   "id": "home-buyback",
+   "title": "A home sold and bought back within one game day comes back as it was: its furniture where it stood, its walls, floor and ceiling, and its settings",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-buyback.js",
+     "symbol": "homeBuybackSnapshot"
+    },
+    {
+     "file": "public/js/home-buyback.js",
+     "symbol": "restoreBuybackRoom"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "keepBuyback"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "restoreBuyback"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "boughtBack"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "boughtBack"
+    },
+    {
+     "file": "public/js/home-sale.js",
+     "symbol": "homeSaleLines"
+    }
+   ],
+   "why": "Glitch sold a home only through the website's admin routes (locations/inc_admin.js admin_sell, inc_pols.js pols_sellHouse) and had no way to undo a sale. Here Sell is a verb on the home's door, and a player sold their apartment by accident (#1123). So a sale keeps a snapshot in the save (one per kind of home): where each piece stood (place, facing, depth, what it stood on), the walls, floor and ceiling, and the home's settings (an apartment's name plaque; a treehouse's name and style; a Quarter lot's name sign and house). Buying the same home back within one game day (four real hours) sets out the pieces still in the Furniture tab and puts the settings back; a piece no longer there is skipped, never made. The balcony or yard and what the Moving Box holds are not undone; another home of that kind bought, or the day gone, drops the snapshot. The sale question says so.",
+   "ruling": "#1123 part 2 (Austin's promise for v0.102.0): buy the same home back within 1 game day and layout, wallpaper and settings come back (not balcony/yard builds; cabinets via the Moving Box)",
+   "rows": []
+  },
+  {
    "id": "attic-owner-only",
    "title": "Stacks in a house's attic are owner-only, like stacks set on furniture",
    "kind": "behaviour",

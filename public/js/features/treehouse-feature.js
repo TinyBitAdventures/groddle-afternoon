@@ -66,6 +66,7 @@ import {
 } from '../treehouse.js?v=3799f2b3';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=f1d88e2c';
 import { homeSaleDialog } from '../home-sale.js?v=23cc7b9f';
+import { buybackLine } from '../home-buyback.js';
 import { GAZETTE_TEXT } from '../gazette.js?v=063ab5da';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=e60016bd';
 
@@ -231,10 +232,12 @@ function ensureOnline(engine) {
         tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(msg.lot, b?.tsid), currants));
         // Austin 2026-12-07: the settled purchase uses up one Gazette, the oldest (a refusal keeps it).
         engine.query?.('gazetteUseForPurchase', engine);
+        // #1123 part 2: the same treehouse bought back within a game day comes back as it was.
+        boughtBack(engine);
       } else {
         const name = slice.held ? treehouseLotName(slice.held.lot, slice.held.street) : treehouseLotName(msg.lot, street);
         const back = applyReceipt(engine, msg, 1);
-        engine.query?.('treehouseGiveBack', engine);
+        engine.query?.('treehouseGiveBack', engine, buybackKeep());
         holdNow(engine, null);
         tell(engine, TREEHOUSE_TEXT.sold(name, back));
       }
@@ -581,6 +584,8 @@ function buy(engine, lot) {
     engine.query?.('treehouseFurnish', { place: false }, engine);
     tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(lot, b.tsid), price));
     engine.query?.('gazetteUseForPurchase', engine);
+    // #1123 part 2: the same treehouse bought back within a game day comes back as it was.
+    boughtBack(engine);
     drawLots(engine.street, engine);
     return true;
   }
@@ -615,7 +620,7 @@ function sell(engine) {
       engine.pc.currants = purse(engine) + back;
       engine.updateHud?.();
     }
-    engine.query?.('treehouseGiveBack', engine);
+    engine.query?.('treehouseGiveBack', engine, buybackKeep());
     holdNow(engine, null);
     tell(engine, TREEHOUSE_TEXT.sold(treehouseLotName(h.lot, h.street), back));
     if (engine.street) drawLots(engine.street, engine);
@@ -627,6 +632,44 @@ function sell(engine) {
   if (o.client.send?.('quarter_release', { kind: 'treehouse' }) === false) return tell(engine, QUARTER_TEXT_OFF);
   pending = 'release';
   return true;
+}
+
+/**
+ * #1123 part 2 (js/home-buyback.js): the treehouse being sold, for homes-feature treehouseGiveBack's `keep`: its
+ * lot and the settings a rebuy within a game day puts back (your name shown or hidden, its style), with the
+ * room homes-feature sets aside itself. {} with none held.
+ */
+function buybackKeep() {
+  const h = slice.held;
+  if (!h) return {};
+  return { keep: { street: h.street, lot: h.lot, settings: { showName: h.showName !== false, treeStyle: h.treeStyle || '' } } };
+}
+
+/**
+ * #1123 part 2: the treehouse just bought (slice.held). The same one within a game day of its sale: homes-feature
+ * sets its room out again from the Furniture tab, and its name and style come back here (solo the slice; online
+ * the site's look route, as setNameShown and setTreeStyle send them). Says so.
+ */
+function boughtBack(engine) {
+  const h = slice.held;
+  if (!h) return null;
+  const back = engine.query?.('homeBuybackRestore', engine, { kind: 'treehouse', street: h.street, lot: h.lot });
+  if (!back) return null;
+  const s = back.settings || {};
+  const style = isTreehousePick(s.treeStyle, ownStyle()) && s.treeStyle !== ownStyle() ? s.treeStyle : '';
+  const body = { kind: 'treehouse', ...(s.showName === false ? { showName: false } : {}), ...(style ? { treeStyle: style } : {}) };
+  const settle = () => {
+    if (!slice.held || slice.held.lot !== h.lot) return;
+    holdNow(engine, { ...slice.held, showName: s.showName !== false, treeStyle: style });
+    if (multiplayer(engine)) online?.client?.emote?.(QUARTER_LOT_WORD);
+    if (engine.street && treehouseBlockOf(engine.street.tsid)) drawLots(engine.street, engine);
+  };
+  if (!multiplayer(engine)) settle();
+  else if (Object.keys(body).length > 1 && online?.account?.quarterLook) {
+    online.account.quarterLook(body).then(settle).catch((err) => tell(engine, err?.message || QUARTER_TEXT_OFF));
+  }
+  tell(engine, buybackLine('treehouse', back));
+  return back;
 }
 
 /** Your name on your treehouse's door, shown or hidden (solo the slice; online the site, kind "treehouse"). */

@@ -33,9 +33,9 @@ describe('#1123 the words (js/home-sale.js)', () => {
   it('each kind of home names what goes with it', () => {
     assert.deepEqual(HOME_SALE_KINDS, ['apartment', 'treehouse', 'lot']);
     const apt = homeSaleLines('apartment').join(' ');
-    for (const word of ['Furniture tab', 'arranged', 'Moving Box', 'balcony', 'seeds', 'imagination', 'walls, floor and ceiling']) assert.ok(apt.includes(word), word);
+    for (const word of ['Furniture tab', 'back within one game day', 'Moving Box', 'balcony', 'seeds', 'imagination', 'walls, floor and ceiling']) assert.ok(apt.includes(word), word);
     const tree = homeSaleLines('treehouse').join(' ');
-    for (const word of ['Furniture tab', 'arranged', 'Moving Box', 'yard', 'walls, floor, style', 'porch']) assert.ok(tree.includes(word), word);
+    for (const word of ['Furniture tab', 'back within one game day', 'Moving Box', 'yard', 'walls, floor, style', 'porch']) assert.ok(tree.includes(word), word);
     const lot = homeSaleLines('lot').join(' ');
     for (const word of ['name sign', 'house']) assert.ok(lot.includes(word), word);
     for (const kind of HOME_SALE_KINDS) for (const line of homeSaleLines(kind)) assert.doesNotMatch(line, /—|\bwe\b|\bI\b/, `plain words, no em-dash: ${line}`);

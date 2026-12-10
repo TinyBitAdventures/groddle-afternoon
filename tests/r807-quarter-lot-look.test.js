@@ -139,7 +139,20 @@ describe('house1205: the lot\'s house follows the owner\'s house style (no Lot l
     assert.equal(signWords(again), 'The Burrow\nUr');
     quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_release', again);
     assert.equal(quarterFeature.save(), undefined);
+    // #1123 part 2 (js/home-buyback.js): bought back within a game day, the pick and the name come back.
     quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_claim', again);
+    assert.ok(lotTarget(again, 1205).sprite instanceof FakeSprite, 'bought straight back: the lot\'s house again');
+    assert.equal(signWords(again), 'The Burrow\nUr');
+    // After a game day (four real hours) a new claim starts with the owner's house and no name.
+    quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_release', again);
+    const realNow = Date.now;
+    const later = realNow() + 4 * 60 * 60 * 1000 + 1000;
+    Date.now = () => later;
+    try {
+      quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_claim', again);
+    } finally {
+      Date.now = realNow;
+    }
     assert.ok(isHouse(lotTarget(again, 1205).sprite), 'a new claim starts with the owner\'s house');
     assert.equal(signWords(again), 'Ur');
   });

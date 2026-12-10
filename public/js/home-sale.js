@@ -15,7 +15,14 @@
  *   its Sell button is red, on the far side from Keep it, does nothing for HOME_SALE_ARM_MS after the
  *   card opens (a double click on the menu row never reaches it), and Enter never presses it
  *   (js/ui/enter-primary.js): Keep it has the focus.
+ * - #1123 part 2: the question's last line says a rebuy of the same home within one game day puts its
+ *   arrangement and settings back (js/home-buyback.js), and what it does not (balcony or yard, Moving Box).
  */
+import { GAME_DAY_MS } from './game-day.js';
+
+/** #1123 part 2 (js/home-buyback.js HOME_BUYBACK_MS, one game day): a rebuy within four real hours puts the home back. */
+const HOME_BUYBACK_HOURS = GAME_DAY_MS / 3_600_000;
+
 /** 3,200 (as js/quarter.js currantsText; not imported, so this file stays free of the Quarter's data). */
 const currantsText = (n) => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
 
@@ -32,24 +39,27 @@ export const HOME_SALE_KINDS = Object.freeze(['apartment', 'treehouse', 'lot']);
 export function homeSaleLines(kind) {
   if (kind === 'apartment') {
     return [
-      'Your furniture goes back to your Furniture tab. How you arranged it is not kept.',
+      'Your furniture goes back to your Furniture tab.',
       'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house.',
       'Your balcony goes back to its one garden. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Your walls, floor and ceiling stay as you chose them, for your next apartment.',
+      `Buy this apartment back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with your name plaque as it was. The balcony and the Moving Box stay as they are.`,
     ];
   }
   if (kind === 'treehouse') {
     return [
-      'Your furniture goes back to your Furniture tab. How you arranged it is not kept.',
+      'Your furniture goes back to your Furniture tab.',
       'What your cabinets hold and what lies on the deck is packed into a Moving Box in your house.',
       'Its yard goes back to bare ground. Crops come back as seeds or a harvest in the Moving Box, and what you built there with imagination is not given back.',
       'Its walls, floor, style and the name on its porch go back to the start.',
+      `Buy this treehouse back within one game day (${HOME_BUYBACK_HOURS} hours) and the furniture still in your Furniture tab goes back where it was, with its walls, floor, style and name as they were. The yard and the Moving Box stay as they are.`,
     ];
   }
   return [
     'Its name sign comes down.',
     'If your house shows this lot\'s own house, it goes back to the house you had before.',
     'Your home street and your house are not touched.',
+    `Buy this lot back within one game day (${HOME_BUYBACK_HOURS} hours) and its name sign and house come back as they were.`,
   ];
 }
 
