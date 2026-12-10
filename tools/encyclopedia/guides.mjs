@@ -59,6 +59,8 @@ import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../p
 import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=95b29ae6';
 import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=9a658c3c';
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=2046340b';
+import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=edeac86a';
+import { MP_ROOK } from '../../public/js/rook-mp.js?v=57f58ecc';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -767,6 +769,92 @@ export const GUIDES = [
       { say: 'Roads to a region shows', ok: () => PROJECTS_TEXT.aheadCopy.includes('in the order you would build them') },
       { say: 'A street you have stood on stays open for you', ok: () => says('js/open-roads.js', 'a street you have stood on keeps its road open for you') },
       { say: 'In Glitch too a street with an unfinished project was closed to everyone', ok: () => says('js/open-roads.js', 'a street with a street-building project not done was locked for the whole world') },
+    ],
+  },
+  /*
+   * 13. Rook attacks (Encyclopedia review 2026-12-10, gap 4). Glitch: groups/rook_attack.js and locations/inc_rook.js, a
+   * Rook every hour per region at the admin default, for crowds of players. The remake: js/rook-attack.js (once a day,
+   * solo rules), js/rook-mp.js (online: the source rules, the server's rook.go), features/rook-attack-feature.js.
+   */
+  {
+    slug: 'rook-attacks',
+    question: 'What do I do in a Rook attack?',
+    short: 'Rook attacks',
+    answer: 'Stun the Rook with a Focusing Orb, then prime the street\'s shrine and strike it with offerings until it is driven off. Afterwards, revive the trees and animals it left rooked.',
+    icon: 'item:focusing_orb',
+    words: 'rook rook attack rooked attack the rook stun focusing orb shrine strike offering revive rook balm rookswort der rook iz coming',
+    queries: ['rook attack', 'rook', 'rooked', 'revive rooked'],
+    need: [
+      'A [[item:focusing_orb]], to stun it',
+      'Things to offer at the shrine: anything it takes, or an emblem of its Giant',
+      'Energy, and for later a [[item:potion_rook_balm]] if you have one',
+    ],
+    parts: [
+      { h: 'What happens', list: [
+        `First a warning: "${ROOK_TEXT.herald.txt}" Then the Rook arrives over the street.`,
+        `It comes only to streets with a shrine, never to homes, and never to [[places:gentle-island]] or the practice streets. It comes at most once a day (24 real hours).`,
+        `Every ${ROOK_SOURCE.wingBeatS / 60} minutes it beats its wings (every ${ROOK_SOURCE.angryWingBeatS / 60} once it is angry): everyone loses energy and mood, and each tree and animal on the street has a ${ROOK_SOURCE.rookChance * 100}% chance to be rooked.`,
+        'A rooked tree loses its fruit and some health. Rooked trees and animals give nothing until someone revives them.',
+        'While it is there, nobody on the street can teleport or give to the shrine.',
+      ] },
+      { h: 'Fighting it off', steps: [
+        'Choose Stun attack on your [[item:focusing_orb]] (or click the Rook). The orb gathers help as it rises, and fires at the Rook when you let it go.',
+        `When its stun reaches ${n0(ROOK_SOURCE.maxStun)}, the Rook is STUNNED for ${ROOK_SOURCE.stunRecoveryS / 60} minutes: "${ROOK_TEXT.stunnedHint}"`,
+        `Prime the shrine (${ROOK_SOURCE.primeMs / 1000} seconds, ${ROOK_SOURCE.primeEnergy} energy), then strike: offer it items. Each hits for a tenth of the items' base price, or ${ROOK_SOURCE.strikeEmblem} for each emblem of that shrine's Giant. The "How many?" picker starts at half your stack.`,
+        `Keep at it until "${ROOK_TEXT.defeated.txt}" Everyone who helped gets iMG for the damage they did, and those who watched get some too.`,
+        `Imbibe an [[item:essence_of_rookswort]] first for ${ROOK_SOURCE.armorS / 60} minutes of Rook Armor: you lose less energy and mood in the fight.`,
+      ] },
+      { h: 'Afterwards', list: [
+        `Revive a rooked tree or animal by choosing Revive: ${ROOK_SOURCE.reviveMs / 1000} seconds and ${ROOK_SOURCE.reviveEnergy} energy, and it takes ${words[ROOK_SOURCE.reviveHealers]} goes.`,
+        `A [[item:potion_rook_balm]] revives one at once, with ${words[ROOK_SOURCE.balmPoints]} uses in each. It is made in a [[item:cauldron]] with [[skills:potionmaking_2]].`,
+        'Things stay rooked on that street until someone revives them.',
+      ] },
+      { h: 'Solo and online', list: [
+        `Playing solo, the street's trees, animals and shrine join your orb, you need no skill, and strikes hit ${words[ROOK_SOLO.strikeCrowd]} times as hard (at least ${ROOK_SOLO.strikeFloor}). If you cannot drive it off, the Rook leaves after ${words[ROOK_SOLO.maxWingBeats]} wing beats.`,
+        'Playing online, other players join your orb. Starting one needs [[skills:martial_imagination_1]], and priming the shrine needs [[skills:piety_1]]. Without them, join someone else\'s orb, or strike a shrine someone else primed.',
+        'Online, each player can give one go of a revive, so it takes three players.',
+        'In Glitch a Rook could come every hour in each region, and the fight was made for crowds; Groddle sends it once a day.',
+      ] },
+    ],
+    covers: () => ['item:focusing_orb', 'item:potion_rook_balm', 'item:essence_of_rookswort', 'skills:martial_imagination_1'],
+    facts: [
+      { say: 'Stun the Rook with a Focusing Orb', ok: () => ROOK_TEXT.stunStarted(50).includes('with the Focusing Orb') },
+      { say: 'an emblem of its Giant', ok: () => strikeDamageFor({ emblem: true, solo: false }) === ROOK_SOURCE.strikeEmblem },
+      { say: `"${ROOK_TEXT.herald.txt}"`, ok: () => ROOK_TEXT.herald.txt === '¡Der Rook iz Coming!' && ROOK_SOLO.heraldMs > 0 },
+      { say: 'only to streets with a shrine, never to homes', ok: () => says('js/rook-attack.js', 'return Boolean(hasShrine) && !instance && !home;') },
+      { say: 'or the practice streets', ok: () => ROOK_HIDDEN_HUBS.includes('129') && says('js/rook-attack.js', '129 is Gentle Island, the new-player island') },
+      { say: 'at most once a day (24 real hours)', ok: () => ROOK_SOLO.dailyMs === 24 * 3600 * 1000 && says('js/rook-attack.js', "export const ROOK_SCHEDULE_RULE = 'daily';") },
+      { say: `Every ${ROOK_SOURCE.wingBeatS / 60} minutes`, ok: () => ROOK_SOURCE.wingBeatS === 600 },
+      { say: `(every ${ROOK_SOURCE.angryWingBeatS / 60} once it is angry)`, ok: () => ROOK_SOURCE.angryWingBeatS === 120 },
+      { say: 'everyone loses energy and mood', ok: () => ROOK_SOURCE.wingBeatEnergy > 0 && ROOK_SOURCE.wingBeatMood > 0 },
+      { say: `${ROOK_SOURCE.rookChance * 100}% chance to be rooked`, ok: () => ROOK_SOURCE.rookChance === 0.5 && ['wood_tree', 'npc_piggy'].every((c) => ROOKABLE_CLASSES.includes(c)) },
+      { say: 'A rooked tree loses its fruit and some health', ok: () => says('js/rook-attack.js', 'items/include/trants.js onRooked: fruit gone, health -2') },
+      { say: 'nobody on the street can teleport or give to the shrine', ok: () => ROOK_TEXT.donateBlocked === 'Interference from the Rook is blocking donations.' && TELEPORT_TEXT.rooked.includes('Rook attack') },
+      { say: 'Choose Stun attack', ok: () => says('js/features/rook-attack-feature.js', '3. Stun: Focusing Orb -> Stun attack (or click the Rook).') },
+      { say: `${n0(ROOK_SOURCE.maxStun)}, the Rook is STUNNED for ${ROOK_SOURCE.stunRecoveryS / 60} minutes`, ok: () => ROOK_SOURCE.maxStun === 1000 && ROOK_SOURCE.stunRecoveryS === 120 },
+      { say: `"${ROOK_TEXT.stunnedHint}"`, ok: () => ROOK_TEXT.stunnedHint === 'Prime the shrine and strike!' },
+      { say: `(${ROOK_SOURCE.primeMs / 1000} seconds, ${ROOK_SOURCE.primeEnergy} energy)`, ok: () => ROOK_SOURCE.primeMs === 10000 && ROOK_SOURCE.primeEnergy === 10 },
+      { say: "a tenth of the items' base price", ok: () => ROOK_SOURCE.strikeBaseCostRate === 0.1 && strikeDamageFor({ baseCost: 100, count: 2, solo: false }) === 20 },
+      { say: `or ${ROOK_SOURCE.strikeEmblem} for each emblem`, ok: () => strikeDamageFor({ emblem: true, count: 2, solo: false }) === 500 },
+      { say: 'The "How many?" picker starts at half your stack', ok: () => offerDefaultCount(10) === 5 },
+      { say: `"${ROOK_TEXT.defeated.txt}"`, ok: () => ROOK_TEXT.defeated.txt === 'THE ROOK IS DEFEATED!' },
+      { say: 'those who watched get some too', ok: () => ROOK_SOURCE.witnessXp > 0 && ROOK_TEXT.defeatWitness(50).includes('witnessing') },
+      { say: `${ROOK_SOURCE.armorS / 60} minutes of Rook Armor`, ok: () => says('js/features/rook-attack-feature.js', "label: 'Imbibe',") && ROOK_SOURCE.armorS === 300 && ROOK_TEXT.armorOn.includes('You will lose less energy and mood') },
+      { say: `${ROOK_SOURCE.reviveMs / 1000} seconds and ${ROOK_SOURCE.reviveEnergy} energy, and it takes ${words[ROOK_SOURCE.reviveHealers]} goes`, ok: () => ROOK_SOURCE.reviveMs === 10000 && ROOK_SOURCE.reviveEnergy === 25 && ROOK_SOURCE.reviveHealers === 3 },
+      { say: `with ${words[ROOK_SOURCE.balmPoints]} uses in each`, ok: () => ROOK_SOURCE.balmPoints === 5 && ROOK_TEXT.balmTooltip === 'Instantly revive a rooked plant or animal' },
+      { say: 'made in a [[item:cauldron]] with [[skills:potionmaking_2]]', ok: () => {
+        const r = json('assets/content/recipes.json');
+        const x = (Array.isArray(r) ? r : Object.values(r.recipes || r)).find((y) => y?.outputs?.some((o) => o.classTsid === 'potion_rook_balm'));
+        return x?.tool === 'cauldron' && x.skill === 'potionmaking_2';
+      } },
+      { say: 'Things stay rooked on that street until someone revives them', ok: () => says('js/features/rook-attack-feature.js', '7. Aftermath: rooked critters and trees keep their state per street') },
+      { say: "the street's trees, animals and shrine join your orb, you need no skill", ok: () => ROOK_SOLO.shrineJoins === true && says('js/features/rook-attack-feature.js', 'critters and trees, nearest first, then the shrine)') },
+      { say: `strikes hit ${words[ROOK_SOLO.strikeCrowd]} times as hard (at least ${ROOK_SOLO.strikeFloor})`, ok: () => strikeDamageFor({ baseCost: 100, count: 2, solo: true }) === 200 && strikeDamageFor({ baseCost: 10, count: 1, solo: true }) === 100 },
+      { say: `the Rook leaves after ${words[ROOK_SOLO.maxWingBeats]} wing beats`, ok: () => ROOK_SOLO.maxWingBeats === 3 && ROOK_TEXT.departed.txt === 'THE ROOK FLIES OFF' },
+      { say: 'Starting one needs [[skills:martial_imagination_1]], and priming the shrine needs [[skills:piety_1]]', ok: () => MP_ROOK.stunSkill === 'martial_imagination_1' && MP_ROOK.primeSkill === 'piety_1' },
+      { say: "join someone else's orb, or strike a shrine someone else primed", ok: () => ROOK_TEXT.stunnedHintNoMartial.includes("Join someone's orb, or strike a shrine someone else primed") },
+      { say: 'each player can give one go of a revive, so it takes three players', ok: () => ROOK_TEXT.reviveDone('tree').includes('Now others need to help!') && ROOK_SOURCE.reviveHealers === 3 },
+      { say: 'Groddle sends it once a day', ok: () => ROOK_SOLO.dailyMs === 24 * 3600 * 1000 && ROOK_SOURCE.scheduleMinMin === 60 },
     ],
   },
   /*
