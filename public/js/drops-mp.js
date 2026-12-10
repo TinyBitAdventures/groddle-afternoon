@@ -64,7 +64,7 @@ import { cleanCopyTag } from './tools.js?v=8e4a8635';
 import { pileMaxOf } from './world-items.js?v=53c0d42b';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=5a17c768';
+import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=8419f4f3';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
 export const DROP_OP = /^drop-[0-9a-f]{16}$/;

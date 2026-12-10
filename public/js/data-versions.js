@@ -797,6 +797,8 @@
       "assets/loading-strips/GTRPP1100BLOCK1.webp": "fd559ec7",
       "assets/loading-strips/GTRTS1100BLOCK1.far.webp": "2caa77f6",
       "assets/loading-strips/GTRTS1100BLOCK1.webp": "b77a3a2a",
+      "assets/made-art/compare/houselights-day.webp": "d8b74961",
+      "assets/made-art/compare/houselights-night.webp": "e037fd29",
       "assets/made-art/compare/treename-plank-ours.webp": "c4e66fc9",
       "assets/made-art/painting-before.webp": "d32d9110",
       "assets/page-art/sprites/icons/admin_widget@5x.webp": "09db534a",
@@ -2999,7 +3001,7 @@
       "encyclopedia/facts/sounds.json": "ff0da8c6",
       "encyclopedia/facts/streets.json": "93d4d8c9",
       "encyclopedia/items/data.json": "6406a6fd",
-      "encyclopedia/items/facts.json": "898dba80",
+      "encyclopedia/items/facts.json": "9fdad6f4",
       "encyclopedia/items/planner.json": "51a7c73a",
       "encyclopedia/map/streets.json": "0a749f38",
       "encyclopedia/search.json": "0ffee82b",
@@ -3094,7 +3096,7 @@
       "play/whats-new.json": "5156f914",
       "restoration/animations/data.json": "dbd19afb",
       "restoration/gaps.json": "8623391d",
-      "restoration/made.json": "89041685",
+      "restoration/made.json": "4cef5e85",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
