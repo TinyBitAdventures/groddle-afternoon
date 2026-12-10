@@ -168,17 +168,19 @@ export function lineYAt(lines, x) {
 }
 
 /**
- * Where a Glitch at world x `fromX` (feet at `fromY`) sits or lies on a placed piece:
+ * Where a Glitch at world x `fromX` (feet at `fromY`, facing `facing`: 1 right, -1 left) sits or
+ * lies on a placed piece:
  *   { pose, x, y, facing (1 right, -1 left), side, standX, standY, jumpY, lineLeft, lineRight }
  * x, y: the pose's contact point (the sprite's anchor), y on the seat line. A sitter faces the
- * way a chair faces (its back behind them); on a sofa, a bench or a stool the way they came in.
+ * way a chair or armchair faces (its back behind them); on a sofa, loveseat, bench or stool they
+ * keep their current facing (falling back to the side they came from when omitted, #1147).
  * On a sofa or loveseat a lier follows the piece's flip (#1145: unflipped head on the left facing
  * right, flipped head on the right facing left); on a bed, on its pillow (pillowFor). They
  * face away from the head (`side` is the head end: -1 left, 1 right). standX/standY: where they stand again on getting up (by the piece, on the
  * floor they came from); jumpY: the feet just over the seat line, for a jump straight out.
  * null when the piece has no line, the verb is not its, or a lier would not fit.
  */
-export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0 } = {}) {
+export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0, facing: wantFacing } = {}) {
   const pose = poseFor(row?.classTsid, verbId);
   if (!pose) return null;
   const lines = seatRun(seatLines(row, x0));
@@ -217,7 +219,11 @@ export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0 } = {}) {
   if (ONE_SEAT.has(kind)) x = mid;
   else x = Math.max(left + END_INSET, Math.min(right - END_INSET, fromX));
   const chairLike = kind === 'chair' || kind === 'armchair';
-  const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (fromX <= x ? 1 : -1);
+  // #1147: chairs and armchairs follow their flip; stools, benches, sofas and loveseats keep the Glitch's facing.
+  const keepFacing = wantFacing === 'left' ? -1
+    : wantFacing === 'right' ? 1
+    : (typeof wantFacing === 'number' && Number.isFinite(wantFacing) && wantFacing !== 0 ? (wantFacing < 0 ? -1 : 1) : 0);
+  const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (keepFacing || (fromX <= x ? 1 : -1));
   const y = lineYAt(lines, x);
   return { ...base, x: Math.round(x), y: Math.round(y), facing, side: facing, standX: Math.round(x), jumpY: Math.round(y) - 1 };
 }

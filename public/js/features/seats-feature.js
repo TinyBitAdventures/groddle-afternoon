@@ -30,7 +30,7 @@ import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=3ed7e341';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=cc049acb';
+import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=7d997908';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
 import { homesFeature } from './homes-feature.js?v=cf0ed64f';
 
@@ -157,12 +157,20 @@ function seatOf(target) {
   return drawn.get(String(target?.state?.key || '')) || null;
 }
 
+/** The player's current facing as seatFor takes it (-1 left, 1 right, undefined when unset). */
+function playerFacing(player) {
+  if (player?.facing === 'left' || player?.facing === -1) return -1;
+  if (player?.facing === 'right' || player?.facing === 1) return 1;
+  return undefined;
+}
+
 function verbsFor(target, engine) {
   const e = seatOf(target);
   if (!e) return [];
   const mine = engine.playerSeat?.();
+  const facing = playerFacing(engine.player);
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
-    const at = seatFor(e.row, v.id, { x0: e.x0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0 });
+    const at = seatFor(e.row, v.id, { x0: e.x0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0, facing });
     const here = mine && mine.id === e.key && mine.pose === at?.pose;
     return {
       id: v.id,
@@ -192,7 +200,7 @@ function runVerb(target, verbId, engine) {
   // Changing pose on the same piece starts from where you got on.
   const from = mine && mine.id === e.key ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
   if (mine) engine.standPlayer?.('stand');
-  const at = seatFor(e.row, verbId, { x0: e.x0, fromX: from.x, fromY: from.y });
+  const at = seatFor(e.row, verbId, { x0: e.x0, fromX: from.x, fromY: from.y, facing: playerFacing(p) });
   if (!at) {
     engine.toast?.(SIT_LIE_TEXT.tooShort, 2400);
     return true;
