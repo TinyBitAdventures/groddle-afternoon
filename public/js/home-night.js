@@ -36,7 +36,7 @@
  */
 
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=1d43bfd4';
-import { textureFromUrl } from './textures.js?v=a795644d';
+import { isLoaded, textureFromUrl } from './textures.js?v=6850f108';
 
 export const HOME_NIGHT_STORAGE_KEY = 'groddle.homeNight';
 /** Off until a release turns it on. */
@@ -159,10 +159,11 @@ export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = nu
     edge = Number.isFinite(outsideX) ? outsideX : houseX;
     if (!Number.isFinite(edge)) return null;
   }
+  const shapes = (inside?.shapes || []).filter(Boolean);
+  const polys = (inside?.polys || []).filter((p) => Array.isArray(p) && p.length >= 6);
+  const mask = { ...(shapes.length ? { shapes } : {}), ...(polys.length ? { polys } : {}) };
   if (inside?.area) {
-    const shapes = (inside.shapes || []).filter(Boolean);
-    const polys = (inside.polys || []).filter((p) => Array.isArray(p) && p.length >= 6);
-    return { area: homeNightArea(inside.area), edge, ...(shapes.length ? { shapes } : {}), ...(polys.length ? { polys } : {}) };
+    return { area: homeNightArea(inside.area), edge, ...mask };
   }
   const x0 = Number.isFinite(houseX) ? houseX : 0;
   const y0 = Number.isFinite(houseY) ? houseY : 0;
@@ -176,6 +177,7 @@ export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = nu
       b: Number.isFinite(room?.insideBottom) ? y0 + room.insideBottom : Infinity,
     }),
     edge,
+    ...mask,
   };
 }
 
@@ -435,35 +437,38 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     return [(p.x - grid.x.origin) / grid.x.step, (p.y - grid.y.origin) / grid.y.step];
   };
 
+  /** Fill world-px polygons (scope.polys: the treehouse's room inside its log ring) on `ctx` in map texels. */
+  function drawPolys(ctx, polys, grid) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#fff';
+    let drawn = 0;
+    for (const pts of polys) {
+      ctx.beginPath();
+      for (let i = 0; i + 1 < pts.length; i += 2) {
+        const x = (pts[i] - grid.x.origin) / grid.x.step;
+        const y = (pts[i + 1] - grid.y.origin) / grid.y.step;
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      drawn++;
+    }
+    return drawn;
+  }
+
   /**
-   * The outline of a room on `ctx` in the map's texels: an outline in world px (`worldPoly`, from scope.polys)
-   * filled, and every sprite under a shape (scope.shapes) as its picture's alpha. Returns how many outlines and
-   * pictures were drawn (a picture that loads later paints again).
+   * The room art's own alpha on `ctx` in the map's texels: every loaded sprite under a shape (scope.shapes)
+   * drawn into the mask. Returns how many pictures were drawn (a picture that loads later paints again).
    */
   function drawShapes(ctx, shapes, grid) {
     let drawn = 0;
     const walk = (o) => {
       if (!o || o.destroyed || o.visible === false) return;
-      // An outline in world px (scope.polys: the treehouse's room inside its log ring).
-      if (Array.isArray(o.worldPoly)) {
-        const pts = o.worldPoly;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.beginPath();
-        for (let i = 0; i + 1 < pts.length; i += 2) {
-          const x = (pts[i] - grid.x.origin) / grid.x.step;
-          const y = (pts[i + 1] - grid.y.origin) / grid.y.step;
-          if (i) ctx.lineTo(x, y);
-          else ctx.moveTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fill();
-        drawn++;
-        return;
-      }
       const tx = o.texture;
       const src = tx?.source;
       const res = src?.resource;
-      if (tx && tx !== PIXI.Texture.EMPTY && res && src.width > 0 && tx.frame?.width > 0 && typeof o.getLocalBounds === 'function') {
+      if (tx && tx !== PIXI.Texture.EMPTY && res && isLoaded(tx) && src.width > 0 && tx.frame?.width > 0 && typeof o.getLocalBounds === 'function') {
         const pic = smallPic(tx);
         if (pic) {
           const b = o.getLocalBounds();
@@ -487,10 +492,11 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
 
   /**
    * A shape's picture small (twice the map's detail at most), made once off the main thread
-   * (createImageBitmap): drawing the room's full-size art into the map on every paint took 80 ms (the
-   * treehouse's, 2706 x 1474). Null until it is ready (a later check paints again); without
-   * createImageBitmap (tests) the picture itself.
+   * (createImageBitmap) for huge full-scene art: drawing the treehouse's 2706 x 1474 backdrop into the map
+   * on every paint took 80 ms; smaller room pieces (wallpaper tiles, frames) draw directly on the first
+   * paint with no delay. Null while a large bitmap is being cut (the next frame paints once it resolves).
    */
+  const SMALL_PIC_PX = 600_000;
   const pics = new Map();
   function smallPic(tx) {
     const src = tx.source;
@@ -499,7 +505,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     const f = tx.frame;
     const whole = { image: res, sx: f.x * k, sy: f.y * k, sw: f.width * k, sh: f.height * k };
     const make = globalThis.createImageBitmap;
-    if (typeof make !== 'function') return whole;
+    if (typeof make !== 'function' || whole.sw * whole.sh <= SMALL_PIC_PX) return whole;
     const key = `${src.uid}:${f.x},${f.y},${f.width},${f.height}`;
     const got = pics.get(key);
     if (got) return got.image ? got : null;
@@ -509,8 +515,8 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     const h = Math.max(1, Math.min(1024, Math.round(f.height / 2)));
     Promise.resolve()
       .then(() => make(res, whole.sx, whole.sy, whole.sw, whole.sh, { resizeWidth: w, resizeHeight: h, resizeQuality: 'low' }))
-      .then((bmp) => Object.assign(entry, { image: bmp, sx: 0, sy: 0, sw: bmp.width, sh: bmp.height }))
-      .catch(() => Object.assign(entry, whole));
+      .then((bmp) => { Object.assign(entry, { image: bmp, sx: 0, sy: 0, sw: bmp.width, sh: bmp.height }); checkAt = -Infinity; })
+      .catch(() => { Object.assign(entry, whole); checkAt = -Infinity; });
     if (pics.size > 64) {
       const [old, gone] = pics.entries().next().value;
       pics.delete(old);
@@ -519,21 +525,32 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     return null;
   }
 
-  /** How many of the shapes' pictures are ready to draw (part of the map's signature). */
-  function shapesLoaded(shapes) {
+  /** Signature of the shapes' loaded textures and readiness (repaints on load or wallpaper swap). */
+  function shapesSig(shapes) {
     let n = 0;
+    let hash = 0;
+    const mix = (v) => { hash = ((hash * 33) ^ v) >>> 0; };
     const walk = (o) => {
       if (!o || o.destroyed || o.visible === false) return;
       const tx = o.texture;
-      if (tx && tx !== PIXI.Texture.EMPTY && tx.source?.resource) {
+      if (tx && tx !== PIXI.Texture.EMPTY && tx.source?.resource && isLoaded(tx)) {
+        const src = tx.source;
+        const res = src.resource;
+        const k = (res.width || src.pixelWidth || src.width) / src.width;
         const f = tx.frame;
-        const pic = typeof globalThis.createImageBitmap === 'function' ? pics.get(`${tx.source.uid}:${f.x},${f.y},${f.width},${f.height}`) : true;
-        n += pic && (pic === true || pic.image) ? 2 : 1;
+        const big = typeof globalThis.createImageBitmap === 'function' && (f.width * k) * (f.height * k) > SMALL_PIC_PX;
+        const pic = big ? pics.get(`${src.uid}:${f.x},${f.y},${f.width},${f.height}`) : true;
+        const ready = pic && (pic === true || pic.image) ? 2 : 1;
+        n += ready;
+        mix(src.uid || 0);
+        mix(Math.round(f.width));
+        mix(Math.round(f.height));
+        mix(ready);
       }
-      for (const c of o.children || []) walk(c);
+      for (const c of o.children || []) if (c !== o.mask) walk(c);
     };
     for (const s of shapes) walk(s);
-    return n;
+    return `${n}:${hash.toString(36)}`;
   }
 
   let maskCanvas = null;
@@ -547,7 +564,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     return c;
   };
 
-  function paint(list, ambient, outside, level, grid, shapes = null) {
+  function paint(list, ambient, outside, level, grid, shapes = null, polys = null) {
     const t0 = now();
     const { x: gx, y: gy } = grid;
     const w = gx.count;
@@ -570,24 +587,36 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = out;
     ctx.fillRect(0, 0, w, h);
-    // A room drawn as pictures: the room's light on its own canvas, kept only inside their outline (and the
-    // area), then laid on the open air; the outline's soft edge is the step from one to the other.
+    // #1150: a room masked by its own art alpha (shapes) and/or inside outline (polys): the room's light
+    // is painted on its own canvas, kept only inside the mask (intersected with area, and with polys when
+    // both are given), then laid on the open air; open doorways and windows stay plain outdoor night.
+    const masked = Boolean(shapes || polys);
     let lit = ctx;
-    if (shapes) {
+    if (masked) {
       maskCanvas = scratch(maskCanvas, w, h);
       const m = maskCanvas.getContext('2d');
       m.setTransform(1, 0, 0, 1, 0, 0);
       m.globalCompositeOperation = 'source-over';
       m.clearRect(0, 0, w, h);
-      st.shapes = drawShapes(m, shapes, grid);
+      st.shapes = shapes ? drawShapes(m, shapes, grid) : drawPolys(m, polys, grid);
       m.globalCompositeOperation = 'destination-in';
       m.fillStyle = '#fff';
       m.fillRect(rx, ry, rw, rh);
       m.globalCompositeOperation = 'source-over';
       lightCanvas = scratch(lightCanvas, w, h);
       lit = lightCanvas.getContext('2d');
+      lit.setTransform(1, 0, 0, 1, 0, 0);
       lit.globalCompositeOperation = 'source-over';
       lit.clearRect(0, 0, w, h);
+      if (shapes && polys) {
+        st.shapes += drawPolys(lit, polys, grid);
+        m.globalCompositeOperation = 'destination-in';
+        m.drawImage(lightCanvas, 0, 0);
+        m.globalCompositeOperation = 'source-over';
+        lit.clearRect(0, 0, w, h);
+      }
+    } else {
+      st.shapes = 0;
     }
     lit.fillStyle = `rgb(${ambient.join(',')})`;
     lit.fillRect(rx, ry, rw, rh);
@@ -606,7 +635,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       lit.fillStyle = grad;
       lit.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
     }
-    if (shapes) {
+    if (masked) {
       lit.globalCompositeOperation = 'destination-in';
       lit.drawImage(maskCanvas, 0, 0);
       lit.globalCompositeOperation = 'source-over';
@@ -614,7 +643,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     }
     // The open air round the room again: a lamp's pool stops at the room's walls and roof line.
     ctx.globalCompositeOperation = 'source-over';
-    if (list.length && !shapes) {
+    if (list.length && !masked) {
       ctx.fillStyle = out;
       ctx.fillRect(0, 0, w, ry);
       ctx.fillRect(0, ry + rh, w, h - ry - rh);
@@ -760,8 +789,8 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     const lite = Boolean(opts.lite);
     const scope = opts.scope || { area: homeNightArea(), edge: -Infinity };
     const area = scope.area || homeNightArea();
-    const outlines = [...(scope.shapes || []), ...(scope.polys || []).map((worldPoly) => ({ worldPoly }))];
-    const shapes = outlines.length ? outlines : null;
+    const shapes = scope.shapes?.length ? scope.shapes : null;
+    const polys = scope.polys?.length ? scope.polys : null;
     if (t - checkAt >= CHECK_MS || !st.active) {
       checkAt = t;
       const scale = lite ? LITE_SCALE : SCALE;
@@ -776,10 +805,10 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) }, lite);
       const ambient = homeNightAmbient(opts.hour);
       const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
-      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesLoaded(shapes) : '-', ...list.map((x) => `${x.x},${x.y},${x.L.color}`)].join('|');
+      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color}`)].join('|');
       if (next !== sig) {
         sig = next;
-        paint(list, ambient, outside, level, grid, shapes);
+        paint(list, ambient, outside, level, grid, shapes, polys);
         syncHalos(list, level, lite);
         st.lights = list.length;
         st.points = list.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color }));

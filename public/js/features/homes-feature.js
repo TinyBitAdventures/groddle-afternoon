@@ -1313,14 +1313,18 @@ function drawRoomShell(engine, container, opts = {}) {
   const hires = wantsHiresPieces(engine);
   // #508: a room with a clip box (the Tower's floors) draws its pieces inside it, never over the
   // timber wall past its ends (home-wallpaper.js towerPieces).
-  const piecesHost = room.clip ? new PIXI.Container() : container;
+  // #1150: keep the room's pieces in their own container (separate from outside timber and lamp glow pools)
+  // so homes at night can mask room darkness with the room art's own alpha.
+  const piecesHost = new PIXI.Container();
+  piecesHost.label = 'room-pieces';
   for (const row of room.pieces) piecesHost.addChild(pieceSprite(engine, row, hires));
   if (room.clip) {
     const clip = new PIXI.Graphics().rect(room.clip.x, top, room.clip.w, bottom - top).fill(0xffffff);
     piecesHost.addChild(clip);
     piecesHost.mask = clip;
-    container.addChild(piecesHost);
   }
+  container.addChild(piecesHost);
+  container.pieces = piecesHost;
 
   // Warm light: glow pools under every lamp
   const light = new PIXI.Container();
@@ -1599,8 +1603,14 @@ function interiorBackground(engine, opts = {}) {
   // CameraMan.as 127-136: HOME_TYPE_INTERIOR adds +70 to y_cam_offset inside the house (pc.x > 0).
   // Tower floors already set y_cam_offset 220 in physics (tower.js 487), so they never add it twice.
   if (opts.towerAbove === undefined && !opts.construction) root.homeInterior = true;
+  const syncNight = () => {
+    // #1150: mask the room's night darkness with the room art's own alpha when it opens onto the yard
+    // (left_open doorway shows plain outdoor night, not the room-dark rectangle).
+    root.nightInside = opts.yard && shell.pieces ? { shapes: [shell.pieces] } : null;
+  };
   root.addChild(house);
   root.room = drawRoomShell(engine, shell, opts);
+  syncNight();
   // #808: what stands on the floor above, over its shell (upstairsLayer); the camera may rise to see it.
   // #826: on a Tower floor, the floor above's furniture and elevator (towerUpstairsLayer).
   const upstairs = opts.towerAbove ? towerUpstairsLayer(engine, root.room, opts.towerAbove) : opts.upstairs ? upstairsLayer(engine, root.room, opts.upstairs) : null;
@@ -1641,6 +1651,7 @@ function interiorBackground(engine, opts = {}) {
     () => shellTextures(engine, opts),
     (preview) => {
       root.room = drawRoomShell(engine, shell, preview ? { ...opts, preview } : opts);
+      syncNight();
       drawStampMarks(engine);
     },
     { alive: () => !shell.destroyed },
@@ -11513,10 +11524,11 @@ function treehouseBackground(engine, state) {
   root.homeInterior = true;
   root.outsideX = T.back.wallX;
   // Homes at night (js/home-night.js homeNightScope): the dark is the round room inside its log ring
-  // (js/treehouse.js treehouseInside), never the logs, the roof over it, the sky round it, the ledge or the
+  // (js/treehouse.js treehouseInside), intersected with the room art's alpha (#1150, so the round window
+  // shows the open night sky), never the logs, the roof over it, the sky round it, the ledge or the
   // trunk and yard under it (Austin 2026-12-09: "I'd like the roofs to also stay light as the outdoors").
   // A Ground one's dark stops at the forest floor in front of its underside (integ1210, treehouseNightInside).
-  root.nightInside = treehouseNightInside(INTERIOR.floorY, groundHouse);
+  root.nightInside = { ...treehouseNightInside(INTERIOR.floorY, groundHouse), shapes: [art, ...root.edges, roof.wall] };
   root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.forest.haze), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
@@ -11576,6 +11588,7 @@ function treehouseRoofView(PIXI, art) {
   const wall = new PIXI.Container();
   wall.label = 'treehouse-roof-wall';
   roof.addChild(wall);
+  roof.wall = wall;
   // The curve's inside above the art's top (and a px into it, so no seam shows at the cut).
   const C = R.curve;
   const shape = [];

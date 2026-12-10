@@ -136,8 +136,9 @@ describe('homes at night: only the inside of a room darkens', () => {
     const T = TREEHOUSE;
     const R = treehouseRoof();
     const homes = read('public/js/features/homes-feature.js');
-    // The scene says where its inside is (homes-feature treehouseScene), from its own geometry (js/treehouse.js).
-    assert.match(homes, /root\.nightInside = treehouseNightInside\(INTERIOR\.floorY, groundHouse\);/);
+    // The scene says where its inside is (homes-feature treehouseScene), from its own geometry (js/treehouse.js)
+    // intersected with the room art's alpha (#1150: the round window stays outdoor night).
+    assert.match(homes, /root\.nightInside = \{ \.\.\.treehouseNightInside\(INTERIOR\.floorY, groundHouse\), shapes: \[art, \.\.\.root\.edges, roof\.wall\] \};/);
     assert.deepEqual(treehouseNightInside(INTERIOR.floorY, false), treehouseInside(INTERIOR.floorY), 'hanging: the room inside its log ring');
     const inside = treehouseInside(INTERIOR.floorY);
     const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: T.x0, outsideX: T.back.wallX, room: roomPieces(HOUSE, { floorY: INTERIOR.floorY }), inside });
