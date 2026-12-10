@@ -24,7 +24,7 @@ import {
   collectHooch,
 } from '../public/js/machines.js?v=ebca594e';
 import { runTransform, listTransformVerbs, transformCountMax, transformEdges, transformVerbCount } from '../public/js/item-transforms.js?v=84fe9b0d';
-import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=356b81c1';
+import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=c66d683f';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=39e37cbc';
 import { SEED_CATALOG } from '../public/js/garden.js?v=86743fbf';
 import { obtainableItems } from '../tools/job-obtainable.mjs';

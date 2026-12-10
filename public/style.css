@@ -6636,6 +6636,25 @@ body.buff-purple-pulse::after {
 .make-show-all:hover { background: var(--surface-parchment); }
 /* #1156: the note under a ticked "Can make now" list (how many it leaves out, and Show them). */
 .make-empty.make-more { padding: var(--sp-6) var(--sp-4); }
+/* #1156: the recipes you haven't learned yet, folded into one row at the end of the list. */
+.make-fold {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.make-fold:hover, .make-fold[aria-expanded="true"] { opacity: 1; }
+.make-fold-mark { width: 1em; text-align: center; }
 .vendor-desc { font-size: var(--fs-md); opacity: 0.8; margin: var(--sp-3) 0 var(--sp-4); }
 .vendor-panel { --vendor-accent: var(--c-orange-68); }
 .vendor-panel[data-vendor="gardening"] { --vendor-accent: var(--c-lime-64); }
@@ -14182,6 +14201,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #make-panel .make-tile .tile-why { font-size: var(--fs-xs); color: var(--text-danger); }
 [data-ui="modern"] #make-panel .make-empty { padding: var(--space-5) var(--space-2); text-align: center; color: var(--text-muted); font-size: var(--fs-m); }
 [data-ui="modern"] #make-panel .make-empty.make-more { padding: var(--space-3) var(--space-2); font-size: var(--fs-s); }
+[data-ui="modern"] #make-panel .make-fold { font-size: var(--fs-s); color: var(--text-muted); }
+[data-ui="modern"] #make-panel .make-fold[aria-expanded="true"] { color: inherit; }
 [data-ui="modern"] #make-panel .make-detail { margin-top: 0; }
 
 /* The Test Tube's experiment screens (js/test-tube-panel.js; MakingTryUI.as): four slots with counts,

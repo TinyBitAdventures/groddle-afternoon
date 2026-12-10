@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=17018d2b';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3c87d415';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dbc636eb';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -720,6 +720,7 @@ import {
   recipeKnownHere,
   makeCountLine,
   makeHiddenLine,
+  makeListLayout,
   recipeMissingLine,
   toolSkillLine,
   toolSkillMissing,
@@ -736,15 +737,15 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=356b81c1';
-import { loadMakeCanMakeOnly, saveMakeCanMakeOnly } from './js/make-filter-pref.js?v=35233ae1';
+} from './js/making.js?v=c66d683f';
+import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7d01884d';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=4da42c29';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=14b32d48';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=fa59582f';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=f76bcefb';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=6e046665';
 import {
@@ -1272,7 +1273,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=84e5f291';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=2721bc26';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -3839,6 +3840,8 @@ let makeSearchQuery = '';
  * you can make first; the player's choice is remembered on this device (js/make-filter-pref.js).
  */
 let makeCanMakeOnly = loadMakeCanMakeOnly();
+/** #1156: unticked, the recipes you haven't learned yet fold into one row at the end; open or closed is remembered. */
+let makeShowUnknown = loadMakeShowUnknown();
 /** #305: "Show them" from the empty note lists only the recipes you know (MakingDialog.as 166-167); the box or another tool ends it. */
 let makeKnownOnly = false;
 /** A machine standing in the world the Make panel runs on instead of the pack (machine rooms, G169): { tool, toolState, onComplete } */
@@ -35951,8 +35954,9 @@ function renderMakePanel() {
       makeCanMakeOnly = false;
       // #305: the recipes the note counted, and no others; none known shows every recipe.
       makeKnownOnly = knownCount > 0;
-      // #1156: the button unticks the box, and the box remembers.
+      // #1156: the button unticks the box, and the box remembers; knowing none, it opens the unlearned row.
       saveMakeCanMakeOnly(false);
+      if (!knownCount) saveMakeShowUnknown((makeShowUnknown = true));
       renderMakePanel();
       document.getElementById('make-canmake')?.focus({ preventScroll: true });
     });
@@ -35963,8 +35967,27 @@ function renderMakePanel() {
   if (tryTile) list.appendChild(tryTile);
   // #1156: ticked, the note under the list says how many recipes the box leaves out and offers them.
   const hidden = makeCanMakeOnly ? makeHiddenLine({ shown: recipes.length, known: knownCount, all: allRecipes }) : null;
+  // #1156: unticked, Glitch's list (the recipes you know); the ones you haven't learned yet fold into one row.
+  const layout = makeListLayout(recipes, (r) => knowsRecipe.get(r), { fold: makeMode === 'all', open: makeShowUnknown });
+  const foldRow = () => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'make-fold';
+    row.setAttribute('role', 'listitem');
+    row.dataset.makeFold = makeShowUnknown ? 'open' : 'closed';
+    row.setAttribute('aria-expanded', String(makeShowUnknown));
+    row.innerHTML = `<span class="make-fold-mark" aria-hidden="true">${makeShowUnknown ? '▾' : '▸'}</span> ${escapeHtml(layout.row)}`;
+    row.addEventListener('click', () => {
+      makeShowUnknown = !makeShowUnknown;
+      saveMakeShowUnknown(makeShowUnknown);
+      renderMakePanel();
+      document.querySelector('#make-list [data-make-fold]')?.focus({ preventScroll: true });
+    });
+    return row;
+  };
 
-  for (const recipe of recipes) {
+  for (const recipe of layout.shown) {
+    if (layout.row && recipe === layout.unknown[0]) list.appendChild(foldRow());
     const key =
       recipe.key ||
       Object.keys(RECIPE_CATALOG).find((k) => RECIPE_CATALOG[k].id === recipe.id);
@@ -36024,6 +36047,7 @@ function renderMakePanel() {
     });
     list.appendChild(tile);
   }
+  if (layout.row && !makeShowUnknown) list.appendChild(foldRow());
   if (hidden) {
     const note = document.createElement('div');
     note.className = 'make-empty make-more';
@@ -36033,6 +36057,8 @@ function renderMakePanel() {
       makeCanMakeOnly = false;
       makeKnownOnly = hidden.knownOnly;
       saveMakeCanMakeOnly(false);
+      // Offered the ones you don't know yet, it opens their row.
+      if (!hidden.knownOnly) saveMakeShowUnknown((makeShowUnknown = true));
       renderMakePanel();
       document.getElementById('make-canmake')?.focus({ preventScroll: true });
     });

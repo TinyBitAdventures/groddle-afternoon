@@ -10178,7 +10178,7 @@
   },
   {
    "id": "make-can-make-now-filter",
-   "title": "The Make window's \"Can make now\" box: unticked by default, remembered on this device; ticked, a note says how many recipes it leaves out, with Show them",
+   "title": "The Make window's \"Can make now\" box: unticked by default, remembered on this device; ticked, a note says how many recipes it leaves out, with Show them; unticked, the recipes you haven't learned fold into one row",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -10188,11 +10188,11 @@
     },
     {
      "file": "public/js/making.js",
-     "symbol": "makeHiddenLine"
+     "symbol": "makeHiddenLine, makeListLayout, makeUnknownRowLine"
     },
     {
      "file": "public/js/make-filter-pref.js",
-     "symbol": "loadMakeCanMakeOnly, saveMakeCanMakeOnly, MAKE_CAN_MAKE_STORAGE_KEY"
+     "symbol": "loadMakeCanMakeOnly, saveMakeCanMakeOnly, loadMakeShowUnknown, saveMakeShowUnknown, MAKE_CAN_MAKE_STORAGE_KEY, MAKE_SHOW_UNKNOWN_STORAGE_KEY"
     },
     {
      "file": "public/play/index.html",
@@ -10203,8 +10203,8 @@
      "symbol": "#make-canmake"
     }
    ],
-   "why": "Glitch had no filter: the Make window listed every recipe you knew (MakingDialog.as 166), the ones you could not make greyed (MakingRecipeUI.as 90-98). Ours: a \"Can make now\" box that leaves out what you can't make yet. It used to start ticked, so a fresh Frying Pan showed 1 of its 7 known recipes (#1156); now it starts unticked (every recipe, the ones you can make first, the rest greyed) and a player who ticks it keeps it ticked (localStorage groddle.makeCanMakeNow, never in a save). Ticked with recipes left out, a note under the list says how many and offers Show them.",
-   "ruling": "Austin 2026-12-10 (#1156, idea I416): \"Unticked, makeable first, rest greyed\"; the box stays and remembers the player's choice",
+   "why": "Glitch had no filter: the Make window listed every recipe you knew (MakingDialog.as 166), the ones you could not make greyed (MakingRecipeUI.as 90-98). Ours: a \"Can make now\" box that leaves out what you can't make yet. It used to start ticked, so a fresh Frying Pan showed 1 of its 7 known recipes (#1156); now it starts unticked (every recipe, the ones you can make first, the rest greyed) and a player who ticks it keeps it ticked (localStorage groddle.makeCanMakeNow, never in a save). Ticked with recipes left out, a note under the list says how many and offers Show them. Unticked, the list is Glitch's (the recipes you know); the ones you haven't learned yet fold into one closed row at the end (\"21 recipes you haven't learned yet\") that opens to show them greyed, open or closed remembered (localStorage groddle.makeShowUnknown). Glitch never listed them at all; the row is ours.",
+   "ruling": "Austin 2026-12-10 (#1156, idea I416): \"Unticked, makeable first, rest greyed\"; the box stays and remembers the player's choice; the lead's call within it (\"Glitch's list\"): unlearned recipes fold into one closed row",
    "noCompare": "A checkbox on the Make window; there is no picture to show beside Glitch's.",
    "rows": []
   },

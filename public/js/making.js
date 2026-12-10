@@ -2032,6 +2032,29 @@ export function makeCountLine({ mode, shown, known, all }) {
 }
 
 /**
+ * #1156 (the lead's call within Austin's ruling, "Glitch's list"): unticked, the Make list is the
+ * recipes you know (MakingDialog.as 166 info.knowns), the ones you can make first; the ones you
+ * haven't learned yet fold into one row at the end that opens to show them greyed. `sorted` is
+ * already in the panel's order (#305: can make, known, unknown). With `fold` off (the ticked box,
+ * or "Show them"'s known list) every recipe is shown and there is no row.
+ * @param {object[]} sorted
+ * @param {(recipe: object) => boolean} isKnown
+ * @param {{ fold: boolean, open: boolean }} o
+ * @returns {{ shown: object[], known: object[], unknown: object[], row: string|null }}
+ */
+export function makeListLayout(sorted, isKnown, { fold, open }) {
+  if (!fold) return { shown: sorted.slice(), known: sorted.slice(), unknown: [], row: null };
+  const known = sorted.filter((r) => isKnown(r));
+  const unknown = sorted.filter((r) => !isKnown(r));
+  return { shown: open ? known.concat(unknown) : known, known, unknown, row: unknown.length ? makeUnknownRowLine(unknown.length) : null };
+}
+
+/** #1156: the folded row's words, "21 recipes you haven't learned yet". */
+export function makeUnknownRowLine(n) {
+  return `${n} ${n === 1 ? 'recipe' : 'recipes'} you haven't learned yet`;
+}
+
+/**
  * #1156: with "Can make now" ticked and some recipes left out, the note under the list says how
  * many and offers them: first the ones you know but can't make (as "Show them" from the empty
  * note lists them, #305), otherwise the ones you don't know yet. Null when nothing is left out.
