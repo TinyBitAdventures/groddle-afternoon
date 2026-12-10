@@ -13642,7 +13642,8 @@
    "id": "craftybot-refuel-resume-and-tank-split",
    "title": "A refuelled Crafty Bot resumes the job that halted for fuel, a step costing more than a full tank is split into crafts that fit it, and the job panel says how much fuel the halted step needs",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-10 (decision page Groddle Calls Dec 10, card crafty): keep both the resume and the tank split",
    "where": [
     {
      "file": "public/js/craftybot.js",
@@ -13766,7 +13767,8 @@
    "id": "fireplace-light",
    "title": "Light the fire / Put out the fire on every Fireplace in a home: lit, a fire burns in its hearth (Tiny Speck's own never-shipped lit fire on the plain and Solid Stone Fireplaces, the Tabletop Fire set in the firebox of the other ten styles) and it glows at night; out (the default, every Fireplace placed before too), no fire, no hearth flicker and no glow",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-10 (his design, #1173; decision page Groddle Calls Dec 10, card switch): keep, the room switch is lamps only",
    "where": [
     {
      "file": "public/js/home-fireplace.js",
