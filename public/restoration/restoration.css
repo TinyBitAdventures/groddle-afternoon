@@ -17,6 +17,9 @@
   /* Play links: their own fill and text, so the label keeps 4.5:1 in both themes (white on the dark-mode
      moss was 2.3:1). */
   --play-bg: #477d38; --play-fg: #ffffff; --play-hover: #3d7031;
+  /* Status pills (.pill): white on the tone darkened toward this shade, so every tone keeps 4.5:1 (white on the
+     plain tones was 2.3-4.2:1); dark mode puts dark ink on the plain, lighter tone instead. */
+  --pill-ink: #ffffff; --pill-shade: #1f2d1c; --pill-tone: 60%;
   /* status tones */
   --moss: #4f8a3f;
   --sky: #3f86b0;
@@ -51,6 +54,7 @@
     --accent: #eea05c;
     --moss: #79bd64;
     --play-bg: #79bd64; --play-fg: #13200e; --play-hover: #8fcf78;
+    --pill-ink: #13200e; --pill-tone: 100%;
     --sky: #68aed6;
     --plum: #b38ccb;
     --sun: #e3b04a;
@@ -74,6 +78,7 @@
   --accent: #eea05c;
   --moss: #79bd64;
   --play-bg: #79bd64; --play-fg: #13200e; --play-hover: #8fcf78;
+  --pill-ink: #13200e; --pill-tone: 100%;
   --sky: #68aed6;
   --plum: #b38ccb;
   --sun: #e3b04a;
@@ -336,10 +341,10 @@ h3 { font-size: 22px; margin: 0 0 10px; }
 .pill {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
-  padding: 3px 10px 3px 8px; border-radius: 999px; color: #fff;
-  background: var(--tone, var(--stone));
+  padding: 3px 10px 3px 8px; border-radius: 999px; color: var(--pill-ink);
+  background: color-mix(in srgb, var(--tone, var(--stone)) var(--pill-tone), var(--pill-shade));
 }
-.pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }
+.pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--pill-ink) 85%, transparent); }
 
 /* —— Systems board —— */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }

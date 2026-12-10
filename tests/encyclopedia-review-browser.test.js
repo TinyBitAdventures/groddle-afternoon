@@ -11,6 +11,9 @@
  * - B4: titles and tile names broke mid-word ("Overwhelmi / ng", "Gasmogrificati / on": overflow-wrap
  *   anywhere). They break between words or hyphenate, and a phone's title is a size smaller.
  *
+ * - K1: the status pills were white on the tone (2.3:1 on dark mode's light green, 4.2:1 in light
+ *   mode). Every pill's words now reach 4.5:1 on its fill, in both themes.
+ *
  * Run: node --test tests/encyclopedia-review-browser.test.js (holds the browser lock under 55 s).
  */
 import assert from 'node:assert/strict';
@@ -103,6 +106,39 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
         assert.deepEqual(await page.evaluate(splitWords), [], `${path} at ${width} px`);
         assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.cat-hero h1')).overflowWrap), 'anywhere');
       } finally { await close(); }
+    }
+  });
+  /** Every status pill's text and fill contrast (WCAG), with its label. */
+  const pillContrasts = () => {
+    const rgb = (c) => {
+      const m = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(c);
+      if (m) return m.slice(1, 4).map((v) => Number(v) * 255);
+      return (/rgba?\(([^)]+)\)/.exec(c)?.[1] || '0,0,0').split(/[ ,/]+/).slice(0, 3).map(Number);
+    };
+    const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    return [...document.querySelectorAll('.pill')].map((el) => {
+      const cs = getComputedStyle(el);
+      const [a, b] = [lum(cs.color), lum(cs.backgroundColor)];
+      return { label: el.textContent.trim(), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+    });
+  };
+
+  // One page for each pill's tone: in the remake, never finished, multiplayer, retired, staff only, not yet,
+  // lost, the sounds' statuses, a staff gift, new in the remake, rebuilt.
+  const PILL_PAGES = ['items/apple', 'achievements/highest_of_the_hi_skippers', 'achievements/a1_comrade', 'items/bag_cabinet_barrel', 'items/admin_widget',
+    'achievements/covered_in_epic_win', 'feats/makeup_feat_1', 'sounds/forest_ambient1', 'sounds/activate_game_teleporter', 'sounds/cancel_dispatcher',
+    'sounds/abandonded_apartments2', 'sounds/craftybot_idle_1', 'items/dusty_stick', 'items/bag_trophycase_made', 'people/npc_esquibeth_playback'].map((p) => `/encyclopedia/${p}/`);
+
+  it('K1: every status pill reads at 4.5:1 or more, light and dark', async () => {
+    for (const theme of ['light', 'dark']) {
+      for (const path of PILL_PAGES) {
+        const { page, close } = await h.page(path, { theme });
+        try {
+          const pills = await page.evaluate(pillContrasts);
+          assert.ok(pills.length, `${path}: no pill`);
+          for (const p of pills) assert.ok(p.ratio >= 4.5, `${theme} ${path} "${p.label}": ${p.ratio.toFixed(2)}:1`);
+        } finally { await close(); }
+      }
     }
   });
 });
