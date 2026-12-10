@@ -51,7 +51,7 @@ import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, op
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=bf0ae0dc';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallStreetJob } from '../group-hall-street.js?v=ea3f9b7b';
+import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=1be08da7';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -84,12 +84,12 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=48683d72';
+} from '../group-hall-social.js?v=f3c5aedf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=69a1df25';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=0f59de58';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=628d8acd';
-import { enterHall } from './group-hall-street-feature.js?v=0ed701e1';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=8bdc82ff';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=284e7e57';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=01b33b72';
+import { enterHall } from './group-hall-street-feature.js?v=44da4b24';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -241,10 +241,12 @@ const myGroups = (engine) => (demoPage(engine) ? hallDemoGroups() : engine?.quer
 
 /** The group that owns hall `job`: yours from the site's list, the server's hall row, or the open house's. */
 function ownerOf(engine, job) {
-  const mine = groupOwningHall(myGroups(engine), job);
-  if (mine) return { id: Number(mine.id), name: String(mine.name || ''), mine };
-  const row = engine?.query?.('groupHallOwner', job);
-  if (row?.group?.id) return { id: Number(row.group.id), name: String(row.group.name || ''), mine: null };
+  const groups = myGroups(engine);
+  const row = hallOwnerOf(engine, job, groups);
+  if (row?.group?.id) {
+    const mine = groupOwningHall(groups, job);
+    return { id: Number(row.group.id), name: String(row.group.name || ''), mine: mine && Number(mine.id) === Number(row.group.id) ? mine : null };
+  }
   const o = openHalls.get(String(job));
   return o ? { id: o.group, name: o.name, mine: null } : null;
 }

@@ -9,7 +9,7 @@
  *   &hallstart=shrine stands you beside the shrine on the hall's street.
  */
 
-import { hallDemo } from './hall-demo.js?v=0f59de58';
+import { hallDemo } from './hall-demo.js?v=284e7e57';
 import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_BLESSING, perksAt } from './group-hall-shrine.js?v=d63060d1';
 
 export const HALL_SHRINE_DEMO_STAGES = Object.freeze(['none', 'vote', 'chosen', ...HALL_SHRINE_PERKS.map((p) => p.id)]);

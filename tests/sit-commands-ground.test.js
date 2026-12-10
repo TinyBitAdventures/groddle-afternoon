@@ -164,7 +164,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=306c4684');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=3d9fdc85');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

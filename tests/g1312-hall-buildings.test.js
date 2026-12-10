@@ -13,10 +13,10 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, HALL_SETBACK, hallBuildingFor, hallStreetAt, isForestHall, MEADOW_HALL_BUILDINGS, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=ad42aafc';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ea3f9b7b';
-import { hallRoomTsid } from '../public/js/group-hall-room.js?v=69a1df25';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0ed701e1';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, HALL_SETBACK, hallBuildingFor, hallStreetAt, isForestHall, MEADOW_HALL_BUILDINGS, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=3f17b706';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=1be08da7';
+import { hallRoomTsid } from '../public/js/group-hall-room.js?v=8bdc82ff';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=44da4b24';
 import { doorDestination } from '../public/js/doors.js?v=051fa645';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';

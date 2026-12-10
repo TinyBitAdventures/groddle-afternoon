@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { HALL_CLAIM_TEXT, hallFromServer, mergeHalls } from '../public/js/street-jobs-mp.js?v=66f3d4e7';
+import { HALL_CLAIM_TEXT, hallFromServer, mergeHalls } from '../public/js/street-jobs-mp.js?v=42e7997e';
 import { GROUP_TEXT } from '../public/js/groups.js?v=dcf790a8';
 
 setHallFeatures(true);

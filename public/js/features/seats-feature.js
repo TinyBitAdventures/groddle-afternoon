@@ -51,6 +51,8 @@ import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
 import { homesFeature } from './homes-feature.js?v=9efec385';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
+import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
+import { homesFeature } from './homes-feature.js?v=01b33b72';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';

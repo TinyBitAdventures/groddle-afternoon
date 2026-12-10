@@ -35,8 +35,8 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
-import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=ea3f9b7b';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=0f59de58';
+import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=1be08da7';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=284e7e57';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_GOALS_TEXT,
@@ -302,7 +302,8 @@ export function goalPlaces(job) {
 function hallGroupOf(engine, job) {
   // The demo's group owns every hall street here (QA looks at each one's board and seed).
   if (demo) return HALL_DEMO_GROUP.id;
-  return Number(engine.query?.('groupHallOwner', job)?.group?.id) || 0;
+  // #1171: the server's row comes only on the lot street; a member's groups list says it after a teleport too.
+  return Number(hallOwnerOf(engine, job)?.group?.id) || 0;
 }
 
 function clearPieces(engine) {

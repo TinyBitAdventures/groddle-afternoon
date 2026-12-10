@@ -304,6 +304,16 @@ export function hallOwnerRow(job, { row = null, groups = null } = {}) {
 }
 
 /**
+ * #1171: the one owner lookup every hall feature uses (the door, the board and seed, the shrine, the
+ * charter, the extras, the hall room): hallOwnerRow from the engine's hooks, the server's row
+ * (street-jobs groupHallOwner, learnt only on the lot street and never saved) or the site's groups
+ * list. `groups` defaults to the engine's myGroupList (the demo passes its own).
+ */
+export function hallOwnerOf(engine, job, groups = engine?.query?.('myGroupList', engine) || null) {
+  return hallOwnerRow(job, { row: engine?.query?.('groupHallOwner', job) || null, groups });
+}
+
+/**
  * pols_canEnter for a hall street, as the game can tell before the server's word:
  * { ok: true } or { ok: false, why, text }.
  * - mp: the game is online; online: the realtime client is connected.

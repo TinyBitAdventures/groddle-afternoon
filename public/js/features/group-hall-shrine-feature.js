@@ -26,9 +26,9 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=d63060d1';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=bb35a7ec';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=0f59de58';
-import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=ea3f9b7b';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=a296350c';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=284e7e57';
+import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=1be08da7';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=a795644d';
@@ -77,7 +77,7 @@ function lotHere(engine) {
 
 /** The owning group of hall `job` ({ id, name }), or null. */
 function ownerOf(engine, job) {
-  return engine?.query?.('groupHallOwner', job)?.group || null;
+  return hallOwnerOf(engine, job)?.group || null;
 }
 
 /** Your row in the owning group of hall `job` ({ id, name, role }), or null when you aren't in it. */

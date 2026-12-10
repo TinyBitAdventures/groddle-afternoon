@@ -27,7 +27,7 @@ describe('#4 the group card\'s hall strip', () => {
 });
 
 describe('#9 and #6 the lot while a group builds its hall', async () => {
-  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=66f3d4e7');
+  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=42e7997e');
   const base = { kind: 'progress', main: ['6.3%', 'of phase 1'], alt: 'Project available', percent: 0.063, clickable: true, featured: false, key: 'x' };
   const hall = (until) => ({ claimed: true, owned: false, until, group: { id: 5, name: 'Walk Club' } });
   it('names the group and the whole build\'s share in the bubble', () => {
@@ -53,7 +53,7 @@ describe('#9 and #6 the lot while a group builds its hall', async () => {
 });
 
 describe('#5 the claim window: what you get, the clock, phase 2 and the skills', async () => {
-  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=66f3d4e7');
+  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=42e7997e');
   const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=364401c6');
   const catalog = JSON.parse(src('assets/content/street-jobs.json'));
   mergeHalls(catalog);
@@ -83,8 +83,8 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
 });
 
 describe('#7 finishing, and the build\'s words', async () => {
-  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=48683d72');
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=66f3d4e7');
+  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=f3c5aedf');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=42e7997e');
   const { stepCountsText } = await import('../public/js/street-jobs.js?v=364401c6');
   it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
     assert.equal(SOCIAL.builtKicker, 'Your hall is built!');
@@ -105,9 +105,9 @@ describe('#7 finishing, and the build\'s words', async () => {
 });
 
 describe('arriving on a hall street names its group', async () => {
-  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=0ed701e1');
+  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=44da4b24');
   const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=bf0ae0dc');
-  const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=ea3f9b7b');
+  const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=1be08da7');
   it('from the member\'s own groups list while the server\'s row is still on its way', () => {
     const tsid = HALL_STREET_JOBS['694'].tsid;
     const engine = { query: (hook) => (hook === 'myGroupList' ? [{ id: 5, name: 'Walk Club', hall: { job: '694' } }] : null) };
@@ -123,8 +123,8 @@ describe('arriving on a hall street names its group', async () => {
 });
 
 describe('the hall\'s hints and confirms', async () => {
-  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=48683d72');
-  const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=c7dcd70c').catch(() => ({}));
+  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=f3c5aedf');
+  const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=3299576c').catch(() => ({}));
   const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=08ea8319');
   const feature = src('js/features/group-hall-social-feature.js');
   it('the open house asks first, and says Global chat is told', () => {
@@ -149,7 +149,7 @@ describe('the hall\'s hints and confirms', async () => {
 });
 
 describe('the members\' shop keeps to what Glitch could sell', async () => {
-  const { shopRefuses, HALL_TEXT } = await import('../public/js/group-hall-social.js?v=48683d72');
+  const { shopRefuses, HALL_TEXT } = await import('../public/js/group-hall-social.js?v=f3c5aedf');
   const feature = src('js/features/group-hall-social-feature.js');
   it('refuses trophies and no_vendor classes (the Emblem of Cosma), takes a plum or a trophy piece', () => {
     assert.equal(shopRefuses('emblem_cosma'), HALL_TEXT.shopNoSale);
@@ -168,7 +168,7 @@ describe('the members\' shop keeps to what Glitch could sell', async () => {
 });
 
 describe('the claim window names phase 2\'s own asks', async () => {
-  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=66f3d4e7');
+  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=42e7997e');
   it('a lot whose phase 2 asks for peat is not told to line up cooks', () => {
     const t = HALL_CLAIM_TEXT.phase2('Peat, Plank', 'Shovel');
     assert.equal(t, 'Phase 2 asks for Peat, Plank, and work with Shovel. Line those up before you claim.');
@@ -210,8 +210,8 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=ac7d3626');
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=66f3d4e7');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=c3a9bc88');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=42e7997e');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };
     const before = globalThis.document;
@@ -233,7 +233,7 @@ describe('hall windows hold the New Quest card, and the lot\'s sign says the ope
 });
 
 describe('a fresh Hall Room stands its six pieces out', async () => {
-  const { hallRoomDecor } = await import('../public/js/group-hall-social.js?v=48683d72');
+  const { hallRoomDecor } = await import('../public/js/group-hall-social.js?v=f3c5aedf');
   const { HALL_FURNITURE_KIT } = await import('../public/js/group-hall-furniture.js?v=9b6fe28a');
   it('placed past the cabinet, none left in storage; a decorated room keeps what it has', () => {
     const fresh = hallRoomDecor(null);
@@ -246,7 +246,7 @@ describe('a fresh Hall Room stands its six pieces out', async () => {
 });
 
 describe('someone outside the building group can look it up', async () => {
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=66f3d4e7');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=42e7997e');
   it('About <group> opens Groups with Find filled', () => {
     assert.equal(HALL_TEXT.aboutGroup('Walk Club'), 'About Walk Club (Groups)');
     assert.match(src('js/features/street-jobs-feature.js'), /engine\.query\?\.\('groupsFind', hall\.group\.name, engine\)/);

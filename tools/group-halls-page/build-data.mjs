@@ -26,11 +26,11 @@ import { fileURLToPath } from 'node:url';
 import { imageSize } from '../image-size.mjs';
 import { SLOTS, IMG_DIR, SOURCES_FILE, WIDTHS, ART_DIR, artCopy } from './pictures.mjs';
 import { HALL_STREETS, LOT_STAGES, LOT_BUILDINGS, LOT_TEXT, lotStageUrls } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { HALL_UPGRADES, FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt } from '../../public/js/group-hall-upgrades.js?v=ad42aafc';
+import { HALL_UPGRADES, FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt } from '../../public/js/group-hall-upgrades.js?v=3f17b706';
 import { SOLO_DIVISOR, soloNeed, WORK_UNIT_MS } from '../../public/js/street-jobs.js?v=364401c6';
 import { GROUPS_MAX } from '../../public/js/groups.js?v=dcf790a8';
-import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=48683d72';
-import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=1abe4b1b';
+import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=f3c5aedf';
+import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=40e8f17f';
 import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=d63060d1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
