@@ -32,8 +32,8 @@ const built = (href) => existsSync(join(pub, href.replace(/\?.*$/, ''), 'index.h
 const info = (key) => (built(hrefOf(key, () => true)) ? {} : null);
 
 describe('#668 How do I… pages', () => {
-  it('has eleven guides, each a page with its question, its answer and its parts, and an index of them all', () => {
-    assert.equal(GUIDES.length, 11); // + get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home and street-projects (lane encyguides)
+  it('has twelve guides, each a page with its question, its answer and its parts, and an index of them all', () => {
+    assert.equal(GUIDES.length, 12); // + get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects and get-around (lane encyguides)
     const all = read(`${HOW_PATH}index.html`);
     assert.match(all, /<h1>How do I…<\/h1>/);
     for (const g of GUIDES) {
@@ -177,6 +177,7 @@ describe('#668 How do I… search', () => {
       'chat-commands': ['chat commands', 'slash commands'],
       'get-a-home': ['first house', 'apartments'],
       'street-projects': ['how do projects work', 'project available'],
+      'get-around': ['teleport point', 'subway fare'],
     };
     for (const g of GUIDES) {
       for (const q of new Set([...samples[g.slug], ...g.queries])) {

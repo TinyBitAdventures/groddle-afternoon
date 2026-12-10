@@ -56,6 +56,9 @@ import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMIL
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=511615cf';
 import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=4ebfbe04';
 import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=c9d49285';
+import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=95b29ae6';
+import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=9a658c3c';
+import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=2046340b';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -677,6 +680,93 @@ export const GUIDES = [
       { say: `Each of the ${words[homeRestores.length] || homeRestores.length} kinds`, ok: () => homeRestores.length === 16 },
       { say: 'each floor after the second is another', ok: () => TOWER_CONFIG.START_FLOORS === 2 && Object.keys(TOWER_JOBS).filter((k) => k.startsWith('job_tower_floor_')).length === TOWER_CONFIG.MAX_FLOORS - 2 },
       { say: 'Home projects ask for the original amounts', ok: () => says('../tools/build-realtime-projects.mjs', 'divisor 1 (the source amounts, as solo\'s homes-feature restoreJob)') },
+    ],
+  },
+  /*
+   * 12. Getting around (Encyclopedia review 2026-12-10, gap 5; owe#128's GPS tip). Glitch: the map's Set as Destination
+   * (apiFindGlobalPathX), players/inc_teleportation.js, the subway (items/subway_gate.js), locked project roads
+   * (locations/inc_jobs.js). The remake: js/map-routes.js and js/street-graph.js (the GPS), js/teleportation.js,
+   * js/subway.js, js/open-roads.js (which roads are open).
+   */
+  {
+    slug: 'get-around',
+    question: 'How do I get around?',
+    short: 'Getting around',
+    answer: 'Walk the signposts with the map\'s GPS (Set as Destination), ride the subway between regions, or teleport once you learn Teleportation.',
+    icon: 'item:teleportation_script',
+    words: 'get around travel gps set as destination route map world map teleport teleporting teleport point teleportation script subway train fare papers closed road can not reach region',
+    queries: ['gps', 'set as destination', 'teleport', 'subway', 'get around'],
+    need: [
+      `For the subway: [[item:your_papers]], and ${FARE} currants a ride`,
+      'To teleport: [[skills:teleportation_1]], and energy for each jump',
+      'Or a [[item:teleportation_script]], for one trip',
+    ],
+    parts: [
+      { h: 'The map and its GPS', steps: [
+        'Press M (or G) for the map of the world, and Shift+M for the map of the street you are on.',
+        'Click a street on the map and choose Set as Destination. A yellow path and a "To:" line with the next street guide you there, sign by sign.',
+        'The path is the shortest over open roads. It takes the subway only when that is quicker, and says "No road there yet" when no open road reaches the street.',
+        'You can also Set as Destination from a friend\'s name in your buddy list, to walk to where they are.',
+      ] },
+      { h: 'The subway', steps: [
+        'Get [[item:your_papers]] first: without them the subway turns you away. The Bureaucratic Hall on [[streets:gregarious-grange]] gives them out.',
+        `Go to one of the ${words[STATIONS.length]} stations: the [[page:encyclopedia/subway/|subway map]] shows them, each in its region.`,
+        `Press A Red Button at the gate to buy a ticket, for ${FARE} currants.`,
+        `Ride the ${lineName('forwards')} one way or the ${lineName('backwards')} the other, and get off when your stop comes up.`,
+        'Carrying contraband gets you turned away too.',
+      ] },
+      { h: 'Teleporting', steps: [
+        'Learn [[skills:teleportation_1]]. Each jump costs a share of your most energy: a third at Teleportation I, down to a tenth at [[skills:teleportation_5]].',
+        `Set a teleport point from the Teleportation card on the map: Set this location as Teleport Point. You can keep ${words[maxTargets(['teleportation_1'])]}, ${words[maxTargets(['teleportation_2'])]} with [[skills:teleportation_2]], and ${words[maxTargets(['teleportation_3'])]} from [[skills:teleportation_3]] on.`,
+        'With [[skills:teleportation_4]] you can also choose Teleport Here on the map, for any street you have been to.',
+        'You cannot teleport to a street still under construction, or while a Rook attack is on you.',
+      ] },
+      { h: 'Teleportation Scripts', list: [
+        'A script takes whoever reads it to one street, once. It needs Teleportation I and the energy, unless it is imbued: an imbued script needs neither.',
+        'Write one on [[item:paper]] with a [[item:quill]]: choose Create Teleportation Script on the paper. It needs [[skills:teleportation_4]] and [[skills:penmanship_1]].',
+        'Helping finish a street project gives you an imbued script to the new street.',
+        'Spares: any vendor buys them and any shrine takes them. Or hand them out, as the quest [[quests:teleportation_make_and_hand_out_tp_scripts]] asks.',
+      ] },
+      { h: 'Streets you cannot reach yet', list: [
+        'A street whose street project is not finished has its road closed, and so does anything past it. See [[how:street-projects]].',
+        'Press P for the Projects panel: Roads to a region shows which projects open the way to a region, in the order to build them.',
+        'A street you have stood on stays open for you.',
+        'In Glitch too a street with an unfinished project was closed to everyone; a new Groddle world starts with those streets closed until its players build them.',
+      ] },
+    ],
+    covers: () => ['item:your_papers', 'item:teleportation_script', 'item:teleportation_script_imbued', 'item:subway_map', 'skills:teleportation_1', 'skills:teleportation_4'],
+    facts: [
+      { say: `${FARE} currants`, ok: () => FARE === 50 },
+      { say: 'Press M (or G)', ok: () => says('js/client-hotkeys.js', "['Show Map', [['M'], ['G']]],") },
+      { say: 'Shift+M for the map of the street', ok: () => says('js/client-hotkeys.js', "['Street Map', [['Shift', 'M']]],") },
+      { say: 'Set as Destination', ok: () => says('js/map-views.js', 'Set as Destination') },
+      { say: 'A yellow path and a "To:" line', ok: () => ROUTE_COLOR_CSS === '#f0f258' && ROUTE_TEXT.to === 'To: ' && ROUTE_TEXT.next === 'Next: ' },
+      { say: 'The path is the shortest over open roads', ok: () => says('js/street-graph.js', 'Shortest route over visible signposts and doors') },
+      { say: 'takes the subway only when that is quicker', ok: () => says('js/street-graph.js', 'a tie walks, and a walk is the same shortest walk as before.') },
+      { say: '"No road there yet"', ok: () => ROUTE_TEXT.noRoad === 'No road there yet' },
+      { say: 'from a friend\'s name in your buddy list', ok: () => says('js/buddy-list.js', "verb: 'Set as Destination'") },
+      { say: 'without them the subway turns you away', ok: () => SUBWAY_TEXT.refusePapers.includes('without Your Papers') },
+      { say: 'The Bureaucratic Hall on', ok: () => SUBWAY_TEXT.papersAtHall === 'You can get Your Papers at the Bureaucratic Hall on Gregarious Grange.' },
+      { say: `${words[STATIONS.length]} stations`, ok: () => STATIONS.length === 12 },
+      { say: 'A Red Button', ok: () => SUBWAY_TEXT.gateLabel === 'A Red Button' && SUBWAY_TEXT.gateTooltip === 'Buy a ticket' },
+      { say: `the ${lineName('forwards')} one way or the ${lineName('backwards')}`, ok: () => lineName('forwards') === 'Red Line' && lineName('backwards') === 'Blue Line' },
+      { say: 'Carrying contraband gets you turned away', ok: () => says('js/subway.js', 'dont_get_caught buff (carrying contraband)') },
+      { say: 'a third at Teleportation I, down to a tenth', ok: () => TELEPORT_ENERGY_FRACTION[1] === 0.33 && TELEPORT_ENERGY_FRACTION[5] === 0.1 },
+      { say: 'Set this location as Teleport Point', ok: () => says('js/features/teleportation-feature.js', "'Set this location as Teleport Point'") && says('js/features/teleportation-feature.js', 'A Teleportation card in the Map panel') },
+      { say: `You can keep ${words[maxTargets(['teleportation_1'])]}, ${words[maxTargets(['teleportation_2'])]} with`, ok: () => maxTargets(['teleportation_1']) === 1 && maxTargets(['teleportation_2']) === 2 && maxTargets(['teleportation_5']) === 3 },
+      { say: `and ${words[maxTargets(['teleportation_3'])]} from`, ok: () => maxTargets(['teleportation_3']) === 3 },
+      { say: 'Teleport Here on the map, for any street you have been to', ok: () => says('js/teleportation.js', "noSkill: 'You need Teleportation IV to teleport from the map.'", "unvisited: 'You need to visit this location first!'") },
+      { say: 'still under construction', ok: () => says('js/street-jobs.js', "is still under construction, so you can't teleport there yet.") },
+      { say: 'while a Rook attack is on you', ok: () => TELEPORT_TEXT.rooked === 'You are still under the effects of a Rook attack.' },
+      { say: 'It needs Teleportation I and the energy', ok: () => TELEPORT_TEXT.scriptSkill === 'You need to know Teleportation I to use this.' && says('js/features/teleportation-feature.js', 'Imbued scripts need no skill or energy.') },
+      { say: 'choose Create Teleportation Script on the paper', ok: () => says('js/features/teleportation-feature.js', "label: 'Create Teleportation Script',") },
+      { say: 'It needs [[skills:teleportation_4]] and [[skills:penmanship_1]]', ok: () => says('js/teleportation.js', "if (!has(ctx.learned, 'teleportation_4')) return { ok: false, hidden: true, error: '' };", "if (!has(ctx.learned, 'penmanship_1')) return { ok: false, error: TELEPORT_TEXT.needPenmanship };") },
+      { say: 'gives you an imbued script to the new street', ok: () => says('js/features/street-jobs-feature.js', 'teleportationFeature.grantScript(engine, arrivalFor(job));') },
+      { say: 'any vendor buys them and any shrine takes them', ok: () => says('js/teleportation.js', '#657: any vendor buys one and any shrine takes one') },
+      { say: 'and so does anything past it', ok: () => says('js/open-roads.js', 'the open world is every street the starter street reaches over those open roads') },
+      { say: 'Roads to a region shows', ok: () => PROJECTS_TEXT.aheadCopy.includes('in the order you would build them') },
+      { say: 'A street you have stood on stays open for you', ok: () => says('js/open-roads.js', 'a street you have stood on keeps its road open for you') },
+      { say: 'In Glitch too a street with an unfinished project was closed to everyone', ok: () => says('js/open-roads.js', 'a street with a street-building project not done was locked for the whole world') },
     ],
   },
   /*
