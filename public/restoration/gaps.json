@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 5,
+    "fixing": 4,
     "known": 29,
     "unreleased": 0,
-    "fixed": 1040,
+    "fixed": 1041,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -3617,11 +3617,6 @@
           "state": "fixing"
         },
         {
-          "id": "F546",
-          "text": "Cancelling an older Tower floor did not return each helper's items to the player who gave them.",
-          "state": "fixing"
-        },
-        {
           "id": "G641",
           "text": "A note left on the ground stays private to you. In Glitch anyone could read it.",
           "state": "known"
@@ -3907,6 +3902,12 @@
         {
           "id": "F545",
           "text": "Group Hall furniture could not be moved to the back, middle or front.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F546",
+          "text": "Cancelling an older Tower floor did not return each helper's items to the player who gave them.",
           "state": "fixed",
           "version": "v0.102.0"
         }
