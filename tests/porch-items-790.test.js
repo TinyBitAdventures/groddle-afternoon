@@ -18,10 +18,10 @@ import { join } from 'node:path';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=1994500f';
 import { houseLines } from '../public/js/home-house.js?v=6f711252';
 import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=f19a4a70';
-import { normalizeGroundStack } from '../public/js/drops-mp.js?v=30a99768';
+import { normalizeGroundStack } from '../public/js/drops-mp.js?v=9304dcf4';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=e95b5cdd';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=4d360823';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=173c33ea';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

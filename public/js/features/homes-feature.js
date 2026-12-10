@@ -103,7 +103,7 @@
  */
 
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=a765eb41';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=7a9a39a1';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=fcb2f820';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=f19a4a70';
@@ -259,7 +259,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=1e4b3984';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
 import { fadeInNewNear } from '../poof-fade.js?v=775d4676';
-import { projectApi } from './street-jobs-feature.js?v=e3e8ef22';
+import { projectApi } from './street-jobs-feature.js?v=7b9b6f23';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=76b6ead7';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=b94d7a1d';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5b64dc0e';
@@ -8004,7 +8004,8 @@ function packDropOpts(engine, was, target) {
   const into = sharedLikeAt(engine, { id: '', classTsid: was.classTsid, count: 1 }, target);
   return {
     beforeRemove: (n) => takeDragged(engine, was.ds, n),
-    floor: target?.on == null,
+    // #1136 (ours, inventions attic-owner-only; Austin 2026-12-10): attic stacks stay owner-only like furniture.
+    floor: target?.on == null && !target?.attic,
     beforeShare: (n) => markDragged(engine, was.ds, n),
     // R57: on a piece it is that piece's from the start (game.js restingStackY keeps it at its height).
     ...(target?.on != null ? { on: target.on } : {}),
@@ -8020,7 +8021,7 @@ function packDropOpts(engine, was, target) {
  * pile, no stack limit at home); a class whose copies keep their own stack never joins (js/tools.js keepsOwnStack).
  */
 function sharedLikeAt(engine, row, target) {
-  if (!row || !target || target.on != null || keepsOwnStack(row.classTsid)) return null;
+  if (!row || !target || target.on != null || target.attic || keepsOwnStack(row.classTsid)) return null;
   // A drop still shown before its answer counts too (pend-<n>, features/drops-mp-feature.js): the drop set
   // on it joins its real stack once that is down.
   const shared = roomStacks(engine).filter((s) => s.shared && /^(?:drop-[0-9a-f]{16}|pend-\d+)$/.test(String(s.id))).map((s) => ({ ...s, shared: false }));
@@ -8254,7 +8255,7 @@ function moveJoins(engine, row, target) {
   const onShared = sharedLikeAt(engine, row, target);
   if (onShared) return stackRow(engine, onShared);
   // A shared stack set down here becomes the owner's own (claimShared), so it joins as one of theirs would.
-  return likeStackAt(roomStackRows(engine), row.shared ? { ...row, shared: false } : row, target.x + roomX0(), target.on);
+  return likeStackAt(roomStackRows(engine), row.shared ? { ...row, shared: false } : row, target.x + roomX0(), target.on, undefined, target.y);
 }
 
 /**
@@ -8272,20 +8273,22 @@ function moveStack(engine, id, p) {
   if (row.shared) return claimShared(engine, row, target, into);
   // On the floor the lock comes off (doModifyItem deletes house_lock and sets it again only on a
   // furniture plat, main.js 4852-4890): online at your own home it goes to the shared floor.
-  if (target.on == null) {
+  // #1136: the attic stays owner-only like furniture (inventions attic-owner-only).
+  const locked = target.on != null || Boolean(target.attic);
+  if (!locked) {
     const shared = shareOwnStack(engine, row, target, sharedLikeAt(engine, row, target));
     if (shared) return shared;
   }
-  const joined = into ? mergeDroppedStacks(ownGroundState(engine), groundKey(engine), id, into.id, target.on != null ? { decor: true } : {}) : null;
+  const joined = into ? mergeDroppedStacks(ownGroundState(engine), groundKey(engine), id, into.id, locked ? { decor: true } : {}) : null;
   if (!joined?.ok || joined.left) {
     // Moved (or, its like stack full, what did not fit stays in it: its class's stackmax).
     row.x = target.x + roomX0();
     row.y = target.y;
     if (target.on != null) row.on = target.on;
     else delete row.on;
-    // G1224: set on a piece in Decoration Mode, it is the owner's decor (locked, the site's floor move
-    // leaves it); on the floor it is not (house_lock only on a furniture plat).
-    if (target.on != null) row.decor = true;
+    // G1224: set on a piece or in the attic (#1136), it is the owner's decor (locked, the site's floor
+    // move leaves it); on the room floor it is not.
+    if (locked) row.decor = true;
     else delete row.decor;
   }
   engine.droppedItemsChanged?.();
@@ -8334,10 +8337,11 @@ function shareOwnStack(engine, row, target, into = null) {
  * passes through the pack (#473: a full pack would split it); until the answer it stays where it was.
  */
 function claimShared(engine, row, target, into) {
-  // As Glitch: the floor is everyone's (takeable.js 29-44); only what the owner sets on furniture is
-  // locked to them (house_lock 179-198). Moved along the floor it stays shared (doModifyItem moved any
-  // stack in the house, main.js 4852-4890): the server moves it, onto a like stack there too.
-  if (target.on == null) return moveSharedOnFloor(engine, row, target);
+  // As Glitch: the floor is everyone's (takeable.js 29-44); what the owner sets on furniture (house_lock
+  // 179-198) or in the attic (#1136, inventions attic-owner-only) is locked to them. Moved along the
+  // room floor it stays shared (doModifyItem moved any stack in the house, main.js 4852-4890): the server
+  // moves it, onto a like stack there too.
+  if (target.on == null && !target.attic) return moveSharedOnFloor(engine, row, target);
   const res = engine.query?.('claimSharedStack', row.id, { tsid: groundKey(engine), x: target.x + roomX0(), y: target.y, on: target.on ?? null, into: into?.id ?? null }, engine);
   if (!res?.ok) {
     if (res?.msg) engine.toast(res.msg);

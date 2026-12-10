@@ -27,11 +27,11 @@ import {
   validateHouseFile,
 } from '../public/js/house-file.js?v=8eef987f';
 import { applyHouse, bootHouseFile, houseFileRequest } from '../public/js/house-file-loader.js?v=c8ce7b22';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=1b65a431';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=ed63bb74';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=7c334bb3';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=c34475d1';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=71831032';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=50061ccf';
 import { createHomeState, imagineHome } from '../public/js/homes.js?v=2343f17a';
-import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=7a9a39a1';
+import { normalizeDroppedItemState, setDownStack } from '../public/js/world-items.js?v=fcb2f820';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(root, p), 'utf8');

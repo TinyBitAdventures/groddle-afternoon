@@ -83,9 +83,9 @@ import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../gr
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { pileMaxOf } from '../world-items.js?v=7a9a39a1';
+import { pileMaxOf } from '../world-items.js?v=fcb2f820';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=30a99768';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=9304dcf4';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=4f90ea5b';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -1388,8 +1388,12 @@ function createSession(engine, client) {
   function list(tsid) {
     const p = drawnHere();
     if (!p || tsid !== p.key || street !== p.street) return [];
-    const all = [...view(p).values()];
-    return [...(p.ox ? all.map((s) => stackAt(s, p.ox)) : all), ...claimsShown(p.key)];
+    const all = [...view(p).values()].map((s) => {
+      const drawn = p.ox ? stackAt(s, p.ox) : s;
+      // #1136: pre-existing shared stacks in the owner's attic are owner-only (lock pip, not "Anyone here can pick this up").
+      return p.ownHome && isHouseAtticStack(p.street, s.x, s.y) ? { ...drawn, atticLocked: true } : drawn;
+    });
+    return [...all, ...claimsShown(p.key)];
   }
 
   publish();
@@ -1486,6 +1490,17 @@ function rareRefusal(target, engine) {
   return rarePickupRule(target.state.classTsid, target.state.by?.id, session.client.me?.id);
 }
 
+/** #1136: why a visitor may not pick up a shared stack in a house's attic, or ''. */
+function atticRefusal(target, engine) {
+  if (!multiplayer || !session || engine?.mode !== 'multiplayer' || target?.classId !== 'dropped_item' || !target.state?.shared) return '';
+  const id = String(target.state.id || '');
+  if (!DROP_OP.test(id)) return '';
+  const p = session.here?.();
+  const s = session.stacks.find((row) => row.id === id);
+  if (!p || !s) return '';
+  return atticPickupRule(p.street, s.x, s.y, session.client.me?.id);
+}
+
 function ensure(engine) {
   if (session) return session;
   if (engine?.mode !== 'multiplayer' || typeof document === 'undefined') return null;
@@ -1543,17 +1558,18 @@ export const dropsMpFeature = {
 
   /**
    * R64, rare_item canPickup (antique_spigot.js 326-334): a rare item on the shared ground comes up only
-   * for its owner, the player who dropped it ("This does not belong to you!"). Pick up is greyed with
-   * that line; the realtime server (drops.go) and the site (LedgerDrop::give) refuse the take as well.
+   * for its owner, the player who dropped it ("This does not belong to you!"). #1136: a shared stack in
+   * someone else's attic is locked to the house's owner too. Pick up is greyed with that line; the
+   * realtime server (drops.go) refuses the take as well.
    */
   decorateVerbs(target, verbs, engine) {
-    const why = rareRefusal(target, engine);
+    const why = rareRefusal(target, engine) || atticRefusal(target, engine);
     return why ? greyPickup(verbs, why) : null;
   },
 
-  /** R64: and no other way up (game.js pickupDroppedWorldItem) takes it either. */
+  /** R64 / #1136: and no other way up (game.js pickupDroppedWorldItem) takes it either. */
   groundPickupRefused(target, engine) {
-    return rareRefusal(target, engine) || null;
+    return rareRefusal(target, engine) || atticRefusal(target, engine) || null;
   },
 
   /** R50 (homes-feature Decoration Mode): the owner moved a shared stack; it is set down in their save when the site says it moved. */

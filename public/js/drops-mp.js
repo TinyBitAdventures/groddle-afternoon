@@ -61,7 +61,7 @@
  */
 
 import { cleanCopyTag } from './tools.js?v=8e4a8635';
-import { pileMaxOf } from './world-items.js?v=7a9a39a1';
+import { pileMaxOf } from './world-items.js?v=fcb2f820';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=8aded880';
@@ -276,6 +276,35 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
 export function isFloorPlace(street) {
   const room = homePlaceOf(street)?.room;
   return room === 'interior' || room === 'tower';
+}
+
+/**
+ * #1136 (ours, inventions attic-owner-only; Austin 2026-12-10: "Make attic stacks owner-only, like
+ * furniture"): vertical band of a house's attic in room px (home-wallpaper.js: atticFloorY 153,
+ * atticBottom 188, room ceiling 207, roof <= -16). Matches drops.go houseAtticTop/houseAtticBottom.
+ */
+export const ATTIC_BAND = Object.freeze({ top: 0, bottom: 188 });
+
+/**
+ * #1136: whether a stack at house-relative (x, y) on realtime `street` lies in a house's attic
+ * (HOUSE_<owner> or HOUSE_<owner>_<floor>, x >= 0, y in [0, 188)). PURE.
+ */
+export function isHouseAtticStack(street, x, y) {
+  const place = homePlaceOf(street);
+  if (place?.room !== 'interior') return false;
+  const rx = Number(x);
+  const ry = Number(y);
+  return Number.isFinite(rx) && Number.isFinite(ry) && rx >= 0 && ry >= ATTIC_BAND.top && ry < ATTIC_BAND.bottom;
+}
+
+/**
+ * #1136: why `playerId` may not pick up a shared stack at house-relative (x, y) in a house's attic,
+ * or '' when allowed (owner or outside the attic). Matches drops.go pickupFrame. PURE.
+ */
+export function atticPickupRule(street, x, y, playerId) {
+  if (!isHouseAtticStack(street, x, y)) return '';
+  const owner = homePlaceOf(street)?.owner || 0;
+  return owner > 0 && Number(playerId) !== owner ? DROP_TEXT.locked : '';
 }
 
 /** The radius a drop on a house or Tower floor joins a like stack in (drops.go dropMergeRadius). */

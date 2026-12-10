@@ -24,12 +24,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floorshare';
-import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=64b3c5e5';
-import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=7a9a39a1';
+import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=fcaf005d';
+import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=fcb2f820';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { layoutPack } from '../public/js/pack-slots.js?v=be7cf866';
 import { TOOL_CONDITION_CATALOG, keepsOwnStack } from '../public/js/tools.js?v=8e4a8635';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=30a99768';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=9304dcf4';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const TABLE = { items: { honey: { max: 40 }, emblem_mab: { max: 1 }, gem_moonstone: { max: 3 } }, untradeable: {} };
@@ -128,9 +128,9 @@ describe('Decoration Mode at your own house online: the floor is shared, furnitu
     assert.equal(client.sent.length, sent, 'nothing sent');
     const row = dropInventoryStack(state, { honey: 1 }, 'RH_HOME_INT', 'honey', 1, { x: 1500, y: 400 }, { mergeRadius: 12, decor: true });
     assert.equal(row.stack.decor, true, 'the owner\'s decor (the lock pip: only you can pick this up)');
-    // Homes-feature says which: the floor is a target on no piece (packDropTarget's `on`).
+    // Homes-feature says which: the floor is a target on no piece and not in the attic (#1136: attic is owner-only).
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /function packDropOpts\(engine, was, target\) \{[\s\S]{0,200}floor: target\?\.on == null,/);
+    assert.match(homes, /function packDropOpts\(engine, was, target\) \{[\s\S]{0,350}floor: target\?\.on == null && !target\?\.attic,/);
     const game = readFileSync(join(GAME_DIR, 'public/game.js'), 'utf8');
     const at = game.slice(game.indexOf('  dropPackStackAt(classTsid, count, x, y,'), game.indexOf('  takeDroppedStack(id) {'));
     assert.ok(at.indexOf('packToSharedFloor(features, engine, { classTsid, count: n, x, y, floor, into, merge })') > 0, 'game.js asks first');
@@ -178,11 +178,11 @@ describe('Decoration Mode at your own house online: the floor is shared, furnitu
     assert.equal(state.streets.RH_HOME_INT.find((r) => r.id === 'world-item-2').count, 3);
   });
 
-  it('homes-feature: a move to the floor shares the save\'s stack and takes the lock off; a shelf keeps it', () => {
+  it('homes-feature: a move to the floor shares the save\'s stack and takes the lock off; a shelf or attic keeps it', () => {
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
     const mv = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function claimShared('));
-    assert.match(mv, /if \(target\.on == null\) \{\s+const shared = shareOwnStack\(engine, row, target, sharedLikeAt\(engine, row, target\)\);\s+if \(shared\) return shared;\s+\}/);
-    assert.match(mv, /if \(target\.on != null\) row\.decor = true;\s+else delete row\.decor;/);
+    assert.match(mv, /const locked = target\.on != null \|\| Boolean\(target\.attic\);\s+if \(!locked\) \{\s+const shared = shareOwnStack\(engine, row, target, sharedLikeAt\(engine, row, target\)\);\s+if \(shared\) return shared;\s+\}/);
+    assert.match(mv, /if \(locked\) row\.decor = true;\s+else delete row\.decor;/);
     assert.doesNotMatch(mv, /^\s+row\.decor = true;$/m, 'never locked on the floor');
   });
 });

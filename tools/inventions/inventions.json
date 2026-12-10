@@ -13347,6 +13347,29 @@
    "why": "Glitch sold a home only through the website's admin route (locations/inc_admin.js admin_sell, inc_pols.js pols_sellHouse) and its client had no sell button or confirmation. Here Sell is a verb on the home's own door beside Enter, and a slip sold an apartment (#1123). So the question names what the sale packs away or drops for that kind of home (furniture to the Furniture tab and its arrangement lost, cabinets into a Moving Box, the balcony or yard garden reset), Keep it comes first with the focus, the red Sell sits on the far side and does nothing for 800 ms, and on the menu Sell is the last row, red, set apart.",
    "ruling": "#1123 (lead brief 2026-12-09): a clear confirmation before selling any home, Sell distinct, non-default and away from where Enter was",
    "rows": []
+  },
+  {
+   "id": "attic-owner-only",
+   "title": "Stacks in a house's attic are owner-only, like stacks set on furniture",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/drops-mp.js",
+     "symbol": "ATTIC_BAND, isHouseAtticStack, atticPickupRule"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "packDropOpts, sharedLikeAt, moveStack, claimShared"
+    },
+    {
+     "file": "public/js/features/drops-mp-feature.js",
+     "symbol": "list, atticRefusal, decorateVerbs, groundPickupRefused"
+    }
+   ],
+   "why": "In Glitch, takeable_drop set house_lock only on furniture plats (plats[i].source, items/include/takeable.js 179-198), and the attic floor platform had no source, so items placed in the attic stayed on the shared floor and visitors could pick them up (#1136). Here, placements and moves into the attic stay in the owner's save as locked decor (like furniture), moving a shared stack into the attic claims it into the save, and pre-existing shared stacks already in an attic refuse visitor pickups on both client and server.",
+   "ruling": "Austin 2026-12-10 (#1136): \"Make attic stacks owner-only, like furniture? Owner-only\"",
+   "rows": []
   }
  ]
 }

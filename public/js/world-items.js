@@ -298,10 +298,11 @@ function joinable(row) {
  * joins: the nearest of its class on the same surface within `radius`, or null. `stack` itself, and
  * anything not joinable, never counts.
  */
-export function likeStackAt(rows, stack, x, on, radius = PLACED_MERGE_RADIUS) {
+export function likeStackAt(rows, stack, x, on, radius = PLACED_MERGE_RADIUS, y = null) {
   if (!Array.isArray(rows) || !joinable(stack)) return null;
   const surface = on ?? null;
   const px = finite(x, NaN);
+  const py = y == null ? NaN : finite(y, NaN);
   if (!Number.isFinite(px)) return null;
   let best = null;
   for (const row of rows) {
@@ -309,6 +310,7 @@ export function likeStackAt(rows, stack, x, on, radius = PLACED_MERGE_RADIUS) {
     // A full pile takes no more (pileMaxOf: at home no stack limit, only the most a stack holds).
     if (cleanCount(row.count) >= pileMaxOf(row.classTsid)) continue;
     if ((row.on ?? null) !== surface) continue;
+    if (Number.isFinite(py) && Math.abs(finite(row.y, Infinity) - py) > radius) continue;
     const d = Math.abs(finite(row.x, Infinity) - px);
     if (d <= radius && (!best || d < best.d)) best = { row, d };
   }

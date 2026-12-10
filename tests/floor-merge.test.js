@@ -31,8 +31,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floormerge';
-import { isTakeOp, normalizeMine } from '../public/js/drops-mp.js?v=30a99768';
-import { packToSharedFloor } from '../public/js/home-floor-share.js?v=64b3c5e5';
+import { isTakeOp, normalizeMine } from '../public/js/drops-mp.js?v=9304dcf4';
+import { packToSharedFloor } from '../public/js/home-floor-share.js?v=fcaf005d';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -157,7 +157,7 @@ describe('the game on its own house floor: drops name the like stack, moves stay
 
   it('homes-feature: a shared stack moved on the floor goes to the server; a drop names the like stack it lands on', () => {
     const homes = readFileSync(join(GAME_DIR, 'public/js/features/homes-feature.js'), 'utf8');
-    assert.match(homes, /if \(target\.on == null\) return moveSharedOnFloor\(engine, row, target\);/);
+    assert.match(homes, /if \(target\.on == null && !target\.attic\) return moveSharedOnFloor\(engine, row, target\);/);
     assert.match(homes, /engine\.query\?\.\('moveSharedStack', row\.id, \{ x: target\.x \+ roomX0\(\), y: target\.y, into \}, engine\)/);
     assert.match(homes, /function packDropOpts\(engine, was, target\) \{\s+const into = sharedLikeAt\(/);
     assert.match(homes, /\.\.\.\(into \? \{ into \} : \{ merge: false \}\)/);

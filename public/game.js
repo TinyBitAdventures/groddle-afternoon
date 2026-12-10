@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c90d8f23';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=acb19892';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8f31619c';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -599,8 +599,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=7a9a39a1';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=64b3c5e5';
+} from './js/world-items.js?v=fcb2f820';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=fcaf005d';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -1268,7 +1268,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=62af2b67';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=02b90450';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1280,7 +1280,7 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=fac1454e';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=2bc918a6';
 import * as textureUrls from './js/textures.js?v=6850f108';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=6850f108';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -18758,7 +18758,7 @@ function refreshDroppedWorldItems() {
   // on the like stack of yours it joins (its count grown here, drawn only) or on its own, locked as decor.
   const grown = features.query('ownStackGrowth', droppedStacksTsid(), engine);
   streetStacks.forEach((stack, i) => spawnDroppedItemStack(grown?.[stack.id] ? { ...stack, count: stack.count + grown[stack.id] } : stack, homeStackMark({ ownHome, fromSave: !(demo && i % 2), shared: true })));
-  for (const stack of sharedStacks) spawnDroppedItemStack(stack, homeStackMark({ ownHome, fromSave: stack.pendingDecor === true, shared: stack.shared === true }));
+  for (const stack of sharedStacks) spawnDroppedItemStack(stack, homeStackMark({ ownHome, fromSave: stack.pendingDecor === true || stack.atticLocked === true, shared: stack.shared === true }));
   updateHomeStackPips();
 }
 
