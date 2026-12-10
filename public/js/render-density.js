@@ -29,14 +29,15 @@ export const RESOLUTION_STEP = 0.05;
  * phone that took Load the full game anyway draws at PHONE_RENDER_RESOLUTION. `density` is the
  * QA override `?density=`: a number caps there (`?density=4` lifts the phone cap, `?density=1`
  * tries the phone cap on a computer); "auto" or nothing keeps the device's own cap.
- * @param {{ device?: string|null, density?: string|null }} [env]
+ * `safe` (#1000 safe graphics mode) caps resolution at 1 just like a phone unless `?density=` overrides it.
+ * @param {{ device?: string|null, density?: string|null, safe?: boolean }} [env]
  * @returns {number}
  */
-export function resolutionCap({ device = null, density = null } = {}) {
+export function resolutionCap({ device = null, density = null, safe = false } = {}) {
   const asked = String(density ?? '').trim().toLowerCase();
   const n = Number(asked);
   if (asked && asked !== 'auto' && Number.isFinite(n) && n > 0) return Math.min(MAX_RENDER_RESOLUTION, Math.max(1, n));
-  return device === 'phone' ? PHONE_RENDER_RESOLUTION : MAX_RENDER_RESOLUTION;
+  return safe || device === 'phone' ? PHONE_RENDER_RESOLUTION : MAX_RENDER_RESOLUTION;
 }
 
 /**

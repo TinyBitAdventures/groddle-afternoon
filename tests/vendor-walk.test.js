@@ -315,7 +315,7 @@ describe('the walk strips at 3x (lane vendors3x)', () => {
   });
 
   it('a sharp desktop swaps vendor strips to 3x on first draw; a phone (render cap 1) keeps the 1x strips', async () => {
-    const { resolutionCap } = await import('../public/js/render-density.js?v=74c6f5f9');
+    const { resolutionCap } = await import('../public/js/render-density.js?v=397356cb');
     const { installHiresSprites, installHiresFirstDraw, hiresSpriteUrl } = await import('../public/js/sprite-hires.js?v=8c6f92ef');
     const textures = { addUrlRoute() {} };
     const renderer = () => ({ texture: { _initSource() { return {}; } } });

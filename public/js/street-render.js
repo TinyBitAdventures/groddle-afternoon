@@ -4320,10 +4320,13 @@ export function buildStreetView(street, PIXI, opts = {}) {
   // when the renderer's resolution changes (refreshSharpDecos); a blurred layer keeps the copy
   // its bake was made from.
   const renderer = opts.renderer;
+  // #1000 safe graphics mode: skip oversized SVG/sharp deco copies, vector clip tessellation,
+  // and offscreen GPU blur-tile bakes to minimise GPU memory and driver resets.
+  const safeMode = Boolean(opts.safeMode);
   const bigTextures = () => (maxTextureSizeOf(renderer) || 4096) >= 8192;
   /** The far copies' slack this street affords at the renderer's resolution now (farSharp). */
   let farSlack = FAR_SLACKS[0];
-  const sharpPick = (url, far = false, blur = 0, slack = farSlack) => (renderer
+  const sharpPick = (url, far = false, blur = 0, slack = farSlack) => (renderer && !safeMode
     ? sharpDeco(url, streetBakeResolution(renderer, recolourCache.resolutionCap), {
       bigTextures: bigTextures(),
       far,
@@ -4337,7 +4340,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   const animViews = [];
   // Playing decos a street draws past their strip play from their vector timeline (js/deco-vector.js).
   // QA: ?vectordecos=0 plays their strips instead (before/after shots, fps).
-  const vectorOff = typeof location !== 'undefined' && /[?&]vectordecos=0(&|$)/.test(String(location.search || ''));
+  const vectorOff = safeMode || (typeof location !== 'undefined' && /[?&]vectordecos=0(&|$)/.test(String(location.search || '')));
   const vectorClips = vectorRenderer(renderer) && !vectorOff
     ? createVectorClips(PIXI, renderer, {
       clock: animClock,
@@ -4529,7 +4532,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     for (const deco of layer.decos || []) placeDeco(deco, lc);
     // Ladder tiling art (its own count, not a placed deco).
     if (layer.id === 'middleground') root.ladderTiles = addLadderTiles(PIXI, lc, street, available, decoBase);
-    if (blur > 0 && opts.renderer) bakeBlurredLayer(lc, blur, colour, blurState);
+    if (!safeMode && blur > 0 && opts.renderer) bakeBlurredLayer(lc, blur, colour, blurState);
     else if (colour && opts.renderer) bakeLayerColour(PIXI, opts.renderer, lc, colour, recolourCache);
     lc.inFront = layerDrawsInFront(layer, li, middleLayerZ);
     (lc.inFront ? front : root).addChild(lc);

@@ -13,7 +13,7 @@
  */
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { keptFromGeneration, STREETS_KEPT } from '../public/js/lite-memory.js?v=418fd540';
+import { keptFromGeneration, STREETS_KEPT } from '../public/js/lite-memory.js?v=6519a96d';
 import { UPLOAD_FRAME_BYTES, gpuClock, setUploadFrameScheduler, setUploadRenderer, unloadUndrawnSince, uploadStats, resetUploadStats } from '../public/js/upload-pump.js?v=93c3c2ff';
 
 class Emitter {

@@ -46,7 +46,7 @@ test('no feature or quest room reads engine.app (it is undefined)', () => {
 });
 
 test('a large Retina stage gets more than 2 backing px per world px, a phone gets 1', async () => {
-  const { renderResolution, resolutionCap } = await import('../public/js/render-density.js?v=74c6f5f9');
+  const { renderResolution, resolutionCap } = await import('../public/js/render-density.js?v=397356cb');
   const desktop = renderResolution(1920, 960, 2, resolutionCap({ device: 'computer' }));
   const phone = renderResolution(1920, 960, 2, resolutionCap({ device: 'phone' }));
   assert.ok(desktop > 2, `desktop ${desktop}`);

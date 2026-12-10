@@ -42,12 +42,14 @@ export function parseLiteGraphics(v) {
 }
 
 /**
- * PURE: lite mode is on for a phone unless `?lite=0`, and anywhere with `?lite=1` (QA); the setting (`pref`) turns
- * it on or off on any device, and 'auto' leaves it to the phone gate.
+ * PURE: lite mode is on for a phone unless `?lite=0`, and anywhere with `?lite=1` (QA); `safe` (#1000
+ * safe graphics mode) also keeps lite mode on; otherwise the setting (`pref`) turns it on or off on
+ * any device, and 'auto' leaves it to the phone gate.
  */
-export function liteMemory({ phone = false, param = null, pref = LITE_GRAPHICS_DEFAULT } = {}) {
+export function liteMemory({ phone = false, param = null, pref = LITE_GRAPHICS_DEFAULT, safe = false } = {}) {
   if (param === '1') return true;
   if (param === '0') return false;
+  if (safe) return true;
   const choice = parseLiteGraphics(pref);
   if (choice === 'on') return true;
   if (choice === 'off') return false;

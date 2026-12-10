@@ -31,8 +31,18 @@ import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoom
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
 import { NEED_BUBBLES_HINT, NEED_BUBBLES_LABEL, needBubblesOn, onNeedBubblesChange, setNeedBubbles } from '../need-bubbles.js?v=d619367f';
-import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=5e21c29d';
-import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_HINT, LITE_GRAPHICS_LABEL, liteGraphicsChoice, onLiteGraphicsChange, setLiteGraphics } from '../lite-memory.js?v=418fd540';
+import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=c4532fdf';
+import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_HINT, LITE_GRAPHICS_LABEL, liteGraphicsChoice, onLiteGraphicsChange, setLiteGraphics } from '../lite-memory.js?v=6519a96d';
+import {
+  SAFE_GRAPHICS_HINT,
+  SAFE_GRAPHICS_LABEL,
+  SAFE_GRAPHICS_RELOAD_LABEL,
+  SAFE_GRAPHICS_RELOAD_NOTE,
+  onSafeGraphicsChange,
+  reloadWithSafeGraphicsPreference,
+  safeGraphicsOn,
+  setSafeGraphics,
+} from '../safe-graphics.js?v=8a117bb6';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 
@@ -66,6 +76,7 @@ export const PREFS_STYLE = `
 .prefs-window .prefs-choice input { margin: var(--sp-1) 0 0; accent-color: var(--accent); }
 .prefs-window .prefs-choice small { display: block; color: var(--text-muted); }
 .prefs-window .prefs-note { margin: var(--sp-2) 0 0; color: var(--text-muted); font-size: var(--fs-sm); }
+.prefs-window .prefs-reload-btn { margin-left: var(--sp-2); font: inherit; font-weight: 700; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--sp-1) var(--sp-3); background: var(--surface-raised); color: var(--text); cursor: pointer; }
 .prefs-window .prefs-note[hidden], .prefs-window .prefs-choice[hidden] { display: none; }
 .prefs-window .prefs-foot { display: flex; justify-content: flex-end; margin-top: var(--sp-6); }
 .prefs-window .prefs-done { font: inherit; font-weight: 700; border: 0; border-radius: var(--radius-md); padding: var(--sp-4) var(--sp-8); cursor: pointer;
@@ -122,6 +133,9 @@ export function createPreferences(doc) {
     parts.zoomKeys.textContent = zoomKeysHint(zoomKeysOn());
     for (const r of parts.packing) r.checked = r.value === bagPackingMode();
     for (const r of parts.lite) r.checked = r.value === liteGraphicsChoice();
+    parts.safeGraphics.checked = safeGraphicsOn();
+    const safeActive = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.safeGraphics === '1';
+    parts.safeReload.hidden = safeGraphicsOn() === safeActive;
   };
 
   const build = () => {
@@ -202,6 +216,17 @@ export function createPreferences(doc) {
       parts.lite.push(input);
     }
     liteBox.append(el(doc, 'p', { class: 'prefs-note' }, LITE_GRAPHICS_HINT));
+    // SAFE GRAPHICS MODE (#1000, 2026-12-10): reversible switch matching Modern's Settings (js/safe-graphics.js).
+    const safeRow = el(doc, 'label', { class: 'prefs-choice prefs-safe-graphics', 'data-safe-graphics-control': 'prefs' });
+    parts.safeGraphics = el(doc, 'input', { type: 'checkbox', id: 'prefs-safe-graphics' });
+    parts.safeGraphics.addEventListener('change', () => setSafeGraphics(parts.safeGraphics.checked));
+    const safeWords = el(doc, 'span', {}, SAFE_GRAPHICS_LABEL);
+    safeWords.append(el(doc, 'small', {}, SAFE_GRAPHICS_HINT));
+    safeRow.append(parts.safeGraphics, safeWords);
+    parts.safeReload = el(doc, 'p', { class: 'prefs-note prefs-safe-reload', hidden: true });
+    const safeReloadBtn = el(doc, 'button', { type: 'button', class: 'prefs-reload-btn' }, SAFE_GRAPHICS_RELOAD_LABEL);
+    safeReloadBtn.addEventListener('click', () => reloadWithSafeGraphicsPreference());
+    parts.safeReload.append(doc.createTextNode(`${SAFE_GRAPHICS_RELOAD_NOTE} `), safeReloadBtn);
     parts.zoom.addEventListener('input', () => {
       setWorldZoom(clampZoom(Number(parts.zoom.value) / 100));
       sync();
@@ -237,7 +262,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, liteBox, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, liteBox, safeRow, parts.safeReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -260,6 +285,7 @@ export function createPreferences(doc) {
     onZoomKeysChange(sync);
     onBagPackingChange(sync);
     onLiteGraphicsChange(sync);
+    onSafeGraphicsChange(sync);
   };
 
   const api = {

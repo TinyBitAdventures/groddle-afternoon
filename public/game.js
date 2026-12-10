@@ -916,9 +916,9 @@ import {
   cameraBottomSlack,
   cameraWorldHeightForGround,
   MIN_GROUND_CLEARANCE,
-} from './js/movement.js?v=2e0dfe34';
-import { createCameraAverager, easeCameraAxis } from './js/camera-feel.js?v=c2df956e';
-import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=74c6f5f9';
+} from './js/movement.js?v=aed0c7e6';
+import { easeCameraAxis, createCameraAverager } from './js/camera-feel.js?v=e668afc5';
+import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=397356cb';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
 import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5efac5f3';
@@ -1277,6 +1277,7 @@ import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
 import { formatLossDiagnostics, watchGraphicsLoss } from './js/graphics-loss.js?v=356d8415';
 import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=69b6c4f7';
+import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphicsBanner, onSafeGraphicsChange, reloadWithSafeGraphicsPreference, resolveSafeGraphics, safeGraphicsMode, setSafeGraphics } from './js/safe-graphics.js?v=8a117bb6';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
@@ -1289,7 +1290,7 @@ import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=acbe7875';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=9d0349b0';
 import { setLazySheets } from './js/sprite-sheets.js?v=69beb2b2';
-import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=418fd540';
+import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=6519a96d';
 import { configureReadback, probeRenderTexture, probeWebglCreationError, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=b8bc631d';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
 import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=9e4a2959';
@@ -2502,7 +2503,12 @@ const TOUCH_PHONE = isPhoneDevice(window);
 if (TOUCH_PHONE) document.documentElement.classList.add('touch-phone');
 // #829: html.touch-input (style.css TOUCH INPUT) follows touch itself, so a tablet or a touch laptop gets the phone's touch fixes.
 installTouchInput({ win: window, doc: document, always: TOUCH_PHONE });
-const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density') });
+// #1000 SAFE GRAPHICS MODE: after an unrecovered graphics loss (or toggled in Settings/Preferences, or ?safegfx=1),
+// start with resolution capped at 1, lite memory on, and optional GPU-heavy effects/sharp SVGs off.
+const safeParam = new URLSearchParams(location.search).get('safegfx');
+const SAFE_BOOT = resolveSafeGraphics({ stored: safeGraphicsMode(), param: safeParam });
+const SAFE_GRAPHICS = SAFE_BOOT.active;
+const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density'), safe: SAFE_GRAPHICS });
 /**
  * G663 LITE MODE (#767): a phone keeps only what the street in front of it draws. Sheets load when
  * first drawn (js/textures.js lazy, js/sprite-sheets.js setLazySheets), and a street trip lets go
@@ -2512,10 +2518,10 @@ const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new U
 // LITE GRAPHICS (2026-12-06): the same mode as a setting on any device, Off / On / Auto (Auto: the phone gate).
 // It applies at once: sheets loaded from then on, and every street trip after it (the wake goes in on first use).
 const liteParam = new URLSearchParams(location.search).get('lite');
-let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice() });
+let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice(), safe: SAFE_GRAPHICS });
 setLazySheets(LITE_MEMORY);
 onLiteGraphicsChange((pref) => {
-  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref });
+  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref, safe: SAFE_GRAPHICS });
   setLazySheets(LITE_MEMORY);
   if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
   if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
@@ -30466,6 +30472,8 @@ async function enterStreet(tsid, opts = {}) {
     streetView: true,
     // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
     signWords: !features.query('printsSignWords', data),
+    // #1000 safe graphics mode: skip sharp SVG copies, vector timelines and GPU blur-tile bakes.
+    safeMode: SAFE_GRAPHICS,
     // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
     ...(LITE_MEMORY ? { liteScale: () => app?.renderer?.resolution || 1 } : {}),
   });
@@ -38323,8 +38331,8 @@ async function main() {
   // Pixi renders filters at resolution 1 by default. The street colour matrix
   // sits on the middleground and on entityLayer (1,169 of 1,422 streets), so
   // avatars, animals and decos were drawn at half density on Retina.
-  // 'inherit' makes FilterSystem use the renderer's resolution.
-  PIXI.Filter.defaultOptions.resolution = 'inherit';
+  // 'inherit' makes FilterSystem use the renderer's resolution; safe graphics mode keeps 1.
+  PIXI.Filter.defaultOptions.resolution = SAFE_GRAPHICS ? 1 : 'inherit';
   installPixiFixes(PIXI);
   // R17: every in-world text in the one self-hosted Nunito (js/world-text.js), asked for now and
   // awaited with the signposts before the first street draws (street-render.js loadSignFont).
@@ -38388,26 +38396,45 @@ async function main() {
   // G663: a lazy sheet loads the first time the renderer draws it.
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
   app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
+  app.canvas.dataset.safeGraphics = SAFE_GRAPHICS ? '1' : '0';
+  app.canvas.dataset.safeGraphicsMode = SAFE_BOOT.mode;
+  // #1000: if started in safe graphics mode, show a non-modal banner with a one-click restore button.
+  if (SAFE_GRAPHICS) {
+    const safeBanner = mountSafeGraphicsBanner(document, {
+      mode: SAFE_BOOT.mode,
+      onRestore: () => {
+        setSafeGraphics(false);
+        reloadWithSafeGraphicsPreference(location);
+      },
+    });
+    safeBanner.show();
+    onSafeGraphicsChange((active) => { if (!active) safeBanner.hide(); });
+  }
   // A player (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
   // one not back within 3 s gets a card at the top of the game with a Reload button (both skins, the save
   // card's place), which stays as long as the graphics stay lost (#1000 reopened 12-08: a 12 s notice left
   // the player with an empty sky and no word). Its words go to the Activity log too.
   const contextLostCard = mountContextLostCard(document);
   contextLossWatch = createContextLossWatch({
-    extra: () => ({ lossDiag: formatLossDiagnostics(graphicsLossWatcher?.diagnostics?.()) }),
+    extra: () => ({ lossDiag: formatLossDiagnostics(graphicsLossWatcher?.diagnostics?.()), safe: SAFE_GRAPHICS }),
     onStuck: () => {
       contextLostCard.show();
       notify.log(CONTEXT_LOST_TEXT);
+      // #1000: after an unrecovered graphics loss, arm safe graphics mode for the next login/reload.
+      const armed = armSafeGraphicsAfterLoss({ activeAtBoot: SAFE_GRAPHICS });
       if (app?.canvas) {
         app.canvas.dataset.contextLostNotice = '1';
+        if (armed) app.canvas.dataset.safeGraphicsArmed = '1';
         app.canvas.dataset.renderProbe = engine.renderProbeLine();
       }
     },
     // Back after all: the card goes (it would offer a reload the game no longer needs).
     onBack: () => {
       contextLostCard.hide();
+      const disarmed = disarmSafeGraphicsOnRecover();
       if (app?.canvas) {
         app.canvas.dataset.contextLostNotice = 'back';
+        if (disarmed) app.canvas.dataset.safeGraphicsArmed = '0';
         app.canvas.dataset.renderProbe = engine.renderProbeLine();
       }
     },

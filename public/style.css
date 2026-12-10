@@ -16739,6 +16739,33 @@ body.is-booting .touch-controls { display: none; }
 #save-trouble .save-trouble-btn:focus-visible, #context-lost .save-trouble-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :root.touch-phone #save-trouble, :root.touch-phone #context-lost { grid-template-columns: 1fr; top: calc(2 * var(--hud-h) + var(--space-2) + var(--safe-t)); }
 :root.touch-phone #save-trouble .save-trouble-btn, :root.touch-phone #context-lost .save-trouble-btn { grid-column: 1; grid-row: auto; justify-self: start; }
+/* #1000: safe graphics mode banner, non-modal card at top centre with one-click restore and dismiss. */
+#safe-graphics-banner {
+  position: fixed; top: calc(var(--hud-h) + var(--space-3) + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-dialog) + 1);
+  display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); align-items: center;
+  width: min(34rem, calc(100vw - 2 * var(--space-3))); padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--status-warn); border-radius: var(--radius-l); background: var(--surface-raised); color: var(--text);
+  box-shadow: var(--shadow-3); font: var(--fw-regular) var(--fs-base)/var(--lh-normal) var(--font-ui);
+}
+#safe-graphics-banner[hidden] { display: none; }
+#safe-graphics-banner h2 { grid-column: 1; margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-heavy); color: var(--text-heading); }
+#safe-graphics-banner p { grid-column: 1; margin: 0; color: var(--text-muted); }
+#safe-graphics-banner .safe-graphics-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: var(--space-2); }
+#safe-graphics-banner .safe-graphics-restore {
+  min-height: var(--hit); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--accent-text); font: inherit; font-weight: var(--fw-heavy); cursor: pointer;
+}
+#safe-graphics-banner .safe-graphics-restore:hover { background: var(--accent-hover); }
+#safe-graphics-banner .safe-graphics-dismiss {
+  min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+  background: var(--surface-card); color: var(--text); font: inherit; font-weight: var(--fw-bold); cursor: pointer;
+}
+#safe-graphics-banner .safe-graphics-dismiss:hover { background: var(--surface-hover); }
+#safe-graphics-banner :is(.safe-graphics-restore, .safe-graphics-dismiss):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root.touch-phone #safe-graphics-banner { grid-template-columns: 1fr; top: calc(2 * var(--hud-h) + var(--space-2) + var(--safe-t)); }
+:root.touch-phone #safe-graphics-banner .safe-graphics-actions { grid-column: 1; grid-row: auto; justify-self: start; }
+.settings-window .set-reload-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+.settings-window .set-reload-btn { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
 /* end SAVES */
 
 /* === PHONE LAYOUT (G1194, root R1; Austin 2026-11-23: direction C, Glitch-like compact) === */

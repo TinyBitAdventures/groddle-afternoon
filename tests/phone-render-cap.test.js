@@ -18,7 +18,7 @@ import {
   PHONE_RENDER_RESOLUTION,
   renderResolution,
   resolutionCap,
-} from '../public/js/render-density.js?v=74c6f5f9';
+} from '../public/js/render-density.js?v=397356cb';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');
@@ -107,7 +107,7 @@ describe('game.js', () => {
   const game = read('game.js');
 
   it('builds the cap from the gate and ?density=', () => {
-    assert.match(game, /const RENDER_CAP = resolutionCap\(\{ device: window\.GRODDLE_DEVICE, density: new URLSearchParams\(location\.search\)\.get\('density'\) \}\);/);
+    assert.match(game, /const RENDER_CAP = resolutionCap\(\{ device: window\.GRODDLE_DEVICE, density: new URLSearchParams\(location\.search\)\.get\('density'\), safe: SAFE_GRAPHICS \}\);/);
   });
 
   it('passes it to every renderResolution call', () => {

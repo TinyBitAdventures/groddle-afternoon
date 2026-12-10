@@ -13372,6 +13372,34 @@
    "why": "In Glitch, takeable_drop set house_lock only on furniture plats (plats[i].source, items/include/takeable.js 179-198), and the attic floor platform had no source, so items placed in the attic stayed on the shared floor and visitors could pick them up (#1136). Here, placements and moves into the attic stay in the owner's save as locked decor (like furniture), moving a shared stack into the attic claims it into the save, and pre-existing shared stacks already in an attic refuse visitor pickups on both client and server.",
    "ruling": "Austin 2026-12-10 (#1136): \"Make attic stacks owner-only, like furniture? Owner-only\"",
    "rows": []
+  },
+  {
+   "id": "safe-graphics-mode",
+   "title": "Safe graphics mode: after an unrecovered graphics loss, the next login starts at 1x resolution with simpler effects, a banner with one-click Restore full graphics, and a toggle in Settings and Preferences",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/safe-graphics.js",
+     "symbol": "createSafeGraphics"
+    },
+    {
+     "file": "public/js/safe-graphics.js",
+     "symbol": "mountSafeGraphicsBanner"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "createSettingsWindow"
+    },
+    {
+     "file": "public/js/classic/classic-prefs.js",
+     "symbol": "createPreferences"
+    }
+   ],
+   "why": "Glitch ran in Flash and had no WebGL safe mode. On some Intel D3D11 laptops (#1000), a lost WebGL context never came back and repeated on every login. When a context loss stays unrecovered past the wait, localStorage['groddle.safeGraphics'] is set to 'auto' so the next load starts in safe graphics mode (resolution and street bakes capped at 1, lite memory on, sharp SVG deco copies, vector deco timelines and GPU blur-tile bakes skipped, CPU-backed 2D canvases kept). A non-modal banner explains safe mode with one-click Restore full graphics and Dismiss buttons, and Settings (Display) and Preferences (Classic) offer a reversible switch. Play is unchanged; ?safegfx=1/0 overrides for QA.",
+   "ruling": "Austin 2026-12-10 (#1000): \"After graphics are lost and never come back, start the next login in a safe mode? Build it\".",
+   "noCompare": "A graphics fallback banner and setting; Glitch ran in Flash and had nothing like it.",
+   "rows": []
   }
  ]
 }

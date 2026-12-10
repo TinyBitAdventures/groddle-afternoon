@@ -20,7 +20,7 @@ import {
   stageFor,
   zoomMovesStage,
 } from '../public/js/location-view.js?v=b1c3b100';
-import { phoneZoomResolution } from '../public/js/render-density.js?v=74c6f5f9';
+import { phoneZoomResolution } from '../public/js/render-density.js?v=397356cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

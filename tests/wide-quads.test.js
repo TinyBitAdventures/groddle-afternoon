@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { QUAD_ASPECT_MAX, QUAD_SHORT, QUAD_SPAN, quadPieceLength, quadSpans, wideRect } from '../public/js/wide-quads.js?v=f34556e6';
-import { MAX_RENDER_RESOLUTION } from '../public/js/render-density.js?v=74c6f5f9';
+import { MAX_RENDER_RESOLUTION } from '../public/js/render-density.js?v=397356cb';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

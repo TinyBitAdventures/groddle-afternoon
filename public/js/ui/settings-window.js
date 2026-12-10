@@ -18,8 +18,16 @@ import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=39123004';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=d619367f';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=5e21c29d';
-import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=418fd540';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=c4532fdf';
+import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
+import {
+  SAFE_GRAPHICS_LABEL,
+  SAFE_GRAPHICS_RELOAD_LABEL,
+  SAFE_GRAPHICS_RELOAD_NOTE,
+  SAFE_GRAPHICS_SHORT_HINT,
+  reloadWithSafeGraphicsPreference,
+  safeGraphics,
+} from '../safe-graphics.js?v=8a117bb6';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
@@ -53,6 +61,7 @@ export const SETTINGS_HINTS = Object.freeze({
   multiplayer: 'A separate character, saved on the site.',
   backup: 'Three slots on your site account.',
   liteGraphics: LITE_GRAPHICS_SHORT_HINT,
+  safeGraphics: SAFE_GRAPHICS_SHORT_HINT,
 });
 
 /** PURE: the tabs to show (Account only with something in it). */
@@ -247,6 +256,26 @@ export function createSettingsWindow(doc, opts = {}) {
       setting.onChange?.(s.draw);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: LITE_GRAPHICS_LABEL, hint: SETTINGS_HINTS.liteGraphics, control: s.box, data: { liteGraphicsControl: 'settings' } }));
+    }
+    // SAFE GRAPHICS MODE (#1000, 2026-12-10): reversible switch for safe graphics on reload (js/safe-graphics.js).
+    {
+      const setting = opts.safeGraphics || safeGraphics;
+      const s = switchInput(doc, 'settings-safe-graphics', SAFE_GRAPHICS_LABEL, setting);
+      const row = settingRow(doc, { title: SAFE_GRAPHICS_LABEL, hint: SETTINGS_HINTS.safeGraphics, control: s.input, data: { safeGraphicsControl: 'settings' } });
+      const reloadNote = el(doc, 'small', { class: 'set-note set-reload-note', hidden: true });
+      const reloadBtn = el(doc, 'button', { type: 'button', class: 'set-link set-reload-btn' }, SAFE_GRAPHICS_RELOAD_LABEL);
+      reloadBtn.addEventListener('click', () => (opts.onSafeReload || reloadWithSafeGraphicsPreference)());
+      reloadNote.append(doc.createTextNode(`${SAFE_GRAPHICS_RELOAD_NOTE} `), reloadBtn);
+      row.append(reloadNote);
+      const draw = () => {
+        s.draw();
+        const active = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.safeGraphics === '1';
+        reloadNote.hidden = Boolean(setting.get?.()) === active;
+      };
+      setting.onChange?.(draw);
+      draws.push(draw);
+      draw();
+      box.append(row);
     }
   };
 
