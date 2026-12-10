@@ -1372,7 +1372,7 @@ function glowTexture(PIXI) {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
   grad.addColorStop(0, 'rgba(255,226,160,0.55)');
   grad.addColorStop(0.45, 'rgba(255,214,140,0.22)');
@@ -2734,7 +2734,7 @@ const hex6 = (c) => (Number(c) >>> 0).toString(16).padStart(6, '0').slice(-6);
 
 /** Paint a 2 x 256 sky canvas with stops [[at 0..1, 0xrrggbb], ...]. */
 function paintSkyCanvas(canvas, stops) {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
   for (const [at, c] of stops) grad.addColorStop(at, `#${hex6(c)}`);
   ctx.fillStyle = grad;
