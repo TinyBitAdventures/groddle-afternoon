@@ -14,11 +14,12 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
+import { ITEM_CATALOG, addItem, countItem, isToolItem } from '../public/js/inventory.js?v=a765eb41';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
+import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=be7cf866';
 import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=53c0d42b';
-import * as furniture from '../public/js/street-furniture.js?v=b3bd732d';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=4edbf9dd';
+import * as furniture from '../public/js/street-furniture.js?v=182b1d9e';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=7639949e';
 
 const { NOTE_TEXT, editNote, noteView, noteWriteVerb } = furniture;
 const ADA = { lastEditor: 'player:7', authorName: 'Ada' };
@@ -209,5 +210,38 @@ describe('I202 follow-up: reading never says "This is not your note."', () => {
     }
     // A note of your own still says why it can't be written on now.
     assert.equal(noteView({ title: 'Mine', body: 'x', lastEditor: 'player' }, { ...PEN, quillWorking: false }).readReason, NOTE_TEXT.needQuill);
+  });
+});
+
+describe('I202 follow-up: a full pack', () => {
+  const FILL = ['cherry', 'apple', 'meat', 'plum', 'orange', 'lemon', 'spinach', 'hatchet', 'pick', 'hoe', 'shovel', 'scraper', 'watering_can'];
+  /** A 16-slot pack: Quill, Paper, a note to copy and 13 other stacks; packRoom as bags-feature answers it. */
+  function fullEngine(paper) {
+    const engine = fakeEngine({ paper });
+    giveCarriedNote(engine, LETTER);
+    for (const c of FILL) addItem(engine.inv, c, 1);
+    const opts = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem };
+    engine.query = (hook, cls, n, e) => (hook === 'packRoom' ? roomFor(e.inv, {}, cls, n, opts) : null);
+    return engine;
+  }
+
+  it('Paper in a stack of more than one: refused with paper.js\'s line before anything is taken', () => {
+    const engine = fullEngine(3);
+    const uses = quillUses(engine);
+    const verb = feature.packVerbs('note', engine, { copy: 0 }).find((v) => v.id === 'copy_note');
+    assert.deepEqual([verb.enabled, verb.reason], [false, 'Your bag is full.']);
+    feature.runPackVerb('note', 'copy_note', engine, { copy: 0 });
+    assert.equal(countItem(engine.inv, 'paper'), 3, 'no Paper taken');
+    assert.equal(quillUses(engine), uses, 'no Quill use');
+    assert.equal(countItem(engine.inv, 'note'), 1, 'no copy, nothing lost');
+    assert.ok(engine.log.includes('Your bag is full.'));
+  });
+
+  it('the last sheet of Paper frees its own slot: the copy fits', () => {
+    const engine = fullEngine(1);
+    assert.equal(feature.packVerbs('note', engine, { copy: 0 }).find((v) => v.id === 'copy_note').enabled, true);
+    feature.runPackVerb('note', 'copy_note', engine, { copy: 0 });
+    assert.equal(countItem(engine.inv, 'paper'), 0);
+    assert.equal(countItem(engine.inv, 'note'), 2);
   });
 });

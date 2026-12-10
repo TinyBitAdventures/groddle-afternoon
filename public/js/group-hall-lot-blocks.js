@@ -13,7 +13,7 @@
  * `block`); front, branch and pen art is scenery, not something you click, and is left out.
  * Moving things (animals, butterflies, quoins) pass in front of anything and are left out too.
  */
-import { FRONT_BOXES, PLACEMENT_FOOTPRINTS, PLACEMENT_HEIGHTS, TREE_CANOPY, UNDER_CANOPY_HEIGHTS, UNDER_CANOPY_WIDTHS } from './street-ecology.js?v=12e6f547';
+import { FRONT_BOXES, PLACEMENT_FOOTPRINTS, PLACEMENT_HEIGHTS, TREE_CANOPY, UNDER_CANOPY_HEIGHTS, UNDER_CANOPY_WIDTHS } from './street-ecology.js?v=904927f2';
 
 /** The planned groups the lot keeps clear of, each its art's box [w, h] standing on its spot. */
 export const LOT_BLOCK_BOXES = Object.freeze({

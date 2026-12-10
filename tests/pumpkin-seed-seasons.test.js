@@ -22,9 +22,9 @@ import {
   seedSeasonLine,
   setSeasonalSeedCheck,
 } from '../public/js/garden.js?v=86743fbf';
-import { getVerbsFor } from '../public/content.js?v=c0f32de5';
+import { getVerbsFor } from '../public/content.js?v=c1a06cdb';
 import { activeSeasons, parseSeasonDate } from '../public/js/seasons.js?v=3d9220d4';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=515b02ca';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=95b091c0';
 import { createInventory, addItem } from '../public/js/inventory.js?v=a765eb41';
 
 const LINE = 'Pumpkins grow only during Zilloween and Pot Luck Day.';

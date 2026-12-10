@@ -112,6 +112,7 @@ export const NOTE_TEXT = Object.freeze({
   greeting: 'Notes on a greeting street stay where they are.',
   // Ours (inventions: note-copy): copying a note onto Paper, tied to Penpersonship (I202).
   copyNeedPaper: 'You need a sheet of Paper to copy onto.',
+  bagFull: 'Your bag is full.', // paper.js 118-120: a new note with no room for it
   copyTooltip: 'Copy it onto a sheet of Paper',
   copied: (title) => `You copied a note onto a sheet of Paper: ${title}`,
 });
@@ -674,7 +675,8 @@ export function writePaperNote(carried = [], { title = '', body = '' } = {}, ctx
  * that can be read. Glitch had no such verb (items/note.js verbs: pickup, give, drop, write_on,
  * read). It asks what writing asks (paper.js and note.js: Penpersonship, a working Quill) and a
  * sheet of Paper to copy onto. Null (no verb at all) on the notes that are their own items
- * (NOTE_COPY_REFUSED). ctx: penCtx plus `paper` (Paper held) and `classTsid` (default note).
+ * (NOTE_COPY_REFUSED). ctx: penCtx plus `paper` (Paper held), `packFull` (no room for the new
+ * note once one Paper is used) and `classTsid` (default note).
  */
 export function noteCopyVerb(note, ctx = {}) {
   if (NOTE_COPY_REFUSED.includes(String(ctx.classTsid || NOTE_CLASS))) return null;
@@ -686,6 +688,8 @@ export function noteCopyVerb(note, ctx = {}) {
   else if (!learned.includes(PENMANSHIP_SKILL)) reason = NOTE_TEXT.paperNeedPenmanship;
   else if (!ctx.quillWorking) reason = NOTE_TEXT.needQuill;
   else if (!(whole(ctx.paper) > 0)) reason = NOTE_TEXT.copyNeedPaper;
+  // As paper.js 118-120 refuses a note the bag has no room for: refused before anything is taken.
+  else if (ctx.packFull) reason = NOTE_TEXT.bagFull;
   return { id: 'copy', label: 'Copy', tooltip: NOTE_TEXT.copyTooltip, enabled: !reason, reason };
 }
 

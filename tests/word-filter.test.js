@@ -29,12 +29,12 @@ import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite }
 import { bagLabel } from '../public/js/bag-names.js?v=a93d53c4';
 import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=be7cf866';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=a765eb41';
-import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=802e57d6';
+import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=56298b32';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { nameCubimal } from '../public/js/cubimals.js?v=12e3e0e4';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=d131952b';
 import { cleanTowerName } from '../public/js/home-tower.js?v=2a0a39bc';
-import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=b3bd732d';
+import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=182b1d9e';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=d04b8238';
 import { teachPhrase } from '../public/js/seasons.js?v=3d9220d4';
 import { cleanCaption } from '../public/js/snaps.js?v=1b4695d7';

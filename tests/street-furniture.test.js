@@ -47,10 +47,10 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../public/js/street-furniture.js?v=b3bd732d';
-import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=b3bd732d';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=4edbf9dd';
-import { FEATURES } from '../public/js/features/index.js?v=40ea3190';
+} from '../public/js/street-furniture.js?v=182b1d9e';
+import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=182b1d9e';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=7639949e';
+import { FEATURES } from '../public/js/features/index.js?v=2a876218';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
 

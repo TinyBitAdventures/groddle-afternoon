@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { LOT_BLOCK_GAP, LOT_LEVEL_PX, lotBuilding, lotFit, lotHits, lotLayout, lotPieces, lotRun, runFootAt } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { LOT_BLOCK_KEYS, LOT_TREE_WIDTHS, lotBlocks } from '../public/js/group-hall-lot-blocks.js?v=a8d4334b';
+import { LOT_BLOCK_KEYS, LOT_TREE_WIDTHS, lotBlocks } from '../public/js/group-hall-lot-blocks.js?v=38d2a7eb';
 import { FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=ad42aafc';
 import { caseLine, sweepHallLots } from '../tools/hall-lot-fit/sweep.mjs';
 import { readFileSync } from 'node:fs';

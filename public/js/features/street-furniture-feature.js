@@ -108,7 +108,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=b3bd732d';
+} from '../street-furniture.js?v=182b1d9e';
 import {
   CHORES,
   NEIGHBOURS,
@@ -130,11 +130,11 @@ import {
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=616b6539';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=3514acc1';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=2f03c914';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=4a9be63b';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=1feb9ebf';
 import { textureFromUrl } from '../textures.js?v=a795644d';
-import { butlerApi } from './butler-feature.js?v=d5c236d5';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=bc456eb2';
+import { butlerApi } from './butler-feature.js?v=e77330a0';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=3c13a2bc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
@@ -351,7 +351,20 @@ function removeCarried(engine, id) {
  * the new note are the pack's, saved as writing on Paper is.
  */
 function copyCtx(engine) {
-  return penCtx(engine, { paper: countItem(engine.inv, PAPER_CLASS) });
+  const paper = countItem(engine.inv, PAPER_CLASS);
+  return penCtx(engine, { paper, packFull: copyPackFull(engine, paper) });
+}
+
+/**
+ * paper.js 118-120 (isBagFull of a new note): no room for the copy once one Paper is used. A last
+ * sheet frees its own slot; a stack of more needs a slot of its own for the note (bags-feature
+ * packRoom, judged on the pack as it will be).
+ */
+function copyPackFull(engine, paper) {
+  if (!(paper > 0) || typeof engine?.query !== 'function') return false;
+  const inv = { ...engine.inv, [PAPER_CLASS]: paper - 1 };
+  const room = engine.query('packRoom', NOTE_CLASS, 1, { inv });
+  return room === 0;
 }
 
 function copyVerbFor(engine, note) {
