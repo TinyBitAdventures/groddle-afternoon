@@ -46,7 +46,7 @@ after(() => {
 
 const tree = await import('../public/js/treehouse.js?v=864320a4');
 const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TEXT, treehouseFloorLines, treehouseSteps } = tree;
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=30d37e80');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=0b80bb46');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=0f2ea44f');
 const { TREE_YARD_BED, createTreeYardState, placementCheck } = await import('../public/js/home-cultivation.js?v=bd80d8c3');
 

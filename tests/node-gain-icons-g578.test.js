@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { floatGain } from '../public/js/features/resource-nodes-feature.js?v=4e3e80a3';
+import { floatGain } from '../public/js/features/resource-nodes-feature.js?v=68660ba1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

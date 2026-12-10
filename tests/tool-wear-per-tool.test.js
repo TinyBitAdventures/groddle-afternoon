@@ -29,10 +29,10 @@ import { createMineRock, mineRock, MINING_COSTS } from '../public/js/mining.js?v
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=39e37cbc';
 import { harvestWoodTree } from '../public/js/woodcutting.js?v=f8e9fba2';
 import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=86743fbf';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=b21f5293';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=32f34639';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=53c0d42b';
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=be7cf866';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=2a428dba';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=60a03645';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=113394a0';
 import { createAnimalState } from '../public/js/animals.js?v=15a8bbe1';
 

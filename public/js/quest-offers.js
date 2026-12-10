@@ -1669,12 +1669,20 @@ export const SEED_TO_SCYTHE = 'soilappreciation_get_all_back_yard_trees_to_level
 export const HOME_TREE_GROWN_TEXT = 'One of your trees is now fully grown!';
 
 /**
- * The places of your home whose yards are yours for Seed to Scythe and the back-yard beans
- * quest (homeContext().place): Glitch's pols_get_owner / pols_is_owner were true in the house's
- * street and its back yard (include/trants.js 793, items/patch.js 781). #1138: the one place to
- * add the treehouse yard ('treehouse') or the balcony ('apartment') if they should count too.
+ * The places of your home whose yards are yours for the back-yard beans quest (homeContext().place):
+ * Glitch's pols_is_owner was true in the house's street and its back yard (items/patch.js 781).
+ * The treehouse yard ('treehouse') and the balcony ('apartment') would be added here if beans
+ * planted there should count too.
  */
 export const OWN_YARD_PLACES = Object.freeze(['street', 'house']);
+
+/**
+ * #1138: the places whose trees count for Seed to Scythe: the yards above, the treehouse yard and the
+ * apartment balcony. Glitch counted a tree reaching full growth in any yard its owner had
+ * (include/trants.js 793-799, items/wood_tree.js 1097-1104), once per tree (homeTreeId keeps the
+ * place in each tree's id, so the same plot in two places is two trees).
+ */
+export const HOME_TREE_PLACES = Object.freeze([...OWN_YARD_PLACES, 'treehouse', 'apartment']);
 
 /** A grown tree's maturity at full growth: a Wood Tree's 6 (wood_tree.js 1097), a trant's 10 (trants.js 792). */
 export function treeFullMaturity(classId) {

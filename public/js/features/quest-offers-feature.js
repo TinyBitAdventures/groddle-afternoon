@@ -111,12 +111,13 @@ import {
   wintryPlaceLeave,
   homeTreesGrown,
   OWN_YARD_PLACES,
+  HOME_TREE_PLACES,
   offerOnShrineDonation,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=2a428dba';
+} from '../quest-offers.js?v=60a03645';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
@@ -187,6 +188,13 @@ export function ownYardPlace(engine) {
   return OWN_YARD_PLACES.includes(home.place) ? home.place : '';
 }
 
+/** #1138: the place of your own whose trees you stand among for Seed to Scythe (quest-offers.js HOME_TREE_PLACES), or ''. */
+export function homeTreePlace(engine) {
+  const home = engine.homeContext?.();
+  if (!home?.inHome || !home.owned) return '';
+  return HOME_TREE_PLACES.includes(home.place) ? home.place : '';
+}
+
 /** Standing in your own home's yard (ownYardPlace). */
 export function onOwnYard(engine) {
   return ownYardPlace(engine) !== '';
@@ -198,7 +206,7 @@ export function onOwnYard(engine) {
  * for Seed to Scythe (include/trants.js 793-799: only while the quest is to do).
  */
 function checkYardTrees(engine) {
-  const place = ownYardPlace(engine);
+  const place = homeTreePlace(engine);
   if (!place) return;
   const grown = homeTreesGrown(engine.streetSlot(PATCHES_SLOT)?.plots, place);
   if (!grown.length) return;

@@ -1,5 +1,6 @@
-// #1138: Seed to Scythe counts the trees grown in your home street and back yard, once each,
-// including growth caught up while you were away (include/trants.js 784-799, wood_tree.js 1091-1104).
+// #1138: Seed to Scythe counts the trees grown in your home street, back yard, treehouse yard and
+// apartment balcony, once each, including growth caught up while you were away (include/trants.js
+// 784-799, wood_tree.js 1091-1104: Glitch counted a tree at full growth in any yard its owner had).
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=27c8c590';
 import { createQuestState } from '../public/js/quests.js?v=28ea3a78';
-import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=2a428dba';
-import { onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=aff84607';
+import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=60a03645';
+import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d02dbf6f';
 import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=63ea81b3';
 import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=0292e9ca';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=f8e9fba2';
@@ -47,7 +48,7 @@ function loadYard(saved, now, rng = () => 0) {
 }
 
 describe('#1138 Seed to Scythe', () => {
-  it('the back yard is your own yard (room interior, place house); the treehouse and balcony wait on Austin', () => {
+  it('the back yard is your own yard for beans (room interior, place house); the treehouse and balcony wait on Austin', () => {
     assert.equal(onOwnYard(home('street')), true);
     assert.equal(onOwnYard(home('house')), true);
     assert.equal(ownYardPlace(home('house')), 'house');
@@ -56,6 +57,13 @@ describe('#1138 Seed to Scythe', () => {
     assert.equal(onOwnYard(home('tower')), false);
     assert.equal(onOwnYard({ homeContext: () => ({ inHome: true, owned: false, room: 'street', place: null }) }), false);
     assert.equal(onOwnYard({ homeContext: () => ({ inHome: false, owned: true, room: 'street', place: null }) }), false);
+  });
+
+  it('trees count in the home street, back yard, treehouse yard and balcony; not a Tower, nor a home not yours', () => {
+    for (const place of ['street', 'house', 'treehouse', 'apartment']) assert.equal(homeTreePlace(home(place)), place);
+    assert.equal(homeTreePlace(home('tower')), '');
+    assert.equal(homeTreePlace({ homeContext: () => ({ inHome: true, owned: false, room: 'street', place: null }) }), '');
+    assert.equal(homeTreePlace({ homeContext: () => ({ inHome: false, owned: true, room: 'street', place: null }) }), '');
   });
 
   it('a tree that reached full growth while you were away counts when you come back', () => {
@@ -102,8 +110,13 @@ describe('#1138 Seed to Scythe', () => {
     const street = loadYard({ 'patch:0': savedTree('trant_bean', 9) }, 3 * HOUR);
     const back = loadYard({ 'patch:0': savedTree('trant_bean', 9) }, 3 * HOUR);
     const later = loadYard({ 'patch:0': savedTree('trant_bean', 9, 50_000) }, 3 * HOUR);
-    const ids = [...homeTreesGrown(street.plots, 'street'), ...homeTreesGrown(back.plots, 'house'), ...homeTreesGrown(later.plots, 'street')];
-    assert.equal(new Set(ids).size, 3, ids.join(' '));
+    const tree = loadYard({ 'patch:0': savedTree('trant_bean', 9) }, 3 * HOUR);
+    const balcony = loadYard({ 'patch:0': savedTree('trant_bean', 9) }, 3 * HOUR);
+    const ids = [
+      ...homeTreesGrown(street.plots, 'street'), ...homeTreesGrown(back.plots, 'house'), ...homeTreesGrown(later.plots, 'street'),
+      ...homeTreesGrown(tree.plots, 'treehouse'), ...homeTreesGrown(balcony.plots, 'apartment'),
+    ];
+    assert.equal(new Set(ids).size, 5, ids.join(' '));
   });
 
   it('five trees across both yards complete the count, each once, through the feature', () => {
@@ -144,6 +157,35 @@ describe('#1138 Seed to Scythe', () => {
     assert.equal(prompts, 5, 'One of your trees is now fully grown! once per tree');
   });
 
+  it('a treehouse-yard tree and a balcony tree count through the feature, each once; grown before: no credit', () => {
+    const qs = createQuestState();
+    assert.equal(acceptOffer(qs, SEED_TO_SCYTHE, { inv: {}, now: 1_000 }).ok, true);
+    const slots = {
+      treehouse: loadYard({ 'patch:0': savedTree('trant_bean', 9), 'patch:1': savedTree('trant_fruit', 10) }, 3 * HOUR),
+      apartment: loadYard({ 'patch:0': savedTree('trant_egg', 9) }, 3 * HOUR),
+    };
+    let place = 'treehouse';
+    let prompts = 0;
+    const engine = stubEngine({
+      homeContext: () => ({ inHome: true, owned: true, room: 'interior', place }),
+      questState: qs,
+      streetSlot: () => slots[place],
+      inv: {}, pc: { level: 10, xp: 0 }, learnedSkills: [], unlockedAchievements: [], activeBuffIds: () => [], street: {}, streetTsid: '',
+      save() {}, updateHud() {}, setData() {}, pushActivity() {},
+      prompt: () => { prompts += 1; },
+      mode: 'solo', param: () => '',
+    });
+    const look = () => questOffersFeature.onStreetEnter({}, engine);
+    look();
+    look();
+    assert.equal(qs.active[SEED_TO_SCYTHE].progress.pol_trants_fully_grown, 1, 'the treehouse yard: the tree that grew, once (the one already grown gets no back-credit)');
+    place = 'apartment';
+    look();
+    look();
+    assert.equal(qs.active[SEED_TO_SCYTHE].progress.pol_trants_fully_grown, 2, 'the balcony\'s tree');
+    assert.equal(prompts, 2);
+  });
+
   it('a bean planted in the back yard counts pol_beans_planted (items/patch.js 781-782)', () => {
     const qs = createQuestState();
     assert.equal(acceptOffer(qs, 'soilappreciation_plant_beans_in_back_yard_patches', { inv: {}, now: 1_000 }).ok, true);
@@ -153,6 +195,6 @@ describe('#1138 Seed to Scythe', () => {
     assert.equal(qs.active.soilappreciation_plant_beans_in_back_yard_patches?.progress?.pol_beans_planted, 1);
     const treehouse = stubEngine({ ...base, ...home('treehouse') });
     questOffersFeature.onEvent('patch:plant', 1, treehouse);
-    assert.equal(qs.active.soilappreciation_plant_beans_in_back_yard_patches?.progress?.pol_beans_planted, 1, 'the treehouse waits on Austin');
+    assert.equal(qs.active.soilappreciation_plant_beans_in_back_yard_patches?.progress?.pol_beans_planted, 1, 'beans in the treehouse yard still wait on Austin');
   });
 });

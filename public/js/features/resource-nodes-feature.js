@@ -114,7 +114,7 @@ import {
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=04608277';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=2a428dba';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=60a03645';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=1b265f33';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=9d0349b0';
 import { playItemOverlay } from '../item-overlay.js?v=dc946e7f';
