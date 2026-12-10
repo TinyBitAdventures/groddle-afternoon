@@ -176,8 +176,8 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } fro
 import { upgradeSource } from '../sprite-hires.js?v=8c6f92ef';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=9d0349b0';
-import { HOME_MACHINE } from '../home-ticket.js?v=f2c704a1';
-import { createAnimalState } from '../animals.js?v=15a8bbe1';
+import { HOME_MACHINE } from '../home-ticket.js?v=c4fc76f9';
+import { createAnimalState } from '../animals.js?v=ac38730e';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

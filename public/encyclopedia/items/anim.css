@@ -19,3 +19,10 @@
 /* A card's name keeps to its clamped lines: stretched to the grid row, the box showed the top of the line
    after the ellipsis (catalog.css .cat-name). Here because the index, the one page of cards, links this. */
 .cat-card .cat-name { align-self: start; }
+/* A phone's play button on a preview (anim-preview.js adds it): a tap plays the preview, a second stops it. */
+.cat-anim-tappable { position: relative; }
+.cat-anim-tap { position: absolute; left: 8px; top: 8px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; font-size: 15px; line-height: 1; color: var(--bg); background: var(--accent); cursor: pointer; }
+.cat-anim-tap[aria-pressed="true"] span { font-size: 0; }
+.cat-anim-tap[aria-pressed="true"] span::before { content: "\275A\275A"; font-size: 11px; letter-spacing: -2px; }
+.cat-anim-tap:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.cat-anim-tappable canvas { cursor: pointer; }

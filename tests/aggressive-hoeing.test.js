@@ -12,8 +12,8 @@ import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden,
 import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=63ea81b3';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=8e4a8635';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { getVerbsFor, runVerb } from '../public/content.js?v=17018d2b';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=2d818731';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4abb1024';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=e6c4e13c';
 import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=f809f896';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');

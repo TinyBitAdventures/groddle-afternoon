@@ -28,9 +28,9 @@ import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=f8e9fba2';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=113394a0';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=86743fbf';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=39e37cbc';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=2d818731';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=27c8c590';
-import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=1449e0b9';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=e6c4e13c';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
+import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=82524c70';
 
 const root = join(import.meta.dirname, '..', 'public');
 const ALL_AK = ['animalkinship_1', 'animalkinship_2', 'animalkinship_3', 'animalkinship_4', 'animalkinship_5', 'animalkinship_6', 'animalkinship_7'];

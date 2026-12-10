@@ -44,13 +44,13 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=58e390b3';
 import { pieceLabel } from '../furniture-upgrades.js?v=2745b57f';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=41998300';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=916b6cc6';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=5cb07db3';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=ae705230';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
-import { homesFeature } from './homes-feature.js?v=e7d35194';
+import { homesFeature } from './homes-feature.js?v=f6118789';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';

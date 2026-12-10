@@ -14,6 +14,9 @@
  * first moving style; the style cards play their loops too and carry a Moves badge (styles.mjs). The
  * catalog's Animated filter lists every item that animates (isAnimated).
  */
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { ITEM_ANIM } from '../../public/js/item-anim-data.js?v=3e298536';
 import { potionBottleSheet } from '../../public/js/potion-bottles.js?v=17925871';
@@ -26,6 +29,13 @@ const BASE = 'base';
 /** The largest side a preview is drawn at, in CSS px, and the most it is blown up. */
 const BOX = 200;
 const MAX_UP = 2;
+
+const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
+/** A packed preview's still on a phone, before a tap loads its strip: the item's icon at [1x, 2x, 3x] (null where missing). */
+const posterOf = (classTsid) => {
+  const files = [`assets/sprites/icons/${classTsid}.webp`, null, `assets/sprites/icons/${classTsid}@3x.webp`].map((f) => (f && existsSync(join(PUB, f)) ? f : null));
+  return files.some(Boolean) ? files : null;
+};
 
 const itemStates = (classTsid) => Object.keys(ITEM_ANIM).filter((k) => k.startsWith(`${classTsid}/`)).map((k) => k.slice(classTsid.length + 1));
 const packedOf = (classTsid) => potionBottleSheet(classTsid) || powderShakerSheet(classTsid) || nodeToolSheet(classTsid) || null;
@@ -55,7 +65,8 @@ export function previewOf(classTsid, { box = BOX } = {}) {
   const def = packedOf(classTsid);
   if (def) {
     const seq = def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i);
-    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
+    const poster = posterOf(classTsid);
+    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps, ...(poster ? { poster } : {}) }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
   }
   const styles = movingStyles(classTsid);
   if (styles.length) {

@@ -20,7 +20,7 @@
  * the ground for /sit, else a line saying why not.
  */
 import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=58e390b3';
-import { POSE_STATES } from './avatar-anims.js?v=95eed243';
+import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({
