@@ -247,7 +247,9 @@ describe('#891 in Chrome (1687x967): Paper -> Write on -> Drop -> Read on the gr
     const afterDrop = await tab.evaluate(() => window.groddlePack.counts().note || 0);
     await tab.evaluate(() => document.querySelector('#pack-popover [data-pack-close]')?.click());
     const clickGround = async () => {
-      const pt = await tab.evaluate(() => window.groddleWorldDrop?.point('note'));
+      // The dropped note is a dropped_item; class 'note' is the street's placed demo note (90 px ahead). #1140
+      // drops at the avatar's spot, so the two no longer overlap and only the dropped one is the note to click.
+      const pt = await tab.evaluate(() => window.groddleWorldDrop?.point('dropped_item'));
       assert.ok(pt, 'the dropped note on screen');
       await tab.mouse.click(pt.x, pt.y);
       await tab.waitForSelector('#verb-menu:not([hidden])');
