@@ -587,14 +587,25 @@ export function upgradeKind(u) {
   return UPGRADE_KINDS[u?.config?.suit] || (u?.config?.pattern === 'skill' ? UPGRADE_KINDS.skill : UPGRADE_KINDS.upgrade);
 }
 
-/** Report 135: the rows matching the search (every word in the name or text; any case) and the kind ('' for any). */
-export function filterOwnedUpgrades(list, { query = '', kind = '' } = {}) {
+/**
+ * #1172 (ours: Glitch's Your upgrades had no sort): the orders Your upgrades offers. "Newest first" is
+ * ownedUpgradeList's own order; "A to Z" by name, to read the list beside the Encyclopedia's.
+ */
+export const OWNED_SORTS = Object.freeze({ newest: 'Newest first', az: 'A to Z' });
+
+/**
+ * Report 135: the rows matching the search (every word in the name or text; any case) and the kind ('' for any).
+ * #1172: `sort` 'az' orders them by name; anything else keeps the list's order (newest first).
+ */
+export function filterOwnedUpgrades(list, { query = '', kind = '', sort = 'newest' } = {}) {
   const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
-  return list.filter((row) => {
+  const rows = list.filter((row) => {
     if (kind && row.kind !== kind) return false;
     const text = `${row.name} ${row.desc || ''}`.toLowerCase();
     return words.every((w) => text.includes(w));
   });
+  if (sort === 'az') rows.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }) || a.id.localeCompare(b.id));
+  return rows;
 }
 
 /** Report 135: the kinds these rows have with their counts, in the Encyclopedia's order. */

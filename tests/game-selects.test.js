@@ -59,7 +59,7 @@ const GAME_SELECTS = {
   'public/js/ui/projects-sheet.js': 1, // the Projects sheet's Roads to a region (G801)
   'public/js/features/home-street-mp-feature.js': 1, // the signpost pole's Pole, Sign and Size (one maker)
   'public/js/features/homes-feature.js': 1, // the Storage Display Box's Display
-  'public/js/features/imagination-feature.js': 1, // Your upgrades' Kind
+  'public/js/features/imagination-feature.js': 2, // Your upgrades' Kind and Sort (#1172)
   'public/js/sound-test.js': 2, // Category, What plays
 };
 /** The level builder's selects (its own page, /console/builder/, js/builder/editor.js). */

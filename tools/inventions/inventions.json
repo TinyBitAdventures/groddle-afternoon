@@ -13764,6 +13764,26 @@
    "rows": [
     "I413"
    ]
+  },
+  {
+   "id": "ours-upgrades-sort",
+   "title": "Your upgrades: a Sort list beside the search and kind (Newest first, the list's own order, or A to Z), kept while the window is open",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/imagination.js",
+     "symbol": "OWNED_SORTS filterOwnedUpgrades"
+    },
+    {
+     "file": "public/js/features/imagination-feature.js",
+     "symbol": "renderOwned ownedSort"
+    }
+   ],
+   "why": "Report #1172 (idea I425) asked for an easy way to compare the upgrades a player owns with the Encyclopedia's list. Glitch's Your upgrades had no sort (newest first only). Ours: a Sort list in the search and kind bar (report 135); A to Z orders by name, the search and kind still apply, and it goes back to Newest first when the window closes.",
+   "rows": [
+    "I425"
+   ]
   }
  ]
 }
