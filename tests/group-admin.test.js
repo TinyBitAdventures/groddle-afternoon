@@ -135,6 +135,8 @@ describe('groupadmin: the administrator is stored, handed over, and managed from
     assert.equal(a.leave, 'Leave Web Club? Zz Di becomes its administrator.', 'the heir named');
     assert.equal(a.note, 'Group · Private · 3 members');
     assert.ok(a.chat && a.railMarked && a.noindex && a.script);
+    // Not 'chan': chat-app.js opens a chat into the pane on a 'chan' page, which would cover this one.
+    assert.equal(a.active, 'group');
   });
 
   it('a member sees the roles and Leave, nothing else', () => {

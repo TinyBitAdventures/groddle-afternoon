@@ -241,6 +241,7 @@ try {
             'note' => preg_match('/<small class="cx-note" data-cx-head-note>([^<]*)</', $adaView['html'], $m) === 1 ? html_entity_decode($m[1], ENT_QUOTES) : null,
             'chat' => str_contains($adaView['html'], 'href="/chat/?c=group-' . $web . '"'),
             'railMarked' => preg_match('/data-cx-group="' . $web . '" aria-current="true"/', $adaView['html']) === 1,
+            'active' => preg_match('/data-cx-active="([^"]*)"/', $adaView['html'], $am) === 1 ? $am[1] : '',
             'noindex' => str_contains($adaView['html'], '<meta name="robots" content="noindex" />'),
             'script' => str_contains($adaView['html'], 'community.js?v=' . CommunityPages::ASSET_KEY),
         ],
