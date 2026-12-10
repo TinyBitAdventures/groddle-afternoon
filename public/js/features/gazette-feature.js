@@ -24,7 +24,7 @@
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { openNoteView } from '../note-view.js?v=e6c257ae';
-import { textureFromUrl } from '../textures.js?v=a795644d';
+import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';

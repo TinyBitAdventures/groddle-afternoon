@@ -18,7 +18,7 @@
  * see the rows as the site keeps them (Neighbours.php homesSlice copies a piece's row whole).
  */
 
-import { lightFor } from './home-night.js?v=5a1f491a';
+import { lightFor } from './home-night.js?v=874b7ed5';
 
 /** The dimmer's steps, brightest first. */
 export const LIGHT_STEPS = Object.freeze([

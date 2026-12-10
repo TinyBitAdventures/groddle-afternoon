@@ -559,7 +559,7 @@ function createSource(url, opts) {
   // attempts, failedAt: #662's retry (startLoad, retryIfDue); run, startedAt, timeoutMs: #768's time limit.
   const state = { url, opts, resolution, loaded: false, failed: false, promise: null, holds: 0, shared: false, own: false, attempts: 0, failedAt: 0, run: null, startedAt: 0, timeoutMs: 0 };
   source[LOAD] = state;
-  if (opts.lazy) holdLazy(source, state);
+  if (opts.lazy && !lazyEager) holdLazy(source, state);
   else startLoad(source, state);
   return source;
 }
@@ -603,20 +603,45 @@ export function lazyLoadStats() {
 }
 
 /**
- * G663: a lazy source loads the first time the renderer makes its GPU copy (a sprite or frame of
- * it drawn), whatever cut it. The placeholder is drawn meanwhile (nothing to see) and the picture
- * replaces it when it lands. Works on the WebGL and WebGPU texture systems (_initSource).
+ * #1000: no way to see a draw (a renderer with neither hook below): lazy sources load at once, as
+ * without Lite memory, so a sheet is never left on its empty placeholder.
  */
-export function installLazyWake(renderer) {
+let lazyEager = false;
+
+/**
+ * G663: a lazy source loads the first time the renderer draws it (a sprite or frame of it), whatever
+ * cut it. The placeholder is drawn meanwhile (nothing to see) and the picture replaces it when it
+ * lands. WebGL and WebGPU: the texture system's _initSource (its GPU copy). #1000: Pixi's Canvas 2D
+ * renderer has no _initSource (Chrome with the GPU off, Safe graphics turns Lite memory on); every
+ * canvas draw of a texture asks PIXI.canvasUtils.getCanvasSource for its picture, so that wakes it.
+ * Neither: lazy sources load at once (lazyEager). True once lazy sheets will load.
+ */
+export function installLazyWake(renderer, PIXI = pixi()) {
   const system = renderer?.texture;
-  if (!system || typeof system._initSource !== 'function') return false;
-  if (system.groddleLazyWake) return true;
-  const init = system._initSource;
-  system._initSource = function initWaking(source) {
-    if (source?.[LOAD]?.lazy) wakeLazy(source);
-    return init.call(this, source);
-  };
-  system.groddleLazyWake = true;
+  if (system && typeof system._initSource === 'function') {
+    if (system.groddleLazyWake) return true;
+    const init = system._initSource;
+    system._initSource = function initWaking(source) {
+      if (source?.[LOAD]?.lazy) wakeLazy(source);
+      return init.call(this, source);
+    };
+    system.groddleLazyWake = true;
+    return true;
+  }
+  const utils = PIXI?.canvasUtils;
+  if (utils && typeof utils.getCanvasSource === 'function') {
+    if (utils.groddleLazyWake) return true;
+    const get = utils.getCanvasSource;
+    utils.getCanvasSource = function canvasSourceWaking(texture) {
+      const source = texture?.source;
+      if (source?.[LOAD]?.lazy) wakeLazy(source);
+      return get.call(this, texture);
+    };
+    utils.groddleLazyWake = true;
+    return true;
+  }
+  lazyEager = true;
+  for (const source of [...sources.values()]) if (source[LOAD]?.lazy) wakeLazy(source);
   return true;
 }
 

@@ -86,13 +86,13 @@ import {
   startParty,
   teleporterPhase,
 } from '../party-spaces.js?v=3d12825f';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
-import { readVisitScene } from '../neighbours-mp.js?v=58ac9990';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';
+import { readVisitScene } from '../neighbours-mp.js?v=f202d7bf';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=93978103';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

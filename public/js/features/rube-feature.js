@@ -23,7 +23,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { hellFeature } from './hell-feature.js?v=dda87baa';
+import { hellFeature } from './hell-feature.js?v=954b1539';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=7230a60c';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=b305b14d';
@@ -47,9 +47,9 @@ import {
   rubeTalk,
   streetCanHostRube,
 } from '../rube.js?v=35648de6';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=a795644d';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=0b52501e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { standOnFeet } from '../sprite-feet.js?v=019f4276';
+import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=ba985f6d';
 
