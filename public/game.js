@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=17018d2b';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=318943d1';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=bb2c07c8';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -20,7 +20,7 @@ import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
 import { createPromptStack } from './js/prompt-stack.js?v=1a93c7e4';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
-import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=23cc7b9f';
+import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c88ad5cb';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=777d8fa3';
@@ -1166,7 +1166,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=68eb546d';
+} from './js/map-graph.js?v=1379b99a';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=4febdfe5';
@@ -1270,7 +1270,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=39439ead';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=8bb12376';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';

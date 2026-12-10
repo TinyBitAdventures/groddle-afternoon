@@ -2818,131 +2818,131 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6134,
+  "commits": 6174,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A release marked as changing data saves and reloads older pages at their next street change"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "The Encyclopedia search finds each lost street by name"
+   },
+   {
+    "date": "2026-12-10",
     "kind": "fix",
-    "text": "The planner's icons are sharp on 2x screens"
+    "text": "Unreachable streets leave every list and the Map search, with one Lost streets page"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A home sold and bought back within a game day comes back as it was"
    },
    {
     "date": "2026-12-09",
-    "kind": "fix",
-    "text": "A rare stock take waits on the shared request wait"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The trip back from a refused street reads its answer"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "A sold-out row's red is a palette colour"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Classic's red Sell choice uses the Classic palette"
+    "kind": "new",
+    "text": "Phone Hi and emote fan-out button"
    },
    {
     "date": "2026-12-09",
     "kind": "improve",
-    "text": "The Hall Banner wears its group's crest"
+    "text": "Brighter indoor night lighting, zero wall seams, no avatar halo, and all room lights on phones"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Open house doorways and treehouse windows show plain outdoor night"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Crafty Bot machine steps finish and fuel is charged only for real crafts"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Sitting on stools, benches, sofas and loveseats keeps your facing (#1147)"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Flipped sofas and loveseats follow the flip when lying down (#1145)"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Drops land at your feet onto furniture under you, and bags drag onto furniture (#1140)"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Add right-end exit signposts across Doon Way Treehouses"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "Safe graphics mode after unrecovered graphics loss"
    },
    {
     "date": "2026-12-09",
     "kind": "improve",
-    "text": "A private group's members see their group's name on its hall"
+    "text": "Bug reports record browser GPU context-loss and WebGL error diagnostics"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The Group Cabinet window fits its shelves and stays off the minimap"
+    "text": "SVG decos and big texture canvases draw on the CPU instead of the GPU"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The planner's Make list is styled like its How many? box"
+    "text": "Drag Group Hall furniture to back, middle, or front depth"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The Encyclopedia's world and region maps load the data map and URL hook first"
+    "text": "Group Hall front bushes clear working spots and meadow-1's board stands beside the hall"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "Mining, digging, harvesting and petting ask the server again online"
+    "text": "The Community Machine Room door labels the way out as Exit"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "Five more street ends beside the Social rail: planks, rock slabs and pale blocks"
+    "text": "Clicking the Group Cabinet opens it anywhere on its doors"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The Map search names a treehouse block's parent street without reading the street index by the found line"
+    "text": "A refused street join puts you back where you were, not on Hechey Track"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The hall bar steps aside while the cabinet, Decorate or People window is open"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "A group's Invite list says Who to invite above the names"
+    "text": "Jumping in a home follows Glitch's lagged camera instead of locking to your feet"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "A finished street's no-road words say read the script in lower case"
+    "text": "Dragging an item over your house roof sets it on the roof"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "A finished street names its road open only when a road joins it"
+    "text": "Tower Elevator number keys follow floor numbers, 1 for ground floor"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "A group's Invite brings its list of people into view"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Members in a group's Hall Room see each other and can use the cabinet"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "Item pages lead with how to get it and what it's for"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Mental Space's end loses the grey box beside the Social rail"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Eight more street ends lose bushes and rock faces cut straight beside the Social rail"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Meion Nsut and Larvik Skarn ends lose their cut rock pillars beside the Social rail"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "Selling a home asks first and says what goes with it"
+    "text": "Attic item stacks are owner-only, like furniture"
    }
   ]
  },
- "tests": 2199,
- "generatedAt": "2026-12-09"
+ "tests": 2202,
+ "generatedAt": "2026-12-10"
 }

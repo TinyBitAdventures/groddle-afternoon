@@ -40,7 +40,7 @@
  * { check(), latest, own, ownAt, reload(), remind(), streetReload }.
  */
 
-import { UPDATE_TEXT, blockingDetail, buildUrl, createHiddenNudge, createReachReminder, createStreetChangeReload, createUpdateCheck, ownBuild, ownBuildAt, saveThenReload, typingHeld, updateLine } from '../update-check.js?v=380fa5a3';
+import { UPDATE_TEXT, blockingDetail, buildUrl, createHiddenNudge, createReachReminder, createStreetChangeReload, createUpdateCheck, ownBuild, ownBuildAt, saveThenReload, typingHeld, updateLine } from '../update-check.js?v=8f525d95';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 
 export const UPDATE_READY_FEATURE_ID = 'update-ready';

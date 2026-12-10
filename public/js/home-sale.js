@@ -18,7 +18,7 @@
  * - #1123 part 2: the question's last line says a rebuy of the same home within one game day puts its
  *   arrangement and settings back (js/home-buyback.js), and what it does not (balcony or yard, Moving Box).
  */
-import { GAME_DAY_MS } from './game-day.js';
+import { GAME_DAY_MS } from './game-day.js?v=1d62b128';
 
 /** #1123 part 2 (js/home-buyback.js HOME_BUYBACK_MS, one game day): a rebuy within four real hours puts the home back. */
 const HOME_BUYBACK_HOURS = GAME_DAY_MS / 3_600_000;

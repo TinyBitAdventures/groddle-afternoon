@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { stamp } from '../tools/deploy/build-id.mjs';
-import { UPDATE_TEXT } from '../public/js/update-check.js?v=380fa5a3';
+import { UPDATE_TEXT } from '../public/js/update-check.js?v=8f525d95';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

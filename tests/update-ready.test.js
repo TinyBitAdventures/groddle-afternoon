@@ -17,7 +17,7 @@ import {
   HIDDEN_NUDGE_MS, SHOWN_OPACITY, STREET_SETTLE_MS, UPDATE_IGNORES,
   blockingDetail, blockingUi, buildUrl, createHiddenNudge, createReachReminder, createStreetChangeReload, createUpdateCheck, nextDelay,
   ownBuild, ownBuildAt, reloadRequired, saveThenReload, shownToPlayer, typingHeld, updateLine,
-} from '../public/js/update-check.js?v=380fa5a3';
+} from '../public/js/update-check.js?v=8f525d95';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
