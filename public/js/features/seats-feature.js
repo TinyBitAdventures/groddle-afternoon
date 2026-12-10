@@ -32,7 +32,7 @@ import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=7d997908';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
-import { homesFeature } from './homes-feature.js?v=43b6113c';
+import { homesFeature } from './homes-feature.js?v=31e149fd';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';

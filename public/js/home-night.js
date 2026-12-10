@@ -423,6 +423,12 @@ function under(obj, root) {
   return false;
 }
 
+/** Is obj still in root's tree (shown or not)? A place change takes things off without destroying them. */
+function inTree(obj, root) {
+  for (let p = obj, n = 0; p && n < 64; p = p.parent, n++) if (p === root) return true;
+  return false;
+}
+
 /**
  * The view over a room: create once with the world container and the layer the dark goes under (game.js
  * fxLayer: speech and effects stay over it). update() every frame (cheap: it repaints only on change).
@@ -805,7 +811,22 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
         if (o.children?.length) for (const c of o.children) stack.push(c);
       }
     }
-    for (const o of attached) if (o.destroyed) attached.delete(o);
+    releaseGone();
+  }
+
+  /**
+   * #1157: words taken out of the world without being destroyed (a place change empties the entity layer,
+   * decorating rebuilds a room) are let go, so the layer never draws them where they no longer are nor keeps
+   * them in memory. Checked every frame (a few dozen labels: cheap), so a new place never shows the old ones.
+   */
+  function releaseGone() {
+    for (const o of attached) {
+      if (o.destroyed) attached.delete(o);
+      else if (!inTree(o, world)) {
+        text.detach(o);
+        attached.delete(o);
+      }
+    }
     st.text = attached.size;
   }
 
@@ -893,7 +914,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     if (t - textAt >= TEXT_SCAN_MS) {
       textAt = t;
       liftText(opts.textRoots || []);
-    }
+    } else if (text && attached.size) releaseGone();
     return st;
   }
 

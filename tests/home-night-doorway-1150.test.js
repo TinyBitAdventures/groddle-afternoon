@@ -28,7 +28,7 @@ const root = join(import.meta.dirname, '..');
 let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs?v=00000000'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
-import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=7083ac63';
+import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=7ed5c646';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=0404bd77';
 import { INTERIOR } from '../public/js/home-decor.js?v=3284044d';
 
