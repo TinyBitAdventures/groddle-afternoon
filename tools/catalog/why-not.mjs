@@ -44,10 +44,12 @@ export const WHY_NOT = Object.freeze({
   staff_tool: Object.freeze({ label: 'A staff or admin tool', status: 'staff_only', line: 'A tool for Tiny Speck’s staff and helpers, not something players could get.' }),
   online: Object.freeze({ label: 'Online only here', status: 'multiplayer', line: 'Online only in Groddle: it works between real players, so it is in multiplayer and not in solo play.' }),
   lost: Object.freeze({ label: 'Lost', status: 'lost', line: 'Lost: the part of Glitch it belonged to did not survive, so there is nothing to rebuild it from yet.' }),
+  // Austin 2026-12-10: in the remake's code, but nothing hands it out yet (marked, no source added).
+  not_yet: Object.freeze({ label: 'Not handed out yet', status: 'missing', line: 'Not yet: it is in Groddle’s code, but nothing in the remake hands it out yet.' }),
   not_item: Object.freeze({ label: 'Not an item', status: null, line: '' }),
 });
 
-const NOT_SOURCE = ['unbuilt_original', 'excluded', 'lost', 'multiplayer'];
+const NOT_SOURCE = ['unbuilt_original', 'excluded', 'lost', 'multiplayer', 'missing'];
 
 /** The inventory's own reason: an override's words, or the detector's, without the auto tail. */
 const firstPart = (evidence) => String(evidence || '').split(' | ')[0].trim();
@@ -86,6 +88,7 @@ export function gsjsFacts(id, tagIndex, catalogTags) {
  */
 const RULES = [
   // Rows the inventory already settled outside the excluded set.
+  ['not_yet', (r) => (r.status === 'missing' ? { evidence: `tools/inventory/overrides.json item:${r.id}: ${firstPart(r.evidence)}` } : null)],
   ['online', (r) => (r.status === 'multiplayer' ? { evidence: `tools/inventory/overrides.json item:${r.id}: ${firstPart(r.evidence)}` } : null)],
   ['lost', (r) => (r.status === 'lost' ? { evidence: `tools/inventory/overrides.json item:${r.id}: ${firstPart(r.evidence)}` } : null)],
   // Internal code: what the inventory itself calls not an item.

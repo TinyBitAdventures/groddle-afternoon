@@ -2104,5 +2104,13 @@
     "status": "source",
     "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 25,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
     "register": "G683"
+  },
+  "item:bag_sdb": {
+    "status": "missing",
+    "reason": "in the code (js/old-house-storage.js), but nothing in the remake hands it out yet (Austin 2026-12-10: mark it, don't add a source)"
+  },
+  "item:bag_cabinet_crap_2_3": {
+    "status": "missing",
+    "reason": "in the code (js/old-house-storage.js), but nothing in the remake hands it out yet (Austin 2026-12-10: mark it, don't add a source)"
   }
 }

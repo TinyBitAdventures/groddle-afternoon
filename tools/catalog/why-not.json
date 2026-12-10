@@ -25,6 +25,10 @@
       "label": "Lost",
       "count": 1
     },
+    "not_yet": {
+      "label": "Not handed out yet",
+      "count": 2
+    },
     "not_item": {
       "label": "Not an item",
       "count": 60
@@ -82,6 +86,7 @@
     "bag": {"reason":"not_item","inventory":"excluded","evidence":"base container class that every bag_* item inherits (common.js make_bag); judged through its subclasses"},
     "bag_cabinet_barrel": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:742 tags it deleted"},
     "bag_cabinet_bottletree_3_3": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_bottletree_3_3.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
+    "bag_cabinet_crap_2_3": {"reason":"not_yet","inventory":"missing","evidence":"tools/inventory/overrides.json item:bag_cabinet_crap_2_3: in the code (js/old-house-storage.js), but nothing in the remake hands it out yet (Austin 2026-12-10: mark it, don't add a source)"},
     "bag_cabinet_fancy_4_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_fancy_4_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "bag_cabinet_heights_3_3": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_heights_3_3.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "bag_cabinet_nice_3_4": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/bag_cabinet_nice_3_4.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
@@ -97,6 +102,7 @@
     "bag_greeter_badge": {"reason":"staff_tool","inventory":"excluded","evidence":"players/player.js:2777: worn by members of config.greeter_group, the volunteer greeters who met new players; Austin 2026-10-26 and 10-27: greeters kept out by decision, revisit after an outside playtest"},
     "bag_moving_box": {"reason":"lost","inventory":"lost","evidence":"tools/inventory/overrides.json item:bag_moving_box: locations/inc_pols.js:1213-1258 packs a player's things when they move out of an apartment POL; the quarters were never archived (system inc_quarters lost, G144)"},
     "bag_private": {"reason":"not_item","inventory":"excluded","evidence":"items/bag_private.js:7 is_hidden = true (\"This is not available in the game, but used whenever we want to create private storage on \")"},
+    "bag_sdb": {"reason":"not_yet","inventory":"missing","evidence":"tools/inventory/overrides.json item:bag_sdb: in the code (js/old-house-storage.js), but nothing in the remake hands it out yet (Austin 2026-12-10: mark it, don't add a source)"},
     "bag_test_item": {"reason":"not_item","inventory":"excluded","evidence":"items/bag_test_item.js: a test class (\"Test Item Bag\")"},
     "beachball": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/beachball.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "bean_garden": {"reason":"retired","inventory":"excluded","evidence":"items/catalog_tags.js:751 tags it deleted"},
