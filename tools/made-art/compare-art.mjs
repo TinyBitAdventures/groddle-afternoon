@@ -23,7 +23,11 @@
  *             with a name on the plank under its porch, drawn by the game in Chrome at device scale 2 and cut to
  *             the house and the plank (needs the browser lock).
  *
- *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename] [--wardrobe <showcase out dir>] [--port <n>]
+ *   houselights  homes at night (lane madeshow, Austin 2026-12-10): the furnished demo house room from one camera
+ *             spot by day and at night with its lamps lit (one dimmed, an under-shelf light), drawn by the game in
+ *             Chrome at device scale 2 with nothing over the room (needs the browser lock).
+ *
+ *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename,houselights] [--wardrobe <showcase out dir>] [--port <n>]
  *
  * --only recomposes those groups and keeps every other record. Only Tiny Speck's CC0 art and our
  * own: never a player's snap, footage or video frame.
@@ -277,12 +281,77 @@ async function treename(files, port) {
   }
 }
 
+/**
+ * Homes at night (lane madeshow, Austin 2026-12-10: "a screenshot comparison showing a house during the day and the
+ * night with their lights turned on"): the furnished demo house room (homedemo=decorate: Tiny Speck's table lamp,
+ * floor lamp, ceiling lamp and wall lamp, a Shelf and a Storage Display Box) from one camera spot, by day and at
+ * night, Decorate closed. The two boxes get their under-shelf lights and the wall lamp is dimmed to Soft, so the
+ * night shows each kind; the avatar stands in front of the window. Drawn at device scale 2, cut to the room (ceiling to
+ * floor, above the pack bar and under the notices) and scaled to 1200 px wide.
+ */
+export const HOUSELIGHTS_ROUTE = '/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&awardautoclose=1&homedemo=decorate';
+/** The room on the 1280 x 900 page: the ceiling's top edge to under the floor, wall to wall (no yard, no night outside). */
+const HOUSELIGHTS_CLIP = Object.freeze({ x: 8, y: 165, width: 1216, height: 610 });
+/** Where the avatar stands: in front of the window, which also centres the camera on the room. */
+const HOUSELIGHTS_AVATAR_X = 1300;
+export const HOUSELIGHTS_W = 1200;
+
+async function houseLights(files, port) {
+  await import('../qa/playwright-env.mjs');
+  const { openBrowser } = await import('../qa/browser.mjs');
+  const { startServer } = await import('../qa/serve.mjs');
+  const server = await startServer({ root: abs('public'), port: Number(port) || 0 });
+  const chrome = await openBrowser({ label: 'compare-art-houselights', waitMs: 120 * 60_000, pollMs: 200 });
+  const tmp = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'compare-'));
+  try {
+    const ctx = await chrome.browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
+    const page = await ctx.newPage();
+    for (const [when, what] of [['day', 'by day'], ['night', 'at night with its lamps lit']]) {
+      const route = `${HOUSELIGHTS_ROUTE}&timedemo=${when}`;
+      await page.goto(`http://127.0.0.1:${server.port}${route}`);
+      await page.waitForFunction(() => document.querySelector('#game-root canvas')?.dataset.homePlace && globalThis.groddleHomePieces, null, { timeout: 60_000 });
+      if (when === 'night') await page.waitForFunction(() => /^on /.test(document.querySelector('#game-root canvas')?.dataset.homeNight || ''), null, { timeout: 15_000 });
+      await page.waitForTimeout(1500);
+      const set = await page.evaluate(() => {
+        const pieces = globalThis.groddleHomePieces;
+        const of = (cls) => pieces.list().find((r) => r.classTsid === cls)?.id;
+        pieces.underLight(of('furniture_shelf'), true);
+        pieces.underLight(of('bag_furniture_sdb'), true);
+        pieces.light(of('furniture_walllamp'), 0.5);
+        return pieces.list().filter((r) => r.underLight || r.light !== 1).map((r) => `${r.classTsid}:${r.light}${r.underLight ? '+under' : ''}`);
+      });
+      if (set.length !== 3) throw new Error(`houselights: the room's lights were not set (${set})`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      await page.evaluate((x) => window.groddleQA.placeAvatar(x, 620), HOUSELIGHTS_AVATAR_X);
+      // The reach rims (the pale outline on a chair or the sofa in reach) are a pointer hint, not the room: held off as
+      // any open window holds them off (game.js reachGlowOff), the window itself not shown.
+      await page.addStyleTag({ content: '#mail-panel { visibility: hidden !important; }' });
+      await page.evaluate(() => { const m = document.getElementById('mail-panel'); if (m) m.hidden = false; });
+      await page.mouse.move(5, 890);
+      await page.waitForTimeout(2500);
+      const png = join(tmp, `${when}.png`);
+      await page.screenshot({ path: png, clip: HOUSELIGHTS_CLIP, animations: 'disabled' });
+      const out = join(tmp, `${when}.webp`);
+      run('cwebp', ['-quiet', '-q', '90', '-resize', String(HOUSELIGHTS_W), '0', png, '-o', out]);
+      record(files, `houselights-${when}.webp`, readFileSync(out), `The furnished demo house room ${what} (the Shelf and the Storage Display Box with under-shelf lights, the wall lamp at Soft), from one camera spot`,
+        `the game in Chrome at 1280x900, device scale 2, cut to the room (${route}, Decorate closed, the avatar placed in front of the window), cwebp -q 90 -resize ${HOUSELIGHTS_W}`);
+    }
+    await ctx.close();
+  } finally {
+    await chrome.close();
+    await server.stop();
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /** Which recorded files a group writes. */
-const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/ });
+const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/, houselights: /\/houselights-/ });
 
 async function main(argv) {
   const opt = (name) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : null);
-  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename'];
+  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename', 'houselights'];
   const compare = JSON.parse(readFileSync(COMPARE, 'utf8'));
   mkdirSync(abs(DIR), { recursive: true });
   const keep = Object.fromEntries(Object.entries(compare.files || {}).filter(([file]) => !only.some((g) => GROUP_FILES[g]?.test(file))));
@@ -291,6 +360,7 @@ async function main(argv) {
   if (only.includes('wardrobe')) wardrobe(files, opt('wardrobe'));
   if (only.includes('places')) await places(files, opt('port'));
   if (only.includes('treename')) await treename(files, opt('port'));
+  if (only.includes('houselights')) await houseLights(files, opt('port'));
   compare.files = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(COMPARE, `${JSON.stringify(compare, null, 1)}\n`);
   console.log(`wrote ${Object.keys(files).length - Object.keys(keep).length} picture(s) to ${DIR}, recorded in tools/made-art/compare.json`);

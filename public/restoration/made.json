@@ -1170,6 +1170,52 @@
   ],
   "ours": [
     {
+      "id": "house-lights-at-night",
+      "invention": "homes-at-night",
+      "anchor": "ours-lights-on-at-night",
+      "name": "Lights on at night",
+      "decided": "2026-12-08",
+      "when": "Kept 8 December 2026",
+      "caption": "When night falls on Ur's clock, the rooms of your home grow dark, and every lamp, fire, firefly jar and fish tank lights its own corner in its own colour. Each light can be dimmed to Bright, Soft or Low, or turned off, and one switch turns every light in the room off or on. A Shelf or a Storage Display Box can have a strip light underneath, free.",
+      "display": {
+        "w": 598,
+        "h": 300
+      },
+      "image": {
+        "src": "/assets/made-art/compare/houselights-night.webp",
+        "w": 1200,
+        "h": 602,
+        "label": "At night, lamps on",
+        "alt": "The same room at night: the walls and ceiling fall into a soft blue dark, while the table lamp, the floor lamp, the wall lamp and the ceiling lamp each light a warm pool around them, and the window shows stars on a deep blue sky."
+      },
+      "kind": "feature",
+      "before": {
+        "src": "/assets/made-art/compare/houselights-day.webp",
+        "w": 1200,
+        "h": 602,
+        "label": "By day",
+        "alt": "A furnished room in a Groddle house by day, in even light: cream striped walls, a bookcase, a painting, a round table with a table lamp and two chairs on a rug, a window, a floor lamp, a wall lamp beside a shelf, a cream sofa, and a player standing by the table."
+      },
+      "inGlitch": {
+        "label": "In Glitch",
+        "text": "No night indoors. Ur had a clock, but a home looked the same at every hour, and a placed lamp always showed its lit picture, day or night. There was no switch to turn one off."
+      },
+      "facts": [
+        {
+          "label": "How the light is balanced",
+          "text": "However many lamps a room has, its light bends toward a soft ceiling at night, well under daylight, so a well-lit room still reads as night instead of washing out. Glows that crowd together share their light rather than stacking into a white haze, and windows show the night sky."
+        },
+        {
+          "label": "In the game",
+          "text": "Any room of your house, apartment, Tower floor or treehouse after dusk. In your own room, right-click or long press a light and pick Light to dim it; a Shelf's menu adds the under-shelf light. Night tint in Settings turns the dark off on your device."
+        },
+        {
+          "label": "Licence",
+          "text": "The room, its furniture and its lamps are Tiny Speck's art, under CC0 1.0; the night and the lamps' light are drawn by the game's own code under the project's MIT licence."
+        }
+      ]
+    },
+    {
       "id": "treehouse-name-plank",
       "invention": "treehouse-name-plank",
       "anchor": "ours-a-name-on-your-treehouse",

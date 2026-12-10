@@ -3,6 +3,42 @@
  "about": "The Our additions section of /restoration/ (Austin 2026-11-25, #699, G1308): each addition of ours that has a Tiny Speck original, the original beside ours; a new way to play (`kind` \"feature\", lane promo1202, 2026-12-02) shows ours beside `inGlitch`, a few words on how Glitch did it, in place of an original picture. Every word players read is here; tools/made-art/build-data.mjs writes them into public/restoration/made.json `ours` with each picture's size read from its file, and the site's groddle/restoration-ours block draws them. `invention` names the entry in tools/inventions/inventions.json; every kept visual invention there names a compare entry here, \"made\" (the Made for Groddle band shows it) or says in `noCompare` why it has none (tests/inventions-register.test.js). Pictures under public/assets/made-art/compare/ are composed by tools/made-art/compare-art.mjs and recorded in `files` with their sha256; anything else is a shipped file of the game. `parts` steps the compare popup through pairs; `partsFrom` builds them from the game's data. Only Tiny Speck's CC0 art and our own: never a player's snap, footage or video frame.",
  "entries": [
   {
+   "id": "house-lights-at-night",
+   "invention": "homes-at-night",
+   "kind": "feature",
+   "name": "Lights on at night",
+   "decided": "2026-12-08",
+   "caption": "When night falls on Ur's clock, the rooms of your home grow dark, and every lamp, fire, firefly jar and fish tank lights its own corner in its own colour. Each light can be dimmed to Bright, Soft or Low, or turned off, and one switch turns every light in the room off or on. A Shelf or a Storage Display Box can have a strip light underneath, free.",
+   "display": {
+    "h": 300
+   },
+   "inGlitch": {
+    "label": "In Glitch",
+    "text": "No night indoors. Ur had a clock, but a home looked the same at every hour, and a placed lamp always showed its lit picture, day or night. There was no switch to turn one off."
+   },
+   "before": {
+    "file": "public/assets/made-art/compare/houselights-day.webp",
+    "label": "By day",
+    "alt": "A furnished room in a Groddle house by day, in even light: cream striped walls, a bookcase, a painting, a round table with a table lamp and two chairs on a rug, a window, a floor lamp, a wall lamp beside a shelf, a cream sofa, and a player standing by the table."
+   },
+   "image": {
+    "file": "public/assets/made-art/compare/houselights-night.webp",
+    "label": "At night, lamps on",
+    "alt": "The same room at night: the walls and ceiling fall into a soft blue dark, while the table lamp, the floor lamp, the wall lamp and the ceiling lamp each light a warm pool around them, and the window shows stars on a deep blue sky."
+   },
+   "facts": [
+    {
+     "label": "How the light is balanced",
+     "text": "However many lamps a room has, its light bends toward a soft ceiling at night, well under daylight, so a well-lit room still reads as night instead of washing out. Glows that crowd together share their light rather than stacking into a white haze, and windows show the night sky."
+    },
+    {
+     "label": "In the game",
+     "text": "Any room of your house, apartment, Tower floor or treehouse after dusk. In your own room, right-click or long press a light and pick Light to dim it; a Shelf's menu adds the under-shelf light. Night tint in Settings turns the dark off on your device."
+    }
+   ],
+   "licence": "game-room"
+  },
+  {
    "id": "stat-icons",
    "invention": "stat-icons",
    "name": "Stat icons",
@@ -248,6 +284,20 @@
      "sha256": "bc876f9cb87b3fc3a69542f210ff6ece86453ddd85a5bb45252abcd27fd3a2a9"
     }
    ]
+  },
+  "public/assets/made-art/compare/houselights-day.webp": {
+   "what": "The furnished demo house room by day (the Shelf and the Storage Display Box with under-shelf lights, the wall lamp at Soft), from one camera spot",
+   "w": 1200,
+   "h": 602,
+   "sha256": "d8b74961df82d245dc1760ccd3ab203a9058edd9bb176f7facfd1df7de7d6343",
+   "made": "the game in Chrome at 1280x900, device scale 2, cut to the room (/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&awardautoclose=1&homedemo=decorate&timedemo=day, Decorate closed, the avatar placed in front of the window), cwebp -q 90 -resize 1200"
+  },
+  "public/assets/made-art/compare/houselights-night.webp": {
+   "what": "The furnished demo house room at night with its lamps lit (the Shelf and the Storage Display Box with under-shelf lights, the wall lamp at Soft), from one camera spot",
+   "w": 1200,
+   "h": 602,
+   "sha256": "e037fd2941fb5a92cec9c00152e208ba4084574004e273f258939735292904ef",
+   "made": "the game in Chrome at 1280x900, device scale 2, cut to the room (/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&awardautoclose=1&homedemo=decorate&timedemo=night, Decorate closed, the avatar placed in front of the window), cwebp -q 90 -resize 1200"
   },
   "public/assets/made-art/compare/places-picker-ours.webp": {
    "what": "The Home window out in the world with a house and an apartment (Your places: Your Meadow home, 240 Gregarious Towers), as X then H opens it",
