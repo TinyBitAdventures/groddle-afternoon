@@ -760,14 +760,18 @@
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
     "ours: * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its": "home-buyback",
     "ours: * #1151 (ours, inventions house-roof-walk): where a stack let": "house-roof-walk",
+    "ours: * #1152 (ours, I413): an under-shelf light's fixture by day": "under-shelf-lights",
+    "ours: * #1152 (ours, I413): where a piece's underside is, as a share": "under-shelf-lights",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
     "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
+    "ours: --- light switches (#1152, ours: js/home-lights.js; I412 dimmer and off, I419": "home-light-switches",
     "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
     "ours: // #1081 (ours, inventions house-roof-walk): a one-floor": "house-roof-walk",
     "ours: // #1136 (ours, inventions attic-owner-only; Austin": "attic-owner-only",
+    "ours: // #1152 (ours, js/home-lights.js): the light's dimmer (Off": "home-light-switches",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -1359,6 +1363,7 @@
     "ours: * Ours (live chat 2026-12-02, a player; Austin": "firebox-opening-drop",
     "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
+    "ours: // #1152 (ours, js/home-lights.js): a light's dimmer level and": "home-light-switches",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
@@ -1381,6 +1386,11 @@
   "public/js/home-layout.js": {
     "not-source: New art (gz_ decos, made animals) is not Tiny Speck's: it never goes on a profile.": "ours-home-layout"
   },
+  "public/js/home-lights.js": {
+    "glitch-had-none: * were always lit (js/lamp-lit.js) and Glitch had no night indoors; with homes at night": "home-light-switches",
+    "ours: * HOME LIGHT SWITCHES (ours, report #1152, Austin 2026-12-10: ideas I412,": "home-light-switches",
+    "remake-own: light the space under a shelf. All three are the remake's own.": "home-light-switches"
+  },
   "public/js/home-machines.js": {
     "ours: 'Collect what is in the machine first.', // ours (use is hidden while yours waits,": "remake-copy",
     "ours: 'You have a lot of machines out already.', // ours": "remake-copy",
@@ -1402,7 +1412,8 @@
     "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
   },
   "public/js/home-night.js": {
-    "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night"
+    "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night",
+    "ours: // #1152 (ours, I413): an under-shelf light, a soft warm strip": "under-shelf-lights"
   },
   "public/js/home-sale.js": {
     "ours: * #1123 (ours): selling a home asks first, and says what goes": "home-sale-confirm"

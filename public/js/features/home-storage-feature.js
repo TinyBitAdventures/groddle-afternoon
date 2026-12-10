@@ -47,9 +47,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=fa91cc60';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=58e390b3';
 import { copyNote } from '../copy-picks.js?v=31360d89';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=8aadd337';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=0f3f4cd9';
 import { pieceLabel } from '../furniture-upgrades.js?v=2745b57f';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=a795644d';
@@ -58,8 +58,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=c602895c';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9a658c3c';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=41998300';
-import { homesFeature } from './homes-feature.js?v=925bdc20';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=bf79aef8';
+import { homesFeature } from './homes-feature.js?v=0945fddc';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -1422,7 +1422,8 @@ function verbsFor(target, engine) {
     if (!row) return [];
     // G369: its style from its own menu, as any furniture's verbs.upgrade is (home-feature pieceStyleVerb).
     const style = homesFeature.pieceStyleVerb?.(uid, engine);
-    const extra = style ? [style] : [];
+    // #1152: a box's under-shelf light and its dimmer, from its own menu too (home-feature pieceLightVerbs).
+    const extra = [...(style ? [style] : []), ...(homesFeature.pieceLightVerbs?.(uid, engine) || [])];
     if (isCabinetClass(row.classTsid)) return [...cabinetVerbs({ canOpen: true, forSale: forSale(engine, row) }), ...extra];
     if (isSdbClass(row.classTsid)) return [...sdbOwnerVerbs(engine, row), ...extra];
     // bag_trophycase_base verbs.open: the owner only.
@@ -1449,6 +1450,7 @@ function runVerb(target, verbId, engine) {
     return true;
   }
   if (own && (verbId === 'upgrade' || verbId === 'change_style')) return homesFeature.openPieceStyle(uid, engine), true;
+  if (own && homesFeature.runPieceLightVerb?.(uid, verbId, engine)) return true;
   if (verbId === 'cabinet_open') return openCabinet(engine, uid, { owner: own ? 0 : visit?.owner || 0 }), true;
   if (verbId === 'case_open') return (own ? openTrophyCase(engine, uid) : notice(engine, OLD_STORAGE_TEXT.ownerOnly, 2600)), true;
   if (verbId === 'sdb_purchase') {

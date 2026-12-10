@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { readImage } from '../tools/builder/art-image.mjs';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=fa91cc60';
+import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=58e390b3';
 import { pickFront } from '../public/js/pick.js?v=3631b14c';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -123,7 +123,8 @@ describe('#1060: placed lamps show lit', () => {
     const homes = read('js/features/homes-feature.js');
     assert.match(homes, /const b = furnitureBounds\(item\);/);
     assert.match(homes, /views\?\.get\(item\.id\)\?\.art \|\| null\)/);
-    assert.match(homes, /box\.art = spr;\n[\s\S]{0,400}attachLitFrame\(PIXI, box, spr, art\);/);
+    // #1152: a light switched Off (js/home-lights.js) skips its lit frame.
+    assert.match(homes, /box\.art = spr;\n[\s\S]{0,900}const lit = switchedOff \? null : attachLitFrame\(PIXI, box, spr, art\);/);
   });
 
   it('a lit lamp is still picked by its unlit body where pieces overlap (js/pick.js drawnBy)', () => {
@@ -184,7 +185,7 @@ describe('#1060: js/lamp-lit.js in a room', () => {
       }
       get src() { return this._src; }
     };
-    L = await import('../public/js/lamp-lit.js?v=495d7c29');
+    L = await import('../public/js/lamp-lit.js?v=1636f2a4');
   });
 
   /** Where a point of the lamp (unlit picture px u, v, k times larger in the lit frame) lands in the box, through a sprite of size w x h with its lit offset. */

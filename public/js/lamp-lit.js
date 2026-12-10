@@ -23,6 +23,12 @@ export function litAnchor(anchor, size, off, litSize) {
   return (anchor * size - off) / litSize;
 }
 
+/** PURE (#1152): has this art a lit frame (a two-frame lamp)? Off (js/home-lights.js) draws its unlit art instead. */
+export function hasLitFrame(art) {
+  const lit = art?.lit;
+  return Boolean(lit?.path && lit.w > 0 && lit.h > 0);
+}
+
 /**
  * Lay a lamp's lit frame over its unlit sprite `spr` (in `box`): anchored at the same point of the lamp,
  * so scale and flip mirror alike, the unlit sprite left undrawn. Returns the lit sprite, or null when
