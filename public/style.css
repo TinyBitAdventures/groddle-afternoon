@@ -124,6 +124,7 @@
   --z-overlay: 32;  /* world announcements (the Qurazy banner): over the HUD, under every panel */
   --z-world-tip: calc(var(--z-overlay) - 1); /* the world's hover label (js/world-tip.js, #898): over the HUD rows, the top bar, the minimap, the drawer and the activity feed, under the world announcements, every panel, window, menu and notice (Glitch drew tips over the HUD: TSMainView.as 303) */
   --z-quest-hud: calc(var(--z-overlay) + 1); /* a quest's progress card (Legalize It): over the HUD, under every panel, menu, form and dialog */
+  --z-speech-under: var(--z-overlay); /* #1165: the notices while a talk bubble in the page (the crab's, js/features/crabs-feature.js) lies over them: under the bubble (z-overlay + 1), still over the HUD */
   --z-panel: 35;    /* side panels, Map, modals, the pack */
   --z-hud-pop: calc(var(--z-panel) + 12); /* the top bar while one of its popovers is open: over the Social drawer, the side sheets, Make, the vendor, the Map and the pack (z-panel + 10) */
   --z-hud-pop-under: calc(var(--z-panel) + 11); /* notices while a top bar popover is open: one under the lifted bar, still over every sheet */

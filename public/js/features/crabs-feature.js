@@ -54,7 +54,7 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { cleanQuestMarkup } from '../quests.js?v=f79d8d61';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=3b9f9d39';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=5e60f050';
+import { followPath } from '../street-creatures.js?v=7d6dfd23';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import {
@@ -89,7 +89,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=c455b355';
-import { standOnFeet } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet } from '../sprite-feet.js?v=019f4276';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=96a6f84a';
 import { measureLocationViewport } from '../familiar.js?v=5ef4240b';
 
@@ -316,6 +316,8 @@ const CSS = `
 #crab-talk { position: absolute; left: var(--ct-x, 0); top: var(--ct-y, 0); z-index: calc(var(--z-overlay) + 1); width: min(${CRAB_BUBBLE_W}px, calc(100% - 16px)); box-sizing: border-box; background: var(--surface-card); color: var(--c-sand-33); border: 2px solid var(--c-orange-81); border-radius: var(--radius-2xl); box-shadow: 0 6px 22px color-mix(in srgb, var(--c-brown-27) 25%, transparent); font: inherit; font-size: var(--fs-sm); }
 #crab-talk[hidden] { display: none; }
 #crab-talk[data-place="off"] { visibility: hidden; }
+/* #1165: the notices step under the bubble while it lies over them (its tune list over the crab on a phone): their text never runs across its rows. */
+#game-root:has(> #crab-talk:not([hidden]):not([data-place="off"])) > .notify-notices[data-under-speech] { z-index: var(--z-speech-under); }
 /* #1041 review: a menu or the chooser of several things is the player's own act; the bubble steps aside while one is open and comes back when it closes. */
 #game-root:has(:is(#enter-chooser, #verb-menu):not([hidden])) #crab-talk { visibility: hidden; }
 /* The pointer at the crab (ChatBubble talk_bubble_point): under the bubble above it, over it below, at the side beside it. */

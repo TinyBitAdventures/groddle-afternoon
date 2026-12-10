@@ -92,6 +92,41 @@ describe('#1165 the crab tune list shows on a phone', { skip: !chromium && 'no P
         console.log(`n=${n} offer=${offer}`, JSON.stringify(s));
         assert.notEqual(s.place, 'off', `the tune list is placed (offer was ${offer}; list ${s.h}px tall, ${s.pos})`);
         assert.equal(s.vis, 'visible');
+        // Nothing draws over the open list: a notice (the stack lies over the list on a phone) and the
+        // cards round it step under it. Every element is made hit-testable so elementFromPoint reads
+        // the drawing order at each point where another box overlaps the list.
+        await page.evaluate(() => window.groddleQA.notify.notice('A notice that lands while the tune list is open, long enough for two lines.', 8000));
+        await page.waitForTimeout(500);
+        const cover = await page.evaluate(() => {
+          const st = document.createElement('style');
+          st.textContent = '* { pointer-events: auto !important; }';
+          document.head.appendChild(st);
+          const t = document.getElementById('crab-talk');
+          const a = t.getBoundingClientRect();
+          const boxes = [...document.querySelectorAll('.notify-notices .notify-card, .hs-tip, [class*="moment"]')]
+            .filter((el) => !t.contains(el) && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+          const hits = [];
+          let overlaps = 0;
+          for (const el of boxes) {
+            const b = el.getBoundingClientRect();
+            // Inside the list's rounded corners (its radius), where the list itself is drawn.
+            const inset = (parseFloat(getComputedStyle(t).borderTopLeftRadius) || 0) + 2;
+            const l = Math.max(a.left + inset, b.left + 2);
+            const r = Math.min(a.right - inset, b.right - 2);
+            const tp = Math.max(a.top + inset, b.top + 2);
+            const bt = Math.min(a.bottom - inset, b.bottom - 2);
+            if (r <= l || bt <= tp) continue;
+            overlaps += 1;
+            for (const x of [l, (l + r) / 2, r]) for (const y of [tp, (tp + bt) / 2, bt]) {
+              const top = document.elementFromPoint(x, y);
+              if (top && !t.contains(top)) hits.push(`${Math.round(x)},${Math.round(y)}: ${top.className || top.tagName}`);
+            }
+          }
+          st.remove();
+          return { overlaps, hits: hits.slice(0, 6) };
+        });
+        assert.ok(cover.overlaps > 0, 'a notice lies over the list here (else the check proves nothing)');
+        assert.deepEqual(cover.hits, [], 'the list is on top wherever a notice or card meets it');
       } finally {
         await ctx.close().catch(() => {});
       }

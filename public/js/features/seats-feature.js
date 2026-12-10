@@ -44,12 +44,12 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=58e390b3';
 import { pieceLabel } from '../furniture-upgrades.js?v=2745b57f';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=e6361a3a';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=6d12a841';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=59b6f1a9';
-import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
-import { homesFeature } from './homes-feature.js?v=1beeac70';
+import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=ae705230';
+import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
+import { homesFeature } from './homes-feature.js?v=67ee14e8';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';

@@ -57,7 +57,7 @@ import {
   tendBubbleTextX,
   tendBubbleWidth,
 } from '../tend-status.js?v=38a12db3';
-import { homesFeature } from './homes-feature.js?v=a9692b8b';
+import { homesFeature } from './homes-feature.js?v=67ee14e8';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 
