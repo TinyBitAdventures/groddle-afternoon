@@ -3054,9 +3054,9 @@
       "landing/phone-menu.webp": "acea3b23",
       "landing/phone-side.webp": "156a32b2",
       "landing/phone-street.webp": "6291b652",
-      "play/whats-new-all.json": "859b4ae9",
-      "play/whats-new.json": "ef57202f",
-      "restoration/gaps.json": "4e688391",
+      "play/whats-new-all.json": "e4fd4f5b",
+      "play/whats-new.json": "54e15cf9",
+      "restoration/gaps.json": "92abc04a",
       "restoration/made.json": "89041685",
     },
   };

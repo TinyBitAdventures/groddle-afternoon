@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.101.0",
+  "release": "v0.102.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 4,
+    "fixing": 5,
     "known": 29,
     "unreleased": 0,
-    "fixed": 1020,
+    "fixed": 1037,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -1185,6 +1185,12 @@
           "version": "v0.101.0"
         },
         {
+          "id": "F548",
+          "text": "Some Doon Way Treehouses streets had no signpost out at their right end.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
           "id": "F525",
           "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully, Dust Path 1A, Bon'thu Bins and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
@@ -1830,6 +1836,12 @@
           "report": 1106,
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F551",
+          "text": "The Crafty Bot left machine steps unfinished and used up fuel on jobs that made nothing.",
+          "state": "fixed",
+          "version": "v0.102.0"
         },
         {
           "id": "G174",
@@ -2745,6 +2757,60 @@
           "version": "v0.101.0"
         },
         {
+          "id": "F536",
+          "text": "Trees grown in a home street or back yard did not count toward Seed to Scythe.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F537",
+          "text": "Things in the attic could not be picked up from the house roof above them, and visitors could pick up stacks left in another player's attic.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F538",
+          "text": "Coming home from an activity or a voyage cut straight to the house instead of fading in.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F539",
+          "text": "The Tower Elevator's number keys did not match its floor numbers.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F540",
+          "text": "Dragging an item over the house roof did not set it on the roof.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F541",
+          "text": "Jumping at home locked the camera to the avatar's feet instead of following a moment behind, as in Glitch.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F549",
+          "text": "Drops went ahead of the avatar instead of landing on the furniture underneath, and bags could not be dragged onto furniture.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F550",
+          "text": "Lying down on a flipped sofa or loveseat ignored the flip, and sitting on stools, benches and sofas turned the avatar around.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F552",
+          "text": "Rooms were dim at night with seams on the walls and a glow round the avatar, phones lit only some lamps, and doorways and treehouse windows showed the room's light.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3545,6 +3611,11 @@
           "state": "fixing"
         },
         {
+          "id": "F546",
+          "text": "Cancelling an older Tower floor did not return each helper's items to the player who gave them.",
+          "state": "fixing"
+        },
+        {
           "id": "G641",
           "text": "A note left on the ground stays private to you. In Glitch anyone could read it.",
           "state": "known"
@@ -3808,6 +3879,30 @@
           "text": "The group hall's bar covered the cabinet, Decorate and People windows, and the Group Cabinet window cut off its shelves.",
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F542",
+          "text": "When the server refused a move to a street or home, the player was sent to Hechey Track instead of staying where they were.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F543",
+          "text": "The Group Cabinet only opened from part of its doors, and the Community Machine Room door did not name the way out.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F544",
+          "text": "A Group Hall's front bushes covered working spots, and one hall's board stood in front of the hall.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F545",
+          "text": "Group Hall furniture could not be moved to the back, middle or front.",
+          "state": "fixed",
+          "version": "v0.102.0"
         }
       ]
     },
@@ -4515,6 +4610,18 @@
           "report": 1035,
           "state": "fixed",
           "version": "v0.97.0"
+        },
+        {
+          "id": "F547",
+          "text": "On some computers the game's graphics were lost and never came back, at every visit.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F553",
+          "text": "There was no way to say Hi or send an emote without a keyboard.",
+          "state": "fixed",
+          "version": "v0.102.0"
         }
       ]
     },

@@ -10336,6 +10336,178 @@
         "game:a2bc6456e26",
         "game:b3e71ab14d0"
       ]
+    },
+    {
+      "id": "F536",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Trees grown in a home street or back yard did not count toward Seed to Scythe.",
+      "commits": [
+        "game:f104ccc1e2a"
+      ]
+    },
+    {
+      "id": "F537",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Things in the attic could not be picked up from the house roof above them, and visitors could pick up stacks left in another player's attic.",
+      "commits": [
+        "game:2c79fa4e94a",
+        "game:8e08dae1728",
+        "server:c87a108"
+      ]
+    },
+    {
+      "id": "F538",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Coming home from an activity or a voyage cut straight to the house instead of fading in.",
+      "commits": [
+        "game:bc11ccd5019"
+      ]
+    },
+    {
+      "id": "F539",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Tower Elevator's number keys did not match its floor numbers.",
+      "commits": [
+        "game:08991144725"
+      ]
+    },
+    {
+      "id": "F540",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Dragging an item over the house roof did not set it on the roof.",
+      "commits": [
+        "game:b9ffbe9e5d3"
+      ]
+    },
+    {
+      "id": "F541",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Jumping at home locked the camera to the avatar's feet instead of following a moment behind, as in Glitch.",
+      "commits": [
+        "game:f56677e67d3"
+      ]
+    },
+    {
+      "id": "F542",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "When the server refused a move to a street or home, the player was sent to Hechey Track instead of staying where they were.",
+      "commits": [
+        "game:6bf5edf4e47",
+        "game:2b44a062d7c",
+        "server:dde2b49",
+        "server:9e10038"
+      ]
+    },
+    {
+      "id": "F543",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "The Group Cabinet only opened from part of its doors, and the Community Machine Room door did not name the way out.",
+      "commits": [
+        "game:10eb36e5d70",
+        "game:7cc51ff0d1a"
+      ]
+    },
+    {
+      "id": "F544",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A Group Hall's front bushes covered working spots, and one hall's board stood in front of the hall.",
+      "commits": [
+        "game:90f41c90075"
+      ]
+    },
+    {
+      "id": "F545",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Group Hall furniture could not be moved to the back, middle or front.",
+      "commits": [
+        "game:b74267b0f02"
+      ]
+    },
+    {
+      "id": "F546",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Cancelling an older Tower floor did not return each helper's items to the player who gave them.",
+      "commits": [
+        "server:d97f7cb"
+      ]
+    },
+    {
+      "id": "F547",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On some computers the game's graphics were lost and never came back, at every visit.",
+      "commits": [
+        "game:1a99c18e4a7",
+        "game:008414ecdb4",
+        "game:591ea62aa6b"
+      ]
+    },
+    {
+      "id": "F548",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Some Doon Way Treehouses streets had no signpost out at their right end.",
+      "commits": [
+        "game:7a75d9b107f"
+      ]
+    },
+    {
+      "id": "F549",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Drops went ahead of the avatar instead of landing on the furniture underneath, and bags could not be dragged onto furniture.",
+      "commits": [
+        "game:dc7dc9a89d5"
+      ]
+    },
+    {
+      "id": "F550",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Lying down on a flipped sofa or loveseat ignored the flip, and sitting on stools, benches and sofas turned the avatar around.",
+      "commits": [
+        "game:3228e457ef5",
+        "game:354b4ca2eaf"
+      ]
+    },
+    {
+      "id": "F551",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The Crafty Bot left machine steps unfinished and used up fuel on jobs that made nothing.",
+      "commits": [
+        "game:0969248c884"
+      ]
+    },
+    {
+      "id": "F552",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Rooms were dim at night with seams on the walls and a glow round the avatar, phones lit only some lamps, and doorways and treehouse windows showed the room's light.",
+      "commits": [
+        "game:aedb78dac3f",
+        "game:86dbfb9a9c3"
+      ]
+    },
+    {
+      "id": "F553",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "There was no way to say Hi or send an emote without a keyboard.",
+      "commits": [
+        "game:6b90cbdc371"
+      ]
     }
   ]
 }
