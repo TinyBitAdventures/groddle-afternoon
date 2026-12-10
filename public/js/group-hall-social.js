@@ -34,7 +34,7 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=310a2173';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=f40bc957';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
-import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=71584aab';
+import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=049079e6';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
@@ -105,6 +105,51 @@ export function hallStore(decor) {
     .map(([cls, n]) => ({ cls, n: Math.max(0, Math.floor(Number(n) || 0)) }))
     .filter((r) => r.n > 0)
     .sort((a, b) => a.cls.localeCompare(b.cls));
+}
+
+/**
+ * #1148 / #1134: placed furniture bounds and hit-test for dragging in the Hall Room (room x = world x).
+ * Front pieces (ceiling and front plat, furnitureDrawsInFront) win over back ones, top z first, matching
+ * houses (homes-feature.js furnitureAt / furnitureBounds).
+ */
+export function hallPieceBounds(item) {
+  if (!item) return null;
+  const { w, h } = furnitureSize(item.classTsid, item.upgradeId);
+  if (!w || !h) return null;
+  const top = item.slot === 'ceiling' ? item.y : item.y - h;
+  return { x: item.x - w / 2, y: top, w, h };
+}
+
+/** Placed pieces under `point` ({ x, y }, room px), front-most first. */
+export function hallPiecesAt(decor, point) {
+  if (!decor || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return [];
+  const top = renderOrder(decor).reverse();
+  const order = [...top.filter(furnitureDrawsInFront), ...top.filter((item) => !furnitureDrawsInFront(item))];
+  return order.filter((item) => {
+    const b = hallPieceBounds(item);
+    return b && point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h;
+  });
+}
+
+/**
+ * #1148 / #1134: target point and snapped placement for dragging `item` in `decor` from `grab` ({ dx, dy })
+ * to pointer `point` ({ x, y }), matching houses (homes-feature.js updateGhost) and Glitch
+ * (HandOfDecorator.as 1121, 1280-1286).
+ */
+export function hallDragSnap(decor, item, point, grab = null) {
+  if (!decor || !item || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
+  const at = { x: point.x + (grab?.dx || 0), y: point.y + (grab?.dy || 0) };
+  const snap = snapPlacement(decor, item.classTsid, at, item.id, item.upgradeId || '');
+  return snap ? { at, snap } : null;
+}
+
+/** Normalize a placement spot ({ x, y?, plat? }) for placing furniture in the hall room. */
+export function hallPlaceAt(fallbackX, at = null) {
+  const x = Number.isFinite(Number(at?.x)) ? Number(at.x) : Number(fallbackX) || HALL_ROOM.arriveX;
+  const out = { x };
+  if (Number.isFinite(Number(at?.y))) out.y = Number(at.y);
+  if (typeof at?.plat === 'string' && at.plat) out.plat = at.plat;
+  return out;
 }
 
 /**
@@ -300,6 +345,7 @@ export const HALL_TEXT = Object.freeze({
   // Decorating (ours).
   decorate: 'Decorate',
   decorateTitle: 'Decorate the hall',
+  decorateDragHint: 'Drag furniture in the room to pick back, middle or front.',
   decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',

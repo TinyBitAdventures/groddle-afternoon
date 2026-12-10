@@ -1118,7 +1118,13 @@ export function riders(state, id) {
 export function moveFurniture(state, id, at = {}) {
   const item = itemById(state, id);
   if (!item) return { ok: false, reason: 'missing' };
-  const snapped = snapPlacement(state, item.classTsid, at, item.id, item.upgradeId);
+  // #1148: an x-only move keeps the piece's chosen depth (and wall height) instead of snapping back to the wall line.
+  const target = at && typeof at === 'object' ? { ...at } : {};
+  if (target.y == null && target.plat == null) {
+    if (item.plat) target.plat = item.plat;
+    if (item.slot === 'wall' && Number.isFinite(item.y)) target.y = item.y;
+  }
+  const snapped = snapPlacement(state, item.classTsid, target, item.id, item.upgradeId);
   const dx = snapped.x - item.x;
   const dy = snapped.y - item.y;
   item.x = snapped.x;

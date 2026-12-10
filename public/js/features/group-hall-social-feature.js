@@ -40,7 +40,8 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=71584aab';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, pieceScale, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=049079e6';
+import { pickFront } from '../pick.js?v=b30e9667';
 import { textureFromUrl } from '../textures.js?v=6850f108';
 import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
@@ -60,6 +61,10 @@ import {
   SHOP_BOX_CLASS,
   decorForSite,
   hallChoices,
+  hallDragSnap,
+  hallPieceBounds,
+  hallPiecesAt,
+  hallPlaceAt,
   hallRoomDecor,
   hallRoomJob,
   hallRoomTsid,
@@ -79,12 +84,12 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=c199d852';
+} from '../group-hall-social.js?v=bbcfad70';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25decc60';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bda754af';
-import { hallRoomScene } from './homes-feature.js?v=1621e8a4';
-import { enterHall } from './group-hall-street-feature.js?v=de8a0c15';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25a0adfc';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bdb94fe7';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=3847bdd2';
+import { enterHall } from './group-hall-street-feature.js?v=3814aa84';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -285,10 +290,12 @@ body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: 
 .hall-card div { display: flex; gap: var(--sp-3); justify-content: flex-end; }
 .hall-card button, .hall-deco button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-4); font: inherit; cursor: pointer; }
 .hall-card button.is-primary, .hall-deco button.is-primary { background: var(--accent); color: var(--text-inverse); border-color: transparent; }
-.hall-deco { position: fixed; z-index: var(--z-panel); left: 50%; transform: translateX(-50%); top: calc(max(64px, 9vh) + var(--safe-t, 0px)); width: min(420px, calc(100vw - 24px));
+.hall-deco { position: fixed; z-index: var(--z-panel); left: max(var(--sp-4), env(safe-area-inset-left, 0px)); top: calc(max(64px, 9vh) + var(--safe-t, 0px)); width: min(360px, calc(100vw - 24px));
   max-height: calc(100vh - max(64px, 9vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
-  background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
-.hall-deco h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); }
+  background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); transition: opacity 120ms ease; }
+.hall-deco.is-dragging { opacity: 0.2; pointer-events: none; }
+.hall-deco h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); }
+.hall-deco .hall-hint { margin: 0 0 var(--sp-3); color: var(--text-muted); }
 .hall-deco h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-md); }
 .hall-deco ul { list-style: none; margin: 0; padding: 0; }
 .hall-deco li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-1) 0; }
@@ -543,6 +550,9 @@ async function enterRoom(engine, job, { x = null } = {}) {
 /** Draw the room as `room` holds it (again in place after a change, `quiet`). */
 function showRoom(engine, { x = null, quiet = false } = {}) {
   if (!room) return;
+  cancelHallDrag();
+  clearHallHover();
+  room.norm = normalizeHomeDecorState(room.decor);
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor);
   // In by the door, in front of it, as you come into a house (its spawn: the door's x less 80).
@@ -645,7 +655,250 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
 /* Decorating                                                          */
 /* ------------------------------------------------------------------ */
 
+const HALL_DRAG_DIST = 6;
+let hallDragEngine = null;
+let hallDragRoot = null;
+let hallDragRootHandlers = null;
+let hallPress = null;
+let hallDrag = null;
+let hallHoverId = null;
+let hallHoverGlow = null;
+let hallGlowFilter = null;
+
+function hallRoomNorm() {
+  if (!room) return null;
+  room.norm ||= normalizeHomeDecorState(room.decor);
+  return room.norm;
+}
+
+function hallCanvas() {
+  if (typeof document === 'undefined') return null;
+  return document.querySelector('#game-root canvas, canvas');
+}
+
+function hallWorldPoint(engine, event) {
+  const canvas = hallCanvas();
+  const rect = canvas?.getBoundingClientRect?.();
+  if (!rect?.width || !engine?.entityLayer?.toLocal || !engine?.PIXI?.Point) return null;
+  const k = (engine.camera?.w || 960) / rect.width;
+  const sx = (event.clientX - rect.left) * k;
+  const sy = (event.clientY - rect.top) * k;
+  const p = engine.entityLayer.toLocal(new engine.PIXI.Point(sx, sy));
+  return { x: p.x, y: p.y };
+}
+
+function hallPieceBox(id) {
+  return (room?.pieces || []).find((p) => p.item?.id === id)?.box || null;
+}
+
+function canHallDrag(engine) {
+  return Boolean(decorWin && room?.decorate && !decorBusy && hallRoomJob(engine?.streetTsid) === room.job && engine?.entityLayer);
+}
+
+function hallHit(engine, point) {
+  const norm = hallRoomNorm();
+  if (!norm || !point) return null;
+  const under = hallPiecesAt(norm, point);
+  if (under.length < 2 || !engine?.entityLayer?.toGlobal) return under[0] || null;
+  const byId = new Map((room?.pieces || []).map((p) => [p.item?.id, p.box]));
+  return pickFront(under, engine.entityLayer.toGlobal({ x: point.x, y: point.y }), (item) => byId.get(item.id)?.art || null);
+}
+
+function clearHallHover() {
+  if (hallHoverGlow && !hallHoverGlow.destroyed) hallHoverGlow.destroy({ children: true });
+  hallHoverGlow = null;
+  hallHoverId = null;
+  const canvas = hallCanvas();
+  if (canvas?.style && !hallDrag) canvas.style.cursor = '';
+}
+
+function setHallHover(engine, id) {
+  if (id === hallHoverId) return;
+  if (hallHoverGlow && !hallHoverGlow.destroyed) hallHoverGlow.destroy({ children: true });
+  hallHoverGlow = null;
+  hallHoverId = id;
+  if (id == null || hallDrag) return;
+  const view = hallPieceBox(id);
+  if (!view || view.destroyed || !view.art || !view.parent || !engine?.PIXI) return;
+  const { PIXI } = engine;
+  const glow = new PIXI.Container();
+  const art = view.art;
+  for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) {
+    const s = new PIXI.Sprite(art.texture);
+    s.anchor.copyFrom(art.anchor);
+    s.scale.copyFrom(art.scale);
+    s.x = art.x + ox;
+    s.y = art.y + oy;
+    glow.addChild(s);
+  }
+  if (PIXI.ColorMatrixFilter) {
+    if (!hallGlowFilter) {
+      hallGlowFilter = new PIXI.ColorMatrixFilter();
+      hallGlowFilter.matrix = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.92, 0, 0, 0, 0, 0.62, 0, 0, 0, 1, 0];
+    }
+    glow.filters = [hallGlowFilter];
+  } else {
+    for (const s of glow.children) s.tint = 0xfff1b0;
+  }
+  glow.alpha = 0.95;
+  glow.x = view.x;
+  glow.y = view.y;
+  glow.zIndex = view.zIndex - 0.5;
+  glow.eventMode = 'none';
+  view.parent.addChild(glow);
+  hallHoverGlow = glow;
+}
+
+function makeHallGhost(engine, item) {
+  const { PIXI } = engine;
+  const g = new PIXI.Container();
+  g.zIndex = 95;
+  const art = pieceArt(item.classTsid, item.upgradeId || '');
+  const spr = new PIXI.Sprite(textureFromUrl(art.path));
+  spr.anchor.set(0.5, item.slot === 'ceiling' ? 0 : 1);
+  const s = pieceScale(item.classTsid, item.upgradeId || '');
+  spr.scale.set((item.facingRight === false ? -1 : 1) * s, s);
+  spr.alpha = 0.72;
+  g.addChild(spr);
+  g.eventMode = 'none';
+  engine.entityLayer.addChild(g);
+  return g;
+}
+
+function unbindHallPress() {
+  if (typeof window === 'undefined' || !hallPress?.win) return;
+  const { onMove, onUp, onKey } = hallPress.win;
+  window.removeEventListener('pointermove', onMove, true);
+  window.removeEventListener('pointerup', onUp, true);
+  window.removeEventListener('pointercancel', onUp, true);
+  window.removeEventListener('keydown', onKey, true);
+}
+
+function cancelHallDrag() {
+  unbindHallPress();
+  if (hallDrag?.ghost && !hallDrag.ghost.destroyed) hallDrag.ghost.destroy({ children: true });
+  if (hallDrag?.id != null) {
+    const box = hallPieceBox(hallDrag.id);
+    if (box && !box.destroyed) box.alpha = 1;
+  }
+  hallDrag = null;
+  hallPress = null;
+  decorWin?.classList?.remove('is-dragging');
+  const canvas = hallCanvas();
+  if (canvas?.style) canvas.style.cursor = '';
+  hallDragEngine?.setData?.('hallDrag', '');
+}
+
+/**
+ * #1148 / #1134: drag placed furniture in the Hall Room while Decorate is open to snap between back
+ * (bookshelf), middle (chair) and front depth lines and across x, matching houses (homes-feature.js)
+ * and Glitch (HandOfDecorator.as 1121, 1280-1286).
+ */
+function bindHallDrag(engine) {
+  hallDragEngine = engine;
+  if (typeof document === 'undefined') return;
+  const root = document.getElementById('game-root') || document.body;
+  if (!root || hallDragRoot === root) return;
+  unbindHallDragRoot();
+  const isCanvas = (e) => e.target?.tagName === 'CANVAS';
+  const onHover = (e) => {
+    const eng = hallDragEngine;
+    if (!canHallDrag(eng) || hallDrag || hallPress || e.pointerType !== 'mouse' || !isCanvas(e)) {
+      if (!hallDrag && hallHoverId != null) clearHallHover();
+      return;
+    }
+    const hit = hallHit(eng, hallWorldPoint(eng, e));
+    setHallHover(eng, hit?.id ?? null);
+    if (e.target.style) e.target.style.cursor = hit ? 'grab' : '';
+  };
+  const onLeave = () => {
+    if (!hallDrag) clearHallHover();
+  };
+  const onDown = (e) => {
+    const eng = hallDragEngine;
+    if (!canHallDrag(eng) || !isCanvas(e)) return;
+    if (e.isPrimary === false || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey))) return;
+    const p = hallWorldPoint(eng, e);
+    const item = hallHit(eng, p);
+    if (!item) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const grab = moveGrabOffset(item, hallPieceBounds(item), p, 0, true);
+    const onMove = (ev) => {
+      if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
+      if (!canHallDrag(eng)) {
+        cancelHallDrag();
+        return;
+      }
+      if (!hallPress.dragging) {
+        if (Math.hypot(ev.clientX - hallPress.x, ev.clientY - hallPress.y) < HALL_DRAG_DIST) return;
+        hallPress.dragging = true;
+        clearHallHover();
+        const box = hallPieceBox(item.id);
+        if (box && !box.destroyed) box.alpha = 0.3;
+        hallDrag = { id: item.id, item, grab, ghost: makeHallGhost(eng, item), at: null, snap: null };
+        decorWin?.classList?.add('is-dragging');
+        const canvas = hallCanvas();
+        if (canvas?.style) canvas.style.cursor = 'grabbing';
+      }
+      const pt = hallWorldPoint(eng, ev) || hallPress.lastPoint;
+      if (!pt) return;
+      hallPress.lastPoint = pt;
+      const next = hallDragSnap(hallRoomNorm(), item, pt, grab);
+      if (!next) return;
+      hallDrag.at = next.at;
+      hallDrag.snap = next.snap;
+      if (hallDrag.ghost && !hallDrag.ghost.destroyed) {
+        hallDrag.ghost.x = next.snap.x;
+        hallDrag.ghost.y = next.snap.y;
+      }
+      eng.setData?.('hallDrag', `${item.id}:${next.snap.x}:${next.snap.y}:${next.snap.plat || next.snap.slot}`);
+    };
+    const onUp = (ev) => {
+      if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
+      const wasDragging = hallPress.dragging;
+      const cancelled = ev.type === 'pointercancel';
+      const pt = !cancelled ? (hallWorldPoint(eng, ev) || hallPress.lastPoint) : null;
+      const finalNext = wasDragging && pt ? hallDragSnap(hallRoomNorm(), item, pt, grab) : null;
+      cancelHallDrag();
+      if (!wasDragging || cancelled || !finalNext || !canHallDrag(eng)) return;
+      const { at, snap } = finalNext;
+      if (snap.x === item.x && snap.y === item.y && (snap.plat || '') === (item.plat || '') && (snap.on ?? null) === (item.on ?? null)) return;
+      decorEdit(eng, (s) => moveFurniture(s, item.id, { x: at.x, y: at.y }));
+    };
+    const onKey = (ev) => {
+      if (ev.key !== 'Escape' || (!hallDrag && !hallPress)) return;
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      cancelHallDrag();
+    };
+    hallPress = { id: item.id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, lastPoint: p, win: { onMove, onUp, onKey } };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pointermove', onMove, true);
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onUp, true);
+      window.addEventListener('keydown', onKey, true);
+    }
+  };
+  root.addEventListener('pointermove', onHover, true);
+  root.addEventListener('pointerleave', onLeave, true);
+  root.addEventListener('pointerdown', onDown, true);
+  hallDragRoot = root;
+  hallDragRootHandlers = { onHover, onLeave, onDown };
+}
+
+function unbindHallDragRoot() {
+  if (!hallDragRoot || !hallDragRootHandlers) return;
+  hallDragRoot.removeEventListener('pointermove', hallDragRootHandlers.onHover, true);
+  hallDragRoot.removeEventListener('pointerleave', hallDragRootHandlers.onLeave, true);
+  hallDragRoot.removeEventListener('pointerdown', hallDragRootHandlers.onDown, true);
+  hallDragRoot = null;
+  hallDragRootHandlers = null;
+}
+
 function closeDecorate() {
+  cancelHallDrag();
+  clearHallHover();
   confirming = '';
   decorWin?.remove();
   decorWin = null;
@@ -667,13 +920,14 @@ function openDecorate(engine) {
   closeStorageWindow();
   decorWin = el('div', { class: 'hall-deco', role: 'dialog', 'aria-label': HALL_TEXT.decorateTitle, 'data-hall-deco': '' });
   document.body.append(decorWin);
+  bindHallDrag(engine);
   renderDecorate(engine);
   return true;
 }
 
 function renderDecorate(engine) {
   if (!decorWin || !room) return;
-  const nodes = [el('h2', {}, HALL_TEXT.decorateTitle)];
+  const nodes = [el('h2', {}, HALL_TEXT.decorateTitle), el('p', { class: 'hall-hint' }, HALL_TEXT.decorateDragHint)];
   const x = el('button', { type: 'button', class: 'hall-x', 'aria-label': 'Close' }, '×');
   x.addEventListener('click', closeDecorate);
   nodes.push(x);
@@ -716,14 +970,14 @@ function renderDecorate(engine) {
   // In the room: nearest first.
   nodes.push(el('h3', {}, HALL_TEXT.decorateRoom));
   const px = Number(engine.player?.x) || 0;
-  const placed = [...(room.decor.placed || [])].sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px));
+  const placed = [...(hallRoomNorm()?.placed || [])].sort((a, b) => Math.abs(a.x - px) - Math.abs(b.x - px));
   if (!placed.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateEmpty));
   else {
     const ul = el('ul');
     for (const row of placed.slice(0, 40)) {
       const li = el('li', { 'data-hall-piece': String(row.id) });
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, labelOf(row.classTsid)),
-        button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => decorEdit(engine, (s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x }))),
+        button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => decorEdit(engine, (s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }))),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => decorEdit(engine, (s) => flipFurniture(s, row.id))),
         button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid })));
       ul.append(li);
@@ -748,15 +1002,15 @@ function renderDecorate(engine) {
   decorWin.replaceChildren(...nodes);
 }
 
-/** Place furniture `cls` from your pack where you stand (it is the hall's from then on). */
-function decorPlace(engine, cls) {
+/** Place furniture `cls` from your pack where you stand (or at `at`, with optional y/plat; it is the hall's from then on). */
+function decorPlace(engine, cls, at = null) {
   if (!countItem(engine.inv, cls)) return false;
-  return decorEdit(engine, (s) => placeFurniture(s, { [cls]: 1 }, cls, { x: Number(engine.player?.x) || HALL_ROOM.arriveX }, { from: 'pack' }), { placed: cls });
+  return decorEdit(engine, (s) => placeFurniture(s, { [cls]: 1 }, cls, hallPlaceAt(engine.player?.x, at), { from: 'pack' }), { placed: cls });
 }
 
-/** Place one of the hall's own put-away `cls` where you stand. */
-function decorPlaceStored(engine, cls) {
-  return decorEdit(engine, (s) => placeFurniture(s, {}, cls, { x: Number(engine.player?.x) || HALL_ROOM.arriveX }), { placed: cls });
+/** Place one of the hall's own put-away `cls` where you stand (or at `at`, with optional y/plat). */
+function decorPlaceStored(engine, cls, at = null) {
+  return decorEdit(engine, (s) => placeFurniture(s, {}, cls, hallPlaceAt(engine.player?.x, at)), { placed: cls });
 }
 
 /**
@@ -1339,6 +1593,8 @@ export const groupHallSocialFeature = {
   },
 
   onStreetClear() {
+    cancelHallDrag();
+    clearHallHover();
     if (shop) shop.views = [];
     shop = null;
     mascot = null;
@@ -1586,7 +1842,8 @@ export const groupHallSocialFeature = {
 
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, pieces: (room.decor?.placed || []).length, banners: (room.decor?.placed || []).filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  const placed = hallRoomNorm()?.placed || [];
+  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
@@ -1594,7 +1851,9 @@ export function hallSocialApi(engine) {
   return {
     enterRoom: (job) => enterRoom(engine, String(job)),
     leaveRoom: () => leaveRoom(engine),
-    place: (cls) => decorPlace(engine, cls),
+    place: (cls, at) => decorPlace(engine, cls, at),
+    placeStored: (cls, at) => decorPlaceStored(engine, cls, at),
+    move: (id, at) => decorEdit(engine, (s) => moveFurniture(s, id, at)),
     texture: (kind, key) => decorEdit(engine, (s) => setHomeTexture(s, kind, key)),
     pickUp: (id) => decorEdit(engine, (s) => (placedItem(s, id) ? pickUpFurniture(s, id) : { ok: false })),
     cabinet: () => openCabinet(engine),
@@ -1659,6 +1918,11 @@ function hallDemoQA(engine) {
 
 /** Tests: reset the module's state. */
 export function resetHallSocial() {
+  cancelHallDrag();
+  clearHallHover();
+  unbindHallDragRoot();
+  hallDragEngine = null;
+  closeDecorate();
   last = '';
   bound = null;
   openHalls.clear();
