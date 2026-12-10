@@ -1372,6 +1372,9 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
   const achTiles = fromAll((b) => b.from.startsWith('achievements:')).map((b) => P.tile(b.from, { sub: b.n > 1 ? `${fmt(b.n)} times` : '' }));
   // Music and sounds (tools/encyclopedia/sounds.mjs): the sounds Tiny Speck's game played from this item.
   const soundTiles = fromAll((b) => b.from.startsWith('sounds:')).map((b) => P.tile(b.from));
+  // Encyclopedia review (2026-12-10): the home projects (Restore projects, your Tower's) that ask for it, linked.
+  const homeRel = (b) => b.from.startsWith('feats:') && ency.entries.get(b.from)?.home && (b.rel === 'needs' || b.rel === 'tool');
+  const homeTiles = fromAll(homeRel).map((b) => P.tile(b.from, { sub: backs.some((x) => x.from === b.from && x.rel === 'needs') ? 'asks for it' : 'work done with it' }));
   // #668: the "How do I…" guides that rely on this item (tools/encyclopedia/guides.mjs covers).
   const how = howLinks(`item:${it.id}`, ency, p);
   const encyBody = [
@@ -1381,6 +1384,7 @@ ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          
     questTiles.length ? `<h3>Quests</h3>\n        ${P.tiles(questTiles)}` : '',
     // G1183: the streets that have one, by region (the remake's own streets); Tiny Speck's region counts when none does.
     streetsWith ? `<h3>Where it is found</h3>\n        ${streetsWith}` : placeChips.length ? `<h3>Where it is found</h3>\n        <p class="ency-lead-small">Regions on the map, with how many there are in each, from the streets’ own files.</p>\n        ${P.chips(placeChips)}` : '',
+    homeTiles.length ? `<h3>Home projects</h3>\n        ${P.tiles(homeTiles)}` : '',
     achTiles.length ? `<h3>Achievements</h3>\n        ${P.tiles(achTiles)}` : '',
     soundTiles.length ? `<h3>Sounds</h3>\n        ${P.tiles(soundTiles)}` : '',
     // #912: an item made for Groddle that is drawn from this one (new-items.mjs basedOn).

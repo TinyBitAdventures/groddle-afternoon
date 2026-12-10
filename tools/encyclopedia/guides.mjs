@@ -51,9 +51,11 @@ import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c88ad5cb';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=053d0ea1';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=99ff7bac';
 import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=99fa591e';
-import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=42e7997e';
-import { soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
+import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
+import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
+import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=511615cf';
+import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=4ebfbe04';
+import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=c9d49285';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -110,7 +112,7 @@ const andWords = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(
 const quarterWhere = (list) => orList(list.map((q) => `[[streets:${slugOf(q.parentLabel)}]] (${q.hubName})`));
 const aptFloors = aptQuarters.map((q) => `${q.parentLabel} has ${words[q.blocks.length]} floors`);
 const plural = (cls, n) => (n === 1 ? `[[item:${cls}]]` : `[[item:${cls}|${(PLURALS[cls] || `${cls}s`)}]]`);
-const PLURALS = { grade_aa_earth_block: 'Grade AA Earth Blocks', snail: 'snails', girder: 'girders', wall_segment: 'wall segments', general_building_permit: 'General Building Permits' };
+const PLURALS = { grade_aa_earth_block: 'Urth Blocks', snail: 'snails', girder: 'girders', wall_segment: 'wall segments', general_building_permit: 'General Building Permits' };
 /** One bucket of the Tower's project, in words: "bring 20 [[..]], 1 [[..]] and 200 [[..]], then work with a [[shovel]]". */
 const towerBucket = (b) => {
   const reqs = TOWER_JOBS.job_cult_tower.requirements.filter((r) => r.bucket === b);
@@ -118,6 +120,13 @@ const towerBucket = (b) => {
   const work = reqs.filter((r) => r.type === 'work').map((r) => `[[item:${r.classId}]]`);
   return `bring ${andWords(items)}, then work on it with a ${orList(work)}`;
 };
+/* The street projects guide: its counts from street-jobs.json (the jobs, their phases and the waits between them). */
+const SJ = json('assets/content/street-jobs.json');
+const sjJobs = Object.values(SJ.jobs);
+const maxPhases = Math.max(...sjJobs.map((j) => j.phases.length));
+const waits = sjJobs.flatMap((j) => j.phases.slice(1).map((p) => p.delaySeconds || 0)).filter(Boolean);
+const usualWait = (() => { const by = new Map(); for (const w of waits) by.set(w, (by.get(w) || 0) + 1); return [...by].sort((a, b) => b[1] - a[1])[0][0] / 60; })();
+const homeRestores = Object.values(SJ.restorations || {});
 const towerLine = `The plan becomes a project. First ${towerBucket(1)}. Then ${towerBucket(2)}.`;
 
 export const HOW_PATH = 'encyclopedia/how/';
@@ -492,7 +501,7 @@ export const GUIDES = [
       'A [[item:homestreet_ticket]], free from the [[people:magic_rock]]',
       `For a Quarter lot: ${n0(lotPrice)} currants`,
       `For an apartment: ${n0(aptPrice)} currants`,
-      `For a Tower: level ${TOWER_MIN_LEVEL}, ${n0(TOWER_IMG_COST)} iMG and the items its project asks for`,
+      `For a Tower: level ${TOWER_MIN_LEVEL}, ${n0(TOWER_IMG_COST)} iMG and the items [[feats:job_cult_tower|its project]] asks for`,
     ],
     parts: [
       { h: 'Your first home', steps: [
@@ -521,7 +530,7 @@ export const GUIDES = [
         `Reach level ${TOWER_MIN_LEVEL}. The rock also offers the quest [[quests:build_a_tower]].`,
         `On your home street (not the back yard), open Cultivate mode with Shift+C and choose the Tower. Its plan costs ${n0(TOWER_IMG_COST)} iMG.`,
         towerLine,
-        `A Tower starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}. Each new floor is a project of its own, run from its [[item:${TOWER_EXPANDER}|Workbench]].`,
+        `A Tower starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}. Each new floor is a project of its own, run from its [[item:${TOWER_EXPANDER}|Workbench]]: see [[how:street-projects]].`,
         `Its ${words[Object.keys(TOWER_STYLES).length]} styles are all free. You can have one Tower, and once it is built it stays.`,
       ] },
       { h: 'Good to know', list: [
@@ -578,6 +587,96 @@ export const GUIDES = [
       { say: 'is packed into a', ok: () => says('js/home-sale.js', 'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house.') },
       { say: 'within a Groddle day (four real hours)', ok: () => HOME_BUYBACK_MS === 4 * 3600 * 1000 },
       { say: 'In Glitch a player held one home of any kind', ok: () => says('js/quarter.js', 'one Quarter lot across every block of every quarter and one apartment') },
+    ],
+  },
+  /*
+   * 11. Street projects (Encyclopedia review 2026-12-10, gap 2). Glitch: quests/job_*.js, the Street Spirit's project
+   * verbs and the job bubble (JobIndicator); amounts sized for a whole server. The remake: js/street-jobs.js (phases,
+   * shares, rewards), js/street-jobs-solo.js (solo amounts), js/street-jobs-mp.js (online), js/projects-tracker.js
+   * (the Projects panel), js/job-indicator.js (the bubble), js/open-roads.js (closed roads), tools/encyclopedia/feats.mjs
+   * (a page per phase, and the home projects' pages).
+   */
+  {
+    slug: 'street-projects',
+    question: 'How do street projects work?',
+    short: 'Street projects',
+    answer: 'A street project builds a new street: a Street Spirit offers it, everyone brings the items and does the work each phase asks for, and when the last phase is done the road to the new street opens.',
+    icon: 'item:street_spirit',
+    words: 'street project projects street projects job jobs build a street phase phases donate contribute project available projects panel closed road unbuilt street under construction restore project tower floor',
+    queries: ['street projects', 'street project', 'projects', 'under construction'],
+    need: [
+      'The items a phase asks for, such as [[item:plank|planks]] or [[item:earth]]',
+      'The tools its work needs, such as a [[item:shovel]], a [[item:hatchet]] or a [[item:construction_tool]], and energy for each go',
+      'Sometimes a skill for the work',
+    ],
+    parts: [
+      { h: 'Finding one', steps: [
+        'Look for a [[item:street_spirit]] with a "Project available" bubble over it. A street with no Street Spirit has a Job Board instead.',
+        'Click the bubble to see the project: its phases, what each asks for, and how far along it is.',
+        'Press P to open the Projects panel. It lists every street you have helped build, and Roads to a region shows which projects open the way to a region you cannot walk to yet.',
+      ] },
+      { h: 'Helping build it', steps: [
+        `A project has up to ${words[maxPhases]} phases, done in order. Each phase asks for items, sometimes currants, and work done with a tool.`,
+        'Give items or currants from the project window. Work goes one go at a time, and each go costs energy and wears your tool.',
+        'Some work needs a skill. Without the skill or a working tool, the window tells you which one is missing.',
+        'Within a phase some steps open only after the earlier ones are done.',
+        `The next phase can wait a while after the one before. Most wait ${usualWait} minutes, and the bubble shows the time left.`,
+      ] },
+      { h: 'Rewards', list: [
+        'Everyone who worked on a phase shares its rewards, by how much they put in.',
+        'The top contributors also split extra rewards, and get a roll for a prize such as a piece of a [[item:trophy_street_creator_wood_piece1|Street Creator trophy]].',
+        'When the street is built, everyone who helped gets a [[item:teleportation_script_imbued|Teleportation Script]] to it.',
+        'Working on many different phases earns achievements, starting with [[achievements:interested_party]].',
+        'Each phase has a page of its own in [[page:encyclopedia/feats/|Feats and street projects]], with what it asks for and the streets it builds.',
+      ] },
+      { h: 'Amounts and time', list: [
+        `Online, the amounts are 1/${SOLO_DIVISOR} of the original totals, shared by everyone on the street. Playing solo, streets near the start ask even less, down to 1/${SOLO_CURVE[0].divisor}.`,
+        `Street projects have no time limit. A street that has just finished one offers no new project for ${STREET_JOB_COOLDOWN_MS / 60000} minutes.`,
+        'Playing solo, you can Hire a hand with currants for work you cannot do yourself.',
+        'In Glitch the totals were sized for a whole server of players, which is why Groddle divides them.',
+      ] },
+      { h: 'Closed roads', list: [
+        'A street whose project is not finished has its road closed. On the region map it is a blue road with a sign at its middle, and you cannot teleport there.',
+        'When the project is done, everyone is told the road is open.',
+        'A street you have stood on stays open for you, even before it is built.',
+        'Home quarters and treehouse quarters off an unbuilt street stay closed with it.',
+      ] },
+      { h: 'Projects at home', list: [
+        `Everything you cultivate wears out in time, and then a Restore project brings it back. Each of the ${words[homeRestores.length] || homeRestores.length} kinds has its own page, such as [[feats:job_cult_patch_2]] and [[feats:job_cult_metal_rock_2]].`,
+        'Your Tower is built by a project, [[feats:job_cult_tower]], and each floor after the second is another, from [[feats:job_tower_floor_3]] to [[feats:job_tower_floor_9]].',
+        'Home projects ask for the original amounts. For a Tower, see [[how:get-a-home]]. For a group\'s own hall, see [[how:build-a-group-hall]].',
+      ] },
+    ],
+    covers: (d) => [...d.entries.values()].filter((e) => e.section === 'feats' && !e.feat).map((e) => e.key),
+    facts: [
+      { say: '"Project available" bubble', ok: () => says('js/job-indicator.js', "available: 'Project available',") },
+      { say: 'has a Job Board instead', ok: () => says('js/features/street-jobs-feature.js', "const BOARD_CLASS = 'street_job_board';") },
+      { say: 'Press P to open the Projects panel', ok: () => says('js/client-hotkeys.js', "['Projects', [['P']]],") },
+      { say: 'It lists every street you have helped build', ok: () => PROJECTS_TEXT.empty.includes('every street you help build shows up here') },
+      { say: 'Roads to a region', ok: () => PROJECTS_TEXT.aheadTitle === 'Roads to a region' },
+      { say: `up to ${words[maxPhases]} phases`, ok: () => maxPhases === 4 },
+      { say: 'each go costs energy and wears your tool', ok: () => Object.values(SJ.classes).filter((c) => !c.excluded).flatMap((c) => c.requirements || []).filter((r) => r.type === 'work').every((r) => r.energy > 0 && r.wear >= 0) },
+      { say: 'the window tells you which one is missing', ok: () => says('js/street-jobs.js', "You don't know ${skillName(req.skill)}.") },
+      { say: 'open only after the earlier ones are done', ok: () => says('js/street-jobs.js', "'Finish the earlier steps first.'") },
+      { say: `Most wait ${usualWait} minutes`, ok: () => usualWait === 20 },
+      { say: 'the bubble shows the time left', ok: () => says('js/job-indicator.js', "untilNext: 'until next phase',") },
+      { say: 'by how much they put in', ok: () => says('js/street-jobs.js', 'const mult = (share / divisor) * wearMultiplier;') },
+      { say: 'The top contributors also split extra rewards', ok: () => says('js/street-jobs.js', 'The top ${pct}% of players will also split: ') && TROPHY_FAMILIES.includes('wood') },
+      { say: 'everyone who helped gets a', ok: () => says('js/features/street-jobs-feature.js', 'teleportationFeature.grantScript(engine, arrivalFor(job));') },
+      { say: 'starting with [[achievements:interested_party]]', ok: () => CONTRIBUTION_BADGES[0][0] === 'interested_party' },
+      { say: `1/${SOLO_DIVISOR} of the original totals, shared by everyone on the street`, ok: () => SOLO_DIVISOR === 50 && MP_TEXT.note === 'Amounts are 1/50 of the original totals, shared by everyone on this street.' },
+      { say: `down to 1/${SOLO_CURVE[0].divisor}`, ok: () => SOLO_CURVE[0].divisor === 500 && SOLO_PANEL_LINE.includes('down to 1/500 near the start') },
+      { say: 'Street projects have no time limit', ok: () => sjJobs.every((j) => !j.duration) },
+      { say: `${STREET_JOB_COOLDOWN_MS / 60000} minutes`, ok: () => STREET_JOB_COOLDOWN_MS === 30 * 60 * 1000 },
+      { say: 'Hire a hand with currants', ok: () => says('js/features/street-jobs-feature.js', 'Hire a hand\n * is solo only') && says('js/street-jobs.js', "'You can do this work yourself.'") },
+      { say: 'a blue road with a sign at its middle', ok: () => says('../tools/encyclopedia/map.mjs', 'A blue road with a sign at its middle is a street a new world keeps closed') },
+      { say: 'you cannot teleport there', ok: () => says('js/street-jobs.js', "so you can't teleport there yet.") },
+      { say: 'everyone is told the road is open', ok: () => says('js/street-jobs.js', 'The road to ${to} is open!') },
+      { say: 'stays open for you, even before it is built', ok: () => PROJECTS_TEXT.keptForYou.startsWith('Its road is open for you because you have been there.') },
+      { say: 'stay closed with it', ok: () => says('js/home-quarter-road.js', "A home quarter closes with its parent street's project") },
+      { say: `Each of the ${words[homeRestores.length] || homeRestores.length} kinds`, ok: () => homeRestores.length === 16 },
+      { say: 'each floor after the second is another', ok: () => TOWER_CONFIG.START_FLOORS === 2 && Object.keys(TOWER_JOBS).filter((k) => k.startsWith('job_tower_floor_')).length === TOWER_CONFIG.MAX_FLOORS - 2 },
+      { say: 'Home projects ask for the original amounts', ok: () => says('../tools/build-realtime-projects.mjs', 'divisor 1 (the source amounts, as solo\'s homes-feature restoreJob)') },
     ],
   },
   /*

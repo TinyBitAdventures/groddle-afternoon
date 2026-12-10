@@ -464,7 +464,7 @@ a.ency-card:hover { border-color: var(--moss); }
 }
 
 /* Encyclopedia review I7: a guide's "You'll need" card, above its steps. */
-.how-need-band { padding-bottom: 0; }
+.how-need-band { padding: 28px 0 0; }
 .how-need { max-width: 44em; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: 14px 18px 16px; }
 .how-need h2 { margin: 0 0 10px; font-size: 20px; }
 .how-need ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

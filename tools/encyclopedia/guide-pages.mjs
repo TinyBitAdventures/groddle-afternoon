@@ -28,8 +28,9 @@ function needHtml(g, ctx, P) {
   if (!g.need?.length) return '';
   const rows = g.need.map((t) => {
     const first = linksIn(t).find(({ key }) => !/^(?:list|search|page|how):/.test(key));
-    const pic = first ? ctx.info(first.key)?.icon : null;
-    return `<li>${P.img(pic, 'ency-card-ic how-need-ic', 32)}<span>${guideHtml(t, { ...ctx, p: '../../../' })}</span></li>`;
+    // A line that links nothing with a picture shows currants' own when it asks for currants, else a blank of the same size.
+    const pic = (first ? ctx.info(first.key)?.icon : null) || (/\bcurrants\b/.test(t) ? ctx.info('item:pile_of_currants')?.icon : null);
+    return `<li>${pic ? P.img(pic, 'ency-card-ic how-need-ic', 32) : '<span class="how-need-ic" aria-hidden="true"></span>'}<span>${guideHtml(t, { ...ctx, p: '../../../' })}</span></li>`;
   });
   return `<aside class="how-need" aria-labelledby="need-h"><h2 id="need-h">You'll need</h2><ul>${rows.join('')}</ul></aside>`;
 }

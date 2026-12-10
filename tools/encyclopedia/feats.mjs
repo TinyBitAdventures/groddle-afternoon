@@ -27,6 +27,7 @@ import { GAME_WEEK_DAYS, GAME_WEEK_MS, REWARD_ITEM, SOLO_FEATS } from '../../pub
 import { CIGAR_PLACES, LARGE_PLACES, MP_BONUS, MP_GOAL_SCALE, MP_ORDER, MP_REWARD, MP_SUPER, ROCK_LARGE, ROCK_MEDIUM, TOP_PLACES, mpGoals } from '../../public/js/feats-mp.js?v=1c69f49e';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, phaseName, soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
 import { SOLO_CURVE } from '../../public/js/street-jobs-solo.js?v=511615cf';
+import { TOWER_JOB, TOWER_JOBS } from '../../public/js/home-tower.js?v=2a0a39bc';
 import { andList, esc, fmt, tsHtml } from './parts.mjs';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
@@ -58,6 +59,9 @@ const GROUP_THEMED = 'Themed street projects';
 const GROUP_TOWER = 'Jethimadh Tower';
 const GROUP_UPGRADE = 'Street upgrades';
 const GROUP_HALL = 'Group halls';
+// Encyclopedia review (Austin 2026-12-10, gap 15): the home projects, which item pages named but nothing linked.
+const GROUP_RESTORE = 'Restore projects (your yard)';
+const GROUP_HOME_TOWER = 'Your Tower';
 
 /** A project class's name and group (the classes that build a whole street title themselves "{job_location}"). */
 function projectName(id, def) {
@@ -174,6 +178,47 @@ function add({ add: addEntry, entries, items }) {
     for (const table of def.performance?.dropTables || []) {
       for (const [, list] of catalog.drops[table]?.drops || []) for (const d of list) if (d.class_id) refTo(e, `item:${d.class_id}`, 'rewards');
     }
+  }
+
+  /*
+   * Home projects (Encyclopedia review 2026-12-10): the Restore project of each thing you can cultivate
+   * (street-jobs.json restorations: the class its proto runs, js/home-cultivation.js restoreCultivation) and
+   * the Tower's own (js/home-tower.js TOWER_JOBS: the Tower, then a floor each from 3 to 9). Both ask for
+   * the original amounts (features/homes-feature.js restoreJob and the Tower's projectRequirements: divisor 1).
+   */
+  const needsRefs = (e, def) => {
+    for (const r of def.requirements) {
+      if (r.type === 'item') refTo(e, `item:${r.classId}`, 'needs');
+      else if (r.type === 'work') for (const t of r.classIds || [r.classId]) refTo(e, `item:${t}`, 'tool');
+    }
+  };
+  for (const [proto, r] of Object.entries(catalog.restorations || {})) {
+    const id = r.phases[0]?.classTsid;
+    const def = catalog.classes[id];
+    if (!def || entries.has(`feats:${id}`)) continue;
+    const label = r.label.replace(/^S\. /, 'Small ').replace(/^M\. /, 'Medium ').replace(/^L\. /, 'Large ');
+    const e = addEntry('feats', id, {
+      name: `Restore a ${label}`, status: 'source', register: '', group: GROUP_RESTORE,
+      icon: items.get(proto)?.icon || items.get(r.endItems[0])?.icon || null,
+      desc: `The project that brings a worn-out ${label} in your yard back to life.`,
+      home: { kind: 'restore', def, proto, label, endItems: r.endItems },
+    });
+    if (!e) continue;
+    needsRefs(e, def);
+    for (const end of r.endItems) refTo(e, `item:${end}`, 'restores');
+    refTo(e, `item:${proto}`, 'involves');
+  }
+  for (const [id, def] of Object.entries(TOWER_JOBS)) {
+    const floor = /^job_tower_floor_(\d+)$/.exec(id)?.[1];
+    const e = addEntry('feats', id, {
+      name: id === TOWER_JOB ? 'Build your Tower' : `Your Tower: floor ${floor}`, status: 'source', register: '', group: GROUP_HOME_TOWER,
+      icon: items.get(id === TOWER_JOB ? 'proto_furniture_tower_chassis' : 'tower_expander')?.icon || items.get('furniture_tower_chassis')?.icon || null,
+      desc: def.desc,
+      home: { kind: 'tower', def, floor: floor ? Number(floor) : 0 },
+    });
+    if (!e) continue;
+    needsRefs(e, def);
+    refTo(e, `item:${id === TOWER_JOB ? 'proto_furniture_tower_chassis' : 'tower_expander'}`, 'involves');
   }
 }
 
@@ -335,7 +380,46 @@ ${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-
   </main>`;
 }
 
-const page = (e, P, o) => (e.feat ? featPage(e, P, o) : projectPage(e, P, o));
+/** A home project's page: what it needs (the original amounts), when it opens, and Tiny Speck's words. */
+function homeProjectPage(e, P, { info, kit }) {
+  const { band, sub, paras, entryHead } = kit;
+  const { kind, def, proto, endItems, floor } = e.home;
+  const name = (key, fallback) => info(key)?.name || fallback;
+  const reqs = [...def.requirements].sort((a, b) => Number(a.bucket) - Number(b.bucket) || a.group - b.group);
+  const buckets = [...new Set(reqs.map((r) => Number(r.bucket)))];
+  const steps = reqs.map((r) => {
+    const later = Number(r.bucket) > buckets[0] || r.group > 1 ? P.chips([P.chip('after the earlier steps')]) : '';
+    if (r.type === 'item') return `<li><p class="ency-step-title">${esc(name(`item:${r.classId}`, r.desc))}: ${fmt(r.num)}</p>${P.tiles([P.tile(`item:${r.classId}`, { n: r.num })])}${later}</li>`;
+    if (r.type === 'currants') return `<li><p class="ency-step-title">Currants: ${fmt(r.num)}</p>${P.chips([P.currants(r.num, 'ency-chip')])}${later}</li>`;
+    const tools = (r.classIds || [r.classId]).filter((t) => info(`item:${t}`)).map((t) => P.tile(`item:${t}`, { sub: 'tool' }));
+    const chips = [P.chip(`${fmt(r.energy || 0)} energy a go`), r.wear ? P.chip(`${fmt(r.wear)} tool wear a go`) : ''].filter(Boolean);
+    if (r.skill && info(`skills:${r.skill}`)) chips.push(P.chip(`needs ${esc(info(`skills:${r.skill}`).name)}`, { pic: info(`skills:${r.skill}`).icon, link: P.href(`skills:${r.skill}`) }));
+    const verb = String(r.verb || 'work');
+    return `<li><p class="ency-step-title">${esc(verb[0].toUpperCase() + verb.slice(1))} ${fmt(r.num)} time${r.num === 1 ? '' : 's'}</p>${P.tiles(tools)}${P.chips(chips)}${later}</li>`;
+  });
+  const protoName = name(`item:${proto}`, e.home.label);
+  const when = kind === 'restore'
+    ? `<p>Everything you cultivate wears out after a number of uses. When this one does, it turns into a worn-out ${esc(protoName)}, and clicking it and choosing Restore opens this project. Finish it and the thing grows back, with a longer life than before.</p>${P.tiles([...(info(`item:${proto}`) ? [P.tile(`item:${proto}`, { sub: 'worn out' })] : []), ...endItems.filter((x) => info(`item:${x}`)).map((x) => P.tile(`item:${x}`, { sub: 'restored' }))])}`
+    : floor
+      ? `<p>Once your Tower has ${fmt(floor - 1)} floors, its Workbench offers this project to add floor ${fmt(floor)}. You can call it off from the Workbench and get the items back, but not the work.</p>${P.tiles([P.tile('item:tower_expander', { sub: 'runs the project' })])}`
+      : `<p>Choosing the Tower in Cultivate mode on your home street sets down its plan, and the plan is this project. When it is done you have a Tower of two floors.</p>${P.tiles([P.tile('item:proto_furniture_tower_chassis', { sub: 'the plan' }), P.tile('item:furniture_tower_chassis', { sub: 'the Tower' })])}`;
+  const words = [
+    `<div class="cat-desc">${paras(tsHtml(projectText(def.desc), () => null))}</div>`,
+    def.completion ? sub('When it is done', `<div class="ency-talk">${paras(tsHtml(projectText(def.completion), () => null))}</div>`) : '',
+  ].filter(Boolean).join('\n        ');
+  const remake = kind === 'restore'
+    ? 'In the remake, solo and online, at the original amounts: in your yard, your back yard, a treehouse yard or an apartment balcony.'
+    : `In the remake, solo and online, at the original amounts.${floor ? ' Online, the items go back to whoever gave them if you call the floor off.' : ''}`;
+  return `${entryHead(e, P, { subline: esc(kind === 'restore' ? 'Restore project · your yard' : 'Tower project · your home street') })}
+  <main>
+${band('when-h', 'When it is offered', when)}
+${band('needs-h', 'What it needs', `<ol class="ency-steps">${steps.join('\n          ')}</ol>`, { lead: 'The original amounts. Work is done with any tool from its list, one go at a time; some steps open only once the steps before them are done.', alt: true })}
+${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
+${band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(remake)}</p></div>`, { alt: true })}
+  </main>`;
+}
+
+const page = (e, P, o) => (e.feat ? featPage(e, P, o) : e.home ? homeProjectPage(e, P, o) : projectPage(e, P, o));
 
 export const SECTION = {
   key: 'feats', label: 'Feats and street projects', one: 'feat', groupWord: 'Kind', sample: 'feats:meditation_of_groddlocritus', css: '',
