@@ -112,7 +112,7 @@ export const NOTE_TEXT = Object.freeze({
   greeting: 'Notes on a greeting street stay where they are.',
   // Ours (inventions: note-copy): copying a note onto Paper, tied to Penpersonship (I202).
   copyNeedPaper: 'You need a sheet of Paper to copy onto.',
-  bagFull: 'Your bag is full.', // paper.js 118-120: a new note with no room for it
+  // bagFull above also answers a copy with no room for it (paper.js 118-120).
   copyTooltip: 'Copy it onto a sheet of Paper',
   copied: (title) => `You copied a note onto a sheet of Paper: ${title}`,
 });
