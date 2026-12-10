@@ -54,8 +54,8 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=8e4a8635';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=904927f2';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=38d2a7eb';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=6beefec6';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=4b46f838';
 import { floorRun } from '../street-spirits.js?v=ba45c170';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=13df76a3';
@@ -64,7 +64,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { listRecipesProducing } from '../making.js?v=c66d683f';
 import { GIANTS } from '../shrines.js?v=91042442';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=6ea8d8bd';
+import { teleportationFeature } from './teleportation-feature.js?v=623335c3';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,

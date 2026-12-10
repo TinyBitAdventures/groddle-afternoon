@@ -553,8 +553,10 @@ export function normalizeNote(seed = {}) {
     ...(seed.remakeText ? { remakeText: true } : {}),
     // Multiplayer: the writer's character name on a note another player wrote (js/boards-mp.js).
     ...(seed.authorName ? { authorName: cleanText(seed.authorName, 64) } : {}),
-    // Ours (note-copy): a copy names who copied it ("player": you); its writer stays the first writer.
+    // Ours (note-copy): a copy names who copied it ("player": you, "player:<id>" and copierName online,
+    // as the site found it); its writer stays the first writer.
     ...(seed.copiedBy ? { copiedBy: cleanText(seed.copiedBy, 64) } : {}),
+    ...(seed.copiedBy && seed.copierName ? { copierName: cleanText(seed.copierName, 64) } : {}),
     lastEditor: seed.lastEditor ? String(seed.lastEditor) : null,
     lastEdited: whole(seed.lastEdited, Number.MAX_SAFE_INTEGER),
     history: history.map((h) => ({
@@ -703,7 +705,7 @@ export function copyNote(note, ctx = {}) {
   const verb = noteCopyVerb(note, ctx);
   if (!verb) return { ok: false, error: '' };
   if (!verb.enabled) return { ok: false, error: verb.reason };
-  const { id, ...words } = noteWords(note);
+  const { id, copierName, ...words } = noteWords(note);
   const copy = normalizeNote({ ...words, copiedBy: ctx.playerId || 'player' });
   return { ok: true, note: copy, costs: { paper: 1, quillWear: 1 } };
 }
@@ -712,7 +714,7 @@ export function copyNote(note, ctx = {}) {
 export function copyByline(note, { me = 'player', remakeByline = '' } = {}) {
   const n = normalizeNote(note);
   if (!n.copiedBy) return '';
-  const copier = n.copiedBy === me ? 'you' : n.copiedBy;
+  const copier = n.copiedBy === me ? 'you' : n.copierName || 'someone';
   const writer = n.authorName || (n.lastEditor === me ? 'you' : '');
   if (writer) return `Written by ${writer} · copied by ${copier}`;
   if (remakeByline) return `${remakeByline} Copied by ${copier}.`;
@@ -729,7 +731,7 @@ export function noteWords(note) {
   const n = normalizeNote(note);
   const out = {};
   if (n.id) out.id = n.id;
-  for (const k of ['title', 'body', 'initialTitle', 'initialText', 'authorName', 'copiedBy']) if (n[k]) out[k] = n[k];
+  for (const k of ['title', 'body', 'initialTitle', 'initialText', 'authorName', 'copiedBy', 'copierName']) if (n[k]) out[k] = n[k];
   if (n.lastEditor) out.lastEditor = n.lastEditor;
   if (n.lastEdited) out.lastEdited = n.lastEdited;
   if (n.remakeText) out.remakeText = true;

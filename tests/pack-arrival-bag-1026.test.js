@@ -21,7 +21,7 @@ import { ITEM_CATALOG, addItem, ensureItem, isToolItem } from '../public/js/inve
 import { PACK_CAPACITY, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=be7cf866';
 import { ARRIVAL_NAME_MS, BAG_LIT_MS, arrivalNote, bagArrivals, noteArrivalLine } from '../public/js/pack-arrivals.js?v=1b996635';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=8f91a671';
-import { DROP_TEXT } from '../public/js/drops-mp.js?v=50e29ebb';
+import { DROP_TEXT } from '../public/js/drops-mp.js?v=caa24f5f';
 import { completeLine } from '../public/js/trade.js?v=ab8a9236';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

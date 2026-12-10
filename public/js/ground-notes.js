@@ -12,8 +12,9 @@
  * all, except off a greeting location's street (canPickup 200-207).
  *
  * The realtime server (groddle-afternoon-server drops_notes.go) carries the words as the stack's "t":
- *   a drop sends   { title, body, author }        author: the writer the note names (0: you, or nobody)
- *   a stack has    { title, body, author: { id, name } | null, remake? }
+ *   a drop sends   { title, body, author, copied?, copier? }   author: the writer the note names (0: you,
+ *                  or nobody); copied: it is a copy (I202), copier: who made it when that is not you
+ *   a stack has    { title, body, author: { id, name } | null, copier?: { id, name }, remake? }
  * and filters them again as the note goes public (wordfilter.go, then the site's LedgerGift::text); the
  * site keeps them with the stack (groddle-afternoon-site src/GroundNotes.php) and finds the writer.
  *
@@ -22,7 +23,7 @@
  * the server say "notes" keeps its notes its own, as before (a server from before carried no words).
  */
 
-import { NOTE_LIMITS, noteContent, noteWords } from './street-furniture.js?v=182b1d9e';
+import { NOTE_LIMITS, noteContent, noteWords } from './street-furniture.js?v=217e175f';
 
 /** The class (note.js). */
 export const NOTE_CLASS = 'note';
@@ -64,6 +65,9 @@ export function cleanGroundNote(raw) {
   else if (raw.author && typeof raw.author === 'object') {
     const id = finiteId(raw.author.id);
     if (id) out.author = { id, name: text(raw.author.name || 'Someone', 64) };
+    // I202: a copy names who copied it, as the site found it (GroundNotes::settledTag).
+    const cid = id && raw.copier && typeof raw.copier === 'object' ? finiteId(raw.copier.id) : 0;
+    if (cid) out.copier = { id: cid, name: text(raw.copier.name || 'Someone', 64) };
   }
   return out;
 }
@@ -80,7 +84,8 @@ export function noteCopyWords(t, me = 0) {
   if (n.remake) return noteWords({ initialTitle: n.title, initialText: n.body, remakeText: true });
   if (!n.author) return noteWords({ title: n.title, body: n.body });
   const mine = me > 0 && n.author.id === me;
-  return noteWords({ title: n.title, body: n.body, lastEditor: mine ? 'player' : `player:${n.author.id}`, ...(mine ? {} : { authorName: n.author.name }) });
+  const copy = n.copier ? (me > 0 && n.copier.id === me ? { copiedBy: 'player' } : { copiedBy: `player:${n.copier.id}`, copierName: n.copier.name }) : {};
+  return noteWords({ title: n.title, body: n.body, lastEditor: mine ? 'player' : `player:${n.author.id}`, ...(mine ? {} : { authorName: n.author.name }), ...copy });
 }
 
 /**
@@ -93,7 +98,15 @@ export function noteDropWire(words) {
   const title = text(w.initialTitle || w.title || '', NOTE_LIMITS.title);
   const body = text(noteContent(w).body, NOTE_LIMITS.body);
   const m = OTHER_EDITOR.exec(String(w.lastEditor || ''));
-  return { title, body, author: m ? Number(m[1]) : 0 };
+  const out = { title, body, author: m ? Number(m[1]) : 0 };
+  // I202: a copy says so, and names who made it when that was another player; the site checks both
+  // against its own records (GroundNotes::settledTag, NoteTrail::published).
+  if (out.author && w.copiedBy) {
+    out.copied = true;
+    const c = OTHER_EDITOR.exec(String(w.copiedBy));
+    if (c) out.copier = Number(c[1]);
+  }
+  return out;
 }
 
 /** Whether Report is offered on a note: one somebody else wrote (not yours, not the remake's, not a blank one). */
