@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import * as mp from '../public/js/neighbours-mp.js?v=41998300';
+import * as mp from '../public/js/neighbours-mp.js?v=bf79aef8';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const MIN = 60 * 1000;

@@ -69,7 +69,7 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=8c939d32';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
-import { copyLightSettings } from './home-lights.js?v=5bcdc0a1';
+import { copyLightSettings } from './home-lights.js?v=6770d4ab';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */

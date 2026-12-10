@@ -120,7 +120,7 @@ describe('#I382 the loading card shows the Gazette\'s picture', () => {
     const src = readFileSync(join(pub, 'js/screen-fx.js'), 'utf8');
     assert.match(src, /<p class="st-tip" data-st-tip hidden><img class="st-tip-ic" data-st-tip-ic alt="" hidden \/><span data-st-tip-text><\/span><\/p>/);
     const css = readFileSync(join(pub, 'style.css'), 'utf8');
-    assert.match(css, /\.st-tip-ic \{[^}]*width: calc\(94px \* var\(--st-k\)\)/, 'twice the 47 px art');
+    assert.match(css, /\.st-tip-ic \{[^}]*width: calc\(52px \* var\(--st-k\)\)/, 'about the tip line\'s height, so it sits with the small italic text');
     assert.match(readFileSync(join(pub, 'game.js'), 'utf8'), /\.\.\.cardTip\(features\.query\('loadingCardTip', tsid, engine\)\)/);
   });
 });
