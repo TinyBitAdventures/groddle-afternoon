@@ -81,7 +81,8 @@ describe('#762: Levitate in houses, as Glitch', () => {
   it('the engine still counts home and scenes as busy (why the lift needs its own options)', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /\(!ignoreHome && homeIsInstanced\(\)\)/);
-    assert.match(game, /transientInstance: \(\) => anyTransientInstance\(\) \|\| engine\.inScene\(\)/);
+    // #1160 added the trip home's hold (instanceTripHeld) to the same rule; scenes still count as busy.
+    assert.match(game, /transientInstance: \(\) => anyTransientInstance\(\) \|\|[^\n]*engine\.inScene\(\)/);
   });
 
   it('a visitor with the skill and an Orb may levitate in a house, on any floor, in a Tower and on the home street (fails on v0.80.0)', () => {
