@@ -32,8 +32,8 @@ const built = (href) => existsSync(join(pub, href.replace(/\?.*$/, ''), 'index.h
 const info = (key) => (built(hrefOf(key, () => true)) ? {} : null);
 
 describe('#668 How do I… pages', () => {
-  it('has fourteen guides, each a page with its question, its answer and its parts, and an index of them all', () => {
-    assert.equal(GUIDES.length, 14); // + get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects, get-around, rook-attacks and quest-log (lane encyguides)
+  it('has fifteen guides, each a page with its question, its answer and its parts, and an index of them all', () => {
+    assert.equal(GUIDES.length, 15); // + get-a-treehouse (lane treehome1206), build-a-group-hall (lane hallux), chat-commands (lane cmds), get-a-home, street-projects, get-around, rook-attacks, quest-log and sell-buy-trade (lane encyguides)
     const all = read(`${HOW_PATH}index.html`);
     assert.match(all, /<h1>How do I…<\/h1>/);
     for (const g of GUIDES) {
@@ -180,6 +180,7 @@ describe('#668 How do I… search', () => {
       'get-around': ['teleport point', 'subway fare'],
       'rook-attacks': ['rook attack', 'stun the rook'],
       'quest-log': ['quest log', 'not right now'],
+      'sell-buy-trade': ['sell items', 'auction'],
     };
     for (const g of GUIDES) {
       for (const q of new Set([...samples[g.slug], ...g.queries])) {

@@ -63,6 +63,14 @@ import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, 
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=57f58ecc';
 import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=3b9f9d39';
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=15d7d5f8';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=39e37cbc';
+import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=0731ad34';
+import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=7a8ab182';
+import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=ab8a9236';
+import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=70a21d7a';
+import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=d04b8238';
+import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=cda8dda2';
+import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=21bef582';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -147,6 +155,16 @@ export const HOW_TITLE = 'How do I…';
  *   icon (the key whose picture it shows), covers(d) (pages that link back to it),
  *   facts: [{ say, ok(d) }].
  */
+
+/* Selling: what the vendors pay (js/vendor.js VENDOR_PROFILES buyMultiplier), most of them alike. */
+const VP = Object.values(VENDOR_PROFILES);
+const pct = (m) => Math.round(m * 100);
+const usualPay = (() => { const n = new Map(); for (const v of VP) n.set(v.buyMultiplier, (n.get(v.buyMultiplier) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0][0]; })();
+const payNothing = () => Object.entries(VENDOR_PROFILES).filter(([, v]) => !v.buyMultiplier).map(([k]) => k);
+const tiers = (fn, prefix) => [1, 2, 3, 4].map((t) => pct(fn(new Set([`${prefix}${t}`]))));
+const BUY_BONUS = tiers(vendorBuyBonus, 'vendors_higher_buy_price_');
+const SELL_DISCOUNT = tiers(vendorSellDiscount, 'vendors_lower_sell_price_');
+
 export const GUIDES = [
   /*
    * 1. Community gardens. Glitch: items/include/garden.js (plot states clean, seeds, shoots, crop,
@@ -928,6 +946,103 @@ export const GUIDES = [
       { say: 'from the Play Cube an hour after', ok: () => says('js/quest-rooms/catalog.js', "hour_after:puzzle_level_color_blockage") },
       { say: 'the only way back into the three memory quests', ok: () => says('js/spirit-reminisce.js', 'the only way back into the three') },
       { say: "Glitch's quest log had neither", ok: () => says('js/ui/quest-sheet.js', "Glitch's quest log had neither") },
+    ],
+  },
+  /*
+   * 15. Selling, buying and trading (encyclopedia review 2026-12-10, gap 11). The remake: js/vendor.js (prices, what
+   * cannot be sold), js/auctions.js, js/trade.js, js/gifts.js, js/player-mail.js and js/mailbox.js (online), and
+   * js/home-storage.js and js/home-street-mp.js (selling from your house).
+   */
+  {
+    slug: 'sell-buy-trade',
+    question: 'How do I sell, buy and trade?',
+    short: 'Selling, buying and trading',
+    answer: `Press V by a vendor to buy or sell. Most vendors pay ${pct(usualPay)}% of what a thing is worth. Online you can also hold auctions, trade, give and mail things to other players.`,
+    icon: 'people:street_spirit',
+    words: 'sell buy trade vendor sell price buy price currants auction auctions trade player give gift mail parcel postage storage display box sell from house sale price haggler fast talker rare items',
+    queries: ['sell items', 'auction', 'trade with a player', 'mail an item'],
+    need: [
+      'A vendor or a [[people:street_spirit]] in reach, to buy and sell',
+      `Currants: at least ${AUCTION_RULES.listMin} to list an auction, ${PLAYER_MAIL_RULES.baseCost} or more to post a letter`,
+      'A [[item:bag_furniture_sdb]], to sell from your house',
+      'A [[item:bag_gift_box]], to wrap a gift (if you like)',
+    ],
+    parts: [
+      { h: 'Buying and selling at a vendor', steps: [
+        'Walk up to a vendor or a [[people:street_spirit]] and press V, or click it and choose buy/sell.',
+        `To buy, pick a thing and how many: up to ${VENDOR_MAX_BUY} at a time, as many as you can pay for and carry.`,
+        `To sell, pick a thing from your pack. Most vendors pay ${pct(usualPay)}% of its base price; the [[stores:tools]] pays ${pct(VENDOR_PROFILES.tools.buyMultiplier)}%. The [[stores:sno_cone]] and the [[stores:bags]] buy nothing.`,
+        'Tools sell one at a time, and a bag must be empty first. Some things no vendor takes: "You can\'t sell that kind of thing."',
+        `The [[imagination:vendors_higher_buy_price_1]] upgrades make vendors pay ${BUY_BONUS.join(', ').replace(/, (\d+)$/, ' or $1')}% more, and the [[imagination:vendors_lower_sell_price_1]] ones make them charge ${SELL_DISCOUNT.join(', ').replace(/, (\d+)$/, ' or $1')}% less.`,
+        `The [[people:npc_rare_item_vendor]] only sells, and only at night, on [[streets:haqiq-cedony]].`,
+        'Glitch had no key for vendors: the V key is Groddle\'s own.',
+      ] },
+      { h: 'Auctions (online)', steps: [
+        'Open the Menu and choose Auctions, or choose Sell at auction on a thing in your pack. Find auctions shows who else sells it.',
+        `Set a price. Listing costs ${AUCTION_RULES.listPercent}% of it, at least ${AUCTION_RULES.listMin} currants, and the fee is not refunded if you cancel.`,
+        `An auction runs ${AUCTION_RULES.hours} hours. When it sells, you get ${100 - AUCTION_RULES.commission}% of the price.`,
+        'Bought items come by AFLC Frog in about 10 minutes.',
+        `You can run up to ${AUCTION_RULES.maxActive} auctions at once. Some things cannot be auctioned, such as bags and anything that cannot be traded.`,
+      ] },
+      { h: 'Trading with a player (online)', steps: [
+        'Click a player on your street and choose Offer to Trade, or type /trade and their name.',
+        `Put in up to ${TRADE_SLOTS} stacks and some currants. They do the same.`,
+        'Click "Looks good. Make offer...", and when you both agree, "Confirm the trade".',
+        'To find someone, choose Make a trade offer: anyone on the street can answer with Start negotiation!',
+        'Bags with things in them, and things locked to you such as the [[item:play_cube]], cannot be traded.',
+      ] },
+      { h: 'Gifts and mail (online)', steps: [
+        'To give a thing, click a player on your street and choose Give, or drag the thing onto them. Quest items cannot be given.',
+        `A [[item:bag_gift_box]] holds ${BOX_SLOTS} things; the [[stores:toys]] sells it for ${GIFT_BOX_OFFER.cost} currants.`,
+        'To mail a thing, choose Open mailbox at a mailbox, write a letter and add one stack or some currants.',
+        `Postage is ${PLAYER_MAIL_RULES.baseCost} currants, plus a tenth of what the stack is worth and a tenth of the currants you send, up to ${PLAYER_MAIL_RULES.postageMax}. The currants you send are added on top.`,
+        'A parcel arrives in about 7 minutes. Open a mailbox to collect it: yours on your home street, or any mailbox on a street.',
+        `In solo you can write letters only to ${andWords([...MAIL_COMPANIONS])}.`,
+        'Glitch\'s AFLC Frog brought parcels to wherever you stood; in Groddle they wait at a mailbox.',
+      ] },
+      { h: 'Selling from your house', steps: [
+        'Put a [[item:bag_furniture_sdb]] in your house, fill it, and choose set selling price. Choose collect currants to take what it earned.',
+        'Visitors to your house can buy what you sell here when you play online. In solo nobody comes to buy.',
+        'Online you can also set a sale price on a piece of furniture. When a visitor buys it, a Pile of Currants waits where it stood.',
+        'See [[how:get-a-home]] for a house, and [[how:get-visitors]] for visitors.',
+      ] },
+    ],
+    covers: () => ['people:street_spirit', 'stores:tools', 'stores:sno_cone', 'stores:bags', 'stores:toys', 'item:bag_furniture_sdb', 'item:bag_gift_box'],
+    facts: [
+      { say: 'Press V by a vendor', ok: () => says('js/client-hotkeys.js', "['Vendor', [['V']], '(A vendor in reach)'],") },
+      { say: `Most vendors pay ${pct(usualPay)}%`, ok: () => VP.filter((v) => v.buyMultiplier === usualPay).length > VP.length / 2 },
+      { say: `Currants: at least ${AUCTION_RULES.listMin} to list an auction, ${PLAYER_MAIL_RULES.baseCost} or more to post a letter`, ok: () => listingFee(1) === AUCTION_RULES.listMin && playerMailCost({}) === PLAYER_MAIL_RULES.baseCost },
+      { say: 'click it and choose buy/sell', ok: () => says('js/features/vendor-npcs-feature.js', "label: 'buy/sell'") && says('game.js', "const VENDOR_KEY_VERBS = ['browse', 'buy_sell'];") },
+      { say: `up to ${VENDOR_MAX_BUY} at a time, as many as you can pay for and carry`, ok: () => says('js/vendor.js', 'return Math.max(1, Math.min(afford, fits, VENDOR_MAX_BUY));') },
+      { say: `pays ${pct(VENDOR_PROFILES.tools.buyMultiplier)}%`, ok: () => VENDOR_PROFILES.tools.buyMultiplier > usualPay },
+      { say: 'buy nothing', ok: () => payNothing().sort().join() === 'bags,sno_cone' },
+      { say: 'Tools sell one at a time, and a bag must be empty first', ok: () => says('js/vendor.js', "export const VENDOR_TOOL_ONE = 'Tools sell one at a time.';", 'export const VENDOR_BAG_HOLDS = "You can\'t sell a bag with stuff in it. Empty it first.";') },
+      { say: '"You can\'t sell that kind of thing."', ok: () => says('js/vendor.js', `msgs: ["You can't sell that kind of thing."]`) },
+      { say: `${BUY_BONUS.join(', ').replace(/, (\d+)$/, ' or $1')}% more`, ok: () => BUY_BONUS.join() === '2,5,7,10' },
+      { say: `${SELL_DISCOUNT.join(', ').replace(/, (\d+)$/, ' or $1')}% less`, ok: () => SELL_DISCOUNT.join() === '2,5,7,10' },
+      { say: 'only sells, and only at night, on [[streets:haqiq-cedony]]', ok: () => RARE_VENDOR_LABEL === 'Extremely Rare Items Vendor' && RARE_VENDOR_STREET === 'GDORIA62TLQ2HOH' && says('js/rare-vendor.js', "RARE_VENDOR_SUBTITLE = 'Only about at night'", '/** Haqiq Cedony (Folivoria), the street in the photo. */') },
+      { say: 'Glitch had no key for vendors', ok: () => says('game.js', 'the client had no store key') },
+      { say: 'choose Auctions, or choose Sell at auction', ok: () => says('js/auctions.js', "title: 'Auctions',", "sell: 'Sell at auction',", "find: 'Find auctions',") && says('js/features/auctions-feature.js', 'no auctions: in solo this feature answers nothing and draws nothing.') },
+      { say: `Listing costs ${AUCTION_RULES.listPercent}% of it, at least ${AUCTION_RULES.listMin} currants, and the fee is not refunded`, ok: () => listingFee(1000) === Math.trunc(1000 / 100 * AUCTION_RULES.listPercent) && says('js/auctions.js', "cancelSub: 'The listing fee is not refunded',") },
+      { say: `runs ${AUCTION_RULES.hours} hours. When it sells, you get ${100 - AUCTION_RULES.commission}%`, ok: () => proceeds(100) === 100 - AUCTION_RULES.commission },
+      { say: 'Bought items come by AFLC Frog in about 10 minutes.', ok: () => says('js/auctions.js', "hint: 'Bought items come by AFLC Frog in about 10 minutes.',") && AUCTION_RULES.delivery === 600 },
+      { say: `up to ${AUCTION_RULES.maxActive} auctions at once`, ok: () => AUCTION_RULES.maxActive > 0 },
+      { say: 'cannot be auctioned, such as bags and anything that cannot be traded', ok: () => says('js/auctions.js', "forbidden: 'This type of item can not be auctioned.',") },
+      { say: 'choose Offer to Trade, or type /trade and their name', ok: () => says('js/trade.js', "verb: 'Offer to Trade',", "usage: 'Type /trade and a name to trade with someone on this street.',") && says('js/features/trade-feature.js', 'this feature does nothing: no UI, no verbs, no save slice.') },
+      { say: `up to ${TRADE_SLOTS} stacks and some currants`, ok: () => TRADE_SLOTS === 6 && SLOT_MAX > 0 },
+      { say: '"Looks good. Make offer...", and when you both agree, "Confirm the trade"', ok: () => says('js/trade.js', "offer: 'Looks good. Make offer...',", "confirm: 'Confirm the trade',") },
+      { say: 'choose Make a trade offer: anyone on the street can answer with Start negotiation!', ok: () => says('js/features/trade-feature.js', "menu: 'Make a trade offer',", "accept: 'Start negotiation!',") },
+      { say: 'cannot be traded', ok: () => says('js/trade.js', "bagHolds: 'You may not trade non-empty bags.',", 'soulbound: "That item is locked to you, and can\'t be traded.",') },
+      { say: 'choose Give, or drag the thing onto them. Quest items cannot be given', ok: () => says('js/gifts.js', "verb: 'Give',", "verbTip: 'Or, drag item to player',", `quest: "This item is needed for a quest and can't be given to another player.",`) },
+      { say: `holds ${BOX_SLOTS} things; the [[stores:toys]] sells it for ${GIFT_BOX_OFFER.cost} currants`, ok: () => GIFT_BOX_OFFER.store === 'toys' && GIFT_BOX_OFFER.classTsid === 'bag_gift_box' },
+      { say: 'choose Open mailbox at a mailbox', ok: () => says('js/features/street-furniture-feature.js', "label: 'Open mailbox'") },
+      { say: `Postage is ${PLAYER_MAIL_RULES.baseCost} currants, plus a tenth of what the stack is worth and a tenth of the currants you send, up to ${PLAYER_MAIL_RULES.postageMax}. The currants you send are added on top.`, ok: () => playerMailCost({ c: 'x', n: 1 }, { x: 100 }) === PLAYER_MAIL_RULES.baseCost + 10 && playerMailCost({ currants: 100 }) === PLAYER_MAIL_RULES.baseCost + 10 + 100 && playerMailCost({ c: 'x', n: 999 }, { x: 1000 }) === PLAYER_MAIL_RULES.postageMax },
+      { say: 'A parcel arrives in about 7 minutes. Open a mailbox to collect it: yours on your home street, or any mailbox on a street.', ok: () => PLAYER_MAIL_RULES.delayAttached === 420 && says('js/player-mail.js', "atMailbox: 'Open a mailbox to collect it: yours on your home street, or any mailbox on a street.',") },
+      { say: `only to ${andWords([...MAIL_COMPANIONS])}`, ok: () => MAIL_COMPANIONS.length > 0 },
+      { say: 'brought parcels to wherever you stood', ok: () => says('js/player-mail.js', 'with a stack came by the AFLC Frog to wherever you stood') },
+      { say: 'choose set selling price. Choose collect currants', ok: () => says('js/home-storage.js', "setSelling: 'set selling price',", "collect: 'collect currants',") },
+      { say: 'Visitors to your house can buy what you sell here when you play online.', ok: () => says('js/home-storage.js', "soloNobody: 'Visitors to your house can buy what you sell here when you play online.',") },
+      { say: 'set a sale price on a piece of furniture. When a visitor buys it, a Pile of Currants waits', ok: () => says('js/home-street-mp.js', "setPriceVerb: 'set sale price',") && says('js/features/home-street-mp-feature.js', 'a Pile of Currants waits') },
     ],
   },
   /*
