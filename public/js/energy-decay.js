@@ -37,10 +37,12 @@ export const ENERGY_LOSS_INTRO_FLOOR_PERCENT = 50;
  * Why this tick is skipped, or null. Checked in source order: deco mode,
  * Paradise, then transcendental meditation.
  */
-export function energyLossSkip({ decoMode = false, paradise = false, transcendental = false } = {}) {
+export function energyLossSkip({ decoMode = false, paradise = false, transcendental = false, resting = false } = {}) {
   if (decoMode) return 'deco';
   if (paradise) return 'paradise';
   if (transcendental) return 'meditation';
+  // Ours (Austin 2026-12-10, inventions nap-mood): lying down or napping on furniture, no loss.
+  if (resting) return 'resting';
   return null;
 }
 

@@ -14,6 +14,9 @@
  * first moving style; the style cards play their loops too and carry a Moves badge (styles.mjs). The
  * catalog's Animated filter lists every item that animates (isAnimated).
  */
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { ITEM_ANIM } from '../../public/js/item-anim-data.js?v=3e298536';
 import { potionBottleSheet } from '../../public/js/potion-bottles.js?v=17925871';
@@ -27,6 +30,34 @@ const BASE = 'base';
 const BOX = 200;
 const MAX_UP = 2;
 
+const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
+/**
+ * A packed preview's still (a phone's before a tap, and reduced motion's): one frame of its strip,
+ * the first that has fully come in (a potion's bottle fades in first), chosen and cut on its own by
+ * tools/catalog/packed-stills.py, which records its place in the loop in packed-stills.json. It is
+ * drawn where and as large as the frames play, so nothing moves or changes size when the strip starts.
+ */
+export const stillOfStrip = (path) => path.replace(/\.webp$/, '-still.webp');
+const STILL_FRAMES = join(dirname(fileURLToPath(import.meta.url)), 'packed-stills.json');
+const stillFrames = existsSync(STILL_FRAMES) ? JSON.parse(readFileSync(STILL_FRAMES, 'utf8')) : {};
+/** { poster, stillFrame, box } from packed-stills.json ({} before it is cut): box [x, y, w, h] in the cell's px holds every frame's pixels. */
+const stillOfDef = (def) => {
+  const row = stillFrames[def.path];
+  return existsSync(join(PUB, stillOfStrip(def.path))) && Number.isInteger(row?.frame) ? { poster: stillOfStrip(def.path), stillFrame: row.frame, box: [...row.box] } : {};
+};
+const seqOf = (def) => (def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i));
+
+/** Every strip a page's packed preview plays, once: { src, still, fw, fh, cols, seq }. */
+export function packedStrips() {
+  const out = new Map();
+  for (const id of readdirSync(join(PUB, 'encyclopedia/items')).sort()) {
+    const def = packedOf(id);
+    if (!def || out.has(def.path)) continue;
+    out.set(def.path, { src: def.path, still: stillOfStrip(def.path), fw: def.fw, fh: def.fh, cols: def.cols, at: [...def.at], seq: seqOf(def) });
+  }
+  return [...out.values()];
+}
+
 const itemStates = (classTsid) => Object.keys(ITEM_ANIM).filter((k) => k.startsWith(`${classTsid}/`)).map((k) => k.slice(classTsid.length + 1));
 const packedOf = (classTsid) => potionBottleSheet(classTsid) || powderShakerSheet(classTsid) || nodeToolSheet(classTsid) || null;
 const movingStyles = (classTsid) => stylesOf(classTsid).filter((s) => FURNITURE_ANIM[`${classTsid}/${s.id}`]);
@@ -39,38 +70,48 @@ export function isAnimated(classTsid) {
 const bandFields = (row) => ({ fps: row.fps, seq: [...row.seq], cols: row.cols, band: [...row.band], still: [...row.still], sheets: [...row.sheets] });
 
 /**
- * The preview of a class: { cfg, w, h, caption } (cfg the player's JSON: k 'band' with the still's
+ * The preview of a class, no side past `box` CSS px: { cfg, w, h, caption } (cfg the player's JSON: k 'band' with the still's
  * picture and the band atlas, or k 'packed' with the strip), or null when nothing of it moves.
  */
-export function previewOf(classTsid) {
+export function previewOf(classTsid, { box = BOX } = {}) {
   const base = FURNITURE_ANIM[`${classTsid}/${BASE}`];
   if (base) {
-    return withSize({ k: 'band', src: `assets/sprites/furniture/${classTsid}@3x.webp`, ...bandFields(base) }, base.still, `As it moves in a room: ${frames(base.seq.length, base.fps)}.`);
+    return withSize({ k: 'band', src: `assets/sprites/furniture/${classTsid}@3x.webp`, ...bandFields(base) }, base.still, `As it moves in a room: ${frames(base.seq.length, base.fps)}.`, box);
   }
   const state = itemStates(classTsid)[0];
   if (state) {
     const row = ITEM_ANIM[`${classTsid}/${state}`];
-    return withSize({ k: 'band', src: `assets/sprites/item-anim/${classTsid}/${state}-still.webp`, ...bandFields(row) }, row.still, `As it stands on a street: ${frames(row.seq.length, row.fps)}.`);
+    return withSize({ k: 'band', src: `assets/sprites/item-anim/${classTsid}/${state}-still.webp`, ...bandFields(row) }, row.still, `As it stands on a street: ${frames(row.seq.length, row.fps)}.`, box);
   }
   const def = packedOf(classTsid);
   if (def) {
-    const seq = def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i);
-    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`);
+    const seq = seqOf(def);
+    const still = stillOfDef(def);
+    // The picture is the box every frame draws in, fitted and centred (the card centres the canvas), not the whole cell.
+    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps, ...still }, still.box ? still.box.slice(2) : def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
   }
   const styles = movingStyles(classTsid);
   if (styles.length) {
-    const s = styles[0];
-    const row = FURNITURE_ANIM[`${classTsid}/${s.id}`];
     const more = styles.length > 1 ? `, one of ${styles.length} styles that move` : ', the style that moves';
-    return withSize({ k: 'band', src: s.art.path, ...bandFields(row) }, row.still, `The ${s.name}${more} (Styles, below): ${frames(row.seq.length, row.fps)}.`);
+    return stylePreviewOf(classTsid, styles[0], (s, row) => `The ${s.name}${more} (Styles, below): ${frames(row.seq.length, row.fps)}.`, box);
   }
   return null;
 }
 
+/**
+ * One moving style's preview, the same shape as previewOf's (the restored animations page draws every
+ * style, tools/anim-showcase). `caption(style, row)` words it; null when the style does not move.
+ */
+export function stylePreviewOf(classTsid, s, caption = (_s, row) => `${frames(row.seq.length, row.fps)}.`, box = BOX) {
+  const row = FURNITURE_ANIM[`${classTsid}/${s.id}`];
+  if (!row) return null;
+  return withSize({ k: 'band', src: s.art.path, ...bandFields(row) }, row.still, caption(s, row), box);
+}
+
 const frames = (n, fps) => `${n} frames at ${fps} frames a second, as Glitch played it`;
 
-function withSize(cfg, [w, h], caption) {
-  const k = Math.min(MAX_UP, BOX / Math.max(w, h));
+function withSize(cfg, [w, h], caption, box = BOX) {
+  const k = Math.min(MAX_UP, box / Math.max(w, h));
   return { cfg, w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)), caption };
 }
 
@@ -86,3 +127,5 @@ export function previewFigure(classTsid, { p = '', esc }) {
             <figcaption>${esc(pv.caption)}</figcaption>
           </figure>`;
 }
+
+if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes('--packed-strips')) console.log(JSON.stringify(packedStrips()));

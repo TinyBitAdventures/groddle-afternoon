@@ -72,7 +72,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
+import { locationEventsApi } from './location-events-feature.js?v=218b3231';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import {
@@ -100,7 +100,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
 import { partySpaceForStreet } from '../party-spaces.js?v=3d12825f';
-import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
+import { anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 

@@ -24,7 +24,8 @@
  * the rooms' `placed` rows, never this.
  */
 import { GAME_DAY_MS } from './game-day.js?v=1d62b128';
-import { placeFurniture, storedStyles } from './home-decor.js?v=fa91cc60';
+import { placeFurniture, storedStyles } from './home-decor.js?v=58e390b3';
+import { copyLightSettings } from './home-lights.js?v=6770d4ab';
 
 /** How long after a sale a rebuy puts the home back: one game day (four real hours). */
 export const HOME_BUYBACK_MS = GAME_DAY_MS;
@@ -62,6 +63,7 @@ function keptPiece(row) {
   if (typeof row.snap === 'string' && row.snap) out.snap = String(row.snap).slice(0, 64);
   if (row.lit === true) out.lit = true;
   if (row.strung === true) out.strung = true;
+  copyLightSettings(row, out);
   if (Number(row.price) > 0) out.price = Math.floor(Number(row.price));
   return out;
 }
@@ -195,6 +197,7 @@ export function restoreBuybackRoom(room, kept) {
       if (p.snap) item.snap = p.snap;
       if (p.lit) item.lit = true;
       if (p.strung) item.strung = true;
+      copyLightSettings(p, item);
       if (p.price) item.price = p.price;
       newId.set(p.id, item.id);
       placed.push(p.classTsid);

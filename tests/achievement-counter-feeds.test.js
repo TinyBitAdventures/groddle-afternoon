@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
 import { counterFeedReport, DYNAMIC_FEEDS, UNFED, dynamicHolds } from '../tools/achievements/counter-feeds.mjs';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 import {
   applyAchievementProgress,
   browseAchievementLog,
@@ -28,13 +28,13 @@ import {
   timePlayedCounter,
   toolRepairAchievementCounters,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=f00bd459';
+} from '../public/js/achievements.js?v=453be893';
 import {
   createCultivationState,
   cultivate,
   depleteCultivation,
   restoreCultivation,
-} from '../public/js/home-cultivation.js?v=1afb689f';
+} from '../public/js/home-cultivation.js?v=90de311e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (state, rows, pc = { level: 10 }) => rows.flatMap((r) => applyAchievementProgress(state, r.counter, r.amount, pc));
@@ -186,6 +186,9 @@ describe('#860 currants: inc_stats.js stats_add_currants 813-836', () => {
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /function noteCurrantsBadges\(\) \{[\s\S]*?currantsAchievementUpdates\(achieveState, held, currantsBadgeSeen, pc\)/);
     assert.match(game, /notePlayedTime\(\);\n\s*noteCurrantsBadges\(\);/);
+    // #879: the first look runs as the game starts (beginGame), not at the first poll about 6 s in,
+    // where it moved three badges into an open Achievements window's list.
+    assert.match(game, /async function beginGame\(\) \{[\s\S]*?state\.started = true;\n(?:\s*\/\/.*\n)*\s*noteCurrantsBadges\(\);/);
   });
 
   it('the row reads Currants', () => {

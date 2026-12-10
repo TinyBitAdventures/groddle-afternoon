@@ -19,7 +19,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=4554588b';
+import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=e9af4677';
 import {
   HOUSE_STYLE_IDS,
   composeHouse,
@@ -32,14 +32,14 @@ import {
   lotHouse,
   normalizeHouse,
   shownHouse,
-} from '../public/js/home-house.js?v=99fd1661';
-import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=4fc43ec3';
-import { lotHouseOf } from '../public/js/quarter.js?v=e95b5cdd';
-import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=c7f323ae';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=925bdc20';
-import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=20bf03ea';
-import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=41998300';
-import { homeStreetLayout } from '../public/js/home-cultivation.js?v=1afb689f';
+} from '../public/js/home-house.js?v=385b1f46';
+import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=2c83fdc3';
+import { lotHouseOf } from '../public/js/quarter.js?v=3f25d223';
+import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=d7702036';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=e069ffa4';
+import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d4f71051';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=916b6cc6';
+import { homeStreetLayout } from '../public/js/home-cultivation.js?v=90de311e';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -64,9 +64,11 @@ describe('a lot\'s house is a house the home street can stand (home-house.js)', 
     assert.deepEqual(h, { chassis: LOT_HOUSE_CHASSIS, config: { sprite: 'door_asset_alakol_4' }, facingRight: false });
     assert.equal(isLotHouse(h), true);
     assert.deepEqual(houseConfigRows(LOT_HOUSE_CHASSIS), []);
-    // #1008 / #1009: its flat roof (the terrace and the capped upper storey) is its only lines; a pitched meadow house has none.
+    // #1008 / #1009: its flat roof (the terrace and the capped upper storey) is its only lines; a pitched meadow
+    // house's are its roof's slopes (I367: none until then).
     assert.deepEqual(houseLines(h, 100, 870).map((l) => [l.id, l.pc_perm, l.item_perm, l.y1 === l.y2]), [['home-house-0', -1, 0, true], ['home-house-1', -1, 0, true]]);
-    assert.deepEqual(houseLines(lotHouse('door_asset_house_medium_03'), 100, 870), []);
+    const pitched = houseLines(lotHouse('door_asset_house_medium_03'), 100, 870);
+    assert.ok(pitched.length > 1 && pitched.some((l) => l.y1 !== l.y2) && pitched.every((l) => l.roof === true && l.pc_perm === -1), 'a pitched roof\'s slopes');
     assert.equal(houseLabel(h), 'Alakol House');
     assert.equal(houseLabel(lotHouse('door_asset_house_medium_03')), 'Meadow House');
     const ops = composeHouse(h.chassis, h.config, h.facingRight);

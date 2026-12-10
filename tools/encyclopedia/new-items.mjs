@@ -9,8 +9,13 @@
  *     "quest": "<file>#<SYMBOL>",                              a quest that gives it (optional)
  *     "how": "<our words>", "price": "<file>#<SYMBOL>",         a way no game table says ({price} filled in)
  *     "basedOn": "<GSJS class>",                               the Tiny Speck item it is drawn from
+ *     "use": ["<our words>", ...],                             what it is for, a line each (idea I382)
+ *     "search": "<words>",                                     more words the encyclopedia's search finds it by
  *     "styles": "<file>#<SYMBOL>" }                            the looks Change Style gives it (#960:
  *                                                              [{ cls, credits }], priced as js/furniture-upgrades.js styleCurrants)
+ *
+ * Its picture is assets/sprites/icons/<class>.webp, or the def's own `icon` (a site path) when it wears
+ * another item's art (the Groddle Gazette wears Tiny Speck's note_hint).
  *
  * The other ways are read from the game: the vendors' seasonal stock (js/seasons.js SEASONAL_STOCK)
  * and the season's own sources (seasonalSources). Nothing here lists the items themselves.
@@ -45,8 +50,8 @@ async function pointer(root, ref) {
 }
 
 /**
- * The made items, sorted by name: { id, entry, name, plural, desc, baseCost, stackMax, tags,
- * recipe, quest, how, basedOn, sold: [{ store, label, season, price }], sources: [words] }.
+ * The made items, sorted by name: { id, entry, name, plural, desc, baseCost, stackMax, tags, icon,
+ * recipe, quest, how, use: [words], search, basedOn, sold: [{ store, label, season, price }], sources: [words] }.
  * `isGsjsItem(id)` says Tiny Speck's game has the class (a row naming one is refused).
  */
 export async function loadNewItems(root, { isGsjsItem = () => false } = {}) {
@@ -82,10 +87,14 @@ export async function loadNewItems(root, { isGsjsItem = () => false } = {}) {
         baseCost: Number(def.baseCost) || 0,
         stackMax: Number(def.stackMax) || 0,
         tags: [...(def.tags || [])],
+        // A site path when the def names its own picture (another item's art), '' for the class's own icon.
+        icon: typeof def.icon === 'string' && def.icon !== `assets/sprites/icons/${row.id}.webp` ? def.icon : '',
         recipe,
         recipeSeason: recipe?.season ? seasons.SEASONS[recipe.season]?.label || recipe.season : '',
         quest,
         how: row.how ? String(row.how).replace('{price}', Number(price).toLocaleString('en-US')) : '',
+        use: (Array.isArray(row.use) ? row.use : row.use ? [row.use] : []).map(String),
+        search: String(row.search || ''),
         basedOn: row.basedOn || '',
         styles: (styles || []).map((s) => ({ cls: String(s.cls), currants: upgrades.styleCurrants(s.credits) })),
         sold,

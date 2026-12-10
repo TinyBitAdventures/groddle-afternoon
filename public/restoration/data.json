@@ -2818,9 +2818,54 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6181,
+  "commits": 6196,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "Recipes you haven't learned fold away under the Make list (#1156)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The Make window lists every recipe by default, the ones you can make first (#1156)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Things stay on every cabinet's top (#1161)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The treehouse deck holds from below (#1163)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Seed to Scythe counts treehouse yard and balcony trees (#1138)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "No more falling under the treehouse from its yard (#1163, #1162)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Night labels no longer float in the next place (#1157)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Leaving a Ticket to Paradise course or another one-off trip returns you where you were (#1160)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "Rooms full of lamps stay evening at night"
+   },
    {
     "date": "2026-12-10",
     "kind": "fix",
@@ -2895,54 +2940,9 @@
     "date": "2026-12-09",
     "kind": "improve",
     "text": "Bug reports record browser GPU context-loss and WebGL error diagnostics"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "SVG decos and big texture canvases draw on the CPU instead of the GPU"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Drag Group Hall furniture to back, middle, or front depth"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Group Hall front bushes clear working spots and meadow-1's board stands beside the hall"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The Community Machine Room door labels the way out as Exit"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Clicking the Group Cabinet opens it anywhere on its doors"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "A refused street join puts you back where you were, not on Hechey Track"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Jumping in a home follows Glitch's lagged camera instead of locking to your feet"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Dragging an item over your house roof sets it on the roof"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Tower Elevator number keys follow floor numbers, 1 for ground floor"
    }
   ]
  },
- "tests": 2209,
+ "tests": 2215,
  "generatedAt": "2026-12-10"
 }

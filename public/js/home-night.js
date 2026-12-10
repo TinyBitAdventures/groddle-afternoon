@@ -211,7 +211,12 @@ export const LIGHT_KINDS = Object.freeze({
   screen: { radius: 175, strength: 0.68, halo: 0.16, flicker: false },
   disco: { radius: 300, strength: 0.78, halo: 0.2, flicker: false, turns: true },
   window: { radius: 220, strength: 0.55, halo: 0, flicker: false },
+  // #1152 (ours, I413): an under-shelf light, a soft warm strip as wide as its shelf, shining down.
+  strip: { radius: 135, strength: 0.7, halo: 0.2, flicker: false, stretch: true },
 });
+/** The under-shelf strip's colour (a warm white) and how far below the shelf's bottom its pool sits (share of its radius). */
+export const STRIP_COLOR = 0xffe6bc;
+const STRIP_DROP = 0.45;
 const CLASS_RADIUS = Object.freeze({
   furniture_ceilinglamp: 320,
   furniture_floorlamp: 275,
@@ -233,6 +238,24 @@ export function lightFor(classTsid, upgradeId = '') {
   return { kind, frame, fx, fy, color, radius, strength: k.strength, halo: k.halo, flicker: k.flicker, turns: Boolean(k.turns), drop: CLASS_DROP[classTsid] || 0 };
 }
 
+/** PURE: an under-shelf light (#1152, I413): lit from the piece's bottom middle, its pool below and as wide as the piece. */
+export function stripLight() {
+  const k = LIGHT_KINDS.strip;
+  return { kind: 'strip', frame: 'art', fx: 0.5, fy: 1, color: STRIP_COLOR, radius: k.radius, strength: k.strength, halo: k.halo, flicker: false, turns: false, drop: STRIP_DROP, stretch: true };
+}
+
+/**
+ * PURE (#1152, I412): a light at a dimmer level (0..1; js/home-lights.js): its pool's strength and its halo
+ * scale by it (before the map's soft ceiling), or null when it is off. A window has no switch.
+ */
+export function dimmedLight(light, level = 1) {
+  if (!light) return null;
+  if (light.kind === 'window') return light;
+  const k = Number.isFinite(Number(level)) ? Math.max(0, Math.min(1, Number(level))) : 1;
+  if (k <= 0) return null;
+  return { ...light, strength: light.strength * k, halo: light.halo * k, level: k };
+}
+
 /** A window's night glass picture, or null. */
 export const glassFor = (classTsid) => HOME_NIGHT_GLASS[classTsid] || null;
 
@@ -248,11 +271,12 @@ export function enableHomeNight(on) {
 /**
  * homes-feature furnitureView: a placed piece that gives light says so (box.homeLight). Nothing at all
  * while the flag is off: no mark, no registry, no picture loaded. A window's night glass is made by the
- * view the first time the room darkens.
+ * view the first time the room darkens. #1152: `level` is the piece's dimmer (js/home-lights.js; 0, Off,
+ * marks nothing), `under` its under-shelf light (a strip in place of a light of its own).
  */
-export function markHomeLight(PIXI, box, spr, classTsid, upgradeId = '') {
+export function markHomeLight(PIXI, box, spr, classTsid, upgradeId = '', { level = 1, under = false } = {}) {
   if (!enabled || !box || !spr) return null;
-  const light = lightFor(classTsid, upgradeId);
+  const light = dimmedLight(under ? stripLight() : lightFor(classTsid, upgradeId), level);
   if (!light) return null;
   box.homeLight = { ...light, sprite: spr, glassPath: glassFor(classTsid) };
   if (lights.size > 256) liveLights();
@@ -481,7 +505,9 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const y = p.y + L.radius * L.drop;
       // Only a light inside the room: one out in the open air (the yard, the balcony) lights nothing.
       if (p.x < inner.l || p.x > inner.r || p.y < inner.t || p.y > inner.b) continue;
-      out.push({ x: Math.round(p.x), y: Math.round(y), src: { x: Math.round(p.x), y: Math.round(p.y) }, L, box });
+      // #1152: an under-shelf strip is as wide as its piece (world px).
+      const span = L.stretch ? Math.round(Math.abs(world.toLocal(spr.toGlobal({ x: b.maxX, y: b.maxY })).x - world.toLocal(spr.toGlobal({ x: b.minX, y: b.maxY })).x)) : 0;
+      out.push({ x: Math.round(p.x), y: Math.round(y), src: { x: Math.round(p.x), y: Math.round(p.y) }, L, box, span });
     }
     return out;
   }
@@ -682,11 +708,14 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     lit.fillRect(rx, ry, rw, rh);
     lit.globalCompositeOperation = 'lighter';
     const unit = (gx.step + gy.step) / 2;
-    for (const { x, y, L } of list) {
+    for (const { x, y, L, span } of list) {
       const [r, g, b] = lightInk(L.color, L.strength, level);
       const cx = (x - gx.origin) / gx.step;
       const cy = (y - gy.origin) / gy.step;
       const rad = L.radius / unit;
+      // #1152: an under-shelf strip's pool is an ellipse as wide as its shelf (and a little past each end).
+      const sx = span > 0 && typeof lit.setTransform === 'function' ? Math.max(1, (span / 2 + L.radius * 0.55) / L.radius) : 1;
+      if (sx !== 1) lit.setTransform(sx, 0, 0, 1, cx * (1 - sx), 0);
       const grad = lit.createRadialGradient(cx, cy, 0, cx, cy, rad);
       grad.addColorStop(0, `rgb(${r},${g},${b})`);
       grad.addColorStop(0.35, `rgba(${r},${g},${b},0.85)`);
@@ -694,6 +723,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       lit.fillStyle = grad;
       lit.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      if (sx !== 1) lit.setTransform(1, 0, 0, 1, 0, 0);
     }
     st.balanced = 0;
     if (list.length && typeof lit.getImageData === 'function') {
@@ -757,6 +787,12 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       s.turns = l.L.turns;
       s.seed = (l.src.x * 7 + l.src.y * 13) % 97;
       s.width = s.height = l.L.radius * 0.9;
+      // #1152: an under-shelf strip's halo is a thin glow along the shelf's underside.
+      if (l.span > 0) {
+        s.width = l.span * 1.1;
+        s.height = l.L.radius * 0.3;
+        s.y = l.src.y + s.height * 0.22;
+      }
       s.baseSize = s.width;
     });
     shown = want;
@@ -881,13 +917,13 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) });
       const ambient = homeNightAmbient(opts.hour);
       const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
-      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color}`)].join('|');
+      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo},${x.span || 0}`)].join('|');
       if (next !== sig) {
         sig = next;
         paint(list, ambient, outside, level, grid, shapes, polys);
         syncHalos(list, level, lite);
         st.lights = list.length;
-        st.points = list.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color }));
+        st.points = list.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color, level: x.L.level ?? 1, strength: Math.round(x.L.strength * 1000) / 1000, ...(x.span ? { span: x.span } : {}) }));
         st.scale = scale;
         const fin = (v) => (Number.isFinite(v) ? v : null);
         st.area = { l: fin(area.l), t: fin(area.t), r: fin(area.r), b: fin(area.b) };

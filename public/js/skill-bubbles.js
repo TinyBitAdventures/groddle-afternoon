@@ -38,8 +38,8 @@
 import { OVERLAY_BUBBLE_URL, loadMoreOverlays, overlayBubbleBox, playOverlay } from './overlays.js?v=1b265f33';
 import { loadTexture, textureFromUrl } from './textures.js?v=a795644d';
 import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
-import { playItemOverlay } from './item-overlay.js?v=dc946e7f';
-import { jobWorkToolSheet } from './job-work-fx.js?v=4eef1875';
+import { playItemOverlay } from './item-overlay.js?v=c9c4fed9';
+import { jobWorkToolSheet } from './job-work-fx.js?v=d7c5c543';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
 import { ROCK_CATALOG } from './mining.js?v=4267acf5';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
@@ -49,7 +49,7 @@ import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=17
 import { powderShakerSheet } from './powder-shakers.js?v=fcd18855';
 import { WOTD_TOOL } from './wine-pour-fx.js?v=364e22d2';
 import { firstWorkingTool } from './tools.js?v=8e4a8635';
-import { anchorBottomCentre } from './sprite-feet.js?v=209db06c';
+import { anchorBottomCentre } from './sprite-feet.js?v=019f4276';
 
 /** inc_skill_packages.js 294-305: the bubble the others see. */
 export const SKILL_BUBBLE = Object.freeze({ wh: 40, dy: -110, src: 'players/inc_skill_packages.js 294-314' });

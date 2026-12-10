@@ -60,28 +60,28 @@
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=04752320';
-import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=95eed243';
-import { redrawFrame } from '../avatar-pack.js?v=a8cf7856';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=20f0dca1';
+import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
+import { redrawFrame } from '../avatar-pack.js?v=c95b0b6d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=6a2554e8';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=4fc43ec3';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=2c83fdc3';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=3bc9dc11';
-import { hallRoomJob } from '../group-hall-social.js?v=f2c72ce5';
+import { hallRoomJob } from '../group-hall-social.js?v=726a73c9';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { playOverlay } from '../overlays.js?v=1b265f33';
 import { sharedStreet } from '../shared-street.js?v=537a231b';
-import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
+import { anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=6b49f88c';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=640f5c0e';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=ba3d6f70';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };

@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as le from '../public/js/location-events.js?v=38d93b15';
-import * as st from '../public/js/avatar-step.js?v=c5731e93';
+import * as st from '../public/js/avatar-step.js?v=8e037b52';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

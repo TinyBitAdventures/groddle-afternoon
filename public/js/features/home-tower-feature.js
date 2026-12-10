@@ -51,8 +51,8 @@
 import { playOverlay } from '../overlays.js?v=1b265f33';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=8e4a8635';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=60a03645';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=3b9f9d39';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { listRecipesProducing } from '../making.js?v=c66d683f';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=00b5449f';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -120,7 +120,7 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=2a0a39bc';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=95653d93';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=44f14b4d';
 import { textureFromUrl } from '../textures.js?v=a795644d';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=0404bd77';
@@ -128,7 +128,7 @@ import { wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';

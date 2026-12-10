@@ -71,7 +71,7 @@
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=3731d873';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=4554588b';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=e9af4677';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=3d72052e';
 
 /**

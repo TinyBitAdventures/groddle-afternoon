@@ -10,14 +10,31 @@
  * there until a jump, a walk, a click elsewhere, travel or the piece itself moving (this feature
  * stands you up when it sees the piece is not as it was).
  *
+ * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in reach sits you down
+ * where you stand, on any floor line (streets, homes, halls), pose 'sit_ground' (js/sit-lie.js
+ * groundSeat, groundSitBlock). Get up the same way: jump or walk.
+ *
+ * Chat commands (ours, Austin 2026-12-10; features/slash-commands-feature.js asks seatCommand):
+ * /sit, /lie, /nap on the nearest free seat piece in reach that offers it (a click's reach,
+ * engine.verbInReach), /sit on the ground when there is none, /stand gets up (js/sit-lie.js
+ * seatCommand).
+ *
  * Online: one `seat` message when you sit, lie or nap, and one when you get up
  * (groddle-afternoon-server seats.go): { f: the piece, pose, side }. The street sees your pose from
  * your moves' anim word too, so a player arriving later sees you seated.
  *
  * The nap (Austin's pick: "a little mood back"): +1 mood every 10 s napping on a bed, at most 30 a
- * game day (js/sit-lie.js napStep); no energy.
+ * game day (js/sit-lie.js napStep).
  *
- * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&posedemo=<pose>
+ * A rest's energy (ours, Austin approved 2026-12-10; js/sit-lie.js restEnergyStep): napping on a bed
+ * in your own home gives +1% of max energy every 2 minutes, lying on a sofa or a bed half that, at
+ * most 20% a game day, only while the tab is visible; a small "+N energy" floats up, and one line
+ * says when the day's is used up. Not on another player's bed. The periodic energy loss waits
+ * meanwhile (features/energy-decay-feature.js 'resting').
+ *
+ * QA: ?autostart=1&fresh=1&posedemo=sit_ground sits your Glitch on the ground wherever it lands
+ * (a street, a home), as /sit does with no seat in reach (&posefacing=left: facing left first).
+ * ?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&posedemo=<pose>
  * (sit_chair, sit_sofa, sit_armchair, lie_bed, lie_sofa, nap_bed; `room` just furnishes): a room
  * with a chair, an armchair, a sofa and a bed, and your Glitch in that pose; &posecrowd=N adds N
  * more Glitches in the pose (&posecrowdpose=stand: standing) to time frames by. Canvas: playerSeat
@@ -25,14 +42,15 @@
  * napMood (today's nap mood), seatsSent (the seat messages sent). window.groddleSeats (QA).
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=fa91cc60';
+import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=58e390b3';
 import { pieceLabel } from '../furniture-upgrades.js?v=2745b57f';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=41998300';
-import { gainMetabolic } from '../metabolics.js?v=48f784bf';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=916b6cc6';
+import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
+import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=59b6f1a9';
-import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
-import { homesFeature } from './homes-feature.js?v=925bdc20';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=ae705230';
+import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
+import { homesFeature } from './homes-feature.js?v=e069ffa4';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -224,6 +242,111 @@ function sittingRowNow(engine) {
   return e ? { ...e.row, __x0: e.x0 } : null;
 }
 
+// ~~ A rest's energy ~~
+
+/** The float's colour: energy's own (js/stat-icons.js), as other energy gains float. */
+const ENERGY_FLOAT = parseInt(String(STAT_PAINTS.energy?.float || '#7dcea0').slice(1), 16);
+
+/** True while you lie or nap on a piece in your own home (house, Tower floor, apartment, treehouse). */
+function restingAtHome(engine, s) {
+  return Boolean(s && sitting && sitting.key === s.id && sitting.owner === true && where(engine) === 'own');
+}
+
+/** One step of the rest's energy (js/sit-lie.js restEnergyStep): the gain floats up, the day's end said once. */
+function restEnergy(engine, s, dtMs, now) {
+  const pc = engine.pc;
+  if (!pc) return;
+  const top = energyMax(pc);
+  const visible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
+  const step = restEnergyStep(nap, {
+    day: getGameDayKey(now), dtMs, pose: s?.pose || '', own: restingAtHome(engine, s), visible,
+    energyMax: top, room: top - Math.max(0, Number(pc.energy) || 0),
+  });
+  nap = step.state;
+  if (!step.energy) return;
+  const got = gainMetabolic(pc, 'energy', step.energy, { quiet: true });
+  // Refused (dead, Super Pooped): nothing counts toward the day.
+  if (got < step.energy) nap.energy = Math.max(0, nap.energy - (step.energy - got));
+  if (got > 0) {
+    const p = engine.player;
+    if (p) engine.floatText?.(p.x, p.y - 90, `+${got} energy`, ENERGY_FLOAT);
+    engine.updateHud?.();
+    engine.save?.();
+  }
+  engine.setData?.('napEnergy', String(nap.energy));
+  if (step.capped && got > 0) engine.toast?.(REST_ENERGY_TEXT.rested, 3200);
+}
+
+// ~~ Chat commands and the ground ~~
+
+/** Other players' poses on a piece here (remoteSeats). */
+function posesOn(key) {
+  return [...remoteSeats.values()].filter((r) => r.f === key).map((r) => r.pose);
+}
+
+/** The seat pieces here as js/sit-lie.js seatCommand reads them. */
+function commandSeats(engine) {
+  const p = engine.player;
+  const facing = playerFacing(p);
+  return [...drawn.values()].map((e) => {
+    const box = e.box;
+    const half = (box?._worldHitW || 0) / 2;
+    const cx = Math.max(box.x - half, Math.min(box.x + half, p?.x ?? 0));
+    const dist = Math.hypot(cx - (p?.x ?? 0), Math.max(0, box.y - (box._worldHitH || 0) - (p?.y ?? 0), (p?.y ?? 0) - box.y));
+    const others = posesOn(e.key);
+    const fits = (verbId) => Boolean(seatFor(e.row, verbId, { x0: e.x0, fromX: p?.x ?? 0, fromY: p?.y ?? 0, facing }));
+    const verbs = seatVerbs(e.row.classTsid);
+    return {
+      key: e.key,
+      classTsid: e.row.classTsid,
+      dist,
+      inReach: verbs.some((v) => engine.verbInReach?.(e.target, v.id) !== false),
+      fits: Object.fromEntries(verbs.map((v) => [v.verb, fits(v.id)])),
+      taken: Object.fromEntries(['sit', 'lie', 'nap'].map((verb) => [verb, seatTaken(e.row.classTsid, verb, others)])),
+    };
+  });
+}
+
+/** Sit on the ground where you stand (or, seated on a piece, where you got on). */
+function sitOnGround(engine) {
+  const p = engine.player;
+  if (!p) return false;
+  const mine = engine.playerSeat?.();
+  const from = mine ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
+  const facing = playerFacing(p) ?? 1;
+  if (mine) engine.standPlayer?.('walk');
+  sitting = null;
+  if (!engine.seatPlayer?.(groundSeat({ x: from.x, y: from.y, facing }))) return false;
+  if (!tipShown) {
+    tipShown = true;
+    engine.toast?.(SIT_LIE_TEXT.standTip, 2600);
+  }
+  return true;
+}
+
+/**
+ * /sit, /lie, /nap or /stand (features/slash-commands-feature.js): { ok, how, line } (line: what
+ * to say when it can't; how: 'seat:<key>', 'ground', 'stand' or 'refused').
+ */
+function runSeatCommand(verb, engine) {
+  if (!engine.player) return { ok: false, how: 'refused', line: '' };
+  redraw(engine);
+  const plan = seatCommand(verb, { seated: engine.playerSeat?.() || null, body: engine.seatBody?.() || {}, seats: commandSeats(engine) });
+  if (!plan) return null;
+  let out;
+  if (plan.say) out = { ok: false, how: 'refused', line: plan.say };
+  else if (plan.stand) out = { ok: engine.standPlayer?.('walk') === true, how: 'stand', line: '' };
+  else if (plan.ground) out = { ok: sitOnGround(engine), how: 'ground', line: '' };
+  else {
+    const e = drawn.get(plan.seat);
+    runVerb(e?.target, plan.verbId, engine);
+    const s = engine.playerSeat?.();
+    out = { ok: Boolean(s && s.id === plan.seat), how: `seat:${plan.seat}`, line: '' };
+  }
+  engine.setData?.('seatCommand', `${verb}:${out.ok ? out.how : 'refused'}`);
+  return out;
+}
+
 // ~~ Online ~~
 
 function client(engine) {
@@ -295,8 +418,28 @@ const DEMO_POSES = Object.freeze({
   nap_bed: ['furniture_bed', 'seat_nap'],
 });
 
-function posedemo(engine) {
+/** QA &posedemo=sit_ground: down on the ground wherever your Glitch lands, once it stands still. */
+let groundDemoAt = 0;
+function groundDemo(engine, now) {
+  if (demoDone || !engine.started || !engine.player || !engine.seatBody) return;
+  if (groundSitBlock(engine.seatBody())) {
+    groundDemoAt = 0;
+    return;
+  }
+  // Stood still a moment (the arrival's fall has landed).
+  if (!groundDemoAt) groundDemoAt = now;
+  if (now - groundDemoAt < 600) return;
+  const face = String(engine.param?.('posefacing') || '');
+  if (face === 'left' || face === 'right') engine.player.facing = face;
+  demoDone = sitOnGround(engine);
+}
+
+function posedemo(engine, now = Date.now()) {
   const want = String(engine.param?.('posedemo') || '');
+  if (want === GROUND_POSE) {
+    groundDemo(engine, now);
+    return;
+  }
   if (!want || demoDone || where(engine) !== 'own') return;
   const st = homesFeature._state?.();
   const decor = st?.decor;
@@ -369,6 +512,14 @@ function qa(engine) {
     verbs: (key) => (drawn.get(key) ? verbsFor(drawn.get(key).target, engine).map((v) => `${v.id}${v.enabled ? '' : '-'}`) : null),
     run: (key, verb) => (drawn.get(key) ? runVerb(drawn.get(key).target, verb, engine) : false),
     seat: () => engine.playerSeat?.() || null,
+    command: (verb) => runSeatCommand(verb, engine),
+    /** Stand `dx` px left of the first piece of a class (as a player walking up would), for the commands. */
+    standBy: (classTsid, dx = 40) => {
+      const e = [...drawn.values()].find((d) => d.row.classTsid === classTsid);
+      if (!e || !engine.player) return false;
+      engine.player.x = e.x0 + Number(e.row.x) - dx;
+      return true;
+    },
     nap: () => ({ ...nap }),
     remote: () => Object.fromEntries(remoteSeats),
   });
@@ -385,7 +536,7 @@ export const seatsFeature = {
     if (mp(engine)) wire(engine);
     if (visit && !readVisitScene(engine.streetTsid)) visit = null;
     redraw(engine);
-    posedemo(engine);
+    posedemo(engine, now);
     const s = engine.playerSeat?.();
     if (s && sitting && s.id === sitting.key) {
       // The piece moved, was flipped, restyled or picked up (or you are no longer by it): up first.
@@ -409,6 +560,7 @@ export const seatsFeature = {
       engine.save?.();
     }
     if (napping || step.mood) engine.setData?.('napMood', String(nap.got));
+    restEnergy(engine, seatNow, dtMs, now);
     sendSeat(engine);
   },
 
@@ -445,6 +597,10 @@ export const seatsFeature = {
    * game.js glowHeld (Austin 2026-12-09): while you sit, lie or nap, no seat glows (in reach or
    * under the pointer), the one you are on nor any other; standing, they glow as before.
    */
+  seatCommand(verb, engine) {
+    return runSeatCommand(verb, engine);
+  },
+
   glowHeld(target, engine) {
     return target?.classId === CLASS_SEAT && Boolean(engine?.playerSeat?.());
   },
@@ -458,7 +614,7 @@ export const seatsFeature = {
   },
 
   save() {
-    return nap.got ? { nap: { day: nap.day, got: nap.got } } : undefined;
+    return nap.got || nap.energy || nap.bank ? { nap: { day: nap.day, got: nap.got, energy: nap.energy, bank: Math.round(nap.bank * 1000) / 1000 } } : undefined;
   },
 
   restore(slice) {

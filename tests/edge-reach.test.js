@@ -29,7 +29,7 @@ import {
   parallaxLayerOffset,
   parallaxSlideWidth,
   EDGE_REACH_EASE,
-} from '../public/js/street-render.js?v=68122833';
+} from '../public/js/street-render.js?v=13df76a3';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

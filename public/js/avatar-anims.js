@@ -50,7 +50,7 @@ export const SHEET_FRAMES = Object.freeze({
   idle4: sheetOf([IDLE_ANIMS.idle4], BASE_FRAMES),
   idleSleepy: sheetOf([IDLE_ANIMS.idleSleepyStart, IDLE_ANIMS.idleSleepyLoop, IDLE_ANIMS.idleSleepyEnd], BASE_FRAMES),
   // Ours (js/avatar-poses.js POSE_FRAMES): sitting, lying down and napping on furniture.
-  sit: Object.freeze(range(9001, 9010)),
+  sit: Object.freeze(range(9001, 9013)),
   lie: Object.freeze(range(9101, 9106)),
   nap: Object.freeze(range(9201, 9202)),
 });
@@ -84,6 +84,8 @@ const SIT_ANIMS = Object.freeze({
     ...blinkLoop(9007, 9008, 9009, 120), ...blinkLoop(9007, 9008, 9009, 150), ...blinkLoop(9007, 9008, 9009, 90),
     ...Array(20).fill(9008), ...Array(12).fill(9009), ...Array(900).fill(9010), ...Array(10).fill(9009), ...Array(8).fill(9008),
   ],
+  // Sitting on the ground (ours, Austin 2026-12-10): legs out in front, a blink now and then.
+  sit_ground: blinkLoop(9011, 9012, 9013, 120),
   lie_bed: blinkLoop(9101, 9102, 9103, 140),
   lie_sofa: blinkLoop(9104, 9105, 9106, 140),
   nap_bed: [9201],

@@ -28,9 +28,9 @@ import { textureFromUrl } from '../textures.js?v=a795644d';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=2ee11e76';
-import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=eecd75fa';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=12bcd810';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=99ff7bac';
+import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=053d0ea1';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=99fa591e';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -365,11 +365,15 @@ export const gazetteFeature = {
     return todaysSpot(engine).hubName;
   },
 
-  /** game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, without a copy). */
+  /**
+   * game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, without a
+   * copy): { text, icon }, the paper's own picture beside the words (idea I382: players looked for it not knowing
+   * what it looks like; js/screen-fx.js cardTip). The 3x file, drawn at twice the art's size by style.css .st-tip-ic.
+   */
   loadingCardTip(tsid, engine) {
     if (!(treehouseQuarterFrom(tsid) || treehouseBlockOf(tsid))) return null;
     if (gazetteFeature.gazetteToday(engine)) return null;
-    return GAZETTE_TEXT.cardTip(todaysSpot(engine).hubName);
+    return { text: GAZETTE_TEXT.cardTip(todaysSpot(engine).hubName), icon: GAZETTE_ART.hires };
   },
 };
 

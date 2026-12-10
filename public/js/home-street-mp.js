@@ -20,7 +20,7 @@
  */
 
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=41998300';
+import { possessive } from './neighbours-mp.js?v=916b6cc6';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';

@@ -98,8 +98,8 @@ export function lotHouseArt(sprite) {
  * column for the roof's front edge): the five Alakol houses are flat (white modern boxes, a parapet round a
  * sunken roof; Alakol 1 has a canopy slab over its roof terrace, Alakol 4 a capped upper storey on a
  * terrace) and so are the five small meadow houses (a flat wooden slab, thatch mat, snow slab, laid logs
- * and a plank lid over each box); the ten large and medium meadow houses have pitched gables and stand
- * none. Each line is [x1, x2, y]: shares of the deco's width from its left and of its height from its top,
+ * and a plank lid over each box); the ten large and medium meadow houses have pitched gables and stood
+ * none until I367 (LOT_HOUSE_PITCHED_ROOFS). Each line is [x1, x2, y]: shares of the deco's width from its left and of its height from its top,
  * where the feet stand on the roof (halfway back on a top seen from above, just under a thin lid's edge),
  * from the roof's left end to its right or to the stone pillar that rises past it. Each house holds its
  * lines with its picture, on its block and on a home street (home-house.js houseLines), mirrored with it.
@@ -127,31 +127,81 @@ export const LOT_HOUSE_ROOFS = Object.freeze({
   door_asset_house_small_05: Object.freeze([Object.freeze([0.33, 0.965, 0.035])]),
 });
 
-/** True for a lot house whose art has a flat roof (LOT_HOUSE_ROOFS). */
+/** Deep-freezes a table of number rows. */
+function deepFreeze(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/**
+ * I367 (ours, inventions pitched-roof-lines; Austin 2026-12-10: "Allow jumping on Quarter house roofs"): the
+ * ten large and medium meadow houses' pitched roofs, which #1008 left without lines (four players asked to stand on
+ * a Quarter house as on a home street's Frog House). Each roof follows its art: from the left eave's tip up the
+ * front gable to the peak, along the ridge running back, and down the back slope to the right eave, behind the
+ * chimney where one stands on it. Read off the 2x art's alpha by tools/lot-house-roofs/measure.py (its --check
+ * keeps this table in step): each row is the roof's polyline, [x, y] points as shares of the deco's width from its
+ * left and of its height from its top, where the feet stand (a few px into the shingles), no segment steeper than
+ * 1.5 up for 1 across (street-model.js STEEP_SIDE_RISE 2 would make it a wall). As the flat roofs, one-way floors a
+ * jump lands on from below, walked off either eave to the street; turned with the house.
+ */
+export const LOT_HOUSE_PITCHED_ROOFS = deepFreeze({
+  door_asset_house_large_01: [[0.116, 0.434], [0.228, 0.28], [0.495, 0.013], [0.689, 0.042], [0.813, 0.133], [0.935, 0.292], [0.999, 0.343]],
+  door_asset_house_large_02: [[0.116, 0.437], [0.463, 0.012], [0.62, 0.016], [0.971, 0.403]],
+  door_asset_house_large_03: [[0.085, 0.41], [0.234, 0.208], [0.391, 0.066], [0.508, 0.012], [0.66, 0.038], [0.963, 0.343], [0.999, 0.404]],
+  door_asset_house_large_04: [[0.113, 0.413], [0.296, 0.169], [0.502, 0.012], [0.66, 0.012], [0.98, 0.367]],
+  door_asset_house_large_05: [[0.093, 0.437], [0.295, 0.179], [0.465, 0.012], [0.643, 0.015], [0.764, 0.123], [0.969, 0.361]],
+  door_asset_house_medium_01: [[0.067, 0.43], [0.268, 0.183], [0.44, 0.02], [0.623, 0.034], [0.933, 0.353]],
+  door_asset_house_medium_02: [[0.128, 0.371], [0.453, 0.032], [0.487, 0.045], [0.542, 0.021], [0.616, 0.048], [0.957, 0.36]],
+  door_asset_house_medium_03: [[0.116, 0.387], [0.326, 0.143], [0.486, 0.029], [0.573, 0.019], [0.662, 0.017], [0.967, 0.329]],
+  door_asset_house_medium_04: [[0.108, 0.423], [0.204, 0.282], [0.399, 0.092], [0.518, 0.032], [0.646, 0.039], [0.956, 0.302], [0.983, 0.353]],
+  door_asset_house_medium_05: [[0.123, 0.391], [0.228, 0.251], [0.479, 0.014], [0.66, 0.024], [0.984, 0.319]],
+});
+
+/**
+ * True for a lot house whose art has a flat roof (LOT_HOUSE_ROOFS): the roof a hatch climbs out onto
+ * (roof-hatch.js). A pitched roof (LOT_HOUSE_PITCHED_ROOFS) has lines too, but no hatch.
+ */
 export function lotHouseHasRoof(sprite) {
   return Object.prototype.hasOwnProperty.call(LOT_HOUSE_ROOFS, sprite);
 }
 
+/** True for a lot house a player can stand on top of: a flat roof or a pitched one (I367). */
+export function lotHouseHasRoofLines(sprite) {
+  return lotHouseHasRoof(sprite) || Object.prototype.hasOwnProperty.call(LOT_HOUSE_PITCHED_ROOFS, sprite);
+}
+
 /**
- * PURE: a flat-roofed lot house's roof lines, drawn `w` x `h` with its foot (bottom middle) at (x, y),
- * mirrored about its middle when `mirrored`: [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen:
- * true, roof: true }] (js/rooftop.js reads `roof`), x1 <= x2, `prefix` + index for ids. As the apartment balcony's ledge (#854, apartment.js
- * apartmentLedgeLines) they are floors a jump lands on from below, and walking off an end is a fall to the
- * street; players only (a stack let go up there drops to the street, never left out of reach), and like the
- * house's other lines (#805) they never stand between a player and what they reach for. [] for a house
- * with a pitched roof.
+ * PURE: a lot house's roof lines, drawn `w` x `h` with its foot (bottom middle) at (x, y), mirrored about its
+ * middle when `mirrored`: [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }]
+ * (js/rooftop.js reads `roof`), x1 <= x2, `prefix` + index for ids. A flat roof (LOT_HOUSE_ROOFS) is a line per
+ * tier; a pitched one (I367, LOT_HOUSE_PITCHED_ROOFS) a line per segment, joined end to end, left to right. As
+ * the apartment balcony's ledge (#854, apartment.js apartmentLedgeLines) they are floors a jump lands on from
+ * below, and walking off an end is a fall to the street; players only (a stack let go up there drops to the
+ * street, never left out of reach), and like the house's other lines (#805) they never stand between a player
+ * and what they reach for. [] for a sprite with neither.
  */
 export function lotHouseRoofLines(sprite, w, h, { x = 0, y = 0, mirrored = false, prefix = 'lot-roof-' } = {}) {
-  const rows = LOT_HOUSE_ROOFS[sprite];
+  const flat = LOT_HOUSE_ROOFS[sprite];
+  const pitched = LOT_HOUSE_PITCHED_ROOFS[sprite];
   const W = Number(w) || 0;
   const H = Number(h) || 0;
-  if (!rows || W <= 0 || H <= 0) return [];
+  if ((!flat && !pitched) || W <= 0 || H <= 0) return [];
   const fx = Number(x) || 0;
   const fy = Number(y) || 0;
-  return rows.map(([a, b, top], i) => {
-    const s1 = mirrored ? 1 - b : a;
-    const s2 = mirrored ? 1 - a : b;
-    const ly = Math.round(fy - (1 - top) * H);
-    return { id: `${prefix}${i}`, x1: Math.round(fx + (s1 - 0.5) * W), y1: ly, x2: Math.round(fx + (s2 - 0.5) * W), y2: ly, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true };
-  });
+  const px = (s) => Math.round(fx + ((mirrored ? 1 - s : s) - 0.5) * W);
+  const py = (t) => Math.round(fy - (1 - t) * H);
+  const line = (i, x1, y1, x2, y2) => ({ id: `${prefix}${i}`, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true });
+  if (flat) {
+    return flat.map(([a, b, top], i) => {
+      const xs = [px(a), px(b)].sort((m, n) => m - n);
+      return line(i, xs[0], py(top), xs[1], py(top));
+    });
+  }
+  // Turned, the polyline runs right to left: read it backwards so each segment still runs left to right.
+  const pts = pitched.map(([s, t]) => [px(s), py(t)]);
+  if (mirrored) pts.reverse();
+  return pts.slice(1).map(([x2, y2], i) => line(i, pts[i][0], pts[i][1], x2, y2));
 }

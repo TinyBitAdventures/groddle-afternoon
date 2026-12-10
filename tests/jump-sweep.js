@@ -11,7 +11,7 @@
  * (game.js sceneWorldLeft: a treehouse yard's or an apartment's open air; default bounds.l), worldT: its top }.
  * Not a test file (no .test.js): tests/treehouse-gutter-1163.test.js uses it; any invented scene can.
  */
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=c5731e93';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=8e037b52';
 import { barriersScreen } from '../public/js/street-model.js?v=b305b14d';
 
 /** The most a skilled player brings: Jumper III (imagination jump_3, vy_jump 1.05) and Big 'Un Triple Jump. */
@@ -59,8 +59,10 @@ function stepOptions(scene, buff, body) {
  * One run: feet at `start` on a floor, `dir` held (-1, 0, 1) the whole way, three chained floor jumps (the
  * third at `mult`), then `frames` in all. Returns where the feet ended, the highest they went and the ids
  * of the floor lines the feet went up through from below (`upThrough`: a one-way floor let them pass).
+ * `stopOnLand` (I367): end on the frame the feet land after the last jump (where that jump came down), not
+ * after walking on with the key held.
  */
-export function jumpChain(scene, { start, dir = 1, buff = MAX_SKILL_BUFF, mult = 1.8, frames = 480, jumps = 3 }) {
+export function jumpChain(scene, { start, dir = 1, buff = MAX_SKILL_BUFF, mult = 1.8, frames = 480, jumps = 3, stopOnLand = false }) {
   const b = { x: start.x, y: start.y, vx: 0, vy: 0, onGround: true };
   let n = 0;
   let minY = b.y;
@@ -86,6 +88,7 @@ export function jumpChain(scene, { start, dir = 1, buff = MAX_SKILL_BUFF, mult =
       const after = lineYAt(p, b.x);
       if (before != null && after != null && py > before + 1 && b.y < after - 1) upThrough.add(p.id);
     }
+    if (stopOnLand && n >= jumps && b.onGround) break;
   }
   return { start, dir, mult, end: { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, onGround: b.onGround === true }, minY: Math.round(minY), upThrough: [...upThrough] };
 }

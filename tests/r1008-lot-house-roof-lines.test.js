@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOUSE_STYLE_IDS, houseLines, houseLot, lotHouse } from '../public/js/home-house.js?v=99fd1661';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=4554588b';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=20bf03ea';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=c5731e93';
+import { HOUSE_STYLE_IDS, houseLines, houseLot, lotHouse } from '../public/js/home-house.js?v=385b1f46';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, LOT_HOUSE_ROOFS, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouseLines, lotHouse as quarterLotHouse, quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d4f71051';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8e037b52';
 import { settleStackY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { Display, fakePixi } from './fake-scene.js';
@@ -73,13 +73,15 @@ describe('#1008 / #1009 repro (tr1008)', () => {
 });
 
 describe('flat roofs only, read off the art (Austin 2026-12-05)', () => {
-  it('the five Alakol houses and the five small meadow houses are flat; the large and medium meadow houses are pitched', () => {
+  it('the five Alakol houses and the five small meadow houses are flat; the large and medium meadow houses are pitched (I367: sloped lines)', () => {
     const flat = Object.keys(LOT_HOUSE_ROOFS).sort();
     const want = [...Object.keys(ALAKOL_HOUSES), ...Object.keys(MEADOW_HOUSES).filter((s) => /_small_/.test(s))].sort();
     assert.deepEqual(flat, want);
+    // I367 (Austin 2026-12-10, "Allow jumping on Quarter house roofs"): a pitched house's roof follows its slopes
+    // (tests/quarter-roofs-367.test.js); it was [] here until then.
     for (const s of Object.keys(MEADOW_HOUSES).filter((x) => /_(large|medium)_/.test(x))) {
-      assert.deepEqual(lotHouseRoofLines(s, ...QUARTER_HOUSES[s]), [], s);
-      assert.deepEqual(houseLines(lotHouse(s), 0, G), [], `${s} on a home street`);
+      assert.ok(lotHouseRoofLines(s, ...QUARTER_HOUSES[s]).some((l) => l.y1 !== l.y2), s);
+      assert.ok(houseLines(lotHouse(s), 0, G).some((l) => l.y1 !== l.y2), `${s} on a home street`);
     }
     for (const [s, rows] of Object.entries(LOT_HOUSE_ROOFS)) {
       for (const [a, b, y] of rows) assert.ok(a >= 0 && b <= 1 && b - a > 0.5 && y > 0 && y < 0.3, `${s} ${[a, b, y]}`);
@@ -91,8 +93,9 @@ describe('flat roofs only, read off the art (Austin 2026-12-05)', () => {
     assert.deepEqual(counts, { cottage: 0, frog: 9, creepy: 3, hominid: 0, firebog: 5, whimsy: 7, orient: 0, shipwreck: 4, tipi: 0, bone: 4 });
   });
 
-  it("a roof line lies on the house's art, under its top and over its foot, and turns with it", () => {
-    for (const [s, [w, h]] of Object.entries(QUARTER_HOUSES)) {
+  it("a flat roof line lies on the house's art, under its top and over its foot, and turns with it", () => {
+    for (const s of Object.keys(LOT_HOUSE_ROOFS)) {
+      const [w, h] = QUARTER_HOUSES[s];
       const lines = lotHouseRoofLines(s, w, h, { x: 1000, y: G });
       const turned = lotHouseRoofLines(s, w, h, { x: 1000, y: G, mirrored: true });
       lines.forEach((l, i) => {

@@ -87,6 +87,13 @@ export const SIT = Object.freeze({
   armchair: Object.freeze({ thC: -82, thO: -78, knC: 80, knO: 80, lean: -9, neck: -2, auC: -4, alC: -50, auO: 0, alO: -54, hC: -12 }),
   sofa: Object.freeze({ thC: -84, thO: -80, knC: 82, knO: 80, lean: -3, auC: -20, alC: -40, auO: -16, alO: -44 }),
 });
+/**
+ * Sitting on the ground (ours, Austin 2026-12-10: "one for sitting on the ground"): the hips on the
+ * floor, the legs out in front with the knees a little bent, leaning back a touch with the hands on
+ * the knees (groundPose puts the soles and the seat on the floor line). `toe`: the soles' tilt
+ * (degrees from flat, toes up).
+ */
+export const GROUND = Object.freeze({ thC: -108, thO: -102, knC: 4, knO: 6, lean: -4, neck: -2, toe: -18, auC: -26, alC: -8, hC: -10, auO: -22, alO: -10, hO: -10 });
 /** Lying joint angles; the neck and the tip are solved against the pillow (lyingPose). */
 export const LIE = Object.freeze({
   back: Object.freeze({ rot: -88, lean: 0, flatLegs: true, knC: 8, knO: 12, ftC: -8, ftO: -10, auC: -10, alC: -34, hC: -8, auO: -6, alO: -16, hO: -6 }),
@@ -103,6 +110,7 @@ const EYES_SHUT = 1053;
 const DOZE = 534;
 
 const sit = (sheet, pose, eye, base = STAND) => Object.freeze({ sheet, kind: 'sit', pose, eye, base });
+const ground = (eye) => Object.freeze({ sheet: 'sit', kind: 'ground', pose: GROUND, eye, base: STAND });
 const lie = (sheet, pose, lift, eye) => Object.freeze({ sheet, kind: 'lie', pose, lift, eye, base: STAND });
 
 /**
@@ -122,6 +130,10 @@ export const POSE_FRAMES = Object.freeze({
   9009: sit('sit', SIT.armchair, EYES_SHUT),
   // The armchair doze: the sleepy idle's dropped head on the armchair sit.
   9010: sit('sit', SIT.armchair, EYES_SHUT, DOZE),
+  // Sitting on the ground: eyes open, half and shut (the blink).
+  9011: ground(STAND),
+  9012: ground(EYES_HALF),
+  9013: ground(EYES_SHUT),
   9101: lie('lie', LIE.back, HEAD_LIFT.bed, STAND),
   9102: lie('lie', LIE.back, HEAD_LIFT.bed, EYES_HALF),
   9103: lie('lie', LIE.back, HEAD_LIFT.bed, EYES_SHUT),
@@ -287,6 +299,26 @@ function sittingPose(pose, piv) {
   return { Q, contact: [0, lowestY(Q, piv, ['body', 'thC', 'thO']) - SEAT_SINK] };
 }
 
+/**
+ * Rig px the lowest rest point of the legs (PTS: the soles, the thighs' backs) reaches past the
+ * drawn soles: the floor line is this far over that point (measured on the baked sit sheet; every
+ * look alike, the legs' and shoes' art follow the rig's bones).
+ */
+export const GROUND_SINK = 2.1;
+const GROUND_SETS = Object.freeze(['thC', 'thO', 'shC', 'shO', 'ftC', 'ftO']);
+
+/**
+ * Sitting on the ground: the hips on the floor, the legs out in front at their joint angles, each
+ * sole tilted `toe` degrees from flat (the foot turned against the leg). The contact is under the
+ * hips' pivot, on the floor line under the legs' lowest rest point.
+ */
+function groundPose(pose, piv) {
+  const Q = { ...ZERO, ...pose };
+  const toe = pose.toe ?? 0;
+  for (const s of ['C', 'O']) Q[`ft${s}`] = toe - Q[`th${s}`] - Q[`kn${s}`];
+  return { Q, contact: [0, lowestY(Q, piv, GROUND_SETS) - GROUND_SINK] };
+}
+
 /** The joints and contact of a pose frame on a rig (its base frame's pivots). */
 export function solvePose(rig, fn) {
   const d = POSE_FRAMES[fn];
@@ -294,7 +326,23 @@ export function solvePose(rig, fn) {
   const i = rig.frames.indexOf(d.base);
   if (i < 0) return null;
   const piv = pivotsOf(rig, rig.table[i]);
+  if (d.kind === 'ground') return groundPose(d.pose, piv);
   return d.kind === 'lie' ? lyingPose(d.pose, d.lift, piv) : sittingPose(d.pose, piv);
+}
+
+/**
+ * A ground sit frame's rest on the floor (rig px, y down, from its contact line): each sole's lowest
+ * point and the seat's (the trousers' drawn seat), so a check can see them all on the floor.
+ */
+export function groundRest(rig, fn) {
+  const d = POSE_FRAMES[fn];
+  if (d?.kind !== 'ground') return null;
+  const i = rig.frames.indexOf(d.base);
+  if (i < 0) return null;
+  const piv = pivotsOf(rig, rig.table[i]);
+  const { Q, contact } = groundPose(d.pose, piv);
+  const at = (sets) => lowestY(Q, piv, sets) - contact[1];
+  return { heelC: at(['ftC']), heelO: at(['ftO']), seat: at(['thC', 'thO']), body: at(['body']) };
 }
 
 /** A draw list's items with every matrix taken through M first. */

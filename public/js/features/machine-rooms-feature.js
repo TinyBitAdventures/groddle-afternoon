@@ -90,7 +90,7 @@ import { refuelMachine, MAX_FUEL } from '../machines.js?v=ebca594e';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
+import { getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { textureFromUrl } from '../textures.js?v=a795644d';
@@ -106,7 +106,7 @@ import {
   roomMachineState,
 } from '../machine-art.js?v=6e046665';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { standOnFeet } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet } from '../sprite-feet.js?v=019f4276';
 import { hallRoomJob } from '../group-hall-room.js?v=25a0adfc';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';

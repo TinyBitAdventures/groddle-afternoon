@@ -20,6 +20,8 @@
  *                     happens between real players in multiplayer only (G330)
  *   before the intro  loss only above 50% and never in the three tutorial
  *                     scenes (newxp_intro / training1 / training2)
+ *   resting           ours (Austin 2026-12-10): lying down or napping on a sofa or a bed
+ *                     (js/sit-lie.js; the nap's energy is features/seats-feature.js's)
  * engine.metabolicGate('energy', 'loss') also stops it while dead in Naraka
  * and in the tutorial's first two scenes (metabolics_lose_energy 108-121).
  * No AFK skip: the source has none.
@@ -30,12 +32,12 @@
  * Canvas data: data-energy-loss-tick (period ms), -ticks, -last (energy lost
  * on the last tick), -skip, -energy.
  */
-import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=01009c8b';
+import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=9ce2c052';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { isNewxpSceneTsid } from '../newxp.js?v=5e779231';
-import { homesFeature } from './homes-feature.js?v=925bdc20';
-import { meditationFeature } from './meditation-feature.js?v=79af91fc';
-import { newxpFeature } from './newxp-feature.js?v=12341d83';
+import { isNewxpSceneTsid } from '../newxp.js?v=0baff84b';
+import { homesFeature } from './homes-feature.js?v=e069ffa4';
+import { meditationFeature } from './meditation-feature.js?v=00fadb15';
+import { newxpFeature } from './newxp-feature.js?v=8d00b760';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';
@@ -57,6 +59,8 @@ export function energyDecayContext(engine) {
     paradise: tsid.startsWith('PARADISE_') || tsid === BEAM_ME_DOWN_TSID,
     transcendental: meditationFeature._session?.()?.kind === 'transcendental',
     newxpInstance: isNewxpSceneTsid(tsid),
+    // Ours: lying down or napping (features/seats-feature.js, game.js engine.playerSeat).
+    resting: /^(lie|nap)_/.test(String(engine.playerSeat?.()?.pose || '')),
   };
 }
 

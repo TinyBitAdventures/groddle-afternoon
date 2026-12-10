@@ -11262,8 +11262,35 @@
      "symbol": "setRoofLines"
     }
    ],
-   "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 and #1009: players asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here. #1107: of the treehouses only the Plank Roof (gf02, door_asset_treehouse_02) has a flat top, its plank slab (the line halfway back on it, read off the 2x art the same way); it stands its roof on any Doon Way Treehouses lot drawn as the Plank Roof, for sale, yours or another player's, and the line goes when its owner picks another style. Up from the porch under it: 241 px at the door, above a plain jump (High Jumper III 178 there), within the Baby Triple Jump; edging off an end drops to the porch, walking off sails on to the forest floor. Glitch had no walkable treehouse roofs.",
+   "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 and #1009: players asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stood none until I367 (pitched-roof-lines, their slopes); Glitch's ten house styles stand none, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here. #1107: of the treehouses only the Plank Roof (gf02, door_asset_treehouse_02) has a flat top, its plank slab (the line halfway back on it, read off the 2x art the same way); it stands its roof on any Doon Way Treehouses lot drawn as the Plank Roof, for sale, yours or another player's, and the line goes when its owner picks another style. Up from the porch under it: 241 px at the door, above a plain jump (High Jumper III 178 there), within the Baby Triple Jump; edging off an end drops to the porch, walking off sails on to the forest floor. Glitch had no walkable treehouse roofs.",
    "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\" Austin 2026-12-08 (#1107, Dr Flavius asked to stand on top of the Plank Roof treehouse): \"Plank Roof only\"; the other treehouse styles stay scenery.",
+   "rows": []
+  },
+  {
+   "id": "pitched-roof-lines",
+   "title": "A pitched Quarter house stands its roof too: the ten large and medium meadow houses hold a player on their slopes and ridge, on their block and on a home street, from eave to eave",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/lot-houses.js",
+     "symbol": "LOT_HOUSE_PITCHED_ROOFS, lotHouseHasRoofLines, lotHouseRoofLines"
+    },
+    {
+     "file": "tools/lot-house-roofs/measure.py",
+     "symbol": "measure (read off the art, --check)"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "lotHouseLines"
+    },
+    {
+     "file": "public/js/home-house.js",
+     "symbol": "houseLines (the lot house)"
+    }
+   ],
+   "why": "Glitch's POL houses stood no lines (flat-roof-lines). #1008 gave only the flat roofs one, so on Marylpole Mount and Mien Evoke Quarters most houses (the large and medium meadow houses) could not be stood on; four players asked to jump on Quarter house roofs as on a home street's Frog House (I367). Each pitched roof is a polyline read off its 2x art's alpha by tools/lot-house-roofs/measure.py: the silhouette's top column by column across the roof (the art's top half), a chimney bridged so the line runs behind it, kept no steeper than 1.5 up for 1 across (2 would be a wall, street-model.js STEEP_SIDE_RISE), sunk 4 px into the shingles and simplified: the left eave's tip, up the front gable to the peak, along the ridge running back and down the back slope to the right eave. Each segment is a one-way floor (pc_perm -1) a jump lands on from below, joined end to end, marked roof (rooftop jump off and stargazing, as a flat roof); players only, never in the way of reach; walking off either eave falls to the street. No hatch (roof-hatch.js keeps to flat roofs). Getting up: the eaves stand about 165 to 215 px over the street and the peaks 285 to 340, above a plain jump (142 px; 158 at the most) except where a block's ground slopes, so a triple jump gets a player up, as onto the flat roofs and Glitch's Frog House top (343). The jump sweep (tests/quarter-roofs-367.test.js) finds no pocket and no way past a street's end.",
+   "ruling": "Austin 2026-12-10 (I367): \"Allow jumping on Quarter house roofs.\" This supersedes, for the Quarter houses, 2026-12-05's \"only if it's a flat design\" (flat-roof-lines).",
    "rows": []
   },
   {
@@ -12371,6 +12398,10 @@
     {
      "file": "tools/encyclopedia/guides.mjs",
      "symbol": "get-a-treehouse"
+    },
+    {
+     "file": "tools/encyclopedia/new-items.mjs",
+     "symbol": "loadNewItems (icon, use, search)"
     }
    ],
    "why": "Austin 2026-12-06: \"the random paper to actually acquire a treehouse and also the random place to look for the location of the random paper\". Glitch sold houses through its Realty pages and had no paper. Art: Tiny Speck's note_hint item icon (CC0). Austin 2026-12-07: any day's copy buys a treehouse, and every copy reads the same.",
@@ -12378,6 +12409,20 @@
    "noCompare": "No Glitch counterpart.",
    "rows": [
     "G1376"
+   ],
+   "items": [
+    {
+     "id": "groddle_gazette",
+     "def": "public/js/gazette.js#GAZETTE_ITEM",
+     "how": "Each Groddle day (four real hours) one copy of the day’s paper blows onto one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same street for everyone. Click it to pick it up: everyone can take one copy a day. On the treehouse streets, while you have no copy, the loading card names the region today’s copy lies in.",
+     "use": [
+      "Buying a treehouse: a lot’s For Sale board sells only to someone with a copy of the paper in their pack, from any day, and the purchase uses one up (your oldest).",
+      "Reading: open it from your pack for the treehouses for sale in Groddle Forest’s treehouse quarters, and those sold today.",
+      "Recycle a copy you no longer need: it leaves your pack and nothing comes back for it. While you hold no treehouse it asks first."
+     ],
+     "search": "newspaper paper news treehouse listing",
+     "basedOn": "note_hint"
+    }
    ]
   },
   {
@@ -13286,7 +13331,7 @@
   },
   {
    "id": "sit-lie-nap-on-furniture",
-   "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street",
+   "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street; sitting on the ground anywhere you stand; and the chat commands /sit, /lie, /nap and /stand",
    "kind": "feature",
    "status": "proposed",
    "where": [
@@ -13301,14 +13346,26 @@
     {
      "file": "public/game.js",
      "symbol": "seatPlayer"
+    },
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "groundSitBlock"
+    },
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "seatCommand"
+    },
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "SEAT_COMMANDS"
     }
    ],
-   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up.",
+   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up. Austin (2026-12-10) asked for commands like /sit and a sit on the ground: /sit takes the nearest free seat in reach (a click's reach) or else sits you on the floor where you stand (not on a ladder, in the air, in water, moving or mid-action), /lie and /nap the nearest sofa or bed, /stand gets up. Online the ground sit is one more seat message (f \"ground\") and anim word. Napping and lying at home give a little energy back (entry nap-mood).",
    "rows": []
   },
   {
    "id": "sit-lie-pose-sheets",
-   "title": "The sit, lie and nap avatar poses: three new Glitch sheets posed from the avatar rig (sitting with a blink, an armchair doze, lying on the back on a bed or sofa, a curled nap), with breathing while seated",
+   "title": "The sit, lie and nap avatar poses: three new Glitch sheets posed from the avatar rig (sitting with a blink, sitting on the ground with the legs out in front, an armchair doze, lying on the back on a bed or sofa, a curled nap), with breathing while seated",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -13323,23 +13380,35 @@
     {
      "file": "tools/avatar-compositor/build.mjs",
      "symbol": "POSE_SCORE_KIND"
+    },
+    {
+     "file": "public/js/avatar-poses.js",
+     "symbol": "GROUND"
     }
    ],
-   "why": "Glitch's avatar had no seated or lying frames. The poses bend the rig's own parts (the showcase page's maths), and long gowns keep a lap fold; the default look ships baked sheets, custom looks bake them in the browser.",
+   "why": "Glitch's avatar had no seated or lying frames. The poses bend the rig's own parts (the showcase page's maths), and long gowns keep a lap fold; the default look ships baked sheets, custom looks bake them in the browser. The ground sit (2026-12-10) solves each knee so the heels rest on the floor beside the seat.",
    "rows": []
   },
   {
    "id": "nap-mood",
-   "title": "Napping on a bed gives +1 mood every 10 s, at most 30 a game day; no energy",
+   "title": "Napping on a bed gives +1 mood every 10 s, at most 30 a game day; napping in your own home gives +1% of max energy every 2 minutes and lying down half that, at most 20% a game day, with the periodic energy loss paused while you lie or nap",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
     {
      "file": "public/js/sit-lie.js",
      "symbol": "napStep"
+    },
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "restEnergyStep"
+    },
+    {
+     "file": "public/js/energy-decay.js",
+     "symbol": "energyLossSkip"
     }
    ],
-   "why": "Glitch had no nap. Austin picked a little mood back for napping (brief 2026-12-09); the rate and cap are a proposal for his ruling.",
+   "why": "Glitch had no nap. Austin picked a little mood back for napping (brief 2026-12-09); the rate and cap are a proposal for his ruling. Austin approved energy from napping (2026-12-10): +1% of max energy every 2 minutes napping on a bed, half lying on a sofa or bed, none sitting; at most 20% of max energy a Groddle day across naps and lying (kept beside the mood in the nap save); only in your own homes, only while the tab is visible; the 90 s energy loss skips while lying or napping ('resting').",
    "rows": []
   },
   {
@@ -13592,6 +13661,81 @@
    "ruling": "Austin 2026-12-10 (R80, calls page): yes, for releases marked as changing data only. Save, then reload at the next street change with a line saying why; ordinary releases stay a soft Update ready",
    "rows": [
     "R80"
+   ]
+  },
+  {
+   "id": "home-light-switches",
+   "title": "A dimmer and an off switch on each home light (Full, Bright, Soft, Low, Off), and a switch for every light in the room at once",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "LIGHT_STEPS"
+    },
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "setRoomLights"
+    },
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "lightPickerRows"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "dimmedLight"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "openLightPicker"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "furnitureView (pieceLightLevel)"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced (copyLightSettings)"
+    }
+   ],
+   "why": "Report #1152 (ideas I412, I419), Austin 2026-12-10 asked to build it while refining inside lighting. Glitch's placed lamps were always lit (a placed lamp showed scene \"1\", its lit frame) and Glitch had no night indoors, so there was nothing to dim. Ours: the owner's piece menu (right-click or long press in their own room, Decorate's piece card, a Storage Display Box's own menu) offers Light, a picker of five steps saved on the piece's row (`light`, absent = Full so every older home is unchanged; the site keeps the row whole for visitors), plus Turn all lights in this room off / on. At night the level scales the light's pool and halo before the soft ceiling; Off takes it off the light map and draws the lamp's unlit frame (pieces with no unlit frame are drawn a little dimmer), by day too.",
+   "noCompare": "Glitch had no light switch, so there is no original to show beside it; Off draws Tiny Speck's own unlit lamp frame.",
+   "rows": [
+    "I412",
+    "I419"
+   ]
+  },
+  {
+   "id": "under-shelf-lights",
+   "title": "Under-shelf lights: a free strip light under a Shelf or a Storage Display Box (any style), a soft warm strip lighting the space below at night and a thin fixture by day",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "UNDER_LIGHT_CLASSES"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "LIGHT_KINDS.strip"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "stripLight"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "drawUnderShelfFixture"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "toggleUnderLightFor"
+    }
+   ],
+   "why": "Report #1152 (idea I413), Austin 2026-12-10 asked to build it. Glitch had no such light. Ours: the owner adds or removes it from the piece's menu (free, `underLight: true` on its row, dimmed by the same `light`); at night a light of kind strip (radius 135, strength 0.7, a little under a glow, warm white 0xffe6bc, a small halo) is drawn as an ellipse as wide as the piece under its lowest board; by day a thin dark bar with a warm line sits under the piece. Works wherever a Shelf or a box can go.",
+   "noCompare": "Glitch had no under-shelf light; the strip and its fixture are drawn shapes, not a picture with an original.",
+   "rows": [
+    "I413"
    ]
   }
  ]

@@ -14,10 +14,10 @@
  *  - catalog.json: what the character builder offers, colours from GSJS
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=95eed243';
+import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=aee748e3';
 import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=4bcbfc6e';
 import { expandCatalog } from './avatar-looks.js?v=211a3e0f';
-import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=29edcee1';
+import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=0d1f7bf8';
 
 export const AVATAR_DATA_DIR = 'assets/avatar/';
 /** Widest sheet row at 3x (px); taller sheets wrap into rows. */

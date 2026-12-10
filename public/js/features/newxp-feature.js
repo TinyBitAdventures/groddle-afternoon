@@ -147,7 +147,7 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=5e779231';
+} from '../newxp.js?v=0baff84b';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -156,8 +156,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=8e0b0c72';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=db4f5b36';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=28ea3a78';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=60a03645';
+import { assignQuest, completeQuest } from '../quests.js?v=f79d8d61';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=3b9f9d39';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -168,16 +168,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=6acf5f58';
-import { getQuestCatalog } from '../content-catalogs.js?v=27c8c590';
-import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
+} from '../newxp-replay.js?v=bc9bc022';
+import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
+import { locationEventsApi } from './location-events-feature.js?v=218b3231';
 import * as kit from '../quest-rooms/kit.js?v=cb81dd14';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=a795644d';
 import { upgradeSource } from '../sprite-hires.js?v=8c6f92ef';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=9d0349b0';
-import { HOME_MACHINE } from '../home-ticket.js?v=aba4e3f1';
-import { createAnimalState } from '../animals.js?v=15a8bbe1';
+import { HOME_MACHINE } from '../home-ticket.js?v=c4fc76f9';
+import { createAnimalState } from '../animals.js?v=ac38730e';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -197,7 +197,7 @@ import {
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=0bbc6974';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const NEWXP_FEATURE_ID = 'newxp';

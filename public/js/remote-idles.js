@@ -24,7 +24,7 @@
  * come from engine.glitchIdleSheet / engine.dropGlitchIdleSheet.
  */
 
-import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=95eed243';
+import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=aee748e3';
 
 /** Other looks that get idle sheets at once (each holds idle4, about 19 MB at 3x). */
 export const REMOTE_IDLE_LOOKS = 3;

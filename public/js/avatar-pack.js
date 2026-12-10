@@ -28,7 +28,7 @@
  * holds a frame.
  */
 
-import { AFK_SEQUENCE, ANIMS, CORE_SHEETS, FALL_LOOP, frameRef } from './avatar-anims.js?v=95eed243';
+import { AFK_SEQUENCE, ANIMS, CORE_SHEETS, FALL_LOOP, frameRef } from './avatar-anims.js?v=aee748e3';
 
 /** The sheets a painted look leaves for later, in the order the player's own look paints them. */
 export const LATE_SHEETS = Object.freeze(CORE_SHEETS.filter((name) => name !== 'base'));

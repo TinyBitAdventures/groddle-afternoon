@@ -22,13 +22,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
-import { avatarGround } from '../public/js/avatar-step.js?v=c5731e93';
+import { avatarGround } from '../public/js/avatar-step.js?v=8e037b52';
 import { isStandable, platformYAt } from '../public/js/street-model.js?v=b305b14d';
 import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=e012138a';
 import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=381385e5';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=8424d593';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=616b6539';
 import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=75c84319';
 import { buildKidsRoomScene, KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W } from '../public/js/kids-room-scene.js?v=5cda240f';
 import * as kit from '../public/js/quest-rooms/kit.js?v=cb81dd14';

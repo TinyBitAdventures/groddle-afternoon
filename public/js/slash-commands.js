@@ -48,6 +48,12 @@
  */
 
 import { hallFeatures } from './group-hall-lot.js?v=f40bc957';
+/*
+ * /sit, /lie, /nap and /stand are the remake's own (Austin 2026-12-10: "we should add commands like
+ * /sit"; Glitch had no sit or lie pose at all). Dead or busy they say so here; the rest (the nearest
+ * seat in reach, the ground for /sit, the reasons it can't) is features/seats-feature.js's, by
+ * js/sit-lie.js seatCommand.
+ */
 
 /** main.js doChatCommand, inc_houses.js and location.js lines, verbatim (ownWayOut is ours, #827). */
 export const SLASH_TEXT = Object.freeze({
@@ -152,7 +158,18 @@ export const REMAKE_COMMANDS = Object.freeze({
    * hall ferry and never wrote it (inc_transit.js:561).
    */
   '/hall': "To your group's hall, if it has one.",
+  /**
+   * Austin 2026-12-10 ("we should add commands like /sit and etc"; inventions sit-lie-nap-on-furniture):
+   * the furniture verbs as commands (features/seats-feature.js seatCommand, js/sit-lie.js seatCommand).
+   */
+  '/sit': 'Sit on the nearest seat in reach, else on the ground where you stand.',
+  '/lie': 'Lie down on the nearest sofa or bed in reach.',
+  '/nap': 'Nap on the nearest bed in reach.',
+  '/stand': 'Get up.',
 });
+
+/** The seat commands (REMAKE_COMMANDS above) and the verb each asks seatCommand for. */
+export const SEAT_COMMANDS = Object.freeze({ '/sit': 'sit', '/lie': 'lie', '/nap': 'nap', '/stand': 'stand' });
 
 /** The commands a regular player could use (main.js:1850-1916), in source order. */
 export const PLAYER_COMMANDS = Object.freeze(['/makegod', '/who', '/xyzzy', '/home', '/house', '/tower', '/leave', '/butler', '/beans']);
@@ -184,6 +201,10 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/who', 'See who is here with you']),
   Object.freeze(['/butler', 'Talk to your Butler, if you have one']),
   Object.freeze(['/hall', "Go to your group's hall, if it has one"]),
+  Object.freeze(['/sit', 'Sit on a seat near you, or on the ground']),
+  Object.freeze(['/lie', 'Lie down on a sofa or bed near you']),
+  Object.freeze(['/nap', 'Take a nap on a bed near you']),
+  Object.freeze(['/stand', 'Get up again']),
 ]);
 
 /** The commands players are shown: COMMAND_HELP without /hall while the hall work is held back (HALL_FEATURES). */
@@ -328,6 +349,7 @@ function travelBlock(ctx) {
  *   { command, treehouse: true }     to your treehouse's door (the treehouse shortcut)
  *   { command, hall: true }          lane hallsocial1203: to your group's hall (features/group-hall-social-feature.js hallGo)
  *   { command, stuck: 'arrival' | 'home-door' | 'tower-door' | 'quest-room' }  /stuck's move
+ *   { command, seat: 'sit' | 'lie' | 'nap' | 'stand' }  /sit, /lie, /nap, /stand (features/seats-feature.js seatCommand)
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
  *   { command, silent: true }        the source returns without a word
  */
@@ -397,6 +419,14 @@ export function slashPlan(text, ctx = {}) {
       return { command, travel: ['return'] };
     case '/butler':
       return ctx.butlerOwned ? { command, butler: true } : { command, silent: true };
+    case '/sit':
+    case '/lie':
+    case '/nap':
+    case '/stand': {
+      if (ctx.dead) return { command, say: SLASH_TEXT.dead };
+      if (ctx.busy && command !== '/stand') return { command, say: SLASH_TEXT.busy };
+      return { command, seat: SEAT_COMMANDS[command] };
+    }
     case '/stuck': {
       if (ctx.dead) return { command, say: STUCK_TEXT.dead };
       if (ctx.busy) return { command, say: SLASH_TEXT.busy };

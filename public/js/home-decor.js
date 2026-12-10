@@ -69,6 +69,7 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=8c939d32';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
+import { copyLightSettings } from './home-lights.js?v=6770d4ab';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -588,6 +589,8 @@ function normalizePlaced(row) {
   // G1375: a Glitchmas Tree keepsake's lights (js/glitchmas-keepsake.js), kept with the house.
   if (classTsid === KEEPSAKE_CLASS && row?.lit === true) out.lit = true;
   if (classTsid === KEEPSAKE_CLASS && row?.strung === true) out.strung = true;
+  // #1152 (ours, js/home-lights.js): a light's dimmer level and a shelf's under-shelf light, kept with the house.
+  copyLightSettings(row, out);
   // G683: a 2011 trophy case's trophies on show (js/old-house-storage.js).
   if (isTrophyCaseClass(classTsid) && Array.isArray(row?.trophies)) {
     const trophies = normalizeCaseTrophies(classTsid, row.trophies);

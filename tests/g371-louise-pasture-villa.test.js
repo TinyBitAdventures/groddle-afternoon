@@ -34,7 +34,7 @@ import {
   villaLayerX,
   villaLayerY,
 } from '../public/js/louise-pasture-villa.js?v=1d123f74';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=023949c3';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=a184dd1f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

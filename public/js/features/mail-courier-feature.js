@@ -93,8 +93,8 @@
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=a795644d';
-import { questRoomConverse } from './quest-instances-feature.js?v=983bcb50';
-import { hellFeature } from './hell-feature.js?v=91c6456d';
+import { questRoomConverse } from './quest-instances-feature.js?v=84f1704a';
+import { hellFeature } from './hell-feature.js?v=dda87baa';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=db14c1f3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';

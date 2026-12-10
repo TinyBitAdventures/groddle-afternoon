@@ -28,12 +28,12 @@
  *   wrong-shrine:<giant>), giantLoveScreen (open | ready | closed),
  *   giantLoveLine, giantLoveSound, giantLoveArt, giantLoveLayout.
  */
-import { questStatus } from '../quest-offers.js?v=60a03645';
+import { questStatus } from '../quest-offers.js?v=3b9f9d39';
 import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, giantCutArt, giantLoveResponse, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=abed6d7d';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=bd85b9bf';
-import { vogPages } from '../newxp.js?v=5e779231';
-import { screenInput } from '../screen-fx.js?v=25d6c68a';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=91042442';
+import { vogPages } from '../newxp.js?v=0baff84b';
+import { screenInput } from '../screen-fx.js?v=598565ec';
 
 export const SHRINE_HINT_FEATURE_ID = 'shrine-hint';
 export const SHRINES_TO_PASS = 3;

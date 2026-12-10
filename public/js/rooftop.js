@@ -5,7 +5,7 @@
  * then "The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off
  * the roof like the apartment jump off."
  *
- * The roofs themselves are lines a flat-roofed house (lot-houses.js lotHouseRoofLines) or a flat Tower top
+ * The roofs themselves are lines a lot house's roof (flat, or since I367 pitched: lot-houses.js lotHouseRoofLines) or a flat Tower top
  * (home-tower.js towerRoofLines) stands, each marked `roof: true`. PURE: which roof a player stands on, and
  * when a drop off one counts as a jump off (the apartment balcony's way down, features/balcony-jump-feature.js).
  */

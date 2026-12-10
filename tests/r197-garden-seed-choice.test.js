@@ -17,9 +17,9 @@ import {
   plantSeedChoices,
   seedDropCheck,
 } from '../public/js/garden.js?v=86743fbf';
-import { getVerbsFor, runVerb } from '../public/content.js?v=17018d2b';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4abb1024';
 import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=baf11a06';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=e90aba22';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=cb75edd1';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const COMMUNITY = 'GCR101NQ4BU1SKS';

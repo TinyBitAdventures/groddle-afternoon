@@ -31,7 +31,8 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=34a80097';
+} from '../../public/js/slash-commands.js?v=e0d12407';
+import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=ae705230';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -80,6 +81,8 @@ export const COMMAND_CASES = Object.freeze([
 ]);
 
 const plan = (cmd, ctx) => slashPlan(cmd, { ...BASE, ...ctx });
+/** Standing still on a floor, for the seat commands (js/sit-lie.js groundSitBlock). */
+const STILL = Object.freeze({ onGround: true, climbing: false, water: false, moving: false, acting: false });
 const outcome = (p) => (p ? JSON.stringify(p) : 'null');
 
 /** When `cmd` says no: [{ when, say }] ('' say: it does nothing), from slashPlan itself. */
@@ -145,6 +148,41 @@ export const COMMAND_MORE = Object.freeze({
     p: ['Your [[people:bag_butler|Butler]] answers in chat. Online, /butler and a message after it sends your Butler that message.'],
     facts: [{ say: '/butler and a message after it sends your Butler that message', ok: () => says('js/features/butler-im-feature.js', 'butlerImCommand(rest, engine)') }],
   },
+  '/sit': {
+    p: [
+      'At home that is a chair, a stool, a bench, a sofa or an armchair. With none in reach, you sit down on the ground right where you are: on a street, at home or in a hall. Jump or walk to get up.',
+      `Not on a ladder, in the air, in water or while you are moving: "${SIT_LIE_TEXT.ladder}", "${SIT_LIE_TEXT.inAir}", "${SIT_LIE_TEXT.water}", "${SIT_LIE_TEXT.moving}"`,
+    ],
+    facts: [
+      { say: 'you sit down on the ground right where you are', ok: () => seatCommand('sit', { body: STILL, seats: [] })?.ground === true && says('js/sit-lie.js', `GROUND_POSE = '${GROUND_POSE}'`) },
+      { say: 'Jump or walk to get up', ok: () => SIT_LIE_TEXT.standTip === 'Jump or walk off to get up.' },
+      { say: 'Not on a ladder, in the air, in water or while you are moving', ok: () => [['climbing', 'ladder'], ['water', 'water'], ['moving', 'moving']].every(([k, t]) => seatCommand('sit', { body: { ...STILL, [k]: true }, seats: [] })?.say === SIT_LIE_TEXT[t]) && seatCommand('sit', { body: { ...STILL, onGround: false }, seats: [] })?.say === SIT_LIE_TEXT.inAir },
+    ],
+  },
+  '/lie': {
+    p: [`On a sofa, a loveseat or a bed in your home or a home you are visiting. With none in reach: "${SIT_LIE_TEXT.nothingToLie}" If someone is already on it: "${SIT_LIE_TEXT.taken}"`],
+    facts: [
+      { say: SIT_LIE_TEXT.nothingToLie, ok: () => seatCommand('lie', { body: STILL, seats: [] })?.say === SIT_LIE_TEXT.nothingToLie },
+      { say: SIT_LIE_TEXT.taken, ok: () => seatCommand('lie', { body: STILL, seats: [{ key: 'h:1', classTsid: 'furniture_bed', dist: 0, inReach: true, taken: { lie: true } }] })?.say === SIT_LIE_TEXT.taken },
+    ],
+  },
+  '/nap': {
+    p: [
+      `Only on a bed. With none in reach: "${SIT_LIE_TEXT.nothingToNap}" A nap gives you a little mood back.`,
+      'In your own home it gives a little energy back too, a bit every 2 minutes, up to a fifth of your energy a day. Lying down gives half as much. Your energy stops running down while you lie or nap.',
+    ],
+    facts: [
+      { say: 'a bit every 2 minutes, up to a fifth of your energy a day', ok: () => REST_ENERGY.napEveryMs === 2 * 60 * 1000 && REST_ENERGY.dayCap === 0.2 },
+      { say: 'Lying down gives half as much', ok: () => REST_ENERGY.lieEveryMs === 2 * REST_ENERGY.napEveryMs },
+      { say: 'Your energy stops running down while you lie or nap', ok: () => says('js/energy-decay.js', "if (resting) return 'resting';") },
+      { say: SIT_LIE_TEXT.nothingToNap, ok: () => seatCommand('nap', { body: STILL, seats: [{ key: 'h:1', classTsid: 'furniture_sofa', dist: 0, inReach: true }] })?.say === SIT_LIE_TEXT.nothingToNap },
+      { say: 'A nap gives you a little mood back', ok: () => says('js/features/seats-feature.js', "gainMetabolic(engine.pc, 'mood', step.mood)") },
+    ],
+  },
+  '/stand': {
+    p: ['Jumping or walking gets you up too.'],
+    facts: [{ say: 'Jumping or walking gets you up too', ok: () => says('game.js', "standFromSeat('jump');", "standFromSeat('walk');") && seatCommand('stand', { seated: { id: 'ground', pose: GROUND_POSE } })?.stand === true }],
+  },
   '/hall': {
     p: ['If you are in more than one group with a hall, it asks which. Halls with an open house are on that list too. [[how:build-a-group-hall|How to build a Group Hall]].'],
     facts: [
@@ -177,7 +215,7 @@ export function commandsGuide() {
     short: 'Chat commands',
     answer: 'Type a command at the start of a chat message, such as /home to go home or /stuck to get unstuck. Here is each one, and when it says no.',
     icon: 'item:bag_butler',
-    words: 'chat commands command slash commands slash help stuck unstuck',
+    words: 'chat commands command slash commands slash help stuck unstuck sit lie nap stand',
     queries: ['chat commands', 'slash commands', 'commands', 'unstuck'],
     parts: [
       { h: 'How to use them', p: [

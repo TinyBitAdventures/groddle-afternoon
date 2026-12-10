@@ -13,9 +13,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadDecoManifest } from '../public/js/street-render.js?v=68122833';
+import { loadDecoManifest } from '../public/js/street-render.js?v=13df76a3';
 import { NEW_DECOS } from '../public/js/deco-hires.js?v=75e2340b';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=22958f52';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=13c397e6';
 import { createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { STREET_GRAPH_URL } from '../public/js/street-graph.js?v=8e0b0c72';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

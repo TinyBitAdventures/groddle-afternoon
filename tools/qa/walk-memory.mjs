@@ -12,8 +12,9 @@
  *   node tools/qa/walk-memory.mjs [--engine=chromium|firefox] [--dwell=5] [--query=imgpipe=0]
  *     [--budget-held=<MB>] [--budget-process=<MB>] [--out=file.json]
  *
- * --budget-held fails (exit 1) when the decoded pictures plus GPU textures after the walk are more
- * than <MB> above the first street's; --budget-process the same for the browser's page memory.
+ * --budget-held fails (exit 1) when the decoded pictures plus GPU textures, averaged from the third
+ * street on (heldWalkMB), are more than <MB> above the first street's; --budget-process fails when the
+ * browser's page memory after the walk is more than <MB> above the first street's.
  * Takes the one-browser lock (about 45 s with Chrome).
  */
 import { execFileSync } from 'node:child_process';
@@ -48,17 +49,27 @@ function pageMemoryMB(engine) {
   }
 }
 
-/** PURE: the walk's summary from its rows: first, last and peak of each figure, and the growth. */
+/**
+ * PURE: the walk's summary from its rows: first, last and peak of each figure, and the growth. heldWalkMB
+ * is the mean of what the game holds from the third street on (where the keep, the street in front and
+ * the one before, applies) and heldWalkGrowthMB its rise over the first street's. One street's figure
+ * swings by about 250 MB from run to run of the same build (pictures and bakes freed a frame or a
+ * collection earlier or later); the mean of five swings about a third as much.
+ */
 export function walkSummary(rows) {
   const first = rows[0] || {};
   const last = rows.at(-1) || {};
   const held = (r) => +((r.decodedMB || 0) + (r.gpuTextureMB || 0)).toFixed(1);
   const peak = (k) => Math.max(0, ...rows.map((r) => (typeof k === 'function' ? k(r) : r[k]) || 0));
+  const walk = rows.length > 2 ? rows.slice(2) : rows;
+  const walkMean = walk.length ? walk.reduce((a, r) => a + held(r), 0) / walk.length : 0;
   return {
     streets: rows.length,
     heldFirstMB: held(first),
     heldLastMB: held(last),
     heldGrowthMB: +(held(last) - held(first)).toFixed(1),
+    heldWalkMB: +walkMean.toFixed(1),
+    heldWalkGrowthMB: +(walkMean - held(first)).toFixed(1),
     heldPeakMB: +peak(held).toFixed(1),
     gpuPeakMB: +peak('gpuTextureMB').toFixed(1),
     processFirstMB: first.processMB ?? null,
@@ -111,7 +122,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     const over = [];
     const budgetHeld = Number(arg('budget-held', NaN));
     const budgetProcess = Number(arg('budget-process', NaN));
-    if (Number.isFinite(budgetHeld) && res.summary.heldGrowthMB > budgetHeld) over.push(`held +${res.summary.heldGrowthMB} MB > ${budgetHeld}`);
+    if (Number.isFinite(budgetHeld) && res.summary.heldWalkGrowthMB > budgetHeld) over.push(`held over the walk +${res.summary.heldWalkGrowthMB} MB > ${budgetHeld}`);
     if (Number.isFinite(budgetProcess) && res.summary.processGrowthMB > budgetProcess) over.push(`page +${res.summary.processGrowthMB} MB > ${budgetProcess}`);
     if (Number.isFinite(budgetHeld) || Number.isFinite(budgetProcess)) res.summary.budget = over.length ? `over: ${over.join('; ')}` : 'within';
     console.log(JSON.stringify({ summary: true, engine: res.engine, ...res.summary }));
