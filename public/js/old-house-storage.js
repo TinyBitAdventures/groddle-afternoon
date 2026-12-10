@@ -47,8 +47,9 @@
  *   with the Homesteader badge on a character's first claim (HOUSE_FURNISHINGS, the place's house type
  *   from the wiki's table). Placed through Decorate in the house, as every piece is.
  * - The old Storage Display Box has no art left; it wears the Storage Display Box's own frame.
- * - Giving up a lot or an apartment leaves nothing behind (everything is in the house), so nothing
- *   packs a Moving Box yet: packMovingBox and unpackMovingBox are here for when a move does.
+ * - Giving up a Quarter lot leaves nothing behind (everything is in the house). Giving up an apartment
+ *   packs what its cabinets, display boxes and floor held into a Moving Box with packMovingBox
+ *   (features/moving-box-feature.js, asked by homes-feature apartmentGiveBack); Unpack in the house sets it out.
  */
 
 import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=fa3e6097';

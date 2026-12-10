@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=24211293';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=15fc1017';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=542c0e6f';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a9340427';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=ac8a4631';
 import { CULTIVATION_CLASSES, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=021ff424';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=58e390b3';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=ced1c477';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=db4f5b36';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -45,17 +45,17 @@ import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=aff8ab1c';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=385b1f46';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=2a0a39bc';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=359f0a2f';
-import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=c0133e7d';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=74109832';
+import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=76794552';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c88ad5cb';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=053d0ea1';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=99ff7bac';
 import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=99fa591e';
-import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
+import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=511615cf';
 import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=4ebfbe04';
-import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=c9d49285';
+import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=42e7997e';
 import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=95b29ae6';
 import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=9a658c3c';
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=2046340b';
@@ -65,7 +65,7 @@ import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../..
 import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=15d7d5f8';
 import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=39e37cbc';
 import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=0731ad34';
-import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=7a8ab182';
+import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=fd5b74e8';
 import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=ab8a9236';
 import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=70a21d7a';
 import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=d04b8238';
@@ -164,6 +164,16 @@ const payNothing = () => Object.entries(VENDOR_PROFILES).filter(([, v]) => !v.bu
 const tiers = (fn, prefix) => [1, 2, 3, 4].map((t) => pct(fn(new Set([`${prefix}${t}`]))));
 const BUY_BONUS = tiers(vendorBuyBonus, 'vendors_higher_buy_price_');
 const SELL_DISCOUNT = tiers(vendorSellDiscount, 'vendors_lower_sell_price_');
+
+/*
+ * The Tower's level: the Cultivate menu asks for TOWER_MIN_LEVEL (home-cultivation.js cultivationChoices), and the
+ * quest build_a_tower's over_level prerequisite passes at that same level (quest-offers.js: it fails only below it).
+ */
+const towerQuestLevel = () => {
+  const q = JSON.parse(readFileSync(join(PUB, 'assets/content/quests.json'), 'utf8'));
+  const list = Array.isArray(q.quests || q) ? (q.quests || q) : Object.values(q.quests || q);
+  return Number(list.find((x) => x.classTsid === BUILD_A_TOWER.id)?.prerequisites?.find((p) => p.condition === 'over_level' && !p.not)?.value);
+};
 
 export const GUIDES = [
   /*
@@ -552,7 +562,7 @@ export const GUIDES = [
         'Behind the door is a room of your own to decorate, with a balcony and a garden bed. Your furniture storage is the same as your house\'s.',
       ] },
       { h: 'A Tower', steps: [
-        `Reach level ${TOWER_MIN_LEVEL}. The rock also offers the quest [[quests:build_a_tower]].`,
+        `Reach level ${TOWER_MIN_LEVEL}. From then the Cultivate menu has the Tower, and the rock offers the quest [[quests:build_a_tower]]. You do not need the quest to build one.`,
         `On your home street (not the back yard), open Cultivate mode with Shift+C and choose the Tower. Its plan costs ${n0(TOWER_IMG_COST)} iMG.`,
         towerLine,
         `A Tower starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}. Each new floor is a project of its own, run from its [[item:${TOWER_EXPANDER}|Workbench]]: see [[how:street-projects]].`,
@@ -596,7 +606,8 @@ export const GUIDES = [
       { say: `${n0(aptPrice)} currants`, ok: () => aptPrice === 1500 },
       { say: 'with a balcony and a garden bed', ok: () => says('js/home-cultivation.js', 'export const BALCONY_BED = Object.freeze({') },
       { say: `level ${TOWER_MIN_LEVEL}`, ok: () => TOWER_MIN_LEVEL === 18 },
-      { say: 'The rock also offers the quest', ok: () => BUILD_A_TOWER.giver === 'magic_rock' },
+      { say: 'and the rock offers the quest', ok: () => BUILD_A_TOWER.giver === 'magic_rock' && towerQuestLevel() === TOWER_MIN_LEVEL && says('js/quest-offers.js', 'if (not ? level > Number(p.value) : level < Number(p.value)) return { ok: false, missing: p };') },
+      { say: 'You do not need the quest to build one.', ok: () => !readFileSync(join(PUB, 'js/home-cultivation.js'), 'utf8').includes(BUILD_A_TOWER.id) && says('js/home-cultivation.js', 'if (level < def.minLevel) reason = `Requires level ${def.minLevel}.`;') },
       { say: '(not the back yard)', ok: () => says('js/home-cultivation.js', 'no Tower choice once one is cultivated or built, and none off the street') },
       { say: `${n0(TOWER_IMG_COST)} iMG`, ok: () => TOWER_IMG_COST === 20_000 },
       { say: towerLine, ok: () => TOWER_JOBS.job_cult_tower.requirements.length === 7 },

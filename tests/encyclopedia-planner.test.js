@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=39e37cbc';
-import { plan, planHtml, queryFor, readQuery } from '../public/encyclopedia/planner-core.js?v=49db6c05';
+import { plan, planHtml, queryFor, readQuery } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

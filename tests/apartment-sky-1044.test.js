@@ -52,7 +52,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { HOME_PLACES, homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } = await import('../public/js/sky-clock.js?v=98daf61b');
 const { APARTMENT, APARTMENT_TSID } = await import('../public/js/apartment.js?v=e3ecb913');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8b7d21a6');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c8c1313d');
 const { buildNeighbourBackground } = await import('../public/js/features/neighbour-scene.js?v=8120e738');
 const { NEIGHBOURS } = await import('../public/js/neighbours.js?v=13f35acd');
 
