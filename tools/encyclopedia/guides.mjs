@@ -61,6 +61,8 @@ import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../publi
 import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=2046340b';
 import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=edeac86a';
 import { MP_ROOK } from '../../public/js/rook-mp.js?v=57f58ecc';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=3b9f9d39';
+import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=15d7d5f8';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -855,6 +857,77 @@ export const GUIDES = [
       { say: "join someone else's orb, or strike a shrine someone else primed", ok: () => ROOK_TEXT.stunnedHintNoMartial.includes("Join someone's orb, or strike a shrine someone else primed") },
       { say: 'each player can give one go of a revive, so it takes three players', ok: () => ROOK_TEXT.reviveDone('tree').includes('Now others need to help!') && ROOK_SOURCE.reviveHealers === 3 },
       { say: 'Groddle sends it once a day', ok: () => ROOK_SOLO.dailyMs === 24 * 3600 * 1000 && ROOK_SOURCE.scheduleMinMin === 60 },
+    ],
+  },
+  /*
+   * 14. The quest log (Encyclopedia review 2026-12-10, gap 3). Glitch: QuestsDialog.as and QuestElementUI.as (the log,
+   * "Try it"), quests_offer_queue (one offer every five minutes), quest.js get_status ("Not right now"). The remake:
+   * js/quest-offers.js, js/ui/quest-sheet.js (tabs, search and sort, ours), features/quest-offers-feature.js,
+   * features/quest-pins-feature.js, features/quest-instances-feature.js (quest rooms).
+   */
+  {
+    slug: 'quest-log',
+    question: 'How does the quest log work?',
+    short: 'The quest log',
+    answer: 'Press Q for the quest log: Active holds the quests you are on, Offered the ones waiting for you to start, and Done the ones you finished.',
+    icon: 'people:magic_rock',
+    words: 'quest log quests quest journal offered quests active quests not right now try it pin quest stuck quest quest will not start replay quest new quest added',
+    queries: ['quest log', 'quests', 'stuck quest', 'replay a quest'],
+    parts: [
+      { h: 'Opening it', steps: [
+        'Press Q, or click the Quests button.',
+        `It has ${words[QUEST_TABS.length]} tabs: ${QUEST_TABS.map((t) => t[0].toUpperCase() + t.slice(1)).join(', ')}.`,
+        `Once you have ${QUEST_SEARCH_MIN} quests, a search box and sorting turn up: ${QUEST_SORTS.map((x) => x.label).join(', ')}.`,
+        'Click a quest\'s menu to Pin to screen. You can pin two, and pinned quests show their steps over the game.',
+      ] },
+      { h: 'How quests come to you', list: [
+        'The [[people:magic_rock]] brings new quests one at a time, and "New Quest Added!" tells you one is waiting in the log.',
+        `At most one new quest arrives every ${OFFER_INTERVAL_MS / 60000} minutes; an urgent one can skip the wait.`,
+        'Quests are offered when you reach a level, learn a skill, finish another quest, earn an achievement, or come to a street or person. Some people offer their own quests when you talk to them.',
+        'A quest you put off with "Not right now" waits in Offered, and is not offered again: start it there with Try it.',
+        'Saying no to a person\'s quest records nothing, so they ask again next time.',
+      ] },
+      { h: 'When a quest will not start or finish', list: [
+        'It may need a skill, a level, another quest or an achievement first; the quest\'s page here lists what it needs.',
+        'A quest whose street no open road reaches is held back until the road opens. See [[how:street-projects]].',
+        'Some places, such as races, games and party spaces, do not let you start quests: "Starting new quests is not allowed right now!"',
+        `A quest that takes you to a room of its own says "${QUEST_MOVES_NOTE}" Leaving the room early, running out of time or reloading inside fails the run; its card then says Try again.`,
+        'There is no way to give up a quest you are on: finish it, or leave it in Active.',
+      ] },
+      { h: 'Doing a quest again', list: [
+        'A finished quest is offered again only if it can be repeated, and then by a person, not the rock.',
+        'The puzzle rooms come back from the Play Cube an hour after you finish one, such as [[quests:puzzle_level_color_blockage]].',
+        'A [[people:street_spirit]] can reminisce: it is the only way back into the three memory quests, such as [[quests:blue_and_white_part2]].',
+        'The search box and sorting are Groddle\'s own; Glitch\'s quest log had neither.',
+      ] },
+    ],
+    covers: () => ['people:magic_rock', 'quests:puzzle_level_color_blockage', 'quests:puzzle_level_light_perspective', 'quests:btc_room_3'],
+    facts: [
+      { say: 'Press Q for the quest log', ok: () => says('js/client-hotkeys.js', "['Quest Log', [['Q']]],") },
+      { say: 'Active holds the quests you are on, Offered the ones waiting for you to start, and Done', ok: () => says('js/ui/quest-sheet.js', "const TAB_LABELS = { active: 'Active', offered: 'Offered', done: 'Done' };") },
+      { say: 'Press Q, or click the Quests button', ok: () => says('play/index.html', 'aria-label="Quests (Q)"') },
+      { say: `${words[QUEST_TABS.length]} tabs: ${QUEST_TABS.map((t) => t[0].toUpperCase() + t.slice(1)).join(', ')}`, ok: () => QUEST_TABS.join() === 'active,offered,done' },
+      { say: `Once you have ${QUEST_SEARCH_MIN} quests`, ok: () => QUEST_SEARCH_MIN === 8 },
+      { say: QUEST_SORTS.map((x) => x.label).join(', '), ok: () => QUEST_SORTS.length === 4 },
+      { say: 'Pin to screen. You can pin two', ok: () => says('js/ui/quest-sheet.js', "label: pinned ? 'Unpin' : 'Pin to screen',") && says('js/features/quest-pins-feature.js', 'export const MAX_QUEST_PINS = 2;') },
+      { say: 'brings new quests one at a time', ok: () => says('js/quest-offers.js', 'The Magic Rock familiar delivers offers one at a time.') },
+      { say: '"New Quest Added!"', ok: () => says('js/features/quest-offers-feature.js', "notice.textContent = 'New Quest Added!';") },
+      { say: `every ${OFFER_INTERVAL_MS / 60000} minutes; an urgent one can skip the wait`, ok: () => OFFER_INTERVAL_MS === 5 * 60 * 1000 && says('js/quest-offers.js', 'is_emergency quests skip the wait.') },
+      { say: 'when you reach a level, learn a skill, finish another quest, earn an achievement', ok: () => LEVEL_OFFER_FRACTION > 0 && says('js/quest-offers.js', 'skill learning (skills_get_quest_map), XP thresholds,', 'quest completion code (chains), achievements, and named hooks.') },
+      { say: 'Some people offer their own quests when you talk to them', ok: () => says('js/quest-offers.js', 'NPC givers (setAvailableQuests)') },
+      { say: '"Not right now" waits in Offered, and is not offered again', ok: () => says('js/quest-offers.js', 'is accepted, which starts it, from the log. It is never auto-offered') },
+      { say: 'start it there with Try it', ok: () => says('js/features/quest-offers-feature.js', "go.textContent = failed ? 'Try again' : 'Try it';") },
+      { say: 'records nothing, so they ask again next time', ok: () => says('js/quest-offers.js', 'Declining an NPC offer records nothing: the NPC asks again next') },
+      { say: "It may need a skill, a level, another quest or an achievement first", ok: () => says('js/quest-offers.js', 'check `prerequisites` (has_skill,') },
+      { say: 'A quest whose street no open road reaches is held back', ok: () => says('js/quest-offers.js', 'a quest that needs a street no open road reaches yet') },
+      { say: '"Starting new quests is not allowed right now!"', ok: () => says('js/features/quest-offers-feature.js', "export const NO_STARTING_QUESTS_TIP = 'Starting new quests is not allowed right now!';") },
+      { say: `"${QUEST_MOVES_NOTE}"`, ok: () => QUEST_MOVES_NOTE === 'Accepting takes you somewhere new.' },
+      { say: 'Leaving the room early, running out of time or reloading inside fails the run', ok: () => says('js/features/quest-instances-feature.js', 'Leaving early, running out of time or reloading inside fails the run:') },
+      { say: 'There is no way to give up a quest', ok: () => !/abandon|give up/i.test(readFileSync(join(PUB, 'js/ui/quest-sheet.js'), 'utf8')) },
+      { say: 'offered again only if it can be repeated, and then by a person', ok: () => says('js/quest-offers.js', 'A done quest is offered again only when it is repeatable, and then only by an NPC.') },
+      { say: 'from the Play Cube an hour after', ok: () => says('js/quest-rooms/catalog.js', "hour_after:puzzle_level_color_blockage") },
+      { say: 'the only way back into the three memory quests', ok: () => says('js/spirit-reminisce.js', 'the only way back into the three') },
+      { say: "Glitch's quest log had neither", ok: () => says('js/ui/quest-sheet.js', "Glitch's quest log had neither") },
     ],
   },
   /*

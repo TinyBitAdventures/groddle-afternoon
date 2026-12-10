@@ -44,7 +44,8 @@ import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
 import { LOST_PATH, LOST_TEXT, lostAnchor, lostSearchRows, lostStreets, lostStreetsPage } from './lost-streets.mjs';
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
-import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
+import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, guideHtml, howLinks } from './guides.mjs';
+import { checkWalkthroughs, walkthroughFor } from './walkthroughs.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
 import { tinySpeckText } from '../achievement-overrides.mjs';
 import { whereToMeet } from './where-to-meet.mjs';
@@ -269,6 +270,9 @@ export async function buildEncyclopedia(data = null) {
   // #668: the "How do I…" guides check their facts against the game first: a guide that drifted is not written.
   const drift = checkGuides(d);
   if (drift.length) throw new Error(`a How do I guide no longer matches the game: ${drift.map((f) => `${f.slug}: "${f.say}" (${f.why})`).join('; ')}`);
+  // Encyclopedia review (2026-12-10): a quest walkthrough (walkthroughs.mjs) that drifted from its room is not written either.
+  const walkDrift = checkWalkthroughs();
+  if (walkDrift.length) throw new Error(`a quest walkthrough no longer matches the game: ${walkDrift.map((f) => `${f.id}: "${f.say}" (${f.why})`).join('; ')}`);
 
   // #668: the "Streets with…" lists, before the street pages, which link the lists they are on.
   const { lists, of: listsOf } = streetLists(d, info);
@@ -626,11 +630,20 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   return `${entryHead(e, P, { subline: kinds.length ? esc(`Quest · ${kinds.join(' · ')}`) : 'Quest' })}
   <main>${u && !playable ? unshippedBand(e, P, info, kit.p) : ''}${band('how-h', howTitle, `<ul class="cat-list">${how.map((h) => `<li>${h}</li>`).join('')}</ul>\n        ${P.tiles(howTiles)}`)}
 ${band('steps-h', 'Steps', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${planLink}${where.length ? `\n        ${sub('Where to go', `<ul class="cat-list">${where.map((w) => `<li>${w}</li>`).join('')}</ul>${P.tiles(whereTiles)}`)}` : ''}`, { alt: true, lead: 'Each step in Tiny Speck’s words, with what it needs.' })}
+${walkBand(e, P, info, kit.p)}
 ${band('rewards-h', 'Rewards', `${P.chips(rewards)}${P.tiles(rewardTiles)}` || '', {})}
 ${band('rel-h', 'Linked to this quest', [sub('Comes next', P.tiles(leads)), sub('Things it involves', P.tiles(involved)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy)))].filter(Boolean).join('\n        '), { alt: true })}
 ${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
 ${u && !playable ? '' : remakeBand(e, solo)}
   </main>`;
+}
+
+/** Encyclopedia review (2026-12-10): a quest's walkthrough (walkthroughs.mjs), our words, in a band after its steps. */
+function walkBand(e, P, info, p) {
+  const w = walkthroughFor(e.id);
+  if (!w) return '';
+  const line = (t) => guideHtml(t, { p, info });
+  return band('walk-h', 'How to do it', `<ol class="how-steps">${w.steps.map((t) => `<li>${line(t)}</li>`).join('')}</ol>`, { lead: 'Step by step, in our words, from the game as it is today.' });
 }
 
 /* -- Animals and people ------------------------------------- */
