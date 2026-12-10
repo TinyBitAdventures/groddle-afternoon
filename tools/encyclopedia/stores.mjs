@@ -45,8 +45,65 @@ export async function addStores(d, { itemIcon, portrait }) {
       },
     });
   }
+  for (const x of await specialStores(d)) {
+    const streets = [...new Set(x.streets.map((t) => d.streetKeyOf?.(t)).filter(Boolean))];
+    streetsOf.set(x.key, streets);
+    d.entries.set(`stores:${x.key}`, {
+      key: `stores:${x.key}`, section: 'stores', id: x.key, name: x.label, status: 'source', register: '', refs: [],
+      group: 'Stores of their own', storeName: x.label,
+      icon: (x.keeper && portrait(x.keeper)) || itemIcon(x.iconItem || 'street_spirit'),
+      desc: x.desc,
+      shop: {
+        key: x.key, buyMultiplier: x.buyMultiplier, offers: x.offers, keeper: x.keeper || null, keeperDesc: '', buyTooltip: x.verb || '',
+        streets, person: x.keeper && d.entries.has(`people:${x.keeper}`) ? `people:${x.keeper}` : null, near: nearestStreets(streets, d.entries),
+        own: x.own, whereText: x.where || '', subline: x.subline,
+      },
+    });
+  }
   d.storeStreets = (key) => streetsOf.get(key)?.length || 0;
   d.storeNear = (key, n = NEAR) => nearestStreets(streetsOf.get(key) || [], d.entries, n);
+}
+
+/*
+ * Encyclopedia review (Austin 2026-12-10, gap 9): the stores that are not a Street Spirit's or a street vendor's,
+ * each from the game's own store data: the Furniture Store (features/homes-feature.js furnitureStoreProfile), the
+ * Fox Ranger (js/foxes.js foxRangerStoreProfile), the Race Ticket Dispenser (js/races.js), the Bureaucratic Hall
+ * (js/bureaucratic-hall.js HALL_STORE) and the Extremely Rare Items Vendor (js/quest-rooms/penalty.js
+ * rareStoreProfile, with js/rare-vendor.js RARE_VENDOR_OFFERS). Prices as the game sells them; `streets` are
+ * street tsids; `own` is our line about how the store works; `where`, a rule when it is not a fixed street.
+ */
+export async function specialStores(d) {
+  const [homes, foxes, races, hall, halls, penalty, rare, ecology] = await Promise.all([
+    mod('features/homes-feature.js'), mod('foxes.js'), mod('races.js'), mod('bureaucratic-hall.js'), mod('features/bureaucratic-halls-feature.js'),
+    mod('quest-rooms/penalty.js'), mod('rare-vendor.js'), import(join(PUB, 'assets/content/street-ecology.json'), { with: { type: 'json' } }).then((m) => m.default),
+  ]);
+  const G = (t) => (String(t).startsWith('L') ? `G${String(t).slice(1)}` : String(t));
+  const label = (cls, fallback) => d.entries.get(`item:${cls}`)?.name || fallback || cls;
+  const offers = (list, price = (o) => o.buyPrice ?? o.cost) => list.map((o) => ({ classTsid: o.classTsid, label: o.label || label(o.classTsid), buyPrice: price(o) }));
+  const furniture = homes.furnitureStoreProfile();
+  const fox = foxes.foxRangerStoreProfile();
+  const rareP = penalty.rareStoreProfile();
+  const preserves = Object.entries(ecology.wildlife || {}).filter(([, w]) => Number(w?.npc_fox_ranger) > 0).map(([t]) => G(t));
+  return [
+    { key: 'furniture', label: furniture.label, iconItem: 'furniture_chair', buyMultiplier: furniture.buyMultiplier ?? 0.5, offers: offers(furniture.offers), desc: furniture.desc,
+      subline: 'Store, in your own house', streets: [],
+      own: 'Nobody keeps this store. In your own house, open Decorate mode (Shift+D) and press Furniture Store at the bottom of the tray. It sells back what you sell it for half its price. The Snap Frame is Groddle’s own addition: Glitch sold it nowhere.',
+      where: 'In your own house, from Decorate mode. Not on any street.' },
+    { key: 'fox_ranger', label: fox.label, keeper: 'npc_fox_ranger', buyMultiplier: fox.buyMultiplier, offers: offers(fox.offers), desc: fox.desc, streets: preserves,
+      subline: 'Store, kept by the Fox Ranger', verb: 'Buy things',
+      own: `A Fox Ranger stands at the way in to each Fox Brushing Preserve. Talk to him first: a Fox Brushing License costs ${foxes.FOX_LICENSE.cost.toLocaleString('en-US')} currants and comes with ${foxes.FOX_LICENSE.brush} brush and ${foxes.FOX_LICENSE.bait} bait. After that he sells brushes and bait, and gives tips. He buys nothing.` },
+    { key: 'race_tickets', label: 'Race Ticket Dispenser', iconItem: races.RACE_DISPENSER_CLASS, buyMultiplier: 0, offers: offers(races.RACE_STORE_ITEMS), desc: 'Dispenses race tickets!',
+      streets: Object.keys(races.RACE_DISPENSER_STREETS), subline: 'Store, a machine on the street', verb: 'Purchase a race ticket',
+      own: `Click the dispenser and choose purchase. Every ticket costs ${races.RACE_TICKET_PRICE} currants, and you can carry ${races.RACE_TICKET_STACK} of each. Using a ticket starts its race; online, another player must be on the street. The machine buys nothing.` },
+    { key: 'bureaucratic_hall', label: 'Bureaucratic Hall', keeper: hall.BUREAUCRAT_CLASS, buyMultiplier: 0, offers: offers(hall.HALL_STORE), desc: 'Papers and permits, for a fee, after a conversation.',
+      streets: Object.values(halls.HALL_DOORS).map((h) => h.street), subline: 'Store, kept by the bureaucrats', verb: hall.HALL_TEXT?.talkTooltip || '',
+      own: 'There is no shop window here: walk through a hall’s door, talk to a bureaucrat and ask for what you need. "We only accept cash." Anyone can get a Card-Carrying Qualification; Your Papers need Bureaucratic Arts I, and a General Building Permit Bureaucratic Arts II. The hall buys nothing.',
+      where: 'Inside the Bureaucratic Halls, through doors on these streets.' },
+    { key: 'rare_items', label: rare.RARE_VENDOR_LABEL, keeper: 'npc_rare_item_vendor', buyMultiplier: rareP.buyMultiplier, offers: [...offers(rareP.offers), ...offers(rare.RARE_VENDOR_OFFERS)], desc: rareP.desc,
+      streets: [rare.RARE_VENDOR_STREET], subline: 'Store, kept by its vendor', verb: rare.RARE_VENDOR_BUY_TOOLTIP,
+      own: 'He stands on Haqiq Cedony only while it is night on Ur’s clock, and buys nothing. Some of his things are limited: when they are gone, they are gone. The Stoot Barfield Pullstring Doll is Groddle’s own addition; Glitch’s staff set him out by hand for short sales.',
+      where: `${rare.RARE_VENDOR_SUBTITLE}, on this street.` },
+  ];
 }
 
 /** How many of a store's streets its page and the item pages name as the nearest. */
@@ -82,13 +139,13 @@ export function storePage(e, P, { info, kit }) {
   const places = [...byPlace.keys()].sort((a, b) => info(a).name.localeCompare(info(b).name, 'en', { sensitivity: 'base' }));
   const where = places.map((pk) => `<div class="st-region"><h3><a href="${P.href(pk)}">${esc(info(pk).name)}</a> <span class="count">${fmt(byPlace.get(pk).length)}</span></h3>${P.chips(byPlace.get(pk).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })).map((st) => P.chip(esc(st.name), { link: P.href(st.key), cls: 'ency-place' })))}</div>`).join('\n        ');
   const person = s.person && info(s.person) ? P.tiles([P.tile(s.person, { sub: 'keeps it' })]) : '';
-  const original = s.keeper
+  const original = s.own ? `<p class="cat-desc">${esc(s.own)}</p>${s.buyTooltip ? `<p class="ency-talk">${esc(s.buyTooltip)}</p>` : ''}` : s.keeper
     ? `<div class="cat-desc"><p>${esc(s.keeperDesc)}</p></div>${s.buyTooltip ? `<p class="ency-talk">${esc(s.buyTooltip)}</p>` : ''}<p class="cat-source">In Tiny Speck’s words, from their game code. The line below is the remake’s.</p>`
     : '<p class="cat-desc">A Street Spirit keeps this store: the stock is Tiny Speck’s, from their store catalog. The line below is the remake’s.</p>';
-  return `${kit.entryHead(e, P, { subline: esc(s.keeper ? 'Store, kept by its vendor' : 'Store, kept by a Street Spirit') })}
+  return `${kit.entryHead(e, P, { subline: esc(s.subline || (s.keeper ? 'Store, kept by its vendor' : 'Store, kept by a Street Spirit')) })}
   <main>
 ${band('about-h', 'About this store', `${original}<p>${esc(e.desc)}</p>${person ? sub('Who keeps it', person) : ''}`)}
 ${band('sells-h', 'What it sells', P.tiles(sells, 'ency-shop'), { alt: true, lead: `Prices in currants, as the remake sells them before Imagination upgrades. ${s.buyMultiplier > 0 ? 'It buys back what you sell it too.' : 'It buys nothing back.'}` })}
-${band('where-h', 'Where to find one', s.streets.length ? `<p class="ency-lead-small">On ${fmt(s.streets.length)} street${s.streets.length === 1 ? '' : 's'} in ${fmt(places.length)} region${places.length === 1 ? '' : 's'}.</p>\n        ${s.near.length ? `<p class="ency-near">Nearest to where new players start: ${nearWords(s.near, P)}.</p>\n        ` : ''}${where}` : '<p class="cat-muted">No street in the remake has one.</p>')}
+${band('where-h', 'Where to find one', (s.whereText ? `<p class="ency-lead-small">${esc(s.whereText)}</p>\n        ` : '') + (s.streets.length ? `<p class="ency-lead-small">On ${fmt(s.streets.length)} street${s.streets.length === 1 ? '' : 's'} in ${fmt(places.length)} region${places.length === 1 ? '' : 's'}.</p>\n        ${s.near.length ? `<p class="ency-near">Nearest to where new players start: ${nearWords(s.near, P)}.</p>\n        ` : ''}${where}` : s.whereText ? '' : '<p class="cat-muted">No street in the remake has one.</p>'))}
   </main>`;
 }
