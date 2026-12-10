@@ -29,7 +29,7 @@ import {
   streetReservedSpots,
   measuredTreeSpots,
   measuredWoodTreeSpots,
-} from '../public/js/street-ecology.js?v=da08def8';
+} from '../public/js/street-ecology.js?v=944a3a81';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=e151ccc2';
 import { adoptedPlan } from '../public/js/features/patches-feature.js?v=fb405a4a';

@@ -45,7 +45,7 @@
 import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=13df76a3';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=b305b14d';
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=9319d081';
-import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=da08def8';
+import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=944a3a81';
 import { createBuilderApi, createMapsApi } from './api.js?v=c91d917f';
 import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=45eb1024';
 import { mountPlayerMode } from './editor-player.js?v=72518bd4';
@@ -57,7 +57,7 @@ import { forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLo
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=9e830da2';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=bf00ef05';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=b4e73dd8';
-import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=da08def8';
+import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=944a3a81';
 import { nextDecoId, findDeco, applyOps } from './ops.js?v=27c7796f';
 import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=694198ff';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=a622014d';

@@ -6,7 +6,7 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=b305b14d';
 import { behindFloor } from './reach.js?v=4a16bf56';
-import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=21d4fac6';
+import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=280e34d4';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';

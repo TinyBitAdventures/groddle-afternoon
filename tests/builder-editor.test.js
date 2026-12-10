@@ -18,7 +18,7 @@ import { DRAFT_REFUSED, bannerWords, builderUrl, draftParams, startDraftPlay } f
 import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
 import { floorUnder, withDecoIds } from '../public/js/builder/zone.js?v=4746e651';
 import { clearStreetCache, clearStreetIndex, isDraftStreet, loadStreetData } from '../public/js/street-loader.js?v=9319d081';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=da08def8';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=944a3a81';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

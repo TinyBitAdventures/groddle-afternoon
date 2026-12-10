@@ -85,9 +85,9 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=7a8ab182';
+} from '../auctions.js?v=9daa5834';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=8aded880';
+import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=c59df503';
 import { openReportView } from '../note-view.js?v=e6c257ae';
 import { readNoteWords } from './street-furniture-feature.js?v=127f077d';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';

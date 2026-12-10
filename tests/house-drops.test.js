@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=2a245dcb';
+import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=bb3b04a0';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=housedrops';
 import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2110eed3';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=f96b7893';

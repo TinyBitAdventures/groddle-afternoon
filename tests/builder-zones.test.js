@@ -20,7 +20,7 @@ import { applyOps } from '../public/js/builder/ops.js?v=27c7796f';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { validateZone, placementRequests } from '../public/js/builder/validate.js?v=1c92c751';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
-import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=da08def8';
+import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=944a3a81';
 import { arriveFor } from '../public/js/builder/geometry-handles.js?v=b1e887e6';
 import { applyStreetIndex, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';

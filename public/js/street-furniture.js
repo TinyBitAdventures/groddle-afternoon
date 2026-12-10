@@ -108,6 +108,7 @@ export const NOTE_TEXT = Object.freeze({
   paperNeedQuill: "You'll need a Quill first.",
   paperNeedPenmanship: 'You need to learn Penpersonship.',
   paperGone: "Wha? Where'd the paper go?",
+  bagFull: 'Your bag is full.', // paper.js 158-162 (write_on): a new note with no room for it
   greeting: 'Notes on a greeting street stay where they are.',
 });
 
@@ -607,9 +608,13 @@ export function editNote(note, { title = '', body = '' } = {}, ctx = {}) {
   return { ok: true, note: n, costs: { quillWear: 1 } };
 }
 
-/** paper.js "write on" conditions. */
+/**
+ * paper.js "write on" conditions (158-174): first that the pack has room for the new note
+ * (`ctx.packFull`: none once one Paper is used; a last sheet frees its own slot), then Penpersonship
+ * and a working Quill.
+ */
 export function paperWriteVerb(ctx = {}) {
-  const reason = penReason(ctx, { paper: true });
+  const reason = ctx.packFull ? NOTE_TEXT.bagFull : penReason(ctx, { paper: true });
   return { id: 'write_note', label: 'Write on', tooltip: 'Turn a piece of paper into a note', enabled: !reason, reason, primary: !reason };
 }
 
@@ -622,6 +627,9 @@ export function writePaperNote(carried = [], { title = '', body = '' } = {}, ctx
   if (reason) return { ok: false, error: reason };
   if (!String(title).trim() && !String(body).trim()) return { ok: false, error: '', empty: true };
   if (!(whole(ctx.paper) > 0)) return { ok: false, error: NOTE_TEXT.paperGone };
+  // The pack filled while you wrote: refused before the Paper or the Quill use is taken (paper.js
+  // 207-212 took the Paper first and said "There's nowhere for the note to go!").
+  if (ctx.packFull) return { ok: false, error: NOTE_TEXT.bagFull };
   const id = `n${whole(ctx.nextId, 1e9) || carried.length + 1}`;
   const edited = editNote({ id }, { title, body }, ctx);
   if (!edited.ok) return edited;

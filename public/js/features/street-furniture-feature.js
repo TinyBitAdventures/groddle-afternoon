@@ -105,7 +105,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=21d4fac6';
+} from '../street-furniture.js?v=280e34d4';
 import {
   CHORES,
   NEIGHBOURS,
@@ -127,8 +127,8 @@ import {
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=616b6539';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=33cadfac';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=8aded880';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=9586d9a7';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=c59df503';
 import { textureFromUrl } from '../textures.js?v=a795644d';
 import { butlerApi } from './butler-feature.js?v=dc9e07b4';
 import { neighboursMpApi } from './neighbours-mp-feature.js?v=f96b7893';
@@ -599,8 +599,24 @@ function readCarried(engine, { copy = null, startEdit = false } = {}) {
   openNotePicker({ title: 'Which note?', notes: carried.map((n) => ({ id: n.id, title: noteTitle(n) })), onPick: open });
 }
 
+/**
+ * paper.js 158-162 (write_on, isBagFull of a new note): no room for the note once one Paper is used.
+ * A last sheet frees its own slot; a stack of more needs a slot of its own for the note (bags-feature
+ * packRoom, judged on the pack as it will be).
+ */
+function paperPackFull(engine, paper = countItem(engine?.inv, PAPER_CLASS)) {
+  if (!(paper > 0) || typeof engine?.query !== 'function') return false;
+  const inv = { ...engine.inv, [PAPER_CLASS]: paper - 1 };
+  return engine.query('packRoom', NOTE_CLASS, 1, { inv }) === 0;
+}
+
+function paperCtx(engine, extra = {}) {
+  const paper = countItem(engine.inv, PAPER_CLASS);
+  return penCtx(engine, { paper, packFull: paperPackFull(engine, paper), ...extra });
+}
+
 function writeOnPaper(engine) {
-  const verb = paperWriteVerb(penCtx(engine));
+  const verb = paperWriteVerb(paperCtx(engine));
   if (!verb.enabled) return engine.toast(verb.reason, 2200);
   openNoteView({
     kicker: 'Paper',
@@ -612,7 +628,7 @@ function writeOnPaper(engine) {
     maxBody: NOTE_LIMITS.body,
     onSave: (title, body) => {
       syncCarried(engine);
-      const out = writePaperNote(carried, { title, body }, penCtx(engine, { paper: countItem(engine.inv, PAPER_CLASS), nextId: nextNoteId }));
+      const out = writePaperNote(carried, { title, body }, paperCtx(engine, { nextId: nextNoteId }));
       if (out.empty) return true;
       if (!out.ok) return out.error;
       removeItem(engine.inv, PAPER_CLASS, out.costs.paper);
@@ -1840,7 +1856,7 @@ export const streetFurnitureFeature = {
   },
 
   packVerbs(classTsid, engine, opts = {}) {
-    if (classTsid === PAPER_CLASS) return [paperWriteVerb(penCtx(engine))];
+    if (classTsid === PAPER_CLASS) return [paperWriteVerb(paperCtx(engine))];
     if (classTsid === NOTE_CLASS) {
       syncCarried(engine);
       // note.js verbs.read and write_on (ok_states in_pack, 109/166): the note picked, its own words.

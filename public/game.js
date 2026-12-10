@@ -834,8 +834,8 @@ import {
 } from './js/street-model.js?v=b305b14d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=9db58ded';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=dcccbfcf';
-import { tripStartSpot } from './js/trip-save.js?v=8e047e58';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=fc5b808b';
+import { tripStartSpot } from './js/trip-save.js?v=2323ed2e';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=bf0ae0dc';
 import { hallDemo } from './js/hall-demo.js?v=0f59de58';
 import {

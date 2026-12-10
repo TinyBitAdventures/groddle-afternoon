@@ -27,7 +27,7 @@ const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
 const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=fa5ff992');
-const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=2a245dcb');
+const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=bb3b04a0');
 
 const root = join(import.meta.dirname, '..');
 const X0 = 600; // back yard width

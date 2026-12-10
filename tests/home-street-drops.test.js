@@ -19,7 +19,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { homeStreetOwner, isPublicStreet, isSharedStreet, normalizeGroundStack, shareReason, stackAt } from '../public/js/drops-mp.js?v=2a245dcb';
+import { homeStreetOwner, isPublicStreet, isSharedStreet, normalizeGroundStack, shareReason, stackAt } from '../public/js/drops-mp.js?v=bb3b04a0';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=homedrops';
 import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2110eed3';
 import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=916b6cc6';

@@ -26,8 +26,8 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=da08def8';
-import { FURNITURE_GROUPS, measuredStones } from '../public/js/street-furniture.js?v=21d4fac6';
+} from '../public/js/street-ecology.js?v=944a3a81';
+import { FURNITURE_GROUPS, measuredStones } from '../public/js/street-furniture.js?v=280e34d4';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { census } from '../tools/furniture-front-census.mjs';
 

@@ -276,7 +276,7 @@ import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=6495db6b'; F
 import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=c9a015b0'; FEATURES.push(glitchmasKeepsakeFeature);
 import { calendarFeature } from './calendar-feature.js?v=5904f1e4'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
-import { newUrFeature } from './new-ur-feature.js?v=e36e2b8f'; FEATURES.push(newUrFeature);
+import { newUrFeature } from './new-ur-feature.js?v=7fcad12f'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=a83e2448'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=b82afd7f'; FEATURES.push(meteorShowerFeature);
