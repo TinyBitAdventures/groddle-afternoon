@@ -283,6 +283,23 @@ export function yCamOffsetAnchor(yCamOffset = 150, viewHeight = 408) {
   return clamp(0.5 + finite(yCamOffset, 150) / 600, Math.min(0.4, (0.4 * 408) / view), 0.95);
 }
 
+/** CameraMan.as 127-136: HOME_TYPE_INTERIOR adds +70 to y_cam_offset inside the house (pc.x > 0). */
+export const HOME_INTERIOR_Y_CAM_OFFSET_BONUS = 70;
+
+/**
+ * Effective y_cam_offset for the current scene and avatar position (CameraMan.as 121-138).
+ * Inside a house interior (`homeInterior` and `playerX >= houseX`, matching Glitch's `pc.x > 0`
+ * past the back yard), adds HOME_INTERIOR_Y_CAM_OFFSET_BONUS (70). Streets, back yards and Tower
+ * floors (which already set y_cam_offset 220 in physics, tower.js 487) keep `baseOffset`. PURE.
+ */
+export function effectiveYCamOffset(baseOffset = 150, { homeInterior = false, playerX = NaN, houseX = 0 } = {}) {
+  const base = finite(baseOffset, 150);
+  if (homeInterior && Number.isFinite(Number(playerX)) && Number(playerX) >= finite(houseX)) {
+    return base + HOME_INTERIOR_Y_CAM_OFFSET_BONUS;
+  }
+  return base;
+}
+
 /**
  * PURE (#990): the camera's world height while Camera Mode looks down (`lookY` world px, > 0 down): the
  * usual `worldHeight` (the canvas's bottom, the pack's reserve under the location view included, stops
@@ -388,30 +405,8 @@ export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSla
   return clamp(y, top, bottom);
 }
 
-/**
- * Report #808: under a house's upper floor, Glitch's view (max_vp_h 600, the avatar at y_cam_offset 150:
- * its feet 450 px under the view's top, CameraMan.as 121-138, 285) showed the floor above at a plain
- * jump's peak; the remake's shorter view (408 px in Modern at 1440x727) did not. The house was one tall
- * location there (inc_homes.js homes_get_floor_bounds 373-400), so this is how high its view looked.
- */
+/** Glitch's default location viewport ceiling (LayoutModel max_vp_h 600; CameraMan.as 138). */
 export const GLITCH_VIEW_H = 600;
-
-/**
- * Report #808 (ours): while the avatar is in the air on a floor with a floor above, the camera's vertical
- * target as Glitch's taller view framed it (the feet `anchor` of GLITCH_VIEW_H under the view's top), but
- * never with the feet lower on the screen than `feetMax` (world px from the view's top: over the pack row)
- * and never lower than the usual `target` would look. `topCover` (world px) is how much of the canvas's
- * top the HUD covers (Modern's top bar and the home's button row stand over the canvas; Glitch drew its
- * view below its header): the view Glitch framed starts under it. PURE.
- */
-export function upperFloorLeadY({ playerY, target, anchor = 0.75, feetMax = 368, topLimit = 0, topCover = 0 } = {}) {
-  const y = finite(playerY);
-  const usual = finite(target, y);
-  const glitch = y - clamp(finite(anchor, 0.75), 0, 1) * GLITCH_VIEW_H - Math.max(0, finite(topCover));
-  const keepFeet = y - Math.max(1, finite(feetMax, 368));
-  const lead = Math.max(glitch, keepFeet);
-  return Math.max(-Math.max(0, finite(topLimit)), Math.min(usual, lead));
-}
 
 /** Least ground the camera keeps between the avatar's feet and the pack. */
 export const MIN_GROUND_CLEARANCE = 40;

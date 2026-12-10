@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { HOUSE_HEADROOM, HOUSE_STYLE_IDS, houseFitViewH, houseLot } from '../public/js/home-house.js?v=6f711252';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=ef0d68a3';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=b1c3b100';
-import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=aed0c7e6';
+import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=2e0dfe34';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

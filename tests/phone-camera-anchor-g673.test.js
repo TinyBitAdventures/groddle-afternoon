@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MIN_PACK_HEIGHT, phoneCameraAnchor, stageFor } from '../public/js/location-view.js?v=b1c3b100';
-import { MIN_GROUND_CLEARANCE, cameraTargetY } from '../public/js/movement.js?v=aed0c7e6';
+import { MIN_GROUND_CLEARANCE, cameraTargetY } from '../public/js/movement.js?v=2e0dfe34';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

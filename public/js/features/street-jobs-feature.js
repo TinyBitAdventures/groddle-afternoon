@@ -58,7 +58,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=fcbe1142';
 import { floorRun } from '../street-spirits.js?v=63a2b371';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { signArmWidth } from '../street-render.js?v=8f773029';
+import { signArmWidth } from '../street-render.js?v=6317e4ec';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
 import { listRecipesProducing } from '../making.js?v=23152d32';
@@ -124,7 +124,7 @@ import {
   jobRewardsText,
   streetOpenWords,
 } from '../street-jobs.js?v=e17ec23f';
-import { gateTerms } from '../subway.js?v=6fb5c2aa';
+import { gateTerms } from '../subway.js?v=95b29ae6';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=aca4a59f';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=29cc87ae';

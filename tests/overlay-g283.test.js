@@ -25,8 +25,8 @@ import {
   setFreeTooltip,
   setFreeVerbState,
 } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { getVerbsFor } from '../public/content.js?v=c90d8f23';
-import { createAnimalState } from '../public/js/animals.js?v=95ae2a24';
+import { getVerbsFor } from '../public/content.js?v=0d165459';
+import { createAnimalState } from '../public/js/animals.js?v=e90e6912';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

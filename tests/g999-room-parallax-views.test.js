@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=74dd04ba';
 import { stageFor } from '../public/js/location-view.js?v=b1c3b100';
-import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=aed0c7e6';
+import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=2e0dfe34';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 /** The rooms (js/quest-rooms/<file>.js) and stages whose scenes have parallax layers. */

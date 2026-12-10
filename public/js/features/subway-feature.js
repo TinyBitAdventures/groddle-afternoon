@@ -43,9 +43,9 @@ import { countItem } from '../inventory.js?v=a765eb41';
 import { isEditableTarget } from '../held-keys.js?v=737aa80a';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=0c4a6356';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d98aabac';
-import { doorsFeature } from './doors-feature.js?v=e2d843aa';
+import { doorsFeature } from './doors-feature.js?v=7945a3ea';
 import { createMapZoom } from '../map-zoom.js?v=63723e4b';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=93d76fe3';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=4febdfe5';
 import { frameTexture, textureFromUrl } from '../textures.js?v=6850f108';
 import {
   CAR_FLOOR,
@@ -97,7 +97,7 @@ import {
   stationSpots,
   stepRide,
   ticketOffer,
-} from '../subway.js?v=6fb5c2aa';
+} from '../subway.js?v=95b29ae6';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
 

@@ -89,7 +89,7 @@ import {
   stepFox,
 } from '../foxes.js?v=af61b006';
 import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=672f44d0';
-import { clockOffset } from '../street-creatures.js?v=0b8c443e';
+import { clockOffset } from '../street-creatures.js?v=f3593dfe';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';

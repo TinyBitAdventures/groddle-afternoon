@@ -44,7 +44,7 @@ import { potionsFeature, usePotionNow } from '../public/js/features/potions-feat
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=86d05d56';
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=a2208b7a';
 import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=de509a36';
-import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=b6f86254';
+import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=83275d2a';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=29bb6111';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=b4e24cc5';
 import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=dc0d9d70';

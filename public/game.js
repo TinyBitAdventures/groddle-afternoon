@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c90d8f23';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0d165459';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
 import { FEATURES, questFlagsFeature } from './js/features/index.js?v=005c1f55';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
@@ -162,7 +162,7 @@ import {
   travelToGregarious,
 } from './js/legalize-it.js?v=c1ae4966';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=e012138a';
-import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=6fb5c2aa';
+import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=95b29ae6';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=7b23359c';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=86d97f14';
 import {
@@ -583,8 +583,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=95ae2a24';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=95ae2a24';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=e90e6912';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=e90e6912';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -808,7 +808,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=9319d081';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=a9a3c5ca';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=540c8f41';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=c8ce7b22';
@@ -850,7 +850,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=8f773029';
+} from './js/street-render.js?v=6317e4ec';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -911,13 +911,13 @@ import {
   cameraHoldFeetY,
   cameraKeepOverY,
   cameraPinnedY,
-  upperFloorLeadY,
+  effectiveYCamOffset,
   yCamOffsetAnchor,
   cameraBottomSlack,
   cameraWorldHeightForGround,
   MIN_GROUND_CLEARANCE,
-} from './js/movement.js?v=aed0c7e6';
-import { easeCameraAxis } from './js/camera-feel.js?v=e668afc5';
+} from './js/movement.js?v=2e0dfe34';
+import { createCameraAverager, easeCameraAxis } from './js/camera-feel.js?v=c2df956e';
 import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=74c6f5f9';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
@@ -1045,7 +1045,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=95ae2a24';
+} from './js/animals.js?v=e90e6912';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1168,9 +1168,9 @@ import {
 } from './js/map-graph.js?v=569b92f8';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
-import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=93d76fe3';
+import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=4febdfe5';
 // MAPLOAD: a region's painting fetched ahead of the click, its thumb in its place while it loads.
-import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=7a0f199a';
+import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=f14bf6d5';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=2c6a8507';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { createMapZoom } from './js/map-zoom.js?v=63723e4b';
@@ -1196,7 +1196,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=a7802e39';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=0b8c443e';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=f3593dfe';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=62e5e0c8';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=c3947a57';
@@ -1797,6 +1797,9 @@ const readbackCopies = {};
 // FEEL (js/camera-feel.js): per axis, whether the eased camera rests on its target this frame and
 // the way it last travelled.
 const cameraRest = { x: { rest: true, dir: 0 }, y: { rest: true, dir: 0 } };
+// Glitch CameraMan.as 99-101: 10-frame running average at 30 fps (1/3 s), used for home interiors.
+const cameraAvgY = createCameraAverager();
+let cameraAvgYOf = null;
 /** FEEL: the parallax layers snap to device pixels only on an axis whose camera rests. */
 function parallaxSnap() {
   const res = app?.renderer?.resolution || 1;
@@ -2976,6 +2979,7 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
   if (world && Number.isFinite(camY)) {
     const anchor = streetCameraAnchor();
     camY = clamp(camY - grew * anchor, -cameraTopLimit(), Math.max(0, activeCameraWorldHeight(anchor) - LOCATION_VIEW_H));
+    cameraAvgY.reset(camY);
     world.y = -Math.round(camY * 2) / 2;
   }
   if (world && player && Number.isFinite(WORLD_W)) {
@@ -3326,10 +3330,14 @@ function deepestReachableFloorY() {
   return reachableFloorY(streetPlatforms, GROUND_Y, WORLD_W);
 }
 
-/** The street's own y_cam_offset (G*.xml physics; default 150) as a viewport anchor. */
+/** The street's own y_cam_offset (G*.xml physics; default 150, +70 inside a house interior, CameraMan.as 121-138) as a viewport anchor. */
 function streetCameraAnchor({ viewH = LOCATION_VIEW_H, scale = STAGE_SCALE } = {}) {
-  const offset = Number(currentStreet?.physics?.setting?.y_cam_offset);
-  const anchor = yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150, viewH);
+  const offset = effectiveYCamOffset(currentStreet?.physics?.setting?.y_cam_offset, {
+    homeInterior: bgLayer?.homeInterior === true,
+    playerX: player?.x,
+    houseX: bgLayer?.houseX,
+  });
+  const anchor = yCamOffsetAnchor(offset, viewH);
   // G673: on a phone, that share of the room over the real pack row (js/location-view.js phoneCameraAnchor).
   if (!TOUCH_PHONE || !modernUi() || PINNED_VIEW_H > 0) return anchor;
   return phoneCameraAnchor({ anchor, viewH, packReserve: PACK_VIEW_RESERVE, packCoverCss: cameraPackCoverCss, scale, clearance: MIN_GROUND_CLEARANCE, floorCoverCss: cameraFloorCoverCss });
@@ -3387,42 +3395,13 @@ function cameraHoldFeetMaxScreenY() {
 }
 
 /**
- * #808: the lowest the feet may stand on the screen (world px from the view's top): over what covers the
+ * The lowest the feet may stand on the screen (world px from the view's top): over what covers the
  * canvas's bottom (the pack row as measured, else the pack's reserve), MIN_GROUND_CLEARANCE kept, and
  * never higher than the location view's own bottom rule.
  */
-const UPPER_FLOOR_LEAD_DAMPING = 0.2;
 function cameraFeetMaxScreenY(clearance = MIN_GROUND_CLEARANCE) {
   const cover = Number.isFinite(cameraPackCoverCss) && STAGE_SCALE > 0 ? cameraPackCoverCss / STAGE_SCALE : PACK_VIEW_RESERVE;
   return Math.max(LOCATION_VIEW_H, VIEW_H - Math.max(0, cover)) - clearance;
-}
-
-/**
- * #808, third round (1440x727, Modern): on a computer in Modern the top bar, the street's name and the
- * home's Decorate / Cultivate / Change Style row stand over the canvas's top, and the pack row over its
- * bottom, so the room between them was about 400 world px against Classic's 510 (its canvas starts under
- * its header) and a plain jump's peak showed the floor above only behind them. Under a floor above, the
- * jump's look counts that real top cover (upperFloorLeadY `topCover`) and lets the feet come down to
- * UPPER_FLOOR_LEAD_CLEARANCE over the pack row instead of MIN_GROUND_CLEARANCE (in the air there is no
- * ground to keep in view). Classic, the phone (G928, G673) and every other street keep their camera.
- */
-const UPPER_FLOOR_LEAD_CLEARANCE = 8;
-function desktopModernCamera() {
-  return !TOUCH_PHONE && PINNED_VIEW_H <= 0 && modernUi();
-}
-function upperFloorFeetMax() {
-  return cameraFeetMaxScreenY(desktopModernCamera() ? UPPER_FLOOR_LEAD_CLEARANCE : MIN_GROUND_CLEARANCE);
-}
-let leadTopCoverCss = 0;
-let leadTopCoverAt = -Infinity;
-function upperFloorTopCover() {
-  if (!desktopModernCamera() || !app?.canvas?.isConnected) return 0;
-  const now = performance.now();
-  if (now - leadTopCoverAt > 500) {
-    leadTopCoverAt = now;
-    leadTopCoverCss = measureTopHudCss(['homes-modes']);
-  }
-  return leadTopCoverCss > 0 && STAGE_SCALE > 0 ? leadTopCoverCss / STAGE_SCALE : 0;
 }
 
 /** #1060: world px of the view's top under a phone's top bar and street name, either way up (measured twice a second). */
@@ -20882,20 +20861,18 @@ function physics(dt) {
       targetY = cameraKeepOverY(targetY, { keepY, viewBottom: cameraFeetMaxScreenY(8), headY: player.y - CAMERA_PIN_HEADROOM, topCover: phoneTopCoverWorld(), maxY: Math.max(0, streetH - LOCATION_VIEW_H) });
     }
   }
-  // #808: under a house's upper floor a jump looks up as Glitch's taller view did, the feet kept over the pack.
-  const upperFloor = Number(bgLayer?.cameraTopReach) > 0 && !cameraLook.x;
-  const feetMax = upperFloor ? upperFloorFeetMax() : 0;
-  const leading = upperFloor && player.onGround === false && !climb.active;
-  if (leading) targetY = upperFloorLeadY({ playerY: player.y, target: targetY, anchor, feetMax, topLimit, topCover: upperFloorTopCover() });
-  if (camY === undefined || Number.isNaN(camY)) camY = targetY;
-  // A jump is short: the lead closes its gap a little faster than the usual follow, so the peak is in view at the peak.
-  cameraRest.y = easeCameraAxis(camY, targetY, dampingAlpha(leading && targetY < camY ? UPPER_FLOOR_LEAD_DAMPING : 0.12, dt), camRes, cameraRest.y);
-  camY = cameraRest.y.value;
-  // ...and while the eased camera comes back down after the peak, the feet never sink under the pack row.
-  if (upperFloor && camY < player.y - feetMax) {
-    camY = player.y - feetMax;
-    cameraRest.y = { ...cameraRest.y, value: camY, rest: false };
+  // Glitch CameraMan.as 99-101, 369-391: home interiors smooth vertical follow with a 10-frame
+  // running average at 30 fps (1/3 s); streets keep their existing easeCameraAxis(0.12).
+  const homeFollow = Boolean(bgLayer?.homePlace) && bgLayer.homePlace !== 'street';
+  if (cameraAvgYOf !== bgLayer || !homeFollow) {
+    cameraAvgYOf = homeFollow ? bgLayer : null;
+    cameraAvgY.reset();
   }
+  if (camY === undefined || Number.isNaN(camY)) camY = targetY;
+  cameraRest.y = homeFollow
+    ? cameraAvgY.step(camY, targetY, dt / 60, camRes, cameraRest.y)
+    : easeCameraAxis(camY, targetY, dampingAlpha(0.12, dt), camRes, cameraRest.y);
+  camY = cameraRest.y.value;
   world.y = -camY;
   if (app?.canvas) {
     app.canvas.dataset.cameraY = camY.toFixed(2);
@@ -41622,7 +41599,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=a78cd53f').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=32adce3b').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

@@ -12,8 +12,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GLITCH_ONE_CLICK_DOORS, isOneClick, isOneClickDoor, oneClickChoice, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=347092d0';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=e2d843aa';
-import { STATIONS, stationStreet } from '../public/js/subway.js?v=6fb5c2aa';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=7945a3ea';
+import { STATIONS, stationStreet } from '../public/js/subway.js?v=95b29ae6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

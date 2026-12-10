@@ -16,7 +16,7 @@ import {
   noteGrounded,
   noteJumped,
   resolveQueuedJump,
-} from '../public/js/movement.js?v=aed0c7e6';
+} from '../public/js/movement.js?v=2e0dfe34';
 import { JUMP_SPEED, NORMAL_BUFF, avatarFall, jumpApex } from '../public/js/avatar-step.js?v=c5731e93';
 
 const FRAME_MS = 1000 / 60;

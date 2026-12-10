@@ -203,7 +203,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=8fd40069';
 import { takeDragged } from '../drag-stack.js?v=c602895c';
-import { worldPoint } from './world-drop-feature.js?v=a5df1a62';
+import { worldPoint } from './world-drop-feature.js?v=8761e8eb';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=76b6ead7';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';

@@ -30,7 +30,7 @@ import {
   akVerbReaction,
   createAkState,
 } from '../public/js/skillquest-ak.js?v=397a9d19';
-import { listAnimalFeedOptions } from '../public/js/animals.js?v=95ae2a24';
+import { listAnimalFeedOptions } from '../public/js/animals.js?v=e90e6912';
 import { populationForStreet } from '../public/js/street-ecology.js?v=a7802e39';
 import { newxpFeature } from '../public/js/features/newxp-feature.js?v=e305518e';
 

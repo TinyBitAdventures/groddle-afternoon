@@ -17,7 +17,7 @@
  * A parallax layer at rate f sits at camX * (1 - f) (drawLandscape's update), so what it shows,
  * in its own coordinates, runs from camX * f to camX * f + view.
  */
-import { cameraLocationViewWidth } from './movement.js?v=aed0c7e6';
+import { cameraLocationViewWidth } from './movement.js?v=2e0dfe34';
 
 /** The widest view a drawn landscape must cover (js/location-view.js: VIEW_MAX_W 1680, wider on ultrawide windows). */
 export const LANDSCAPE_VIEW_W = 2000;

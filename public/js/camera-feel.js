@@ -20,6 +20,12 @@
 /** Device pixels left between the eased camera and its target that count as arrived. */
 export const CAMERA_REST_DEVICE_PX = 0.25;
 
+/**
+ * Glitch CameraMan.as 99-101: BoundedAverageValueTracker(10) at 30 fps (StageBeacon frameRate 30),
+ * expressed in seconds so the smoothing curve is frame-rate independent (10 / 30 s = 1/3 s).
+ */
+export const CAMERA_AVERAGE_WINDOW_S = 10 / 30;
+
 const EPS = 1e-6;
 const finite = (value, fallback = 0) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
 const density = (resolution) => (finite(resolution, 1) > 0 ? finite(resolution, 1) : 1);
@@ -66,6 +72,79 @@ export function easeCameraAxis(current, target, alpha, resolution = 1, last = { 
   const next = current + gap * share;
   if (Math.abs(to - next) <= CAMERA_REST_DEVICE_PX / r) return { value: settleOnDevice(next, current, r, dir), rest: true, dir };
   return { value: next, rest: false, dir };
+}
+
+/**
+ * Glitch CameraMan.as 99-101, 369-370, 390-391: time-weighted running average over the last
+ * `windowSeconds` (default 10 frames at 30 fps = 1/3 s), so the camera follows jumps identically
+ * across 30 / 60 / 120 fps and finishes settling within the window with no exponential tail.
+ * Keeps camera-feel's device-pixel rest contract (exact while moving, settled at rest).
+ */
+export function createCameraAverager(windowSeconds = CAMERA_AVERAGE_WINDOW_S) {
+  const win = finite(windowSeconds, CAMERA_AVERAGE_WINDOW_S) > 0
+    ? finite(windowSeconds, CAMERA_AVERAGE_WINDOW_S)
+    : CAMERA_AVERAGE_WINDOW_S;
+  /** @type {Array<{ value: number, duration: number }>} */
+  let samples = [];
+
+  function reset(value = NaN) {
+    samples = Number.isFinite(Number(value)) ? [{ value: Number(value), duration: win }] : [];
+  }
+
+  function step(current, target, dtSeconds, resolution = 1, last = { rest: false, dir: 0 }) {
+    const to = finite(target);
+    const r = density(resolution);
+    if (!Number.isFinite(current) || samples.length === 0) {
+      const snapped = snapToDevice(to, r);
+      samples = [{ value: snapped, duration: win }];
+      return { value: snapped, rest: true, dir: 0 };
+    }
+    const dirKept = last?.dir > 0 ? 1 : last?.dir < 0 ? -1 : 0;
+    if (last?.rest && Math.abs(to - current) < 1 / r - EPS) {
+      const snapped = snapToDevice(current, r);
+      samples = [{ value: snapped, duration: win }];
+      return { value: snapped, rest: true, dir: dirKept };
+    }
+    const dt = Math.max(0, finite(dtSeconds));
+    if (dt >= win) {
+      samples = [{ value: to, duration: win }];
+    } else if (dt > 0) {
+      const tail = samples[samples.length - 1];
+      if (tail && tail.value === to) tail.duration += dt;
+      else samples.push({ value: to, duration: dt });
+      let trim = dt;
+      while (trim > EPS && samples.length > 1) {
+        if (samples[0].duration <= trim + EPS) {
+          trim -= samples[0].duration;
+          samples.shift();
+        } else {
+          samples[0].duration -= trim;
+          trim = 0;
+        }
+      }
+    }
+    let sum = 0;
+    let total = 0;
+    let maxDev = 0;
+    for (const s of samples) {
+      sum += s.value * s.duration;
+      total += s.duration;
+      const dev = Math.abs(s.value - to);
+      if (dev > maxDev) maxDev = dev;
+    }
+    const avg = total > 0 ? sum / total : to;
+    const delta = avg - current;
+    const dir = delta > EPS ? 1 : delta < -EPS ? -1 : dirKept;
+    const restTol = CAMERA_REST_DEVICE_PX / r;
+    if (maxDev <= restTol && Math.abs(to - avg) <= restTol) {
+      const settled = settleOnDevice(avg, current, r, dir);
+      samples = [{ value: settled, duration: win }];
+      return { value: settled, rest: true, dir };
+    }
+    return { value: avg, rest: false, dir };
+  }
+
+  return { reset, step };
 }
 
 /**

@@ -17,7 +17,7 @@ import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDe
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
 import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=d0a6339e';
 import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=49921aec';
-import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=e668afc5';
+import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=c2df956e';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=ac2e88d2';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
 import { anchorBottomCentre } from './sprite-feet.js?v=945609c0';

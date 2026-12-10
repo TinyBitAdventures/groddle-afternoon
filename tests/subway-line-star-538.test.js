@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STATIONS, createRide, curvePoint, lineStarPoint, linePoint, lineView, nextStation, rideProgress, rideTiming, stationById, stepRide } from '../public/js/subway.js?v=6fb5c2aa';
+import { STATIONS, createRide, curvePoint, lineStarPoint, linePoint, lineView, nextStation, rideProgress, rideTiming, stationById, stepRide } from '../public/js/subway.js?v=95b29ae6';
 import { applyTrain } from '../public/js/subway-mp.js?v=ffd57d82';
 
 const root = join(import.meta.dirname, '..');

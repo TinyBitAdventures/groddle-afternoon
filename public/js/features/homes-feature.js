@@ -115,7 +115,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=be7cf866';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=a5df1a62';
+import { showWorldDropTip } from './world-drop-feature.js?v=8761e8eb';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=c602895c';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -297,7 +297,7 @@ import { markHomeLight } from '../home-night.js?v=59e566dd';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=03ae8ab1';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=8f773029';
+import { oneArmSignpost } from '../street-render.js?v=6317e4ec';
 import { ROCK_CATALOG } from '../mining.js?v=4267acf5';
 import { itemBaseCost } from '../vendor.js?v=39e37cbc';
 import {
@@ -317,10 +317,10 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=59afd9ca';
-import { pickFront } from '../pick.js?v=6fb3363f';
-import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=aed0c7e6';
-import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2dcc1c8a';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7511558f';
+import { pickFront } from '../pick.js?v=2976c8ab';
+import { MIN_GROUND_CLEARANCE, effectiveYCamOffset, yCamOffsetAnchor } from '../movement.js?v=2e0dfe34';
+import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=98a33149';
 import { payDrop } from './drops-feature.js?v=f23de450';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
@@ -1591,6 +1591,9 @@ function interiorBackground(engine, opts = {}) {
   }
   // #749 at home: the house with its yard ('yard': the room from houseX on is indoors), or a Tower floor.
   root.homePlace = opts.yard ? 'yard' : 'room';
+  // CameraMan.as 127-136: HOME_TYPE_INTERIOR adds +70 to y_cam_offset inside the house (pc.x > 0).
+  // Tower floors already set y_cam_offset 220 in physics (tower.js 487), so they never add it twice.
+  if (opts.towerAbove === undefined && !opts.construction) root.homeInterior = true;
   root.addChild(house);
   root.room = drawRoomShell(engine, shell, opts);
   // #808: what stands on the floor above, over its shell (upstairsLayer); the camera may rise to see it.
@@ -9178,8 +9181,12 @@ export function interiorLook({ playerY = INTERIOR.floorY, anchor = 0.75, view = 
 }
 
 function roomAnchor(engine) {
-  const offset = Number(engine?.street?.physics?.setting?.y_cam_offset);
-  return yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150);
+  const offset = effectiveYCamOffset(engine?.street?.physics?.setting?.y_cam_offset, {
+    homeInterior: scene?.background?.homeInterior === true,
+    playerX: engine?.player?.x,
+    houseX: scene?.background?.houseX,
+  });
+  return yCamOffsetAnchor(offset, engine?.camera?.h || LOOK_VIEW_H);
 }
 
 /** #1151: room above a walkable roof line (px) that the decorate camera scrolls up to show. */
@@ -9305,9 +9312,10 @@ function interiorCameraLook(engine, dtMs) {
   const playerY = engine.player?.y ?? INTERIOR.floorY;
   const anchor = roomAnchor(engine);
   const view = engine.camera?.h || LOOK_VIEW_H;
-  const look = interiorLook({ playerY, anchor, view });
+  // CameraMan.as 121-138: while walking, y_cam_offset (+70 in house interiors, 220 in Towers) frames
+  // the room directly with no extra vertical cameraLook offset.
   let wantX = 0;
-  let wantY = look.walk;
+  let wantY = 0;
   let kind = 'walk';
   if (!decorating) {
     decorPan = null;
@@ -10937,6 +10945,7 @@ function apartmentBackground(engine, state) {
   root.houseX = A.x0;
   // #1044: the balcony is out of doors, the room from houseX on indoors (js/sky-clock.js HOME_PLACES).
   root.homePlace = 'balcony';
+  root.homeInterior = true;
   // Homes at night (js/home-night.js homeNightScope): the room from houseX on, the tower's timber over it
   // too (no sky there), down to the room's foot: the tower's wall under it is out in the open air.
   root.nightInside = { area: { l: A.x0, b: A.height } };
@@ -11489,6 +11498,7 @@ function treehouseBackground(engine, state) {
   root.houseX = T.x0;
   // #1044 (lane treehome1206): the back ledge is out of doors, the room from its back wall on indoors.
   root.homePlace = 'balcony';
+  root.homeInterior = true;
   root.outsideX = T.back.wallX;
   // Homes at night (js/home-night.js homeNightScope): the dark is the round room inside its log ring
   // (js/treehouse.js treehouseInside), never the logs, the roof over it, the sky round it, the ledge or the

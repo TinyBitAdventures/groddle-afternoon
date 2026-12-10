@@ -33,7 +33,7 @@ const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../publi
 const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=71584aab');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=07793177');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=0404bd77');
-const { GLITCH_VIEW_H, upperFloorLeadY } = await import('../public/js/movement.js?v=aed0c7e6');
+const { GLITCH_VIEW_H, HOME_INTERIOR_Y_CAM_OFFSET_BONUS, effectiveYCamOffset } = await import('../public/js/movement.js?v=2e0dfe34');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const RUG = { classTsid: 'furniture_rug', upgradeId: 310 };
@@ -115,36 +115,23 @@ describe('#808: the floor above, seen from below', () => {
     assert.match(homes, /kept: kind === 'own'/);
   });
 
-  it('the camera may rise above the room, and in the air under a floor it frames as Glitch\'s taller view did', () => {
+  it('the camera may rise above the room, and inside a house uses Glitch CameraMan (+70 offset, 10-frame average)', () => {
     const game = read('public/game.js');
     assert.match(game, /function cameraTopLimit\(\) \{\n  const reach = Number\(bgLayer\?\.cameraTopReach\);/);
     assert.match(game, /-cameraTopLimit\(\), Math\.max\(0, activeCameraWorldHeight/);
-    assert.match(game, /const leading = upperFloor && player\.onGround === false && !climb\.active;/);
+    assert.match(game, /cameraAvgY\.step\(camY, targetY, dt \/ 60, camRes, cameraRest\.y\)/);
     assert.equal(GLITCH_VIEW_H, 600, 'config max_vp_h');
-    // The feet 450 px under the top (y_cam_offset 150 of 600), unless that sinks them past feetMax.
-    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 454 }), 100);
-    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 400 }), 150, 'the feet stay over the pack');
-    assert.equal(upperFloorLeadY({ playerY: 550, target: 90, anchor: 0.75, feetMax: 454 }), 90, 'never lower than the usual look');
-    assert.equal(upperFloorLeadY({ playerY: 200, target: -10, anchor: 0.75, feetMax: 454, topLimit: 120 }), -120, 'never past the top limit');
-    // Third round: the view Glitch framed starts under what covers the canvas's top (Modern's top bar and button row).
-    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 600, topCover: 88 }), 12);
-    assert.equal(upperFloorLeadY({ playerY: 550, target: 157, anchor: 0.75, feetMax: 484, topCover: 88 }), 66, 'still never with the feet under feetMax');
-  });
-
-  it('third round: in Modern on a computer the jump counts the HUD over the canvas and lets the feet near the pack row', () => {
-    const game = read('public/game.js');
-    assert.match(game, /const UPPER_FLOOR_LEAD_CLEARANCE = 8;/);
-    assert.match(game, /function desktopModernCamera\(\) \{\n  return !TOUCH_PHONE && PINNED_VIEW_H <= 0 && modernUi\(\);/, 'not Classic, not the phone');
-    assert.match(game, /leadTopCoverCss = measureTopHudCss\(\['homes-modes'\]\);/, 'the home\'s button row counts');
-    assert.match(game, /const feetMax = upperFloor \? upperFloorFeetMax\(\) : 0;/);
-    assert.match(game, /topCover: upperFloorTopCover\(\) \}\);/);
+    assert.equal(HOME_INTERIOR_Y_CAM_OFFSET_BONUS, 70, 'CameraMan.as 132 home interior offset');
+    assert.equal(effectiveYCamOffset(150, { homeInterior: true, playerX: 900, houseX: 600 }), 220);
+    assert.equal(effectiveYCamOffset(150, { homeInterior: true, playerX: 300, houseX: 600 }), 150, 'back yard keeps 150');
+    assert.equal(effectiveYCamOffset(150, { homeInterior: false, playerX: 900, houseX: 0 }), 150, 'streets keep 150');
   });
 });
 
 let chromium = null;
 try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
-describe('#808 on the real game: a plain jump from the ground floor at 1440x727 Modern (Chrome)', { skip: !chromium && 'no playwright' }, () => {
+describe('#808 on the real game: Glitch vertical follow under an upper floor at 1440x727 Modern (Chrome)', { skip: !chromium && 'no playwright' }, () => {
   const LOCK_WAIT_MS = 30 * 60_000;
   let chrome = null;
   let server = null;
@@ -159,12 +146,11 @@ describe('#808 on the real game: a plain jump from the ground floor at 1440x727 
     await server?.stop();
   });
 
-  it('the eased camera shows the second floor\'s boards (and its crack) at the peak, the feet over the pack row (fails before)', { timeout: 120_000 }, async () => {
+  it('a standing jump stays within Glitch lagged curve with no slide beyond 1/3 s, and a triple jump shows the boards upstairs', { timeout: 120_000 }, async () => {
     const ctx = await chrome.browser.newContext({ viewport: { width: 1440, height: 727 }, deviceScaleFactor: 1 });
     try {
       const tab = await ctx.newPage();
-      // A house of three floors standing on the second, a Shortcut to Urth at room x 800 there: fall through it.
-      await tab.goto(`http://127.0.0.1:${server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&homex=600&homefloordemo=built3up&homeholedemo=310@800&awardautoclose=1`);
+      await tab.goto(`http://127.0.0.1:${server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=interior&homex=600&homefloordemo=built3up&homeholedemo=310@800&jumpdemo=big&awardautoclose=1`);
       await tab.waitForFunction(() => window.groddleQA?.snapshot?.()?.player, null, { timeout: 60_000 });
       await tab.waitForTimeout(3000);
       const snap = () => tab.evaluate(() => {
@@ -188,41 +174,54 @@ describe('#808 on the real game: a plain jump from the ground floor at 1440x727 
       assert.equal(now.ui, 'modern');
       assert.equal(Math.round(now.y), INTERIOR.floorY, 'standing on the ground floor');
       assert.ok(now.view > 0 && now.view < GLITCH_VIEW_H, `the real Modern view at 1440x727 (${now.view}), shorter than Glitch's`);
-      await tab.evaluate(() => {
-        const c = document.querySelector('canvas');
-        const k = Number(c.dataset.stageScale) || 1;
-        const pack = document.getElementById('pack-bar')?.getBoundingClientRect();
-        const box = c.getBoundingClientRect();
-        // What covers the canvas's top in Modern: the top bar, the street's name and the home's button row.
-        const low = ['#wrap > header.top-bar', '#street-nameplate', '#homes-modes'].map((sel) => document.querySelector(sel)?.getBoundingClientRect())
-          .filter((r) => r && r.height > 0).map((r) => (r.bottom - box.top) / k);
-        const bar = document.querySelector('#wrap > header.top-bar')?.getBoundingClientRect();
-        window.__jump = { min: Infinity, feet: 0, packTop: pack?.height ? (pack.top - box.top) / k : Infinity, hud: Math.max(0, ...low), bar: bar?.height ? (bar.bottom - box.top) / k : 0 };
-        const t0 = performance.now();
-        const tick = () => {
-          const cam = Number(c.dataset.cameraY);
-          window.__jump.min = Math.min(window.__jump.min, cam);
-          window.__jump.feet = Math.max(window.__jump.feet, Number(c.dataset.playerScreenY));
-          if (performance.now() - t0 < 1600) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-      await tab.keyboard.down('Space'); await tab.waitForTimeout(60); await tab.keyboard.up('Space');
-      await tab.waitForTimeout(1800);
-      const got = await tab.evaluate(() => window.__jump);
-      const boards = INTERIOR.floorY - 475; // the second floor's walk line in this room (one storey up)
-      assert.ok(got.min < boards - 25, `camera top at the peak ${got.min.toFixed(1)}: the boards upstairs start at ${boards}`);
-      assert.ok(got.feet <= got.packTop - 4, `the feet stay over the pack row (lowest ${got.feet.toFixed(1)}, row at ${got.packTop.toFixed(1)})`);
-      // Third round (fails before): the Shortcut to Urth's crack runs through the upper floor's boards, from 65 px
-      // behind its walk line to its front edge 43 px in front, one storey up. At the peak it must show under
-      // Modern's HUD, not behind it: its middle below the top bar, its near edge well below the button row.
-      const crackBack = INTERIOR.floorY - 65 - 475;
-      const crackNear = INTERIOR.floorFront - 475;
-      const middle = (crackBack + crackNear) / 2 - got.min;
-      const near = crackNear - got.min;
-      assert.ok(got.hud > got.bar && got.bar > 0, `the top bar (${got.bar.toFixed(1)}) and the button row under it (${got.hud.toFixed(1)}) measured`);
-      assert.ok(middle > got.bar + 10, `the crack's middle at ${middle.toFixed(1)} on screen, under the top bar's bottom edge at ${got.bar.toFixed(1)}`);
-      assert.ok(near > got.hud + 20, `the crack's near edge at ${near.toFixed(1)} on screen, clear of the HUD's bottom edge at ${got.hud.toFixed(1)}`);
+
+      const recordJump = async (triple) => {
+        await tab.evaluate(() => {
+          window.__cam = [];
+          const t0 = performance.now();
+          window.__camT = setInterval(() => {
+            const f = window.groddleQA.cameraFrame();
+            const p = window.groddleQA.snapshot().player;
+            window.__cam.push({ t: Math.round(performance.now() - t0), camY: f.camY, y: p.y, g: p.onGround });
+          }, 50);
+        });
+        await tab.waitForTimeout(250);
+        const y0 = await tab.evaluate(() => window.groddleQA.snapshot().player.y);
+        await tab.keyboard.press('Space');
+        if (triple) {
+          for (let n = 0; n < 2; n += 1) {
+            const t = Date.now();
+            let up = false;
+            while (Date.now() - t < 3000) {
+              const p = await tab.evaluate(() => window.groddleQA.snapshot().player);
+              if (!p.onGround && p.vy < 0) up = true;
+              if (up && p.vy > 0 && p.y > y0 - 25) { await tab.keyboard.press('Space'); break; }
+            }
+          }
+        }
+        await tab.waitForTimeout(1800);
+        return tab.evaluate(() => { clearInterval(window.__camT); return window.__cam; });
+      };
+
+      // Standing jump: camera rise within Glitch's lagged curve (not the old ~78 px aggressive lead),
+      // and settles within the 1/3 s running-average tail (+ 1 sample interval).
+      const plain = await recordJump(false);
+      const plainRest = plain[0].camY;
+      const plainRise = plainRest - Math.min(...plain.map((r) => r.camY));
+      let land = -1;
+      for (let i = plain.length - 1; i > 0; i -= 1) if (!plain[i - 1].g && plain[i].g) { land = i; break; }
+      const plainFinal = plain.at(-1).camY;
+      let settle = land;
+      for (let i = plain.length - 1; i >= land && land >= 0; i -= 1) if (Math.abs(plain[i].camY - plainFinal) > 0.5) { settle = i + 1; break; }
+      const slideMs = land >= 0 ? plain[Math.min(settle, plain.length - 1)].t - plain[land].t : 0;
+      assert.ok(plainRise < 45, `standing jump camera rose ${plainRise.toFixed(1)} px (expected within Glitch lagged curve)`);
+      assert.ok(slideMs <= 420, `standing jump slid ${slideMs} ms after landing (expected within 1/3 s average tail)`);
+
+      // Big jump (triple jump): upstairs boards come into view purely from Glitch's model.
+      const trip = await recordJump(true);
+      const boards = INTERIOR.floorY - 475; // 145
+      const tripMin = Math.min(...trip.map((r) => r.camY));
+      assert.ok(tripMin < boards, `triple jump camera top ${tripMin.toFixed(1)} reached upstairs boards at ${boards}`);
       const back = await snap();
       assert.ok(Math.abs(back.camY - now.camY) < 2, 'after landing the camera is back where it rests');
     } finally {
