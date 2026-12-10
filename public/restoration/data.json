@@ -2818,131 +2818,131 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6230,
+  "commits": 6262,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Seats and the guides keep the imports the Copy a note landing dropped"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "One 'Your bag is full.' line answers both Write on Paper and Copy (merge of rugdoor and copynote)"
+    "kind": "new",
+    "text": "The Imagination list in the Encyclopedia filters by In Groddle or Not in Groddle (#1172)"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "Lights on at night, a day and night showcase in Our additions on the restoration page"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "A copied note keeps its writer and copier when handed on online (I202)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Copy refuses a full pack before taking the Paper (I202)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Reading someone else's note no longer says \"This is not your note.\" (I202)"
+    "text": "Your upgrades can be sorted A to Z (#1172)"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "Copy a note onto Paper with Penpersonship (I202)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Notices step under the crab's tune list on a phone (#1165)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The crab's tune list shows on a phone (#1165)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Write on Paper refuses a full pack before taking anything"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The group hall machine room door lets members out after a reload (#1168)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The Rug's menu opens on the Rug in an apartment or a house (#1167)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Home light glows and skies draw on a CPU canvas, as Safe graphics needs (#1000)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The Achievements list no longer reshuffles a few seconds after the game starts (#879)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Potion, powder and tool previews fit the box their animation plays in"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "A phone's potion, powder and tool stills match the size and place of their animation"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Animation previews play on tap on phones, and stay sharp when enlarged"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Animation previews load lighter on phones"
+    "text": "A guide to furnishing and decorating your home"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "A Restored animations page shows every item animation playing again"
+    "text": "Store pages for the Furniture Store, Fox Ranger, Race Ticket Dispenser, Bureaucratic Hall and Extremely Rare Items Vendor"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The Tower guide says what level a player meets, and a stale Moving Box note"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "A nap at home gives a little energy back"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "Sit on the ground anywhere, and /sit, /lie, /nap and /stand in chat"
+    "text": "A guide to selling, buying and trading"
    },
    {
     "date": "2026-12-10",
     "kind": "improve",
-    "text": "You can jump up onto the pitched roofs of the Quarter's meadow houses (I367)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "The Gazette's picture on the loading card sits with the tip line (I382)"
+    "text": "Recipe rewards and Imagination upgrades are links now"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "The Groddle Gazette's picture on the treehouse loading card, and its own Encyclopedia page (I382)"
+    "text": "The 23 creatures and people that said \"out in the world\" now say where"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A quest log guide, and walkthroughs for the puzzle and room quests"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A guide to Rook attacks"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A guide to getting around: GPS, the subway, teleporting and closed roads"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A guide to street projects, and pages for the Restore and Tower projects"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "The Encyclopedia has a guide to getting a home"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "On a phone, an encyclopedia search shows its results on the first screen"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Status pills are readable in both themes"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Encyclopedia titles and tile names no longer break in the middle of a word"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "On a phone, the picture at the top of an encyclopedia page stays inside its frame"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "The achievements list loads small badge files instead of the 180 px ones"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The sounds list shows each sound once, and its count is what it shows"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Encyclopedia pages show the original's bold and italic, and drop empty \"What it is for\" headings"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Verb tooltips no longer print \"Costs … energy\" or show empty lines"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The skills and achievements filters say \"All categories\""
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Item pages say where things come from instead of \"Found out in the world.\""
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The house floors guide says the Furniture Store sells a Door"
    }
   ]
  },
- "tests": 2223,
+ "tests": 2239,
  "generatedAt": "2026-12-10"
 }
