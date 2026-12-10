@@ -69,16 +69,21 @@ export function followFloorY(platforms, fromX, fromY, toX, { up = 40, down = 70,
   return walkSurfaceY(platforms, toX, y, reach, solid);
 }
 
-/** First surface at or below y (where something dropped at y lands), or null. */
-export function landingY(platforms, x, y, solid = isItemSolid) {
+/** First surface line at or below y (where something dropped at y lands): { y, line }, or null. */
+export function landingSurface(platforms, x, y, solid = isItemSolid) {
   let best = null;
   for (const p of platforms || []) {
     if (!solid(p)) continue;
     const py = platformYAt(p, x, 0);
     if (py == null || py < y - 4) continue;
-    if (best == null || py < best) best = py;
+    if (!best || py < best.y) best = { y: py, line: p };
   }
   return best;
+}
+
+/** First surface at or below y (where something dropped at y lands), or null. */
+export function landingY(platforms, x, y, solid = isItemSolid) {
+  return landingSurface(platforms, x, y, solid)?.y ?? null;
 }
 
 /**

@@ -831,8 +831,8 @@ import {
 } from './js/street-model.js?v=b305b14d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=9db58ded';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=4d067e5b';
-import { tripStartSpot } from './js/trip-save.js?v=f080847d';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=dcccbfcf';
+import { tripStartSpot } from './js/trip-save.js?v=8e047e58';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=f40bc957';
 import { hallDemo } from './js/hall-demo.js?v=bdb94fe7';
 import {
@@ -979,7 +979,7 @@ import {
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=95eed243';
-import { followFloorY, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=f19a4a70';
+import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=a8631091';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=c5731e93';
@@ -1088,7 +1088,7 @@ import {
   learnFasterOpen,
   learnFasterSummary,
 } from './js/shrines.js?v=bd85b9bf';
-import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=76b4e0c3';
+import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=e151ccc2';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=d667608b';
 import {
@@ -17448,8 +17448,10 @@ const engine = {
    * `pointer`: Decoration Mode let it go there (G1303: a machine is set down at that x), `copy` the
    * copy dragged; both go to a feature's packDrop.
    */
-  dropPackStackAt(classTsid, count, x, y, { beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null } = {}) {
+  dropPackStackAt(classTsid, count, x, y, { beforeRemove = null, floor = false, beforeShare = null, into = null, merge = true, pointer = false, copy = null, on = null, bag = '' } = {}) {
     if (!state.started || !currentStreetTsid) return { ok: false, reason: 'not_started' };
+    // #1140: a dragged bag goes down whole as itself (empty plain bags share on the floor online; on furniture locked).
+    if (bag) return dropPackBagAt(classTsid, bag, { x, y, floor, on, into, merge });
     const blocked = packDropBlockReason(classTsid);
     // A class a feature puts down itself (the Crafty Bot, a machine): its own drop and its own reason.
     const own = features.query('packDrop', classTsid, { x, y, ...(pointer ? { pointer: true } : {}), ...(Number.isInteger(copy) ? { copy } : {}) }, engine);
@@ -18817,28 +18819,30 @@ function arrivingToolPoints(classTsid, n, points, tags = null) {
 /**
  * Where Drop puts a stack from the pack. Tiny Speck's takeable_drop (items/include/takeable.js
  * 157-206) puts it in at the avatar's feet, pc.x, pc.y - 20, and only a stack that obeys physics
- * falls from there: it lands on the first line under it that holds items (walk-surface landingY, the
- * client's item_solid_from_top). A shelf the avatar walks through catches it, and a line soft to
- * items (Odena Odes' cave line) lets it fall to the floor below. With no line under it (off the
- * street's edge) it stays by the avatar's feet.
- * - On the ground it goes down a step ahead of the avatar (ours, 72 px the way it faces).
- * - #764: in the air (a jump held under the stack's menu, a ladder) it goes in at the feet, as in
- *   Glitch. A class with obey_physics false (js/item-floats-data.js: cubimals, furniture, machines,
- *   letter blocks) stays there, mid-air, on a street or in a house; the rest fall. The feet are as
- *   far as it goes: the avatar is always inside the street's bounds and out of its walls, so a stack
- *   left floating is too (the server holds a floating drop to the dropper's feet, drops.go).
+ * falls from there: it lands on the first line under it that holds items (walk-surface landingSurface,
+ * the client's item_solid_from_top). A shelf or furniture line with platform_item_perm -1 catches it
+ * (#1140), and a line soft to items (Odena Odes' cave line, tall cabinet tops with item_perm 0) lets
+ * it fall to the floor below. With no line under it (off the street's edge) it stays by the avatar's
+ * feet.
+ * - #764: in the air (a jump held under the stack's menu, a ladder) a class with obey_physics false
+ *   (js/item-floats-data.js: cubimals, furniture, machines, letter blocks) stays at pc.y - 20, mid-air,
+ *   on a street or in a house; the rest fall.
+ * - #1140: always at the avatar's spot (pc.x, pc.y - 20), never 72 px ahead, returning the furniture
+ *   piece id (`on`) when it lands on a furniture line so drops in your own home lock to it (takeable.js
+ *   177-200).
  */
 function packDropPoint(classTsid) {
   const edge = (x) => clamp(x, 24, Math.max(24, WORLD_W - 24));
-  if (!player.onGround) {
-    const x = Math.round(edge(player.x));
-    const feet = Math.round(player.y - 20);
-    if (floatsWhereDropped(classTsid)) return { x, y: feet };
-    return { x, y: landingY(streetPlatforms, x, feet) ?? Math.round(player.y) };
-  }
-  const facing = player.facing === 'left' ? -1 : 1;
-  const x = edge(player.x + facing * 72);
-  return { x, y: landingY(streetPlatforms, x, player.y - 20) ?? player.y };
+  const x = Math.round(edge(player.x));
+  const feet = Math.round(player.y - 20);
+  if (!player.onGround && floatsWhereDropped(classTsid)) return { x, y: feet, on: null };
+  const hit = landingSurface(streetPlatforms, x, feet);
+  return { x, y: hit ? hit.y : Math.round(player.y), on: hit?.line?.furnitureId ?? null };
+}
+
+/** Whether the avatar is inside one of their own home interiors (house/tower, apartment, treehouse). */
+function ownHomeRoom() {
+  return currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID;
 }
 
 function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
@@ -18869,15 +18873,17 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
   takeFromMenuStack(classTsid, count, 60000);
   // A tool's own slot names which tool it is: that one goes down, with its own wear (2026-11-04).
   const dropCopy = TOOL_WEAR[classTsid] && count === 1 && packSelected === classTsid && Number.isInteger(packSelectedCopy) ? packSelectedCopy : null;
-  const { x, y } = packDropPoint(classTsid);
+  const { x, y, on } = packDropPoint(classTsid);
+  // #1140: in your own home, landing on a furniture plat locks the stack to that piece (takeable.js 177-200).
+  const ownOn = ownHomeRoom() && on != null ? on : null;
   // #1073: a stack a feature keeps whole (a wrapped Gift Box) goes down as itself, the player's own.
-  const whole = dropWholeStack(classTsid, { x, y });
+  const whole = dropWholeStack(classTsid, { x, y }, ownOn != null ? { decor: true, on: ownOn } : {});
   if (whole) {
     closePackPopover();
     return;
   }
-  // G332: in multiplayer a public street's drop is everyone's, through the server (features/drops-mp-feature.js).
-  if (features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy, ...(bag ? { bag } : {}) }, engine)) {
+  // G332: in multiplayer a public street's drop (and your own floor, not furniture) is everyone's, through the server (features/drops-mp-feature.js).
+  if (ownOn == null && features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy, ...(bag ? { bag } : {}) }, engine)) {
     closePackPopover();
     return true;
   }
@@ -18893,7 +18899,7 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
     { x, y },
     // A script is one to a stack on the ground too (js/tools.js ownStack). In the house (any floor, a Tower
     // floor too) a pile has no stack limit (Austin 2026-11-24; js/world-items.js pileMaxOf).
-    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
+    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(ownHomeRoom() ? { pile: true } : {}), ...(ownOn != null ? { decor: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
   );
   closePackPopover();
   // R76 (#1086): the bag chosen leaves by its own name with its count.
@@ -18903,6 +18909,10 @@ function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
     if (dropCopy != null) moveToolCopy(toolState, classTsid, held - 1, dropCopy);
     toast('Could not drop that item.');
     return false;
+  }
+  if (ownOn != null) {
+    const row = (droppedItemState.streets?.[droppedStacksTsid()] || []).find((r) => r?.id === result.stack?.id);
+    if (row && row.on == null) row.on = ownOn;
   }
   saveDroppedItems();
   refreshDroppedWorldItems();
@@ -19049,14 +19059,15 @@ function dropPackBag(classTsid, key) {
     toast(locked);
     return;
   }
-  const { x, y } = packDropPoint(classTsid);
+  const { x, y, on } = packDropPoint(classTsid);
+  const ownOn = ownHomeRoom() && on != null ? on : null;
   const res = features.query('packTakeBag', bagKey, engine);
   closePackPopover();
   if (!res?.ok) {
     toast('Could not drop that item.');
     return;
   }
-  const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed });
+  const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(ownOn != null ? { on: ownOn, decor: true } : {}) });
   saveDroppedItems();
   refreshDroppedWorldItems();
   const label = ownBagLabel(classTsid, res, ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' '));
@@ -19066,6 +19077,71 @@ function dropPackBag(classTsid, key) {
   floatText(result.stack.x, result.stack.y - 55, `−1 ${label}`, 0xf2c879);
   playSound('ITEM_DROP', { volume: 0.6 });
   updateHud();
+}
+
+/**
+ * #1140: set a dragged pack bag down at world (x, y) in your own house (Decorate or outside Decorate).
+ * Same exact-bag checks as dropPackBag (#1086, takeable.js 122-130); on furniture (`on != null && !floor`)
+ * it stays locked to the owner (`on`, `decor: true`), while an empty plain bag set on the floor goes
+ * to the shared floor online (takeable.js 177-200).
+ */
+function dropPackBagAt(classTsid, key, { x, y, floor = false, on = null, into = null, merge = true } = {}) {
+  playerActed('drop', { classTsid });
+  if (!state.started || !player || !currentStreetTsid) return { ok: false, reason: 'not_started' };
+  const blocked = packDropBlockReason(classTsid);
+  if (blocked) return { ok: false, reason: 'blocked', msg: blocked };
+  const layout = features.query('packLayout', engine);
+  const leaving = (k) => features.query('packBagLeaving', k, engine) === true;
+  if (key && layout?.bags?.[key]?.cls === classTsid && leaving(key)) {
+    closePackPopover();
+    return { ok: false, reason: 'leaving', msg: PACK_COPY.bagLeaving };
+  }
+  const bagKey = key && layout?.bags?.[key]?.cls === classTsid ? key : '';
+  const box = bagKey ? layout.bags[bagKey] : null;
+  noteBagAction({ act: 'drop', cls: classTsid, key, used: box?.used ?? null, slots: box?.capacity ?? null, how: box ? 'exact' : 'refused' });
+  if (!box) {
+    closePackPopover();
+    return { ok: false, reason: 'missing', msg: BAG_NOT_FOUND };
+  }
+  const locked = packBagDropBlockReason(classTsid, bagKey);
+  if (locked) return { ok: false, reason: 'blocked', msg: locked };
+  if (!box.used && !box.name && !box.sort) {
+    features.query('packBagLeaves', bagKey, engine, { drop: true });
+    if (packToSharedFloor(features, engine, { classTsid, count: 1, x, y, floor, into, merge, bag: bagKey })) {
+      closePackPopover();
+      updateHud();
+      return { ok: true, shared: true, count: 1 };
+    }
+    const result = dropInventoryStack(droppedItemState, inv, droppedStacksTsid(), classTsid, 1, { x, y }, { now: Date.now(), merge: false, pile: true, ...(floor ? {} : { decor: true }) });
+    if (!result.ok) {
+      features.query('packBagStays', bagKey, engine);
+      return result;
+    }
+    features.query('packBagGoes', bagKey, engine);
+    if (on != null && !floor) {
+      const row = (droppedItemState.streets?.[droppedStacksTsid()] || []).find((r) => r?.id === result.stack?.id);
+      if (row && row.on == null) row.on = on;
+    }
+    closePackPopover();
+    saveDroppedItems();
+    refreshDroppedWorldItems();
+    const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+    pushActivity(`You set down 1× ${label}.`);
+    playSound('ITEM_DROP', { volume: 0.6 });
+    updateHud();
+    return result;
+  }
+  const res = features.query('packTakeBag', bagKey, engine);
+  closePackPopover();
+  if (!res?.ok) return { ok: false, reason: 'missing', msg: 'Could not drop that item.' };
+  const result = placeDroppedBag(droppedItemState, droppedStacksTsid(), classTsid, res.contents, { x, y }, { now: Date.now(), name: res.name || '', sort: res.sort, sortNamed: res.sortNamed, ...(on != null && !floor ? { on, decor: true } : floor ? {} : { decor: true }) });
+  saveDroppedItems();
+  refreshDroppedWorldItems();
+  const label = ownBagLabel(classTsid, res, ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' '));
+  pushActivity(`You set down 1× ${label}.`);
+  playSound('ITEM_DROP', { volume: 0.6 });
+  updateHud();
+  return result;
 }
 
 /** Pick up a dropped bag with what it held: it comes back whole, everything still inside, its name its own. */

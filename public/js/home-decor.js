@@ -58,7 +58,7 @@ import {
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=021ff424';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3eb16e09';
-import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
+import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=b591a731';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=8e4a8635';
@@ -431,8 +431,9 @@ export function restLines(row) {
  * a flip (include/furniture.js applyUpgrade, flipPlats); a table's, chair's, bed's or shelf's plat is
  * solid from the top for players (platform_pc_perm -1, PlatformLine.as 341). The lines are
  * js/furniture-plats-data.js's (tools/furniture-plats/build.mjs), from the drawn art's bottom centre,
- * mirrored for a piece facing left as getPlatsAndWalls mirrored them. Here they hold no items
- * (item_perm 0): a thing set on a piece rests on it through `on` (settleStacks, stackSurfaceAt).
+ * mirrored for a piece facing left as getPlatsAndWalls mirrored them. #1140: each line keeps its
+ * source platform_item_perm (-1 holds dropped items, as desks, tables, shelves, chairs and beds did;
+ * 0 holds players only, as tall cabinet tops did), so Drop lands onto furniture under the avatar.
  * #805: they never stand between a player and a thing (`reachOpen`, js/reach.js floorBetween), as the
  * room's ceiling and attic floor (#762): the floor test is js/reach.js's alone (the client's reach was
  * distance only), and at home Glitch skipped proximity (main.js doVerb 2958, 2969; a Storage Display
@@ -462,7 +463,7 @@ export function piecePlatRows(classTsid, upgradeId = '') {
 
 /**
  * PURE: every placed piece's lines in `state` (a room's decor) in world px, the room starting at
- * world x `x0`: { id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, furnitureId, reachOpen: true }, x1 <= x2.
+ * world x `x0`: { id, x1, y1, x2, y2, pc_perm: -1, item_perm, furnitureId, reachOpen: true }, x1 <= x2.
  */
 export function furniturePlatforms(state, x0 = 0) {
   const out = [];
@@ -474,12 +475,12 @@ export function furniturePlatforms(state, x0 = 0) {
     const dir = item.facingRight === false ? -1 : 1;
     const x = x0 + finite(item.x);
     const y = finite(item.y, INTERIOR.floorY);
-    rows.forEach(([ax1, ay1, ax2, ay2], i) => {
+    rows.forEach(([ax1, ay1, ax2, ay2, itemPerm = -1], i) => {
       let a = { x: Math.round(x + dir * ax1 * s), y: Math.round(y + ay1 * s) };
       let b = { x: Math.round(x + dir * ax2 * s), y: Math.round(y + ay2 * s) };
       if (a.x > b.x) [a, b] = [b, a];
       if (a.x === b.x || Math.min(a.y, b.y) < minY) return;
-      out.push({ id: `${FURNITURE_LINE_PREFIX}${item.id}-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: 0, furnitureId: item.id, reachOpen: true });
+      out.push({ id: `${FURNITURE_LINE_PREFIX}${item.id}-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: itemPerm === -1 ? -1 : 0, furnitureId: item.id, reachOpen: true });
     });
   }
   return out;
@@ -938,7 +939,7 @@ export function settleStacks(state, rows, x0 = 0) {
     if (got.length) lines.set(row.id, got);
   }
   for (const stack of rows) {
-    if (!stack || stack.contents) continue;
+    if (!stack) continue;
     const rx = Number(stack.x) - x0;
     const y = Number(stack.y);
     if (!Number.isFinite(rx) || !Number.isFinite(y)) continue;

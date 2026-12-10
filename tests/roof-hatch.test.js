@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=95653d93';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=2a0a39bc';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=4554588b';
-import { houseLines } from '../public/js/home-house.js?v=6f711252';
+import { houseLines } from '../public/js/home-house.js?v=99fd1661';
 import { runArc } from '../public/js/builder/reach-graph.js?v=ded24100';
 import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=c5731e93';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';

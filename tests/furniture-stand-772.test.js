@@ -37,7 +37,7 @@ const {
   pickUpFurniture, placeFurniture, surfaceHeight, wallTopY, furnitureSize,
 } = await import('../public/js/home-decor.js?v=049079e6');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=3eb16e09');
-const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=1994500f');
+const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=c15fdb7d');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=c5731e93');
 const { avatarHeadReach } = await import('../public/js/street-model.js?v=b305b14d');
 
@@ -86,7 +86,7 @@ describe('#772: placed furniture is a line players stand on, as Glitch', () => {
     assert.equal(top.length, 1, `only floor lines: ${lines.map((l) => l.id)}`);
     const [l] = top;
     assert.equal(l.pc_perm, -1, 'solid from the top, jumped up through from under');
-    assert.equal(l.item_perm, 0, 'things set on it rest through `on`, not on the line');
+    assert.equal(l.item_perm, -1, '#1140: table plat carries GSJS platform_item_perm -1 so Drop lands on it');
     assert.ok(l.x1 < table.x && l.x2 > table.x, 'across the table');
     // The same top things set on it rest on (surfaceHeight, from the same plat).
     assert.ok(Math.abs(Math.min(l.y1, l.y2) - (table.y - surfaceHeight(table.classTsid))) <= 1);
@@ -221,14 +221,15 @@ describe('#772: the lines follow the furniture (place, move, pick up, upgrade, f
     assert.equal(body.onGround, true);
   });
 
-  it('stacks settle as before: the lines hold no items, a thing set on a piece rests on it through `on`', () => {
+  it('stacks settle onto the table top: lines carry GSJS item_perm -1 (#1140) and with room decor keep `on`', () => {
     const st = room([['furniture_table', 600]]);
     const lines = housePlatforms(ROOM, 0, 1500, st);
     const table = st.placed[0];
-    // A shared stack (no room decor to read) over the table falls to the floor, not onto the line.
+    const top = lines.find(isFurnitureLine);
+    // #1140: a shared stack (no room decor to read) over the table rests on its item_perm -1 plat, as in Glitch.
     const loose = [{ x: 600, y: 400 }];
     settleStacksOntoFloor(loose, lines);
-    assert.equal(loose[0].y, FLOOR);
+    assert.ok(Math.abs(loose[0].y - Math.min(top.y1, top.y2)) <= 1, `on the table plat (${loose[0].y})`);
     // With the room's decor it lands on the table's top and keeps it as `on`, as before.
     const kept = [{ x: 600, y: 400 }];
     settleStacksOntoFloor(kept, lines, st, 0);

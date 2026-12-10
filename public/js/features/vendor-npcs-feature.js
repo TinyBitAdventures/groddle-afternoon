@@ -67,7 +67,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { chickenSeed, walkerSpan } from '../street-creatures.js?v=f3593dfe';
 import { measuredGardenVendor } from '../garden-beds.js?v=8b7b6b5b';
-import { followFloorY, landingY } from '../walk-surface.js?v=f19a4a70';
+import { followFloorY, landingY } from '../walk-surface.js?v=fa5ff992';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import {
   VENDOR_POSES,

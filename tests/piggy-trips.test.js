@@ -24,7 +24,7 @@ import {
   tripFrom,
 } from '../public/js/street-creatures.js?v=f3593dfe';
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
-import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a7802e39';
+import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=da08def8';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=00499dde';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d0cbe1a8';

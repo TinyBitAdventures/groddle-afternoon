@@ -76,7 +76,7 @@ function takePumpkin(engine, cls, copy) {
   engine.query?.('packTakeUnit', cls, at, 1, engine);
   takeToolCopy(engine.toolState, cls, { copy: at });
 }
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import { isBatterflyHabitat } from '../animal-husbandry.js?v=19c101e5';
 import { emblemCostFor } from '../shrines.js?v=bd85b9bf';

@@ -30,7 +30,7 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../public/js/foxes.js?v=af61b006';
+} from '../public/js/foxes.js?v=1e9ad592';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=8e4a8635';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';

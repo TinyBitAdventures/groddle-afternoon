@@ -32,7 +32,7 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   walkInScenery,
-} from '../public/js/street-ecology.js?v=a7802e39';
+} from '../public/js/street-ecology.js?v=da08def8';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=04608277';
 import { RESOURCE_PLACEMENT_CLEARANCE, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5cc12786';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';

@@ -49,7 +49,7 @@
 
 import { ensureItem } from '../inventory.js?v=a765eb41';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=a7802e39';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=da08def8';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=55083aa8';
 import { standOnFeet } from '../sprite-feet.js?v=209db06c';

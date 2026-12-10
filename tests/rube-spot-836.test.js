@@ -29,7 +29,7 @@ import {
   rubePath,
   rubeReaches,
   rubeSpawnSpot,
-} from '../public/js/rube-path.js?v=e7f6b80d';
+} from '../public/js/rube-path.js?v=7230a60c';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(ROOT, 'public');

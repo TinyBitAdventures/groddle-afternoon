@@ -19,7 +19,7 @@ import { FEATURES } from '../public/js/features/index.js?v=a4f4dd86';
 import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=4859d9e7';
 import { daylightState, timestampForGameHour, GAME_HOUR_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { landingY } from '../public/js/walk-surface.js?v=f19a4a70';
+import { landingY } from '../public/js/walk-surface.js?v=fa5ff992';
 
 const root = join(import.meta.dirname, '..');
 const at = (hour, minute = 0) => timestampForGameHour(Date.UTC(2026, 11, 4, 12), hour, minute);

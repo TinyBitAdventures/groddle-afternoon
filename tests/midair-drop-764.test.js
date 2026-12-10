@@ -106,16 +106,15 @@ describe('#764 Drop in the air goes in at the feet, and the menu holds the avata
 
   it('in the air: x and y at the feet (pc.x, pc.y - 20); a floating class stays, the rest land', () => {
     const src = body('packDropPoint');
-    assert.match(src, /if \(!player\.onGround\) \{/);
     assert.match(src, /const x = Math\.round\(edge\(player\.x\)\);/);
     assert.match(src, /const feet = Math\.round\(player\.y - 20\);/);
-    assert.match(src, /if \(floatsWhereDropped\(classTsid\)\) return \{ x, y: feet \};/);
-    assert.match(src, /landingY\(streetPlatforms, x, feet\)/);
+    assert.match(src, /if \(!player\.onGround && floatsWhereDropped\(classTsid\)\) return \{ x, y: feet, on: null \};/);
+    assert.match(src, /landingSurface\(streetPlatforms, x, feet\)/);
   });
 
   it('Drop and a bag\'s Drop both take that point', () => {
-    assert.match(body('dropPackItem'), /const \{ x, y \} = packDropPoint\(classTsid\);/);
-    assert.match(body('dropPackBag'), /const \{ x, y \} = packDropPoint\(classTsid\);/);
+    assert.match(body('dropPackItem'), /const \{ x, y, on \} = packDropPoint\(classTsid\);/);
+    assert.match(body('dropPackBag'), /const \{ x, y, on \} = packDropPoint\(classTsid\);/);
   });
 
   it('physics holds under the pack\'s stack menu as under a world menu', () => {

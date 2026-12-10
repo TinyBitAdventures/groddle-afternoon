@@ -23,8 +23,8 @@ import {
   resolveGround,
   streetWidth,
 } from '../public/js/street-model.js?v=b305b14d';
-import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=a7802e39';
-import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=f19a4a70';
+import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=da08def8';
+import { landingY, nearestSurfaceY, walkSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { parseLocationEvents, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=38d93b15';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
 
@@ -393,9 +393,9 @@ describe('call sites', () => {
   const game = read('public/game.js');
 
   it('a pack drop lands by the item rule from takeable_drop\'s pc.y - 20', () => {
-    // game.js packDropPoint; #764: in the air at the feet, where a class with obey_physics false stays.
-    assert.match(game, /return \{ x, y: landingY\(streetPlatforms, x, player\.y - 20\) \?\? player\.y \};/);
-    assert.match(game, /return \{ x, y: landingY\(streetPlatforms, x, feet\) \?\? Math\.round\(player\.y\) \};/);
+    // game.js packDropPoint; #764 & #1140: at the feet (pc.x, pc.y - 20); in the air obey_physics false stays.
+    assert.match(game, /const feet = Math\.round\(player\.y - 20\);/);
+    assert.match(game, /const hit = landingSurface\(streetPlatforms, x, feet\);/);
   });
 
   it('the avatar\'s moves stay on isStandable', () => {

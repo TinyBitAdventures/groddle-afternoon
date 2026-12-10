@@ -19,7 +19,7 @@ import { hallRoomTsid } from '../public/js/group-hall-room.js?v=25a0adfc';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=21a192be';
 import { doorDestination } from '../public/js/doors.js?v=051fa645';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f19a4a70';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

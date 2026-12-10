@@ -48,7 +48,7 @@ import { canUseTool } from '../public/js/tools.js?v=8e4a8635';
 import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=23152d32';
 import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/street-furniture.js?v=21d4fac6';
 import { worldToScreen } from '../public/js/street-model.js?v=b305b14d';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=f19a4a70';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=276df60b';
 

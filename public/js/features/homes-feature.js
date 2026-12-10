@@ -106,7 +106,7 @@ import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inv
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=fcb2f820';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=f19a4a70';
+import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=8e4a8635';
 import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=7540000c';
@@ -317,10 +317,10 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=59afd9ca';
-import { pickFront } from '../pick.js?v=3631b14c';
-import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=2e0dfe34';
-import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=98a33149';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e93d9e15';
+import { pickFront } from '../pick.js?v=2976c8ab';
+import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=aed0c7e6';
+import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2dcc1c8a';
 import { payDrop } from './drops-feature.js?v=f23de450';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
@@ -1541,7 +1541,8 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
     const rx = x - x0;
     if (state && rest != null && rest - y > STACK_SINK_PX && rx >= 0 && rx <= roomW) {
       const hit = stackSurfaceAt(state, rx, y, { give: STACK_SINK_PX });
-      if (hit.on != null && hit.y < rest) {
+      // #1140: furniture lines now hold items too, so `rest` may already be the piece's plat; snap onto `hit` and keep `on`.
+      if (hit.on != null && hit.y <= rest + STACK_SINK_PX) {
         rest = hit.y;
         on = hit.on;
       }
@@ -7820,10 +7821,11 @@ const decorateTarget = (engine) => ({
     const st = d.stack;
     // G1303 (#669): a machine (a pack tool here) is dragged into the room too, and set down where it is let go;
     // #781 (reopened): the folded Machine Stand too (machine_stand.js place: takeable_drop where it is let go).
+    // #1140: bags drag onto furniture too, as Glitch's decorator refused only furniture (HandOfDecorator.as 1639-1654).
     const machine = isPlaceableClass(st.cls);
-    if (st.from !== 'pack' || (st.tool && !machine) || st.bag || mode !== 'decorate' || scene?.room !== 'interior' || scene.construction) return;
+    if (st.from !== 'pack' || (st.tool && !machine) || mode !== 'decorate' || scene?.room !== 'interior' || scene.construction) return;
     // #515: the stack dragged is the one that goes (HandOfDecorator.as 527: startWithItemFromPack(dragged_itemstack.tsid)).
-    packDrag = { classTsid: st.cls, count: Math.max(1, Math.floor(Number(st.count) || 1)), furniture: Boolean(FURNITURE_CATALOG[st.cls]), ds: draggedStack(engine, st), ...(machine ? { machine: true, copy: Number.isInteger(st.copy) ? st.copy : null } : {}) };
+    packDrag = { classTsid: st.cls, count: Math.max(1, Math.floor(Number(st.count) || 1)), furniture: Boolean(FURNITURE_CATALOG[st.cls]), ds: draggedStack(engine, st), ...(st.bag ? { bag: st.bag } : {}), ...(machine ? { machine: true, copy: Number.isInteger(st.copy) ? st.copy : null } : {}) };
     if (packDrag.furniture) {
       beginPlacing(engine, st.cls, 'pack');
       carryBy = 'pointer';
@@ -7989,8 +7991,9 @@ const placeTarget = (engine) => ({
   scope: gameCanvas,
   start(d) {
     const st = d.stack;
-    placeDrag = st.from === 'pack' && st.cls && !st.bag && !st.tool && !FURNITURE_CATALOG[st.cls] && boxDropHere(engine)
-      ? { classTsid: st.cls, count: Math.max(1, Math.floor(Number(st.count) || 1)), ds: draggedStack(engine, st) }
+    // #1140: bags too (HandOfDecorator.as 538-545, 1639-1654: refused only furniture).
+    placeDrag = st.from === 'pack' && st.cls && !st.tool && !FURNITURE_CATALOG[st.cls] && boxDropHere(engine)
+      ? { classTsid: st.cls, count: Math.max(1, Math.floor(Number(st.count) || 1)), ds: draggedStack(engine, st), ...(st.bag ? { bag: st.bag } : {}) }
       : null;
   },
   over(d, at) {
@@ -8042,6 +8045,8 @@ function packDropOpts(engine, was, target) {
     beforeShare: (n) => markDragged(engine, was.ds, n),
     // R57: on a piece it is that piece's from the start (game.js restingStackY keeps it at its height).
     ...(target?.on != null ? { on: target.on } : {}),
+    // #1140: a dragged bag names its exact bag key (#1086).
+    ...(was?.bag ? { bag: was.bag } : {}),
     // Set on a like shared stack it joins it (drops.go "Merging"); beside one, on its own
     // (HandOfDecorator.as shouldMerge 1656-1670 sent no_merge unless dropped directly on a stack).
     ...(into ? { into } : { merge: false }),

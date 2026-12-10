@@ -57,7 +57,7 @@ import { strikeDamageFor } from '../public/js/rook-attack.js?v=edeac86a';
 import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=4267acf5';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=84fe9b0d';
-import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=af61b006';
+import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=1e9ad592';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=3c397ba9';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=f9c0e1e2';
 

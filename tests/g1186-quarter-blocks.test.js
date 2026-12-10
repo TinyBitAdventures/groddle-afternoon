@@ -35,7 +35,7 @@ import {
   quarterInfo,
   quarterStreet,
 } from '../public/js/quarter.js?v=e95b5cdd';
-import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=6f711252';
+import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=99fd1661';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=68122833';

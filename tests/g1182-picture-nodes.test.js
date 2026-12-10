@@ -26,7 +26,7 @@ import {
   measuredTreeSpots,
   populationForStreet,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=a7802e39';
+} from '../public/js/street-ecology.js?v=da08def8';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from '../public/js/node-picture-spots-data.js?v=36608622';
 import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5cc12786';
 import { homeToFromPopulation } from '../public/js/exploration.js?v=77831ddc';

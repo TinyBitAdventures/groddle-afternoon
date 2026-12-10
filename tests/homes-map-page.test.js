@@ -241,7 +241,7 @@ describe('the Homes page: each lot shows its owner\'s own house, as the places w
   });
 
   it('HouseArt::picture lays out every style, every choice of every part and both facings exactly as housePicture (the places window\'s houseThumb)', async () => {
-    const { HOUSE_ART, HOUSE_STYLE_IDS, housePicture } = await import('../public/js/home-house.js?v=6f711252');
+    const { HOUSE_ART, HOUSE_STYLE_IDS, housePicture } = await import('../public/js/home-house.js?v=99fd1661');
     const houses = [];
     for (const id of HOUSE_STYLE_IDS) {
       for (const facingRight of [false, true]) {
@@ -300,7 +300,7 @@ describe('the Homes page: each lot shows its owner\'s own house, as the places w
       row('GNV6EBBIS2V2JB8', 110, { name: 'Gus', slug: 'gus', house: HOMINID }),
     ]);
     const house = (lot, street = 'GQRMM1100BLOCK1') => lotOf(snap, street, lot).claim.house;
-    const { normalizeHouse } = await import('../public/js/home-house.js?v=6f711252');
+    const { normalizeHouse } = await import('../public/js/home-house.js?v=99fd1661');
     assert.deepEqual(house(1105), normalizeHouse(HOMINID, 'firebog'), 'their house, its start config filling in the parts left out (as js/homes.js keeps it)');
     assert.deepEqual([house(1105).config.base, house(1105).config.door, house(1105).config.roof], [2, 4, 5]);
     for (const lot of [1115, 1125, 1135, 1145]) assert.equal(house(lot), null, `lot ${lot}`);
@@ -309,7 +309,7 @@ describe('the Homes page: each lot shows its owner\'s own house, as the places w
   });
 
   it('drawn as the house\'s pieces, lazy, with no words of their own; the lot\'s house for a hidden name or as their style; no stand-in mark', async () => {
-    const { housePicture } = await import('../public/js/home-house.js?v=6f711252');
+    const { housePicture } = await import('../public/js/home-house.js?v=99fd1661');
     const rows = [
       row('GQRMM1100BLOCK1', 1105, { name: 'Ada', slug: 'ada', house: HOMINID }),
       row('GQRMM1100BLOCK1', 1115, { name: 'Bo', show: 0, house: HOMINID }),

@@ -17,7 +17,7 @@ import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } f
 import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=7e8b0604';
 import { setCommunityMap } from '../public/js/community-map.js?v=b19fffb9';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a7802e39';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=da08def8';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(import.meta.dirname, '..');

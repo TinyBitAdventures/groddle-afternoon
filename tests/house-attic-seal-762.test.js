@@ -42,7 +42,7 @@ const { avatarHeadReach, barriersScreen } = await import('../public/js/street-mo
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
 const { decorLook } = await import('../public/js/ui/home-builder.js?v=148e2286');
 const { cutFloorLines } = await import('../public/js/home-floor-holes.js?v=3d768959');
-const { restingStackYAt } = await import('../public/js/walk-surface.js?v=f19a4a70');
+const { restingStackYAt } = await import('../public/js/walk-surface.js?v=fa5ff992');
 
 const root = join(import.meta.dirname, '..');
 const GSJS = join(root, '../glitch-GameServerJS');

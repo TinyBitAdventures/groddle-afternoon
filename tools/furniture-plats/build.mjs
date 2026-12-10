@@ -57,7 +57,8 @@ function line(p, foot, cx) {
 }
 
 function lines(plats, foot, cx) {
-  return Object.values(plats || {}).filter(standable).map((p) => line(p, foot, cx));
+  // #1140: keep platform_item_perm as a fifth number (-1 holds dropped items, 0 holds players only, as on tall cabinets).
+  return Object.values(plats || {}).filter(standable).map((p) => [...line(p, foot, cx), Number(p.platform_item_perm) === -1 ? -1 : 0]);
 }
 
 export async function build() {
@@ -151,10 +152,10 @@ function render({ plats, counts, unmeasured }) {
  * tools/furniture-upgrades/render.py. Do not edit by hand.
  *
  * FURNITURE_PLATS[class] = { base: lines, upgrades: { [upgrade_id]: lines } }: the plats a placed
- * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only; furniture_chassis
- * holds the house styles' lines on the home street (#790, from the house's foot), each with its
- * platform_item_perm as a fifth number (-1 holds things, 0 players only). A line is
- * [x1, y1, x2, y2] in px from the drawn art's bottom centre, facing right; an upgrade the remake
+ * piece adds to the room for players to stand on (#772), platform_pc_perm -1 only, each with its
+ * platform_item_perm as a fifth number (-1 holds dropped items, 0 players only; #1140); furniture_chassis
+ * holds the house styles' lines on the home street (#790, from the house's foot) in the same shape. A line is
+ * [x1, y1, x2, y2, item_perm] in px from the drawn art's bottom centre, facing right; an upgrade the remake
  * draws with no lines here has none.
  */
 

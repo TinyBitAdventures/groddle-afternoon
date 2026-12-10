@@ -26,7 +26,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   steadyFloor,
-} from '../public/js/street-ecology.js?v=a7802e39';
+} from '../public/js/street-ecology.js?v=da08def8';
 import {
   prepareStreetResourceNodes,
   resourcePlacementGroups,

@@ -27,7 +27,7 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
-import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=5eb631f6';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=55b85651';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=4554588b';
 import { normalizeLots } from '../public/js/quarter.js?v=e95b5cdd';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=32ba5a07';

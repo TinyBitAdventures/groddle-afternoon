@@ -452,6 +452,8 @@ export function placeDroppedBag(state, streetTsid, classTsid, contents, position
     y: finite(position?.y, 0),
     droppedAt: Math.max(0, Math.floor(finite(opts.now, Date.now()))),
     ...(held ? { contents: held } : {}),
+    ...(Number.isInteger(opts.on) && opts.on > 0 ? { on: opts.on } : {}),
+    ...(opts.decor === true ? { decor: true } : {}),
   };
   // #1073: its own words too (a wrapped Gift Box's id and giver, js/gifts.js boxStack), as cleanRecord keeps them.
   const tags = cleanTags(opts.tags, 1);

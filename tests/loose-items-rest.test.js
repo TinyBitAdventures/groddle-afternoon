@@ -28,10 +28,10 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { STACK_SINK_PX, landingY, stackRestY } from '../public/js/walk-surface.js?v=f19a4a70';
+import { STACK_SINK_PX, landingY, stackRestY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=a7802e39';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=da08def8';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 
 const root = join(import.meta.dirname, '..');
@@ -90,9 +90,9 @@ describe('the game draws loose street things at rest', () => {
     const spawn = fnText(src, 'spawnDroppedItemStack');
     assert.match(spawn, /spr\.baseY = restingStackY\(stack\.x, stack\.y, stack\);\n\s+spr\.y = spr\.baseY;/, 'drawn at rest (shared stacks too)');
     assert.match(src, /dropWorldStack\(classTsid, count, x, y, points = undefined, tags = undefined, \{ merge = false \} = \{\}\) \{\n\s+\/\/[^\n]*\n\s+y = restingStackY\(x, y\);/, 'created stacks fall to the line');
-    // #764: the drop point (packDropPoint) lands a class that obeys physics; obey_physics false stays (tests/midair-drop-764.test.js).
-    assert.match(fnText(src, 'dropPackItem'), /const \{ x, y \} = packDropPoint\(classTsid\);/);
-    assert.match(fnText(src, 'packDropPoint'), /landingY\(streetPlatforms, x, player\.y - 20\)/, 'a player drop lands (takeable.js 166-167)');
+    // #764 & #1140: the drop point (packDropPoint) lands at the feet (pc.x, pc.y - 20); obey_physics false stays in mid-air.
+    assert.match(fnText(src, 'dropPackItem'), /const \{ x, y, on \} = packDropPoint\(classTsid\);/);
+    assert.match(fnText(src, 'packDropPoint'), /const feet = Math\.round\(player\.y - 20\);[\s\S]{0,160}landingSurface\(streetPlatforms, x, feet\)/, 'a player drop lands (takeable.js 166-167)');
   });
 
   it('no feature puts a stack in 74 px over the ground any more', () => {

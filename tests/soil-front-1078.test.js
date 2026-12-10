@@ -24,7 +24,7 @@ import {
   hiddenBehindFront,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=a7802e39';
+} from '../public/js/street-ecology.js?v=da08def8';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=fbb48e0a';

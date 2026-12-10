@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { slothSpotFromRow } from '../public/js/sloth-trees.js?v=775bef07';
 import { SLOTH_SPOTS } from '../public/js/sloth-spots-data.js?v=0fb481e0';
 import { buildSlothSpots, slothStreets } from '../tools/build-sloth-spots.mjs';
-import { measuredNodeSpots, populationForStreet } from '../public/js/street-ecology.js?v=a7802e39';
+import { measuredNodeSpots, populationForStreet } from '../public/js/street-ecology.js?v=da08def8';
 import { SLOTH_SHEETS } from '../public/js/sloth-art.js?v=01556b75';
 import {
   SLOTH_GRIP,

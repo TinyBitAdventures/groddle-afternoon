@@ -26,10 +26,10 @@
 import { dropInventoryStack, pickupDroppedStack } from './world-items.js?v=fcb2f820';
 
 /** Whether `count` of a pack class set down at (x, y) went to the shared floor (true: the server weighs it). */
-export function packToSharedFloor(features, engine, { classTsid, count, x, y, floor = false, into = null, merge = true } = {}) {
+export function packToSharedFloor(features, engine, { classTsid, count, x, y, floor = false, into = null, merge = true, bag = '' } = {}) {
   if (!floor || !features?.query) return false;
   if (features.query('sharedDropFits', classTsid, count, engine) !== true) return false;
-  return Boolean(features.query('sharedDrop', { classTsid, count, x, y, copy: null, into, merge }, engine));
+  return Boolean(features.query('sharedDrop', { classTsid, count, x, y, copy: null, into, merge, ...(bag ? { bag } : {}) }, engine));
 }
 
 /**

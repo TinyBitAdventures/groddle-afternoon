@@ -23,7 +23,7 @@ import { compileSchema } from './schema-check.js?v=cc9d1af4';
 import { DECO_TWINS } from '../street-render.js?v=68122833';
 import { ANIM_DECOS } from '../deco-anim-list.js?v=e5f4d34a';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
-import { setStreetEcologyCatalog } from '../street-ecology.js?v=a7802e39';
+import { setStreetEcologyCatalog } from '../street-ecology.js?v=da08def8';
 
 /** Where the game's files are, from this module's own URL (js/builder/ -> the game root). */
 const ROOT = new URL('../../', import.meta.url);

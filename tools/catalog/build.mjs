@@ -73,7 +73,7 @@ import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=49db6c05';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=63a2b371';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=ba45c170';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
