@@ -8278,14 +8278,16 @@
    "id": "pack-drop-step-ahead",
    "title": "Drop from the pack on the ground puts the stack a step ahead of the avatar (72 px the way it faces), not at its feet",
    "kind": "placement",
-   "status": "proposed",
+   "status": "dropped",
    "where": [
     {
      "file": "public/game.js",
-     "symbol": "packDropPoint"
+     "symbol": "packDropPoint",
+     "gone": true
     }
    ],
    "why": "Glitch's takeable_drop (items/include/takeable.js 157-206) put a dropped stack in at the avatar's feet (pc.x, pc.y - 20). The remake has long put a ground drop 72 px ahead the way the avatar faces, so it does not sit under the avatar; a drop in the air (#764) goes in at the feet as in Glitch. No ruling recorded in the register yet.",
+   "ruling": "#1140 (12-09): a drop goes in at the avatar's spot as in Glitch (takeable.js 157-206), so furniture under you catches it; done dc7dc9a89d5",
    "rows": []
   },
   {
