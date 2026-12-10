@@ -271,12 +271,22 @@ export function memberHallGroup(group, mine) {
 /** The hall's name: "<group>'s Group Hall" ("A Private Group's Group Hall" for a private group). */
 export const hallLabel = (group) => (String(group || '').trim() ? OWNED_TEXT.name(String(group).trim()) : HALL_STREET_TEXT.unnamed);
 
-const sameTsid = (a, b) => String(a || '').length > 1 && String(a || '').slice(1) === String(b || '').slice(1);
-
-/** The hall job whose street this is ('' for any other street). */
+/** Hall street tsid -> its hall job, built once under both first letters (L and G) and without one: hallStreetJob runs every frame (#1045 idle budget). */
+let jobByTsid = null;
+/** The hall job whose street this is ('' for any other street): its tsid matches a HALL_STREET_JOBS row's but for the first letter. */
 export function hallStreetJob(tsid) {
-  for (const [job, row] of Object.entries(HALL_STREET_JOBS)) if (sameTsid(tsid, row.tsid)) return job;
-  return '';
+  if (!jobByTsid) {
+    jobByTsid = new Map();
+    for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
+      const key = String(row.tsid || '').slice(1);
+      if (!key) continue;
+      for (const k of [key, `L${key}`, `G${key}`]) if (!jobByTsid.has(k)) jobByTsid.set(k, job);
+    }
+  }
+  const t = typeof tsid === 'string' ? tsid : String(tsid || '');
+  if (t.length < 2) return '';
+  // A street's tsid starts L or G and is found as it is; any other first letter is cut off (rare, allocates).
+  return jobByTsid.get(t) || (t[0] === 'L' || t[0] === 'G' ? '' : jobByTsid.get(t.slice(1)) || '');
 }
 
 /** The built hall street of a hall job, or null. */
