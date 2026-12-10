@@ -3092,7 +3092,7 @@
       "landing/phone-street.webp": "6291b652",
       "play/whats-new-all.json": "32b7e81b",
       "play/whats-new.json": "5156f914",
-      "restoration/animations/data.json": "2df203a8",
+      "restoration/animations/data.json": "dbd19afb",
       "restoration/gaps.json": "8623391d",
       "restoration/made.json": "89041685",
     },

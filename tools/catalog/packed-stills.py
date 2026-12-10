@@ -6,8 +6,12 @@ first frame of the loop that has fully come in (its opaque pixels at least STILL
 frame's: a potion's bottle fades in first, so its first drawn frame is a ghost). This cuts it, losslessly,
 to public/<strip>-still.webp and records its place in the loop in tools/catalog/packed-stills.json; the
 preview draws it where and as large as the frames play, so nothing moves or changes size when the tap
-starts the strip, and reduced motion draws the same frame. tools/catalog/anim-preview.mjs (packedStrips)
-lists the strips.
+starts the strip, and reduced motion draws the same frame.
+
+It records too the box, in the cell's px, that every frame of the loop draws inside (the union of their
+visible pixels, a potion's flying cork included): the preview fits that box to its picture and centres
+it, still and frames alike, so a bottle that plays in a corner of its cell fills the card.
+tools/catalog/anim-preview.mjs (packedStrips) lists the strips.
 
     python3 -I tools/catalog/packed-stills.py           write the stills
     python3 -I tools/catalog/packed-stills.py --check   exit 1 when one is missing or differs from its frame
@@ -21,6 +25,8 @@ SPIKE = os.path.normpath(os.path.join(HERE, '../..'))
 PUB = os.path.join(SPIKE, 'public')
 FRAMES = os.path.join(HERE, 'packed-stills.json')
 STILL_SHARE = 0.95
+# A pixel counts as visible from this alpha (0-255): faint edges and the cork's flight, not stray noise.
+VISIBLE = 16
 
 
 def strips():
@@ -37,6 +43,19 @@ def opaque(im):
     return sum(im.getchannel('A').histogram()[201:])
 
 
+def drawn_box(sheet, s):
+    """[x, y, w, h] in the cell's px: the union of every loop frame's visible pixels, placed at the frame's `at`."""
+    union = None
+    for c in sorted({c for c in s['seq'] if c >= 0}):
+        box = cell(sheet, s, c).getchannel('A').point(lambda a: 255 if a >= VISIBLE else 0).getbbox()
+        if box:
+            union = box if union is None else (min(union[0], box[0]), min(union[1], box[1]), max(union[2], box[2]), max(union[3], box[3]))
+    if union is None:
+        union = (0, 0, s['fw'], s['fh'])
+    ax, ay = s['at']
+    return [ax + union[0], ay + union[1], union[2] - union[0], union[3] - union[1]]
+
+
 def pick(s):
     """(place in the loop, frame image): the first drawn frame at least STILL_SHARE as opaque as the fullest."""
     sheet = Image.open(os.path.join(PUB, s['src'])).convert('RGBA')
@@ -44,7 +63,7 @@ def pick(s):
     weight = {c: opaque(cell(sheet, s, c)) for c in cells}
     top = max(weight.values())
     i = next(i for i, c in enumerate(s['seq']) if c >= 0 and weight[c] >= STILL_SHARE * top)
-    return i, cell(sheet, s, s['seq'][i])
+    return i, cell(sheet, s, s['seq'][i]), drawn_box(sheet, s)
 
 
 def same(a, b):
@@ -57,15 +76,15 @@ def main(args):
     rows = strips()
     frames = {}
     for s in rows:
-        i, want = pick(s)
-        frames[s['src']] = i
+        i, want, box = pick(s)
+        frames[s['src']] = {'frame': i, 'box': box}
         out = os.path.join(PUB, s['still'])
         if check:
             if not os.path.exists(out) or not same(Image.open(out).convert('RGBA'), want):
                 bad.append(os.path.relpath(out, SPIKE))
             continue
         want.save(out, 'WEBP', lossless=True, quality=100, method=6)
-    body = json.dumps(frames, indent=1, sort_keys=True) + '\n'
+    body = json.dumps(frames, sort_keys=True).replace('}, "', '},\n "').replace('{"assets', '{\n "assets', 1) + '\n'
     if check:
         if not os.path.exists(FRAMES) or open(FRAMES, encoding='utf-8').read() != body:
             bad.append(os.path.relpath(FRAMES, SPIKE))

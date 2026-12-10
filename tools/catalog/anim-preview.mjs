@@ -40,7 +40,11 @@ const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
 export const stillOfStrip = (path) => path.replace(/\.webp$/, '-still.webp');
 const STILL_FRAMES = join(dirname(fileURLToPath(import.meta.url)), 'packed-stills.json');
 const stillFrames = existsSync(STILL_FRAMES) ? JSON.parse(readFileSync(STILL_FRAMES, 'utf8')) : {};
-const stillOfDef = (def) => (existsSync(join(PUB, stillOfStrip(def.path))) && Number.isInteger(stillFrames[def.path]) ? { poster: stillOfStrip(def.path), stillFrame: stillFrames[def.path] } : {});
+/** { poster, stillFrame, box } from packed-stills.json ({} before it is cut): box [x, y, w, h] in the cell's px holds every frame's pixels. */
+const stillOfDef = (def) => {
+  const row = stillFrames[def.path];
+  return existsSync(join(PUB, stillOfStrip(def.path))) && Number.isInteger(row?.frame) ? { poster: stillOfStrip(def.path), stillFrame: row.frame, box: [...row.box] } : {};
+};
 const seqOf = (def) => (def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i));
 
 /** Every strip a page's packed preview plays, once: { src, still, fw, fh, cols, seq }. */
@@ -49,7 +53,7 @@ export function packedStrips() {
   for (const id of readdirSync(join(PUB, 'encyclopedia/items')).sort()) {
     const def = packedOf(id);
     if (!def || out.has(def.path)) continue;
-    out.set(def.path, { src: def.path, still: stillOfStrip(def.path), fw: def.fw, fh: def.fh, cols: def.cols, seq: seqOf(def) });
+    out.set(def.path, { src: def.path, still: stillOfStrip(def.path), fw: def.fw, fh: def.fh, cols: def.cols, at: [...def.at], seq: seqOf(def) });
   }
   return [...out.values()];
 }
@@ -82,7 +86,9 @@ export function previewOf(classTsid, { box = BOX } = {}) {
   const def = packedOf(classTsid);
   if (def) {
     const seq = seqOf(def);
-    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps, ...stillOfDef(def) }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
+    const still = stillOfDef(def);
+    // The picture is the box every frame draws in, fitted and centred (the card centres the canvas), not the whole cell.
+    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps, ...still }, still.box ? still.box.slice(2) : def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
   }
   const styles = movingStyles(classTsid);
   if (styles.length) {

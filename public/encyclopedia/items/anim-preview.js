@@ -84,15 +84,19 @@ function draw(a, i) {
     ctx.drawImage(a.sheet, (c % cfg.cols) * bw * sk, Math.floor(c / cfg.cols) * bh * sk, bw * sk, bh * sk, bx * kx, by * ky, bw * kx, bh * ky);
     return;
   }
-  const k = canvas.width / cfg.cell[0];
+  // The canvas is cfg.box (the box every frame draws in, packed-stills.py), else the whole cell: frames sit at `at` less its corner.
+  const [bx, by, bw] = cfg.box || [0, 0, cfg.cell[0]];
+  const k = canvas.width / bw;
+  const x = (cfg.at[0] - bx) * k;
+  const y = (cfg.at[1] - by) * k;
   if (i === POSTER) {
-    // The strip's first drawn frame on its own (tools/catalog/packed-stills.py), where that frame plays.
-    ctx.drawImage(a.poster, cfg.at[0] * k, cfg.at[1] * k, cfg.fw * k, cfg.fh * k);
+    // The still on its own (tools/catalog/packed-stills.py), where its frame plays.
+    ctx.drawImage(a.poster, x, y, cfg.fw * k, cfg.fh * k);
     return;
   }
   const c = cfg.seq[i];
   if (!(c >= 0)) return;
-  ctx.drawImage(a.sheet, (c % cfg.cols) * cfg.fw, Math.floor(c / cfg.cols) * cfg.fh, cfg.fw, cfg.fh, cfg.at[0] * k, cfg.at[1] * k, cfg.fw * k, cfg.fh * k);
+  ctx.drawImage(a.sheet, (c % cfg.cols) * cfg.fw, Math.floor(c / cfg.cols) * cfg.fh, cfg.fw, cfg.fh, x, y, cfg.fw * k, cfg.fh * k);
 }
 
 /** The still a packed strip shows under reduced motion: the frame its phone still was cut from (cfg.stillFrame), else its first that draws anything. */
