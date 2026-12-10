@@ -138,6 +138,17 @@ export function doorTooltip(door) {
   return owner && !label.includes(owner) ? `${label} · Owned by ${owner}` : label;
 }
 
+/**
+ * #1134: verb label for a street door. A door leading out of a room (a Community Machine Room's
+ * interior arch or an explicit exit/wayout door) reads "Exit", not "Enter" (which sat beside
+ * "Go to the hall room" while leading outside to the hall street).
+ */
+export function doorVerbLabel(door) {
+  if (!door) return 'Enter';
+  if (door.sprite === 'door_asset_community_machine_room' || /_(exit|wayout)$/.test(String(door.id || ''))) return 'Exit';
+  return 'Enter';
+}
+
 /** A short status line for the verb menu subtitle. */
 export function doorSubtitle(door, { hasKey = () => false } = {}) {
   const bits = [];

@@ -46,6 +46,7 @@ import {
   doorKeyClass,
   doorSubtitle,
   doorTooltip,
+  doorVerbLabel,
   keyDropDue,
   normalizeDoorState,
   visibleDoors,
@@ -382,7 +383,7 @@ export const doorsFeature = {
     target.subtitle = doorSubtitle(door, { hasKey: hasKeyIn(engine) }) || 'A door';
     return [{
       id: 'enter',
-      label: 'Enter',
+      label: doorVerbLabel(door),
       enabled: !pending,
       durationMs: 0,
       tooltip: doorTooltip(door),
