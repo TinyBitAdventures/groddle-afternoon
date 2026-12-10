@@ -33,7 +33,7 @@ describe('encyclopedia', () => {
       assert.ok(want.length > 10, `${sec}: only ${want.length}`);
       // Music and sounds keeps its Still missing list beside the entries; Tools and recipes its A to Z list and planner.
       // A person's folded copy (#505, data.mjs personFolds) keeps a folder that only forwards to the page it shares.
-      const have = readdirSync(join(dir, sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && x.name === 'with') && !(sec === 'recipes' && ['all', 'planner'].includes(x.name)) && !search.folded?.[`${sec}:${x.name}`]).map((x) => x.name).sort();
+      const have = readdirSync(join(dir, sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && ['with', 'lost'].includes(x.name)) && !(sec === 'recipes' && ['all', 'planner'].includes(x.name)) && !search.folded?.[`${sec}:${x.name}`]).map((x) => x.name).sort();
       assert.deepEqual(have, want, sec);
     }
     for (const name of readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name)) {

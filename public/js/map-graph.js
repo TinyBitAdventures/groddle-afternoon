@@ -11,6 +11,8 @@ import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
 import { quarterOfStreet } from './quarter.js?v=e95b5cdd';
 import { treehouseQuarterOf } from './treehouse.js?v=3799f2b3';
+import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js';
+import { hallUnlisted } from './group-hall-lot.js';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -1164,21 +1166,66 @@ export function listHubsFromIndex(mapIndex, { keep = null } = {}) {
 }
 
 /**
+ * #1153 (Austin 12-10: "Drop them from search and listings, keep a 'Lost streets' page"): why a street is
+ * left out of every street list, the Map's search and the Encyclopedia, or '' when it is not.
+ *  - 'no-way-in': nothing in the remake leads to it (js/exploration.js hasNoWayIn: Old Main Street in Ix,
+ *    SM Apartment 01, all of Old Groddle Forest); the Encyclopedia names these on its Lost streets page;
+ *  - 'start': a Start street (exploration.js GREETING_LOCATIONS), where Glitch put new players and which
+ *    its map never showed to anyone else (GSJS locations/location.js get_map 2946-2954);
+ *  - 'members-only': a group hall's street (js/group-hall-lot.js hallUnlisted).
+ * PURE.
+ */
+export function unlistedStreetWhy(tsid, hubId) {
+  const g = String(tsid || '').replace(/^L/, 'G');
+  if (hallUnlisted(g)) return 'members-only';
+  if (hasNoWayIn(g, hubId)) return 'no-way-in';
+  if (GREETING_LOCATIONS.has(g)) return 'start';
+  return '';
+}
+export const unlistedStreet = (tsid, hubId) => Boolean(unlistedStreetWhy(tsid, hubId));
+
+/**
+ * #1153: the streets a region map draws for everyone (buildHubMapView's, not the ones left off for
+ * outsiders), as G tsids: each line's own tsid and the street it loads. PURE.
+ */
+export function drawnStreetsOf(view) {
+  return [...new Set((view?.streets || []).filter((s) => !s.hidden).flatMap((s) => [s.tsid, s.loadedTsid]).filter(Boolean).map((t) => String(t).replace(/^L/, 'G')))];
+}
+
+/**
  * The Map's street search (player report 2026-11-01): the client's map had one search for
  * regions and streets (HubMapDialog.as 197-202, LocationSearchMap.as: 8 results; picking a
  * street opened its region and flashed it, MapHub.as 785-828). One row a street of a listed
  * region, by name: { value: "street:<hubId>:<tsid>", label, hint: region }.
+ *
+ * #1153: it lists only streets it can point to. Glitch's search held only the streets drawn on a public
+ * region's map: get_map put a street in `all` only when it is a street on the hub's map and not
+ * invisible_to_outsiders, and a Start street is made invisible (GSJS locations/location.js 2852-2965);
+ * the client searched nothing else (glitch-client Hub.as 27-54 search_locations, WorldModel.as 348-375
+ * searchLocations). So a street left out (unlistedStreetWhy) never lists, and with `drawn` (hub id ->
+ * the G tsids its map draws, drawnStreetsOf; the game passes map-places.json's) a street its map does
+ * not draw lists only when it is a block off the maps whose parent street is drawn (offMapStreet: a
+ * Quarter or treehouse block), under the parent's region, where the search flashes the parent.
  * @param {Record<string, { label?: string, hubId?: string|number, hubName?: string }>} streetIndex
  * @param {{ hubId: string, hubName: string }[]} hubs the listed regions (listHubsFromIndex)
+ * @param {{ drawn?: Record<string, Iterable<string>> | null }} [opts]
  */
-export function mapSearchStreets(streetIndex, hubs) {
+export function mapSearchStreets(streetIndex, hubs, { drawn = null } = {}) {
   const named = new Map((hubs || []).map((h) => [String(h.hubId), h.hubName]));
+  const drawnSets = drawn ? new Map(Object.entries(drawn).map(([h, list]) => [String(h), new Set(list)])) : null;
+  const isDrawn = (hubId, tsid) => Boolean(drawnSets?.get(String(hubId))?.has(String(tsid).replace(/^L/, 'G')));
   const seen = new Set();
   const out = [];
   for (const [tsid, st] of Object.entries(streetIndex || {})) {
-    const hubId = String(st?.hubId ?? '');
+    let hubId = String(st?.hubId ?? '');
     const label = String(st?.label || '').trim();
-    if (!label || !named.has(hubId)) continue;
+    if (!label || unlistedStreet(tsid, hubId)) continue;
+    if (drawnSets && !isDrawn(hubId, tsid)) {
+      const parent = offMapStreet(tsid);
+      if (!parent || unlistedStreet(parent.tsid, parent.hubId) || !isDrawn(parent.hubId, parent.tsid)) continue;
+      hubId = String(parent.hubId);
+    }
+    if (!named.has(hubId)) continue;
     const key = `${hubId}|${label.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);

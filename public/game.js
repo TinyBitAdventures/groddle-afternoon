@@ -1160,7 +1160,8 @@ import {
   noteMapTrail,
   pickMapSpot,
   homeDoorMapSpot,
-  blockMapStreet,
+  offMapStreet,
+  drawnStreetsOf,
   hubMapRefusal,
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
@@ -31856,8 +31857,12 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     }
     // The streets too, listed only when you type (the client's LocationSearchMap: regions and streets;
     // none on Gentle Island, HubMapDialog.as 1004-1006).
+    // #1153: only the streets a map draws (map-places.json `drawn`; the region on show from its own map
+    // when the file has none for it), so every row points at a line on its region's map.
     const onIsland = targetHub === '129';
-    for (const st of onIsland ? [] : mapSearchStreets(STREET_INDEX.streets, hubs)) {
+    const drawn = { ...(mapPlacesData?.drawn || {}) };
+    if (!drawn[targetHub]) drawn[targetHub] = drawnStreetsOf(buildHubMapView(hubData, '', STREET_INDEX.streets));
+    for (const st of onIsland ? [] : mapSearchStreets(STREET_INDEX.streets, hubs, { drawn })) {
       const opt = document.createElement('option');
       opt.value = st.value;
       opt.textContent = st.label;
@@ -32476,7 +32481,8 @@ function showFoundStreet(canvas, tsid, view) {
   const lineOf = (t) => [...canvas.querySelectorAll('.map-street')].find((n) => n.getAttribute('data-tsid') === t);
   const label = STREET_INDEX.streets[tsid]?.label || tsid;
   // #1109: a treehouse or Quarter block is on no map; its parent street's line flashes, the block named.
-  const parent = lineOf(tsid) ? null : blockMapStreet(tsid);
+  // #1153: any street off the maps with a parent on one (offMapStreet: a tower floor climbs to its lobby too).
+  const parent = lineOf(tsid) ? null : offMapStreet(tsid);
   const at = parent && lineOf(parent.tsid) ? parent.tsid : tsid;
   const g = lineOf(at);
   if (app?.canvas) app.canvas.dataset.mapFound = g ? at : '';

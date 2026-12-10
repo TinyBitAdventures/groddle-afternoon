@@ -22,6 +22,9 @@
  * `streets`: every region's street count (exploration.js hubStreetTotal), the number the line under its
  * map says, for the region picker.
  *
+ * `drawn` (#1153): the streets each region's map draws for everyone (map-graph.js drawnStreetsOf), for the
+ * Map's street search (map-graph.js mapSearchStreets), which lists only streets it can point to.
+ *
  * Only streets drawn on their region's map are listed for the kinds above (a row finds and focuses its
  * street there), one row per street with everything it is listed for; regions with none get no list.
  *
@@ -53,12 +56,9 @@ export const KIND_ORDER = Object.freeze(['Dino travel door', 'Bureaucratic Hall'
  * PURE: the streets each hub's map draws (map-graph.js buildHubMapView, not the hidden ones), as G
  * tsids: the segment's and the street it loads.
  */
-export function drawnHubStreets(hubFiles, index, buildHubMapView) {
+export function drawnHubStreets(hubFiles, index, buildHubMapView, drawnStreetsOf) {
   const out = {};
-  for (const [hubId, hubData] of Object.entries(hubFiles)) {
-    const view = buildHubMapView(hubData, null, index);
-    out[hubId] = new Set(view.streets.filter((s) => !s.hidden).flatMap((s) => [s.tsid, s.loadedTsid]).filter(Boolean).map(G));
-  }
+  for (const [hubId, hubData] of Object.entries(hubFiles)) out[hubId] = new Set(drawnStreetsOf(buildHubMapView(hubData, null, index)));
   return out;
 }
 
@@ -160,7 +160,7 @@ export async function buildMapPlaces() {
 
   // Behind a door: the streets each region's Completist counts that its map doesn't draw.
   const { hubStreetTotal } = await import(join(PUB, 'js/exploration.js'));
-  const { buildHubMapView } = await import(join(PUB, 'js/map-graph.js'));
+  const { buildHubMapView, drawnStreetsOf } = await import(join(PUB, 'js/map-graph.js'));
   const { DOOR_KEYS } = await import(join(PUB, 'js/doors.js'));
   const { HUB_MAP_STREETS } = await import(join(PUB, 'js/hub-maps-data.js'));
   const mapIndex = JSON.parse(readFileSync(join(PUB, 'assets/maps/index.json'), 'utf8')).hubs || {};
@@ -168,7 +168,7 @@ export async function buildMapPlaces() {
   for (const [hubId, h] of Object.entries(mapIndex)) {
     try { hubFiles[hubId] = JSON.parse(readFileSync(join(PUB, h.file || `assets/maps/hubs/hub-${hubId}.json`), 'utf8')); } catch { /* no map */ }
   }
-  const drawn = drawnHubStreets(hubFiles, index, buildHubMapView);
+  const drawn = drawnHubStreets(hubFiles, index, buildHubMapView, drawnStreetsOf);
   const drawnHubOf = (tsid) => Object.keys(drawn).find((h) => drawn[h].has(G(tsid))) || '';
   const nameOf = (tsid) => index[tsid]?.label || tsid;
   // Every region's street count, as the line under its map says it (the region picker reads these).
@@ -194,20 +194,24 @@ export async function buildMapPlaces() {
   }
   for (const list of Object.values(hubs)) list.sort((a, b) => order(a.what[0]) - order(b.what[0]) || a.street.localeCompare(b.street, 'en', { sensitivity: 'base' }));
   const sorted = Object.fromEntries(Object.entries(hubs).sort(([a], [b]) => Number(a) - Number(b)));
+  // #1153: what each region's map draws, for the Map's street search.
+  const drawnOut = Object.fromEntries(Object.entries(drawn).filter(([, set]) => set.size).sort(([a], [b]) => Number(a) - Number(b)).map(([hubId, set]) => [hubId, [...set].sort()]));
   return {
     format: 'groddle-map-places/1',
     about: 'Each region map\'s special places (#842, ours, Austin 2026-11-30), written by tools/map-places/build.mjs. Do not edit by hand.',
     rareMax: RARE_MAX,
     streets,
     hubs: sorted,
+    drawn: drawnOut,
   };
 }
 
 /** The file's text: one region per line. */
 export function mapPlacesText(data) {
-  const { hubs, streets = {}, ...head } = data;
+  const { hubs, streets = {}, drawn = {}, ...head } = data;
   const lines = Object.entries(hubs).map(([id, rows]) => `  ${JSON.stringify(id)}: ${JSON.stringify(rows)}`);
-  return `${JSON.stringify(head, null, 1).replace(/\n\}$/, '')},\n "streets": ${JSON.stringify(streets)},\n "hubs": {\n${lines.join(',\n')}\n }\n}\n`;
+  const drawnLines = Object.entries(drawn).map(([id, list]) => `  ${JSON.stringify(id)}: ${JSON.stringify(list)}`);
+  return `${JSON.stringify(head, null, 1).replace(/\n\}$/, '')},\n "streets": ${JSON.stringify(streets)},\n "hubs": {\n${lines.join(',\n')}\n },\n "drawn": {\n${drawnLines.join(',\n')}\n }\n}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

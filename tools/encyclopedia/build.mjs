@@ -27,7 +27,7 @@ import { siteNav } from '../changelog/build.mjs';
 import { committedMap, keyAssetUrls, mapTags } from '../data-versions/build.mjs';
 import { keyOf as moduleKeyOf, sharedLink } from '../module-keys/build.mjs';
 import { EMAIL } from '../contribute/to-minn.mjs';
-import { GIANTS, PUB, SECTIONS, giantIcon, loadEncyclopedia, picture, questTakesYouAway } from './data.mjs';
+import { GIANTS, PUB, SECTIONS, giantIcon, loadEncyclopedia, picture, questTakesYouAway, slug as slugOf } from './data.mjs';
 import { SOUND_GROUPS } from './sounds.mjs';
 import { MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
@@ -42,6 +42,7 @@ import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=ba45
 import { subwayPage } from './subway.mjs';
 import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
+import { LOST_PATH, LOST_TEXT, lostAnchor, lostStreets, lostStreetsPage } from './lost-streets.mjs';
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
 import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
@@ -260,6 +261,7 @@ export async function buildEncyclopedia(data = null) {
   const { lists, of: listsOf } = streetLists(d, info);
   d.streetListsOf = listsOf;
   if (bySection.streets.some((e) => e.id === 'with')) throw new Error('a street page would take the address of the Streets with… lists');
+  if (bySection.streets.some((e) => e.id === 'lost')) throw new Error('a street page would take the address of the Lost streets page');
 
   // The page frame's parts, for the sections drawn in their own modules (streets.mjs, stores.mjs).
   const kit = { entryHead, band, sub, picture, shell };
@@ -314,6 +316,24 @@ export async function buildEncyclopedia(data = null) {
     put(`${OUT}/streets/with/index.html`, shell({ p: p3, title: 'Streets with… · Groddle Encyclopedia', description: 'Every street with a community garden, a shrine, a vendor, a subway station, or a rock, tree, animal or thing to harvest, by region.', body: listsIndex(lists, { P: makeParts(p3, info, d.nameOf), entrySearch, how: howLinks(`page:${LISTS_PATH}`, d, p3) }), css: 'encyclopedia/streets.css' }));
   }
 
+  // #1153: the Lost streets page (lost-streets.mjs). A lost or Start street's old page, and the Places page
+  // and region map of a region left with none, forward to its line there.
+  const placeOfHub = new Map(bySection.places.map((e) => [String(e.hubId), e]));
+  const lostPlaceOfHub = new Map((d.lostPlaces || []).map((x) => [x.hubId, x]));
+  const lost = lostStreets(d, (hubId, name) => placeOfHub.get(hubId)?.id || lostPlaceOfHub.get(hubId)?.id || slugOf(name));
+  const lostMoves = []; // [old page's key, its anchor on the Lost streets page]
+  {
+    const p = '../../../';
+    const P = makeParts(p, info, d.nameOf);
+    const homeKey = d.streetKeyOf(d.streetHome);
+    const home = homeKey ? `<a href="${P.href(homeKey)}">${esc(info(homeKey).name)}</a>` : esc(d.streetLabel(d.streetHome));
+    const regionHref = (hubId) => (placeOfHub.has(hubId) ? P.href(placeOfHub.get(hubId).key) : null);
+    put(`${OUT}/streets/lost/index.html`, shell({ p, title: `${LOST_TEXT.title} · Groddle Encyclopedia`, description: `${lost.count} streets of Tiny Speck’s world that nothing in the Groddle Afternoon remake leads to, by region.`, body: lostStreetsPage(lost, { entrySearch, regionHref, home }), css: 'encyclopedia/streets.css' }));
+    for (const x of d.streetsLeftOut) if (x.slug && (x.why === 'no-way-in' || x.why === 'start')) lostMoves.push([`streets:${x.slug}`, lostAnchor(x)]);
+    for (const x of d.lostPlaces || []) lostMoves.push([`places:${x.id}`, x.id], [`map:${x.id}`, x.id]);
+    for (const [key, anchor] of lostMoves) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(LOST_TEXT.title, `../${key.startsWith('streets:') ? '' : '../streets/'}lost/#${anchor}`));
+  }
+
   // #668: the "How do I…" guides (guides.mjs) and their index.
   const listsBySlug = new Map(lists.map((l) => [l.slug, l]));
   {
@@ -338,6 +358,8 @@ export async function buildEncyclopedia(data = null) {
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
     // I400: the World map, found by its own words.
     { s: 'lists', id: 'map', n: MAP_TEXT.title, g: 'map of the world regions streets where is', st: 'source', ic: '', h: MAP_PATH, c: worldMap.count },
+    // #1153: the Lost streets page, found by its own words (the streets' names stay out of the search).
+    { s: 'lists', id: 'lost', n: LOST_TEXT.title, g: LOST_TEXT.search, st: 'source', ic: '', h: LOST_PATH, c: lost.count },
     ...lists.map(listEntry),
   ];
   // #668: each page's facts, a file per section (search-facts.mjs; the Items section's is the catalog's own).
@@ -357,6 +379,9 @@ export async function buildEncyclopedia(data = null) {
   const folded = Object.fromEntries([
     ...[...d.folds].filter(([, to]) => items.has(to)).map(([id, to]) => [`items:${id}`, pathOf(`item:${to}`)]),
     ...movedPageKeys(d).map(([key, to]) => [key, pathOf(to)]),
+    // #1153: a lost or Start street's old page, and a region left with no street's, fold into the Lost streets
+    // page (its old address forwards to the street's or region's own line there).
+    ...lostMoves.map(([key]) => [key, LOST_PATH]),
   ].sort(([a], [b]) => a.localeCompare(b)));
   // A folded page keeps its old address, which forwards to the page it shares.
   for (const [key, to] of movedPageKeys(d)) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(entries.get(to).name, `../../${to.replace(':', '/')}/`));

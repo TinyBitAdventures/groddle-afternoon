@@ -52,7 +52,8 @@ describe('#505: one name, one page in every section', () => {
       assert.ok(listed.has(h), `${key} -> ${h} is not a listed page`);
       assert.ok(!SEARCH.entries.some((e) => `${e.s}:${e.id}` === key), `${key} is folded and still listed`);
       const [sec, id] = key.split(':');
-      assert.match(read(`encyclopedia/${sec}/${id}/index.html`), new RegExp(`http-equiv="refresh" content="0; url=\\.\\./(?:\\.\\./[a-z]+/)?${h.split('/').at(-2)}/"`), key);
+      // #1153: a lost street's old address lands on its own line of the Lost streets page (#<anchor>).
+      assert.match(read(`encyclopedia/${sec}/${id}/index.html`), new RegExp(`http-equiv="refresh" content="0; url=\\.\\./(?:\\.\\./[a-z]+/)?${h.split('/').at(-2)}/(?:#[a-z0-9-]+)?"`), key);
     }
   });
 
@@ -149,13 +150,33 @@ describe('#505: name what only shares a name', () => {
     });
   });
 
-  it('streets of one name: by region where the regions differ, else by the street a signpost leads to', { skip }, () => {
+  it('streets of one name: by region where the regions differ, else by the street a signpost leads to', () => {
+    // #1153: the streets that shared a name in the built pages (Old Groddle Forest's twins of Groddle Forest
+    // streets, the Start streets) have no page now, so the rule is checked on a made-up list.
+    const place = (id, name) => [`places:${id}`, { key: `places:${id}`, section: 'places', id, name }];
+    const st = (id, name, placeId, tsid, signposts = []) => [`streets:${id}`, { key: `streets:${id}`, section: 'streets', id, name, street: { place: `places:${placeId}`, tsid, signposts } }];
+    const entries = new Map([
+      place('groddle-forest', 'Groddle Forest'), place('old-groddle-forest', 'Old Groddle Forest'), place('bortola', 'Bortola'),
+      st('gfj-a', 'Groddle Forest Junction', 'groddle-forest', 'GA'), st('gfj-b', 'Groddle Forest Junction', 'old-groddle-forest', 'GB'),
+      st('bs-1', 'Bortola Start', 'bortola', 'G1', ['GH']), st('bs-2', 'Bortola Start', 'bortola', 'G2', ['GV']),
+      st('hauki', 'Hauki Seeks', 'bortola', 'GH'), st('venet', 'Venet Root', 'bortola', 'GV'),
+    ]);
+    const streets = [...entries.values()].filter((e) => e.section === 'streets');
+    assert.deepEqual(Object.fromEntries(disambiguate(streets, (m, g) => entryQualifier(m, g, entries), (m) => m.key)), {
+      'streets:gfj-a': 'Groddle Forest Junction (Groddle Forest)',
+      'streets:gfj-b': 'Groddle Forest Junction (Old Groddle Forest)',
+      'streets:bs-1': 'Bortola Start (by Hauki Seeks)',
+      'streets:bs-2': 'Bortola Start (by Venet Root)',
+    });
+  });
+
+  it('a street whose namesake is lost keeps its plain name, and the Start streets are on no list (#1153)', { skip }, () => {
     const byName = (n) => [...d.entries.values()].filter((e) => e.section === 'streets' && e.name.startsWith(n)).map((e) => e.name).sort();
-    assert.deepEqual(byName('Groddle Forest Junction'), ['Groddle Forest Junction (Groddle Forest)', 'Groddle Forest Junction (Old Groddle Forest)']);
-    const bortola = byName('Bortola Start');
-    assert.equal(bortola.length, 4);
-    for (const n of bortola) assert.match(n, /^Bortola Start \(by [A-Z]/);
-    assert.match(read('encyclopedia/streets/index.html'), /Bortola Start \(by Hauki Seeks\)/);
+    assert.deepEqual(byName('Groddle Forest Junction'), ['Groddle Forest Junction']);
+    assert.deepEqual(byName('Bortola Start'), []);
+    const index = read('encyclopedia/streets/index.html');
+    assert.ok(!index.includes('Bortola Start'), 'the Streets index lists no Start street');
+    assert.ok(read('encyclopedia/streets/lost/index.html').includes('<strong>Bortola Start</strong> in Bortola: 4 streets of that name.'));
   });
 });
 

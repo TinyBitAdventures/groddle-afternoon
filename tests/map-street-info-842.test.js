@@ -26,6 +26,8 @@ import {
 } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
 
 const here = dirname(fileURLToPath(import.meta.url));
+// #1153: the streets the encyclopedia leaves off every list on purpose (no way in, Start streets, hall streets).
+const { unlistedStreet } = await import(join(here, '../public/js/map-graph.js'));
 const PUB = join(here, '../public');
 const read = (p) => readFileSync(join(PUB, p), 'utf8');
 const json = (p) => JSON.parse(read(p));
@@ -53,8 +55,9 @@ describe('#842: a street\'s Encyclopedia page by its tsid', () => {
     assert.ok(h && built(h), h);
     assert.equal(encyclopediaPage(index, { section: 'streets', tsid: `L${home.slice(1)}` }), h, 'an L tsid is its G street');
     // Almost every street the remake has has a page (the encyclopedia leaves a few out with a reason).
-    // The Group Halls' streets and machine rooms (members' places, on since v0.100.0) are not counted.
-    const all = Object.keys(STREETS.streets).filter((t) => STREETS.streets[t].label !== 'A Group Hall' && !/^GHALLROOM\d{5}$/.test(t));
+    // The Group Halls' streets and machine rooms (members' places, on since v0.100.0) are not counted, nor the
+    // streets nothing leads to and the Start streets (#1153: named on the Lost streets page instead).
+    const all = Object.keys(STREETS.streets).filter((t) => STREETS.streets[t].label !== 'A Group Hall' && !/^GHALLROOM\d{5}$/.test(t) && !unlistedStreet(t, STREETS.streets[t].hubId));
     const missing = all.filter((t) => !encyclopediaPage(index, { section: 'streets', tsid: t }));
     assert.ok(missing.length < all.length * 0.05, `${missing.length} of ${all.length} without a page`);
   });

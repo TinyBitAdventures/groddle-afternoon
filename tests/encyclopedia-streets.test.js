@@ -36,15 +36,18 @@ describe('encyclopedia streets', () => {
     const index = json('assets/streets/index.json').streets;
     const kept = streets();
     assert.equal(kept.length + d.streetsLeftOut.length, Object.keys(index).length);
-    assert.ok(kept.length > 1400, `${kept.length} street pages`);
-    // members-only: a group hall's members' place (js/group-hall-lot.js hallUnlisted).
-    for (const x of d.streetsLeftOut) assert.ok(['no-region', 'no-hub', 'excluded', 'members-only'].includes(x.why), `${x.name}: ${x.why}`);
+    assert.ok(kept.length > 1390, `${kept.length} street pages`);
+    // members-only: a group hall's members' place (js/group-hall-lot.js hallUnlisted); no-way-in and start (#1153):
+    // a street nothing leads to and a Start street (js/map-graph.js unlistedStreetWhy), named on the Lost streets page.
+    for (const x of d.streetsLeftOut) assert.ok(['no-region', 'no-hub', 'excluded', 'members-only', 'no-way-in', 'start'].includes(x.why), `${x.name}: ${x.why}`);
     // Only the old May 2010 new-player streets, the instanced quest and party places and the moderators'
     // Interrogation room (hub 67 Multiplayer Quests, G352) are left out.
     for (const x of d.streetsLeftOut.filter((y) => y.why === 'no-region')) assert.match(x.region, /New Start|Puzzles|Tower Quest|Simple Level Quests|Multiplayer Quests|Skill Quests/, x.name);
-    const dirs = readdirSync(join(pub, 'encyclopedia/streets'), { withFileTypes: true }).filter((x) => x.isDirectory() && x.name !== 'with').map((x) => x.name).sort();
+    // #1153: a lost or Start street's old address keeps a folder that only forwards to the Lost streets page.
+    const folded = json('encyclopedia/search.json').folded || {};
+    const dirs = readdirSync(join(pub, 'encyclopedia/streets'), { withFileTypes: true }).filter((x) => x.isDirectory() && !['with', 'lost'].includes(x.name) && !folded[`streets:${x.name}`]).map((x) => x.name).sort();
     assert.deepEqual(dirs, kept.map((e) => e.id).sort());
-    assert.match(read('encyclopedia/streets/index.html'), new RegExp(`${d.streetsLeftOut.filter((x) => x.why !== 'members-only').length} more of the remake’s streets have no page`));
+    assert.match(read('encyclopedia/streets/index.html'), new RegExp(`${d.streetsLeftOut.filter((x) => ['no-region', 'no-hub', 'excluded'].includes(x.why)).length} more of the remake’s streets have no page`));
   });
 
   it('links every street of a region page to its own page, and lists the streets its map does not draw', { skip }, () => {

@@ -347,6 +347,11 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   if (clerk) clerk.store = storeOf('bureaucracy', 'Bureaucratic Hall clerk', Object.entries(bureaucracy.BUREAUCRACY_ITEMS).map(([id, o]) => ({ classTsid: id, price: o.cost })));
 
   /* Places: the hubs on the 2012 map, with their streets. */
+  // #1153: a street nothing leads to, a Start street or a hall's street is on no region's list
+  // (map-graph.js unlistedStreetWhy; the lost ones are named on the Lost streets page, lost-streets.mjs),
+  // and a region left with none has no page: its old address forwards there (lostPlaces).
+  const { unlistedStreetWhy } = await import(js('map-graph.js'));
+  const lostPlaces = [];
   const locInv = inventory.location || new Map();
   const hubDir = join(PUB, 'assets', 'maps', 'hubs');
   const usedSlugs = new Set();
@@ -355,7 +360,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
     let s = slug(hub.hubName) || `hub-${hub.hubId}`;
     if (usedSlugs.has(s)) s = `${s}-${hub.hubId}`;
     usedSlugs.add(s);
-    const streets = (hub.streets || []).map((st) => {
+    const unlisted = (hub.streets || []).filter((st) => unlistedStreetWhy(st.tsid, hub.hubId));
+    const streets = (hub.streets || []).filter((st) => !unlisted.includes(st)).map((st) => {
       const g = `G${st.tsid.slice(1)}`;
       const inv = locInv.get(st.tsid);
       const eco = ecology[g]?.counts || {};
@@ -364,9 +370,11 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
         inRemake: Boolean(streetIndex[g]), store: st.store || '', shrine: st.shrine || '', subway: Boolean(st.has_subway), counts: eco,
       };
     }).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
-    if (!streets.length) continue;
     const kept = streets.filter((x) => x.status !== 'excluded');
-    if (!kept.length) continue;
+    if (!kept.length) {
+      if (unlisted.some((st) => locInv.get(st.tsid)?.status !== 'excluded')) lostPlaces.push({ id: s, name: hub.hubName, hubId: String(hub.hubId) });
+      continue;
+    }
     const inCount = kept.filter((x) => x.inRemake).length;
     add('places', s, {
       name: hub.hubName, hubId: hub.hubId, status: inCount === kept.length ? 'source' : inCount ? 'partial' : 'missing', register: '',
@@ -503,7 +511,7 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   const sounds = addSounds({ entries, items, keyOf, stubKey, nameOf }, { picture });
   for (const s of sounds.stubs) stubs.set(s.key, s);
   addMoreSections({ add, entries, items, keyOf, nameOf, picture, itemIcon, recipes, skills, ecology });
-  const out = { entries, items, recipes, keyOf, skills, stores, stubs, stubKey, nameOf, sounds, folds, personFolds };
+  const out = { entries, items, recipes, keyOf, skills, stores, stubs, stubKey, nameOf, sounds, folds, personFolds, lostPlaces };
   /* Streets, Stores and the item pages' Where to find it (streets.mjs, stores.mjs, where-to-find.mjs). */
   await addStreets(out, { inventory, picture, slug });
   await addStores(out, { itemIcon, portrait });

@@ -33,6 +33,7 @@ import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
 import { regionMapFromEntry } from './map.mjs';
+import { LOST_TEXT } from './lost-streets.mjs';
 import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
 import { hallStreetJob } from '../../public/js/group-hall-street.js?v=3bc9dc11';
 
@@ -75,6 +76,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
   ]);
   // #749 on the card: a strip leaves its sky out; the page draws it over its own day sky.
   const { stripDaySkyStops } = await mod('loading-sky.js');
+  const { unlistedStreetWhy } = await mod('map-graph.js');
   const locInv = inventory.location || new Map();
   const places = [...d.entries.values()].filter((e) => e.section === 'places');
   const hubPlace = new Map(places.map((p) => [String(p.hubId), p]));
@@ -95,6 +97,9 @@ export async function addStreets(d, { inventory, picture, slug }) {
   // Which streets get a page.
   const kept = [];
   const leftOut = [];
+  // #1153 (Austin 12-10): a street nothing leads to ('no-way-in') or a Start street ('start', map-graph.js
+  // unlistedStreetWhy) gets no page and is on no list; lost-streets.mjs names them on the Lost streets page.
+  const unlisted = [];
   for (const [g, row] of Object.entries(index.streets)) {
     const map = drawn.get(g);
     const place = map?.place || hubPlace.get(String(row.hubId));
@@ -102,12 +107,18 @@ export async function addStreets(d, { inventory, picture, slug }) {
     // The group halls' members' places (public/js/group-hall-lot.js hallUnlisted; Austin 2026-12-07: hall rooms stay out of the encyclopedia).
     if (hallUnlisted(g)) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'members-only' }); continue; }
     if (inv?.status === 'excluded') { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'excluded' }); continue; }
+    const why = unlistedStreetWhy(g, row.hubId);
+    if (why) { unlisted.push({ g, row, why }); continue; }
     if (!place) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: row.hubName ? 'no-region' : 'no-hub' }); continue; }
     kept.push({ g, row, map, place, status: inv?.status || 'source' });
   }
+  // A street's address is its name, with its tsid when two share one: counted with the unlisted streets
+  // too, so a street that shared a name with one keeps its address, and an unlisted one's old address
+  // can forward to the Lost streets page.
   const bySlug = new Map();
-  for (const k of kept) { const s = slug(labelOf(k.g)) || k.g.toLowerCase(); bySlug.set(s, (bySlug.get(s) || 0) + 1); k.slug = s; }
-  for (const k of kept) if (bySlug.get(k.slug) > 1) k.slug = `${k.slug}-${k.g.toLowerCase()}`;
+  for (const k of [...kept, ...unlisted]) { const s = slug(labelOf(k.g)) || k.g.toLowerCase(); bySlug.set(s, (bySlug.get(s) || 0) + 1); k.slug = s; }
+  for (const k of [...kept, ...unlisted]) if (bySlug.get(k.slug) > 1) k.slug = `${k.slug}-${k.g.toLowerCase()}`;
+  for (const k of unlisted) leftOut.push({ tsid: k.g, name: labelOf(k.g), region: k.row.hubName || '', hubId: String(k.row.hubId ?? ''), why: k.why, slug: k.slug });
   const keyByTsid = new Map(kept.map((k) => [k.g, `streets:${k.slug}`]));
 
   // A new world: which roads are closed, and the fewest street projects between the start and each street.
@@ -546,7 +557,8 @@ ${placesSorted.map((pk) => `              <option value="${esc(info(pk).name)}"$
       </div>
       <p class="cat-count" id="count" aria-live="polite">${fmt(list.length)} streets</p>
       ${groups}
-      <p class="cat-source">${fmt(d.streetsLeftOut.filter((x) => x.why !== 'members-only').length)} more of the remake’s streets have no page: they belong to no region on the map (the old new-player streets of May 2010, and quest and party places you are sent to).</p>
+      <p class="cat-source">${fmt(d.streetsLeftOut.filter((x) => x.why === 'no-region' || x.why === 'no-hub' || x.why === 'excluded').length)} more of the remake’s streets have no page: they belong to no region on the map (the old new-player streets of May 2010, and quest and party places you are sent to).</p>
+      <p class="cat-source">${esc(LOST_TEXT.indexLine)} <a href="lost/">${esc(LOST_TEXT.title)}</a>.</p>
     </div>
   </main>
 `;
