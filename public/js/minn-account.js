@@ -128,6 +128,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Saving the group', `groups/${Number(id)}`, { method: 'PUT', body });
     },
 
+    /** groupadmin: the administrator makes `playerId` the group's administrator and becomes an officer (Groups::setMember role admin); answers as group() does. */
+    async handOverGroup(id, playerId) {
+      return buddyCall('Handing over the group', `groups/${Number(id)}/members/${Number(playerId)}`, { method: 'PUT', body: { role: 'admin' } });
+    },
+
     async joinGroup(id) {
       return buddyCall('Joining the group', `groups/${Number(id)}/members`, { method: 'POST' });
     },

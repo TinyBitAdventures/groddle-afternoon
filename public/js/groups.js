@@ -162,7 +162,21 @@ export const GROUP_TEXT = Object.freeze({
   newbieLine: 'The newbie channel, until level 11',
   greetersChat: 'The greeters\' own chat',
   failed: 'That didn\'t work. Try again in a moment.',
+  // groupadmin (Austin 2026-12-10, "Managing a group should be simpler"): the hand-over, the officers' line and
+  // the ways to manage a group. The site says the same (groddle-afternoon-site src/Groups.php OFFICER_LINE,
+  // handOverAsk; tests/group-admin.test.js keeps them equal).
+  makeAdmin: 'Make administrator',
+  handOverAsk: (name, officers = true) => `Make ${name} the group's administrator? You'll become ${officers ? 'an officer.' : 'a member.'}`,
+  handedOver: (name) => `${name} is the group's administrator now.`,
+  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, and choose who decorates. Only the administrator renames the group and names officers.",
+  manage: 'Manage',
+  manageTip: 'Members, roles and settings in Menu, Groups',
+  manageWeb: 'Manage on the website',
+  manageWebSub: 'Members and roles, in a new tab',
 });
+
+/** groupadmin: a group's Manage page on the website (groddle-afternoon-site src/GroupPages.php), on the site the game is served from. */
+export const groupManageHref = (id) => `/chat/groups/${Math.max(0, Math.floor(Number(id) || 0))}/`;
 
 const n0 = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
 const str = (v, max = 300) => String(v ?? '').slice(0, max);

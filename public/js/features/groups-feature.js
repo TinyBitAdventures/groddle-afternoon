@@ -70,7 +70,7 @@
  */
 
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=66413d58';
+import { createMinnAccount } from '../minn-account.js?v=074b15e7';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import {
   CHANNELS,
@@ -90,6 +90,7 @@ import {
   dropLid,
   groupChannel,
   groupIdOf,
+  groupManageHref,
   groupNameProblem,
   isChannel,
   knownChat,
@@ -108,7 +109,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=dcf790a8';
+} from '../groups.js?v=a852b99c';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=bf0ae0dc';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -157,6 +158,7 @@ const STYLE = `
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
 .grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
 .grp-panel .grp-none { margin: 0; font-style: italic; }
+.grp-officer-line { margin: 0 0 var(--sp-2); color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -226,6 +228,8 @@ function createSession(engine, client) {
   /** group id: the invite picker is open. */
   let inviting = 0;
   let revealInvite = 0;
+  /** groupadmin: the group manage() scrolls to once its members are drawn. */
+  let revealGroup = 0;
   /** The edit form open under one of the administrator's groups: { id, name, description } (the words typed so far). */
   let editing = null;
 
@@ -269,6 +273,10 @@ function createSession(engine, client) {
       h = el('div', { class: 'social-chan-head', 'data-groups-box': channel });
       const w = el('button', { type: 'button', 'data-groups-who': channel }, 'Who is here');
       const c = el('button', { type: 'button', 'data-groups-close-chat': channel }, 'Close');
+      // groupadmin: a group's chat has Manage (its row menu in the drawer too): Menu > Groups, at this group.
+      const gid = groupIdOf(channel);
+      const mg = gid ? el('button', { type: 'button', 'data-groups-manage': channel, title: GROUP_TEXT.manageTip }, GROUP_TEXT.manage) : null;
+      mg?.addEventListener('click', () => manage(gid));
       // Mute (Austin 2026-12-02): stays open, keeps its lines and count, quietly.
       const mu = el('button', { type: 'button', 'data-groups-mute': channel }, GROUP_TEXT.mute);
       w.addEventListener('click', () => who(channel));
@@ -276,7 +284,7 @@ function createSession(engine, client) {
       c.addEventListener('click', () => closeChat(channel));
       // #910: Connecting / Reconnecting while the server has not opened this chat on this connection.
       const st = el('small', { class: 'social-chat-note', 'data-groups-state': channel, hidden: true });
-      h.append(st, w, mu, c);
+      h.append(st, w, ...(mg ? [mg] : []), mu, c);
       if (historyKey(channel)) {
         // The site keeps every line: scroll back past the server's last CHAT_LINES (ChatHistory).
         const e = el('button', { type: 'button', 'data-groups-earlier': channel }, EARLIER_TEXT.more);
@@ -1115,6 +1123,37 @@ function createSession(engine, client) {
     if (!search.groups && !search.busy) find('');
   }
 
+  /**
+   * groupadmin: Menu > Groups at one group (the drawer's Manage): the window opens with that group's
+   * members shown under its row, scrolled to and focused, where its administrator names officers and
+   * hands over, and its row's ... menu has Edit, Manage on the website and Leave.
+   */
+  function manage(id) {
+    const gid = Number(id) || 0;
+    openPanel();
+    if (!gid) return false;
+    revealGroup = gid;
+    engine.setData?.('groupsManage', String(gid));
+    const show = () => {
+      const g = list?.groups.find((x) => x.id === gid);
+      if (g && !people.has(gid)) showPeople(g);
+      else render();
+    };
+    // Before the list has come, its members are asked for once it does.
+    if (list?.groups.some((x) => x.id === gid)) show();
+    else Promise.resolve(loading || refresh()).then(show);
+    return true;
+  }
+
+  /** The group's row in view once drawn (manage), its first control focused. */
+  function showGroup() {
+    const row = body.querySelector?.(`[data-group="${revealGroup}"]`);
+    if (!row) return;
+    revealGroup = 0;
+    row.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    row.querySelector?.('[data-group-more]')?.focus?.({ preventScroll: true });
+  }
+
   function closePanel() {
     pw.close();
   }
@@ -1224,6 +1263,8 @@ function createSession(engine, client) {
       const crest = engine.query?.('groupPic', g, engine);
       if (crest) count.prepend(crest, document.createTextNode(' '));
       box.append(count);
+      // groupadmin: where Make officer is offered, what officers may do (the site's Groups::OFFICER_LINE).
+      if (g.role === 'admin' && hallFeatures() && who.length > 1) box.append(el('p', { class: 'grp-officer-line', 'data-group-officer-line': '' }, GROUP_TEXT.officerLine));
       const chips = el('div', { class: 'sw-who' });
       for (const p of who) {
         const c = el('span', { class: 'sw-pchip' }, p.name);
@@ -1231,6 +1272,8 @@ function createSession(engine, client) {
         // Lane hallsocial1203: an officer, who decorates the hall, and what you may change about them.
         const extra = engine.query?.('groupPersonExtras', { group: g, person: p, me: userId(), changed: (answer) => peopleChanged(g.id, answer) }, engine);
         if (Array.isArray(extra)) c.append(...extra);
+        // groupadmin: the administrator hands the role to another member, asked first.
+        if (g.role === 'admin' && p.role !== 'admin' && p.id !== userId()) c.append(button(GROUP_TEXT.makeAdmin, { 'data-group-handover': `${g.id}:${p.id}` }, () => confirmHandOver(g, p)));
         chips.append(c);
       }
       box.append(chips);
@@ -1290,6 +1333,8 @@ function createSession(engine, client) {
       { label: 'Invite', sub: GROUP_TEXT.inviteSub, phone: true, attrs: { 'data-group-invite-more': id }, run: () => toggleInvite(g) },
       { label: GROUP_TEXT.members, sub: sizeOf(g), attrs: { 'data-group-members': id }, run: () => showPeople(g) },
       admin ? { label: GROUP_TEXT.editVerb, attrs: { 'data-group-edit': id }, run: () => toggleEdit(g) } : null,
+      // groupadmin: the group's Manage page on the website (members, roles, rename, hand over, leave).
+      { label: GROUP_TEXT.manageWeb, sub: GROUP_TEXT.manageWebSub, attrs: { 'data-group-manage-web': id }, run: () => globalThis.open?.(groupManageHref(g.id), '_blank', 'noopener') },
       { sep: true },
       { label: GROUP_TEXT.leaveVerb, danger: true, attrs: { 'data-group-leave': id }, run: () => confirmLeave(g), disabled: busy },
     ].filter(Boolean);
@@ -1310,6 +1355,7 @@ function createSession(engine, client) {
     body.replaceChildren(...panelNodes());
     body.scrollTop = keep;
     if (revealInvite) showInvitePicker();
+    if (revealGroup && people.has(revealGroup)) showGroup();
     pw.say('groups', note, noteTone);
   }
 
@@ -1360,6 +1406,47 @@ function createSession(engine, client) {
       onChoice: (v) => { if (v === true) leave(g); },
     });
     return true;
+  }
+
+  /**
+   * groupadmin: Make administrator always asks first, naming the person (the leave confirm's dialog). Yes:
+   * the site makes them the administrator and you an officer (Groups::setMember role admin); the members
+   * under the row and your groups list take the site's answer.
+   */
+  function confirmHandOver(g, p) {
+    const text = GROUP_TEXT.handOverAsk(p.name, hallFeatures());
+    engine.setData?.('groupsHandOverAsked', `${g.id}:${p.id}`);
+    if (!engine.prompt) return false;
+    engine.prompt({
+      modal: true,
+      text,
+      choices: [{ label: GROUP_TEXT.makeAdmin, value: true }, { label: GROUP_TEXT.neverMind, value: false }],
+      onChoice: (v) => { if (v === true) handOverGroup(g, p); },
+    });
+    return true;
+  }
+
+  async function handOverGroup(g, p) {
+    if (busy) return false;
+    busy = true;
+    render();
+    try {
+      const answer = await account.handOverGroup(g.id, p.id);
+      if (Array.isArray(answer?.people)) people.set(g.id, peopleOf(answer));
+      const text = GROUP_TEXT.handedOver(answer?.handedOver?.name || p.name);
+      say0(text);
+      engine.toast?.(text, 3200);
+      engine.setData?.('groupsHandedOver', `${g.id}:${p.id}`);
+      return true;
+    } catch (err) {
+      say0(err?.message || GROUP_TEXT.failed, 'bad');
+      engine.toast?.(err?.message || GROUP_TEXT.failed, 3600);
+      return false;
+    } finally {
+      busy = false;
+      render();
+      refresh();
+    }
   }
 
   // —— Messages ——
@@ -1564,6 +1651,9 @@ function createSession(engine, client) {
     decline,
     openPanel,
     closePanel,
+    manage,
+    handOverGroup,
+    confirmHandOver,
     render,
     /**
      * R5: a line said in a channel from elsewhere (chat-threads-feature's "Send in Global instead"):

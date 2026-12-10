@@ -54,7 +54,7 @@
  * or Shift+F10 on its name; its IM and Visit chips act as before (Glitch's contact rows,
  * view/ui/chat/ContactElement.as 267-271). A Chats row (item 5) has a menu of its own, by a
  * right-click, a long press, Shift+F10 or the Menu key: Open (what a click does), then that
- * conversation's head buttons (Who is here and Close for a group or a channel, Leave for the
+ * conversation's head buttons (Who is here, Manage for a group, and Close for a group or a channel, Leave for the
  * party, Close for an IM), and for an IM the other player's menu from a list (without IM: Open is
  * the IM). The menu closes when the drawer collapses or the tab changes.
  *
@@ -1700,7 +1700,8 @@ export function mountSocialDrawer({
     return b && log.contains(b) && tabs.has(b.getAttribute('data-social-chat')) ? b : null;
   };
   /** The head buttons a conversation shows over its lines, as rows (each presses its button). */
-  const HEAD_ACTIONS = ['[data-groups-who]', '[data-groups-close-chat]', '[data-party-leave]', '[data-im-close]'];
+  // groupadmin: a group's Manage (Menu > Groups at that group) after Who is here.
+  const HEAD_ACTIONS = ['[data-groups-who]', '[data-groups-manage]', '[data-groups-close-chat]', '[data-party-leave]', '[data-im-close]'];
   function headRows(t) {
     const out = [];
     for (const sel of HEAD_ACTIONS) {
