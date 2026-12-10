@@ -14,8 +14,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=3799f2b3';
-import { treehouseQuarterSignpost, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=f1d88e2c';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=864320a4';
+import { treehouseQuarterSignpost, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=7c177fe6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

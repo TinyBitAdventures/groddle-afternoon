@@ -226,7 +226,7 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=ade3d093'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=5c645831'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=fb76c7ef'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=00e4ad41'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=e5fdffdb'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=d2e7cc06'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=a8f21d74'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=3974642b'),

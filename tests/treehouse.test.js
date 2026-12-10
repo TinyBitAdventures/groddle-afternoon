@@ -74,18 +74,18 @@ const {
   treehouseWayThere,
   TREEHOUSE_GROUND_YARD,
   setTreehouseGround,
-} = await import('../public/js/treehouse.js?v=3799f2b3');
+} = await import('../public/js/treehouse.js?v=864320a4');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=4fc43ec3');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=fbc9cf9e');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=31e149fd');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=0f2ea44f');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=30d37e80');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=3284044d');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=e95b5cdd');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=f1d88e2c');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=7c177fe6');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=e60016bd');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=2c0f5c66');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=5138d94b');
@@ -807,7 +807,10 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.equal(left.x, Y.left);
     assert.ok(left.y + left.h >= Y.floorY && left.y < 0, 'the forest edge: no walking or jumping out of it');
     assert.equal(trunk.x, Y.right);
-    assert.ok(trunk.y > 620 + 20 && trunk.y + trunk.h === Y.floorY, "under the deck only: the deck walks over it");
+    // #1163: from the deck's walk line down to the scene foot (it stopped 60 px under the deck and at the yard
+    // floor, and a triple jump cleared the gap into the floorless space under the room); a wall's top at the
+    // feet does not block (street-model.js blockBarrierCrossing), so the deck still walks over it.
+    assert.ok(trunk.y === 620 && trunk.y + trunk.h === Y.bottom, 'from the deck line to the scene foot: the deck walks over it');
     assert.equal(Y.jumpOff, undefined, 'no switch: off the landing is a plain fall (Austin 2026-12-07)');
     assert.deepEqual(walls.map((w) => w.id), ['treehouse-yard-left', 'treehouse-yard-trunk'], 'nothing walls the landing\'s end');
     assert.equal(treehouseInYard({ x: -900, y: Y.floorY }), true);

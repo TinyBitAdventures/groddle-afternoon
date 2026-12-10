@@ -56,11 +56,11 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=a795644d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=d1251a62';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=111c0297';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=99fd1661';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=31e149fd';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=30d37e80';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=68122833';
-import { homeStreetLayout } from '../home-cultivation.js?v=e9dfc8d4';
+import { homeStreetLayout } from '../home-cultivation.js?v=bd80d8c3';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
@@ -117,7 +117,7 @@ import {
   lotPrice,
   sellBack,
 } from '../quarter.js?v=e95b5cdd';
-import { isTreehouseBlock } from '../treehouse.js?v=3799f2b3';
+import { isTreehouseBlock } from '../treehouse.js?v=864320a4';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
 import { buybackLine } from '../home-buyback.js?v=fe86471f';
 

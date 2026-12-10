@@ -766,7 +766,9 @@ export function treehouseBackGate(yard = null) {
 
 /**
  * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left
- * and the room's trunk at its right (under the deck: the deck walks over it). PURE.
+ * and the room's trunk at its right, from the deck's walk line down to the scene's foot (the deck walks over
+ * its top). #1163: it ran only from 60 px under the deck to the yard floor, so a triple jump slid up the
+ * trunk over its top into the floorless space under the room. PURE.
  */
 export function treehouseYardWalls(floorY = 620, ground = groundHere) {
   const Y = treehouseYard(ground);
@@ -774,7 +776,7 @@ export function treehouseYardWalls(floorY = 620, ground = groundHere) {
   if (ground) return [{ id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null }];
   return [
     { id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null },
-    { id: 'treehouse-yard-trunk', x: Y.right, y: floorY + 60, h: Y.floorY - floorY - 60, pc_perm: null, item_perm: null },
+    { id: 'treehouse-yard-trunk', x: Y.right, y: floorY, h: Y.bottom - floorY, pc_perm: null, item_perm: null },
   ];
 }
 

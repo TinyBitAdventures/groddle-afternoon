@@ -10,7 +10,7 @@ import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
 import { quarterOfStreet } from './quarter.js?v=e95b5cdd';
-import { treehouseQuarterOf } from './treehouse.js?v=3799f2b3';
+import { treehouseQuarterOf } from './treehouse.js?v=864320a4';
 import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=77831ddc';
 import { hallUnlisted } from './group-hall-lot.js?v=f40bc957';
 

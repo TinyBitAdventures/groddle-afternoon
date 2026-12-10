@@ -56,7 +56,7 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { HOME_PLACES, homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } = await import('../public/js/sky-clock.js?v=98daf61b');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=31e149fd');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=30d37e80');
 
 after(() => {
   globalThis.fetch = fetchBefore;
@@ -67,7 +67,7 @@ after(() => {
 const AT = { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' };
 const BALCONY_SKY = { top: 'a9d8f0', bottom: 'd8eef6' };
 
-const { TREEHOUSE, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=3799f2b3');
+const { TREEHOUSE, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=864320a4');
 const BLOCK = 'GTRDW1100BLOCK1';
 const TREE_SKY = { top: TREEHOUSE.sky.top.toString(16).padStart(6, '0'), bottom: TREEHOUSE.forest.haze.toString(16).padStart(6, '0') };
 function homeEngine() {
