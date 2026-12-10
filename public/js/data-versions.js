@@ -4340,7 +4340,7 @@
       "encyclopedia/items/facts.json": "a8a431e9",
       "encyclopedia/items/planner.json": "7ee19c9f",
       "encyclopedia/map/streets.json": "0a749f38",
-      "encyclopedia/search.json": "fae35e79",
+      "encyclopedia/search.json": "de8f9647",
       "group-halls/data.json": "df7bac56",
       "group-halls/img/art/group_hall_clubhouse_placeholder_bea1.webp": "f610c70d",
       "group-halls/img/art/group_hall_mansion_placeholder_bea1.webp": "0ca08fc6",
