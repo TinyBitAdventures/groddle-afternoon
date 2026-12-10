@@ -28,9 +28,9 @@ const root = join(import.meta.dirname, '..');
 let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs?v=00000000'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
-import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=b7583598';
+import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=8d3d3560';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=0404bd77';
-import { INTERIOR } from '../public/js/home-decor.js?v=71584aab';
+import { INTERIOR } from '../public/js/home-decor.js?v=3284044d';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

@@ -86,10 +86,10 @@ import {
   grandOpeningDue,
 } from '../group-hall-social.js?v=b5328d43';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25decc60';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bda754af';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=9e91da81';
-import { enterHall } from './group-hall-street-feature.js?v=de8a0c15';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25a0adfc';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=838146f9';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=c05d3d71';
+import { enterHall } from './group-hall-street-feature.js?v=80883615';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
