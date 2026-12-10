@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { clearUniformSyncOnContextChange } from '../public/js/pixi-fixes.js?v=9e4a2959';
-import { CONTEXT_LOST_TEXT, CONTEXT_LOST_TITLE, mountContextLostCard } from '../public/js/renderer-fallback.js?v=644ceb08';
+import { CONTEXT_LOST_TEXT, CONTEXT_LOST_TITLE, mountContextLostCard } from '../public/js/renderer-fallback.js?v=69b6c4f7';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

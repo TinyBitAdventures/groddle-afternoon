@@ -132,7 +132,7 @@ export function mountContextLostCard(doc = globalThis.document, { onReload = () 
  * PURE (timers given): counts the context's losses and calls onStuck once a loss has lasted waitMs with no restore
  * (onBack when a stuck context comes back after all). counts(): { lost, stuck } for the report line.
  */
-export function createContextLossWatch({ waitMs = CONTEXT_LOST_WAIT_MS, onStuck = () => {}, onBack = () => {}, timers = globalThis } = {}) {
+export function createContextLossWatch({ waitMs = CONTEXT_LOST_WAIT_MS, onStuck = () => {}, onBack = () => {}, timers = globalThis, extra = null } = {}) {
   let losses = 0;
   let down = false;
   let stuck = false;
@@ -160,6 +160,6 @@ export function createContextLossWatch({ waitMs = CONTEXT_LOST_WAIT_MS, onStuck 
       stuck = false;
       onBack();
     },
-    counts: () => ({ lost: losses, stuck }),
+    counts: () => (extra ? { lost: losses, stuck, ...(extra() || {}) } : { lost: losses, stuck }),
   };
 }

@@ -75,6 +75,40 @@ function glRendererName(gl) {
   return name;
 }
 
+/** #1000: WebGPU adapter description (when exposed by the browser) for the bug report's device line. */
+function webgpuAdapterName(renderer) {
+  try {
+    const info = renderer?.gpu?.adapter?.info;
+    if (!info) return '';
+    return String(info.description || [info.vendor, info.architecture, info.device].filter(Boolean).join(' ') || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * #1000: when WebGL was requested and Pixi fell back to WebGPU or Canvas 2D, probe a throwaway
+ * 1x1 canvas for any browser-exposed `webglcontextcreationerror` statusMessage (e.g. GPU crash
+ * blocklist reason). Never leaves a live context behind; returns '' when none is reported.
+ */
+export function probeWebglCreationError(doc = globalThis.document) {
+  if (!doc?.createElement) return '';
+  let msg = '';
+  try {
+    const c = doc.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    c.addEventListener?.('webglcontextcreationerror', (e) => {
+      if (e?.statusMessage && !msg) msg = String(e.statusMessage).replace(/\s+/g, ' ').trim();
+    });
+    const gl = c.getContext?.('webgl2') || c.getContext?.('webgl');
+    if (gl) {
+      try { gl.getExtension?.('WEBGL_lose_context')?.loseContext?.(); } catch { /* ignore */ }
+    }
+  } catch { /* ignore */ }
+  return msg.slice(0, 80);
+}
+
 /**
  * Draws an 8 x 8 solid square into a render texture and reads it back, without and with its
  * depth and stencil. Returns { ok, plain, api, gl, maxTexture, maxRenderbuffer, resolution }:
@@ -82,8 +116,9 @@ function glRendererName(gl) {
  * when it could not be tried. fallback (#1000): Pixi started another backend than the one asked for
  * (js/renderer-fallback.js); the line says so.
  */
-export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
+export function probeRenderTexture(PIXI, renderer, { fallback = false, creationError = '' } = {}) {
   const out = { ok: null, plain: null, api: '', gl: '', maxTexture: 0, maxRenderbuffer: 0, resolution: Number(renderer?.resolution) || 0, fallback: Boolean(fallback) };
+  if (creationError) out.creationError = String(creationError).replace(/\s+/g, ' ').trim().slice(0, 80);
   if (!PIXI?.RenderTexture || !renderer?.extract) return out;
   const gl = renderer.gl || null;
   if (gl) {
@@ -97,6 +132,7 @@ export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
     // #1000 (repro 12-05): a browser that has turned the whole GPU off gives neither WebGL nor WebGPU, and
     // Pixi 8 boots its Canvas 2D renderer: the line names it ("canvas"), not "webgpu".
     out.api = renderer?.name === 'canvas' ? 'canvas' : 'webgpu';
+    if (out.api === 'webgpu') out.gl = webgpuAdapterName(renderer).slice(0, 120);
   }
   const one = (stencil) => {
     let rt = null;
@@ -134,12 +170,14 @@ export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
  * #1000: the renderer is "webgl2", "webgl", "webgpu" or "canvas", with " (fallback)" when the game did not
  * ask for it ("canvas (fallback)": the browser turned the GPU off).
  */
-export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0, lost = 0, stuck = false } = {}) {
+export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0, lost = 0, stuck = false, lossDiag = '', safe = false } = {}) {
   if (!probe) return '';
   const word = (v) => (v === true ? 'ok' : v === false ? 'failed' : 'untried');
   const res = Number(resolution ?? probe.resolution) || 0;
   const restored = Number(restores) || 0;
   const deadDraws = Math.max(0, Number(dead) || 0);
+  const diag = String(lossDiag || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const glErr = String(probe.creationError || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   return [
     `rt ${word(probe.ok)} (plain ${word(probe.plain)})`,
     `res ${Math.round(res * 100) / 100}`,
@@ -150,9 +188,13 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
     `restores ${restored}`,
     restored > 0 ? `bakes dropped ${Math.max(0, Number(dropped) || 0)}` : '',
     restored > 0 || deadDraws > 0 ? `dead draws ${deadDraws}` : '',
+    // #1000: browser-exposed loss timing/step/error and safe graphics mode marker.
+    diag ? `loss ${diag}` : '',
+    safe ? 'safe' : '',
     motion ? `motion ${String(motion).slice(0, 12)}` : '',
     // #1000: "webgpu (fallback)" / "canvas (fallback)" when Pixi took another renderer because the browser gave no WebGL.
     probe.api ? `${probe.api}${probe.fallback ? ' (fallback)' : ''}` : '',
+    glErr ? `glerr ${glErr}` : '',
     probe.gl || '',
   ].filter(Boolean).join(' · ').slice(0, 200);
 }

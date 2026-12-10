@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as fallback from '../public/js/renderer-fallback.js?v=644ceb08';
-import { renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
+import * as fallback from '../public/js/renderer-fallback.js?v=69b6c4f7';
+import { renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

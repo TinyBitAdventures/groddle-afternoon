@@ -1275,8 +1275,8 @@ import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
-import { watchGraphicsLoss } from './js/graphics-loss.js?v=c1d33a70';
-import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=644ceb08';
+import { formatLossDiagnostics, watchGraphicsLoss } from './js/graphics-loss.js?v=356d8415';
+import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=69b6c4f7';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
@@ -1290,7 +1290,7 @@ import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d5
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=9d0349b0';
 import { setLazySheets } from './js/sprite-sheets.js?v=69beb2b2';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=418fd540';
-import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
+import { configureReadback, probeRenderTexture, probeWebglCreationError, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=b8bc631d';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
 import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=9e4a2959';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
@@ -1783,6 +1783,10 @@ let contextBakesDropped = 0;
  * (js/renderer-fallback.js createContextLossWatch, set up with the renderer). Canvas data contextLost, contextLostNotice.
  */
 let contextLossWatch = null;
+/** #1000: the graphics-loss watcher (js/graphics-loss.js), exposing browser loss diagnostics for the report line. */
+let graphicsLossWatcher = null;
+/** #1000: any browser-reported webglcontextcreationerror statusMessage when WebGL fell back. */
+let webglCreationError = '';
 /** G1166: the report line's restore figures (js/render-probe.js renderProbeLine), and the losses. */
 function contextLossCounts() {
   return { restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore, ...(contextLossWatch?.counts() || {}) };
@@ -10369,6 +10373,7 @@ let rendererFallback = false;
 function runRenderProbe() {
   try {
     renderProbe = probeRenderTexture(PIXI, app?.renderer, { fallback: rendererFallback });
+    if (renderProbe && webglCreationError) renderProbe.creationError = webglCreationError;
   } catch {
     renderProbe = null;
   }
@@ -38352,6 +38357,7 @@ async function main() {
   // QA: canvas data renderer, rendererFallback.
   rendererUsed = rendererBackend(app.renderer);
   rendererFallback = rendererFellBack(rendererPreference(), rendererUsed);
+  if (rendererFallback && rendererPreference() === 'webgl') webglCreationError = probeWebglCreationError(document);
   app.canvas.dataset.renderer = rendererUsed;
   app.canvas.dataset.rendererFallback = rendererFallback ? '1' : '0';
   // #1000: Canvas 2D skips colour filters; the art inside them draws from recoloured copies instead
@@ -38388,27 +38394,35 @@ async function main() {
   // the player with an empty sky and no word). Its words go to the Activity log too.
   const contextLostCard = mountContextLostCard(document);
   contextLossWatch = createContextLossWatch({
+    extra: () => ({ lossDiag: formatLossDiagnostics(graphicsLossWatcher?.diagnostics?.()) }),
     onStuck: () => {
       contextLostCard.show();
       notify.log(CONTEXT_LOST_TEXT);
-      if (app?.canvas) app.canvas.dataset.contextLostNotice = '1';
+      if (app?.canvas) {
+        app.canvas.dataset.contextLostNotice = '1';
+        app.canvas.dataset.renderProbe = engine.renderProbeLine();
+      }
     },
     // Back after all: the card goes (it would offer a reload the game no longer needs).
     onBack: () => {
       contextLostCard.hide();
-      if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
+      if (app?.canvas) {
+        app.canvas.dataset.contextLostNotice = 'back';
+        app.canvas.dataset.renderProbe = engine.renderProbeLine();
+      }
     },
   });
   // #1000: one loss and restore path for every backend (js/graphics-loss.js): a lost WebGL context, a lost
   // WebGPU device (Pixi asks for a new one) and a dropped Canvas 2D canvas all count here, and each restore
   // bakes the street's backdrop again. Canvas data contextLost, contextRestores, contextBakesDropped.
-  watchGraphicsLoss({
+  graphicsLossWatcher = watchGraphicsLoss({
     renderer: app.renderer,
     canvas: app.canvas,
     backend: rendererUsed,
     onLost: () => {
       contextLossWatch.lost();
       app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
+      app.canvas.dataset.renderProbe = engine.renderProbeLine();
     },
     onRestored: () => {
       contextLossWatch.restored();

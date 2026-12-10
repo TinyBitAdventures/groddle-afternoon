@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LOSS_SOURCES, watchGraphicsLoss } from '../public/js/graphics-loss.js?v=c1d33a70';
-import { RENDERER_BACKENDS, rendererBackend } from '../public/js/renderer-fallback.js?v=644ceb08';
+import { LOSS_SOURCES, watchGraphicsLoss } from '../public/js/graphics-loss.js?v=356d8415';
+import { RENDERER_BACKENDS, rendererBackend } from '../public/js/renderer-fallback.js?v=69b6c4f7';
 
 const root = join(import.meta.dirname, '..');
 let pw = null;
