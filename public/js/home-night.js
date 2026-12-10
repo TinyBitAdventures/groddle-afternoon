@@ -303,6 +303,60 @@ export function lightInk(color, strength, level) {
   return rgb(color).map((c) => Math.round(c * k));
 }
 
+/**
+ * Light balance (Austin 2026-12-10: "balance the light inside so that the room doesn't get so washed out").
+ * Lights add on the map, so a room with many lamps reached full daylight (the map's white) and the halos
+ * pushed past it into a hazy white. At full night the map now eases toward NIGHT_LIGHT_CAP instead of white:
+ * values up to the knee are untouched (the dark and a single lamp's falloff), brighter ones bend smoothly
+ * toward the cap, so lamps still read as warm pools on a room that stays evening. Both ease back to white as
+ * night fades (level 0), so dusk and dawn have no step.
+ */
+export const NIGHT_LIGHT_CAP = 212;
+export const NIGHT_LIGHT_KNEE = 150;
+
+/** PURE: the brightest channel a map pixel may reach and the knee where the bend starts, at this night level. */
+export function nightLightCeiling(level) {
+  const k = Math.max(0, Math.min(1, level));
+  return { cap: 255 - (255 - NIGHT_LIGHT_CAP) * k, knee: 255 - (255 - NIGHT_LIGHT_KNEE) * k };
+}
+
+/** PURE: one map value (its brightest channel, 0..255+) after the soft ceiling. */
+export function softLight(v, { cap, knee }) {
+  if (v <= knee || cap <= knee) return Math.min(v, cap);
+  const room = cap - knee;
+  return knee + room * (1 - Math.exp(-(v - knee) / room));
+}
+
+/** Bend a light map's room rectangle in place (hue kept: all three channels scale by the brightest one's bend). */
+export function balanceLight(px, ceiling) {
+  for (let i = 0; i < px.length; i += 4) {
+    const m = Math.max(px[i], px[i + 1], px[i + 2]);
+    if (m <= ceiling.knee) continue;
+    const f = softLight(m, ceiling) / m;
+    px[i] = Math.round(px[i] * f);
+    px[i + 1] = Math.round(px[i + 1] * f);
+    px[i + 2] = Math.round(px[i + 2] * f);
+  }
+  return px;
+}
+
+/**
+ * PURE: each light's halo share when lights crowd: a halo alone keeps its full strength; lights whose halos
+ * overlap (centres closer than the larger halo's size) share the glow, 1/sqrt(1 + overlapping neighbours), so
+ * a lamp cluster glows like one bright corner instead of stacking into haze.
+ */
+export function haloShares(list) {
+  return list.map((a) => {
+    let n = 0;
+    for (const b of list) {
+      if (b === a) continue;
+      const reach = Math.max(a.L.radius, b.L.radius) * 0.9;
+      if (Math.hypot(a.src.x - b.src.x, a.src.y - b.src.y) < reach) n++;
+    }
+    return 1 / Math.sqrt(1 + n);
+  });
+}
+
 /** How far past the scene's bounds an open side of the light map reaches at least (the camera's own reach over the top is in bounds.t). */
 const MAP_MARGIN = Object.freeze({ side: 200, top: 400, bottom: 200 });
 /** The open air's texels the map keeps past each edge of the room (the soft step's outer side). */
@@ -635,6 +689,21 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       lit.fillStyle = grad;
       lit.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
     }
+    st.balanced = 0;
+    if (list.length && typeof lit.getImageData === 'function') {
+      // The soft ceiling over the room's rectangle (painted only when the lights change, so cheap).
+      const x0 = Math.max(0, Math.floor(rx));
+      const y0 = Math.max(0, Math.floor(ry));
+      const bw = Math.min(w, Math.ceil(rx + rw)) - x0;
+      const bh = Math.min(h, Math.ceil(ry + rh)) - y0;
+      if (bw > 0 && bh > 0) {
+        lit.globalCompositeOperation = 'source-over';
+        const img = lit.getImageData(x0, y0, bw, bh);
+        balanceLight(img.data, nightLightCeiling(level));
+        lit.putImageData(img, x0, y0);
+        st.balanced = bw * bh;
+      }
+    }
     if (masked) {
       lit.globalCompositeOperation = 'destination-in';
       lit.drawImage(maskCanvas, 0, 0);
@@ -670,12 +739,13 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       s.eventMode = 'none';
       halos.addChild(s);
     }
+    const share = haloShares(want);
     want.forEach((l, i) => {
       const s = halos.children[i];
       s.x = l.src.x;
       s.y = l.src.y;
       s.tint = l.L.color;
-      s.baseAlpha = l.L.halo * level;
+      s.baseAlpha = l.L.halo * level * share[i];
       s.alpha = s.baseAlpha;
       s.flicker = l.L.flicker;
       s.turns = l.L.turns;
