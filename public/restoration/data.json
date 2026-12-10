@@ -2818,9 +2818,34 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6262,
+  "commits": 6270,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "Light and put out a fireplace (#1173)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "No more pale seam lines in the Imagination card pictures (#1174)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The Encyclopedia shows each skill with its skill card picture (#1174)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "A refuelled Crafty Bot carries on with the job that ran out of fuel (#1143)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Fox Bait's page names the Fox Ranger's price again, and the Rook attacks card has a sharp picture"
+   },
    {
     "date": "2026-12-10",
     "kind": "new",
@@ -2915,34 +2940,9 @@
     "date": "2026-12-10",
     "kind": "fix",
     "text": "The sounds list shows each sound once, and its count is what it shows"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Encyclopedia pages show the original's bold and italic, and drop empty \"What it is for\" headings"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Verb tooltips no longer print \"Costs … energy\" or show empty lines"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The skills and achievements filters say \"All categories\""
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Item pages say where things come from instead of \"Found out in the world.\""
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The house floors guide says the Furniture Store sells a Door"
    }
   ]
  },
- "tests": 2239,
+ "tests": 2244,
  "generatedAt": "2026-12-10"
 }
