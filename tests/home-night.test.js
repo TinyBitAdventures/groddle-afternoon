@@ -313,7 +313,7 @@ describe('homes at night: the view on the vendored Pixi', () => {
     const nearLamp = at(330, 420);
     const corner = at(1150, 40);
     assert.ok(nearLamp > corner + 80, `beside the lamp ${nearLamp.toFixed(0)} vs the corner ${corner.toFixed(0)}`);
-    assert.ok(corner < 100, `the unlit corner is dark at night (${corner.toFixed(0)})`);
+    assert.ok(corner > 100 && corner < 150, `the unlit corner is cozy night ambient (${corner.toFixed(0)})`);
     // What the lamp adds over the cool night ambient, half way out its pool, is its own pink-warm.
     const ambient = homeNightAmbient(23.5);
     const [r, , b] = [0, 1, 2].map((k) => c.px[(Math.floor((403 - area.y) / scale) * c.width + Math.floor((420 - area.x) / scale)) * 3 + k] - ambient[k]);

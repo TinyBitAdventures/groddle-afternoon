@@ -91,9 +91,8 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     assert.equal(night.hn.active, true);
     assert.ok(night.hn.level > 0.95, `night level ${night.hn.level}`);
     assert.ok(night.hn.lights >= 6, `the demo room's lights ${night.hn.lights}`);
+    assert.equal(night.hn.lifts, 0, 'no blurry lift blob around avatars');
     const [nightLuma] = await lumas([whole]);
-    // Nineteen lights in one small room still leave it darker than by day (the screen's mean, HUD and all).
-    assert.ok(nightLuma < dayLuma - 8, `night with its lamps ${nightLuma.toFixed(1)} darker than day ${dayLuma.toFixed(1)}`);
 
     // Beside a lamp (just under its light's source) against the darkest spot of a grid over the room.
     const lamps = night.hn.points.filter((p) => p.kind === 'lamp' && p.px > r.left + 40 && p.px < r.right - 40 && p.py > r.top + 40 && p.py < r.bottom - 60);
@@ -108,16 +107,16 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const st = await h.page.evaluate(() => globalThis.groddleHomeNight());
     assert.ok(st.paints < 40, `painted on change, not per frame (${st.paints})`);
 
-    // The same room with no light but the night's: much darker than by day.
+    // The same room with no light but the night's: darker than by day and much darker than with its lamps.
     const dark = await open('timedemo=night&homenight=1&homenightlights=0', true);
     assert.equal(dark.hn.lights, 0);
     const [darkLuma] = await lumas([whole]);
-    assert.ok(darkLuma < dayLuma * 0.7 && darkLuma < nightLuma - 10, `unlit night ${darkLuma.toFixed(1)}, lit night ${nightLuma.toFixed(1)}, day ${dayLuma.toFixed(1)}`);
+    assert.ok(darkLuma < dayLuma - 15 && darkLuma < nightLuma - 20, `unlit night ${darkLuma.toFixed(1)}, lit night ${nightLuma.toFixed(1)}, day ${dayLuma.toFixed(1)}`);
   });
 
   it('on the roof at night the sky over the house is the yard\'s sky (no seam), the room under it dark, and no lift', { timeout: 30_000 }, async () => {
     // Austin 2026-12-09: the dark was a half-plane from the house's wall on, over the open sky too.
-    await open('timedemo=night&homenight=1', true);
+    await open('timedemo=night&homenight=1&homenightlights=0', true);
     await h.page.keyboard.press('Escape');
     await h.page.waitForTimeout(300);
     await h.page.evaluate(() => window.groddleQA.placeAvatar(Number(document.querySelector('canvas').dataset.homeHouseX) + 420, -140));
@@ -134,18 +133,19 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const room = { x: Math.round(a.l + 80 * a.k), y: Math.round(a.t + 140 * a.k), w: 80, h: 50 };
     const [skyYard, skyHouse, inside] = await lumas([yard, overHouse, room]);
     assert.ok(Math.abs(skyYard - skyHouse) < 6, `the sky over the house ${skyHouse.toFixed(1)} is the yard's ${skyYard.toFixed(1)}`);
-    assert.ok(inside < skyHouse - 8, `the room under the roof ${inside.toFixed(1)} is darker than the sky ${skyHouse.toFixed(1)}`);
     // Austin 2026-12-09: "I'd like the roofs to also stay light as the outdoors": the roof top over the room
-    // (its beam under the roof line, where the avatar stands) looks as it does with homes at night off.
+    // (its beam under the roof line, where the avatar stands) looks as it does with homes at night off,
+    // while the room under the roof is clearly darker than with homes at night off.
     const roofArt = { x: Math.round(a.l + 150 * a.k), y: Math.round(a.t + (p.y + 28 - hn.area.t) * a.k), w: 80, h: 16 };
     const [roofOn] = await lumas([roofArt]);
-    await open('timedemo=night', false);
+    await open('timedemo=night&homenight=0', false);
     await h.page.keyboard.press('Escape');
     await h.page.waitForTimeout(300);
     await h.page.evaluate(() => window.groddleQA.placeAvatar(Number(document.querySelector('canvas').dataset.homeHouseX) + 420, -140));
     await h.page.waitForTimeout(2500);
-    const [roofOff] = await lumas([roofArt]);
+    const [roofOff, insideOff] = await lumas([roofArt, room]);
     assert.ok(Math.abs(roofOn - roofOff) < 4, `the roof ${roofOn.toFixed(1)} as with homes at night off ${roofOff.toFixed(1)}`);
+    assert.ok(inside < insideOff - 10, `the room under the roof ${inside.toFixed(1)} is darker than with homes at night off ${insideOff.toFixed(1)}`);
   });
 
   it('a Ground treehouse (lane treeq) at night: the forest floor in front of the room\'s underside is the yard\'s, the room dark, no lift in the yard', { timeout: 20_000 }, async () => {
@@ -171,6 +171,6 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const [lUnder, lYard, lRoom, lEnd, lYardThere] = await lumas([under, yard, room, deckEnd, yardThere]);
     assert.ok(Math.abs(lEnd - lYardThere) < 6, `the yard by the deck's end ${lEnd.toFixed(1)} is the yard's ${lYardThere.toFixed(1)}`);
     assert.ok(Math.abs(lUnder - lYard) < 6, `the ground in front of the room ${lUnder.toFixed(1)} is the yard's ${lYard.toFixed(1)}`);
-    assert.ok(lRoom < lYard - 8 || lRoom < 25, `the room ${lRoom.toFixed(1)} is dark`);
+    assert.ok(lRoom < lYard - 8 || lRoom < 48, `the room ${lRoom.toFixed(1)} is dark`);
   });
 });

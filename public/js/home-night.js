@@ -27,12 +27,11 @@
  * there is the context's own, js/pixi-fixes.js installCanvasBlendSync). It is painted again only when
  * the lights, the room or the hour's light change (signature, checked four times a second), never per
  * frame. Over it each light has a small additive halo (its core glow; fires flicker and the Disco Ball
- * turns its colours, both still under reduced motion), and each avatar inside the dark a faint lift so it stays
- * readable. Text in the room (name plates) is drawn after the dark through a RenderLayer: text, bubbles
- * and the interface are never darkened.
+ * turns its colours, both still under reduced motion). Text in the room (name plates) is drawn after the
+ * dark through a RenderLayer: text, bubbles and the interface are never darkened.
  *
  * PHONES. On a phone or in lite graphics (game.js LITE_MEMORY) the cheap version: the map at an eighth,
- * the four strongest lights, no halos, no lifts, no flicker.
+ * all room lights, no halos, no flicker.
  */
 
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=1d43bfd4';
@@ -92,16 +91,16 @@ const smooth = (a, b, x) => {
  * night key is dark enough for lamps to matter and light enough that an avatar is still read.
  */
 export const AMBIENT_KEYS = Object.freeze([
-  [0, [72, 80, 132]],
-  [4.75, [72, 80, 132]],
-  [5.75, [118, 104, 142]],
-  [6.75, [222, 176, 150]],
+  [0, [118, 126, 174]],
+  [4.75, [118, 126, 174]],
+  [5.75, [154, 144, 182]],
+  [6.75, [230, 192, 172]],
   [7.75, [255, 255, 255]],
   [17.5, [255, 255, 255]],
-  [18.75, [232, 186, 156]],
-  [20, [140, 112, 140]],
-  [21, [72, 80, 132]],
-  [24, [72, 80, 132]],
+  [18.75, [238, 200, 176]],
+  [20, [172, 150, 178]],
+  [21, [118, 126, 174]],
+  [24, [118, 126, 174]],
 ]);
 
 /** PURE: the ambient light [r, g, b] (0..255) at a game hour. */
@@ -206,19 +205,19 @@ export function insideHomeNight(area, x, y) {
  * strength, and whether it flickers. A ceiling lamp's pool is the widest and hangs below it.
  */
 export const LIGHT_KINDS = Object.freeze({
-  lamp: { radius: 190, strength: 0.82, halo: 0.22, flicker: false },
-  fire: { radius: 220, strength: 0.85, halo: 0.28, flicker: true },
-  glow: { radius: 130, strength: 0.55, halo: 0.2, flicker: false },
-  screen: { radius: 140, strength: 0.5, halo: 0.16, flicker: false },
-  disco: { radius: 260, strength: 0.6, halo: 0.2, flicker: false, turns: true },
-  window: { radius: 190, strength: 0.42, halo: 0, flicker: false },
+  lamp: { radius: 190, strength: 1.0, halo: 0.32, flicker: false },
+  fire: { radius: 220, strength: 1.0, halo: 0.34, flicker: true },
+  glow: { radius: 170, strength: 0.78, halo: 0.24, flicker: false },
+  screen: { radius: 175, strength: 0.68, halo: 0.16, flicker: false },
+  disco: { radius: 300, strength: 0.78, halo: 0.2, flicker: false, turns: true },
+  window: { radius: 220, strength: 0.55, halo: 0, flicker: false },
 });
 const CLASS_RADIUS = Object.freeze({
-  furniture_ceilinglamp: 240,
-  furniture_floorlamp: 210,
-  furniture_walllamp: 180,
-  furniture_tablelamp: 160,
-  furniture_tabledeco: 130,
+  furniture_ceilinglamp: 320,
+  furniture_floorlamp: 275,
+  furniture_walllamp: 235,
+  furniture_tablelamp: 215,
+  furniture_tabledeco: 165,
 });
 /** How far below its source a light's pool sits, as a share of its radius (lamps light down). */
 const CLASS_DROP = Object.freeze({ furniture_ceilinglamp: 0.3, furniture_walllamp: 0.12, furniture_largewindow: 0.35, furniture_smallwindow: 0.35 });
@@ -293,11 +292,8 @@ export function liveLights() {
 
 const SCALE = 4;
 const LITE_SCALE = 8;
-const LITE_LIGHTS = 4;
 const CHECK_MS = 250;
 const TEXT_SCAN_MS = 500;
-/** The lift round an avatar (screen blend): a little light to read it by. */
-const AVATAR_LIFT = { color: 0x9aa2c8, alpha: 0.32, radius: 80, rise: 48 };
 
 const rgb = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
@@ -412,8 +408,8 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     return spot;
   }
 
-  /** Each light's world point, colour and size this moment. */
-  function gather(inner, lite) {
+  /** Each light's world point, colour and size this moment (#1152: phones/lite keep all room lights too). */
+  function gather(inner) {
     const out = [];
     for (const box of liveLights()) {
       const L = box.homeLight;
@@ -427,7 +423,6 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       if (p.x < inner.l || p.x > inner.r || p.y < inner.t || p.y > inner.b) continue;
       out.push({ x: Math.round(p.x), y: Math.round(y), src: { x: Math.round(p.x), y: Math.round(p.y) }, L, box });
     }
-    if (lite) out.sort((a, b) => b.L.strength * b.L.radius - a.L.strength * a.L.radius).splice(LITE_LIGHTS);
     return out;
   }
 
@@ -459,10 +454,14 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
 
   /**
    * The room art's own alpha on `ctx` in the map's texels: every loaded sprite under a shape (scope.shapes)
-   * drawn into the mask. Returns how many pictures were drawn (a picture that loads later paints again).
+   * drawn into the mask with 'lighter' so adjacent tiles on fractional texels sum coverage to 1.0 (no
+   * vertical seams between wallpaper segments) while open holes stay 0. Returns how many pictures were drawn
+   * (a picture that loads later paints again).
    */
   function drawShapes(ctx, shapes, grid) {
     let drawn = 0;
+    const prevOp = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = 'lighter';
     const walk = (o) => {
       if (!o || o.destroyed || o.visible === false) return;
       const tx = o.texture;
@@ -487,6 +486,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     ctx.fillStyle = '#fff';
     for (const s of shapes) walk(s);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = prevOp;
     return drawn;
   }
 
@@ -629,8 +629,8 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const rad = L.radius / unit;
       const grad = lit.createRadialGradient(cx, cy, 0, cx, cy, rad);
       grad.addColorStop(0, `rgb(${r},${g},${b})`);
-      grad.addColorStop(0.25, `rgba(${r},${g},${b},0.66)`);
-      grad.addColorStop(0.6, `rgba(${r},${g},${b},0.2)`);
+      grad.addColorStop(0.35, `rgba(${r},${g},${b},0.85)`);
+      grad.addColorStop(0.7, `rgba(${r},${g},${b},0.38)`);
       grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       lit.fillStyle = grad;
       lit.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
@@ -702,25 +702,10 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     }
   }
 
-  function syncLifts(avatars, level, lite) {
-    const want = lite || level < 0.05 ? [] : avatars;
-    st.lifts = want.length;
-    while (lifts.children.length > want.length) lifts.removeChildAt(lifts.children.length - 1).destroy();
-    while (lifts.children.length < want.length) {
-      const s = new PIXI.Sprite(spotTex());
-      s.anchor.set(0.5);
-      s.blendMode = 'screen';
-      s.eventMode = 'none';
-      s.tint = AVATAR_LIFT.color;
-      s.width = s.height = AVATAR_LIFT.radius * 2;
-      lifts.addChild(s);
-    }
-    want.forEach((a, i) => {
-      const s = lifts.children[i];
-      s.x = a.x;
-      s.y = a.y - AVATAR_LIFT.rise;
-      s.alpha = AVATAR_LIFT.alpha * level;
-    });
+  /** Avatar lift halo removed: avatars read cleanly against the lighter indoor ambient without a blurry blob. */
+  function syncLifts() {
+    st.lifts = 0;
+    while (lifts.children.length) lifts.removeChildAt(lifts.children.length - 1).destroy();
   }
 
   /** Name plates and any other words in the room draw after the dark (a Text and the plate before it). */
@@ -802,7 +787,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       }
       const inner = { l: grid.x.lo, r: grid.x.hi, t: grid.y.lo, b: grid.y.hi };
       const edge = Number.isFinite(scope.edge) ? scope.edge : -Infinity;
-      const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) }, lite);
+      const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) });
       const ambient = homeNightAmbient(opts.hour);
       const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
       const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color}`)].join('|');
@@ -834,8 +819,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     st.level = Math.round(level * 1000) / 1000;
     host.visible = true;
     animate(t, opts.reducedMotion || lite);
-    // The lift only for an avatar inside the room's dark (one on the roof or in the yard keeps the night's own look).
-    syncLifts((opts.avatars || []).filter((a) => homeNightInside(scope, a.x, a.y)), level, lite);
+    syncLifts();
     if (t - textAt >= TEXT_SCAN_MS) {
       textAt = t;
       liftText(opts.textRoots || []);

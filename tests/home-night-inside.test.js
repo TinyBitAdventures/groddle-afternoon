@@ -11,8 +11,7 @@
  *   outdoors"): no point on a house's roof top (any style), its plain beam's top rail or the basement under
  *   it is inside, nor any of the treehouse's log ends (its ring, its roof's, its eave's); the attic, the deck
  *   and the round room are.
- * - The lift: an avatar standing on the roof (its feet on the roof line) or in the yard gets none; one in
- *   the room does.
+ * - The lift: removed (no blurry radial halo around avatars anywhere, inside or outside).
  * - The light map on the vendored Pixi: every texel over the roof line and over the yard is the open air's
  *   own colour (the Dametime atmosphere's, so the sky keeps the world's night with no seam), the room's are
  *   dark, the soft step lies inside the room, a lamp out in the yard lights nothing, and the map says what
@@ -327,7 +326,9 @@ describe('homes at night: the light map keeps the open air the world\'s own nigh
       assert.equal(st.lifts, 0, 'no lift for the avatar on the roof');
       assert.equal(view.host.children.find((c) => c.label === 'home-night-lifts').children.length, 0);
       t += 300;
-      assert.equal(view.update({ active: true, hour: 23.5, scope, bounds, outside: atmo, avatars: [onRoof, inRoom], lite }).lifts, lite ? 0 : 1, 'the avatar in the room keeps its lift');
+      const withRoom = view.update({ active: true, hour: 23.5, scope, bounds, outside: atmo, avatars: [onRoof, inRoom], lite });
+      assert.equal(withRoom.lifts, 0, 'no blurry lift blob around avatars even inside the room');
+      assert.equal(view.host.children.find((c) => c.label === 'home-night-lifts').children.length, 0);
 
       const dark = view.host.children.find((c) => c.label === 'home-night-dark');
       const c = doc.canvases.find((x) => x.px && x.width > 20);

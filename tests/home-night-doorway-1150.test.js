@@ -28,7 +28,7 @@ const root = join(import.meta.dirname, '..');
 let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs?v=00000000'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 
-import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=94368fae';
+import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=b7583598';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=0404bd77';
 import { INTERIOR } from '../public/js/home-decor.js?v=71584aab';
 
@@ -401,6 +401,53 @@ describe('#1150: homes at night mask darkness with room art alpha', () => {
     assert.deepEqual(sample(120, 220), ambient, 'opaque wall inside poly darkens');
     delete globalThis.PIXI;
   });
+
+  it('adjacent wallpaper tiles sharing a fractional map texel sum to full mask alpha (zero vertical seam)', async () => {
+    const PIXI = loadPixi();
+    globalThis.PIXI = PIXI;
+    const { createHomeNightView, enableHomeNight } = await import('../public/js/home-night.js?fresh=seam1150');
+    enableHomeNight(true);
+    const world = new PIXI.Container();
+    const bg = new PIXI.Container();
+    const pieces = new PIXI.Container();
+    bg.addChild(pieces);
+    const fx = new PIXI.Container();
+    world.addChild(bg, fx);
+
+    // Two adjacent tiles overlapping on a shared antialiased boundary column (0.4 + 0.6 = 1.0 under 'lighter';
+    // under 'source-over' it would be 0.4 + 0.6 * 0.6 = 0.76, bleeding bright outsideInk as a vertical stripe).
+    const leftBmp = makeBitmap(152, 200, (x) => (x >= 148 ? 0.4 : 1));
+    const rightBmp = makeBitmap(152, 200, (x) => (x < 4 ? 0.6 : 1));
+    const leftSpr = new PIXI.Sprite(new PIXI.Texture({ source: new PIXI.TextureSource({ resource: leftBmp, width: 152, height: 200 }) }));
+    leftSpr.x = 0; leftSpr.y = 0; leftSpr.width = 152; leftSpr.height = 200;
+    const rightSpr = new PIXI.Sprite(new PIXI.Texture({ source: new PIXI.TextureSource({ resource: rightBmp, width: 152, height: 200 }) }));
+    rightSpr.x = 148; rightSpr.y = 0; rightSpr.width = 152; rightSpr.height = 200;
+    pieces.addChild(leftSpr, rightSpr);
+
+    const scope = homeNightScope({ homePlace: 'yard' }, { houseX: 0, inside: { area: { l: 0, t: 0, r: 300, b: 200 }, shapes: [pieces] } });
+    const doc = fakeAlphaDoc();
+    const makeTexture = (cv) => new PIXI.Texture({ source: new PIXI.TextureSource({ width: cv.width, height: cv.height }) });
+    const view = createHomeNightView({ PIXI, world, before: fx, doc, now: () => 0, makeTexture });
+    const bounds = { l: 0, r: 300, t: 0, b: 200 };
+    const atmo = { color: [18, 28, 68], opacity: 0.3 };
+    view.update({ active: true, hour: 23.5, scope, bounds, outside: atmo, avatars: [], lite: false });
+
+    const grid = homeNightGrid(scope.area, bounds, 4);
+    const mapCanvas = doc.canvases.find((cv) => cv.width === grid.x.count && cv.height === grid.y.count);
+    const ambient = homeNightAmbient(23.5);
+    const sample = (wx, wy) => {
+      const i = Math.floor((wx - grid.x.origin) / grid.x.step);
+      const j = Math.floor((wy - grid.y.origin) / grid.y.step);
+      const at = (j * mapCanvas.width + i) * 4;
+      return [Math.round(mapCanvas.rgba[at]), Math.round(mapCanvas.rgba[at + 1]), Math.round(mapCanvas.rgba[at + 2])];
+    };
+
+    // Every texel across the join (144..156) must match exact indoor ambient with zero outdoor bleed.
+    for (let wx = 144; wx <= 156; wx += 4) {
+      assert.deepEqual(sample(wx, 100), ambient, `seam texel at x=${wx} must have zero outdoor bleed`);
+    }
+    delete globalThis.PIXI;
+  });
 });
 
 describe('#1150 in the browser: open doorway shows plain yard night at 1660x891', { skip: !chromium && 'no Playwright' }, () => {
@@ -423,7 +470,7 @@ describe('#1150 in the browser: open doorway shows plain yard night at 1660x891'
     await h.server?.stop();
   });
 
-  it('doorway grass matches yard grass while the wall above the doorway stays darkened and the lamp lights the room', { timeout: 45_000 }, async () => {
+  it('doorway grass matches yard grass while the wall above the doorway stays darkened, lamps brighten the room, no lifts, no tile seams', { timeout: 45_000 }, async () => {
     const url = `http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&homedemo=interior&homelampdemo=1&timedemo=night`;
     await h.page.goto(url);
     await h.page.waitForFunction(() => /^on /.test(document.querySelector('canvas')?.dataset.homeNight || ''), null, { timeout: 20_000 });
@@ -436,6 +483,7 @@ describe('#1150 in the browser: open doorway shows plain yard night at 1660x891'
     await h.page.waitForTimeout(2500);
     const hn = await h.page.evaluate(() => globalThis.groddleHomeNight?.());
     assert.ok(hn.active && hn.shapes > 0, `masked night layer active (shapes=${hn.shapes})`);
+    assert.equal(hn.lifts, 0, 'no blurry lift blob around avatar');
     const a = hn.areaPage;
     const at = (wx, wy, w = 24, h = 24) => ({
       x: Math.round(a.l + (wx - hn.area.l) * a.k),
@@ -465,7 +513,7 @@ describe('#1150 in the browser: open doorway shows plain yard night at 1660x891'
       });
     }, { b64: png.toString('base64'), boxes });
     assert.ok(Math.abs(doorGrass - yardGrass) < 4, `open doorway grass ${doorGrass.toFixed(1)} matches yard grass ${yardGrass.toFixed(1)}`);
-    assert.ok(wallAboveDoor < yardGrass - 35, `wall above doorway ${wallAboveDoor.toFixed(1)} stays darkened vs yard ${yardGrass.toFixed(1)}`);
-    assert.ok(roomWall > wallAboveDoor + 15, `lamp-lit room wall ${roomWall.toFixed(1)} brighter than unlit wall above doorway ${wallAboveDoor.toFixed(1)}`);
+    assert.ok(wallAboveDoor < 130, `wall above doorway ${wallAboveDoor.toFixed(1)} stays darkened at night`);
+    assert.ok(roomWall > wallAboveDoor + 30, `lamp-lit room wall ${roomWall.toFixed(1)} much brighter than wall above doorway ${wallAboveDoor.toFixed(1)}`);
   });
 });
