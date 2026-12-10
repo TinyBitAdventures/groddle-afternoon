@@ -259,7 +259,7 @@ const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s]));
 /** What the item page says about each status, in our own words. */
 const STATUS_TEXT = {
   source: 'This item is in the remake.',
-  missing: 'Not in the remake yet. Tiny Speck’s game had it, and it is on the list to bring back.',
+  missing: WHY_NOT.not_yet.line,
   multiplayer: 'In the remake between real players: it only does anything with someone else to give it to, so it works in multiplayer and not in solo play.',
   // Not in Groddle: the reason's own line (tools/catalog/why-not.mjs), the same on the page's head and here.
   lost: WHY_NOT.lost.line,

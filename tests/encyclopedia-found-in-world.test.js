@@ -38,8 +38,6 @@ const NAMED = {
   avatar_embiggenifier: /pours an Embiggenifying Potion/,
   avatar_smallifier: /pours a De-Embiggenifying Potion/,
   anti_gravitys_rainbow: /pours a Rainbow Juice/,
-  bag_sdb: /Nothing in the remake hands out this older box yet/,
-  bag_cabinet_crap_2_3: /Nothing in the remake hands out this size yet/,
 };
 
 describe('encyclopedia: "Found out in the world." only where nothing more is known', () => {
