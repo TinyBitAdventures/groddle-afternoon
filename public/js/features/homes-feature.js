@@ -9340,9 +9340,12 @@ function interiorCameraLook(engine, dtMs) {
   const anchor = roomAnchor(engine);
   const view = engine.camera?.h || LOOK_VIEW_H;
   // CameraMan.as 121-138: while walking, y_cam_offset (+70 in house interiors, 220 in Towers) frames
-  // the room directly with no extra vertical cameraLook offset.
+  // the room directly with no extra vertical cameraLook offset. The back yard (left of the house)
+  // keeps its camera as before (#681: an upright phone shows the yard from its top, the feet kept
+  // over the pack): the walk look, which only ever raises the view.
+  const inYardHere = roomX0() > 0 && Number(engine.player?.x) < roomX0();
   let wantX = 0;
-  let wantY = 0;
+  let wantY = inYardHere ? interiorLook({ playerY, anchor, view }).walk : 0;
   let kind = 'walk';
   if (!decorating) {
     decorPan = null;

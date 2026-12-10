@@ -11,7 +11,7 @@ import { after as afterAll, before as beforeAll, describe, it } from 'node:test'
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=aff88d94';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=e68c4d94';
 import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=23152d32';
 import { MAX_FUEL } from '../public/js/machines.js?v=ebca594e';
 import { fakePixi } from './fake-scene.js';
