@@ -75,12 +75,12 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=56a25607';
+import { butlerApi } from './butler-feature.js?v=933774bd';
 import { hellFeature } from './hell-feature.js?v=954b1539';
 import { locationEventsApi } from './location-events-feature.js?v=218b3231';
 import { towerApi } from './home-tower-feature.js?v=54d8dcbb';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=83eb5946';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=11e8123a';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=66413d58';
 import { readVisitScene } from '../neighbours-mp.js?v=4ef40c70';
@@ -159,6 +159,7 @@ export function slashContext(engine) {
     homeTrip: engine.homeTripBlock?.() || null,
     quest: engine.questInstanceHere?.() === true,
     homeVisit: readVisitScene(engine.streetTsid) != null,
+    freeScene: engine.sceneLeavesFree?.() === true,
     questRoom: engine.query?.('questRoomHere', engine) || null,
     butlerOwned: butlerApi.owned?.() === true,
     stuckWaitMs: Math.max(0, stuckAt + STUCK_COOLDOWN_MS - now()),

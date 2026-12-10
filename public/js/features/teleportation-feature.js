@@ -300,7 +300,7 @@ const homeVisitHere = (engine) => readVisitScene(engine.streetTsid) != null;
  * teleportation_can_teleport checks only the target: inc_teleportation.js 777 refuses only
  * summoning from a party).
  */
-const noExit = (engine) => engine.transientInstance() && !questRoomHere(engine) && engine.query?.('partyHoldHere', engine) !== true && !homeVisitHere(engine);
+const noExit = (engine) => engine.transientInstance() && !questRoomHere(engine) && engine.query?.('partyHoldHere', engine) !== true && !homeVisitHere(engine) && engine.sceneLeavesFree?.() !== true;
 
 /** Shared checks before any jump: held places, then the host travel gate. */
 function preflight(engine, target) {

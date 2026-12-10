@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d706e85e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4f87cc84';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2cfc180c';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1267,14 +1267,14 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=c4efbb3b';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=b1eb797d';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=7f8bb6f6';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=5c86c446';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=440c16c8';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -17823,8 +17823,18 @@ const engine = {
   sceneTsid: null,
   /** Ticket 57: where that scene leads back to (its returnTo), so Teleport home from it returns there. */
   sceneReturnTo: null,
+  /** #1176: the scene last entered was a room you may leave freely (its scene.leaveFree). */
+  sceneLeaveFree: false,
   inScene() {
     return Boolean(engine.sceneTsid && currentStreetTsid === engine.sceneTsid);
+  },
+  /**
+   * #1176: in a scene that holds nobody (a group hall's room, a Bureaucratic Hall): /home, /house, /tower
+   * and teleports leave it, as Teleport home already did. Glitch refused /home only on a skill quest's
+   * street (inc_houses.js 900-901), so a room that is not an instance must not count as one here.
+   */
+  sceneLeavesFree() {
+    return engine.inScene() && engine.sceneLeaveFree === true;
   },
   /** The subway gate's papers refusal was OK'd (features/subway-feature.js): Legalize It's way into The Back Alley. */
   papersRefused: () => legalizeGateRefused(),
@@ -17848,7 +17858,8 @@ const engine = {
    * collision lines and climb walls, with no street load. `returnTo` is
    * written as the resumable location; leave with engine.enter(tsid, …).
    * scene = { tsid, label, hubName, width, height, background, platforms,
-   *           walls, spawn: { x, y }, returnTo: { tsid, x, y }, ownLight, avatarFilters }
+   *           walls, spawn: { x, y }, returnTo: { tsid, x, y }, ownLight, avatarFilters, leaveFree }
+   * (leaveFree: #1176, a room that holds nobody: home travel and teleports leave it.)
    * (ownLight: true keeps the Dametime tint off, as on a street JSON; avatarFilters: the
    * location's avatar filter, setAvatarTone.)
    */
@@ -17871,6 +17882,7 @@ const engine = {
     currentStreetTsid = scene.tsid;
     engine.sceneTsid = scene.tsid;
     engine.sceneReturnTo = scene.returnTo?.tsid ? { ...scene.returnTo } : null;
+    engine.sceneLeaveFree = scene.leaveFree === true;
     // Ticket 57: a scene that leads back to the world, not to your home (another player's home
     // entered from yours: its way out is your home's own way back), ends your stay at home.
     if (homeState.inHome && scene.returnTo?.tsid && !isHomePlaceTsid(scene.returnTo.tsid)) homeState.inHome = false;

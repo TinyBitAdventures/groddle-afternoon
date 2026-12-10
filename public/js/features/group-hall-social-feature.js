@@ -88,7 +88,7 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=ed912698';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=6dd2d705';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=6e03fc34';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=18a60e57';
 import { enterHall } from './group-hall-street-feature.js?v=50bd8936';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -572,6 +572,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     // Out by the room's door: back in the machine room, in front of its arched door (screen space).
     returnTo: { tsid: machineRoomTsid(room.job), x: ARCH_RETURN.x, y: ARCH_RETURN.y },
     keepWindows: quiet,
+    // #1176: a room in the hall holds nobody; /home and teleports leave it.
+    leaveFree: true,
   });
   const spots = built.populate(engine);
   // The way out is a house's door on the right end wall (homes-feature hallRoomScene): one verb, Leave.
