@@ -2818,9 +2818,24 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6270,
+  "commits": 6275,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "Fireplaces start lit (#1173)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The fire in a fireplace anchors through anchorBottomCentre with its reason (#1173)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Skill pictures on item pages carry their crop in the stylesheet, not an inline style (#1174)"
+   },
    {
     "date": "2026-12-10",
     "kind": "new",
@@ -2925,21 +2940,6 @@
     "date": "2026-12-10",
     "kind": "fix",
     "text": "Encyclopedia titles and tile names no longer break in the middle of a word"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "On a phone, the picture at the top of an encyclopedia page stays inside its frame"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "The achievements list loads small badge files instead of the 180 px ones"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The sounds list shows each sound once, and its count is what it shows"
    }
   ]
  },
