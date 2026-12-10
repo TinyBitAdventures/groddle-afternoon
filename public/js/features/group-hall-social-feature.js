@@ -88,7 +88,7 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=ed912698';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=6dd2d705';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=18a60e57';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=5c03c81c';
 import { enterHall } from './group-hall-street-feature.js?v=50bd8936';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
