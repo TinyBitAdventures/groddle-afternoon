@@ -504,6 +504,10 @@
   "public/js/edge-reach-caps.js": {
     "guess: sky its Glitch position covered. Measured, not guessed:": "not-an-invention"
   },
+  "public/js/energy-decay.js": {
+    "invented: // Ours (Austin 2026-12-10, inventions nap-mood): lying down or napping on furniture,": "nap-mood",
+    "ours: // Ours (Austin 2026-12-10, inventions nap-mood): lying": "nap-mood"
+  },
   "public/js/enter-chooser.js": {
     "invented: * Act's choices are found (the inventions register: enter-walk-past-chip). A target with": "enter-walk-past-chip",
     "invented: * thing's name; the inventions register: chooser-lock-counts): which of a": "chooser-lock-counts",
@@ -621,6 +625,10 @@
   "public/js/features/doors-feature.js": {
     "remake-own: key icon floats over a locked door any more (a remake addition;": "key-icon-over-doors",
     "stand-in: * did and lands on our stand-in for its lost Teleport": "basement-puzzle-doors"
+  },
+  "public/js/features/energy-decay-feature.js": {
+    "ours: * resting ours (Austin 2026-12-10): lying down or napping on a": "nap-mood",
+    "ours: // Ours: lying down or napping": "nap-mood"
   },
   "public/js/features/familiar-dialog-feature.js": {
     "ours: How often a panel held by a screen looks again (ours: the client shows it as the screen's tween": "ours-familiar-dialog"
@@ -1007,6 +1015,7 @@
   },
   "public/js/features/seats-feature.js": {
     "glitch-had-none: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
+    "ours: * A rest's energy (ours, Austin approved 2026-12-10; js/sit-lie.js": "nap-mood",
     "ours: * Chat commands (ours, Austin 2026-12-10;": "sit-lie-nap-on-furniture",
     "ours: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in": "sit-lie-nap-on-furniture"
@@ -2180,7 +2189,9 @@
   },
   "public/js/sit-lie.js": {
     "glitch-had-none: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture",
+    "invented: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10). Napping on a": "nap-mood",
     "invented: * The nap's mood (ours, an invention: Austin picked \"a little mood back\"): +NAP_MOOD": "nap-mood",
+    "ours: * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10).": "nap-mood",
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on": "sit-lie-nap-on-furniture",
     "ours: * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with": "sit-lie-nap-on-furniture",
     "ours: * The nap's mood (ours, an invention: Austin picked \"a little mood": "nap-mood",

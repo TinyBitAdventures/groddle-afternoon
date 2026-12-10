@@ -24,7 +24,13 @@
  * your moves' anim word too, so a player arriving later sees you seated.
  *
  * The nap (Austin's pick: "a little mood back"): +1 mood every 10 s napping on a bed, at most 30 a
- * game day (js/sit-lie.js napStep); no energy.
+ * game day (js/sit-lie.js napStep).
+ *
+ * A rest's energy (ours, Austin approved 2026-12-10; js/sit-lie.js restEnergyStep): napping on a bed
+ * in your own home gives +1% of max energy every 2 minutes, lying on a sofa or a bed half that, at
+ * most 20% a game day, only while the tab is visible; a small "+N energy" floats up, and one line
+ * says when the day's is used up. Not on another player's bed. The periodic energy loss waits
+ * meanwhile (features/energy-decay-feature.js 'resting').
  *
  * QA: ?autostart=1&fresh=1&posedemo=sit_ground sits your Glitch on the ground wherever it lands
  * (a street, a home), as /sit does with no seat in reach (&posefacing=left: facing left first).
@@ -38,10 +44,11 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=58e390b3';
 import { pieceLabel } from '../furniture-upgrades.js?v=2745b57f';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=916b6cc6';
-import { gainMetabolic } from '../metabolics.js?v=48f784bf';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=41998300';
+import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
+import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=4b421e67';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=5cb07db3';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { homesFeature } from './homes-feature.js?v=e7d35194';
 
@@ -233,6 +240,41 @@ function sittingRowNow(engine) {
   if (!sitting) return null;
   const e = seatsHere(engine).find((s) => s.key === sitting.key);
   return e ? { ...e.row, __x0: e.x0 } : null;
+}
+
+// ~~ A rest's energy ~~
+
+/** The float's colour: energy's own (js/stat-icons.js), as other energy gains float. */
+const ENERGY_FLOAT = parseInt(String(STAT_PAINTS.energy?.float || '#7dcea0').slice(1), 16);
+
+/** True while you lie or nap on a piece in your own home (house, Tower floor, apartment, treehouse). */
+function restingAtHome(engine, s) {
+  return Boolean(s && sitting && sitting.key === s.id && sitting.owner === true && where(engine) === 'own');
+}
+
+/** One step of the rest's energy (js/sit-lie.js restEnergyStep): the gain floats up, the day's end said once. */
+function restEnergy(engine, s, dtMs, now) {
+  const pc = engine.pc;
+  if (!pc) return;
+  const top = energyMax(pc);
+  const visible = typeof document === 'undefined' || document.visibilityState !== 'hidden';
+  const step = restEnergyStep(nap, {
+    day: getGameDayKey(now), dtMs, pose: s?.pose || '', own: restingAtHome(engine, s), visible,
+    energyMax: top, room: top - Math.max(0, Number(pc.energy) || 0),
+  });
+  nap = step.state;
+  if (!step.energy) return;
+  const got = gainMetabolic(pc, 'energy', step.energy, { quiet: true });
+  // Refused (dead, Super Pooped): nothing counts toward the day.
+  if (got < step.energy) nap.energy = Math.max(0, nap.energy - (step.energy - got));
+  if (got > 0) {
+    const p = engine.player;
+    if (p) engine.floatText?.(p.x, p.y - 90, `+${got} energy`, ENERGY_FLOAT);
+    engine.updateHud?.();
+    engine.save?.();
+  }
+  engine.setData?.('napEnergy', String(nap.energy));
+  if (step.capped && got > 0) engine.toast?.(REST_ENERGY_TEXT.rested, 3200);
 }
 
 // ~~ Chat commands and the ground ~~
@@ -518,6 +560,7 @@ export const seatsFeature = {
       engine.save?.();
     }
     if (napping || step.mood) engine.setData?.('napMood', String(nap.got));
+    restEnergy(engine, seatNow, dtMs, now);
     sendSeat(engine);
   },
 
@@ -571,7 +614,7 @@ export const seatsFeature = {
   },
 
   save() {
-    return nap.got ? { nap: { day: nap.day, got: nap.got } } : undefined;
+    return nap.got || nap.energy || nap.bank ? { nap: { day: nap.day, got: nap.got, energy: nap.energy, bank: Math.round(nap.bank * 1000) / 1000 } } : undefined;
   },
 
   restore(slice) {

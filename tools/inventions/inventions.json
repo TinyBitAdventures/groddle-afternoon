@@ -13360,7 +13360,7 @@
      "symbol": "SEAT_COMMANDS"
     }
    ],
-   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up. Austin (2026-12-10) asked for commands like /sit and a sit on the ground: /sit takes the nearest free seat in reach (a click's reach) or else sits you on the floor where you stand (not on a ladder, in the air, in water, moving or mid-action), /lie and /nap the nearest sofa or bed, /stand gets up. Online the ground sit is one more seat message (f \"ground\") and anim word.",
+   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up. Austin (2026-12-10) asked for commands like /sit and a sit on the ground: /sit takes the nearest free seat in reach (a click's reach) or else sits you on the floor where you stand (not on a ladder, in the air, in water, moving or mid-action), /lie and /nap the nearest sofa or bed, /stand gets up. Online the ground sit is one more seat message (f \"ground\") and anim word. Napping and lying at home give a little energy back (entry nap-mood).",
    "rows": []
   },
   {
@@ -13391,16 +13391,24 @@
   },
   {
    "id": "nap-mood",
-   "title": "Napping on a bed gives +1 mood every 10 s, at most 30 a game day; no energy",
+   "title": "Napping on a bed gives +1 mood every 10 s, at most 30 a game day; napping in your own home gives +1% of max energy every 2 minutes and lying down half that, at most 20% a game day, with the periodic energy loss paused while you lie or nap",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
     {
      "file": "public/js/sit-lie.js",
      "symbol": "napStep"
+    },
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "restEnergyStep"
+    },
+    {
+     "file": "public/js/energy-decay.js",
+     "symbol": "energyLossSkip"
     }
    ],
-   "why": "Glitch had no nap. Austin picked a little mood back for napping (brief 2026-12-09); the rate and cap are a proposal for his ruling.",
+   "why": "Glitch had no nap. Austin picked a little mood back for napping (brief 2026-12-09); the rate and cap are a proposal for his ruling. Austin approved energy from napping (2026-12-10): +1% of max energy every 2 minutes napping on a bed, half lying on a sofa or bed, none sitting; at most 20% of max energy a Groddle day across naps and lying (kept beside the mood in the nap save); only in your own homes, only while the tab is visible; the 90 s energy loss skips while lying or napping ('resting').",
    "rows": []
   },
   {

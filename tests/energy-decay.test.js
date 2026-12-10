@@ -15,7 +15,7 @@ import {
   createEnergyLossClock,
   energyLossSkip,
   periodicEnergyLoss,
-} from '../public/js/energy-decay.js?v=01009c8b';
+} from '../public/js/energy-decay.js?v=9ce2c052';
 // The feature imports these with their browser cache tags; load the same module instances.
 import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../public/js/features/energy-decay-feature.js?v=9ba234fd';
 import { __newxpTest } from '../public/js/features/newxp-feature.js?v=eb58cdcc';

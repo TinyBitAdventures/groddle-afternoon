@@ -32,7 +32,7 @@ import {
   isCommandHelp,
   slashPlan,
 } from '../../public/js/slash-commands.js?v=e0d12407';
-import { GROUND_POSE, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=4b421e67';
+import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=5cb07db3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -167,8 +167,14 @@ export const COMMAND_MORE = Object.freeze({
     ],
   },
   '/nap': {
-    p: [`Only on a bed. With none in reach: "${SIT_LIE_TEXT.nothingToNap}" A nap gives you a little mood back.`],
+    p: [
+      `Only on a bed. With none in reach: "${SIT_LIE_TEXT.nothingToNap}" A nap gives you a little mood back.`,
+      'In your own home it gives a little energy back too, a bit every 2 minutes, up to a fifth of your energy a day. Lying down gives half as much. Your energy stops running down while you lie or nap.',
+    ],
     facts: [
+      { say: 'a bit every 2 minutes, up to a fifth of your energy a day', ok: () => REST_ENERGY.napEveryMs === 2 * 60 * 1000 && REST_ENERGY.dayCap === 0.2 },
+      { say: 'Lying down gives half as much', ok: () => REST_ENERGY.lieEveryMs === 2 * REST_ENERGY.napEveryMs },
+      { say: 'Your energy stops running down while you lie or nap', ok: () => says('js/energy-decay.js', "if (resting) return 'resting';") },
       { say: SIT_LIE_TEXT.nothingToNap, ok: () => seatCommand('nap', { body: STILL, seats: [{ key: 'h:1', classTsid: 'furniture_sofa', dist: 0, inReach: true }] })?.say === SIT_LIE_TEXT.nothingToNap },
       { say: 'A nap gives you a little mood back', ok: () => says('js/features/seats-feature.js', "gainMetabolic(engine.pc, 'mood', step.mood)") },
     ],

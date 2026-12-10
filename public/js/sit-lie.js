@@ -332,7 +332,7 @@ export function seatMoved(was, now) {
 
 /**
  * The nap's mood (ours, an invention: Austin picked "a little mood back"): +NAP_MOOD every
- * NAP_EVERY_MS napping on a bed, at most NAP_DAY_CAP a game day; no energy.
+ * NAP_EVERY_MS napping on a bed, at most NAP_DAY_CAP a game day. The energy is restEnergyStep's.
  */
 export const NAP_MOOD = 1;
 export const NAP_EVERY_MS = 10000;
@@ -353,9 +353,68 @@ export function napStep(state, { day, dtMs, napping }) {
   return { state: s, mood };
 }
 
-/** A clean nap state from a save (or a fresh one). */
+/**
+ * A clean nap state from a save (or a fresh one): the day's mood (got), and the rest's energy
+ * (energy: today's whole points, bank: a fraction waiting; restEnergyStep).
+ */
 export function normalizeNapState(raw) {
   const day = typeof raw?.day === 'string' ? raw.day.slice(0, 32) : '';
   const got = Math.max(0, Math.min(NAP_DAY_CAP, Math.floor(Number(raw?.got) || 0)));
-  return { day, got, ms: 0 };
+  const energy = Math.max(0, Math.min(100000, Math.floor(Number(raw?.energy) || 0)));
+  const bank = Math.max(0, Math.min(1, Number(raw?.bank) || 0));
+  return { day, got, ms: 0, energy, bank, restMs: 0 };
 }
+
+/**
+ * Energy back from a rest at home (ours, an invention: Austin approved 2026-12-10). Napping on a bed
+ * gives REST_ENERGY.share of max energy every REST_ENERGY.napEveryMs; lying down on a sofa or a bed
+ * half that (every lieEveryMs); sitting gives none. At most REST_ENERGY.dayCap of max energy a game
+ * day (napStep's day), naps and lying together. Only in your own homes, only while the game runs
+ * and the tab is visible. Fractions bank, so a 100 tank gains 1 every 2 minutes napping.
+ */
+export const REST_ENERGY = Object.freeze({ share: 0.01, napEveryMs: 2 * 60 * 1000, lieEveryMs: 4 * 60 * 1000, dayCap: 0.2 });
+
+export const REST_ENERGY_TEXT = Object.freeze({
+  rested: "You feel rested. Napping won't give more energy until tomorrow.",
+});
+
+/** How a pose rests: 'nap', 'lie' or '' (sitting, on furniture or the ground, gives no energy). */
+export function restKind(pose) {
+  const p = String(pose || '');
+  if (/^nap_/.test(p)) return 'nap';
+  if (/^lie_/.test(p)) return 'lie';
+  return '';
+}
+
+/** The day's energy cap for a tank (whole points). */
+export const restEnergyCap = (energyMax) => Math.floor(Math.max(1, Number(energyMax) || 0) * REST_ENERGY.dayCap);
+
+/**
+ * One step of the rest's energy clock. state: the nap state ({ day, energy, bank, restMs, ... }:
+ * today's energy so far, the fraction banked, the rest time toward the next share). opts: { day,
+ * dtMs, pose, own (your own home), visible (the tab), energyMax, room (energy short of full) }.
+ * Returns { state, energy (whole points to give now), capped (the cap was reached just now) }.
+ */
+export function restEnergyStep(state, { day, dtMs, pose, own = false, visible = true, energyMax = 100, room = Infinity } = {}) {
+  const s = state && state.day === day ? { ...state } : { ...(state || {}), day, got: 0, ms: 0, energy: 0, bank: 0, restMs: 0 };
+  s.energy = Math.max(0, Math.floor(Number(s.energy) || 0));
+  s.bank = Math.max(0, Number(s.bank) || 0);
+  s.restMs = Math.max(0, Number(s.restMs) || 0);
+  const kind = restKind(pose);
+  const cap = restEnergyCap(energyMax);
+  if (!kind || !own || !visible || s.energy >= cap) return { state: s, energy: 0, capped: false };
+  // Napping counts its time whole; lying counts half (one share every 4 minutes).
+  s.restMs += Math.max(0, Number(dtMs) || 0) * (kind === 'nap' ? 1 : REST_ENERGY.napEveryMs / REST_ENERGY.lieEveryMs);
+  while (s.restMs >= REST_ENERGY.napEveryMs) {
+    s.restMs -= REST_ENERGY.napEveryMs;
+    s.bank += Math.max(1, Number(energyMax) || 0) * REST_ENERGY.share;
+  }
+  const whole = Math.floor(s.bank + 1e-9);
+  const give = Math.max(0, Math.min(whole, cap - s.energy, Math.floor(Number(room) >= 0 ? Number(room) : 0)));
+  s.bank -= give;
+  // A full tank keeps no more than a point waiting.
+  if (give < whole) s.bank = Math.min(s.bank, 1);
+  s.energy += give;
+  return { state: s, energy: give, capped: give > 0 && s.energy >= cap };
+}
+
