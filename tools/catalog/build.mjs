@@ -52,7 +52,7 @@ import { imageSize } from '../image-size.mjs';
 import { whereToFind } from '../encyclopedia/where-to-find.mjs';
 import { convWords } from '../encyclopedia/made-from.mjs';
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
-import { entrySearch, inRemake, makeParts, sep, statusLabel } from '../encyclopedia/parts.mjs';
+import { entrySearch, fillTooltip, foodEatTooltip, inRemake, makeParts, sep, statusLabel, verbRow } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
 import { WHY_NOT, hasPage, loadWhyNot, shownStatus } from './why-not.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from '../encyclopedia/unshipped-quests.mjs';
@@ -1317,6 +1317,8 @@ function itemPage(e, ctx) {
   const desc = gsjsHtml(it.desc, linkItem);
   const extras = it.extras.map((x) => gsjsHtml(x, linkItem).join(' ')).filter(Boolean);
   const verbs = it.verbs.filter((v, i, a) => a.findIndex((o) => o.name === v.name) === i);
+  // Review B5: the eat verbs' game-time tooltip, from the food's own energy (items/include/food.js).
+  const foodEnergy = remake.uses[it.id]?.use?.kind === 'food' ? remake.uses[it.id].use.energy || 0 : 0;
 
   // Report #669: every style the picker offers for it, with its picture and price (tools/catalog/styles.mjs).
   const styles = stylesSection(it.id, { p, esc });
@@ -1446,7 +1448,7 @@ ${encyBody ? `
         <h2 id="verbs-h">Verbs</h2>
         <p class="section-lead">What the original let you do with it, with Tiny Speck’s tooltips.</p>
         <dl class="cat-verbs">
-${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(v.tooltip.replace(/\$[a-z_]+/g, '…')) : ''}</dd></div>`).join('\n')}
+${verbs.map((v) => verbRow(v.name, foodEatTooltip(v.id, foodEnergy) || fillTooltip(v.tooltip, { name: it.name, vars: foodEnergy && /^eat/.test(v.id) ? { energy: foodEnergy } : {} }))).join('\n')}
         </dl>
       </div>
     </section>

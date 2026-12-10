@@ -13,6 +13,33 @@ export const andList = (parts) => (parts.length < 2 ? parts.join('') : `${parts.
 export const orList = (parts) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}`);
 export const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a');
 
+/**
+ * PURE (review B5): a GSJS verb tooltip with its game-time values filled in where the page knows them
+ * (`$itemclass`: the thing's name; values in `vars`, e.g. { energy_cost: 3 }), and every sentence that
+ * still holds one left out, so a page never prints "Costs … energy". '' when nothing is left.
+ */
+export function fillTooltip(tooltip, { name = '', vars = {} } = {}) {
+  let t = String(tooltip || '');
+  if (name) t = t.replace(/\bto \$itemclass\b/g, `to the ${name}`).replace(/\$itemclass\b/g, name);
+  t = t.replace(/\$([a-z_]+)/g, (m, k) => (vars[k] != null ? String(vars[k]) : m));
+  return t.split(/(?<=[.!?])\s+/).filter((part) => !/\$[a-z_]/.test(part)).join(' ').trim();
+}
+
+/** One row of a Verbs list: the verb's name, and its tooltip when there is one (already filled: fillTooltip). */
+export const verbRow = (name, tooltip) => `          <div><dt>${esc(name)}</dt>${tooltip ? `<dd>${esc(tooltip)}</dd>` : ''}</div>`;
+
+/**
+ * PURE: what a food item's eat verbs said in the original (items/include/food.js food_eat_tooltip):
+ * "Eating gives N energy", and with the Appreciation of Food Variety card the iMG bonus, a quarter of
+ * N (eat_img, a new day) or half (eat_bonus_img, a new month). null for other verbs or no energy.
+ */
+export function foodEatTooltip(verbId, energy) {
+  if (!(energy > 0)) return null;
+  const bonus = { eat: 0, eat_img: Math.round(0.25 * energy), eat_bonus_img: Math.round(0.5 * energy) }[verbId];
+  if (bonus == null) return null;
+  return `Eating gives ${fmt(energy)} energy${bonus ? ` and ${fmt(bonus)} iMG` : ''}`;
+}
+
 /** Every status an entry can carry, with the badge's words (ours). */
 export const STATUS = {
   source: { label: 'In the remake', inRemake: true },
