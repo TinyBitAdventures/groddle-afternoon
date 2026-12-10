@@ -199,6 +199,9 @@ a.ency-tile:focus-visible, .ency-chip:focus-visible, .ency-vendor:focus-visible,
  * the picture inside is placed by --crop-x, --crop-y and --crop-w, fractions of the square.
  */
 .ency-crop { position: relative; display: inline-block; overflow: hidden; aspect-ratio: 1; height: auto; flex: none; vertical-align: middle; }
+/* #1174: the two skill-art crops (tools/encyclopedia/data.mjs SKILL_ART_CROP, BRAIN_ART_CROP; parts.mjs cropVars). */
+.ency-crop-card { --crop-x: 0.313; --crop-y: 0.4626; --crop-w: 1.6; }
+.ency-crop-brain { --crop-x: 0.2667; --crop-y: 0.4; --crop-w: 1.5333; }
 .ency-crop > img {
   position: absolute; left: calc(var(--crop-x) * -100%); top: calc(var(--crop-y) * -100%);
   width: calc(var(--crop-w) * 100%); height: auto; max-width: none; max-height: none;

@@ -120,8 +120,9 @@ export const itemIcon = (id) => picture(`assets/sprites/icons/${id}.webp`);
  * art_brain, whose brain is 145 wide, the game's own wider brain window (style.css, #1118).
  */
 export const SKILL_ART_CARD = { w: 230, h: 310 };
-export const SKILL_ART_CROP = { x: 45, y: 66.5, s: 143.75 };
-export const BRAIN_ART_CROP = { x: 40, y: 60, s: 150 };
+// `name`: the stylesheet class (catalog.css .ency-crop-<name>) that carries the crop's custom properties (parts.mjs cropVars).
+export const SKILL_ART_CROP = { x: 45, y: 66.5, s: 143.75, name: 'card' };
+export const BRAIN_ART_CROP = { x: 40, y: 60, s: 150, name: 'brain' };
 export function skillArt(classTsid) {
   const src = skillArtFor(classTsid, CARD_ART_LAYERS);
   if (!existsSync(join(PUB, src))) return null;

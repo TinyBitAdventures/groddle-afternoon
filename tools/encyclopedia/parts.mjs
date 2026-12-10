@@ -154,7 +154,9 @@ export function makeParts(p, info, nameOf = () => null) {
       const k = side / pic.crop.s;
       // A boxed class (a chip, a home card) keeps the box its stylesheet gives it, phone sizes included.
       const width = BOXED_CLASSES.includes(String(cls).split(/\s+/)[0]) ? '' : `width:${side}px;`;
-      return `<span class="${cls} ency-crop" style="${width}${cropVars(pic)}"><img src="${p}${esc(pic.src)}" alt="${esc(alt)}" width="${Math.round(pic.w * k)}" height="${Math.round(pic.h * k)}" loading="lazy" decoding="async" /></span>`;
+      // A named crop's custom properties are in the stylesheet (.ency-crop-<name>), so a boxed picture needs no inline style.
+      const style = `${width}${pic.crop.name ? '' : cropVars(pic)}`;
+      return `<span class="${cls} ency-crop${pic.crop.name ? ` ency-crop-${pic.crop.name}` : ''}"${style ? ` style="${style}"` : ''}><img src="${p}${esc(pic.src)}" alt="${esc(alt)}" width="${Math.round(pic.w * k)}" height="${Math.round(pic.h * k)}" loading="lazy" decoding="async" /></span>`;
     }
     const scale = drawnScale(pic, cls, size);
     // Rounded, but never up past what its sharpest file covers.

@@ -24,7 +24,7 @@ test('#1174: every tile on the Skills list is the skill art skillArtFor gives, c
   const wrong = [];
   for (const [, id, pic] of tiles) {
     const src = /<img[^>]* src="([^"]+)"/.exec(pic)?.[1];
-    if (!src || bare(src) !== art(id) || !/class="ency-ic ency-crop"/.test(pic)) wrong.push(`${id}: ${src || 'no picture'}`);
+    if (!src || bare(src) !== art(id) || !/class="ency-ic ency-crop ency-crop-(card|brain)"/.test(pic)) wrong.push(`${id}: ${src || 'no picture'}`);
   }
   assert.deepEqual(wrong, [], 'skills drawn with another picture than skillArtFor');
   assert.doesNotMatch(html, /giant-icons\/icon_/, 'no Giant icon stands in for a skill on the list');
@@ -35,7 +35,7 @@ test('#1174: a skill page shows its skill art in the header, and keeps its Giant
     assert.equal(art(id), `assets/imagination/cards/${family}.svg`);
     const html = read(`encyclopedia/skills/${id}/index.html`);
     const hero = /<div class="cat-hero-frame[^"]*">(.*?)<\/div>/.exec(html)?.[1] || '';
-    assert.match(hero, /class="cat-hero-icon ency-crop"/, `${id}: the header crops the card`);
+    assert.match(hero, /class="cat-hero-icon ency-crop ency-crop-(card|brain)"/, `${id}: the header crops the card`);
     assert.equal(bare(/ src="([^"]+)"/.exec(hero)?.[1] || ''), art(id), `${id}: the header picture`);
     // Its Giants: the chips under "Giants", each with its Giant's icon.
     const giants = html.slice(html.indexOf('<h3>Giants</h3>'));
@@ -56,7 +56,7 @@ test('#1174: a skill with no art of its own shows the brain, framed wider (as th
   assert.equal(search.crops[skills.find((r) => r.id === id).cr], '--crop-x:0.2667;--crop-y:0.4;--crop-w:1.5333');
   assert.equal(search.crops[skills.find((r) => r.id === 'alchemy_1').cr], '--crop-x:0.313;--crop-y:0.4626;--crop-w:1.6');
   const page = read(`encyclopedia/skills/${id}/index.html`);
-  assert.match(/<div class="cat-hero-frame[^"]*">(.*?)<\/div>/.exec(page)?.[1] || '', /--crop-x:0\.2667;--crop-y:0\.4;--crop-w:1\.5333"><img src="[^"]*art_brain\.svg/);
+  assert.match(/<div class="cat-hero-frame[^"]*">(.*?)<\/div>/.exec(page)?.[1] || '', /ency-crop-brain"(?: style="width:\d+px;")?><img src="[^"]*art_brain\.svg/);
 });
 
 test('#1174: the crop helper places the whole card in the square; SVGs are sharp at any size', () => {
@@ -71,4 +71,16 @@ test('#1174: the crop helper places the whole card in the square; SVGs are sharp
   const css = read('encyclopedia/items/catalog.css');
   assert.match(css, /\.ency-crop \{[^}]*overflow: hidden;[^}]*aspect-ratio: 1;/);
   assert.match(css, /\.ency-crop > img \{[^}]*left: calc\(var\(--crop-x\) \* -100%\);[^}]*top: calc\(var\(--crop-y\) \* -100%\);[^}]*width: calc\(var\(--crop-w\) \* 100%\);/);
+});
+
+test('#1174 each named crop\'s custom properties are in the stylesheet, so a boxed skill picture has no inline style', async () => {
+  const { SKILL_ART_CROP, BRAIN_ART_CROP, SKILL_ART_CARD } = await import('../tools/encyclopedia/data.mjs');
+  const css = read('encyclopedia/items/catalog.css');
+  for (const crop of [SKILL_ART_CROP, BRAIN_ART_CROP]) {
+    const rule = css.match(new RegExp(`\\.ency-crop-${crop.name} \\{([^}]*)\\}`))?.[1] || '';
+    for (const [k, v] of cropVars({ ...SKILL_ART_CARD, crop }).split(';').map((x) => x.split(':'))) {
+      assert.ok(rule.includes(`${k}: ${v};`), `${crop.name} ${k}`);
+    }
+  }
+  assert.doesNotMatch(read('encyclopedia/items/furniture_fireplace/index.html'), / style="/, 'the Fireplace page (its Furnituremaking chip) has no inline style');
 });
