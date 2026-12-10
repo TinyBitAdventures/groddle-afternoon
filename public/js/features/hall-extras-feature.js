@@ -187,19 +187,39 @@ async function loadView(engine, gid) {
 }
 
 /** Ask the site for the crests of `ids` not known yet (one call), then `then`. */
-/** Callbacks waiting on a crest already asked for (a second sign asking while the first ask is out). */
-const crestWaiters = [];
+/**
+ * Callbacks waiting on a crest already asked for (a second sign asking while the first ask is out).
+ * A Set (the Groups window freeze): each redraw of the window asked again for the crests still out
+ * and queued its redraw once more, so every answer ran a pile of redraws that each queued more.
+ */
+const crestWaiters = new Set();
+
+/** The Groups window's one redraw for crests and banks arriving: coalesced to one per turn of the loop. */
+let groupsRedrawQueued = false;
+function redrawGroupsSoon() {
+  if (groupsRedrawQueued) return;
+  groupsRedrawQueued = true;
+  queueMicrotask(() => {
+    groupsRedrawQueued = false;
+    rerenderGroups?.();
+  });
+}
+
+/** Banks being fetched for the Groups window, so a redraw while one is out doesn't ask again. */
+const viewsLoading = new Map();
 
 function wantCrests(engine, ids, then = null) {
   const wanted = [...new Set(ids.map(Number).filter((id) => id > 0 && !crests.has(id)))];
   const need = wanted.filter((id) => !crestAsked.has(id));
-  if (then && wanted.length > need.length) crestWaiters.push(then);
+  if (then && wanted.length > need.length) crestWaiters.add(then);
   if (!need.length) return;
   for (const id of need) crestAsked.add(id);
   siteOf(engine).crests(need).then((a) => {
     for (const id of need) crests.set(id, normalizeCrest(a?.crests?.[id] ?? a?.crests?.[String(id)]));
     if (then && wanted.length === need.length) then();
-    for (const w of crestWaiters.splice(0)) w();
+    const waiting = [...crestWaiters];
+    crestWaiters.clear();
+    for (const w of waiting) w();
   }).catch(() => { for (const id of need) crestAsked.delete(id); });
 }
 
@@ -986,7 +1006,7 @@ export const hallExtrasFeature = {
     if (!extrasOn(engine) || typeof document === 'undefined') return null;
     const gid = Number(g?.id) || 0;
     if (!crests.has(gid)) {
-      wantCrests(engine, [gid], () => rerenderGroups?.());
+      wantCrests(engine, [gid], redrawGroupsSoon);
       return null;
     }
     const crest = crests.get(gid);
@@ -1008,7 +1028,9 @@ export const hallExtrasFeature = {
     const gid = Number(group.id);
     const v = views.get(gid);
     if (!v) {
-      loadView(engine, gid).then(() => rerenderGroups?.()).catch(() => {});
+      if (!viewsLoading.has(gid)) {
+        viewsLoading.set(gid, loadView(engine, gid).then(redrawGroupsSoon).catch(() => {}).finally(() => viewsLoading.delete(gid)));
+      }
       return null;
     }
     const strip = el('div', { class: 'hx-strip', 'data-hx-strip': String(gid) });
