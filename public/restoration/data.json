@@ -2814,13 +2814,18 @@
   ]
  },
  "release": {
-  "game": "0.101.0",
-  "deployed": "2026-12-09"
+  "game": "0.102.0",
+  "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6174,
+  "commits": 6180,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The back yard keeps its camera on an upright phone after the home jump camera"
+   },
    {
     "date": "2026-12-10",
     "kind": "new",
@@ -2935,11 +2940,6 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "Tower Elevator number keys follow floor numbers, 1 for ground floor"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Attic item stacks are owner-only, like furniture"
    }
   ]
  },
