@@ -15,6 +15,8 @@
  *    its map hid them from everyone else (locations/location.js get_map 2946-2954). One short section
  *    says so, by name, without listing each copy.
  *  - 'members-only' (a group hall's street) is on no page at all.
+ * Each lost street (not a Start street) is also a search row of its own, "<name> (lost street)", opening its
+ * line here (lostSearchRows); its name is in no other list, map or search.
  * The lost streets' own pages are folded into this one: a page with a street's animals and roads would
  * read as a place to go. Their old addresses forward here, to the street's own line (build.mjs).
  *
@@ -41,12 +43,20 @@ export const LOST_STREET_NOTES = Object.freeze({
 
 export const LOST_TEXT = Object.freeze({
   title: 'Lost streets',
-  lead: 'Streets of Tiny Speck’s world that are in the remake’s files, but nothing in this game leads to them. They are left out of the street lists, the maps and the search, so nothing sends you to one. They are named here for anyone who remembers them.',
+  lead: 'Streets of Tiny Speck’s world that are in the remake’s files, but nothing in this game leads to them. They are left out of the street lists and the maps, so nothing sends you to one. They are named here, and the search finds them by name, for anyone who remembers them.',
   start: 'Start streets',
   startLead: (home) => `In Tiny Speck’s game a new player arrived on a Start street in Alakol, Bortola, Muufo or Salatu, where Greeters, players who welcomed newcomers, came to meet them. The map never showed these streets to anyone else. This game starts every new player on ${home} instead, so the Start streets are not listed and nothing leads to them.`,
   indexLine: 'Some streets of Tiny Speck’s world can’t be reached in this game:',
   search: 'streets that cannot be reached retired old unreachable start',
+  /** A lost street's search row, in the house's "Name (qualifier)" style; the coordinator's follow-up to #1153. */
+  searchName: (name) => `${name} (lost street)`,
 });
+
+/**
+ * #1153 follow-up: one search row per lost street (not the Start streets, not the hall streets), in a section
+ * of its own ('lost', so a street page's row and count stay its own), opening its line on the Lost streets page.
+ */
+export const lostSearchRows = ({ lost }) => lost.flatMap((g) => g.streets.map((x) => ({ s: 'lost', id: x.slug, n: LOST_TEXT.searchName(x.name), g: g.region, st: 'lost', ic: '', h: `${LOST_PATH}#${x.slug}` })));
 
 /** The anchor a lost street's old address forwards to. */
 export const lostAnchor = (x) => (x.why === 'start' ? 'start-streets' : x.slug);

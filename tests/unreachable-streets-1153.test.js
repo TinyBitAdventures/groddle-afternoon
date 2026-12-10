@@ -90,13 +90,14 @@ describe('#1153: the Encyclopedia lists no unreachable street', async () => {
     assert.equal('old-groddle-forest' in (data.regions || {}), false);
   });
 
-  it('the pages that listed Old Main Street no longer name it, and the search has no row for it', () => {
+  it('the pages that listed Old Main Street no longer name it, and the search has no street row for it', () => {
     for (const page of ['encyclopedia/streets/index.html', 'encyclopedia/places/ix/index.html', 'encyclopedia/map/ix/index.html', 'encyclopedia/map/index.html', 'encyclopedia/items/patch/index.html', 'encyclopedia/streets/with/patch/index.html', 'encyclopedia/items/trant_spice_dead/index.html']) {
       assert.ok(!/Old Main Street/.test(read(page)), `${page} names Old Main Street`);
     }
     for (const page of ['encyclopedia/streets/index.html', 'encyclopedia/items/patch/index.html', 'encyclopedia/map/index.html']) assert.ok(!/Curlingwood/.test(read(page)), `${page} names Curlingwood`);
     const search = json('encyclopedia/search.json').entries;
-    assert.deepEqual(search.filter((e) => e.n === 'Old Main Street' || e.t === OLD_MAIN || e.n === 'Curlingwood'), []);
+    // Its only search row is its lost row (the Lost streets page describe, below), never a street page's.
+    assert.deepEqual(search.filter((e) => e.n === 'Old Main Street' || e.t === OLD_MAIN || e.n === 'Curlingwood' || (e.s !== 'lost' && /^(Old Main Street|Curlingwood)\b/.test(e.n))), []);
   });
 });
 
@@ -132,6 +133,21 @@ describe('#1153: the Lost streets page', () => {
     assert.ok(/<meta name="robots" content="noindex" \/>/.test(old), 'the old address is not indexed');
     assert.ok(/url=\.\.\/lost\/#old-main-street"/.test(old), 'the old address forwards to the Lost streets page');
     assert.ok(/id="old-main-street"/.test(html), 'Old Main Street has its anchor on the Lost streets page');
+  });
+
+  it('the search finds each lost street by name, marked lost, at its line on the page; no Start or hall street', async () => {
+    const data = json('encyclopedia/search.json');
+    const rows = data.entries.filter((e) => e.s === 'lost');
+    const lines = [...html.matchAll(/<li id="([^"]+)"><strong>([^<]+):<\/strong>/g)].map((m) => ({ id: m[1], name: m[2] }));
+    assert.equal(lines.length, 17, 'Old Main Street, 15 Old Groddle Forest streets, SM Apartment 01');
+    assert.deepEqual(rows.map((e) => [e.id, e.n, e.h, e.st]).sort(), lines.map((l) => [l.id, `${l.name} (lost street)`, `encyclopedia/streets/lost/#${l.id}`, 'lost']).sort());
+    assert.ok(data.sections.some((x) => x.key === 'lost' && x.label === 'Lost streets'), 'the rows have a section of their own');
+    assert.deepEqual(rows.filter((e) => /\bStart\b|Group Hall|Machine Room/.test(e.n)).map((e) => e.n), [], 'no Start or hall street is searchable');
+    const { createIndex, search } = await import(join(PUB, 'encyclopedia/search-core.js'));
+    const index = createIndex(data.entries, data.sections);
+    for (const [q, h] of [['Curlingwood', 'encyclopedia/streets/lost/#curlingwood'], ['Old Main Street', 'encyclopedia/streets/lost/#old-main-street']]) {
+      assert.equal(search(index, q).hits[0]?.e.h, h, `a search for ${q} opens its line on the Lost streets page`);
+    }
   });
 
   it('plain words: no em-dashes, no I or we', () => {

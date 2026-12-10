@@ -42,7 +42,7 @@ import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=ba45
 import { subwayPage } from './subway.mjs';
 import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
-import { LOST_PATH, LOST_TEXT, lostAnchor, lostStreets, lostStreetsPage } from './lost-streets.mjs';
+import { LOST_PATH, LOST_TEXT, lostAnchor, lostSearchRows, lostStreets, lostStreetsPage } from './lost-streets.mjs';
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
 import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
@@ -358,8 +358,10 @@ export async function buildEncyclopedia(data = null) {
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
     // I400: the World map, found by its own words.
     { s: 'lists', id: 'map', n: MAP_TEXT.title, g: 'map of the world regions streets where is', st: 'source', ic: '', h: MAP_PATH, c: worldMap.count },
-    // #1153: the Lost streets page, found by its own words (the streets' names stay out of the search).
+    // #1153: the Lost streets page, found by its own words.
     { s: 'lists', id: 'lost', n: LOST_TEXT.title, g: LOST_TEXT.search, st: 'source', ic: '', h: LOST_PATH, c: lost.count },
+    // Each lost street by its name, marked lost, opening its line on that page (lost-streets.mjs lostSearchRows).
+    ...lostSearchRows(lost),
     ...lists.map(listEntry),
   ];
   // #668: each page's facts, a file per section (search-facts.mjs; the Items section's is the catalog's own).
@@ -372,7 +374,7 @@ export async function buildEncyclopedia(data = null) {
   factsOf.set('how', guideFacts({ info, lists: listsBySlug }));
   for (const [section, facts] of factsOf) put(`${OUT}/${factsPath(section)}`, factsFile(section === 'how' ? facts : dropBoilerplate(facts)));
   const sectionKeys = [{ key: 'how', label: HOW_TITLE }, { key: 'items', label: 'Items' }, ...SECTIONS.map(({ key, label }) => ({ key, label }))];
-  sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'streets') + 1, 0, { key: 'lists', label: 'Lists of streets' });
+  sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'streets') + 1, 0, { key: 'lists', label: 'Lists of streets' }, { key: 'lost', label: LOST_TEXT.title });
   sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'recipes') + 1, 0, { key: 'recipe', label: 'Recipes' });
   const factFiles = Object.fromEntries(['items', ...factsOf.keys()].map((k) => [k, factsPath(k)]));
   // A folded variant's class opens the page it shares (data.mjs foldsOf, #505; js/encyclopedia-links.js).

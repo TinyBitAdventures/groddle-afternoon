@@ -131,6 +131,19 @@ describe('#668 encyclopedia search: results', () => {
   });
 });
 
+describe('#1153: a lost street is found by its name, at its line on the Lost streets page', () => {
+  it('Curlingwood and Old Main Street open the Lost streets page, marked lost; no street page answers', { skip }, () => {
+    for (const [q, slug, name] of [['curlingwood', 'curlingwood', 'Curlingwood'], ['old main street', 'old-main-street', 'Old Main Street']]) {
+      const top = find(q).hits[0]?.e;
+      assert.equal(top?.h, `encyclopedia/streets/lost/#${slug}`, q);
+      assert.equal(top?.n, `${name} (lost street)`, q);
+      assert.equal(top?.s, 'lost', q);
+      assert.ok(!find(q).hits.some((h) => h.e.s === 'streets' && h.e.n.startsWith(name)), `${q}: no street page`);
+    }
+    assert.deepEqual(find('alakol start').hits.filter((h) => /^Alakol Start\b/.test(h.e.n)).map((h) => h.e.n), [], 'a Start street is not searchable');
+  });
+});
+
 describe('#668 the "Streets with…" lists', () => {
   it('are each a search entry, a page, and linked from the lists page, which the Streets list and the home link', { skip }, () => {
     // I400: the World map is a search entry in this section too, a page of its own (encyclopedia-world-map-i400.test.js),
