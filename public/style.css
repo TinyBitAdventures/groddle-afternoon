@@ -17106,7 +17106,9 @@ body.is-booting .touch-controls { display: none; }
   display: block;
   position: absolute;
   inset: 0;
-  z-index: calc(var(--z-hud) + 2);
+  /* Open, the fan is over a talk bubble in the page (a crab asking for a tune sits over it on a phone,
+     #1165, z-overlay + 1), still under every panel. */
+  z-index: calc(var(--z-overlay) + 2);
   pointer-events: none;
   font-family: var(--font-ui);
   color: var(--text);
