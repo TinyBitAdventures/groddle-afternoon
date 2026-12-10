@@ -17,9 +17,9 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { fruitCapacityAt } from './trants.js?v=cf0fe1a3';
 import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=72565f3f';
-import { hiresSpriteUrl } from './sprite-hires.js?v=8c6f92ef';
-import { setTextureFoot } from './sprite-feet.js?v=019f4276';
-import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=a795644d';
+import { hiresSpriteUrl } from './sprite-hires.js?v=9b266760';
+import { setTextureFoot } from './sprite-feet.js?v=0d7c81ca';
+import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=0b52501e';
 
 export const TRANT_FRAMES = 'assets/sprites/trants/frames';
 export const TRANT_FRAME_VERSION = 'all-species-cell-3';

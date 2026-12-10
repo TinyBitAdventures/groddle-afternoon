@@ -34,8 +34,8 @@ import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
 import { regionMapFromEntry } from './map.mjs';
 import { LOST_TEXT } from './lost-streets.mjs';
-import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
-import { hallStreetJob } from '../../public/js/group-hall-street.js?v=3bc9dc11';
+import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=1be08da7';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');
@@ -573,7 +573,11 @@ ${placesSorted.map((pk) => `              <option value="${esc(info(pk).name)}"$
  * builds a street and fills its loading card). '' when no street has one.
  */
 export function streetsWithIt(cls, P, d, info) {
-  const rows = d.streetsWith?.(cls) || [];
+  return streetRowsHtml(d.streetsWith?.(cls) || [], P, info);
+}
+
+/** The same list for rows of its own ([{ key, place, n }]: a street page's key, its region's key, how many). */
+export function streetRowsHtml(rows, P, info) {
   if (!rows.length) return '';
   const byPlace = new Map();
   for (const r of rows) (byPlace.get(r.place) || byPlace.set(r.place, []).get(r.place)).push(r);

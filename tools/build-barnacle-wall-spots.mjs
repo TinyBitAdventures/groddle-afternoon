@@ -33,7 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=7e40b1de';
-import { DECO_TWINS } from '../public/js/street-render.js?v=13df76a3';
+import { DECO_TWINS } from '../public/js/street-render.js?v=66477adb';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import {
   ecologyForStreet,
@@ -43,7 +43,7 @@ import {
   shrinePlacementRequest,
   streetReservedSpots,
   treePlacementRequest,
-} from '../public/js/street-ecology.js?v=da08def8';
+} from '../public/js/street-ecology.js?v=f78f54be';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/js/barnacle-wall-spots-data.js';

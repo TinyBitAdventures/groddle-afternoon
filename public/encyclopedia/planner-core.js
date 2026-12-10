@@ -223,8 +223,14 @@ export function planHtml(data, res, { base = '', toggles = false } = {}) {
   });
   const tools = res.tools.map((id) => {
     const best = sold(id, 1)[0];
-    const how = it(id).st ? 'Every new player starts with one.' : best ? `Sold by ${best}.` : esc((it(id).f || [])[0] || '');
-    return `<li class="pl-shop-row"><span class="pl-line">${icon(id)}<span class="pl-what">${link(id, esc(it(id).n))}${how ? `<span class="ency-sep">:</span> <span class="pl-where"><span>${how}</span></span>` : ''}</span></span></li>`;
+    // Online a new player starts with no tools (js/new-player.js): where the tour hands one out, then the
+    // cheapest vendor (or the first other way), then the solo game's kit.
+    const lines = [
+      ...(it(id).g || []).map(esc),
+      best ? `Sold by ${best}.` : esc((it(id).f || []).find((x) => !(it(id).g || []).includes(x)) || ''),
+      it(id).st ? 'In solo play you start with one.' : '',
+    ].filter(Boolean);
+    return `<li class="pl-shop-row"><span class="pl-line">${icon(id)}<span class="pl-what">${link(id, esc(it(id).n))}${lines.length ? `<span class="ency-sep">:</span> <span class="pl-where">${lines.map((l) => `<span>${l}</span>`).join(' ')}</span>` : ''}</span></span></li>`;
   });
   const makes = Object.values(res.made).reduce((n, m) => n + m.runs, 0);
   const sum = [

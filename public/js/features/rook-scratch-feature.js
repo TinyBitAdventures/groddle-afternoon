@@ -27,7 +27,7 @@
 
 import { ROOK_SCRATCH_ART } from '../rook-scratch-art.js?v=cba8ad5a';
 import { ROOK_SCRATCH_SETTINGS, allowedRooks, createRookScratch, peckStage, screenAttackWindow, sequenceFrame, tearSpan } from '../rook-scratch.js?v=351cd812';
-import { frameTexture, loadHeldTexture, releaseTexture } from '../textures.js?v=a795644d';
+import { frameTexture, loadHeldTexture, releaseTexture } from '../textures.js?v=0b52501e';
 
 export const ROOK_SCRATCH_FEATURE_ID = 'rook-scratch';
 /** How long the art is kept after the attack and the damage are both gone. */

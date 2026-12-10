@@ -83,6 +83,8 @@ export function plannerData({ recipes, entries, names, pageOf, remake, costs, en
       // A party's leftovers only when there is no other way.
       ...(other.length ? { f: (other.some((x) => !PARTY.test(x)) ? other.filter((x) => !PARTY.test(x)) : other).slice(0, WAYS) } : {}),
       ...(r.length ? { r, mk: mk ? 1 : 0 } : {}),
+      // A new player's first sources (the tour, the practice streets: handouts.mjs `start`), then the solo kit.
+      ...(w.some((x) => x.start) ? { g: w.filter((x) => x.start).map((x) => x.text).filter((x, i, a) => a.indexOf(x) === i) } : {}),
       ...(remake.starter.has(id) ? { st: 1 } : {}),
     };
   }

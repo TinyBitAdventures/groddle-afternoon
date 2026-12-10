@@ -169,6 +169,50 @@ describe('#1041 the crab call-out is a bubble over the crab', { skip: !chromium 
   });
 });
 
+describe('#1165 the tune list at its tallest stays on screen on a phone', { skip: !chromium && 'no Playwright' }, () => {
+  const h = {};
+  before(async () => {
+    const { openBrowser } = await import('../tools/qa/browser.mjs');
+    const { startServer } = await import('../tools/qa/serve.mjs');
+    h.server = await startServer({ root: join(root, 'public') });
+    h.base = `http://127.0.0.1:${h.server.address().port}`;
+    h.chrome = await openBrowser({ label: 'crab-bubble-1041 tallest', waitMs: 30 * 60_000 });
+  });
+  after(async () => {
+    await h.chrome?.close();
+    await h.server?.stop();
+  });
+
+  for (const ui of ['modern', 'classic']) {
+    it(`${ui} phone 360x629, every Musicblock: the tune list shows, on screen, over the crab`, { timeout: 60_000 }, async () => {
+      const ctx = await h.chrome.browser.newContext(PHONE);
+      await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* */ } });
+      const page = await ctx.newPage();
+      try {
+        await page.goto(`${h.base}${Q.replace('crabblocks=3', 'crabblocks=all')}&ui=${ui}`);
+        await page.waitForFunction(() => document.querySelector('canvas')?.dataset.crabTalk === 'offer', null, { timeout: 30_000 });
+        await page.waitForTimeout(400);
+        await page.locator('#crab-talk [data-crab-choice="play-music-yes"]').tap();
+        await page.waitForFunction(() => document.querySelector('canvas')?.dataset.crabTalk === 'pick');
+        await page.waitForTimeout(400);
+        const s = await page.evaluate(() => {
+          const b = document.getElementById('crab-talk');
+          const r = b.getBoundingClientRect();
+          const crab = window.groddleQA?.snapshot?.().interactables.find((i) => i.classId === 'npc_crab');
+          return { place: b.dataset.place, vis: getComputedStyle(b).visibility, tunes: b.querySelectorAll('[data-crab-choice]').length, box: { x: r.x, y: r.y, right: r.right, bottom: r.bottom }, crab: crab?.page || null, view: { w: innerWidth, h: innerHeight } };
+        });
+        assert.ok(s.tunes >= 8, `the list holds every tune (${s.tunes})`);
+        assert.notEqual(s.place, 'off', 'the list is placed');
+        assert.equal(s.vis, 'visible');
+        assert.ok(s.box.x >= 0 && s.box.right <= s.view.w && s.box.y >= 0 && s.box.bottom <= s.view.h, `on screen ${JSON.stringify(s.box)}`);
+        assert.ok(s.crab && s.box.x <= s.crab.x && s.crab.x <= s.box.right, `over the crab across (${s.box.x}-${s.box.right} vs ${s.crab?.x})`);
+      } finally {
+        await ctx.close().catch(() => {});
+      }
+    });
+  }
+});
+
 describe('#1041: the bubble is speech in the world, not a window', () => {
   const el = (id) => ({ id, classList: { contains: () => false }, closest: () => null });
   it('the notices and the interaction menus keep their places over it (notify-view isZoneDialog), and fade where they meet it', () => {

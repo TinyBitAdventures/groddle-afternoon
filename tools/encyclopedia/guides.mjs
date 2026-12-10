@@ -24,28 +24,57 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=2d94419c';
+import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=ccc94bfe';
 import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=86743fbf';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=84fe9b0d';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
-import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=21d4fac6';
+import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=24211293';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=15fc1017';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=542c0e6f';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a9340427';
-import { CULTIVATION_CLASSES } from '../../public/js/homes-catalog.js?v=021ff424';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=58e390b3';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=ac8a4631';
+import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=021ff424';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=ced1c477';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
-import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=db4f5b36';
+import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=03c4661a';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=91042442';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=148965af';
 import { esc } from './parts.mjs';
-import { sellBack } from '../../public/js/quarter.js?v=3f25d223';
+import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=3f25d223';
+import { HOME_STYLES } from '../../public/js/homes.js?v=2c83fdc3';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=c4fc76f9';
+import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=aff8ab1c';
+import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=385b1f46';
+import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=2a0a39bc';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=74109832';
+import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=76794552';
+import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c88ad5cb';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=053d0ea1';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=99ff7bac';
 import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=99fa591e';
-import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
-import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=c9d49285';
-import { soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
+import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
+import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
+import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=511615cf';
+import { PROJECTS_TEXT } from '../../public/js/projects-tracker.js?v=4ebfbe04';
+import { HALL_CLAIM_TEXT, MP_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=42e7997e';
+import { FARE, STATIONS, TEXT as SUBWAY_TEXT, lineName } from '../../public/js/subway.js?v=95b29ae6';
+import { TELEPORT_ENERGY_FRACTION, TELEPORT_TEXT, maxTargets } from '../../public/js/teleportation.js?v=9a658c3c';
+import { ROUTE_COLOR_CSS, ROUTE_TEXT } from '../../public/js/map-routes.js?v=2046340b';
+import { ROOKABLE_CLASSES, ROOK_HIDDEN_HUBS, ROOK_SOLO, ROOK_SOURCE, ROOK_TEXT, offerDefaultCount, strikeDamageFor } from '../../public/js/rook-attack.js?v=edeac86a';
+import { MP_ROOK } from '../../public/js/rook-mp.js?v=57f58ecc';
+import { LEVEL_OFFER_FRACTION, OFFER_INTERVAL_MS, QUEST_MOVES_NOTE } from '../../public/js/quest-offers.js?v=3b9f9d39';
+import { QUEST_SEARCH_MIN, QUEST_SORTS, QUEST_TABS } from '../../public/js/ui/quest-sheet.js?v=15d7d5f8';
+import { VENDOR_MAX_BUY, VENDOR_PROFILES } from '../../public/js/vendor.js?v=39e37cbc';
+import { vendorBuyBonus, vendorSellDiscount } from '../../public/js/imagination-effects.js?v=0731ad34';
+import { DEFAULT_RULES as AUCTION_RULES, listingFee, proceeds } from '../../public/js/auctions.js?v=fd5b74e8';
+import { SLOT_MAX, TRADE_SLOTS } from '../../public/js/trade.js?v=ab8a9236';
+import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.js?v=70a21d7a';
+import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=d04b8238';
+import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=cda8dda2';
+import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=21bef582';
+import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=2fd7f69d';
+import { CABINETS } from '../../public/js/home-storage.js?v=43982b39';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=2745b57f';
+import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -56,6 +85,8 @@ const says = (rel, ...words) => { const text = readFileSync(join(PUB, rel), 'utf
 /** #766: what the Door's project asks for on a house of `floors` floors and `inner` segments (classId -> count). */
 const floorReqs = (floors, inner) => Object.fromEntries(floorJobClass(floors, inner, json('assets/content/street-jobs.json').classes[DOOR_JOB]).requirements.map((r) => [r.classId, r.num]));
 /** The stores (encyclopedia data) that sell `id`. */
+/** The Door's price at the Furniture Store (homes-catalog.js FURNITURE_STORE, catalog_stores.js store 23). */
+const doorPrice = () => FURNITURE_STORE.offers.find((o) => o.classTsid === 'furniture_door')?.cost || 0;
 const sellers = (d, test) => [...d.entries.values()].filter((e) => e.section === 'stores' && (e.shop?.offers || []).some((o) => test(o.classTsid))).map((e) => e.key);
 
 /*
@@ -86,6 +117,37 @@ const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 const hoursWords = (m) => (m % 60 === 0 ? `${m / 60} hours` : `${m} minutes`);
 const hallStreetOf = (id) => HALLS.jobs[id] && HALL_STREETS[id]?.name;
 
+/*
+ * Encyclopedia review (Austin 2026-12-10): the homes guide is drawn from the homes' own data (js/quarter.js QUARTERS
+ * and its prices, js/home-tower.js TOWER_JOBS), so its quarters, prices and the Tower's project are the game's.
+ */
+const n0 = (n) => Number(n).toLocaleString('en-US');
+const lotQuarters = QUARTERS.filter((q) => q.style !== 'apartment');
+const aptQuarters = QUARTERS.filter((q) => q.style === 'apartment');
+const lotPrice = one(lotQuarters.map((q) => q.pol.price));
+const aptPrice = one(aptQuarters.map((q) => q.pol.price));
+const orList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}`);
+const andWords = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const quarterWhere = (list) => orList(list.map((q) => `[[streets:${slugOf(q.parentLabel)}]] (${q.hubName})`));
+const aptFloors = aptQuarters.map((q) => `${q.parentLabel} has ${words[q.blocks.length]} floors`);
+const plural = (cls, n) => (n === 1 ? `[[item:${cls}]]` : `[[item:${cls}|${(PLURALS[cls] || `${cls}s`)}]]`);
+const PLURALS = { grade_aa_earth_block: 'Urth Blocks', snail: 'snails', girder: 'girders', wall_segment: 'wall segments', general_building_permit: 'General Building Permits' };
+/** One bucket of the Tower's project, in words: "bring 20 [[..]], 1 [[..]] and 200 [[..]], then work with a [[shovel]]". */
+const towerBucket = (b) => {
+  const reqs = TOWER_JOBS.job_cult_tower.requirements.filter((r) => r.bucket === b);
+  const items = reqs.filter((r) => r.type === 'item').map((r) => `${n0(r.num)} ${plural(r.classId, r.num)}`);
+  const work = reqs.filter((r) => r.type === 'work').map((r) => `[[item:${r.classId}]]`);
+  return `bring ${andWords(items)}, then work on it with a ${orList(work)}`;
+};
+/* The street projects guide: its counts from street-jobs.json (the jobs, their phases and the waits between them). */
+const SJ = json('assets/content/street-jobs.json');
+const sjJobs = Object.values(SJ.jobs);
+const maxPhases = Math.max(...sjJobs.map((j) => j.phases.length));
+const waits = sjJobs.flatMap((j) => j.phases.slice(1).map((p) => p.delaySeconds || 0)).filter(Boolean);
+const usualWait = (() => { const by = new Map(); for (const w of waits) by.set(w, (by.get(w) || 0) + 1); return [...by].sort((a, b) => b[1] - a[1])[0][0] / 60; })();
+const homeRestores = Object.values(SJ.restorations || {});
+const towerLine = `The plan becomes a project. First ${towerBucket(1)}. Then ${towerBucket(2)}.`;
+
 export const HOW_PATH = 'encyclopedia/how/';
 export const HOW_TITLE = 'How do I…';
 
@@ -97,6 +159,32 @@ export const HOW_TITLE = 'How do I…';
  *   icon (the key whose picture it shows), covers(d) (pages that link back to it),
  *   facts: [{ say, ok(d) }].
  */
+
+/* Selling: what the vendors pay (js/vendor.js VENDOR_PROFILES buyMultiplier), most of them alike. */
+const VP = Object.values(VENDOR_PROFILES);
+const pct = (m) => Math.round(m * 100);
+const usualPay = (() => { const n = new Map(); for (const v of VP) n.set(v.buyMultiplier, (n.get(v.buyMultiplier) || 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0][0]; })();
+const payNothing = () => Object.entries(VENDOR_PROFILES).filter(([, v]) => !v.buyMultiplier).map(([k]) => k);
+const tiers = (fn, prefix) => [1, 2, 3, 4].map((t) => pct(fn(new Set([`${prefix}${t}`]))));
+const BUY_BONUS = tiers(vendorBuyBonus, 'vendors_higher_buy_price_');
+const SELL_DISCOUNT = tiers(vendorSellDiscount, 'vendors_lower_sell_price_');
+
+/*
+ * The Tower's level: the Cultivate menu asks for TOWER_MIN_LEVEL (home-cultivation.js cultivationChoices), and the
+ * quest build_a_tower's over_level prerequisite passes at that same level (quest-offers.js: it fails only below it).
+ */
+const towerQuestLevel = () => {
+  const q = JSON.parse(readFileSync(join(PUB, 'assets/content/quests.json'), 'utf8'));
+  const list = Array.isArray(q.quests || q) ? (q.quests || q) : Object.values(q.quests || q);
+  return Number(list.find((x) => x.classTsid === BUILD_A_TOWER.id)?.prerequisites?.find((p) => p.condition === 'over_level' && !p.not)?.value);
+};
+
+
+/* Decorating: a cabinet's slots (home-storage.js CABINETS), and Cultivate mode's cheapest choice and top level (homes-catalog.js). */
+const slotsOf = (cls) => CABINETS[cls].cols * CABINETS[cls].rows;
+const CULT = Object.values(CULTIVATION_CLASSES);
+const cultTop = Math.max(...CULT.map((c) => c.minLevel));
+
 export const GUIDES = [
   /*
    * 1. Community gardens. Glitch: items/include/garden.js (plot states clean, seeds, shoots, crop,
@@ -290,7 +378,7 @@ export const GUIDES = [
     queries: ['add a floor', 'move door', 'house floor', 'new floor', 'upstairs'],
     parts: [
       { h: 'Adding a floor', steps: [
-        'Get a Door. No vendor sells one: make it with a [[item:construction_tool]] from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]. The recipe needs [[skills:engineering_1]] and [[skills:furnituremaking_2]].',
+        `Get a Door. Buy one for ${doorPrice().toLocaleString('en-US')} currants at the Furniture Store (the Furniture Store button at the bottom of Decorate), or make it with a [[item:construction_tool]] from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]. The recipe needs [[skills:engineering_1]] and [[skills:furnituremaking_2]].`,
         'In your house, set the Door down on your top floor. That starts the Build a New Floor project.',
         'Bring what it asks for: one [[item:wall_segment]] and one [[item:grade_aa_earth_block]] for each wall segment your house is wide, a [[item:girder]] for every four, and 10 units of work with a [[item:construction_tool]]. The third floor takes 2 Urth Blocks a segment, a Girder more for every eight, and 15 units of work.',
         'A house costs the same whichever you build first, the floors or the width.',
@@ -330,7 +418,8 @@ export const GUIDES = [
         const back = quoteHouseUnexpand(fs, ground).items;
         return back.plank === 20 && !back.grade_aa_earth_block;
       } },
-      { say: 'No vendor sells one', ok: (d) => sellers(d, (id) => id === 'furniture_door').length === 0 },
+      // The Furniture Store has no store page (sellers finds none): its own offers, and the button Decorate shows.
+      { say: `Buy one for ${doorPrice().toLocaleString('en-US')} currants at the Furniture Store`, ok: () => doorPrice() > 0 && says('js/features/homes-feature.js', "footActions: [{ label: 'Furniture Store'", 'offers: [...FURNITURE_STORE.offers') },
       { say: 'from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]', ok: () => {
         const q = Object.fromEntries((doorRecipe()?.inputs || []).map((i) => [i.classTsid, i.qty]));
         return q.wood_post === 8 && q.board === 16 && q.snail === 20 && Object.keys(q).length === 3;
@@ -437,6 +526,636 @@ export const GUIDES = [
       { say: 'the Streets with… list for it comes first', ok: () => says('encyclopedia/search-core.js', 'ties put the "Streets with…" lists first') },
       { say: 'with how many when a street has more than one', ok: () => says('../tools/encyclopedia/street-lists.mjs', "A number after a street is how many it has.") },
       { say: 'the other lists it is on', ok: () => says('../tools/encyclopedia/streets.mjs', "sub('Other streets with these'") },
+    ],
+  },
+  /*
+   * 10. Getting a home (Encyclopedia review 2026-12-10, gap 1). Glitch 2012: the Magic Rock's ticket and the Home Street
+   * Selection Machine (items/homestreet_ticket.js, homestreet_ticket_dispenser.js); 2011 houses were bought with currants
+   * and Your Papers (inc_pols.js). The remake: js/home-ticket.js, js/homes.js, js/quarter.js (lots and apartments),
+   * js/home-tower.js, js/home-sale.js, js/home-buyback.js, js/old-house-storage.js (what a first claim brings).
+   */
+  {
+    slug: 'get-a-home',
+    question: 'How do I get a home?',
+    short: 'Getting a home',
+    answer: 'Your first home is free: the [[people:magic_rock]] gives you a [[item:homestreet_ticket]], and picking a street style with it makes your home street, with your house on it. A Quarter lot, an apartment, a treehouse and a Tower can come after.',
+    icon: `item:${HOME_TICKET_CLASS}`,
+    words: 'home house get a home first house home street ticket home street selection machine quarter lot apartment apartments tower towers buy a house sell house move house house style second home',
+    queries: ['get a home', 'home street', 'apartment', 'quarter lot', 'buy a house', 'tower'],
+    need: [
+      'A [[item:homestreet_ticket]], free from the [[people:magic_rock]]',
+      `For a Quarter lot: ${n0(lotPrice)} currants`,
+      `For an apartment: ${n0(aptPrice)} currants`,
+      `For a Tower: level ${TOWER_MIN_LEVEL}, ${n0(TOWER_IMG_COST)} iMG and the items [[feats:job_cult_tower|its project]] asks for`,
+    ],
+    parts: [
+      { h: 'Your first home', steps: [
+        `Play the new player tutorial. Near its end the [[people:magic_rock]] hands you a [[item:homestreet_ticket]], and the [[item:homestreet_ticket_dispenser|Home Street Selection Machine]] offers ${orList(HOME_MACHINE.styles.map((k) => HOME_STYLES[k].label))} style.`,
+        'Skipped the tutorial? Open the Home window with Shift+H. The rock gives you the ticket there, and the window works as the machine.',
+        'Pick a style. The ticket is used up and you are taken to your new home street, with your house on it.',
+        'It costs nothing: no currants and no papers. You can have one home street, and it cannot be sold.',
+      ] },
+      { h: 'Making it yours', list: [
+        `Change Style in the Home window changes your street's look for 10 iMG per level of yours (at least ${styleSwitchCost(1)}). Your house is separate.`,
+        `Click your house and choose Customize to pick one of the ${words[HOUSE_STYLE_IDS.length]} house styles and its parts. Every house style is free.`,
+        'For more room inside, see [[how:house-floors]]. For people dropping by, see [[how:get-visitors]].',
+      ] },
+      { h: 'A Quarter lot', steps: [
+        'Have your home street and finish the tutorial first.',
+        `Go to ${quarterWhere(lotQuarters)} and take its QUARTER signpost to the blocks of lots.`,
+        `Click a lot that is for sale and choose Buy this lot, for ${n0(lotPrice)} currants.`,
+        'A lot is not a second house: its front leads to your home street, and your house shows on it.',
+      ] },
+      { h: 'An apartment', steps: [
+        `Go to ${quarterWhere(aptQuarters)} and ride the lift to a floor. ${aptFloors.join(', and ')}, with ${words[APARTMENT_SLOTS.length]} doors on each.`,
+        `Click a door that is for sale and choose Buy this apartment, for ${n0(aptPrice)} currants.`,
+        'Behind the door is a room of your own to decorate, with a balcony and a garden bed. Your furniture storage is the same as your house\'s.',
+      ] },
+      { h: 'A Tower', steps: [
+        `Reach level ${TOWER_MIN_LEVEL}. From then the Cultivate menu has the Tower, and the rock offers the quest [[quests:build_a_tower]]. You do not need the quest to build one.`,
+        `On your home street (not the back yard), open Cultivate mode with Shift+C and choose the Tower. Its plan costs ${n0(TOWER_IMG_COST)} iMG.`,
+        towerLine,
+        `A Tower starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}. Each new floor is a project of its own, run from its [[item:${TOWER_EXPANDER}|Workbench]]: see [[how:street-projects]].`,
+        `Its ${words[Object.keys(TOWER_STYLES).length]} styles are all free. You can have one Tower, and once it is built it stays.`,
+      ] },
+      { h: 'Good to know', list: [
+        'A treehouse is a second home of its own, bought with a Groddle Gazette: see [[how:get-a-treehouse]].',
+        'You can hold one Quarter lot and one apartment at the same time, and one treehouse.',
+        'Your first Quarter lot or apartment comes with a cabinet and a trophy case for your house.',
+        `To sell a lot, an apartment or a treehouse, click its door and choose Sell. You get back ${Math.round(SELL_BACK * 100)}% of what you paid, and one you got free brings nothing back.`,
+        'What its cabinets, display boxes and floor held is packed into a [[item:bag_moving_box]] in your house.',
+        'Changed your mind? Buy it back within a Groddle day (four real hours) and it is put back as it was.',
+        'In Glitch a player held one home of any kind; Groddle lets you hold one of each.',
+      ] },
+    ],
+    covers: () => [`item:${HOME_TICKET_CLASS}`, 'item:homestreet_ticket_dispenser', 'item:bag_moving_box', `quests:${BUILD_A_TOWER.id}`, 'item:furniture_tower_chassis',
+      ...QUARTERS.flatMap((q) => [`streets:${slugOf(q.parentLabel)}`, ...(q.style === 'apartment' ? [] : q.blocks.map((b) => `streets:${slugOf(blockLabel(q.name, b.x, b.y))}`))])],
+    facts: [
+      { say: 'Your first home is free', ok: () => says('js/home-ticket.js', 'currants and no Your Papers: that gate belonged') && says('js/homes.js', "The remake's old 1,000-currant deed is retired") },
+      { say: 'Home Street Selection Machine', ok: () => HOME_MACHINE.label === 'Home Street Selection Machine' },
+      { say: `offers ${orList(HOME_MACHINE.styles.map((k) => HOME_STYLES[k].label))} style`, ok: () => HOME_MACHINE.styles.join() === 'meadow,firebog,uralia' },
+      { say: 'Open the Home window with Shift+H', ok: () => says('js/ui/imagination-hub.js', 'Shift+H opens the Home window from anywhere') },
+      { say: 'The rock gives you the ticket there', ok: () => says('js/home-ticket.js', 'gets the same free ticket from the rock the first') },
+      { say: 'The ticket is used up', ok: () => says('js/home-ticket.js', 'removeItem(inv, HOME_TICKET_CLASS, 1);') },
+      { say: 'You can have one home street, and it cannot be sold', ok: () => !HOME_SALE_KINDS.includes('home') && says('js/homes.js', "if (home.owned) return { ok: false, reason: 'already_owned' };") },
+      { say: `10 iMG per level of yours (at least ${styleSwitchCost(1)})`, ok: () => styleSwitchCost(1) === 40 && styleSwitchCost(4) === 40 && styleSwitchCost(7) === 70 && styleSwitchCost(30) === 300 },
+      { say: 'Your house is separate', ok: () => STYLE_TEXT.houseNote === 'Change Style changes your street. Your house is separate.' },
+      { say: 'choose Customize', ok: () => says('js/features/homes-feature.js', "picked and customized with the house's Customize verb") },
+      { say: `the ${words[HOUSE_STYLE_IDS.length]} house styles`, ok: () => HOUSE_STYLE_IDS.length === 10 },
+      { say: 'Every house style is free', ok: () => says('js/home-house.js', 'house and part is free, as Tower styles are') },
+      { say: 'Have your home street and finish the tutorial first', ok: () => QUARTER_TEXT.noHome === 'You need a home street first.' && /finish the tutorial/.test(QUARTER_TEXT.newxp) },
+      { say: quarterWhere(lotQuarters), ok: () => lotQuarters.length === 3 && lotQuarters.every((q) => q.hubName && q.parentLabel) },
+      { say: 'QUARTER signpost', ok: () => says('js/quarter.js', "export const QUARTER_PARENT_SIGN_ID = 'signpost_quarter';") },
+      { say: 'Buy this lot', ok: () => QUARTER_TEXT.claimVerb === 'Buy this lot' },
+      { say: `${n0(lotPrice)} currants`, ok: () => lotPrice === 4000 },
+      { say: 'its front leads to your home street, and your house shows on it', ok: () => says('js/quarter.js', "A claimed lot leads to its owner's home street through the visit") && /shows on this lot and on your home street/.test(QUARTER_TEXT.houseTip) },
+      { say: quarterWhere(aptQuarters), ok: () => aptQuarters.length === 2 },
+      { say: aptFloors.join(', and '), ok: () => aptQuarters.every((q) => q.blocks.length >= 3) },
+      { say: `${words[APARTMENT_SLOTS.length]} doors on each`, ok: () => APARTMENT_SLOTS.length === 8 },
+      { say: 'Buy this apartment', ok: () => APARTMENT_TEXT.claimVerb === 'Buy this apartment' },
+      { say: `${n0(aptPrice)} currants`, ok: () => aptPrice === 1500 },
+      { say: 'with a balcony and a garden bed', ok: () => says('js/home-cultivation.js', 'export const BALCONY_BED = Object.freeze({') },
+      { say: `level ${TOWER_MIN_LEVEL}`, ok: () => TOWER_MIN_LEVEL === 18 },
+      { say: 'and the rock offers the quest', ok: () => BUILD_A_TOWER.giver === 'magic_rock' && towerQuestLevel() === TOWER_MIN_LEVEL && says('js/quest-offers.js', 'if (not ? level > Number(p.value) : level < Number(p.value)) return { ok: false, missing: p };') },
+      { say: 'You do not need the quest to build one.', ok: () => !readFileSync(join(PUB, 'js/home-cultivation.js'), 'utf8').includes(BUILD_A_TOWER.id) && says('js/home-cultivation.js', 'if (level < def.minLevel) reason = `Requires level ${def.minLevel}.`;') },
+      { say: '(not the back yard)', ok: () => says('js/home-cultivation.js', 'no Tower choice once one is cultivated or built, and none off the street') },
+      { say: `${n0(TOWER_IMG_COST)} iMG`, ok: () => TOWER_IMG_COST === 20_000 },
+      { say: towerLine, ok: () => TOWER_JOBS.job_cult_tower.requirements.length === 7 },
+      { say: `starts with ${words[TOWER_CONFIG.START_FLOORS]} floors and grows to ${words[TOWER_CONFIG.MAX_FLOORS]}`, ok: () => TOWER_CONFIG.START_FLOORS === 2 && TOWER_CONFIG.MAX_FLOORS === 9 },
+      { say: 'Workbench', ok: () => says('js/home-tower.js', 'the Workbench that runs a floor project') },
+      { say: `Its ${words[Object.keys(TOWER_STYLES).length]} styles are all free`, ok: () => Object.keys(TOWER_STYLES).length === 6 },
+      { say: 'once it is built it stays', ok: () => says('js/home-cultivation.js', "You can't place any more of those.") && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
+      { say: 'one Quarter lot and one apartment at the same time, and one treehouse', ok: () => HOME_KINDS.join() === 'lot,apartment' && says('js/quarter.js', 'One of each kind (Austin 2026-11-30)') && says('js/features/treehouse-feature.js', "'have'") },
+      { say: 'comes with a cabinet and a trophy case', ok: () => Object.values(HOUSE_FURNISHINGS).every((f) => f.length === 2 && f.some((c) => c.startsWith('bag_cabinet_')) && f.some((c) => c.startsWith('bag_trophycase_'))) },
+      { say: `${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(1500) === 1200 && HOME_SALE_KINDS.join() === 'apartment,treehouse,lot' },
+      { say: 'choose Sell', ok: () => [QUARTER_TEXT.sellVerb, APARTMENT_TEXT.sellVerb].every((v) => v.startsWith('Sell ')) },
+      { say: 'one you got free brings nothing back', ok: () => QUARTER_TEXT.sellTip(0).includes('brings nothing back') },
+      { say: 'is packed into a', ok: () => says('js/home-sale.js', 'What your cabinets, display boxes and floor hold is packed into a Moving Box in your house.') },
+      { say: 'within a Groddle day (four real hours)', ok: () => HOME_BUYBACK_MS === 4 * 3600 * 1000 },
+      { say: 'In Glitch a player held one home of any kind', ok: () => says('js/quarter.js', 'one Quarter lot across every block of every quarter and one apartment') },
+    ],
+  },
+  /*
+   * 11. Street projects (Encyclopedia review 2026-12-10, gap 2). Glitch: quests/job_*.js, the Street Spirit's project
+   * verbs and the job bubble (JobIndicator); amounts sized for a whole server. The remake: js/street-jobs.js (phases,
+   * shares, rewards), js/street-jobs-solo.js (solo amounts), js/street-jobs-mp.js (online), js/projects-tracker.js
+   * (the Projects panel), js/job-indicator.js (the bubble), js/open-roads.js (closed roads), tools/encyclopedia/feats.mjs
+   * (a page per phase, and the home projects' pages).
+   */
+  {
+    slug: 'street-projects',
+    question: 'How do street projects work?',
+    short: 'Street projects',
+    answer: 'A street project builds a new street: a Street Spirit offers it, everyone brings the items and does the work each phase asks for, and when the last phase is done the road to the new street opens.',
+    icon: 'item:street_spirit',
+    words: 'street project projects street projects job jobs build a street phase phases donate contribute project available projects panel closed road unbuilt street under construction restore project tower floor',
+    queries: ['street projects', 'street project', 'projects', 'under construction'],
+    need: [
+      'The items a phase asks for, such as [[item:plank|planks]] or [[item:earth]]',
+      'The tools its work needs, such as a [[item:shovel]], a [[item:hatchet]] or a [[item:construction_tool]], and energy for each go',
+      'Sometimes a skill for the work',
+    ],
+    parts: [
+      { h: 'Finding one', steps: [
+        'Look for a [[item:street_spirit]] with a "Project available" bubble over it. A street with no Street Spirit has a Job Board instead.',
+        'Click the bubble to see the project: its phases, what each asks for, and how far along it is.',
+        'Press P to open the Projects panel. It lists every street you have helped build, and Roads to a region shows which projects open the way to a region you cannot walk to yet.',
+      ] },
+      { h: 'Helping build it', steps: [
+        `A project has up to ${words[maxPhases]} phases, done in order. Each phase asks for items, sometimes currants, and work done with a tool.`,
+        'Give items or currants from the project window. Work goes one go at a time, and each go costs energy and wears your tool.',
+        'Some work needs a skill. Without the skill or a working tool, the window tells you which one is missing.',
+        'Within a phase some steps open only after the earlier ones are done.',
+        `The next phase can wait a while after the one before. Most wait ${usualWait} minutes, and the bubble shows the time left.`,
+      ] },
+      { h: 'Rewards', list: [
+        'Everyone who worked on a phase shares its rewards, by how much they put in.',
+        'The top contributors also split extra rewards, and get a roll for a prize such as a piece of a [[item:trophy_street_creator_wood_piece1|Street Creator trophy]].',
+        'When the street is built, everyone who helped gets a [[item:teleportation_script_imbued|Teleportation Script]] to it.',
+        'Working on many different phases earns achievements, starting with [[achievements:interested_party]].',
+        'Each phase has a page of its own in [[page:encyclopedia/feats/|Feats and street projects]], with what it asks for and the streets it builds.',
+      ] },
+      { h: 'Amounts and time', list: [
+        `Online, the amounts are 1/${SOLO_DIVISOR} of the original totals, shared by everyone on the street. Playing solo, streets near the start ask even less, down to 1/${SOLO_CURVE[0].divisor}.`,
+        `Street projects have no time limit. A street that has just finished one offers no new project for ${STREET_JOB_COOLDOWN_MS / 60000} minutes.`,
+        'Playing solo, you can Hire a hand with currants for work you cannot do yourself.',
+        'In Glitch the totals were sized for a whole server of players, which is why Groddle divides them.',
+      ] },
+      { h: 'Closed roads', list: [
+        'A street whose project is not finished has its road closed. On the region map it is a blue road with a sign at its middle, and you cannot teleport there.',
+        'When the project is done, everyone is told the road is open.',
+        'A street you have stood on stays open for you, even before it is built.',
+        'Home quarters and treehouse quarters off an unbuilt street stay closed with it.',
+      ] },
+      { h: 'Projects at home', list: [
+        `Everything you cultivate wears out in time, and then a Restore project brings it back. Each of the ${words[homeRestores.length] || homeRestores.length} kinds has its own page, such as [[feats:job_cult_patch_2]] and [[feats:job_cult_metal_rock_2]].`,
+        'Your Tower is built by a project, [[feats:job_cult_tower]], and each floor after the second is another, from [[feats:job_tower_floor_3]] to [[feats:job_tower_floor_9]].',
+        'Home projects ask for the original amounts. For a Tower, see [[how:get-a-home]]. For a group\'s own hall, see [[how:build-a-group-hall]].',
+      ] },
+    ],
+    covers: (d) => [...d.entries.values()].filter((e) => e.section === 'feats' && !e.feat).map((e) => e.key),
+    facts: [
+      { say: '"Project available" bubble', ok: () => says('js/job-indicator.js', "available: 'Project available',") },
+      { say: 'has a Job Board instead', ok: () => says('js/features/street-jobs-feature.js', "const BOARD_CLASS = 'street_job_board';") },
+      { say: 'Press P to open the Projects panel', ok: () => says('js/client-hotkeys.js', "['Projects', [['P']]],") },
+      { say: 'It lists every street you have helped build', ok: () => PROJECTS_TEXT.empty.includes('every street you help build shows up here') },
+      { say: 'Roads to a region', ok: () => PROJECTS_TEXT.aheadTitle === 'Roads to a region' },
+      { say: `up to ${words[maxPhases]} phases`, ok: () => maxPhases === 4 },
+      { say: 'each go costs energy and wears your tool', ok: () => Object.values(SJ.classes).filter((c) => !c.excluded).flatMap((c) => c.requirements || []).filter((r) => r.type === 'work').every((r) => r.energy > 0 && r.wear >= 0) },
+      { say: 'the window tells you which one is missing', ok: () => says('js/street-jobs.js', "You don't know ${skillName(req.skill)}.") },
+      { say: 'open only after the earlier ones are done', ok: () => says('js/street-jobs.js', "'Finish the earlier steps first.'") },
+      { say: `Most wait ${usualWait} minutes`, ok: () => usualWait === 20 },
+      { say: 'the bubble shows the time left', ok: () => says('js/job-indicator.js', "untilNext: 'until next phase',") },
+      { say: 'by how much they put in', ok: () => says('js/street-jobs.js', 'const mult = (share / divisor) * wearMultiplier;') },
+      { say: 'The top contributors also split extra rewards', ok: () => says('js/street-jobs.js', 'The top ${pct}% of players will also split: ') && TROPHY_FAMILIES.includes('wood') },
+      { say: 'everyone who helped gets a', ok: () => says('js/features/street-jobs-feature.js', 'teleportationFeature.grantScript(engine, arrivalFor(job));') },
+      { say: 'starting with [[achievements:interested_party]]', ok: () => CONTRIBUTION_BADGES[0][0] === 'interested_party' },
+      { say: `1/${SOLO_DIVISOR} of the original totals, shared by everyone on the street`, ok: () => SOLO_DIVISOR === 50 && MP_TEXT.note === 'Amounts are 1/50 of the original totals, shared by everyone on this street.' },
+      { say: `down to 1/${SOLO_CURVE[0].divisor}`, ok: () => SOLO_CURVE[0].divisor === 500 && SOLO_PANEL_LINE.includes('down to 1/500 near the start') },
+      { say: 'Street projects have no time limit', ok: () => sjJobs.every((j) => !j.duration) },
+      { say: `${STREET_JOB_COOLDOWN_MS / 60000} minutes`, ok: () => STREET_JOB_COOLDOWN_MS === 30 * 60 * 1000 },
+      { say: 'Hire a hand with currants', ok: () => says('js/features/street-jobs-feature.js', 'Hire a hand\n * is solo only') && says('js/street-jobs.js', "'You can do this work yourself.'") },
+      { say: 'a blue road with a sign at its middle', ok: () => says('../tools/encyclopedia/map.mjs', 'A blue road with a sign at its middle is a street a new world keeps closed') },
+      { say: 'you cannot teleport there', ok: () => says('js/street-jobs.js', "so you can't teleport there yet.") },
+      { say: 'everyone is told the road is open', ok: () => says('js/street-jobs.js', 'The road to ${to} is open!') },
+      { say: 'stays open for you, even before it is built', ok: () => PROJECTS_TEXT.keptForYou.startsWith('Its road is open for you because you have been there.') },
+      { say: 'stay closed with it', ok: () => says('js/home-quarter-road.js', "A home quarter closes with its parent street's project") },
+      { say: `Each of the ${words[homeRestores.length] || homeRestores.length} kinds`, ok: () => homeRestores.length === 16 },
+      { say: 'each floor after the second is another', ok: () => TOWER_CONFIG.START_FLOORS === 2 && Object.keys(TOWER_JOBS).filter((k) => k.startsWith('job_tower_floor_')).length === TOWER_CONFIG.MAX_FLOORS - 2 },
+      { say: 'Home projects ask for the original amounts', ok: () => says('../tools/build-realtime-projects.mjs', 'divisor 1 (the source amounts, as solo\'s homes-feature restoreJob)') },
+    ],
+  },
+  /*
+   * 12. Getting around (Encyclopedia review 2026-12-10, gap 5; owe#128's GPS tip). Glitch: the map's Set as Destination
+   * (apiFindGlobalPathX), players/inc_teleportation.js, the subway (items/subway_gate.js), locked project roads
+   * (locations/inc_jobs.js). The remake: js/map-routes.js and js/street-graph.js (the GPS), js/teleportation.js,
+   * js/subway.js, js/open-roads.js (which roads are open).
+   */
+  {
+    slug: 'get-around',
+    question: 'How do I get around?',
+    short: 'Getting around',
+    answer: 'Walk the signposts with the map\'s GPS (Set as Destination), ride the subway between regions, or teleport once you learn Teleportation.',
+    icon: 'item:teleportation_script',
+    words: 'get around travel gps set as destination route map world map teleport teleporting teleport point teleportation script subway train fare papers closed road can not reach region',
+    queries: ['gps', 'set as destination', 'teleport', 'subway', 'get around'],
+    need: [
+      `For the subway: [[item:your_papers]], and ${FARE} currants a ride`,
+      'To teleport: [[skills:teleportation_1]], and energy for each jump',
+      'Or a [[item:teleportation_script]], for one trip',
+    ],
+    parts: [
+      { h: 'The map and its GPS', steps: [
+        'Press M (or G) for the map of the world, and Shift+M for the map of the street you are on.',
+        'Click a street on the map and choose Set as Destination. A yellow path and a "To:" line with the next street guide you there, sign by sign.',
+        'The path is the shortest over open roads. It takes the subway only when that is quicker, and says "No road there yet" when no open road reaches the street.',
+        'You can also Set as Destination from a friend\'s name in your buddy list, to walk to where they are.',
+      ] },
+      { h: 'The subway', steps: [
+        'Get [[item:your_papers]] first: without them the subway turns you away. The Bureaucratic Hall on [[streets:gregarious-grange]] gives them out.',
+        `Go to one of the ${words[STATIONS.length]} stations: the [[page:encyclopedia/subway/|subway map]] shows them, each in its region.`,
+        `Press A Red Button at the gate to buy a ticket, for ${FARE} currants.`,
+        `Ride the ${lineName('forwards')} one way or the ${lineName('backwards')} the other, and get off when your stop comes up.`,
+        'Carrying contraband gets you turned away too.',
+      ] },
+      { h: 'Teleporting', steps: [
+        'Learn [[skills:teleportation_1]]. Each jump costs a share of your most energy: a third at Teleportation I, down to a tenth at [[skills:teleportation_5]].',
+        `Set a teleport point from the Teleportation card on the map: Set this location as Teleport Point. You can keep ${words[maxTargets(['teleportation_1'])]}, ${words[maxTargets(['teleportation_2'])]} with [[skills:teleportation_2]], and ${words[maxTargets(['teleportation_3'])]} from [[skills:teleportation_3]] on.`,
+        'With [[skills:teleportation_4]] you can also choose Teleport Here on the map, for any street you have been to.',
+        'You cannot teleport to a street still under construction, or while a Rook attack is on you.',
+      ] },
+      { h: 'Teleportation Scripts', list: [
+        'A script takes whoever reads it to one street, once. It needs Teleportation I and the energy, unless it is imbued: an imbued script needs neither.',
+        'Write one on [[item:paper]] with a [[item:quill]]: choose Create Teleportation Script on the paper. It needs [[skills:teleportation_4]] and [[skills:penmanship_1]].',
+        'Helping finish a street project gives you an imbued script to the new street.',
+        'Spares: any vendor buys them and any shrine takes them. Or hand them out, as the quest [[quests:teleportation_make_and_hand_out_tp_scripts]] asks.',
+      ] },
+      { h: 'Streets you cannot reach yet', list: [
+        'A street whose street project is not finished has its road closed, and so does anything past it. See [[how:street-projects]].',
+        'Press P for the Projects panel: Roads to a region shows which projects open the way to a region, in the order to build them.',
+        'A street you have stood on stays open for you.',
+        'In Glitch too a street with an unfinished project was closed to everyone; a new Groddle world starts with those streets closed until its players build them.',
+      ] },
+    ],
+    covers: () => ['item:your_papers', 'item:teleportation_script', 'item:teleportation_script_imbued', 'item:subway_map', 'skills:teleportation_1', 'skills:teleportation_4'],
+    facts: [
+      { say: `${FARE} currants`, ok: () => FARE === 50 },
+      { say: 'Press M (or G)', ok: () => says('js/client-hotkeys.js', "['Show Map', [['M'], ['G']]],") },
+      { say: 'Shift+M for the map of the street', ok: () => says('js/client-hotkeys.js', "['Street Map', [['Shift', 'M']]],") },
+      { say: 'Set as Destination', ok: () => says('js/map-views.js', 'Set as Destination') },
+      { say: 'A yellow path and a "To:" line', ok: () => ROUTE_COLOR_CSS === '#f0f258' && ROUTE_TEXT.to === 'To: ' && ROUTE_TEXT.next === 'Next: ' },
+      { say: 'The path is the shortest over open roads', ok: () => says('js/street-graph.js', 'Shortest route over visible signposts and doors') },
+      { say: 'takes the subway only when that is quicker', ok: () => says('js/street-graph.js', 'a tie walks, and a walk is the same shortest walk as before.') },
+      { say: '"No road there yet"', ok: () => ROUTE_TEXT.noRoad === 'No road there yet' },
+      { say: 'from a friend\'s name in your buddy list', ok: () => says('js/buddy-list.js', "verb: 'Set as Destination'") },
+      { say: 'without them the subway turns you away', ok: () => SUBWAY_TEXT.refusePapers.includes('without Your Papers') },
+      { say: 'The Bureaucratic Hall on', ok: () => SUBWAY_TEXT.papersAtHall === 'You can get Your Papers at the Bureaucratic Hall on Gregarious Grange.' },
+      { say: `${words[STATIONS.length]} stations`, ok: () => STATIONS.length === 12 },
+      { say: 'A Red Button', ok: () => SUBWAY_TEXT.gateLabel === 'A Red Button' && SUBWAY_TEXT.gateTooltip === 'Buy a ticket' },
+      { say: `the ${lineName('forwards')} one way or the ${lineName('backwards')}`, ok: () => lineName('forwards') === 'Red Line' && lineName('backwards') === 'Blue Line' },
+      { say: 'Carrying contraband gets you turned away', ok: () => says('js/subway.js', 'dont_get_caught buff (carrying contraband)') },
+      { say: 'a third at Teleportation I, down to a tenth', ok: () => TELEPORT_ENERGY_FRACTION[1] === 0.33 && TELEPORT_ENERGY_FRACTION[5] === 0.1 },
+      { say: 'Set this location as Teleport Point', ok: () => says('js/features/teleportation-feature.js', "'Set this location as Teleport Point'") && says('js/features/teleportation-feature.js', 'A Teleportation card in the Map panel') },
+      { say: `You can keep ${words[maxTargets(['teleportation_1'])]}, ${words[maxTargets(['teleportation_2'])]} with`, ok: () => maxTargets(['teleportation_1']) === 1 && maxTargets(['teleportation_2']) === 2 && maxTargets(['teleportation_5']) === 3 },
+      { say: `and ${words[maxTargets(['teleportation_3'])]} from`, ok: () => maxTargets(['teleportation_3']) === 3 },
+      { say: 'Teleport Here on the map, for any street you have been to', ok: () => says('js/teleportation.js', "noSkill: 'You need Teleportation IV to teleport from the map.'", "unvisited: 'You need to visit this location first!'") },
+      { say: 'still under construction', ok: () => says('js/street-jobs.js', "is still under construction, so you can't teleport there yet.") },
+      { say: 'while a Rook attack is on you', ok: () => TELEPORT_TEXT.rooked === 'You are still under the effects of a Rook attack.' },
+      { say: 'It needs Teleportation I and the energy', ok: () => TELEPORT_TEXT.scriptSkill === 'You need to know Teleportation I to use this.' && says('js/features/teleportation-feature.js', 'Imbued scripts need no skill or energy.') },
+      { say: 'choose Create Teleportation Script on the paper', ok: () => says('js/features/teleportation-feature.js', "label: 'Create Teleportation Script',") },
+      { say: 'It needs [[skills:teleportation_4]] and [[skills:penmanship_1]]', ok: () => says('js/teleportation.js', "if (!has(ctx.learned, 'teleportation_4')) return { ok: false, hidden: true, error: '' };", "if (!has(ctx.learned, 'penmanship_1')) return { ok: false, error: TELEPORT_TEXT.needPenmanship };") },
+      { say: 'gives you an imbued script to the new street', ok: () => says('js/features/street-jobs-feature.js', 'teleportationFeature.grantScript(engine, arrivalFor(job));') },
+      { say: 'any vendor buys them and any shrine takes them', ok: () => says('js/teleportation.js', '#657: any vendor buys one and any shrine takes one') },
+      { say: 'and so does anything past it', ok: () => says('js/open-roads.js', 'the open world is every street the starter street reaches over those open roads') },
+      { say: 'Roads to a region shows', ok: () => PROJECTS_TEXT.aheadCopy.includes('in the order you would build them') },
+      { say: 'A street you have stood on stays open for you', ok: () => says('js/open-roads.js', 'a street you have stood on keeps its road open for you') },
+      { say: 'In Glitch too a street with an unfinished project was closed to everyone', ok: () => says('js/open-roads.js', 'a street with a street-building project not done was locked for the whole world') },
+    ],
+  },
+  /*
+   * 13. Rook attacks (Encyclopedia review 2026-12-10, gap 4). Glitch: groups/rook_attack.js and locations/inc_rook.js, a
+   * Rook every hour per region at the admin default, for crowds of players. The remake: js/rook-attack.js (once a day,
+   * solo rules), js/rook-mp.js (online: the source rules, the server's rook.go), features/rook-attack-feature.js.
+   */
+  {
+    slug: 'rook-attacks',
+    question: 'What do I do in a Rook attack?',
+    short: 'Rook attacks',
+    answer: 'Stun the Rook with a Focusing Orb, then prime the street\'s shrine and strike it with offerings until it is driven off. Afterwards, revive the trees and animals it left rooked.',
+    icon: 'item:potion_rook_balm', // the Focusing Orb's sharp render was refused (page-art plan.json); 64 css px needs one
+    words: 'rook rook attack rooked attack the rook stun focusing orb shrine strike offering revive rook balm rookswort der rook iz coming',
+    queries: ['rook attack', 'rook', 'rooked', 'revive rooked'],
+    need: [
+      'A [[item:focusing_orb]], to stun it',
+      'Things to offer at the shrine: anything it takes, or an emblem of its Giant',
+      'Energy, and for later a [[item:potion_rook_balm]] if you have one',
+    ],
+    parts: [
+      { h: 'What happens', list: [
+        `First a warning: "${ROOK_TEXT.herald.txt}" Then the Rook arrives over the street.`,
+        `It comes only to streets with a shrine, never to homes, and never to [[places:gentle-island]] or the practice streets. It comes at most once a day (24 real hours).`,
+        `Every ${ROOK_SOURCE.wingBeatS / 60} minutes it beats its wings (every ${ROOK_SOURCE.angryWingBeatS / 60} once it is angry): everyone loses energy and mood, and each tree and animal on the street has a ${ROOK_SOURCE.rookChance * 100}% chance to be rooked.`,
+        'A rooked tree loses its fruit and some health. Rooked trees and animals give nothing until someone revives them.',
+        'While it is there, nobody on the street can teleport or give to the shrine.',
+      ] },
+      { h: 'Fighting it off', steps: [
+        'Choose Stun attack on your [[item:focusing_orb]] (or click the Rook). The orb gathers help as it rises, and fires at the Rook when you let it go.',
+        `When its stun reaches ${n0(ROOK_SOURCE.maxStun)}, the Rook is STUNNED for ${ROOK_SOURCE.stunRecoveryS / 60} minutes: "${ROOK_TEXT.stunnedHint}"`,
+        `Prime the shrine (${ROOK_SOURCE.primeMs / 1000} seconds, ${ROOK_SOURCE.primeEnergy} energy), then strike: offer it items. Each hits for a tenth of the items' base price, or ${ROOK_SOURCE.strikeEmblem} for each emblem of that shrine's Giant. The "How many?" picker starts at half your stack.`,
+        `Keep at it until "${ROOK_TEXT.defeated.txt}" Everyone who helped gets iMG for the damage they did, and those who watched get some too.`,
+        `Imbibe an [[item:essence_of_rookswort]] first for ${ROOK_SOURCE.armorS / 60} minutes of Rook Armor: you lose less energy and mood in the fight.`,
+      ] },
+      { h: 'Afterwards', list: [
+        `Revive a rooked tree or animal by choosing Revive: ${ROOK_SOURCE.reviveMs / 1000} seconds and ${ROOK_SOURCE.reviveEnergy} energy, and it takes ${words[ROOK_SOURCE.reviveHealers]} goes.`,
+        `A [[item:potion_rook_balm]] revives one at once, with ${words[ROOK_SOURCE.balmPoints]} uses in each. It is made in a [[item:cauldron]] with [[skills:potionmaking_2]].`,
+        'Things stay rooked on that street until someone revives them.',
+      ] },
+      { h: 'Solo and online', list: [
+        `Playing solo, the street's trees, animals and shrine join your orb, you need no skill, and strikes hit ${words[ROOK_SOLO.strikeCrowd]} times as hard (at least ${ROOK_SOLO.strikeFloor}). If you cannot drive it off, the Rook leaves after ${words[ROOK_SOLO.maxWingBeats]} wing beats.`,
+        'Playing online, other players join your orb. Starting one needs [[skills:martial_imagination_1]], and priming the shrine needs [[skills:piety_1]]. Without them, join someone else\'s orb, or strike a shrine someone else primed.',
+        'Online, each player can give one go of a revive, so it takes three players.',
+        'In Glitch a Rook could come every hour in each region, and the fight was made for crowds; Groddle sends it once a day.',
+      ] },
+    ],
+    covers: () => ['item:focusing_orb', 'item:potion_rook_balm', 'item:essence_of_rookswort', 'skills:martial_imagination_1'],
+    facts: [
+      { say: 'Stun the Rook with a Focusing Orb', ok: () => ROOK_TEXT.stunStarted(50).includes('with the Focusing Orb') },
+      { say: 'an emblem of its Giant', ok: () => strikeDamageFor({ emblem: true, solo: false }) === ROOK_SOURCE.strikeEmblem },
+      { say: `"${ROOK_TEXT.herald.txt}"`, ok: () => ROOK_TEXT.herald.txt === '¡Der Rook iz Coming!' && ROOK_SOLO.heraldMs > 0 },
+      { say: 'only to streets with a shrine, never to homes', ok: () => says('js/rook-attack.js', 'return Boolean(hasShrine) && !instance && !home;') },
+      { say: 'or the practice streets', ok: () => ROOK_HIDDEN_HUBS.includes('129') && says('js/rook-attack.js', '129 is Gentle Island, the new-player island') },
+      { say: 'at most once a day (24 real hours)', ok: () => ROOK_SOLO.dailyMs === 24 * 3600 * 1000 && says('js/rook-attack.js', "export const ROOK_SCHEDULE_RULE = 'daily';") },
+      { say: `Every ${ROOK_SOURCE.wingBeatS / 60} minutes`, ok: () => ROOK_SOURCE.wingBeatS === 600 },
+      { say: `(every ${ROOK_SOURCE.angryWingBeatS / 60} once it is angry)`, ok: () => ROOK_SOURCE.angryWingBeatS === 120 },
+      { say: 'everyone loses energy and mood', ok: () => ROOK_SOURCE.wingBeatEnergy > 0 && ROOK_SOURCE.wingBeatMood > 0 },
+      { say: `${ROOK_SOURCE.rookChance * 100}% chance to be rooked`, ok: () => ROOK_SOURCE.rookChance === 0.5 && ['wood_tree', 'npc_piggy'].every((c) => ROOKABLE_CLASSES.includes(c)) },
+      { say: 'A rooked tree loses its fruit and some health', ok: () => says('js/rook-attack.js', 'items/include/trants.js onRooked: fruit gone, health -2') },
+      { say: 'nobody on the street can teleport or give to the shrine', ok: () => ROOK_TEXT.donateBlocked === 'Interference from the Rook is blocking donations.' && TELEPORT_TEXT.rooked.includes('Rook attack') },
+      { say: 'Choose Stun attack', ok: () => says('js/features/rook-attack-feature.js', '3. Stun: Focusing Orb -> Stun attack (or click the Rook).') },
+      { say: `${n0(ROOK_SOURCE.maxStun)}, the Rook is STUNNED for ${ROOK_SOURCE.stunRecoveryS / 60} minutes`, ok: () => ROOK_SOURCE.maxStun === 1000 && ROOK_SOURCE.stunRecoveryS === 120 },
+      { say: `"${ROOK_TEXT.stunnedHint}"`, ok: () => ROOK_TEXT.stunnedHint === 'Prime the shrine and strike!' },
+      { say: `(${ROOK_SOURCE.primeMs / 1000} seconds, ${ROOK_SOURCE.primeEnergy} energy)`, ok: () => ROOK_SOURCE.primeMs === 10000 && ROOK_SOURCE.primeEnergy === 10 },
+      { say: "a tenth of the items' base price", ok: () => ROOK_SOURCE.strikeBaseCostRate === 0.1 && strikeDamageFor({ baseCost: 100, count: 2, solo: false }) === 20 },
+      { say: `or ${ROOK_SOURCE.strikeEmblem} for each emblem`, ok: () => strikeDamageFor({ emblem: true, count: 2, solo: false }) === 500 },
+      { say: 'The "How many?" picker starts at half your stack', ok: () => offerDefaultCount(10) === 5 },
+      { say: `"${ROOK_TEXT.defeated.txt}"`, ok: () => ROOK_TEXT.defeated.txt === 'THE ROOK IS DEFEATED!' },
+      { say: 'those who watched get some too', ok: () => ROOK_SOURCE.witnessXp > 0 && ROOK_TEXT.defeatWitness(50).includes('witnessing') },
+      { say: `${ROOK_SOURCE.armorS / 60} minutes of Rook Armor`, ok: () => says('js/features/rook-attack-feature.js', "label: 'Imbibe',") && ROOK_SOURCE.armorS === 300 && ROOK_TEXT.armorOn.includes('You will lose less energy and mood') },
+      { say: `${ROOK_SOURCE.reviveMs / 1000} seconds and ${ROOK_SOURCE.reviveEnergy} energy, and it takes ${words[ROOK_SOURCE.reviveHealers]} goes`, ok: () => ROOK_SOURCE.reviveMs === 10000 && ROOK_SOURCE.reviveEnergy === 25 && ROOK_SOURCE.reviveHealers === 3 },
+      { say: `with ${words[ROOK_SOURCE.balmPoints]} uses in each`, ok: () => ROOK_SOURCE.balmPoints === 5 && ROOK_TEXT.balmTooltip === 'Instantly revive a rooked plant or animal' },
+      { say: 'made in a [[item:cauldron]] with [[skills:potionmaking_2]]', ok: () => {
+        const r = json('assets/content/recipes.json');
+        const x = (Array.isArray(r) ? r : Object.values(r.recipes || r)).find((y) => y?.outputs?.some((o) => o.classTsid === 'potion_rook_balm'));
+        return x?.tool === 'cauldron' && x.skill === 'potionmaking_2';
+      } },
+      { say: 'Things stay rooked on that street until someone revives them', ok: () => says('js/features/rook-attack-feature.js', '7. Aftermath: rooked critters and trees keep their state per street') },
+      { say: "the street's trees, animals and shrine join your orb, you need no skill", ok: () => ROOK_SOLO.shrineJoins === true && says('js/features/rook-attack-feature.js', 'critters and trees, nearest first, then the shrine)') },
+      { say: `strikes hit ${words[ROOK_SOLO.strikeCrowd]} times as hard (at least ${ROOK_SOLO.strikeFloor})`, ok: () => strikeDamageFor({ baseCost: 100, count: 2, solo: true }) === 200 && strikeDamageFor({ baseCost: 10, count: 1, solo: true }) === 100 },
+      { say: `the Rook leaves after ${words[ROOK_SOLO.maxWingBeats]} wing beats`, ok: () => ROOK_SOLO.maxWingBeats === 3 && ROOK_TEXT.departed.txt === 'THE ROOK FLIES OFF' },
+      { say: 'Starting one needs [[skills:martial_imagination_1]], and priming the shrine needs [[skills:piety_1]]', ok: () => MP_ROOK.stunSkill === 'martial_imagination_1' && MP_ROOK.primeSkill === 'piety_1' },
+      { say: "join someone else's orb, or strike a shrine someone else primed", ok: () => ROOK_TEXT.stunnedHintNoMartial.includes("Join someone's orb, or strike a shrine someone else primed") },
+      { say: 'each player can give one go of a revive, so it takes three players', ok: () => ROOK_TEXT.reviveDone('tree').includes('Now others need to help!') && ROOK_SOURCE.reviveHealers === 3 },
+      { say: 'Groddle sends it once a day', ok: () => ROOK_SOLO.dailyMs === 24 * 3600 * 1000 && ROOK_SOURCE.scheduleMinMin === 60 },
+    ],
+  },
+  /*
+   * 14. The quest log (Encyclopedia review 2026-12-10, gap 3). Glitch: QuestsDialog.as and QuestElementUI.as (the log,
+   * "Try it"), quests_offer_queue (one offer every five minutes), quest.js get_status ("Not right now"). The remake:
+   * js/quest-offers.js, js/ui/quest-sheet.js (tabs, search and sort, ours), features/quest-offers-feature.js,
+   * features/quest-pins-feature.js, features/quest-instances-feature.js (quest rooms).
+   */
+  {
+    slug: 'quest-log',
+    question: 'How does the quest log work?',
+    short: 'The quest log',
+    answer: 'Press Q for the quest log: Active holds the quests you are on, Offered the ones waiting for you to start, and Done the ones you finished.',
+    icon: 'people:magic_rock',
+    words: 'quest log quests quest journal offered quests active quests not right now try it pin quest stuck quest quest will not start replay quest new quest added',
+    queries: ['quest log', 'quests', 'stuck quest', 'replay a quest'],
+    parts: [
+      { h: 'Opening it', steps: [
+        'Press Q, or click the Quests button.',
+        `It has ${words[QUEST_TABS.length]} tabs: ${QUEST_TABS.map((t) => t[0].toUpperCase() + t.slice(1)).join(', ')}.`,
+        `Once you have ${QUEST_SEARCH_MIN} quests, a search box and sorting turn up: ${QUEST_SORTS.map((x) => x.label).join(', ')}.`,
+        'Click a quest\'s menu to Pin to screen. You can pin two, and pinned quests show their steps over the game.',
+      ] },
+      { h: 'How quests come to you', list: [
+        'The [[people:magic_rock]] brings new quests one at a time, and "New Quest Added!" tells you one is waiting in the log.',
+        `At most one new quest arrives every ${OFFER_INTERVAL_MS / 60000} minutes; an urgent one can skip the wait.`,
+        'Quests are offered when you reach a level, learn a skill, finish another quest, earn an achievement, or come to a street or person. Some people offer their own quests when you talk to them.',
+        'A quest you put off with "Not right now" waits in Offered, and is not offered again: start it there with Try it.',
+        'Saying no to a person\'s quest records nothing, so they ask again next time.',
+      ] },
+      { h: 'When a quest will not start or finish', list: [
+        'It may need a skill, a level, another quest or an achievement first; the quest\'s page here lists what it needs.',
+        'A quest whose street no open road reaches is held back until the road opens. See [[how:street-projects]].',
+        'Some places, such as races, games and party spaces, do not let you start quests: "Starting new quests is not allowed right now!"',
+        `A quest that takes you to a room of its own says "${QUEST_MOVES_NOTE}" Leaving the room early, running out of time or reloading inside fails the run; its card then says Try again.`,
+        'There is no way to give up a quest you are on: finish it, or leave it in Active.',
+      ] },
+      { h: 'Doing a quest again', list: [
+        'A finished quest is offered again only if it can be repeated, and then by a person, not the rock.',
+        'The puzzle rooms come back from the Play Cube an hour after you finish one, such as [[quests:puzzle_level_color_blockage]].',
+        'A [[people:street_spirit]] can reminisce: it is the only way back into the three memory quests, such as [[quests:blue_and_white_part2]].',
+        'The search box and sorting are Groddle\'s own; Glitch\'s quest log had neither.',
+      ] },
+    ],
+    covers: () => ['people:magic_rock', 'quests:puzzle_level_color_blockage', 'quests:puzzle_level_light_perspective', 'quests:btc_room_3'],
+    facts: [
+      { say: 'Press Q for the quest log', ok: () => says('js/client-hotkeys.js', "['Quest Log', [['Q']]],") },
+      { say: 'Active holds the quests you are on, Offered the ones waiting for you to start, and Done', ok: () => says('js/ui/quest-sheet.js', "const TAB_LABELS = { active: 'Active', offered: 'Offered', done: 'Done' };") },
+      { say: 'Press Q, or click the Quests button', ok: () => says('play/index.html', 'aria-label="Quests (Q)"') },
+      { say: `${words[QUEST_TABS.length]} tabs: ${QUEST_TABS.map((t) => t[0].toUpperCase() + t.slice(1)).join(', ')}`, ok: () => QUEST_TABS.join() === 'active,offered,done' },
+      { say: `Once you have ${QUEST_SEARCH_MIN} quests`, ok: () => QUEST_SEARCH_MIN === 8 },
+      { say: QUEST_SORTS.map((x) => x.label).join(', '), ok: () => QUEST_SORTS.length === 4 },
+      { say: 'Pin to screen. You can pin two', ok: () => says('js/ui/quest-sheet.js', "label: pinned ? 'Unpin' : 'Pin to screen',") && says('js/features/quest-pins-feature.js', 'export const MAX_QUEST_PINS = 2;') },
+      { say: 'brings new quests one at a time', ok: () => says('js/quest-offers.js', 'The Magic Rock familiar delivers offers one at a time.') },
+      { say: '"New Quest Added!"', ok: () => says('js/features/quest-offers-feature.js', "notice.textContent = 'New Quest Added!';") },
+      { say: `every ${OFFER_INTERVAL_MS / 60000} minutes; an urgent one can skip the wait`, ok: () => OFFER_INTERVAL_MS === 5 * 60 * 1000 && says('js/quest-offers.js', 'is_emergency quests skip the wait.') },
+      { say: 'when you reach a level, learn a skill, finish another quest, earn an achievement', ok: () => LEVEL_OFFER_FRACTION > 0 && says('js/quest-offers.js', 'skill learning (skills_get_quest_map), XP thresholds,', 'quest completion code (chains), achievements, and named hooks.') },
+      { say: 'Some people offer their own quests when you talk to them', ok: () => says('js/quest-offers.js', 'NPC givers (setAvailableQuests)') },
+      { say: '"Not right now" waits in Offered, and is not offered again', ok: () => says('js/quest-offers.js', 'is accepted, which starts it, from the log. It is never auto-offered') },
+      { say: 'start it there with Try it', ok: () => says('js/features/quest-offers-feature.js', "go.textContent = failed ? 'Try again' : 'Try it';") },
+      { say: 'records nothing, so they ask again next time', ok: () => says('js/quest-offers.js', 'Declining an NPC offer records nothing: the NPC asks again next') },
+      { say: "It may need a skill, a level, another quest or an achievement first", ok: () => says('js/quest-offers.js', 'check `prerequisites` (has_skill,') },
+      { say: 'A quest whose street no open road reaches is held back', ok: () => says('js/quest-offers.js', 'a quest that needs a street no open road reaches yet') },
+      { say: '"Starting new quests is not allowed right now!"', ok: () => says('js/features/quest-offers-feature.js', "export const NO_STARTING_QUESTS_TIP = 'Starting new quests is not allowed right now!';") },
+      { say: `"${QUEST_MOVES_NOTE}"`, ok: () => QUEST_MOVES_NOTE === 'Accepting takes you somewhere new.' },
+      { say: 'Leaving the room early, running out of time or reloading inside fails the run', ok: () => says('js/features/quest-instances-feature.js', 'Leaving early, running out of time or reloading inside fails the run:') },
+      { say: 'There is no way to give up a quest', ok: () => !/abandon|give up/i.test(readFileSync(join(PUB, 'js/ui/quest-sheet.js'), 'utf8')) },
+      { say: 'offered again only if it can be repeated, and then by a person', ok: () => says('js/quest-offers.js', 'A done quest is offered again only when it is repeatable, and then only by an NPC.') },
+      { say: 'from the Play Cube an hour after', ok: () => says('js/quest-rooms/catalog.js', "hour_after:puzzle_level_color_blockage") },
+      { say: 'the only way back into the three memory quests', ok: () => says('js/spirit-reminisce.js', 'the only way back into the three') },
+      { say: "Glitch's quest log had neither", ok: () => says('js/ui/quest-sheet.js', "Glitch's quest log had neither") },
+    ],
+  },
+  /*
+   * 15. Selling, buying and trading (encyclopedia review 2026-12-10, gap 11). The remake: js/vendor.js (prices, what
+   * cannot be sold), js/auctions.js, js/trade.js, js/gifts.js, js/player-mail.js and js/mailbox.js (online), and
+   * js/home-storage.js and js/home-street-mp.js (selling from your house).
+   */
+  {
+    slug: 'sell-buy-trade',
+    question: 'How do I sell, buy and trade?',
+    short: 'Selling, buying and trading',
+    answer: `Press V by a vendor to buy or sell. Most vendors pay ${pct(usualPay)}% of what a thing is worth. Online you can also hold auctions, trade, give and mail things to other players.`,
+    icon: 'people:street_spirit',
+    words: 'sell buy trade vendor sell price buy price currants auction auctions trade player give gift mail parcel postage storage display box sell from house sale price haggler fast talker rare items',
+    queries: ['sell items', 'auction', 'trade with a player', 'mail an item'],
+    need: [
+      'A vendor or a [[people:street_spirit]] in reach, to buy and sell',
+      `Currants: at least ${AUCTION_RULES.listMin} to list an auction, ${PLAYER_MAIL_RULES.baseCost} or more to post a letter`,
+      'A [[item:bag_furniture_sdb]], to sell from your house',
+      'A [[item:bag_gift_box]], to wrap a gift (if you like)',
+    ],
+    parts: [
+      { h: 'Buying and selling at a vendor', steps: [
+        'Walk up to a vendor or a [[people:street_spirit]] and press V, or click it and choose buy/sell.',
+        `To buy, pick a thing and how many: up to ${VENDOR_MAX_BUY} at a time, as many as you can pay for and carry.`,
+        `To sell, pick a thing from your pack. Most vendors pay ${pct(usualPay)}% of its base price; the [[stores:tools]] pays ${pct(VENDOR_PROFILES.tools.buyMultiplier)}%. The [[stores:sno_cone]] and the [[stores:bags]] buy nothing.`,
+        'Tools sell one at a time, and a bag must be empty first. Some things no vendor takes: "You can\'t sell that kind of thing."',
+        `The [[imagination:vendors_higher_buy_price_1]] upgrades make vendors pay ${BUY_BONUS.join(', ').replace(/, (\d+)$/, ' or $1')}% more, and the [[imagination:vendors_lower_sell_price_1]] ones make them charge ${SELL_DISCOUNT.join(', ').replace(/, (\d+)$/, ' or $1')}% less.`,
+        `The [[people:npc_rare_item_vendor]] only sells, and only at night, on [[streets:haqiq-cedony]].`,
+        'Glitch had no key for vendors: the V key is Groddle\'s own.',
+      ] },
+      { h: 'Auctions (online)', steps: [
+        'Open the Menu and choose Auctions, or choose Sell at auction on a thing in your pack. Find auctions shows who else sells it.',
+        `Set a price. Listing costs ${AUCTION_RULES.listPercent}% of it, at least ${AUCTION_RULES.listMin} currants, and the fee is not refunded if you cancel.`,
+        `An auction runs ${AUCTION_RULES.hours} hours. When it sells, you get ${100 - AUCTION_RULES.commission}% of the price.`,
+        'Bought items come by AFLC Frog in about 10 minutes.',
+        `You can run up to ${AUCTION_RULES.maxActive} auctions at once. Some things cannot be auctioned, such as bags and anything that cannot be traded.`,
+      ] },
+      { h: 'Trading with a player (online)', steps: [
+        'Click a player on your street and choose Offer to Trade, or type /trade and their name.',
+        `Put in up to ${TRADE_SLOTS} stacks and some currants. They do the same.`,
+        'Click "Looks good. Make offer...", and when you both agree, "Confirm the trade".',
+        'To find someone, choose Make a trade offer: anyone on the street can answer with Start negotiation!',
+        'Bags with things in them, and things locked to you such as the [[item:play_cube]], cannot be traded.',
+      ] },
+      { h: 'Gifts and mail (online)', steps: [
+        'To give a thing, click a player on your street and choose Give, or drag the thing onto them. Quest items cannot be given.',
+        `A [[item:bag_gift_box]] holds ${BOX_SLOTS} things; the [[stores:toys]] sells it for ${GIFT_BOX_OFFER.cost} currants.`,
+        'To mail a thing, choose Open mailbox at a mailbox, write a letter and add one stack or some currants.',
+        `Postage is ${PLAYER_MAIL_RULES.baseCost} currants, plus a tenth of what the stack is worth and a tenth of the currants you send, up to ${PLAYER_MAIL_RULES.postageMax}. The currants you send are added on top.`,
+        'A parcel arrives in about 7 minutes. Open a mailbox to collect it: yours on your home street, or any mailbox on a street.',
+        `In solo you can write letters only to ${andWords([...MAIL_COMPANIONS])}.`,
+        'Glitch\'s AFLC Frog brought parcels to wherever you stood; in Groddle they wait at a mailbox.',
+      ] },
+      { h: 'Selling from your house', steps: [
+        'Put a [[item:bag_furniture_sdb]] in your house, fill it, and choose set selling price. Choose collect currants to take what it earned.',
+        'Visitors to your house can buy what you sell here when you play online. In solo nobody comes to buy.',
+        'Online you can also set a sale price on a piece of furniture. When a visitor buys it, a Pile of Currants waits where it stood.',
+        'See [[how:get-a-home]] for a house, and [[how:get-visitors]] for visitors.',
+      ] },
+    ],
+    covers: () => ['people:street_spirit', 'stores:tools', 'stores:sno_cone', 'stores:bags', 'stores:toys', 'item:bag_furniture_sdb', 'item:bag_gift_box'],
+    facts: [
+      { say: 'Press V by a vendor', ok: () => says('js/client-hotkeys.js', "['Vendor', [['V']], '(A vendor in reach)'],") },
+      { say: `Most vendors pay ${pct(usualPay)}%`, ok: () => VP.filter((v) => v.buyMultiplier === usualPay).length > VP.length / 2 },
+      { say: `Currants: at least ${AUCTION_RULES.listMin} to list an auction, ${PLAYER_MAIL_RULES.baseCost} or more to post a letter`, ok: () => listingFee(1) === AUCTION_RULES.listMin && playerMailCost({}) === PLAYER_MAIL_RULES.baseCost },
+      { say: 'click it and choose buy/sell', ok: () => says('js/features/vendor-npcs-feature.js', "label: 'buy/sell'") && says('game.js', "const VENDOR_KEY_VERBS = ['browse', 'buy_sell'];") },
+      { say: `up to ${VENDOR_MAX_BUY} at a time, as many as you can pay for and carry`, ok: () => says('js/vendor.js', 'return Math.max(1, Math.min(afford, fits, VENDOR_MAX_BUY));') },
+      { say: `pays ${pct(VENDOR_PROFILES.tools.buyMultiplier)}%`, ok: () => VENDOR_PROFILES.tools.buyMultiplier > usualPay },
+      { say: 'buy nothing', ok: () => payNothing().sort().join() === 'bags,sno_cone' },
+      { say: 'Tools sell one at a time, and a bag must be empty first', ok: () => says('js/vendor.js', "export const VENDOR_TOOL_ONE = 'Tools sell one at a time.';", 'export const VENDOR_BAG_HOLDS = "You can\'t sell a bag with stuff in it. Empty it first.";') },
+      { say: '"You can\'t sell that kind of thing."', ok: () => says('js/vendor.js', `msgs: ["You can't sell that kind of thing."]`) },
+      { say: `${BUY_BONUS.join(', ').replace(/, (\d+)$/, ' or $1')}% more`, ok: () => BUY_BONUS.join() === '2,5,7,10' },
+      { say: `${SELL_DISCOUNT.join(', ').replace(/, (\d+)$/, ' or $1')}% less`, ok: () => SELL_DISCOUNT.join() === '2,5,7,10' },
+      { say: 'only sells, and only at night, on [[streets:haqiq-cedony]]', ok: () => RARE_VENDOR_LABEL === 'Extremely Rare Items Vendor' && RARE_VENDOR_STREET === 'GDORIA62TLQ2HOH' && says('js/rare-vendor.js', "RARE_VENDOR_SUBTITLE = 'Only about at night'", '/** Haqiq Cedony (Folivoria), the street in the photo. */') },
+      { say: 'Glitch had no key for vendors', ok: () => says('game.js', 'the client had no store key') },
+      { say: 'choose Auctions, or choose Sell at auction', ok: () => says('js/auctions.js', "title: 'Auctions',", "sell: 'Sell at auction',", "find: 'Find auctions',") && says('js/features/auctions-feature.js', 'no auctions: in solo this feature answers nothing and draws nothing.') },
+      { say: `Listing costs ${AUCTION_RULES.listPercent}% of it, at least ${AUCTION_RULES.listMin} currants, and the fee is not refunded`, ok: () => listingFee(1000) === Math.trunc(1000 / 100 * AUCTION_RULES.listPercent) && says('js/auctions.js', "cancelSub: 'The listing fee is not refunded',") },
+      { say: `runs ${AUCTION_RULES.hours} hours. When it sells, you get ${100 - AUCTION_RULES.commission}%`, ok: () => proceeds(100) === 100 - AUCTION_RULES.commission },
+      { say: 'Bought items come by AFLC Frog in about 10 minutes.', ok: () => says('js/auctions.js', "hint: 'Bought items come by AFLC Frog in about 10 minutes.',") && AUCTION_RULES.delivery === 600 },
+      { say: `up to ${AUCTION_RULES.maxActive} auctions at once`, ok: () => AUCTION_RULES.maxActive > 0 },
+      { say: 'cannot be auctioned, such as bags and anything that cannot be traded', ok: () => says('js/auctions.js', "forbidden: 'This type of item can not be auctioned.',") },
+      { say: 'choose Offer to Trade, or type /trade and their name', ok: () => says('js/trade.js', "verb: 'Offer to Trade',", "usage: 'Type /trade and a name to trade with someone on this street.',") && says('js/features/trade-feature.js', 'this feature does nothing: no UI, no verbs, no save slice.') },
+      { say: `up to ${TRADE_SLOTS} stacks and some currants`, ok: () => TRADE_SLOTS === 6 && SLOT_MAX > 0 },
+      { say: '"Looks good. Make offer...", and when you both agree, "Confirm the trade"', ok: () => says('js/trade.js', "offer: 'Looks good. Make offer...',", "confirm: 'Confirm the trade',") },
+      { say: 'choose Make a trade offer: anyone on the street can answer with Start negotiation!', ok: () => says('js/features/trade-feature.js', "menu: 'Make a trade offer',", "accept: 'Start negotiation!',") },
+      { say: 'cannot be traded', ok: () => says('js/trade.js', "bagHolds: 'You may not trade non-empty bags.',", 'soulbound: "That item is locked to you, and can\'t be traded.",') },
+      { say: 'choose Give, or drag the thing onto them. Quest items cannot be given', ok: () => says('js/gifts.js', "verb: 'Give',", "verbTip: 'Or, drag item to player',", `quest: "This item is needed for a quest and can't be given to another player.",`) },
+      { say: `holds ${BOX_SLOTS} things; the [[stores:toys]] sells it for ${GIFT_BOX_OFFER.cost} currants`, ok: () => GIFT_BOX_OFFER.store === 'toys' && GIFT_BOX_OFFER.classTsid === 'bag_gift_box' },
+      { say: 'choose Open mailbox at a mailbox', ok: () => says('js/features/street-furniture-feature.js', "label: 'Open mailbox'") },
+      { say: `Postage is ${PLAYER_MAIL_RULES.baseCost} currants, plus a tenth of what the stack is worth and a tenth of the currants you send, up to ${PLAYER_MAIL_RULES.postageMax}. The currants you send are added on top.`, ok: () => playerMailCost({ c: 'x', n: 1 }, { x: 100 }) === PLAYER_MAIL_RULES.baseCost + 10 && playerMailCost({ currants: 100 }) === PLAYER_MAIL_RULES.baseCost + 10 + 100 && playerMailCost({ c: 'x', n: 999 }, { x: 1000 }) === PLAYER_MAIL_RULES.postageMax },
+      { say: 'A parcel arrives in about 7 minutes. Open a mailbox to collect it: yours on your home street, or any mailbox on a street.', ok: () => PLAYER_MAIL_RULES.delayAttached === 420 && says('js/player-mail.js', "atMailbox: 'Open a mailbox to collect it: yours on your home street, or any mailbox on a street.',") },
+      { say: `only to ${andWords([...MAIL_COMPANIONS])}`, ok: () => MAIL_COMPANIONS.length > 0 },
+      { say: 'brought parcels to wherever you stood', ok: () => says('js/player-mail.js', 'with a stack came by the AFLC Frog to wherever you stood') },
+      { say: 'choose set selling price. Choose collect currants', ok: () => says('js/home-storage.js', "setSelling: 'set selling price',", "collect: 'collect currants',") },
+      { say: 'Visitors to your house can buy what you sell here when you play online.', ok: () => says('js/home-storage.js', "soloNobody: 'Visitors to your house can buy what you sell here when you play online.',") },
+      { say: 'set a sale price on a piece of furniture. When a visitor buys it, a Pile of Currants waits', ok: () => says('js/home-street-mp.js', "setPriceVerb: 'set sale price',") && says('js/features/home-street-mp-feature.js', 'a Pile of Currants waits') },
+    ],
+  },
+  /*
+   * 16. Furnishing and decorating (encyclopedia review 2026-12-10, gap 13). The remake: features/homes-feature.js
+   * (Decorate's tabs, its piece buttons, the Furniture Store button), js/home-decor.js (swatches), js/furniture-upgrades.js
+   * (styles), js/home-lights.js (the light switches, ours), js/home-storage.js (cabinets), js/home-cultivation.js.
+   */
+  {
+    slug: 'furnish-and-decorate',
+    question: 'How do I furnish and decorate my home?',
+    short: 'Furnishing and decorating',
+    answer: 'Inside your house, press Shift+D for Decorate mode: place, move, flip and put away furniture, and paper the walls, floors and ceilings for free. Outside, Shift+C opens Cultivate mode.',
+    icon: 'item:furniture_chair',
+    words: 'decorate decorating furniture furnish place furniture move furniture flip wallpaper floor ceiling swatch style upgrade change style light lamp dimmer under-shelf light cabinet storage display box trophy case cultivate cultivation patch rock furniture store',
+    queries: ['decorate', 'move furniture', 'wallpaper', 'dim the lights'],
+    need: [
+      'A home of your own: see [[how:get-a-home]]',
+      'Furniture: the starter set, the [[stores:furniture]], or a [[item:construction_tool]] and [[skills:furnituremaking_1]]',
+      'Currants, for styles that are not free',
+      `iMG, for Cultivate mode: from ${n0(CULTIVATION_CLASSES.proto_patch.baseCost)} for a Patch`,
+    ],
+    parts: [
+      { h: 'Decorate mode', steps: [
+        'Go into your house, Tower, apartment or treehouse and press Shift+D, or click Decorate.',
+        'It has five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture, with your furniture storage first and then any furniture in your pack.',
+        'Pick a piece, then click in the room to place it. Esc cancels.',
+        'Click a placed piece for Move, Flip, Forward (bring it in front) and Pick up. Pick up puts it back in storage, style and all.',
+        'On Walls, Floors and Ceilings, click a swatch. Wallpaper goes on the whole room, or on one wall segment if you drop it there. Swatches are free to apply.',
+        'Press Esc or Leave Decoration Mode when you are done.',
+        'Glitch sold many swatches for credits, its real-money coin; in Groddle every swatch is free.',
+      ] },
+      { h: 'Styles', steps: [
+        'Click a placed piece and choose Upgrade, or Change style once it has one.',
+        `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`,
+        'A piece that is for sale cannot be restyled.',
+      ] },
+      { h: 'Lights', steps: [
+        `Click a lamp and choose Light, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}.`,
+        'Turn all lights in this room on (or off) does the whole room at once.',
+        'A [[item:furniture_shelf]] or a [[item:bag_furniture_sdb]] can have a light under it: choose Add an under-shelf light. It is free.',
+        'Only the owner can change the lights.',
+        'Glitch\'s lamps were always on: the switches are Groddle\'s own.',
+      ] },
+      { h: 'Storage furniture', list: [
+        `A [[item:bag_furniture_cabinet]] holds ${slotsOf('bag_furniture_cabinet')} stacks, a [[item:bag_furniture_smallcabinet]] ${slotsOf('bag_furniture_smallcabinet')}, a [[item:bag_furniture_wallcabinet]] ${slotsOf('bag_furniture_wallcabinet')} and a [[item:bag_furniture_largecabinet]] ${slotsOf('bag_furniture_largecabinet')}.`,
+        'A [[item:bag_furniture_sdb]] shows off one kind of thing, and can sell it: see [[how:sell-buy-trade]].',
+        `Trophy cases, such as the [[item:bag_trophycase_made]], hold your trophies. A home can have ${words[MAX_CASES_PER_HOME]}.`,
+        'Empty a cabinet before you pick it up: "You must empty the cabinet first."',
+      ] },
+      { h: 'Where furniture comes from', list: [
+        'A new house comes with a starter set: a chair, a table, two shelves, lamps, a small cabinet, decorations and two Storage Display Boxes.',
+        'The [[stores:furniture]] sells a Door, a Bed, a Chair, a Sofa and the [[item:furniture_snap_frame]]. Open it from the bottom of Decorate.',
+        'With [[skills:furnituremaking_1]] you can make furniture with a [[item:construction_tool]].',
+        'A Door adds a floor: see [[how:house-floors]].',
+      ] },
+      { h: 'Cultivate mode (outside)', steps: [
+        'On your home street or in your back yard, press Shift+C or click Cultivate.',
+        `Choose what to grow: a Patch at any level, then rocks, gardens, a Dirt Pile, a Peat Bog and more as you level up, the last at level ${cultTop}.`,
+        'Each costs more iMG the more you have cultivated there already, and more again for the same kind.',
+        'Trees cannot be cultivated. To restore what you cultivated, see [[how:street-projects]].',
+      ] },
+    ],
+    covers: () => ['stores:furniture', 'item:bag_furniture_cabinet', 'item:bag_furniture_smallcabinet', 'item:bag_furniture_wallcabinet', 'item:bag_furniture_largecabinet', 'item:furniture_snap_frame', 'item:furniture_shelf'],
+    facts: [
+      { say: 'press Shift+D for Decorate mode', ok: () => says('js/client-hotkeys.js', "['Decorate Mode', [['Shift', 'D']], '(Only inside your house or tower)'],", "{ key: 'Shift+D', handler: 'shiftDKeyHandler', action: 'decorate' },") },
+      { say: 'Shift+C opens Cultivate mode', ok: () => says('js/client-hotkeys.js', "['Cultivation Mode', [['Shift', 'C']], '(Only on home streets and yards)'],") && says('game.js', "if (e.shiftKey && (e.key === 'c' || e.key === 'C') && features.query('cultivateKey', engine)) return;") },
+      { say: `from ${n0(CULTIVATION_CLASSES.proto_patch.baseCost)} for a Patch`, ok: () => CULT.every((c) => c.baseCost >= CULTIVATION_CLASSES.proto_patch.baseCost || c.minLevel > 0) && CULTIVATION_CLASSES.proto_patch.minLevel === 0 },
+      { say: 'five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture', ok: () => says('js/features/homes-feature.js', "const DECOR_TABS = Object.freeze([['pack', 'Pack'], ['furniture', 'Furniture'], ['wall', 'Walls'], ['floor', 'Floors'], ['ceiling', 'Ceilings']]);", "if (next === 'decorate' && (!tab || tab === 'house' || tab === 'pack')) tab = 'furniture';") },
+      { say: 'click in the room to place it. Esc cancels.', ok: () => says('js/features/homes-feature.js', "'Click in the room to place it. Esc cancels.'") },
+      { say: 'Move, Flip, Forward (bring it in front) and Pick up', ok: () => says('js/features/homes-feature.js', "{ label: 'Move', attrs: { 'data-home-action': 'move' },", "{ label: 'Flip', disabled: !def.canFlip,", "{ label: 'Forward', title: 'Bring it in front',", "{ label: 'Pick up', attrs: { 'data-home-action': 'pickup' },") },
+      { say: 'Wallpaper goes on the whole room, or on one wall segment', ok: () => says('js/home-decor.js', 'homes_set_ceiling). Wallpaper goes on the whole room, or with `segment` on one') },
+      { say: 'Swatches are free to apply.', ok: () => says('js/features/homes-feature.js', 'Swatches are free to apply.') },
+      { say: 'Leave Decoration Mode', ok: () => says('js/features/homes-feature.js', "closeLabel: 'Leave Decoration Mode',") },
+      { say: 'Glitch sold many swatches for credits', ok: () => says('js/homes-catalog.js', 'costCredits') },
+      { say: 'choose Upgrade, or Change style once it has one', ok: () => UPGRADE_TEXT.verbUpgrade === 'Upgrade' && UPGRADE_TEXT.verbChange === 'Change style' },
+      { say: `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`, ok: () => UPGRADE_TEXT.freeForEveryone === 'Free for everyone' && UPGRADE_TEXT.owned === 'You own this' && says('js/furniture-upgrades.js', 'export function styleCurrants(credits) {') },
+      { say: 'A piece that is for sale cannot be restyled.', ok: () => UPGRADE_TEXT.forSale === "Cannot be upgraded while it's for sale" },
+      { say: `choose Light, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}`, ok: () => LIGHT_TEXT.verb === 'Light' && LIGHT_STEPS.at(-1).level === 0 },
+      { say: 'Turn all lights in this room on (or off)', ok: () => LIGHT_TEXT.roomOn === 'Turn all lights in this room on' && LIGHT_TEXT.roomOff === 'Turn all lights in this room off' },
+      { say: 'choose Add an under-shelf light. It is free.', ok: () => LIGHT_TEXT.addUnder === 'Add an under-shelf light' && LIGHT_TEXT.addUnderTip.endsWith(', free') && UNDER_LIGHT_CLASSES.join() === 'furniture_shelf,bag_furniture_sdb' },
+      { say: 'Only the owner can change the lights.', ok: () => LIGHT_TEXT.ownerOnly === 'Only the owner can change the lights.' },
+      { say: "Glitch's lamps were always on", ok: () => says('js/home-lights.js', "Glitch's placed lamps", 'were always lit') },
+      { say: `holds ${slotsOf('bag_furniture_cabinet')} stacks, a [[item:bag_furniture_smallcabinet]] ${slotsOf('bag_furniture_smallcabinet')}, a [[item:bag_furniture_wallcabinet]] ${slotsOf('bag_furniture_wallcabinet')} and a [[item:bag_furniture_largecabinet]] ${slotsOf('bag_furniture_largecabinet')}`, ok: () => slotsOf('bag_furniture_cabinet') > 0 },
+      { say: `A home can have ${words[MAX_CASES_PER_HOME]}`, ok: () => says('js/trophy-case-styles.js', "CASE_CAP_TEXT = 'Your home already has four trophy cases.'") && MAX_CASES_PER_HOME === 4 },
+      { say: '"You must empty the cabinet first."', ok: () => says('js/home-storage.js', "emptyCabinet: 'You must empty the cabinet first.',") },
+      { say: 'a chair, a table, two shelves, lamps, a small cabinet, decorations and two Storage Display Boxes', ok: () => FURNITURE_STARTER_KIT.furniture_shelf === 2 && FURNITURE_STARTER_KIT.bag_furniture_sdb === 2 && FURNITURE_STARTER_KIT.bag_furniture_smallcabinet === 1 && FURNITURE_STARTER_KIT.furniture_chair === 1 && FURNITURE_STARTER_KIT.furniture_table === 1 },
+      { say: 'sells a Door, a Bed, a Chair, a Sofa and the [[item:furniture_snap_frame]]. Open it from the bottom of Decorate.', ok: () => FURNITURE_STORE.offers.map((o) => o.classTsid).join() === 'furniture_door,furniture_bed,furniture_chair,furniture_sofa' && says('js/features/homes-feature.js', 'offers: [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]', "footActions: [{ label: 'Furniture Store'") },
+      { say: 'make furniture with a [[item:construction_tool]]', ok: () => says('js/making.js', "construction_tool: Object.freeze({ requiredSkill: 'furnituremaking_1', makingType: '' }),") },
+      { say: 'press Shift+C or click Cultivate', ok: () => says('js/features/homes-feature.js', "text: 'Cultivate', onclick: () => setMode(engine, 'cultivate') }),") },
+      { say: `the last at level ${cultTop}`, ok: () => cultTop === 10 },
+      { say: 'more iMG the more you have cultivated there already, and more again for the same kind', ok: () => says('js/home-cultivation.js', 'cultivation_get_img_cost: cost = (1.15 ^ every cultivated item here', '+ 0.5 × same-class items) × the proto') },
+      { say: 'Trees cannot be cultivated.', ok: () => !CULT.some((c) => /tree/i.test(c.label)) },
     ],
   },
   /*
@@ -596,8 +1315,8 @@ function readImaginationCard() {
 /** Every [[key]] / [[key|words]] in a text: [{ key, words }]. */
 export const linksIn = (text) => [...String(text).matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)].map(([, key, words]) => ({ key, words: words || '' }));
 
-/** All of a guide's text: answer, then every part, in page order. */
-export const guideTexts = (g) => [g.answer, ...g.parts.flatMap((part) => [...(part.p || []), ...(part.steps || []), ...(part.list || [])])];
+/** All of a guide's text: answer, its "You'll need" lines, then every part, in page order. */
+export const guideTexts = (g) => [g.answer, ...(g.need || []), ...g.parts.flatMap((part) => [...(part.p || []), ...(part.steps || []), ...(part.list || [])])];
 
 /** Where a link key points, from the site root ('' when it names nothing the encyclopedia builds). */
 export function hrefOf(key, info) {

@@ -12,7 +12,7 @@ import { towerFloorFor } from './tower-floors.js?v=df91afd0';
 import { quarterOfStreet } from './quarter.js?v=3f25d223';
 import { treehouseQuarterOf } from './treehouse.js?v=053d0ea1';
 import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=77831ddc';
-import { hallUnlisted } from './group-hall-lot.js?v=f40bc957';
+import { hallUnlisted } from './group-hall-lot.js?v=bf0ae0dc';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';

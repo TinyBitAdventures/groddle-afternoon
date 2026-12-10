@@ -36,7 +36,7 @@ import { addStores, storesSection } from './stores.mjs';
 import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
-import { pageArt } from '../page-art/index.mjs';
+import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
 import { counterNamesThing } from './quest-counters.mjs';
 
@@ -59,7 +59,7 @@ const ALL_SECTIONS = [
   streetsSection,
   storesSection,
   // Imagination upgrades, recipes, buffs, feats and street projects, Giants (tools/encyclopedia/sections.mjs).
-  ...MORE_SECTIONS.map(({ key, label, one, noun, blurb, groupWord, sample, css, cardCount, scoreMore, tilePic }) => ({ key, label, one, noun, blurb, groupWord, sample, css, cardCount, scoreMore, tilePic })),
+  ...MORE_SECTIONS.map(({ key, label, one, noun, blurb, groupWord, statusFilter, sample, css, cardCount, scoreMore, tilePic }) => ({ key, label, one, noun, blurb, groupWord, statusFilter, sample, css, cardCount, scoreMore, tilePic })),
 ];
 export const SECTIONS = ALL_SECTIONS.filter((s) => BUILT_SECTIONS.includes(s.key));
 
@@ -104,7 +104,9 @@ export function picture(src, caption = '') {
   if (hi && !sizeCache.has(hiSrc)) sizeCache.set(hiSrc, imageSize(join(PUB, hiSrc)));
   // Its page art (tools/page-art): a render at k times the 1x for the pages only.
   const page = pageArt(PUB).get(src) || null;
-  return { src, w: size.w, h: size.h, hi, ...(hi ? { hiW: sizeCache.get(hiSrc)?.w } : {}), ...(page ? { page } : {}), caption };
+  // Its page thumbnails (tools/page-art/thumbs.py): smaller files for small tiles (the badges).
+  const thumbs = pageThumbs(PUB).get(src) || null;
+  return { src, w: size.w, h: size.h, hi, ...(hi ? { hiW: sizeCache.get(hiSrc)?.w } : {}), ...(page ? { page } : {}), ...(thumbs ? { thumbs } : {}), caption };
 }
 export const itemIcon = (id) => picture(`assets/sprites/icons/${id}.webp`);
 

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
-import { learnButtonText, studyBarKind } from '../public/js/skills-panel.js?v=90bd9078';
+import { learnButtonText, studyBarKind } from '../public/js/skills-panel.js?v=c4c7af8b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

@@ -97,7 +97,7 @@ describe('A house and an apartment in Our additions (made.json ours)', () => {
     };
     assert.throws(odd({ inGlitch: undefined }), /a feature needs its image and inGlitch/);
     assert.throws(odd({ inGlitch: { label: 'In Glitch', text: '' } }), /a feature needs its image and inGlitch/);
-    assert.throws(odd({ original: compare.entries[0].original }), /neither a Tiny Speck picture nor parts/);
+    assert.throws(odd({ original: compare.entries.find((e) => e.original).original }), /neither a Tiny Speck picture nor parts/);
     assert.throws(odd({ kind: 'idea' }), /unknown kind idea/);
     for (const id of ['stat-icons', 'wardrobe-reimagined']) {
       const p = made.ours.find((x) => x.id === id);
@@ -128,7 +128,7 @@ describe('On the site and the pages', () => {
     assert.match(one, /<figcaption>In Glitch<\/figcaption>/);
     assert.match(one, /<img src="\/assets\/made-art\/compare\/places-picker-ours\.webp" alt="The Home window titled Your places\./);
     assert.match(one, /width="1040" height="700"/);
-    assert.match(one, /style="--pair:(\d+)"/);
+    assert.match(one, /style="--pair:(\d+);--pairmax:\d+"/);
     assert.equal(Number(/--pair:(\d+)/.exec(one)[1]), 200 + piece.display.w, 'words box plus the picture');
     assert.doesNotMatch(one, /made-fig-original|—/);
     // The other additions are drawn as before.

@@ -19,12 +19,12 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
-import { FEATURES } from '../public/js/features/index.js?v=0278110c';
+import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
+import { FEATURES } from '../public/js/features/index.js?v=48f58923';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c14d90e4';
-import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=e0d12407';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=c9d49285';
+import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=06abc272';
+import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=83eb5946';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=42e7997e';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';
@@ -143,8 +143,11 @@ describe('with the hall work off, the halls are as live v0.90.0 had them', () =>
     const books = FEATURES.find((f) => f.id === 'hall-books');
     assert.ok(social && books, 'both are registered');
     for (const f of [social, books]) {
-      for (const hook of ['verbsFor', 'packVerbs', 'onStreetEnter', 'prepareStreet', 'placementGroups', 'onTick', 'save', 'restore']) assert.equal(typeof f[hook], 'undefined', `${f.id} ${hook}`);
+      for (const hook of ['verbsFor', 'packVerbs', 'onStreetEnter', 'prepareStreet', 'placementGroups', 'onTick']) assert.equal(typeof f[hook], 'undefined', `${f.id} ${hook}`);
+      // R83 (#1168): the gate hides verbs and UI, never boot rules and saved state (an online boot's
+      // gate opens only with the server's hello): save and restore stay, so nothing saved is dropped.
     }
+    assert.deepEqual([typeof social.save, typeof social.restore, typeof social.reloadLocation, typeof books.restore], ['function', 'function', 'function', 'function'], 'boot rules and saved state kept');
     const host = createFeatureHost(FEATURES);
     const engine = member(HALL_692);
     assert.equal(host.query('hallPlaces', engine) ?? null, null, 'no Home window entry');

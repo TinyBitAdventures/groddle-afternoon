@@ -2818,131 +2818,131 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6196,
+  "commits": 6262,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Recipes you haven't learned fold away under the Make list (#1156)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The Make window lists every recipe by default, the ones you can make first (#1156)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Things stay on every cabinet's top (#1161)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The treehouse deck holds from below (#1163)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Seed to Scythe counts treehouse yard and balcony trees (#1138)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "No more falling under the treehouse from its yard (#1163, #1162)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Night labels no longer float in the next place (#1157)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Leaving a Ticket to Paradise course or another one-off trip returns you where you were (#1160)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Rooms full of lamps stay evening at night"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The back yard keeps its camera on an upright phone after the home jump camera"
+    "kind": "new",
+    "text": "The Imagination list in the Encyclopedia filters by In Groddle or Not in Groddle (#1172)"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "A release marked as changing data saves and reloads older pages at their next street change"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "The Encyclopedia search finds each lost street by name"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Unreachable streets leave every list and the Map search, with one Lost streets page"
+    "text": "Your upgrades can be sorted A to Z (#1172)"
    },
    {
     "date": "2026-12-10",
     "kind": "new",
-    "text": "A home sold and bought back within a game day comes back as it was"
+    "text": "A guide to furnishing and decorating your home"
    },
    {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "kind": "new",
-    "text": "Phone Hi and emote fan-out button"
+    "text": "Store pages for the Furniture Store, Fox Ranger, Race Ticket Dispenser, Bureaucratic Hall and Extremely Rare Items Vendor"
    },
    {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "Brighter indoor night lighting, zero wall seams, no avatar halo, and all room lights on phones"
-   },
-   {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "kind": "fix",
-    "text": "Open house doorways and treehouse windows show plain outdoor night"
+    "text": "The Tower guide says what level a player meets, and a stale Moving Box note"
    },
    {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Crafty Bot machine steps finish and fuel is charged only for real crafts"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Sitting on stools, benches, sofas and loveseats keeps your facing (#1147)"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Flipped sofas and loveseats follow the flip when lying down (#1145)"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Drops land at your feet onto furniture under you, and bags drag onto furniture (#1140)"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Add right-end exit signposts across Doon Way Treehouses"
-   },
-   {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "kind": "new",
-    "text": "Safe graphics mode after unrecovered graphics loss"
+    "text": "A guide to selling, buying and trading"
    },
    {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "kind": "improve",
-    "text": "Bug reports record browser GPU context-loss and WebGL error diagnostics"
+    "text": "Recipe rewards and Imagination upgrades are links now"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "The 23 creatures and people that said \"out in the world\" now say where"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A quest log guide, and walkthroughs for the puzzle and room quests"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A guide to Rook attacks"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A guide to getting around: GPS, the subway, teleporting and closed roads"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A guide to street projects, and pages for the Restore and Tower projects"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "The Encyclopedia has a guide to getting a home"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "On a phone, an encyclopedia search shows its results on the first screen"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Status pills are readable in both themes"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Encyclopedia titles and tile names no longer break in the middle of a word"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "On a phone, the picture at the top of an encyclopedia page stays inside its frame"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "The achievements list loads small badge files instead of the 180 px ones"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The sounds list shows each sound once, and its count is what it shows"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Encyclopedia pages show the original's bold and italic, and drop empty \"What it is for\" headings"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Verb tooltips no longer print \"Costs … energy\" or show empty lines"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The skills and achievements filters say \"All categories\""
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "Item pages say where things come from instead of \"Found out in the world.\""
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The house floors guide says the Furniture Store sells a Door"
    }
   ]
  },
- "tests": 2215,
+ "tests": 2239,
  "generatedAt": "2026-12-10"
 }

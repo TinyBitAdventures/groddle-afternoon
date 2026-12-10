@@ -40,18 +40,18 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=58e390b3';
-import { textureFromUrl } from '../textures.js?v=a795644d';
-import { anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
-import { pickFront } from '../pick.js?v=3631b14c';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=ced1c477';
+import { textureFromUrl } from '../textures.js?v=0b52501e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
+import { pickFront } from '../pick.js?v=634401b1';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=751d93f1';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=43982b39';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=f40bc957';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=bf0ae0dc';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=3bc9dc11';
+import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=1be08da7';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -84,12 +84,12 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=726a73c9';
+} from '../group-hall-social.js?v=f9b0de1e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25a0adfc';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c6ef1e7f';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=e069ffa4';
-import { enterHall } from './group-hall-street-feature.js?v=c14d90e4';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=8bdc82ff';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=566d5426';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=503d9a2a';
+import { enterHall } from './group-hall-street-feature.js?v=06abc272';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -241,10 +241,12 @@ const myGroups = (engine) => (demoPage(engine) ? hallDemoGroups() : engine?.quer
 
 /** The group that owns hall `job`: yours from the site's list, the server's hall row, or the open house's. */
 function ownerOf(engine, job) {
-  const mine = myGroups(engine).find((g) => String(g?.hall?.job || '') === String(job));
-  if (mine) return { id: Number(mine.id), name: String(mine.name || ''), mine };
-  const row = engine?.query?.('groupHallOwner', job);
-  if (row?.group?.id) return { id: Number(row.group.id), name: String(row.group.name || ''), mine: null };
+  const groups = myGroups(engine);
+  const row = hallOwnerOf(engine, job, groups);
+  if (row?.group?.id) {
+    const mine = groupOwningHall(groups, job);
+    return { id: Number(row.group.id), name: String(row.group.name || ''), mine: mine && Number(mine.id) === Number(row.group.id) ? mine : null };
+  }
   const o = openHalls.get(String(job));
   return o ? { id: o.group, name: o.name, mine: null } : null;
 }

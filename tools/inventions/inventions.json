@@ -276,6 +276,33 @@
    "rows": []
   },
   {
+   "id": "note-copy",
+   "title": "Copy on a note: one Paper and one Quill use make a copy in the pack, the note stays where it was",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-furniture.js",
+     "symbol": "noteCopyVerb"
+    },
+    {
+     "file": "public/js/street-furniture.js",
+     "symbol": "copyNote"
+    },
+    {
+     "file": "public/js/street-furniture.js",
+     "symbol": "NOTE_COPY_REFUSED"
+    },
+    {
+     "file": "public/js/features/street-furniture-feature.js",
+     "symbol": "copyToPack"
+    }
+   ],
+   "why": "Glitch could not copy a note (items/note.js verbs: pickup, give, drop, write_on, read). A player asked to keep a lovely note found somewhere while leaving it for others (board Ideas thread 14, I202). Copy is offered on any readable note (a street, the ground or a home, a Notice Board, the pack) and asks what writing asks: Penpersonship, a working Quill (paper.js / note.js words), and a sheet of Paper (our line). The copy keeps the title, the words and the first writer, so Write on refuses it, and shows who copied it. Teleportation Scripts, hints and the puzzle and seasonal notes offer no Copy.",
+   "ruling": "Austin 2026-12-10 (I202): \"Yes, let's add this and tie it to Penpersonship.\"",
+   "rows": []
+  },
+  {
    "id": "auction-note-report",
    "title": "Read note and Report note on a written note listed at the Auction House, and its takedown from the console",
    "kind": "UI",
@@ -13261,7 +13288,7 @@
     }
    ],
    "why": "Glitch lit every room the same at every hour: no world tint, no night indoors, and a placed lamp's lit frame (#1060) was only a picture. Ours: in the house's rooms, Tower floors, the apartment, treehouse rooms, group hall rooms and party spaces (never a street, a home street or a place with its own light), a light map (the ambient by the hour plus each light source's pool, its colour and centre read from the CC0 art by tools/home-night) multiplies the room under the speech bubbles; additive halos, flicker on fires and a turning Disco Ball (still under reduced motion); a faint lift keeps avatars readable and name plates draw over the dark; the two windows' glass gets a painted night sky (our picture, from the window art's own glass). Phones and lite graphics get the cheap version (an eighth-size map, four lights, no halos).",
-   "noCompare": "Glitch had no night indoors, so there is no original to show beside it; the night glass is the window's own art with its glass filled.",
+   "compare": "house-lights-at-night",
    "ruling": "Austin 2026-12-08: \"I don't think Glitch had night however I think this makes a lot of sense to build. Let's build it under a feature flag to activate in a future release.\" Built behind the homenight flag (localStorage groddle.homeNight, solo ?homenight=1), off for players until a release turns it on.",
    "rows": []
   },
@@ -13736,6 +13763,26 @@
    "noCompare": "Glitch had no under-shelf light; the strip and its fixture are drawn shapes, not a picture with an original.",
    "rows": [
     "I413"
+   ]
+  },
+  {
+   "id": "ours-upgrades-sort",
+   "title": "Your upgrades: a Sort list beside the search and kind (Newest first, the list's own order, or A to Z), kept while the window is open",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/imagination.js",
+     "symbol": "OWNED_SORTS filterOwnedUpgrades"
+    },
+    {
+     "file": "public/js/features/imagination-feature.js",
+     "symbol": "renderOwned ownedSort"
+    }
+   ],
+   "why": "Report #1172 (idea I425) asked for an easy way to compare the upgrades a player owns with the Encyclopedia's list. Glitch's Your upgrades had no sort (newest first only). Ours: a Sort list in the search and kind bar (report 135); A to Z orders by name, the search and kind still apply, and it goes back to Newest first when the window closes.",
+   "rows": [
+    "I425"
    ]
   }
  ]

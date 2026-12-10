@@ -16,6 +16,7 @@ import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { SOLO_FEATS } from '../public/js/solo-feats.js?v=60dae717';
 import { mpGoals } from '../public/js/feats-mp.js?v=1c69f49e';
 import { soloNeed } from '../public/js/street-jobs.js?v=364401c6';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=2a0a39bc';
 import { denied, pageText } from './player-copy-dev-refs.js';
 import { servedByMinn } from './minn-served.js';
 
@@ -28,6 +29,9 @@ const jobs = JSON.parse(readFileSync(join(pub, 'assets/content/street-jobs.json'
 const used = new Set(Object.values(jobs.jobs).flatMap((j) => j.phases.map((p) => p.classTsid)));
 const playable = Object.entries(jobs.classes).filter(([id, c]) => !c.excluded && used.has(id)).map(([id]) => id);
 const halls = Object.keys(jobs.halls.classes).filter((id) => !playable.includes(id));
+// Encyclopedia review (2026-12-10): the home projects, a Restore project per thing you cultivate and the Tower's own.
+const restores = Object.values(jobs.restorations).map((r) => r.phases[0].classTsid);
+const towerJobs = Object.keys(TOWER_JOBS);
 const pill = (html) => /<span class="pill st-([a-z_]+)">/.exec(html)?.[1];
 
 /** Every link of a page that points into the build, resolved to a file and an anchor. */
@@ -40,12 +44,30 @@ function links(id) {
 }
 
 describe('encyclopedia: Feats and street projects', { skip }, () => {
-  it('has a page for every production Feat, playable project phase and group hall phase, and no other', () => {
+  it('has a page for every production Feat, playable project phase, group hall phase and home project, and no other', () => {
     const have = readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name).sort();
-    const want = [...SOLO_FEATS.map((f) => f.id), ...playable, ...halls].sort();
+    const want = [...SOLO_FEATS.map((f) => f.id), ...playable, ...halls, ...restores, ...towerJobs].sort();
     assert.deepEqual(have, want);
     assert.equal(SOLO_FEATS.length, 15);
     assert.ok(playable.length > 80, `${playable.length} project phases`);
+  });
+
+  it('gives each home project the original amounts, and the items it asks for link back to it', () => {
+    assert.equal(restores.length, 16);
+    assert.deepEqual(towerJobs, ['job_cult_tower', ...[3, 4, 5, 6, 7, 8, 9].map((n) => `job_tower_floor_${n}`)]);
+    const patch = read('job_cult_patch_2');
+    assert.match(patch, /<h1>Restore a Patch<\/h1>/);
+    assert.match(patch, /Restore project · your yard/);
+    for (const r of jobs.classes.job_cult_patch_2.requirements.filter((x) => x.type === 'item')) assert.ok(patch.includes(`: ${r.num.toLocaleString('en-US')}</p>`), `patch asks ${r.num} ${r.classId}`);
+    const floor = read('job_tower_floor_5');
+    assert.match(floor, /<h1>Your Tower: floor 5<\/h1>/);
+    assert.ok(floor.includes('Once your Tower has 4 floors'));
+    for (const r of TOWER_JOBS.job_tower_floor_5.requirements.filter((x) => x.type === 'item')) assert.ok(floor.includes(`: ${r.num.toLocaleString('en-US')}</p>`), `floor 5 asks ${r.num} ${r.classId}`);
+    // The item pages that said "Restore projects … ask for it too" with no link now list them.
+    const board = readFileSync(join(pub, 'encyclopedia/items/board/index.html'), 'utf8');
+    assert.ok(board.includes('<h3>Home projects</h3>') && /href="[^"]*feats\/job_cult_[a-z_]+_\d\/"/.test(board));
+    const girder = readFileSync(join(pub, 'encyclopedia/items/girder/index.html'), 'utf8');
+    assert.ok(girder.includes('feats/job_cult_tower/') && girder.includes('feats/job_tower_floor_3/'));
   });
 
   it('marks each Feat solo, online only or not in the remake, and gives the goals of both', () => {

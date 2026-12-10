@@ -44,7 +44,7 @@
  * played. &crabautoplay=...,radioquest answers the offer with Deal!
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=a765eb41';
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=4f108ab2';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
@@ -54,7 +54,7 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { cleanQuestMarkup } from '../quests.js?v=f79d8d61';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=3b9f9d39';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=5e60f050';
+import { followPath } from '../street-creatures.js?v=5e8e55bf';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import {
@@ -89,8 +89,8 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=c455b355';
-import { standOnFeet } from '../sprite-feet.js?v=019f4276';
-import { placeCardBySpeaker } from '../speaker-card.js?v=1a7abb4a';
+import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
+import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=96a6f84a';
 import { measureLocationViewport } from '../familiar.js?v=5ef4240b';
 
 const ART = 'assets/sprites/crabs/';
@@ -316,6 +316,8 @@ const CSS = `
 #crab-talk { position: absolute; left: var(--ct-x, 0); top: var(--ct-y, 0); z-index: calc(var(--z-overlay) + 1); width: min(${CRAB_BUBBLE_W}px, calc(100% - 16px)); box-sizing: border-box; background: var(--surface-card); color: var(--c-sand-33); border: 2px solid var(--c-orange-81); border-radius: var(--radius-2xl); box-shadow: 0 6px 22px color-mix(in srgb, var(--c-brown-27) 25%, transparent); font: inherit; font-size: var(--fs-sm); }
 #crab-talk[hidden] { display: none; }
 #crab-talk[data-place="off"] { visibility: hidden; }
+/* #1165: the notices step under the bubble while it lies over them (its tune list over the crab on a phone): their text never runs across its rows. */
+#game-root:has(> #crab-talk:not([hidden]):not([data-place="off"])) > .notify-notices[data-under-speech] { z-index: var(--z-speech-under); }
 /* #1041 review: a menu or the chooser of several things is the player's own act; the bubble steps aside while one is open and comes back when it closes. */
 #game-root:has(:is(#enter-chooser, #verb-menu):not([hidden])) #crab-talk { visibility: hidden; }
 /* The pointer at the crab (ChatBubble talk_bubble_point): under the bubble above it, over it below, at the side beside it. */
@@ -324,6 +326,8 @@ const CSS = `
 #crab-talk[data-place="below"]::after { left: calc(var(--ct-tail, 50%) - 8px); top: -9px; transform: rotate(225deg); }
 #crab-talk[data-place="right"]::after { top: calc(var(--ct-tail, 50%) - 8px); left: -9px; transform: rotate(135deg); }
 #crab-talk[data-place="left"]::after { top: calc(var(--ct-tail, 50%) - 8px); right: -9px; transform: rotate(-45deg); }
+/* #1165: over the crab where no side has room (it may cover the crab): no pointer. */
+#crab-talk[data-place="over"]::after { display: none; }
 #crab-talk .ct-head { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-6) 0; font-weight: 700; color: var(--text-danger); }
 #crab-talk .ct-text { margin: var(--sp-2) var(--sp-6) var(--sp-4); line-height: var(--lh-normal); }
 #crab-talk .ct-choices { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: flex-end; padding: 0 var(--sp-6) var(--sp-5); max-height: 40vh; overflow: auto; }
@@ -389,7 +393,9 @@ function placeTalk(engine) {
   const cell = engine.speakerRectIn?.(talk.crab.target, root) || null;
   // The bubble's pointer meets the crab's art, not the empty top of its cell (opaque rows 43 of 129 on).
   const speaker = cell && { ...cell, top: cell.top + (cell.bottom - cell.top) * CRAB_ART_TOP };
-  const spot = speaker ? placeCardBySpeaker({ view, card: talkSize, speaker }) : null;
+  // #1165: no side with room (a phone, the tune list's height): over the crab, kept on screen, as
+  // Glitch's bubble was (keep_in_viewport_within_reason); hidden only while the crab is out of view.
+  const spot = speaker ? placeCardBySpeaker({ view, card: talkSize, speaker }) || placeCardOverSpeaker({ view, card: talkSize, speaker }) : null;
   if (!spot) {
     talkEl.dataset.place = 'off';
     engine.setData('crabTalkPlace', 'off');

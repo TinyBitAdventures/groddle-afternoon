@@ -33,8 +33,8 @@ import { MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, unshippedChip } from './unshipped-quests.mjs';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
-import { STATUS, andList, article, badge, entrySearch, esc, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml } from './parts.mjs';
-import { regionMoreStreets, regionStreetName, streetPage, streetsIndex, streetsWithIt } from './streets.mjs';
+import { STATUS, andList, article, badge, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
+import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
 import { otherWays } from '../catalog/build.mjs';
@@ -44,15 +44,16 @@ import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
 import { LOST_PATH, LOST_TEXT, lostAnchor, lostSearchRows, lostStreets, lostStreetsPage } from './lost-streets.mjs';
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
-import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
+import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, guideHtml, howLinks } from './guides.mjs';
+import { checkWalkthroughs, walkthroughFor } from './walkthroughs.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
 import { tinySpeckText } from '../achievement-overrides.mjs';
-import { whereToMeet } from './where-to-meet.mjs';
+import { MEET_MORE, checkMeetMore, whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=9eb045df';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=d530aaad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';
@@ -107,7 +108,15 @@ const CANT_EARN_PILL = 'Can’t be earned yet';
 
 /** People met only inside a quest's own place (where-to-meet.mjs), set once the data is loaded. */
 let PEOPLE_WHERE = {};
-const remakeWords = (e) => (e.section === 'people' && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
+const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
+
+/**
+ * What a skill does in the remake beyond Tiny Speck's game, in our words (the inventions register
+ * names each: tools/inventions/inventions.json). I202: Copy on a note (note-copy).
+ */
+const SKILL_REMAKE_EXTRA = {
+  penmanship_1: 'New in the remake: with Penpersonship, a working Quill and a sheet of Paper you can copy a note you find, on a street, on the ground, on a Notice Board or in your pack. The copy keeps its first writer, and the note stays where it was for others to find.',
+};
 
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */
 const SOLO_REASON = {
@@ -216,8 +225,8 @@ function pager(list, i, label) {
 }
 
 /** Verbs, with Tiny Speck's tooltips. */
-const verbList = (verbs) => (verbs.length ? `<dl class="cat-verbs">
-${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(v.tooltip.replace(/\$[a-z_]+/g, '…')) : ''}</dd></div>`).join('\n')}
+const verbList = (verbs, name = '') => (verbs.length ? `<dl class="cat-verbs">
+${verbs.map((v) => verbRow(v.name, fillTooltip(v.tooltip, { name }))).join('\n')}
         </dl>` : '');
 
 const learnTime = (points) => {
@@ -241,6 +250,10 @@ export async function buildEncyclopedia(data = null) {
   const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
   const questTitles = Object.fromEntries(Object.entries(questsJson.quests || questsJson).map(([id, q]) => [id, q?.title || '']));
   PEOPLE_WHERE = whereToMeet(root, [...entries.values()].filter((e) => e.section === 'people').map((e) => e.id), questTitles);
+  // Encyclopedia review (2026-12-10): the animals that said only "out in the world" say where too (where-to-meet.mjs MEET_MORE).
+  for (const e of entries.values()) if (e.section === 'animals' && MEET_MORE[e.id] && !PEOPLE_WHERE[e.id]) PEOPLE_WHERE[e.id] = MEET_MORE[e.id].words;
+  const meetDrift = checkMeetMore();
+  if (meetDrift.length) throw new Error(`a where-to-meet line no longer matches the game: ${meetDrift.map((f) => `${f.id} (${f.why})`).join('; ')}`);
   // #912: the items made for Groddle (new-items.mjs; their pages come from tools/catalog/build.mjs). Idea I382: a guide
   // can link one ([[item:groddle_gazette]]), so they are entries for links and tiles too.
   const newItems = await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`)) });
@@ -261,6 +274,9 @@ export async function buildEncyclopedia(data = null) {
   // #668: the "How do I…" guides check their facts against the game first: a guide that drifted is not written.
   const drift = checkGuides(d);
   if (drift.length) throw new Error(`a How do I guide no longer matches the game: ${drift.map((f) => `${f.slug}: "${f.say}" (${f.why})`).join('; ')}`);
+  // Encyclopedia review (2026-12-10): a quest walkthrough (walkthroughs.mjs) that drifted from its room is not written either.
+  const walkDrift = checkWalkthroughs();
+  if (walkDrift.length) throw new Error(`a quest walkthrough no longer matches the game: ${walkDrift.map((f) => `${f.id}: "${f.say}" (${f.why})`).join('; ')}`);
 
   // #668: the "Streets with…" lists, before the street pages, which link the lists they are on.
   const { lists, of: listsOf } = streetLists(d, info);
@@ -551,7 +567,7 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
     const parts = [];
     // #937: a counter's class_id is only the quest log's picture: shown, with its count and how it is made, when the step names it.
     const named = r.type !== 'counter' || counterNamesThing(r.desc, d.items.has(r.classId) ? [d.items.get(r.classId).name, d.items.get(r.classId).plural] : [d.nameOf(keyOrStub(r.classId) || '')]);
-    let title = esc(r.desc || '');
+    let title = escInline(r.desc || '');
     if (r.type === 'item') parts.push(P.tiles([P.tile(d.keyOf(r.classId) || `item:${r.classId}`, { n: r.num, sub: r.remove ? 'handed in' : 'have it' })]));
     else if (r.type === 'make') {
       const recipe = d.recipes[r.recipeKey];
@@ -593,7 +609,7 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   if (rw.mood) rewards.push(P.chip(`${fmt(rw.mood)} mood`));
   if (rw.energy) rewards.push(P.chip(`${fmt(rw.energy)} energy`));
   for (const f of Object.values(rw.favor || {})) if (f?.giant) rewards.push(P.chip(`${fmt(f.points)} favor with ${esc(GIANTS[f.giant] || f.giant)}`, { pic: picture(giantIcon(f.giant)), link: info(`people:npc_shrine_${f.giant}`) ? P.href(`people:npc_shrine_${f.giant}`) : null }));
-  for (const r of Object.values(rw.recipes || {})) rewards.push(P.chip(`Recipe: ${esc(r.label)}`));
+  for (const r of Object.values(rw.recipes || {})) rewards.push(recipeChip(r, P, info, d));
   const rewardTiles = [...Object.values(rw.items || {}).map((it) => P.tile(d.keyOf(it.class_tsid) || `item:${it.class_tsid}`, { n: it.count || 1 })),
     ...(q.giveItems || []).map((it) => P.tile(`item:${it.classTsid}`, { n: it.count, sub: 'given when you take it' }))];
 
@@ -618,11 +634,38 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   return `${entryHead(e, P, { subline: kinds.length ? esc(`Quest · ${kinds.join(' · ')}`) : 'Quest' })}
   <main>${u && !playable ? unshippedBand(e, P, info, kit.p) : ''}${band('how-h', howTitle, `<ul class="cat-list">${how.map((h) => `<li>${h}</li>`).join('')}</ul>\n        ${P.tiles(howTiles)}`)}
 ${band('steps-h', 'Steps', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${planLink}${where.length ? `\n        ${sub('Where to go', `<ul class="cat-list">${where.map((w) => `<li>${w}</li>`).join('')}</ul>${P.tiles(whereTiles)}`)}` : ''}`, { alt: true, lead: 'Each step in Tiny Speck’s words, with what it needs.' })}
+${walkBand(e, P, info, kit.p)}
 ${band('rewards-h', 'Rewards', `${P.chips(rewards)}${P.tiles(rewardTiles)}` || '', {})}
 ${band('rel-h', 'Linked to this quest', [sub('Comes next', P.tiles(leads)), sub('Things it involves', P.tiles(involved)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy)))].filter(Boolean).join('\n        '), { alt: true })}
 ${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
 ${u && !playable ? '' : remakeBand(e, solo)}
   </main>`;
+}
+
+/**
+ * Encyclopedia review (2026-12-10, gap 22): a reward's "Recipe: …" chip links what the recipe makes (catalog_recipes.js
+ * by its id, public/assets/content/recipes.json), when that has a page.
+ */
+function recipeChip(r, P, info, d) {
+  const rec = r.class_tsid ? null : Object.values(d?.recipes || {}).find((x) => String(x?.id) === String(r.recipe_id ?? r.id));
+  const out = r.class_tsid || rec?.outputs?.[0]?.classTsid;
+  const it = out ? info(`item:${out}`) : null;
+  return P.chip(`Recipe: ${esc(r.label)}`, it ? { pic: it.icon, link: P.href(`item:${out}`) } : {});
+}
+
+/** Encyclopedia review (2026-12-10): the streets a creature or person stands on by the game's own data (where-to-meet.mjs MEET_MORE). */
+function meetStreetsHtml(e, P, d, info) {
+  const tsids = MEET_MORE[e.id]?.streets?.() || [];
+  const rows = [...new Set(tsids.map((t) => d.streetKeyOf?.(t)).filter(Boolean))].map((key) => ({ key, place: d.entries.get(key)?.street?.place, n: 1 }));
+  return streetRowsHtml(rows, P, info);
+}
+
+/** Encyclopedia review (2026-12-10): a quest's walkthrough (walkthroughs.mjs), our words, in a band after its steps. */
+function walkBand(e, P, info, p) {
+  const w = walkthroughFor(e.id);
+  if (!w) return '';
+  const line = (t) => guideHtml(t, { p, info });
+  return band('walk-h', 'How to do it', `<ol class="how-steps">${w.steps.map((t) => `<li>${line(t)}</li>`).join('')}</ol>`, { lead: 'Step by step, in our words, from the game as it is today.' });
 }
 
 /* -- Animals and people ------------------------------------- */
@@ -638,7 +681,7 @@ function creaturePage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const totalStreets = lives.reduce((n, b) => n + b.streets, 0);
   const placeChips = lives.map((b) => P.chip(`${esc(info(b.from).name)} <b>${fmt(b.streets)}</b>`, { link: `${P.href(b.from)}`, cls: 'ency-place' }));
   // G1183: the remake's streets that have it, by region, each linking its page; Tiny Speck's region counts when none does.
-  const streetsWith = e.creature ? streetsWithIt(e.id, P, d, info) : '';
+  const streetsWith = (e.creature ? streetsWithIt(e.id, P, d, info) : '') || meetStreetsHtml(e, P, d, info);
   const quests = uniqBy(backOf(e.key, (b) => b.from.startsWith('quests:')), (b) => b.from).map((b) => P.tile(b.from, { sub: REL_WORD[b.rel] || '' }));
   const comesFrom = uniqBy(backOf(e.key, (b) => b.rel === 'gives' && !b.from.startsWith('quests:')), (b) => b.from).map((b) => P.tile(b.from, { sub: 'can give it' }));
   const achs = uniqBy(backOf(e.key, (b) => b.from.startsWith('achievements:')), (b) => b.from).map((b) => P.tile(b.from, { sub: b.n ? `${fmt(b.n)} times` : '' }));
@@ -671,7 +714,7 @@ function creaturePage(e, P, { linkFor, backOf, uniqBy, info, d }) {
       </div>
     </section>
 ${band('give-h', e.store ? 'What they sell' : 'What it gives', [sells.length ? P.tiles(sells, 'ency-shop') : '', gives.length ? (e.store ? sub('Also gives', P.tiles(gives)) : P.tiles(gives)) : ''].filter(Boolean).join('\n        '), { alt: true, lead: e.store ? 'Prices in currants, as the remake sells them.' : 'The items its game code hands out.' })}
-${band('verbs-h', 'What you can do', [verbList(c?.verbs || []), sub('Skills that change it', P.tiles(skills))].filter(Boolean).join('\n        '), { lead: c?.verbs?.length ? 'Its verbs, with Tiny Speck’s tooltips.' : '' })}
+${band('verbs-h', 'What you can do', [verbList(c?.verbs || [], e.name), sub('Skills that change it', P.tiles(skills))].filter(Boolean).join('\n        '), { lead: c?.verbs?.length ? 'Its verbs, with Tiny Speck’s tooltips.' : '' })}
 ${band('where-h', 'Where to find it', streetsWith || (placeChips.length ? `<p class="ency-lead-small">On ${fmt(totalStreets)} street${totalStreets === 1 ? '' : 's'} in ${fmt(lives.length)} region${lives.length === 1 ? '' : 's'}, by the 2012 map and the streets’ own files.</p>${P.chips(placeChips)}` : ''), { alt: true })}
 ${band('rel-h', 'Quests and achievements', [sub('Quests', P.tiles(quests)), sub('Achievements', P.tiles(achs)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy))), sub('Where it comes from', P.tiles(comesFrom)), sub('The Giant', P.tiles(uniqBy(backOf(e.key, (b) => b.from.startsWith('giants:')), (b) => b.from).map((b) => P.tile(b.from)))), sub('Skills this Giant favors', P.tiles(giantSkills)), sub(spiritLooks ? 'How it looks in other regions' : 'Other shrines to this Giant', P.tiles(variants))].filter(Boolean).join('\n        '))}
 ${cubimalRemake(e, P, info, d)}
@@ -700,6 +743,8 @@ export const variantWord = (id) => Object.values(STREET_SPIRIT_VARIANTS).find((v
 /* -- Skills --------------------------------------------- */
 
 function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
+  // Encyclopedia review (2026-12-10): the Imagination upgrades that need this skill, as the cards link back to it.
+  const cards = uniqBy(backOf(e.key, (b) => b.rel === 'needs-skill' && b.from.startsWith('imagination:')), (b) => b.from).map((b) => P.tile(b.from));
   const s = e.skill;
   const giants = Object.entries(s.giants || {}).sort((a, b) => b[1].primary - a[1].primary)
     .map(([g, v]) => P.chip(`${esc(GIANTS[g] || g)}${v.primary ? ' (primary)' : ''}`, { pic: picture(giantIcon(g)), link: info(`giants:${g}`) ? P.href(`giants:${g}`) : info(`people:npc_shrine_${g}`) ? P.href(`people:npc_shrine_${g}`) : null }));
@@ -726,8 +771,8 @@ function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
       </div>
     </section>
 ${times.length ? band('time-h', 'How long it takes', times.map((t) => timeTableHtml(t, P, info, { skill: e.id })).join('\n        '), { lead: timeLead(times) }) : ''}${band('needs-h', 'What it needs', P.tiles(needs) || '<p class="cat-muted">Nothing: anyone can learn it.</p>', { alt: true })}
-${band('opens-h', 'What it opens', [sub('Skills', P.tiles(unlocks)), sub('Quests', P.tiles(quests)), sub('Things you can make with it', P.tiles(recipes)), sub('Creatures and people it changes', P.tiles(creatures))].filter(Boolean).join('\n        '))}
-${remakeBand(e)}
+${band('opens-h', 'What it opens', [sub('Skills', P.tiles(unlocks)), sub('Imagination upgrades', P.tiles(cards)), sub('Quests', P.tiles(quests)), sub('Things you can make with it', P.tiles(recipes)), sub('Creatures and people it changes', P.tiles(creatures))].filter(Boolean).join('\n        '))}
+${remakeBand(e, SKILL_REMAKE_EXTRA[e.id] ? `<p>${esc(SKILL_REMAKE_EXTRA[e.id])}</p>` : '')}
   </main>`;
 }
 
@@ -767,7 +812,7 @@ ${remakeBand(e)}
 
 /* -- Achievements --------------------------------------------- */
 
-function achievementPage(e, P, { linkFor, backOf, uniqBy }) {
+function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const a = e.ach;
   const counts = uniqBy(e.refs.filter((r) => r.rel === 'counts'), (r) => r.to).map((r) => P.tile(r.to, { sub: r.n > 1 ? `${fmt(r.n)} times` : '' }));
   const rw = a.rewards || {};
@@ -777,7 +822,7 @@ function achievementPage(e, P, { linkFor, backOf, uniqBy }) {
   if (rw.mood) rewards.push(P.chip(`${fmt(rw.mood)} mood`));
   if (rw.energy) rewards.push(P.chip(`${fmt(rw.energy)} energy`));
   if (rw.favor?.giant) rewards.push(P.chip(`${fmt(rw.favor.points)} favor with ${esc(GIANTS[rw.favor.giant] || rw.favor.giant)}`, { pic: picture(giantIcon(rw.favor.giant)) }));
-  for (const r of Object.values(rw.recipes || {})) rewards.push(P.chip(`Recipe: ${esc(r.label)}`));
+  for (const r of Object.values(rw.recipes || {})) rewards.push(recipeChip(r, P, info, d));
   const needed = uniqBy(backOf(e.key), (b) => b.from).map((b) => P.tile(b.from, { sub: b.from.startsWith('skills:') ? 'you can learn it after' : 'comes after' }));
   return `${entryHead(e, P, { subline: esc(`${e.group} achievement${a.isSecret ? ' · secret' : ''}`) })}
   <main>
@@ -1021,6 +1066,8 @@ function stillMissingPage(list, info, nameOf) {
 /* -- Indexes -------------------------------------------------- */
 
 const GROUP_WORD = { quests: 'Kind', animals: 'Kind', people: 'Kind', skills: 'Category', places: 'Kind', achievements: 'Category', sounds: 'Group', streets: 'Region', stores: 'Kind' };
+/** The filter's "All …" option: the group word's plural (review B3: "All categorys"). */
+const groupPlural = (word) => { const w = word.toLowerCase(); return /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`; };
 
 /**
  * The quests list's status chips and its By status lists (anchors without JavaScript, as on Music and
@@ -1050,15 +1097,31 @@ function questStatusParts(list) {
   return { chips, section };
 }
 
+/**
+ * #1172: a section's Status filter beside its Kind (sec.statusFilter): All, In Groddle and Not in Groddle with
+ * their counts, the items catalog's words, each option wearing its pill's colour (combobox.js data-dot). Like Kind
+ * it is a plain <select> without JavaScript, and encyclopedia.js filters the tiles by their data-here with it.
+ */
+const hereOf = (e) => (inRemake(e.status) ? 'yes' : 'no');
+const statusSelect = (list, inCount) => `          <label><span>Status</span>
+            <select id="here" data-here>
+              <option value="">All (${fmt(list.length)})</option>
+              <option value="yes" data-dot="source">In Groddle (${fmt(inCount)})</option>
+              <option value="no" data-dot="missing">Not in Groddle (${fmt(list.length - inCount)})</option>
+            </select>
+          </label>
+`;
+
 function sectionIndex(sec, list, info, nameOf) {
   const p = '../../';
   const P = makeParts(p, info, nameOf);
   const groups = [...new Set(list.map((e) => e.group))];
   const inCount = list.filter((e) => inRemake(e.status)).length;
   const byStatus = sec.key === 'quests' ? questStatusParts(list) : null;
+  const here = Boolean(sec.statusFilter);
   const groupHtml = groups.map((g) => {
     // A section's tilePic draws its cards with another picture than the entry's icon (the Giants' portraits).
-    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}>`));
+    const rows = list.filter((e) => e.group === g).map((e) => P.tile(e.key, { sub: `${e.cantEarn ? `<span class="cat-st st-missing">${esc(CANT_EARN_PILL)}</span>` : `<span class="cat-st st-${esc(e.status)}">${esc(statusLabel(e.status))}</span>`}${neverReleased(e.key) ? ` ${neverReleasedTag()}` : ''}`, ...(sec.tilePic?.(e) || {}) }).replace('<li>', `<li data-name="${esc(e.name.toLowerCase())}"${byStatus ? ` data-status="${esc(e.status)}"` : ''}${here ? ` data-here="${hereOf(e)}"` : ''}>`));
     return `<section class="ency-group" aria-label="${esc(g)}" data-group="${esc(g)}"><h2>${esc(g)} <span class="count">${fmt(rows.length)}</span></h2>${P.tiles(rows, 'ency-grid')}</section>`;
   }).join('\n      ');
   const body = `
@@ -1081,11 +1144,11 @@ ${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <
 ${groups.length > 1 ? `        <div class="cat-selects">
           <label><span>${esc(GROUP_WORD[sec.key] || sec.groupWord)}</span>
             <select id="grp" data-group>
-              <option value="">All ${esc((GROUP_WORD[sec.key] || sec.groupWord).toLowerCase())}s</option>
+              <option value="">All ${esc(groupPlural(GROUP_WORD[sec.key] || sec.groupWord))}</option>
 ${groups.map((g) => { const pic = list.find((e) => e.group === g && e.icon)?.icon; return `              <option value="${esc(g)}"${pic ? ` data-icon="${p}${esc(pic.src)}"` : ''}>${esc(g)} (${fmt(list.filter((e) => e.group === g).length)})</option>`; }).join('\n')}
             </select>
           </label>
-        </div>\n` : ''}
+${here ? statusSelect(list, inCount) : ''}        </div>\n` : ''}
       </div>
       <p class="cat-count" id="count" aria-live="polite">${fmt(list.length)} ${esc(sec.noun || sec.label.toLowerCase())}</p>
       ${groupHtml}${byStatus ? `\n      ${byStatus.section}` : ''}

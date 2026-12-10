@@ -17,7 +17,7 @@ import { pathOf } from '../tools/encyclopedia/parts.mjs';
 import { waysFromStart } from '../tools/encyclopedia/streets.mjs';
 import { GSJS_GIVER_HOW, sourcesOf } from '../tools/encyclopedia/where-to-find.mjs';
 import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=39e37cbc';
-import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=da08def8';
+import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=f78f54be';
 import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=364401c6';
 
 const spike = join(import.meta.dirname, '..');
@@ -158,7 +158,9 @@ describe('encyclopedia streets', () => {
     }
     const avg = total / streets().length;
     // #749 on the card: the loading strip is drawn over its day sky (a small SVG, about 200 bytes more).
-    assert.ok(avg < 11500, `average street page ${Math.round(avg)} bytes`);
+    // Encyclopedia review 12-10: badge tiles list their 48 and 96 px thumbnails in the srcset (about 140 bytes
+    // a badge), so a tile loads a 2-5 KB file instead of the 180 px badge.
+    assert.ok(avg < 11700, `average street page ${Math.round(avg)} bytes`);
     // Chat 12-04: each street's project phases, linked to their pages (about 270 bytes on 690 pages).
     // I400: each street's On the map link, to its spot on its region's map (about 80 bytes on every page).
     assert.ok(total < 16.45e6, `street pages ${total} bytes`);
@@ -169,8 +171,12 @@ describe('encyclopedia streets', () => {
 describe('encyclopedia stores', () => {
   it('has one page per store, with every offer at its price and every street that has one', { skip }, () => {
     const stores = [...d.entries.values()].filter((e) => e.section === 'stores');
-    assert.deepEqual(stores.map((e) => e.id).sort(), Object.keys(VENDOR_PROFILES).sort());
+    // The five stores with no vendor profile (tools/encyclopedia/stores.mjs specialStores) are checked in
+    // tests/encyclopedia-stores-own.test.js.
+    const OWN = ['furniture', 'fox_ranger', 'race_tickets', 'bureaucratic_hall', 'rare_items'];
+    assert.deepEqual(stores.map((e) => e.id).sort(), [...Object.keys(VENDOR_PROFILES), ...OWN].sort());
     for (const e of stores) {
+      if (OWN.includes(e.id)) continue;
       const html = pageOf(e.key);
       for (const o of VENDOR_PROFILES[e.id].offers) {
         const re = new RegExp(`encyclopedia/items/${o.classTsid}/"[^]*?<span>${o.buyPrice.toLocaleString('en-US')} currants</span>`);

@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=e45565a7';
+import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=0baff84b';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));
@@ -47,6 +48,135 @@ export function funpickleRegions(fp) {
  * h.skill(id) a skill's name, h.m the loaded modules.
  */
 const HANDOUTS = [
+  // A new player's first tools (js/new-player.js: an online character starts with an empty pack). `start`
+  // marks the ways the planner's "Tools you need" names before the cheapest vendor (planner.mjs).
+  // The tour's first-skill practice streets (js/newxp.js PRACTICE_TOOLS, FIRST_SKILLS): the pick's tool waits there.
+  ...FIRST_SKILLS.filter((s) => PRACTICE_TOOLS[s.id]).map((s) => ({
+    items: [PRACTICE_TOOLS[s.id].classTsid],
+    site: 'js/features/newxp-feature.js',
+    mark: 'practiceToolToPlace(skill.id, save.trainingTaken',
+    start: true,
+    text: () => `On the new player tour on Gentle Island, one waits on the ${s.name} practice street when you pick ${s.name} as your first skill.`,
+  })),
+  // The skill practice quests (quests/ezcooking_1.js, soilappreciation_1.js: offered when the skill is learnt).
+  {
+    items: ['knife_and_board'],
+    site: 'js/quest-rooms/ez-cookin.js',
+    mark: 'addPickup(ctx, EZ_COOKIN_TSID, { ...EZ_KNIFE_AND_BOARD',
+    start: true,
+    text: (h) => `One waits on the practice street of the quest ${h.quest('ezcooking_1')}, which starts when you learn ${h.skill('ezcooking_1')}.`,
+  },
+  {
+    items: ['hoe', 'shovel'],
+    site: 'js/quest-rooms/soil-appreciation.js',
+    mark: 'for (const tool of SOIL_TOOLS) addPickup(ctx, SOIL_TSID, tool',
+    start: true,
+    text: (h) => `One waits on the practice street of the quest ${h.quest('soilappreciation_1')}, which starts when you learn ${h.skill('soil_appreciation_1')}.`,
+  },
+  // Encyclopedia review (2026-12-10, content #17): things whose page said only "Found out in the world.".
+  {
+    items: ['butler_box'],
+    site: 'js/butler.js',
+    mark: 'BOX_MIN_LEVEL: 3',
+    text: (h) => `Delivered to your home street once you have a home and reach level ${h.m.butler.BUTLER.BOX_MIN_LEVEL}. Open it to meet your Butler.`,
+  },
+  {
+    items: ['bag_butler'],
+    site: 'js/features/butler-feature.js',
+    mark: 'createButler(st, { now: now() })',
+    text: (h) => `Comes out of the ${h.name('butler_box')} delivered to your home street once you have a home and reach level ${h.m.butler.BUTLER.BOX_MIN_LEVEL}.`,
+  },
+  {
+    items: ['firefly_whistle', 'whistle_stand_button'],
+    site: 'js/quest-rooms/firefly-whistle.js',
+    mark: "classId: 'firefly_whistle'",
+    text: (h) => `In the Fireflex 3000 Lab, on the quest ${h.quest('firefly_whistle')}.`,
+  },
+  {
+    items: ['club_house_picture'],
+    site: 'js/quest-rooms/clubhouse.js',
+    mark: "classId: 'club_house_picture'",
+    text: (h) => `Hangs in the club house, on the quest ${h.quest('join_club')}.`,
+  },
+  {
+    items: ['esquibeth_button'],
+    site: 'js/quest-rooms/esquibeth.js',
+    mark: "classId: 'esquibeth_button'",
+    text: (h) => `Carved beside the glyph, on the quest ${h.quest('last_pilgrimage_of_esquibeth')}.`,
+  },
+  {
+    items: ['letter_block'],
+    site: 'js/quest-rooms/kids-room.js',
+    mark: "classId: 'letter_block'",
+    text: (h) => `In the kids' room, on the quests ${h.quest('letter_block_1')} and ${h.quest('letter_block_3')}.`,
+  },
+  {
+    items: ['rook_egg'],
+    site: 'js/rook-woods.js',
+    mark: "export const ROOK_QUEST_ID = 'rook_egg_smash'",
+    text: (h) => `In the Rook Woods, on the quest ${h.quest('rook_egg_smash')}.`,
+  },
+  {
+    items: ['light_beam'],
+    site: 'js/features/puzzles-feature.js',
+    mark: "export const LIGHT_BEAM_CLASS = 'light_beam'",
+    text: () => 'Six of them stand on Shim Shiri: beam up from one to travel.',
+  },
+  {
+    items: ['toy_star_1'],
+    site: 'js/symphonious-maximus.js',
+    mark: "classTsid: 'toy_star_1'",
+    text: () => 'On Symphonious Maximus, the hidden street behind the wooden door in Cebarkul.',
+  },
+  {
+    items: ['crown_game_lock'],
+    site: 'js/game-of-crowns.js',
+    mark: 'crown_game_lock.js onPlayerCollision',
+    text: () => 'In the Game of Crowns arena: touch one while you hold the crown to lock it for a few seconds.',
+  },
+  {
+    items: ['golgi_apparatus'],
+    site: 'js/resource-nodes.js',
+    mark: "id: 'golgi_apparatus'",
+    text: (h) => `Sometimes caught when ${h.a('dust_trap')} ${h.name('dust_trap')} in Baqala snaps on you.`,
+  },
+  {
+    items: ['graveside_marker'],
+    site: 'js/hell.js',
+    mark: 'GRAVE_MARKER_DISAPPEAR_MS = 60 * 60 * 1000',
+    text: () => 'Appears where someone croaks, and is gone within an hour.',
+  },
+  {
+    items: ['bunch_of_grapes_hell'],
+    site: 'js/hell.js',
+    mark: 'bunch_of_grapes_hell: Object.freeze({',
+    text: (h) => `Grows in Hell, where you go when you croak: squish ${h.m.hell.GRAPES_REQUIRED} to come back to life.`,
+  },
+  {
+    items: ['tower_expander'],
+    site: 'js/features/home-tower-feature.js',
+    mark: 'classId: TOWER_EXPANDER',
+    text: () => 'Stands on the floor being built in your Tower while its floor project runs.',
+  },
+  ...[['avatar_embiggenifier', 'potion_avatar_large'], ['avatar_smallifier', 'potion_avatar_small'], ['anti_gravitys_rainbow', 'potion_rainbow_juice']].map(([id, potion]) => ({
+    items: [id],
+    site: 'js/potions.js',
+    mark: `spawns: '${id}'`,
+    text: (h) => `Appears for a while where someone pours ${h.a(potion)} ${h.name(potion)}.`,
+  })),
+  {
+    // Nothing gives these yet (js/old-house-storage.js keeps the old box; a first home's cabinet is a bigger one).
+    items: ['bag_sdb'],
+    site: 'js/old-house-storage.js',
+    mark: "export const OLD_SDB_CLASS = 'bag_sdb'",
+    text: (h) => `Nothing in the remake hands out this older box yet. The ${h.name('bag_furniture_sdb')} you can make is the newer kind.`,
+  },
+  {
+    items: ['bag_cabinet_crap_2_3'],
+    site: 'js/old-house-storage.js',
+    mark: "SD: Object.freeze(['bag_trophycase_crap', 'bag_cabinet_crap_3_3'])",
+    text: () => 'Nothing in the remake hands out this size yet: a first home comes with a bigger cabinet.',
+  },
   {
     items: ['wine_of_the_dead'],
     site: 'js/features/hell-bar-feature.js',
@@ -181,6 +311,7 @@ export async function loadHandouts({ nameOf, quests, offered, skillName }) {
     ghost: await mod('ghost-quest.js'),
     smallItems: await mod('small-items.js'),
     funpickle: await mod('funpickle.js'),
+    butler: await mod('butler.js'),
   };
   const problems = [];
   const files = new Map();
@@ -214,7 +345,7 @@ export async function loadHandouts({ nameOf, quests, offered, skillName }) {
     const text = entry.text(h);
     for (const id of entry.items) {
       if (!byItem.has(id)) byItem.set(id, []);
-      byItem.get(id).push({ text, site: entry.site });
+      byItem.get(id).push({ text, site: entry.site, ...(entry.start ? { start: true } : {}) });
     }
   }
   return { byItem, problems };

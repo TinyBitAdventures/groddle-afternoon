@@ -82,17 +82,17 @@ import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a7
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=d7c4e3ec';
-import { emblemCostFor } from '../shrines.js?v=91042442';
+import { emblemCostFor } from '../shrines.js?v=148965af';
 import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=63ea81b3';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=258a520b';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=75c91e37';
 import { isPoisoned } from '../tree-poison.js?v=52a92e3e';
-import { furnitureSize } from '../home-decor.js?v=58e390b3';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=0df9ba3f';
-import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=a795644d';
+import { furnitureSize } from '../home-decor.js?v=ced1c477';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=8c2b8f17';
+import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=0b52501e';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=5ac7c0bf';
-import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=9d0349b0';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=8f08a6d6';
+import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=a19f4df1';
 import {
   ANIMAL_BABIES,
   KEY_NAMES,
@@ -147,15 +147,15 @@ import {
   usePotion,
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { patchesFeature } from './patches-feature.js?v=fb405a4a';
-import { homesFeature } from './homes-feature.js?v=e069ffa4';
-import { streetTreeIndex } from './tree-death-feature.js?v=d68425e2';
-import { questRoomConverse } from './quest-instances-feature.js?v=84f1704a';
+import { patchesFeature } from './patches-feature.js?v=e37724ee';
+import { homesFeature } from './homes-feature.js?v=503d9a2a';
+import { streetTreeIndex } from './tree-death-feature.js?v=370bf9b2';
+import { questRoomConverse } from './quest-instances-feature.js?v=b8776751';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=de68a7bc';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=8e4a8635';
-import { anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
+import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=537a231b';
 
@@ -1282,15 +1282,21 @@ function endEffects(engine) {
 /* The Rug                                                              */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The Rugs placed in your room, with where the house draws them: a room's furniture stands in a
+ * layer shifted by where the room starts (the apartment's x0, past the yard in a house, a Tower
+ * floor's or the treehouse's x0), so the Rug's world x is its layer's x plus its room x (#1167).
+ */
 function homeRugs() {
   let s;
   try {
     s = homesFeature._state?.();
   } catch {
-    return [];
+    return { rugs: [], layerX: 0, views: null };
   }
-  if (!s?.scene || s.scene.room !== 'interior' || s.mode === 'decorate') return [];
-  return (s.decor?.placed || []).filter((row) => row.classTsid === RUG_MUNCH.classTsid);
+  if (!s?.scene || s.scene.room !== 'interior' || s.mode === 'decorate') return { rugs: [], layerX: 0, views: null };
+  const rugs = (s.decor?.placed || []).filter((row) => row.classTsid === RUG_MUNCH.classTsid);
+  return { rugs, layerX: Number(s.scene.furnitureLayer?.x) || 0, views: s.scene.furnitureViews || null };
 }
 
 function dropRugTargets(engine) {
@@ -1298,9 +1304,16 @@ function dropRugTargets(engine) {
   rugTargets = [];
 }
 
+/** The drawn Rug's world x: its view in the furniture layer, or the layer's x plus its room x. */
+function rugWorldX(row, layerX, views) {
+  const view = views?.get?.(row.id);
+  if (view && !view.destroyed && view.parent) return (Number(view.parent.x) || 0) + view.x;
+  return layerX + row.x;
+}
+
 function syncRugs(engine) {
-  const rugs = homeRugs();
-  const key = rugs.map((r) => `${r.id}@${Math.round(r.x)},${Math.round(r.y)}`).join(';');
+  const { rugs, layerX, views } = homeRugs();
+  const key = `${Math.round(layerX)}|` + rugs.map((r) => `${r.id}@${Math.round(r.x)},${Math.round(r.y)}`).join(';');
   if (key === syncRugs.key && rugTargets.every((t) => t.sprite && !t.sprite.destroyed)) return;
   syncRugs.key = key;
   dropRugTargets(engine);
@@ -1308,13 +1321,18 @@ function syncRugs(engine) {
   if (!PIXI?.Sprite) return;
   for (const row of rugs) {
     const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
-    // The Rug is drawn by the house (homes-feature); this is its click box (an upgraded rug's own size, G358).
+    // The Rug is drawn by the house (homes-feature); this is its click box over the drawn Rug, its
+    // rim the Rug's own art (as the keepsake's), an upgraded rug's own size (G358).
     const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
     anchorBottomCentre(spr, 'shape');
-    spr.x = row.x;
+    spr.x = rugWorldX(row, layerX, views);
     spr.y = row.y;
     spr._worldHitW = w;
     spr._worldHitH = Math.max(h, 40);
+    spr.rimArt = () => homesFeature._state?.()?.scene?.furnitureViews?.get(row.id)?.art || null;
+    // Picked by its box, not its art (js/pick.js targetArt): a stack set down on the Rug takes the
+    // pointer over the whole of its own rectangle, as before the box moved onto the Rug (#729).
+    spr.pickByBox = true;
     engine.entityLayer.addChild(spr);
     rugTargets.push(engine.register({
       classId: RUG_MUNCH.classTsid,
@@ -1323,10 +1341,26 @@ function syncRugs(engine) {
       subtitle: '',
       sprite: spr,
       rugId: row.id,
+      // uid: the piece's id, so pressing on the Rug still lifts it to move and right-click opens
+      // its style (homes-feature targetIsPiece).
+      state: { uid: row.id, itemClass: row.classTsid },
     }));
   }
 }
 syncRugs.key = '';
+
+/** The Rug's style verb from the house (homes-feature pieceStyleVerb), for its owner; null when none. */
+function rugStyleVerb(target, engine) {
+  const id = target?.state?.uid ?? target?.rugId;
+  if (id == null || !engine) return null;
+  const home = engine.homeContext?.();
+  if (home && !(home.inHome && home.owned)) return null;
+  try {
+    return homesFeature.pieceStyleVerb?.(id, engine) || null;
+  } catch {
+    return null;
+  }
+}
 
 export function munchRug(engine) {
   engine.playSound?.(RUG_MUNCH.sound, { volume: 0.7 });
@@ -1762,13 +1796,25 @@ export const potionsFeature = {
     return withCopy(opts?.copy, () => runPotionVerb(classTsid, verbId, engine, picked));
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     if (target?.classId !== RUG_MUNCH.classTsid) return null;
-    return [{ id: RUG_MUNCH.verb, label: RUG_MUNCH.label, sort: 10, enabled: true, reason: '', energy: 0, durationMs: 0, tooltip: '' }];
+    const verbs = [{ id: RUG_MUNCH.verb, label: RUG_MUNCH.label, sort: 10, enabled: true, reason: '', energy: 0, durationMs: 0, tooltip: '' }];
+    // #1167 (G369): the click box sits over the Rug, so the Rug's own menu offers its style too
+    // (furniture_rug.js verbs.upgrade), as the house's right-click on a bare piece does.
+    const style = rugStyleVerb(target, engine);
+    if (style) verbs.push(style);
+    return verbs;
   },
 
   runVerb(target, verbId, engine) {
-    if (target?.classId !== RUG_MUNCH.classTsid || verbId !== RUG_MUNCH.verb) return false;
+    if (target?.classId !== RUG_MUNCH.classTsid) return false;
+    const style = rugStyleVerb(target, engine);
+    if (style && verbId === style.id) {
+      if (style.enabled) homesFeature.openPieceStyle?.(target.state?.uid ?? target.rugId, engine);
+      else if (style.reason) engine.toast?.(style.reason, 2600);
+      return true;
+    }
+    if (verbId !== RUG_MUNCH.verb) return false;
     return munchRug(engine);
   },
 

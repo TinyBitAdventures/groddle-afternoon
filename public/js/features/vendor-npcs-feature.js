@@ -35,7 +35,7 @@
  * vendorNpcLast, vendorNpcWalk (class:pose:facing:x:held). &vendorwalkfrom=<ms> starts each vendor that far into its round (screenshots).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { VENDOR_PROFILES } from '../vendor.js?v=39e37cbc';
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -65,7 +65,7 @@ import {
   vendorStrip,
 } from '../vendor-npcs.js?v=90b0c123';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { chickenSeed, walkerSpan } from '../street-creatures.js?v=5e60f050';
+import { chickenSeed, walkerSpan } from '../street-creatures.js?v=5e8e55bf';
 import { measuredGardenVendor } from '../garden-beds.js?v=8b7b6b5b';
 import { followFloorY, landingY } from '../walk-surface.js?v=fa5ff992';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
@@ -81,7 +81,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../vendor-walk.js?v=d86cbc1b';
+} from '../vendor-walk.js?v=042ad15c';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';
 const ATTRACT_RADIUS = 200; // npc_gardening_vendor.js onPathing: players within 200px

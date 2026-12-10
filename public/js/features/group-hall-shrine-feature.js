@@ -26,12 +26,12 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=d63060d1';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=05a14c05';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=c6ef1e7f';
-import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=3bc9dc11';
-import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=f40bc957';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=27918911';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=566d5426';
+import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=1be08da7';
+import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=a795644d';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -77,7 +77,7 @@ function lotHere(engine) {
 
 /** The owning group of hall `job` ({ id, name }), or null. */
 function ownerOf(engine, job) {
-  return engine?.query?.('groupHallOwner', job)?.group || null;
+  return hallOwnerOf(engine, job)?.group || null;
 }
 
 /** Your row in the owning group of hall `job` ({ id, name, role }), or null when you aren't in it. */

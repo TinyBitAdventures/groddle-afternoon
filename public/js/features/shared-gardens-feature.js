@@ -82,7 +82,7 @@ import {
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=8e4a8635';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
-import { JOB_WORK_REMOTE_BUBBLE_DY, buildJobWorkBubble, jobWorkToolSheet } from '../job-work-fx.js?v=d7c5c543';
+import { JOB_WORK_REMOTE_BUBBLE_DY, buildJobWorkBubble, jobWorkToolSheet } from '../job-work-fx.js?v=fe594b51';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
@@ -97,7 +97,7 @@ import {
   parsePlotId,
   plotId,
   rollPasses,
-} from '../shared-gardens.js?v=2d94419c';
+} from '../shared-gardens.js?v=ccc94bfe';
 
 export const SHARED_GARDENS_FEATURE_ID = 'shared-gardens';
 const SYNC_RETRY_MS = 3000;

@@ -11,12 +11,14 @@
  *    themed combobox of ./items/combobox.js) hides the tiles that do not match
  *    (?q=&g=), so the list it draws without JavaScript stays the source; on
  *    Music and sounds the status chips (a[data-st], anchors to the By status
- *    lists without JavaScript) filter it by status too (?st=);
+ *    lists without JavaScript, hidden once this runs) filter it by status too (?st=);
+ *    #1172: a Status select (select[data-here]: Imagination upgrades) keeps the cards
+ *    In Groddle or Not in Groddle (li[data-here], ?here=yes|no);
  *  - a sound's page plays its synth stand-in (button[data-synth], shown only
  *    here) through the game's own recipes, loaded on the first press, and one
  *    player at a time.
  */
-import { combobox } from './items/combobox.js?v=f2510e19';
+import { combobox } from './items/combobox.js?v=4b56db3f';
 import { addFacts, createIndex, search as find, snippet } from './search-core.js?v=b6639d60';
 
 const $ = (id) => document.getElementById(id);
@@ -38,12 +40,15 @@ function filterList(input) {
   const label = count.textContent.replace(/^[\d,]+ /, '');
   const pick = document.querySelector('select[data-group]');
   const inGroup = tiles.map((li) => li.closest('.ency-group')?.dataset.group || '');
+  const herePick = document.querySelector('select[data-here]');
+  const isHere = tiles.map((li) => li.dataset.here || '');
   const run = () => {
     const words = fold(input.value).split(' ').filter(Boolean);
     const group = pick?.value || '';
+    const here = herePick?.value || '';
     let shown = 0;
     tiles.forEach((li, i) => {
-      const ok = (!group || inGroup[i] === group) && (!status || inStatus[i] === status) && words.every((w) => hay[i].includes(w));
+      const ok = (!group || inGroup[i] === group) && (!here || isHere[i] === here) && (!status || inStatus[i] === status) && words.every((w) => hay[i].includes(w));
       li.hidden = !ok;
       if (ok) shown += 1;
     });
@@ -51,6 +56,7 @@ function filterList(input) {
     const p = new URLSearchParams();
     if (input.value) p.set('q', input.value);
     if (group) p.set('g', group);
+    if (here) p.set('here', here);
     if (status) p.set('st', status);
     for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.st === status));
     history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
@@ -59,7 +65,15 @@ function filterList(input) {
   const params = new URLSearchParams(location.search);
   if (params.get('q')) input.value = params.get('q');
   if (pick && [...pick.options].some((o) => o.value === params.get('g'))) pick.value = params.get('g');
+  if (herePick && [...herePick.options].some((o) => o.value && o.value === params.get('here'))) herePick.value = params.get('here');
   if (chips.some((c) => c.dataset.st === params.get('st'))) status = params.get('st');
+  // Review X8: the By status lists are the chips' targets without JavaScript. With it the chips filter the
+  // one list above, so the second copy goes (it ignored the filter, and the count said "0 of 667" over it).
+  if (chips.length) {
+    for (const s of document.querySelectorAll('.snd-by-status')) s.hidden = true;
+    const fromHash = /^#st-([a-z_]+)$/.exec(location.hash)?.[1];
+    if (!status && chips.some((c) => c.dataset.st === fromHash)) status = fromHash;
+  }
   for (const c of chips) {
     c.setAttribute('role', 'button');
     c.setAttribute('aria-pressed', 'false');
@@ -70,11 +84,12 @@ function filterList(input) {
     });
   }
   input.addEventListener('input', run);
-  if (pick) {
-    pick.addEventListener('change', run);
-    combobox(pick);
+  for (const s of [pick, herePick]) {
+    if (!s) continue;
+    s.addEventListener('change', run);
+    combobox(s);
   }
-  if (input.value || pick?.value || status) run();
+  if (input.value || pick?.value || herePick?.value || status) run();
 }
 
 /** A sound's synth stand-in, played with the game's own recipe (public/js/synth-sfx.js). */
@@ -120,6 +135,9 @@ async function search(input) {
     history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.s === section));
     chips.hidden = !q;
+    // Review B2: on a phone the lead folds away while there is a query (catalog.css .ency-querying), so the
+    // results start on the first screen, under the search field and one scrolling row of section chips.
+    input.closest('header')?.classList.toggle('ency-querying', Boolean(q));
     $('cards').hidden = Boolean(q);
     if ($('how')) $('how').hidden = Boolean(q);
     if ($('categories')) $('categories').hidden = Boolean(q);

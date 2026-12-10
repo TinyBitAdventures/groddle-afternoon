@@ -229,15 +229,15 @@ describe('Made for Groddle on the site (src/RestorationMade.php)', () => {
 
   it('draws each piece as a card: the original beside the made art at the same size, then the words, server-side', { skip: skipPhp }, () => {
     const html = draw(fixture);
-    assert.match(html, /^<div class="made-list"><article class="made-piece" id="made-a-book" aria-labelledby="made-a-book-h" style="--pair:516">/);
-    assert.match(html, /<figure class="made-fig made-fig-original" style="--w:258;--h:174"><span class="made-frame"><img class="made-px" src="\/assets\/ui\/old\.webp" alt="The old book" width="86" height="58"/);
-    assert.match(html, /<figure class="made-fig made-fig-made" style="--w:258;--h:174"><span class="made-frame"><img src="\/assets\/ui\/new\.webp"/);
+    assert.match(html, /^<div class="made-list"><article class="made-piece" id="made-a-book" aria-labelledby="made-a-book-h" style="--pair:516;--pairmax:1046">/);
+    assert.match(html, /<figure class="made-fig made-fig-original" style="--w:258;--h:174;--wmax:516"><span class="made-frame"><img class="made-px" src="\/assets\/ui\/old\.webp" alt="The old book" width="86" height="58"/);
+    assert.match(html, /<figure class="made-fig made-fig-made" style="--w:258;--h:174;--wmax:516"><span class="made-frame"><img src="\/assets\/ui\/new\.webp"/);
     assert.ok(html.indexOf('made-fig-original') < html.indexOf('made-fig-made'), 'the original comes first');
     assert.match(html, /<h3 id="made-a-book-h">A &lt;b&gt;book&lt;\/b&gt;<\/h3><p class="made-when">Made 12 November 2026<\/p><p class="made-caption">Redrawn &amp; sharp\.<\/p>/);
     assert.match(html, /<dl class="made-facts"><div><dt>How it was made<\/dt><dd>By hand<\/dd><\/div>/);
     // A walk sheet steps through its row; a guide sheet shows its first frame, the guide's own shape at the same height.
-    assert.match(html, /<figure class="made-fig made-fig-made" style="--w:240;--h:152;--cols:8;--rows:1;--frames:8;--fps:10"><span class="made-frame made-sheet made-walk"><img src="\/assets\/sprites\/made\/walk@3x\.webp" alt="Walking" width="2880" height="228"/);
-    assert.match(html, /<figure class="made-fig made-fig-guide" style="--w:216;--h:152;--cols:8;--rows:3"><span class="made-frame made-sheet"><img src/);
+    assert.match(html, /<figure class="made-fig made-fig-made" style="--w:240;--h:152;--cols:8;--rows:1;--frames:8;--fps:10;--wmax:293"><span class="made-frame made-sheet made-walk"><img src="\/assets\/sprites\/made\/walk@3x\.webp" alt="Walking" width="2880" height="228"/);
+    assert.match(html, /<figure class="made-fig made-fig-guide" style="--w:216;--h:152;--cols:8;--rows:3;--wmax:264"><span class="made-frame made-sheet"><img src/);
     // Only the game's images reach src, and nothing breaks out of an attribute.
     assert.doesNotMatch(html, /javascript:|\/assets\/\.\.|<script/);
     assert.match(html, /id="made-badscript"/);

@@ -1,6 +1,6 @@
 /**
- * The Moving Box (items/bag_moving_box.js; register G683 / audit row "Moving Box"): ready, but nothing
- * packs one yet. Rules and sources in js/old-house-storage.js.
+ * The Moving Box (items/bag_moving_box.js; register G683 / audit row "Moving Box"): packed when you give
+ * up an apartment (below). Rules and sources in js/old-house-storage.js.
  *
  * In Glitch, leaving a home packed what lay in it into boxes kept out of sight
  * (inc_pols.js pack_moving_boxes 1197-1291, bag_moving_box.js store 216-218), and walking into your own
@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=58e390b3';
-import { textureFromUrl } from '../textures.js?v=a795644d';
-import { standOnFeet } from '../sprite-feet.js?v=019f4276';
-import { homesFeature } from './homes-feature.js?v=e069ffa4';
+import { INTERIOR } from '../home-decor.js?v=ced1c477';
+import { textureFromUrl } from '../textures.js?v=0b52501e';
+import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
+import { homesFeature } from './homes-feature.js?v=503d9a2a';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -38,7 +38,7 @@ import {
   normalizeMovingBox,
   packMovingBox,
   unpackSpots,
-} from '../old-house-storage.js?v=c0133e7d';
+} from '../old-house-storage.js?v=76794552';
 
 export const MOVING_BOX_ID = 'moving-box';
 const BOX_CLASS = 'moving_box';

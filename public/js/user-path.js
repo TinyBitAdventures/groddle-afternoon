@@ -47,13 +47,18 @@ export function pathGoalX(goal, fromX) {
   return from < x ? x - offset : x + offset;
 }
 
-/** A walk you start: { x, kind, id, y, tsid, lastX, stall }. */
-export function createUserPath(goal, { fromX, tsid = '', worldW = Infinity } = {}) {
+/**
+ * A walk you start: { x, kind, id, y, tsid, lastX, stall }. The goal stays on the scene, between
+ * `worldL` (its left edge: below 0 where a scene reaches left of 0, the treehouse's yard, #1169)
+ * and `worldW`.
+ */
+export function createUserPath(goal, { fromX, tsid = '', worldW = Infinity, worldL = 0 } = {}) {
   const gx = pathGoalX(goal, fromX);
   if (gx == null) return null;
+  const left = Number.isFinite(Number(worldL)) ? Math.min(0, Number(worldL)) : 0;
   return {
     user: true,
-    x: Math.max(0, Math.min(worldW, gx)),
+    x: Math.max(left, Math.min(worldW, gx)),
     kind: String(goal.kind || 'point'),
     id: goal.id == null ? '' : String(goal.id),
     y: Number.isFinite(Number(goal.y)) ? Number(goal.y) : null,

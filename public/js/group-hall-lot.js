@@ -665,17 +665,26 @@ export function setHallFeatures(on) {
 }
 
 /**
- * A feature of the hall work as the feature host sees it: its hooks are there only while
- * HALL_FEATURES is on (off, it is a feature with no hooks; its id stays).
+ * R83 (#1168): the hooks a hall feature keeps while the gate is shut: its boot rules and its saved
+ * state. Online the gate opens only with the realtime server's hello, after the boot, so a shut gate
+ * there must not choose where a reload starts (reloadLocation), skip a feature's restore (its state
+ * left empty), or drop its slice from a save (then written back empty once the gate opens).
+ */
+export const HALL_GATE_KEEPS = Object.freeze(['reloadLocation', 'restore', 'save']);
+
+/**
+ * A feature of the hall work as the feature host sees it: its verbs, UI and other hooks are there
+ * only while HALL_FEATURES is on (off, it keeps only HALL_GATE_KEEPS; its id stays).
  */
 export function hallGatedFeature(feature) {
+  const hidden = (target, key) => !hallFeaturesOn && typeof target[key] === 'function' && !HALL_GATE_KEEPS.includes(key);
   return new Proxy(feature, {
     get(target, key, receiver) {
       const value = Reflect.get(target, key, receiver);
-      return typeof value === 'function' && !hallFeaturesOn ? undefined : value;
+      return hidden(target, key) ? undefined : value;
     },
     has(target, key) {
-      return Reflect.has(target, key) && (hallFeaturesOn || typeof target[key] !== 'function');
+      return Reflect.has(target, key) && !hidden(target, key);
     },
   });
 }

@@ -29,14 +29,14 @@
 
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { textureFromUrl } from '../textures.js?v=a795644d';
-import { floorYAt } from '../group-hall-lot.js?v=f40bc957';
+import { textureFromUrl } from '../textures.js?v=0b52501e';
+import { floorYAt } from '../group-hall-lot.js?v=bf0ae0dc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
-import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=3bc9dc11';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=c6ef1e7f';
+import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=1be08da7';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=566d5426';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_GOALS_TEXT,
@@ -63,7 +63,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=8e77bdf7';
+} from '../hall-goals.js?v=08ea8319';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -302,7 +302,8 @@ export function goalPlaces(job) {
 function hallGroupOf(engine, job) {
   // The demo's group owns every hall street here (QA looks at each one's board and seed).
   if (demo) return HALL_DEMO_GROUP.id;
-  return Number(engine.query?.('groupHallOwner', job)?.group?.id) || 0;
+  // #1171: the server's row comes only on the lot street; a member's groups list says it after a teleport too.
+  return Number(hallOwnerOf(engine, job)?.group?.id) || 0;
 }
 
 function clearPieces(engine) {

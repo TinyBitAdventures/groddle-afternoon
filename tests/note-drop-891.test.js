@@ -20,12 +20,12 @@ import { join } from 'node:path';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=8e4a8635';
 import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=53c0d42b';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=751d93f1';
-import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=c0133e7d';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=43982b39';
+import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=76794552';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
-import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=21d4fac6';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=4cd8b881';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=2a245dcb';
+import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=24211293';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=86a0b104';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=ee094ed3';
 import { cleanCopyTag } from '../public/js/tools.js?v=8e4a8635';
 
 const root = join(import.meta.dirname, '..');
@@ -143,12 +143,12 @@ describe('#891: a note keeps its words and writer wherever it goes', () => {
     const down = dropInventoryStack(ground, engine.inv, engine.dropTsid, 'note', 1, { x: 10, y: 0 }, { tags });
     const target = { classId: 'dropped_item', worldItemId: down.stack.id, state: { id: down.stack.id, classTsid: 'note', count: 1 } };
     const verbs = feature.decorateVerbs(target, [{ id: 'pickup', label: 'pick up', enabled: true }], engine);
-    assert.deepEqual(verbs?.map((v) => [v.id, v.enabled]), [['pickup', true], ['note_write_on', true], ['note_read', true]]);
+    assert.deepEqual(verbs?.map((v) => [v.id, v.enabled]), [['pickup', true], ['note_write_on', true], ['note_read', true], ['note_copy', false]], 'I202: Copy, greyed with no Paper');
     assert.equal(feature.itemDisplayName('note', null, engine, down.stack.tags[0])?.label, TITLE, 'the stack goes by its title');
     // Someone else's note (a board's, a gift's): no Write on; a blank one: Read greyed.
     down.stack.tags = null;
     ground.streets[engine.dropTsid][0].tags = [{ id: 'n9', title: 'Theirs', body: 'Hi', lastEditor: 'player:7' }];
-    assert.deepEqual(feature.decorateVerbs(target, [], engine).map((v) => v.id), ['note_read']);
+    assert.deepEqual(feature.decorateVerbs(target, [], engine).map((v) => v.id), ['note_read', 'note_copy']);
     delete ground.streets[engine.dropTsid][0].tags;
     const bare = feature.decorateVerbs(target, [], engine);
     assert.equal(bare.find((v) => v.id === 'note_read').enabled, false);
@@ -270,7 +270,7 @@ describe('#891 in Chrome (1687x967): Paper -> Write on -> Drop -> Read on the gr
     await pctx.close();
     assert.equal(before.body, BODY, 'written');
     assert.equal(afterDrop, 0);
-    assert.deepEqual(groundVerbs, ['pickup', 'note_write_on', 'note_read'], 'Pick up, then Write on (its writer) and Read, as note.js sorts them');
+    assert.deepEqual(groundVerbs, ['pickup', 'note_write_on', 'note_read', 'note_copy'], 'Pick up, then Write on (its writer) and Read, as note.js sorts them, then our Copy (I202)');
     assert.equal(onGround.body, BODY, 'read on the ground');
     assert.equal(afterPick, 1);
     assert.equal(after.body, BODY, 'after the pickup');

@@ -52,7 +52,7 @@ import { imageSize } from '../image-size.mjs';
 import { whereToFind } from '../encyclopedia/where-to-find.mjs';
 import { convWords } from '../encyclopedia/made-from.mjs';
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
-import { entrySearch, inRemake, makeParts, sep, statusLabel } from '../encyclopedia/parts.mjs';
+import { entrySearch, fillTooltip, foodEatTooltip, inRemake, makeParts, sep, statusLabel, verbRow } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
 import { WHY_NOT, hasPage, loadWhyNot, shownStatus } from './why-not.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from '../encyclopedia/unshipped-quests.mjs';
@@ -71,7 +71,7 @@ import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-item
 import { itemIcon, picture } from '../encyclopedia/data.mjs';
 import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
-import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=49db6c05';
+import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=ba45c170';
 
@@ -545,7 +545,11 @@ async function readRemake(names, questOffered = () => false) {
     if (!questOffered(id)) continue;
     const title = `“${String(q.title || id).trim()}”`;
     for (const g of q.giveItems || []) push(given, g.classTsid, { text: `Handed to you when you take the quest ${title}.`, from: `quest:${id}` });
-    for (const r of Object.values(q.rewards?.items || {})) push(given, r.class_tsid, { text: `A reward for the quest ${title}.`, from: `quest:${id}` });
+    // A reward the quest first took from you (Meet the Merchants: buy a Hoe, hand it over, get it back) is no source.
+    const takes = new Set((q.requirements || []).filter((r) => r.type === 'item' && r.remove).map((r) => r.classId));
+    for (const r of Object.values(q.rewards?.items || {})) {
+      push(given, r.class_tsid, { text: takes.has(r.class_tsid) ? `The quest ${title} asks you to bring one and gives it back when you finish.` : `A reward for the quest ${title}.`, from: `quest:${id}` });
+    }
   }
   // The Party Spaces (js/party-spaces.js): their goods, tools and keys lie there while the party lasts.
   for (const space of Object.values(partySpaces.PARTY_SPACES)) {
@@ -626,6 +630,7 @@ async function readRemake(names, questOffered = () => false) {
   push(toolUses, 'hatchet', { text: 'Chop Wood Trees for Planks' });
   for (const id of Object.keys(garden.starterGardenTools())) push(toolUses, id, { text: id === 'hoe' ? 'Hoe garden plots' : 'Water garden plots' });
 
+  // The solo demo kit's tools (game.js seeds a solo pack with these; js/new-player.js: online starts empty).
   const starter = new Set([
     ...making.STARTER_TOOL_IDS,
     ...Object.keys(garden.starterGardenTools()),
@@ -726,7 +731,7 @@ function evidenceWay(evidence, quests, takeable, questOffered = () => true) {
   if (/^collection:/.test(ob)) return 'A reward for finishing a collection.';
   if (/collection-trophies-feature\.js/.test(ob)) return 'A reward for finishing a collection.';
   if (/^season/.test(ob)) return 'Only while its holiday is on in the remake.';
-  if (/^starter/.test(ob)) return 'Every new player starts with one.';
+  if (/^starter/.test(ob)) return SOLO_STARTER;
   if (/^reward of badge/.test(ob)) return 'A reward for finishing a collection.';
   if (/musicblocks\.js/.test(ob)) return 'Found lying on streets around the world.';
   if (/quest-offers\.js/.test(ob)) return 'A reward for a quest.';
@@ -952,6 +957,9 @@ export const GETS = [
   { key: 'other', label: 'Found or given' },
 ];
 
+/** The solo game's demo kit (game.js seeds the solo pack); an online character starts with none (js/new-player.js). */
+export const SOLO_STARTER = 'In solo play you start with one.';
+
 /**
  * Every way a player gets this item in the remake today: [{ kind, vendor?, recipe?, conv?, harvest?, text? }].
  * The tables first (stores, recipes, conversions, harvests and drops, what quests and cards hand
@@ -965,12 +973,15 @@ function waysFor(id, remake, evidence, quests, takeable, handouts, questOffered)
   for (const r of remake.madeBy.get(id) || []) ways.push({ kind: 'made', recipe: r });
   for (const c of remake.otherMade.get(id) || []) ways.push({ kind: 'made', conv: c });
   for (const h of remake.harvests.get(id) || []) ways.push({ kind: 'harvest', harvest: h });
-  if (remake.starter.has(id)) ways.push({ kind: 'other', text: 'Every new player starts with one.' });
-  for (const g of remake.given.get(id) || []) ways.push({ kind: 'other', text: g.text });
   const handed = handouts.get(id) || [];
-  for (const h of handed) ways.push({ kind: 'other', text: h.text });
+  // A new player's first sources (the tour and the practice streets) before the rest.
+  for (const h of handed.filter((x) => x.start)) ways.push({ kind: 'other', text: h.text, start: true });
+  for (const g of remake.given.get(id) || []) ways.push({ kind: 'other', text: g.text });
+  for (const h of handed.filter((x) => !x.start)) ways.push({ kind: 'other', text: h.text });
   const how = handed.length ? null : howOf(evidence);
   if (how) ways.push({ kind: 'other', text: how });
+  // The solo game's demo kit (game.js: only an online character starts with an empty pack, js/new-player.js).
+  if (remake.starter.has(id)) ways.push({ kind: 'other', text: SOLO_STARTER });
   if (!ways.length) {
     const way = evidenceWay(evidence, quests, takeable, questOffered);
     if (way) ways.push(typeof way === 'string' ? { kind: 'other', text: way } : way);
@@ -1306,6 +1317,8 @@ function itemPage(e, ctx) {
   const desc = gsjsHtml(it.desc, linkItem);
   const extras = it.extras.map((x) => gsjsHtml(x, linkItem).join(' ')).filter(Boolean);
   const verbs = it.verbs.filter((v, i, a) => a.findIndex((o) => o.name === v.name) === i);
+  // Review B5: the eat verbs' game-time tooltip, from the food's own energy (items/include/food.js).
+  const foodEnergy = remake.uses[it.id]?.use?.kind === 'food' ? remake.uses[it.id].use.energy || 0 : 0;
 
   // Report #669: every style the picker offers for it, with its picture and price (tools/catalog/styles.mjs).
   const styles = stylesSection(it.id, { p, esc });
@@ -1316,10 +1329,10 @@ function itemPage(e, ctx) {
           <h3>How to get it</h3>
 ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          ${P.vendors(vendorCards).replace('class="ency-vendors"', 'class="ency-vendors ency-vendors-where"')}\n` : ''}${recipeRows.length ? `${vendorCards.length ? '          <h4 class="cat-sub-h">Made</h4>\n' : ''}          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
             ${ways.join('\n            ')}
-          </ul>\n` : ''}${planBox ? `          ${planBox}\n` : ''}${usesHtml.length || useTiles ? `          <h3 class="cat-for">What it is for</h3>
-${usesHtml.length ? `          <ul class="cat-list">
+          </ul>\n` : ''}${planBox ? `          ${planBox}\n` : ''}${usesHtml.length ? `          <h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
             ${usesHtml.join('\n            ')}
-          </ul>\n` : ''}${useTiles ? `          ${useTiles}\n` : ''}` : ''}${styles ? `          ${styles}\n` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
+          </ul>\n` : ''}${useTiles ? `          ${usesHtml.length ? useTiles : useTiles.replace('<h3>', '<h3 class="cat-for">')}\n` : ''}${styles ? `          ${styles}\n` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
     : e.status === 'multiplayer' && e.mpHow && !nr
       ? `
           <h3>How to get it</h3>
@@ -1359,6 +1372,9 @@ ${usesHtml.length ? `          <ul class="cat-list">
   const achTiles = fromAll((b) => b.from.startsWith('achievements:')).map((b) => P.tile(b.from, { sub: b.n > 1 ? `${fmt(b.n)} times` : '' }));
   // Music and sounds (tools/encyclopedia/sounds.mjs): the sounds Tiny Speck's game played from this item.
   const soundTiles = fromAll((b) => b.from.startsWith('sounds:')).map((b) => P.tile(b.from));
+  // Encyclopedia review (2026-12-10): the home projects (Restore projects, your Tower's) that ask for it, linked.
+  const homeRel = (b) => b.from.startsWith('feats:') && ency.entries.get(b.from)?.home && (b.rel === 'needs' || b.rel === 'tool');
+  const homeTiles = fromAll(homeRel).map((b) => P.tile(b.from, { sub: backs.some((x) => x.from === b.from && x.rel === 'needs') ? 'asks for it' : 'work done with it' }));
   // #668: the "How do I…" guides that rely on this item (tools/encyclopedia/guides.mjs covers).
   const how = howLinks(`item:${it.id}`, ency, p);
   const encyBody = [
@@ -1368,6 +1384,7 @@ ${usesHtml.length ? `          <ul class="cat-list">
     questTiles.length ? `<h3>Quests</h3>\n        ${P.tiles(questTiles)}` : '',
     // G1183: the streets that have one, by region (the remake's own streets); Tiny Speck's region counts when none does.
     streetsWith ? `<h3>Where it is found</h3>\n        ${streetsWith}` : placeChips.length ? `<h3>Where it is found</h3>\n        <p class="ency-lead-small">Regions on the map, with how many there are in each, from the streets’ own files.</p>\n        ${P.chips(placeChips)}` : '',
+    homeTiles.length ? `<h3>Home projects</h3>\n        ${P.tiles(homeTiles)}` : '',
     achTiles.length ? `<h3>Achievements</h3>\n        ${P.tiles(achTiles)}` : '',
     soundTiles.length ? `<h3>Sounds</h3>\n        ${P.tiles(soundTiles)}` : '',
     // #912: an item made for Groddle that is drawn from this one (new-items.mjs basedOn).
@@ -1435,7 +1452,7 @@ ${encyBody ? `
         <h2 id="verbs-h">Verbs</h2>
         <p class="section-lead">What the original let you do with it, with Tiny Speck’s tooltips.</p>
         <dl class="cat-verbs">
-${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(v.tooltip.replace(/\$[a-z_]+/g, '…')) : ''}</dd></div>`).join('\n')}
+${verbs.map((v) => verbRow(v.name, foodEatTooltip(v.id, foodEnergy) || fillTooltip(v.tooltip, { name: it.name, vars: foodEnergy && /^eat/.test(v.id) ? { energy: foodEnergy } : {} }))).join('\n')}
         </dl>
       </div>
     </section>

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { createImaginationState, grantUpgrade, ownedUpgradeList } from '../public/js/imagination.js?v=db4f5b36';
+import { createImaginationState, grantUpgrade, ownedUpgradeList } from '../public/js/imagination.js?v=03c4661a';
 
 describe('#1058 stacked stat cards name the stat the player has', () => {
   it('Quoin Multiplier 5.00, Brain Capacity 30 of 60, Energy Tank +30, with their counts', () => {

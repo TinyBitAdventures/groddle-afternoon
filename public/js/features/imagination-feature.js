@@ -47,22 +47,23 @@ import {
   learnTimeReductions,
   normalizeImaginationState,
   filterOwnedUpgrades,
+  OWNED_SORTS,
   ownedKinds,
   ownedUpgradeList,
   purchaseCard,
   remakeMovementMultipliers,
   ignoresUpgradePhysics,
   reshuffleHand,
-} from '../imagination.js?v=db4f5b36';
+} from '../imagination.js?v=03c4661a';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=82524c70';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=99997003';
-import { hellFeature } from './hell-feature.js?v=dda87baa';
+import { hellFeature } from './hell-feature.js?v=954b1539';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=4356662d';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=2cb5a956';
-import { skillTitle } from '../skill-tree.js?v=82ae391e';
+import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=d99244e2';
+import { skillTitle } from '../skill-tree.js?v=8c8a757a';
 import { getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
@@ -98,9 +99,10 @@ let engineRef = null;
 let panel = null;
 let view = 'hand';
 let flipped = -1;
-/** Report 135: Your upgrades' search and kind, while the window is open. */
+/** Report 135: Your upgrades' search and kind, while the window is open; #1172 its order the same way. */
 let ownedQuery = '';
 let ownedKind = '';
+let ownedSort = 'newest';
 /** #828: whether the Cards waiting on badges list is open (kept across redraws). */
 let locksOpen = false;
 let busyAnim = false;
@@ -405,7 +407,7 @@ const PANEL_CSS = `
 .img-owned-bar{position:relative;display:flex;flex-wrap:wrap;gap:var(--sp-3);margin:var(--sp-4) 0 0}
 .img-owned-bar :is(input,select){box-sizing:border-box;min-height:34px;padding:0 var(--sp-5);border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface-card);color:var(--text);font:inherit;font-size:var(--fs-md)}
 .img-owned-search{flex:1 1 180px;min-width:0}
-.img-owned-kind{flex:0 1 auto;min-width:0;max-width:100%}
+.img-owned-kind,.img-owned-sort{flex:0 1 auto;min-width:0;max-width:100%}
 .img-empty{position:relative;text-align:center;padding:var(--sp-20) var(--sp-5);color:var(--c-violet-88)}
 .img-owned{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--sp-6);padding:var(--sp-6) 0 var(--sp-2)}
 .img-mini{position:relative;text-align:center;font-size:var(--fs-sm);line-height:var(--lh-tight);color:var(--c-mauve-93)}
@@ -655,6 +657,7 @@ function closePanel() {
   panel.hidden = true;
   ownedQuery = '';
   ownedKind = '';
+  ownedSort = 'newest';
   reveal?.hide({ immediate: true });
   panel.classList.remove('img-revealing');
   busyAnim = false;
@@ -759,7 +762,7 @@ function renderOwned(body, list) {
     body.append(el('div', { class: 'img-empty' }, 'No upgrades yet.'));
     return;
   }
-  // Report 135: search and a filter by kind (imagination.js, the Encyclopedia's grouping). Only the
+  // Report 135: search and a filter by kind (imagination.js, the Encyclopedia's grouping), #1172 a sort. Only the
   // list below redraws as you type, so the box keeps its caret.
   const bar = el('div', { class: 'img-owned-bar' });
   const search = el('input', { type: 'text', class: 'img-owned-search', placeholder: 'Search your upgrades', 'aria-label': 'Search your upgrades', autocomplete: 'off', spellcheck: 'false', dataset: { imgOwned: 'search' } });
@@ -769,12 +772,17 @@ function renderOwned(body, list) {
   for (const { kind, count } of ownedKinds(list)) kinds.append(el('option', { value: kind }, `${kind} (${count})`));
   kinds.value = ownedKind;
   if (kinds.value !== ownedKind) ownedKind = kinds.value;
-  bar.append(search, kinds);
+  // #1172 (ours): newest first (the list's own order) or A to Z, to read it beside the Encyclopedia.
+  const sorts = el('select', { class: 'img-owned-sort', 'aria-label': 'Sort', dataset: { imgOwned: 'sort' } });
+  for (const [value, label] of Object.entries(OWNED_SORTS)) sorts.append(el('option', { value }, label));
+  sorts.value = ownedSort;
+  if (sorts.value !== ownedSort) ownedSort = sorts.value;
+  bar.append(search, kinds, sorts);
   const shown = el('div', { dataset: { imgOwnedList: '1' } });
   const draw = () => {
     // The window keeps its height as the list shrinks, so the box does not move under the caret.
     if (shown.isConnected && !shown.style.minHeight) shown.style.minHeight = `${Math.min(shown.offsetHeight, body.clientHeight - bar.offsetHeight - 16)}px`;
-    shown.replaceChildren(ownedCards(filterOwnedUpgrades(list, { query: ownedQuery, kind: ownedKind })));
+    shown.replaceChildren(ownedCards(filterOwnedUpgrades(list, { query: ownedQuery, kind: ownedKind, sort: ownedSort })));
     body.scrollTop = 0;
   };
   search.addEventListener('input', () => {
@@ -783,6 +791,10 @@ function renderOwned(body, list) {
   });
   kinds.addEventListener('change', () => {
     ownedKind = kinds.value;
+    draw();
+  });
+  sorts.addEventListener('change', () => {
+    ownedSort = sorts.value;
     draw();
   });
   draw();

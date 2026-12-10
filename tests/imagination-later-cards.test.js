@@ -59,7 +59,7 @@ import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=84fe9b0d';
 import { brushFox, createFox, foxFiberRange } from '../public/js/foxes.js?v=1e9ad592';
 import { soundForMakingTool } from '../public/js/sound-moments.js?v=3c397ba9';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=7fbc5637';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=b78d5d3c';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const seq = (...values) => {

@@ -22,7 +22,7 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { VECTOR_DECOS } from './deco-vector-list.js?v=925dc5ab';
-import { clockFrame } from './deco-anim.js?v=acbe7875';
+import { clockFrame } from './deco-anim.js?v=fe1e2357';
 import { wantsHiresDecos } from './deco-hires.js?v=75e2340b';
 
 export const VECTOR_BASE = 'assets/decos/vector/';

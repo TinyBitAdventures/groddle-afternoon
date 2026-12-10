@@ -14,8 +14,8 @@
  * one picture is tinted by the light it stands in, as the Snaps show the same piece in six colours.
  */
 
-import { DECO_DIR, deco } from './kit.js?v=cb81dd14';
-import { textureFromUrl } from '../textures.js?v=a795644d';
+import { DECO_DIR, deco } from './kit.js?v=ed871443';
+import { textureFromUrl } from '../textures.js?v=0b52501e';
 
 /** Each piece's name and its size in world units (its 2x file is twice that in pixels). */
 export const RIG_ART = Object.freeze({
