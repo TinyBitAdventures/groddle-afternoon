@@ -178,6 +178,11 @@
    "GA5ELMKFP7T2Q4H": { "classes": ["flat"], "why": "Teok Habitat: on the rail the 68 px past the end are the bank's own ground, carried on (lane ext10 eye review 2026-12-08, the gate's before and after pictures, lane ext8 sweepA)", "sheet": "~/.cache/groddle/tmp-ext10/review/eye-pass-1.jpg" },
    "GHVGSE15MQA2OGE": { "classes": ["seam"], "why": "Boda Apta: on the rail the shelf and the rock carry on (lane ext10 eye review 2026-12-08, the gate's before and after pictures, lane ext8 sweepA)", "sheet": "~/.cache/groddle/tmp-ext10/review/eye-pass-1.jpg" },
    "GM413SQ6LRN58": { "classes": ["seam"], "why": "East Spice: on the rail the pink ground carries on past the tree (lane ext10 eye review 2026-12-08, the gate's before and after pictures, lane ext8 sweepA)", "sheet": "~/.cache/groddle/tmp-ext10/review/eye-pass-2.jpg" }
+  },
+  "rail-1440": {
+   "GTRDW1100BLOCK1": { "classes": ["foreign"], "why": "Doon Way Treehouses, 1100 block: the right-end signpost's new Doon Way arm (#1139, signs1139) stands at the end; past it the extension is the same as v0.101 (regate102 eye review 2026-12-10, 1440 x 900 rail, before main, after v0.102)", "sheet": "~/Documents/glitch-audit/research/edge-sweep/regate102/after-rail-1440/ends/GTRDW1100BLOCK1.jpg" },
+   "GTRDW1200BLOCK1": { "classes": ["foreign"], "why": "Doon Way Treehouses, 1200 block: the right-end signpost's new Doon Way arm (#1139, signs1139) stands at the end; past it the extension is the same as v0.101 (regate102 eye review 2026-12-10, 1440 x 900 rail, before main, after v0.102)", "sheet": "~/Documents/glitch-audit/research/edge-sweep/regate102/after-rail-1440/ends/GTRDW1200BLOCK1.jpg" },
+   "GTRDW1300BLOCK1": { "classes": ["foreign"], "why": "Doon Way Treehouses, 1300 block: the right-end signpost's new Doon Way arm (#1139, signs1139) stands at the end; past it the extension is the same as v0.101 (regate102 eye review 2026-12-10, 1440 x 900 rail, before main, after v0.102)", "sheet": "~/Documents/glitch-audit/research/edge-sweep/regate102/after-rail-1440/ends/GTRDW1300BLOCK1.jpg" }
   }
  }
 }
