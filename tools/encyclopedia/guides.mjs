@@ -42,7 +42,7 @@ import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=3f25d223';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=053d0ea1';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=99ff7bac';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=99fa591e';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=99fa591e';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=66f3d4e7';
 import { soloNeed } from '../../public/js/street-jobs.js?v=364401c6';

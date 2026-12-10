@@ -190,7 +190,7 @@ import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=c8fd2e16'; FEAT
 import { homeMachinesFeature } from './home-machines-feature.js?v=d1b6d394'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=3205656a'; FEATURES.push(homeStorageFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
-import { seatsFeature } from './seats-feature.js?v=67f8a25e'; FEATURES.push(seatsFeature);
+import { seatsFeature } from './seats-feature.js?v=306c4684'; FEATURES.push(seatsFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=2c1b8e11'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=9de5d626'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=2e169d7d'; FEATURES.push(homeLiveFeature);

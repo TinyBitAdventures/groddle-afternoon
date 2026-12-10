@@ -111,7 +111,7 @@ describe('the periodic energy loss pauses while resting (js/energy-decay.js)', (
 });
 
 describe('the seats feature gives it (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=67f8a25e');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=306c4684');
   const { homesFeature } = await import('../public/js/features/homes-feature.js?v=628d8acd');
   const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };
 
