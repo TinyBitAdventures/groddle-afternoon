@@ -34,7 +34,7 @@ import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-rele
 import { CAMERA_LINE, unshippedChip } from './unshipped-quests.mjs';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
-import { regionMoreStreets, regionStreetName, streetPage, streetsIndex, streetsWithIt } from './streets.mjs';
+import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
 import { otherWays } from '../catalog/build.mjs';
@@ -48,7 +48,7 @@ import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, guideHtml, 
 import { checkWalkthroughs, walkthroughFor } from './walkthroughs.mjs';
 import { guidePages, guidesIndex, howStrip } from './guide-pages.mjs';
 import { tinySpeckText } from '../achievement-overrides.mjs';
-import { whereToMeet } from './where-to-meet.mjs';
+import { MEET_MORE, checkMeetMore, whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
@@ -108,7 +108,7 @@ const CANT_EARN_PILL = 'Can’t be earned yet';
 
 /** People met only inside a quest's own place (where-to-meet.mjs), set once the data is loaded. */
 let PEOPLE_WHERE = {};
-const remakeWords = (e) => (e.section === 'people' && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
+const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
 
 /**
  * What a skill does in the remake beyond Tiny Speck's game, in our words (the inventions register
@@ -250,6 +250,10 @@ export async function buildEncyclopedia(data = null) {
   const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
   const questTitles = Object.fromEntries(Object.entries(questsJson.quests || questsJson).map(([id, q]) => [id, q?.title || '']));
   PEOPLE_WHERE = whereToMeet(root, [...entries.values()].filter((e) => e.section === 'people').map((e) => e.id), questTitles);
+  // Encyclopedia review (2026-12-10): the animals that said only "out in the world" say where too (where-to-meet.mjs MEET_MORE).
+  for (const e of entries.values()) if (e.section === 'animals' && MEET_MORE[e.id] && !PEOPLE_WHERE[e.id]) PEOPLE_WHERE[e.id] = MEET_MORE[e.id].words;
+  const meetDrift = checkMeetMore();
+  if (meetDrift.length) throw new Error(`a where-to-meet line no longer matches the game: ${meetDrift.map((f) => `${f.id} (${f.why})`).join('; ')}`);
   // #912: the items made for Groddle (new-items.mjs; their pages come from tools/catalog/build.mjs). Idea I382: a guide
   // can link one ([[item:groddle_gazette]]), so they are entries for links and tiles too.
   const newItems = await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`)) });
@@ -638,6 +642,13 @@ ${u && !playable ? '' : remakeBand(e, solo)}
   </main>`;
 }
 
+/** Encyclopedia review (2026-12-10): the streets a creature or person stands on by the game's own data (where-to-meet.mjs MEET_MORE). */
+function meetStreetsHtml(e, P, d, info) {
+  const tsids = MEET_MORE[e.id]?.streets?.() || [];
+  const rows = [...new Set(tsids.map((t) => d.streetKeyOf?.(t)).filter(Boolean))].map((key) => ({ key, place: d.entries.get(key)?.street?.place, n: 1 }));
+  return streetRowsHtml(rows, P, info);
+}
+
 /** Encyclopedia review (2026-12-10): a quest's walkthrough (walkthroughs.mjs), our words, in a band after its steps. */
 function walkBand(e, P, info, p) {
   const w = walkthroughFor(e.id);
@@ -659,7 +670,7 @@ function creaturePage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const totalStreets = lives.reduce((n, b) => n + b.streets, 0);
   const placeChips = lives.map((b) => P.chip(`${esc(info(b.from).name)} <b>${fmt(b.streets)}</b>`, { link: `${P.href(b.from)}`, cls: 'ency-place' }));
   // G1183: the remake's streets that have it, by region, each linking its page; Tiny Speck's region counts when none does.
-  const streetsWith = e.creature ? streetsWithIt(e.id, P, d, info) : '';
+  const streetsWith = (e.creature ? streetsWithIt(e.id, P, d, info) : '') || meetStreetsHtml(e, P, d, info);
   const quests = uniqBy(backOf(e.key, (b) => b.from.startsWith('quests:')), (b) => b.from).map((b) => P.tile(b.from, { sub: REL_WORD[b.rel] || '' }));
   const comesFrom = uniqBy(backOf(e.key, (b) => b.rel === 'gives' && !b.from.startsWith('quests:')), (b) => b.from).map((b) => P.tile(b.from, { sub: 'can give it' }));
   const achs = uniqBy(backOf(e.key, (b) => b.from.startsWith('achievements:')), (b) => b.from).map((b) => P.tile(b.from, { sub: b.n ? `${fmt(b.n)} times` : '' }));

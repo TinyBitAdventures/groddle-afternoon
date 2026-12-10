@@ -573,7 +573,11 @@ ${placesSorted.map((pk) => `              <option value="${esc(info(pk).name)}"$
  * builds a street and fills its loading card). '' when no street has one.
  */
 export function streetsWithIt(cls, P, d, info) {
-  const rows = d.streetsWith?.(cls) || [];
+  return streetRowsHtml(d.streetsWith?.(cls) || [], P, info);
+}
+
+/** The same list for rows of its own ([{ key, place, n }]: a street page's key, its region's key, how many). */
+export function streetRowsHtml(rows, P, info) {
   if (!rows.length) return '';
   const byPlace = new Map();
   for (const r of rows) (byPlace.get(r.place) || byPlace.set(r.place, []).get(r.place)).push(r);
