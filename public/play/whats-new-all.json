@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.102.0",
+      "date": "2026-12-09",
+      "lines": [
+        "Say Hi and send emotes from a phone with the new Hi button.",
+        "Group Halls: set furniture back, middle or front, and the Group Cabinet opens anywhere on its doors.",
+        "Rooms are brighter at night with every lamp lit, and doorways and treehouse windows show the night outside.",
+        "If graphics are lost for good, the next visit starts in a safe graphics mode, one click from full graphics.",
+        "Fixes: drops land on furniture under you, seats keep your facing, the Crafty Bot only burns fuel on crafts."
+      ]
+    },
+    {
       "version": "v0.101.0",
       "date": "2026-12-09",
       "lines": [
