@@ -7652,13 +7652,39 @@ function packDropTarget(engine, e, what = packDrag) {
 }
 
 /**
- * Where a stack set down at room point `p` rests: the back yard's ground under it (yardDropSpot), the
- * attic's floor (atticDropSpot, a house floor), else a shelf, table or the floor.
+ * Where a stack set down at room point `p` rests: the back yard's ground under it (yardDropSpot), a
+ * one-floor house's walkable roof (roofDropSpot), the attic's floor (atticDropSpot, a house floor),
+ * else a shelf, table or the floor.
  */
 function stackSpotAt(p) {
   return (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
-    (houseFloorHere() != null ? atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
+    (houseFloorHere() != null ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
     stackSurfaceAt(decor, p.x, p.y);
+}
+
+/** #1151: how far from a walkable roof's left end and right end (or closing feature's face) a stack set on it keeps. */
+export const ROOF_DROP_EDGE = 24;
+
+/**
+ * #1151 (ours, inventions house-roof-walk): where a stack let go over a one-floor house's walkable roof
+ * lands, or null when the house has no roof line or the pointer is under it (the attic cavity below falls
+ * to atticDropSpot). Matches the plat rule (HandOfDecorator.as 102, PLAT_UNDER_ALLOWANCE): a pointer on or
+ * above `room.roofY` (up to PLAT_UNDER_ALLOWANCE below it) rests on `roofY`, kept ROOF_DROP_EDGE inside the
+ * roof's left end (past ROOF_LINE_START, so settleStackY always holds it) and left of a roof top's closing
+ * feature (`room.roofTop.end.x`) or the room's right end. Room x and y. PURE.
+ */
+export function roofDropSpot(roomX, roomY, room, roomW) {
+  const y = Number(room?.roofY);
+  const x = Number(roomX);
+  const w = Number(roomW);
+  if (!Number.isFinite(y) || !Number.isFinite(x) || !Number.isFinite(Number(roomY)) || !Number.isFinite(w)) return null;
+  if (Number(roomY) > y + PLAT_UNDER_ALLOWANCE || x < 0 || x > w) return null;
+  const endX = Number(room?.roofTop?.end?.x);
+  const right = Number.isFinite(endX) ? Math.min(w, endX) : w;
+  const minX = ROOF_DROP_EDGE;
+  const maxX = right - ROOF_DROP_EDGE;
+  if (!(maxX >= minX)) return null;
+  return { x: Math.round(Math.max(minX, Math.min(maxX, x))), y, on: null, roof: true };
 }
 
 /**
@@ -7870,7 +7896,7 @@ const decorateTarget = (engine) => ({
         engine.toast(BUILDER_TEXT.stackHint, 4200);
       }
     }
-    engine.setData('homeDropLast', res?.ok ? `stack:${was.classTsid}:${target.on ?? (target.yard ? 'yard' : 'floor')}` : `refused:${res?.reason || ''}`);
+    engine.setData('homeDropLast', res?.ok ? `stack:${was.classTsid}:${target.on ?? (target.yard ? 'yard' : target.roof ? 'roof' : target.attic ? 'attic' : 'floor')}` : `refused:${res?.reason || ''}`);
     if (res?.ok) engine.setData('homeDropAt', `${Math.round(target.x + roomX0())},${Math.round(target.y)}`);
   },
   end() {
@@ -7985,7 +8011,7 @@ const placeTarget = (engine) => ({
       if (res?.msg) engine.toast(res.msg);
       engine.playSound?.('CLICK_FAILURE', { volume: 0.4 });
     } else settleRoomStacks(engine);
-    engine.setData('homeDropLast', res?.ok ? `place:${was.classTsid}:${target.on ?? (target.yard ? 'yard' : 'floor')}` : `refused:${res?.reason || ''}`);
+    engine.setData('homeDropLast', res?.ok ? `place:${was.classTsid}:${target.on ?? (target.yard ? 'yard' : target.roof ? 'roof' : target.attic ? 'attic' : 'floor')}` : `refused:${res?.reason || ''}`);
     if (res?.ok) engine.setData('homeDropAt', `${Math.round(target.x + roomX0())},${Math.round(target.y)}`);
   },
   end() {
@@ -8025,7 +8051,7 @@ function sharedLikeAt(engine, row, target) {
   // A drop still shown before its answer counts too (pend-<n>, features/drops-mp-feature.js): the drop set
   // on it joins its real stack once that is down.
   const shared = roomStacks(engine).filter((s) => s.shared && /^(?:drop-[0-9a-f]{16}|pend-\d+)$/.test(String(s.id))).map((s) => ({ ...s, shared: false }));
-  return likeStackAt(shared, { ...row, shared: false }, target.x + roomX0(), null)?.id || null;
+  return likeStackAt(shared, { ...row, shared: false }, target.x + roomX0(), null, undefined, target.y)?.id || null;
 }
 
 /** The home's drop targets (registered once; registering again replaces them with this engine). */
@@ -9156,10 +9182,16 @@ function roomAnchor(engine) {
   return yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150);
 }
 
-/** #762: on a house floor, the attic's top as the house showed it (the decorate camera scrolls up to it), else null. */
+/** #1151: room above a walkable roof line (px) that the decorate camera scrolls up to show. */
+const ROOF_DECOR_HEADROOM = 120;
+
+/** #762 / #1151: on a house floor, how high the decorate camera scrolls: over a walkable roof when one stands above, else the attic's top. */
 function decorAtticTop() {
   if (houseFloorHere() == null) return null;
-  const y = Number(scene?.background?.room?.atticTop);
+  const room = scene?.background?.room;
+  const roof = Number(room?.roofY);
+  if (Number.isFinite(roof)) return roof - ROOF_DECOR_HEADROOM;
+  const y = Number(room?.atticTop);
   return Number.isFinite(y) ? y : null;
 }
 

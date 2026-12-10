@@ -24,7 +24,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=795595e0';
+import { BACK_YARD_GROUND_Y, CULTIVATION_PIN, YARD_DROP_EDGE, cultivationPin, yardDropSpot } from '../public/js/features/homes-feature.js?v=1621e8a4';
 
 import { createBackYardState, placementCheck } from '../public/js/home-cultivation.js?v=ef0d68a3';
 
@@ -55,8 +55,8 @@ describe('a stack let go over the back yard lands on its ground (pure)', () => {
 
   it('the pack drop, a moved stack and their markers all ask the yard first (source)', () => {
     const homes = read('public/js/features/homes-feature.js');
-    // The yard first, then the attic floor (attick: the one attic over the top floor), then the room's surfaces.
-    assert.match(homes, /function stackSpotAt\(p\) \{\n {2}return \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y\);/);
+    // The yard first, then the walkable roof (if one-floor), then the attic floor, then the room's surfaces.
+    assert.match(homes, /function stackSpotAt\(p\) \{\n {2}return \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? roofDropSpot\(.*\) \|\| atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y\);/);
     const pd = homes.slice(homes.indexOf('function packDropTarget('), homes.indexOf('function stackSpotAt('));
     assert.match(pd, /return stackSpotAt\(p\);/);
     const ms = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));

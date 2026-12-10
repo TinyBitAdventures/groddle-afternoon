@@ -42,10 +42,10 @@ import {
 } from '../public/js/neighbours-mp.js?v=922fec90';
 import { createButlerState, giveGiftTo, newestVisit, nextHandover, normalizeButlerState, packagesAndMessagesForOwner, recordVisitor, setGift, visitorsReport } from '../public/js/butler.js?v=d131952b';
 import { GARDEN_SPEEDUP, SEED_CATALOG as GARDEN_SEEDS, createGarden, tickGarden } from '../public/js/garden.js?v=86743fbf';
-import { butlerApi } from '../public/js/features/butler-feature.js?v=a61d8d4c';
+import { butlerApi } from '../public/js/features/butler-feature.js?v=f428a980';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=2a428dba';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e76a9639';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e3b05736';
 import { createMinnAccount } from '../public/js/minn-account.js?v=66413d58';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
