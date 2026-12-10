@@ -748,6 +748,8 @@ let aptDecor = null;
  */
 let treeDecor = null;
 let treeAt = null;
+/** Last treehouse spot entered (used by prepareHomePlace to return after a refused join). */
+let lastTreeAt = null;
 let treeLive = false;
 
 /** Every room of the home: the house's floors, the Tower's, the apartment's and the treehouse's (#960 counts cases across them). */
@@ -764,6 +766,8 @@ let treeCult = null;
 let aptDemoDone = false;
 /** Where you are in your apartment, or going into it ({ street, lot, label, hall }: js/apartment.js), else null. */
 let aptAt = null;
+/** Last apartment spot entered (used by prepareHomePlace to return after a refused join). */
+let lastAptAt = null;
 /**
  * The apartment has been on screen since the game loaded: leaving home then ends it. A game loading
  * into a stay in the apartment first loads a world street under it (game.js boot), which must not.
@@ -11218,6 +11222,8 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   }
   out.items = stacks.length;
   if (stacks.length) engine.query?.('movingBoxPack', { where, stacks }, engine);
+  aptAt = null;
+  lastAptAt = null;
   engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
   if (out.pieces || out.items || out.plantings) engine.save?.();
   return { ...out, ok: true };
@@ -11276,6 +11282,7 @@ export async function enterApartment(engine, at) {
   if (!spot || typeof engine?.homeTravel !== 'function') return false;
   const was = aptAt;
   aptAt = spot;
+  lastAptAt = spot;
   let res = null;
   try {
     res = await engine.homeTravel('teleport-inside', { door: spot.label });
@@ -11788,6 +11795,7 @@ export async function enterTreehouse(engine, at) {
   if (!spot || typeof engine?.homeTravel !== 'function') return false;
   const was = treeAt;
   treeAt = spot;
+  lastTreeAt = spot;
   let res = null;
   try {
     res = await engine.homeTravel('teleport-inside', { door: TREEHOUSE_TEXT.label });
@@ -11882,6 +11890,7 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks }
   if (stacks.length) engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks }, engine);
   treeDecor = null;
   treeAt = null;
+  lastTreeAt = null;
   treeLive = false;
   engine.setData?.('homeTreehouseGiveBack', `${out.pieces}:${out.items}`);
   engine.save?.();
@@ -12851,12 +12860,14 @@ export const homesFeature = {
     aptDecor = slice?.apartment && typeof slice.apartment === 'object' ? normalizeHomeDecorState({ ...slice.apartment, ...apartmentDecorSeed() }) : null;
     aptCult = slice?.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? createBalconyState(slice.apartment.balcony) : null;
     aptAt = normalizeApartmentAt(slice?.apartmentAt);
+    lastAptAt = aptAt;
     aptLive = false;
     // Your treehouse (js/treehouse.js; online since 2026-12-06, the site keeps who holds it): its room, kept
     // with the house's furniture storage, and where you are in it.
     treeDecor = slice?.treehouse && typeof slice.treehouse === 'object' ? normalizeHomeDecorState({ ...(({ yard, ...rest }) => rest)(slice.treehouse), ...treehouseDecorSeed() }) : null;
     treeCult = slice?.treehouse?.yard && typeof slice.treehouse.yard === 'object' ? createTreeYardState(slice.treehouse.yard) : null;
     treeAt = normalizeTreehouseAt(slice?.treehouseAt);
+    lastTreeAt = treeAt;
     treeLive = false;
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
@@ -12870,6 +12881,66 @@ export const homesFeature = {
   /** renderHomeScene: the scene for 'interior' or 'street'. */
   homeScene(room, engine) {
     return homeScene(room, engine);
+  },
+
+  /**
+   * game.js engine.enter: prepare the exact home room requested by `tsid` and `opts`
+   * (RH_HOME_EXT, RH_HOME_INT with optional homeFloor/towerFloor/homePlace, RH_HOME_APT,
+   * RH_HOME_TREE) so returning to a home after a refused join lands back in that room.
+   */
+  prepareHomePlace(tsid, opts = {}, engine = null) {
+    if (tsid === HOME_STREET_TSID) return true;
+    if (tsid === APARTMENT_TSID) {
+      const spot = aptAt || lastAptAt || normalizeApartmentAt(engine?.query?.('apartmentShortcut', engine));
+      if (!spot) return false;
+      aptAt = spot;
+      lastAptAt = spot;
+      treeAt = null;
+      treeLive = false;
+      towerApi.clearFloor();
+      floors.at = 0;
+      return true;
+    }
+    if (tsid === TREEHOUSE_TSID) {
+      const spot = treeAt || lastTreeAt || normalizeTreehouseAt(engine?.query?.('treehouseDoorSpot', engine));
+      if (!spot) return false;
+      treeAt = spot;
+      lastTreeAt = spot;
+      aptAt = null;
+      aptLive = false;
+      towerApi.clearFloor();
+      floors.at = 0;
+      return true;
+    }
+    if (tsid === HOME_INTERIOR_TSID) {
+      if (Number.isInteger(opts?.towerFloor)) {
+        aptAt = null;
+        aptLive = false;
+        treeAt = null;
+        treeLive = false;
+        floors.at = 0;
+        return towerApi.restoreFloor(opts.towerFloor);
+      }
+      if (Number.isInteger(opts?.homeFloor)) {
+        aptAt = null;
+        aptLive = false;
+        treeAt = null;
+        treeLive = false;
+        towerApi.clearFloor();
+        floors.at = opts.homeFloor > 0 && houseFloorDecor(opts.homeFloor) ? opts.homeFloor : 0;
+        return true;
+      }
+      if (opts?.homePlace === 'house') {
+        aptAt = null;
+        aptLive = false;
+        treeAt = null;
+        treeLive = false;
+        towerApi.clearFloor();
+        floors.at = 0;
+        return true;
+      }
+    }
+    return true;
   },
 
   /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers") or treehouse, else null. */
@@ -12929,6 +13000,7 @@ export const homesFeature = {
     const spot = normalizeApartmentAt(at);
     if (!spot) return false;
     aptAt = spot;
+    lastAptAt = spot;
     return true;
   },
 

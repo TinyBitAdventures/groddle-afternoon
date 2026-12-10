@@ -11,8 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readZip } from '../tools/avatar-compositor/xfl.mjs';
 
-import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=491e4ec6';
-import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=a6c06979';
+import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=b90ae808';
+import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=a34a8662';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=44783638';
 import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=9f26d06b';
 import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=33a2fd41';

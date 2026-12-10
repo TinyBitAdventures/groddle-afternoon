@@ -275,6 +275,8 @@ export function createRealtimeClient({
   /** True between sending join and the server's street answer: other streets' frames are dropped. */
   let awaitingStreet = false;
   let street = '';
+  /** The last street the server confirmed us on (not cleared by sendJoin, so street_unavailable knows where we came from). */
+  let lastStreet = '';
   const players = new Map();
   let lastMove = null;
   let lastMoveAt = -Infinity;
@@ -427,6 +429,7 @@ export function createRealtimeClient({
     pendingMove = null;
     lastMove = null;
     resetStreet();
+    lastStreet = '';
     me = null;
     if (code === CLOSE_REPLACED) return setState('replaced', { code });
     if (code === CLOSE_BOOTED) return setState('booted', { code });
@@ -501,6 +504,7 @@ export function createRealtimeClient({
         if (!want || msg.street !== want.street) return;
         awaitingStreet = false;
         street = msg.street;
+        lastStreet = street;
         players.clear();
         for (const p of Array.isArray(msg.players) ? msg.players : []) if (p && p.id !== me?.id) players.set(Number(p.id), normPlayer(p));
         emit('roster', { street, players: [...players.values()] });
@@ -678,6 +682,7 @@ export function createRealtimeClient({
       owedStore = store && typeof store.has === 'function' && typeof store.add === 'function' ? store : null;
     },
     get street() { return street; },
+    get lastStreet() { return lastStreet; },
     get players() { return [...players.values()]; },
     /** How many are on this street counting you (0 when not on one). */
     get here() { return street ? players.size + 1 : 0; },
@@ -797,6 +802,7 @@ export function createRealtimeClient({
       pendingMove = null;
       lastMove = null;
       send({ t: 'leave' });
+      lastStreet = '';
       resetStreet();
     },
 

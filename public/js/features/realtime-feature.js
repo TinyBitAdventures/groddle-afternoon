@@ -60,7 +60,7 @@
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=491e4ec6';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=b90ae808';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=95eed243';
 import { redrawFrame } from '../avatar-pack.js?v=a8cf7856';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -68,6 +68,9 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=7f44793a';
+import { HALL_STREET_JOBS } from '../group-hall-street.js?v=310a2173';
+import { hallRoomJob } from '../group-hall-social.js?v=c199d852';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
@@ -204,27 +207,88 @@ export function emoteCommand(text) {
   return EMOTES.includes(e) ? e : null;
 }
 
+/** Bureaucratic Hall scene street -> the street its door stands on (bureaucratic-halls-feature HALL_DOORS). */
+const HALL_SCENE_BACK = Object.freeze({
+  HALL_LIF101O8CDQ1AMU: 'GLI32G3NUTD100I',
+  HALL_LDOCV86VHCD245F: 'GA5I10NJDL52TKD',
+  HALL_LIF2E3LVGK82J7Q: 'GA91JUQT2G82GUL',
+});
+
+/**
+ * Own realtime home street (HOME_<me>, HOUSE_<me>[_<1|2>], TOWER_<me>_<0-9>, APT_<me>, TREE_<me>)
+ * -> { tsid, opts } for engine.enter, or null when `street` is not `me`'s own home.
+ */
+function ownHomeReturn(street, me) {
+  if (!(Number(me) > 0)) return null;
+  const s = String(street || '');
+  const m = /^(HOME|HOUSE|APT|TREE)_([1-9][0-9]{0,17})$|^HOUSE_([1-9][0-9]{0,17})_([12])$|^TOWER_([1-9][0-9]{0,17})_([0-9])$/.exec(s);
+  if (!m) return null;
+  const owner = Number(m[2] || m[3] || m[5]);
+  if (owner !== Number(me)) return null;
+  if (m[5]) return { tsid: HOME_INTERIOR_TSID, opts: { towerFloor: Number(m[6]) } };
+  if (m[3]) return { tsid: HOME_INTERIOR_TSID, opts: { homeFloor: Number(m[4]) } };
+  if (m[1] === 'HOME') return { tsid: HOME_STREET_TSID, opts: {} };
+  if (m[1] === 'HOUSE') return { tsid: HOME_INTERIOR_TSID, opts: { homeFloor: 0 } };
+  if (m[1] === 'APT') return { tsid: HOME_APARTMENT_TSID, opts: {} };
+  if (m[1] === 'TREE') return { tsid: HOME_TREEHOUSE_TSID, opts: {} };
+  return null;
+}
+
+/**
+ * Where streetRefused sends the player when the server refuses `client.wanted`: back to the street
+ * or own home place the server last confirmed (`client.street || client.lastStreet`), never the
+ * starter street unless no known place can be resolved.
+ */
+export function refusedBackTarget(engine, client) {
+  const asked = String(client?.wanted || '');
+  const was = String(client?.street || client?.lastStreet || '');
+  const me = Number(client?.me?.id) || 0;
+  if (was && was !== asked) {
+    if (engine.streetExists?.(was)) {
+      return { tsid: was, opts: was === HOME_INTERIOR_TSID ? { homePlace: 'house' } : {} };
+    }
+    const ownHome = ownHomeReturn(was, me);
+    if (ownHome && ownHome.tsid !== asked && engine.streetExists?.(ownHome.tsid)) return ownHome;
+    const clubJob = hallRoomJob(was);
+    const hallTsid = clubJob ? HALL_STREET_JOBS[clubJob]?.tsid : HALL_SCENE_BACK[was] || '';
+    if (hallTsid && hallTsid !== asked && engine.streetExists?.(hallTsid)) return { tsid: hallTsid, opts: {} };
+  }
+  const ret = String(engine?.sceneReturnTo?.tsid || '');
+  if (ret && ret !== asked && engine.streetExists?.(ret)) return { tsid: ret, opts: {} };
+  return { tsid: STREET_INDEX.default, opts: {} };
+}
+
 /**
  * Lane tphard (groddle-afternoon-server streetgate.go): the server refused the street this game asked
  * to stand on with others (a street a normal game never shares), "street_unavailable" with Glitch's
  * "Your teleportation target is unavailable." (players/inc_teleportation.js 228). The player goes
- * back to the street the server last had them on, as the home and hall refusals send a visitor back
- * (neighbours-mp-feature goBack); a game that never had one goes to the starter street. Only once per
- * street asked for, so a refusal never bounces back and forth. Returns where it sent them, or ''.
+ * back to the street or own home place the server last had them on, as the home and hall refusals
+ * send a visitor back (neighbours-mp-feature goBack); a game that never had one goes to the starter
+ * street. Only once per street asked for, so a refusal never bounces back and forth. Returns where
+ * it sent them, or ''.
  */
 export function streetRefused(engine, client, message = '', seen = new Set()) {
   const asked = String(client?.wanted || '');
   if (!asked || seen.has(asked)) return '';
   seen.add(asked);
-  const was = String(client?.street || '');
-  const back = was && was !== asked && engine.streetExists?.(was) ? was : STREET_INDEX.default;
+  const target = refusedBackTarget(engine, client);
+  const back = target.tsid;
   const text = message || 'Your teleportation target is unavailable.';
   engine.toast?.(text, 4200);
   engine.pushActivity?.(text);
   if (!back || back === asked) return '';
   // R46: a false answer means the trip back failed and engine.enter already told the player why.
   const goBack = async () => {
-    if ((await engine.enter?.(back, { quiet: true, bypassFeatureGates: true })) === false) console.warn('[realtime] the way back from a refused street failed', back);
+    if ((await engine.enter?.(back, { quiet: true, bypassFeatureGates: true, ...target.opts })) !== false) return;
+    console.warn('[realtime] the way back from a refused street failed', back);
+    const fallback = isHomePlaceTsid(back) && back !== HOME_STREET_TSID && engine.streetExists?.(HOME_STREET_TSID)
+      ? HOME_STREET_TSID
+      : STREET_INDEX.default;
+    if (fallback && fallback !== back && fallback !== asked) {
+      if ((await engine.enter?.(fallback, { quiet: true, bypassFeatureGates: true })) === false) {
+        console.warn('[realtime] fallback from a refused street failed', fallback);
+      }
+    }
   };
   goBack().catch((err) => console.warn('[realtime] back from a refused street', err));
   return back;
@@ -774,7 +838,7 @@ function createSession(engine) {
   });
   // Lane tphard: the streets the server refused since the last one it took (streetRefused).
   const refusedStreets = new Set();
-  client.on('roster', () => refusedStreets.clear());
+  client.on('roster', ({ street } = {}) => { if (street) refusedStreets.clear(); });
   client.on('error', ({ code, message }) => {
     if (code === 'slow_down') {
       engine.toast?.(message || 'Slow down a little.', 2400);

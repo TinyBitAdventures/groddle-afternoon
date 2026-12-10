@@ -31,7 +31,7 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=491e4ec6';
+} from '../public/js/realtime-client.js?v=b90ae808';
 import { createMinnAccount } from '../public/js/minn-account.js?v=66413d58';
 import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=a6c06979';
 import { FEATURES } from '../public/js/features/index.js?v=005c1f55';

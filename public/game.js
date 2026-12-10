@@ -17969,8 +17969,10 @@ const engine = {
         toast(held.msg, 4000);
         return false;
       }
+      if (!homeState.owned) return false;
       const was = { inHome: homeState.inHome, room: homeState.room };
       const from = currentStreetTsid;
+      if (features.query('prepareHomePlace', tsid, opts, engine) === false) return false;
       homeState.inHome = true;
       // Your apartment is a room of your home as the house is (features/homes-feature.js apartmentScene).
       homeState.room = tsid === HOME_STREET_TSID ? 'street' : 'interior';

@@ -1609,6 +1609,15 @@ export const towerApi = {
   clearFloor() {
     tower.floor = null;
   },
+  /** homes-feature prepareHomePlace: restore a specific Tower floor when returning from a refused join. */
+  restoreFloor(floor) {
+    if (!tower.built) return false;
+    const max = tower.floors + (tower.expanding ? 1 : 0);
+    const idx = Math.floor(Number(floor));
+    if (!Number.isInteger(idx) || idx < 0 || idx >= max) return false;
+    tower.floor = idx;
+    return true;
+  },
   /** How the avatar reached this floor: 'door' (ground floor, from outside) or 'elevator'. */
   takeFloorArrival() {
     const via = floorArrival;

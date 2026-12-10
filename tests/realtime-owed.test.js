@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=491e4ec6';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=b90ae808';
 import { createOwedBook, OWED_KEEP_MS, OWED_MAX } from '../public/js/owed-book.js?v=fbbefb52';
 import { tradeFeature } from '../public/js/features/trade-feature.js?v=6f835e5c';
 import { greetersFeature } from '../public/js/features/greeters-feature.js?v=90e905c6';

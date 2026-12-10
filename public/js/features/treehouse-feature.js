@@ -1048,6 +1048,13 @@ export const treehouseFeature = {
     return closedQuarterLine(tsid, worldLocked(engine), (parent) => engine?.query?.('streetUnderConstruction', parent, engine));
   },
 
+  /** homes-feature prepareHomePlace: the held treehouse's door spot, for returning after a refused join. */
+  treehouseDoorSpot() {
+    if (!slice.held?.street) return null;
+    const q = treehouseQuarterOf(slice.held.street) || TREEHOUSE_QUARTER;
+    return { street: slice.held.street, x: Math.round(Number(slice.held.x) || 520), label: q.label };
+  },
+
   /** features/gazette-feature.js: ask the realtime server for today's listing (online; it answers treehouse_listing). */
   treehouseAskListing(engine) {
     return multiplayer(engine) ? askListing(engine) : null;
