@@ -169,7 +169,7 @@ before(async () => {
     get src() { return this._src; }
   };
   T = await import('../public/js/textures.js?v=0b52501e');
-  A = await import('../public/js/furniture-anim.js?v=937375ab');
+  A = await import('../public/js/furniture-anim.js?v=e3c0bd1f');
 });
 
 const wait = () => new Promise((r) => setTimeout(r, 5));

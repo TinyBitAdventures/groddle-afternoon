@@ -42,14 +42,14 @@
  * napMood (today's nap mood), seatsSent (the seat messages sent). window.groddleSeats (QA).
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=ced1c477';
+import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=2f90996b';
 import { pieceLabel } from '../furniture-upgrades.js?v=2745b57f';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=05bf5a7b';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=1e11d214';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=27a73a82';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=370ccf4e';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
-import { homesFeature } from './homes-feature.js?v=503d9a2a';
+import { homesFeature } from './homes-feature.js?v=b9318da9';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 
 export const SEATS_ID = 'seats';

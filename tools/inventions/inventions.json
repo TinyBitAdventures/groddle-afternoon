@@ -13763,6 +13763,50 @@
    ]
   },
   {
+   "id": "fireplace-light",
+   "title": "Light the fire / Put out the fire on every Fireplace in a home: lit, a fire burns in its hearth (Tiny Speck's own never-shipped lit fire on the plain and Solid Stone Fireplaces, the Tabletop Fire set in the firebox of the other ten styles) and it glows at night; out (the default, every Fireplace placed before too), no fire, no hearth flicker and no glow",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-fireplace.js",
+     "symbol": "FIREPLACE_LIT_DEFAULT"
+    },
+    {
+     "file": "public/js/home-fireplace.js",
+     "symbol": "FIRE_SPOTS"
+    },
+    {
+     "file": "public/js/fireplace-view.js",
+     "symbol": "attachFireplaceFire"
+    },
+    {
+     "file": "public/js/features/fireplace-feature.js",
+     "symbol": "fireplaceFeature"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "toggleFireFor"
+    },
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "pieceGivesLight"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced lit"
+    },
+    {
+     "file": "tools/fireplace-fire/render.py",
+     "symbol": "STYLES"
+    }
+   ],
+   "why": "#1173, Austin 2026-12-10: \"Maybe we can add an on/off to the fireplaces so they feel like turning a light on/off? That would remove the need for placing the fire manually into the fireplace.\" Glitch's twelve Fireplace styles never drew a fire (items/furniture_fireplace.js keeps no state for one); players set the Tabletop Decoration Fire (furniture_tabledeco 708) in the hearth by hand, and that still works. [CC0, our use]: the lit fires of the plain Fireplace (furniture_fireplace_base_fireplace.swf symbol 58, labels off/on, May 2012) and the Solid Stone Fireplace (an unplaced symbol 37 in furniture_fireplace_fireplace.swf) are Tiny Speck's, never shipped. Owner only (the room's own menu, Decorate's card, a click on the piece); the row keeps lit, which visitors see. The room's light switch puts fires out and lights them too. The default (out) is one constant for Austin to confirm.",
+   "rows": [
+    "#1173"
+   ]
+  },
+  {
    "id": "under-shelf-lights",
    "title": "Under-shelf lights: a free strip light under a Shelf or a Storage Display Box (any style), a soft warm strip lighting the space below at night and a thin fixture by day",
    "kind": "visual",

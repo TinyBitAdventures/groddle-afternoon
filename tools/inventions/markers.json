@@ -643,6 +643,9 @@
   "public/js/features/find-sellers-feature.js": {
     "ours: * - Any other item: the window's search (ours; Glitch's card opened on any item, from a store,": "find-sellers-window"
   },
+  "public/js/features/fireplace-feature.js": {
+    "ours: the fire on a Fireplace in your own home (#1173, ours: Austin 2026-12-10;": "fireplace-light"
+  },
   "public/js/features/gazette-feature.js": {
     "invented: (ours; rules, spots and words in js/gazette.js; inventions:": "treehouse-gazette",
     "ours: * The Groddle Gazette in the world (ours; rules, spots and words in js/gazette.js;": "treehouse-gazette"
@@ -772,6 +775,7 @@
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "invented: the attic stays owner-only like furniture (inventions": "attic-owner-only",
+    "ours: #1173 (ours, js/home-fireplace.js): Light the fire / Put out": "fireplace-light",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
     "ours: * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its": "home-buyback",
     "ours: * #1151 (ours, inventions house-roof-walk): where a stack let": "house-roof-walk",
@@ -787,6 +791,7 @@
     "ours: // #1081 (ours, inventions house-roof-walk): a one-floor": "house-roof-walk",
     "ours: // #1136 (ours, inventions attic-owner-only; Austin": "attic-owner-only",
     "ours: // #1152 (ours, js/home-lights.js): the light's dimmer (Off": "home-light-switches",
+    "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace is lit or": "fireplace-light",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -818,6 +823,7 @@
     "remake-own: * Where a card jump under x1 counts as x1: the remake's own layouts, built for the": "ours-imagination"
   },
   "public/js/features/index.js": {
+    "ours: #1173 (ours): Light the fire / Put out the fire on a": "fireplace-light",
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
@@ -1146,6 +1152,9 @@
   "public/js/fire-dragon.js": {
     "ours: * Tiny Speck's game: the rules and words are ours, and the art is AI-generated": "made-sprites"
   },
+  "public/js/fireplace-view.js": {
+    "ours: * A lit Fireplace's fire in a room (#1173, ours; the rules are js/home-fireplace.js).": "fireplace-light"
+  },
   "public/js/foxes-mp.js": {
     "ours: * Ours: how long a leaving fox still counts on the": "ours-foxes"
   },
@@ -1387,10 +1396,14 @@
     "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // #1152 (ours, js/home-lights.js): a light's dimmer level and": "home-light-switches",
+    "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit": "fireplace-light",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
+  },
+  "public/js/home-fireplace.js": {
+    "ours: * LIGHT AND PUT OUT A FIREPLACE (ours, report #1173, Austin 2026-12-10: \"Maybe we can": "fireplace-light"
   },
   "public/js/home-floor-holes.js": {
     "ours: * Ours (Austin's ruling, 2026-11-27): the whole": "house-floor-holes"
@@ -2909,6 +2922,10 @@
   },
   "tools/ecology/build-unreached-floors.mjs": {
     "ours: * the item list, not the places), so ours have to be reachable too. Level 3": "ours-tools-ecology"
+  },
+  "tools/fireplace-fire/build.mjs": {
+    "ours: * A lit Fireplace's fire (#1173, ours): writes public/js/fireplace-fire-data.js": "fireplace-light",
+    "ours: * shipped (#1173, ours: js/home-fireplace.js). at: the overlay's": "fireplace-light"
   },
   "tools/garden-art/build.mjs": {
     "stand-in: the drawn plot dishes and wooden bed (G316 stand-ins) and the root-frame": "drawn-garden-plots"
