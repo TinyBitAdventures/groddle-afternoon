@@ -2818,9 +2818,24 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6280,
+  "commits": 6288,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "/home, /house, /tower, the Map's House button and teleports leave a group hall's room and a Bureaucratic Hall, as Teleport home did (#1176)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "The old Storage Display Box and the small apartment cabinet say Not yet in the Encyclopedia: in the code, but nothing hands them out (Austin 2026-12-10)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "improve",
+    "text": "The room's light switch leaves fires alone; a fire is lit and put out on its own (Austin 2026-12-10)"
+   },
    {
     "date": "2026-12-10",
     "kind": "improve",
@@ -2925,24 +2940,9 @@
     "date": "2026-12-10",
     "kind": "new",
     "text": "A guide to street projects, and pages for the Restore and Tower projects"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "The Encyclopedia has a guide to getting a home"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "On a phone, an encyclopedia search shows its results on the first screen"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Status pills are readable in both themes"
    }
   ]
  },
- "tests": 2244,
+ "tests": 2245,
  "generatedAt": "2026-12-10"
 }
