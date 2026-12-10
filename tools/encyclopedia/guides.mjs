@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=24211293';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=15fc1017';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=542c0e6f';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=773aaf43';
-import { CULTIVATION_CLASSES } from '../../public/js/homes-catalog.js?v=021ff424';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=fa8c8c84';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=a9340427';
+import { CULTIVATION_CLASSES, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=021ff424';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=58e390b3';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=db4f5b36';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -56,6 +56,8 @@ const says = (rel, ...words) => { const text = readFileSync(join(PUB, rel), 'utf
 /** #766: what the Door's project asks for on a house of `floors` floors and `inner` segments (classId -> count). */
 const floorReqs = (floors, inner) => Object.fromEntries(floorJobClass(floors, inner, json('assets/content/street-jobs.json').classes[DOOR_JOB]).requirements.map((r) => [r.classId, r.num]));
 /** The stores (encyclopedia data) that sell `id`. */
+/** The Door's price at the Furniture Store (homes-catalog.js FURNITURE_STORE, catalog_stores.js store 23). */
+const doorPrice = () => FURNITURE_STORE.offers.find((o) => o.classTsid === 'furniture_door')?.cost || 0;
 const sellers = (d, test) => [...d.entries.values()].filter((e) => e.section === 'stores' && (e.shop?.offers || []).some((o) => test(o.classTsid))).map((e) => e.key);
 
 /*
@@ -290,7 +292,7 @@ export const GUIDES = [
     queries: ['add a floor', 'move door', 'house floor', 'new floor', 'upstairs'],
     parts: [
       { h: 'Adding a floor', steps: [
-        'Get a Door. No vendor sells one: make it with a [[item:construction_tool]] from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]. The recipe needs [[skills:engineering_1]] and [[skills:furnituremaking_2]].',
+        `Get a Door. Buy one for ${doorPrice().toLocaleString('en-US')} currants at the Furniture Store (the Furniture Store button at the bottom of Decorate), or make it with a [[item:construction_tool]] from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]. The recipe needs [[skills:engineering_1]] and [[skills:furnituremaking_2]].`,
         'In your house, set the Door down on your top floor. That starts the Build a New Floor project.',
         'Bring what it asks for: one [[item:wall_segment]] and one [[item:grade_aa_earth_block]] for each wall segment your house is wide, a [[item:girder]] for every four, and 10 units of work with a [[item:construction_tool]]. The third floor takes 2 Urth Blocks a segment, a Girder more for every eight, and 15 units of work.',
         'A house costs the same whichever you build first, the floors or the width.',
@@ -330,7 +332,8 @@ export const GUIDES = [
         const back = quoteHouseUnexpand(fs, ground).items;
         return back.plank === 20 && !back.grade_aa_earth_block;
       } },
-      { say: 'No vendor sells one', ok: (d) => sellers(d, (id) => id === 'furniture_door').length === 0 },
+      // The Furniture Store has no store page (sellers finds none): its own offers, and the button Decorate shows.
+      { say: `Buy one for ${doorPrice().toLocaleString('en-US')} currants at the Furniture Store`, ok: () => doorPrice() > 0 && says('js/features/homes-feature.js', "footActions: [{ label: 'Furniture Store'", 'offers: [...FURNITURE_STORE.offers') },
       { say: 'from 8 [[item:wood_post|Wood Posts]], 16 [[item:board|Boards]] and 20 [[item:snail|Snails]]', ok: () => {
         const q = Object.fromEntries((doorRecipe()?.inputs || []).map((i) => [i.classTsid, i.qty]));
         return q.wood_post === 8 && q.board === 16 && q.snail === 20 && Object.keys(q).length === 3;
