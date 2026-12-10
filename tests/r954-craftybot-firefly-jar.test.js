@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { advanceCraftybot, costCheck, createBot, createCraftybotState, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=88b80b60';
+import { advanceCraftybot, costCheck, createBot, createCraftybotState, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=055e5cdc';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

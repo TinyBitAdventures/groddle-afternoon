@@ -428,32 +428,42 @@ export function elementSpec(world, requiredElements) {
 }
 
 /** craftytasking_build_shopping_list_step. */
-function shoppingListStep(world, spec, multiplier, ignoreSource, list, holder) {
+function shoppingListStep(world, spec, needCount, ignoreSource, list, shopStock, holder) {
+  if (needCount <= 0) return;
   const cls = spec.class_tsid;
-  let sourceCount = 0;
+  let fromSource = 0;
   if (!ignoreSource) {
-    sourceCount = world.count(cls);
-    if (holder[cls]) sourceCount += holder[cls].count;
-  }
-  if (spec.ingredients && (ignoreSource || sourceCount < spec.count * multiplier)) {
-    let used = 0;
-    if (!ignoreSource) {
-      used = Math.floor(sourceCount / spec.count) * spec.count;
-      if (used > 0) list[cls] = (list[cls] || 0) + used;
+    if (shopStock[cls] == null) {
+      shopStock[cls] = world.count(cls) + (holder[cls]?.count || 0);
     }
-    for (const ing of spec.ingredients) shoppingListStep(world, ing, multiplier - used, false, list, holder);
+    fromSource = Math.min(shopStock[cls], needCount);
+  }
+  if (spec.ingredients && (ignoreSource || fromSource < needCount)) {
+    if (fromSource > 0) {
+      shopStock[cls] -= fromSource;
+      if (!ELEMENT_SET.has(cls)) list[cls] = (list[cls] || 0) + fromSource;
+    }
+    const toCraft = needCount - fromSource;
+    const perOne = (ing) => ing.count / (spec.count || 1);
+    for (const ing of spec.ingredients) {
+      shoppingListStep(world, ing, Math.ceil(perOne(ing) * toCraft - 1e-9), false, list, shopStock, holder);
+    }
     return;
   }
-  if (!ELEMENT_SET.has(cls)) list[cls] = (list[cls] || 0) + spec.count * multiplier;
+  if (!ignoreSource && fromSource > 0) shopStock[cls] -= fromSource;
+  if (!ELEMENT_SET.has(cls)) list[cls] = (list[cls] || 0) + needCount;
 }
 
-/** craftytasking_build_sequence_step. Returns how many of spec it can make plus what the source has. */
-function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, external, holder) {
+/** craftytasking_build_sequence_step. Returns { total, fromSource } for spec. */
+function sequenceStep(world, spec, count, ignoreSource, seq, stock, fetchNeed, external, holder) {
   let sourceCount = 0;
   if (!ignoreSource) {
-    sourceCount = world.count(spec.class_tsid);
-    if (holder[spec.class_tsid]) sourceCount += holder[spec.class_tsid].count;
-    if (sourceCount >= count) return count;
+    if (stock[spec.class_tsid] == null) {
+      stock[spec.class_tsid] = world.count(spec.class_tsid) + (holder[spec.class_tsid]?.count || 0) + (external[spec.class_tsid] || 0);
+    }
+    sourceCount = Math.min(stock[spec.class_tsid], count);
+    stock[spec.class_tsid] -= sourceCount;
+    if (sourceCount >= count) return { total: count, fromSource: count };
     count -= sourceCount;
   }
   const ingredientClass = [];
@@ -464,11 +474,12 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
   // by ing.count again (Plain Crystal asked 7 barnacles a talc, 49 a crystal, and waited for ever); its own
   // ingredient_count (1237) already divides. Our fix of Glitch's bug (tools/inventions/inventions.json).
   const perOne = (ing) => ing.count / (spec.count || 1);
+  const childSource = [];
   for (const ing of spec.ingredients || []) {
-    const made = sequenceStep(world, ing, Math.ceil(perOne(ing) * count - 1e-9), false, seq, sourceList, external, holder);
-    maxCraftable = Math.min(maxCraftable, Math.floor(made / perOne(ing) + 1e-9));
+    const res = sequenceStep(world, ing, Math.ceil(perOne(ing) * count - 1e-9), false, seq, stock, fetchNeed, external, holder);
+    childSource.push(res.fromSource);
+    maxCraftable = Math.min(maxCraftable, Math.floor(res.total / perOne(ing) + 1e-9));
   }
-  if (external[spec.class_tsid]) maxCraftable += external[spec.class_tsid];
 
   let toolClass = '';
   if (spec.tool?.class_tsid && spec.tool.class_tsid !== 'self') {
@@ -488,6 +499,18 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
     }
   }
 
+  // #1143: a machine sub-step needs its machine in the source (like a tool above), and marks it
+  // missing when none is there.
+  let machineClass = '';
+  const machineAlts = spec.machine?.class_tsid
+    ? spec.machine.class_tsid.split('|').map((m) => ({ m, n: world.count(m) }))
+    : [];
+  const machineFound = machineAlts.find((a) => a.n > 0);
+  if (spec.machine?.class_tsid) {
+    if (!machineFound) maxCraftable = 0;
+    machineClass = machineFound ? machineFound.m : machineAlts[0].m;
+  }
+
   // #954: a craft that empties a full jar (spec.full, from recipes.json: Plain Crystal's Firefly Jar of 7,
   // crystallizer.js crystalmalize 287-294, onCrystalizeComplete 393-401) fetches one like a tool, kept,
   // and empties it at the craft (doCraft), as the Make window does (making.js emptyFullInputs).
@@ -504,26 +527,28 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
   }
 
   if (maxCraftable > 0) {
-    for (const ing of spec.ingredients || []) {
+    (spec.ingredients || []).forEach((ing, idx) => {
+      const need = Math.ceil(maxCraftable * perOne(ing) - 1e-9);
       ingredientClass.push(ing.class_tsid);
-      ingredientCount.push(maxCraftable * (ing.count / spec.count));
-      for (const step of seq) {
-        if (step.type === 'fetch_ingredient' && step.data.class_id === ing.class_tsid) {
-          sourceList[ing.class_tsid] -= maxCraftable * perOne(ing);
-          step.data.count = Math.min(step.data.count, Math.ceil(maxCraftable * perOne(ing) - 1e-9));
-          step.can_step = true;
-        }
-      }
-    }
+      ingredientCount.push(need);
+      // #1143: sum the source units each runnable branch needs instead of taking Math.min across
+      // branches, which shrank a shared leaf (planks in Wall Segment, metal rock in Ace of Spades
+      // and Splendid Spindle, cherries in Berry Bowl) down to the smallest single branch.
+      const fromSrc = Math.min(childSource[idx] || 0, need);
+      if (fromSrc > 0) fetchNeed[ing.class_tsid] = (fetchNeed[ing.class_tsid] || 0) + fromSrc;
+    });
   } else {
     for (const ing of spec.ingredients || []) {
       ingredientClass.push(ing.class_tsid);
       ingredientCount.push(0);
-      for (const step of seq) {
-        if (step.type === 'fetch_ingredient' && step.data.class_id === ing.class_tsid) step.can_step = false;
-      }
     }
   }
+
+  // #1143 / #964: nested specs already multiply tool_wear, energy_cost, fuel_cost and wait_ms by
+  // spec.count (utils/craftytasking.js 231-233), so scale by maxCraftable / spec.count (1:1 when
+  // spec.count === 1) instead of squaring spec.count (which broke Alchemical Tongs mid-job on Ace
+  // of Spades and Splendid Spindle).
+  const scale = maxCraftable / (spec.count || 1);
 
   if (spec.tool?.class_tsid) {
     seq.push({
@@ -533,10 +558,10 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
         class_id: [spec.class_tsid],
         count: [maxCraftable],
         tool: toolClass,
-        tool_wear: (spec.tool.tool_wear || 0) * maxCraftable,
-        energy_cost: (spec.energy_cost || 0) * maxCraftable,
-        fuel_cost: (spec.fuel_cost || 0) * maxCraftable,
-        duration: spec.tool.wait_ms * maxCraftable * CRAFTYBOT.TIME_MULTIPLIER,
+        tool_wear: Math.round((spec.tool.tool_wear || 0) * scale),
+        energy_cost: Math.round((spec.energy_cost || 0) * scale),
+        fuel_cost: Math.round((spec.fuel_cost || 0) * scale),
+        duration: Math.round(spec.tool.wait_ms * scale * CRAFTYBOT.TIME_MULTIPLIER),
         tool_verb: spec.tool.verb || null,
         ingredient_class: ingredientClass,
         ingredient_count: ingredientCount,
@@ -546,12 +571,8 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
   }
 
   if (spec.machine?.class_tsid) {
-    // The remake's machines live in the pack (js/machines.js), never placed, so
-    // container.find_items_including_bags finds none and no fetch_machine step is added.
-    for (const m of spec.machine.class_tsid.split('|')) {
-      if (world.count(m) > 0) {
-        seq.push({ type: 'fetch_machine', can_step: maxCraftable > 0, data: { class_id: m, count: 1 } });
-      }
+    for (const { m, n } of machineFound ? [machineFound] : machineAlts) {
+      seq.push({ type: 'fetch_machine', can_step: maxCraftable > 0, data: { class_id: m, source_count: n, count: 1 } });
     }
     seq.push({
       type: 'use_machine',
@@ -559,9 +580,9 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
       data: {
         class_id: [spec.class_tsid],
         count: [maxCraftable],
-        machine: spec.machine.class_tsid,
-        energy_cost: spec.energy_cost || 0,
-        fuel_cost: spec.fuel_cost || 0,
+        machine: machineClass,
+        energy_cost: Math.round((spec.energy_cost || 0) * scale),
+        fuel_cost: Math.round((spec.fuel_cost || 0) * scale),
         recipe_id: spec.recipe_id || null,
         duration: spec.machine.wait_ms * CRAFTYBOT.TIME_MULTIPLIER,
         ingredient_class: ingredientClass,
@@ -569,7 +590,7 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
       },
     });
   }
-  return maxCraftable + sourceCount;
+  return { total: maxCraftable + sourceCount, fromSource: sourceCount };
 }
 
 /**
@@ -578,107 +599,162 @@ function sequenceStep(world, spec, count, ignoreSource, seq, sourceList, externa
  */
 export function buildSequence(world, spec, count, holder = {}) {
   const shopping = {};
-  const sourceList = {};
-  const seq = [];
   const cls = spec.class_tsid;
   const ingredients = {};
   const missingIngredients = {};
-  const tools = {};
-  const missingTools = {};
-  let element = null;
-  const external = {};
-  const forSingle = {};
   const req = spec.required_ingredients || {};
-  if (req.element_green || req.element_red || req.element_blue || req.element_shiny) {
+  const hasElements = Boolean(req.element_green || req.element_red || req.element_blue || req.element_shiny);
+
+  const elementPlan = (n) => {
+    if (!hasElements || n <= 0) return null;
     const required = {};
     for (const [k, v] of Object.entries(req)) {
-      if (ELEMENT_SET.has(k)) {
-        required[k] = v * count;
-        forSingle[k] = v;
-      }
+      if (ELEMENT_SET.has(k)) required[k] = v * n;
     }
-    element = elementSpec(world, required);
-    for (const row of element.ingredients) shopping[row.class_tsid] = (shopping[row.class_tsid] || 0) + row.count * count;
-    for (const [k, v] of Object.entries(element.required_ingredients)) shopping[k] = (shopping[k] || 0) + v;
+    return elementSpec(world, required);
+  };
+
+  const fullElement = elementPlan(count);
+  if (fullElement) {
+    for (const row of fullElement.ingredients) shopping[row.class_tsid] = (shopping[row.class_tsid] || 0) + row.count;
+    for (const [k, v] of Object.entries(fullElement.required_ingredients)) shopping[k] = (shopping[k] || 0) + v;
   }
-  shoppingListStep(world, spec, count, true, shopping, holder);
+  shoppingListStep(world, spec, count * (spec.count || 1), true, shopping, {}, holder);
+
+  const shopHave = {};
   for (const [k, need] of Object.entries(shopping)) {
     let have = world.count(k);
     if (holder[k]) have += holder[k].count;
-    seq.push({ type: 'fetch_ingredient', can_step: false, data: { class_id: k, count: need, source_count: have } });
-    sourceList[k] = have;
+    shopHave[k] = have;
+    if (have < need) missingIngredients[k] = (missingIngredients[k] || 0) + (need - have);
+    if (have > 0) ingredients[k] = (ingredients[k] || 0) + have;
   }
-  for (const [k, need] of Object.entries(shopping)) {
-    if (sourceList[k] < need) missingIngredients[k] = (missingIngredients[k] || 0) + (need - sourceList[k]);
-    if (sourceList[k] > 0) ingredients[k] = (ingredients[k] || 0) + sourceList[k];
-  }
-  if (element) {
-    let toolCount = 0;
-    for (const t of CRAFTYBOT.ELEMENT_TOOL.split('|')) {
-      // The source passes {element_tool_wear: ...}, a key ingredientSourceCountItem never reads,
-      // so any grinder counts whatever its wear.
-      toolCount = world.count(t);
-      if (toolCount > 0) break;
+
+  const planFor = (n) => {
+    const seq = [];
+    const stock = {};
+    const fetchNeed = {};
+    const external = {};
+    for (const [k, need] of Object.entries(shopping)) {
+      seq.push({ type: 'fetch_ingredient', can_step: false, data: { class_id: k, count: need, source_count: shopHave[k] } });
     }
-    if (element.ingredients.length > 0) {
-      seq.push({ type: 'fetch_tool', can_step: toolCount > 0, data: { class_id: CRAFTYBOT.ELEMENT_TOOL, count: 1, source_count: toolCount } });
-    }
-    for (const row of element.ingredients) {
-      const els = [];
-      const counts = [];
-      const add = (key, el) => {
-        if (row[key] > 0) {
-          els.push(el);
-          // The source pushes row[key] * row.count, but row[key] is already the total for
-          // row.count rocks, so n rocks would make n times the elements; the remake keeps
-          // the grinder's own yield (ore_grinder: beryl 20 red / 4 blue / 2 green a rock).
-          counts.push(row[key]);
-          external[el] = (external[el] || 0) + row[key];
+    const element = elementPlan(n);
+    if (element) {
+      let toolCount = 0;
+      for (const t of CRAFTYBOT.ELEMENT_TOOL.split('|')) {
+        // The source passes {element_tool_wear: ...}, a key ingredientSourceCountItem never reads,
+        // so any grinder counts whatever its wear.
+        toolCount = world.count(t);
+        if (toolCount > 0) break;
+      }
+      if (element.ingredients.length > 0) {
+        seq.push({ type: 'fetch_tool', can_step: toolCount > 0, data: { class_id: CRAFTYBOT.ELEMENT_TOOL, count: 1, source_count: toolCount } });
+      }
+      for (const row of element.ingredients) {
+        const have = world.count(row.class_tsid) + (holder[row.class_tsid]?.count || 0);
+        if (!seq.some((s) => s.type === 'fetch_ingredient' && s.data.class_id === row.class_tsid)) {
+          seq.push({ type: 'fetch_ingredient', can_step: false, data: { class_id: row.class_tsid, count: row.count, source_count: have } });
         }
-      };
-      add('sparkly_elements', 'element_shiny');
-      add('red_elements', 'element_red');
-      add('blue_elements', 'element_blue');
-      add('green_elements', 'element_green');
-      seq.push({
-        type: 'craft',
-        can_step: toolCount > 0,
-        data: {
-          class_id: els,
-          count: counts,
-          tool: CRAFTYBOT.ELEMENT_TOOL,
-          energy_cost: 0,
-          fuel_cost: 1,
-          duration: row.wait_ms * CRAFTYBOT.TIME_MULTIPLIER,
-          tool_verb: 'crush',
-          ingredient_class: [row.class_tsid],
-          ingredient_count: [row.count],
-        },
-      });
-    }
-    for (const row of element.ingredients) {
-      for (const step of seq) {
-        if (step.type === 'fetch_ingredient' && step.data.class_id === row.class_tsid) {
-          sourceList[row.class_tsid] -= row.count;
-          step.data.count = row.count;
-          step.can_step = step.data.source_count >= step.data.count;
+        const canCrush = toolCount > 0 && have >= row.count;
+        const els = [];
+        const counts = [];
+        const add = (key, el) => {
+          if (row[key] > 0) {
+            els.push(el);
+            // The source pushes row[key] * row.count, but row[key] is already the total for
+            // row.count rocks, so n rocks would make n times the elements; the remake keeps
+            // the grinder's own yield (ore_grinder: beryl 20 red / 4 blue / 2 green a rock).
+            counts.push(row[key]);
+            if (canCrush) external[el] = (external[el] || 0) + row[key];
+          }
+        };
+        add('sparkly_elements', 'element_shiny');
+        add('red_elements', 'element_red');
+        add('blue_elements', 'element_blue');
+        add('green_elements', 'element_green');
+        seq.push({
+          type: 'craft',
+          can_step: canCrush,
+          data: {
+            class_id: els,
+            count: counts,
+            tool: CRAFTYBOT.ELEMENT_TOOL,
+            energy_cost: 0,
+            fuel_cost: 1,
+            duration: row.wait_ms * CRAFTYBOT.TIME_MULTIPLIER,
+            tool_verb: 'crush',
+            ingredient_class: [row.class_tsid],
+            ingredient_count: [row.count],
+          },
+        });
+        if (canCrush) {
+          stock[row.class_tsid] = Math.max(0, have - row.count);
+          fetchNeed[row.class_tsid] = (fetchNeed[row.class_tsid] || 0) + row.count;
         }
       }
     }
+    sequenceStep(world, spec, n, true, seq, stock, fetchNeed, external, holder);
+    const last = seq[seq.length - 1];
+    const craftCount = last?.data && String(last.data.class_id) === cls ? last.data.count[0] || 0 : 0;
+    for (const step of seq) {
+      if (step.type !== 'fetch_ingredient') continue;
+      const need = fetchNeed[step.data.class_id] || 0;
+      if (need > 0 && craftCount > 0) {
+        step.data.count = Math.ceil(need - 1e-9);
+        step.can_step = step.data.source_count >= step.data.count;
+      } else {
+        step.can_step = false;
+      }
+    }
+    if (craftCount === 0) {
+      // Nothing of the top-level job can finish: keep steps visible for Missing lines, but never run
+      // partial sub-steps that would consume ingredients or fuel for 0 output (#1143).
+      for (const step of seq) {
+        step.can_step = false;
+        if (step.type === 'craft' || step.type === 'use_machine') {
+          step.data.count = step.data.count.map(() => 0);
+          step.data.fuel_cost = 0;
+          step.data.energy_cost = 0;
+          step.data.duration = 0;
+        }
+      }
+    }
+    return { seq, craftCount };
+  };
+
+  let chosen = planFor(count);
+  if (chosen.craftCount < count && count > 1) {
+    // #1143: when stock covers fewer than `count` on a multi-branch recipe (e.g. planks for 3 of 16
+    // Wall Segments), an eager first branch can starve later branches if planned at `count`; binary
+    // search the largest complete batch `k` that actually finishes.
+    let lo = chosen.craftCount;
+    let hi = count - 1;
+    let best = lo > 0 ? planFor(lo) : null;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      const trial = planFor(mid);
+      if (trial.craftCount >= mid) {
+        lo = mid;
+        best = trial;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    if (best && best.craftCount > 0) chosen = best;
   }
-  sequenceStep(world, spec, count, true, seq, sourceList, external, holder);
-  const last = seq[seq.length - 1];
-  let craftCount;
-  if (last?.data && String(last.data.class_id) === cls) craftCount = last.data.count[0];
+
+  const { seq, craftCount } = chosen;
+  const tools = {};
+  const missingTools = {};
   const meta = { energy_cost: 0, fuel_cost: 0, duration: 0 };
   for (const step of seq) {
-    if (step.type === 'fetch_tool') {
+    if (step.type === 'fetch_tool' || step.type === 'fetch_machine') {
       if (!step.data.source_count || step.data.count > step.data.source_count) {
         missingTools[step.data.class_id] = (missingTools[step.data.class_id] || 0) + step.data.count;
       } else {
         tools[step.data.class_id] = (tools[step.data.class_id] || 0) + step.data.count;
       }
-    } else if (step.type === 'craft') {
+    } else if (step.type === 'craft' || step.type === 'use_machine') {
       meta.energy_cost += step.data.energy_cost;
       meta.fuel_cost += step.data.fuel_cost;
       meta.duration += step.data.duration;
@@ -710,7 +786,7 @@ export function costCheck(world, cls, count = 1) {
   const components = [];
   let fuelCost = -1;
   for (const step of seq) {
-    if (step.type === 'fetch_ingredient' || step.type === 'fetch_tool') {
+    if (step.type === 'fetch_ingredient' || step.type === 'fetch_tool' || step.type === 'fetch_machine') {
       const missing = Math.max(0, step.data.count - (step.data.source_count || 0));
       components.push({
         type: 'fetch',
@@ -721,13 +797,13 @@ export function costCheck(world, cls, count = 1) {
         can_start: true,
         status: missing > 0 ? 'missing' : 'pending',
       });
-    } else if (step.type === 'craft') {
+    } else if (step.type === 'craft' || step.type === 'use_machine') {
       components.push({
         type: 'craft',
         item_classes: step.data.class_id,
         counts: step.data.count,
         counts_missing: [0],
-        tool_class: step.data.tool,
+        tool_class: step.data.tool || step.data.machine,
         status_txt: '',
         can_start: true,
         status: 'pending',
@@ -1032,6 +1108,7 @@ function canFetch(world, cls, toolWear, full) {
 }
 
 function canCraftStep(bot, step) {
+  if (!(step?.data?.count?.[0] > 0)) return false;
   for (let i = 0; i < step.data.ingredient_class.length; i += 1) {
     if (holding(bot, bot.active, step.data.ingredient_class[i]) < step.data.ingredient_count[i]) return false;
   }
@@ -1040,6 +1117,37 @@ function canCraftStep(bot, step) {
   }
   // #954: the full jar it empties.
   for (const jar of step.data.jars || []) if (holding(bot, bot.active, jar.class_tsid) < 1) return false;
+  return true;
+}
+
+function canUseMachineStep(bot, world, step) {
+  if (!world.inLocation) return false;
+  if (!(step?.data?.count?.[0] > 0)) return false;
+  if (step.data.machine && !world.find(step.data.machine)) return false;
+  for (let i = 0; i < (step.data.ingredient_class?.length || 0); i += 1) {
+    if (holding(bot, bot.active, step.data.ingredient_class[i]) < step.data.ingredient_count[i]) return false;
+  }
+  return true;
+}
+
+/** #1143: halt when the tank cannot pay a runnable craft/machine step; deduct only when `charge` is true. */
+function checkStepFuel(bot, world, row, step, charge = false) {
+  const cost = step.data?.fuel_cost || 0;
+  if (!cost || step.type === 'craft_complete') return true;
+  if (bot.fuel < cost) {
+    world.prompt?.(CRAFTYBOT_COPY.outOfFuel);
+    row.halted = true;
+    // The source leaves is_crafting set here, so refuel's craftResume (and a Kick's
+    // queueSetActive) see a running job and never step again; clearing it lets a
+    // Fuel Cell resume the halted step as the verb intends.
+    bot.crafting = false;
+    setTimer(bot, 'queueIterate', 10);
+    return false;
+  }
+  if (charge) {
+    bot.fuel -= cost;
+    bot.stats.fuelUsed += cost;
+  }
   return true;
 }
 
@@ -1055,20 +1163,6 @@ export function craftStep(bot, world, index) {
     return false;
   }
   bot.crafting = true;
-  if (step.data?.fuel_cost && step.type !== 'craft_complete') {
-    if (bot.fuel < step.data.fuel_cost) {
-      world.prompt?.(CRAFTYBOT_COPY.outOfFuel);
-      row.halted = true;
-      // The source leaves is_crafting set here, so refuel's craftResume (and a Kick's
-      // queueSetActive) see a running job and never step again; clearing it lets a
-      // Fuel Cell resume the halted step as the verb intends.
-      bot.crafting = false;
-      setTimer(bot, 'queueIterate', 10);
-      return false;
-    }
-    bot.fuel -= step.data.fuel_cost;
-    bot.stats.fuelUsed += step.data.fuel_cost;
-  }
   if (step.data?.tool || step.data?.machine) bot.craftingTool = String(step.data.tool || step.data.machine).split('|')[0];
   switch (step.type) {
     case 'fetch_tool':
@@ -1087,11 +1181,26 @@ export function craftStep(bot, world, index) {
       } else craftStepIterate(bot);
       return true;
     case 'use_machine':
+      if (!world.inLocation) {
+        setState(bot, world, 'use_machine');
+        return true;
+      }
+      if (!canUseMachineStep(bot, world, step)) {
+        craftStepIterate(bot);
+        return true;
+      }
+      // #1143: check fuel only after confirming the step can actually run; doUseMachine deducts it.
+      if (!checkStepFuel(bot, world, row, step, false)) return false;
       setState(bot, world, 'use_machine');
       return true;
     case 'craft':
-      if (canCraftStep(bot, step)) setState(bot, world, 'craft');
-      else craftStepIterate(bot);
+      if (!canCraftStep(bot, step)) {
+        craftStepIterate(bot);
+        return true;
+      }
+      // #1143: check fuel only after confirming the craft has its parts and tool; doCraft deducts it.
+      if (!checkStepFuel(bot, world, row, step, false)) return false;
+      setState(bot, world, 'craft');
       return true;
     case 'craft_complete':
       setState(bot, world, 'craft_complete');
@@ -1241,7 +1350,8 @@ function overlay(world, step) {
 }
 
 function previousIsCraft(row, i) {
-  return i > 0 && row.seq[i - 1]?.type === 'craft';
+  const prev = i > 0 ? row.seq[i - 1]?.type : null;
+  return prev === 'craft' || prev === 'use_machine';
 }
 
 function doFetch(bot, world, i) {
@@ -1292,7 +1402,10 @@ function doFetchMachine(bot, world, i) {
   }
   const step = row.seq[i];
   const machine = world.find(step.data.class_id);
-  if (!machine) return;
+  if (!machine) {
+    setTimer(bot, 'craftStep', 1000, i + 1);
+    return;
+  }
   bot.moveTarget = machine.id;
   bot.walkFor = { item: row.item, seq: i };
   startWalk(bot, world, machine.x, CRAFTYBOT.MACHINE_REACH);
@@ -1301,11 +1414,33 @@ function doFetchMachine(bot, world, i) {
 function doUseMachine(bot, world, i) {
   const row = activeRow(bot);
   if (i == null || !row) return;
-  setState(bot, world, 'idle');
   const step = row.seq[i];
-  // machine_base craftytaskingStart reads the retired crafting_holder, so in the
-  // shipped server a machine step never produced its output; the remake keeps that.
-  setTimer(bot, 'craftStep', step?.data?.duration || 0, i + 1);
+  if (!step) return;
+  if (!world.inLocation) {
+    sendCraftyMessage(world, CRAFTYBOT_COPY.noMachinesInPack, 5000);
+    craftCancel(bot, world, true);
+    return;
+  }
+  setState(bot, world, 'idle');
+  if (!previousIsCraft(row, i)) overlay(world, step);
+  // #1143 (ours, Austin 2026-12-10): Glitch's machine_base craftytaskingStart read the retired
+  // crafting_holder and never moved items into the job's holder, so Woodworker/Metalmaker/Fuelmaker/
+  // Blockmaker steps produced nothing. Consume the step's held inputs and hold its outputs here.
+  if (!canUseMachineStep(bot, world, step)) {
+    setTimer(bot, 'craftStep', step.data.duration || 0, i + 1);
+    return;
+  }
+  if (!checkStepFuel(bot, world, row, step, true)) return;
+  for (let k = 0; k < step.data.ingredient_class.length; k += 1) {
+    const cls = step.data.ingredient_class[k];
+    if (holding(bot, bot.active, cls) >= step.data.ingredient_count[k]) {
+      unhold(bot, bot.active, cls, step.data.ingredient_count[k]);
+    }
+  }
+  for (let k = 0; k < step.data.class_id.length; k += 1) {
+    hold(bot, bot.active, step.data.class_id[k], step.data.count[k]);
+  }
+  setTimer(bot, 'craftStep', step.data.duration || 0, i + 1);
 }
 
 function wearTool(bot, world, wear, toolCls) {
@@ -1330,13 +1465,25 @@ function doCraft(bot, world, i) {
     setTimer(bot, 'craftStep', step.data.duration, i + 1);
     return;
   }
+  if (!checkStepFuel(bot, world, row, step, true)) return;
   for (let k = 0; k < step.data.ingredient_class.length; k += 1) {
     const cls = step.data.ingredient_class[k];
     if (holding(bot, bot.active, cls) >= step.data.ingredient_count[k]) unhold(bot, bot.active, cls, step.data.ingredient_count[k]);
   }
   if (world.inLocation) setAnim(bot, 'craft');
   wearTool(bot, world, step.data.tool_wear, step.data.tool);
-  unhold(bot, bot.active, step.data.tool, 1);
+  // #1143: split alternative tool classes (e.g. ore_grinder|grand_ol_grinder on element crushing) so
+  // the held grinder is actually unheld after the last rock-crushing step and never counted as a
+  // crafted Ore Grinder by doCraftComplete.
+  const nextTool = row.seq[i + 1]?.type === 'craft' ? row.seq[i + 1].data?.tool : null;
+  if (step.data.tool && nextTool !== step.data.tool) {
+    for (const t of String(step.data.tool).split('|')) {
+      if (holding(bot, bot.active, t) > 0) {
+        unhold(bot, bot.active, t, 1);
+        break;
+      }
+    }
+  }
   // #954: each crystal empties a full jar; the jar stays where it was (crystallizer.js 393-401).
   for (const jar of step.data.jars || []) {
     const h = bot.queue[bot.active]?.holder?.general?.[jar.class_tsid];
@@ -1729,17 +1876,17 @@ export function craftybotView(bot, labelFor = (cls, n) => cls) {
       let counts;
       let tool = '';
       let key;
-      if (step.type === 'fetch_ingredient' || step.type === 'fetch_tool') {
+      if (step.type === 'fetch_ingredient' || step.type === 'fetch_tool' || step.type === 'fetch_machine') {
         type = 'fetch';
         key = step.data.class_id;
         classes = [step.data.class_id];
         counts = [step.data.count];
-      } else if (step.type === 'craft') {
+      } else if (step.type === 'craft' || step.type === 'use_machine') {
         type = 'craft';
         key = step.data.class_id[0];
         classes = step.data.class_id;
         counts = step.data.count;
-        tool = step.data.tool;
+        tool = step.data.tool || step.data.machine;
       } else return;
       const missingCount = missing[key] || 0;
       let status = 'pending';

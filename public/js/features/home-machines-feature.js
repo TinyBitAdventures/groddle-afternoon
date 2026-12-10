@@ -1880,6 +1880,15 @@ export const homeMachinesFeature = {
     return (saved?.machines || []).filter((m) => m.place === PLACE_HOUSE && m.rx < 0).map((m) => ({ rx: m.rx, half: MACHINE_HALF, label: machineLabel(m.classTsid) }));
   },
 
+  /**
+   * #1143: assembled machines standing in `place` of the owner's home (street, house, house:1, house:2),
+   * so the Crafty Bot can find, walk to and use a placed Woodworker, Metalmaker, Fuelmaker or Blockmaker.
+   */
+  craftybotHomeMachines(place) {
+    const rows = session ? session.shotMachines(place) : savedSlice ? normalizeSlice(savedSlice).machines.filter((m) => m.place === place) : [];
+    return rows.filter((m) => isAssembled(m)).map((m) => ({ id: `hm:${m.id}`, cls: m.classTsid, rx: m.rx }));
+  },
+
   save() {
     const s = session ? session.slice : savedSlice ? normalizeSlice(savedSlice) : null;
     if (!s) return undefined;

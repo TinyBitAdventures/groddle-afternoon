@@ -13400,6 +13400,37 @@
    "ruling": "Austin 2026-12-10 (#1000): \"After graphics are lost and never come back, start the next login in a safe mode? Build it\".",
    "noCompare": "A graphics fallback banner and setting; Glitch ran in Flash and had nothing like it.",
    "rows": []
+  },
+  {
+   "id": "craftybot-machine-steps-and-fuel",
+   "title": "Crafty Bot machine steps produce their outputs, multi-branch plans sum shared inputs, and fuel is charged only when a craft or machine step actually runs",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "doUseMachine"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "checkStepFuel"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "buildSequence"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "locationRows"
+    },
+    {
+     "file": "public/js/features/home-machines-feature.js",
+     "symbol": "craftybotHomeMachines"
+    }
+   ],
+   "why": "Fixes to Glitch's unfinished Crafty Bot (#1143). In GSJS, machine_base craftytaskingStart (woodworker.js 1045-1093) read the retired crafting_holder instead of the job's holder, so Woodworker/Metalmaker/Fuelmaker/Blockmaker steps produced 0 outputs; npc_crafty_bot.js craftStep (1409-1422 vs 1480) deducted fuel before checking canCraft, burning 2,400 fuel per failed 16-Wall-Segment run; utils/craftytasking.js (1242) took Math.min across branches on fetch_ingredient, starving multi-branch jobs (Wall Segment planks, Ace of Spades / Class Axe / Splendid Spindle metal rock, Berry Bowl cherries); and nested specs squared spec.count on tool_wear/fuel_cost/duration (231-233 vs 1265-1268). Ours: doUseMachine consumes held inputs and holds its outputs, placed home machines are visible to the bot, fuel is charged only inside doCraft/doUseMachine when the step runs, shared inputs are summed across runnable branches, and nested costs scale by maxCraftable / spec.count.",
+   "ruling": "Austin 2026-12-10 (#1143): make the machine steps work, charge fuel only for a real craft",
+   "rows": []
   }
  ]
 }

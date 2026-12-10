@@ -282,6 +282,11 @@ function locationRows(engine, where) {
     const rows = [];
     for (const st of listDroppedStacks(ownGroundState(engine), HOME_STREET_TSID)) groundRows(rows, st, HOME_STREET_TSID, st.x);
     rows.push(...sharedRows(engine, HOME_STREET_TSID, 0, 0));
+    // #1143: placed home machines (home-machines-feature) on the home street.
+    const streetX0 = homesFeature._state?.()?.scene?.background?.houseX || 0;
+    for (const m of engine.query?.('craftybotHomeMachines', 'street') || []) {
+      rows.push({ id: m.id, cls: m.cls, count: 1, x: streetX0 + m.rx, sdb: false, machine: true });
+    }
     return rows;
   }
   const rows = [];
@@ -292,6 +297,11 @@ function locationRows(engine, where) {
     const x0 = floorX0(floor);
     for (const st of listDroppedStacks(ownGroundState(engine), tsid)) groundRows(rows, st, tsid, st.x - x0 + here);
     rows.push(...sharedRows(engine, tsid, x0, here));
+    // #1143: assembled home machines standing on this floor (or in the back yard on floor 0).
+    const place = floor > 0 ? `house:${floor}` : 'house';
+    for (const m of engine.query?.('craftybotHomeMachines', place) || []) {
+      rows.push({ id: m.id, cls: m.cls, count: 1, x: here + m.rx, sdb: false, machine: true });
+    }
     const tag = floorTag(floor);
     for (const p of floorDecorOf(floor)?.placed || []) {
       if (p.classTsid === 'bag_furniture_sdb' && p.display?.count > 0) {
@@ -457,7 +467,7 @@ function makeWorld(engine) {
   const usable = (cls, toolWear) => !isToolClass(cls) || toolUsable(engine, cls, toolWear);
   // A cabinet's tools carry their own wear (slot points), a shared stack's tool its own (r); the floor's and the pack's are the pack's tool state.
   const sharedToolCount = (r, toolWear) => (r.wear >= Math.max(1, Number(toolWear) || 0) ? r.count : 0);
-  const rowCount = (r, toolWear) => (r.id.startsWith('cab:') || r.ground || r.bag ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
+  const rowCount = (r, toolWear) => (r.machine ? r.count : r.id.startsWith('cab:') || r.ground || r.bag ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
     count(cls, { toolWear, full } = {}) {
@@ -498,6 +508,7 @@ function makeWorld(engine) {
       }
       // G1316 fourth review: only a stack of the class asked for (a walk's target may be another job's machine).
       const asked = rows().find((r) => r.id === id);
+      if (asked?.machine || String(id).startsWith('hm:')) return 0;
       if (asked && !String(cls).split('|').includes(asked.cls)) return 0;
       // #979: out of a bag on the floor or in a cabinet, the bag staying where it is.
       if (asked?.bag) {
