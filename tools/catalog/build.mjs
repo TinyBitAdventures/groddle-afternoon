@@ -1329,10 +1329,10 @@ function itemPage(e, ctx) {
           <h3>How to get it</h3>
 ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          ${P.vendors(vendorCards).replace('class="ency-vendors"', 'class="ency-vendors ency-vendors-where"')}\n` : ''}${recipeRows.length ? `${vendorCards.length ? '          <h4 class="cat-sub-h">Made</h4>\n' : ''}          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
             ${ways.join('\n            ')}
-          </ul>\n` : ''}${planBox ? `          ${planBox}\n` : ''}${usesHtml.length || useTiles ? `          <h3 class="cat-for">What it is for</h3>
-${usesHtml.length ? `          <ul class="cat-list">
+          </ul>\n` : ''}${planBox ? `          ${planBox}\n` : ''}${usesHtml.length ? `          <h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
             ${usesHtml.join('\n            ')}
-          </ul>\n` : ''}${useTiles ? `          ${useTiles}\n` : ''}` : ''}${styles ? `          ${styles}\n` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
+          </ul>\n` : ''}${useTiles ? `          ${usesHtml.length ? useTiles : useTiles.replace('<h3>', '<h3 class="cat-for">')}\n` : ''}${styles ? `          ${styles}\n` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
     : e.status === 'multiplayer' && e.mpHow && !nr
       ? `
           <h3>How to get it</h3>

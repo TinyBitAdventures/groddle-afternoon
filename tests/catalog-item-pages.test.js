@@ -37,7 +37,8 @@ const forLines = (html) => {
 
 describe('What it is for', () => {
   it('has a section on every item in the remake', () => {
-    const empty = inRemake.filter((i) => !page(i.id).includes('<h3 class="cat-for">What it is for</h3>'));
+    // "What it is for", or (review 10: no empty heading) the recipes it goes into or is the tool for.
+    const empty = inRemake.filter((i) => !/<h3 class="cat-for">(What it is for|An ingredient in|The tool for)/.test(page(i.id)));
     assert.deepEqual(empty.map((i) => i.id), []);
   });
 

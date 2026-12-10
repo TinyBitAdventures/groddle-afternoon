@@ -8,6 +8,8 @@
 import { sharpScale, srcsetAttrs } from '../page-art/index.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** esc, keeping the original's own bold and italic (`<b>`, `<i>` in GSJS step and tooltip text: review 10). */
+export const escInline = (s) => esc(s).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>');
 export const fmt = (n) => Number(n).toLocaleString('en-US');
 export const andList = (parts) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
 export const orList = (parts) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} or ${parts.at(-1)}`);
@@ -26,7 +28,7 @@ export function fillTooltip(tooltip, { name = '', vars = {} } = {}) {
 }
 
 /** One row of a Verbs list: the verb's name, and its tooltip when there is one (already filled: fillTooltip). */
-export const verbRow = (name, tooltip) => `          <div><dt>${esc(name)}</dt>${tooltip ? `<dd>${esc(tooltip)}</dd>` : ''}</div>`;
+export const verbRow = (name, tooltip) => `          <div><dt>${esc(name)}</dt>${tooltip ? `<dd>${escInline(tooltip)}</dd>` : ''}</div>`;
 
 /**
  * PURE: what a food item's eat verbs said in the original (items/include/food.js food_eat_tooltip):

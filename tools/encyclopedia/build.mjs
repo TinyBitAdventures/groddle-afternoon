@@ -33,7 +33,7 @@ import { MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, unshippedChip } from './unshipped-quests.mjs';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
-import { STATUS, andList, article, badge, entrySearch, esc, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
+import { STATUS, andList, article, badge, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
@@ -559,7 +559,7 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
     const parts = [];
     // #937: a counter's class_id is only the quest log's picture: shown, with its count and how it is made, when the step names it.
     const named = r.type !== 'counter' || counterNamesThing(r.desc, d.items.has(r.classId) ? [d.items.get(r.classId).name, d.items.get(r.classId).plural] : [d.nameOf(keyOrStub(r.classId) || '')]);
-    let title = esc(r.desc || '');
+    let title = escInline(r.desc || '');
     if (r.type === 'item') parts.push(P.tiles([P.tile(d.keyOf(r.classId) || `item:${r.classId}`, { n: r.num, sub: r.remove ? 'handed in' : 'have it' })]));
     else if (r.type === 'make') {
       const recipe = d.recipes[r.recipeKey];
