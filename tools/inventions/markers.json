@@ -1567,6 +1567,10 @@
     "ours: reader. The game's own letters carry a subject (ours:": "ours-mailbox",
     "remake-own: const body = filterText(cleanText(text)); // the remake's own word filter": "word-filter"
   },
+  "public/js/make-filter-pref.js": {
+    "glitch-had-none: * \"Can make now\" box is ours (Glitch had no filter: MakingDialog.as 166 listed every known": "make-can-make-now-filter",
+    "ours: * \"Can make now\" box is ours (Glitch had no filter: MakingDialog.as 166": "make-can-make-now-filter"
+  },
   "public/js/make-ingredients.js": {
     "invented: * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street": "project-ask-make",
     "ours: * #833 follow-up (ours, inventions project-ask-make): a recipe opened": "project-ask-make",

@@ -74,7 +74,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Groddle Afternoon</title>
-    <link rel="stylesheet" href="style.css?v=96497af5" />
+    <link rel="stylesheet" href="style.css?v=47c8c560" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
@@ -771,7 +771,7 @@
       <!-- Making / crafting (tool-driven, GSJS catalog_recipes). Modern: a side sheet of the panel shell.
            It opens on the tools, grouped by kind (#make-tools, js/make-tools.js); a tool opens its
            recipes with a way back (#make-tools-back). The search looks in every tool from the first screen
-           and in the one tool from its own; "Can make now" filters both. -->
+           and in the one tool from its own; "Can make now" filters both (#1156: unticked by default, remembered). -->
       <div id="make-panel" class="glitch-modal make-panel ui-sheet" role="region" aria-labelledby="make-panel-title" hidden>
         <div class="glitch-modal-card make-card ui-sheet-card">
           <div class="glitch-modal-head ui-sheet-head">
@@ -786,7 +786,7 @@
           </div>
           <div class="make-search-row">
             <input type="search" id="make-search" class="make-search" placeholder="Find a recipe or ingredient" aria-label="Find a recipe or ingredient" autocomplete="off" />
-            <label class="make-canmake"><input type="checkbox" id="make-canmake" checked /> Can make now</label>
+            <label class="make-canmake"><input type="checkbox" id="make-canmake" /> Can make now</label>
           </div>
           <div class="ui-sheet-body make-body">
             <div id="make-list" class="make-grid" role="list"></div>
@@ -1049,6 +1049,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script type="module" src="js/boot-progress.js?v=cf0e3e0c"></script>
-  <script type="module" src="game.js?v=2da7123d"></script>
+  <script type="module" src="game.js?v=aa632b12"></script>
 </body>
 </html>

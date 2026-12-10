@@ -2032,6 +2032,25 @@ export function makeCountLine({ mode, shown, known, all }) {
 }
 
 /**
+ * #1156: with "Can make now" ticked and some recipes left out, the note under the list says how
+ * many and offers them: first the ones you know but can't make (as "Show them" from the empty
+ * note lists them, #305), otherwise the ones you don't know yet. Null when nothing is left out.
+ * @param {{ shown: number, known: number, all: number }} counts
+ * @returns {{ text: string, knownOnly: boolean }|null}
+ */
+export function makeHiddenLine({ shown, known, all }) {
+  const hiddenKnown = Math.max(0, known - shown);
+  if (hiddenKnown) {
+    return { text: `${hiddenKnown} more ${hiddenKnown === 1 ? 'recipe' : 'recipes'} you know but can't make right now.`, knownOnly: true };
+  }
+  const hiddenOther = Math.max(0, all - Math.max(shown, known));
+  if (hiddenOther) {
+    return { text: `${hiddenOther} more ${hiddenOther === 1 ? 'recipe' : 'recipes'} you don't know yet.`, knownOnly: false };
+  }
+  return null;
+}
+
+/**
  * #305: what a known recipe still needs, in plain words on its tile: the ingredients by name and
  * how many are short ("Missing 1 Lemon, 2 Ice"); otherwise the reason line it already has. The
  * client greyed such a recipe with its reason (MakingRecipeUI.as 90-98, 176-187).

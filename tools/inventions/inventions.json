@@ -10177,6 +10177,38 @@
    "rows": []
   },
   {
+   "id": "make-can-make-now-filter",
+   "title": "The Make window's \"Can make now\" box: unticked by default, remembered on this device; ticked, a note says how many recipes it leaves out, with Show them",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "makeCanMakeOnly, renderMakePanel (makeMode, hidden note), the make-canmake change handler"
+    },
+    {
+     "file": "public/js/making.js",
+     "symbol": "makeHiddenLine"
+    },
+    {
+     "file": "public/js/make-filter-pref.js",
+     "symbol": "loadMakeCanMakeOnly, saveMakeCanMakeOnly, MAKE_CAN_MAKE_STORAGE_KEY"
+    },
+    {
+     "file": "public/play/index.html",
+     "symbol": "#make-canmake"
+    },
+    {
+     "file": "public/play/online/index.html",
+     "symbol": "#make-canmake"
+    }
+   ],
+   "why": "Glitch had no filter: the Make window listed every recipe you knew (MakingDialog.as 166), the ones you could not make greyed (MakingRecipeUI.as 90-98). Ours: a \"Can make now\" box that leaves out what you can't make yet. It used to start ticked, so a fresh Frying Pan showed 1 of its 7 known recipes (#1156); now it starts unticked (every recipe, the ones you can make first, the rest greyed) and a player who ticks it keeps it ticked (localStorage groddle.makeCanMakeNow, never in a save). Ticked with recipes left out, a note under the list says how many and offers Show them.",
+   "ruling": "Austin 2026-12-10 (#1156, idea I416): \"Unticked, makeable first, rest greyed\"; the box stays and remembers the player's choice",
+   "noCompare": "A checkbox on the Make window; there is no picture to show beside Glitch's.",
+   "rows": []
+  },
+  {
    "id": "snap-frame",
    "title": "The Snap Frame finished: Choose a Snap on a placed frame (its owner only) lists your Snaps, public ones to pick and private ones greyed with \"Make it public to frame it\"; the frame keeps the Snap's id in the house save and shows it, to visitors too, only while it stays public (made private or deleted later, the frame is empty); solo frames stay empty; the picture fills the 144 x 70 keeping its shape; online the frames on show ask the site again every 15 s while the page is in view, and an owner's change to a framed Snap tells everyone at the home to look at once",
    "kind": "feature",

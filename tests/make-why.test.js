@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RECIPE_CATALOG, TOOL_CATALOG, canCraft, ensureMakingItems, listMakingTools, loadRecipeCatalogFromFile, makeCountLine, makeEmptyLine, makePanelIcon, recipeBlockedHtml, recipeBlockedLine, recipeKnownHere, recipeMissingLine } from '../public/js/making.js?v=23152d32';
+import { RECIPE_CATALOG, TOOL_CATALOG, canCraft, ensureMakingItems, listMakingTools, loadRecipeCatalogFromFile, makeCountLine, makeEmptyLine, makePanelIcon, recipeBlockedHtml, recipeBlockedLine, recipeKnownHere, recipeMissingLine } from '../public/js/making.js?v=356b81c1';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=8e4a8635';
 
@@ -161,7 +161,9 @@ describe('report 129: Make says why "Can make now" is empty', () => {
     assert.match(game, /makeEmptyLine\(inv, everyRecipe, recipeOpts\)/);
     assert.match(game, /data-make-show-all>Show them<\/button>/);
     assert.match(game, /\[data-make-show-all\]'\)\?\.addEventListener\('click', \(\) => \{\s*makeCanMakeOnly = false;/);
-    assert.match(game, /let makeCanMakeOnly = true;/);
+    // #1156 (Austin 2026-12-10, "Unticked, makeable first, rest greyed"): the box starts unticked and
+    // remembers the player's choice; it no longer starts ticked (tests/make-list-1156.test.js).
+    assert.match(game, /let makeCanMakeOnly = loadMakeCanMakeOnly\(\);/);
   });
 });
 

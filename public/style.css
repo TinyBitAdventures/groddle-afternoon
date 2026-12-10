@@ -6634,6 +6634,8 @@ body.buff-purple-pulse::after {
   cursor: pointer;
 }
 .make-show-all:hover { background: var(--surface-parchment); }
+/* #1156: the note under a ticked "Can make now" list (how many it leaves out, and Show them). */
+.make-empty.make-more { padding: var(--sp-6) var(--sp-4); }
 .vendor-desc { font-size: var(--fs-md); opacity: 0.8; margin: var(--sp-3) 0 var(--sp-4); }
 .vendor-panel { --vendor-accent: var(--c-orange-68); }
 .vendor-panel[data-vendor="gardening"] { --vendor-accent: var(--c-lime-64); }
@@ -14179,6 +14181,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #make-panel .make-tile .tile-req { font-size: var(--fs-xs); color: var(--text-muted); }
 [data-ui="modern"] #make-panel .make-tile .tile-why { font-size: var(--fs-xs); color: var(--text-danger); }
 [data-ui="modern"] #make-panel .make-empty { padding: var(--space-5) var(--space-2); text-align: center; color: var(--text-muted); font-size: var(--fs-m); }
+[data-ui="modern"] #make-panel .make-empty.make-more { padding: var(--space-3) var(--space-2); font-size: var(--fs-s); }
 [data-ui="modern"] #make-panel .make-detail { margin-top: 0; }
 
 /* The Test Tube's experiment screens (js/test-tube-panel.js; MakingTryUI.as): four slots with counts,

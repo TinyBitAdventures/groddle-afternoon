@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=17018d2b';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dc715f93';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3c87d415';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -719,6 +719,7 @@ import {
   makeEmptyLine,
   recipeKnownHere,
   makeCountLine,
+  makeHiddenLine,
   recipeMissingLine,
   toolSkillLine,
   toolSkillMissing,
@@ -735,14 +736,15 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=23152d32';
+} from './js/making.js?v=356b81c1';
+import { loadMakeCanMakeOnly, saveMakeCanMakeOnly } from './js/make-filter-pref.js?v=35233ae1';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7d01884d';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=35ad439f';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=0d7647a4';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=4da42c29';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=14b32d48';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=6e046665';
 import {
@@ -1270,7 +1272,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3ad9a75c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=84e5f291';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -3831,8 +3833,12 @@ let makeToolsScroll = 0;
 /** The tool opened last this session (never saved): N and the Make button reopen on it while it can be used. */
 let makeLastTool = null;
 let makeSearchQuery = '';
-/** VERBS: Make's "Can make now" filter (on by default, as in the HUD mock): only the recipes you can make now. */
-let makeCanMakeOnly = true;
+/**
+ * VERBS: Make's "Can make now" filter: only the recipes you can make now. #1156 (Austin 2026-12-10,
+ * "Unticked, makeable first, rest greyed"): off by default, so the list shows every recipe, the ones
+ * you can make first; the player's choice is remembered on this device (js/make-filter-pref.js).
+ */
+let makeCanMakeOnly = loadMakeCanMakeOnly();
 /** #305: "Show them" from the empty note lists only the recipes you know (MakingDialog.as 166-167); the box or another tool ends it. */
 let makeKnownOnly = false;
 /** A machine standing in the world the Make panel runs on instead of the pack (machine rooms, G169): { tool, toolState, onComplete } */
@@ -35725,7 +35731,7 @@ function renderMakePanel() {
   let handOpts = null;
   const recipeOpts = (r) => (makeStation && !stationForRecipe(makeStation, r) ? (handOpts ||= craftOpts(r)) : opts);
   const canMakeNow = (r) => canCraft(inv, r, recipeOpts(r)).ok && (freeUnitsRunning(r) || pc.energy > recipeEnergyCost(r, opts.learned, pc.imaginationUpgrades));
-  // VERBS: "Can make now" (on by default) leaves out what you can't make yet.
+  // VERBS: "Can make now" (#1156: off by default, remembered) leaves out what you can't make yet.
   const canMakeEl = document.getElementById('make-canmake');
   if (canMakeEl && canMakeEl.checked !== makeCanMakeOnly) canMakeEl.checked = makeCanMakeOnly;
 
@@ -35945,6 +35951,8 @@ function renderMakePanel() {
       makeCanMakeOnly = false;
       // #305: the recipes the note counted, and no others; none known shows every recipe.
       makeKnownOnly = knownCount > 0;
+      // #1156: the button unticks the box, and the box remembers.
+      saveMakeCanMakeOnly(false);
       renderMakePanel();
       document.getElementById('make-canmake')?.focus({ preventScroll: true });
     });
@@ -35953,6 +35961,8 @@ function renderMakePanel() {
     return;
   }
   if (tryTile) list.appendChild(tryTile);
+  // #1156: ticked, the note under the list says how many recipes the box leaves out and offers them.
+  const hidden = makeCanMakeOnly ? makeHiddenLine({ shown: recipes.length, known: knownCount, all: allRecipes }) : null;
 
   for (const recipe of recipes) {
     const key =
@@ -36013,6 +36023,20 @@ function renderMakePanel() {
       if (event.detail === 0 && !document.querySelector('#make-panel [data-make-go]:not(:disabled, [aria-disabled="true"])')) makeKeyFocus(event, '#make-tools-back');
     });
     list.appendChild(tile);
+  }
+  if (hidden) {
+    const note = document.createElement('div');
+    note.className = 'make-empty make-more';
+    note.dataset.makeMore = '';
+    note.innerHTML = `<p>${escapeHtml(hidden.text)}</p><button type="button" class="make-show-all" data-make-show-more>Show them</button>`;
+    note.querySelector('[data-make-show-more]').addEventListener('click', () => {
+      makeCanMakeOnly = false;
+      makeKnownOnly = hidden.knownOnly;
+      saveMakeCanMakeOnly(false);
+      renderMakePanel();
+      document.getElementById('make-canmake')?.focus({ preventScroll: true });
+    });
+    list.appendChild(note);
   }
 }
 
@@ -40493,6 +40517,8 @@ async function main() {
   document.getElementById('make-canmake')?.addEventListener('change', (event) => {
     makeCanMakeOnly = Boolean(event.target.checked);
     makeKnownOnly = false;
+    // #1156: a player who ticks it keeps it ticked across reloads.
+    saveMakeCanMakeOnly(makeCanMakeOnly);
     makeSelected = null;
     resetMakeStack();
     renderMakePanel();

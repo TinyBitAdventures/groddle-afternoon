@@ -12,7 +12,7 @@
  *    skill each tool needs, and which tools are transmogrifiers).
  * Each recipe has an anchor (#r<id>) for links from item pages.
  */
-import { MAKING_TOOL_SKILLS, TOOL_CATALOG, TRANSMOG_FAIL_CHANCE } from '../../public/js/making.js?v=23152d32';
+import { MAKING_TOOL_SKILLS, TOOL_CATALOG, TRANSMOG_FAIL_CHANCE } from '../../public/js/making.js?v=356b81c1';
 import { esc, fmt } from './parts.mjs';
 
 /** Our grouping of the tools. */

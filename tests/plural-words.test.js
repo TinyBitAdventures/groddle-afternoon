@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { countWords, pluralize, withArticle } from '../public/js/words.js?v=274023af';
 import { YARD_TEXT } from '../public/js/yard-verbs-mp.js?v=bd34e54c';
 import { pluralize as butlerPluralize } from '../public/js/butler.js?v=d131952b';
-import { ensureMakingItems } from '../public/js/making.js?v=23152d32';
+import { ensureMakingItems } from '../public/js/making.js?v=356b81c1';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

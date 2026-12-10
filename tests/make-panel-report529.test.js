@@ -120,9 +120,10 @@ describe('#529 the report picture draws boxes and lists as the player left them'
     assert.match(body, /onCloneNode: async \(clone\) => \{ maskClone\(clone\); restoreScrolls\(clone\); restoreFormState\(clone\); await restorePseudos\(clone\); \}/);
     assert.match(body, /unmark = \(\) => \{ unmarkScrolls\(\); unmarkForms\(\); unmarkPseudos\(\); \}/);
     assert.match(body, /unmark\?\.\(\)/);
-    // The markup the report caught: the box starts ticked in both pages.
-    assert.match(read('public/play/index.html'), /id="make-canmake"[^>]*checked/);
-    assert.match(read('public/play/online/index.html'), /id="make-canmake"[^>]*checked/);
+    // The markup the report caught: the box in both pages. #1156 (Austin 2026-12-10, "Unticked,
+    // makeable first, rest greyed"): it now starts unticked, and the player's choice is remembered.
+    assert.match(read('public/play/index.html'), /id="make-canmake" \/>/);
+    assert.match(read('public/play/online/index.html'), /id="make-canmake" \/>/);
   });
 });
 

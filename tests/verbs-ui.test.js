@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { MIN_ROWS_BOX, menuRowsCap, placeVerbMenu, plainWords, verbRowKeys, verbRowInner, verbRowAttrs } from '../public/js/ui/verb-menu.js?v=c4efbb3b';
 import { questCardTab, questRewardChips, questStep } from '../public/js/ui/quest-sheet.js?v=15d7d5f8';
 import { MAX_QUEST_PINS, normalizeQuestPins, questPinsFeature } from '../public/js/features/quest-pins-feature.js?v=0e07d9a1';
-import { FEATURES } from '../public/js/features/index.js?v=dc715f93';
+import { FEATURES } from '../public/js/features/index.js?v=3c87d415';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -106,7 +106,8 @@ describe('the Quests sheet (js/ui/quest-sheet.js)', () => {
     for (const id of ['quest-panel', 'quest-tabs', 'quest-tab-active', 'quest-tab-offered', 'quest-tab-done', 'quest', 'quest-meta', 'quest-close', 'make-panel', 'make-title', 'make-tools', 'make-search', 'make-canmake', 'make-list', 'map-panel', 'map-hub-title', 'quest-pins']) {
       assert.match(html, new RegExp(`id="${id}"`), id);
     }
-    assert.match(html, /id="make-canmake" checked/);
+    // #1156 (Austin 2026-12-10, "Unticked, makeable first, rest greyed"): the box starts unticked.
+    assert.match(html, /id="make-canmake" \/>/);
   });
 });
 
