@@ -1059,7 +1059,9 @@
     "ours: busy) drops-mp said why; no server at all: ours.": "shared-sno-cone-bemoan-lines"
   },
   "public/js/features/street-furniture-feature.js": {
+    "invented: * Ours (inventions: note-copy, I202, Austin 2026-12-10): Copy on": "note-copy",
     "invented: // Ours (inventions: ground-note-report): a note somebody else wrote": "ground-note-report",
+    "ours: * Ours (inventions: note-copy, I202, Austin": "note-copy",
     "ours: // Ours (inventions: ground-note-report): a note": "ground-note-report"
   },
   "public/js/features/street-jobs-feature.js": {
@@ -2333,12 +2335,20 @@
     "ours: on in its own Tiny Speck art, stored as data. Ours: Glitch never": "street-extensions"
   },
   "public/js/street-furniture.js": {
+    "glitch-had-none: * that can be read. Glitch had no such verb (items/note.js verbs: pickup, give,": "note-copy",
+    "invented: * Ours (inventions: note-copy, I202, Austin 2026-12-10 \"tie it to": "note-copy",
+    "invented: * Ours (inventions: note-copy, I202, Austin 2026-12-10): notes that": "note-copy",
     "invented: * The invented notices the boards carried before 2026-10-31. A": "invented-board-notices",
     "invented: * invented notices, untouched (see": "invented-board-notices",
+    "invented: // Ours (inventions: note-copy): copying a note onto Paper, tied to": "note-copy",
     "no-source: // Gregarious Towers (no source: three, as": "ours-street-furniture",
     "no-source: // Meadow Community Machine Room (no source: three, as": "ours-street-furniture",
     "ours: * Neutral notices for the boards, plainly ours (G175). The words": "ours-street-furniture",
+    "ours: * Ours (inventions: note-copy, I202, Austin": "note-copy",
+    "ours: * Ours (inventions: note-copy, I202, Austin 2026-12-10": "note-copy",
     "ours: * QUARTER signpost is ours (G1186: Marylpole Mount, Mien Evoke, Isalan": "treehouse-quarter-street",
+    "ours: // Ours (inventions: note-copy): copying a note onto": "note-copy",
+    "ours: // Ours (note-copy): a copy names who copied it": "note-copy",
     "ours: carried from before a rewording still counts as ours; the": "ours-street-furniture",
     "ours: reworded since (old text -> the text shown now): our own": "ours-street-furniture",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): written with a bad": "word-filter"

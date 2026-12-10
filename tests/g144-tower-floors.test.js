@@ -11,9 +11,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=b305b14d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { populationForStreet } from '../public/js/street-ecology.js?v=944a3a81';
+import { populationForStreet } from '../public/js/street-ecology.js?v=fadd518c';
 import { pickAwayConnection, pickConnection, planSignpostTravel, resolveLoadedTsid } from '../public/js/travel.js?v=7fd6e363';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=b8f6a8e7';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=e4652fcb';
 import {
   HAUKI_FLOOR_1,
   HAUKI_FLOOR_2,
@@ -35,7 +35,7 @@ import {
   towerForLobby,
 } from '../public/js/tower-floors.js?v=df91afd0';
 import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=457e24e1';
-import { FEATURES } from '../public/js/features/index.js?v=e9d6faa1';
+import { FEATURES } from '../public/js/features/index.js?v=7fe4afd4';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

@@ -22,14 +22,14 @@ import { join } from 'node:path';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
-import { ecologyForStreet, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=944a3a81';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=7acea012';
-import { FEATURES } from '../public/js/features/index.js?v=e9d6faa1';
+import { ecologyForStreet, gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, rockSpawnPlan, setStreetEcologyCatalog, shrinePlacementRequest, streetGardenBoxBeds, streetReservedSpots, treePlacementRequest } from '../public/js/street-ecology.js?v=fadd518c';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=7e88bb16';
+import { FEATURES } from '../public/js/features/index.js?v=7fe4afd4';
 import { streetGardenBeds } from '../public/js/garden.js?v=86743fbf';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { partySpaceForStreet } from '../public/js/party-spaces.js?v=3d12825f';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
-import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=fc5b808b';
+import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=85a468b9';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

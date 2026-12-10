@@ -110,7 +110,33 @@ export const NOTE_TEXT = Object.freeze({
   paperGone: "Wha? Where'd the paper go?",
   bagFull: 'Your bag is full.', // paper.js 158-162 (write_on): a new note with no room for it
   greeting: 'Notes on a greeting street stay where they are.',
+  // Ours (inventions: note-copy): copying a note onto Paper, tied to Penpersonship (I202).
+  copyNeedPaper: 'You need a sheet of Paper to copy onto.',
+  copyTooltip: 'Copy it onto a sheet of Paper',
+  copied: (title) => `You copied a note onto a sheet of Paper: ${title}`,
 });
+
+/**
+ * Ours (inventions: note-copy, I202, Austin 2026-12-10): notes that are not the plain note.js class
+ * never offer Copy. Teleportation Scripts (both kinds), hints and the game's puzzle and seasonal notes
+ * are built on note.js in Glitch but are items of their own; Glitch copied no note at all.
+ */
+export const NOTE_COPY_REFUSED = Object.freeze([
+  'teleportation_script',
+  'teleportation_script_imbued',
+  'note_hint',
+  'note_manor_mystery',
+  'note_pole',
+  'glitchmas_card',
+  'glitchmas_cracker',
+  'glitchmas_cracker_factoid',
+  'glitchmas_cracker_joke',
+  'esquibeth_note_1',
+  'esquibeth_note_2',
+  'esquibeth_note_3',
+  'esquibeth_note_4',
+  'esquibeth_note_5',
+]);
 
 export const BOARD_CAPACITY = 10;
 export const BOARD_TEXT = Object.freeze({
@@ -526,6 +552,8 @@ export function normalizeNote(seed = {}) {
     ...(seed.remakeText ? { remakeText: true } : {}),
     // Multiplayer: the writer's character name on a note another player wrote (js/boards-mp.js).
     ...(seed.authorName ? { authorName: cleanText(seed.authorName, 64) } : {}),
+    // Ours (note-copy): a copy names who copied it ("player": you); its writer stays the first writer.
+    ...(seed.copiedBy ? { copiedBy: cleanText(seed.copiedBy, 64) } : {}),
     lastEditor: seed.lastEditor ? String(seed.lastEditor) : null,
     lastEdited: whole(seed.lastEdited, Number.MAX_SAFE_INTEGER),
     history: history.map((h) => ({
@@ -564,6 +592,8 @@ export function noteWriteVerb(note, ctx = {}) {
   const n = normalizeNote(note);
   const me = ctx.playerId || 'player';
   if (n.lastEditor && n.lastEditor !== me) return null;
+  // A copy of a note nobody wrote is still not yours to write on (note-copy).
+  if (n.copiedBy && n.lastEditor !== me) return null;
   const reason = penReason(ctx);
   return { id: 'write_on', label: 'Write on', tooltip: 'Change what it says', enabled: !reason, reason };
 }
@@ -588,7 +618,7 @@ export function noteView(note, ctx = {}) {
 export function editNote(note, { title = '', body = '' } = {}, ctx = {}) {
   const n = normalizeNote(note);
   const me = ctx.playerId || 'player';
-  if (n.lastEditor && n.lastEditor !== me) return { ok: false, error: NOTE_TEXT.notYours };
+  if ((n.lastEditor || n.copiedBy) && n.lastEditor !== me) return { ok: false, error: NOTE_TEXT.notYours };
   const reason = penReason(ctx);
   if (reason) return { ok: false, error: reason === NOTE_TEXT.needQuill ? NOTE_TEXT.quillGone : reason };
   // The word filter (the remake's own addition, js/word-filter.js): written with a bad word as a grawlix.
@@ -637,6 +667,52 @@ export function writePaperNote(carried = [], { title = '', body = '' } = {}, ctx
 }
 
 /**
+ * Ours (inventions: note-copy, I202, Austin 2026-12-10 "tie it to Penpersonship"): Copy on a note
+ * that can be read. Glitch had no such verb (items/note.js verbs: pickup, give, drop, write_on,
+ * read). It asks what writing asks (paper.js and note.js: Penpersonship, a working Quill) and a
+ * sheet of Paper to copy onto. Null (no verb at all) on the notes that are their own items
+ * (NOTE_COPY_REFUSED). ctx: penCtx plus `paper` (Paper held) and `classTsid` (default note).
+ */
+export function noteCopyVerb(note, ctx = {}) {
+  if (NOTE_COPY_REFUSED.includes(String(ctx.classTsid || NOTE_CLASS))) return null;
+  const n = normalizeNote(note);
+  const blank = !n.body && !n.initialText;
+  const learned = Array.isArray(ctx.learned) ? ctx.learned : [];
+  let reason = '';
+  if (blank) reason = NOTE_TEXT.blank;
+  else if (!learned.includes(PENMANSHIP_SKILL)) reason = NOTE_TEXT.paperNeedPenmanship;
+  else if (!ctx.quillWorking) reason = NOTE_TEXT.needQuill;
+  else if (!(whole(ctx.paper) > 0)) reason = NOTE_TEXT.copyNeedPaper;
+  return { id: 'copy', label: 'Copy', tooltip: NOTE_TEXT.copyTooltip, enabled: !reason, reason };
+}
+
+/**
+ * The copy itself: a new note with the same title and words and the same writer (lastEditor and
+ * authorName, so Write on refuses it as on the original: "This is not your note."), marked as
+ * copied by the player. A copy of a copy keeps the first writer. The original is not touched.
+ * Costs one Paper and one Quill use, as writing on Paper does.
+ */
+export function copyNote(note, ctx = {}) {
+  const verb = noteCopyVerb(note, ctx);
+  if (!verb) return { ok: false, error: '' };
+  if (!verb.enabled) return { ok: false, error: verb.reason };
+  const { id, ...words } = noteWords(note);
+  const copy = normalizeNote({ ...words, copiedBy: ctx.playerId || 'player' });
+  return { ok: true, note: copy, costs: { paper: 1, quillWear: 1 } };
+}
+
+/** The byline a copy shows: its first writer, then who copied it (note-copy). '' on a note that is no copy. */
+export function copyByline(note, { me = 'player', remakeByline = '' } = {}) {
+  const n = normalizeNote(note);
+  if (!n.copiedBy) return '';
+  const copier = n.copiedBy === me ? 'you' : n.copiedBy;
+  const writer = n.authorName || (n.lastEditor === me ? 'you' : '');
+  if (writer) return `Written by ${writer} · copied by ${copier}`;
+  if (remakeByline) return `${remakeByline} Copied by ${copier}.`;
+  return `Left by someone who passed this way · copied by ${copier}`;
+}
+
+/**
  * A note's words as its copy keeps them (#891, R63: js/tools.js row.tags, a dropped stack's tags, a
  * cabinet slot, a Moving Box row). In Glitch the title, contents and last_editor were the item's own
  * (note.js onInputBoxResponse 228-260), so they went wherever the note went. Only what is set is kept;
@@ -646,7 +722,7 @@ export function noteWords(note) {
   const n = normalizeNote(note);
   const out = {};
   if (n.id) out.id = n.id;
-  for (const k of ['title', 'body', 'initialTitle', 'initialText', 'authorName']) if (n[k]) out[k] = n[k];
+  for (const k of ['title', 'body', 'initialTitle', 'initialText', 'authorName', 'copiedBy']) if (n[k]) out[k] = n[k];
   if (n.lastEditor) out.lastEditor = n.lastEditor;
   if (n.lastEdited) out.lastEdited = n.lastEdited;
   if (n.remakeText) out.remakeText = true;

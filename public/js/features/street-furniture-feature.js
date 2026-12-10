@@ -75,6 +75,8 @@ import {
   stoneSpotRow,
   canOptIn,
   closeMailboxView,
+  copyByline,
+  copyNote,
   createMailboxView,
   editNote,
   fixedFurniturePoints,
@@ -86,6 +88,7 @@ import {
   mailboxSubtitle,
   normalizeNote,
   noteContent,
+  noteCopyVerb,
   noteFromWords,
   notePositions,
   noteReadVerb,
@@ -105,7 +108,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=280e34d4';
+} from '../street-furniture.js?v=79d91bbd';
 import {
   CHORES,
   NEIGHBOURS,
@@ -127,11 +130,11 @@ import {
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=616b6539';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=9586d9a7';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=c59df503';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=8ee84c3b';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=29c01454';
 import { textureFromUrl } from '../textures.js?v=a795644d';
-import { butlerApi } from './butler-feature.js?v=f442b507';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=59799746';
+import { butlerApi } from './butler-feature.js?v=87acb8f4';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=82e257d4';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
@@ -339,6 +342,47 @@ function removeCarried(engine, id) {
   return note;
 }
 
+/*
+ * Ours (inventions: note-copy, I202, Austin 2026-12-10): Copy on any note that can be read, on a
+ * street, on the ground (yours or the shared ground online, in a home too), on a Notice Board and in
+ * the pack. One Paper and one Quill use make a new note in the pack with the same words and writer;
+ * the note copied stays where it was, untouched. Online the words are the ones this page already
+ * shows (the shared stack's, the board's), so nothing goes to the server: the Paper, the Quill and
+ * the new note are the pack's, saved as writing on Paper is.
+ */
+function copyCtx(engine) {
+  return penCtx(engine, { paper: countItem(engine.inv, PAPER_CLASS) });
+}
+
+function copyVerbFor(engine, note) {
+  return noteCopyVerb(note, copyCtx(engine));
+}
+
+function copyToPack(engine, note) {
+  const out = copyNote(note, copyCtx(engine));
+  if (!out.ok) {
+    if (out.error) engine.toast(out.error, 2200);
+    return false;
+  }
+  removeItem(engine.inv, PAPER_CLASS, out.costs.paper);
+  const wear = useToolCondition(engine.toolState, QUILL_CLASS, out.costs.quillWear);
+  addCarried(engine, out.note);
+  engine.pushActivity(NOTE_TEXT.copied(noteTitle(out.note)));
+  if (wear?.msg) engine.pushActivity(wear.msg);
+  engine.playSound?.('CRAFT_DONE', { volume: 0.5 });
+  lastAction = `note:copy:${noteTitle(out.note)}`;
+  engine.updateHud?.();
+  engine.save?.();
+  publish(engine, true);
+  return true;
+}
+
+/** A Copy button for a note's window (Notice Board notes), or none when Copy is not offered. */
+function copyButton(engine, note) {
+  const verb = copyVerbFor(engine, note);
+  return verb ? [{ label: verb.label, onClick: () => copyToPack(engine, note) }] : [];
+}
+
 /** The pack note a verb is about: the copy picked in the pack, else the first. -1 when none is held. */
 function carriedIndex(engine, copy = null) {
   if (!carried.length) return -1;
@@ -367,6 +411,7 @@ function saveCarried(engine, id, next) {
 const GROUND_READ = 'note_read';
 const GROUND_WRITE = 'note_write_on';
 const GROUND_REPORT = 'note_report';
+const GROUND_COPY = 'note_copy';
 
 /** A note lying here (a dropped_item target): { record, note } of your own, { shared, id, note } of the shared ground, or null. */
 function groundNote(target, engine) {
@@ -390,6 +435,8 @@ function groundNoteVerbs(target, verbs, engine) {
   if (write) out.push({ ...write, id: GROUND_WRITE, label: 'write on', sort: 13, energy: 0, durationMs: 0 });
   const read = noteReadVerb(g.note);
   out.push({ ...read, id: GROUND_READ, label: 'read', sort: 14, energy: 0, durationMs: 0 });
+  const copy = copyVerbFor(engine, g.note);
+  if (copy) out.push({ ...copy, id: GROUND_COPY, label: 'copy', sort: 14.5, energy: 0, durationMs: 0 });
   // Ours (inventions: ground-note-report): a note somebody else wrote can go to the administrators.
   if (g.shared && groundNoteReportable(g.note)) out.push({ id: GROUND_REPORT, label: 'report', tooltip: GROUND_NOTE_TEXT.reportTitle, enabled: true, sort: 15, energy: 0, durationMs: 0 });
   return out;
@@ -417,9 +464,13 @@ function reportGroundNote(engine, g) {
 }
 
 function runGroundNoteVerb(target, verbId, engine) {
-  if (verbId !== GROUND_READ && verbId !== GROUND_WRITE && verbId !== GROUND_REPORT) return null;
+  if (verbId !== GROUND_READ && verbId !== GROUND_WRITE && verbId !== GROUND_REPORT && verbId !== GROUND_COPY) return null;
   const g = groundNote(target, engine);
   if (!g) return null;
+  if (verbId === GROUND_COPY) {
+    copyToPack(engine, g.note);
+    return true;
+  }
   if (g.shared) return runSharedGroundNoteVerb(g, verbId, engine);
   const save = (next) => {
     const tags = Array.isArray(g.record.tags) ? g.record.tags.slice() : [];
@@ -529,6 +580,8 @@ export function carriedNoteList(engine) {
 
 function bylineFor(note) {
   const n = normalizeNote(note);
+  // note-copy: a copy names its first writer and who copied it.
+  if (n.copiedBy) return copyByline(n, { me: PLAYER_ID, remakeByline: isRemakeNote(note) ? REMAKE_NOTE_BYLINE : '' });
   if (n.lastEditor === PLAYER_ID) {
     const when = n.lastEdited ? new Date(n.lastEdited * 1000).toLocaleDateString() : '';
     return `Written by you${when ? ` · ${when}` : ''}`;
@@ -613,6 +666,20 @@ function paperPackFull(engine, paper = countItem(engine?.inv, PAPER_CLASS)) {
 function paperCtx(engine, extra = {}) {
   const paper = countItem(engine.inv, PAPER_CLASS);
   return penCtx(engine, { paper, packFull: paperPackFull(engine, paper), ...extra });
+}
+
+/** note-copy in the pack: the note picked (`copy`), else the only one, else the player chooses (as Read). */
+function copyCarried(engine, { copy = null } = {}) {
+  syncCarried(engine);
+  if (!carried.length) return engine.toast('You have no notes.', 1800);
+  const go = (id) => {
+    const note = carried.find((n) => n.id === id);
+    if (note) copyToPack(engine, { ...note });
+  };
+  const picked = copy != null ? carriedIndex(engine, copy) : -1;
+  if (picked >= 0) return go(carried[picked].id);
+  if (carried.length === 1) return go(carried[0].id);
+  openNotePicker({ kicker: 'Copy', title: 'Which note?', notes: carried.map((n) => ({ id: n.id, title: noteTitle(n) })), onPick: go });
 }
 
 function writeOnPaper(engine) {
@@ -772,6 +839,8 @@ function noteVerbs(engine, entity) {
   const out = [noteReadVerb(row)];
   const write = noteWriteVerb(row, penCtx(engine));
   if (write) out.push(write);
+  const copy = copyVerbFor(engine, row);
+  if (copy) out.push(copy);
   out.push({ id: 'pickup', label: 'Pick up', tooltip: 'Put it in your pack', enabled: true, reason: '' });
   return out;
 }
@@ -791,6 +860,8 @@ function runNoteVerb(engine, entity, verbId) {
     const gate = noteWriteVerb(row, penCtx(engine));
     if (!gate?.enabled) return engine.toast(gate?.reason || NOTE_TEXT.notYours, 2200);
     showNote(engine, row, { startEdit: true, save });
+  } else if (verbId === 'copy') {
+    copyToPack(engine, row);
   } else if (verbId === 'pickup') {
     row.taken = true;
     addCarried(engine, row);
@@ -892,7 +963,7 @@ function sharedReason(engine, shared) {
 /** A shared note's window: Back to the board, and Report when somebody else wrote it. */
 function showSharedNote(engine, entity, note) {
   const back = { label: 'Back to the board', onClick: () => openBoard(engine, entity) };
-  const extra = [back];
+  const extra = [back, ...copyButton(engine, note)];
   if (normalizeNote(note).lastEditor !== PLAYER_ID) {
     extra.push({ label: BOARD_MP_TEXT.report, onClick: () => reportSharedNote(engine, entity, note) });
   }
@@ -941,7 +1012,7 @@ function openBoard(engine, entity) {
         return;
       }
       const note = pinsFor(engine, entity).find((p) => p.id === id);
-      if (note) showNote(engine, note, { kicker: 'Notice Board', extra: [{ label: 'Back to the board', onClick: () => openBoard(engine, entity) }] });
+      if (note) showNote(engine, note, { kicker: 'Notice Board', extra: [{ label: 'Back to the board', onClick: () => openBoard(engine, entity) }, ...copyButton(engine, note)] });
     },
     onTake: (id) => {
       if (shared) {
@@ -1867,6 +1938,8 @@ export const streetFurnitureFeature = {
       const verbs = [{ id: 'read_note', label: 'Read', tooltip: 'What does it say?', enabled: read.enabled, reason: read.reason, primary: read.enabled }];
       const write = note ? noteWriteVerb(note, penCtx(engine)) : null;
       if (write) verbs.push({ ...write, id: 'write_on_note', primary: !read.enabled && write.enabled });
+      const copy = note ? copyVerbFor(engine, note) : null;
+      if (copy) verbs.push({ ...copy, id: 'copy_note' });
       return verbs;
     }
     return [];
@@ -1883,6 +1956,10 @@ export const streetFurnitureFeature = {
     }
     if (classTsid === NOTE_CLASS && verbId === 'write_on_note') {
       readCarried(engine, { copy: opts.copy ?? null, startEdit: true });
+      return true;
+    }
+    if (classTsid === NOTE_CLASS && verbId === 'copy_note') {
+      copyCarried(engine, { copy: opts.copy ?? null });
       return true;
     }
     return false;

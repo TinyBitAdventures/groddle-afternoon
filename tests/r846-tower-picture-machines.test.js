@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=fa0d1d0b';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=ad265e3a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const OWNER = 576;

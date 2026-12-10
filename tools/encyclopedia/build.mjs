@@ -109,6 +109,14 @@ const CANT_EARN_PILL = 'Can’t be earned yet';
 let PEOPLE_WHERE = {};
 const remakeWords = (e) => (e.section === 'people' && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
 
+/**
+ * What a skill does in the remake beyond Tiny Speck's game, in our words (the inventions register
+ * names each: tools/inventions/inventions.json). I202: Copy on a note (note-copy).
+ */
+const SKILL_REMAKE_EXTRA = {
+  penmanship_1: 'New in the remake: with Penpersonship, a working Quill and a sheet of Paper you can copy a note you find, on a street, on the ground, on a Notice Board or in your pack. The copy keeps its first writer, and the note stays where it was for others to find.',
+};
+
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */
 const SOLO_REASON = {
   needs_other_players: 'It counts things only other players can do for you.',
@@ -727,7 +735,7 @@ function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
     </section>
 ${times.length ? band('time-h', 'How long it takes', times.map((t) => timeTableHtml(t, P, info, { skill: e.id })).join('\n        '), { lead: timeLead(times) }) : ''}${band('needs-h', 'What it needs', P.tiles(needs) || '<p class="cat-muted">Nothing: anyone can learn it.</p>', { alt: true })}
 ${band('opens-h', 'What it opens', [sub('Skills', P.tiles(unlocks)), sub('Quests', P.tiles(quests)), sub('Things you can make with it', P.tiles(recipes)), sub('Creatures and people it changes', P.tiles(creatures))].filter(Boolean).join('\n        '))}
-${remakeBand(e)}
+${remakeBand(e, SKILL_REMAKE_EXTRA[e.id] ? `<p>${esc(SKILL_REMAKE_EXTRA[e.id])}</p>` : '')}
   </main>`;
 }
 

@@ -24,9 +24,9 @@ import {
   noteContent,
   normalizeNote,
   refreshBoardPins,
-} from '../public/js/street-furniture.js?v=280e34d4';
+} from '../public/js/street-furniture.js?v=79d91bbd';
 import { UNNAMED_PLAYER, playerNameOr } from '../public/js/player-names.js?v=f9b78094';
-import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=1fbcb762';
+import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=2254d8e7';
 import { BUDDY_TEXT, normalizeList } from '../public/js/buddies.js?v=1f136f8a';
 import { youLine } from '../public/js/feats-mp.js?v=1c69f49e';
 import { fillName } from '../public/js/foxes.js?v=1e9ad592';

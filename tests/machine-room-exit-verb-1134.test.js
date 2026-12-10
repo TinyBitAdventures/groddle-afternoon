@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=6ed7501a';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=a4f15d3f';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=eb40e806';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ea3f9b7b';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=69a1df25';
 

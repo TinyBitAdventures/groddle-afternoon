@@ -276,6 +276,33 @@
    "rows": []
   },
   {
+   "id": "note-copy",
+   "title": "Copy on a note: one Paper and one Quill use make a copy in the pack, the note stays where it was",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-furniture.js",
+     "symbol": "noteCopyVerb"
+    },
+    {
+     "file": "public/js/street-furniture.js",
+     "symbol": "copyNote"
+    },
+    {
+     "file": "public/js/street-furniture.js",
+     "symbol": "NOTE_COPY_REFUSED"
+    },
+    {
+     "file": "public/js/features/street-furniture-feature.js",
+     "symbol": "copyToPack"
+    }
+   ],
+   "why": "Glitch could not copy a note (items/note.js verbs: pickup, give, drop, write_on, read). A player asked to keep a lovely note found somewhere while leaving it for others (board Ideas thread 14, I202). Copy is offered on any readable note (a street, the ground or a home, a Notice Board, the pack) and asks what writing asks: Penpersonship, a working Quill (paper.js / note.js words), and a sheet of Paper (our line). The copy keeps the title, the words and the first writer, so Write on refuses it, and shows who copied it. Teleportation Scripts, hints and the puzzle and seasonal notes offer no Copy.",
+   "ruling": "Austin 2026-12-10 (I202): \"Yes, let's add this and tie it to Penpersonship.\"",
+   "rows": []
+  },
+  {
    "id": "auction-note-report",
    "title": "Read note and Report note on a written note listed at the Auction House, and its takedown from the console",
    "kind": "UI",
