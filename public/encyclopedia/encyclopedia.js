@@ -18,7 +18,7 @@
  *    here) through the game's own recipes, loaded on the first press, and one
  *    player at a time.
  */
-import { combobox } from './items/combobox.js?v=4b56db3f';
+import { combobox } from './items/combobox.js?v=5ca0df5b';
 import { addFacts, createIndex, search as find, snippet } from './search-core.js?v=b6639d60';
 
 const $ = (id) => document.getElementById(id);
@@ -126,7 +126,7 @@ async function search(input) {
     .map(([k, l]) => `<button type="button" class="chip" data-s="${esc(k)}" aria-pressed="${k === section}">${esc(l)}</button>`).join(' ');
   const why = (line, fuzzy) => (line ? ` <span class="ency-tile-why">${snippet(line, input.value, { fuzzy }).map((p) => (p.hit ? `<mark>${esc(p.text)}</mark>` : esc(p.text))).join('')}</span>` : '');
   const sub = (e) => (e.s === 'lists' ? `${fmt(e.c || 0)} ${e.c === 1 ? 'street' : 'streets'}` : e.s === 'how' ? 'Guide' : `<span class="cat-st st-${esc(e.st)}">${esc(data.statuses[e.st] || e.st)}</span>`);
-  const tile = ({ e, why: line }, fuzzy) => `<li><a class="ency-tile${inRemake.has(e.st) ? '' : ' ency-tile-out'}${line ? ' ency-tile-fact' : ''}${e.s === 'how' ? ' ency-tile-how' : ''}" href="${base}${e.h}"><span class="ency-tile-pic">${e.ic ? `<img class="ency-ic" src="${base}${esc(e.ic)}" alt="" loading="lazy" decoding="async" />` : '<span class="ency-ic cat-ph" aria-hidden="true"></span>'}</span> <span class="ency-tile-name">${esc(e.n)}<span class="ency-sep">,</span></span> <span class="ency-tile-sub">${sub(e)}</span>${why(line, fuzzy)}</a></li>`;
+  const tile = ({ e, why: line }, fuzzy) => `<li><a class="ency-tile${inRemake.has(e.st) ? '' : ' ency-tile-out'}${line ? ' ency-tile-fact' : ''}${e.s === 'how' ? ' ency-tile-how' : ''}" href="${base}${e.h}"><span class="ency-tile-pic">${e.ic && e.cr !== undefined && data.crops?.[e.cr] ? `<span class="ency-ic ency-crop" style="width:48px;${esc(data.crops[e.cr])}"><img src="${base}${esc(e.ic)}" alt="" loading="lazy" decoding="async" /></span>` : e.ic ? `<img class="ency-ic" src="${base}${esc(e.ic)}" alt="" loading="lazy" decoding="async" />` : '<span class="ency-ic cat-ph" aria-hidden="true"></span>'}</span> <span class="ency-tile-name">${esc(e.n)}<span class="ency-sep">,</span></span> <span class="ency-tile-sub">${sub(e)}</span>${why(line, fuzzy)}</a></li>`;
   const run = () => {
     const q = input.value.trim();
     const p = new URLSearchParams();

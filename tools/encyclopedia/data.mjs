@@ -38,6 +38,8 @@ import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
+import { skillArtFor } from '../../public/js/familiar.js?v=5ef4240b';
+import { CARD_ART_LAYERS } from '../../public/js/imagination-data.js?v=4a85e7fe';
 import { counterNamesThing } from './quest-counters.mjs';
 
 const root = join(import.meta.dirname, '..', '..');
@@ -109,6 +111,24 @@ export function picture(src, caption = '') {
   return { src, w: size.w, h: size.h, hi, ...(hi ? { hiW: sizeCache.get(hiSrc)?.w } : {}), ...(page ? { page } : {}), ...(thumbs ? { thumbs } : {}), caption };
 }
 export const itemIcon = (id) => picture(`assets/sprites/icons/${id}.webp`);
+
+/**
+ * A skill's picture (#1174): Tiny Speck's skill card art, the one the game (js/familiar.js skillArtFor)
+ * and the player pages (site PlayerPages::skillRows) show, not its primary Giant's icon. The art is
+ * 230x310 with the picture near its middle, so `crop` is the square of the card the pages draw
+ * (parts.mjs img, catalog.css .ency-crop): the player pages' .profile-skill-art window, and for
+ * art_brain, whose brain is 145 wide, the game's own wider brain window (style.css, #1118).
+ */
+export const SKILL_ART_CARD = { w: 230, h: 310 };
+export const SKILL_ART_CROP = { x: 45, y: 66.5, s: 143.75 };
+export const BRAIN_ART_CROP = { x: 40, y: 60, s: 150 };
+export function skillArt(classTsid) {
+  const src = skillArtFor(classTsid, CARD_ART_LAYERS);
+  if (!existsSync(join(PUB, src))) return null;
+  // The brain is every art-less skill's stand-in, not art of its own (isBlankStub still leaves out a blank one).
+  const brain = src.endsWith('/art_brain.svg');
+  return { src, ...SKILL_ART_CARD, hi: null, crop: brain ? BRAIN_ART_CROP : SKILL_ART_CROP, ...(brain ? { standIn: true } : {}) };
+}
 
 /**
  * Creatures and people with no pack icon of their own: a still of Tiny Speck's from their own art
@@ -272,8 +292,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   for (const [id, r] of live('skill')) {
     const s = skills[id] || (gsjsSkills.has(id) ? { ...gsjsSkills.get(id), classTsid: id, description: '', learned: '', pointCost: 0, postSkills: [], giants: {} } : null);
     if (!s) continue;
-    const primary = Object.entries(s.giants || {}).find(([, g]) => g.primary)?.[0];
-    add('skills', id, { name: skillName(s, skills), status: r.status, register: r.register, skill: s, icon: primary ? picture(giantIcon(primary)) : null, group: SKILL_CATEGORIES[s.categoryId] || 'Other' });
+    // #1174: its skill card art (skillArt), as the game and the player pages show it; its Giants stay on its page.
+    add('skills', id, { name: skillName(s, skills), status: r.status, register: r.register, skill: s, icon: skillArt(id), group: SKILL_CATEGORIES[s.categoryId] || 'Other' });
   }
 
   /* Achievements. */
@@ -795,7 +815,7 @@ async function findStubs({ entries, back, recipes, vendor, foxes, bureaucracy, e
   for (const e of entries.values()) {
     if (inRemake(e.status)) continue;
     const desc = e.quest?.desc || e.creature?.desc || e.skill?.description || e.ach?.desc || e.desc || '';
-    candidates.push({ key: e.key, section: e.section, id: e.id, name: e.name, status: e.status, art: Boolean(e.icon && e.icon.src !== QUEST_BOOK), desc, content: ownContent(e) });
+    candidates.push({ key: e.key, section: e.section, id: e.id, name: e.name, status: e.status, art: Boolean(e.icon && e.icon.src !== QUEST_BOOK && !e.icon.standIn), desc, content: ownContent(e) });
   }
   // Items are never left out (Austin 2026-12-07): every item but what is not an item has a page, and one
   // with no art says its picture is lost (tools/catalog/build.mjs, tools/catalog/why-not.mjs).

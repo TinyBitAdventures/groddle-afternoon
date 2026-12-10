@@ -9,7 +9,7 @@
  * of an item not in Groddle says so beside its status. Animated (?anim=1, #1060) keeps the items
  * whose page plays how they move (data.json anim), each card with a Moves tag.
  */
-import { combobox } from './combobox.js?v=4b56db3f';
+import { combobox } from './combobox.js?v=5ca0df5b';
 
 const ICONS = '../../assets/sprites/icons/';
 const PAGE_ART = '../../assets/page-art/sprites/icons/';

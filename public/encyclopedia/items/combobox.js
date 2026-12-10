@@ -9,7 +9,7 @@
  *   const box = combobox(selectElement);   // box.sync() after setting select.value in code
  *
  * Options read their label from the <option> text ("Food (123)" shows the
- * count apart), an optional picture from `data-icon` or a status dot from
+ * count apart), an optional picture from `data-icon` (cropped to `data-crop`, #1174) or a status dot from
  * `data-dot` (#1172: the status pill's colour, catalog.css .dot.st-*), and the option with an
  * empty value is "All". Keyboard: type to filter, ArrowDown/ArrowUp, Home/End,
  * Enter to choose, Escape to close (and again to clear), Tab to leave.
@@ -27,7 +27,7 @@ export function combobox(select) {
   const labelText = label?.querySelector('span')?.textContent?.trim() || select.getAttribute('aria-label') || '';
   const opts = [...select.options].map((o, i) => {
     const m = /^(.*?)\s*\(([\d,]+)\)$/.exec(o.textContent.trim());
-    return { value: o.value, text: m ? m[1] : o.textContent.trim(), count: m ? m[2] : '', icon: o.dataset.icon || '', dot: o.dataset.dot || '', i, key: fold(o.textContent) };
+    return { value: o.value, text: m ? m[1] : o.textContent.trim(), count: m ? m[2] : '', icon: o.dataset.icon || '', crop: o.dataset.crop || '', dot: o.dataset.dot || '', i, key: fold(o.textContent) };
   });
   const all = opts.find((o) => o.value === '') || { value: '', text: '' };
 
@@ -62,7 +62,7 @@ export function combobox(select) {
     clear.hidden = !c.value;
     wrap.classList.toggle('cbx-set', Boolean(c.value));
   };
-  const row = (o, n) => `<li role="option" id="${id}-o${o.i}" data-n="${n}" aria-selected="${o.value === select.value}"${o.value === '' ? ' class="cbx-all"' : ''}>${o.icon ? `<img src="${esc(o.icon)}" alt="" width="22" height="22" loading="lazy" decoding="async" />` : o.dot ? `<span class="cbx-noic cbx-dot" aria-hidden="true"><span class="dot st-${esc(o.dot)}"></span></span>` : o.value === '' ? '' : '<span class="cbx-noic" aria-hidden="true"></span>'}<span class="cbx-text">${esc(o.text)}</span>${o.count ? `<span class="cbx-count">${esc(o.count)}</span>` : ''}</li>`;
+  const row = (o, n) => `<li role="option" id="${id}-o${o.i}" data-n="${n}" aria-selected="${o.value === select.value}"${o.value === '' ? ' class="cbx-all"' : ''}>${o.icon && o.crop ? `<span class="ency-crop" style="width:22px;${esc(o.crop)}"><img src="${esc(o.icon)}" alt="" loading="lazy" decoding="async" /></span>` : o.icon ? `<img src="${esc(o.icon)}" alt="" width="22" height="22" loading="lazy" decoding="async" />` : o.dot ? `<span class="cbx-noic cbx-dot" aria-hidden="true"><span class="dot st-${esc(o.dot)}"></span></span>` : o.value === '' ? '' : '<span class="cbx-noic" aria-hidden="true"></span>'}<span class="cbx-text">${esc(o.text)}</span>${o.count ? `<span class="cbx-count">${esc(o.count)}</span>` : ''}</li>`;
   const setActive = (n) => {
     active = shown.length ? Math.max(0, Math.min(shown.length - 1, n)) : -1;
     for (const li of list.children) li.classList.toggle('cbx-active', Number(li.dataset.n) === active);

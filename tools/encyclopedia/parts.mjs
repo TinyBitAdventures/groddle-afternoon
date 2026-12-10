@@ -106,7 +106,23 @@ export function drawnScale(pic, cls, size) {
   const first = String(cls).split(/\s+/)[0];
   if (NATURAL_CLASSES.includes(first)) return Math.min(1, box);
   if (BOXED_CLASSES.includes(first)) return box;
-  return Math.min(pic.hi ? 3 : 2, box, sharpScale(pic));
+  // An SVG is vector: sharp at any size, so only the box and the 2x cap hold it (#1174, the skill art).
+  return Math.min(pic.hi ? 3 : 2, box, isVector(pic) ? Infinity : sharpScale(pic));
+}
+
+/** An SVG picture (the Imagination card art): no srcset, sharp at any size. */
+export const isVector = (pic) => /\.svg$/i.test(String(pic?.src || ''));
+
+/**
+ * A cropped picture's square (#1174): `pic.crop` { x, y, s } is the square of the picture, in its
+ * own px, that is shown; .ency-crop (catalog.css) frames it and these custom properties place the
+ * whole picture inside, as fractions of the square. The site's player pages crop the skill art the
+ * same way (.profile-skill-art).
+ */
+export function cropVars(pic) {
+  const { x, y, s } = pic.crop;
+  const f = (n) => String(Math.round(n * 1e4) / 1e4);
+  return `--crop-x:${f(x / s)};--crop-y:${f(y / s)};--crop-w:${f(pic.w / s)}`;
 }
 
 export const badge = (s) => `<span class="pill st-${esc(s)}">${esc(statusLabel(s))}</span>`;
@@ -131,6 +147,15 @@ export function makeParts(p, info, nameOf = () => null) {
    */
   const img = (pic, cls = 'ency-ic', size = 48, alt = '') => {
     if (!pic) return `<span class="${cls} cat-ph" aria-hidden="true"></span>`;
+    if (pic.crop) {
+      // The crop's square, sized as a picture that size would be; the whole picture inside it, placed by cropVars.
+      const sq = { src: pic.src, w: pic.crop.s, h: pic.crop.s };
+      const side = Math.max(1, Math.round(pic.crop.s * drawnScale(sq, cls, size)));
+      const k = side / pic.crop.s;
+      // A boxed class (a chip, a home card) keeps the box its stylesheet gives it, phone sizes included.
+      const width = BOXED_CLASSES.includes(String(cls).split(/\s+/)[0]) ? '' : `width:${side}px;`;
+      return `<span class="${cls} ency-crop" style="${width}${cropVars(pic)}"><img src="${p}${esc(pic.src)}" alt="${esc(alt)}" width="${Math.round(pic.w * k)}" height="${Math.round(pic.h * k)}" loading="lazy" decoding="async" /></span>`;
+    }
     const scale = drawnScale(pic, cls, size);
     // Rounded, but never up past what its sharpest file covers.
     const most = Math.floor(pic.w * Math.max(scale, sharpScale(pic)) + 1e-6);
