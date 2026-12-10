@@ -25,10 +25,10 @@ import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=0b4de7fa';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=189a23df';
 import { STARTER_LANDING, openBootTarget } from '../public/js/ancestral-nostalgia.js?v=7c972d9f';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
-import { FEATURES } from '../public/js/features/index.js?v=eaf7d7c3';
+import { FEATURES } from '../public/js/features/index.js?v=663245b8';
 import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=66da9708';
 
 const root = join(import.meta.dirname, '..');

@@ -22,11 +22,11 @@ import { join } from 'node:path';
 import {
   FIREPLACE_LIT_DEFAULT, FIREPLACE_TEXT, FIRE_SPOTS, fireSpot, fireVerb, fireplaceGlowLevel, fireplaceLit,
   mayTendFire, setFireplaceLit,
-} from '../public/js/home-fireplace.js?v=6594db04';
+} from '../public/js/home-fireplace.js?v=d9ea6272';
 import { FIREPLACE_FIRE } from '../public/js/fireplace-fire-data.js?v=5a1c203d';
-import { pieceGivesLight, roomLightState, setRoomLights } from '../public/js/home-lights.js?v=a8cd627f';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=2f90996b';
-import { buybackRoom } from '../public/js/home-buyback.js?v=de07f277';
+import { pieceGivesLight, roomLightState, setRoomLights } from '../public/js/home-lights.js?v=206fe96a';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=f6648bac';
+import { buybackRoom } from '../public/js/home-buyback.js?v=b8e5d324';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -35,17 +35,18 @@ const STYLES = ['', ...Object.keys(FURNITURE_UPGRADES.furniture_fireplace.upgrad
 const fp = (id, extra = {}) => ({ id, classTsid: 'furniture_fireplace', upgradeId: '', x: 300 + id * 200, y: 594, ...extra });
 
 describe('#1173 the verb and the state', () => {
-  it('a Fireplace starts out (the one constant), every one placed before too', () => {
-    assert.equal(FIREPLACE_LIT_DEFAULT, false);
-    assert.equal(fireplaceLit(fp(1)), false);
-    assert.equal(fireplaceLit(fp(1), true), true, 'the default is the one line to change');
+  it('a Fireplace starts lit (the one constant, Austin 2026-12-10), every one placed before too', () => {
+    assert.equal(FIREPLACE_LIT_DEFAULT, true);
+    assert.equal(fireplaceLit(fp(1)), true);
+    assert.equal(fireplaceLit(fp(1), false), false, 'the default is the one line to change');
+    assert.equal(fireplaceLit(fp(1, { lit: false })), false, 'one its owner put out stays out');
     assert.equal(fireplaceLit({ id: 2, classTsid: 'furniture_floorlamp', lit: true }), false, 'only a Fireplace has a fire');
   });
 
   it('Light the fire while out, Put out the fire while lit, on every style', () => {
     assert.deepEqual(STYLES.length, 12);
     for (const upgradeId of STYLES) {
-      const row = fp(1, { upgradeId });
+      const row = fp(1, { upgradeId, lit: false });
       assert.equal(fireVerb(row).label, FIREPLACE_TEXT.light, upgradeId);
       assert.equal(fireVerb(row).on, true);
       assert.equal(setFireplaceLit(row, true), true);
@@ -115,10 +116,11 @@ describe('#1173 a visitor can\'t toggle it', () => {
 
 describe('#1173 the glow only while lit', () => {
   it('the night\'s light level is 0 for a Fireplace that is out, its dimmer\'s when lit; other lights as ever', () => {
-    assert.equal(fireplaceGlowLevel(fp(1), 1), 0);
+    assert.equal(fireplaceGlowLevel(fp(1, { lit: false }), 1), 0);
+    assert.equal(fireplaceGlowLevel(fp(1), 1), 1, 'one placed before is lit');
     assert.equal(fireplaceGlowLevel(fp(1, { lit: true }), 0.5), 0.5);
     assert.equal(fireplaceGlowLevel({ classTsid: 'furniture_floorlamp' }, 0.75), 0.75);
-    assert.equal(pieceGivesLight(fp(1)), false);
+    assert.equal(pieceGivesLight(fp(1, { lit: false })), false);
     assert.equal(pieceGivesLight(fp(1, { lit: true })), true);
     assert.equal(pieceGivesLight(fp(1, { lit: true, light: 0 })), false, 'lit, dimmer Off');
     // furnitureView hands markHomeLight that level.
@@ -126,10 +128,10 @@ describe('#1173 the glow only while lit', () => {
   });
 
   it('the room\'s switch puts fires out and lights them (Full if the dimmer was Off)', () => {
-    const rows = [fp(1, { lit: true }), fp(2), { id: 3, classTsid: 'furniture_floorlamp', x: 100, y: 594 }];
+    const rows = [fp(1, { lit: true }), fp(2, { lit: false }), { id: 3, classTsid: 'furniture_floorlamp', x: 100, y: 594 }];
     assert.deepEqual(roomLightState(rows), { off: true, on: true });
     assert.equal(setRoomLights(rows, false), 2);
-    assert.deepEqual(rows.map((r) => [r.lit ?? null, r.light ?? null]), [[false, null], [null, null], [null, 0]]);
+    assert.deepEqual(rows.map((r) => [r.lit ?? null, r.light ?? null]), [[false, null], [false, null], [null, 0]]);
     rows[1].light = 0;
     assert.equal(setRoomLights(rows, true), 3);
     assert.deepEqual(rows.map((r) => [r.lit ?? null, r.light ?? null]), [[true, null], [true, null], [null, null]]);

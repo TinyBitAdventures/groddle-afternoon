@@ -22,8 +22,8 @@
 
 export const FIREPLACE_CLASS = 'furniture_fireplace';
 
-/** #1173: whether a Fireplace with no `lit` on its row (every one placed before) is lit. One line to change. */
-export const FIREPLACE_LIT_DEFAULT = false;
+/** #1173: whether a Fireplace with no `lit` on its row (every one placed before, and a new one) is lit. Austin 2026-12-10: they start lit. */
+export const FIREPLACE_LIT_DEFAULT = true;
 
 export const FIREPLACE_TEXT = Object.freeze({
   light: 'Light the fire',

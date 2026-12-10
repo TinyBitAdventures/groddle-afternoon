@@ -19,7 +19,7 @@
  */
 
 import { lightFor } from './home-night.js?v=874b7ed5';
-import { fireplaceLit, isFireplace, setFireplaceLit } from './home-fireplace.js?v=6594db04';
+import { fireplaceLit, isFireplace, setFireplaceLit } from './home-fireplace.js?v=d9ea6272';
 
 /** The dimmer's steps, brightest first. */
 export const LIGHT_STEPS = Object.freeze([
