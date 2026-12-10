@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=17018d2b';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4abb1024';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
 import { FEATURES, questFlagsFeature } from './js/features/index.js?v=920c403a';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
@@ -45,13 +45,13 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=28ea3a78';
+} from './js/quests.js?v=f79d8d61';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=6add3ffe';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=60a03645';
-import { repairLostChainOffers } from './js/chain-offers.js?v=89e15a13';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=f822d333';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=3b9f9d39';
+import { repairLostChainOffers } from './js/chain-offers.js?v=efe6f70a';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=371479f9';
 import {
   PHANTOM_QUEST_ID,
@@ -160,7 +160,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=c1ae4966';
+} from './js/legalize-it.js?v=5e760747';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=e012138a';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=95b29ae6';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=381385e5';
@@ -479,7 +479,7 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=f00bd459';
+} from './js/achievements.js?v=453be893';
 import {
   applyStreetVisit,
   isMachineRoom,
@@ -519,10 +519,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=1449e0b9';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=4f02a0d1';
+} from './js/skills.js?v=82524c70';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=82ae391e';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=08433a76';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=90bd9078';
 import {
   createBuffState,
   applyBuff,
@@ -543,7 +543,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=cb281c85';
+} from './js/buffs.js?v=66da9708';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -552,7 +552,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=27c8c590';
+} from './js/content-catalogs.js?v=cf2b304f';
 import {
   createInventory,
   useItem,
@@ -571,7 +571,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=a765eb41';
 import { createStuckAsker } from './js/stuck-prompt.js?v=1239b901';
-import { stockUseVerb } from './js/stock-use.js?v=e9d610ea';
+import { stockUseVerb } from './js/stock-use.js?v=ce66bc3b';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -583,8 +583,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=15a8bbe1';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=15a8bbe1';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=ac38730e';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=ac38730e';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -982,22 +982,22 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=95eed243';
+import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=aee748e3';
 import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
-import { holdCloseToFloor } from './js/slope-walk.js?v=a8631091';
-import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=c5731e93';
+import { holdCloseToFloor } from './js/slope-walk.js?v=16679310';
+import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=8e037b52';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
 import { hellBuffDesc } from './js/hell.js?v=542c0e6f';
-import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=4922150c';
-import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=4ad17b97';
+import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=5743ee44';
+import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=af6f218c';
-import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=abb2bb5b';
-import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=a8cf7856';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=7167bfd1';
+import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=145fec9c';
+import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=c95b0b6d';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=211a3e0f';
 import {
   createDefaultAppearance,
@@ -1007,9 +1007,9 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=305a8a86';
+} from './js/character-builder.js?v=c9bd011c';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=05945d37';
-import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=9b7b13bb';
+import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=ccd5b00c';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1049,7 +1049,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=15a8bbe1';
+} from './js/animals.js?v=ac38730e';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1091,7 +1091,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=bd85b9bf';
+} from './js/shrines.js?v=91042442';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=e151ccc2';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=d667608b';
@@ -1201,7 +1201,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=da08def8';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=d0cf1bb7';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=5e60f050';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=b78cfa0e';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=dc946e7f';
@@ -1267,7 +1267,7 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=c4efbb3b';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=eaf46ea0';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=8ec68c24';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
@@ -1322,7 +1322,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=69cf813f';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=7131779f';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=3b79908f';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=209db06c';
@@ -17310,6 +17310,20 @@ const engine = {
   standPlayer: (how) => standFromSeat(how),
   /** The seat the Glitch is in ({ pose, id, x, y, facing, side, since }), or null. */
   playerSeat: () => (seat.active ? { ...seat } : null),
+  /**
+   * Ours (/sit, /lie, /nap: js/sit-lie.js groundSitBlock): the body as sitting down needs it. On a
+   * ladder, in the air, in water (a swim's jetpack physics, or a Paradise course), moving (a walk
+   * under way or still sliding) or in the middle of something (a verb or a menu).
+   */
+  seatBody: () => ({
+    onGround: Boolean(player) && player.onGround !== false && !climb.active,
+    climbing: Boolean(climb.active),
+    water: features.physics(engine).jetpack === true || paradiseIsInstanced(),
+    moving: Boolean(avatarWalk) || Math.abs(Number(player?.vx) || 0) > 0.5,
+    acting: Boolean(currentAction || menuTarget || isPackPopoverOpen()),
+  }),
+  /** Ours (/sit, /lie, /nap): a thing in reach for a verb from where you stand, as a click on it is (no walk-over). */
+  verbInReach: (target, verbId) => Boolean(player) && verbReachFrom(target, verbId),
   /** #398: end a walk you started (the route card's arrow walk, arrived or stopped). */
   endWalk: (reason = 'ended') => endUserWalk(reason),
   /** MAPWALK: where a walk you started is heading ({ kind, id, x, y }), or null. */

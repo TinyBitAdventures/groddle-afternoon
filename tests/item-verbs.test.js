@@ -31,9 +31,9 @@ import {
   resetAchievementCounter,
   seedAchievementNearCompletion,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=f00bd459';
-import { applyBuff, buffPhysics, createBuffState, getBuffItemInfo, tickBuffs } from '../public/js/buffs.js?v=cb281c85';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
+} from '../public/js/achievements.js?v=453be893';
+import { applyBuff, buffPhysics, createBuffState, getBuffItemInfo, tickBuffs } from '../public/js/buffs.js?v=66da9708';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

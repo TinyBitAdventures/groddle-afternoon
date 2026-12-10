@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor } from '../public/content.js?v=17018d2b';
+import { getVerbsFor } from '../public/content.js?v=4abb1024';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=68122833';
 import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=dbc291b2';
 import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=aa5a8818';
@@ -32,7 +32,7 @@ import {
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=03dc9051';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=a63a7174';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=6731143d';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

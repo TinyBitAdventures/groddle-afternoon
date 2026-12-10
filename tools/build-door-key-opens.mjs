@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=8e0b0c72';
 import { freeWays } from '../public/js/open-roads.js?v=e138d1df';
-import { HIDDEN_FLOOR_TSIDS, TELEPORTERS } from '../public/js/hidden-floors.js?v=0fed3ebd';
+import { HIDDEN_FLOOR_TSIDS, TELEPORTERS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=3d12825f';
 

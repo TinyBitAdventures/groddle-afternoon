@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=c5731e93';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=8e037b52';
 import { platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=b305b14d';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=ded24100';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const loadStreet = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

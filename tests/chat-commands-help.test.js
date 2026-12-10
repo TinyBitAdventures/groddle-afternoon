@@ -77,12 +77,12 @@ function fakeEngine(over = {}) {
 afterEach(() => slashCommandsFeature._reset());
 
 describe('the chat command list (js/slash-commands.js COMMAND_HELP)', () => {
-  it('is the player commands minus the left-out ones, plus /stuck, /apartment (#865), /treehouse (#1108) and /hall (lane hallsocial1203)', () => {
+  it('is the player commands minus the left-out ones, plus /stuck, /apartment (#865), /treehouse (#1108), /hall (lane hallsocial1203) and /sit, /lie, /nap, /stand (lane sit1210)', () => {
     const want = [...PLAYER_COMMANDS.filter((c) => !(c in COMMAND_HELP_LEFT_OUT)), ...Object.keys(REMAKE_COMMANDS)].sort();
     assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd).sort(), want);
     assert.deepEqual(Object.keys(COMMAND_HELP_LEFT_OUT).sort(), ['/beans', '/makegod', '/xyzzy']);
     for (const c of Object.keys(COMMAND_HELP_LEFT_OUT)) assert.ok(PLAYER_COMMANDS.includes(c), `${c} is a player command, only unlisted`);
-    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall']);
+    assert.deepEqual(COMMAND_HELP.map(([cmd]) => cmd), ['/home', '/house', '/tower', '/apartment', '/treehouse', '/leave', '/stuck', '/who', '/butler', '/hall', '/sit', '/lie', '/nap', '/stand']);
   });
 
   it('lists only commands the game answers, one plain line each', () => {

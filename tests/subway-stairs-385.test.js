@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STATIONS, STATION_BOUNDS, STATION_FLOOR, STATION_STAIRS_LINE, SUBWAY_ART, stationArrival, stationFloorY, stationScreen } from '../public/js/subway.js?v=95b29ae6';
-import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=c5731e93';
+import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8e037b52';
 import { barriersScreen, platformsScreen, stuckWay } from '../public/js/street-model.js?v=b305b14d';
 import { defaultArrival } from '../public/js/street-arrival.js?v=dcccbfcf';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=626e120e';

@@ -28,8 +28,8 @@ import {
   getQuestProgress,
   listQuestTracker,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=28ea3a78';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
+} from '../public/js/quests.js?v=f79d8d61';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 
 const __dirnameUi = dirname(fileURLToPath(import.meta.url));
 before(async () => {

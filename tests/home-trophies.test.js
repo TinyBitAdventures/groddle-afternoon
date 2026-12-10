@@ -38,9 +38,9 @@ import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs
 import { homesFeature } from '../public/js/features/homes-feature.js?v=dbc291b2';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=364401c6';
 import { planEggTrophy } from '../public/js/seasons.js?v=3d9220d4';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=b6b9fddb';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=f00bd459';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=f70bd1a0';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=453be893';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const GS = join(here, '../../glitch-GameServerJS');

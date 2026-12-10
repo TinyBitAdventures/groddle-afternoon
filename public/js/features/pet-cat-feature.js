@@ -19,13 +19,13 @@
  */
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
-import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=d0cf1bb7';
+import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=5e60f050';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { KITTY_ID, KITTY_MOTION, KITTY_PET, createKitty, petKitty, rollScare, sanitizeKittyName } from '../heli-kitties.js?v=e4af4096';
-import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=ba211a4f';
+import { KITTY_SHEETS, openKittyNameCard, sharedKittyFloorY } from './heli-kitties-feature.js?v=7c166dab';
 import {
   PET_CAT_FEATURE_ID,
   PET_CAT_NAME_WORD,

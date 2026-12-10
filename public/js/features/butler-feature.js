@@ -83,9 +83,9 @@ import { towerApi } from './home-tower-feature.js?v=ac9349c2';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
-import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=5e07bc3d';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=60a03645';
-import { getQuestCatalog } from '../content-catalogs.js?v=27c8c590';
+import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=0782b52c';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=3b9f9d39';
+import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=9d0349b0';
 import {
   BUTLER,
@@ -159,7 +159,7 @@ import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { registerOwnButlerDrop } from '../butler-drop.js?v=30ad28c1';
 import { takeDragged } from '../drag-stack.js?v=c602895c';
-import { worldPoint } from './world-drop-feature.js?v=3e3fb9f3';
+import { worldPoint } from './world-drop-feature.js?v=8f9c7718';
 import { standOnFeet } from '../sprite-feet.js?v=209db06c';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';

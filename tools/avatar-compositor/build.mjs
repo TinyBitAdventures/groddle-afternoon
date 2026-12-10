@@ -42,7 +42,7 @@ import { mergeContainers, readAvatarFla, validateAgainstSwf } from './xfl.mjs';
 import { loadGsjsAvatarData, loadHatHairMap } from './gsjs.mjs';
 import { ARTICLE_LABELS } from './labels.mjs';
 import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=4bcbfc6e';
-import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=95eed243';
+import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=aee748e3';
 
 /** The pose sheets (ours) have no Glitch reference sheet to score against. */
 const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';

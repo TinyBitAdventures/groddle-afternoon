@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { BLOCKED_PLAYER_VERBS, blockedPlayerVerbs, playerMenuRows } from '../public/js/ui/player-menu.js?v=02839a6b';
 import { BUDDY_VERBS } from '../public/js/buddies.js?v=1f136f8a';
-import { FOLLOW_STOP_VERB } from '../public/js/follow-mp.js?v=422aafd4';
+import { FOLLOW_STOP_VERB } from '../public/js/follow-mp.js?v=edfa488c';
 import { PROFILE_PAGE_VERB } from '../public/js/profiles.js?v=1daccbb9';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=1e5eaa31';
 import { VISIT_VERB } from '../public/js/neighbours-mp.js?v=916b6cc6';

@@ -8,14 +8,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=29edcee1';
-import { ANIMS, DEMAND_SHEETS, POSE_SHEETS, POSE_STATES, SHEET_FRAMES, animForState, idleSheetFor, poseSheetFor } from '../public/js/avatar-anims.js?v=95eed243';
-import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=4ad17b97';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=04752320';
+import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=0d1f7bf8';
+import { ANIMS, DEMAND_SHEETS, POSE_SHEETS, POSE_STATES, SHEET_FRAMES, animForState, idleSheetFor, poseSheetFor } from '../public/js/avatar-anims.js?v=aee748e3';
+import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=79e10294';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=20f0dca1';
 import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=95eed243';
+import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=aee748e3';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
-import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=abb2bb5b';
+import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=145fec9c';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,

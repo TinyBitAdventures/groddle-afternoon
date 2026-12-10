@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LINES } from '../public/js/newxp.js?v=5e779231';
+import { LINES } from '../public/js/newxp.js?v=0baff84b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { FEATURES } from '../public/js/features/index.js?v=920c403a';
 import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=54f68443';

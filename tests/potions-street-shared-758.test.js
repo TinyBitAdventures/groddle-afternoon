@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=63cbaa3c';
 import { PHYSICS_ITEMS, ALPHABET_SAUCE } from '../public/js/potions.js?v=4f4c996d';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

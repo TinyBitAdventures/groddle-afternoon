@@ -52,7 +52,7 @@ import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../text
 import { createOnscreenSharp, ktx2Loader, maxTextureSizeOf, rendererCompressedFormats, sharpAllowed, textureBytes } from '../onscreen-sharp.js?v=75b8a30d';
 import { playPoofIn } from '../overlay-art.js?v=9d0349b0';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
-import { getAchievementCatalog } from '../content-catalogs.js?v=27c8c590';
+import { getAchievementCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import {

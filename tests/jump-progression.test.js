@@ -31,11 +31,11 @@ import {
   upgradeStatus,
 } from '../public/js/imagination.js?v=db4f5b36';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=99997003';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=197c33cc';
-import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=c5731e93';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=ded24100';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=e33ccb5f';
+import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=8e037b52';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
 import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=86d97f14';
-import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=5e779231';
+import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=0baff84b';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', rel), 'utf8');
 

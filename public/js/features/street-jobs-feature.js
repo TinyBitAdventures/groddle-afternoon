@@ -60,9 +60,9 @@ import { floorRun } from '../street-spirits.js?v=ba45c170';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=68122833';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
+import { getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { listRecipesProducing } from '../making.js?v=c66d683f';
-import { GIANTS } from '../shrines.js?v=bd85b9bf';
+import { GIANTS } from '../shrines.js?v=91042442';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { teleportationFeature } from './teleportation-feature.js?v=83bea58c';
 import {
@@ -126,12 +126,12 @@ import {
 } from '../street-jobs.js?v=364401c6';
 import { gateTerms } from '../subway.js?v=95b29ae6';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=4ac16488';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=bc23f8ae';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=8e0b0c72';
 import { doorKeysHeld } from '../doors.js?v=051fa645';
 import { openWorld } from '../open-roads.js?v=e138d1df';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=27c8c590';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   HALL_CLAIM_TEXT,
@@ -177,7 +177,7 @@ import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=4eef1875';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=2046340b';
-import { TELEPORTERS } from '../hidden-floors.js?v=0fed3ebd';
+import { TELEPORTERS } from '../hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=4ebfbe04';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=baf25c30';

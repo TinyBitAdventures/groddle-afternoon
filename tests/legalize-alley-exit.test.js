@@ -17,9 +17,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=27c8c590';
-import { assignQuest, createQuestState } from '../public/js/quests.js?v=28ea3a78';
-import { createAchievementState } from '../public/js/achievements.js?v=f00bd459';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
+import { assignQuest, createQuestState } from '../public/js/quests.js?v=f79d8d61';
+import { createAchievementState } from '../public/js/achievements.js?v=453be893';
 import { countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=2d818731';
 import { STATION_X, stationScreen, surfaceStation } from '../public/js/subway.js?v=95b29ae6';

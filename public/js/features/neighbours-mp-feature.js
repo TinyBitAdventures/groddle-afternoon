@@ -117,7 +117,7 @@ import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from 
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=31360d89';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=90de311e';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=86743fbf';
-import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=5e07bc3d';
+import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=0782b52c';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
 import { butlerApi } from './butler-feature.js?v=ad22c27d';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=ac9349c2';
@@ -203,7 +203,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=30ad28c1';
 import { takeDragged } from '../drag-stack.js?v=c602895c';
-import { worldPoint } from './world-drop-feature.js?v=3e3fb9f3';
+import { worldPoint } from './world-drop-feature.js?v=8f9c7718';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=2a0a39bc';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';

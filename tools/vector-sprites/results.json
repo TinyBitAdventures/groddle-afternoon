@@ -83231,14 +83231,14 @@
   "source": "tools/avatar-compositor",
   "status": "ok",
   "hires": "assets/sprites/avatar/vector/sit@3x.webp",
-  "bytes": 190598,
-  "cells": 10,
+  "bytes": 239140,
+  "cells": 13,
   "fw": 91,
-  "fh": 132,
+  "fh": 133,
   "firstDraw": true,
   "sheet": "sit",
-  "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference",
-  "reference": false
+  "reference": false,
+  "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference"
  },
  "assets/sprites/avatar/vector/lie.webp": {
   "animal": "avatar-vector",

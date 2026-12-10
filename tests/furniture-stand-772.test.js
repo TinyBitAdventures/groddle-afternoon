@@ -38,7 +38,7 @@ const {
 } = await import('../public/js/home-decor.js?v=58e390b3');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=2745b57f');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=c15fdb7d');
-const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=c5731e93');
+const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=8e037b52');
 const { avatarHeadReach } = await import('../public/js/street-model.js?v=b305b14d');
 
 const root = join(import.meta.dirname, '..');

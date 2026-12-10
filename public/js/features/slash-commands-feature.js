@@ -51,6 +51,9 @@
  *   I390 (#1087): online, a move also records a stuck press for the team (js/stuck-report.js: the place, a small
  *   picture taken before the move without other players or chat, what the game knew, the trail sampled here in
  *   onTick), sent after the move; once the site kept it the one line is STUCK_TEXT.noted. Solo sends nothing.
+ * - /sit, /lie, /nap, /stand (ours, Austin 2026-12-10): sit, lie down or nap on the nearest free
+ *   seat piece in reach, /sit on the ground when there is none, /stand gets up
+ *   (features/seats-feature.js seatCommand); dead or busy they say so (js/slash-commands.js).
  * - /tp: the administrators' teleport (js/admin-teleport.js, v0.2.2), multiplayer
  *   only; the site's admin/teleport route decides who may, and anyone else sees
  *   the ordinary Unknown command line. Solo says /tp is not available.
@@ -77,7 +80,7 @@ import { hellFeature } from './hell-feature.js?v=91c6456d';
 import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
 import { towerApi } from './home-tower-feature.js?v=ac9349c2';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=34a80097';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=e0d12407';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=66413d58';
 import { readVisitScene } from '../neighbours-mp.js?v=916b6cc6';
@@ -528,6 +531,11 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
     // Lane hallsocial1203: to your group's hall (its checks, its picker, its words).
     const went = engine.query?.('hallGo', engine);
     last = `${plan.command}:${went === true ? 'travelling' : went === false ? 'refused' : 'none'}`;
+  } else if (plan.seat) {
+    // Ours: /sit, /lie, /nap, /stand (features/seats-feature.js seatCommand: its checks, its words).
+    const out = engine.query?.('seatCommand', plan.seat, engine);
+    if (out?.line) activity(engine, out.line);
+    last = `${plan.command}:${out ? (out.ok ? out.how : 'refused') : 'none'}`;
   } else if (plan.butler) {
     last = `${plan.command}:butler`;
     const rest = String(text || '').trim().replace(/^\/butler\b\s*/i, '');

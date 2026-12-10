@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import {
   AFK_SEQUENCE, ANIMS, FALL_LOOP, IDLES_TO_RANDOM, IDLE_SHEETS, SHEET_FRAMES, animForState, avatarAnimState,
   createIdleClock, frameRef, idleSheetFor, standInState,
-} from '../public/js/avatar-anims.js?v=95eed243';
-import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=4ad17b97';
+} from '../public/js/avatar-anims.js?v=aee748e3';
+import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=79e10294';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

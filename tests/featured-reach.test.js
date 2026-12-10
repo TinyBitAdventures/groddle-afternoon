@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { featuredFromServer, featuredInReach } from '../public/js/featured-project.js?v=9a2270ea';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=e138d1df';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=0fed3ebd';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 
 const root = join(import.meta.dirname, '..');

@@ -10,8 +10,14 @@
  * lier's head goes at one end of it. A pose's sprite stands its contact point (the seat under the
  * hips, or the head end of the line) on that line.
  *
- * Street benches and sitting on the ground are a second pass: SEAT_CLASSES is keyed by class, and
- * a street bench (or the ground) can give a seatFor-shaped seat of its own.
+ * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on a floor line, not
+ * on a ladder, in the air, in water, moving or in the middle of something (groundSitBlock); the
+ * seat is where you stand (groundSeat), the pose 'sit_ground'. Street benches are a later pass:
+ * SEAT_CLASSES is keyed by class, and a street bench can give a seatFor-shaped seat of its own.
+ *
+ * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with seatCommand:
+ * the nearest seat in reach (the reach a click on it has) that offers the verb and is free, else
+ * the ground for /sit, else a line saying why not.
  */
 import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=58e390b3';
 import { POSE_STATES } from './avatar-anims.js?v=95eed243';
@@ -39,7 +45,23 @@ export const SIT_LIE_TEXT = Object.freeze({
   napMood: (n) => `A nice nap: +${n} mood`,
   napFull: "You've napped all you can today.",
   tooShort: "There isn't room to lie down on that.",
+  // The chat commands (/sit, /lie, /nap, /stand) and sitting on the ground.
+  nothingToLie: "There's nothing to lie on here.",
+  nothingToNap: "There's no bed to nap on here.",
+  taken: "Someone's already there.",
+  standing: "You're already on your feet.",
+  already: "You're already there.",
+  inAir: "You can't sit down in mid-air.",
+  ladder: 'Climb off the ladder first.',
+  water: "You can't sit down in the water.",
+  moving: 'Stand still first.',
+  /** js/slash-commands.js SLASH_TEXT.busy (inc_houses.js:1041), the same words. */
+  busy: "You need to finish up what you're working on first.",
 });
+
+/** The ground sit's pose and its seat id (online, the seat message's f). */
+export const GROUND_POSE = 'sit_ground';
+export const GROUND_SEAT_ID = 'ground';
 
 /** Pieces whose seat is the middle of their line (a one-person seat); the others sit where you stand. */
 const ONE_SEAT = new Set(['chair', 'stool', 'armchair']);
@@ -226,6 +248,76 @@ export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0, facing: wan
   const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (keepFacing || (fromX <= x ? 1 : -1));
   const y = lineYAt(lines, x);
   return { ...base, x: Math.round(x), y: Math.round(y), facing, side: facing, standX: Math.round(x), jumpY: Math.round(y) - 1 };
+}
+
+/**
+ * Why a Glitch can't sit down here and now, or '' when it can. body: { onGround, climbing, water,
+ * moving, acting } (game.js engine.seatBody): on a ladder, in the air, in water (a swim's
+ * jetpack physics), walking or sliding, or in the middle of something (a verb, a menu).
+ */
+export function groundSitBlock(body = {}) {
+  if (body.climbing) return SIT_LIE_TEXT.ladder;
+  if (body.water) return SIT_LIE_TEXT.water;
+  if (!body.onGround) return SIT_LIE_TEXT.inAir;
+  if (body.moving) return SIT_LIE_TEXT.moving;
+  if (body.acting) return SIT_LIE_TEXT.busy;
+  return '';
+}
+
+/**
+ * Sitting on the ground where a Glitch stands (feet at x, y on the floor line, facing 1 right or -1
+ * left): a seatFor-shaped seat whose contact is the feet. Getting up stands you on the same spot.
+ */
+export function groundSeat({ x = 0, y = 0, facing = 1 } = {}) {
+  const f = facing < 0 ? -1 : 1;
+  const gx = Math.round(Number(x) || 0);
+  const gy = Math.round(Number(y) || 0);
+  return { pose: GROUND_POSE, id: GROUND_SEAT_ID, x: gx, y: gy, facing: f, side: f, standX: gx, standY: gy, jumpY: gy - 1, lineLeft: gx, lineRight: gx };
+}
+
+/** The pieces one Glitch fills: a one-person seat, or any piece someone lies or naps on. */
+export function seatTaken(classTsid, verb, otherPoses = []) {
+  const poses = (otherPoses || []).filter(Boolean);
+  if (!poses.length) return false;
+  const kind = SEAT_CLASSES[classTsid]?.kind;
+  if (verb !== 'sit' || ONE_SEAT.has(kind) || kind === 'bed') return true;
+  // A sofa or a bench seats more than one, unless someone is stretched out on it.
+  return poses.some((p) => lyingPose(p));
+}
+
+/**
+ * What /sit, /lie, /nap or /stand does (pure). ctx:
+ *   seated: the seat you are in ({ id, pose }) or null
+ *   body: game.js engine.seatBody (groundSitBlock)
+ *   seats: the seat pieces here, [{ key, classTsid, dist, inReach, fits: { sit, lie, nap }, taken: { sit, lie, nap } }]
+ *     (dist from your feet, inReach: a click's reach, fits: seatFor finds a place for the verb,
+ *     taken: seatTaken, someone else is on it)
+ * Returns { stand: true }, { seat: key, verbId }, { ground: true } or { say }.
+ */
+export function seatCommand(verb, ctx = {}) {
+  const seated = ctx.seated || null;
+  if (verb === 'stand') return seated ? { stand: true } : { say: SIT_LIE_TEXT.standing };
+  const v = SEAT_VERBS.find((row) => row.verb === verb);
+  if (!v) return null;
+  // Seated, the body is held still on the seat: sitting elsewhere starts from there.
+  const block = seated ? '' : groundSitBlock(ctx.body);
+  if (block) return { say: block };
+  const near = (ctx.seats || [])
+    .filter((s) => s && s.inReach && SEAT_CLASSES[s.classTsid]?.verbs[verb] && s.fits?.[verb] !== false)
+    .sort((a, b) => (Number(a.dist) || 0) - (Number(b.dist) || 0));
+  const free = near.find((s) => !(s.taken && s.taken[verb]));
+  if (free) {
+    const pose = SEAT_CLASSES[free.classTsid].verbs[verb];
+    if (seated && seated.id === free.key && seated.pose === pose) return { say: SIT_LIE_TEXT.already };
+    return { seat: free.key, verbId: v.id };
+  }
+  if (verb === 'sit') {
+    if (seated && seated.pose === GROUND_POSE) return { say: SIT_LIE_TEXT.already };
+    // Seated on a piece, /sit with nothing free in reach: down onto the ground from where you stood.
+    return { ground: true };
+  }
+  if (near.length) return { say: SIT_LIE_TEXT.taken };
+  return { say: verb === 'nap' ? SIT_LIE_TEXT.nothingToNap : SIT_LIE_TEXT.nothingToLie };
 }
 
 /**

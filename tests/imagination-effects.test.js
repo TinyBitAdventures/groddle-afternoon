@@ -19,7 +19,7 @@ import {
 } from '../public/js/imagination-effects.js?v=0731ad34';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=db4f5b36';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { applyRewards } from '../public/js/quests.js?v=28ea3a78';
+import { applyRewards } from '../public/js/quests.js?v=f79d8d61';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=4267acf5';
 import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=c66d683f';

@@ -30,7 +30,7 @@
  *                                          ways (G216); canvas quoinShardLast / quoinShardYou
  */
 
-import { crowdScaleX } from '../avatar-anims.js?v=95eed243';
+import { crowdScaleX } from '../avatar-anims.js?v=aee748e3';
 import { playCountdownArt } from '../overlays.js?v=1b265f33';
 import {
   RACES,
@@ -88,9 +88,9 @@ import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a7
 import { runStreetTransition } from '../screen-fx.js?v=598565ec';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=4f90ea5b';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=c09fc058';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=777d8fa3';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=c06a4f98';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=252610ba';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=436aaadb';
 import { textureFromUrl } from '../textures.js?v=a795644d';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';

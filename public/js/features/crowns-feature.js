@@ -25,7 +25,7 @@
  */
 
 import { pluralize } from '../words.js?v=274023af';
-import { crowdScaleX } from '../avatar-anims.js?v=95eed243';
+import { crowdScaleX } from '../avatar-anims.js?v=aee748e3';
 import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=1b265f33';
 import {
   CROWNS_ID,

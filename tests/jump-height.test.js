@@ -19,13 +19,13 @@ import { AIR_FRICTION, GRAVITY, JUMP_SPEED, MAX_TICK_FRAMES, NORMAL_BUFF, REMAKE
 import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=cec29946';
 import { buffPhysics } from '../public/js/buffs.js?v=cb281c85';
 import { physicsMultipliers } from '../public/js/location-events.js?v=38d93b15';
-import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=5e779231';
+import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=0baff84b';
 import { NO_UPGRADE_PHYSICS_STREETS, ignoresUpgradePhysics, remakeMovementMultipliers } from '../public/js/imagination.js?v=db4f5b36';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=2e0dfe34';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=ded24100';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=30bdbadc';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=1c92c751';
 import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=cbd88d94';
-import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=0fed3ebd';
+import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

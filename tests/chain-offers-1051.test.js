@@ -16,8 +16,8 @@ import { acceptOffer, normalizeQuestOfferState, questStatus, waitingOffers } fro
 import { createQuestState } from '../public/js/quests.js?v=28ea3a78';
 import { ROOM_CHAIN_OFFERS, holdChainOffer, repairLostChainOffers } from '../public/js/chain-offers.js?v=89e15a13';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=03af32b0';
-import { cellStep } from '../public/js/quest-rooms/penalty.js?v=4859d9e7';
+import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=5b8748ca';
+import { cellStep } from '../public/js/quest-rooms/penalty.js?v=be78ea95';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

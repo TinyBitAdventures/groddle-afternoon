@@ -18,7 +18,7 @@ import {
   hallSceneTsid,
 } from '../public/js/features/bureaucratic-halls-feature.js?v=75803f9c';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=f9c0e1e2';
-import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=c1ae4966';
+import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=5e760747';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

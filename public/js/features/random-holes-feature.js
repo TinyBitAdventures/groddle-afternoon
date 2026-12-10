@@ -29,7 +29,7 @@ import {
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 import { groundAt } from '../street-arrival.js?v=dcccbfcf';
 import { streetWidth } from '../street-model.js?v=b305b14d';
-import { AVATAR_BODY_H } from '../avatar-step.js?v=c5731e93';
+import { AVATAR_BODY_H } from '../avatar-step.js?v=8e037b52';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=a795644d';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 
