@@ -781,7 +781,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=e7cdb550';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=6fb3363f';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=2976c8ab';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -19623,7 +19623,7 @@ const PLAYER_STATE_STORAGE_KEY = 'playerState';
 const READ_ONLY_QA = Object.freeze([
   'groundSkirt', 'edgeMirrors', 'recolourStats', 'blurTiles', 'signArms', 'memoryStats', 'gpuTop', 'renderStats', 'drawnArt', 'itemOverlays',
   'drawnTextures', 'spinningWheel', 'cameraFrame', 'speech', 'pickups', 'streetDeco', 'animDecos', 'quoins',
-  'vectorBakes', 'idleState', 'snapshot', 'frameStageThrows', 'pickStats', 'pickAt',
+  'vectorBakes', 'idleState', 'snapshot', 'frameStageThrows', 'pickStats', 'pickAt', 'artDeadSpots',
   ['notify', ['notices', 'entries', 'stats', 'screensPending']],
   ['audio', ['state']],
 ]);
@@ -41125,6 +41125,11 @@ async function main() {
       const name = (t) => (t ? `${t.classId}:${t.label || ''}` : '');
       const under = pickExplain(interactables, x, y, { PIXI, layer: entityLayer }).map((u) => `${name(u.t)}${u.solid === true ? '*' : u.solid === false ? '' : '#'}`);
       return { pick: name(pickInteractableAt(x, y)), rect: name(pickByRectangle(interactables, x, y, { nearestPlotIndex })), under };
+    },
+    /** #1132 pick QA: things whose solid art picks nothing somewhere (a click box short of the art), sampled every `step` px. */
+    artDeadSpots(step = 8) {
+      return deadArtSpots(interactables, (x, y) => pickInteractableAt(x, y), { PIXI, layer: entityLayer, step })
+        .map((r) => ({ classId: r.t.classId, label: r.t.label || '', solid: r.solid, dead: r.dead, at: r.at }));
     },
     /** Renderer QA: backend, Pixi version and GPU texture use (tools/perf, tools/playtest). */
     renderStats() {

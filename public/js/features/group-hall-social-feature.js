@@ -588,8 +588,7 @@ function spawnCabinet(engine, groundY) {
   spr.y = groundY;
   spr.zIndex = 5;
   spr.label = 'group-hall-cabinet';
-  spr._worldHitW = 90;
-  spr._worldHitH = 120;
+  // #1132: its click box is the art as drawn (142 x 187), not a hand-set 90 x 120 that left its upper doors dead.
   engine.entityLayer.addChild(spr);
   return engine.register?.({ classId: CLASS_CABINET, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.cabinet, subtitle: HALL_TEXT.cabinetSub(room?.name), sprite: spr, state: { job: room?.job } }) || null;
 }
@@ -998,8 +997,9 @@ function drawShop(engine) {
       icon.alpha = b.stock ? 1 : 0.4;
       box.addChild(icon);
     }
-    box._worldHitW = 60;
-    box._worldHitH = 80;
+    // #1132: the box as drawn (its art), not a hand-set 60 x 80.
+    box._worldHitW = art.w || 60;
+    box._worldHitH = art.h || 80;
     engine.entityLayer.addChild(box);
     const whose = shopBoxLine(b);
     const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : HALL_TEXT.shopEmpty;

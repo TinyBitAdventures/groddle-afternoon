@@ -315,7 +315,9 @@ export function pickFront(items, global, artOf, pixelsOf = canvasPixels) {
 export function pickExplain(targets, x, y, opts = {}) {
   const { PIXI = null, layer = null, artParts = null, pixelsOf = canvasPixels } = opts;
   const global = layer?.toGlobal ? layer.toGlobal({ x, y }) : { x, y };
-  const { drawn, plain } = overlapOf(rectangleHits(targets, x, y), PIXI, artParts);
+  const hits = rectangleHits(targets, x, y);
+  hits.push(...artBeyondBoxHits(targets, hits, x, y, global, PIXI, artParts, pixelsOf));
+  const { drawn, plain } = overlapOf(hits, PIXI, artParts);
   return [...drawn.map((d) => ({ t: d.t, solid: drawnSolid(d, global, x, y, pixelsOf) })), ...plain.map((h) => ({ t: h.t, solid: null }))];
 }
 
@@ -348,11 +350,12 @@ export function pickByRectangle(targets, x, y, { nearestPlotIndex = null } = {})
 
 export function pickTarget(targets, x, y, opts = {}) {
   const { PIXI = null, layer = null, nearestPlotIndex = null, artParts = null, pixelsOf = canvasPixels } = opts;
+  const global = layer?.toGlobal ? layer.toGlobal({ x, y }) : { x, y };
   const hits = rectangleHits(targets, x, y);
+  hits.push(...artBeyondBoxHits(targets, hits, x, y, global, PIXI, artParts, pixelsOf));
   if (!hits.length) return null;
   stats.picks++;
   if (hits.length === 1) return hits[0].t;
-  const global = layer?.toGlobal ? layer.toGlobal({ x, y }) : { x, y };
   const { drawn, plain } = overlapOf(hits, PIXI, artParts);
   const art = drawn.find((d) => drawnSolid(d, global, x, y, pixelsOf)) || null;
   if (!art) return byArea(hits, x, y, nearestPlotIndex);
@@ -362,4 +365,81 @@ export function pickTarget(targets, x, y, opts = {}) {
   const rivals = plain.filter((h) => !h.t.sprite.parent || drawOrderCompare(drawPath(h.t.sprite), art.path) > 0);
   if (!rivals.length) return art.t;
   return byArea([art, ...rivals], x, y, nearestPlotIndex);
+}
+
+/** Whether a target's box was set by hand (a feature's `_worldHitW`/`_worldHitH`) rather than taken from its sprite. */
+function handBox(t) {
+  const s = t?.sprite;
+  return Boolean(s && !s._worldHitExact && (s._worldHitW || s._worldHitH || s._mineHitW || s._mineHitH || s._rookHitW || s._rookHitH));
+}
+
+/**
+ * #1132 (R56): targets whose box was set by hand but whose art is solid at the point outside that
+ * box. Glitch hit-tested the art drawn, whatever its size (LocationRenderer.as 1863-1953); a hand
+ * box short of the art (the Hall Room's cabinet: 90 x 120 over art drawn 142 x 187) left its upper
+ * doors dead. A player's box (`_worldHitExact`) stays its box alone.
+ */
+function artBeyondBoxHits(targets, hits, x, y, global, PIXI, artParts, pixelsOf) {
+  if (!PIXI && !artParts) return [];
+  const had = new Set(hits.map((h) => h.t));
+  const out = [];
+  for (const t of targets || []) {
+    if (had.has(t) || !t?.sprite || t.sprite.destroyed || t.absent || !handBox(t) || !shown(t.sprite)) continue;
+    const parts = targetArt(t, PIXI, artParts);
+    if (!parts.length || !parts.some((part) => spriteSolidAt(part, global, pixelsOf) === true)) continue;
+    const box = spriteWorldHitBox(t.sprite, targetPad(t));
+    out.push({ t, box, area: box ? box.w * box.h : 1 });
+  }
+  return out;
+}
+
+/**
+ * #1132 QA (game.js artDeadSpots): every target whose solid art picks nothing somewhere, sampled
+ * every `step` px over its art. `pick(x, y)` is the game's pick (world px). Returns
+ * [{ t, solid, dead, at }]: the solid samples, how many picked nothing, and the first dead one.
+ */
+export function deadArtSpots(targets, pick, opts = {}) {
+  const { PIXI = null, layer = null, artParts = null, pixelsOf = canvasPixels, step = 8 } = opts;
+  const out = [];
+  for (const t of targets || []) {
+    if (!t?.sprite || t.sprite.destroyed || t.absent || !shown(t.sprite)) continue;
+    const parts = targetArt(t, PIXI, artParts);
+    if (!parts.length) continue;
+    let solid = 0;
+    let dead = 0;
+    let at = null;
+    for (const part of parts) {
+      const tex = part.texture;
+      const orig = tex?.orig || tex?.frame;
+      if (!orig || typeof part.toGlobal !== 'function') continue;
+      const ax = part.anchor?.x ?? 0;
+      const ay = part.anchor?.y ?? 0;
+      const trim = tex.trim || null;
+      const fw = tex.frame.width;
+      const fh = tex.frame.height;
+      // Its own px, a step apart in world px (the part's scale undone), inside its frame.
+      const g0 = part.toGlobal({ x: 0, y: 0 });
+      const g1 = part.toGlobal({ x: 1, y: 1 });
+      const toLayer = (g) => (layer?.toLocal ? layer.toLocal(g) : g);
+      const l0 = toLayer(g0);
+      const l1 = toLayer(g1);
+      const su = Math.max(1, step / Math.max(1e-6, Math.abs(l1.x - l0.x)));
+      const sv = Math.max(1, step / Math.max(1e-6, Math.abs(l1.y - l0.y)));
+      for (let v = sv / 2; v < fh; v += sv) {
+        for (let u = su / 2; u < fw; u += su) {
+          const local = { x: u - ax * orig.width + (trim ? trim.x : 0), y: v - ay * orig.height + (trim ? trim.y : 0) };
+          const g = part.toGlobal(local);
+          if (spriteSolidAt(part, g, pixelsOf) !== true) continue;
+          solid++;
+          const w = toLayer(g);
+          if (pick(w.x, w.y) == null) {
+            dead++;
+            at ??= { x: Math.round(w.x), y: Math.round(w.y) };
+          }
+        }
+      }
+    }
+    if (dead) out.push({ t, solid, dead, at });
+  }
+  return out;
 }
