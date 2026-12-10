@@ -1,19 +1,22 @@
 /**
  * Update ready (Austin 2026-10-31): the deploy stamps a build id into the play pages and
  * play/build.json (tools/deploy/build-id.mjs); an open game checks the file (js/update-check.js) and
- * offers a pill that saves and reloads (js/features/update-ready-feature.js).
+ * offers a pill that saves and reloads (js/features/update-ready-feature.js). A release marked as
+ * changing data old pages read (Austin 2026-12-10, R80: build.json reloadBefore) also saves and
+ * reloads older pages at their next street change.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BUILD_FILE, PLAY_PAGES, buildIdOf, pageBuildId, stamp, stampBuild, unstamp } from '../tools/deploy/build-id.mjs';
+import { BUILD_FILE, PLAY_PAGES, buildIdOf, pageBuildId, resolveReloadBefore, stamp, stampBuild, unstamp } from '../tools/deploy/build-id.mjs';
 import {
   BACKOFF_MAX_MS, CHECK_EVERY_MS, JITTER, MIN_GAP_MS, RECONNECT_SPREAD_MS, REMIND_GAP_MS, UPDATE_TEXT,
-  HIDDEN_NUDGE_MS, SHOWN_OPACITY, UPDATE_IGNORES,
-  blockingDetail, blockingUi, buildUrl, createHiddenNudge, createReachReminder, createUpdateCheck, nextDelay, ownBuild, saveThenReload,
-  shownToPlayer, updateLine,
+  HIDDEN_NUDGE_MS, SHOWN_OPACITY, STREET_SETTLE_MS, UPDATE_IGNORES,
+  blockingDetail, blockingUi, buildUrl, createHiddenNudge, createReachReminder, createStreetChangeReload, createUpdateCheck, nextDelay,
+  ownBuild, ownBuildAt, reloadRequired, saveThenReload, shownToPlayer, typingHeld, updateLine,
 } from '../public/js/update-check.js?v=380fa5a3';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -147,7 +150,7 @@ describe('the check', () => {
     assert.equal(fetch.calls.length, 0);
   });
 
-  it('the same build: nothing; a different build: announced once, then checking stops', async () => {
+  it('the same build: nothing; a different build: announced once per build, and checking goes on (R80)', async () => {
     const c = clock();
     let build = 'aaa';
     const fetch = fakeFetch(() => ({ body: { build, version: 'v0.7.1' } }));
@@ -162,15 +165,17 @@ describe('the check', () => {
     assert.equal(seen.length, 1);
     assert.equal(seen[0].build, 'bbb');
     assert.equal(seen[0].version, 'v0.7.1');
+    assert.equal(seen[0].mustReload, false, 'an unmarked release: the soft pill only');
     assert.equal(check.latest.build, 'bbb');
-    assert.equal(check.scheduled, false, 'no more checks');
-    await c.run(CHECK_EVERY_MS * 5);
-    await check.check();
-    check.shown();
-    check.reconnected();
-    await c.run(RECONNECT_SPREAD_MS * 2);
-    assert.equal(fetch.calls.length, 2, 'nothing fetched after the new build');
-    assert.equal(seen.length, 1, 'announced once');
+    assert.equal(check.mustReload, false);
+    assert.equal(check.scheduled, true, 'still checking: a later release may be marked (#1149)');
+    await c.run(CHECK_EVERY_MS * 3);
+    assert.equal(fetch.calls.length, 5);
+    assert.equal(seen.length, 1, 'the same newer build is announced once');
+    build = 'ccc';
+    await c.run(CHECK_EVERY_MS);
+    assert.equal(seen.length, 2, 'a second release while the pill waited: announced too');
+    assert.equal(check.latest.build, 'ccc');
   });
 
   it('failures are silent and back off, up to the cap; a success resets', async () => {
@@ -407,7 +412,7 @@ describe('the pill', () => {
     assert.match(src, /check\.start\(\)/, 'the interval');
     assert.match(src, /saveThenReload\(\{[\s\S]{0,200}reload: \(\) => location\.reload\(\)/, 'save, then reload');
     assert.match(src, /saveStore\?\.kind === 'multiplayer' \? saveStore : null/, 'online flushes the cloud save');
-    assert.match(src, /announced !== build[\s\S]{0,80}pushActivity\?\.\(UPDATE_TEXT\.activity\)/, 'one Activity line per build');
+    assert.match(src, /announced !== build[\s\S]{0,260}pushActivity\?\.\(UPDATE_TEXT\.activity\)/, 'one Activity line per build');
     assert.match(src, /blockingDetail\(engine\)/, 'waits for blocking UI');
     assert.match(src, /if \(ready && nudge\.update\(show\)\) \{\s*engine\.toast\?\.\(UPDATE_TEXT\.waiting, 6000\);\s*engine\.pushActivity\?\.\(UPDATE_TEXT\.waiting\);/, 'the fallback line, a toast and Activity');
     assert.match(src, /updateState\(\) \{\s*return session \? session\.line\(\) : null;/, 'the report asks for the update line');
@@ -493,5 +498,267 @@ describe('the reach reminder', () => {
     assert.match(src, /updateReminder\(reason, engine\) \{\s*return session\?\.remind\(\) \? true : null;/);
     assert.match(src, /createReachReminder\(\{\s*check,\s*say: \(text\) => \{\s*engine\.toast\?\.\(text, 6000\);\s*engine\.pushActivity\?\.\(text\);/);
     assert.equal(src.split('location.reload(').length - 1, 1, 'reloads only from the click');
+  });
+});
+
+// R80 (Austin 2026-12-10): a release marked as changing data old pages read (build.json reloadBefore, a
+// build time) saves and reloads older pages at their next street change, as Glitch's
+// /force_reload_at_next_move did (GSJS main.js 2128-2138, glitch-client NCMsgHandler.as 818-833).
+// Ordinary releases stay a soft Update ready.
+describe('marked releases: the deploy (R80)', () => {
+  const AT = 1763100000;
+
+  it('unmarked by default; a mark writes reloadBefore, held to the build\'s own time', () => {
+    const dir = builtCopy();
+    try {
+      const plain = stampBuild(dir, { version: 'v9.9.9', at: AT });
+      assert.equal('reloadBefore' in plain, false);
+      assert.equal('reloadBefore' in JSON.parse(readFileSync(join(dir, BUILD_FILE), 'utf8')), false, 'unmarked: no field');
+      const marked = stampBuild(dir, { version: 'v9.9.9', at: AT, reloadBefore: AT });
+      assert.deepEqual(JSON.parse(readFileSync(join(dir, BUILD_FILE), 'utf8')), { build: plain.build, version: 'v9.9.9', at: AT, reloadBefore: AT });
+      assert.equal(marked.build, plain.build, 'the mark is not part of the id');
+      const carried = stampBuild(dir, { version: 'v9.9.10', at: AT + 500, reloadBefore: AT });
+      assert.equal(carried.reloadBefore, AT, 'a later release carries the earlier mark as it is');
+      const rolledBack = stampBuild(dir, { version: 'v9.9.8', at: AT - 500, reloadBefore: AT });
+      assert.equal(rolledBack.reloadBefore, AT - 500, 'a mark later than the build (a rollback) is held to the build');
+      assert.equal('reloadBefore' in stampBuild(dir, { at: AT, reloadBefore: -3 }), false);
+      assert.equal('reloadBefore' in stampBuild(dir, { at: AT, reloadBefore: 1.5 }), false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('--reload-old is this build\'s time; --reload-before is seconds or a tag\'s commit time; nothing unknown ships', () => {
+    assert.equal(resolveReloadBefore({}), 0);
+    assert.equal(resolveReloadBefore({ at: AT }), 0, 'no flag: unmarked');
+    assert.equal(resolveReloadBefore({ old: true, at: AT }), AT);
+    assert.throws(() => resolveReloadBefore({ old: true, at: 0 }), /no build time/);
+    assert.equal(resolveReloadBefore({ before: '1763000000', at: AT }), 1763000000);
+    assert.equal(resolveReloadBefore({ before: '1763000000', old: true, at: AT }), 1763000000, 'an explicit floor wins');
+    const head = Number(execFileSync('git', ['log', '-1', '--format=%ct'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).trim());
+    assert.equal(resolveReloadBefore({ before: 'HEAD' }), head, 'a ref is read through git');
+    assert.throws(() => resolveReloadBefore({ before: 'v0.0.0-no-such-release' }), /no such tag/);
+  });
+
+  it('the command line: the flags and the environment', () => {
+    const tool = new URL('../tools/deploy/build-id.mjs', import.meta.url).pathname;
+    const dir = builtCopy();
+    const run = (args, env = {}) => {
+      const r = spawnSync(process.execPath, [tool, dir, `--at=${AT}`, '--version=v9.9.9', ...args], { encoding: 'utf8', env: { ...process.env, GRODDLE_RELOAD_OLD: '', GRODDLE_RELOAD_BEFORE: '', ...env } });
+      assert.equal(r.status, 0, r.stderr);
+      return JSON.parse(readFileSync(join(dir, BUILD_FILE), 'utf8'));
+    };
+    try {
+      assert.equal(run([]).reloadBefore, undefined, 'unmarked by default');
+      assert.equal(run(['--reload-old']).reloadBefore, AT);
+      assert.equal(run(['--reload-before=1763000000']).reloadBefore, 1763000000);
+      assert.equal(run([], { GRODDLE_RELOAD_OLD: '1' }).reloadBefore, AT, 'the local sync passes no flags');
+      assert.equal(run([], { GRODDLE_RELOAD_BEFORE: '1763000001' }).reloadBefore, 1763000001);
+      const bad = spawnSync(process.execPath, [tool, dir, `--at=${AT}`, '--reload-before=v0.0.0-no-such-release'], { encoding: 'utf8' });
+      assert.equal(bad.status, 1, 'an unknown mark stops the deploy');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('kinsta.sh marks through the release json\'s reloadOld, only when it is there, and documents it', () => {
+    const deploy = read('tools/deploy/kinsta.sh');
+    assert.match(deploy, /RELOAD_OLD=\$\(node -e '[^']*r\.reloadOld[^']*' "\$RELEASE"\)/, 'an optional field of the release json');
+    assert.match(deploy, /\[ -n "\$RELOAD_OLD" \] && \{ resolve "\$here" "\$RELOAD_OLD"/, 'a tag git knows, checked before the build');
+    assert.match(deploy, /build-id\.mjs" "\$GAME" --version="\$GAME_REF" \$\{RELOAD_OLD:\+--reload-before="\$RELOAD_OLD"\}/, 'passed on only when set');
+    assert.match(deploy, /^# {3}Marking a release \(Austin 2026-12-10, R80\): "reloadOld": "<game tag>"/m);
+    const tool = read('tools/deploy/build-id.mjs');
+    assert.match(tool, /Marked releases \(Austin 2026-12-10, R80\)\. By default a build is unmarked/);
+    assert.match(tool, /--reload-old marks this build/);
+    const live = JSON.parse(read('tools/deploy/live.json'));
+    if ('reloadOld' in live) assert.match(live.reloadOld, /^v\d+\.\d+\.\d+$/, 'a game tag');
+  });
+});
+
+describe('marked releases: the page (R80)', () => {
+  it('the rule: a page built before reloadBefore reloads; at or after it, or with no mark, the soft pill', () => {
+    assert.equal(reloadRequired({ ownAt: 100, reloadBefore: 0 }), false, 'unmarked');
+    assert.equal(reloadRequired({ ownAt: 100 }), false);
+    assert.equal(reloadRequired({ ownAt: 100, reloadBefore: 200, latestAt: 200 }), true, 'older than the marked release');
+    assert.equal(reloadRequired({ ownAt: 200, reloadBefore: 200, latestAt: 200 }), false, 'the marked release itself (a resync of its commit)');
+    assert.equal(reloadRequired({ ownAt: 300, reloadBefore: 200, latestAt: 400 }), false, 'built after the mark, a later release carrying it');
+    assert.equal(reloadRequired({ ownAt: 150, reloadBefore: 200, latestAt: 400 }), true, 'asleep through the marked release, woken by a later one');
+    assert.equal(reloadRequired({ ownAt: 0, reloadBefore: 200 }), true, 'no build time: older than the stamp\'s time');
+    assert.equal(reloadRequired({ ownAt: 250, reloadBefore: 300, latestAt: 200 }), false, 'a mark later than the file\'s build (rollback) is held to that build');
+    assert.equal(reloadRequired({ ownAt: 150, reloadBefore: 300, latestAt: 200 }), true);
+    assert.equal(reloadRequired({ ownAt: 100, reloadBefore: 'x' }), false);
+  });
+
+  it('the page knows its own build time from the stamp', () => {
+    const doc = (at) => ({ querySelector: (sel) => (sel === 'meta[name="groddle-build"]' ? { getAttribute: (k) => (k === 'data-at' ? at : 'abc') } : null) });
+    assert.equal(ownBuildAt(doc('1763100000')), 1763100000);
+    assert.equal(ownBuildAt(doc(null)), 0);
+    assert.equal(ownBuildAt(doc('soon')), 0);
+    assert.equal(ownBuildAt({ querySelector: () => null }), 0);
+    const html = stamp(read('public/play/index.html'), 'abcdef123456', 1763100000);
+    const at = /<meta name="groddle-build" content="[^"]*" data-at="(\d+)"/.exec(html)?.[1];
+    assert.equal(ownBuildAt(doc(at)), 1763100000, 'the deploy\'s stamp, read back');
+  });
+
+  it('a marked build: announced as requiring a reload, and checking stops', async () => {
+    const c = clock();
+    const fetch = fakeFetch({ body: { build: 'bbb', version: 'v0.103.0', at: 200, reloadBefore: 200 } });
+    const seen = [];
+    const check = createUpdateCheck({ own: 'aaa', ownAt: 100, url: () => 'b', fetch, ...c, random: () => 0.5, onUpdate: (u) => seen.push(u) });
+    check.start();
+    await c.run(CHECK_EVERY_MS);
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].mustReload, true);
+    assert.equal(seen[0].reloadBefore, 200);
+    assert.equal(check.mustReload, true);
+    assert.equal(check.scheduled, false, 'nothing more to learn');
+    await c.run(CHECK_EVERY_MS * 5);
+    await check.check();
+    check.shown();
+    check.reconnected();
+    await c.run(RECONNECT_SPREAD_MS * 2);
+    assert.equal(fetch.calls.length, 1, 'nothing fetched after');
+    assert.equal(seen.length, 1);
+  });
+
+  it('a page built at or after the mark gets the soft pill; one found soft first still learns of a marked release', async () => {
+    const c = clock();
+    let body = { build: 'bbb', version: 'v0.103.0', at: 200, reloadBefore: 200 };
+    const fetch = fakeFetch(() => ({ body }));
+    const seen = [];
+    const fresh = createUpdateCheck({ own: 'aaa', ownAt: 200, url: () => 'b', fetch, ...c, random: () => 0.5, onUpdate: (u) => seen.push(u) });
+    fresh.start();
+    await c.run(CHECK_EVERY_MS);
+    assert.equal(seen[0].mustReload, false, 'its own release, resynced: soft');
+    fresh.stop();
+
+    const c2 = clock();
+    body = { build: 'bbb', version: 'v0.102.0', at: 150 };
+    const seen2 = [];
+    const check = createUpdateCheck({ own: 'aaa', ownAt: 100, url: () => 'b', fetch: fakeFetch(() => ({ body })), ...c2, random: () => 0.5, onUpdate: (u) => seen2.push(u) });
+    check.start();
+    await c2.run(CHECK_EVERY_MS);
+    assert.deepEqual(seen2.map((u) => [u.build, u.mustReload]), [['bbb', false]], 'an ordinary release: soft');
+    body = { build: 'ccc', version: 'v0.103.0', at: 200, reloadBefore: 200 };
+    await c2.run(CHECK_EVERY_MS);
+    assert.deepEqual(seen2.map((u) => [u.build, u.mustReload]), [['bbb', false], ['ccc', true]], 'the marked one while the pill waited');
+    assert.equal(check.scheduled, false);
+    body = { build: 'ddd', version: 'v0.104.0', at: 300, reloadBefore: 200 };
+    await c2.run(CHECK_EVERY_MS * 3);
+    assert.equal(seen2.length, 2, 'stopped');
+  });
+
+  it('a later unmarked release that carries the mark still reloads a page asleep through the marked one', async () => {
+    const c = clock();
+    const seen = [];
+    const check = createUpdateCheck({ own: 'aaa', ownAt: 100, url: () => 'b', fetch: fakeFetch({ body: { build: 'eee', at: 400, reloadBefore: 200 } }), ...c, random: () => 0.5, onUpdate: (u) => seen.push(u) });
+    await check.check();
+    assert.equal(seen[0].mustReload, true);
+    // A page with no build time (unstamped data-at) is counted older.
+    const seen2 = [];
+    await createUpdateCheck({ own: 'aaa', url: () => 'b', fetch: fakeFetch({ body: { build: 'eee', at: 400, reloadBefore: 200 } }), ...clock(), onUpdate: (u) => seen2.push(u) }).check();
+    assert.equal(seen2[0].mustReload, true);
+  });
+
+  it('the line says why, plainly, and the reload waits for the next street change', () => {
+    assert.equal(UPDATE_TEXT.mustReload, "This update changes the game's data, so your game will save and reload when you next change streets.");
+    for (const t of [UPDATE_TEXT.mustReload, UPDATE_TEXT.reloading]) {
+      assert.ok(!t.includes('—') && !/glitch/i.test(t) && !/\b(I|we)\b/.test(t), t);
+      assert.ok(t.length < 120, t);
+    }
+  });
+});
+
+describe('marked releases: the street change (R80)', () => {
+  const ticker = () => {
+    let t = 0;
+    const r = createStreetChangeReload({ now: () => t });
+    return { r, step: (ms, o) => { t += ms; return r.observe(o); } };
+  };
+
+  it('fires once the player has changed streets and the new one has shown a moment, not before', () => {
+    const { r, step } = ticker();
+    assert.equal(step(0, { tsid: 'LA5101HF7F429V5' }), false, 'not armed: never');
+    assert.equal(r.arm('LA5101HF7F429V5'), true);
+    assert.equal(r.arm('LA5101HF7F429V5'), false, 'armed once');
+    for (let i = 0; i < 50; i++) assert.equal(step(100, { tsid: 'LA5101HF7F429V5' }), false, 'standing on the same street');
+    assert.equal(step(100, { tsid: 'LIF12PMQ5121D68', ready: false }), false, 'the new street is still arriving');
+    assert.equal(step(5000, { tsid: 'LIF12PMQ5121D68', ready: false }), false, 'a slow load is no settle');
+    assert.equal(step(0, { tsid: 'LIF12PMQ5121D68' }), false, 'its card just went');
+    assert.equal(step(STREET_SETTLE_MS - 1, { tsid: 'LIF12PMQ5121D68' }), false);
+    assert.equal(step(1, { tsid: 'LIF12PMQ5121D68' }), true, 'due');
+    assert.equal(r.fired, 1);
+    assert.equal(step(5000, { tsid: 'LIF12PMQ5121D68' }), false, 'once per street change');
+  });
+
+  it('a save that failed reloads nothing; the next street change tries again', () => {
+    const { r, step } = ticker();
+    r.arm('A');
+    step(0, { tsid: 'B' });
+    assert.equal(step(STREET_SETTLE_MS, { tsid: 'B' }), true);
+    // (the save failed: the page is still here) and the player walks on
+    assert.equal(r.armed, true);
+    assert.equal(r.from, 'B');
+    step(0, { tsid: 'C' });
+    assert.equal(step(STREET_SETTLE_MS, { tsid: 'C' }), true);
+    assert.equal(r.fired, 2);
+  });
+
+  it('doors, teleports and homes are street changes; a room rebuilt in place is not', () => {
+    const { r, step } = ticker();
+    r.arm('LHV_HOME_STREET');
+    assert.equal(step(STREET_SETTLE_MS * 3, { tsid: 'LHV_HOME_STREET' }), false, 'decorating in place keeps the id');
+    step(0, { tsid: 'LHV_HOME_INTERIOR' });
+    assert.equal(step(STREET_SETTLE_MS, { tsid: 'LHV_HOME_INTERIOR' }), true, 'in through the front door');
+  });
+
+  it('a street change with something open that a reload would lose is let go; the next one fires', () => {
+    const { r, step } = ticker();
+    r.arm('A');
+    step(0, { tsid: 'B', held: 'dialogue' });
+    assert.equal(step(STREET_SETTLE_MS, { tsid: 'B', held: 'dialogue' }), false);
+    assert.equal(r.passed, 1);
+    assert.equal(step(STREET_SETTLE_MS * 4, { tsid: 'B' }), false, 'closing it on the same street is no street change');
+    step(0, { tsid: 'C' });
+    assert.equal(step(STREET_SETTLE_MS, { tsid: 'C' }), true);
+  });
+
+  it('armed before the street is known (boot), the first street is the start, not a change', () => {
+    const { r, step } = ticker();
+    r.arm('');
+    assert.equal(step(STREET_SETTLE_MS * 2, { tsid: '' }), false);
+    assert.equal(step(STREET_SETTLE_MS * 2, { tsid: 'A' }), false);
+    assert.equal(r.from, 'A');
+    step(0, { tsid: 'B' });
+    assert.equal(step(STREET_SETTLE_MS, { tsid: 'B' }), true);
+  });
+
+  it('typed text holds it: a focused field with words in it', () => {
+    const doc = (el) => ({ activeElement: el, body: { tagName: 'BODY' } });
+    assert.equal(typingHeld(doc(null)), '');
+    assert.equal(typingHeld(doc({ tagName: 'INPUT', type: 'text', value: 'hello' })), 'typing');
+    assert.equal(typingHeld(doc({ tagName: 'INPUT', type: 'text', value: '  ' })), '');
+    assert.equal(typingHeld(doc({ tagName: 'INPUT', type: 'checkbox', value: 'on' })), '');
+    assert.equal(typingHeld(doc({ tagName: 'TEXTAREA', value: 'a letter' })), 'typing');
+    assert.equal(typingHeld(doc({ tagName: 'DIV', isContentEditable: true, textContent: 'note' })), 'typing');
+    assert.equal(typingHeld(doc({ tagName: 'BUTTON' })), '');
+    assert.equal(typingHeld(null), '');
+  });
+
+  it('the feature: armed by a marked build, watched every frame, the click\'s own save and reload', () => {
+    const src = read('public/js/features/update-ready-feature.js');
+    assert.match(src, /Austin 2026-12-10, R80/, 'the header states the rule');
+    assert.ok(!/Nothing ever reloads by itself/.test(src), 'the old rule is gone from the header');
+    assert.match(src, /createSession\(engine, own, ownBuildAt\(document\)\)/, 'the page\'s own build time');
+    assert.match(src, /if \(mustReload\) \{\s*engine\.toast\?\.\(UPDATE_TEXT\.mustReload, 8000\);\s*engine\.pushActivity\?\.\(UPDATE_TEXT\.mustReload\);/, 'the line saying why, a toast and Activity');
+    assert.match(src, /if \(mustReload && streetReload\.arm\(engine\.streetTsid\)\)/, 'armed at the street the player stands on');
+    assert.match(src, /session\.watchStreet\(\);\s*if \(now - lastTick < 1000\) return;/, 'every frame, before the once-a-second work');
+    assert.match(src, /const ready = engine\.started !== false && !engine\.streetCardUp\?\.\(\);/, 'after the loading card');
+    assert.match(src, /held: ready \? \(blockingDetail\(engine\)\.reason \|\| typingHeld\(document\)\) : ''/, 'nothing open is lost');
+    assert.match(src, /if \(!due\) return;[\s\S]{0,200}engine\.toast\?\.\(UPDATE_TEXT\.reloading, 5200\);\s*update\(\);/, 'the same save and reload as the click');
+    assert.match(src, /if \(!reloaded\) \{\s*busy = false;/, 'a failed save keeps the pill');
+    assert.equal(src.split('location.reload(').length - 1, 1, 'one reload, behind saveThenReload');
+    const check = read('public/js/update-check.js');
+    assert.match(check, /Marked releases \(Austin 2026-12-10, R80\)/);
   });
 });

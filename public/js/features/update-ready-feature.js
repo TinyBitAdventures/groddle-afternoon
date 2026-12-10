@@ -3,7 +3,14 @@
  * pill shows in the top bar, in both interfaces (Modern: first in the right pill; Classic: in the
  * header after the Menu button, a running study's chip moving along). Clicking it saves the game
  * (solo: this browser's save; online: the cloud save, written before anything else happens) and
- * reloads. Nothing ever reloads by itself.
+ * reloads. An ordinary release never reloads by itself. A release marked as changing data old pages
+ * read (Austin 2026-12-10, R80: build.json reloadBefore, js/update-check.js reloadRequired) shows the
+ * pill as ever plus a line saying why (UPDATE_TEXT.mustReload, a toast and Activity), and at the next
+ * street change (a signpost, a door, a teleport, home or out; createStreetChangeReload, watched every
+ * frame from engine.streetTsid once the loading card is gone) it saves and reloads exactly as the
+ * click does. A street change while a dialogue, trade, panel, modal or typed text is open is let go
+ * for the next one; a save that fails reloads nothing, the pill stays and says so (UPDATE_TEXT.notSaved).
+ * Solo and online alike (online flushes the cloud save first).
  *
  * The checks are js/update-check.js: play/build.json against this page's own stamp
  * (tools/deploy/build-id.mjs), about every five minutes with jitter, when the tab is shown again, and
@@ -19,18 +26,21 @@
  * - A report carries the update state in its context (updateState: "upd <own>><newer> hidden 63m
  *   modal #id", bug-report-feature reportContext).
  * - Classic's placement and colours are in css/classic.css (the Classic palette lives only there).
- * - Activity gets one line per new build: "A new version is ready. ...".
+ * - Activity gets one line per new build: "A new version is ready. ...", or for a marked one the
+ *   line saying why it will reload at the next street change.
  * - #307/#308: a realtime refusal of a rock, tree or node as too far (street-objects-feature asks
  *   updateReminder) says the notice again while a newer build waits (createReachReminder), and shows
  *   the pill if a blocking screen let it.
  *
  * QA: canvas data updateReady (the new build id, '' until one), updateOwn (this page's build),
  * updateChecks (checks so far), updateReminded (reach reminders so far), updateBlocked (what holds
- * the pill back, '' when nothing), updateNudged ('1' once the fallback spoke); window.groddleUpdate
- * { check(), latest, own, reload(), remind() }.
+ * the pill back, '' when nothing), updateNudged ('1' once the fallback spoke), updateMustReload ('1'
+ * once a marked release asks for a reload), updateStreetReloads (street-change reloads begun),
+ * updateStreetPassed (street changes let go while something was open); window.groddleUpdate
+ * { check(), latest, own, ownAt, reload(), remind(), streetReload }.
  */
 
-import { UPDATE_TEXT, blockingDetail, buildUrl, createHiddenNudge, createReachReminder, createUpdateCheck, ownBuild, saveThenReload, updateLine } from '../update-check.js?v=380fa5a3';
+import { UPDATE_TEXT, blockingDetail, buildUrl, createHiddenNudge, createReachReminder, createStreetChangeReload, createUpdateCheck, ownBuild, ownBuildAt, saveThenReload, typingHeld, updateLine } from '../update-check.js?v=380fa5a3';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 
 export const UPDATE_READY_FEATURE_ID = 'update-ready';
@@ -69,7 +79,7 @@ const STYLE = `
 /** The circling arrow beside the words. */
 const ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13.6 1.6v3.6H10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function createSession(engine, own) {
+function createSession(engine, own, ownAt = 0) {
   const style = document.createElement('style');
   style.id = 'update-ready-css';
   style.textContent = STYLE;
@@ -109,6 +119,8 @@ function createSession(engine, own) {
   let blockTimer = null;
   let blocked = '';
   const nudge = createHiddenNudge();
+  // R80: a marked release saves and reloads at the next street change.
+  const streetReload = createStreetChangeReload();
 
   function place() {
     const ready = Boolean(check.latest);
@@ -130,13 +142,20 @@ function createSession(engine, own) {
 
   const check = createUpdateCheck({
     own,
+    ownAt,
     url: (at) => buildUrl(document.baseURI, at),
-    onUpdate: ({ build }) => {
+    onUpdate: ({ build, mustReload }) => {
       engine.setData?.('updateReady', build);
       if (announced !== build) {
         announced = build;
-        engine.pushActivity?.(UPDATE_TEXT.activity);
+        if (mustReload) {
+          engine.toast?.(UPDATE_TEXT.mustReload, 8000);
+          engine.pushActivity?.(UPDATE_TEXT.mustReload);
+        } else {
+          engine.pushActivity?.(UPDATE_TEXT.activity);
+        }
       }
+      if (mustReload && streetReload.arm(engine.streetTsid)) engine.setData?.('updateMustReload', '1');
       place();
       if (blockTimer == null) blockTimer = setInterval(place, BLOCK_CHECK_MS);
     },
@@ -174,6 +193,25 @@ function createSession(engine, own) {
       place();
     }
   }
+  /**
+   * R80: every frame once armed. The new location counts once its loading card is gone; something open
+   * that a reload would lose lets this street change go (blockingDetail, or text being typed).
+   */
+  function watchStreet() {
+    if (!streetReload.armed || busy) return;
+    const ready = engine.started !== false && !engine.streetCardUp?.();
+    const due = streetReload.observe({
+      tsid: engine.streetTsid,
+      ready,
+      held: ready ? (blockingDetail(engine).reason || typingHeld(document)) : '',
+    });
+    engine.setData?.('updateStreetPassed', String(streetReload.passed));
+    if (!due) return;
+    engine.setData?.('updateStreetReloads', String(streetReload.fired));
+    engine.toast?.(UPDATE_TEXT.reloading, 5200);
+    update();
+  }
+
   btn.addEventListener('click', update);
   // The Menu closes on a pick (game.js installMoreMenu), then the game saves and reloads.
   row.addEventListener('click', update);
@@ -205,6 +243,9 @@ function createSession(engine, own) {
     watchRealtime,
     get latest() { return check.latest; },
     get own() { return own; },
+    get ownAt() { return ownAt; },
+    get streetReload() { return streetReload; },
+    watchStreet,
     get checks() { return check.checks; },
     get button() { return btn; },
     get menuRow() { return row; },
@@ -238,9 +279,10 @@ export const updateReadyFeature = {
         unstamped = true;
         return;
       }
-      session = createSession(engine, own);
+      session = createSession(engine, own, ownBuildAt(document));
       globalThis.groddleUpdate = session;
     }
+    session.watchStreet();
     if (now - lastTick < 1000) return;
     lastTick = now;
     session.tick();

@@ -13495,6 +13495,35 @@
    "why": "Glitch had no touch interface; saying hi used key 5 or typing 'hi' in local chat, and emotes used keys 1 to 3 (LocationInputHandler.as 134-185, Emotes.as 53-54). Report #1137 asked how to Say Hi on mobile without a keyboard. On phones (Modern phone-layout), a 44 px round trigger sits above Jump/Act in portrait and left of Act in landscape (wired into phoneRegions, leaving the top-right 4-icon pill fixed per Phone Layout C) and taps open a 4-item fan-out (Hi, Happy, Surprise, Angry) matching the desktop X hub feel, with Hi closest to the thumb.",
    "ruling": "#1137 (Austin 2026-12-09): small 44 px icon on phones that taps open a 4-item fan-out (Hi, Happy, Surprise, Angry)",
    "rows": []
+  },
+  {
+   "id": "marked-release-reload-at-street-change",
+   "title": "A release marked as changing data old pages read saves and reloads older open pages at their next street change, with a line saying why; ordinary releases stay a soft Update ready",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/update-check.js",
+     "symbol": "reloadRequired, createUpdateCheck mustReload, createStreetChangeReload, typingHeld, UPDATE_TEXT.mustReload"
+    },
+    {
+     "file": "public/js/features/update-ready-feature.js",
+     "symbol": "watchStreet, onUpdate"
+    },
+    {
+     "file": "tools/deploy/build-id.mjs",
+     "symbol": "resolveReloadBefore, stampBuild reloadBefore, --reload-old, --reload-before"
+    },
+    {
+     "file": "tools/deploy/kinsta.sh",
+     "symbol": "RELOAD_OLD (live.json reloadOld)"
+    }
+   ],
+   "why": "Glitch's precedent: an administrator's /force_reload_at_next_move (GSJS main.js 2128-2138) sent every client force_reload with at_next_move, and clients whose revision was in the given range (EnvironmentUtil.as clientVersionIsBetween) reloaded at their next location move (glitch-client NCMsgHandler.as 818-833, NetController.as 686, 1356), with the administrator's message. Ours: no administrator command; the release itself is marked at deploy (build.json reloadBefore, a build time from live.json reloadOld), each open page compares its own stamp's build time, shows Update ready plus \"This update changes the game's data, so your game will save and reload when you next change streets.\", and at its next signpost, door, teleport or home move saves (solo, or the cloud save online) and reloads; a failed save reloads nothing and the pill stays. A street change while a dialogue, trade, panel, modal or typed text is open is let go for the next one (Glitch's client skipped the reload only for a locodeco editor). Root issue R80: #1149 (a v0.100 page read v0.101's realty listing), #1126.",
+   "ruling": "Austin 2026-12-10 (R80, calls page): yes, for releases marked as changing data only. Save, then reload at the next street change with a line saying why; ordinary releases stay a soft Update ready",
+   "rows": [
+    "R80"
+   ]
   }
  ]
 }

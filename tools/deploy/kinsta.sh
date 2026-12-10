@@ -21,6 +21,12 @@
 #   GRODDLE_DEPLOY_KEEP="*.png *.jpg"   protect files matching these rsync patterns from deletion in the
 #   game for this one deploy (old clients still on the page may ask for them); the next deploy without
 #   it removes them.
+#   Marking a release (Austin 2026-12-10, R80): "reloadOld": "<game tag>" in the release json names the
+#   release that changed data old pages read. build-id.mjs gets it as --reload-before, so build.json
+#   carries reloadBefore and open pages built before that release save and reload at their next street
+#   change (ordinary releases only offer Update ready). Set it to the game tag being released to mark
+#   it; keep it for later releases (pages built since are not touched), so a page asleep through the
+#   marked release still reloads. Absent: unmarked. See tools/deploy/build-id.mjs.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/../.." && pwd)
 RELEASE=${1:-$here/tools/deploy/live.json}
@@ -36,6 +42,9 @@ AUDIT=$(dirname "$(cd "$here" && pwd -P)")
 field() { node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); const v = r[process.argv[2]]; if (!v) process.exit(1); console.log(v);' "$RELEASE" "$1" || { echo "$RELEASE names no $1" >&2; exit 1; }; }
 resolve() { git -C "$1" rev-parse --verify --quiet "$2^{commit}" || { echo "$2 is not in $1: tag or fetch it first" >&2; exit 1; }; }
 GAME_REF=$(field game); SITE_REF=$(field site)
+# Optional (R80): the marked release whose older pages reload at their next street change ('' when none).
+RELOAD_OLD=$(node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); console.log(typeof r.reloadOld === "string" ? r.reloadOld.trim() : "");' "$RELEASE")
+[ -n "$RELOAD_OLD" ] && { resolve "$here" "$RELOAD_OLD" >/dev/null; echo "marked: pages built before game $RELOAD_OLD save and reload at their next street change"; }
 game_c=$(resolve "$here" "$GAME_REF"); site_c=$(resolve "$SITE_REPO" "$SITE_REF")
 echo "deploying game $GAME_REF, site $SITE_REF"
 
@@ -88,7 +97,7 @@ node "$work/game/tools/deploy/fathom.mjs" "$GAME" || { echo "fathom was not adde
 node "$work/game/tools/deploy/social.mjs" "$GAME" || { echo "social tags were not added to the built pages" >&2; exit 1; }
 # The build id (tools/deploy/build-id.mjs), last of the page edits: each play page's own stamp and play/build.json,
 # which open games fetch (uncached, ?t= buster) to offer Update ready. A new id whenever any content key changed.
-node "$work/game/tools/deploy/build-id.mjs" "$GAME" --version="$GAME_REF" || { echo "the build id was not written" >&2; exit 1; }
+node "$work/game/tools/deploy/build-id.mjs" "$GAME" --version="$GAME_REF" ${RELOAD_OLD:+--reload-before="$RELOAD_OLD"} || { echo "the build id was not written" >&2; exit 1; }
 
 echo "2/6 the theme"
 rsync -rlc --delete -e "${SSH[*]}" "$work/site/" "$HOST:public/wp-content/themes/groddle/"

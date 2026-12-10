@@ -5,7 +5,8 @@
  * js/features/update-ready-feature.js.
  *
  * - The deploy (tools/deploy/build-id.mjs, from kinsta.sh and the local sync) stamps each play page
- *   with <meta name="groddle-build" content="<id>"> and writes play/build.json { build, version }.
+ *   with <meta name="groddle-build" content="<id>" data-at="<commit time>"> and writes play/build.json
+ *   { build, version, at } (plus reloadBefore on a marked release, below).
  *   A page with no stamp (a QA server on the repo's public/) never checks.
  * - The check fetches play/build.json with cache: 'no-store' and a ?t= buster (a few dozen bytes).
  *   It runs about every CHECK_EVERY_MS (jittered by JITTER either way, so one deploy does not bring
@@ -13,10 +14,25 @@
  *   socket comes back after a drop (a server restart reconnects everyone: a random wait of up to
  *   RECONNECT_SPREAD_MS spreads them out). Shown and reconnect checks wait MIN_GAP_MS after the last.
  * - A failed check is silent; the next waits twice as long each time, up to BACKOFF_MAX_MS.
- * - A different build is announced once (onUpdate), and checking stops: the reload loads the newest.
+ * - A different build is announced (onUpdate) once per build. Checking goes on while the page may
+ *   still reload by itself for a later, marked release (R80: the pill can sit unclicked for hours,
+ *   #1149 was a page with Update ready showing when the next release went live); it stops once a
+ *   build that requires a reload is found.
  * - #307/#308: online, the realtime server refusing a rock, tree or node as too far brings the notice
  *   back (createReachReminder): an older page may draw shared things where the server no longer has
  *   them. Never a reload by itself.
+ *
+ * Marked releases (Austin 2026-12-10, R80): ordinary releases stay a soft Update ready, and a page
+ * reloads by itself only for a release marked as changing data old pages read. Such a build file
+ * carries reloadBefore: a build time (commit seconds, the stamp's data-at); a page whose own build is
+ * older than that (reloadRequired) shows the pill as ever plus a line saying why (UPDATE_TEXT.mustReload),
+ * and at its next street change (a signpost, a door, a teleport, going home or out; createStreetChangeReload)
+ * it saves and reloads (saveThenReload). A save that fails reloads nothing: the pill stays and says so.
+ * The page decides from its own build time alone, so it never needs to know the order of build ids,
+ * and later unmarked releases keep the same reloadBefore (tools/deploy/live.json reloadOld), so a page
+ * asleep through a marked release still reloads when it wakes to a later one. Glitch's precedent: an
+ * administrator's /force_reload_at_next_move (GSJS main.js 2128-2138) asked clients in a revision range
+ * to reload at their next location move (glitch-client NCMsgHandler.as 818-833, NetController.as 686, 1356).
  */
 
 export const CHECK_EVERY_MS = 5 * 60_000;
@@ -41,12 +57,44 @@ export const UPDATE_TEXT = Object.freeze({
   waiting: 'A new version is ready. Update ready at the top saves your game and reloads; it shows when nothing else is open.',
   notSaved: 'Your game could not be saved just now, so it did not reload. Try again in a moment.',
   reach: 'This page is an older version of the game, so some things may not be where everyone else sees them. Update ready at the top saves your game and reloads.',
+  /** R80: a marked release (reloadRequired), said once when it is found. */
+  mustReload: "This update changes the game's data, so your game will save and reload when you next change streets.",
+  /** R80: the street change came; said as the save starts. */
+  reloading: 'Saving your game and reloading for the update.',
 });
 
 /** The build this page was stamped with ('' when it was not: then nothing checks). */
 export function ownBuild(doc = globalThis.document) {
   const v = doc?.querySelector?.('meta[name="groddle-build"]')?.getAttribute?.('content');
   return typeof v === 'string' ? v.trim() : '';
+}
+
+/** This page's build time from its stamp's data-at (commit seconds; 0 when it has none). */
+export function ownBuildAt(doc = globalThis.document) {
+  const v = Number(doc?.querySelector?.('meta[name="groddle-build"]')?.getAttribute?.('data-at'));
+  return Number.isInteger(v) && v > 0 ? v : 0;
+}
+
+/** A build file's time field as a whole number of seconds (0 when absent or not one). */
+function seconds(v) {
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+/**
+ * R80: whether a page of build time `ownAt`, on a different build from the build file's, must reload.
+ * Only a build file with reloadBefore (a marked release, or a later one carrying its mark) asks; a page
+ * built before that time must, one built at or after it need not. A page with no build time is treated
+ * as older (it predates the stamp's data-at). A reloadBefore later than the file's own build (a
+ * rollback past the marked release) is read as that build's time, so the pages it serves never loop.
+ */
+export function reloadRequired({ ownAt = 0, reloadBefore = 0, latestAt = 0 } = {}) {
+  let floor = seconds(reloadBefore);
+  if (!floor) return false;
+  const at = seconds(latestAt);
+  if (at && at < floor) floor = at;
+  const own = seconds(ownAt);
+  return !own || own < floor;
 }
 
 /** The build file's address with a cache buster: `<site root>/play/build.json?t=<ms>`. */
@@ -63,16 +111,19 @@ export function nextDelay({ failures = 0, random = Math.random } = {}) {
 /**
  * @param {object} opts
  * @param {string} opts.own this page's build (ownBuild); empty disables every check
+ * @param {number} [opts.ownAt] this page's build time (ownBuildAt), for marked releases (reloadRequired)
  * @param {(at: number) => string} opts.url the build file's address (buildUrl)
  * @param {typeof fetch} [opts.fetch]
  * @param {(fn: () => void, ms: number) => any} [opts.setTimeout]
  * @param {(id: any) => void} [opts.clearTimeout]
  * @param {() => number} [opts.now]
  * @param {() => number} [opts.random]
- * @param {(info: { build: string, version: string }) => void} [opts.onUpdate] once, on the first different build
+ * @param {(info: { build: string, version: string, mustReload: boolean }) => void} [opts.onUpdate] once per
+ *   different build found (and again if the same build is found to require a reload)
  */
 export function createUpdateCheck({
   own,
+  ownAt = 0,
   url,
   fetch: fetchFn = globalThis.fetch?.bind(globalThis),
   setTimeout: later = globalThis.setTimeout?.bind(globalThis),
@@ -92,6 +143,8 @@ export function createUpdateCheck({
   let checks = 0;
 
   const enabled = () => Boolean(self && fetchFn && later);
+  /** Nothing more to learn: a build that requires a reload is known (R80). */
+  const done = () => Boolean(latest?.mustReload);
 
   function schedule(ms) {
     if (timer != null) cancel?.(timer);
@@ -107,9 +160,9 @@ export function createUpdateCheck({
     timer = spreadTimer = null;
   }
 
-  /** Fetches the build file now (one at a time); resolves to the newer build or null. */
+  /** Fetches the build file now (one at a time); resolves to the newest different build known, or null. */
   function check(reason = 'manual') {
-    if (!enabled() || latest) return Promise.resolve(latest);
+    if (!enabled() || done()) return Promise.resolve(latest);
     if (inFlight) return inFlight;
     lastAt = now();
     checks += 1;
@@ -122,18 +175,33 @@ export function createUpdateCheck({
         const build = typeof body?.build === 'string' ? body.build.trim() : '';
         if (!build) throw new Error('no build in the build file');
         failures = 0;
-        if (build !== self) found = { build, version: typeof body.version === 'string' ? body.version : '', reason };
+        if (build !== self) {
+          const at = seconds(body.at);
+          const reloadBefore = seconds(body.reloadBefore);
+          found = {
+            build,
+            version: typeof body.version === 'string' ? body.version : '',
+            at,
+            reloadBefore,
+            mustReload: reloadRequired({ ownAt, reloadBefore, latestAt: at }),
+            reason,
+          };
+        }
       } catch {
         failures += 1;
       }
       inFlight = null;
-      if (found) {
-        latest = found;
+      // News: a build not seen before, or one now found to require a reload (then checking stops).
+      const news = found && (found.build !== latest?.build || (found.mustReload && !latest?.mustReload));
+      if (news) latest = found;
+      if (done()) {
         running = false;
         stopTimers();
-        try { onUpdate(found); } catch { /* the pill's trouble, not the check's */ }
       } else if (running) {
         schedule(nextDelay({ failures, random }));
+      }
+      if (news) {
+        try { onUpdate(latest); } catch { /* the pill's trouble, not the check's */ }
       }
       return latest;
     })();
@@ -142,7 +210,7 @@ export function createUpdateCheck({
 
   /** A check that waits MIN_GAP_MS after the last one (shown again, reconnect); `spread` waits 0..that ms first. */
   function nudge(reason, { spread = 0 } = {}) {
-    if (!enabled() || latest || !running) return false;
+    if (!enabled() || done() || !running) return false;
     if (now() - lastAt < MIN_GAP_MS) return false;
     if (spread > 0) {
       if (spreadTimer != null) return false;
@@ -159,7 +227,7 @@ export function createUpdateCheck({
   return {
     /** Starts the schedule: the first check after one jittered interval (the page just loaded the newest). */
     start() {
-      if (running || !enabled() || latest) return false;
+      if (running || !enabled() || done()) return false;
       running = true;
       lastAt = now();
       schedule(nextDelay({ failures, random }));
@@ -177,7 +245,10 @@ export function createUpdateCheck({
     /** The realtime server refused a shared thing as too far (#307/#308): a new build may be why. */
     reached: () => nudge('reach'),
     get own() { return self; },
+    get ownAt() { return seconds(ownAt); },
     get latest() { return latest; },
+    /** R80: a marked release requires this page to reload (at its next street change). */
+    get mustReload() { return done(); },
     get running() { return running; },
     get failures() { return failures; },
     get checks() { return checks; },
@@ -190,7 +261,8 @@ export function createUpdateCheck({
  * build put them, and the realtime server, which had moved them (server v0.29.0), refused the swing as
  * too far. When such a refusal comes and the check already knows a newer build, the Update ready
  * notice is said again (`say`, at most once per REMIND_GAP_MS); when it does not know one yet, a
- * check runs now (the shown-again gap holds). Nothing reloads by itself (Austin 2026-10-31).
+ * check runs now (the shown-again gap holds). A reach refusal never reloads by itself (Austin 2026-10-31);
+ * only a marked release does, at a street change (R80, createStreetChangeReload).
  * @param {{ check: ReturnType<typeof createUpdateCheck>, now?: () => number, say?: (text: string) => void }} opts
  */
 export function createReachReminder({ check, now = () => Date.now(), say = () => {} } = {}) {
@@ -369,4 +441,88 @@ export async function saveThenReload({ engine, store, reload, say = () => {} }) 
   }
   reload();
   return true;
+}
+
+/** R80: the new street shows this long (its loading card gone) before the save and reload start. */
+export const STREET_SETTLE_MS = 1200;
+
+/**
+ * R80 (Austin 2026-12-10): a marked release saves and reloads the page at its next street change, as
+ * Glitch's force_reload at_next_move did at the next location move. PURE: the feature arms it once a
+ * build that requires a reload is found (`arm(tsid)`, the street the player stands on then) and calls
+ * `observe({ tsid, ready, held })` every tick; observe is true the one tick the reload is due.
+ *
+ * - A street change is any new location id: a signpost, a door, a teleport, home and back out, an
+ *   instance. A room rebuilt in place (decorating) keeps its id and is no change.
+ * - `ready` is false while the new street is still arriving (its loading card is up); then the street
+ *   shows STREET_SETTLE_MS before the reload, so the player sees where they came to.
+ * - `held` (a reason, '' when none): something open that a reload would lose (a dialogue, a trade, a
+ *   panel, a modal, a scene, text being typed). That street change is let go and the next one tries.
+ * - After it fires it stays armed from the new street: a save that failed reloads nothing (the pill
+ *   says so) and the next street change tries again.
+ * @param {{ now?: () => number, settleMs?: number }} [opts]
+ */
+export function createStreetChangeReload({ now = () => Date.now(), settleMs = STREET_SETTLE_MS } = {}) {
+  let armed = false;
+  let from = '';
+  let since = null;
+  let fired = 0;
+  let passed = 0;
+  return {
+    /** A build that requires a reload was found while the player is on `tsid`. True the first time. */
+    arm(tsid) {
+      if (armed) return false;
+      armed = true;
+      from = String(tsid || '');
+      since = null;
+      return true;
+    },
+    /** Each tick: true the one tick the save and reload are due. */
+    observe({ tsid = '', ready = true, held = '' } = {}) {
+      if (!armed) return false;
+      const here = String(tsid || '');
+      if (!from) from = here;
+      if (!here || here === from || !ready) {
+        since = null;
+        return false;
+      }
+      if (since == null) since = now();
+      if (now() - since < settleMs) return false;
+      from = here;
+      since = null;
+      if (held) {
+        passed += 1;
+        return false;
+      }
+      fired += 1;
+      return true;
+    },
+    get armed() { return armed; },
+    /** The street the next change is counted from. */
+    get from() { return from; },
+    /** Times the reload came due. */
+    get fired() { return fired; },
+    /** Street changes let go because something open would have been lost. */
+    get passed() { return passed; },
+  };
+}
+
+/**
+ * R80: text being typed that a reload would lose: a focused text field or editable area with
+ * something in it. ('' when none, else 'typing'.)
+ */
+export function typingHeld(doc = globalThis.document) {
+  try {
+    const el = doc?.activeElement;
+    if (!el || el === doc?.body) return '';
+    const tag = String(el.tagName || '').toLowerCase();
+    if (el.isContentEditable) return String(el.textContent || '').trim() ? 'typing' : '';
+    if (tag === 'textarea') return String(el.value || '').trim() ? 'typing' : '';
+    if (tag === 'input') {
+      const type = String(el.type || 'text').toLowerCase();
+      if (!['text', 'search', 'email', 'url', 'tel', 'number', 'password', ''].includes(type)) return '';
+      return String(el.value || '').trim() ? 'typing' : '';
+    }
+  } catch { /* no page */ }
+  return '';
 }

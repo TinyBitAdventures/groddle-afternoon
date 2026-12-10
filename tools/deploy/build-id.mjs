@@ -23,9 +23,33 @@
  * tools/deploy/kinsta.sh before the upload, and the local sync-to-cove.sh after the site menu.
  *
  *   node tools/deploy/build-id.mjs <built public/ dir> [--version=<tag>] [--at=<seconds>]
+ *                                  [--reload-old | --reload-before=<tag|seconds>]
  *
  * --version defaults to `git describe --tags --always` of this repo (the tag itself at a release).
  * Idempotent: a stamped page is read without its stamp, so a second run writes the same id.
+ *
+ * Marked releases (Austin 2026-12-10, R80). By default a build is unmarked: open pages of older builds
+ * get the soft Update ready pill and nothing reloads by itself. A release that changes data old pages
+ * read (a route's or a realtime message's shape, saved world data) can be marked, and build.json then
+ * carries "reloadBefore": <seconds>, a build time: an open page whose own stamp's data-at is older than
+ * that saves and reloads at its next street change (js/update-check.js reloadRequired,
+ * createStreetChangeReload), with a line saying why.
+ * - --reload-old marks this build: reloadBefore is its own build time (every page older than it reloads).
+ * - --reload-before=<tag|seconds> carries an earlier marked release forward: the commit time of that
+ *   game tag (or the seconds given). A later unmarked release must keep the mark, or a page asleep
+ *   through the marked release would wake to the next one with only the soft pill.
+ * - The same from the environment: GRODDLE_RELOAD_OLD=1, GRODDLE_RELOAD_BEFORE=<tag|seconds> (the local
+ *   sync passes no flags: `GRODDLE_RELOAD_OLD=1 sync-to-cove.sh` marks a local build).
+ * - A deploy marks through tools/deploy/live.json: "reloadOld": "<game tag>" names the marked release,
+ *   and kinsta.sh passes it as --reload-before. Set it to the game tag being released to mark that
+ *   release; leave it in for later releases (it is harmless to pages built after it); change it only
+ *   to mark a newer release. Absent, every release is unmarked.
+ * A reloadBefore later than this build's own time (a rollback past the marked release) is written as
+ * this build's time, so the pages it serves never reload in a loop.
+ * Why a time and not a build id: ids are hashes with no order, so a page could not tell whether it is
+ * older than a named id; the stamp's data-at already orders builds for saves (G737), every stamped
+ * page knows its own, and one number covers every older build without a list that grows. Glitch's
+ * force_reload carried a revision range the same way (glitch-client EnvironmentUtil.as clientVersionIsBetween).
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -94,10 +118,35 @@ export function gitVersion(root = join(dirname(fileURLToPath(import.meta.url)), 
 }
 
 /**
- * Stamps the built game in `dir`: both play pages and play/build.json. Returns { build, version }.
+ * R80: the reloadBefore a flag asks for, in seconds (0: unmarked). `old` (--reload-old) is this build's
+ * own time; `before` (--reload-before) is seconds, or a game tag whose commit time is read from git.
+ * Throws when `before` names nothing git knows, so a deploy never ships a mark it could not read.
+ */
+export function resolveReloadBefore({ old = false, before = '', at = 0, root = join(dirname(fileURLToPath(import.meta.url)), '..', '..') } = {}) {
+  const want = String(before || '').trim();
+  if (want) {
+    if (/^\d+$/.test(want)) return Number(want);
+    let t = 0;
+    try {
+      t = Number(execFileSync('git', ['log', '-1', '--format=%ct', `${want}^{commit}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+    } catch { /* below */ }
+    if (!Number.isInteger(t) || t <= 0) throw new Error(`--reload-before=${want}: no such tag or commit in this repo`);
+    return t;
+  }
+  if (old) {
+    if (!(Number.isInteger(at) && at > 0)) throw new Error('--reload-old: this build has no build time (git could not say)');
+    return at;
+  }
+  return 0;
+}
+
+/**
+ * Stamps the built game in `dir`: both play pages and play/build.json. Returns { build, version, at,
+ * reloadBefore } (the last two only when set). `reloadBefore` (seconds, 0 for an unmarked build) marks a
+ * release whose older pages must reload (R80, header); it is held to this build's own time.
  * Throws when a play page is missing or has no head.
  */
-export function stampBuild(dir, { version = gitVersion(), at = gitCommitTime() } = {}) {
+export function stampBuild(dir, { version = gitVersion(), at = gitCommitTime(), reloadBefore = 0 } = {}) {
   const texts = PLAY_PAGES.map((p) => {
     const file = join(dir, p);
     if (!existsSync(file)) throw new Error(`${file} is missing: is ${dir} a built game?`);
@@ -109,7 +158,10 @@ export function stampBuild(dir, { version = gitVersion(), at = gitCommitTime() }
     if (next === null) throw new Error(`${p} has no <head> to stamp`);
     if (next !== texts[i]) writeFileSync(join(dir, p), next);
   });
-  const body = { build, version: String(version || ''), ...(Number.isInteger(at) && at > 0 ? { at } : {}) };
+  const hasAt = Number.isInteger(at) && at > 0;
+  let floor = Number.isInteger(reloadBefore) && reloadBefore > 0 ? reloadBefore : 0;
+  if (floor && hasAt && floor > at) floor = at;
+  const body = { build, version: String(version || ''), ...(hasAt ? { at } : {}), ...(floor ? { reloadBefore: floor } : {}) };
   writeFileSync(join(dir, BUILD_FILE), `${JSON.stringify(body)}\n`);
   return body;
 }
@@ -119,13 +171,21 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dir = args.find((a) => !a.startsWith('--'));
   const v = args.find((a) => a.startsWith('--version='));
   const t = args.find((a) => a.startsWith('--at='));
+  const rb = args.find((a) => a.startsWith('--reload-before='));
   if (!dir) {
-    console.error('usage: node tools/deploy/build-id.mjs <built public/ dir> [--version=<tag>] [--at=<seconds>]');
+    console.error('usage: node tools/deploy/build-id.mjs <built public/ dir> [--version=<tag>] [--at=<seconds>] [--reload-old | --reload-before=<tag|seconds>]');
     process.exit(2);
   }
   try {
-    const out = stampBuild(dir, { ...(v ? { version: v.slice('--version='.length) } : {}), ...(t ? { at: Number(t.slice('--at='.length)) || 0 } : {}) });
+    const at = t ? Number(t.slice('--at='.length)) || 0 : gitCommitTime();
+    const reloadBefore = resolveReloadBefore({
+      old: args.includes('--reload-old') || process.env.GRODDLE_RELOAD_OLD === '1',
+      before: rb ? rb.slice('--reload-before='.length) : (process.env.GRODDLE_RELOAD_BEFORE || ''),
+      at,
+    });
+    const out = stampBuild(dir, { ...(v ? { version: v.slice('--version='.length) } : {}), at, reloadBefore });
     console.log(`build id: ${out.build}${out.version ? ` (${out.version})` : ''}`);
+    if (out.reloadBefore) console.log(`build id: marked, pages built before ${new Date(out.reloadBefore * 1000).toISOString()} save and reload at their next street change`);
   } catch (err) {
     console.error(`build id: ${err.message}`);
     process.exit(1);
