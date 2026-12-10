@@ -15,12 +15,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HALL_GROUND, HALL_PLACE_ROOM, HALL_TEMPLATE_HALLS, walkY } from '../public/js/group-hall-template.js?v=5ae2af78';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=310a2173';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=6ab924c4';
-import { HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=4a1bb75b';
-import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=b7015a32';
-import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=ddf1f4c8';
+import { HALL_GROUND, HALL_PLACE_ROOM, HALL_TEMPLATE_HALLS, walkY } from '../public/js/group-hall-template.js?v=bb3e3cc7';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=3bc9dc11';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=0346e95d';
+import { HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=d63060d1';
+import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=8e77bdf7';
+import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=ff5bd08b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

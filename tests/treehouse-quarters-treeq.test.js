@@ -44,9 +44,9 @@ const {
   TREEHOUSE_QUARTERS, TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_PICKS, TREEHOUSE_GROUND_PICKS,
   isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseBlockOf, treehouseLotName, treehouseQuarterOf, treehouseQuarterFrom, treehouseWayThere,
 } = await import('../public/js/treehouse.js?v=3c71f758');
-const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=5c45e08b');
+const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=0547598c');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=78f9e14a');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=2e2c2fb5');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=12e456c4');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=9319d081');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
@@ -362,7 +362,13 @@ describe('buying a lot in a new quarter, solo and online; an existing Doon Way o
     }
     assert.equal(treehouseLotName(1125), '1125 Doon Way Treehouses', 'without a street: Doon Way');
     assert.equal(treehouseBlockOf('GTRDOONWAYTREES'), TREEHOUSE_BLOCKS[0], "round 2's street is still Doon Way's 1100 block");
-    // Doon Way's block streets are byte for byte as committed before the lane.
+    // Doon Way's block streets keep their geometry, art and lots unchanged since 6fcc1e18a8a (#1139 added the right-end row signposts).
+    const withoutSignposts = (s) => ({
+      ...s,
+      signposts: undefined,
+      stats: { ...s.stats, signpostCount: undefined },
+      why: { ...s.why, wayOut: undefined },
+    });
     for (const b of TREEHOUSE_QUARTER.blocks) {
       let before = null;
       try {
@@ -370,7 +376,7 @@ describe('buying a lot in a new quarter, solo and online; an existing Doon Way o
       } catch {
         continue; // a shallow clone without that commit
       }
-      assert.equal(readFileSync(join(root, 'public/assets/streets', `${b.tsid}.json`), 'utf8'), before, `${b.tsid} unchanged`);
+      assert.deepEqual(withoutSignposts(file(b.tsid)), withoutSignposts(JSON.parse(before)), `${b.tsid} geometry/lots unchanged`);
     }
   });
 });

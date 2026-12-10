@@ -31,18 +31,18 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=7f44793a';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=3c095834';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=2343f17a';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=2e58f4ee';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=ea5b9cc6';
-import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=010be306';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=24c2da31';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=c199d852';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=310a2173';
-import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=25decc60';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=7bcdf7c4';
+import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=19c101e5';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=98458f45';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=bbcfad70';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=3bc9dc11';
+import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=25a0adfc';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=385db1e9';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=38d93b15';
 import { QUARTERS } from '../public/js/quarter.js?v=e95b5cdd';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=a38503e5';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=3c71f758';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 

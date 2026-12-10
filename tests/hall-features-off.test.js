@@ -20,11 +20,11 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
-import { FEATURES } from '../public/js/features/index.js?v=005c1f55';
+import { FEATURES } from '../public/js/features/index.js?v=a4f4dd86';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=2e2424a4';
+import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=21a192be';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=34a80097';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=5f6158d4';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=c9d49285';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';

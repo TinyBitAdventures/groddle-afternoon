@@ -37,7 +37,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { doorKeysHeld } from './doors.js?v=b91097e9';
+import { doorKeysHeld } from './doors.js?v=051fa645';
 
 /** The signpost graph (tools/build-signpost-graph.mjs); js/data-urls.js keys the URL. */
 export const STREET_GRAPH_URL = 'assets/content/signpost-graph.json';

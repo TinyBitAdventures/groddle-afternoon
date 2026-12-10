@@ -14,7 +14,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=6fb3363f';
+import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=3631b14c';
 import * as feast from '../public/js/feast-day.js?fresh=feast-pile-tap';
 
 const { FEAST_SPOTS, PILE_HALF } = feast;

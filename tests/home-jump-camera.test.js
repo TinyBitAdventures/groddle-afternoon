@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 
 import * as cameraFeel from '../public/js/camera-feel.js?v=c2df956e';
 import * as movement from '../public/js/movement.js?v=2e0dfe34';
-import { INTERIOR } from '../public/js/home-decor.js?v=71584aab';
+import { INTERIOR } from '../public/js/home-decor.js?v=049079e6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

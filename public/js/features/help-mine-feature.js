@@ -57,7 +57,7 @@ import { rockId } from '../street-objects.js?v=00499dde';
 import { addItem, removeItem } from '../inventory.js?v=a765eb41';
 import { MEGA_ROCK_CHUNKS } from '../imagination-effects.js?v=0731ad34';
 import { crowdScaleX } from '../avatar-anims.js?v=95eed243';
-import { frameTexture, loadTexture } from '../textures.js?v=6850f108';
+import { frameTexture, loadTexture } from '../textures.js?v=a795644d';
 import { acceptOffer } from '../quest-offers.js?v=2a428dba';
 import { CREW_NODES, CREW_VERBS, HELP_DIG_COUNTER, HELP_DIG_LABEL, HELP_SCRAPE_LABEL, digHelpFrom, helpDigMessage, helpScrapeMessage, othersDigging } from '../help-dig.js?v=7a854b00';
 import {

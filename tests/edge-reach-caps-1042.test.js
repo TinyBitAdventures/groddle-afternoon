@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EDGE_REACH_CAPS, edgeReachCap } from '../public/js/edge-reach-caps.js?v=8088107e';
-import { edgeMirrorWidths, parallaxLayerOffset, parallaxLayerReaches, parallaxSlideWidth } from '../public/js/street-render.js?v=6317e4ec';
+import { edgeMirrorWidths, parallaxLayerOffset, parallaxLayerReaches, parallaxSlideWidth } from '../public/js/street-render.js?v=68122833';
 import { holeScore } from '../tools/edge-sweep/score.mjs';
 
 const root = join(import.meta.dirname, '..');

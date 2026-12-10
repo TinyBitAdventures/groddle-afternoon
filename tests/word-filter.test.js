@@ -33,7 +33,7 @@ import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { nameCubimal } from '../public/js/cubimals.js?v=12e3e0e4';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=d131952b';
-import { cleanTowerName } from '../public/js/home-tower.js?v=76b6ead7';
+import { cleanTowerName } from '../public/js/home-tower.js?v=2a0a39bc';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=21d4fac6';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=d04b8238';
 import { teachPhrase } from '../public/js/seasons.js?v=3d9220d4';

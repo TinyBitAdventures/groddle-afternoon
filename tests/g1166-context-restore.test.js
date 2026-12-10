@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=a0a959b8';
+import { renderProbeLine } from '../public/js/render-probe.js?v=b8bc631d';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=18521d04';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

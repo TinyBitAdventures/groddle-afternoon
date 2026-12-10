@@ -34,7 +34,7 @@ import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
 import { regionMapFromEntry } from './map.mjs';
 import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
-import { hallStreetJob } from '../../public/js/group-hall-street.js?v=310a2173';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=3bc9dc11';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');

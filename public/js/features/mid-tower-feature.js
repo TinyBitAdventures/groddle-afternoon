@@ -44,7 +44,7 @@
  * hallWallTint (hex, once the wall tiles are tinted).
  */
 
-import { insideBottomRect } from '../doors.js?v=b91097e9';
+import { insideBottomRect } from '../doors.js?v=051fa645';
 import { assignQuest } from '../quests.js?v=28ea3a78';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
 import { pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';

@@ -17,10 +17,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
-import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=ef0d68a3';
+import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=6c654c3a';
 import { EXTERIOR_STYLES, streetLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { NEIGHBOURS, neighbourLayout } from '../public/js/neighbours.js?v=13f35acd';
-import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=4e51bae2';
+import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=8424d593';
 import {
   DOORWAY_GAP,
   HOUSE_STYLE_KEYS,
@@ -31,7 +31,7 @@ import {
   streetNearSkip,
   streetTrimSpots,
   towerDoorway,
-} from '../public/js/features/homes-feature.js?v=1621e8a4';
+} from '../public/js/features/homes-feature.js?v=1000d0d4';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const maxLeft = HOME_LIMITS.MAX_FRONTYARD_LEFT_SEGMENTS - HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS;

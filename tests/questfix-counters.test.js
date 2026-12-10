@@ -38,7 +38,7 @@ import {
   slatherVerb,
   SLATHER_VERB,
   SLATHER_COPY,
-} from '../public/js/features/quest-verbs-feature.js?v=d7fc7f83';
+} from '../public/js/features/quest-verbs-feature.js?v=9eb045df';
 import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=d5c283cd';
 import {
   cubimalFor,

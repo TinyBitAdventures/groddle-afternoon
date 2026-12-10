@@ -18,7 +18,7 @@ import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=39123004';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=d619367f';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=c4532fdf';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=03dc9051';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
   SAFE_GRAPHICS_LABEL,

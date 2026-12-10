@@ -20,7 +20,7 @@ import {
 } from '../public/js/ladder-top-signposts.js?v=9db58ded';
 import { navigableSignposts, signpostNear, wallsScreen, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
 import { planSignpostTravel } from '../public/js/travel.js?v=7fd6e363';
-import { visibleDoors } from '../public/js/doors.js?v=b91097e9';
+import { visibleDoors } from '../public/js/doors.js?v=051fa645';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=cdff600f';
+import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=0aab0cc0';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=cbd88d94';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=701ae09f';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=906e66bf';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=39cf7d55';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=644784cc';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=34a80097';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

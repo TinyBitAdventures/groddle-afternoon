@@ -20,8 +20,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { createJobIndicator } from '../public/js/job-indicator.js?v=45763e4c';
-import { rimArtParts } from '../public/js/enter-chooser.js?v=2611e052';
+import { createJobIndicator } from '../public/js/job-indicator.js?v=3d225d14';
+import { rimArtParts } from '../public/js/enter-chooser.js?v=d5cd5856';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

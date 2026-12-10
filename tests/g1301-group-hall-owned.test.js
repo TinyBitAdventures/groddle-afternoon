@@ -23,12 +23,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=7b9b6f23';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f50dc6ce';
 import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb, setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
 
 // The hall work is held back (HALL_FEATURES off, Austin 2026-12-08): these tests are of the work itself.
 setHallFeatures(true);
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5f6158d4';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=c9d49285';
 import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=ab7cc431';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

@@ -40,7 +40,7 @@
 
 import { addItem, countItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=b91097e9';
+import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=051fa645';
 import { textureFromUrl } from '../textures.js?v=a795644d';
 import { ROOM_15_TSID } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=01f1c620';

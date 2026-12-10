@@ -50,8 +50,8 @@ import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=8e4a8635';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=de68a7bc';
 import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=19c101e5';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=6850f108';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=a795644d';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=f19a4a70';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=5ac7c0bf';
 import {

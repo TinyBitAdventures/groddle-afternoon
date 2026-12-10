@@ -11,10 +11,10 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=e17ec23f';
+import { phaseBaseCost } from './street-jobs.js?v=364401c6';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=f40bc957';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=ddf1f4c8';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=ff5bd08b';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;

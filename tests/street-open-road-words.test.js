@@ -9,8 +9,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { roadJoins, streetGraph } from '../public/js/street-graph.js?v=29cc87ae';
-import { streetOpenWords } from '../public/js/street-jobs.js?v=e17ec23f';
+import { roadJoins, streetGraph } from '../public/js/street-graph.js?v=8e0b0c72';
+import { streetOpenWords } from '../public/js/street-jobs.js?v=364401c6';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

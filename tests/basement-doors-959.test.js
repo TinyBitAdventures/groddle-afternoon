@@ -13,10 +13,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOOR_TEXT, TELEPORT_MARKERS, doorDestination, doorTooltip, normalizeDoorState } from '../public/js/doors.js?v=b91097e9';
+import { DOOR_TEXT, TELEPORT_MARKERS, doorDestination, doorTooltip, normalizeDoorState } from '../public/js/doors.js?v=051fa645';
 import { COLOUR_LEVEL_STREETS, exitDestinations } from '../public/js/puzzle-triggers.js?v=cbd88d94';
 import { platformYBelow } from '../public/js/location-navigation.js?v=e9221d85';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=7945a3ea';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=c3fff071';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { spriteWorldHitBox } from '../public/js/pick.js?v=6fb3363f';
+import { spriteWorldHitBox } from '../public/js/pick.js?v=3631b14c';
 
 const src = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=cb81dd14';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { questSceneTsid } from '../public/js/quest-instance.js?v=cdff600f';
+import { questSceneTsid } from '../public/js/quest-instance.js?v=0aab0cc0';
 import {
   EXIT_PROMPT_MS,
   BODY_H,

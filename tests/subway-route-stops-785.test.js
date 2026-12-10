@@ -12,9 +12,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SUBWAY_BOARD_STREETS, findRoute, streetGraph } from '../public/js/street-graph.js?v=29cc87ae';
-import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=37b06f17';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=e17ec23f';
+import { SUBWAY_BOARD_STREETS, findRoute, streetGraph } from '../public/js/street-graph.js?v=8e0b0c72';
+import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=2046340b';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=364401c6';
 import { SUBWAY_LINE as L } from '../public/js/subway-line.js?v=d74b3ee0';
 
 const PUB = join(import.meta.dirname, '..', 'public');

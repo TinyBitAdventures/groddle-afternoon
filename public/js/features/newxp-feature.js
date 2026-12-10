@@ -152,7 +152,7 @@ import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=d7c4e3ec';
-import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=29cc87ae';
+import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=8e0b0c72';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=db4f5b36';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
@@ -175,9 +175,9 @@ import * as kit from '../quest-rooms/kit.js?v=cb81dd14';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=a795644d';
 import { upgradeSource } from '../sprite-hires.js?v=8c6f92ef';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=1e4b3984';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=9d0349b0';
 import { HOME_MACHINE } from '../home-ticket.js?v=59afd9ca';
-import { createAnimalState } from '../animals.js?v=95ae2a24';
+import { createAnimalState } from '../animals.js?v=e90e6912';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

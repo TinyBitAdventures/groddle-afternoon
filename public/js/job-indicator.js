@@ -26,7 +26,7 @@
  * second line smaller and lighter.
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
-import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=6c092b5a';
+import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=9a2270ea';
 
 export const JOB_INDICATOR_TEXT = Object.freeze({
   available: 'Project available',

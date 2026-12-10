@@ -13,7 +13,7 @@ import { after, before, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { DOOR_KEYS } from '../public/js/doors.js?v=b91097e9';
+import { DOOR_KEYS } from '../public/js/doors.js?v=051fa645';
 import { DOOR_KEY_OPENS } from '../public/js/door-key-opens-data.js?v=f6c89a93';
 import { doorKeyIdOf, doorKeyOpensShort, doorKeyOpensText } from '../public/js/door-key-opens.js?v=4b86299e';
 import { itemInfoCard } from '../public/js/item-info.js?v=dc0b489e';
