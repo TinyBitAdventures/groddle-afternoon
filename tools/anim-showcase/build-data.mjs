@@ -45,7 +45,7 @@ const BASE = 'base';
 /** The largest side a card's preview is drawn at, in CSS px. */
 const BOX = 160;
 
-/** Our own note for an item Tiny Speck's code gives no description. */
+/** A short note for an item whose Tiny Speck code has no description (shown on the showcase card). */
 const NOTES = {
   portal: 'The door a Door Drink pours onto a street. Its rays turn while it is shut.',
 };
