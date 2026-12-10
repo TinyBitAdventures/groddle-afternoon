@@ -73,6 +73,9 @@
 .cat-hero-frame {
   flex: none; width: 240px; height: 240px; padding: 16px; box-sizing: border-box; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  /* One cell the frame's size, so the picture's max-height has a height to resolve against (review B1:
+     on a phone the 136 px frame kept a 181 px picture, which hung out below it). */
+  grid-template: minmax(0, 100%) / minmax(0, 100%);
 }
 .cat-hero-icon { max-width: 100%; max-height: 100%; object-fit: contain; }
 .cat-hero-icon.cat-ph { width: 128px; height: 128px; }

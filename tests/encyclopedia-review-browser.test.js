@@ -5,6 +5,9 @@
  * - X8: /encyclopedia/sounds/ filtered to nothing said "0 of 667 sounds" while the By status lists
  *   below still showed every sound. One list now, and the count is what it shows.
  *
+ * - B1: on a phone the hero picture hung out of its 136 px frame (the image kept its 181 px height):
+ *   it now fits inside the frame on item, recipe, person, store and card pages.
+ *
  * Run: node --test tests/encyclopedia-review-browser.test.js (holds the browser lock under 55 s).
  */
 import assert from 'node:assert/strict';
@@ -57,5 +60,18 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
       assert.equal(all.links.length, 667, 'each sound shows once');
       assert.equal(new Set(all.links).size, 667);
     } finally { await close(); }
+  });
+  it('B1: on a phone the hero picture stays inside its frame', async () => {
+    for (const path of ['/encyclopedia/items/apple/', '/encyclopedia/recipes/blender/', '/encyclopedia/people/npc_fox_ranger/', '/encyclopedia/stores/hardware/', '/encyclopedia/imagination/jump_triple_1/', '/encyclopedia/skills/ezcooking_1/']) {
+      const { page, close } = await h.page(path, { width: 390, height: 844 });
+      try {
+        const box = await page.evaluate(() => {
+          const f = document.querySelector('.cat-hero-frame').getBoundingClientRect();
+          const i = document.querySelector('.cat-hero-frame > :first-child').getBoundingClientRect();
+          return { f: [f.left, f.top, f.right, f.bottom], i: [i.left, i.top, i.right, i.bottom] };
+        });
+        assert.ok(box.i[0] >= box.f[0] - 0.5 && box.i[1] >= box.f[1] - 0.5 && box.i[2] <= box.f[2] + 0.5 && box.i[3] <= box.f[3] + 0.5, `${path}: picture ${box.i.map(Math.round)} outside frame ${box.f.map(Math.round)}`);
+      } finally { await close(); }
+    }
   });
 });

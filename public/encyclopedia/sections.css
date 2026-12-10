@@ -51,6 +51,8 @@
   border-radius: 6px;
 }
 @media (max-width: 520px) {
+  /* The phone's 136 px frame holds 116 px: the card at that height (review B1: 132 px wide, it hung out). */
+  .ency-card-hero { width: 86px; }
   .cat-hero-frame.ency-giant-frame { width: 112px; height: auto; padding: 0; }
   .ency-tile-portrait { grid-template-rows: 100px auto 1fr; }
   .ency-tile-portrait .ency-tile-pic { width: 62px; height: 100px; }
