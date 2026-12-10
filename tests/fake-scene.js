@@ -24,7 +24,8 @@ export class Display {
     this.rotation = 0;
     this.width = 0;
     this.height = 0;
-    this.scale = { x: 1, y: 1, set(a, b = a) { this.x = a; this.y = b; } };
+    // Pixi's ObservablePoint: set, and copyFrom (the fireplace's lit fire copies the art's scale, #1173).
+    this.scale = { x: 1, y: 1, set(a, b = a) { this.x = a; this.y = b; }, copyFrom(o) { this.x = o.x; this.y = o.y; return this; } };
     this.anchor = { x: 0, y: 0, set(a, b = a) { this.x = a; this.y = b; } };
     this.pivot = { x: 0, y: 0, set(a, b = a) { this.x = a; this.y = b; } };
     this.position = { set: (a, b = a) => { this.x = a; this.y = b; } };
