@@ -14,7 +14,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=c545d307';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=f2129dfa';
 import { HAS_PHP, PHP } from './php.js';
 
 const hasPhp = HAS_PHP;

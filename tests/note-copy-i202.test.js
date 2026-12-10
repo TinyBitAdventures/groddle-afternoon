@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=53c0d42b';
-import * as furniture from '../public/js/street-furniture.js?v=79d91bbd';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=64350744';
+import * as furniture from '../public/js/street-furniture.js?v=b3bd732d';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=4edbf9dd';
 
 const { NOTE_TEXT, editNote, noteView, noteWriteVerb } = furniture;
 const ADA = { lastEditor: 'player:7', authorName: 'Ada' };
@@ -195,5 +195,19 @@ describe('I202: Copy in the game (features/street-furniture-feature.js)', () => 
     assert.equal(countItem(engine.inv, 'paper'), 2);
     assert.equal(countItem(engine.inv, 'note'), 1);
     assert.ok(engine.log.includes('You need a working quill.'));
+  });
+});
+
+describe('I202 follow-up: reading never says "This is not your note."', () => {
+  it('a copy, and any other player\'s note, read with no refusal; Write on keeps it', () => {
+    const copy = furniture.copyNote(LETTER, PEN).note;
+    for (const note of [copy, LETTER]) {
+      const view = noteView(note, PEN);
+      assert.equal(view.readReason, '', 'nothing in the reading window');
+      assert.equal(view.disabledReason, NOTE_TEXT.notYours, 'still the reason it can\'t be written on');
+      assert.equal(view.canEdit, false);
+    }
+    // A note of your own still says why it can't be written on now.
+    assert.equal(noteView({ title: 'Mine', body: 'x', lastEditor: 'player' }, { ...PEN, quillWorking: false }).readReason, NOTE_TEXT.needQuill);
   });
 });

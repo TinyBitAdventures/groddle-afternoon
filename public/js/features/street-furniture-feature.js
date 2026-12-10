@@ -108,7 +108,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=79d91bbd';
+} from '../street-furniture.js?v=b3bd732d';
 import {
   CHORES,
   NEIGHBOURS,
@@ -130,11 +130,11 @@ import {
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=616b6539';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=8ee84c3b';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=29c01454';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=3514acc1';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=2f03c914';
 import { textureFromUrl } from '../textures.js?v=a795644d';
-import { butlerApi } from './butler-feature.js?v=87acb8f4';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=82e257d4';
+import { butlerApi } from './butler-feature.js?v=d5c236d5';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=bc456eb2';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
@@ -603,7 +603,7 @@ function showNote(engine, note, { kicker = 'Note', startEdit = false, save = nul
     body: view.body,
     marker: isRemakeNote(note) ? REMAKE_NOTE_MARKER : '',
     byline: bylineFor(note),
-    reason: startEdit || !save ? '' : view.disabledReason,
+    reason: startEdit || !save ? '' : view.readReason,
     editable,
     startEdit,
     maxTitle: NOTE_LIMITS.title,

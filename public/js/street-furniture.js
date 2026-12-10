@@ -607,7 +607,10 @@ export function noteView(note, ctx = {}) {
   const n = normalizeNote(note);
   const me = ctx.playerId || 'player';
   const reason = n.lastEditor !== me ? NOTE_TEXT.notYours : penReason(ctx);
-  return { ...noteContent(n), lastEditor: n.lastEditor, lastEdited: n.lastEdited, disabledReason: reason, canEdit: !reason };
+  // I202 follow-up: "This is not your note." is Write on's refusal, never shown while reading somebody
+  // else's note (or a copy of it); a note of your own still says why it can't be written on now.
+  const readReason = reason === NOTE_TEXT.notYours ? '' : reason;
+  return { ...noteContent(n), lastEditor: n.lastEditor, lastEdited: n.lastEdited, disabledReason: reason, readReason, canEdit: !reason };
 }
 
 /**

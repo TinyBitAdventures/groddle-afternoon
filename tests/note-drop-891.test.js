@@ -23,9 +23,9 @@ import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '
 import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=751d93f1';
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=c0133e7d';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
-import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=79d91bbd';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=64350744';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=f1500bf6';
+import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=b3bd732d';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=4edbf9dd';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=f979b710';
 import { cleanCopyTag } from '../public/js/tools.js?v=8e4a8635';
 
 const root = join(import.meta.dirname, '..');
