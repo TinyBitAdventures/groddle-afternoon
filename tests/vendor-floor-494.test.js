@@ -14,12 +14,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isItemSolid, platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=a7802e39';
-import { chickenSeed, walkerSpan } from '../public/js/street-creatures.js?v=f3593dfe';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=da08def8';
+import { chickenSeed, walkerSpan } from '../public/js/street-creatures.js?v=d0cf1bb7';
 import { VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
-import { VENDOR_REACH, VENDOR_WALK, vendorPlan, vendorWalkAt } from '../public/js/vendor-walk.js?v=1d58d965';
-import { followFloorY, walkSurfaceY } from '../public/js/walk-surface.js?v=f19a4a70';
+import { VENDOR_REACH, VENDOR_WALK, vendorPlan, vendorWalkAt } from '../public/js/vendor-walk.js?v=09fa6e76';
+import { followFloorY, walkSurfaceY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
 

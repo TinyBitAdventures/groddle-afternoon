@@ -11,7 +11,7 @@ import {
   enterHomeInterior,
   leaveHomeInterior,
   imagineHome,
-} from '../public/js/homes.js?v=2343f17a';
+} from '../public/js/homes.js?v=4fc43ec3';
 import {
   MAIL_BASE_COST,
   archiveMail,

@@ -92,7 +92,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
+import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { textureFromUrl } from '../textures.js?v=a795644d';
 import { createSheetLoader } from '../sprite-sheets.js?v=69beb2b2';
 import {

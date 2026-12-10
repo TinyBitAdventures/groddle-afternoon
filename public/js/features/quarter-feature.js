@@ -56,19 +56,19 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=a795644d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=93fb5b87';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=6f711252';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=1000d0d4';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=d1251a62';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=99fd1661';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=cf0ed64f';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=68122833';
-import { homeStreetLayout } from '../home-cultivation.js?v=6c654c3a';
+import { homeStreetLayout } from '../home-cultivation.js?v=e9dfc8d4';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f0863f8c';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=85b8931b';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=32ba5a07';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
-import { refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=9740cd08';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=a507b5ab';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=55b85651';
+import { refreshHousePicker } from '../ui/house-picker.js?v=c7f323ae';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -117,7 +117,7 @@ import {
   lotPrice,
   sellBack,
 } from '../quarter.js?v=e95b5cdd';
-import { isTreehouseBlock } from '../treehouse.js?v=3c71f758';
+import { isTreehouseBlock } from '../treehouse.js?v=3799f2b3';
 import { homeSaleDialog } from '../home-sale.js?v=23cc7b9f';
 
 export const QUARTER_FEATURE_ID = 'quarter';

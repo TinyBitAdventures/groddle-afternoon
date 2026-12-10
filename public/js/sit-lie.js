@@ -13,7 +13,7 @@
  * Street benches and sitting on the ground are a second pass: SEAT_CLASSES is keyed by class, and
  * a street bench (or the ground) can give a seatFor-shaped seat of its own.
  */
-import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=049079e6';
+import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=3284044d';
 import { POSE_STATES } from './avatar-anims.js?v=95eed243';
 
 /** The verbs each seat class offers, and the pose each takes. */
@@ -172,7 +172,8 @@ export function lineYAt(lines, x) {
  *   { pose, x, y, facing (1 right, -1 left), side, standX, standY, jumpY, lineLeft, lineRight }
  * x, y: the pose's contact point (the sprite's anchor), y on the seat line. A sitter faces the
  * way a chair faces (its back behind them); on a sofa, a bench or a stool the way they came in.
- * On a sofa a lier lays their head on the end nearer them; on a bed, on its pillow (pillowFor). They
+ * On a sofa or loveseat a lier follows the piece's flip (#1145: unflipped head on the left facing
+ * right, flipped head on the right facing left); on a bed, on its pillow (pillowFor). They
  * face away from the head (`side` is the head end: -1 left, 1 right). standX/standY: where they stand again on getting up (by the piece, on the
  * floor they came from); jumpY: the feet just over the seat line, for a jump straight out.
  * null when the piece has no line, the verb is not its, or a lier would not fit.
@@ -202,7 +203,8 @@ export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0 } = {}) {
       const hi = side > 0 ? right - inset : right - FEET_REACH;
       x = lo <= hi ? Math.max(lo, Math.min(hi, pillow.x)) : (side > 0 ? right - inset : left + inset);
     } else {
-      side = fromX <= mid ? -1 : 1;
+      // #1145: flipped sofa/loveseat follows the piece's flip like beds (facingRight decides the head end).
+      side = row.facingRight === false ? 1 : -1;
       x = side < 0 ? left + inset : right - inset;
     }
     // Facing right tips the head back to the left (js/avatar-poses.js): the head end decides it.

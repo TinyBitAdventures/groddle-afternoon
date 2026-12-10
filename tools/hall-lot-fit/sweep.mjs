@@ -24,11 +24,11 @@ import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../
 import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=b305b14d';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots, vendorPaceBlock } from '../../public/js/street-ecology.js?v=da08def8';
 import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lotFitPieces, lotFitScale, lotHits, lotLayout, lotRun } from '../../public/js/group-hall-lot.js?v=f40bc957';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=fcbe1142';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=1e148a7f';
 import { HALL_ART_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=ff5bd08b';
-import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=bdb94fe7';
-import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=2650f894';
-import { floorRun } from '../../public/js/street-spirits.js?v=63a2b371';
+import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=838146f9';
+import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=3c82bef1';
+import { floorRun } from '../../public/js/street-spirits.js?v=ba45c170';
 import { creatureRequests, setCreatureEcology } from '../build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

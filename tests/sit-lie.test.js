@@ -20,7 +20,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=e2bb842d';
+} from '../public/js/sit-lie.js?v=cc049acb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (p) => readFileSync(join(root, p), 'utf8');
@@ -155,10 +155,13 @@ describe('verbs on home furniture', () => {
     assert.equal(flipped.x, 500);
     assert.equal(flipped.side, -1);
     assert.equal(flipped.facing, 1);
-    // A sofa has no pillow: the head still goes on the end nearer you.
-    const sofa = { classTsid: 'furniture_sofa', upgradeId: '', x: 500, y: 600 };
+    // #1145: a sofa follows its flip (facingRight) like a bed, whichever side you walked from.
+    const sofa = { classTsid: 'furniture_sofa', upgradeId: '', x: 500, y: 600, facingRight: true };
     assert.equal(seatFor(sofa, 'seat_lie', { fromX: 300 }).side, -1);
-    assert.equal(seatFor(sofa, 'seat_lie', { fromX: 800 }).side, 1);
+    assert.equal(seatFor(sofa, 'seat_lie', { fromX: 800 }).side, -1);
+    const flippedSofa = { ...sofa, facingRight: false };
+    assert.equal(seatFor(flippedSofa, 'seat_lie', { fromX: 300 }).side, 1);
+    assert.equal(seatFor(flippedSofa, 'seat_lie', { fromX: 800 }).side, 1);
   });
 
   it("keeps every visible bed's lier on its seat line, head at the pillow or as near as the feet allow", () => {
@@ -233,7 +236,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=c6e3b5bc');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=fd8b2c96');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {
