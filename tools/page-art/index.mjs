@@ -31,6 +31,38 @@ export function loadPageArt(pub) {
   return out;
 }
 
+/**
+ * Page thumbnails (tools/page-art/thumbs.py): smaller files of a big picture for the pages that draw it
+ * small, under public/assets/page-art/<path under assets/>@<w>w.webp, keyed by the 1x picture's public
+ * path: [{ src, w, h }], narrowest first.
+ */
+export function loadThumbs(pub) {
+  const out = new Map();
+  const base = join(pub, PAGE_ART);
+  if (!existsSync(base)) return out;
+  const walk = (dir, rel) => {
+    for (const f of readdirSync(dir).sort()) {
+      const abs = join(dir, f);
+      if (statSync(abs).isDirectory()) { walk(abs, `${rel}${f}/`); continue; }
+      const m = /^(.+)@(\d+)w\.webp$/.exec(f);
+      if (!m) continue;
+      const size = imageSize(abs);
+      const key = `assets/${rel}${m[1]}.webp`;
+      if (size) (out.get(key) || out.set(key, []).get(key)).push({ src: `${PAGE_ART}/${rel}${f}`, w: size.w, h: size.h });
+    }
+  };
+  walk(base, '');
+  for (const list of out.values()) list.sort((a, b) => a.w - b.w);
+  return out;
+}
+
+let thumbsCached = null;
+/** loadThumbs(pub), read once per process. */
+export function pageThumbs(pub) {
+  if (!thumbsCached || thumbsCached.pub !== pub) thumbsCached = { pub, map: loadThumbs(pub) };
+  return thumbsCached.map;
+}
+
 let cached = null;
 /** loadPageArt(pub), read once per process. */
 export function pageArt(pub) {
@@ -39,11 +71,11 @@ export function pageArt(pub) {
 }
 
 /**
- * Every file of a picture, smallest first: [{ src, w }]. pic: { src, w, hi?, hiW?, page? } as
+ * Every file of a picture, smallest first: [{ src, w }]. pic: { src, w, thumbs?, hi?, hiW?, page? } as
  * tools/encyclopedia/data.mjs picture() returns it.
  */
 export function sources(pic) {
-  const list = [{ src: pic.src, w: pic.w }];
+  const list = [...(pic.thumbs || []).map((t) => ({ src: t.src, w: t.w })), { src: pic.src, w: pic.w }];
   if (pic.hi) list.push({ src: pic.hi, w: pic.hiW || pic.w * 3 });
   if (pic.page) list.push({ src: pic.page.src, w: pic.page.w });
   return list.sort((a, b) => a.w - b.w);
