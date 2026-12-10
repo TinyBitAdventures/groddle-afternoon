@@ -14,6 +14,9 @@
  * - K1: the status pills were white on the tone (2.3:1 on dark mode's light green, 4.2:1 in light
  *   mode). Every pill's words now reach 4.5:1 on its fill, in both themes.
  *
+ * - B2: on a phone a search showed no results on the first screen (the lead and 20 chips in eight rows
+ *   filled it). The lead folds away while there is a query and the chips are one scrolling row.
+ *
  * Run: node --test tests/encyclopedia-review-browser.test.js (holds the browser lock under 55 s).
  */
 import assert from 'node:assert/strict';
@@ -140,5 +143,28 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
         } finally { await close(); }
       }
     }
+  });
+  it('B2: on a phone a search shows results on the first screen, and the chips are one row', async () => {
+    for (const theme of ['light', 'dark']) {
+      const { page, close } = await h.page('/encyclopedia/?q=piggy', { width: 390, height: 844, theme });
+      try {
+        await page.waitForSelector('#results .ency-tile');
+        const seen = await page.evaluate(() => {
+          const chips = [...document.querySelectorAll('#sections .chip')].map((c) => c.getBoundingClientRect().top);
+          return { firstTile: document.querySelector('#results .ency-tile').getBoundingClientRect().top, rows: new Set(chips.map(Math.round)).size, lead: getComputedStyle(document.querySelector('.cat-head .lead')).display };
+        });
+        assert.ok(seen.firstTile < 844 - 120, `${theme}: the first result starts at ${Math.round(seen.firstTile)} px`);
+        assert.equal(seen.rows, 1, `${theme}: the section chips run in ${seen.rows} rows`);
+        await page.fill('#q', '');
+        await page.dispatchEvent('#q', 'input');
+        await page.waitForFunction(() => !document.querySelector('.cat-head').classList.contains('ency-querying'));
+        assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.cat-head .lead')).display), 'none', 'the lead comes back with no query');
+      } finally { await close(); }
+    }
+    const { page, close } = await h.page('/encyclopedia/?q=piggy');
+    try {
+      await page.waitForSelector('#results .ency-tile');
+      assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('.cat-head .lead')).display), 'none', 'the desktop keeps its lead');
+    } finally { await close(); }
   });
 });

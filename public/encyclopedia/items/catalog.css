@@ -352,6 +352,14 @@ a.ency-card:hover { border-color: var(--moss); }
   .cbx-list { width: 100%; }
 }
 .ency-filter[hidden] { display: none; }
+/* Review B2: on a phone a search's results start on the first screen: the lead folds away while there is a
+   query (encyclopedia.js), and the section chips are one row that scrolls sideways instead of eight. */
+@media (max-width: 640px) {
+  .ency-querying .lead { display: none; }
+  .ency-filter { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
+  .ency-filter::-webkit-scrollbar { display: none; }
+  .ency-filter .chip { flex: none; }
+}
 
 /* A comma or full stop that is read but not seen (parts.mjs sep(), ticket 65): copied text, Reader mode
    and screen readers get "Beelzebooze, involves it" where the page shows two lines. Inline, so Chrome keeps

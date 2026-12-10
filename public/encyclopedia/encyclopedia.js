@@ -127,6 +127,9 @@ async function search(input) {
     history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     for (const c of chips.children) c.setAttribute('aria-pressed', String(c.dataset.s === section));
     chips.hidden = !q;
+    // Review B2: on a phone the lead folds away while there is a query (catalog.css .ency-querying), so the
+    // results start on the first screen, under the search field and one scrolling row of section chips.
+    input.closest('header')?.classList.toggle('ency-querying', Boolean(q));
     $('cards').hidden = Boolean(q);
     if ($('how')) $('how').hidden = Boolean(q);
     if ($('categories')) $('categories').hidden = Boolean(q);
