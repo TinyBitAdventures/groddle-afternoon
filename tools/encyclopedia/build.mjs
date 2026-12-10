@@ -609,7 +609,7 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
   if (rw.mood) rewards.push(P.chip(`${fmt(rw.mood)} mood`));
   if (rw.energy) rewards.push(P.chip(`${fmt(rw.energy)} energy`));
   for (const f of Object.values(rw.favor || {})) if (f?.giant) rewards.push(P.chip(`${fmt(f.points)} favor with ${esc(GIANTS[f.giant] || f.giant)}`, { pic: picture(giantIcon(f.giant)), link: info(`people:npc_shrine_${f.giant}`) ? P.href(`people:npc_shrine_${f.giant}`) : null }));
-  for (const r of Object.values(rw.recipes || {})) rewards.push(P.chip(`Recipe: ${esc(r.label)}`));
+  for (const r of Object.values(rw.recipes || {})) rewards.push(recipeChip(r, P, info, d));
   const rewardTiles = [...Object.values(rw.items || {}).map((it) => P.tile(d.keyOf(it.class_tsid) || `item:${it.class_tsid}`, { n: it.count || 1 })),
     ...(q.giveItems || []).map((it) => P.tile(`item:${it.classTsid}`, { n: it.count, sub: 'given when you take it' }))];
 
@@ -640,6 +640,17 @@ ${band('rel-h', 'Linked to this quest', [sub('Comes next', P.tiles(leads)), sub(
 ${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
 ${u && !playable ? '' : remakeBand(e, solo)}
   </main>`;
+}
+
+/**
+ * Encyclopedia review (2026-12-10, gap 22): a reward's "Recipe: …" chip links what the recipe makes (catalog_recipes.js
+ * by its id, public/assets/content/recipes.json), when that has a page.
+ */
+function recipeChip(r, P, info, d) {
+  const rec = r.class_tsid ? null : Object.values(d?.recipes || {}).find((x) => String(x?.id) === String(r.recipe_id ?? r.id));
+  const out = r.class_tsid || rec?.outputs?.[0]?.classTsid;
+  const it = out ? info(`item:${out}`) : null;
+  return P.chip(`Recipe: ${esc(r.label)}`, it ? { pic: it.icon, link: P.href(`item:${out}`) } : {});
 }
 
 /** Encyclopedia review (2026-12-10): the streets a creature or person stands on by the game's own data (where-to-meet.mjs MEET_MORE). */
@@ -732,6 +743,8 @@ export const variantWord = (id) => Object.values(STREET_SPIRIT_VARIANTS).find((v
 /* -- Skills --------------------------------------------- */
 
 function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
+  // Encyclopedia review (2026-12-10): the Imagination upgrades that need this skill, as the cards link back to it.
+  const cards = uniqBy(backOf(e.key, (b) => b.rel === 'needs-skill' && b.from.startsWith('imagination:')), (b) => b.from).map((b) => P.tile(b.from));
   const s = e.skill;
   const giants = Object.entries(s.giants || {}).sort((a, b) => b[1].primary - a[1].primary)
     .map(([g, v]) => P.chip(`${esc(GIANTS[g] || g)}${v.primary ? ' (primary)' : ''}`, { pic: picture(giantIcon(g)), link: info(`giants:${g}`) ? P.href(`giants:${g}`) : info(`people:npc_shrine_${g}`) ? P.href(`people:npc_shrine_${g}`) : null }));
@@ -758,7 +771,7 @@ function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
       </div>
     </section>
 ${times.length ? band('time-h', 'How long it takes', times.map((t) => timeTableHtml(t, P, info, { skill: e.id })).join('\n        '), { lead: timeLead(times) }) : ''}${band('needs-h', 'What it needs', P.tiles(needs) || '<p class="cat-muted">Nothing: anyone can learn it.</p>', { alt: true })}
-${band('opens-h', 'What it opens', [sub('Skills', P.tiles(unlocks)), sub('Quests', P.tiles(quests)), sub('Things you can make with it', P.tiles(recipes)), sub('Creatures and people it changes', P.tiles(creatures))].filter(Boolean).join('\n        '))}
+${band('opens-h', 'What it opens', [sub('Skills', P.tiles(unlocks)), sub('Imagination upgrades', P.tiles(cards)), sub('Quests', P.tiles(quests)), sub('Things you can make with it', P.tiles(recipes)), sub('Creatures and people it changes', P.tiles(creatures))].filter(Boolean).join('\n        '))}
 ${remakeBand(e, SKILL_REMAKE_EXTRA[e.id] ? `<p>${esc(SKILL_REMAKE_EXTRA[e.id])}</p>` : '')}
   </main>`;
 }
@@ -799,7 +812,7 @@ ${remakeBand(e)}
 
 /* -- Achievements --------------------------------------------- */
 
-function achievementPage(e, P, { linkFor, backOf, uniqBy }) {
+function achievementPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   const a = e.ach;
   const counts = uniqBy(e.refs.filter((r) => r.rel === 'counts'), (r) => r.to).map((r) => P.tile(r.to, { sub: r.n > 1 ? `${fmt(r.n)} times` : '' }));
   const rw = a.rewards || {};
@@ -809,7 +822,7 @@ function achievementPage(e, P, { linkFor, backOf, uniqBy }) {
   if (rw.mood) rewards.push(P.chip(`${fmt(rw.mood)} mood`));
   if (rw.energy) rewards.push(P.chip(`${fmt(rw.energy)} energy`));
   if (rw.favor?.giant) rewards.push(P.chip(`${fmt(rw.favor.points)} favor with ${esc(GIANTS[rw.favor.giant] || rw.favor.giant)}`, { pic: picture(giantIcon(rw.favor.giant)) }));
-  for (const r of Object.values(rw.recipes || {})) rewards.push(P.chip(`Recipe: ${esc(r.label)}`));
+  for (const r of Object.values(rw.recipes || {})) rewards.push(recipeChip(r, P, info, d));
   const needed = uniqBy(backOf(e.key), (b) => b.from).map((b) => P.tile(b.from, { sub: b.from.startsWith('skills:') ? 'you can learn it after' : 'comes after' }));
   return `${entryHead(e, P, { subline: esc(`${e.group} achievement${a.isSecret ? ' · secret' : ''}`) })}
   <main>

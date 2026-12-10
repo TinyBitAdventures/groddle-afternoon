@@ -2997,7 +2997,7 @@
       "encyclopedia/facts/imagination.json": "607eef1b",
       "encyclopedia/facts/people.json": "9e19ccff",
       "encyclopedia/facts/quests.json": "c41a0917",
-      "encyclopedia/facts/skills.json": "9f140b7a",
+      "encyclopedia/facts/skills.json": "37596537",
       "encyclopedia/facts/sounds.json": "ff0da8c6",
       "encyclopedia/facts/streets.json": "93d4d8c9",
       "encyclopedia/items/data.json": "6406a6fd",
