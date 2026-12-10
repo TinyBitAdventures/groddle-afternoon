@@ -13431,6 +13431,29 @@
    "why": "Fixes to Glitch's unfinished Crafty Bot (#1143). In GSJS, machine_base craftytaskingStart (woodworker.js 1045-1093) read the retired crafting_holder instead of the job's holder, so Woodworker/Metalmaker/Fuelmaker/Blockmaker steps produced 0 outputs; npc_crafty_bot.js craftStep (1409-1422 vs 1480) deducted fuel before checking canCraft, burning 2,400 fuel per failed 16-Wall-Segment run; utils/craftytasking.js (1242) took Math.min across branches on fetch_ingredient, starving multi-branch jobs (Wall Segment planks, Ace of Spades / Class Axe / Splendid Spindle metal rock, Berry Bowl cherries); and nested specs squared spec.count on tool_wear/fuel_cost/duration (231-233 vs 1265-1268). Ours: doUseMachine consumes held inputs and holds its outputs, placed home machines are visible to the bot, fuel is charged only inside doCraft/doUseMachine when the step runs, shared inputs are summed across runnable branches, and nested costs scale by maxCraftable / spec.count.",
    "ruling": "Austin 2026-12-10 (#1143): make the machine steps work, charge fuel only for a real craft",
    "rows": []
+  },
+  {
+   "id": "phone-hi-fan",
+   "title": "Phone 44 px Hi/emote trigger button that fans out a 4-action arc (Hi, Happy, Surprise, Angry) on tap",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/phone-hi.js",
+     "symbol": "mountPhoneHi, phoneHiFanLayout"
+    },
+    {
+     "file": "public/js/ui/phone-layout.js",
+     "symbol": "HI_BTN, phoneRegions"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "installPhoneLayout"
+    }
+   ],
+   "why": "Glitch had no touch interface; saying hi used key 5 or typing 'hi' in local chat, and emotes used keys 1 to 3 (LocationInputHandler.as 134-185, Emotes.as 53-54). Report #1137 asked how to Say Hi on mobile without a keyboard. On phones (Modern phone-layout), a 44 px round trigger sits above Jump/Act in portrait and left of Act in landscape (wired into phoneRegions, leaving the top-right 4-icon pill fixed per Phone Layout C) and taps open a 4-item fan-out (Hi, Happy, Surprise, Angry) matching the desktop X hub feel, with Hi closest to the thumb.",
+   "ruling": "#1137 (Austin 2026-12-09): small 44 px icon on phones that taps open a 4-item fan-out (Hi, Happy, Surprise, Angry)",
+   "rows": []
   }
  ]
 }

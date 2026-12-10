@@ -1246,7 +1246,8 @@ import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=652a0cb5';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
 import { mountSocialDrawer } from './js/ui/social-drawer.js?v=536f589f';
-import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=f245d279';
+import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=40e16bf4';
+import { mountPhoneHi } from './js/ui/phone-hi.js?v=1e7428d7';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
@@ -1848,6 +1849,7 @@ function syncStreetFront() {
  */
 /** #743: the shell's sheets without the side-panel class that the phone layout docks as it docks Quests. */
 const PHONE_SHEET_PANELS = Object.freeze(['make-panel', 'vendor-panel']);
+let phoneHi = null;
 
 function installPhoneLayout() {
   if (!TOUCH_PHONE || phoneLayout) return;
@@ -1862,6 +1864,14 @@ function installPhoneLayout() {
     canTip: iosSafari(navigator),
     showTip: () => mountHomeScreenTip(document, { host: document.body, floating: true, force: true, store: { get: () => readUiCache(HOME_SCREEN_TIP_CACHE), set: (v) => writeUiCache(HOME_SCREEN_TIP_CACHE, v) } }),
     onSocial: () => socialDrawer?.toggle(),
+  });
+  // #1137: 44 px Hi/emote fan-out trigger inside #touch-controls (Modern phone-layout only).
+  phoneHi = mountPhoneHi(document, {
+    root,
+    controls: touchControls?.el || document.getElementById('touch-controls'),
+    regions: () => phoneLayout?.regions?.() || null,
+    onEmote: (kind) => playEmoteKey(kind),
+    setData: setCanvasData,
   });
   phoneLayout = mountPhoneLayout({
     doc: document,
@@ -1885,6 +1895,14 @@ function installPhoneLayout() {
     setData: setCanvasData,
     active: () => modernUi(),
     onFrame: () => {
+      // #1137: close the Hi/emote fan-out whenever a sheet, Camera Mode, Decorate, chooser or keyboard takes over.
+      if (phoneHi?.isOpen()) {
+        const html = document.documentElement;
+        const chooser = document.getElementById('enter-chooser');
+        if (html.dataset.phoneSheet || html.classList.contains('camera-mode-on') || html.classList.contains('kbd-up') || html.dataset.homeBuilder === 'decorate' || (chooser && !chooser.hidden)) {
+          phoneHi.close();
+        }
+      }
       // #778: the Quests sheet's offer card keeps to the sheet as it docks and resizes.
       if (questDialogueState?.inLog) fitLogCard();
       // #893: an upright full sheet's header holds the buff chips (js/ui/sheet-buffs.js).
@@ -1905,7 +1923,10 @@ function installPhoneLayout() {
     },
   });
   // Leaving Modern (Classic keeps its own phone look) gives the street its whole room back.
-  onUiModeChange(() => phoneLayout?.layout());
+  onUiModeChange(() => {
+    if (!modernUi()) phoneHi?.close();
+    phoneLayout?.layout();
+  });
 }
 
 /** The top bar's Menu: the less-used panels, closed by a pick, Esc or a click away. */

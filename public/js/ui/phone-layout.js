@@ -75,10 +75,11 @@ export const TASK_SHEETS = Object.freeze(['quest-panel', 'make-panel', 'vendor-p
 /** A sideways column's width, leaving the street at least STREET_MIN_W beside it. */
 export const COLUMN_W = 360;
 export const STREET_MIN_W = 240;
-/** The touch controls (style.css TOUCH): the stick's box, Jump and Act, and their insets. */
+/** The touch controls (style.css TOUCH): the stick's box, Jump, Act and the Hi trigger (#1137). */
 export const STICK = 132;
 export const JUMP = 76;
 export const ACT = 60;
+export const HI_BTN = 44;
 /** The pack row's band when it cannot be measured, and the pinned quest card's widest. */
 export const PACK_H = 72;
 export const PIN_W = 200;
@@ -160,6 +161,12 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null
   let stick = real(controls?.stick) ? box(controls.stick.left, controls.stick.top, controls.stick.right, controls.stick.bottom) : box(sl + EDGE, base - STICK, sl + EDGE + STICK, base);
   let jump = real(controls?.jump) ? box(controls.jump.left, controls.jump.top, controls.jump.right, controls.jump.bottom) : box(W - sr - 12 - JUMP, base - 12 - JUMP, W - sr - 12, base - 12);
   let act = real(controls?.act) ? box(controls.act.left, controls.act.top, controls.act.right, controls.act.bottom) : box(jump.left - 10 - ACT, base - 12 - 44 - ACT, jump.left - 10, base - 12 - 44);
+  // #1137 (js/ui/phone-hi.js): 44 px Hi/emote fan-out trigger, above Jump/Act upright and left of Act sideways.
+  let hi = real(controls?.hi)
+    ? box(controls.hi.left, controls.hi.top, controls.hi.right, controls.hi.bottom)
+    : upright
+      ? box(jump.right - HI_BTN, jump.top - 12 - HI_BTN, jump.right, jump.top - 12)
+      : box(act.left - 10 - HI_BTN, base - HI_BTN, act.left - 10, base);
 
   // The buff strip (Austin's iPhone 2026-11-24: a buff chip lay over the stats and the street's name):
   // its own slot under the caption (under the strip sideways) at the left, clear of the caption's taps
@@ -196,7 +203,7 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null
     } else pinBox = box(stick.right + GAP, base - ph, stick.right + GAP + pw, base);
     // No room clear of the controls, the caption or the pack row: it waits (hidden) rather than cover one,
     // and the stick stays on its band.
-    const keep = [lifted, act, jump, packBox, captionBox, strip, buffShown ? buffBox : null, homesBox].filter(Boolean);
+    const keep = [lifted, act, jump, hi, packBox, captionBox, strip, buffShown ? buffBox : null, homesBox].filter(Boolean);
     const high = Math.min(pinBox.top, lifted.top);
     const tops = [captionBox, strip, buffShown ? buffBox : null, homesBox].filter(Boolean);
     if (high < Math.max(capUnder ? captionBox.bottom : strip.bottom, buffFloor) + GAP || keep.some((b) => boxesOverlap(pinBox, b)) || tops.some((b) => boxesOverlap(lifted, b))) pinBox = null;
@@ -232,8 +239,12 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null
     stick = null;
     act = null;
     jump = null;
+    hi = null;
     pinBox = null;
     snapBox = null;
+  } else if (snapBox) {
+    // Camera Mode hides touch controls (style.css .camera-mode-on .touch-controls).
+    hi = null;
   }
   // The Map covers the caption (and, sideways, the strip and the pack row: the whole screen).
   let stripBox = strip;
@@ -289,7 +300,7 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null
   else if (kind === 'half' && upright) bottom = sheetBox.top - GAP;
   else if (kind === 'bag' && sheetBox) bottom = sheetBox.top - GAP;
   else {
-    for (const b of [stick, act, jump, pinBox, snapBox]) if (b) bottom = Math.min(bottom, b.top - GAP);
+    for (const b of [stick, act, jump, hi, pinBox, snapBox]) if (b) bottom = Math.min(bottom, b.top - GAP);
   }
   const notices = box(left, top, W - sr - EDGE, Math.max(top, bottom));
 
@@ -303,7 +314,7 @@ export function phoneRegions({ width, height, safe = {}, sheet = '', pack = null
       : { side: 'left', css: sheetBox.right, zoom: true };
     if (kind === 'half') dock.keep = true;
   }
-  return { upright, strip: stripBox, caption: captionBox, homes: homesBox, buffs: buffBox, play: playBox, playAt, notices, pin: pinBox, stick, stickUp, act, jump, snap: snapBox, pack: packBox, sheet: sheetBox, dock };
+  return { upright, strip: stripBox, caption: captionBox, homes: homesBox, buffs: buffBox, play: playBox, playAt, notices, pin: pinBox, stick, stickUp, act, jump, hi, snap: snapBox, pack: packBox, sheet: sheetBox, dock };
 }
 
 /**
@@ -386,7 +397,7 @@ export function boxesOverlap(a, b) {
 }
 
 /** The pieces the layout keeps apart. */
-export const REGION_NAMES = Object.freeze(['strip', 'caption', 'homes', 'buffs', 'play', 'notices', 'pin', 'stick', 'act', 'jump', 'pack', 'sheet']);
+export const REGION_NAMES = Object.freeze(['strip', 'caption', 'homes', 'buffs', 'play', 'notices', 'pin', 'stick', 'act', 'jump', 'hi', 'pack', 'sheet']);
 
 /**
  * PURE: what is wrong with a layout: every pair of named boxes that overlap and any box off the
@@ -719,7 +730,7 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
         const el = doc.querySelector('#game-root .camera-mode:not([hidden]) .camera-mode-snap:not([hidden])');
         return el?.getClientRects().length ? shift(rectOf(el)) : null;
       })(),
-      controls: Object.fromEntries(['stick', 'act', 'jump'].map((k) => {
+      controls: Object.fromEntries(['stick', 'act', 'jump', 'hi'].map((k) => {
         const el = doc.querySelector(`#game-root .touch-${k}`);
         let r = el?.getClientRects().length ? shift(rectOf(el)) : null;
         // G1307: measured where it stands on its band, before the pinned quest's room under it (stickUp).

@@ -16153,7 +16153,7 @@ body.is-booting .touch-controls { display: none; }
 /* The chooser of several things (z-hud + 15, its shade over the HUD) covered Act: Act alone comes up
    over it to choose; the stick and Jump stay under the shade, where a tap cancels as before. */
 #game-root:has(#enter-chooser:not([hidden])) .touch-controls { z-index: calc(var(--z-hud) + 16); }
-#game-root:has(#enter-chooser:not([hidden])) :is(.touch-stick, .touch-jump) { pointer-events: none; opacity: 0.4; }
+#game-root:has(#enter-chooser:not([hidden])) :is(.touch-stick, .touch-jump, .touch-hi) { pointer-events: none; opacity: 0.4; }
 /* The on-screen keyboard is up (js/touch-controls.js watchPhoneKeyboard; the mobile QA, 2026-11-12: the
    pack row jumped to the middle of the shrunken screen): the stick, Jump and the pack row wait, unless
    the typing is in the pack's own search. */
@@ -17018,6 +17018,154 @@ body.is-booting .touch-controls { display: none; }
 :root.phone-layout[data-ui="modern"] #enter-chooser .feed-picker-card > * { flex: none; }
 :root.phone-layout[data-ui="modern"] #enter-chooser .feed-picker-card > .feed-picker-grid { flex: 0 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :root.phone-layout[data-ui="modern"] #enter-chooser .verb-menu-hint { display: none; }
+
+/* #1137 (js/ui/phone-hi.js): 44 px Hi/emote fan-out trigger on phones (Modern phone-layout only).
+   Portrait: above Jump/Act on the right. Landscape: left of Act at Jump's foot. The 4 round actions
+   (Hi, Happy, Surprise, Angry) fan out in an arc matching the desktop X hub feel. */
+.touch-hi, .phone-hi-scrim, .phone-hi-fan { display: none; }
+:root.phone-layout[data-ui="modern"] #game-root .touch-hi {
+  display: inline-grid;
+  place-items: center;
+  position: absolute;
+  right: max(var(--sp-6), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--sp-6) + 76px + var(--sp-6));
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--surface-card) 86%, transparent);
+  color: var(--text);
+  box-shadow: 0 0 0 2px var(--border-strong), var(--shadow-2);
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion-fast) var(--ease-out), background var(--motion-fast), box-shadow var(--motion-fast);
+}
+:root.phone-layout[data-ui="modern"] #game-root .touch-hi svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root.phone-layout[data-ui="modern"] #game-root .touch-hi:active { transform: scale(0.94); }
+:root.phone-layout[data-ui="modern"] #game-root .touch-hi:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:root.phone-layout[data-ui="modern"] #game-root .touch-hi[aria-expanded="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow-2);
+}
+:root.phone-layout[data-ui="modern"] #game-root .touch-controls.is-hi-open :is(.touch-stick, .touch-act, .touch-jump) {
+  pointer-events: none;
+  opacity: 0.45;
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-scrim:not([hidden]) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-hud) - 1);
+  background: color-mix(in srgb, var(--c-black) 18%, transparent);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-fan:not([hidden]) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-hud) + 2);
+  pointer-events: none;
+  font-family: var(--font-ui);
+  color: var(--text);
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-l);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%, -50%);
+  animation: phoneHiItemIn 220ms var(--ease-out) both;
+  animation-delay: calc(var(--fan-i, 0) * 28ms);
+}
+@keyframes phoneHiItemIn {
+  from { opacity: 0; transform: translate(calc(-50% + var(--fan-fx, 0px)), calc(-50% + var(--fan-fy, 0px))) scale(0.55); }
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-disc {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-round);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-2), 0 0 0 2px var(--surface-raised);
+  transition: transform var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast);
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-disc svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item.is-hi .phone-hi-disc {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: var(--shadow-2), 0 0 0 2px var(--accent);
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc {
+  transform: scale(0.94);
+  background: var(--surface-moss);
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:focus-visible { outline: none; }
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:focus-visible .phone-hi-disc {
+  box-shadow: var(--shadow-3), 0 0 0 2px var(--focus);
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-label {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-1);
+  color: var(--text);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-tight);
+  white-space: nowrap;
+}
+:root.phone-layout[data-ui="modern"] #game-root .phone-hi-item.is-hi .phone-hi-label {
+  color: var(--accent);
+}
+@media (orientation: landscape) {
+  :root.phone-layout[data-ui="modern"] #game-root .touch-hi {
+    right: calc(max(var(--sp-6), env(safe-area-inset-right, 0px), var(--inset-r, 0px)) + 76px + var(--sp-5) + 60px + var(--sp-5));
+    bottom: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root.phone-layout[data-ui="modern"] #game-root .touch-hi,
+  :root.phone-layout[data-ui="modern"] #game-root .phone-hi-disc { transition: none; }
+  :root.phone-layout[data-ui="modern"] #game-root .touch-hi:active,
+  :root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc { transform: none; }
+  :root.phone-layout[data-ui="modern"] #game-root .phone-hi-item { animation: none; }
+}
 /* === end PHONE LAYOUT === */
 
 /* GETINFO: the Get Info window (js/ui/item-info-window.js): Glitch's item card, GetInfoDialog.as with
