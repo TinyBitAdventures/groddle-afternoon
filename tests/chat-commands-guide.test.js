@@ -24,8 +24,8 @@ import {
   refusalLine,
 } from '../tools/encyclopedia/commands.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_LEFT_OUT, SLASH_TEXT, STUCK_TEXT, commandGuideLine, commandHelp, commandHelpLines } from '../public/js/slash-commands.js?v=83eb5946';
-import { chatCommandsSection } from '../public/js/client-hotkeys.js?v=b1eb797d';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_LEFT_OUT, SLASH_TEXT, STUCK_TEXT, commandGuideLine, commandHelp, commandHelpLines } from '../public/js/slash-commands.js?v=11e8123a';
+import { chatCommandsSection } from '../public/js/client-hotkeys.js?v=7f8bb6f6';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 
 setHallFeatures(true);
