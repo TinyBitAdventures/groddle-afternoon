@@ -987,7 +987,7 @@ import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, 
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=16679310';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=8e037b52';
-import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
+import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=219fb4e1';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
@@ -4062,7 +4062,7 @@ function startAvatarWalk(x, face = '') {
   // The game's walk wins over one you started (MAPWALK).
   endUserWalk('game');
   avatarWalk = {
-    x: Math.max(0, Math.min(WORLD_W, Number(x))),
+    x: Math.max(sceneWorldLeft(), Math.min(WORLD_W, Number(x))),
     face: face === 'left' || face === 'right' ? face : '',
     until: Date.now() + AVATAR_WALK_MAX_MS,
     tsid: currentStreetTsid,
@@ -4082,7 +4082,7 @@ function startUserWalk(goal) {
   if (!state.started || !player || !goal) return false;
   if (avatarWalk && !avatarWalk.user) return false;
   if (gameplayInputBlocked() || paradiseIsInstanced()) return false;
-  const path = createUserPath(goal, { fromX: player.x, tsid: currentStreetTsid, worldW: WORLD_W });
+  const path = createUserPath(goal, { fromX: player.x, tsid: currentStreetTsid, worldW: WORLD_W, worldL: sceneWorldLeft() });
   if (!path) return false;
   if (climb.active) stopClimb();
   // Ours: a click elsewhere gets a sitter up (js/sit-lie.js).
@@ -12255,7 +12255,7 @@ function verbReachFrom(target, verbId, at = player) {
  */
 function dryRunWalk(goalX) {
   const body = { x: player.x, y: player.y, vx: 0, vy: player.vy || 0, onGround: player.onGround !== false };
-  const path = createUserPath({ kind: 'point', x: goalX }, { fromX: body.x, tsid: currentStreetTsid, worldW: WORLD_W });
+  const path = createUserPath({ kind: 'point', x: goalX }, { fromX: body.x, tsid: currentStreetTsid, worldW: WORLD_W, worldL: sceneWorldLeft() });
   if (!path) return null;
   // The ground under the dry run's own feet (resolveGround reads the avatar's vy).
   const opts = { ...avatarStepOptions(1), ground: (x, y, vy) => avatarGround(streetPlatforms, x, y, vy ?? 0, { street: currentStreet, fallback: GROUND_Y }) };
@@ -20674,6 +20674,8 @@ function avatarStepOptions(dt = 1) {
     platforms: streetPlatforms,
     barriers: barriersScreen(currentStreet),
     worldW: WORLD_W,
+    // #1169: the dry run's feet go left of 0 where the scene does (the treehouse yard), as the avatar's.
+    worldL: sceneWorldLeft(),
     worldH: streetWorldH(),
     worldT: sceneWorldTop(),
     // The avatar's collision height (80 px) shrinks with a street's pc_scale.
