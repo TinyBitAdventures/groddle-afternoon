@@ -715,7 +715,7 @@ const CARD_HTML = `
       <img class="st-upgrade-badge" data-st-upgrade-badge src="assets/sprites/loading/upgrade_badge.webp" alt="Upgraded since your last visit" hidden />
       <div class="st-upgrade" data-st-upgrade hidden></div>
     </div>
-    <p class="st-tip" data-st-tip hidden></p>
+    <p class="st-tip" data-st-tip hidden><img class="st-tip-ic" data-st-tip-ic alt="" hidden /><span data-st-tip-text></span></p>
   </div>
   <div class="st-pol" data-st-pol hidden>
     <div class="st-pol-holder" data-st-pol-holder>
@@ -737,9 +737,9 @@ const CARD_HTML = `
 
 /** Builds the card once over whatever placeholder markup the page shipped. */
 function ensureLoadingCard(el) {
-  if (el.dataset.stCard === '3' || !el.ownerDocument) return;
+  if (el.dataset.stCard === '4' || !el.ownerDocument) return;
   el.innerHTML = CARD_HTML;
-  el.dataset.stCard = '3';
+  el.dataset.stCard = '4';
 }
 
 /**
@@ -862,6 +862,17 @@ function setPolDetails(el, pol, features) {
 }
 
 /**
+ * A feature's loading card tip (features' loadingCardTip) as the card takes it: a plain string, or
+ * { text, icon } with a picture (a site path) to draw before the words. PURE.
+ */
+export function cardTip(tip) {
+  if (!tip) return { tipText: '', tipIcon: '' };
+  if (typeof tip === 'string') return { tipText: tip, tipIcon: '' };
+  const tipText = String(tip.text || '');
+  return { tipText, tipIcon: tipText ? String(tip.icon || '') : '' };
+}
+
+/**
  * Full street-load sequence: fade in → work → fade out
  * (LoadingLocationView.as fadeIn / showRegular / refresh / fadeOut).
  * @param {HTMLElement} el  #screen-transition
@@ -878,6 +889,8 @@ function setPolDetails(el, pol, features) {
  *   fromTopColor?: string|number|null,
  *   fromBottomColor?: string|number|null,
  *   visitHtml?: string,
+ *   tipText?: string,
+ *   tipIcon?: string,
  *   details?: () => ({ visitHtml?: string, qurazyHere?: boolean, features?: string[], activeProject?: boolean,
  *     upgradeHtml?: string, upgradeBadge?: boolean }|null|Promise<object|null>),
  *   early?: () => (same shape as details, from the street's data before it is built)|null|Promise,
@@ -1053,12 +1066,23 @@ async function streetTransition(el, opts) {
     upgrade.hidden = true;
   }
   if (badge) badge.hidden = true;
-  // A feature's tip for this street (features' loadingCardTip: the Groddle Gazette on Doon Way), plain text.
+  // A feature's tip for this street (features' loadingCardTip, cardTip: the Groddle Gazette on Doon Way), plain
+  // text, with a small picture before it when the tip names a thing to look for (idea I382: the paper's own icon).
   if (tip) {
-    tip.textContent = opts.tipText || '';
+    const text = tip.querySelector?.('[data-st-tip-text]');
+    const ic = tip.querySelector?.('[data-st-tip-ic]');
+    if (text) text.textContent = opts.tipText || '';
+    else tip.textContent = opts.tipText || '';
+    if (ic) {
+      const src = (opts.tipText && opts.tipIcon) || '';
+      if (src) ic.src = src;
+      else ic.removeAttribute?.('src');
+      ic.hidden = !src;
+    }
     tip.hidden = !opts.tipText;
   }
   el.dataset.stTip = opts.tipText || '';
+  el.dataset.stTipIcon = (opts.tipText && opts.tipIcon) || '';
   el.dataset.stHomeTo = '';
   // G249: a home (location.js getLoadingInfo pol_type) gets the owner's card instead.
   const polLayout = showPolCard(el, opts.pol);

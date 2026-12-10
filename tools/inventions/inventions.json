@@ -12371,6 +12371,10 @@
     {
      "file": "tools/encyclopedia/guides.mjs",
      "symbol": "get-a-treehouse"
+    },
+    {
+     "file": "tools/encyclopedia/new-items.mjs",
+     "symbol": "loadNewItems (icon, use, search)"
     }
    ],
    "why": "Austin 2026-12-06: \"the random paper to actually acquire a treehouse and also the random place to look for the location of the random paper\". Glitch sold houses through its Realty pages and had no paper. Art: Tiny Speck's note_hint item icon (CC0). Austin 2026-12-07: any day's copy buys a treehouse, and every copy reads the same.",
@@ -12378,6 +12382,20 @@
    "noCompare": "No Glitch counterpart.",
    "rows": [
     "G1376"
+   ],
+   "items": [
+    {
+     "id": "groddle_gazette",
+     "def": "public/js/gazette.js#GAZETTE_ITEM",
+     "how": "Each Groddle day (four real hours) one copy of the day’s paper blows onto one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same street for everyone. Click it to pick it up: everyone can take one copy a day. On the treehouse streets, while you have no copy, the loading card names the region today’s copy lies in.",
+     "use": [
+      "Buying a treehouse: a lot’s For Sale board sells only to someone with a copy of the paper in their pack, from any day, and the purchase uses one up (your oldest).",
+      "Reading: open it from your pack for the treehouses for sale in Groddle Forest’s treehouse quarters, and those sold today.",
+      "Recycle a copy you no longer need: it leaves your pack and nothing comes back for it. While you hold no treehouse it asks first."
+     ],
+     "search": "newspaper paper news treehouse listing",
+     "basedOn": "note_hint"
+    }
    ]
   },
   {

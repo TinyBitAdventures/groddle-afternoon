@@ -8038,6 +8038,10 @@ header.top-bar + .sub { display: none; }
   color: color-mix(in srgb, var(--text-inverse) 82%, transparent);
 }
 .st-tip[hidden] { display: none !important; }
+/* Idea I382: a tip that names a thing to look for shows its picture first (the Groddle Gazette's, twice the 47 x 37 art). */
+.st-tip:has(.st-tip-ic:not([hidden])) { display: flex; align-items: center; gap: calc(var(--sp-3) * var(--st-k)); }
+.st-tip-ic { flex: none; width: calc(94px * var(--st-k)); height: auto; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
+.st-tip-ic[hidden] { display: none !important; }
 .st-upgrade { margin-left: auto; font-size: calc(var(--fs-sm) * var(--st-k)); color: color-mix(in srgb, var(--text-inverse) 82%, transparent); }
 @keyframes stDetailsIn {
   from { opacity: 0; }

@@ -11,13 +11,13 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=17018d2b';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dbc636eb';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3520dc0d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
-import { createPromptStack } from './js/prompt-stack.js?v=1a93c7e4';
+import { createPromptStack } from './js/prompt-stack.js?v=8982586b';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c88ad5cb';
@@ -945,6 +945,7 @@ import {
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=55083aa8';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=63ea81b3';
 import {
+  cardTip,
   runStreetTransition,
   showAwardScreen,
   showNewDayScreen,
@@ -953,7 +954,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=25d6c68a';
+} from './js/screen-fx.js?v=598565ec';
 import { momentMoreText } from './js/ui/moment-card.js?v=b29502b2';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -973,7 +974,7 @@ import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imaginat
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=1a7abb4a';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=72e82a4e';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=c68c9d30';
 import {
   planTravel,
   listMapDestinations,
@@ -5380,7 +5381,8 @@ async function streetTripTo(tsid, opts = {}) {
     fromTopColor: fromColors.top,
     fromBottomColor: fromColors.bottom,
     visitHtml: loadingVisitLine(visit),
-    tipText: features.query('loadingCardTip', tsid, engine) || '',
+    // A feature's tip line, with its picture when it has one (idea I382: the Groddle Gazette's icon).
+    ...cardTip(features.query('loadingCardTip', tsid, engine)),
     early: () => earlyLoadingDetails(tsid),
     details: () => {
       const info = loadingCardDetails({

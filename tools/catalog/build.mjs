@@ -68,7 +68,7 @@ import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../repos.mjs';
 import { hasAnimatedStyle, hasLitStyle, stylesSection } from './styles.mjs';
 import { isAnimated, previewFigure } from './anim-preview.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
-import { itemIcon } from '../encyclopedia/data.mjs';
+import { itemIcon, picture } from '../encyclopedia/data.mjs';
 import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
 import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=49db6c05';
@@ -1467,8 +1467,11 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
 /* -- New in the remake (#912) ------------------------------ */
 
 /** A tile for an item made for Groddle, linking its page (P: makeParts of the page). */
+/** An item made for Groddle's picture: its def's own (another item's art, as the Groddle Gazette wears note_hint's), or its class's icon. */
+export const newItemPic = (n) => (n.icon ? picture(n.icon) : itemIcon(n.id));
+
 function newTile(P, n, sub = '') {
-  return `<li><a class="ency-tile" href="${P.href(`item:${n.id}`)}"><span class="ency-tile-pic">${P.img(itemIcon(n.id), 'ency-ic', 48)}</span> <span class="ency-tile-name">${esc(n.name)}${sub ? sep() : ''}</span>${sub ? ` <span class="ency-tile-sub">${esc(sub)}</span>` : ''}</a></li>`;
+  return `<li><a class="ency-tile" href="${P.href(`item:${n.id}`)}"><span class="ency-tile-pic">${P.img(newItemPic(n), 'ency-ic', 48)}</span> <span class="ency-tile-name">${esc(n.name)}${sub ? sep() : ''}</span>${sub ? ` <span class="ency-tile-sub">${esc(sub)}</span>` : ''}</a></li>`;
 }
 
 /** What says the item is ours, on its page and the list. */
@@ -1482,11 +1485,11 @@ function newItemPage(n, ctx) {
   const info = (key) => {
     if (!key.startsWith('item:')) return ency.entries.get(key) || null;
     const id = key.slice(5);
-    if (others.has(id)) return { name: others.get(id).name, icon: itemIcon(id), status: NEW_STATUS };
+    if (others.has(id)) return { name: others.get(id).name, icon: newItemPic(others.get(id)), status: NEW_STATUS };
     return inCatalog.has(id) ? ency.items.get(id) : null;
   };
   const P = makeParts(p, info, (key) => (key.startsWith('item:') ? names.get(key.slice(5))?.name : ency.nameOf(key)));
-  const pic = itemIcon(n.id);
+  const pic = newItemPic(n);
   const hero = pic
     ? P.img(pic, 'cat-hero-icon', Math.min(208, Math.max(pic.w, pic.h) * 2), '')
     : '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>';
@@ -1510,12 +1513,19 @@ function newItemPage(n, ctx) {
   if (n.baseCost) stat.push(P.currants(n.baseCost, 'ency-chip'));
   if (n.stackMax > 1) stat.push(P.chip(`stacks to <b>${fmt(n.stackMax)}</b>`, { cls: 'cat-stack' }));
   const use = remake.uses[n.id]?.use;
+  // Idea I382: what it is for, in our words (the register row's `use`).
+  const uses = n.use.length ? `<h3>What it is for</h3>
+          <ul class="cat-list">
+            ${n.use.map((u) => `<li>${esc(u)}</li>`).join('\n            ')}
+          </ul>` : '';
   const based = n.basedOn ? `<h3>Drawn from</h3>
           ${P.tiles([P.tile(`item:${n.basedOn}`, { sub: 'Tiny Speck’s item, whose picture it shares' })])}` : '';
   // #960: the looks Change Style gives it, each Tiny Speck's own piece, with its price.
   const styles = n.styles?.length ? `<h3>Styles</h3>
           <p>Change Style in Decorate dresses it as any of these. A style bought once stays yours.</p>
           ${P.tiles(n.styles.map((s) => P.tile(`item:${s.cls}`, { sub: s.currants ? `${fmt(s.currants)} currants` : 'Free' })))}` : '';
+  // #668: the "How do I…" guides that rely on it (guides.mjs covers: the Groddle Gazette's treehouse guide, idea I382).
+  const how = howLinks(`item:${n.id}`, ency, p);
   const mates = ctx.newItems.filter((o) => o.entry === n.entry && o.id !== n.id);
   const i = ctx.newItems.indexOf(n);
   const prev = ctx.newItems[i - 1];
@@ -1561,7 +1571,7 @@ function newItemPage(n, ctx) {
         <h2 id="remake-h">In the remake</h2>
         <div class="cat-remake-body">
           <h3>How to get it</h3>
-${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${based ? `          ${based}\n` : ''}${styles ? `          ${styles}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
+${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipe ? `          ${recipe}\n` : ''}${ways.length ? `          <ul class="cat-list">\n            ${ways.map((w) => `<li>${w}</li>`).join('\n            ')}\n          </ul>\n` : ''}${uses ? `          ${uses}\n` : ''}${how ? `          <h3>How do I…</h3>\n          ${how}\n` : ''}${based ? `          ${based}\n` : ''}${styles ? `          ${styles}\n` : ''}${mates.length ? `          <h3>Goes with it</h3>\n          ${P.tiles(mates.map((m) => newTile(P, m)))}\n` : ''}        </div>
       </div>
     </section>
 

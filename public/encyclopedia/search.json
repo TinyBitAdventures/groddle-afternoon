@@ -1050,6 +1050,7 @@
 {"s":"items","id":"zillene","n":"Zillene","st":"source","ic":"assets/sprites/icons/zillene.webp","h":"encyclopedia/items/zillene/"},
 {"s":"items","id":"zucchini","n":"Zucchini","st":"source","ic":"assets/sprites/icons/zucchini.webp","h":"encyclopedia/items/zucchini/"},
 {"s":"items","id":"fancy_feather","n":"Fancy Feather","st":"new_remake","ic":"assets/sprites/icons/fancy_feather.webp","h":"encyclopedia/items/fancy_feather/"},
+{"s":"items","id":"groddle_gazette","n":"Groddle Gazette","g":"newspaper paper news treehouse listing","st":"new_remake","ic":"assets/sprites/icons/note_hint.webp","h":"encyclopedia/items/groddle_gazette/"},
 {"s":"items","id":"harvest_stuffing","n":"Harvest Stuffing","st":"new_remake","ic":"assets/sprites/icons/harvest_stuffing.webp","h":"encyclopedia/items/harvest_stuffing/"},
 {"s":"items","id":"furniture_house_radio","n":"House Radio","st":"new_remake","ic":"assets/sprites/icons/furniture_house_radio.webp","h":"encyclopedia/items/furniture_house_radio/"},
 {"s":"items","id":"pots_cornucopia","n":"Pot’s Cornucopia","st":"new_remake","ic":"assets/sprites/icons/pots_cornucopia.webp","h":"encyclopedia/items/pots_cornucopia/"},

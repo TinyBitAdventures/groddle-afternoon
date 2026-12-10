@@ -241,8 +241,13 @@ export async function buildEncyclopedia(data = null) {
   const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
   const questTitles = Object.fromEntries(Object.entries(questsJson.quests || questsJson).map(([id, q]) => [id, q?.title || '']));
   PEOPLE_WHERE = whereToMeet(root, [...entries.values()].filter((e) => e.section === 'people').map((e) => e.id), questTitles);
+  // #912: the items made for Groddle (new-items.mjs; their pages come from tools/catalog/build.mjs). Idea I382: a guide
+  // can link one ([[item:groddle_gazette]]), so they are entries for links and tiles too.
+  const newItems = await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`)) });
+  const newPic = (n) => (n.icon ? picture(n.icon) : picture(`assets/sprites/icons/${n.id}.webp`));
+  const newInfo = new Map(newItems.map((n) => [n.id, { id: n.id, name: n.name, plural: n.plural, status: NEW_STATUS, icon: newPic(n) }]));
   const info = (key) => {
-    if (key.startsWith('item:')) return items.get(key.slice(5)) || null;
+    if (key.startsWith('item:')) return items.get(key.slice(5)) || newInfo.get(key.slice(5)) || null;
     return entries.get(key) || null;
   };
   const bySection = Object.fromEntries(SECTIONS.map((s) => [s.key, [...entries.values()].filter((e) => e.section === s.key)
@@ -347,9 +352,9 @@ export async function buildEncyclopedia(data = null) {
   const search = [
     ...guideEntries(info),
     ...[...items.values()].map((it) => ({ s: 'items', id: it.id, n: it.name, st: it.status, ic: it.icon?.src || '', h: pathOf(`item:${it.id}`) })),
-    // #912: the items made for Groddle (new-items.mjs; their pages come from tools/catalog/build.mjs).
-    ...(await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(root, '..', 'glitch-GameServerJS', 'items', `${id}.js`)) }))
-      .map((n) => ({ s: 'items', id: n.id, n: n.name, st: NEW_STATUS, ic: picture(`assets/sprites/icons/${n.id}.webp`)?.src || '', h: pathOf(`item:${n.id}`) })),
+    // #912: the items made for Groddle (new-items.mjs; their pages come from tools/catalog/build.mjs), with the
+    // register row's own search words (idea I382: "newspaper" finds the Groddle Gazette).
+    ...newItems.map((n) => ({ s: 'items', id: n.id, n: n.name, ...(n.search ? { g: n.search } : {}), st: NEW_STATUS, ic: newPic(n)?.src || '', h: pathOf(`item:${n.id}`) })),
     // #842: a street's page names its street (t), so the game's Map opens it by tsid (js/encyclopedia-links.js).
     // Chat 12-04: a project phase carries its names on the project board (b, feats.mjs), so the board's words find it.
     ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),

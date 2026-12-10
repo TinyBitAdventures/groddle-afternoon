@@ -365,11 +365,15 @@ export const gazetteFeature = {
     return todaysSpot(engine).hubName;
   },
 
-  /** game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, without a copy). */
+  /**
+   * game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, without a
+   * copy): { text, icon }, the paper's own picture beside the words (idea I382: players looked for it not knowing
+   * what it looks like; js/screen-fx.js cardTip). The 3x file, drawn at twice the art's size by style.css .st-tip-ic.
+   */
   loadingCardTip(tsid, engine) {
     if (!(treehouseQuarterFrom(tsid) || treehouseBlockOf(tsid))) return null;
     if (gazetteFeature.gazetteToday(engine)) return null;
-    return GAZETTE_TEXT.cardTip(todaysSpot(engine).hubName);
+    return { text: GAZETTE_TEXT.cardTip(todaysSpot(engine).hubName), icon: GAZETTE_ART.hires };
   },
 };
 

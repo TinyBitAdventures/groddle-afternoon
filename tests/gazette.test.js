@@ -26,7 +26,7 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
 const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=12bcd810');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=e7f876d8');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=3f7334d5');
 const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=2ee11e76');
 const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseQuarterOf } = await import('../public/js/treehouse.js?v=eecd75fa');
 const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=9bad96f4');
@@ -228,8 +228,9 @@ describe('the feature (features/gazette-feature.js)', () => {
     const e = engineOn(null);
     gazetteFeature.init(e);
     const hub = gazetteSpot(gazetteDay(), LISTING_SEEDS.solo).hubName;
-    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_QUARTER.parent, e), GAZETTE_TEXT.cardTip(hub));
-    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e), GAZETTE_TEXT.cardTip(hub));
+    // Idea I382: with the paper's picture (tests/gazette-picture-382.test.js).
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_QUARTER.parent, e).text, GAZETTE_TEXT.cardTip(hub));
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e).text, GAZETTE_TEXT.cardTip(hub));
     assert.equal(gazetteFeature.loadingCardTip('GA5101HF7F429V5', e), null);
     assert.equal(gazetteFeature.gazetteHint(e), hub);
     assert.equal(GAZETTE_TEXT.needPaper(hub), `Buying a treehouse takes a Groddle Gazette. Today's copy blew somewhere into ${hub}.`);

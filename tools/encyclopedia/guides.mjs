@@ -42,7 +42,7 @@ import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=e95b5cdd';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=eecd75fa';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=2ee11e76';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=12bcd810';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=12bcd810';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=f40bc957';
 import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=c9d49285';
 import { soloNeed } from '../../public/js/street-jobs.js?v=364401c6';
@@ -448,14 +448,14 @@ export const GUIDES = [
     slug: 'get-a-treehouse',
     question: 'How do I get a treehouse?',
     short: 'Getting a treehouse',
-    answer: 'Find a Groddle Gazette on a street of Groddle Forest, Groddle Meadow or Groddle Heights, then take it to one of the four treehouse quarters of Groddle Forest and buy a lot with a For Sale board.',
-    icon: 'item:note_hint',
+    answer: 'Find a [[item:groddle_gazette|Groddle Gazette]] on a street of Groddle Forest, Groddle Meadow or Groddle Heights, then take it to one of the four treehouse quarters of Groddle Forest and buy a lot with a For Sale board.',
+    icon: 'item:groddle_gazette',
     words: "treehouse treehouses tree house buy treehouse gazette groddle gazette paper newspaper doon way pasha's place fairgower lane tii street ground treehouse listing for sale",
     queries: ['treehouse', 'buy a treehouse', 'groddle gazette', 'gazette'],
     parts: [
       { h: 'Step by step', steps: [
         'You need a house first: a treehouse is a second home.',
-        'Find today\'s Groddle Gazette. Each Groddle day (four real hours) one copy lies on one street of [[places:groddle-forest]], [[places:groddle-meadow]] or [[places:groddle-heights]], the same street for everyone. Click it and pick it up. Everyone can take one copy a day.',
+        'Find today\'s [[item:groddle_gazette|Groddle Gazette]]. Each Groddle day (four real hours) one copy lies on one street of [[places:groddle-forest]], [[places:groddle-meadow]] or [[places:groddle-heights]], the same street for everyone. Click it and pick it up. Everyone can take one copy a day.',
         'Read it from your pack: it lists the treehouses for sale.',
         'Go to [[streets:doon-way]] and take the signpost to Doon Way Treehouses: [[streets:doon-way-treehouses-1100-block|the 1100 block]], [[streets:doon-way-treehouses-1200-block|the 1200 block]] or [[streets:doon-way-treehouses-1300-block|the 1300 block]]. Or take the signpost on [[streets:pasha-s-place]] to [[streets:pasha-s-place-treehouses-1100-block|Pasha\'s Place Treehouses]], on [[streets:fairgower-lane]] to [[streets:fairgower-lane-treehouses-1100-block|Fairgower Lane Treehouses]], or on [[streets:tii-street]] to [[streets:tii-street-treehouses-1100-block|Tii Street Treehouses]]. A lot for sale has a For Sale board on its door.',
         'With a copy in your pack, click the board and buy it for 2,000 currants.',
@@ -469,7 +469,7 @@ export const GUIDES = [
         'You can have one treehouse. Sell it back from its door for 80% of what you paid.',
       ] },
     ],
-    covers: () => [...TREEHOUSE_BLOCKS.map((b) => `streets:${slugOf(b.label)}`), ...TREEHOUSE_QUARTERS.map((q) => `streets:${slugOf(q.parentLabel)}`)],
+    covers: () => [...TREEHOUSE_BLOCKS.map((b) => `streets:${slugOf(b.label)}`), ...TREEHOUSE_QUARTERS.map((q) => `streets:${slugOf(q.parentLabel)}`), `item:${GAZETTE_CLASS}`],
     facts: [
       { say: 'the same street for everyone', ok: () => gazetteSpot(5, 'x').tsid === gazetteSpot(5, 'x').tsid && GAZETTE_SPOTS.length > 20 },
       { say: '[[places:groddle-forest]], [[places:groddle-meadow]] or [[places:groddle-heights]]', ok: () => Object.values(GAZETTE_HUBS).join('|') === 'Groddle Forest|Groddle Meadow|Groddle Heights' && GAZETTE_SPOTS.every((x) => GAZETTE_HUBS[x[3]]) },
