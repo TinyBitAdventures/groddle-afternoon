@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESOURCE_NODE_CLASS_IDS, createResourceNode, resourceNodeInspectLine, resourceNodeLeft } from '../public/js/resource-nodes.js?v=04608277';
-import { INSPECT_VERB, inspectVerb } from '../public/js/features/resource-nodes-feature.js?v=abb536f2';
+import { INSPECT_VERB, inspectVerb } from '../public/js/features/resource-nodes-feature.js?v=a04a5e45';
 import { getVerbsFor, runVerb } from '../public/content.js?v=4abb1024';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

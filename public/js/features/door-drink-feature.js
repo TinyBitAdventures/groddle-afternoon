@@ -58,7 +58,7 @@ import {
   useDoorDrink,
 } from '../door-drink.js?v=3e487ea2';
 import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { standOnFeet } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet } from '../sprite-feet.js?v=019f4276';
 import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=a8f7ad31';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { sharedStreet } from '../shared-street.js?v=537a231b';

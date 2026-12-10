@@ -41,7 +41,7 @@ import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalS
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=86743fbf';
 import { setSeasonalRecipeCheck } from '../making.js?v=c66d683f';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=019f4276';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -83,7 +83,7 @@ import { emblemCostFor } from '../shrines.js?v=91042442';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
 import { payDrop } from './drops-feature.js?v=734c54ac';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=abb536f2';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=a04a5e45';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

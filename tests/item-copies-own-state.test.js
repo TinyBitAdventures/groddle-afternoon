@@ -44,7 +44,7 @@ import {
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=abb536f2';
+} from '../public/js/features/resource-nodes-feature.js?v=a04a5e45';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=3b9f9d39';
 
 const root = join(import.meta.dirname, '..');

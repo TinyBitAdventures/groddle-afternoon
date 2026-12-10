@@ -31,8 +31,8 @@ import {
   midTowerRoomByTsid,
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=a79baf7a';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=faf4528c';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=9a257df0';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=427f31b0';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=4a6030e0';
 import { populationForStreet } from '../public/js/street-ecology.js?v=da08def8';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
 

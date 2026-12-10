@@ -44,8 +44,8 @@ import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=9319d081';
 import { isStandable, worldToScreen } from '../street-model.js?v=b305b14d';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
-import { hellFeature } from './hell-feature.js?v=f54c03c0';
-import { questRoomConverse } from './quest-instances-feature.js?v=a13611aa';
+import { hellFeature } from './hell-feature.js?v=dda87baa';
+import { questRoomConverse } from './quest-instances-feature.js?v=98d1b880';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,
@@ -85,7 +85,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=8e0b0c72';
-import { standOnFeet } from '../sprite-feet.js?v=209db06c';
+import { standOnFeet } from '../sprite-feet.js?v=019f4276';
 import { SUMMONED_Z, itemZ } from '../item-bands.js?v=66a98f62';
 
 export const SMUGGLING_FEATURE_ID = 'smuggling';
