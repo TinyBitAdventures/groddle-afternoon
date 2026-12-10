@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { placeCardBySpeaker, SPEAKER_CARD_GAP, SPEAKER_CARD_MARGIN } from '../public/js/speaker-card.js?v=1a7abb4a';
+import { placeCardBySpeaker, SPEAKER_CARD_GAP, SPEAKER_CARD_MARGIN } from '../public/js/speaker-card.js?v=96a6f84a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

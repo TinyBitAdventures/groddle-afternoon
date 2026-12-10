@@ -58,6 +58,29 @@ export function placeCardBySpeaker({ view, card, speaker, gap = SPEAKER_CARD_GAP
 }
 
 /**
+ * #1165: when no side of the speaker has room (a phone, a tall tune list), Glitch still showed the
+ * bubble over its speaker, nudged into the viewport (ChoicesDialog.as 869-874 keep_in_viewport;
+ * ChatBubble.as 111-165 keep_in_viewport_within_reason), never hid it. The card's spot centred on the
+ * speaker and clamped into `view` (it may cover the speaker; a card taller or wider than the view keeps
+ * its top left in it): { x, y, how: 'over' }, or null only when the speaker is not in the view.
+ */
+export function placeCardOverSpeaker({ view, card, speaker, gap = SPEAKER_CARD_GAP, margin = SPEAKER_CARD_MARGIN } = {}) {
+  if (!view || !card || !speaker) return null;
+  const w = Number(card.w) || 0;
+  const h = Number(card.h) || 0;
+  if (!(w > 0) || !(h > 0)) return null;
+  if (!(speaker.right > view.x && speaker.left < view.x + view.w && speaker.bottom > view.y && speaker.top < view.y + view.h)) return null;
+  const minX = view.x + margin;
+  const minY = view.y + margin;
+  const maxX = Math.max(minX, view.x + view.w - margin - w);
+  const maxY = Math.max(minY, view.y + view.h - margin - h);
+  const cx = (speaker.left + speaker.right) / 2;
+  // As near over its head as the view allows (the bubble's bottom at its top, less the pointer).
+  const y = speaker.top - gap - h;
+  return { x: Math.round(Math.min(maxX, Math.max(minX, cx - w / 2))), y: Math.round(Math.min(maxY, Math.max(minY, y))), how: 'over' };
+}
+
+/**
  * Place a `.quest-dialogue` modal's card clear of its speaker. `speakerRect` is the speaker's
  * sprite in the modal's px (game.js targetPageRect against the modal's box), or null to centre
  * the card as before. Sets data-speaker-place (style.css) and returns the spot, or null.
