@@ -42,6 +42,22 @@ async function openMenu(tab, classId) {
 }
 const chooseVerb = (tab, id) => tab.click(`#verb-menu .vm-row[data-verb="${id}"]`);
 
+/**
+ * The QA top-up from a fresh 1,250 to 5,000 currants is a gain past 2,022, so the next currant poll
+ * (about 5 s on) wins Pennypincher (inc_stats.js stats_add_currants), and its award screen would take
+ * the next click on the canvas. It once fell inside the badges' first look, which only notes the
+ * balance; since #879 (landing d8954507e37) that look runs at the start. Take the award, as a player does.
+ */
+async function takePennypincher(tab) {
+  await tab.waitForSelector('#award-screen:not([hidden]) [data-award-next]:not([hidden])', { timeout: 15_000 });
+  assert.equal((await tab.textContent('#award-screen [data-award-title]')).trim(), 'Pennypincher');
+  for (let i = 0; i < 4 && await tab.evaluate(() => !document.getElementById('award-screen')?.hidden); i += 1) {
+    await tab.click('#award-screen [data-award-next]');
+    await tab.waitForTimeout(800);
+  }
+  assert.equal(await tab.evaluate(() => document.getElementById('award-screen')?.hidden), true, 'the award screen is closed');
+}
+
 describe('#782 the House Radio in a real page', { skip: (!playwright && 'no playwright') || (process.env.GRODDLE_TEST_PURE === '1' && 'GRODDLE_TEST_PURE') }, () => {
   let br = null;
   let server = null;
@@ -75,6 +91,7 @@ describe('#782 the House Radio in a real page', { skip: (!playwright && 'no play
       await tab.waitForTimeout(1500);
       assert.equal((await music(tab)).theme?.startsWith('radio:'), false, 'no House Radio yet: the house plays its own music');
       await tab.evaluate(() => window.groddleQA.hudStats({ currants: 5000 }));
+      await takePennypincher(tab);
 
       // Out to the street, where the Vine Radio plays; its Choose music has the House Radio's row.
       await openMenu(tab, 'home_door');
