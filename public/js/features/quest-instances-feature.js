@@ -1383,6 +1383,9 @@ async function leaveInstance(engine, opts = {}) {
   save.returnTo = null;
   save.questId = null;
   save.roomId = null;
+  // #1160: a room on an imported street stays held until the trip out lands (engine.holdInstanceUntilHome),
+  // so the realtime tick never asks to join the room's street on the way out.
+  const heldStreet = engine.instanceHold === QUEST_INSTANCES_FEATURE_ID;
   engine.instanceHold = null;
   if (hud) hud.bar.hidden = true;
   engine.save();
@@ -1399,13 +1402,16 @@ async function leaveInstance(engine, opts = {}) {
   // Back to a street: the street's own loading card (its name, hub and picture), as any travel shows.
   // Back home: the quest's card, named for the home place. Never a card with no name ("An Unknown Area").
   const home = back?.tsid === HOME_STREET_TSID || back?.tsid === HOME_INTERIOR_TSID;
-  if (opts.transition === false || !back?.tsid || to) await go();
-  else if (home) {
-    // The home trip runs under the room's card, with no sound of its own: the teleport's (or the door's or signpost's) here.
-    engine.playSound?.(tripSound({ teleport: !opts.via, fromHubId: roomHub(leftRoomId), toHubId: 'home' }), { volume: 0.5 });
-    await withTransition(engine, back.tsid === HOME_INTERIOR_TSID ? 'Your House' : 'Your Home Street', leftRoom?.theme, () => go());
-  }
-  else await go(true);
+  const trip = async () => {
+    if (opts.transition === false || !back?.tsid || to) await go();
+    else if (home) {
+      // The home trip runs under the room's card, with no sound of its own: the teleport's (or the door's or signpost's) here.
+      engine.playSound?.(tripSound({ teleport: !opts.via, fromHubId: roomHub(leftRoomId), toHubId: 'home' }), { volume: 0.5 });
+      await withTransition(engine, back.tsid === HOME_INTERIOR_TSID ? 'Your House' : 'Your Home Street', leftRoom?.theme, () => go());
+    }
+    else await go(true);
+  };
+  await (heldStreet && engine.holdInstanceUntilHome ? engine.holdInstanceUntilHome(trip) : trip());
   publish(engine, true);
   if (activeQuest(engine, questId) && requirementsMet(engine, questId) && !hook.noTurnIn) {
     await turnIn(engine, questId);

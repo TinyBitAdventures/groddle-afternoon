@@ -241,7 +241,7 @@ describe('party lifecycle (groups/party.js, party_atm.js)', () => {
 
 describe('party spaces feature wiring', async () => {
   const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=ca2a4d95');
-  const { FEATURES } = await import('../public/js/features/index.js?v=c22c4b2c');
+  const { FEATURES } = await import('../public/js/features/index.js?v=ea21dd98');
 
   it('is registered with the feature host', () => {
     assert.ok(FEATURES.some((f) => f.id === partySpacesFeature.id));
@@ -275,7 +275,7 @@ describe('party spaces feature wiring', async () => {
   });
 
   it('R41 (G1083, #576): a Party Space is a place, not busy; travel out stays frozen', async () => {
-    const { PLACE_HOLDS, holdKeepsBusy } = await import('../public/js/instance-holds.js?v=c85f8453');
+    const { PLACE_HOLDS, holdKeepsBusy } = await import('../public/js/instance-holds.js?v=1046ccff');
     assert.deepEqual([...PLACE_HOLDS], ['party', 'birthday']);
     assert.equal(holdKeepsBusy(null), false);
     assert.equal(holdKeepsBusy('party'), false, 'standing in a party is not busy');
@@ -290,7 +290,7 @@ describe('party spaces feature wiring', async () => {
     assert.match(busy, /holdKeepsBusy\(engine\.instanceHold, \{ leaving \}\)/);
     assert.doesNotMatch(busy, /\n\s*engine\.instanceHold \|\|/, 'busy() no longer counts every hold');
     // Travel stays frozen by the hold: transientInstance counts every hold (map routes, Teleport home, signposts).
-    assert.match(game, /transientInstance: \(\) => anyTransientInstance\(\) \|\| engine\.inScene\(\) \|\| Boolean\(engine\.instanceHold\)/);
+    assert.match(game, /transientInstance: \(\) => anyTransientInstance\(\) \|\| instanceTripHeld\(\) \|\| engine\.inScene\(\) \|\| Boolean\(engine\.instanceHold\)/);
     // A quest room would take you out of the space: its start waits as before.
     const qi = readFileSync(join(publicDir, 'js/features/quest-instances-feature.js'), 'utf8');
     assert.match(qi, /engine\.busy\(\{ ignoreHome: true, leaving: true \}\)/);

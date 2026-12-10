@@ -150,14 +150,14 @@ import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { patchesFeature } from './patches-feature.js?v=0292e9ca';
 import { homesFeature } from './homes-feature.js?v=43b6113c';
 import { streetTreeIndex } from './tree-death-feature.js?v=f8bbd5e7';
-import { questRoomConverse } from './quest-instances-feature.js?v=a06bbb8e';
+import { questRoomConverse } from './quest-instances-feature.js?v=3395b0bf';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=de68a7bc';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=8e4a8635';
 import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { sharedStreet } from '../shared-street.js?v=1d09f273';
+import { sharedStreet } from '../shared-street.js?v=537a231b';
 
 export const POTIONS_FEATURE_ID = 'potions';
 const LOVE = 'feeling_called_love';

@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=17018d2b';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c5e3e11a';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ea21dd98';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1323,7 +1323,7 @@ import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=3b79908f';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=209db06c';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=31360d89';
-import { holdKeepsBusy } from './js/instance-holds.js?v=c85f8453';
+import { createInstanceTripHold, holdKeepsBusy } from './js/instance-holds.js?v=1046ccff';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { TripHeld, enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4ec34cee';
 import { STREET_ART_WAIT_MS, artWhenItArrives, settledWithin } from './js/late-art.js?v=7bbbeb5f';
@@ -16249,6 +16249,11 @@ function anyTransientInstance() {
   return false;
 }
 
+/** #1160 (root R78): a trip home from a one-player instance holds the instance until it lands (js/instance-holds.js). */
+const instanceTrip = createInstanceTripHold(() => currentStreetTsid);
+const holdInstanceUntilHome = (trip) => instanceTrip.hold(trip);
+const instanceTripHeld = () => instanceTrip.held();
+
 /** The engine API features use instead of reaching into game.js state. */
 
 /**
@@ -17301,7 +17306,9 @@ const engine = {
     const w = avatarWalk;
     return w?.user ? { kind: w.kind, id: w.id, x: w.x, y: w.y } : null;
   },
-  transientInstance: () => anyTransientInstance() || engine.inScene() || Boolean(engine.instanceHold),
+  transientInstance: () => anyTransientInstance() || instanceTripHeld() || engine.inScene() || Boolean(engine.instanceHold),
+  /** #1160: a feature's trip out of its instance, the instance held until it lands (quest-instances-feature leaveInstance). */
+  holdInstanceUntilHome: (trip) => holdInstanceUntilHome(trip),
   /** #827: why the trip home can't start here ({ reason, msg }), or null: Teleport home's own checks (homeTripBlock). */
   homeTripBlock: () => homeTripBlock(),
   /** apartment-shortcut: the site named the apartment you hold; the Home window and the Map's home card draw it. */
@@ -21969,11 +21976,11 @@ async function leaveHogHaulRace() {
   if (hud) hud.hidden = true;
   hogHaulState = null;
   hogHaulSourceLocation = null;
-  await enterStreetWithTransition(destination.tsid, {
+  await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
     spawnX: destination.x,
     spawnY: destination.y,
     quiet: true,
-  });
+  }));
   if (app?.canvas) {
     app.canvas.dataset.hogHaulStatus = 'left';
     app.canvas.dataset.hogHaulOutcome = outcome;
@@ -22452,11 +22459,11 @@ async function leaveFourLetterQuest({ abandon = false } = {}) {
   legalizeTargets = [];
   document.getElementById('four-letter-hud').hidden = true;
   closeQuestDialogue({ force: true });
-  await enterStreetWithTransition(destination.tsid, {
+  await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
     spawnX: destination.x,
     spawnY: destination.y,
     quiet: true,
-  });
+  }));
   if (app?.canvas) app.canvas.dataset.fourLetterStatus = abandon ? 'abandoned' : 'completed';
   savePlayerState();
   savePlayerLocation(destination);
@@ -23245,11 +23252,11 @@ async function leaveLegalizeIt({ abandon = false } = {}) {
   const hud = document.getElementById('legalize-hud');
   if (hud) hud.hidden = true;
   try {
-    await enterStreetWithTransition(destination.tsid, {
+    await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
       spawnX: destination.x,
       spawnY: destination.y,
       quiet: true,
-    });
+    }));
     if (app?.canvas) app.canvas.dataset.legalizeStatus = abandon ? 'abandoned' : 'completed';
     savePlayerState();
     savePlayerLocation(destination);
@@ -24344,11 +24351,11 @@ async function returnFromWinterWalk({ abandon = false } = {}) {
   const hud = document.getElementById('winter-walk-hud');
   if (hud) hud.hidden = true;
   try {
-    await enterStreetWithTransition(destination.tsid, {
+    await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
       spawnX: destination.x,
       spawnY: destination.y,
       quiet: true,
-    });
+    }));
     savePlayerLocation(destination);
     savePlayerState();
     if (app?.canvas) app.canvas.dataset.winterWalkStatus = status;
@@ -24973,11 +24980,11 @@ async function returnFromSummersDay({ abandon = false, completionText = '' } = {
   const hud = document.getElementById('summers-day-hud');
   if (hud) hud.hidden = true;
   try {
-    await enterStreetWithTransition(destination.tsid, {
+    await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
       spawnX: destination.x,
       spawnY: destination.y,
       quiet: true,
-    });
+    }));
     savePlayerLocation(destination);
     updateDametimeChrome();
     savePlayerState();
@@ -25557,11 +25564,11 @@ async function returnFromRookWoods({ abandon = false } = {}) {
   const hud = document.getElementById('rook-woods-hud');
   if (hud) hud.hidden = true;
   try {
-    await enterStreetWithTransition(destination.tsid, {
+    await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
       spawnX: destination.x,
       spawnY: destination.y,
       quiet: true,
-    });
+    }));
     savePlayerLocation(destination);
     savePlayerState();
     if (app?.canvas) app.canvas.dataset.rookWoodsStatus = status;
@@ -26335,11 +26342,9 @@ async function returnFromRookMuseum({ abandon = false } = {}) {
   }
   rookMuseumState = null;
   rookMuseumSourceLocation = null;
-  if (source?.tsid && source.tsid !== ROOK_MUSEUM_STREET_ID) {
-    await enterStreet(source.tsid, { spawnX: source.x, spawnY: source.y, quiet: true });
-  } else {
-    await enterStreet(STREET_INDEX.default, { quiet: true });
-  }
+  await holdInstanceUntilHome(() => source?.tsid && source.tsid !== ROOK_MUSEUM_STREET_ID
+    ? enterStreet(source.tsid, { spawnX: source.x, spawnY: source.y, quiet: true })
+    : enterStreet(STREET_INDEX.default, { quiet: true }));
   rookMuseumTransitionBusy = false;
   savePlayerState();
   updateHud();
@@ -26800,15 +26805,13 @@ async function returnFromDeEmbiggenify({ abandon = false } = {}) {
   const hud = document.getElementById('de-embiggenify-hud');
   if (hud) hud.hidden = true;
   try {
-    if (source?.tsid && source.tsid !== EESTI_STREET_ID) {
-      await enterStreetWithTransition(source.tsid, {
+    await holdInstanceUntilHome(() => source?.tsid && source.tsid !== EESTI_STREET_ID
+      ? enterStreetWithTransition(source.tsid, {
         spawnX: source.x,
         spawnY: source.y,
         quiet: true,
-      });
-    } else {
-      await enterStreet(STREET_INDEX.default, { quiet: true });
-    }
+      })
+      : enterStreet(STREET_INDEX.default, { quiet: true }));
     if (app?.canvas) app.canvas.dataset.deEmbiggenifyStatus = status;
     savePlayerState();
     updateHud();
@@ -28171,11 +28174,11 @@ async function returnFromParadise({ abandon = false } = {}) {
   const hud = document.getElementById('paradise-flight-hud');
   if (hud) hud.hidden = true;
   try {
-    await enterStreetWithTransition(destination.tsid, {
+    await holdInstanceUntilHome(() => enterStreetWithTransition(destination.tsid, {
       spawnX: destination.x,
       spawnY: destination.y,
       quiet: true,
-    });
+    }));
     savePlayerLocation(destination);
     savePlayerState();
     if (app?.canvas) app.canvas.dataset.paradiseStatus = finalStatus;

@@ -275,7 +275,7 @@ export function createRealtimeClient({
   /** True between sending join and the server's street answer: other streets' frames are dropped. */
   let awaitingStreet = false;
   let street = '';
-  /** The last street the server confirmed us on (not cleared by sendJoin, so street_unavailable knows where we came from). */
+  /** The last street the server confirmed us on (kept by sendJoin and leave, so street_unavailable knows where we came from). */
   let lastStreet = '';
   const players = new Map();
   let lastMove = null;
@@ -802,7 +802,8 @@ export function createRealtimeClient({
       pendingMove = null;
       lastMove = null;
       send({ t: 'leave' });
-      lastStreet = '';
+      // #1160: the street left from stays known, so a join refused after a one-player instance or a
+      // home (streetRefused) goes back there, never to the starter street.
       resetStreet();
     },
 

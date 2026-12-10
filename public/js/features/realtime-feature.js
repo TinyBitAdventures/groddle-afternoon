@@ -60,7 +60,7 @@
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=b90ae808';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=04752320';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=95eed243';
 import { redrawFrame } from '../avatar-pack.js?v=a8cf7856';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -75,7 +75,7 @@ import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { playOverlay } from '../overlays.js?v=1b265f33';
-import { sharedStreet } from '../shared-street.js?v=1d09f273';
+import { sharedStreet } from '../shared-street.js?v=537a231b';
 import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=6b49f88c';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';

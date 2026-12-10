@@ -75,7 +75,7 @@ import {
   trailingX,
 } from '../follow-mp.js?v=422aafd4';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { sharedStreet } from '../shared-street.js?v=1d09f273';
+import { sharedStreet } from '../shared-street.js?v=537a231b';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 

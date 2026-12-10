@@ -34,7 +34,7 @@ import {
   soloKeyStep,
 } from '../door-key-spawns.js?v=8e6b40bb';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { sharedStreet } from '../shared-street.js?v=1d09f273';
+import { sharedStreet } from '../shared-street.js?v=537a231b';
 
 export const DOOR_KEYS_FEATURE_ID = 'door-keys';
 const TICK_MS = 400;

@@ -60,7 +60,8 @@ describe('67: the stay at home follows where you are', () => {
   it('the Paradise course comes back by a street trip to where it was started', () => {
     const back = body('async function returnFromParadise(', '\n}\n');
     assert.match(back, /const destination = paradiseSourceLocation\?\.tsid/);
-    assert.match(back, /await enterStreetWithTransition\(destination\.tsid, \{/);
+    // #1160: the trip under the instance hold until it lands (game.js holdInstanceUntilHome).
+    assert.match(back, /await holdInstanceUntilHome\(\(\) => enterStreetWithTransition\(destination\.tsid, \{/);
   });
 
   it('landing on a world street by any trip ends a stay the instance does not lead back to', () => {

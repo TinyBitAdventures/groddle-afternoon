@@ -27,7 +27,7 @@ import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lo
 import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=1e148a7f';
 import { HALL_ART_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=ff5bd08b';
 import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=838146f9';
-import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=3c82bef1';
+import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=0c4dcf68';
 import { floorRun } from '../../public/js/street-spirits.js?v=ba45c170';
 import { creatureRequests, setCreatureEcology } from '../build-realtime-objects.mjs';
 

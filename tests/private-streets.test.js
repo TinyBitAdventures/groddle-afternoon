@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 import { LOCATION_XML, OUT_PATH, collectPrivateStreets, instanceRow, render } from '../tools/private-streets/build.mjs';
 import { PRIVATE_STREETS, isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
-import { publicStreet } from '../public/js/shared-street.js?v=1d09f273';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=7c3a3663';
-import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=ec5b0ffb';
+import { publicStreet } from '../public/js/shared-street.js?v=537a231b';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=f7a67d95';
+import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=c56f8097';
 import { ROOM_4_TSID, ROOM_8_TSID, ROOM_16_TSID } from '../public/js/tower-challenge-rooms.js?v=01f1c620';
 import { ROOM_23_TSID } from '../public/js/gwendolyn-room-23.js?v=918c0f6b';
 import { ROOM_15_TSID } from '../public/js/tower-rooms.js?v=4f1f6af7';
@@ -116,7 +116,8 @@ describe('one rule for the shared street (js/shared-street.js)', () => {
     // R31: sharedStreet itself lives beside it (js/shared-street.js); realtime-feature joins through it.
     for (const file of ['shared-street.js', 'features/shared-quoins-feature.js', 'features/rook-attack-feature.js']) {
       const src = readFileSync(join(spike, 'public/js', file), 'utf8');
-      assert.match(src, /return publicStreet\(engine\);/, file);
+      // #1160: sharedStreet's public street goes through the join guard (joinableStreet) as well.
+      assert.match(src, file === 'shared-street.js' ? /const street = own \? String\(own\) : publicStreet\(engine\);/ : /return publicStreet\(engine\);/, file);
     }
     assert.match(readFileSync(join(spike, 'public/js/features/realtime-feature.js'), 'utf8'), /import \{ sharedStreet \} from '\.\.\/shared-street\.js/);
   });

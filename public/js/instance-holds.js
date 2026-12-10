@@ -22,3 +22,32 @@ export function holdKeepsBusy(hold, { leaving = false } = {}) {
   if (!hold) return false;
   return leaving || !PLACE_HOLDS.includes(hold);
 }
+
+/**
+ * #1160 (root R78): the trip home from a one-player instance, held as the instance until it lands.
+ * Each way out (Paradise, Hog Haul, Four Letter, Legalize It, Winter Walk, A Summer's Day, Rook
+ * Woods, the Rook museum, De-Embiggenify, a quest room on its own street) clears its run before the
+ * trip; without the hold the realtime tick took the instance's street for a public one for a frame
+ * and asked the server to join it, and the server's refusal sent the player off again after the trip
+ * home had landed (Hechey Track). Glitch kept the place you came from (instances.previously,
+ * players/inc_instances.js 85) and sent you back there on leaving (172).
+ *
+ * streetNow() is the page's street. hold(trip) runs the trip with the street it starts on held;
+ * held() is true while the page still stands on that street, so the hold ends the moment the trip
+ * lands (and, a trip that failed, once it settles).
+ */
+export function createInstanceTripHold(streetNow) {
+  let from = '';
+  return {
+    async hold(trip) {
+      const at = String(streetNow() || '');
+      from = at;
+      try {
+        return await trip();
+      } finally {
+        if (from === at) from = '';
+      }
+    },
+    held: () => Boolean(from && String(streetNow() || '') === from),
+  };
+}

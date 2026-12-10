@@ -53,7 +53,7 @@ import {
   rebuiltRoomEcology,
 } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=023949c3';
-import { FEATURES } from '../public/js/features/index.js?v=c22c4b2c';
+import { FEATURES } from '../public/js/features/index.js?v=ea21dd98';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

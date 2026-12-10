@@ -26,8 +26,8 @@ import {
   prunePortals,
   useDoorDrink,
 } from '../public/js/door-drink.js?v=3e487ea2';
-import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=e566810c';
-import { FEATURES } from '../public/js/features/index.js?v=c22c4b2c';
+import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=62f45fe2';
+import { FEATURES } from '../public/js/features/index.js?v=ea21dd98';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');
