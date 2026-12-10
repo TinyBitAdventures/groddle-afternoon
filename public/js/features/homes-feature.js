@@ -293,7 +293,7 @@ import {
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=a795644d';
 import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=495d7c29';
-import { markHomeLight } from '../home-night.js?v=8d3d3560';
+import { markHomeLight } from '../home-night.js?v=7083ac63';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=e46747c8';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
