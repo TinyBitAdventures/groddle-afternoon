@@ -110,12 +110,13 @@ import {
   waitingOffers,
   wintryPlaceLeave,
   homeTreesGrown,
+  OWN_YARD_PLACES,
   offerOnShrineDonation,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=7f2d4062';
+} from '../quest-offers.js?v=2a428dba';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
@@ -163,8 +164,6 @@ let bagRunCounted = null;
 let lastBroken = null;
 /** G470: the street we were on, so leaving Wintry Place resets Cold Comfort. */
 let lastStreetTsid = '';
-/** G446: your yard trees' maturities at the last look (null off your yard). */
-let lastYardMaturity = null;
 /** When the open card was shown (ticket 21: a dismissal after this snoozes emergencies). */
 let openedAt = 0;
 /**
@@ -177,26 +176,40 @@ let snoozeStreet = '';
 /** The patches feature's per-street slot id (features/patches-feature.js PATCHES_FEATURE_ID). */
 const PATCHES_SLOT = 'patches';
 
-/** Standing in your own home's yard (patch.js pols_is_owner, include/trants.js pols_get_owner). */
-export function onOwnYard(engine) {
+/**
+ * The yard of your own home you stand in (quest-offers.js OWN_YARD_PLACES: the home street or the
+ * house's back yard), or ''. patch.js pols_is_owner, include/trants.js pols_get_owner. #1138: the
+ * back yard is room 'interior' (game.js enter), so the place says which yard it is, not the room.
+ */
+export function ownYardPlace(engine) {
   const home = engine.homeContext?.();
-  return Boolean(home?.inHome && home.owned && home.room !== 'interior');
+  if (!home?.inHome || !home.owned) return '';
+  return OWN_YARD_PLACES.includes(home.place) ? home.place : '';
 }
 
-/** G446: look at your yard's trees; one that just reached full growth counts for Seed to Scythe. */
+/** Standing in your own home's yard (ownYardPlace). */
+export function onOwnYard(engine) {
+  return ownYardPlace(engine) !== '';
+}
+
+/**
+ * G446, #1138: look at your yard's trees; each that reached full growth since the last look
+ * (while you stood there or, caught up as the yard loads, while you were away) counts once
+ * for Seed to Scythe (include/trants.js 793-799: only while the quest is to do).
+ */
 function checkYardTrees(engine) {
-  if (!onOwnYard(engine)) {
-    lastYardMaturity = null;
-    return;
-  }
-  const { grown, maturity } = homeTreesGrown(lastYardMaturity, engine.streetSlot(PATCHES_SLOT)?.plots);
-  lastYardMaturity = maturity;
+  const place = ownYardPlace(engine);
+  if (!place) return;
+  const grown = homeTreesGrown(engine.streetSlot(PATCHES_SLOT)?.plots, place);
+  if (!grown.length) return;
+  // The look marked those trees seen: keep that with the save, so they are not looked at again.
+  engine.save?.();
   const qs = engine.questState;
-  if (!grown.length || !qs?.active?.[SEED_TO_SCYTHE] || qs.offers?.failed?.[SEED_TO_SCYTHE]) return;
-  for (const label of grown) {
+  if (!qs?.active?.[SEED_TO_SCYTHE] || qs.offers?.failed?.[SEED_TO_SCYTHE]) return;
+  for (const id of grown) {
     const seen = qs.offers?.distinct?.[SEED_TO_SCYTHE]?.pol_trants_fully_grown || [];
-    if (seen.includes(label)) continue;
-    questOffersFeature.onEvent(`home_trant_grown:${label}`, 1, engine);
+    if (seen.includes(id)) continue;
+    questOffersFeature.onEvent(`home_trant_grown:${id}`, 1, engine);
     engine.prompt?.({ text: HOME_TREE_GROWN_TEXT, timeout: 10, choices: [{ value: 'ok', label: 'ok' }] });
   }
 }
@@ -816,8 +829,7 @@ export const questOffersFeature = {
       });
     }
     lastStreetTsid = tsid;
-    // G446: the yard's saved maturities, before the patches feature catches up on time away.
-    lastYardMaturity = null;
+    // G446: a look at the yard's trees (the patches feature's catch-up is counted at the next).
     checkYardTrees(engine);
     // G456 / G461: arrivals by street id (location.js onPlayerEnter 524-544: the Great Hole, the seams).
     if (tsid && !engine.inScene?.()) this.onEvent(`street_entered_tsid:${tsid}`, 1, engine);

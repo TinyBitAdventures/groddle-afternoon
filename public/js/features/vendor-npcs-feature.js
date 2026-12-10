@@ -48,7 +48,7 @@ import {
   npcQuestOffers,
   questAwardPayload,
   turnInQuest,
-} from '../quest-offers.js?v=7f2d4062';
+} from '../quest-offers.js?v=2a428dba';
 import {
   GOT_QUEST_TEXT,
   VENDOR_NPCS,

@@ -88,7 +88,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=fe0ea944';
+import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=63ea81b3';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=f8e9fba2';
@@ -97,9 +97,9 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=d285fe18';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=24c2da31';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=373efc5a';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=cece18bf';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=130f838a';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=f8108b90';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a6ebcc58';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -121,7 +121,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=d73a03e2';
+} from '../yard-verbs-mp.js?v=01c5903f';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=33d41036';
@@ -135,7 +135,7 @@ import { rockReady, treeReady } from '../street-objects.js?v=eddf508d';
 import { quoteTrantCare } from '../trant-care.js?v=09969c3e';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=113394a0';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=987ab239';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=bded42c7';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,

@@ -1669,24 +1669,49 @@ export const SEED_TO_SCYTHE = 'soilappreciation_get_all_back_yard_trees_to_level
 export const HOME_TREE_GROWN_TEXT = 'One of your trees is now fully grown!';
 
 /**
- * G446: include/trants.js plusMaturity 792-799 (maturity 10) and wood_tree.js
- * 1097-1104 (a Wood Tree's maturity 6): a tree in your own yard reaching full
- * growth. `plots` is the patches feature's street slot ({ key: plot });
- * `previous` the maturities at the last look (null: a first look, nothing grows).
- * @returns {{ grown: string[], maturity: Record<string, number> }} grown: plot labels
+ * The places of your home whose yards are yours for Seed to Scythe and the back-yard beans
+ * quest (homeContext().place): Glitch's pols_get_owner / pols_is_owner were true in the house's
+ * street and its back yard (include/trants.js 793, items/patch.js 781). #1138: the one place to
+ * add the treehouse yard ('treehouse') or the balcony ('apartment') if they should count too.
  */
-export function homeTreesGrown(previous, plots) {
-  const maturity = {};
+export const OWN_YARD_PLACES = Object.freeze(['street', 'house']);
+
+/** A grown tree's maturity at full growth: a Wood Tree's 6 (wood_tree.js 1097), a trant's 10 (trants.js 792). */
+export function treeFullMaturity(classId) {
+  return classId === 'wood_tree' ? 6 : 10;
+}
+
+/**
+ * #1138: one tree, as Glitch's fully_grown_trants keyed it by the tree's own tsid
+ * (include/trants.js 796-798): the yard, the plot and when the tree came up there, so the
+ * same plot in another yard, or a new tree in the same plot later, is another tree.
+ */
+export function homeTreeId(place, plotKey, tree) {
+  return `${place}_${plotKey}_${Math.floor(Number(tree?.grownAt) || 0)}`.replace(/[^a-zA-Z0-9_]+/g, '_');
+}
+
+/**
+ * G446, #1138: include/trants.js plusMaturity 784-799 (maturity 10) and wood_tree.js
+ * 1091-1104 (a Wood Tree's maturity 6): a tree in your own yard reaching full growth,
+ * wherever you are when it happens. `plots` is the patches feature's street slot
+ * ({ key: plot }) for the yard `place`. Each tree carries the maturity last looked at
+ * (`seenMaturity`, js/patches.js: the save's maturity when the yard loads, before it
+ * catches up on time away), so growth while you were away counts when you come back.
+ * A tree without one (not loaded through normalizePlot) is looked at now and counts nothing.
+ * Marks each tree's `seenMaturity`; returns the ids (homeTreeId) of trees that reached full growth.
+ */
+export function homeTreesGrown(plots, place) {
   const grown = [];
   for (const [key, plot] of Object.entries(plots || {})) {
-    if (plot?.stage !== 'tree' || !plot.tree) continue;
-    const label = String(key).replace(/[^a-zA-Z0-9_]+/g, '_');
-    const now = Number(plot.tree.state?.maturity) || 0;
-    maturity[label] = now;
-    const full = plot.tree.classId === 'wood_tree' ? 6 : 10;
-    if (previous && label in previous && previous[label] < full && now >= full) grown.push(label);
+    if (plot?.stage !== 'tree' || !plot.tree?.state) continue;
+    const tree = plot.tree;
+    const now = Number(tree.state.maturity) || 0;
+    const seen = tree.seenMaturity == null ? now : Number(tree.seenMaturity) || 0;
+    const full = treeFullMaturity(tree.classId);
+    if (seen < full && now >= full) grown.push(homeTreeId(place, key, tree));
+    tree.seenMaturity = now;
   }
-  return { grown, maturity };
+  return grown;
 }
 
 /** G470: Cold Comfort (quests/meditativearts_maintain_energy_in_wintry_place.js). */

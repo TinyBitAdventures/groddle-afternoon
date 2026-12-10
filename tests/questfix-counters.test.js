@@ -28,9 +28,9 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=7f2d4062';
+} from '../public/js/quest-offers.js?v=2a428dba';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=04608277';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=fe0ea944';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=63ea81b3';
 import { createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {
@@ -39,7 +39,7 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=d7fc7f83';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=3be743d0';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=d5c283cd';
 import {
   cubimalFor,
   giveCubimalVerb,
@@ -417,19 +417,20 @@ describe('soil (G446 G458 G462-G466)', () => {
     const qs = accepted('soilappreciation_plant_beans_in_back_yard_patches');
     route(qs, 'patch:plant_home');
     assert.equal(progress(qs, 'soilappreciation_plant_beans_in_back_yard_patches', 'pol_beans_planted'), 1);
-    assert.equal(onOwnYard({ homeContext: () => ({ inHome: true, owned: true, room: 'street' }) }), true);
-    assert.equal(onOwnYard({ homeContext: () => ({ inHome: true, owned: true, room: 'interior' }) }), false);
-    assert.equal(onOwnYard({ homeContext: () => ({ inHome: false, owned: true, room: 'street' }) }), false);
+    assert.equal(onOwnYard({ homeContext: () => ({ inHome: true, owned: true, room: 'street', place: 'street' }) }), true);
+    // #1138: the house's back yard is room 'interior', place 'house' (game.js enter).
+    assert.equal(onOwnYard({ homeContext: () => ({ inHome: true, owned: true, room: 'interior', place: 'house' }) }), true);
+    assert.equal(onOwnYard({ homeContext: () => ({ inHome: false, owned: true, room: 'street', place: null }) }), false);
   });
 
   it('a yard tree reaching full growth counts once (include/trants.js 792-799, wood_tree.js 1097-1104)', () => {
-    const tree = (classId, maturity) => ({ stage: 'tree', tree: { classId, state: { maturity } } });
-    const first = homeTreesGrown(null, { 'patch:0': tree('trant_bean', 9), 'patch:1': tree('wood_tree', 5) });
-    assert.deepEqual(first.grown, []);
-    const next = homeTreesGrown(first.maturity, { 'patch:0': tree('trant_bean', 10), 'patch:1': tree('wood_tree', 6), 'patch:2': tree('trant_egg', 10) });
-    assert.deepEqual(next.grown, ['patch_0', 'patch_1'], 'a tree already grown before the look does not count');
+    const tree = (classId, maturity, seenMaturity, grownAt = 1) => ({ stage: 'tree', tree: { classId, grownAt, seenMaturity, state: { maturity } } });
+    const plots = { 'patch:0': tree('trant_bean', 10, 9), 'patch:1': tree('wood_tree', 6, 5), 'patch:2': tree('trant_egg', 10, 10) };
+    const grown = homeTreesGrown(plots, 'street');
+    assert.deepEqual(grown, ['street_patch_0_1', 'street_patch_1_1'], 'a tree already grown before the look does not count');
+    assert.deepEqual(homeTreesGrown(plots, 'street'), []);
     const qs = accepted('soilappreciation_get_all_back_yard_trees_to_level10');
-    for (const label of [...next.grown, 'patch_0']) route(qs, `home_trant_grown:${label}`);
+    for (const label of [...grown, 'street_patch_0_1']) route(qs, `home_trant_grown:${label}`);
     assert.equal(progress(qs, 'soilappreciation_get_all_back_yard_trees_to_level10', 'pol_trants_fully_grown'), 2);
   });
 });

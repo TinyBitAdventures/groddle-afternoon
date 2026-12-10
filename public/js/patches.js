@@ -559,6 +559,9 @@ export function normalizePlot(saved) {
         lastCycleAt: time(t.lastCycleAt),
         clearedAt: time(t.clearedAt),
         resetAt: time(t.resetAt, time(t.grownAt)),
+        // #1138: the maturity Seed to Scythe last looked at (quest-offers.js homeTreesGrown); a
+        // save from before has the save's own, so only growth from here on counts.
+        seenMaturity: whole(t.seenMaturity ?? state.maturity, 0, 0, 10),
       };
     }
   }
@@ -597,6 +600,8 @@ export function growTree(plot, now = Date.now()) {
     lastCycleAt: now,
     clearedAt: 0,
     resetAt: now,
+    // #1138: patch_seedling.js growUp sets its maturity (no plusMaturity), so it starts seen.
+    seenMaturity: state.maturity,
   };
   return plot.tree;
 }
@@ -653,6 +658,7 @@ export function reviveDeadTree(plot, now = Date.now()) {
     lastCycleAt: now,
     clearedAt: 0,
     resetAt: now,
+    seenMaturity: REVIVED_TRANT.maturity,
   };
   return plot.tree;
 }
