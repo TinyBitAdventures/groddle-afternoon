@@ -1416,8 +1416,10 @@ export function shellLines(room, x0 = 0, width = 0) {
   // #1081 (ours, inventions house-roof-walk): a one-floor house's roof (home-wallpaper.js roofY), solid from the
   // top, marked `roof` (stargazing and the jump-off watch, js/rooftop.js). It starts ROOF_LINE_START past the
   // outer wall (x0): a foot leaves it 4 px past its end, already over the yard, and the wall stops at it.
+  // #1136: `reachOpen` like the ceiling and attic floor under it and the tower and treehouse roofs
+  // (home-tower.js, treehouse-quarter.js), so the attic's things stay in reach from the roof over them.
   if (Number.isFinite(room?.roofY)) {
-    out.push({ id: 'home-roof', x1: x0 + ROOF_LINE_START, y1: room.roofY, x2: width, y2: room.roofY, pc_perm: -1, pcPerm: -1, roof: true, shell: true });
+    out.push({ id: 'home-roof', x1: x0 + ROOF_LINE_START, y1: room.roofY, x2: width, y2: room.roofY, pc_perm: -1, pcPerm: -1, roof: true, shell: true, reachOpen: true });
   }
   return out;
 }
