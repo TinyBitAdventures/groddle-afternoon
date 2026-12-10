@@ -69,7 +69,10 @@ describe('the Restored animations page (/restoration/animations/, tools/anim-sho
       assert.ok(c.w <= 160 && c.h <= 160, `${c.key} is ${c.w} x ${c.h}`);
       assert.ok(c.name && c.note && c.note.length < 400, c.key);
       if (c.icon) assert.ok(existsSync(join(pub, c.icon)), c.icon);
+      // A phone's still before a tap: the strip's first drawn frame on its own, drawn as large as that frame plays.
+      if (cfg.k === 'packed') assert.ok(cfg.poster && existsSync(join(pub, cfg.poster)), `${c.key}: no still for a phone`);
     }
+    execFileSync('python3', ['-I', join(root, 'tools/catalog/packed-stills.py'), '--check'], { stdio: 'pipe' });
   });
 
   it('makes the page of core blocks with one block per part (to-minn.mjs)', async () => {

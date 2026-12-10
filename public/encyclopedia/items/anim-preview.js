@@ -10,7 +10,7 @@
  *    (its CSS px times the screen's density), so an enlarged piece on a 1x screen still gets a sharp
  *    one; a phone takes 2x at most.
  *  - On a phone (a coarse pointer or a narrow screen) a preview shows its still with a play button and
- *    loads no frames: a packed one shows the item's icon (cfg.poster) rather than its strip. A tap plays
+ *    loads no frames: a packed one shows one frame of its strip cut on its own (cfg.poster), drawn where that frame plays. A tap plays
  *    it, stopping the one playing before; a second tap stops it. Elsewhere previews play by themselves.
  *  - img[data-furn-anim]: an animated style card plays its loop (js/furniture-anim-img.js, which keeps
  *    the still under reduced motion); on a phone it keeps its still.
@@ -84,23 +84,19 @@ function draw(a, i) {
     ctx.drawImage(a.sheet, (c % cfg.cols) * bw * sk, Math.floor(c / cfg.cols) * bh * sk, bw * sk, bh * sk, bx * kx, by * ky, bw * kx, bh * ky);
     return;
   }
+  const k = canvas.width / cfg.cell[0];
   if (i === POSTER) {
-    // The item's icon, fitted in the middle of the cell.
-    const im = a.poster;
-    const f = Math.min(canvas.width / im.naturalWidth, canvas.height / im.naturalHeight);
-    const pw = im.naturalWidth * f;
-    const ph = im.naturalHeight * f;
-    ctx.drawImage(im, (canvas.width - pw) / 2, (canvas.height - ph) / 2, pw, ph);
+    // The strip's first drawn frame on its own (tools/catalog/packed-stills.py), where that frame plays.
+    ctx.drawImage(a.poster, cfg.at[0] * k, cfg.at[1] * k, cfg.fw * k, cfg.fh * k);
     return;
   }
   const c = cfg.seq[i];
   if (!(c >= 0)) return;
-  const k = canvas.width / cfg.cell[0];
   ctx.drawImage(a.sheet, (c % cfg.cols) * cfg.fw, Math.floor(c / cfg.cols) * cfg.fh, cfg.fw, cfg.fh, cfg.at[0] * k, cfg.at[1] * k, cfg.fw * k, cfg.fh * k);
 }
 
-/** The still a packed strip shows under reduced motion: its first frame that draws anything. */
-const firstDrawn = (cfg) => Math.max(0, cfg.seq.findIndex((c) => c >= 0));
+/** The still a packed strip shows under reduced motion: the frame its phone still was cut from (cfg.stillFrame), else its first that draws anything. */
+const firstDrawn = (cfg) => (Number.isInteger(cfg.stillFrame) ? cfg.stillFrame : Math.max(0, cfg.seq.findIndex((c) => c >= 0)));
 /** draw()'s frame for a packed preview's icon (a phone's still before any tap). */
 const POSTER = -3;
 const stillOf = (a) => (a.cfg.k === 'band' ? -1 : a.sheet ? firstDrawn(a.cfg) : POSTER);
@@ -194,8 +190,7 @@ async function start(fig) {
     if (cfg.k === 'band') {
       a.still = await loadImage(a.root + cfg.src);
     } else if (onPhone && cfg.poster) {
-      // The icon's own px are about a third of the cell's: its 3x file, a few KB, is the one that stays sharp.
-      a.poster = await loadImage(a.root + densityFor(cfg.poster, 3, false));
+      a.poster = await loadImage(a.root + cfg.poster);
     } else {
       a.sheet = await loadImage(a.root + cfg.src);
     }

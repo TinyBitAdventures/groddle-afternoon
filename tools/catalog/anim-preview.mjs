@@ -14,7 +14,7 @@
  * first moving style; the style cards play their loops too and carry a Moves badge (styles.mjs). The
  * catalog's Animated filter lists every item that animates (isAnimated).
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
@@ -31,11 +31,28 @@ const BOX = 200;
 const MAX_UP = 2;
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
-/** A packed preview's still on a phone, before a tap loads its strip: the item's icon at [1x, 2x, 3x] (null where missing). */
-const posterOf = (classTsid) => {
-  const files = [`assets/sprites/icons/${classTsid}.webp`, null, `assets/sprites/icons/${classTsid}@3x.webp`].map((f) => (f && existsSync(join(PUB, f)) ? f : null));
-  return files.some(Boolean) ? files : null;
-};
+/**
+ * A packed preview's still (a phone's before a tap, and reduced motion's): one frame of its strip,
+ * the first that has fully come in (a potion's bottle fades in first), chosen and cut on its own by
+ * tools/catalog/packed-stills.py, which records its place in the loop in packed-stills.json. It is
+ * drawn where and as large as the frames play, so nothing moves or changes size when the strip starts.
+ */
+export const stillOfStrip = (path) => path.replace(/\.webp$/, '-still.webp');
+const STILL_FRAMES = join(dirname(fileURLToPath(import.meta.url)), 'packed-stills.json');
+const stillFrames = existsSync(STILL_FRAMES) ? JSON.parse(readFileSync(STILL_FRAMES, 'utf8')) : {};
+const stillOfDef = (def) => (existsSync(join(PUB, stillOfStrip(def.path))) && Number.isInteger(stillFrames[def.path]) ? { poster: stillOfStrip(def.path), stillFrame: stillFrames[def.path] } : {});
+const seqOf = (def) => (def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i));
+
+/** Every strip a page's packed preview plays, once: { src, still, fw, fh, cols, seq }. */
+export function packedStrips() {
+  const out = new Map();
+  for (const id of readdirSync(join(PUB, 'encyclopedia/items')).sort()) {
+    const def = packedOf(id);
+    if (!def || out.has(def.path)) continue;
+    out.set(def.path, { src: def.path, still: stillOfStrip(def.path), fw: def.fw, fh: def.fh, cols: def.cols, seq: seqOf(def) });
+  }
+  return [...out.values()];
+}
 
 const itemStates = (classTsid) => Object.keys(ITEM_ANIM).filter((k) => k.startsWith(`${classTsid}/`)).map((k) => k.slice(classTsid.length + 1));
 const packedOf = (classTsid) => potionBottleSheet(classTsid) || powderShakerSheet(classTsid) || nodeToolSheet(classTsid) || null;
@@ -64,9 +81,8 @@ export function previewOf(classTsid, { box = BOX } = {}) {
   }
   const def = packedOf(classTsid);
   if (def) {
-    const seq = def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i);
-    const poster = posterOf(classTsid);
-    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps, ...(poster ? { poster } : {}) }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
+    const seq = seqOf(def);
+    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps, ...stillOfDef(def) }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`, box);
   }
   const styles = movingStyles(classTsid);
   if (styles.length) {
@@ -105,3 +121,5 @@ export function previewFigure(classTsid, { p = '', esc }) {
             <figcaption>${esc(pv.caption)}</figcaption>
           </figure>`;
 }
+
+if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes('--packed-strips')) console.log(JSON.stringify(packedStrips()));
