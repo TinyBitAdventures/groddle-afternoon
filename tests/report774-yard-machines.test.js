@@ -19,12 +19,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import * as HM from '../public/js/home-machines.js?v=32ba7758';
-import { BACK_YARD_OPENING, createBackYardState, cultivate, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=bd80d8c3';
+import * as HM from '../public/js/home-machines.js?v=c9a3782c';
+import { BACK_YARD_OPENING, createBackYardState, cultivate, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=1afb689f';
 import { ASSEMBLY_SKILL } from '../public/js/machines.js?v=ebca594e';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=9f78aa98';
-import { BACK_YARD_GROUND_Y, homesFeature } from '../public/js/features/homes-feature.js?v=0b80bb46';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=121a25b7';
+import { BACK_YARD_GROUND_Y, homesFeature } from '../public/js/features/homes-feature.js?v=37d4de67';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

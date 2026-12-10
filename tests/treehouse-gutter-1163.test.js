@@ -9,12 +9,15 @@
  *   yard floor near the room and all along the deck never end under every floor line.
  * - The trunk's wall runs from the deck line down to the scene's foot; the deck still walks over it both ways
  *   and the yard floor still walks up to it.
+ * - The deck holds from below (Austin 2026-12-10: "Solid from below"): a jump from the yard under it stops at
+ *   its underside (it came up through the one-way deck into the room at x1.42 and up); the way in is the
+ *   landing and its round door. The deck walks and jumps in the room as before.
  * Run: node --test tests/treehouse-gutter-1163.test.js
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls } from '../public/js/treehouse.js?v=864320a4';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls } from '../public/js/treehouse.js?v=eecd75fa';
 import { strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 const DECK = 620;
@@ -48,6 +51,30 @@ describe('#1163 the treehouse yard has no gutter', () => {
       [],
       `${stranded.length} of ${runs.length} runs ended in the gutter under the room`,
     );
+  });
+
+  it('the deck holds from below (Austin: "Solid from below"): no max-skill jump from the yard comes up through it', () => {
+    const scene = treehouseScene();
+    const starts = range(-500, Y.right - 10, 20).map((x) => ({ x, y: Y.floorY }));
+    const runs = sweepJumps(scene, { starts });
+    const through = runs.filter((r) => r.upThrough.includes('home-floor'));
+    assert.deepEqual(
+      through.slice(0, 5).map((r) => `from ${r.start.x} key ${r.dir} x${r.mult}: ended ${r.end.x},${r.end.y}`),
+      [],
+      `${through.length} of ${runs.length} yard runs came up through the deck into the room`,
+    );
+    // The way in stays the landing and its round door: off the landing onto the deck, and the deck back out.
+    const deck = scene.platforms.find((p) => p.id === 'home-floor');
+    assert.ok(deck.pcPerm === null && deck.pc_perm === null, 'solid both ways, as a house\'s attic floor');
+    const inward = walk(scene, { start: { x: -60, y: DECK }, dir: 1 });
+    assert.ok(inward.x > 300 && inward.y === DECK, `the landing walks in through the round door (${inward.x},${inward.y})`);
+    const out = walk(scene, { start: { x: 300, y: DECK }, dir: -1, frames: 120 });
+    assert.ok(out.x < 0, `and the deck walks back out onto the landing (${out.x},${out.y})`);
+    // In the room a jump on the deck lands back on the deck.
+    for (const mult of [1, 1.8]) {
+      const [r] = sweepJumps(scene, { starts: [{ x: 700, y: DECK }], dirs: [0], mults: [mult] });
+      assert.equal(r.end.y, DECK, `a x${mult} jump in the room lands on the deck`);
+    }
   });
 
   it('the trunk wall runs from the deck line to the scene foot; the deck and the yard floor still walk', () => {

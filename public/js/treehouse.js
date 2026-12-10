@@ -727,9 +727,11 @@ export function treehouseFloorLines(floorY = 620, ground = groundHere) {
     const b = L.line[i];
     ledge.push({ id: `treehouse-back-ledge-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: -1 });
   }
+  // #1163 (Austin 2026-12-10: "Solid from below"): the deck holds from below too, as a house's attic floor,
+  // so a jump from the yard under it stops at its underside: the way in is the landing and its round door.
   return [
     ...ledge,
-    { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
+    { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: null, pcPerm: null },
     { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: Y.right, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
   ];
 }

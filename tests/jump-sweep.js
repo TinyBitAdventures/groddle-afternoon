@@ -28,6 +28,9 @@ export function lineYAt(p, x) {
   return p.y1 + ((x - p.x1) * (p.y2 - p.y1)) / (p.x2 - p.x1);
 }
 
+/** x strictly inside a line's span (not at its ends). */
+const within = (p, x) => x > Math.min(p.x1, p.x2) && x < Math.max(p.x1, p.x2);
+
 /** Feet at (x, y) with no floor line at or under them (slack px over the feet allowed): a pocket under every floor. */
 export function belowEveryFloor(platforms, x, y, slack = 2) {
   return !platforms.some((p) => {
@@ -54,12 +57,14 @@ function stepOptions(scene, buff, body) {
 
 /**
  * One run: feet at `start` on a floor, `dir` held (-1, 0, 1) the whole way, three chained floor jumps (the
- * third at `mult`), then `frames` in all. Returns where the feet ended and the highest they went.
+ * third at `mult`), then `frames` in all. Returns where the feet ended, the highest they went and the ids
+ * of the floor lines the feet went up through from below (`upThrough`: a one-way floor let them pass).
  */
 export function jumpChain(scene, { start, dir = 1, buff = MAX_SKILL_BUFF, mult = 1.8, frames = 480, jumps = 3 }) {
   const b = { x: start.x, y: start.y, vx: 0, vy: 0, onGround: true };
   let n = 0;
   let minY = b.y;
+  const upThrough = new Set();
   for (let f = 0; f < frames; f += 1) {
     steerBody(b, dir, buff, 1);
     if (b.onGround && n < jumps) {
@@ -69,10 +74,20 @@ export function jumpChain(scene, { start, dir = 1, buff = MAX_SKILL_BUFF, mult =
       b.tripleJumping = triple;
       b.onGround = false;
     }
+    const px = b.x;
+    const py = b.y;
     stepAvatar(b, stepOptions(scene, buff, b));
     minY = Math.min(minY, b.y);
+    // Feet that went up through a floor line this frame (under it before, over it after, at both x; its
+    // ends are the lines it joins, so a rise through a joined line's end is that line's).
+    for (const p of scene.platforms) {
+      if (!within(p, px) || !within(p, b.x)) continue;
+      const before = lineYAt(p, px);
+      const after = lineYAt(p, b.x);
+      if (before != null && after != null && py > before + 1 && b.y < after - 1) upThrough.add(p.id);
+    }
   }
-  return { start, dir, mult, end: { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, onGround: b.onGround === true }, minY: Math.round(minY) };
+  return { start, dir, mult, end: { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, onGround: b.onGround === true }, minY: Math.round(minY), upThrough: [...upThrough] };
 }
 
 /** Every start x every key x every multiplier: the runs (each jumpChain's result). */
