@@ -26,7 +26,7 @@
  * GardenPayout.php).
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=1be08da7';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=0306700d';
 
 /** The public gardens shared online (all ten at once: Austin 2026-11-07). Street tsids as saves key them. */
 export const SHARED_GARDEN_STREETS = Object.freeze([

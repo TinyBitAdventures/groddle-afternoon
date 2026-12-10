@@ -73,6 +73,8 @@ export const CRAFTYBOT = Object.freeze({
 export const ELEMENTS = Object.freeze(['element_green', 'element_red', 'element_blue', 'element_shiny']);
 const ELEMENT_SET = new Set(ELEMENTS);
 
+const fuelNum = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US');
+
 /** Recovered copy (npc_crafty_bot.js, location.js/player.js, butler_box.js, the client). */
 export const CRAFTYBOT_COPY = Object.freeze({
   created: 'All hail the Craftybot.',
@@ -90,6 +92,9 @@ export const CRAFTYBOT_COPY = Object.freeze({
   // #753 (ours, Austin 2026-11-27): Glitch never said when the queue was done; one feed line when it is.
   queueDone: 'All done! Your jobs are ready to collect.',
   haltedStep: "You'll need more fuel to continue this job.",
+  // #1143 (ours): what a job halted for fuel waits for, in the status bar and on the halted step.
+  haltedFuel: (need) => `Job Halted: needs ${fuelNum(need)} fuel`,
+  haltedStepFuel: (need, fuel) => `This step needs ${fuelNum(need)} fuel and the tank has ${fuelNum(fuel)}. Add Fuel Cells and I'll carry on.`,
   noQueue: 'Craftybot isn’t working on anything right now.',
   noQueueCta: 'Why not give it a job to do?',
   queueFull: "Your Craftybot's queue is full!",
@@ -594,6 +599,51 @@ function sequenceStep(world, spec, count, ignoreSource, seq, stock, fetchNeed, e
 }
 
 /**
+ * #1143 (ours): Glitch planned each craft or machine step for the whole job at once (craftytasking.js
+ * 1258-1299, fuel_cost = spec.fuel_cost * max_count_craftable) and had no rule for a step costing more
+ * than the 3,000 tank, so 21+ Wall Segments (150 fuel each) halted for good. A step like that becomes
+ * back-to-back crafts of the same thing that each fit a full tank; their counts, ingredients, fuel,
+ * energy, wear and time add up to the step's own, so the same fuel makes the same total.
+ */
+function splitByTank(seq) {
+  const out = [];
+  for (const step of seq) {
+    const d = step.data;
+    const n = d?.count?.[0] || 0;
+    const fuel = d?.fuel_cost || 0;
+    const splittable = (step.type === 'craft' || step.type === 'use_machine') && fuel > CRAFTYBOT.MAX_FUEL
+      && n > 1 && d.class_id.length === 1 && !d.jars;
+    if (!splittable) {
+      out.push(step);
+      continue;
+    }
+    // The cumulative share of a total at unit `at` (rounded), so the pieces sum to the total exactly.
+    const share = (total, at) => Math.round((total * at) / n);
+    const slice = (total, a, b) => share(total, b) - share(total, a);
+    let per = Math.floor((CRAFTYBOT.MAX_FUEL * n) / fuel);
+    while (per > 1 && slice(fuel, 0, per) > CRAFTYBOT.MAX_FUEL) per -= 1;
+    if (per < 1 || slice(fuel, 0, per) > CRAFTYBOT.MAX_FUEL) {
+      out.push(step);
+      continue;
+    }
+    for (let a = 0; a < n; a += per) {
+      const b = Math.min(n, a + per);
+      const piece = {
+        ...d,
+        count: [b - a],
+        fuel_cost: slice(fuel, a, b),
+        energy_cost: slice(d.energy_cost || 0, a, b),
+        ingredient_count: d.ingredient_count.map((c) => slice(c, a, b)),
+      };
+      if (d.tool_wear != null) piece.tool_wear = slice(d.tool_wear, a, b);
+      if (step.type === 'craft') piece.duration = slice(d.duration || 0, a, b);
+      out.push({ ...step, data: piece });
+    }
+  }
+  return out;
+}
+
+/**
  * craftytasking_build_sequence(crafty_bot, spec, count, holder): the job's
  * step list for `count` of spec, against what the source holds now.
  */
@@ -743,7 +793,8 @@ export function buildSequence(world, spec, count, holder = {}) {
     if (best && best.craftCount > 0) chosen = best;
   }
 
-  const { seq, craftCount } = chosen;
+  const { craftCount } = chosen;
+  const seq = splitByTank(chosen.seq);
   const tools = {};
   const missingTools = {};
   const meta = { energy_cost: 0, fuel_cost: 0, duration: 0 };
@@ -1049,11 +1100,43 @@ export function refuelCheck(bot, cellsHave) {
   return { ok: true };
 }
 
-/** verbs.refuel: 500 a Fuel Cell, capped; un-halts every job and resumes. */
+/** The fuel the step a job halted at needs (0 when it is not halted for fuel). */
+export function haltFuelNeed(row) {
+  if (!row?.halted || row.activeSeq == null) return 0;
+  return Number(row.seq?.[row.activeSeq]?.data?.fuel_cost) || 0;
+}
+
+/**
+ * #1143 (ours): Glitch lifted every halt on a refuel and then ran the queue on (queueIterate, or
+ * craftResume of whichever job was active), so the job that halted for fuel was passed by this scan
+ * or was no longer the active one, and only a Kick restarted it. A refuel now lifts the halt of each
+ * job the tank can pay the halted step of (a job still short stays halted, with no second prompt) and
+ * the first of them carries on from that step. Returns false when no halted job resumed.
+ */
+function resumeHalted(bot, world) {
+  let resume = null;
+  for (let i = 0; i < bot.queue.length; i += 1) {
+    const row = bot.queue[i];
+    if (!row.halted || bot.fuel < haltFuelNeed(row)) continue;
+    row.halted = false;
+    row.iterator = null;
+    if (resume == null) resume = i;
+  }
+  if (resume == null) return false;
+  if (isCrafting(bot)) return true;
+  const row = bot.queue[resume];
+  if (row.activeSeq != null && row.seq?.[row.activeSeq]) {
+    bot.active = resume;
+    row.iterator = bot.iterator;
+    craftStep(bot, world, row.activeSeq);
+  } else queueSetActive(bot, world, resume);
+  return true;
+}
+
+/** verbs.refuel: 500 a Fuel Cell, capped; resumes the job halted for fuel (#1143), else the active one. */
 export function refuelFromCells(bot, world, cells = 1) {
   bot.fuel = Math.min(CRAFTYBOT.MAX_FUEL, bot.fuel + Math.max(0, int(cells)) * CRAFTYBOT.FUEL_PER_CELL);
-  for (const row of bot.queue) row.halted = false;
-  craftResume(bot, world);
+  if (!resumeHalted(bot, world)) craftResume(bot, world);
   return bot.fuel;
 }
 
@@ -1626,11 +1709,10 @@ function pickupStack(bot, world, id, cls, count) {
   return n;
 }
 
-/** A Fuel Cell taken: +500 (capped), every halt lifted, and the queue runs on (onDonePathing 2360-2380). */
+/** A Fuel Cell taken: +500 (capped); the job halted for fuel resumes (#1143), else the queue runs on (onDonePathing 2360-2380). */
 function refuelled(bot, world) {
   bot.fuel = Math.min(bot.fuel + CRAFTYBOT.FUEL_PER_CELL, CRAFTYBOT.MAX_FUEL);
-  for (const row of bot.queue) row.halted = false;
-  queueIterate(bot, world);
+  if (!resumeHalted(bot, world)) queueIterate(bot, world);
 }
 
 /**
@@ -1863,9 +1945,10 @@ export function craftybotSourceLine(where) {
 export function craftybotView(bot, labelFor = (cls, n) => cls) {
   const jobs = bot.queue.map((row, qi) => {
     const st = queueIndexStatus(bot, qi);
+    const need = haltFuelNeed(row);
     let txt = 'Waiting';
     if (st.complete) txt = 'Complete';
-    else if (st.halted) txt = 'Job Halted';
+    else if (st.halted) txt = need > 0 ? CRAFTYBOT_COPY.haltedFuel(need) : 'Job Halted';
     else if (st.scan === 'active') txt = `Crafting ${st.craftable}/${st.total}`;
     else if (st.scan === 'scan_pending') txt = 'Pending';
     const missing = { ...(row.missing_ingredients || {}), ...(row.missing_tools || {}) };
@@ -1898,7 +1981,7 @@ export function craftybotView(bot, labelFor = (cls, n) => cls) {
       } else if (step.can_step) {
         if (row.activeSeq === j && st.halted) {
           status = 'halted';
-          text = CRAFTYBOT_COPY.haltedStep;
+          text = need > 0 ? CRAFTYBOT_COPY.haltedStepFuel(need, bot.fuel) : CRAFTYBOT_COPY.haltedStep;
         } else if (missingCount > 0) {
           status = 'missing';
           text = `You are missing ${missingText(key, missingCount, labelFor)}`;
@@ -1917,6 +2000,7 @@ export function craftybotView(bot, labelFor = (cls, n) => cls) {
       done: st.done,
       total: st.total,
       craftable_count: st.craftable,
+      fuel_need: need,
       status: {
         is_complete: st.complete,
         is_active: !st.complete && st.scan === 'active',

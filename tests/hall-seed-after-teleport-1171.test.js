@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f3aeb113';
-import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=a2aa470d';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5faccf82';
+import { hallGoalsFeature as goals } from '../public/js/features/hall-goals-feature.js?v=47551dcc';
 import { gameWeek } from '../public/js/hall-goals.js?v=08ea8319';
-import * as hallStreet from '../public/js/group-hall-street.js?v=1be08da7';
+import * as hallStreet from '../public/js/group-hall-street.js?v=0306700d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const SPIKE = join(dirname(fileURLToPath(import.meta.url)), '..');

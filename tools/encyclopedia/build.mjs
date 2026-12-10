@@ -33,7 +33,7 @@ import { MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, unshippedChip } from './unshipped-quests.mjs';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
-import { STATUS, andList, article, badge, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
+import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
 import { storePage } from './stores.mjs';
 import { convWords, madeFromChain } from './made-from.mjs';
@@ -365,6 +365,9 @@ export async function buildEncyclopedia(data = null) {
   }
 
   // Search: every entry, items included, and the lists.
+  // #1174: a cropped picture (the skill art) names its crop by number in `crops`, so the index stays small.
+  const crops = [];
+  const cropOf = (pic) => { const v = cropVars(pic); return (crops.includes(v) ? crops : (crops.push(v), crops)).indexOf(v); };
   const search = [
     ...guideEntries(info),
     ...[...items.values()].map((it) => ({ s: 'items', id: it.id, n: it.name, st: it.status, ic: it.icon?.src || '', h: pathOf(`item:${it.id}`) })),
@@ -373,7 +376,7 @@ export async function buildEncyclopedia(data = null) {
     ...newItems.map((n) => ({ s: 'items', id: n.id, n: n.name, ...(n.search ? { g: n.search } : {}), st: NEW_STATUS, ic: newPic(n)?.src || '', h: pathOf(`item:${n.id}`) })),
     // #842: a street's page names its street (t), so the game's Map opens it by tsid (js/encyclopedia-links.js).
     // Chat 12-04: a project phase carries its names on the project board (b, feats.mjs), so the board's words find it.
-    ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
+    ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', ...(e.icon?.crop ? { cr: cropOf(e.icon) } : {}), h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
     // Every recipe by what it makes ("lemburger recipe"), opening the result's page at the recipe (recipes-all.mjs).
     ...recipeSearch(recipeList, d),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
@@ -408,7 +411,7 @@ export async function buildEncyclopedia(data = null) {
   ].sort(([a], [b]) => a.localeCompare(b)));
   // A folded page keeps its old address, which forwards to the page it shares.
   for (const [key, to] of movedPageKeys(d)) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(entries.get(to).name, `../../${to.replace(':', '/')}/`));
-  put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, entries: search, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
+  put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, crops, entries: search, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
   put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count));
 
   const keys = committedMap();
@@ -1145,7 +1148,7 @@ ${groups.length > 1 ? `        <div class="cat-selects">
           <label><span>${esc(GROUP_WORD[sec.key] || sec.groupWord)}</span>
             <select id="grp" data-group>
               <option value="">All ${esc(groupPlural(GROUP_WORD[sec.key] || sec.groupWord))}</option>
-${groups.map((g) => { const pic = list.find((e) => e.group === g && e.icon)?.icon; return `              <option value="${esc(g)}"${pic ? ` data-icon="${p}${esc(pic.src)}"` : ''}>${esc(g)} (${fmt(list.filter((e) => e.group === g).length)})</option>`; }).join('\n')}
+${groups.map((g) => { const pic = list.find((e) => e.group === g && e.icon)?.icon; return `              <option value="${esc(g)}"${pic ? ` data-icon="${p}${esc(pic.src)}"${pic.crop ? ` data-crop="${esc(cropVars(pic))}"` : ''}` : ''}>${esc(g)} (${fmt(list.filter((e) => e.group === g).length)})</option>`; }).join('\n')}
             </select>
           </label>
 ${here ? statusSelect(list, inCount) : ''}        </div>\n` : ''}

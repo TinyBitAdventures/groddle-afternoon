@@ -59,7 +59,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=8e4a8635';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=c66d683f';
 import { listDroppedStacks } from '../world-items.js?v=53c0d42b';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=503d9a2a';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=f6ed35f7';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=43982b39';
 import {
   CRAFTYBOT,
@@ -97,7 +97,7 @@ import {
   setJobTotal,
   setLocked,
   setPaused,
-} from '../craftybot.js?v=055e5cdc';
+} from '../craftybot.js?v=66088a11';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=a19f4df1';
@@ -1569,7 +1569,8 @@ function jobRow(engine, job, isActive = false) {
     status = 'Job Complete!';
     cls2 = 'cb-st-complete';
   } else if (job.status.is_halted) {
-    status = 'Job Halted!';
+    // #1143: say it waits for fuel, and how much the next step needs.
+    status = job.fuel_need > 0 ? job.status.txt : 'Job Halted!';
     cls2 = 'cb-st-missing';
   } else if (job.craftable_count === 0 && !isActive) {
     status = 'Missing Ingredient(s)';

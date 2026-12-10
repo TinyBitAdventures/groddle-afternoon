@@ -35,7 +35,7 @@ import {
   setJobTotal,
   setPaused,
   serializeCraftybotState,
-} from '../public/js/craftybot.js?v=055e5cdc';
+} from '../public/js/craftybot.js?v=66088a11';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -263,7 +263,7 @@ describe('fuel and crystals', () => {
     runUntil(bot, world, 1500, () => bot.queue[0].halted);
     assert.ok(log.includes(`prompt ${CRAFTYBOT_COPY.outOfFuel}`));
     assert.equal(CRAFTYBOT_COPY.outOfFuel, 'Your Crafty Bot has run out of fuel. All active jobs have been halted.');
-    assert.equal(craftybotView(bot).jobs[0].status.txt, 'Job Halted');
+    assert.equal(craftybotView(bot).jobs[0].status.txt, 'Job Halted: needs 9 fuel');
     refuelFromCells(bot, world, 1);
     // +500, and the halted craft step runs again at once and pays its 9.
     assert.equal(bot.fuel, 6 + 500 - 9);
@@ -402,9 +402,9 @@ describe('delivery and wiring', () => {
 
 describe('craftybot feature: the ingredient source and the job menu', async () => {
   // The feature imports these with their browser cache tags; load the same module instances.
-  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=3b414ebf');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=503d9a2a');
-  const cbMod = await import('../public/js/craftybot.js?v=055e5cdc');
+  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=8ef51ec4');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f6ed35f7');
+  const cbMod = await import('../public/js/craftybot.js?v=66088a11');
   const making = await import('../public/js/making.js?v=c66d683f');
 
   function fakeEngine(extra = {}) {
@@ -686,7 +686,7 @@ describe('the quantity box follows the count as it is typed', () => {
 // sheet still loading draws nothing until it arrives. The original client had the whole SWF at
 // once, so the bot keeps its frame until the next sheet is in.
 describe('G538: the bot never draws a sheet that is still loading', async () => {
-  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=3b414ebf');
+  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=8ef51ec4');
   const fakeIo = () => {
     const loaded = new Set();
     const waiting = [];

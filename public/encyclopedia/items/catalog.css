@@ -193,6 +193,19 @@ a.ency-tile:focus-visible, .ency-chip:focus-visible, .ency-vendor:focus-visible,
 .ency-tile-pic { position: relative; width: 56px; height: 56px; display: grid; place-items: center; }
 .ency-ic { max-width: 48px; max-height: 48px; width: auto; height: auto; object-fit: contain; }
 .ency-ic.cat-ph { width: 40px; height: 40px; }
+/*
+ * A cropped picture (#1174, the skill card art; parts.mjs img and cropVars): a square window on a bigger
+ * picture, as the player pages' .profile-skill-art frames it. Its width comes from its class or its style;
+ * the picture inside is placed by --crop-x, --crop-y and --crop-w, fractions of the square.
+ */
+.ency-crop { position: relative; display: inline-block; overflow: hidden; aspect-ratio: 1; height: auto; flex: none; vertical-align: middle; }
+/* #1174: the two skill-art crops (tools/encyclopedia/data.mjs SKILL_ART_CROP, BRAIN_ART_CROP; parts.mjs cropVars). */
+.ency-crop-card { --crop-x: 0.313; --crop-y: 0.4626; --crop-w: 1.6; }
+.ency-crop-brain { --crop-x: 0.2667; --crop-y: 0.4; --crop-w: 1.5333; }
+.ency-crop > img {
+  position: absolute; left: calc(var(--crop-x) * -100%); top: calc(var(--crop-y) * -100%);
+  width: calc(var(--crop-w) * 100%); height: auto; max-width: none; max-height: none;
+}
 .ency-n {
   position: absolute; right: -10px; bottom: -2px; min-width: 22px; padding: 1px 6px; box-sizing: border-box;
   font-size: 12px; font-weight: 800; line-height: 1.4; color: var(--surface); background: var(--fg); border-radius: 999px;
@@ -338,6 +351,7 @@ a.ency-card:hover { border-color: var(--moss); }
 }
 .cbx-list li img { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .cbx-noic { width: 22px; flex: none; }
+.cbx-list li .ency-crop > img { width: calc(var(--crop-w) * 100%); height: auto; }
 .cbx-dot { display: inline-flex; align-items: center; justify-content: center; }
 .cbx-text { flex: 1; min-width: 0; }
 .cbx-count { font-size: 12px; font-weight: 700; color: var(--muted); }

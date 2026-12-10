@@ -13639,6 +13639,36 @@
    "rows": []
   },
   {
+   "id": "craftybot-refuel-resume-and-tank-split",
+   "title": "A refuelled Crafty Bot resumes the job that halted for fuel, a step costing more than a full tank is split into crafts that fit it, and the job panel says how much fuel the halted step needs",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "resumeHalted"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "haltFuelNeed"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "splitByTank"
+    },
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "CRAFTYBOT_COPY.haltedFuel, CRAFTYBOT_COPY.haltedStepFuel"
+    },
+    {
+     "file": "public/js/features/craftybot-feature.js",
+     "symbol": "jobRow"
+    }
+   ],
+   "why": "Report #1143 (reopened after v0.102.0). Glitch lifted every halt on a refuel and ran the queue on (npc_crafty_bot.js onDonePathing 2378-2384 queueIterate, verbs.refuel 470-480 craftResume), but queueExecute (2714-2716) skips a job already tried this scan and craftResume steps whichever job is active, so the job that halted for fuel never restarted until a Kick. Glitch also planned each craft step for the whole job (craftytasking.js 1258-1299, fuel_cost = spec.fuel_cost * count) with no rule for a step over the 3,000 tank (no split by tank or by a max count; the only cap is the queue size, 5 doubled per crystal), so 21+ Wall Segments (one 3,150-fuel step) halted for good. Ours: a refuel lifts the halt of each job the tank can now pay the halted step of (a job still short stays halted, with no second out-of-fuel prompt) and the first carries on from that step; a craft or machine step costing more than a full tank becomes back-to-back crafts that each fit it, with counts, ingredients, fuel, energy, wear and time summing to the step's own (21 Wall Segments: 20 for 3,000, then 1 for 150); the status bar and the halted step say how much fuel the step needs and how much is in the tank.",
+   "rows": []
+  },
+  {
    "id": "phone-hi-fan",
    "title": "Phone 44 px Hi/emote trigger button that fans out a 4-action arc (Hi, Happy, Surprise, Angry) on tap",
    "kind": "UI",
@@ -13730,6 +13760,50 @@
    "rows": [
     "I412",
     "I419"
+   ]
+  },
+  {
+   "id": "fireplace-light",
+   "title": "Light the fire / Put out the fire on every Fireplace in a home: lit, a fire burns in its hearth (Tiny Speck's own never-shipped lit fire on the plain and Solid Stone Fireplaces, the Tabletop Fire set in the firebox of the other ten styles) and it glows at night; out (the default, every Fireplace placed before too), no fire, no hearth flicker and no glow",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-fireplace.js",
+     "symbol": "FIREPLACE_LIT_DEFAULT"
+    },
+    {
+     "file": "public/js/home-fireplace.js",
+     "symbol": "FIRE_SPOTS"
+    },
+    {
+     "file": "public/js/fireplace-view.js",
+     "symbol": "attachFireplaceFire"
+    },
+    {
+     "file": "public/js/features/fireplace-feature.js",
+     "symbol": "fireplaceFeature"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "toggleFireFor"
+    },
+    {
+     "file": "public/js/home-lights.js",
+     "symbol": "pieceGivesLight"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced lit"
+    },
+    {
+     "file": "tools/fireplace-fire/render.py",
+     "symbol": "STYLES"
+    }
+   ],
+   "why": "#1173, Austin 2026-12-10: \"Maybe we can add an on/off to the fireplaces so they feel like turning a light on/off? That would remove the need for placing the fire manually into the fireplace.\" Glitch's twelve Fireplace styles never drew a fire (items/furniture_fireplace.js keeps no state for one); players set the Tabletop Decoration Fire (furniture_tabledeco 708) in the hearth by hand, and that still works. [CC0, our use]: the lit fires of the plain Fireplace (furniture_fireplace_base_fireplace.swf symbol 58, labels off/on, May 2012) and the Solid Stone Fireplace (an unplaced symbol 37 in furniture_fireplace_fireplace.swf) are Tiny Speck's, never shipped. Owner only (the room's own menu, Decorate's card, a click on the piece); the row keeps lit, which visitors see. The room's light switch puts fires out and lights them too. The default (out) is one constant for Austin to confirm.",
+   "rows": [
+    "#1173"
    ]
   },
   {

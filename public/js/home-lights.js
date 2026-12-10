@@ -19,6 +19,7 @@
  */
 
 import { lightFor } from './home-night.js?v=874b7ed5';
+import { fireplaceLit, isFireplace, setFireplaceLit } from './home-fireplace.js?v=d9ea6272';
 
 /** The dimmer's steps, brightest first. */
 export const LIGHT_STEPS = Object.freeze([
@@ -94,14 +95,28 @@ export function setPieceLight(row, level) {
   return was !== next;
 }
 
+/** PURE (#1173): does this piece give light now? A Fireplace only while its fire is lit. */
+export function pieceGivesLight(row) {
+  if (pieceLightLevel(row) <= 0) return false;
+  return isFireplace(row) ? fireplaceLit(row) : true;
+}
+
 /**
  * The room's switch (I419): `on` false turns every switchable light off; `on` true turns every one that is
- * off back to Full (a dimmed one keeps its level). Returns how many changed.
+ * off back to Full (a dimmed one keeps its level). #1173: a Fireplace's fire is its switch: off puts it out
+ * (its dimmer kept), on lights it (Full if its dimmer was Off). Returns how many changed.
  */
 export function setRoomLights(rows, on) {
   let n = 0;
   for (const row of Array.isArray(rows) ? rows : []) {
     if (!isSwitchable(row)) continue;
+    if (isFireplace(row)) {
+      if (on === pieceGivesLight(row)) continue;
+      if (on && pieceLightLevel(row) === 0) setPieceLight(row, 1);
+      setFireplaceLit(row, on);
+      n++;
+      continue;
+    }
     if (on ? pieceLightLevel(row) === 0 && setPieceLight(row, 1) : setPieceLight(row, 0)) n++;
   }
   return n;
@@ -113,7 +128,7 @@ export function roomLightState(rows) {
   let dark = 0;
   for (const row of Array.isArray(rows) ? rows : []) {
     if (!isSwitchable(row)) continue;
-    if (pieceLightLevel(row) > 0) lit++;
+    if (pieceGivesLight(row)) lit++;
     else dark++;
   }
   return { off: lit > 0, on: dark > 0 };

@@ -35,7 +35,7 @@ import { subwayMapLink } from './subway.mjs';
 import { regionMapFromEntry } from './map.mjs';
 import { LOST_TEXT } from './lost-streets.mjs';
 import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { hallStreetJob } from '../../public/js/group-hall-street.js?v=1be08da7';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=0306700d';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');

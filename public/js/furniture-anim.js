@@ -75,10 +75,11 @@ const views = new Set();
 /**
  * Make a furniture view's still `spr` (anchored, scaled and flipped as the room draws it) play its
  * style's loop. Nothing loads here: the first tick the piece is on screen does that. Returns the
- * handle, or null when the style is still.
+ * handle, or null when the style is still. `row` plays a loop of its own in place of the style's
+ * (#1173: a lit Fireplace's fire, js/fireplace-view.js), keyed "<class>/<upgradeId>" as any other.
  */
-export function attachFurnitureAnim(PIXI, box, spr, classTsid, upgradeId) {
-  const row = furnitureAnim(classTsid, upgradeId);
+export function attachFurnitureAnim(PIXI, box, spr, classTsid, upgradeId, { row: own = null } = {}) {
+  const row = own || furnitureAnim(classTsid, upgradeId);
   if (!row || !PIXI || !box || !spr) return null;
   const v = { PIXI, box, spr, row, key: `${classTsid}/${upgradeId || BASE_ANIM_ID}`, layer: null, band: null, cells: [], sheet: null, frame: -1, seen: -Infinity, onScreen: false };
   box.furnitureAnim = v;
