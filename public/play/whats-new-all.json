@@ -4,13 +4,13 @@
   "releases": [
     {
       "version": "v0.102.0",
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "lines": [
+        "Sold a home by mistake? Buy it back within a game day and its furniture, walls and settings come back.",
         "Say Hi and send emotes from a phone with the new Hi button.",
         "Group Halls: set furniture back, middle or front, and the Group Cabinet opens anywhere on its doors.",
-        "Rooms are brighter at night with every lamp lit, and doorways and treehouse windows show the night outside.",
-        "If graphics are lost for good, the next visit starts in a safe graphics mode, one click from full graphics.",
-        "Fixes: drops land on furniture under you, seats keep your facing, the Crafty Bot only burns fuel on crafts."
+        "Rooms are brighter at night, and if graphics are lost for good the next visit starts in safe graphics mode.",
+        "Fixes: drops land on furniture under you, and the Encyclopedia skips streets nobody can reach."
       ]
     },
     {

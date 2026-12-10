@@ -10508,6 +10508,34 @@
       "commits": [
         "game:6b90cbdc371"
       ]
+    },
+    {
+      "id": "F554",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A home sold by mistake came back empty when bought again: its furniture arrangement, walls and settings were lost.",
+      "commits": [
+        "game:7c0310da4f4"
+      ]
+    },
+    {
+      "id": "F555",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The Encyclopedia and the Map search listed streets nobody can reach, such as Old Main Street in Ix, as places to go.",
+      "commits": [
+        "game:59fd5420fb5",
+        "game:b7b65022c91"
+      ]
+    },
+    {
+      "id": "F556",
+      "area": "Updates",
+      "show": "fixing",
+      "text": "A game left open across an update kept playing the old version against the new world's data until it was reloaded.",
+      "commits": [
+        "game:82756358ff0"
+      ]
     }
   ]
 }

@@ -42,7 +42,7 @@
     "fixing": 5,
     "known": 29,
     "unreleased": 0,
-    "fixed": 1037,
+    "fixed": 1040,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -2807,6 +2807,12 @@
         {
           "id": "F552",
           "text": "Rooms were dim at night with seams on the walls and a glow round the avatar, phones lit only some lamps, and doorways and treehouse windows showed the room's light.",
+          "state": "fixed",
+          "version": "v0.102.0"
+        },
+        {
+          "id": "F554",
+          "text": "A home sold by mistake came back empty when bought again: its furniture arrangement, walls and settings were lost.",
           "state": "fixed",
           "version": "v0.102.0"
         },
@@ -6157,6 +6163,12 @@
           "report": 1125,
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F555",
+          "text": "The Encyclopedia and the Map search listed streets nobody can reach, such as Old Main Street in Ix, as places to go.",
+          "state": "fixed",
+          "version": "v0.102.0"
         }
       ]
     },
@@ -6437,6 +6449,12 @@
           "text": "The Update ready button could stay hidden behind an open window, so a new version went unnoticed.",
           "state": "fixed",
           "version": "v0.51.1"
+        },
+        {
+          "id": "F556",
+          "text": "A game left open across an update kept playing the old version against the new world's data until it was reloaded.",
+          "state": "fixed",
+          "version": "v0.102.0"
         }
       ]
     },
