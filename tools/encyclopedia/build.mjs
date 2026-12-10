@@ -1029,6 +1029,8 @@ function stillMissingPage(list, info, nameOf) {
 /* -- Indexes -------------------------------------------------- */
 
 const GROUP_WORD = { quests: 'Kind', animals: 'Kind', people: 'Kind', skills: 'Category', places: 'Kind', achievements: 'Category', sounds: 'Group', streets: 'Region', stores: 'Kind' };
+/** The filter's "All …" option: the group word's plural (review B3: "All categorys"). */
+const groupPlural = (word) => { const w = word.toLowerCase(); return /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`; };
 
 /**
  * The quests list's status chips and its By status lists (anchors without JavaScript, as on Music and
@@ -1089,7 +1091,7 @@ ${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <
 ${groups.length > 1 ? `        <div class="cat-selects">
           <label><span>${esc(GROUP_WORD[sec.key] || sec.groupWord)}</span>
             <select id="grp" data-group>
-              <option value="">All ${esc((GROUP_WORD[sec.key] || sec.groupWord).toLowerCase())}s</option>
+              <option value="">All ${esc(groupPlural(GROUP_WORD[sec.key] || sec.groupWord))}</option>
 ${groups.map((g) => { const pic = list.find((e) => e.group === g && e.icon)?.icon; return `              <option value="${esc(g)}"${pic ? ` data-icon="${p}${esc(pic.src)}"` : ''}>${esc(g)} (${fmt(list.filter((e) => e.group === g).length)})</option>`; }).join('\n')}
             </select>
           </label>
