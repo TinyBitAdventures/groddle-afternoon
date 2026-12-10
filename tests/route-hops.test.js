@@ -264,9 +264,10 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('24 such pairs on 15 streets', () => {
-    assert.equal(pairs.length, 24);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 15);
+  it('27 such pairs on 18 streets', () => {
+    // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end.
+    assert.equal(pairs.length, 27);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 18);
   });
 
   it('standing by either post, the GPS picks that post', () => {

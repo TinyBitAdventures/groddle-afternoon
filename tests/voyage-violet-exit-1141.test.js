@@ -63,7 +63,8 @@ describe('#1141 a way back to a home from away crossfades', () => {
   it('engine.enter\'s home branch asks homeEnterTransition, with the place being left', () => {
     const game = readFileSync(join(SPIKE, 'public/game.js'), 'utf8');
     const home = game.slice(game.indexOf('  async enter(tsid, opts = {}) {'), game.indexOf('// Ticket 57: any trip to a world street'));
-    assert.match(home, /const from = currentStreetTsid;\n\s+homeState\.inHome = true;/, 'the place left is read before the trip changes anything');
+    // #1146 (gate1210): prepareHomePlace puts back the exact apartment, treehouse or floor first, after `from` is read.
+    assert.match(home, /const from = currentStreetTsid;\n\s+if \(features\.query\('prepareHomePlace', tsid, opts, engine\) === false\) return false;\n\s+homeState\.inHome = true;/, 'the place left is read before the trip changes anything');
     assert.match(home, /homeEnterTransition\(tsid, \{ here: from, pol: opts\.pol, useTransition: opts\.useTransition \}\)/);
     assert.match(home, /fx \? showLocationTransition\(\{ \.\.\.card, pol: fx\.pol, load \}\) : load\(\)/);
   });

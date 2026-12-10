@@ -295,7 +295,7 @@ describe('tile memory', () => {
 describe('bake wiring (street-render.js)', () => {
   it('bakes blurred layers in tiles with the client box blur, not a half-resolution Pixi blur', () => {
     assert.match(src, /const blur = flashBlurSize\(layer\.filters\?\.blur\);/);
-    assert.match(src, /if \(blur > 0 && opts\.renderer\) bakeBlurredLayer\(lc, blur, colour, blurState\);/);
+    assert.match(src, /if \(!safeMode && blur > 0 && opts\.renderer\) bakeBlurredLayer\(lc, blur, colour, blurState\);/);
     assert.match(src, /flashBoxBlurFilter\(PIXI, size, true\), flashBoxBlurFilter\(PIXI, size, false\)/);
     assert.doesNotMatch(src, /BLURRED_LAYER_RESOLUTION/);
     assert.doesNotMatch(src, /new PIXI\.BlurFilter\(\{ strength: blur/);
