@@ -39,7 +39,7 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -135,7 +135,7 @@ import { neighboursMpApi } from './neighbours-mp-feature.js?v=e3b05736';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

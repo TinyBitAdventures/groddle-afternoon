@@ -69,7 +69,7 @@
  * spiritReminisceLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=f19a4a70';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {

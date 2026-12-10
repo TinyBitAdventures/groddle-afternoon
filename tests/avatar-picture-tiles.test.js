@@ -20,7 +20,7 @@ import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=95eed243';
 import {
   NONE_TYPES, TILE_FRAME, TILE_MIN_SPAN, TILE_PAGE, createTileArt, filterOptions, focusIn, itemsOf, pageCount, pageFor,
   pickPart, refocus, renderPartSwitch, renderPartTiles, tileFields, tileFrame, tileJob,
-} from '../public/js/avatar-tiles.js?v=ac507a00';
+} from '../public/js/avatar-tiles.js?v=9b7b13bb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

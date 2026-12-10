@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { ANIM_DECOS } from '../public/js/deco-anim-list.js?v=e5f4d34a';
-import { ANIM_FPS, clockFrame, isAnimatedDeco, pickStrip, stripFrames, timelineTextures } from '../public/js/deco-anim.js?v=d0a6339e';
+import { ANIM_FPS, clockFrame, isAnimatedDeco, pickStrip, stripFrames, timelineTextures } from '../public/js/deco-anim.js?v=acbe7875';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

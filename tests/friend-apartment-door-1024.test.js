@@ -37,7 +37,7 @@ import { homesFeature } from '../public/js/features/homes-feature.js?v=1621e8a4'
 import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c0f80a88';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=922fec90';
 import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=e95b5cdd';
-import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=fa8639ab';
+import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=29603cdd';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

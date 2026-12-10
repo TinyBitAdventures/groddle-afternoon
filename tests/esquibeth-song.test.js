@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = await import('../public/js/quest-rooms/esquibeth.js?v=e0ee0889');
+const mod = await import('../public/js/quest-rooms/esquibeth.js?v=34a2a7ed');
 const { ESQUIBETH_STAFFS } = await import('../public/js/quest-rooms/esquibeth-art.js?v=69de54da');
 const { BELLS, SONGS } = mod;
 

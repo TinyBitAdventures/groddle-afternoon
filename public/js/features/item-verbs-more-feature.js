@@ -38,8 +38,8 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=1e4b3984';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d98aabac';
+import { displayTopOf } from '../overlay-art.js?v=9d0349b0';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=1b265f33';
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -53,7 +53,7 @@ import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husba
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=6850f108';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=f19a4a70';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=aaee523d';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=5ac7c0bf';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,
@@ -119,7 +119,7 @@ import {
 } from '../item-verbs-more.js?v=377f760a';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=945609c0';
+import { standOnFeet } from '../sprite-feet.js?v=209db06c';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

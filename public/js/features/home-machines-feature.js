@@ -114,7 +114,7 @@ import {
   partDropMachine,
 } from '../home-machines.js?v=910118a7';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=13cec092';
-import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=4ecce282';
+import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=6e046665';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=ebca594e';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=8e4a8635';
@@ -132,7 +132,7 @@ import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=1621e8a4';
 import { payAltarBonus } from './machine-rooms-feature.js?v=29bf8bf1';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
-import { standOnFeet } from '../sprite-feet.js?v=945609c0';
+import { standOnFeet } from '../sprite-feet.js?v=209db06c';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { DRAG_DIST } from '../ui/home-builder.js?v=148e2286';
 import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=02ebacea';

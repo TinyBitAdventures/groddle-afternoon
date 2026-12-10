@@ -40,10 +40,10 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, pieceScale, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=049079e6';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=71584aab';
+import { textureFromUrl } from '../textures.js?v=a795644d';
+import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 import { pickFront } from '../pick.js?v=b30e9667';
-import { textureFromUrl } from '../textures.js?v=6850f108';
-import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=b591a731';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
@@ -86,10 +86,10 @@ import {
   grandOpeningDue,
 } from '../group-hall-social.js?v=bbcfad70';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25a0adfc';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bdb94fe7';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=3847bdd2';
-import { enterHall } from './group-hall-street-feature.js?v=3814aa84';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25decc60';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bda754af';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=a8a2686f';
+import { enterHall } from './group-hall-street-feature.js?v=2e2424a4';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

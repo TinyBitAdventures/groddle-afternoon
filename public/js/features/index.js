@@ -100,7 +100,7 @@ import { cubimalRaceFeature } from './cubimal-race-feature.js?v=b4e24cc5'; FEATU
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=241eaf34'; FEATURES.push(symphoniousMaximusFeature);
 import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=50361270'; FEATURES.push(hiddenFloorsFeature);
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
-import { randomHolesFeature } from './random-holes-feature.js?v=52bfc105'; FEATURES.push(randomHolesFeature);
+import { randomHolesFeature } from './random-holes-feature.js?v=499eb7a9'; FEATURES.push(randomHolesFeature);
 import { physicsChangersFeature } from './physics-changers-feature.js?v=16e09a5e'; FEATURES.push(physicsChangersFeature);
 import { vicarsPeakFeature } from './vicars-peak-feature.js?v=cb444319'; FEATURES.push(vicarsPeakFeature);
 import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=e8c4fef2'; FEATURES.push(thornfadLettersFeature);
@@ -142,7 +142,7 @@ import { soloFeatsFeature } from './solo-feats-feature.js?v=3dc1b3c0'; FEATURES.
 import { slashCommandsFeature } from './slash-commands-feature.js?v=33a2fd41'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=14de200a'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
-import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=2dcbb785'; FEATURES.push(narakaDrinksFeature);
+import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=d3f4ece4'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=8da63323'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=9d9597b8'; FEATURES.push(packToolVerbsFeature);
 import { streetSpiritsFeature } from './street-spirits-feature.js?v=c9d31dc6'; FEATURES.push(streetSpiritsFeature);
@@ -159,7 +159,7 @@ import { qurazyFeature } from './qurazy-feature.js?v=3981380d'; FEATURES.push(qu
 import { energyDecayFeature } from './energy-decay-feature.js?v=b5607cb7'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=6cc0bbc7'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=ec5b0ffb'; FEATURES.push(sharedQuoinsFeature);
-import { tradeFeature } from './trade-feature.js?v=6f835e5c'; FEATURES.push(tradeFeature);
+import { tradeFeature } from './trade-feature.js?v=2e1fa9d4'; FEATURES.push(tradeFeature);
 import { ledgerFeature } from './ledger-feature.js?v=9390568d'; FEATURES.push(ledgerFeature);
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=8ebac0bf'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=8c6303c6'; FEATURES.push(buddiesFeature);
@@ -199,7 +199,7 @@ import { questVerbsFeature } from './quest-verbs-feature.js?v=d7fc7f83'; FEATURE
 import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=83275d2a'; FEATURES.push(itemVerbsMoreFeature);
 import { yourLooksFeature } from './your-looks-feature.js?v=192fb20d'; FEATURES.push(yourLooksFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
-import { zoneEffectsFeature } from './zone-effects-feature.js?v=73ddc455'; FEATURES.push(zoneEffectsFeature);
+import { zoneEffectsFeature } from './zone-effects-feature.js?v=d4dab218'; FEATURES.push(zoneEffectsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=c0345ec4'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=9f26d06b'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=e589a6f4'; FEATURES.push(playerImFeature);
@@ -221,13 +221,13 @@ import { sharedPatchesFeature } from './shared-patches-feature.js?v=b588cb51'; F
 import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=b8483138'; FEATURES.push(cubimalBattleFeature);
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=06e9f5a2'; FEATURES.push(streetFixesFeature);
-import { skillBubblesFeature } from './skill-bubbles-feature.js?v=eb5b7f38'; FEATURES.push(skillBubblesFeature);
+import { skillBubblesFeature } from './skill-bubbles-feature.js?v=9a75c7c0'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
 import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=4b8766bb'; FEATURES.push(homeCrewMpFeature);
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).
 import { startTodayFeature } from './start-today-feature.js?v=81ec92bc'; FEATURES.push(startTodayFeature);
 // G1312: a finished Group Hall's street, members only, entered from its lot (street-jobs-feature).
-import { groupHallStreetFeature } from './group-hall-street-feature.js?v=de8a0c15'; FEATURES.push(groupHallStreetFeature);
+import { groupHallStreetFeature } from './group-hall-street-feature.js?v=2e2424a4'; FEATURES.push(groupHallStreetFeature);
 // Austin 2026-12-02: the hall work stays off for players until released (js/group-hall-lot.js HALL_FEATURES).
 import { hallGatedFeature } from '../group-hall-lot.js?v=f40bc957';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
@@ -235,7 +235,7 @@ import { groupHallSocialFeature } from './group-hall-social-feature.js?v=4ad2666
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
 import { hallBooksFeature } from './hall-books-feature.js?v=67464150'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
-import { hallGoalsFeature } from './hall-goals-feature.js?v=3220c3a0'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
+import { hallGoalsFeature } from './hall-goals-feature.js?v=6654f942'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
 import { hallExtrasFeature } from './hall-extras-feature.js?v=78d64cf1'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
@@ -269,14 +269,14 @@ import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES
 import { potLuckFeature } from './pot-luck-feature.js?v=9743fe72'; FEATURES.push(potLuckFeature);
 import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=8b2457cb'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
-import { feastDayFeature } from './feast-day-feature.js?v=f261a601'; FEATURES.push(feastDayFeature);
+import { feastDayFeature } from './feast-day-feature.js?v=50a2fd29'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
 import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=3791a0f4'; FEATURES.push(glitchmasTreeFeature);
 // G1375 slice 2: the Glitchmas Tree keepsake in a home (Light up / Lights out, its lights over the night).
 import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=a1f6a226'; FEATURES.push(glitchmasKeepsakeFeature);
 import { calendarFeature } from './calendar-feature.js?v=5904f1e4'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
-import { newUrFeature } from './new-ur-feature.js?v=9e62c411'; FEATURES.push(newUrFeature);
+import { newUrFeature } from './new-ur-feature.js?v=4847171b'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=238fba76'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=b82afd7f'; FEATURES.push(meteorShowerFeature);

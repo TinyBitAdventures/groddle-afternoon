@@ -64,7 +64,7 @@ import { _useStreetGraph, loadStreetGraph, roadsFor, routeDistances, streetGraph
 import { STREET_SPIRIT_VARIANTS, portraitFit, portraitSheet, spiritForStreet } from '../street-spirits.js?v=63a2b371';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { denseFrame, denseSprite } from '../sprite-dense.js?v=67101472';
-import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=1e4b3984';
+import { loadVectorFrames, overlayAlpha, overlayFrameAt, overlayLifeMs, overlayPlacement, trackOverlay } from '../overlay-art.js?v=9d0349b0';
 import {
   INVITE_ART,
   LONELY_RULES,
@@ -438,7 +438,7 @@ function drawInvite(now) {
   canvas.style.setProperty('--lw', `${size}px`);
   canvas.style.setProperty('--lh', `${size}px`);
   const def = inv.sheets[clip];
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (def) {
     const start = clip === 'in' ? 0 : clip === 'loop' ? LONELY_RULES.loopAtMs : LONELY_RULES.outAtMs;
@@ -568,7 +568,8 @@ export async function fireworksUnder(engine, at, vp, durationMs) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * res);
   canvas.height = Math.round(h * res);
-  const ctx = canvas.getContext('2d');
+  // #1000: CPU-backed 2D canvas so viewport-sized SVG vector overlays stay off Skia's GPU 2D path.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
   if (!ctx) {
     release();
     return false;

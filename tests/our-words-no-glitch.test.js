@@ -30,7 +30,7 @@ import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=2bc918a6';
 import { BUDDY_TEXT, normalizeList } from '../public/js/buddies.js?v=1f136f8a';
 import { youLine } from '../public/js/feats-mp.js?v=1c69f49e';
 import { fillName } from '../public/js/foxes.js?v=af61b006';
-import { APPEARANCE_PRESETS, BODY_STYLES } from '../public/js/character-builder.js?v=fbb16daf';
+import { APPEARANCE_PRESETS, BODY_STYLES } from '../public/js/character-builder.js?v=305a8a86';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

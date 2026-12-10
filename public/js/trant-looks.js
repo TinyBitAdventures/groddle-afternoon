@@ -17,9 +17,9 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { fruitCapacityAt } from './trants.js?v=cf0fe1a3';
 import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=72565f3f';
-import { hiresSpriteUrl } from './sprite-hires.js?v=a86369c5';
-import { setTextureFoot } from './sprite-feet.js?v=945609c0';
-import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=6850f108';
+import { hiresSpriteUrl } from './sprite-hires.js?v=8c6f92ef';
+import { setTextureFoot } from './sprite-feet.js?v=209db06c';
+import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=a795644d';
 
 export const TRANT_FRAMES = 'assets/sprites/trants/frames';
 export const TRANT_FRAME_VERSION = 'all-species-cell-3';
@@ -130,7 +130,8 @@ async function draw(look) {
   const canvas = document.createElement('canvas');
   canvas.width = base.width;
   canvas.height = base.height;
-  const ctx = canvas.getContext('2d');
+  // #1000: keep 3x trant sheet compositing on the CPU before uploading to WebGL.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
   ctx.drawImage(base, 0, 0);
   for (const piece of look.pieces) {
     if (!piece) continue;

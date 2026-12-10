@@ -22,7 +22,7 @@
  * from memory. While a tile's look changes (a new hair colour), it keeps its
  * last picture until the new one is ready.
  */
-import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=7e000522';
+import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=abb2bb5b';
 import { drawListBounds } from './avatar-rig.js?v=4bcbfc6e';
 import { lookKey, resolveLook } from './avatar-looks.js?v=211a3e0f';
 

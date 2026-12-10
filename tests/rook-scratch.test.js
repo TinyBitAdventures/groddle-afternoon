@@ -32,8 +32,8 @@ import {
   tearSpan,
 } from '../public/js/rook-scratch.js?v=351cd812';
 import { ROOK_SCRATCH_ART } from '../public/js/rook-scratch-art.js?v=cba8ad5a';
-import { demoSettings, makeScratchLayer, reducedMotion, rookScratchFeature, scratchArtBytes, seededRng } from '../public/js/features/rook-scratch-feature.js?v=c8837d11';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=7b130d2d';
+import { demoSettings, makeScratchLayer, reducedMotion, rookScratchFeature, scratchArtBytes, seededRng } from '../public/js/features/rook-scratch-feature.js?v=d8ad60bb';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=54886fde';
 import { createRookAttack } from '../public/js/rook-attack.js?v=edeac86a';
 import { check as checkArt } from '../tools/rook-scratch/build.mjs';
 

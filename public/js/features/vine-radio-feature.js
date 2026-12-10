@@ -48,8 +48,8 @@
 import { getAmbientMusicConfig } from '../ambient-music.js?v=51b27b38';
 import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=4f108ab2';
 import { musicblocksInPack } from '../crabs.js?v=c455b355';
-import { standOnFeet } from '../sprite-feet.js?v=945609c0';
-import { textureFromUrl } from '../textures.js?v=6850f108';
+import { standOnFeet } from '../sprite-feet.js?v=209db06c';
+import { textureFromUrl } from '../textures.js?v=a795644d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=922fec90';

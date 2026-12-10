@@ -64,9 +64,9 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=69beb2b2';
 import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=f19a4a70';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=1e4b3984';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=9d0349b0';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
 import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=e90e6912';
@@ -131,7 +131,7 @@ import {
 import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=f3593dfe';
 import { flightGroundFor } from '../street-ecology.js?v=a7802e39';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { textureFromUrl } from '../textures.js?v=6850f108';
+import { textureFromUrl } from '../textures.js?v=a795644d';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
 import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=3eeece0a';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
@@ -140,7 +140,7 @@ import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=62e5e0c8';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
-import { createPackedLoader } from '../packed-sheets.js?v=47171fea';
+import { createPackedLoader } from '../packed-sheets.js?v=cb68b543';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 

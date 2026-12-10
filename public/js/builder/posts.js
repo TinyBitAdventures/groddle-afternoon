@@ -16,7 +16,7 @@
  */
 import { isStandable, platformsScreen, isBuriedSignpost } from '../street-model.js?v=b305b14d';
 import { applyOps } from './ops.js?v=27c7796f';
-import { arriveFor } from './geometry-handles.js?v=dbe6899f';
+import { arriveFor } from './geometry-handles.js?v=b1e887e6';
 
 /** How far (px) a post's foot may be from its floor before it is off it: over it, and sunk into it. */
 export const POST_FLOOR = Object.freeze({ reach: 80, built: Object.freeze({ over: 4, under: 4 }), forked: Object.freeze({ over: 48, under: 8 }) });

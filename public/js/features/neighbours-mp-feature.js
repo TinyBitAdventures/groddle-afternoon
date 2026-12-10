@@ -117,7 +117,7 @@ import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from 
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=31360d89';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ef0d68a3';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=86743fbf';
-import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=65d1b5a7';
+import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=5e07bc3d';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
 import { butlerApi } from './butler-feature.js?v=f428a980';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=5b64dc0e';

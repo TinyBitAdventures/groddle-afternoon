@@ -78,7 +78,7 @@ import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=3720159
 import { onUiModeChange } from '../classic/ui-mode.js?v=c92fa500';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=6850f108';
+import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=a795644d';
 
 export const STREET_MINIMAP_FEATURE_ID = 'street-minimap';
 const UPDATE_MS = 100;

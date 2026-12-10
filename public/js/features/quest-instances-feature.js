@@ -127,7 +127,7 @@ import {
 } from '../quest-instance.js?v=cdff600f';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=29cc87ae';
 import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
-import * as kit from '../quest-rooms/kit.js?v=74dd04ba';
+import * as kit from '../quest-rooms/kit.js?v=cb81dd14';
 import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
 import {
   acceptOffer,
@@ -151,7 +151,7 @@ import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=72e82a
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=1a7abb4a';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
-import { sourceFromUrl } from '../textures.js?v=6850f108';
+import { sourceFromUrl } from '../textures.js?v=a795644d';
 import { FIRST_SKILLS } from '../newxp.js?v=5e779231';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=cbd88d94';
 import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=c5731e93';
@@ -213,7 +213,7 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=731865e1'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=93c38ce5'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=13decf96'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=c132fca2'),

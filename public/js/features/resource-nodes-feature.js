@@ -69,7 +69,7 @@
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=a765eb41';
 import { setToolRemaining, toolCopies } from '../tools.js?v=8e4a8635';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { hiresSpriteUrl } from '../sprite-hires.js?v=a86369c5';
+import { hiresSpriteUrl } from '../sprite-hires.js?v=8c6f92ef';
 import { rollResourceNodeDrop } from './drops-feature.js?v=f23de450';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
@@ -119,12 +119,12 @@ import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d98aabac';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=1e4b3984';
 import { playItemOverlay } from '../item-overlay.js?v=c3947a57';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=fe67cb0e';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=02f5c978';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { salmonSwimAt } from '../street-creatures.js?v=f3593dfe';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
+import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';

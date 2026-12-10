@@ -94,6 +94,16 @@ function isSvg(url) {
 }
 
 let placeholder = null;
+/**
+ * #1000: a CPU-backed 2D context (willReadFrequently) for drawing SVGs and resizing images before
+ * uploading them to WebGL/WebGPU. Drawing large SVGs on GPU-backed 2D canvases (e.g. 4096 x 761
+ * street decos, ~35 at login) triggers Chrome Skia GPU-process resets on Intel drivers (same class
+ * as v0.94's overlay-art.js fix 395d7f4a4b0).
+ */
+function cpuContext(canvas) {
+  return canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
+}
+
 function placeholderCanvas() {
   if (!placeholder) {
     placeholder = globalThis.document?.createElement('canvas');
@@ -101,7 +111,7 @@ function placeholderCanvas() {
       placeholder.width = 1;
       placeholder.height = 1;
       // WebGPU's copyExternalImageToTexture refuses a canvas with no context.
-      placeholder.getContext('2d');
+      cpuContext(placeholder);
     }
   }
   return placeholder;
@@ -381,7 +391,7 @@ async function rasteriseSvg(url, { width, height, scale } = {}, signal, key = nu
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
-    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    cpuContext(canvas).drawImage(img, 0, 0, w, h);
     if (key) svgRasters.set(key, canvas, w * h * 4);
     return canvas;
   };
@@ -421,7 +431,7 @@ async function resizeImage(url, { width, height }, signal) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
+  const ctx = cpuContext(canvas);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, w, h);
   return canvas;
@@ -464,7 +474,7 @@ async function withinSideLimit(image) {
   const canvas = document.createElement('canvas');
   canvas.width = fit.w;
   canvas.height = fit.h;
-  const ctx = canvas.getContext('2d');
+  const ctx = cpuContext(canvas);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, 0, 0, fit.w, fit.h);
   return canvas;

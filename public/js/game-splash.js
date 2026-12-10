@@ -53,7 +53,7 @@
  * the splash hides; the sheet stays for 1x screens and as the fallback.
  */
 
-import { OVERLAY_BASE, holdVectorArt, loadOverlayManifest, sheetCell, stateFrameAt, vectorDensity } from './overlay-art.js?v=1e4b3984';
+import { OVERLAY_BASE, holdVectorArt, loadOverlayManifest, sheetCell, stateFrameAt, vectorDensity } from './overlay-art.js?v=9d0349b0';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
@@ -376,7 +376,8 @@ export function createGameSplash(opts = {}) {
         const img = vector.art.imgs[cell];
         if (cell !== shown && img?.complete) {
           shown = cell;
-          const ctx = canvas.getContext('2d');
+          // #1000: CPU-backed 2D canvas for SVG vector frames (same class as overlay-art.js).
+          const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         }

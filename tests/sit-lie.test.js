@@ -15,7 +15,7 @@ import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=b90ae8
 import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=95eed243';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
-import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=7e000522';
+import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=abb2bb5b';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,

@@ -41,7 +41,7 @@ import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalS
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=86743fbf';
 import { setSeasonalRecipeCheck } from '../making.js?v=23152d32';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -139,8 +139,8 @@ import {
   yetiMailDue,
   yetiQuote,
 } from '../seasons.js?v=3d9220d4';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=6850f108';
-import { playOverlay } from '../overlays.js?v=d98aabac';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
+import { playOverlay } from '../overlays.js?v=1b265f33';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';

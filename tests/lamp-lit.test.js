@@ -184,7 +184,7 @@ describe('#1060: js/lamp-lit.js in a room', () => {
       }
       get src() { return this._src; }
     };
-    L = await import('../public/js/lamp-lit.js?v=f49ac03f');
+    L = await import('../public/js/lamp-lit.js?v=495d7c29');
   });
 
   /** Where a point of the lamp (unlit picture px u, v, k times larger in the lit frame) lands in the box, through a sprite of size w x h with its lit offset. */

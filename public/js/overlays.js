@@ -50,7 +50,7 @@ import {
   vectorDensity,
   vectorFrameSvgs,
   vectorTextStats,
-} from './overlay-art.js?v=1e4b3984';
+} from './overlay-art.js?v=9d0349b0';
 
 // G446: the SVG-frame helpers live in overlay-art.js (playSheetOverlay draws its rainbows the same way).
 // G448: an overlay holds its decoded frames only while it plays (holdVectorTexture).
@@ -453,7 +453,8 @@ export function playWindowOverlay(key, { host = null, rect = null, place = null,
     canvas.style.setProperty('display', 'block', 'important');
     root.appendChild(canvas);
     handle.canvas = canvas;
-    const ctx = canvas.getContext('2d');
+    // #1000: CPU-backed 2D canvas so SVG vector frames never hit Skia's GPU 2D path on Intel drivers.
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
     const forever = !(Number(durationMs) > 0);
     const life = forever ? Infinity : overlayLifeMs(durationMs);
     const t0 = globalThis.performance?.now?.() ?? Date.now();

@@ -41,7 +41,7 @@ function stub() {
 globalThis.PIXI ||= stub();
 globalThis.Image ||= class { addEventListener() {} };
 globalThis.document ||= { createElement: () => stub() };
-const { symphoniousMaximusFeature: feature } = await import('../public/js/features/symphonious-maximus-feature.js?v=241eaf34');
+const { symphoniousMaximusFeature: feature } = await import('../public/js/features/symphonious-maximus-feature.js?v=df7000c2');
 
 const { STARS, BIG_STARS, CRATERS, GLOW_ORBS, SYMPHONIOUS_TSID, SYMPHONIOUS_BOUNDS } = SM;
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

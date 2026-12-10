@@ -291,10 +291,10 @@ import {
   yardStyleChoices,
   yardStyleFor,
 } from '../home-styles.js?v=aff8ab1c';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=6850f108';
-import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=f49ac03f';
-import { markHomeLight } from '../home-night.js?v=59e566dd';
-import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=03ae8ab1';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=a795644d';
+import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=495d7c29';
+import { markHomeLight } from '../home-night.js?v=66448c12';
+import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=e46747c8';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=6317e4ec';
@@ -318,9 +318,9 @@ import {
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7511558f';
-import { pickFront } from '../pick.js?v=2976c8ab';
-import { MIN_GROUND_CLEARANCE, effectiveYCamOffset, yCamOffsetAnchor } from '../movement.js?v=2e0dfe34';
-import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=98a33149';
+import { pickFront } from '../pick.js?v=1e27ade1';
+import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=aed0c7e6';
+import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2dcc1c8a';
 import { payDrop } from './drops-feature.js?v=f23de450';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
@@ -358,7 +358,7 @@ import {
   unexpandHouseFloors,
 } from '../home-floors.js?v=07793177';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=945609c0';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=209db06c';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=98daf61b';

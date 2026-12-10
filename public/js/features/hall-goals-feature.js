@@ -29,7 +29,7 @@
 
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { textureFromUrl } from '../textures.js?v=6850f108';
+import { textureFromUrl } from '../textures.js?v=a795644d';
 import { floorYAt } from '../group-hall-lot.js?v=f40bc957';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { mountNoteView, closeNoteView } from '../note-view.js?v=e6c257ae';

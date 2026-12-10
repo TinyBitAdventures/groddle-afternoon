@@ -33,7 +33,7 @@ import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, book
 import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=6ab924c4';
 import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=5391cbdc';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
-import { textureFromUrl } from '../textures.js?v=6850f108';
+import { textureFromUrl } from '../textures.js?v=a795644d';
 import { floorYAt } from '../group-hall-lot.js?v=f40bc957';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

@@ -22,7 +22,7 @@ import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?
 import { createPackedLoader } from '../public/js/packed-sheets.js?v=47171fea';
 import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=bded42c7';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=04608277';
-import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=a86369c5';
+import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=8c6f92ef';
 
 const root = join(import.meta.dirname, '..');
 const flush = async (n = 12) => {

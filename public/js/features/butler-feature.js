@@ -81,12 +81,12 @@ import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=ef0d68a3';
 import { homesFeature } from './homes-feature.js?v=1621e8a4';
 import { towerApi } from './home-tower-feature.js?v=5b64dc0e';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=6850f108';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=a795644d';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=65d1b5a7';
 import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=2a428dba';
 import { getQuestCatalog } from '../content-catalogs.js?v=27c8c590';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=1e4b3984';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=9d0349b0';
 import {
   BUTLER,
   butlerPostRx,

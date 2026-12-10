@@ -17,7 +17,7 @@ import { ANIM_DECOS } from '../public/js/deco-anim-list.js?v=e5f4d34a';
 import { VECTOR_DECOS } from '../public/js/deco-vector-list.js?v=925dc5ab';
 import {
   VECTOR_MAX_SIDE, clipResolution, createVectorClips, isVectorDeco, placementScale, scaleBand, vectorRenderer, wantsVector,
-} from '../public/js/deco-vector.js?v=49921aec';
+} from '../public/js/deco-vector.js?v=f8daca17';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -498,14 +498,14 @@ export function alphaBox(rgba, width, height) {
 /** A drawn thing as a tile icon, cropped to its art (frames carry empty margins). */
 export function trimmedIconUrl(canvas) {
   try {
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
     const box = ctx && alphaBox(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
     if (!box) return null;
     if (box.width === canvas.width && box.height === canvas.height) return canvas.toDataURL('image/png');
     const out = canvas.ownerDocument.createElement('canvas');
     out.width = box.width;
     out.height = box.height;
-    out.getContext('2d').drawImage(canvas, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height);
+    (out.getContext('2d', { willReadFrequently: true }) || out.getContext('2d')).drawImage(canvas, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height);
     return out.toDataURL('image/png');
   } catch (_) {
     return canvas.toDataURL?.('image/png') || null;
@@ -559,7 +559,7 @@ export function drawTileArt({ extract, bounds, dpr = 1, size = TILE_ICON_CSS, pr
 
 function boxOf(canvas) {
   try {
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
     return ctx ? alphaBox(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height) : null;
   } catch (_) {
     return null;

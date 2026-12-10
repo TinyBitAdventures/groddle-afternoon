@@ -105,7 +105,7 @@ describe('#7 finishing, and the build\'s words', async () => {
 });
 
 describe('arriving on a hall street names its group', async () => {
-  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=de8a0c15');
+  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=2e2424a4');
   const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=f40bc957');
   const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=310a2173');
   it('from the member\'s own groups list while the server\'s row is still on its way', () => {

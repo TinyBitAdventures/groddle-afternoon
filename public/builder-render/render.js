@@ -21,13 +21,13 @@
  */
 import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=6317e4ec';
 import { navigableSignposts, streetWidth, streetHeight, worldToScreen } from '../js/street-model.js?v=b305b14d';
-import * as textureUrls from '../js/textures.js?v=6850f108';
+import * as textureUrls from '../js/textures.js?v=a795644d';
 import { installPixiFixes } from '../js/pixi-fixes.js?v=9e4a2959';
 import { installHiresDecos } from '../js/deco-hires.js?v=75e2340b';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=e13c0169';
 import { spotGroup } from '../js/builder/editor-zone.js?v=bf00ef05';
-import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=b490a1e2';
-import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=7996fff1';
+import { drawGeometryOverlay, drawReachOverlay, drawArrivals, OVERLAY_COLOURS } from '../js/builder/overlays.js?v=e872f9f7';
+import { createStreetEffects, normaliseEmitter, emitterAnchor, EFFECT_WORDS } from '../js/street-effects.js?v=11009cd8';
 
 export const MAX_SIDE = 4096;
 export const WIDE = Object.freeze({ w: 960, h: 408 });

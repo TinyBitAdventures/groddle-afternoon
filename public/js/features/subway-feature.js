@@ -99,7 +99,7 @@ import {
   ticketOffer,
 } from '../subway.js?v=95b29ae6';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
-import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
+import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 
 export const SUBWAY_FEATURE_ID = 'subway';
 const STYLE_ID = 'subway-feature-style';

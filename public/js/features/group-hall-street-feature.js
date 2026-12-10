@@ -46,7 +46,7 @@ import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEco
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=25decc60';
 import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=f40bc957';
 import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=ddf1f4c8';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=6850f108';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=a795644d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=ddf1f4c8';

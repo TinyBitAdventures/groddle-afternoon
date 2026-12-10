@@ -56,7 +56,7 @@ function tintedBitmap(img, cm, key) {
   c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true }) || c.getContext('2d');
   g.drawImage(img, 0, 0);
   const data = g.getImageData(0, 0, c.width, c.height);
   const px = data.data;

@@ -52,7 +52,7 @@ import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=310a2173';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=3220c3a0';
+import { goalPlaces, hallGoalsFeature as feature, demoGoalsClient } from '../public/js/features/hall-goals-feature.js?v=6654f942';
 import { setHallDemo } from '../public/js/hall-demo.js?v=bda754af';
 import { FEATURES } from '../public/js/features/index.js?v=005c1f55';
 import { fakePixi } from './fake-scene.js';

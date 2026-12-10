@@ -119,7 +119,8 @@ function drawMark(towerId, size, res) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, size.w * res);
     canvas.height = Math.max(1, size.h * res);
-    const g = canvas.getContext('2d');
+    // #1000: keep tower deco compositing on the CPU before uploading as a texture.
+    const g = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
     const k = size.k * res;

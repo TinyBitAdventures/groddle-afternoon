@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=a86369c5';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=8c6f92ef';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=022dcf03';
 import {
   CANDY_DAILY_MAX,
