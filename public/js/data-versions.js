@@ -4427,7 +4427,7 @@
       "compare/compare.json": "a1142374",
       "encyclopedia/facts/achievements.json": "4ed198d1",
       "encyclopedia/facts/animals.json": "ffe43d84",
-      "encyclopedia/facts/feats.json": "6abf567e",
+      "encyclopedia/facts/feats.json": "080e04b1",
       "encyclopedia/facts/giants.json": "7db30f64",
       "encyclopedia/facts/how.json": "0430bf78",
       "encyclopedia/facts/imagination.json": "607eef1b",
