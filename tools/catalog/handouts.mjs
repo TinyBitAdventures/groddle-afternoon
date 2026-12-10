@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=e45565a7';
+import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=0baff84b';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));
@@ -47,6 +48,31 @@ export function funpickleRegions(fp) {
  * h.skill(id) a skill's name, h.m the loaded modules.
  */
 const HANDOUTS = [
+  // A new player's first tools (js/new-player.js: an online character starts with an empty pack). `start`
+  // marks the ways the planner's "Tools you need" names before the cheapest vendor (planner.mjs).
+  // The tour's first-skill practice streets (js/newxp.js PRACTICE_TOOLS, FIRST_SKILLS): the pick's tool waits there.
+  ...FIRST_SKILLS.filter((s) => PRACTICE_TOOLS[s.id]).map((s) => ({
+    items: [PRACTICE_TOOLS[s.id].classTsid],
+    site: 'js/features/newxp-feature.js',
+    mark: 'practiceToolToPlace(skill.id, save.trainingTaken',
+    start: true,
+    text: () => `On the new player tour on Gentle Island, one waits on the ${s.name} practice street when you pick ${s.name} as your first skill.`,
+  })),
+  // The skill practice quests (quests/ezcooking_1.js, soilappreciation_1.js: offered when the skill is learnt).
+  {
+    items: ['knife_and_board'],
+    site: 'js/quest-rooms/ez-cookin.js',
+    mark: 'addPickup(ctx, EZ_COOKIN_TSID, { ...EZ_KNIFE_AND_BOARD',
+    start: true,
+    text: (h) => `One waits on the practice street of the quest ${h.quest('ezcooking_1')}, which starts when you learn ${h.skill('ezcooking_1')}.`,
+  },
+  {
+    items: ['hoe', 'shovel'],
+    site: 'js/quest-rooms/soil-appreciation.js',
+    mark: 'for (const tool of SOIL_TOOLS) addPickup(ctx, SOIL_TSID, tool',
+    start: true,
+    text: (h) => `One waits on the practice street of the quest ${h.quest('soilappreciation_1')}, which starts when you learn ${h.skill('soil_appreciation_1')}.`,
+  },
   {
     items: ['wine_of_the_dead'],
     site: 'js/features/hell-bar-feature.js',
@@ -214,7 +240,7 @@ export async function loadHandouts({ nameOf, quests, offered, skillName }) {
     const text = entry.text(h);
     for (const id of entry.items) {
       if (!byItem.has(id)) byItem.set(id, []);
-      byItem.get(id).push({ text, site: entry.site });
+      byItem.get(id).push({ text, site: entry.site, ...(entry.start ? { start: true } : {}) });
     }
   }
   return { byItem, problems };

@@ -71,7 +71,7 @@ import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-item
 import { itemIcon, picture } from '../encyclopedia/data.mjs';
 import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
-import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=49db6c05';
+import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=56b3b2f2';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=ba45c170';
 
@@ -545,7 +545,11 @@ async function readRemake(names, questOffered = () => false) {
     if (!questOffered(id)) continue;
     const title = `“${String(q.title || id).trim()}”`;
     for (const g of q.giveItems || []) push(given, g.classTsid, { text: `Handed to you when you take the quest ${title}.`, from: `quest:${id}` });
-    for (const r of Object.values(q.rewards?.items || {})) push(given, r.class_tsid, { text: `A reward for the quest ${title}.`, from: `quest:${id}` });
+    // A reward the quest first took from you (Meet the Merchants: buy a Hoe, hand it over, get it back) is no source.
+    const takes = new Set((q.requirements || []).filter((r) => r.type === 'item' && r.remove).map((r) => r.classId));
+    for (const r of Object.values(q.rewards?.items || {})) {
+      push(given, r.class_tsid, { text: takes.has(r.class_tsid) ? `The quest ${title} asks you to bring one and gives it back when you finish.` : `A reward for the quest ${title}.`, from: `quest:${id}` });
+    }
   }
   // The Party Spaces (js/party-spaces.js): their goods, tools and keys lie there while the party lasts.
   for (const space of Object.values(partySpaces.PARTY_SPACES)) {
@@ -626,6 +630,7 @@ async function readRemake(names, questOffered = () => false) {
   push(toolUses, 'hatchet', { text: 'Chop Wood Trees for Planks' });
   for (const id of Object.keys(garden.starterGardenTools())) push(toolUses, id, { text: id === 'hoe' ? 'Hoe garden plots' : 'Water garden plots' });
 
+  // The solo demo kit's tools (game.js seeds a solo pack with these; js/new-player.js: online starts empty).
   const starter = new Set([
     ...making.STARTER_TOOL_IDS,
     ...Object.keys(garden.starterGardenTools()),
@@ -726,7 +731,7 @@ function evidenceWay(evidence, quests, takeable, questOffered = () => true) {
   if (/^collection:/.test(ob)) return 'A reward for finishing a collection.';
   if (/collection-trophies-feature\.js/.test(ob)) return 'A reward for finishing a collection.';
   if (/^season/.test(ob)) return 'Only while its holiday is on in the remake.';
-  if (/^starter/.test(ob)) return 'Every new player starts with one.';
+  if (/^starter/.test(ob)) return SOLO_STARTER;
   if (/^reward of badge/.test(ob)) return 'A reward for finishing a collection.';
   if (/musicblocks\.js/.test(ob)) return 'Found lying on streets around the world.';
   if (/quest-offers\.js/.test(ob)) return 'A reward for a quest.';
@@ -952,6 +957,9 @@ export const GETS = [
   { key: 'other', label: 'Found or given' },
 ];
 
+/** The solo game's demo kit (game.js seeds the solo pack); an online character starts with none (js/new-player.js). */
+export const SOLO_STARTER = 'In solo play you start with one.';
+
 /**
  * Every way a player gets this item in the remake today: [{ kind, vendor?, recipe?, conv?, harvest?, text? }].
  * The tables first (stores, recipes, conversions, harvests and drops, what quests and cards hand
@@ -965,12 +973,15 @@ function waysFor(id, remake, evidence, quests, takeable, handouts, questOffered)
   for (const r of remake.madeBy.get(id) || []) ways.push({ kind: 'made', recipe: r });
   for (const c of remake.otherMade.get(id) || []) ways.push({ kind: 'made', conv: c });
   for (const h of remake.harvests.get(id) || []) ways.push({ kind: 'harvest', harvest: h });
-  if (remake.starter.has(id)) ways.push({ kind: 'other', text: 'Every new player starts with one.' });
-  for (const g of remake.given.get(id) || []) ways.push({ kind: 'other', text: g.text });
   const handed = handouts.get(id) || [];
-  for (const h of handed) ways.push({ kind: 'other', text: h.text });
+  // A new player's first sources (the tour and the practice streets) before the rest.
+  for (const h of handed.filter((x) => x.start)) ways.push({ kind: 'other', text: h.text, start: true });
+  for (const g of remake.given.get(id) || []) ways.push({ kind: 'other', text: g.text });
+  for (const h of handed.filter((x) => !x.start)) ways.push({ kind: 'other', text: h.text });
   const how = handed.length ? null : howOf(evidence);
   if (how) ways.push({ kind: 'other', text: how });
+  // The solo game's demo kit (game.js: only an online character starts with an empty pack, js/new-player.js).
+  if (remake.starter.has(id)) ways.push({ kind: 'other', text: SOLO_STARTER });
   if (!ways.length) {
     const way = evidenceWay(evidence, quests, takeable, questOffered);
     if (way) ways.push(typeof way === 'string' ? { kind: 'other', text: way } : way);
