@@ -22,9 +22,9 @@ import {
   normalState,
   refusalText,
 } from '../public/js/player-im.js?v=1e5eaa31';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=9cf89e69';
-import { FEATURES } from '../public/js/features/index.js?v=b72ab78d';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=537f310e';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=173a290c';
+import { FEATURES } from '../public/js/features/index.js?v=1154f9ea';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=140f4e5e';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { memoryStore, page } from './social-fake-dom.js';
 import { serverPath, sitePath, skipWithoutSite } from '../tools/repos.mjs';

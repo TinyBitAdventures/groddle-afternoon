@@ -171,7 +171,7 @@ try {
         'memberSetsDecorate' => $groupsAs(BEA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['decorate' => true]),
         'outsider' => $groupsAs(DI, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['decorate' => true]),
         'notInGroup' => $groupsAs(ADA, Method::Put, $memberPath($sun, DI), 'setMember', [(string) $sun, (string) DI], ['decorate' => true]),
-        'bad' => $groupsAs(ADA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['role' => 'admin']),
+        'bad' => $groupsAs(ADA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['role' => 'boss']),
     ];
     $out['groupsAnswer'] = [];
     foreach ([ADA, BEA, CY] as $id) {

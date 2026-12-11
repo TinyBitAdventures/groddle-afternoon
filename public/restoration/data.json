@@ -2818,9 +2818,54 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6303,
+  "commits": 6327,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "the camera holds still on a street a little taller than the view (#1178)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "hall streets 689 and 691 keep the template's far layers (#1178)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "A bag holding the Ancestral Paperweight drops and goes on a shelf (#1177)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "Enter a group hall through its Hall Room, with a door to the machine room (I415)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "A notice and a place in the hall to vote for your group's Giant (I427)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "new",
+    "text": "Furniture styles in the Encyclopedia: every piece and all its styles in pictures (I431)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "An item made for Groddle fills its price into every place its way to get it names one"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The Giant vote opens over the Groups window (#1180)"
+   },
+   {
+    "date": "2026-12-10",
+    "kind": "fix",
+    "text": "The Group Hall bar and room stay behind when you go home from the hall room (#1176)"
+   },
    {
     "date": "2026-12-10",
     "kind": "fix",
@@ -2885,64 +2930,9 @@
     "date": "2026-12-10",
     "kind": "fix",
     "text": "The Encyclopedia shows each skill with its skill card picture (#1174)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "A refuelled Crafty Bot carries on with the job that ran out of fuel (#1143)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Fox Bait's page names the Fox Ranger's price again, and the Rook attacks card has a sharp picture"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "The Imagination list in the Encyclopedia filters by In Groddle or Not in Groddle (#1172)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "Your upgrades can be sorted A to Z (#1172)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "A guide to furnishing and decorating your home"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "Store pages for the Furniture Store, Fox Ranger, Race Ticket Dispenser, Bureaucratic Hall and Extremely Rare Items Vendor"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The Tower guide says what level a player meets, and a stale Moving Box note"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "A guide to selling, buying and trading"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Recipe rewards and Imagination upgrades are links now"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "The 23 creatures and people that said \"out in the world\" now say where"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "A quest log guide, and walkthroughs for the puzzle and room quests"
    }
   ]
  },
- "tests": 2246,
+ "tests": 2253,
  "generatedAt": "2026-12-10"
 }

@@ -15,9 +15,9 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
-import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=d74f5988';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=5bc786c0';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=8557f88d';
+import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=e700b591';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=a920a7e6';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=351d469e';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -266,7 +266,7 @@ describe('the People window and the Auctions window (js/ui/social-window.js)', (
     assert.ok(one(bean, '[data-group-invite="7"]').classList.contains('is-quiet'));
     for (const hook of ['data-group-leave', 'data-group-members', 'data-group-edit']) assert.equal(one(bean, `[${hook}]`), null, `${hook} is not on the row`);
     const items = menuOf(one(bean, '[data-group-more="7"]'));
-    assert.deepEqual(items.map((i) => (i === '-' ? '-' : i.label)), ['Members', 'Edit description', '-', 'Leave group']);
+    assert.deepEqual(items.map((i) => (i === '-' ? '-' : i.label)), ['Members', 'Edit description', 'Manage on the website', '-', 'Leave group']);
     assert.equal(items.at(-1).danger, true);
     events.length = 0;
     items.at(-1).el.click();
@@ -274,7 +274,7 @@ describe('the People window and the Auctions window (js/ui/social-window.js)', (
     // A plain member has no Edit.
     closeMenus();
     const moon = $('[data-groups-panel] [data-groups-mine] [data-group="12"]');
-    assert.deepEqual(menuOf(one(moon, '[data-group-more="12"]')).map((i) => (i === '-' ? '-' : i.label)), ['Members', '-', 'Leave group']);
+    assert.deepEqual(menuOf(one(moon, '[data-group-more="12"]')).map((i) => (i === '-' ? '-' : i.label)), ['Members', 'Manage on the website', '-', 'Leave group']);
     closeMenus();
     // Invitations: Join filled, Decline quiet. Public groups: Join, or Chat when you are in it.
     const inv = $('[data-groups-invites] [data-group="9"]');

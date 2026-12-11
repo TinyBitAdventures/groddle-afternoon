@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { FEATURES } from '../public/js/features/index.js?v=b72ab78d';
+import { FEATURES } from '../public/js/features/index.js?v=1154f9ea';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9d4eda4d';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=11e8123a';
@@ -283,12 +283,16 @@ describe('the realtime server\'s and the site\'s switches', () => {
   });
 
   it('the site: on by default; GRODDLE_HALL_FEATURES defined false shuts every hall route with a 404', { skip: (!HAS_SITE && 'no site repo') || (!HAS_PHP && 'no php') }, () => {
-    for (const [file, only] of [['src/HallSocial.php', null], ['src/HallLibrary.php', null], ['src/Groups.php', 'setMember']]) {
+    for (const [file, only] of [['src/HallSocial.php', null], ['src/HallLibrary.php', null]]) {
       const src = readFileSync(join(SITE_DIR, file), 'utf8');
       const routes = [...src.matchAll(/#\[Route[^\n]*\]\n\s*public function (\w+)\([^)]*\): Response\n\s*\{\n\s*(\S[^\n]*)/g)].filter((m) => !only || m[1] === only);
       assert.ok(routes.length > 0, file);
       for (const m of routes) assert.equal(m[2], 'HallFeatures::guard();', `${file} ${m[1]}`);
     }
+    // Groups setMember: the officer role and who decorates are the hall work's; the hand-over (role admin alone,
+    // groupadmin) is the group's own and stays open with the hall work off.
+    const setMember = readFileSync(join(SITE_DIR, 'src/Groups.php'), 'utf8').match(/public function setMember\([^)]*\): Response\n\s*\{([\s\S]*?)\n\s*\$me = \$this->me\(\);/)?.[1] || '';
+    assert.match(setMember, /if \(\$role !== 'admin' \|\| \$decorate !== null\) \{\n\s*HallFeatures::guard\(\);\n\s*\}/, 'src/Groups.php setMember');
     // Released in v0.100.0: on unless wp-config defines GRODDLE_HALL_FEATURES false (the kill switch).
     const guard = (define) => spawnSync(PHP, ['-r', `${define} require '${join(SITE_DIR, 'src/HallFeatures.php')}';
       spl_autoload_register(function ($c) { if ($c === 'Minn\\\\RestError') { eval('namespace Minn; class RestError extends \\\\Exception { public function __construct(public string $errorCode, string $m, public int $status) { parent::__construct($m); } }'); } });

@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=dcf790a8';
-import { createMinnAccount } from '../public/js/minn-account.js?v=66413d58';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=5bc786c0';
-import { FEATURES } from '../public/js/features/index.js?v=b72ab78d';
+} from '../public/js/groups.js?v=a852b99c';
+import { createMinnAccount } from '../public/js/minn-account.js?v=074b15e7';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=a920a7e6';
+import { FEATURES } from '../public/js/features/index.js?v=1154f9ea';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -172,6 +172,7 @@ describe('minn-account group calls', () => {
     await a.declineGroupInvite(9);
     await a.editGroup('7', { description: 'Quests on Sundays.' });
     await a.editGroup('7', { name: 'Sunday Club', description: 'Quests on Sundays.' });
+    await a.handOverGroup('7', '4');
     assert.deepEqual(calls.map((c) => [c.method || 'GET', c.url.replace(`${BASE}wp-json/groddle/v1/`, ''), c.body ?? null, c.headers['X-WP-Nonce']]), [
       ['GET', 'groups', null, 'abcdef0123'],
       ['GET', 'groups/search?q=zeb%20ra', null, 'abcdef0123'],
@@ -183,6 +184,7 @@ describe('minn-account group calls', () => {
       ['DELETE', 'groups/9/invites', null, 'abcdef0123'],
       ['PUT', 'groups/7', '{"description":"Quests on Sundays."}', 'abcdef0123'],
       ['PUT', 'groups/7', '{"name":"Sunday Club","description":"Quests on Sundays."}', 'abcdef0123'],
+      ['PUT', 'groups/7/members/4', '{"role":"admin"}', 'abcdef0123'],
     ]);
   });
 
@@ -267,6 +269,8 @@ describe('groups feature (js/features/groups-feature.js)', () => {
   let answer;
   const events = [];
   const store = new Map();
+  /** groupadmin: answers a test sets for one route ('METHOD path' -> (init) => body). */
+  const routes = new Map();
 
   before(() => {
     for (const k of ['document', 'fetch', 'groddleGroups', 'groddleBuddies', 'GRODDLE_MP_BOOT']) saved[k] = globalThis[k];
@@ -292,6 +296,7 @@ describe('groups feature (js/features/groups-feature.js)', () => {
       const method = init.method || 'GET';
       const path = String(url).replace('https://groddle.localhost/wp-json/groddle/v1/', '');
       events.push(`fetch:${method} ${path}`);
+      if (routes.has(`${method} ${path}`)) return { status: 200, ok: true, headers: { get: () => null }, json: async () => routes.get(`${method} ${path}`)(init) };
       let out = answer;
       if (method === 'DELETE' && path === 'groups/12/members') {
         answer.groups = answer.groups.filter((g) => g.id !== 12);
@@ -613,6 +618,80 @@ describe('groups feature (js/features/groups-feature.js)', () => {
     viaMore(shade, '7', 'data-group-members').click();
     delete answer.groups.find((g) => g.id === 7).hall;
     s.closePanel();
+  });
+
+  it('groupadmin: the administrator hands the role over, asked first by name; officers are explained where they are named', async () => {
+    const s = globalThis.groddleGroups;
+    const people = [{ id: 1, name: 'Ada', role: 'admin', decorate: true }, { id: 4, name: 'Di', role: 'member', decorate: false }, { id: 6, name: 'Fi', role: 'officer', decorate: true }];
+    const prompts = [];
+    const prompt = engine.prompt;
+    engine.prompt = (p) => { prompts.push(p); p.onChoice?.(true); };
+    routes.set('GET groups/7', () => ({ id: 7, name: 'apple pickers', people }));
+    routes.set('PUT groups/7/members/4', (init) => {
+      events.push(`body:${init.body}`);
+      return { id: 7, name: 'apple pickers', people: [{ ...people[1], role: 'admin' }, { ...people[0], role: 'officer' }, people[2]], handedOver: { id: 4, name: 'Di' } };
+    });
+    try {
+      s.openPanel();
+      await wait(5);
+      const shade = document.body.children.find((c) => c.attrs?.id === 'people-shade');
+      // The Manage page on the website, from the row's ... menu, for every member.
+      const web = viaMore(shade, '7', 'data-group-manage-web');
+      assert.ok(web, 'Manage on the website is in the row\'s menu');
+      assert.equal(viaMore(shade, '12', 'data-group-manage-web')?.attrs['data-group-manage-web'], '12', 'a plain member has it too');
+      shade.find('data-group-more', '12').click();
+      // manage(id): the window at that group, its members shown under its row.
+      events.length = 0;
+      assert.equal(s.manage(7), true);
+      await wait(5);
+      assert.equal(engine.data.groupsManage, '7');
+      assert.ok(events.includes('fetch:GET groups/7'), 'its members are asked for');
+      assert.ok(shade.find('data-group-expand', '7'), 'members shown');
+      assert.ok(shade.find('data-group-handover', '7:4'), 'hand over offered');
+      const line = shade.find('data-group-officer-line');
+      assert.equal(line?.textContent, GROUP_TEXT.officerLine, 'what officers may do, where Make officer is offered');
+      assert.ok(!shade.find('data-group-handover', '7:1'), 'never on yourself');
+      assert.ok(shade.find('data-group-handover', '7:6'), 'on an officer');
+      events.length = 0;
+      shade.find('data-group-handover', '7:4').click();
+      await wait(5);
+      assert.equal(prompts.length, 1);
+      assert.equal(prompts[0].modal, true);
+      assert.equal(prompts[0].text, "Make Di the group's administrator? You'll become an officer.");
+      assert.deepEqual(prompts[0].choices.map((c) => c.label), ['Make administrator', 'Never mind']);
+      assert.ok(events.includes('fetch:PUT groups/7/members/4'));
+      assert.ok(events.includes('body:{"role":"admin"}'));
+      assert.ok(events.includes(`toast:${GROUP_TEXT.handedOver('Di')}`));
+      assert.equal(GROUP_TEXT.handedOver('Di'), "Di is the group's administrator now.");
+      assert.equal(engine.data.groupsHandedOver, '7:4');
+      assert.ok(events.includes('fetch:GET groups'), 'the list again: your role there changed');
+      // Never mind asks the site nothing.
+      engine.prompt = (p) => { prompts.push(p); p.onChoice?.(false); };
+      events.length = 0;
+      s.confirmHandOver({ id: 7, name: 'apple pickers' }, { id: 6, name: 'Fi' });
+      await wait(5);
+      assert.ok(!events.some((e) => e.startsWith('fetch:PUT')));
+      s.closePanel();
+    } finally {
+      routes.clear();
+      engine.prompt = prompt;
+    }
+  });
+
+  it('groupadmin: a member of a group sees no Make administrator and no officer line', async () => {
+    const s = globalThis.groddleGroups;
+    routes.set('GET groups/12', () => ({ id: 12, people: [{ id: 6, name: 'Fi', role: 'admin' }, { id: 1, name: 'Ada', role: 'member' }, { id: 4, name: 'Di', role: 'member' }] }));
+    try {
+      s.manage(12);
+      await wait(5);
+      const shade = document.body.children.find((c) => c.attrs?.id === 'people-shade');
+      assert.ok(shade.find('data-group-expand', '12'), 'the members are shown');
+      assert.equal(shade.find('data-group-expand', '12').find('data-group-officer-line'), undefined);
+      assert.equal(shade.find('data-group-expand', '12').find('data-group-handover'), undefined);
+      s.closePanel();
+    } finally {
+      routes.clear();
+    }
   });
 });
 

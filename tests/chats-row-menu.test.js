@@ -9,7 +9,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=537f310e';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=140f4e5e';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { MORE_KEYS_LABEL } from '../public/js/ui/context-menu.js?v=02ebacea';
 import { IM_VERB_ID } from '../public/js/player-im.js?v=1e5eaa31';
@@ -62,7 +62,8 @@ describe('a Chats row\'s menu (js/ui/social-drawer.js)', () => {
       contextMenu: () => menu,
     });
     heads = {
-      group: head([['data-groups-who', 'Who is here'], ['data-groups-close-chat', 'Close']]),
+      // groupadmin: a group's head has Manage (Menu > Groups at that group) after Who is here.
+      group: head([['data-groups-who', 'Who is here'], ['data-groups-manage', 'Manage'], ['data-groups-close-chat', 'Close']]),
       party: head([['data-party-invite', 'Invite Fi'], ['data-party-leave', 'Leave']]),
       im: head([['data-im-close', 'Close']]),
     };
@@ -90,14 +91,14 @@ describe('a Chats row\'s menu (js/ui/social-drawer.js)', () => {
     assert.ok(r.getAttribute('aria-label').endsWith(`. ${MORE_KEYS_LABEL}`), r.getAttribute('aria-label'));
   });
 
-  it('a group: Open, Who is here, Close at the pointer; the browser\'s menu stopped', () => {
+  it('a group: Open, Who is here, Manage, Close at the pointer; the browser\'s menu stopped', () => {
     const e = row('group:12').dispatch('contextmenu', { clientX: 1200, clientY: 260, button: 2 });
     assert.equal(e.defaultPrevented, true);
     const m = menus.at(-1);
     assert.equal(m.owner, 'chat:group:12');
     assert.equal(m.title, 'Zebra Club');
     assert.deepEqual(m.at, { x: 1200, y: 260 });
-    assert.deepEqual(m.rows.map((r) => r.label), ['Open', 'Who is here', 'Close']);
+    assert.deepEqual(m.rows.map((r) => r.label), ['Open', 'Who is here', 'Manage', 'Close']);
   });
 
   it('Open opens the conversation (the left click); Close presses its Close; Who is here opens it and asks', () => {
@@ -114,7 +115,12 @@ describe('a Chats row\'s menu (js/ui/social-drawer.js)', () => {
     row('group:12').dispatch('contextmenu', { clientX: 1, clientY: 1, button: 2 });
     m = menus.at(-1);
     m.onPick(m.rows[2].id, { row: m.rows[2] });
-    assert.deepEqual(heads.group.pressed, ['Who is here', 'Close']);
+    assert.deepEqual(heads.group.pressed, ['Who is here', 'Manage'], 'groupadmin: Manage presses its Manage');
+    drawer.select('chats');
+    row('group:12').dispatch('contextmenu', { clientX: 1, clientY: 1, button: 2 });
+    m = menus.at(-1);
+    m.onPick(m.rows[3].id, { row: m.rows[3] });
+    assert.deepEqual(heads.group.pressed, ['Who is here', 'Manage', 'Close']);
   });
 
   it('the party: Open and Leave (not its invite buttons); the Butler: Open', () => {
