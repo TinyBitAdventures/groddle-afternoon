@@ -10835,6 +10835,38 @@
    "noCompare": "made of Tiny Speck art as it is: the game's shrine, the emblem_<giant> icons and invoking_shrine icon; the dais under it is Grok Bot's (job 19, job 14 A redrawn with a taller, narrower arch; made-sprites hall_shrine_dais)"
   },
   {
+   "id": "hall-vote-notice",
+   "title": "A group's open vote for its Giant: a notice with a Vote button for members who haven't voted (once a session, on log-in or at the hall street), and the empty shrine plinth in the hall carrying the vote before there is a Giant",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-shrine.js",
+     "symbol": "voteNoticeDue"
+    },
+    {
+     "file": "public/js/group-hall-shrine.js",
+     "symbol": "plinthVerbs"
+    },
+    {
+     "file": "public/js/features/group-hall-shrine-feature.js",
+     "symbol": "considerNotice"
+    },
+    {
+     "file": "public/js/features/group-hall-shrine-feature.js",
+     "symbol": "dressPlinth"
+    }
+   ],
+   "why": "Report #1181 (idea I427), Austin 2026-12-11 asked to build it: during a group's vote for its Giant there was nowhere in the hall to vote (the shrine stands only once a Giant is chosen) and nothing said a vote was open; voting was only in Menu > Groups > Members. Glitch had no group Giant or vote (groups/group.js). Ours: while a vote is open, a member who hasn't voted gets a notice in the prompt stack, \"Your group <name> is choosing its Giant.\" with Not now and Vote, once a session (on log-in, from the site's view of each hall group, or on reaching the hall street); Not now keeps it away for that vote (saved, the newest 20), voting takes it away, a new vote shows it again; a group channel note asks again, so a vote opened while you play shows it. Before there is a Giant, the shrine's dais (Grok Bot job 19) stands empty at the shrine's spot for members as the Shrine plinth, with vote for our Giant while a vote is open, a lead's open a vote otherwise, and the shrine's look. The group chat line when a vote opens is the server's (group_hall_shrine.go).",
+   "rows": [
+    "I427"
+   ],
+   "rulingHints": [
+    "Austin 2026-12-11 (#1181): \"when there is a group vote going on, either have a pop up when the player logs in, or a dedicated place to vote inside the group hall\"; build both"
+   ],
+   "noCompare": "the plinth is the hall shrine's own dais (made-sprites hall_shrine_dais) without the shrine; the notice is the prompt stack's"
+  },
+  {
    "id": "offered-tab-lists-waiting-offers",
    "title": "The Quests sheet's Offered tab lists every waiting Magic Rock offer, each with Show me to open its card",
    "kind": "UI",

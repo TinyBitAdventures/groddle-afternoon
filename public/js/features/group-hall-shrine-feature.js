@@ -17,15 +17,24 @@
  * - Menu > Groups: the group's shrine under its hall row (groupHallExtras).
  * - Perks the rest of the game asks for: hallShrinePerk(id, job) (machine-rooms-feature's second
  *   bonus roll); the emblem on the hall's sign is drawn here, on the lot's sign.
+ * - I427 (Austin 2026-12-11, #1181; ours): before the group has a Giant, the empty dais stands at the
+ *   shrine's spot for members (the shrine plinth), with the vote while one is open (a lead's open a vote
+ *   otherwise, and look). While a vote is open, a member who hasn't voted gets a notice (the prompt
+ *   stack) with Vote, once a session: on log-in (the site's view of each hall group) or on reaching the
+ *   hall street; Not now keeps it away for that vote (saved), voting takes it away. A group channel note
+ *   (the server's "... opened a vote", group_hall_shrine.go) asks again, so a vote opened while you play
+ *   shows it too.
  *
  * QA (solo): ?autostart=1&fresh=1&questoffer=off&halldemo=built&hallstart=shrine&hallshrine=<stage>
  * (js/hall-shrine-demo.js: none | vote | chosen | blessing | emblem | bonus | blessing2) and
- * &hallgiant=<giant>; &hallshrineautoplay=look|vote|open|bless|give opens or runs that. Canvas data:
+ * &hallgiant=<giant>; &hallshrineautoplay=look|vote|open|bless|give|plinth opens or runs that (plinth: the
+ * plinth's first verb). &hallshrine=vote shows the vote notice. Canvas data:
  * hallShrine (the hall job here, else ''), hallShrineGiant, hallShrineFavor, hallShrinePerks,
- * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant), hallShrineAutoplay (the step log's word).
+ * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant), hallShrineAutoplay (the step log's word),
+ * hallShrinePlinth (on:<x>:<y>, the plinth's foot in street px, or ''), hallShrineNotice (the vote key shown, or '').
  */
 
-import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=d63060d1';
+import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=d63060d1';
 import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=9bbd8440';
 import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=6dd2d705';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=0306700d';
@@ -36,6 +45,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 
 export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
@@ -53,6 +63,15 @@ let autoplayed = false;
 let exposed = false;
 let synced = ''; // the street (and socket) this page last asked the server about
 let asked = new Map(); // hall job -> when Menu > Groups last asked the site for its shrine
+// I427: the open-vote notice and the plinth.
+let noticeShown = new Set(); // vote keys (voteNoticeKey) shown or answered this session
+let noticeOff = []; // vote keys answered Not now (saved)
+let notices = new Map(); // vote key -> { uid, job } of a notice up now
+let checkedGroups = new Set(); // group ids whose shrine this session asked about for the notice
+let noted = new Map(); // group id -> when a channel note last asked
+let checkAt = 0; // when checkGroups last read your group list
+let plinth = null; // { job, root, target, x, y } the empty dais at the shrine's spot
+let streetHere = null; // the street file entered (its bounds place the plinth)
 
 const demoOn = (engine) => Boolean(hallDemo()) && engine?.mode !== 'multiplayer';
 const online = (engine) => engine?.mode === 'multiplayer';
@@ -152,11 +171,17 @@ function client(engine) {
   return online(engine) ? engine.query?.('realtimeClient') || null : null;
 }
 
-/** Keep `raw` as hall `job`'s shrine; replans the hall street when its Giant changed. */
-function keep(engine, job, raw) {
+/**
+ * Keep `raw` as hall `job`'s shrine; replans the hall street when its Giant changed. `notice`: this view
+ * may show the open-vote notice (log-in, the hall street, a group note); any view takes a notice away
+ * once you have voted or the vote is over.
+ */
+function keep(engine, job, raw, { notice = false, row = null } = {}) {
   if (!job || !raw) return null;
   const view = shrineView(raw);
   views.set(String(job), view);
+  settleNotices(engine, String(job), view);
+  if (notice) considerNotice(engine, String(job), row);
   publish(engine);
   replanIfGiantChanged(engine);
   return view;
@@ -165,7 +190,7 @@ function keep(engine, job, raw) {
 /** Ask for hall `job`'s shrine: the demo's, the server's (on a socket), or the site's. */
 async function sync(engine, job, gid = 0) {
   if (!job) return null;
-  if (demoOn(engine)) return keep(engine, job, hallShrineDemoView());
+  if (demoOn(engine)) return keep(engine, job, hallShrineDemoView(), { notice: true });
   const c = client(engine);
   if (c?.state === 'online') {
     c.send('hall_shrine_sync', { job: String(job) });
@@ -175,7 +200,7 @@ async function sync(engine, job, gid = 0) {
   if (!id) return null;
   try {
     const a = await siteApi(engine).show(id);
-    return keep(engine, job, a?.shrine);
+    return keep(engine, job, a?.shrine, { notice: true });
   } catch {
     return null;
   }
@@ -186,7 +211,9 @@ function bind(engine) {
   if (!c || bound === c) return;
   bound = c;
   c.on('hello', () => { synced = ''; });
-  c.on('msg:hall_shrine', (msg) => keep(engine, String(msg?.job || ''), msg?.shrine));
+  c.on('msg:hall_shrine', (msg) => keep(engine, String(msg?.job || ''), msg?.shrine, { notice: true }));
+  // I427: a group note (a vote opened or ended) asks that group's shrine again, for the notice.
+  c.on('msg:channel_note', (msg) => heardGroupNote(engine, String(msg?.channel || '')));
   c.on('msg:hall_shrine_blessed', (msg) => blessed(engine, msg));
   c.on('msg:hall_shrine_refused', (msg) => {
     last = `refused:${msg?.why || ''}`;
@@ -369,6 +396,9 @@ async function openVote(engine, job, gid) {
 async function openVoteNow(engine, job, gid) {
   try {
     const a = await siteApi(engine).open(gid);
+    // You opened it: no notice of it for you this session (the toast says it).
+    const key = voteNoticeKey(job, shrineView(a?.shrine));
+    if (key) noticeShown.add(key);
     keep(engine, job, a?.shrine);
     last = 'opened';
     engine.toast?.(HALL_SHRINE_TEXT.opened, 3600);
@@ -440,6 +470,177 @@ function gave(engine, giant, amount) {
   client(engine)?.send?.('hall_shrine_give', { job, giant, favor });
   last = `gave:${favor}`;
   publish(engine);
+}
+
+/* ------------------------------------------------------------------ */
+/* I427: the open-vote notice                                          */
+/* ------------------------------------------------------------------ */
+
+/** Your row in hall `job`'s group: the one given, the hall's owner's, or your list's row for that hall. */
+function rowFor(engine, job, row = null) {
+  if (row) return row;
+  const mine = myGroupRow(engine, job);
+  if (mine) return mine;
+  const list = demoOn(engine) ? hallDemoGroups() : engine?.query?.('myGroupList', engine);
+  return Array.isArray(list) ? list.find((g) => String(g?.hall?.job || '') === String(job)) || null : null;
+}
+
+/** Show the notice for hall `job`'s open vote if it is due (voteNoticeDue). */
+function considerNotice(engine, job, row = null) {
+  const view = views.get(job);
+  const me = rowFor(engine, job, row);
+  if (!voteNoticeDue({ job, view, member: Boolean(me), shown: noticeShown, off: noticeOff })) return false;
+  if (typeof engine?.prompt !== 'function') return false;
+  const key = voteNoticeKey(job, view);
+  noticeShown.add(key);
+  const T = HALL_SHRINE_TEXT;
+  const gid = Number(me?.id) || 0;
+  const uid = engine.prompt({
+    text: T.notice(String(me?.name || '')),
+    choices: [{ label: T.noticeLater, value: 'later' }, { label: T.noticeVote, value: 'vote' }],
+    timeout: 30,
+    timeoutValue: 'timeout',
+    onChoice: (v) => {
+      notices.delete(key);
+      if (v === 'vote') {
+        last = 'notice:vote';
+        openVote(engine, job, gid);
+      } else if (v === 'later') {
+        noticeOff = voteNoticeOff(noticeOff, key);
+        last = 'notice:later';
+        engine.save?.();
+      }
+      engine.setData?.('hallShrineNotice', '');
+      publish(engine);
+    },
+  });
+  notices.set(key, { uid, job });
+  last = 'notice:shown';
+  engine.setData?.('hallShrineNotice', key);
+  return true;
+}
+
+/** A notice up for hall `job` whose vote you've voted in, or that is over: taken away. */
+function settleNotices(engine, job, view) {
+  for (const [key, n] of [...notices]) {
+    if (n.job !== job) continue;
+    if (view.vote && !view.vote.mine && voteNoticeKey(job, view) === key) continue;
+    notices.delete(key);
+    if (n.uid) engine?.removePrompt?.(n.uid);
+    engine?.setData?.('hallShrineNotice', '');
+  }
+}
+
+/** Your groups with a hall that has a shrine spot: { id, job, row }. */
+function hallGroupsOf(engine) {
+  const list = demoOn(engine) ? hallDemoGroups() : online(engine) ? engine.query?.('myGroupList', engine) : null;
+  if (!Array.isArray(list)) return null;
+  return list.map((g) => ({ id: Number(g?.id) || 0, job: String(g?.hall?.job || ''), row: g })).filter((g) => g.id > 0 && HALL_SHRINE_SPOTS[g.job]);
+}
+
+/** Ask hall group `g`'s shrine (the site's view, or the demo's) and show the notice if it is due. */
+async function askForNotice(engine, g) {
+  if (demoOn(engine)) {
+    keep(engine, g.job, hallShrineDemoView(), { notice: true, row: g.row });
+    return;
+  }
+  try {
+    keep(engine, g.job, (await siteApi(engine).show(g.id))?.shrine, { notice: true, row: g.row });
+  } catch { /* offline: the hall street or the next note asks again */ }
+}
+
+/** Log-in: once a session, each of your hall groups' shrines (as soon as your group list has come). */
+function checkGroups(engine) {
+  // Each tick until the list comes, then a look a second for a group joined later.
+  if (Date.now() - checkAt < 1000) return;
+  const groups = hallGroupsOf(engine);
+  if (!groups) return;
+  checkAt = Date.now();
+  for (const g of groups) {
+    if (checkedGroups.has(g.id)) continue;
+    checkedGroups.add(g.id);
+    askForNotice(engine, g);
+  }
+}
+
+/** A note on a group's channel ("group:<id>"): that group's shrine asked again (at most every 5 s). */
+function heardGroupNote(engine, channel) {
+  const m = /^group:(\d+)$/.exec(channel);
+  if (!m) return;
+  const g = (hallGroupsOf(engine) || []).find((x) => x.id === Number(m[1]));
+  if (!g || Date.now() - (noted.get(g.id) || 0) < 5000) return;
+  noted.set(g.id, Date.now());
+  askForNotice(engine, g);
+}
+
+/* ------------------------------------------------------------------ */
+/* I427: the shrine plinth (before the group has a Giant)              */
+/* ------------------------------------------------------------------ */
+
+const PLINTH_CLASS = 'group_hall_shrine_plinth';
+const PLINTH_SCALE = 0.78; // the shrine's own (game.js spawnShrine)
+
+function clearPlinth(engine) {
+  if (!plinth) return;
+  if (plinth.target) engine?.unregister?.(plinth.target);
+  if (plinth.root && !plinth.root.destroyed) plinth.root.destroy({ children: true });
+  plinth = null;
+  engine?.setData?.('hallShrinePlinth', '');
+}
+
+/** Should the plinth stand here: the hall street, its view says no Giant yet, and you are a member. */
+function plinthWanted(engine) {
+  const job = hallHere(engine);
+  if (!job || engine?.transientInstance?.()) return '';
+  const view = views.get(job);
+  return view && !view.giant && myGroupRow(engine, job) ? job : '';
+}
+
+/** The empty dais at the shrine's spot (its bottom on the floor), a target with the vote. */
+function dressPlinth(engine) {
+  const job = plinthWanted(engine);
+  if (plinth && plinth.job !== job) clearPlinth(engine);
+  if (!job || plinth || !engine.PIXI || !engine.entityLayer) return;
+  const spot = HALL_SHRINE_SPOTS[job];
+  const B = streetHere?.bounds || { l: -3000, t: -1000 };
+  const x = spot.x - (Number(B.l) || 0);
+  const floor = floorYAt(engine.platforms || [], x, spot.nearY - (Number(B.t) || 0));
+  const A = HALL_SHRINE_DAIS_ART;
+  const root = new engine.PIXI.Container();
+  root.label = 'group-hall-shrine-plinth';
+  const art = new engine.PIXI.Sprite(textureFromUrl(A.url));
+  // Scaled, not sized (a sprite sized before its picture loads keeps the wrong size): the @3x file draws at its 1x size.
+  art.scale.set(PLINTH_SCALE);
+  art.x = -A.stand.x * PLINTH_SCALE;
+  art.y = -A.h * PLINTH_SCALE;
+  root.addChild(art);
+  root.x = x;
+  root.y = floor;
+  root.zIndex = itemZ('npc_shrine_cosma', 8) - 0.01;
+  root._worldHitW = A.w * PLINTH_SCALE;
+  root._worldHitH = A.h * PLINTH_SCALE;
+  engine.entityLayer.addChild(root);
+  const target = engine.register?.({ featureId: GROUP_HALL_SHRINE_FEATURE_ID, classId: PLINTH_CLASS, label: HALL_SHRINE_TEXT.plinth, subtitle: HALL_SHRINE_TEXT.plinthSub, sprite: root, hallPlinth: job }) || null;
+  plinth = { job, root, target, x, y: floor };
+  engine.setData?.('hallShrinePlinth', `on:${Math.round(x)}:${Math.round(floor)}`);
+}
+
+function plinthVerbsFor(engine, target) {
+  const job = target?.hallPlinth;
+  if (!job || job !== hallHere(engine)) return null;
+  const row = myGroupRow(engine, job);
+  if (!row) return null;
+  return plinthVerbs(views.get(job), { lead: isLead(row) }).map((v, i) => ({ ...v, enabled: true, energy: 0, durationMs: 0, primary: i === 0 }));
+}
+
+function runPlinthVerb(engine, target, verbId) {
+  const job = target?.hallPlinth;
+  const gid = myGroupRow(engine, job)?.id;
+  if (verbId === VERBS.vote) openVote(engine, job, gid);
+  else if (verbId === VERBS.open) openVoteNow(engine, job, gid);
+  else if (verbId === VERBS.look) openLook(engine, job);
+  else return false;
+  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -521,6 +722,7 @@ function autoplay(engine) {
     open: () => last === 'opened',
     bless: () => /^blessed:/.test(last),
     give: () => /^gave:[1-9]/.test(last),
+    plinth: () => last === 'vote:open' || last === 'opened' || last === 'look',
   };
   setTimeout(async () => {
     if (want === 'look') openLook(engine, job);
@@ -528,6 +730,10 @@ function autoplay(engine) {
     else if (want === 'open') await openVoteNow(engine, job, gid);
     else if (want === 'bless') askBlessing(engine, job);
     else if (want === 'give') gave(engine, views.get(job)?.giant, 120);
+    else if (want === 'plinth' && plinth?.target) {
+      const first = plinthVerbsFor(engine, plinth.target)?.[0];
+      if (first) await runPlinthVerb(engine, plinth.target, first.id);
+    }
     log.step(want, Boolean(done[want]?.()));
     engine.setData?.('hallShrineAutoplay', log.finish('done'));
   }, 400);
@@ -556,6 +762,8 @@ export const groupHallShrineFeature = {
   },
 
   onStreetEnter(street, engine) {
+    clearPlinth(engine);
+    streetHere = street || null;
     if (online(engine)) bind(engine);
     const job = hallHere(engine) || lotHere(engine);
     if (job) sync(engine, job);
@@ -589,7 +797,24 @@ export const groupHallShrineFeature = {
     }
     if (lotHere(engine)) dressLotSign(engine);
     if (hallHere(engine)) dressDais(engine);
+    if (plinth || hallHere(engine)) dressPlinth(engine);
+    checkGroups(engine);
     autoplay(engine);
+  },
+
+  onStreetClear(engine) {
+    clearPlinth(engine);
+  },
+
+  /** The shrine plinth's verbs (I427). */
+  verbsFor(target, engine) {
+    if (target?.featureId !== GROUP_HALL_SHRINE_FEATURE_ID) return null;
+    return plinthVerbsFor(engine, target) || [];
+  },
+
+  runVerb(target, verbId, engine) {
+    if (target?.featureId !== GROUP_HALL_SHRINE_FEATURE_ID) return false;
+    return runPlinthVerb(engine, target, verbId);
   },
 
   /** A donation at the group's shrine (game.js doShrineDonation's quest events). */
@@ -625,16 +850,17 @@ export const groupHallShrineFeature = {
   },
 
   save() {
-    return { version: 1, blessedDay };
+    return noticeOff.length ? { version: 1, blessedDay, voteNoticeOff: [...noticeOff] } : { version: 1, blessedDay };
   },
 
   restore(slice) {
     blessedDay = Number.isFinite(Number(slice?.blessedDay)) && slice?.blessedDay !== null ? Number(slice.blessedDay) : null;
+    noticeOff = cleanVoteNoticeOff(slice?.voteNoticeOff);
   },
 
   /** Tests and QA. */
   _state() {
-    return { views: Object.fromEntries(views), planned, blessedDay, last };
+    return { views: Object.fromEntries(views), planned, blessedDay, last, noticeShown: [...noticeShown], noticeOff: [...noticeOff], notices: Object.fromEntries(notices), plinth: plinth ? { job: plinth.job, x: plinth.x, y: plinth.y, target: plinth.target } : null };
   },
   _keep(engine, job, raw) {
     return keep(engine, job, raw);
@@ -650,6 +876,14 @@ export const groupHallShrineFeature = {
     asked = new Map();
     synced = '';
     exposed = false;
+    noticeShown = new Set();
+    noticeOff = [];
+    notices = new Map();
+    checkedGroups = new Set();
+    noted = new Map();
+    checkAt = 0;
+    plinth = null;
+    streetHere = null;
     closeStorageWindow();
   },
 };
