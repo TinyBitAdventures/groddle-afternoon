@@ -16,9 +16,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=dc0489ae';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=a21376c4';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=ef73dabd';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0306700d';
-import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=ed912698';
+import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=0e857eb4';
 import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

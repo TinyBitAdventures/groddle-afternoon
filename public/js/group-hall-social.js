@@ -32,7 +32,7 @@
  */
 
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=0306700d';
-import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=ed912698';
+import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=0e857eb4';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
 import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=554258a2';

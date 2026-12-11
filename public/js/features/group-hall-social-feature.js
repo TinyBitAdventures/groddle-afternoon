@@ -88,13 +88,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=a1a67ea5';
+} from '../group-hall-social.js?v=32188e1a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=ed912698';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=6dd2d705';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=18a60e57';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=0e857eb4';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=35598877';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=3c634189';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
-import { enterHall } from './group-hall-street-feature.js?v=50bd8936';
+import { enterHall } from './group-hall-street-feature.js?v=f3ecf274';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
