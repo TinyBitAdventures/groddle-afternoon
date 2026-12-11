@@ -28,14 +28,14 @@ import {
   planBallHit,
   reconcileFortunes,
 } from '../public/js/small-items.js?v=0b9ea3fa';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=32ce9179';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=4cccc504';
-import { FEATURES } from '../public/js/features/index.js?v=c673f9e1';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=f7170424';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=b8c2f9ac';
+import { FEATURES } from '../public/js/features/index.js?v=40953a04';
 import { countItem } from '../public/js/inventory.js?v=a765eb41';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=f8e9fba2';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=8e4a8635';
 import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACE_STORE_ITEMS } from '../public/js/races.js?v=ab22a079';
-import { racesFeature } from '../public/js/features/races-feature.js?v=9b1d0e3e';
+import { racesFeature } from '../public/js/features/races-feature.js?v=b57de0dc';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');

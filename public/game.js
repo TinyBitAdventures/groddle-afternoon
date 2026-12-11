@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8ca8cfa1';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c673f9e1';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=40953a04';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -607,7 +607,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=73ed4d87';
+} from './js/player-save.js?v=5ed042f6';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -632,8 +632,8 @@ import {
   homeEnterTransition,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=2c83fdc3';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=c4fc76f9';
+} from './js/homes.js?v=ce9c6b6d';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=1728b3cb';
 import { houseLabel, shownHouse } from './js/home-house.js?v=385b1f46';
 import { houseThumb } from './js/ui/house-picker.js?v=d7702036';
 import { towerThumb } from './js/apartment-tower-look.js?v=29603cdd';
@@ -740,7 +740,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=c66d683f';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=23468f74';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1f80bad1';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -815,7 +815,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=72d8bb61';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=3f0314da';
+import { bootHouseFile } from './js/house-file-loader.js?v=c096efc1';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -966,7 +966,7 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=874b7ed5';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=8efb6875';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=0e17bf0c';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=03dc9051';
@@ -1015,9 +1015,10 @@ import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
   ambientPlaylist,
+  arrivalMusicFile,
   SILENT_THEME,
   themeLabel,
-} from './js/ambient-music.js?v=51b27b38';
+} from './js/ambient-music.js?v=54c9b180';
 import {
   MUSICBLOCK_CATALOG,
   MUSICBLOCK_PLAYBACK,
@@ -1171,7 +1172,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=10fad86f';
+} from './js/map-graph.js?v=ca72e4f4';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=3f3a9d39';
@@ -1245,6 +1246,7 @@ import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, toke
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=0bee11df';
+import { CUE_STREET_FADE_SEC, createCueHolds, cueStopsStreet, streetMusicStep } from './js/music-cues.js?v=98389a2d';
 import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
@@ -1275,7 +1277,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=8e0af61f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=b0d7c05f';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=ef9763f6';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1288,7 +1290,7 @@ import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphic
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=7a9ba0a1';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=05be2147';
 import * as textureUrls from './js/textures.js?v=0b52501e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=0b52501e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -4302,6 +4304,10 @@ const audio = {
   music: null,
   trackGain: null,
   musicblock: null,
+  /** #1188: the music cues (engine.playCue) holding the street music stopped (js/music-cues.js). */
+  cueHolds: createCueHolds(),
+  /** #1188: the street music was stopped for a cue, so it comes back with the cue fade (1 s). */
+  streetPausedForCue: false,
   /** js/sound-board.js instance (playSound). */
   board: null,
 };
@@ -9310,7 +9316,8 @@ function setAmbientForStreet(street, opts = {}) {
     : ambientPlaylist(theme, { hubId: street?.hubId });
   if (!list.tracks.length) return;
   // Same theme (and, for a looped stand-in, the same track) already playing: leave it.
-  const playing = audio.music && !audio.music.stopped && ambientPlaylistState?.theme === theme;
+  // #1188: so is one stopped for a music cue, which brings it back where it stopped (changeAmbientSet, same set: 476-480).
+  const playing = ambientPlaylistState?.theme === theme && ((audio.music && !audio.music.stopped) || (audio.cueHolds.held() && audio.streetPausedForCue));
   if (!opts.force && playing && (!list.loop || ambientTrackUrl === list.tracks[0])) {
     ambientThemeId = theme;
     applyMute();
@@ -9409,7 +9416,10 @@ function startStreetTrack(url, loop, fadeSec, outSec = STREET_TRACK_FADE_SEC, se
   noteMusicHeard(url);
   // G918 (#447): muted, at Music 0 or with other apps' music let through, no <audio> element is made
   // (on an iPhone a playing one stops the player's own music); syncStreetMusic starts it later.
-  if (!streetMusicAllowed()) {
+  // #1188: nor while a music cue holds the street music (a place's set waits for the cue to end, as
+  // ambientPlay waited while other music played, SoundMaster.as 541-548).
+  if (!streetMusicAllowed() || audio.cueHolds.held()) {
+    if (audio.cueHolds.held()) audio.streetPausedForCue = true;
     audio.music = null;
     audio.trackGain = null;
     audio.trackTarget = null;
@@ -9525,20 +9535,38 @@ function setOtherMusic(on) {
 function syncStreetMusic() {
   if (!audio.ctx || !state.started) return;
   const voice = audio.music;
-  if (!streetMusicAllowed()) {
-    // #1011: no music, no readied or kept elements either.
-    streetMusicNext.clear();
-    if (!voice) return;
-    if (!voice.stopped) audio.musicResume = { url: voice.url, time: voice.time() };
-    voice.stop(0);
+  const list = ambientPlaylistState;
+  const allowed = streetMusicAllowed();
+  const step = streetMusicStep({
+    allowed,
+    held: audio.cueHolds.held(),
+    hasVoice: Boolean(voice),
+    voicePlaying: Boolean(voice && !voice.stopped),
+    hasList: Boolean(list),
+    silent: ambientThemeId === SILENT_THEME,
+  });
+  // #1011: no music, no readied or kept elements either.
+  if (!allowed) streetMusicNext.clear();
+  if (step === 'stop' || step === 'pause') {
+    // #1188: a music cue stops the street music as SoundMaster's ambientStop did (js/music-cues.js):
+    // a 1 s fade, and the track comes back from this place when the cue ends.
+    const fade = step === 'pause' ? CUE_STREET_FADE_SEC : 0;
+    if (!voice.stopped) {
+      audio.musicResume = { url: voice.url, time: voice.time() };
+      if (fade) fadeGain(voice.gain.gain, 0, fade, audio.ctx);
+    }
+    voice.stop(fade ? fade + 0.05 : 0);
     audio.music = null;
     audio.trackGain = null;
     audio.trackTarget = null;
+    if (step === 'pause') audio.streetPausedForCue = true;
     return;
   }
-  const list = ambientPlaylistState;
-  if ((voice && !voice.stopped) || !list || ambientThemeId === SILENT_THEME) return;
-  startStreetTrack(list.tracks[list.index], list.loop, STREET_TRACK_FADE_SEC);
+  if (step !== 'start') return;
+  // #1188: back after a cue with ambientPlay's 1 s fade in (SoundMaster.as 558-563).
+  const fadeIn = audio.streetPausedForCue ? CUE_STREET_FADE_SEC : STREET_TRACK_FADE_SEC;
+  audio.streetPausedForCue = false;
+  startStreetTrack(list.tracks[list.index], list.loop, fadeIn);
 }
 
 /**
@@ -9570,8 +9598,9 @@ function syncMuteButton() {
 
 /**
  * Applies Mute and the two sliders to the buses (exact: Mute holds the master at 0, Music 0 the
- * music bus), then sets the street track's own mix: silent on a NO_MUSIC street, ducked under a
- * cue, paused for a Musicblock. `trackFadeSec` is a new track's fade-in.
+ * music bus), then sets the street track's own mix: silent on a NO_MUSIC street, ducked under an
+ * effect cue, paused for a Musicblock, stopped for a music cue (#1188, syncStreetMusic). `trackFadeSec`
+ * is a new track's fade-in.
  */
 function applyMute(trackFadeSec = STREET_MIX_FADE_SEC) {
   syncMuteButton();
@@ -9581,7 +9610,8 @@ function applyMute(trackFadeSec = STREET_MIX_FADE_SEC) {
     const blockPause = Boolean(audio.musicblock && audio.musicblockPausesStreet);
     // G1245: the Vine Radio's music is louder near it (features/vine-radio-feature.js setStreetMusicNear).
     const near = String(ambientThemeId).startsWith('radio:') ? audio.radioNear ?? 1 : 1;
-    const base = ambientThemeId === SILENT_THEME
+    // #1188: a music cue stops the street music (syncStreetMusic); a recorded effect cue still ducks it.
+    const base = ambientThemeId === SILENT_THEME || audio.cueHolds.held()
       ? 0
       : blockPause ? MUSICBLOCK_PLAYBACK.streetMusicLevel : audio.musicblock ? 0.055 : STREET_MUSIC_MIX;
     const mix = near * base;
@@ -17756,20 +17786,32 @@ const engine = {
     openSkillsPanel();
   },
   /**
-   * A music cue over the ducked street BGM (the Musicblock duck); resolves to stop(). loop repeats it
-   * until stop(). Music (announce_music, play_music: SoundMaster.playSound is_music) takes the Music
-   * level; `effect: true` puts a recorded sound effect on the Effects bus instead.
+   * A music cue; resolves to stop(). loop repeats it until stop(). Music (announce_music, play_music,
+   * an exclusive announce_sound: SoundMaster.playSound is_music/is_exclusive) takes the Music level and
+   * #1188 stops the street music (1 s fade) until it ends, when the street's music comes back where it
+   * stopped (js/music-cues.js). `effect: true` puts a recorded sound effect on the Effects bus instead,
+   * over the ducked street music.
    */
   async playCue(url, { volume = 0.6, loop = false, effect = false } = {}) {
     const key = `cue:${url}`;
     if (!audio.ctx) return () => {};
     noteMusicHeard(url);
+    // #1188: held from the ask, so a room's set never starts under its own cue while that loads.
+    const hold = cueStopsStreet({ effect }) ? audio.cueHolds.take() : null;
+    const letGo = () => {
+      if (hold && audio.cueHolds.release(hold)) applyMute();
+    };
+    if (hold) applyMute();
     try {
       audio.buffers[key] ||= await audio.ctx.decodeAudioData(await (await fetchRetry(url)).arrayBuffer());
     } catch {
+      letGo();
       return () => {};
     }
-    if (audioHushed()) return () => {};
+    if (audioHushed()) {
+      letGo();
+      return () => {};
+    }
     if (audio.musicblock) try { audio.musicblock.stop(); } catch { /* ended */ }
     const src = audio.ctx.createBufferSource();
     const gain = effect ? audio.buses.sfxVoice(volume) : audio.buses.musicVoice(volume);
@@ -17783,6 +17825,7 @@ const engine = {
     audio.musicblockPausesStreet = false;
     src.onended = () => {
       if (audio.musicblock === src) audio.musicblock = null;
+      if (hold) audio.cueHolds.release(hold);
       applyMute();
     };
     src.start(0);
@@ -17900,7 +17943,8 @@ const engine = {
       barriers: Array.isArray(scene.barriers) ? scene.barriers : Array.isArray(scene.background?.barriers) ? scene.background.barriers : [],
       signposts: [],
       ownLight: Boolean(scene.ownLight),
-      musicFile: scene.musicFile || null,
+      // #1188 (R6, Austin 2026-12-11): a scene with no music_file plays Glitch's default set, never the last place's.
+      musicFile: arrivalMusicFile(scene.musicFile),
       // G1245: a visited home street's Vine Radio (neighbours-mp-feature), its owner's choice.
       homeRadio: scene.homeRadio || null,
       // #782: a visited house's House Radio (neighbours-mp-feature), the owner's choice and their Vine Radio's.
@@ -17911,11 +17955,10 @@ const engine = {
       ...homeSkyFields(scene.background),
     };
     // #323: a scene with its own music_file plays it as its street music (looped, hub music silent:
-    // location.js 481-482); the street you go back to brings its own music again.
-    if (scene.musicFile) {
-      if (app?.canvas) app.canvas.dataset.ambientTheme = resolveAmbientTheme(currentStreet);
-      if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
-    }
+    // location.js 481-482); the street you go back to brings its own music again. #1188: one with none
+    // plays the default set (arrivalMusicFile).
+    if (app?.canvas) app.canvas.dataset.ambientTheme = resolveAmbientTheme(currentStreet);
+    if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
     if (player && scene.spawn) {
       player.x = scene.spawn.x;
       player.y = scene.spawn.y;
@@ -22443,7 +22486,10 @@ async function startFourLetterQuest(opts = {}) {
       bounds: { l: 0, r: KIDS_ROOM_W, t: 0, b: 760 },
       platforms: bgLayer.platformsScreen,
       signposts: [],
+      // #1188 (R6): no music_file of its own: the default set (arrivalMusicFile), never the last place's.
+      musicFile: arrivalMusicFile(null),
     };
+    if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
     currentStreetTsid = FOUR_LETTER_ROOM_ID;
     WORLD_W = KIDS_ROOM_W;
     GROUND_Y = 620;
@@ -22842,7 +22888,10 @@ function installLegalizeScene(layer, { tsid, label, hubName, spawnX, spawnY = nu
     bounds: { l: 0, r: layer.worldW || 1600, t: 0, b: layer.worldH || 760 },
     platforms: layer.platformsScreen,
     signposts: [],
+    // #1188 (R6): no music_file of its own: the default set (arrivalMusicFile), never the last place's.
+    musicFile: arrivalMusicFile(null),
   };
+  if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
   currentStreetTsid = tsid;
   WORLD_W = layer.worldW || 1600;
   GROUND_Y = layer.groundY || 620;
@@ -24849,7 +24898,10 @@ function setupSummersDayAnnex() {
     hubName: label.hub,
     // The memory's blue-and-white light is its own: no Dametime tint.
     ownLight: true,
+    // #1188 (R6): the Annex (LNVIL1E14M13K5I, not archived) names no music_file: the default set.
+    musicFile: arrivalMusicFile(annex.musicFile),
   };
+  if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
   WORLD_W = bgLayer.worldW;
   GROUND_Y = SUMMERS_DAY_ANNEX_FLOOR_Y;
   streetPlatforms = platformsScreen(annex);
@@ -26324,7 +26376,10 @@ function setupRookMuseumInstance() {
     bounds: { l: 0, r: bgLayer.worldW, t: 0, b: bgLayer.worldH },
     platforms: bgLayer.platformsScreen,
     signposts: [],
+    // #1188 (R6): no music_file of its own: the default set (arrivalMusicFile), never the last place's.
+    musicFile: arrivalMusicFile(null),
   };
+  if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
   currentStreetTsid = ROOK_MUSEUM_STREET_ID;
   WORLD_W = bgLayer.worldW;
   GROUND_Y = ROOK_MUSEUM_WORLD.floorY;
@@ -27849,7 +27904,8 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
     tsid: currentStreetTsid,
     label: course.name,
     hubName: '', // G363: a paradise_ticket instance (paradise_ticket.js 285): no hub line (location.js 3311)
-    musicFile: course.musicFile || null,
+    // #1188 (R6): a course with no music_file of its own plays the default set, never the last place's.
+    musicFile: arrivalMusicFile(course.musicFile),
     bounds: { l: 0, r: course.width, t: 0, b: course.height },
     // G1119 / R44 (#599): the source street's lines and walls (js/paradise-flight.js
     // paradiseSourceGeometry), course space, with the arrival perms; none for a course without one.
@@ -27860,7 +27916,7 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
   paradiseGeometry = geometry;
   paradiseRadial = null;
   paradiseEventQuoinEntries = [];
-  if (course.musicFile) setAmbientForStreet(currentStreet);
+  if (state.started && audio.ctx) setAmbientForStreet(currentStreet);
   WORLD_W = course.width;
   GROUND_Y = course.height - 80;
   streetPlatforms = paradiseGeometryLines(geometry);
@@ -41629,6 +41685,9 @@ async function main() {
         trackGain: audio.trackGain?.gain.value ?? null,
         trackMix: audio.trackTarget ?? null,
         radioNear: audio.radioNear ?? 1,
+        // #1188: music cues holding the street music stopped, and whether it stopped for one.
+        cueHolds: audio.cueHolds.size,
+        streetPausedForCue: audio.streetPausedForCue,
         master: audio.master?.gain.value ?? null,
         music: audio.musicBus?.gain.value ?? null,
         sfx: audio.sfxGain?.gain.value ?? null,

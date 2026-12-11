@@ -226,7 +226,8 @@ describe('#660 every sound pauses while the page is hidden (a phone or tablet, #
     assert.match(game, /function playSound\(key, opts = \{\}\) \{\n  if \(state\.muted \|\| audioHushed\(\) \|\| !audio\.board\) return null;/);
     assert.match(game, /isMuted: \(\) => state\.muted \|\| audioHushed\(\),/, 'the sound board skips late files while hushed');
     assert.match(game, /token !== musicblockPlayToken \|\| state\.muted \|\| audioHushed\(\)/, 'musicblocks');
-    assert.match(game, /if \(audioHushed\(\)\) return \(\) => \{\};/, 'music cues');
+    // #1188: a music cue asked for while hushed lets go of its hold on the street music.
+    assert.match(game, /if \(audioHushed\(\)\) \{\n      letGo\(\);\n      return \(\) => \{\};/, 'music cues');
     assert.match(game, /if \(!audioHushed\(\)\) voice\.play\(\);/, 'a street track (or the next radio tune) started while hidden waits');
   });
 });

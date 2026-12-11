@@ -562,8 +562,9 @@ test('Sky Plunge plays the Rainbow Run A Cappella cuts: CLOUD_DROP_2 loop, intro
     assert.ok(fs.existsSync(path.join(publicDir, 'assets', 'audio', 'sfx', `${key}.mp3`)), key);
   }
   const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
-  assert.match(game, /musicFile: course\.musicFile/);
-  assert.match(game, /if \(course\.musicFile\) setAmbientForStreet\(currentStreet\)/);
+  // #1188: a course with no music_file plays the default set (arrivalMusicFile), so every course names its music.
+  assert.match(game, /musicFile: arrivalMusicFile\(course\.musicFile\),/);
+  assert.match(game, /paradiseEventQuoinEntries = \[\];\n  if \(state\.started && audio\.ctx\) setAmbientForStreet\(currentStreet\);/);
   assert.match(game, /if \(course\.completionSound\) playSound\(course\.completionSound/);
   assert.match(game, /collectParadisePickup\(paradiseRun, entry\.index, Date\.now\(\), \{ level: pc\.level, multiplier: quoinState\.multiplier \}\)/);
 });

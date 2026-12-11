@@ -70,6 +70,18 @@ export const SILENT_THEME = 'silence';
 export const HUB_DEFAULT_MUSIC = 'HUB_DEFAULT';
 
 /**
+ * #1188 (root R6, Austin 2026-12-11): the music a place names on arrival. Its own music_file
+ * when it has one (NO_MUSIC included); else Glitch's default set, as a move into a hub with no
+ * ambient_hub_map row played (NetController.as 1843-1850: changeAmbientSet('default')), never the
+ * last place's. Every quest template sat in a quest hub with no row (61, 67, 79, 125, 132, 135;
+ * quest-rooms/catalog.js ROOM_HUBS), the Bureaucratic Halls in hub 69 and the POL hubs had none.
+ * @param {string|null|undefined} musicFile
+ */
+export function arrivalMusicFile(musicFile) {
+  return String(musicFile || '').trim() || HUB_DEFAULT_MUSIC;
+}
+
+/**
  * Resolve ambient theme id for a hub.
  * @param {{ hubId?: string|number, hubName?: string, musicFile?: string|null }} street
  * @returns {string}

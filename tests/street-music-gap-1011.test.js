@@ -149,6 +149,6 @@ describe('#1011: game.js plays the set through it', () => {
   });
   it('none kept on a phone; the music going off clears them', () => {
     assert.match(game, /keep: TOUCH_PHONE \|\| LITE_MEMORY \? 0 : MUSIC_KEEP_MAX,/);
-    assert.match(game, /if \(!streetMusicAllowed\(\)\) \{\n    \/\/ #1011[^\n]*\n    streetMusicNext\.clear\(\);/);
+    assert.match(game, /\/\/ #1011: no music, no readied or kept elements either\.\n  if \(!allowed\) streetMusicNext\.clear\(\);/);
   });
 });

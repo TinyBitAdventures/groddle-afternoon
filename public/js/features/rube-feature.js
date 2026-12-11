@@ -250,7 +250,7 @@ function spawnRube(engine, { summoned = false, near = false } = {}) {
   state.visits += 1;
   last = RUBE_TEXT.arrived;
   engine.pushActivity?.(RUBE_TEXT.arrived);
-  // RUBE_APPEARS (npc_rube.js:651, X_yappi_youpi.mp3) plays over the ducked BGM.
+  // RUBE_APPEARS (npc_rube.js:651, X_yappi_youpi.mp3, an exclusive sound) stops the street music until it ends (#1188).
   Promise.resolve(engine.playCue?.(SONG, { volume: 0.55 })).then((stop) => {
     if (rube) rube.stopSong = stop;
     else if (typeof stop === 'function') stop();

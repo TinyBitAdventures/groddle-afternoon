@@ -129,12 +129,13 @@ import {
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=35b6bd8a';
+import { homeMusicFile } from '../homes.js?v=ce9c6b6d';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=b947a89f';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=8419f4f3';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
-import { butlerApi } from './butler-feature.js?v=03cc5681';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=a0749eed';
+import { butlerApi } from './butler-feature.js?v=e25d2330';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=db980697';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
@@ -1256,6 +1257,8 @@ async function goVisit(engine, opts = {}) {
     // G318: home streets are copied into mote 15 "Homes" (inc_houses.js 1127), whose hub is
     // 117 "Homes" (inc_data_maps_prod.js 959-966, 1355).
     hubName: 'Homes',
+    // #1188 (R6): a home street plays its style's music_file (#474, homes.js homeMusicFile), never the last place's.
+    musicFile: homeMusicFile(neighbour.style),
     width: NEIGHBOUR_SCENE.width,
     height: NEIGHBOUR_SCENE.height,
     background: buildNeighbourBackground(engine.PIXI, neighbour),

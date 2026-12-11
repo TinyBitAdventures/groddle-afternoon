@@ -114,7 +114,7 @@ async function main(argv) {
     console.error(`no street files at ${LOCATION_XML} (set GRODDLE_LOCATION_XML)`);
     process.exit(2);
   }
-  const { TREEHOUSE_PORCH_LINE } = await import('../public/js/treehouse.js?v=053d0ea1');
+  const { TREEHOUSE_PORCH_LINE } = await import('../public/js/treehouse.js?v=b0ee4bed');
   const want = JSON.stringify(got.line);
   const have = JSON.stringify(TREEHOUSE_PORCH_LINE);
   console.log(`${got.streets} streets; per fraction: ${PORCH_LINE_FX.map((fx, i) => `${fx} ${got.line[i][1]} (${got.counts[i]})`).join(', ')}`);

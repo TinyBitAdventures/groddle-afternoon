@@ -48,7 +48,7 @@ import {
   resolveAmbientTheme,
   tracksForTheme,
   ambientPlaylist,
-} from '../public/js/ambient-music.js?v=51b27b38';
+} from '../public/js/ambient-music.js?v=54c9b180';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);
