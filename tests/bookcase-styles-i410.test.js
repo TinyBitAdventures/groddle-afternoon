@@ -16,7 +16,7 @@ import { FURNITURE_UPGRADES, applyUpgrade, listUpgrades, pieceLabel, saveButtonT
 import {
   extraSurfaceLines, furnitureDef, furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, restY, snapPlacement,
   stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=243ae09e';
+} from '../public/js/home-decor.js?v=f42e7e6a';
 import { REST_BELOW, REST_ON, hasMagick, readAlpha, restOn, visibleTop } from '../tools/furniture-upgrades/tops.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -104,7 +104,7 @@ describe('I410 the five made Bookcase styles', () => {
     }
   });
 
-  it('hold things on their top only, as the plain Bookcase does, at the same height for the flat tops', () => {
+  it('hold things on their top as the plain Bookcase does, at the same height for the flat tops (and on their shelves, #1185)', () => {
     const plain = roomWith('');
     const plainTop = plain.piece.y - surfaceHeight(CLS, '');
     assert.deepEqual(extraSurfaceLines(CLS, ''), []);
@@ -118,9 +118,10 @@ describe('I410 the five made Bookcase styles', () => {
       // A stack let go over its middle comes to rest on its top, not the floor.
       const rest = stackSurfaceAt(state, piece.x + 10, top - 20);
       assert.deepEqual([rest.on, rest.y], [piece.id, top], `${s.id} stack on top`);
-      // Let go in front of a shelf, it falls to the floor, as on the plain Bookcase: Glitch gave the Bookcase no plats.
-      assert.equal(stackSurfaceAt(state, piece.x, piece.y - 60).on, null, `${s.id}: no shelf line`);
-      assert.equal(stackSurfaceAt(plain.state, plain.piece.x, plain.piece.y - 60).on, null, 'plain: no shelf line');
+      // #1185 (Austin 2026-12-11): let go in front of a shelf, it rests on the shelf, as on the plain Bookcase
+      // (Glitch gave the Bookcase no plats; ours, measured on the art: tests/shelf-lines-1185.test.js).
+      assert.equal(stackSurfaceAt(state, piece.x, piece.y - 60).on, piece.id, `${s.id}: on a shelf`);
+      assert.equal(stackSurfaceAt(plain.state, plain.piece.x, plain.piece.y - 60).on, plain.piece.id, 'plain: on a shelf');
       // A tabletop piece set over it stands on it too.
       state.storage.furniture_tabledeco = 1;
       const deco = placeFurniture(state, {}, 'furniture_tabledeco', { x: piece.x });

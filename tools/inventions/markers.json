@@ -285,7 +285,8 @@
   "public/js/bookcase-styles.js": {
     "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
     "ours: * Bookcase) and ours after": "bookcase-styles",
-    "ours: * Ours (inventions bookcase-styles; the art in": "bookcase-styles"
+    "ours: * Ours (inventions bookcase-styles; the art in": "bookcase-styles",
+    "ours: shelves (Glitch gave the Bookcase no plats; ours, measured on": "shelf-lines"
   },
   "public/js/books.js": {
     "glitch-had-none: * Glitch had no books a player could make. What a Book keeps is": "hall-books",
@@ -1405,6 +1406,7 @@
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
     "ours: * Ours (#1095, Austin 2026-12-08, \"Yes, on all five\"):": "hearth-ledge-surface",
+    "ours: * Ours (#1185, #1155, idea I348; Austin 2026-12-11):": "shelf-lines",
     "ours: * Ours (live chat 2026-12-02, a player; Austin": "firebox-opening-drop",
     "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
@@ -3037,6 +3039,10 @@
   },
   "tools/room-art/build.py": {
     "glitch-had-none: Austin 2026-12-07): the birthday party's cake. Glitch had no": "birthday-party-cake"
+  },
+  "tools/shelf-lines/build.mjs": {
+    "invented: * Ours (tools/inventions/inventions.json shelf-lines), the hearth ledge's": "shelf-lines",
+    "ours: * Ours (tools/inventions/inventions.json shelf-lines),": "shelf-lines"
   },
   "tools/signpost-art/grain.mjs": {
     "guess: 1x pixel across, so it is measured instead of guessed:": "not-an-invention"

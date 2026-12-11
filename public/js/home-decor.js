@@ -60,6 +60,7 @@ import {
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=c9c7b26f';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
+import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=43982b39';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=8e4a8635';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
@@ -404,13 +405,38 @@ export function hearthLedgeLines(classTsid, upgradeId = '') {
   return [{ h: Math.round(h * s), x1: Math.round(x1 * s), x2: Math.round(x2 * s) }];
 }
 
+/** px a shelf line keeps inside its opening's ends (as a piece's top surface keeps 6 px a side). */
+export const SHELF_INSET = 6;
+
+/**
+ * Ours (#1185, #1155, idea I348; Austin 2026-12-11): the shelves a piece's art draws hold things, not
+ * only its top. Glitch gave the Bookcase no item plats (items/furniture_bookcase.js; HandOfDecorator.as
+ * 956-967, 1003 set a stack only on a plat), so nothing rested in it, and a book let go in front of a
+ * middle shelf landed on the chair before it or the floor. Measured on each piece's art (SHELF_LINES,
+ * tools/shelf-lines/build.mjs): the seven Bookcases' three shelves each, the Wine Cabinet's glass
+ * shelf (305), the Danish Modern Side Table's cubby (242) and the Student Glass Desk's riser (68).
+ * [{ h, x1, x2, ceil }] at the piece's drawn scale, facing right: h where things rest over the foot,
+ * x1..x2 the opening's ends, ceil the opening's top (0: open above, as the desk's riser). [] for others.
+ */
+export function shelfLines(classTsid, upgradeId = '') {
+  const rows = SHELF_LINES[classTsid]?.[cleanUpgradeId(classTsid, upgradeId) || ''];
+  return rows ? scaleShelfRows(rows, pieceScale(classTsid, upgradeId)) : [];
+}
+
+/** PURE: SHELF_LINES rows ([h, x1, x2, ceil] in art px) at a piece's drawn scale `s`, as shelfLines gives them. */
+export function scaleShelfRows(rows, s = 1) {
+  return rows.map(([h, x1, x2, ceil]) => ({ h: Math.round(h * s), x1: Math.round(x1 * s), x2: Math.round(x2 * s), ceil: ceil ? Math.round(ceil * s) : 0 }));
+}
+
 /**
  * Every line a placed piece holds things on: [{ top, left, right }] in room px (top a world y), its
  * top surface first (the piece's width less 6 px a side, as before #792), then extraSurfaceLines (a
  * Fireplace's hearth across its firebox opening, FIREBOX_OPENING), then a Fireplace's drawn hearth
- * ledge (hearthLedgeLines, #1095), mirrored for a piece facing left (include/furniture.js flipPlats).
- * Where the ledge runs under the firebox line the higher firebox wins (stackSurfaceAt). [] when it
- * holds nothing.
+ * ledge (hearthLedgeLines, #1095), then the shelves its art draws (shelfLines, #1185: `shelf: true`,
+ * SHELF_INSET inside the opening; an inner shelf also has `clip`, the opening { left, right, top,
+ * bottom } that what stands on it is drawn inside), mirrored for a piece facing left
+ * (include/furniture.js flipPlats). Where the ledge runs under the firebox line the higher firebox wins
+ * (stackSurfaceAt). [] when it holds nothing.
  */
 export function restLines(row) {
   const first = restLine(row);
@@ -423,7 +449,36 @@ export function restLines(row) {
     const b = row.x + dir * l.x2;
     out.push({ top: Math.round(row.y - l.h), left: Math.min(a, b), right: Math.max(a, b) });
   }
+  for (const l of shelfLines(row.classTsid, row.upgradeId)) {
+    if (l.x2 - l.x1 <= 2 * SHELF_INSET) continue;
+    const a = row.x + dir * (l.x1 + SHELF_INSET);
+    const b = row.x + dir * (l.x2 - SHELF_INSET);
+    const top = Math.round(row.y - l.h);
+    if (top === first.top) continue;
+    const line = { top, left: Math.min(a, b), right: Math.max(a, b), shelf: true };
+    if (l.ceil) {
+      const ca = row.x + dir * l.x1;
+      const cb = row.x + dir * l.x2;
+      line.clip = { left: Math.min(ca, cb), right: Math.max(ca, cb), top: Math.round(row.y - l.ceil), bottom: top };
+    }
+    out.push(line);
+  }
   return out;
+}
+
+/**
+ * #1185: the opening a stack at room x `rx`, world y `y` on `row` is drawn inside (restLines `clip`:
+ * an inner shelf's posts and the shelf over it stand in front of it), or null (a top, a hearth, a
+ * riser: drawn whole as before). { left, right, top, bottom } in room x and world y.
+ */
+export function shelfClipAt(row, rx, y) {
+  if (!row) return null;
+  for (const line of restLines(row)) {
+    if (!line.clip || Math.abs(line.top - Number(y)) > 1) continue;
+    if (rx < line.left - 1 || rx > line.right + 1) continue;
+    return line.clip;
+  }
+  return null;
 }
 
 /**
@@ -880,29 +935,56 @@ export function surfaceUnder(state, x, excludeId = null) {
  * the point). Any placed piece with a surface (a shelf, table, desk, counter,
  * bookcase, cabinet or mantel) whose top is under the point (`give` px above it
  * still counts) and whose width covers x, the nearest first; a piece's other
- * lines (restLines, #792: a Fireplace's hearth under its mantel) by their own
- * ends; else the floor.
+ * lines (restLines, #792: a Fireplace's hearth under its mantel; #1185: a
+ * Bookcase's shelves under its top) by their own ends; else the floor. A
+ * point inside an inner shelf's opening (its `clip`) rests on that shelf.
+ * `innerShelves: false` leaves out the shelves inside a piece (a trophy or a
+ * Table Lamp, drawn as furniture, is not drawn inside the opening).
  * x stays inside the room's placement span. Positions are room x and world y.
  * @returns {{ x: number, y: number, on: number|null }}
  */
-export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true } = {}) {
+export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPieces = true, innerShelves = true } = {}) {
   const room = placementRoom(state);
   const px = Math.round(Math.max(room.start + 12, Math.min(room.end - 12, finite(x, room.start))));
   const py = finite(y, INTERIOR.floorY);
   // A piece being moved never lands on itself or on what rests on it.
   const skip = exclude != null ? new Set([Number(exclude), ...riders(state, exclude).map((row) => row.id)]) : null;
+  const pieces = state.placed.filter((row) => !skip?.has(row.id) && (wallPieces || row.slot !== 'wall'));
   let best = null;
-  for (const row of state.placed) {
-    if (skip?.has(row.id)) continue;
-    if (!wallPieces && row.slot === 'wall') continue;
+  let inside = null;
+  for (const row of pieces) {
     // #792: each line the piece holds things on (a Fireplace's mantel and its hearth), the one under the point.
     for (const line of restLines(row)) {
+      // #1185: a piece of furniture set on a surface (a trophy, a Table Lamp) keeps off inner shelves.
+      if (!innerShelves && line.clip) continue;
       if (px < line.left || px > line.right) continue;
+      // #1185: a point inside an inner shelf's opening rests on that shelf (the front piece's, on a tie),
+      // not on the shelf or top just over it, which the give would take (the Danish Modern Side Table's
+      // cubby is 14 px under its top; a Bookcase's shelves are about 40 px apart).
+      const c = line.clip;
+      if (c && py >= c.top && py <= c.bottom && (!inside || row.z > inside.z)) inside = { x: px, y: line.top, on: row.id, z: row.z, shelf: true };
       if (line.top < py - give) continue;
-      if (!best || line.top < best.y || (line.top === best.y && row.z > best.z)) best = { x: px, y: line.top, on: row.id, z: row.z };
+      if (!best || line.top < best.y || (line.top === best.y && row.z > best.z)) best = { x: px, y: line.top, on: row.id, z: row.z, shelf: Boolean(line.shelf) };
     }
   }
-  if (best) return { x: best.x, y: best.y, on: best.on };
+  // #1185: a shelf behind (inside its opening, or its line just over the point) gives way to a piece
+  // drawn in front of it whose line is just under the point: a chair's seat before a Bookcase's low shelf.
+  const behind = inside || (best?.shelf && best.y < py ? best : null);
+  if (behind) {
+    const order = renderOrder(state).map((row) => row.id);
+    const at = order.indexOf(behind.on);
+    let front = null;
+    for (const row of pieces) {
+      if (order.indexOf(row.id) <= at) continue;
+      for (const line of restLines(row)) {
+        if (line.clip || px < line.left || px > line.right || line.top < py || line.top - py > give) continue;
+        if (!front || line.top < front.y) front = { x: px, y: line.top, on: row.id };
+      }
+    }
+    if (front) return front;
+  }
+  const hit = inside || best;
+  if (hit) return { x: hit.x, y: hit.y, on: hit.on };
   return { x: px, y: INTERIOR.floorY, on: null };
 }
 
@@ -949,7 +1031,8 @@ function restLine(row) {
  *   ends;
  * - a stack with no piece yet (set down before stacks kept one) takes the piece
  *   it sits on: its x over the piece, no more than STALE_REST_GIVE over its
- *   surface and above its foot; one on the floor stays on the floor;
+ *   surface and above its foot; one on the floor stays on the floor; never a
+ *   shelf inside it (#1185: a saved house's stacks stay where they lay);
  * - a stack whose piece is gone (picked up, sold) falls to the first surface
  *   under it, or the floor.
  * Mutates the rows; returns how many moved. Only x, y and `on` change, so the
@@ -974,6 +1057,8 @@ export function settleStacks(state, rows, x0 = 0) {
       let best = null;
       for (const row of state.placed || []) {
         for (const line of lines.get(row.id) || []) {
+          // #1185: never onto a shelf, so a saved house's old stacks stay where they lay.
+          if (line.shelf) continue;
           if (rx < line.left || rx > line.right) continue;
           if (y < line.top - STALE_REST_GIVE || y > row.y - 2) continue;
           const d = Math.abs(y - line.top);
@@ -985,7 +1070,9 @@ export function settleStacks(state, rows, x0 = 0) {
     let next;
     if (on != null) {
       // #792: on the piece's line under it nearest where it lies (the hearth, not the mantel over it).
-      const line = nearestLine(lines.get(on), rx, y);
+      // #1185: a stack from before `on` keeps to the lines it took before shelves held things.
+      const own = stack.on == null ? lines.get(on).filter((l) => !l.shelf) : lines.get(on);
+      const line = nearestLine(own, rx, y);
       next = { x: Math.round(Math.max(line.left, Math.min(line.right, rx))), y: line.top, on };
     } else if (stack.on != null) {
       // Its piece is gone: it falls to whatever is under it.
@@ -1060,13 +1147,13 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
     // the stack rule: the nearest surface under the pointer, wall shelves too, else the floor.
     // With no pointer y (a scripted place) it keeps the floor-standing host under x below.
     if (isTrophyDecor(classTsid) && Number.isFinite(Number(at.y))) {
-      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId });
+      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, innerShelves: false });
       return { x, y: rest.y, slot: 'floor', on: rest.on };
     }
     // #815: a Tabletop Decoration or Table Lamp takes the same rule (PLACED_NORMALLY): the surface under
     // the pointer, a Fireplace's hearth too; with none under it, it stands on the floor as before.
     if (PLACED_NORMALLY.includes(classTsid) && Number.isFinite(Number(at.y))) {
-      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: PLACED_NORMALLY_ON_WALL_SHELVES });
+      const rest = stackSurfaceAt(state, x, Number(at.y), { exclude: excludeId, wallPieces: PLACED_NORMALLY_ON_WALL_SHELVES, innerShelves: false });
       if (rest.on != null) return { x, y: rest.y, slot: 'floor', on: rest.on };
       if (!set) return { x, y: INTERIOR.floorY, slot: 'floor', on: null };
       return { x, y: restY(classTsid, set, upgradeId), slot: 'floor', on: null, plat: set };

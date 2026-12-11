@@ -17,9 +17,10 @@
  *   and Groddle Branch 15, the price most styles of the other floor pieces ask (furniture_shelf,
  *   _chair, _rug, _counter); Mahogany Parlor 25, the Warped Wooden Bookcase's own price; Brass & Pipe
  *   Workshop 40, the price of the metal-trimmed cabinets, beds and doors.
- * - Each stands where the plain Bookcase stands and holds things the way it does: on its top only
- *   (Glitch gave the Bookcase no plats, so nothing rests inside it; js/home-decor.js surfaceHeight rests
- *   things REST_INSET into each style's visible top, `top`). Every style is drawn 157 px tall at 1x,
+ * - Each stands where the plain Bookcase stands and holds things the way it does: on its top
+ *   (js/home-decor.js surfaceHeight rests things REST_INSET into each style's visible top, `top`) and,
+ *   since #1185, on its three drawn shelves (Glitch gave the Bookcase no plats; ours, measured on each
+ *   picture by tools/shelf-lines/build.mjs, js/home-decor.js shelfLines). Every style is drawn 157 px tall at 1x,
  *   the plain Bookcase's visible height (rows 1 to 157 of its 159), with its feet on the plain one's
  *   (its foot -20 is its art's bottom, a faint shadow 2 px under the feet; these have no shadow: -18).
  */
