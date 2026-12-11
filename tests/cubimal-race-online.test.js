@@ -14,10 +14,10 @@ import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=d2374e05';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=a4443966';
 import { cubimalRaceServerData, ensureCubimalItems } from '../public/js/cubimals.js?v=12e3e0e4';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=57fcc389';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=0a31949e';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=c1eb4041';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=986f375d';
 
 const { cubimalRaceFeature: boRaceFeature } = await import('../public/js/features/cubimal-race-feature.js?fresh=cubimal-race-bo');
 

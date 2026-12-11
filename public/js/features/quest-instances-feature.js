@@ -139,18 +139,18 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=f8a9f98d';
-import { holdChainOffer } from '../chain-offers.js?v=e087c430';
+} from '../quest-offers.js?v=e621b5f6';
+import { holdChainOffer } from '../chain-offers.js?v=1984c3c7';
 import { parseQuestConversation } from '../quests.js?v=f79d8d61';
 import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { runStreetTransition } from '../screen-fx.js?v=de521774';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=c5b63c3b';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=38dbde45';
 import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=1f3ffda9';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=96a6f84a';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, typingIn } from '../ui/enter-primary.js?v=01d7a824';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel, typingIn } from '../ui/enter-primary.js?v=8dad47f7';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { sourceFromUrl } from '../textures.js?v=0b52501e';
 import { FIRST_SKILLS } from '../newxp.js?v=0baff84b';
@@ -227,13 +227,13 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=4970e29f'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=8c0e8fdd'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=a19ef0de'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=eb7c38cc'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=d0bd8a61'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=dc3ac0ce'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=ce5bda70'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=040fa855'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=a77c82a7'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=d4236b7a'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=84944a78'),
-  penalty: () => import('../quest-rooms/penalty.js?v=0301f694'),
+  penalty: () => import('../quest-rooms/penalty.js?v=442ffa95'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=326dd277'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=96c4aba9'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=06d79bd8'),
@@ -712,6 +712,8 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
         dialog.note.hidden = !dialog.note.textContent;
       }
       const opts = last && choices?.length ? choices : [{ label: page.response || (last ? 'OK' : 'Continue'), value: last ? 'ok' : null }];
+      // callfixes: Escape clicks the way out (js/ui/enter-primary.js ENTER_CANCEL), so it does what that click does.
+      let wayOut = null;
       // #107: a long list scrolls on its own and the cancel choice stays pinned under it, always in view.
       const pinned = last && cancel !== undefined && opts.length > 2 && opts.at(-1)?.value === cancel;
       const list = pinned ? el('div', { class: 'qi-choice-list', dataset: { qiChoiceList: '' } }) : dialog.choices;
@@ -737,11 +739,15 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
             render();
           } else finish(opt.value ?? 'ok');
         });
+        if (last && cancel !== undefined && opt.value !== undefined && opt.value === cancel && !wayOut) wayOut = b;
         if (pinned && i === opts.length - 1) {
           b.dataset.qiCancel = '';
           dialog.choices.appendChild(b);
         } else list.appendChild(b);
       });
+      // The cancel choice on its page (#107, ChoicesDialog cancel_value); a conversation with none, its X (no
+      // choice). Elsewhere (a page before the choices) Escape stays dialog.escape.
+      setEnterCancel(dialog.modal, wayOut || (cancel === undefined && look === 'conversation' ? dialog.close : null));
       engine.setData('qiDialog', `${title}:${index + 1}/${pages.length}`);
       const opening = dialog.modal.hidden;
       if (size === 'bubble' && look === 'plain') dialog.modal.dataset.size = 'bubble';

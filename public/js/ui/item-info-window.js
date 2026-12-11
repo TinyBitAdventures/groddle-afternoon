@@ -16,7 +16,7 @@
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=dc0b489e';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=9626a11c';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
-import { armEnterCard } from './enter-primary.js?v=01d7a824';
+import { armEnterCard } from './enter-primary.js?v=8dad47f7';
 import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=a21aa838';
 import { artFit, sharpestArtUrl } from '../sharp-art.js?v=c72b56c3';
 
@@ -164,7 +164,7 @@ export function createItemInfoWindow(deps = {}) {
     const heading = `<h2 id="item-info-title" tabindex="-1">${esc(title)}</h2>`;
     const titles = discovery ? `<div class="item-info-titles">${discoveryLine(discovery)}${heading}</div>` : heading;
     return `<div class="item-info-card${discovery ? ' is-new' : ''}" data-info-kind="${kind}" data-info-class="${esc(cls)}"${discovery ? ' data-info-new="1"' : ''}>
-      <div class="item-info-head">${back}${titles}<button type="button" class="item-info-x verb-menu-x" data-item-info-close aria-label="Close (Esc)">×</button></div>
+      <div class="item-info-head">${back}${titles}<button type="button" class="item-info-x verb-menu-x" data-item-info-close data-enter-cancel aria-label="Close (Esc)">×</button></div>
       <div class="item-info-cols">
         <div class="item-info-side">${side}</div>
         <div class="item-info-main">${main}</div>

@@ -14,8 +14,8 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=9e0600bf';
-import { hallExtrasFeature as X, hallExtrasQA } from '../public/js/features/hall-extras-feature.js?v=cd8b35f9';
-import { CREST_SHAPE_ART, crestUrls } from '../public/js/hall-extras.js?v=01685d4e';
+import { hallExtrasFeature as X, hallExtrasQA } from '../public/js/features/hall-extras-feature.js?v=cf416345';
+import { CREST_SHAPE_ART, crestUrls } from '../public/js/hall-extras.js?v=0e14d2e4';
 import { Display, chain, fakePixi } from './fake-scene.js';
 
 // A fake Pixi whose textures load (as tests/apartment-balcony.test.js): the vault beside the banners draws too.
@@ -61,7 +61,7 @@ describe('where the crest sits (pure)', () => {
     const show = src.slice(src.indexOf('function showRoom('), src.indexOf('function showRoom(') + 3000);
     assert.ok(show.indexOf('room.pieces = spots?.pieces') < show.indexOf("'hallRoomShown'"));
     // Lane hallseats: the room's name and its Decorate window's state go along too (features/seats-feature.js).
-    assert.match(show, /'hallRoomShown', \{ job: room\.job, group: room\.group, [^}]*groundY: built\.groundY, doorX: built\.doorX, pieces: room\.pieces[,}]/);
+    assert.match(show, /'hallRoomShown', \{ job: room\.job, group: room\.group, [^}]*groundY: built\.groundY, doorX: built\.doorX, [^}]*pieces: room\.pieces[,}]/);
   });
 });
 

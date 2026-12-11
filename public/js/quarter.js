@@ -503,6 +503,7 @@ export const APARTMENT_TEXT = Object.freeze({
   // #1024 (Austin 2026-12-05): a friend's house door leads to their apartment too (ours). `whose`: "Ada's", "Bess'".
   friendVerb: (whose) => `Go to ${whose} apartment`, // ours
   friendTip: (label) => `Travel to the door of ${label}`, // ours
+  friendMark: (whose) => `${whose} apartment`, // ours: #1026, the tower mark over their door, as their Tower is named
 });
 
 /** A street's kind of home (one of each per player, Austin 2026-11-30): 'apartment' on a floor, else 'lot'. */

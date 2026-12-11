@@ -788,13 +788,16 @@
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "invented: the attic stays owner-only like furniture (inventions": "attic-owner-only",
     "ours: #1173 (ours, js/home-fireplace.js): Light the fire / Put out": "fireplace-light",
+    "ours: #1189 (ours, js/home-campfire.js): Carry out to the yard /": "campfire-yard",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
     "ours: * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its": "home-buyback",
     "ours: * #1151 (ours, inventions house-roof-walk): where a stack let": "house-roof-walk",
     "ours: * #1152 (ours, I413): an under-shelf light's fixture by day": "under-shelf-lights",
     "ours: * #1152 (ours, I413): where a piece's underside is, as a share": "under-shelf-lights",
+    "ours: * #1189 (ours, js/home-campfire.js): the yard this room's": "campfire-yard",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
+    "ours: * I440 (ours, Austin 2026-12-11): a Firebog House's flames": "firebog-house-flames",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
     "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
@@ -1400,6 +1403,10 @@
   "public/js/home-buyback.js": {
     "ours: * #1123 part 2 (ours): a home sold by mistake, bought straight back,": "home-buyback"
   },
+  "public/js/home-campfire.js": {
+    "glitch-had-none: * Glitch never set furniture outdoors: a home's yard took only": "campfire-yard",
+    "ours: * A CAMP FIRE PIT OUT IN THE YARD (ours, report #1189, idea I436; Austin 2026-12-11:": "campfire-yard"
+  },
   "public/js/home-cultivation.js": {
     "guess: * Speck's apartment_2 bed. Guessed: the spots' places on the art's": "apartment-balcony",
     "invented: * Ours (inventions: apartment-balcony): the bed has two fixed spots": "apartment-balcony",
@@ -1422,6 +1429,8 @@
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // #1152 (ours, js/home-lights.js): a light's dimmer level and": "home-light-switches",
     "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit": "fireplace-light",
+    "ours: // #1189 (ours, js/home-campfire.js): a Camp Fire Pit out in": "campfire-yard",
+    "ours: // #1189 (ours, js/home-campfire.js): a piece that may stand": "campfire-yard",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
@@ -1442,6 +1451,7 @@
   "public/js/home-house.js": {
     "invented: * (inventions:": "house-save-migration",
     "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free",
+    "ours: * `flames` (idea I440, ours, Austin 2026-12-11: glow and embers): a Firebog": "firebog-house-flames",
     "ours: * lot alike; ours: Glitch's homes never showed a POL house): {": "quarter-lot-home-house"
   },
   "public/js/home-layout.js": {
@@ -1473,6 +1483,7 @@
     "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
   },
   "public/js/home-night.js": {
+    "ours: * #1189 (ours, js/home-campfire.js): a light out in the open": "campfire-yard",
     "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night",
     "ours: // #1152 (ours, I413): an under-shelf light, a soft warm strip": "under-shelf-lights"
   },
@@ -1538,6 +1549,9 @@
     "invented: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "ours: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
+  },
+  "public/js/house-flames.js": {
+    "ours: * The Firebog House's flames, alive (idea I440, ours, Austin 2026-12-11: \"Glow and embers\"). In": "firebog-house-flames"
   },
   "public/js/house-plaque-art.js": {
     "ours: The home street house's plaque (ours: the placement; the art is `from`'s own plate,": "staff-house-plaque"
@@ -2013,6 +2027,7 @@
     "ours: claimVerb: 'Buy this lot', // ours (the familiar's choice was \"Purchase location": "housing-prices",
     "ours: else has just claimed that apartment.', // ours": "tower-apartments",
     "ours: for ${currantsText(price)} currants?`, // ours": "housing-prices",
+    "ours: friendMark: (whose) => `${whose} apartment`, // ours: #1026, the tower mark over their door, as their": "friend-apartment-door",
     "ours: gave up ${label}. It is for sale again.`), // ours": "housing-prices",
     "ours: giveUpVerb: 'Give up this apartment', // ours": "tower-apartments",
     "ours: giveUpVerb: 'Give up this lot', // ours (a lot claimed free: nothing comes": "housing-prices",
@@ -2997,6 +3012,9 @@
   "tools/home-wallpaper/configs.mjs": {
     "glitch-had-none: * Glitch never offered them; their pieces are in the CC0": "unhidden-home-finishes",
     "invented: the hidden home finishes where art survives; inventions": "unhidden-home-finishes"
+  },
+  "tools/house-flames/build.mjs": {
+    "ours: * embers\"; ours: in Glitch they were still,": "firebog-house-flames"
   },
   "tools/item-art/render.mjs": {
     "reimagined: Render reimagined item icons (tools/item-art/*.svg) to the pack": "ours-tools-item-art"

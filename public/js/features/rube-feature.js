@@ -52,7 +52,7 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=ba985f6d';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=01d7a824';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=8dad47f7';
 
 export const RUBE_FEATURE_ID = 'rube';
 /** RUBE_APPEARS: the server's own 1317492698-X_yappi_youpi.mp3 (tools/sound/sounds-zip-map.json). */
@@ -500,9 +500,10 @@ function showModal(engine, text, { offer = true } = {}) {
     buttons.innerHTML = `
       <button type="button" class="btn-glitch-primary" data-rube="yes">${RUBE_TEXT.yes}</button>
       <button type="button" class="btn-glitch-primary" data-rube="redo" style="filter:saturate(.6)">${RUBE_TEXT.redo}</button>
-      <button type="button" class="quest-dialogue-cancel" data-rube="no">${RUBE_TEXT.no}</button>`;
+      <button type="button" class="quest-dialogue-cancel" data-rube="no" data-enter-cancel>${RUBE_TEXT.no}</button>`;
   } else {
-    buttons.innerHTML = '<button type="button" class="btn-glitch-primary" data-rube="ok">OK</button>';
+    // callfixes: data-enter-cancel is the way out Escape clicks (js/ui/enter-primary.js ENTER_CANCEL).
+    buttons.innerHTML = '<button type="button" class="btn-glitch-primary" data-rube="ok" data-enter-cancel>OK</button>';
   }
   buttons.querySelectorAll('[data-rube]').forEach((b) => b.addEventListener('click', () => choose(engine, b.dataset.rube)));
   // DIALOGENTER (js/ui/enter-primary.js): Enter is the first choice, as the Rube's ChoicesDialog default was

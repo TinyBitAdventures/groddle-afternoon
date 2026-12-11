@@ -24,15 +24,15 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=c1bc4523';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=1e5887ed';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=8e3ae91d';
-import { normalizeVisitIcons } from './giant-icons.js?v=a53044ff';
-import { GIFT_WRAPPED } from './gifts.js?v=13c683c7';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=a23bef57';
-import { housePlace, isHousePlace } from './home-floors.js?v=a60d094e';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=6c8112eb';
-import { blockOf, lotHouseOf } from './quarter.js?v=3ff09641';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=b19653b3';
+import { normalizeVisitIcons } from './giant-icons.js?v=e7b32f05';
+import { GIFT_WRAPPED } from './gifts.js?v=b576bb64';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=7abc43ca';
+import { housePlace, isHousePlace } from './home-floors.js?v=da8096c1';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=c530129f';
+import { blockOf, lotHouseOf } from './quarter.js?v=7400b3be';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 
 /** The realtime server's street for a player's home street (homes.go). */

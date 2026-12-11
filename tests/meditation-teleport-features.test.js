@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=d2374e05';
-import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=ddf96f21';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=a4443966';
+import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=d3be107a';
 import { TOUCH_JUMP_EVENT } from '../public/js/touch-controls.js?v=0bbc6974';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=7f285fca';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=af8d4bbc';
 
 function fakeEngine(overrides = {}) {
   const toasts = [];

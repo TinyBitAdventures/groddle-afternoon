@@ -102,7 +102,7 @@ describe('home page and /play/', () => {
     const tree = join(pub, 'assets/streets/GTRDW1100BLOCK1.json');
     if (existsSync(tree)) assert.equal(price('treehouse'), street('GTRDW1100BLOCK1').quarter.price, 'Doon Way Treehouses');
     else assert.equal(price('treehouse'), 2000, 'the treehouse price of lane treehome1206 (js/treehouse.js TREEHOUSE_PRICE), until its street file lands');
-    const { SELL_BACK } = await import('../public/js/quarter.js?v=3ff09641');
+    const { SELL_BACK } = await import('../public/js/quarter.js?v=7400b3be');
     assert.match(home, new RegExp(`sells back for ${Math.round(SELL_BACK * 100)}% of what you paid`));
     assert.match(home, /home-price">Free</, 'the home street and house stay free (js/homes.js G208)');
   });

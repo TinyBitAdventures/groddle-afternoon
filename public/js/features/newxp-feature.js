@@ -157,7 +157,7 @@ import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=03c4661a';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=f79d8d61';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f8a9f98d';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=e621b5f6';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -173,11 +173,11 @@ import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { locationEventsApi } from './location-events-feature.js?v=218b3231';
 import * as kit from '../quest-rooms/kit.js?v=057c0456';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=0b52501e';
-import { upgradeSource } from '../sprite-hires.js?v=9b266760';
+import { upgradeSource } from '../sprite-hires.js?v=765de892';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=a19f4df1';
-import { HOME_MACHINE } from '../home-ticket.js?v=0799438d';
-import { createAnimalState } from '../animals.js?v=b33506ce';
+import { HOME_MACHINE } from '../home-ticket.js?v=460e8768';
+import { createAnimalState } from '../animals.js?v=9cbcdd51';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

@@ -20,9 +20,9 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=3f57b1c6';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=09190b46';
 import { NAME_REFUSED } from '../public/js/word-filter.js?v=9a7a7ebb';
-import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=385b1f46';
+import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=2cf3365b';
 import {
   FOR_SALE_SPAN,
   LOT_LOOK_TEXT,
@@ -37,7 +37,7 @@ import {
   mailboxLine,
   normalizeLotLook,
 } from '../public/js/quarter-lot-look.js?v=86265397';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=539f7273';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9cdbf7b9';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

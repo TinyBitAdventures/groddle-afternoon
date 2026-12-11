@@ -32,6 +32,7 @@
  */
 
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
+import { HOUSE_FLAMES } from './home-house-flames.js?v=d86cc795';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
 
@@ -213,8 +214,14 @@ export function flipHouse(house) {
  * item: LocationItemstackView.as 853-854): { part, file, anchorX, anchorY, w, h, x, y, scaleX,
  * scaleY, depth }. Bands (the house's own shadows and dressing) have part null. Facing left
  * mirrors the whole chassis about its foot (LocationItemstackView._faceLeft).
+ *
+ * `flames` (idea I440, ours, Austin 2026-12-11: glow and embers): a Firebog House's branches as
+ * tools/house-flames cut them, the flames taken out (`file` the cut picture) and each flame its own
+ * piece just behind them ({ part: 'flame', flame: k, anchorX 0.5, anchorY 1 }: its bottom centre at
+ * x, y), so js/house-flames.js can move them; drawn still they are the old picture. Only the street's
+ * house asks for them: the picker, the places window, the site and every measure keep the one picture.
  */
-export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
+export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT, { flames = false } = {}) {
   if (id === LOT_HOUSE_CHASSIS) {
     // A lot's house: its deco, foot at its bottom middle, as the block draws it; turned round (Flip) it is mirrored.
     const art = lotHouseArt(config?.sprite);
@@ -231,7 +238,17 @@ export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT
     const p = layer.band ? layer.art : layer.art[cfg[layer.part] - 1];
     if (!p) return;
     const [sx, sy, cx, cy] = layer.band ? [1, 1, 0, 0] : layer.m;
-    const [file, ox, oy, w, h] = p;
+    const cut = flames && !layer.band ? flameCut(style, layer.part, cfg[layer.part]) : null;
+    const [file, ox, oy, w, h] = cut ? cut.cut : p;
+    const x = mx * (fx + fsx * cx);
+    const y = fy + fsy * cy;
+    const scaleX = mx * fsx * sx;
+    const scaleY = fsy * sy;
+    if (cut) {
+      cut.flames.forEach(([ff, ax, ay, fw, fh], k) => {
+        ops.push({ part: 'flame', flame: k, file: ff, anchorX: 0.5, anchorY: 1, w: fw, h: fh, x: x + scaleX * ax, y: y + scaleY * ay, scaleX, scaleY, depth });
+      });
+    }
     ops.push({
       part: layer.band ? null : layer.part,
       file,
@@ -239,14 +256,22 @@ export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT
       anchorY: oy / h,
       w,
       h,
-      x: mx * (fx + fsx * cx),
-      y: fy + fsy * cy,
-      scaleX: mx * fsx * sx,
-      scaleY: fsy * sy,
+      x,
+      y,
+      scaleX,
+      scaleY,
       depth,
     });
   });
   return ops;
+}
+
+/** A part choice's cut picture and flames (js/home-house-flames.js), or null when it has none. */
+function flameCut(style, part, choice) {
+  const row = HOUSE_FLAMES[style];
+  if (!row || row.part !== part) return null;
+  const c = row.choices[choice - 1];
+  return c && c.flames.length ? c : null;
 }
 
 /** One placement's box (foot-relative). */

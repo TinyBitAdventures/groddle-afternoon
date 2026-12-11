@@ -19,6 +19,16 @@
  *   MINN_USER=admin MINN_PASS=… node tools/patches/payout.mjs --site=https://groddle.localhost --dry
  *   MINN_USER=admin MINN_PASS=… node tools/patches/payout.mjs --site=https://groddle.localhost --seed-out=realtime-patches-seed.json
  *   … --users=501,502   change only these characters (the winners are still decided over every save)
+ *
+ * The trees round (#1175, Austin 2026-12-11: shared Patches on every street): --round=trees hands over
+ * the Seedlings and trees players grew in their own copies of dead street trees' plots (tree:<i>), now
+ * that the server shares those on every street with shared trees: kept for everyone where the shared
+ * spot is free, the bean and what grew on it back by letter otherwise. Its own paid mark, so players
+ * paid in the first round take part. Order: site, the dry run, the real run with --seed-out, then the
+ * server (the new data/patches.json) started with that seed, then the game, then the real run once more
+ * (an old page may have written its plots back; nothing is paid twice):
+ *   MINN_USER=… MINN_PASS=… node tools/patches/payout.mjs --site=… --round=trees --dry
+ *   MINN_USER=… MINN_PASS=… node tools/patches/payout.mjs --site=… --round=trees --seed-out=realtime-patches-seed.json
  */
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -35,10 +45,11 @@ async function main() {
   const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')).map(([k, v]) => [k, v ?? true]));
   const site = String(args.site || '');
   if (!/^https:\/\//.test(site) || !process.env.MINN_USER || !process.env.MINN_PASS || (args.dry === true && args['seed-out'])) {
-    console.error('usage: MINN_USER=… MINN_PASS=… node tools/patches/payout.mjs --site=https://… [--dry | --seed-out=<file>] [--users=1,2]');
+    console.error('usage: MINN_USER=… MINN_PASS=… node tools/patches/payout.mjs --site=https://… [--round=trees] [--dry | --seed-out=<file>] [--users=1,2]');
     process.exit(2);
   }
   const body = { dry: args.dry === true };
+  if (args.round) body.round = String(args.round);
   if (args.users) body.users = String(args.users).split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
   const minn = new Minn(site);
   await minn.signIn(process.env.MINN_USER, process.env.MINN_PASS);

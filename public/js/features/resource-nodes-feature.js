@@ -43,6 +43,16 @@
  * resourceDemo, slothAnim (the QA Sloth's animation, `eat:rod3` with a rod),
  * slothSpots (the street's Sloths: key@x,y,dir), slothAnims (theirs: key:anim).
  *
+ * Fireflies online (#930): a street's Fireflies are the street's, as Glitch's npc_firefly items were.
+ * Its own are shared nodes (street-objects-feature): one that reaches a player's open jar waits at the
+ * jar's mouth while the street says whose jar it goes into (sharedFireflyCatch: the first one's), and
+ * is gone for everyone until the spawner's 10 s are up. One let out of a jar is the street's too
+ * (sharedFireflyOut; the server's list, objects_fireflies.go): everyone there sees it escape to its
+ * box, the snapshot shows it to whoever comes later, and one jar's catch takes it for good. The ones a
+ * save kept on a street before it was shared are handed to the street once (keep). Each wanders its
+ * box on the server's clock, so every page has it in the same place. Canvas: fireflyShared
+ * (shared:<the server's numbers> or local).
+ *
  * Pocket Salmon online (slice 3 of research/plans/street-animals-shared.md):
  * a street's Salmon are shared nodes (street-objects-feature): one pocketed is
  * gone for everyone until the server's 10 s respawn, and each swims on the
@@ -67,9 +77,9 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=a765eb41';
-import { setToolRemaining, toolCopies } from '../tools.js?v=d2374e05';
+import { setToolRemaining, toolCopies } from '../tools.js?v=a4443966';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { hiresSpriteUrl } from '../sprite-hires.js?v=9b266760';
+import { hiresSpriteUrl } from '../sprite-hires.js?v=765de892';
 import { rollResourceNodeDrop } from './drops-feature.js?v=fb9fedb2';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
@@ -80,7 +90,7 @@ import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=ccf69013';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=ebce1496';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -112,12 +122,12 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=e258215a';
+} from '../resource-nodes.js?v=7dfa5d46';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=f8a9f98d';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=e621b5f6';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fa437687';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=a19f4df1';
-import { playItemOverlay } from '../item-overlay.js?v=6eb31268';
+import { playItemOverlay } from '../item-overlay.js?v=ba0a9648';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=095660ec';
 import { itemZ } from '../item-bands.js?v=66a98f62';
@@ -553,6 +563,14 @@ let autoplayTimer = null;
 /** #930: the open jar beside the player ({ sprite, key }), and the whistle running (js/firefly-jar.js). */
 let jarView = null;
 let whistle = null;
+/**
+ * #930: online on a street whose server shares Fireflies (objects_fireflies.go), its let-out ones as the
+ * server has them: { flies: Map(n -> { x, y }) }; null where the page keeps its own (solo, a home, an
+ * older server). spawned: the generation whose nodes are drawn (the server's let-out ones join them).
+ */
+let flyShare = null;
+let spawnedGeneration = -1;
+let flySeq = 0;
 let releaseState = '';
 let releaseCount = 0;
 let releaseTimer = null;
@@ -723,6 +741,8 @@ function publish(engine) {
   engine.setData('fireflyJars', fireflyJarCounts(engine).join(','));
   engine.setData('fireflyWhistle', whistleData());
   engine.setData('fireflyLoose', String(entities.filter((e) => String(e.key).startsWith(JARFLY_PREFIX)).length));
+  // #930: online, the street's let-out Fireflies as the server numbers them (shared:<n,n,...>), or local.
+  engine.setData('fireflyShared', flyShare ? `shared:${[...flyShare.flies.keys()].sort((a, b) => a - b).join(',')}` : 'local');
   engine.setData(
     'resourceDemo',
     demoEntity ? `${demoEntity.classTsid}:${demoEntity.node.units}:${resourceNodeStatusLabel(demoEntity.node)}` : ''
@@ -898,11 +918,20 @@ function placeFirefly(entity, dtMs, engine = engineRef) {
   const view = entity.view;
   view.t += dtMs / 1000;
   const t = view.t;
+  // #930: online each wanders on the server's clock (street-objects-feature sharedClockNow), so every
+  // page has it in the same place in its box; alone, on the page's own.
+  const shared = flyShare ? engine?.query?.('sharedClockNow', engine) : null;
+  const tw = Number.isFinite(shared) ? (shared % 3_600_000_000) / 1000 : t;
   // GSJS wanders inside a fly box around the spawn point; ease through it.
-  const wx = entity.x + Math.sin(t * 0.37 + view.phase) * 96 + Math.sin(t * 0.91 + view.phase * 2) * 22;
-  const wy = entity.y - view.hover + Math.sin(t * 0.53 + view.phase * 3) * 24 + 32;
+  const wx = entity.x + Math.sin(tw * 0.37 + view.phase) * 96 + Math.sin(tw * 0.91 + view.phase * 2) * 22;
+  const wy = entity.y - view.hover + Math.sin(tw * 0.53 + view.phase * 3) * 24 + 32;
   const flight = view.flight;
-  if (flight) {
+  if (flight?.mode === 'held') {
+    // #930: at the jar's mouth while the street says whose jar it goes into (sharedFireflyCatch).
+    const to = jarMouth(engine);
+    view.sprite.x = to.x;
+    view.sprite.y = to.y;
+  } else if (flight) {
     // #930: drawn to a jar, or escaping to a spawner (npc_firefly.js attractTo, escaping_onEnter).
     const to = flight.mode === 'attract' ? jarMouth(engine) : flight.to;
     const dx = to.x - view.sprite.x;
@@ -1883,7 +1912,8 @@ function jarFliesSlot(engine) {
 }
 
 function rememberJarFly(entity, engine = engineRef) {
-  if (!String(entity.key).startsWith(JARFLY_PREFIX)) return;
+  // #930: one the street keeps (online, objects_fireflies.go) is the server's, not the save's.
+  if (!String(entity.key).startsWith(JARFLY_PREFIX) || entity.shared) return;
   const slot = jarFliesSlot(engine);
   if (!slot) return;
   const n = Number(String(entity.key).slice(JARFLY_PREFIX.length));
@@ -1895,7 +1925,7 @@ function rememberJarFly(entity, engine = engineRef) {
 }
 
 function forgetJarFly(entity, engine = engineRef) {
-  if (!String(entity.key).startsWith(JARFLY_PREFIX)) return;
+  if (!String(entity.key).startsWith(JARFLY_PREFIX) || entity.shared) return;
   const slot = jarFliesSlot(engine);
   if (!slot) return;
   const n = Number(String(entity.key).slice(JARFLY_PREFIX.length));
@@ -1922,36 +1952,115 @@ export function jarFlyItems(slot, ownCount = 0, rng = Math.random) {
   });
 }
 
-/** removeFirefly: one leaves the jar, a new Firefly at the player escaping to the nearest spawner. */
-function letOutFirefly(engine) {
-  const p = engine.player;
-  if (!p) return;
-  const slot = jarFliesSlot(engine);
-  const n = slot ? (slot.jarFlySeq = (Number(slot.jarFlySeq) || 0) + 1) : Date.now();
-  const key = `${JARFLY_PREFIX}${n}`;
-  const from = { x: p.x, y: p.y - 100 };
-  // The street's own Fireflies' boxes are its spawners (spawner.js spawn_class npc_firefly).
-  const spawners = entities.filter((e) => e.classTsid === 'npc_firefly' && !String(e.key).startsWith(JARFLY_PREFIX)).map(fireflyBoxCentre);
-  const to = escapeTarget(from, spawners);
-  const entity = {
-    key,
-    classTsid: 'npc_firefly',
-    x: to.x,
-    y: to.y + fireflyHover(key) - 32,
-    node: createResourceNode('npc_firefly', { seed: `${engine.streetTsid}:${key}`, released: true }),
-    target: null,
-    view: null,
-    escapeFrom: from,
-    letOutBy: whistle?.session || null,
-  };
+/** A let-out Firefly joins the street's drawn ones (its glow and sheet loaded first). */
+function addFlyEntity(engine, entity) {
   entities.push(entity);
-  rememberJarFly(entity, engine);
   if (!engine.entityLayer) return;
   const frame = resourceNodeFrame(entity.node);
   const myGeneration = generation;
   Promise.all([ensureSvgTextures(engine), frame?.sheet ? ensureSheet(engine, frame.sheet) : null]).then(() => {
     if (myGeneration === generation && entities.includes(entity)) refreshEntity(engine, entity);
   });
+}
+
+/** A let-out Firefly leaves the street (caught, or thinned). */
+function removeFlyEntity(engine, entity) {
+  if (entity.view) dropTarget(engine, entity);
+  entities = entities.filter((other) => other !== entity);
+}
+
+/** The street's own Fireflies' boxes are its spawners (spawner.js spawn_class npc_firefly). */
+function fireflySpawners(except = null) {
+  return entities.filter((e) => e !== except && e.classTsid === 'npc_firefly' && !String(e.key).startsWith(JARFLY_PREFIX)).map(fireflyBoxCentre);
+}
+
+/** A let-out Firefly as an entity: its box centre (x, y), escaping from `from` when given. */
+function flyEntity(engine, key, box, from = null, extra = {}) {
+  return {
+    key,
+    classTsid: 'npc_firefly',
+    x: box.x,
+    y: box.y + fireflyHover(key) - 32,
+    node: createResourceNode('npc_firefly', { seed: `${engine.streetTsid}:${key}`, released: true }),
+    target: null,
+    view: null,
+    ...(from ? { escapeFrom: from } : {}),
+    ...extra,
+  };
+}
+
+/**
+ * removeFirefly: one leaves the jar, a new Firefly at the player escaping to the nearest spawner (or,
+ * `from`, one that reached a jar it could not go into: npc_firefly.js 204-212). #930: online on a
+ * street that shares them it is the street's (sharedFireflyOut), seen escaping by everyone there.
+ */
+function letOutFirefly(engine, from = null) {
+  const p = engine.player;
+  if (!p) return;
+  const start = from || { x: p.x, y: p.y - 100 };
+  const to = escapeTarget(start, fireflySpawners());
+  if (flyShare) {
+    flySeq += 1;
+    const entity = flyEntity(engine, `${JARFLY_PREFIX}p${flySeq}`, to, start, { shared: true, letOutBy: whistle?.session || null });
+    addFlyEntity(engine, entity);
+    // The server's number once it has it; refused (a street full of them), it is this visit's only.
+    const asked = engine.query?.('sharedFireflyOut', [{ x: to.x, y: to.y, fx: start.x, fy: start.y }], (ok, msg) => {
+      if (!ok || !Number.isInteger(msg?.n)) return;
+      entity.ffly = msg.n;
+      flyShare?.flies.set(msg.n, { x: to.x, y: to.y });
+      publish(engine);
+    }, engine);
+    if (asked != null) return;
+    // Not live after all: the save keeps it, as alone.
+    entities = entities.filter((other) => other !== entity);
+  }
+  const slot = jarFliesSlot(engine);
+  const n = slot ? (slot.jarFlySeq = (Number(slot.jarFlySeq) || 0) + 1) : Date.now();
+  const entity = flyEntity(engine, `${JARFLY_PREFIX}${n}`, to, start, { letOutBy: whistle?.session || null });
+  addFlyEntity(engine, entity);
+  rememberJarFly(entity, engine);
+}
+
+/**
+ * #930: the street's let-out Fireflies as the server has them (the snapshot, then each change): the
+ * ones it no longer has go, the ones it has join (escaping from over whoever let them out when `from`
+ * says so). The ones this player let out here before the street shared them (the save's) are handed
+ * to the street once (keep) and are its from then on.
+ */
+function applySharedFlies(engine, froms = null) {
+  if (!flyShare || spawnedGeneration !== generation) return;
+  const have = new Map();
+  for (const e of entities.slice()) {
+    if (!String(e.key).startsWith(JARFLY_PREFIX) || !Number.isInteger(e.ffly)) continue;
+    if (flyShare.flies.has(e.ffly)) have.set(e.ffly, e);
+    else removeFlyEntity(engine, e);
+  }
+  for (const [n, box] of flyShare.flies) {
+    if (have.has(n)) continue;
+    addFlyEntity(engine, flyEntity(engine, `${JARFLY_PREFIX}s${n}`, box, froms?.get(n) || null, { shared: true, ffly: n }));
+  }
+  const slot = jarFliesSlot(engine);
+  // At most 50 at a time (objects_fireflies.go fflyKeepMax); the street thins at 50 anyway.
+  const saved = entities.filter((e) => String(e.key).startsWith(JARFLY_PREFIX) && !e.shared).slice(0, 50);
+  if (!saved.length || flyShare.keeping) return;
+  flyShare.keeping = true;
+  const handed = new Set(saved.map((e) => e.key));
+  const asked = engine.query?.('sharedFireflyOut', saved.map(fireflyBoxCentre), (ok, msg) => {
+    if (!ok || !Array.isArray(msg?.ns)) return;
+    msg.ns.forEach((n, i) => {
+      const e = saved[i];
+      if (!e) return;
+      e.shared = true;
+      if (Number.isInteger(n) && n > 0) {
+        e.ffly = n;
+        flyShare?.flies.set(n, fireflyBoxCentre(e));
+      }
+    });
+    if (slot) slot.jarFlies = (slot.jarFlies || []).filter((r) => !handed.has(`${JARFLY_PREFIX}${r.n}`));
+    engine.save?.();
+    publish(engine);
+  }, engine, { keep: true });
+  if (asked == null) flyShare.keeping = false;
 }
 
 /** attractTo: every wandering Firefly within reach flies to the jar. */
@@ -1966,12 +2075,123 @@ function drawFireflies(engine) {
   }
 }
 
-/** One reached the jar: in it goes (addFirefly), or, closed or full, it escapes again (204-212). */
+/** It could not go into the jar: it escapes again (npc_firefly.js 204-212), back to a box. */
+function escapeAgain(entity) {
+  if (!entity.view) return;
+  entity.view.flight = { mode: 'escape', to: escapeTarget({ x: entity.view.sprite.x, y: entity.view.sprite.y }, fireflySpawners(entity)), speed: FLY_SPEED.escape };
+}
+
+/** Room in the open jar, counting the Fireflies the street is still deciding about (sharedFireflyCatch). */
+function jarHasRoom() {
+  const s = whistle?.session;
+  return Boolean(s?.capturing) && s.flies + (whistle.asking || 0) < FIREFLY_JAR_MAX;
+}
+
+/**
+ * One reached the jar: in it goes (addFirefly), or, closed or full, it escapes again (204-212).
+ * #930: online on a street that shares it, the street says whose jar it goes into first (the first
+ * one's: one catch takes it for everyone); it waits at the jar's mouth for the answer.
+ */
 function fireflyReachedJar(engine, entity) {
   if (!engine || !entities.includes(entity)) return;
+  if (!whistle || !jarHasRoom()) {
+    escapeAgain(entity);
+    return;
+  }
+  const letOut = String(entity.key).startsWith(JARFLY_PREFIX);
+  // A let-out one still waiting on its number is not the street's yet: it goes back to its box.
+  if (letOut && entity.shared && !Number.isInteger(entity.ffly)) {
+    escapeAgain(entity);
+    return;
+  }
+  const w = whistle;
+  const ticket = { at: Date.now(), w };
+  let sync = true;
+  let syncAnswer = null;
+  const done = (ok, msg) => {
+    if (sync) {
+      syncAnswer = { ok, msg };
+      return;
+    }
+    if (entity.catching !== ticket) {
+      // Given up on (no answer in its wait: street-objects-feature says "late"), then the street gave
+      // it to this jar after all: it is gone.
+      if (ok && entities.includes(entity)) takeFireflyOff(engine, entity);
+      return;
+    }
+    releaseHold(entity);
+    landCatch(engine, entity, w, ok, msg);
+  };
+  // One only this page has (the save's let-out ones where the street does not share them) is the
+  // page's own; so is every Firefly in a home or a private place (sharedFireflyCatch answers null).
+  const asked = letOut && !entity.shared ? null : engine.query?.('sharedFireflyCatch', entity.key, letOut ? entity.ffly : null, done, engine);
+  sync = false;
+  if (asked == null) {
+    catchFirefly(engine, entity);
+    return;
+  }
+  if (syncAnswer) {
+    landCatch(engine, entity, w, syncAnswer.ok, syncAnswer.msg);
+    return;
+  }
+  entity.catching = ticket;
+  w.asking = (w.asking || 0) + 1;
+  if (entity.view) entity.view.flight = { mode: 'held' };
+}
+
+/** The street's word on a Firefly is in (or no longer awaited): it leaves the jar's mouth. */
+function releaseHold(entity) {
+  const ticket = entity.catching;
+  entity.catching = null;
+  if (ticket?.w) ticket.w.asking = Math.max(0, (ticket.w.asking || 0) - 1);
+  if (entity.view?.flight?.mode === 'held') entity.view.flight = null;
+}
+
+/**
+ * The street's answer on a Firefly at this jar (sharedFireflyCatch). Refused: someone else's jar was
+ * first (the street's word takes it away) or the street could not say; back to its box. Given: into
+ * the jar, unless the jar closed or filled meanwhile, when it escapes onto the street as a let-out one
+ * (npc_firefly.js 204-212: it lived on, with no spawner).
+ */
+function landCatch(engine, entity, w, ok, msg) {
+  if (!entities.includes(entity)) return;
+  const letOut = String(entity.key).startsWith(JARFLY_PREFIX);
+  if (!ok) {
+    if (msg?.code === 'gone' && letOut) removeFlyEntity(engine, entity);
+    else if (msg?.code !== 'not_ready') escapeAgain(entity);
+    publish(engine);
+    return;
+  }
+  if (whistle !== w || !w.session.capturing || w.session.flies >= FIREFLY_JAR_MAX) {
+    const at = entity.view ? { x: entity.view.sprite.x, y: entity.view.sprite.y } : null;
+    takeFireflyOff(engine, entity);
+    if (at) letOutFirefly(engine, at);
+    publish(engine);
+    return;
+  }
+  catchFirefly(engine, entity);
+}
+
+/** A caught Firefly leaves the street: a let-out one for good, a street's own until its spawner's 10 s. */
+function takeFireflyOff(engine, entity) {
+  if (String(entity.key).startsWith(JARFLY_PREFIX) || entity.node.released) {
+    // A let-out one is gone for good (the jar's new npc_firefly had no spawner: apiDelete).
+    forgetJarFly(entity, engine);
+    if (Number.isInteger(entity.ffly)) flyShare?.flies.delete(entity.ffly);
+    removeFlyEntity(engine, entity);
+  } else {
+    // A street's own comes back from its spawner (spawner.js spawn_interval 10 s).
+    entity.node.units = 0;
+    entity.node.depleted = true;
+    entity.node.respawnAt = Date.now() + (getResourceNodeDef('npc_firefly').respawnMs || 10000);
+    if (entity.view) dropTarget(engine, entity);
+  }
+}
+
+/** addFirefly: into the open jar it goes. */
+function catchFirefly(engine, entity) {
   if (!whistle || !jarAdd(whistle.session)) {
-    const spawners = entities.filter((e) => e !== entity && e.classTsid === 'npc_firefly' && !String(e.key).startsWith(JARFLY_PREFIX)).map(fireflyBoxCentre);
-    entity.view.flight = { mode: 'escape', to: escapeTarget({ x: entity.view.sprite.x, y: entity.view.sprite.y }, spawners), speed: FLY_SPEED.escape };
+    escapeAgain(entity);
     return;
   }
   writeJar(engine);
@@ -1982,18 +2202,7 @@ function fireflyReachedJar(engine, entity) {
   // HOMES2: a Firefly at someone's hive is the site's to take (features/yard-verbs-mp-feature.js).
   if (entity.target) engine.query?.('yardNodeTaken', entity.target, 'open', engine);
   entity.node.totalHarvests = (Number(entity.node.totalHarvests) || 0) + 1;
-  if (String(entity.key).startsWith(JARFLY_PREFIX) || entity.node.released) {
-    // A let-out one is gone for good (the jar's new npc_firefly had no spawner: apiDelete).
-    forgetJarFly(entity, engine);
-    if (entity.view) dropTarget(engine, entity);
-    entities = entities.filter((other) => other !== entity);
-  } else {
-    // A street's own comes back from its spawner (spawner.js spawn_interval 10 s).
-    entity.node.units = 0;
-    entity.node.depleted = true;
-    entity.node.respawnAt = Date.now() + (getResourceNodeDef('npc_firefly').respawnMs || 10000);
-    if (entity.view) dropTarget(engine, entity);
-  }
+  takeFireflyOff(engine, entity);
   engine.save?.();
   publish(engine);
 }
@@ -2259,6 +2468,9 @@ async function spawnStreet(engine, items, myGeneration) {
     if (item.demo && !demoEntity) demoEntity = entity;
     spawnView(engine, entity);
   }
+  // #930: the street's let-out Fireflies the server named before these were drawn.
+  spawnedGeneration = generation;
+  applySharedFlies(engine);
   publish(engine);
   scheduleAutoplay(engine);
   scheduleRelease(engine);
@@ -2455,6 +2667,7 @@ export const resourceNodesFeature = {
     publish(engine);
     pendingItems = all;
     if (all.length) spawnStreet(engine, all, myGeneration).catch((err) => console.warn('resource nodes', err?.message || err));
+    else spawnedGeneration = generation;
   },
 
   /**
@@ -2479,6 +2692,7 @@ export const resourceNodesFeature = {
       whistle = null;
     }
     generation += 1;
+    flyShare = null;
     clearTimeout(autoplayTimer);
     clearTimeout(releaseTimer);
     releaseState = '';
@@ -2638,6 +2852,41 @@ export const resourceNodesFeature = {
         return verb && !verb.enabled ? String(verb.message || '') : '';
       },
     }));
+  },
+
+  /**
+   * #930: the street's let-out Fireflies, from the realtime server's snapshot ([[n, x, y], ...]:
+   * objects_fireflies.go, street-objects-feature): from now on the street's, not the save's.
+   */
+  sharedFirefliesSnap(flies, engine) {
+    const map = new Map();
+    for (const row of Array.isArray(flies) ? flies : []) {
+      const [n, x, y] = Array.isArray(row) ? row.map(Number) : [];
+      if (Number.isInteger(n) && n > 0 && Number.isFinite(x) && Number.isFinite(y)) map.set(n, { x, y });
+    }
+    flyShare = { flies: map, keeping: false };
+    applySharedFlies(engine);
+    publish(engine);
+    return true;
+  },
+
+  /** #930: someone let Fireflies out here (add: [{ n, x, y, fx?, fy? }]) or caught or thinned some (gone: [n]). */
+  sharedFirefliesChange(msg, engine) {
+    if (!flyShare) return false;
+    for (const n of Array.isArray(msg?.gone) ? msg.gone : []) flyShare.flies.delete(Number(n));
+    const froms = new Map();
+    for (const row of Array.isArray(msg?.add) ? msg.add : []) {
+      const n = Number(row?.n);
+      const x = Number(row?.x);
+      const y = Number(row?.y);
+      if (!Number.isInteger(n) || n < 1 || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+      flyShare.flies.set(n, { x, y });
+      // Escaping from over the head of whoever let it out (escaping_onEnter), when it says where.
+      if (Number.isFinite(Number(row.fx)) && Number.isFinite(Number(row.fy))) froms.set(n, { x: Number(row.fx), y: Number(row.fy) });
+    }
+    applySharedFlies(engine, froms);
+    publish(engine);
+    return true;
   },
 
   /** QA / tests. */

@@ -23,10 +23,10 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=acb16b09');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=6c8112eb');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=d47e3dd0');
-const { createGarden } = await import('../public/js/garden.js?v=c1bc4523');
+const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=cfc985ff');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=c530129f');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=9578c1a4');
+const { createGarden } = await import('../public/js/garden.js?v=1e5887ed');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

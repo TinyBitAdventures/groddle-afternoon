@@ -44,12 +44,12 @@
  *   landed first reads CLEARED_FIRST_LINE.
  */
 
-import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=b24cdb4c';
+import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=9a219d5b';
 import { TRANT_META, fruitCapacityAt } from './trants.js?v=cf0fe1a3';
-import { ensureWoodTreeState, quoteWoodTreeHarvest, WOOD_TREE_CARE } from './woodcutting.js?v=a707f8a0';
-import { POISON_DURATION_MS } from './tree-poison.js?v=20d45cf6';
-import { treeReady, treeSkill } from './street-objects.js?v=ada84428';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=57b45f5e';
+import { ensureWoodTreeState, quoteWoodTreeHarvest, WOOD_TREE_CARE } from './woodcutting.js?v=7042598f';
+import { POISON_DURATION_MS } from './tree-poison.js?v=c27031ff';
+import { treeReady, treeSkill } from './street-objects.js?v=6bc7a4ee';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=b8a2f6fb';
 
 /** The release switch: on since game v0.24.0 (G564; false = dark, shared Patches off for everyone but the QA flag below). */
 export const SHARED_PATCHES_ON = true;
@@ -489,19 +489,30 @@ export function plantGrowLevel(upgrades = []) {
 /**
  * The old personal plots a save keeps for a street the server now shares: every soil and tree:<i>
  * key (demo plots stay). Returns how many went. The site pays them out once (plan section 10).
+ *
+ * #1175 (Austin 2026-12-11: shared Patches on every street): a tree:<i> plot holding the player's own
+ * Seedling or tree stays in the save, never drawn while the street is shared, so it never vanishes
+ * unseen: the site's hand-over ("round":"trees", PatchPayout.php) keeps it for everyone where the
+ * shared spot is free, or sends its bean back by letter, and clears it from the save then.
  */
 export function stripSharedPlots(slot) {
   if (!slot || typeof slot !== 'object') return 0;
   let n = 0;
   for (const key of Object.keys(slot.plots || {})) {
-    if (!isSharedKey(key)) continue;
+    if (!isSharedKey(key) || ownTreePlotKept(key, slot.plots[key])) continue;
     delete slot.plots[key];
     n += 1;
   }
   for (const key of Object.keys(slot.adopted || {})) {
-    if (isSharedKey(key)) delete slot.adopted[key];
+    if (isSharedKey(key) && !slot.plots?.[key]) delete slot.adopted[key];
   }
   return n;
+}
+
+/** #1175: a dead street tree's plot (tree:<i>) where the player's own Seedling or tree grows. */
+export function ownTreePlotKept(key, plot) {
+  if (!TREE_KEY.test(String(key || '')) || !plot || typeof plot !== 'object') return false;
+  return (plot.stage === 'seedling' && Boolean(plot.seedling)) || (plot.stage === 'tree' && Boolean(plot.tree));
 }
 
 /** A plot's look for redraw checks: what changes its art, its target or its numbers. */

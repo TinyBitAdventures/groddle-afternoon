@@ -69,7 +69,7 @@
  * spiritReminisceLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
@@ -120,10 +120,10 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=f8a9f98d';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e621b5f6';
 import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
-import { questRoomConverse } from './quest-instances-feature.js?v=d97ba520';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=be14088c';
+import { questRoomConverse } from './quest-instances-feature.js?v=19bd5bb1';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=ffdd1a49';
 import { questDoneAt } from '../quests.js?v=f79d8d61';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';

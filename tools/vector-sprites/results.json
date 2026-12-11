@@ -83269,5 +83269,2019 @@
   "sheet": "nap",
   "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference",
   "reference": false
+ },
+ "assets/sprites/home-house/firebog_branches_1_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_1_cut@3x.webp",
+  "bytes": 128054,
+  "cells": 1,
+  "fw": 525,
+  "fh": 439,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_1@3x.webp",
+  "bytes": 6592,
+  "cells": 1,
+  "fw": 46,
+  "fh": 68,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_2@3x.webp",
+  "bytes": 6386,
+  "cells": 1,
+  "fw": 41,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_3@3x.webp",
+  "bytes": 6582,
+  "cells": 1,
+  "fw": 44,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_4@3x.webp",
+  "bytes": 4736,
+  "cells": 1,
+  "fw": 31,
+  "fh": 44,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_5@3x.webp",
+  "bytes": 8252,
+  "cells": 1,
+  "fw": 54,
+  "fh": 72,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_6@3x.webp",
+  "bytes": 5404,
+  "cells": 1,
+  "fw": 38,
+  "fh": 48,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_7@3x.webp",
+  "bytes": 3920,
+  "cells": 1,
+  "fw": 26,
+  "fh": 33,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_8@3x.webp",
+  "bytes": 5520,
+  "cells": 1,
+  "fw": 41,
+  "fh": 58,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_9@3x.webp",
+  "bytes": 5004,
+  "cells": 1,
+  "fw": 38,
+  "fh": 52,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_1_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_1_10@3x.webp",
+  "bytes": 1478,
+  "cells": 1,
+  "fw": 20,
+  "fh": 22,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_2_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_2_cut@3x.webp",
+  "bytes": 127048,
+  "cells": 1,
+  "fw": 585,
+  "fh": 425,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_1@3x.webp",
+  "bytes": 6944,
+  "cells": 1,
+  "fw": 54,
+  "fh": 64,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_2@3x.webp",
+  "bytes": 7690,
+  "cells": 1,
+  "fw": 54,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_3@3x.webp",
+  "bytes": 6970,
+  "cells": 1,
+  "fw": 51,
+  "fh": 62,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_4@3x.webp",
+  "bytes": 5336,
+  "cells": 1,
+  "fw": 40,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_5@3x.webp",
+  "bytes": 10038,
+  "cells": 1,
+  "fw": 67,
+  "fh": 82,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_6@3x.webp",
+  "bytes": 5454,
+  "cells": 1,
+  "fw": 38,
+  "fh": 47,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_7@3x.webp",
+  "bytes": 4640,
+  "cells": 1,
+  "fw": 32,
+  "fh": 38,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_8@3x.webp",
+  "bytes": 6416,
+  "cells": 1,
+  "fw": 48,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_9@3x.webp",
+  "bytes": 4308,
+  "cells": 1,
+  "fw": 32,
+  "fh": 40,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_10@3x.webp",
+  "bytes": 2150,
+  "cells": 1,
+  "fw": 27,
+  "fh": 22,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_2_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_2_11@3x.webp",
+  "bytes": 10400,
+  "cells": 1,
+  "fw": 73,
+  "fh": 67,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_3_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_3_cut@3x.webp",
+  "bytes": 95466,
+  "cells": 1,
+  "fw": 682,
+  "fh": 270,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_1@3x.webp",
+  "bytes": 5894,
+  "cells": 1,
+  "fw": 47,
+  "fh": 48,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_2@3x.webp",
+  "bytes": 5410,
+  "cells": 1,
+  "fw": 39,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_3@3x.webp",
+  "bytes": 14670,
+  "cells": 1,
+  "fw": 86,
+  "fh": 104,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_4@3x.webp",
+  "bytes": 10522,
+  "cells": 1,
+  "fw": 74,
+  "fh": 80,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_5@3x.webp",
+  "bytes": 6378,
+  "cells": 1,
+  "fw": 46,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_6@3x.webp",
+  "bytes": 4490,
+  "cells": 1,
+  "fw": 35,
+  "fh": 38,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_7@3x.webp",
+  "bytes": 1804,
+  "cells": 1,
+  "fw": 23,
+  "fh": 20,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_8@3x.webp",
+  "bytes": 5292,
+  "cells": 1,
+  "fw": 45,
+  "fh": 48,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_9@3x.webp",
+  "bytes": 6724,
+  "cells": 1,
+  "fw": 54,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_10@3x.webp",
+  "bytes": 1780,
+  "cells": 1,
+  "fw": 35,
+  "fh": 20,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_3_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_3_11@3x.webp",
+  "bytes": 4336,
+  "cells": 1,
+  "fw": 36,
+  "fh": 41,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_4_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_4_cut@3x.webp",
+  "bytes": 116410,
+  "cells": 1,
+  "fw": 682,
+  "fh": 332,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_1@3x.webp",
+  "bytes": 5902,
+  "cells": 1,
+  "fw": 47,
+  "fh": 48,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_2@3x.webp",
+  "bytes": 5386,
+  "cells": 1,
+  "fw": 39,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_3@3x.webp",
+  "bytes": 14542,
+  "cells": 1,
+  "fw": 86,
+  "fh": 104,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_4@3x.webp",
+  "bytes": 10544,
+  "cells": 1,
+  "fw": 74,
+  "fh": 80,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_5@3x.webp",
+  "bytes": 6334,
+  "cells": 1,
+  "fw": 46,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_6@3x.webp",
+  "bytes": 4488,
+  "cells": 1,
+  "fw": 35,
+  "fh": 38,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_7@3x.webp",
+  "bytes": 1804,
+  "cells": 1,
+  "fw": 23,
+  "fh": 20,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_8@3x.webp",
+  "bytes": 5374,
+  "cells": 1,
+  "fw": 45,
+  "fh": 48,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_9@3x.webp",
+  "bytes": 6782,
+  "cells": 1,
+  "fw": 54,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_10@3x.webp",
+  "bytes": 1766,
+  "cells": 1,
+  "fw": 35,
+  "fh": 20,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_4_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_4_11@3x.webp",
+  "bytes": 4332,
+  "cells": 1,
+  "fw": 36,
+  "fh": 41,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_5_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_5_cut@3x.webp",
+  "bytes": 98998,
+  "cells": 1,
+  "fw": 585,
+  "fh": 354,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_1@3x.webp",
+  "bytes": 6908,
+  "cells": 1,
+  "fw": 54,
+  "fh": 64,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_2@3x.webp",
+  "bytes": 7704,
+  "cells": 1,
+  "fw": 54,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_3@3x.webp",
+  "bytes": 7052,
+  "cells": 1,
+  "fw": 51,
+  "fh": 62,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_4@3x.webp",
+  "bytes": 5394,
+  "cells": 1,
+  "fw": 40,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_5@3x.webp",
+  "bytes": 10002,
+  "cells": 1,
+  "fw": 67,
+  "fh": 80,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_6@3x.webp",
+  "bytes": 5482,
+  "cells": 1,
+  "fw": 38,
+  "fh": 47,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_7@3x.webp",
+  "bytes": 4660,
+  "cells": 1,
+  "fw": 32,
+  "fh": 38,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_8@3x.webp",
+  "bytes": 5020,
+  "cells": 1,
+  "fw": 48,
+  "fh": 46,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_9@3x.webp",
+  "bytes": 3172,
+  "cells": 1,
+  "fw": 27,
+  "fh": 32,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_10@3x.webp",
+  "bytes": 4160,
+  "cells": 1,
+  "fw": 32,
+  "fh": 40,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_5_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_5_11@3x.webp",
+  "bytes": 10482,
+  "cells": 1,
+  "fw": 73,
+  "fh": 67,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_6_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_6_cut@3x.webp",
+  "bytes": 96878,
+  "cells": 1,
+  "fw": 525,
+  "fh": 398,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_1@3x.webp",
+  "bytes": 6594,
+  "cells": 1,
+  "fw": 46,
+  "fh": 68,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_2@3x.webp",
+  "bytes": 6360,
+  "cells": 1,
+  "fw": 41,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_3@3x.webp",
+  "bytes": 6570,
+  "cells": 1,
+  "fw": 44,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_4@3x.webp",
+  "bytes": 4700,
+  "cells": 1,
+  "fw": 31,
+  "fh": 44,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_5@3x.webp",
+  "bytes": 8288,
+  "cells": 1,
+  "fw": 54,
+  "fh": 72,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_6@3x.webp",
+  "bytes": 5404,
+  "cells": 1,
+  "fw": 38,
+  "fh": 48,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_7@3x.webp",
+  "bytes": 3916,
+  "cells": 1,
+  "fw": 26,
+  "fh": 33,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_8@3x.webp",
+  "bytes": 5570,
+  "cells": 1,
+  "fw": 41,
+  "fh": 58,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_9@3x.webp",
+  "bytes": 5014,
+  "cells": 1,
+  "fw": 38,
+  "fh": 52,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_6_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_6_10@3x.webp",
+  "bytes": 1492,
+  "cells": 1,
+  "fw": 20,
+  "fh": 22,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_7_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_7_cut@3x.webp",
+  "bytes": 134088,
+  "cells": 1,
+  "fw": 585,
+  "fh": 426,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_1@3x.webp",
+  "bytes": 6924,
+  "cells": 1,
+  "fw": 54,
+  "fh": 64,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_2@3x.webp",
+  "bytes": 7652,
+  "cells": 1,
+  "fw": 54,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_3@3x.webp",
+  "bytes": 6982,
+  "cells": 1,
+  "fw": 51,
+  "fh": 62,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_4@3x.webp",
+  "bytes": 5448,
+  "cells": 1,
+  "fw": 40,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_5@3x.webp",
+  "bytes": 10010,
+  "cells": 1,
+  "fw": 67,
+  "fh": 82,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_6@3x.webp",
+  "bytes": 5462,
+  "cells": 1,
+  "fw": 38,
+  "fh": 47,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_7@3x.webp",
+  "bytes": 4678,
+  "cells": 1,
+  "fw": 32,
+  "fh": 38,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_8@3x.webp",
+  "bytes": 6362,
+  "cells": 1,
+  "fw": 48,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_9@3x.webp",
+  "bytes": 4282,
+  "cells": 1,
+  "fw": 32,
+  "fh": 40,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_10@3x.webp",
+  "bytes": 2148,
+  "cells": 1,
+  "fw": 27,
+  "fh": 22,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_7_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_7_11@3x.webp",
+  "bytes": 10366,
+  "cells": 1,
+  "fw": 73,
+  "fh": 67,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_8_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_8_cut@3x.webp",
+  "bytes": 77868,
+  "cells": 1,
+  "fw": 585,
+  "fh": 354,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_1@3x.webp",
+  "bytes": 6946,
+  "cells": 1,
+  "fw": 54,
+  "fh": 64,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_2@3x.webp",
+  "bytes": 7750,
+  "cells": 1,
+  "fw": 54,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_3@3x.webp",
+  "bytes": 7180,
+  "cells": 1,
+  "fw": 51,
+  "fh": 62,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_4@3x.webp",
+  "bytes": 5446,
+  "cells": 1,
+  "fw": 40,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_5@3x.webp",
+  "bytes": 10078,
+  "cells": 1,
+  "fw": 67,
+  "fh": 80,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_6@3x.webp",
+  "bytes": 5452,
+  "cells": 1,
+  "fw": 38,
+  "fh": 47,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_7@3x.webp",
+  "bytes": 4624,
+  "cells": 1,
+  "fw": 32,
+  "fh": 37,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_8@3x.webp",
+  "bytes": 4994,
+  "cells": 1,
+  "fw": 48,
+  "fh": 46,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_9@3x.webp",
+  "bytes": 3194,
+  "cells": 1,
+  "fw": 27,
+  "fh": 32,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_10@3x.webp",
+  "bytes": 4092,
+  "cells": 1,
+  "fw": 32,
+  "fh": 40,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_8_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_8_11@3x.webp",
+  "bytes": 10516,
+  "cells": 1,
+  "fw": 73,
+  "fh": 67,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_branches_9_cut.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_branches_9_cut@3x.webp",
+  "bytes": 112166,
+  "cells": 1,
+  "fw": 585,
+  "fh": 354,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_1.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_1@3x.webp",
+  "bytes": 6938,
+  "cells": 1,
+  "fw": 54,
+  "fh": 64,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_2.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_2@3x.webp",
+  "bytes": 7708,
+  "cells": 1,
+  "fw": 54,
+  "fh": 65,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_3.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_3@3x.webp",
+  "bytes": 6980,
+  "cells": 1,
+  "fw": 51,
+  "fh": 62,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_4.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_4@3x.webp",
+  "bytes": 5358,
+  "cells": 1,
+  "fw": 40,
+  "fh": 49,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_5.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_5@3x.webp",
+  "bytes": 10126,
+  "cells": 1,
+  "fw": 67,
+  "fh": 82,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_6.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_6@3x.webp",
+  "bytes": 5416,
+  "cells": 1,
+  "fw": 38,
+  "fh": 47,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_7.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_7@3x.webp",
+  "bytes": 4644,
+  "cells": 1,
+  "fw": 32,
+  "fh": 38,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_8.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_8@3x.webp",
+  "bytes": 6390,
+  "cells": 1,
+  "fw": 48,
+  "fh": 59,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_9.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_9@3x.webp",
+  "bytes": 2898,
+  "cells": 1,
+  "fw": 27,
+  "fh": 32,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_10.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_10@3x.webp",
+  "bytes": 4300,
+  "cells": 1,
+  "fw": 32,
+  "fh": 40,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
+ },
+ "assets/sprites/home-house/firebog_flame_9_11.webp": {
+  "animal": "house-flames",
+  "character": "house-flames",
+  "source": "tools/house-flames",
+  "swf": "furniture/furniture_chassis/furniture_chassis_firebog_house.swf",
+  "status": "ok",
+  "hires": "assets/sprites/home-house/firebog_flame_9_11@3x.webp",
+  "bytes": 10436,
+  "cells": 1,
+  "fw": 73,
+  "fh": 67,
+  "scoreKind": "one zoom-3 render; the 1x is its 3:1 box downscale",
+  "score": 1,
+  "minFrame": 1,
+  "frameScores": [
+   1
+  ],
+  "drift": []
  }
 }

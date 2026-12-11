@@ -378,6 +378,14 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Checking your drops', 'drops');
     },
 
+    /**
+     * #846: what lies on the ground on every floor of my own house and Tower (groddle-afternoon-site
+     * src/LedgerDrop.php homeFloors): { stacks: [{ id, by, name, street (HOUSE-<me>[-n], TOWER-<me>-<n>), x, y, c, n, at, r?, t? }] }.
+     */
+    async homeFloorDrops() {
+      return buddyCall('Checking your home\'s floors', 'homes/drops');
+    },
+
     /** #891: report a note lying on the shared ground (groddle-afternoon-site src/GroundNotes.php): { status: reported|already }. */
     async reportGroundNote(id, why = '') {
       return buddyCall('Reporting that note', `drops/${encodeURIComponent(id)}/report`, { method: 'POST', body: { why } });
@@ -517,6 +525,7 @@ export function createMinnAccount(opts = {}) {
      * hallBook(key) one Book with its pages [{ title, body, author }];
      * shelveHallBook(job, { op, book }) { status: shelved, book } (a refusal throws with .data { why, text });
      * takeHallBook(job, key) { status: taken, book }; reportHallBook(key, why) { status: reported | already };
+     * unbindHallBook(key) { status: ended } (a Book taken out was unbound);
      * hallCharter(job) { group, builtAt, upgrades, members: [{ id, name, role, title, books }], admin };
      * setHallTitle(job, user, title) (an administrator) answers as hallCharter.
      */
@@ -538,6 +547,11 @@ export function createMinnAccount(opts = {}) {
 
     async reportHallBook(key, why = '') {
       return buddyCall('Reporting that book', `hall-library/books/${encodeURIComponent(String(key))}/report`, { method: 'POST', body: { why } });
+    },
+
+    /** callfixes: a Book taken out and unbound ends its record (HallLibrary unbind): { status: ended } (a refusal throws, .data.why 'kept'). */
+    async unbindHallBook(key) {
+      return buddyCall('Ending that book\'s record', `hall-library/books/${encodeURIComponent(String(key))}/unbind`, { method: 'POST' });
     },
 
     async hallCharter(job) {

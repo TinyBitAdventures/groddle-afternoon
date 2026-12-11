@@ -11,7 +11,8 @@
  *   made-up site.
  * - The site (groddle-afternoon-site src/HallLibrary.php) on a throwaway database
  *   (tests/fixtures/hall-books/hall-library.php): members only, shelving with each page's writer
- *   checked, taking out logged, titles from the administrators, the charter's publications, reports.
+ *   checked, taking out logged, titles from the administrators, the charter's publications, reports,
+ *   a copied page kept a copy and a Book taken out and unbound ending its record (callfixes).
  *
  * Run: GRODDLE_SITE_DIR=<site checkout> node --test tests/hall-books.test.js
  */
@@ -22,17 +23,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=ae34317a';
-import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=eb398103';
-import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=d2374e05';
+import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=c97fb999';
+import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=e64db6b6';
+import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=a4443966';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { wholeStack } from '../public/js/whole-stack.js?v=30625b02';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=b22ed571';
+import { wholeStack } from '../public/js/whole-stack.js?v=58680695';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=6500628e';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=32fe027a';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=94b777f6';
-import { FEATURES } from '../public/js/features/index.js?v=f9eb6a58';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=5a80df06';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=077a4030';
+import { FEATURES } from '../public/js/features/index.js?v=a1e77fa1';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -596,6 +597,26 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.match(r.ticket, /^Reporting a book in Zz Scholars's Group Hall/);
     assert.match(r.ticket, /Page 1: On moss \(written by Zz Di\)\nMoss grows on the north side\./);
     assert.match(r.ticket, /Why: Not nice\./);
+  });
+
+  it('a copied page stays a copy on the shelf: its copier the shelver, or another only when their very words reached them (callfixes)', () => {
+    const pages = r.copied.body.book.pages;
+    assert.deepEqual(pages.map((p) => [p.title, p.author.id, p.copier?.id ?? 0]), [['Lost', DI, DI], ['Claimed', DI, DI], ['Plain', DI, 0]], 'a made-up copier falls back to the shelver, as a writer does; a page no copy has none');
+    assert.deepEqual(r.copiedTaken.body.book.pages.map((p) => p.copier?.name ?? ''), ['Zz Di', 'Zz Di', '']);
+    // Taken out, as the game keeps it: still a copy (js/books.js bookFromSite).
+    assert.deepEqual(bookFromSite(r.copiedTaken.body.book, BEA).pages.map((p) => [p.copiedBy || '', p.copierName || '']), [['player:943', 'Zz Di'], ['player:943', 'Zz Di'], ['', '']]);
+  });
+
+  it('a Book taken out and unbound ends its record: only its taker, never one on a shelf; no dead entry is left (callfixes)', () => {
+    assert.deepEqual([r.unbindShelved.status, r.unbindShelved.body.why], [409, 'kept'], 'a Book on a shelf stays');
+    assert.equal(r.unbindKeptShelved, 'shelved');
+    assert.deepEqual([r.unbindOther.status, r.unbindOther.body.why, r.unbindOther.body.text], [409, 'kept', 'That book is not out with you.'], 'out with Bea, not Di');
+    assert.deepEqual([r.unbindTaker.status, r.unbindTaker.body], [200, { status: 'ended' }]);
+    assert.deepEqual([r.unbindAgain.status, r.unbindAgain.body], [200, { status: 'ended' }], 'asked again (a retry): already ended');
+    assert.equal(r.unbindLeft, 0, 'its row is gone');
+    assert.equal(r.unbindRead.status, 404);
+    assert.equal(r.unbindLibrary.body.books.some((b) => b.title === 'Copies'), false);
+    assert.deepEqual(r.unbindCharter.body.members.find((m) => m.id === DI).books.map((b) => b.title).sort(), ['Copy', 'bField/b #!@$ notes'], 'no longer listed among Di\'s publications');
   });
 
   it('its tables are declared under the site\'s own names', () => {

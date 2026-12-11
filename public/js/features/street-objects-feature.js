@@ -107,6 +107,10 @@
  *   sharedVerbGrant().use. Without the item the server refuses with the
  *   ledger's words ("You don't have any antidote!") and nothing changes.
  *
+ * - Fireflies (#930, objects_fireflies.go): a street's own are shared nodes, caught by a jar with the
+ *   verb "catch" (sharedFireflyCatch; the first jar's), and the ones let out of a jar are the server's
+ *   list (sharedFireflyOut, the snapshot's "flies", obj_fflies), which resource-nodes-feature draws
+ *   (sharedFirefliesSnap, sharedFirefliesChange).
  * - Street animals (objects_creatures.go, js/street-creatures.js): a street's
  *   Chickens, Butterflies and Batterflies are the same for everyone. When the
  *   snapshot names them (animals), each one follows its shared path from the
@@ -169,15 +173,15 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=ada84428';
+} from '../street-objects.js?v=6bc7a4ee';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=6a7dca79';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=8a842bb6';
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=a707f8a0';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=57b45f5e';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=b33506ce';
-import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=206b7627';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=7042598f';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=b8a2f6fb';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=9cbcdd51';
+import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=ee59534a';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=f78f54be';
 import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=6f43281a';
@@ -291,6 +295,8 @@ function bind(engine) {
     pending.clear();
     publish(engine);
     for (const p of waited) menuAgain(engine, p.target);
+    // #930: a Firefly at the jar waiting on the street goes back to its box.
+    for (const p of waited) if (typeof p.done === 'function') p.done(false, { id: p.id, verb: p.verbId, code: 'offline' });
   });
   c.on('roster', ({ street }) => {
     if (!street) {
@@ -309,6 +315,15 @@ function bind(engine) {
     if (msg.snap) dirtyAll = true;
     else for (const id of ids) dirty.add(id);
     publish(engine);
+    // #930: the Fireflies let out of a jar on this street (objects_fireflies.go): resource-nodes-feature draws them.
+    if (msg.snap && !msg.none && Array.isArray(msg.flies) && msg.street === objectRoom(engine)) {
+      engine.query?.('sharedFirefliesSnap', msg.flies, engine);
+    }
+  });
+  // #930: someone let Fireflies out of a jar here, or caught some (objects_fireflies.go).
+  c.on('msg:obj_fflies', (msg) => {
+    if (!msg || msg.street !== objectRoom(engine) || copy.street !== msg.street) return;
+    engine.query?.('sharedFirefliesChange', msg, engine);
   });
   // A server without this module answers obj_sync with bad_frame: the street
   // stays on the local rules (a real snapshot, if one follows, takes over).
@@ -392,7 +407,8 @@ function localObjects(engine) {
   const out = [];
   // G605: street Piggies hidden while the server says they are gone are still the server's, so
   // their return reaches them (animal-husbandry-feature keeps them out of interactables meanwhile).
-  const hidden = engine.query?.('sharedGonePiggies', engine) || [];
+  // #1175: street trees a save's death row holds hidden until the server's word are the server's too.
+  const hidden = [...(engine.query?.('sharedGonePiggies', engine) || []), ...(engine.query?.('sharedHeldTrees', engine) || [])];
   const list = hidden.length ? [...(engine.interactables || []), ...hidden.filter((t) => !(engine.interactables || []).includes(t))] : engine.interactables || [];
   for (const t of list) {
     if (Number.isInteger(t.rockIndex) && t.state?.rock && ROCK_CATALOG[t.classId]) {
@@ -705,6 +721,9 @@ function redraw(engine, obj, before = null) {
   // G334: the server says this street tree died (for everyone): it dies here too.
   if ((obj.kind === 'tree' || obj.kind === 'wood') && obj.state?.sharedDead && obj.target) {
     engine.query?.('sharedTreeDied', obj.target, { by: obj.state.sharedDeadBy || 0 }, engine);
+  } else if ((obj.kind === 'tree' || obj.kind === 'wood') && obj.target) {
+    // #1175: living for the server: a tree the save's own old death row held is back (tree-death-feature).
+    engine.query?.('sharedTreeAlive', obj.target, engine);
   }
   // #476: its menu, if open, shows the new state (another player's water, or this player's answer).
   menuAgain(engine, obj.target);
@@ -1118,6 +1137,21 @@ function landAnswer(engine, msg, ok) {
     engine.query?.('sharedNameLanded', p.target, String(msg.name || ''), engine);
     return;
   }
+  // #930: a Firefly at this player's jar (sharedFireflyCatch), or one let out of it (sharedFireflyOut).
+  if (typeof p.done === 'function') {
+    if (!ok && msg.verb === 'catch') trapWait.set(String(msg.id), Date.now() + 1000);
+    const obj = msg.id?.startsWith?.('node:') ? localObjects(engine).find((row) => row.id === msg.id) : null;
+    if (ok && obj && msg.before) applyKnown(obj, msg.before);
+    p.done(ok, msg);
+    if (obj) {
+      const s = stateFor(copy, obj.id, Date.now());
+      if (s) applyKnown(obj, s);
+      seen.set(stateKey(obj), copy.version);
+      dirty.delete(obj.id);
+      redraw(engine, obj);
+    }
+    return;
+  }
   // G946 (#700): a Dust Trap walked into. Sprung by this player: the trap's own roll and grant run
   // on the ready trap the server sprang (resource-nodes-feature triggerTrap). Sprung by someone else
   // first: nothing, as the source's collision with a trap not ready did nothing.
@@ -1228,7 +1262,7 @@ function askHarvest(engine, c, target, verbId, verb) {
 
 /** A far refusal on a thing that stays put (objects.go objTextFar): not a Piggy or a street animal. */
 function reachRefusal(msg) {
-  if (msg?.code !== 'far') return false;
+  if (msg?.code !== 'far' || msg.verb === 'catch') return false;
   return msg.verb === 'dust' || ['rock', 'tree', 'node'].includes(idKind(msg.id));
 }
 
@@ -1417,6 +1451,8 @@ export const streetObjectsFeature = {
     const late = pending.expire();
     if (late.some((p) => !p.silent)) engine.toast?.(COPY.timeout, 2400);
     for (const p of late) menuAgain(engine, p.target);
+    // #930: a Firefly at the jar with no word in the wait goes back to its box (a late word still lands).
+    for (const p of late) if (typeof p.done === 'function') p.done(false, { id: p.id, verb: p.verbId, code: 'late' });
     waitAtCreature(engine, c, wall);
     if (reapplyAt && wall >= reapplyAt) {
       reapplyAt = 0;
@@ -1713,6 +1749,66 @@ export const streetObjectsFeature = {
     const req = reqSeq;
     if (!sendOut(req, { id, target: null, verbId: 'trigger', trap: go, silent: true }, () => c.send('obj_act', actMessage({ req, id, verb: 'trigger' })))) {
       pending.take(req);
+    }
+    return true;
+  },
+
+  /**
+   * #930: a Firefly reached this player's open jar (resource-nodes-feature fireflyReachedJar). Online on
+   * a street whose server shares it, the street decides whose jar it goes into (the first one's:
+   * firefly_jar.js addFirefly, npc_firefly.js apiDelete): `done(ok, answer)` runs on the answer. A
+   * street's own Firefly (`npc_firefly:<n>`) asks with obj_act "catch" (objects_fireflies.go); one let
+   * out of a jar (`n`, the server's number) with obj_ffly. True when asked (or refused at once: the
+   * street not live yet, done(false) already ran); null when the Firefly is the player's own (solo,
+   * a home or private place, a server that does not share it).
+   */
+  sharedFireflyCatch(key, n, done, engine) {
+    if (engine?.mode !== 'multiplayer' || typeof done !== 'function') return null;
+    const c = bind(engine);
+    if (!c || LOCAL_STATES.has(c.state) || !roomIsStreet(engine, c) || noneHere(engine)) return null;
+    const ffly = Number.isInteger(n) && n > 0;
+    const id = ffly ? `ffly:${n}` : nodeId(key);
+    // A server that lays out no Firefly here (an older one) keeps the street's own the player's.
+    if (!ffly && shared(engine) && !snapshotPlace(copy, id, 'node')) return null;
+    const refused = (code) => {
+      done(false, { id, verb: 'catch', code });
+      return true;
+    };
+    if (!shared(engine)) return refused('waiting');
+    for (const p of pending.values()) if (p.id === id && !p.late) return refused('busy');
+    if ((trapWait.get(id) || 0) > Date.now()) return refused('busy');
+    reqSeq += 1;
+    const req = reqSeq;
+    const transmit = ffly
+      ? () => c.send('obj_ffly', { req, do: 'catch', n })
+      : () => c.send('obj_act', actMessage({ req, id, verb: 'catch' }));
+    if (!sendOut(req, { id, target: null, verbId: 'catch', done, silent: true }, transmit)) {
+      pending.take(req);
+      return refused('unsent');
+    }
+    return true;
+  },
+
+  /**
+   * #930: Fireflies let out of this player's jar onto the street (resource-nodes-feature). `flies`:
+   * [{ x, y, fx, fy }] (the box each escapes to, from over the player's head), or with `keep` the
+   * player's own let-out ones saved on this street before it was shared ([{ x, y }], drawn where they
+   * are). `done(ok, answer)` runs on the answer (answer.n, or answer.ns for a keep). True when asked;
+   * null when the street does not share them (the page keeps them, as before).
+   */
+  sharedFireflyOut(flies, done, engine, { keep = false } = {}) {
+    if (engine?.mode !== 'multiplayer' || typeof done !== 'function' || !Array.isArray(flies) || !flies.length) return null;
+    const c = bind(engine);
+    if (!c || !shared(engine) || !roomIsStreet(engine, c) || !copy.flies) return null;
+    const whole = (v) => Math.round(Number(v) || 0);
+    reqSeq += 1;
+    const req = reqSeq;
+    const msg = keep
+      ? { req, do: 'keep', flies: flies.slice(0, 50).map((f) => [whole(f.x), whole(f.y)]) }
+      : { req, do: 'out', x: whole(flies[0].x), y: whole(flies[0].y), fx: whole(flies[0].fx), fy: whole(flies[0].fy) };
+    if (!sendOut(req, { id: 'ffly:0', target: null, verbId: msg.do, done, silent: true }, () => c.send('obj_ffly', msg))) {
+      pending.take(req);
+      return null;
     }
     return true;
   },

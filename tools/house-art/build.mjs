@@ -46,6 +46,7 @@ import { swapParts, symbolClasses } from '../vector-sprites/swf-parts.mjs';
 import { rasteriseSvgs } from '../vector-sprites/svg-raster.mjs';
 import { ZOOM, checkPairs, cutPair, padSvg, registerPairs, writePair } from '../vector-sprites/aligned-art.mjs';
 import { mul, swfTree, swfXml } from './swf-tree.mjs';
+import { HOUSE_FLAMES_FILE } from '../house-flames/files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ITEMS = join(os.homedir(), 'Documents/glitch-audit/glitch-items/furniture');
@@ -287,10 +288,10 @@ const want = new Set(rows.flatMap((r) => [r.path.split('/').pop(), r.hires.split
 const results = JSON.parse(readFileSync(RESULTS, 'utf8'));
 if (CHECK) {
   const same = existsSync(OUT_JS) && readFileSync(OUT_JS, 'utf8') === js;
-  const { HIRES_SPRITES } = await import('../../public/js/sprite-hires.js?v=9b266760');
+  const { HIRES_SPRITES } = await import('../../public/js/sprite-hires.js?v=765de892');
   const bad = checkPairs(results, SOURCE, rows.map((r) => r.path), PUB, HIRES_SPRITES);
   for (const r of rows) if (results[r.path] && results[r.path].hires !== r.hires) bad.push(`${r.path}: results name ${results[r.path].hires}`);
-  for (const f of existsSync(OUT_DIR) ? readdirSync(OUT_DIR) : []) if (!want.has(f)) bad.push(`${REL_DIR}/${f}: not built here`);
+  for (const f of existsSync(OUT_DIR) ? readdirSync(OUT_DIR) : []) if (!want.has(f) && !HOUSE_FLAMES_FILE.test(f)) bad.push(`${REL_DIR}/${f}: not built here`);
   if (!same) bad.push('home-house-art.js is stale');
   if (bad.length) {
     for (const b of bad) console.error(`stale: ${b}`);
@@ -299,7 +300,8 @@ if (CHECK) {
   console.log(`ok: ${files.length} articles`);
 } else {
   writeFileSync(OUT_JS, js);
-  for (const f of readdirSync(OUT_DIR)) if (!want.has(f)) unlinkSync(join(OUT_DIR, f));
+  // The Firebog House's cut branches and flames are tools/house-flames/build.mjs's (run it after this).
+  for (const f of readdirSync(OUT_DIR)) if (!want.has(f) && !HOUSE_FLAMES_FILE.test(f)) unlinkSync(join(OUT_DIR, f));
   registerPairs(results, SOURCE, rows, PUB);
   writeFileSync(RESULTS, `${JSON.stringify(results, null, 1)}\n`);
   const { writeModule } = await import('../vector-sprites/build.mjs');

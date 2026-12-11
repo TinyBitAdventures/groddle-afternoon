@@ -42,6 +42,12 @@
  * without one ("You don't have any antidote!"), and the pour here uses the
  * charge the ledger did (bottleFromLedger). Guilt, mood and Botany stay yours.
  * Trees grown in your Patches, your home and private places stay local.
+ * #1175: online a save's own death row only holds its street tree hidden
+ * until the server's snapshot: dead, it goes; living, the row was stale (a
+ * death in solo or from before deaths were shared) and is dropped, and the
+ * tree is on the street again (sharedTreeAlive), so a live shared tree is
+ * never lost to a save's old note. Every street's dead tree leaves a shared
+ * plot now (the server's patches.go, every street with shared trees).
  *
  * Shared street Patches (G564 lane 3, dark until a release turns it on): a
  * tree grown in a Patch the realtime server shares (target.sharedPatch) is
@@ -66,13 +72,13 @@
  * treeGuilt, treeDeaths, treePoisonAutoplay.
  */
 
-import { copyFromLedger, keepsCopies } from '../copy-charges.js?v=3c6b70a7';
-import { migrateClassValue } from '../tools.js?v=d2374e05';
+import { copyFromLedger, keepsCopies } from '../copy-charges.js?v=ca2c4007';
+import { migrateClassValue } from '../tools.js?v=a4443966';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=a765eb41';
 import { moodMax, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { plantChoices } from '../patches.js?v=b24cdb4c';
+import { plantChoices } from '../patches.js?v=9a219d5b';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=8c2b8f17';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=c5ef0730';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=a19f4df1';
 import {
   GUILT_BUFF,
@@ -99,8 +105,8 @@ import {
   quoteAntidoteVerb,
   quotePoisonVerb,
   treeDeathOutcome,
-} from '../tree-poison.js?v=20d45cf6';
-import { patchesFeature } from './patches-feature.js?v=76490915';
+} from '../tree-poison.js?v=c27031ff';
+import { patchesFeature } from './patches-feature.js?v=2cb0a480';
 
 export const TREE_DEATH_FEATURE_ID = 'tree-death';
 const VERB_PREFIX = 'treepoison:';
@@ -485,6 +491,14 @@ function fellClearedWoodTrees(engine, now = null) {
   return felled;
 }
 
+/**
+ * #1175: street trees a save's own death row hides online, held (hidden, not destroyed) until the
+ * realtime server's word: dead, and they go as before (sharedTreeDied); living, and the row was stale
+ * (a death in solo, before deaths were shared, or under an older layout) and goes, and the tree is on
+ * the street again (sharedTreeAlive). street-objects-feature reconciles them meanwhile (sharedHeldTrees).
+ */
+const held = new Set();
+
 /** Street trees that already died here stay gone (their plot is the patches feature's). */
 function hideReplacedTrees(engine) {
   const slot = engine.streetSlot(TREE_DEATH_FEATURE_ID);
@@ -495,8 +509,33 @@ function hideReplacedTrees(engine) {
     if (!isTreeTarget(target) || target.grownFromBean) continue;
     const index = streetTreeIndex(trees, target);
     const row = replaced[index];
-    if (row && row.classId === target.classId) engine.unregister(target);
+    if (!row || row.classId !== target.classId) continue;
+    // Online the tree is the server's: hidden until it says whether it died (#1175).
+    if (sharedTree(engine, target)) holdTree(engine, target);
+    else engine.unregister(target);
   }
+}
+
+function holdTree(engine, target) {
+  held.add(target);
+  if (target.sprite && !target.sprite.destroyed) target.sprite.visible = false;
+  const list = engine.interactables || [];
+  const at = list.indexOf(target);
+  if (at >= 0) list.splice(at, 1);
+}
+
+/** #1175: the server says a held street tree lives: the save's row was stale; it goes, the tree is back. */
+function releaseTree(engine, target) {
+  held.delete(target);
+  const slot = engine.streetSlot(TREE_DEATH_FEATURE_ID);
+  const index = streetTreeIndex(engine.streetWorld?.()?.trees || [], target);
+  if (slot.replaced && index >= 0) delete slot.replaced[index];
+  if (target.sprite && !target.sprite.destroyed) target.sprite.visible = true;
+  const list = engine.interactables || [];
+  if (!list.includes(target)) list.push(target);
+  last = `alive:${target.classId}:${index}`;
+  engine.save?.();
+  publish(engine);
 }
 
 function startPackPour(engine, kind, copy = null) {
@@ -680,6 +719,7 @@ export const treeDeathFeature = {
   },
 
   onStreetClear() {
+    held.clear();
     for (const target of [...overlays.keys()]) dropOverlay(target);
     stopPourFx();
     pouring = null;
@@ -770,11 +810,32 @@ export const treeDeathFeature = {
    */
   sharedTreeDied(target, info, engine) {
     if (engine?.mode !== 'multiplayer' || !isTreeTarget(target) || target.grownFromBean) return null;
+    // #1175: held by the save's own row, and the server agrees it died: it goes as before.
+    if (held.has(target)) {
+      held.delete(target);
+      engine.unregister(target);
+      return true;
+    }
     if (!(engine.interactables || []).includes(target)) return true;
     const me = Number(engine.query?.('realtimeClient')?.me?.id) || 0;
     const by = Number(info?.by) || 0;
     killTree(engine, target, { planks: by > 0 && by === me });
     return true;
+  },
+
+  /**
+   * #1175, street-objects-feature: the server's snapshot has this street tree living. One the save's
+   * own death row held is on the street again, and the stale row goes (a one-time clean-up per row).
+   */
+  sharedTreeAlive(target, engine) {
+    if (engine?.mode !== 'multiplayer' || !held.has(target)) return null;
+    releaseTree(engine, target);
+    return true;
+  },
+
+  /** #1175, street-objects-feature: the street trees held for the server's word, still the server's. */
+  sharedHeldTrees() {
+    return held.size ? [...held] : null;
   },
 
   runPackVerb(classTsid, verbId, engine, opts = {}) {
@@ -821,6 +882,7 @@ export const treeDeathFeature = {
     for (const h of overlays.values()) h.stop();
     overlays.clear();
     clearedSeen.clear();
+    held.clear();
   },
   _killTree: killTree,
   _fellClearedWoodTrees: fellClearedWoodTrees,

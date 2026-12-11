@@ -27,7 +27,11 @@
  *             spot by day and at night with its lamps lit (one dimmed, an under-shelf light), drawn by the game in
  *             Chrome at device scale 2 with nothing over the room (needs the browser lock).
  *
- *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename,houselights] [--wardrobe <showcase out dir>] [--port <n>]
+ *   bookcases the five Bookcase styles 9101-9105 (I410, kept by Austin 2026-12-11, one card for the five): Tiny
+ *             Speck's plain Bookcase and its one upgrade, the Warped Wooden Bookcase (32), side by side, and the five
+ *             styles side by side, each the game's shipped 3x file as it is, standing on one line (no Chrome).
+ *
+ *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename,houselights,bookcases] [--wardrobe <showcase out dir>] [--port <n>]
  *
  * --only recomposes those groups and keeps every other record. Only Tiny Speck's CC0 art and our
  * own: never a player's snap, footage or video frame.
@@ -346,12 +350,49 @@ async function houseLights(files, port) {
   }
 }
 
+/** The Bookcase's files at 3x: Tiny Speck's plain one and its Warped Wooden upgrade, then our five styles in id order. */
+export const BOOKCASE_DIR = 'public/assets/sprites/furniture/upgrades/furniture_bookcase';
+export const BOOKCASES_ORIGINAL = Object.freeze(['public/assets/sprites/furniture/furniture_bookcase@3x.webp', `${BOOKCASE_DIR}/32@3x.webp`]);
+export const BOOKCASES_OURS = Object.freeze(['9101', '9102', '9103', '9104', '9105'].map((id) => `${BOOKCASE_DIR}/${id}@3x.webp`));
+/** The room between two bookcases on a strip, at 3x. */
+const BOOKCASE_GAP = 36;
+
+/** Files side by side on one baseline (their bottoms on one line), BOOKCASE_GAP apart, lossless WebP. */
+function strip(sources, tmp, name) {
+  const sizes = sources.map((s) => imageSize(abs(s)));
+  const h = Math.max(...sizes.map((z) => z.h));
+  const w = sizes.reduce((n, z) => n + z.w, 0) + BOOKCASE_GAP * (sources.length - 1);
+  const args = ['-size', `${w}x${h}`, 'xc:none'];
+  let x = 0;
+  for (const [i, s] of sources.entries()) {
+    args.push(abs(s), '-geometry', `+${x}+${h - sizes[i].h}`, '-composite');
+    x += sizes[i].w + BOOKCASE_GAP;
+  }
+  const png = join(tmp, `${name}.png`);
+  run('magick', [...args, png]);
+  const webp = join(tmp, `${name}.webp`);
+  run('cwebp', ['-quiet', '-lossless', '-exact', png, '-o', webp]);
+  return readFileSync(webp);
+}
+
+function bookcases(files) {
+  const tmp = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'compare-'));
+  const from = (list) => list.map((s) => ({ file: s, sha256: sha(readFileSync(abs(s))) }));
+  const how = `each shipped 3x file as it is, side by side on one baseline ${BOOKCASE_GAP} px apart (magick -composite), cwebp -lossless -exact`;
+  try {
+    record(files, 'bookcases-original.webp', strip(BOOKCASES_ORIGINAL, tmp, 'original'), "Tiny Speck's plain Bookcase and its one upgrade, the Warped Wooden Bookcase (32)", how, from(BOOKCASES_ORIGINAL));
+    record(files, 'bookcases-ours.webp', strip(BOOKCASES_OURS, tmp, 'ours'), 'Our five Bookcase styles: Oak Library (9101), Painted Cottage (9102), Mahogany Parlor (9103), Brass & Pipe Workshop (9104), Groddle Branch (9105)', how, from(BOOKCASES_OURS));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /** Which recorded files a group writes. */
-const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/, houselights: /\/houselights-/ });
+const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/, houselights: /\/houselights-/, bookcases: /\/bookcases-/ });
 
 async function main(argv) {
   const opt = (name) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : null);
-  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename', 'houselights'];
+  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename', 'houselights', 'bookcases'];
   const compare = JSON.parse(readFileSync(COMPARE, 'utf8'));
   mkdirSync(abs(DIR), { recursive: true });
   const keep = Object.fromEntries(Object.entries(compare.files || {}).filter(([file]) => !only.some((g) => GROUP_FILES[g]?.test(file))));
@@ -361,6 +402,7 @@ async function main(argv) {
   if (only.includes('places')) await places(files, opt('port'));
   if (only.includes('treename')) await treename(files, opt('port'));
   if (only.includes('houselights')) await houseLights(files, opt('port'));
+  if (only.includes('bookcases')) bookcases(files);
   compare.files = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(COMPARE, `${JSON.stringify(compare, null, 1)}\n`);
   console.log(`wrote ${Object.keys(files).length - Object.keys(keep).length} picture(s) to ${DIR}, recorded in tools/made-art/compare.json`);

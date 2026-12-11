@@ -6882,14 +6882,14 @@
   },
   {
    "id": "friend-apartment-door",
-   "title": "On a friend's home street, their house door's menu has \"Go to <name>'s apartment\" when they hold one, and a small tower over the door shows they have one",
+   "title": "On a friend's home street, their house door's menu has \"Go to <name>'s apartment\" when they hold one, and a small tower over the door shows they have one (hovered and clicked as their Tower is)",
    "kind": "UI",
    "status": "kept",
-   "ruling": "Austin 2026-12-05 (#1024): \"keep the sign for houses only however visiting someone's house also gives us a way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their apartment? Or maybe a small building icon to show they have an apartment.\" Austin 2026-12-05 (#1026): \"players should be able to independently hide their name on their apartment and/or house. A hidden apartment should not display a travel option from their house front door.\"",
+   "ruling": "Austin 2026-12-05 (#1024): \"keep the sign for houses only however visiting someone's house also gives us a way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their apartment? Or maybe a small building icon to show they have an apartment.\" Austin 2026-12-05 (#1026): \"players should be able to independently hide their name on their apartment and/or house. A hidden apartment should not display a travel option from their house front door.\" Austin 2026-12-11 (#1026, lane auditfix): the way to a friend's apartment should be visible from their home street; the tower mark is hovered and clicked as their Tower is.",
    "where": [
     {
      "file": "public/js/features/home-street-mp-feature.js",
-     "symbol": "VISIT_DOOR_CLASS, visitApartment, apartmentDoorVerbs, goApartment, drawApartmentMark, extraVerbs, runVerbOverride"
+     "symbol": "VISIT_DOOR_CLASS, visitApartment, apartmentDoorVerbs, goApartment, drawApartmentMark, extraVerbs, runVerbOverride, APT_MARK_CLASS, verbsFor, runVerb"
     },
     {
      "file": "public/js/features/quarter-feature.js",
@@ -6897,14 +6897,14 @@
     },
     {
      "file": "public/js/quarter.js",
-     "symbol": "friendApartment, APARTMENT_TEXT.friendVerb, friendTip"
+     "symbol": "friendApartment, APARTMENT_TEXT.friendVerb, friendTip, friendMark"
     },
     {
      "file": "public/js/apartment-tower-look.js",
      "symbol": "towerMark, towerMarkSize"
     }
    ],
-   "why": "Glitch's 2012 home streets had no apartments beside them and its apartments no way in from a friend's house (locations/home.js; Apt Suite pols on the tower floors). From v0.85 to v0.87 the Quarter arm on a home street's signpost named an apartment too; v0.88 took that off (#854: the sign names Quarter lots only), and a player missed reaching her friend's apartment from his home street (#1024). Ours: on another player's home street, when they hold an apartment (the site's HomeStreet `apartment`, Quarter::apartmentFor: its floor and door, never what was paid, and, #1026, kept back from everyone but the owner while they hide their name on its door, buddies and key holders too, as a blocked player gets no home street at all; the home street signpost's Quarter arm follows the lot sign's own choice the same way, Quarter::lotFor, and the two names hide apart), their house door's menu has a second verb after Go inside / Knock on the door: \"Go to <name>' apartment\" (StringUtil.nameApostrophe), which goes to that floor standing at their door (lotArrival, the apartment shortcut's arrival), a plain street move with its loading card; the door there knocks or lets in as any apartment door. Over the door's top (clear of the oval plaque beside the door, StaffPlaque), a small picture of the tower (40 px, the Home window's tower picture: Tiny Speck's abandoned apartment building base, extension, apartment sign and lobby door decos, drawn once into a canvas and shown at half size), only while they hold one. Your own home street is unchanged; the sign stays houses only (homeArm).",
+   "why": "Glitch's 2012 home streets had no apartments beside them and its apartments no way in from a friend's house (locations/home.js; Apt Suite pols on the tower floors). From v0.85 to v0.87 the Quarter arm on a home street's signpost named an apartment too; v0.88 took that off (#854: the sign names Quarter lots only), and a player missed reaching her friend's apartment from his home street (#1024). Ours: on another player's home street, when they hold an apartment (the site's HomeStreet `apartment`, Quarter::apartmentFor: its floor and door, never what was paid, and, #1026, kept back from everyone but the owner while they hide their name on its door, buddies and key holders too, as a blocked player gets no home street at all; the home street signpost's Quarter arm follows the lot sign's own choice the same way, Quarter::lotFor, and the two names hide apart), their house door's menu has a second verb after Go inside / Knock on the door: \"Go to <name>' apartment\" (StringUtil.nameApostrophe), which goes to that floor standing at their door (lotArrival, the apartment shortcut's arrival), a plain street move with its loading card; the door there knocks or lets in as any apartment door. Over the door's top (clear of the oval plaque beside the door, StaffPlaque), a small picture of the tower (40 px, the Home window's tower picture: Tiny Speck's abandoned apartment building base, extension, apartment sign and lobby door decos, drawn once into a canvas and shown at half size), only while they hold one. Your own home street is unchanged; the sign stays houses only (homeArm). #1026: the trip was the door's second row only and the mark a picture, so a visitor did not find it; the mark is now a thing of its own as the owner's Tower beside it is (neighbours-mp-feature CLASS_TOWER: named on hover, a menu of one verb on a click): \"<name>' apartment\" over the apartment's address, its one verb the door's \"Go to <name>' apartment\", its hit box a little round the 40 px picture and clear of the door's top.",
    "noCompare": "Tiny Speck's own tower decos made small, as the Home window already shows them; nothing new was drawn.",
    "rows": [
     "G1186"
@@ -7684,6 +7684,26 @@
    ],
    "why": "Opening a Firefly Jar lets out the Fireflies inside, and each flies to the nearest spawner (firefly_jar.js removeFirefly 444-470, npc_firefly.js escaping_onEnter 261-288); in Glitch one that got there inside the whistle's 12 seconds could be drawn back in by the same whistle (onAttract draws every wandering Firefly within 500 px). Ours: the ones this whistle let out are skipped by it, so a jar carried to another swampy street leaves its Fireflies there. Glitch's flight speeds (apiStartFlyingTo 15 to a jar, 5 escaping) have no known unit: ours fly 210 and 70 px a second.",
    "ruling": null,
+   "rows": [],
+   "noCompare": "A rule of play, with no picture of its own."
+  },
+  {
+   "id": "fireflies-shared-online",
+   "title": "Online, the street keeps at most 200 let-out Fireflies, a save's let-out ones are handed to the street once, and a Firefly waits at the jar's mouth while the street decides whose jar it goes into",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "applySharedFlies"
+    },
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "fireflyReachedJar"
+    }
+   ],
+   "why": "#930: online a street's Fireflies are the street's, as Glitch's npc_firefly items were (its own shared nodes, the let-out ones the realtime server's list, objects_fireflies.go). Glitch's server moved one Firefly for everyone; ours asks the street when one reaches a jar, so it hangs at the jar's mouth for the answer (the first jar's). Glitch had no cap but its thinning at 50 (npc_firefly.js player_enter 440-443); ours also refuses a let-out past 200 on one street (it stays that player's own for the visit). Let-out Fireflies saved per player before (v0.92.0 to this change) are handed to the street the first time that player is on it online. Each wanders its box on the server's clock, so every page draws it in the same place.",
+   "ruling": "Austin 2026-12-11",
    "rows": [],
    "noCompare": "A rule of play, with no picture of its own."
   },
@@ -9350,7 +9370,7 @@
    ],
    "why": "Glitch's Bookcase had one upgrade, 32 Warped Wooden Bookcase at 25 credits (items/catalog_furniture.js add_furniture_32), where every other upgradeable piece had 8 to 30 or more; a player decorating with books found that too thin (#1155). Ours: the five looks (made art, CC0, in made-sprites), their names, ids past the catalog's (9101-9105) and prices in the catalog's credits at CURRANTS_PER_CREDIT (one free as nearly every class has, 15 and 25 as the Shelf and Warped Wooden Bookcase ask, 40 as the metal-trimmed cabinets, beds and doors). They use the furniture picker's rules as they are and stand and hold things as the plain Bookcase does: on its line, things set on the top only (Glitch gave the Bookcase no plats).",
    "rows": [],
-   "compare": "made"
+   "compare": "bookcase-styles"
   },
   {
    "id": "trophy-case-drop-fill",
@@ -10986,7 +11006,7 @@
      "symbol": "COVER_COLOURS"
     }
    ],
-   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is.",
+   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is. Lane callfixes (Austin 2026-12-11): a page keeps a copied note's mark through binding, unbinding and the Bookcase, and Copy on a Book marks every page copied, so a copy stays a copy (Write on refuses it as on the note); unbinding a Book taken out of a Bookcase ends the site's record of it.",
    "rows": [],
    "rulingHints": [
     "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS",
@@ -14133,6 +14153,49 @@
    ]
   },
   {
+   "id": "campfire-yard",
+   "title": "A Camp Fire Pit out in the yard: the Fireplace's Camp Fire Pit style may stand on the ground of your treehouse's garden yard and your house's back yard (carried out by its own verb or dragged there), keeping its fire, Light the fire / Put out the fire and, lit, a warm glow over the yard at night",
+   "kind": "placement",
+   "status": "kept",
+   "ruling": "Austin 2026-12-11 (report #1189, idea I436): build it",
+   "where": [
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "OUTDOOR_STYLES"
+    },
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "yardX"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "snapPlacement (at.yard)"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "fitYardPieces"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "furnitureYard"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "carryYardPiece"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "OUTDOOR_POOL"
+    }
+   ],
+   "why": "Report #1189 (Osprey, 2026-12-11): \"Now I would like to put a campfire fireplace in the garden of my treehouse.\" Austin 2026-12-11: build it. Glitch never set furniture outdoors: a home's yard took only Cultivate's classes (locations/inc_cultivation.js cultivation_classes) and the Fireplace's styles stood indoors. Ours: only the Camp Fire Pit (furniture_fireplace upgrade 720, a free style of a Fireplace you own) goes out, to a yard that is part of the room's own place (the treehouse's garden yard, the house's back yard; not the home street, a street of its own). Its row keeps yard: true with its spot, saved with the room and copied whole to visitors by the site (no server change). It keeps clear of the yard's cultivations (they never step aside for it), holds nothing out there and keeps its style until brought in. At night, lit, it adds a warm pool and the room lights' halo over the world's night (home-night's outdoor light).",
+   "noCompare": "Glitch had no furniture outdoors, so there is no original to show beside it; the pit and its fire are Tiny Speck's own Camp Fire Pit and Tabletop Fire art.",
+   "rows": [
+    "#1189",
+    "I436"
+   ]
+  },
+  {
    "id": "under-shelf-lights",
    "title": "Under-shelf lights: a free strip light under a Shelf or a Storage Display Box (any style), a soft warm strip lighting the space below at night and a thin fixture by day",
    "kind": "visual",
@@ -14266,7 +14329,7 @@
    "id": "dialog-enter-way-out-default",
    "title": "A yes/no prompt whose yes gives something up starts its Enter ring on the way out (No, Close, Not yet), and the ringed choice is drawn",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/ui/enter-primary.js",
@@ -14290,9 +14353,46 @@
     }
    ],
    "why": "Glitch's conversations made the first choice on Enter (ChoicesDialog.as default choice 804-815, _enterHandler 1050-1054) and that part is Glitch's: a talk, an offer, the Rube's trade start on their first choice. Its yes/no ConfirmationDialog focused the last button (getDefaultChoiceIndex 313-315). Ours: a prompt whose yes may give something up (Set free, Spend, Leave the instance, a party pack) starts on its way out, so a stray Enter declines (the ENTERKEY lane had left those prompts with no Enter at all); the arrows or Tab move the ring to the yes. The ring (the client's focused-button look) is drawn on computers only.",
-   "ruling": "Austin 2026-12-11 (Bubble Tree report): Enter chooses the highlighted choice, the first by default; the way-out default on costly prompts is a call for him",
+   "ruling": "Austin 2026-12-11 (Bubble Tree report): Enter chooses the highlighted choice, the first by default; Austin 2026-12-11 (lane callfixes): kept, Enter starts on No on costly yes/no prompts",
    "noCompare": "A key on a dialog's button; there is no picture to show beside Glitch's.",
    "rows": []
+  },
+  {
+   "id": "firebog-house-flames",
+   "title": "The Firebog House's flames move: each flickers on its own, glows, and sends up embers (Glitch drew them still)",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/house-flames.js",
+     "symbol": "attachHouseFlames"
+    },
+    {
+     "file": "public/js/house-flames.js",
+     "symbol": "FLAME_MOTION"
+    },
+    {
+     "file": "public/js/home-house.js",
+     "symbol": "composeHouse flames"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "houseContainer"
+    },
+    {
+     "file": "tools/house-flames/build.mjs"
+    },
+    {
+     "file": "tools/house-flames/cut.mjs",
+     "symbol": "FIRE_RULE"
+    }
+   ],
+   "why": "Idea I440. In Glitch the Firebog House's flames never moved: furniture_chassis_firebog_house.swf has 826 sprites and not one with a second frame, and the chassis code moves nothing. tools/house-flames cuts every flame out of the nine branches choices at build time (Tiny Speck's own pixels, split exactly, so the still house is the old picture), and on the street (the home street and Quarter lots) each flame leans and stretches on its own phase, with a brightening copy, a pulsing warm glow and up to 18 embers a house, mirrored when the house faces left. Reduced motion, lite graphics, a hidden tab or a house off screen show the still flames, Glitch's look. The house picker, the places window and the site keep the still picture.",
+   "ruling": "Austin 2026-12-11: glow and embers (decision page for I440, option Glow and embers, over Still, Sway and Flicker)",
+   "rows": [
+    "I440"
+   ],
+   "noCompare": "Motion on Tiny Speck's own pictures, nothing newly drawn: the Our additions section (tools/made-art) sets pictures beside their originals, and one frame of the flicker is the still house; only the faint glow and a few embers would show."
   }
  ]
 }

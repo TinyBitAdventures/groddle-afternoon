@@ -46,8 +46,8 @@
  *    writer) names who wrote it; the game that gets it keeps them as noteWords (noteArrivedWords).
  *  - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js) keeps its title and
  *    pages, each a note's words and writer, as the pack keeps a note's: { key?, title, pages: [{ title,
- *    body, by, name? }], boundAt?, cover? }, by 'player' (yours), 'player:<id>' (another's, with their name) or ''
- *    (nobody's), key the site's when it has been on a Group Hall's Bookcase. A Book is no tradeable class,
+ *    body, by, name?, copiedBy?, copierName? }], boundAt?, cover? }, by 'player' (yours), 'player:<id>' (another's, with their name) or ''
+ *    (nobody's), copiedBy as by on a page bound from a copied note or copied with its Book (its copier), key the site's when it has been on a Group Hall's Bookcase. A Book is no tradeable class,
  *    so its words never travel between players as a copy's: it moves only whole (the pack, the ground, a
  *    cabinet, a bag, a Moving Box) and through the Bookcase, where the site keeps its words
  *    (groddle-afternoon-site src/HallLibrary.php). So `book` is not in COPY_TAG_RULES (the server and the
@@ -316,6 +316,13 @@ function cleanBookPage(value) {
   const by = typeof value.by === 'string' && BOOK_BY.test(value.by) ? value.by : '';
   const page = { title, body, by };
   if (by.startsWith('player:')) page.name = cleanNoteText(value.name, BOOK_RULES.name, false) || 'Someone';
+  // A page bound from a copied note keeps its copied mark (callfixes, Austin 2026-12-11): who copied it,
+  // as the note kept it (js/street-furniture.js copiedBy, copierName), so unbound it is still a copy.
+  const copiedBy = typeof value.copiedBy === 'string' && BOOK_BY.test(value.copiedBy) ? value.copiedBy : '';
+  if (copiedBy) {
+    page.copiedBy = copiedBy;
+    if (copiedBy.startsWith('player:')) page.copierName = cleanNoteText(value.copierName, BOOK_RULES.name, false) || 'Someone';
+  }
   return page;
 }
 

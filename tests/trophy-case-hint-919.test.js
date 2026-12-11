@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=66d2ba8e';
+import { trophyCaseUnderDrop } from '../public/js/old-house-storage.js?v=0ad9180e';
 
 const root = join(import.meta.dirname, '..');
 // A case on the wall at x 577, its bottom at y 427 (as the trace put one), 120 x 110.

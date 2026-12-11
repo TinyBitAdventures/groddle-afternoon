@@ -54,21 +54,21 @@ import { doorSaleArt } from '../door-sign-art.js?v=3731d873';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=0b52501e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=ad9d3c35';
+import { createMinnAccount } from '../minn-account.js?v=b1055dea';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=c7a8fb56';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=385b1f46';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d47e3dd0';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=6c6dd053';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=2cf3365b';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=9578c1a4';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=66477adb';
-import { homeStreetLayout } from '../home-cultivation.js?v=acb16b09';
+import { homeStreetLayout } from '../home-cultivation.js?v=cfc985ff';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=66d2ba8e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=6c8112eb';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=2e77b7b5';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d56d8363';
-import { refreshHousePicker } from '../ui/house-picker.js?v=682e18de';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=0ad9180e';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=c530129f';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=a496048c';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
+import { refreshHousePicker } from '../ui/house-picker.js?v=05fbe804';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -116,10 +116,10 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=3ff09641';
-import { isTreehouseBlock } from '../treehouse.js?v=9fee0896';
+} from '../quarter.js?v=7400b3be';
+import { isTreehouseBlock } from '../treehouse.js?v=85a6a46a';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
-import { buybackLine } from '../home-buyback.js?v=2398b85e';
+import { buybackLine } from '../home-buyback.js?v=58c557fc';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -328,6 +328,18 @@ function soloLots(engine) {
     const apartment = kindHere(engine) === 'apartment';
     const look = apartment ? { showName: soloAptLook.showName } : soloLook;
     out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(look), homeHouse: !apartment && soloHomeHouse });
+  }
+  // QA (solo, I440): &quarterfirebogs=<n> gives n more lots of a lot block neighbours with Firebog Houses, each
+  // its own branches and every other one facing right (a street of moving flames, for the frame time check).
+  const bogs = Math.floor(Number(engine.param?.('quarterfirebogs')) || 0);
+  if (bogs > 0 && kindHere(engine) === 'lot') {
+    let k = 0;
+    for (const lot of blockLotNumbers(engine.street)) {
+      if (k >= bogs) break;
+      if (out.has(lot)) continue;
+      out.set(lot, { owner: { id: -100 - k, name: `Neighbour ${k + 1}` }, house: { chassis: 'firebog', config: { branches: 1 + (k % 9) }, facingRight: k % 2 === 1 }, style: 'firebog', ...normalizeLotLook({}), homeHouse: false });
+      k += 1;
+    }
   }
   return out;
 }

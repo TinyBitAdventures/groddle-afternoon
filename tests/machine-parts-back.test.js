@@ -25,16 +25,16 @@ import { execFileSync } from 'node:child_process';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=f79d8d61';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f8a9f98d';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e621b5f6';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=36c20e37';
+import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=0e3892cc';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=3d0b84f7';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=ee1dcf42';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d47e3dd0';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=8f96ea52';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a4c01764';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9578c1a4';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { createToolConditionState } from '../public/js/tools.js?v=d2374e05';
+import { createToolConditionState } from '../public/js/tools.js?v=a4443966';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const PIT = 'engineering_assemble_machine';

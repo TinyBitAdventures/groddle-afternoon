@@ -22,15 +22,15 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=d2374e05';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=a4443966';
 import { openNoteView } from '../note-view.js?v=e6c257ae';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=6d4bd933';
-import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=9fee0896';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=7d072f8b';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=e5584370';
+import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=85a6a46a';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=155004b9';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';

@@ -3760,10 +3760,9 @@
       "sha256_1": "0bd5e244359e1e889733994d98009e5af0b2cc001ccb97e56c90c414bd695e7d",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (cut the art as code)",
-      "tool": "Claude, editing Tiny Speck's own hut drawing: tools/hall-hut-sign/build.py",
+      "tool": "Claude, editing Tiny Speck's own hut drawing in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane halldoorsign (2026-12-11): the hall hut's board reads GROUP HALL, behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "the hut on a group's hall street, the hall building whose door opens on the Hall Room (js/group-hall-upgrades.js HALL_HUT_ART, hallHutAsHall), and its picture on the Home window's hall card and the Go to my hall chooser"
       ],
@@ -3784,10 +3783,9 @@
       "sha256_1": "e3dcb2c01cf6c8df2ab373a4b2eccb74576363aebe67b12e75ae3ddfc1052ec0",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a burgundy cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3808,10 +3806,9 @@
       "sha256_1": "f534b070c2320dadd7a87355b804ac98825e91093f22581282866ae93d6c6e44",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a forest green cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3832,10 +3829,9 @@
       "sha256_1": "21b9b985488142287ca7726137559e92b256d3004196af883742d046b29406e7",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a navy cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3856,10 +3852,9 @@
       "sha256_1": "fcc7476630a8f7db531cc82e44b2bf968003a32159377ef06b0e6c1cb95c2b92",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a ochre cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3880,10 +3875,9 @@
       "sha256_1": "a8e61cacb8814000aeecf104b406ed8668555b5b56a8b87958f3d777d855dbc8",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a plum cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3904,10 +3898,9 @@
       "sha256_1": "1e7c6e7fe2e70c2759181d1f5686139a7bf4af2d3f9bfd2c651f4f6b18ca7be8",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a teal cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3928,10 +3921,9 @@
       "sha256_1": "378a1fea3952d220880d1a6e8e62c8a04cc8d057851acdd1297ba32a31d9a161",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a cream cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],
@@ -3952,10 +3944,9 @@
       "sha256_1": "497a8fb9961e841908130e06573d63afaa3437716ef5791fbc64a4db1e794f8c",
       "licence": "own-work-CC0",
       "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
-      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book in code",
       "made": "2026-12-11",
-      "experiment": true,
-      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "kept": "Austin 2026-12-11: kept, on the Made for Groddle section",
       "uses": [
         "a Book with a chestnut cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
       ],

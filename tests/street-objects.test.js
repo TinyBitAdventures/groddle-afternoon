@@ -38,11 +38,11 @@ import {
   takeObjs,
   treeReady,
   treeSkill,
-} from '../public/js/street-objects.js?v=ada84428';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4b23fa2b';
-import { FEATURES } from '../public/js/features/index.js?v=f9eb6a58';
-import { createMineRock, mineRock } from '../public/js/mining.js?v=6a7dca79';
-import { createResourceNode } from '../public/js/resource-nodes.js?v=e258215a';
+} from '../public/js/street-objects.js?v=6bc7a4ee';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2f53fad8';
+import { FEATURES } from '../public/js/features/index.js?v=a1e77fa1';
+import { createMineRock, mineRock } from '../public/js/mining.js?v=8a842bb6';
+import { createResourceNode } from '../public/js/resource-nodes.js?v=7dfa5d46';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { placementRequests, ruleTables, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=9319d081';
@@ -67,7 +67,7 @@ describe('street objects: the pure rules', () => {
   });
 
   it('shares the stock verbs only', () => {
-    assert.deepEqual(SHARED_NODE_CLASSES, ['mortar_barnacle', 'ice_knob', 'jellisac', 'dirt_pile', 'peat_1', 'paper_tree', 'npc_salmon', 'dust_trap']);
+    assert.deepEqual(SHARED_NODE_CLASSES, ['mortar_barnacle', 'ice_knob', 'jellisac', 'dirt_pile', 'peat_1', 'paper_tree', 'npc_salmon', 'dust_trap', 'npc_firefly']);
     // G946: a Dust Trap is walked into (auto), never a menu verb: sharedTrapTrigger asks for it.
     assert.equal(sharedNodeVerb('dust_trap', 'trigger'), false);
     assert.equal(sharedNodeVerb('peat_2', 'harvest'), true);
