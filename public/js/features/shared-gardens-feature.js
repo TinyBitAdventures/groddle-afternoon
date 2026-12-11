@@ -97,7 +97,7 @@ import {
   parsePlotId,
   plotId,
   rollPasses,
-} from '../shared-gardens.js?v=5e8571a3';
+} from '../shared-gardens.js?v=0b0c834b';
 
 export const SHARED_GARDENS_FEATURE_ID = 'shared-gardens';
 const SYNC_RETRY_MS = 3000;

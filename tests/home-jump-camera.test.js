@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
 import * as cameraFeel from '../public/js/camera-feel.js?v=c2df956e';
-import * as movement from '../public/js/movement.js?v=2e0dfe34';
+import * as movement from '../public/js/movement.js?v=e06f4800';
 import { INTERIOR } from '../public/js/home-decor.js?v=554258a2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -20,7 +20,7 @@
  *   frame. The mascot (job 14 F) is not here: it shows only with ?hallmascot=1 (features/group-hall-social-feature.js).
  */
 
-import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=d5a1ae66';
+import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=d3b15e83';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */

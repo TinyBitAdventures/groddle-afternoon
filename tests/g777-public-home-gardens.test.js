@@ -21,7 +21,7 @@ import {
   mayTendYard,
   normalizeTendActs,
 } from '../public/js/neighbours-mp.js?v=4ef40c70';
-import { LOCK_LINE } from '../public/js/shared-gardens.js?v=5e8571a3';
+import { LOCK_LINE } from '../public/js/shared-gardens.js?v=0b0c834b';
 import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=86743fbf';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

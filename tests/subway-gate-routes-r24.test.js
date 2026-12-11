@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROUTE_TEXT, createRouteState, isRide, planRoute, routeGraph, routeRides, subwayRides } from '../public/js/map-routes.js?v=2046340b';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=364401c6';
-import { DUBIOUS_BUFF, PAPERS_BADGE, TEXT, gateFor, gateRefusal, gateTerms } from '../public/js/subway.js?v=95b29ae6';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=05657e4e';
+import { DUBIOUS_BUFF, PAPERS_BADGE, TEXT, gateFor, gateRefusal, gateTerms } from '../public/js/subway.js?v=e7be04c6';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=5f133bdd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 
