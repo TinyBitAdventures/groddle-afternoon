@@ -124,7 +124,7 @@ describe('#1173 the glow only while lit', () => {
     assert.equal(pieceGivesLight(fp(1, { lit: true })), true);
     assert.equal(pieceGivesLight(fp(1, { lit: true, light: 0 })), false, 'lit, dimmer Off');
     // furnitureView hands markHomeLight that level.
-    assert.match(read('public/js/features/homes-feature.js'), /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under \}\)/);
+    assert.match(read('public/js/features/homes-feature.js'), /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under(, outdoor: isYardPiece\(item\))? \}\)/);
   });
 
   it('the room\'s switch leaves fires alone (Austin 2026-12-10: a fire is lit at its own fireplace)', () => {

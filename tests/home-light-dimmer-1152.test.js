@@ -314,7 +314,7 @@ describe('#1152 at night: Off leaves the map and halos, Soft halves, the under-s
     assert.match(body, /const lightLevel = pieceLightLevel\(item\);/);
     assert.match(body, /const lit = switchedOff \? null : attachLitFrame\(PIXI, box, spr, art\);/);
     // #1173: a Fireplace's glow only while its fire is lit (js/home-fireplace.js fireplaceGlowLevel; any other light: its level).
-    assert.match(body, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under \}\);/);
+    assert.match(body, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under(, outdoor: isYardPiece\(item\))? \}\);/);
     assert.match(body, /if \(under\) drawUnderShelfFixture\(/);
   });
 });

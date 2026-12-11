@@ -13688,10 +13688,9 @@ export const homesFeature = {
     return openUpgradeFor(engine, id);
   },
 
-  /** #1152: a piece with a menu of its own (a Storage Display Box) offers its light rows there, as verbs. */
+  /** #1152: a piece with a menu of its own (a Storage Display Box) offers its light rows there, as verbs; #1189: and a Camp Fire Pit's yard row. */
   pieceLightVerbs(id, engine) {
     const item = scene?.room === 'interior' && !mode ? placedItem(decor, id) : null;
-    // #1189: and a Camp Fire Pit's Carry out to the yard / Bring inside after them (pieceYardRows).
     return item ? [...pieceLightRows(engine, item), ...pieceYardRows(engine, item)].map((row, i) => ({ id: row.id, label: row.label, sort: 57 + i, tooltip: row.tip, enabled: true, reason: '', energy: 0, durationMs: 0 })) : [];
   },
 
