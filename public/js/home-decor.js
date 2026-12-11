@@ -49,7 +49,7 @@
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=956b9429';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d9cb3c50';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=a141706a';
-import { HALL_FURNITURE_DECOR } from './group-hall-furniture.js?v=9b6fe28a';
+import { HALL_FURNITURE_DECOR } from './group-hall-furniture.js?v=9e0600bf';
 import { HALL_STYLE, HALL_TEXTURES, isHallTexture } from './group-hall-style.js?v=8a0d9243';
 import {
   FURNITURE_CATALOG,
