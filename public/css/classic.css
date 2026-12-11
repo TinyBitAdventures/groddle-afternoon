@@ -2596,6 +2596,10 @@
 :root[data-ui="classic"] .quest-dialogue:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-actions button:is(:hover, :focus-visible),
 :root[data-ui="classic"] #award-screen[data-kind="quest"] .award-next:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] .quest-dialogue:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-cancel { background: none; border-color: transparent; box-shadow: none; color: var(--c-classic-dialog-text); font-weight: 700; text-decoration: underline; }
+/* DIALOGENTER (js/ui/enter-primary.js): the choice Enter presses glows in the client's focus colour (StaticFilters.as 284-293). */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-ui="classic"] [data-enter-highlight]:not(:focus-visible) { outline: 2px solid var(--c-classic-focus); outline-offset: 1px; }
+}
 /* #1040: a choice's short line under its label (the Keycutter Tonic's key menu), in the body face. */
 :root[data-ui="classic"] .quest-dialogue-card [data-qi-choices] .qi-choice-hint { font: var(--fs-classic-count)/var(--lh-snug) var(--font-classic-body); }
 /* The quest-complete screen is the box over the live game, not a full screen. */

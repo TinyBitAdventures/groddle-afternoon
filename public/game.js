@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8ca8cfa1';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5002fc23';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d2b1d968';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -19,7 +19,7 @@ import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, player
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
 import { createPromptStack } from './js/prompt-stack.js?v=8982586b';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
-import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=bdaf7c48';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, installEnterPrimary, questCardEnter, resetEnterHighlight } from './js/ui/enter-primary.js?v=01d7a824';
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c88ad5cb';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
@@ -1272,7 +1272,7 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=8e0af61f';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=0df21ab0';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=45c6cf18';
@@ -26144,6 +26144,8 @@ function openRookMuseumExhibit(exhibit) {
   rookMuseumPageIndex = 0;
   rookMuseumArtStartedAt = Date.now();
   const panel = document.getElementById('rook-museum-exhibit');
+  // DIALOGENTER: Enter is Continue / Finish exhibit (js/ui/enter-primary.js), never the key that opened it.
+  if (panel?.hidden) armEnterCard(panel);
   if (panel) panel.hidden = false;
   playSfx('alert', { volume: 0.35, rate: 0.86 });
   if (visit.firstVisit) {
@@ -33031,13 +33033,24 @@ function renderQuestDialogueBeat() {
         ? questDialogueState.cancelLabel || 'Close'
         : questDialogueState.declineLabel || def?.declineLabel || 'Not right now';
   }
-  // ENTERKEY (js/ui/enter-primary.js): Enter presses the card's button, as ChoicesDialog's default choice did:
-  // a conversation's Continue, an offer's accept. A yes/no prompt (a second, cancel button that is not an
-  // offer's decline) waits for a press: its yes may give something up (Set free, Spend, Unlearn).
-  if (next) {
-    const offerCard = mode === 'offer' || questDialogueState.offer === true;
-    const oneChoice = !cancel || cancel.hidden;
-    next.toggleAttribute(ENTER_PRIMARY, !next.disabled && (offerCard || oneChoice || questDialogueState.enterConfirms === true));
+  // DIALOGENTER (js/ui/enter-primary.js, questCardEnter): every page answers Enter. Its choices are the button
+  // and the way out under it; the highlight starts on the button (ChoicesDialog's default choice) on a
+  // conversation (a tree's or a spirit's talk: its Close only leaves), an offer and a one-button card, and on
+  // the way out on a yes/no prompt whose yes may give something up (Set free, Spend, Leave): Enter there is
+  // No until the arrows or Tab move the ring to the yes.
+  if (next && cancel) {
+    const enter = questCardEnter({
+      mode,
+      offer: questDialogueState.offer === true,
+      talk: questDialogueState.talk === true,
+      danger,
+      cancelShown: !cancel.hidden,
+    });
+    next.toggleAttribute(ENTER_PRIMARY, enter.primary === 'next');
+    next.toggleAttribute(ENTER_CHOICE, enter.primary !== 'next');
+    cancel.toggleAttribute(ENTER_PRIMARY, enter.primary === 'cancel');
+    cancel.toggleAttribute(ENTER_CHOICE, enter.primary !== 'cancel');
+    resetEnterHighlight(modal);
   }
   // G211: Magic Rock offers take QuestConversationUI's look; G225: its other
   // lines the FamiliarDialog CONVERSATION panel (js/familiar.js).
@@ -33199,6 +33212,7 @@ function openScriptedQuestDialogue({
   speaker = null,
   // #1123 (js/home-sale.js): a yes that gives a home up (renderQuestDialogueBeat, questAcceptBlocked).
   danger = false,
+  talk = false,
 }) {
   // G217: an offer or prompt that arrives over the Enter chooser or a verb menu waits until they close.
   if (holdScriptedDialog(arguments[0])) return;
@@ -33228,6 +33242,8 @@ function openScriptedQuestDialogue({
     note: String(note || ''),
     speaker,
     danger: danger === true,
+    // DIALOGENTER: a talk (a tree's, a rock's, a spirit's): its Close only leaves, so Enter answers.
+    talk: talk === true,
     armedAt: danger === true ? Date.now() + HOME_SALE_ARM_MS : 0,
   };
   renderQuestDialogueBeat();
