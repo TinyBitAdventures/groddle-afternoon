@@ -212,6 +212,33 @@ export const HALL_CABINET = Object.freeze({ cls: 'bag_furniture_cabinet', set: '
 export const hallCabinetY = (groundY) => Math.round(Number(groundY) - INTERIOR.floorY + restY(HALL_CABINET.cls, HALL_CABINET.set));
 
 /**
+ * #1134 / #1168 (lane auditfix): the group's vault (features/hall-extras-feature.js) stands against the back
+ * wall as the cabinet does: its foot on the bookshelf plat (restY; our art has no foot under it), drawn at the
+ * back wall's depth with the cabinet and the doors (zIndex 8), behind the furniture and the avatars, opened
+ * from the walk line in front of it. It stood on the walk line, a little in from the right door, where the
+ * starter kit's table and bench stand by the wall (hallRoomStarter fills the wall right of the cabinet).
+ * w and h are its art's size as drawn.
+ */
+export const HALL_VAULT = Object.freeze({ cls: 'group_hall_vault', set: 'bookshelf', z: 8, w: 140, h: 150 });
+
+/** PURE: the vault's foot in a Hall Room whose walk line is `groundY`: the bookshelf plat, as the cabinet's. */
+export const hallVaultY = (groundY) => Math.round(Number(groundY) - INTERIOR.floorY + restY(HALL_VAULT.cls, HALL_VAULT.set));
+
+/**
+ * PURE: the vault's x in a Hall Room `width` px wide (`decor`: its end walls, hallRoomDoors): by the wall
+ * between the left door and the cabinet, the stretch the starter kit leaves free, DOOR_KEEP_CLEAR off each
+ * (hallDoorClearX keeps it off the doors whatever the end walls).
+ */
+export function hallVaultX(width, decor = null) {
+  const w = Number(width) || 1500;
+  const [lot] = hallRoomDoors(w, decor);
+  const half = Math.ceil(HALL_VAULT.w / 2);
+  const lo = lot.x + lot.w / 2 + DOOR_KEEP_CLEAR + half;
+  const hi = HALL_ROOM.cabinetX - Math.ceil((furnitureSize(HALL_CABINET.cls).w || 0) / 2) - DOOR_KEEP_CLEAR - half;
+  return hallDoorClearX(Math.round((lo + Math.max(lo, hi)) / 2), half, w, 'right', decor);
+}
+
+/**
  * The lobby (lane hallobby, Austin 2026-12-11: "you're entering a group hall so you should immediately go
  * into the hall building. Maybe we enter them from the left side of that building. Then they walk through
  * to exit the building which dumps them into their group street outside their hall building. ... The
