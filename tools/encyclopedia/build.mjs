@@ -55,6 +55,7 @@ import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
+import { herdLinesHtml } from './herd-lines.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=d530aaad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -743,7 +744,7 @@ ${cubimalRemake(e, P, info, d)}
  * it out in the world". A Cubimal in the remake with none of those fails the build.
  */
 function cubimalRemake(e, P, info, d) {
-  if (!e.id.startsWith('npc_cubimal_') || e.status !== 'source') return remakeBand(e);
+  if (!e.id.startsWith('npc_cubimal_') || e.status !== 'source') return remakeBand(e, herdLinesHtml(e.key, d));
   const ways = d.cubimalWays?.get(e.id) || [];
   if (!ways.length) throw new Error(`${e.key}: a Cubimal in the remake, but no box, store or wheel gives it (tools/encyclopedia/cubimal-ways.mjs)`);
   const link = (key, name) => (info(key) ? `<a href="${P.href(key)}">${esc(name)}</a>` : esc(name));
@@ -758,7 +759,7 @@ export const variantWord = (id) => Object.values(STREET_SPIRIT_VARIANTS).find((v
 
 /* -- Skills --------------------------------------------- */
 
-function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
+function skillPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
   // Encyclopedia review (2026-12-10): the Imagination upgrades that need this skill, as the cards link back to it.
   const cards = uniqBy(backOf(e.key, (b) => b.rel === 'needs-skill' && b.from.startsWith('imagination:')), (b) => b.from).map((b) => P.tile(b.from));
   const s = e.skill;
@@ -788,7 +789,7 @@ function skillPage(e, P, { linkFor, backOf, uniqBy, info }) {
     </section>
 ${times.length ? band('time-h', 'How long it takes', times.map((t) => timeTableHtml(t, P, info, { skill: e.id })).join('\n        '), { lead: timeLead(times) }) : ''}${band('needs-h', 'What it needs', P.tiles(needs) || '<p class="cat-muted">Nothing: anyone can learn it.</p>', { alt: true })}
 ${band('opens-h', 'What it opens', [sub('Skills', P.tiles(unlocks)), sub('Imagination upgrades', P.tiles(cards)), sub('Quests', P.tiles(quests)), sub('Things you can make with it', P.tiles(recipes)), sub('Creatures and people it changes', P.tiles(creatures))].filter(Boolean).join('\n        '))}
-${remakeBand(e, SKILL_REMAKE_EXTRA[e.id] ? `<p>${esc(SKILL_REMAKE_EXTRA[e.id])}</p>` : '')}
+${remakeBand(e, (SKILL_REMAKE_EXTRA[e.id] ? `<p>${esc(SKILL_REMAKE_EXTRA[e.id])}</p>` : '') + herdLinesHtml(e.key, d))}
   </main>`;
 }
 
