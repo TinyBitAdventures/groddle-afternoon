@@ -18,7 +18,7 @@ import { DISCOVERY_TEXT } from '../item-discovery.js?v=9626a11c';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard } from './enter-primary.js?v=bdaf7c48';
 import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=a21aa838';
-import { artFit, sharpestArtUrl } from '../sharp-art.js?v=1199cb4b';
+import { artFit, sharpestArtUrl } from '../sharp-art.js?v=c72b56c3';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 

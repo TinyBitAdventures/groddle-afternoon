@@ -23,18 +23,18 @@ import {
   setToolRemaining,
   toolCopies,
   useToolCondition,
-} from '../public/js/tools.js?v=8e4a8635';
+} from '../public/js/tools.js?v=d2374e05';
 import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { createMineRock, mineRock, MINING_COSTS } from '../public/js/mining.js?v=4267acf5';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=39e37cbc';
-import { harvestWoodTree } from '../public/js/woodcutting.js?v=f8e9fba2';
-import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=86743fbf';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=73ed4d87';
-import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=53c0d42b';
+import { createMineRock, mineRock, MINING_COSTS } from '../public/js/mining.js?v=6a7dca79';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=3727d922';
+import { harvestWoodTree } from '../public/js/woodcutting.js?v=a707f8a0';
+import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=c1bc4523';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=ca92e9bd';
+import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=cb8114ef';
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=be7cf866';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=3b9f9d39';
-import { performAnimalKinship } from '../public/js/animal-kinship.js?v=113394a0';
-import { createAnimalState } from '../public/js/animals.js?v=42529fdb';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=f8a9f98d';
+import { performAnimalKinship } from '../public/js/animal-kinship.js?v=206b7627';
+import { createAnimalState } from '../public/js/animals.js?v=b33506ce';
 
 const remaining = (tools, cls) => toolCopies(tools, cls).map((c) => c.remaining);
 

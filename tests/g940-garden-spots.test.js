@@ -24,10 +24,10 @@ import {
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { CROP_GARDEN_STREETS_2012, gardenBedWidth, isCropGardenStreet, measuredGardenBeds, measuredGardenVendor, pictureGardenBeds } from '../public/js/garden-beds.js?v=8b7b6b5b';
-import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=86743fbf';
+import { BED_KEY_RE, SEED_CATALOG, bedKind, createGarden, harvestLostBeds, streetGardenBeds } from '../public/js/garden.js?v=c1bc4523';
 import { bedKey, parsePlotId, plotId } from '../public/js/shared-gardens.js?v=0b0c834b';
 import { VENDOR_PLACEMENT_KEY, vendorNpcPlacementGroups, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=73ed4d87';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=ca92e9bd';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -33,9 +33,9 @@ import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=7a
 import { COMPANION_FOLLOW_TRAIL_DISTANCE } from '../public/js/local-companions.js?v=188f756c';
 import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState } from '../public/js/quests.js?v=f79d8d61';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=3b9f9d39';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=f8a9f98d';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=12635593';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=cc1c42b5';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

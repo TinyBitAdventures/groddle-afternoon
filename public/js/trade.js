@@ -19,7 +19,7 @@
  * { [classTsid]: n }.
  */
 
-import { cleanCopyTag } from './tools.js?v=8e4a8635';
+import { cleanCopyTag } from './tools.js?v=d2374e05';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 

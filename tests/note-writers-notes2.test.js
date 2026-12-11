@@ -24,10 +24,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { giftEffects, normalizeGift } from '../public/js/gifts.js?v=cda8dda2';
+import { giftEffects, normalizeGift } from '../public/js/gifts.js?v=13c683c7';
 import { noteDropWire } from '../public/js/ground-notes.js?v=8419f4f3';
-import { auctionNoteReportable, auctionNoteWords } from '../public/js/auctions.js?v=fd5b74e8';
-import { setCopyTagSelf } from '../public/js/copy-tags.js?v=93c2fa98';
+import { auctionNoteReportable, auctionNoteWords } from '../public/js/auctions.js?v=603e34b9';
+import { setCopyTagSelf } from '../public/js/copy-tags.js?v=eb398103';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

@@ -14,7 +14,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { EMOTIONAL_BEAR_ACTIONS, emotionalBearAnimationUrl } from '../public/js/emotional-bear.js?v=982d25a0';
-import { hiresIconUrl } from '../public/js/icon-hires.js?v=022dcf03';
+import { hiresIconUrl } from '../public/js/icon-hires.js?v=98d6b0b8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

@@ -11,9 +11,9 @@ import { after as afterAll, before as beforeAll, describe, it } from 'node:test'
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=d97a574b';
-import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=c66d683f';
-import { MAX_FUEL } from '../public/js/machines.js?v=ebca594e';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=6b4c9af0';
+import { RECIPE_CATALOG, setRecipeCatalog } from '../public/js/making.js?v=63dacc7e';
+import { MAX_FUEL } from '../public/js/machines.js?v=1e030b15';
 import { fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

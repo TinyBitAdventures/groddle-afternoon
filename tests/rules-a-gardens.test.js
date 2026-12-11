@@ -23,9 +23,9 @@ import {
   seedFitsGarden,
   waterPlot,
   wetPlot,
-} from '../public/js/garden.js?v=86743fbf';
-import { canPour, mgDetails, plotsFor } from '../public/js/master-garden.js?v=aecd45bf';
-import { gardenPlotEvents } from '../public/js/quest-offers.js?v=3b9f9d39';
+} from '../public/js/garden.js?v=c1bc4523';
+import { canPour, mgDetails, plotsFor } from '../public/js/master-garden.js?v=4209ca39';
+import { gardenPlotEvents } from '../public/js/quest-offers.js?v=f8a9f98d';
 
 const MG = ['croppery_1', 'mastergardener_1'];
 

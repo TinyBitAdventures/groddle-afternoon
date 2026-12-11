@@ -129,8 +129,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=57f58ecc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=de68a7bc';
-import { migrateClassValue } from '../tools.js?v=8e4a8635';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=3c6b70a7';
+import { migrateClassValue } from '../tools.js?v=d2374e05';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=8c2b8f17';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

@@ -19,7 +19,7 @@
  * the nearest seat in reach (the reach a click on it has) that offers the verb and is free, else
  * the ground for /sit, else a line saying why not.
  */
-import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=243ae09e';
+import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=62398894';
 import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
 
 /** The verbs each seat class offers, and the pose each takes. */

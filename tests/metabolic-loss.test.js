@@ -25,10 +25,10 @@ import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=33
 import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=42171963';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { startAssembly, startDisassembly } from '../public/js/machines.js?v=ebca594e';
-import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=8e4a8635';
-import { smeltMetalRocks } from '../public/js/mining.js?v=4267acf5';
-import { craftRecipe } from '../public/js/making.js?v=c66d683f';
+import { startAssembly, startDisassembly } from '../public/js/machines.js?v=1e030b15';
+import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=d2374e05';
+import { smeltMetalRocks } from '../public/js/mining.js?v=6a7dca79';
+import { craftRecipe } from '../public/js/making.js?v=63dacc7e';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 
 const here = dirname(fileURLToPath(import.meta.url));

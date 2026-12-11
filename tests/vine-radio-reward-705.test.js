@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import { CRAB_TUNES_COUNTER, RADIO_ART, RADIO_QUEST, RADIO_QUEST_ID, RADIO_QUEST_TUNES, radioOwned } from '../public/js/vine-radio.js?v=73986513';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=f79d8d61';
-import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=3b9f9d39';
-import { rewardChips } from '../public/js/ui/moment-card.js?v=b29502b2';
+import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f8a9f98d';
+import { rewardChips } from '../public/js/ui/moment-card.js?v=8c42eb1d';
 import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=15d7d5f8';
 
 const ROOT = join(import.meta.dirname, '..');
