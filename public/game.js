@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cd495058';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=255fe342';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cbffacd9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -607,7 +607,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=7ce06b4a';
+} from './js/player-save.js?v=489cf0c1';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -631,11 +631,12 @@ import {
   isHomePlaceTsid,
   homeEnterTransition,
   setHomeHouse,
+  homeHouseTry,
   setHomeLotHouse,
-} from './js/homes.js?v=38dbde45';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=460e8768';
+} from './js/homes.js?v=1db978ad';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=2a2e010b';
 import { houseLabel, shownHouse } from './js/home-house.js?v=2cf3365b';
-import { houseThumb } from './js/ui/house-picker.js?v=05fbe804';
+import { houseThumb } from './js/ui/house-picker.js?v=49d87b54';
 import { towerThumb } from './js/apartment-tower-look.js?v=29603cdd';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
@@ -741,7 +742,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=b0a63faa';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=0e3892cc';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=9b4b0620';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -816,7 +817,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=72d8bb61';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=786a8133';
+import { bootHouseFile } from './js/house-file-loader.js?v=94181c78';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -839,7 +840,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=1b8d33d0';
 import { tripStartSpot } from './js/trip-save.js?v=7a62cb64';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=bf0ae0dc';
-import { hallDemo } from './js/hall-demo.js?v=7550f04c';
+import { hallDemo } from './js/hall-demo.js?v=2a7848dd';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -967,7 +968,7 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=eddf8c81';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=b31ba8fa';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=2f85da43';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=03dc9051';
@@ -984,7 +985,7 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=2630c24c';
+import { turnedSeat } from './js/sit-lie.js?v=34598342';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=aee748e3';
 import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
@@ -1174,7 +1175,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=e762d779';
+} from './js/map-graph.js?v=3cf45f69';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=3f3a9d39';
@@ -1279,7 +1280,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ac4624eb';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=5fb5d477';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1292,7 +1293,7 @@ import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphic
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=661625bb';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=63a8f1f5';
 import * as textureUrls from './js/textures.js?v=0b52501e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=0b52501e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1312,7 +1313,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=43a713ef';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=23c1ad46';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3769,6 +3770,8 @@ const foodState = createFoodState();
 const paradiseState = createParadiseState();
 const emotionalBearState = createEmotionalBearState();
 const homeState = createHomeState();
+/** Austin 2026-12-11: the Customize window's try, shown only to you until it is saved (engine.tryHomeHouse). */
+let homeHouseTrial = null;
 const mailboxState = createMailboxState();
 const jumpState = createJumpState();
 const inv = createInventory(NEW_PLAYER ? newPlayerInventory(createInventory(), PARADISE_TICKET_IDS) : {
@@ -17239,11 +17242,32 @@ const engine = {
     savePlayerState();
     return true;
   },
-  /** G796: change the house on your home street (the Customize window); saved at once. */
+  /** G796: change the house on your home street; saved at once (the Customize window saves through endHomeHouseTry). */
   setHomeHouse(house) {
+    homeHouseTrial = null;
     const result = setHomeHouse(homeState, house);
     if (result.ok) savePlayerState();
     return result;
+  },
+  /**
+   * Austin 2026-12-11: a Customize window try. It is shown to you (homeContext().house, so your street and
+   * your Quarter lot draw it) but not kept: homeState.house, and so every save and every visitor, keeps the
+   * house as it was until endHomeHouseTry. As Glitch's ChassisManager kept each try on the local itemstack
+   * (changeConfigOnLocalItemstack) and sent the server one furniture_set_user_config on Save.
+   */
+  tryHomeHouse(house) {
+    const result = homeHouseTry(homeState, house);
+    if (result.ok) homeHouseTrial = result.house;
+    return result;
+  },
+  /** The window shut: keep the last try (one save, one change for visitors) or, `keep: false`, drop it. */
+  endHomeHouseTry({ keep = true } = {}) {
+    const trial = homeHouseTrial;
+    homeHouseTrial = null;
+    if (!keep || !trial || JSON.stringify(trial) === JSON.stringify(homeState.house)) return { ok: true, changed: false, house: homeState.house };
+    const result = setHomeHouse(homeState, trial);
+    if (result.ok) savePlayerState();
+    return { ...result, changed: result.ok };
   },
   /**
    * Austin 2026-12-04/05: your Quarter lot's own house as your house style ({ street, lot, sprite }) or your
@@ -17424,8 +17448,9 @@ const engine = {
       place: homePlaceHere(),
       owned: homeState.owned === true,
       style: homeState.style || 'meadow',
-      // G796: the house on the home street (a copy: engine.setHomeHouse changes it).
-      house: homeState.house ? { ...homeState.house, config: { ...homeState.house.config } } : null,
+      // G796: the house on the home street (a copy: engine.setHomeHouse changes it). Austin 2026-12-11: the
+      // Customize window's try while it is open (tryHomeHouse), shown only here.
+      house: (homeHouseTrial || homeState.house) ? { ...(homeHouseTrial || homeState.house), config: { ...(homeHouseTrial || homeState.house).config } } : null,
       // Austin 2026-12-04/05: your Quarter lot's own house when it is your picked house style (Customize your house).
       lotHouse: homeState.lotHouse ? { ...homeState.lotHouse } : null,
       returnLabel: homeState.returnLocation?.label || '',

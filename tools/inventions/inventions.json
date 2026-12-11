@@ -14420,6 +14420,29 @@
     "I440"
    ],
    "noCompare": "Motion on Tiny Speck's own pictures, nothing newly drawn: the Our additions section (tools/made-art) sets pictures beside their originals, and one frame of the flicker is the still house; only the faint glow and a few embers would show."
+  },
+  {
+   "id": "house-customize-cancel",
+   "title": "Customize your house has Save changes and Cancel: tries show only to you, Save (or closing it) keeps the last one once, Cancel puts the house back",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/house-picker.js",
+     "symbol": "HOUSE_PICKER_TEXT save, cancel"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "openHouseCustomize, endHouseTry"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "tryHomeHouse, endHomeHouseTry"
+    }
+   ],
+   "why": "Every Customize step was saved and sent to visitors, so a visitor's view redrew about 45 times in 2.5 minutes. Glitch's ChassisManager kept the tries local and sent one furniture_set_user_config on Save (saveConfigAndClose, ChassisManager.as 416-428); its close asked whether to save, and moving away discarded (closeAndDiscard 267-282). Save changes is Glitch's (ChassisPickerUI save_bt, greyed until something changed). Ours: the close button and Esc keep the tries with no question, and a Cancel button puts the house back and sends nothing.",
+   "ruling": "Austin 2026-12-11: visitors see a house change only when the owner saves, as Glitch; send/save once on save or close, cancel sends nothing.",
+   "rows": []
   }
  ]
 }

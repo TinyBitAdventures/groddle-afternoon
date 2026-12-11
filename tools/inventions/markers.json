@@ -2641,6 +2641,7 @@
     "ours: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker"
   },
   "public/js/ui/house-picker.js": {
+    "ours: 306: save_bt \"Save changes\". Cancel is ours (Glitch's close asked \"save?\"": "house-customize-cancel",
     "ours: your Quarter lot's own house as a style (ours), only while you hold the": "quarter-lot-home-house"
   },
   "public/js/ui/imagination-hub.js": {
