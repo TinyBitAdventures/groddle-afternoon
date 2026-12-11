@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls } from '../public/js/treehouse.js?v=b0ee4bed';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls } from '../public/js/treehouse.js?v=e5647c4e';
 import { strandedRuns, sweepJumps, walk } from './jump-sweep.js';
 
 const DECK = 620;

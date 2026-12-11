@@ -15,8 +15,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=b0ee4bed';
-import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=de415c1c';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=e5647c4e';
+import { floorYAt, treehouseBlockSignposts } from '../public/js/treehouse-quarter.js?v=fe7b195c';
 
 const root = join(import.meta.dirname, '..');
 const street = (t) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${t.replace(/^L/, 'G')}.json`), 'utf8'));

@@ -38,7 +38,7 @@ async function setup() {
   };
   globalThis.createImageBitmap = async () => ({ close() {} });
   const textures = await import('../public/js/textures.js?v=0b52501e');
-  const hires = await import('../public/js/sprite-hires.js?v=9b266760');
+  const hires = await import('../public/js/sprite-hires.js?v=765de892');
   const feet = await import('../public/js/sprite-feet.js?v=0d7c81ca');
   // A 1352 px wide window at 2 device pixels draws the 3x sheets.
   hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });

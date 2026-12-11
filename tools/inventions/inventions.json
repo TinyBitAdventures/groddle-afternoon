@@ -14158,6 +14158,43 @@
    "ruling": "Austin 2026-12-11 (Bubble Tree report): Enter chooses the highlighted choice, the first by default; the way-out default on costly prompts is a call for him",
    "noCompare": "A key on a dialog's button; there is no picture to show beside Glitch's.",
    "rows": []
+  },
+  {
+   "id": "firebog-house-flames",
+   "title": "The Firebog House's flames move: each flickers on its own, glows, and sends up embers (Glitch drew them still)",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/house-flames.js",
+     "symbol": "attachHouseFlames"
+    },
+    {
+     "file": "public/js/house-flames.js",
+     "symbol": "FLAME_MOTION"
+    },
+    {
+     "file": "public/js/home-house.js",
+     "symbol": "composeHouse flames"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "houseContainer"
+    },
+    {
+     "file": "tools/house-flames/build.mjs"
+    },
+    {
+     "file": "tools/house-flames/cut.mjs",
+     "symbol": "FIRE_RULE"
+    }
+   ],
+   "why": "Idea I440. In Glitch the Firebog House's flames never moved: furniture_chassis_firebog_house.swf has 826 sprites and not one with a second frame, and the chassis code moves nothing. tools/house-flames cuts every flame out of the nine branches choices at build time (Tiny Speck's own pixels, split exactly, so the still house is the old picture), and on the street (the home street and Quarter lots) each flame leans and stretches on its own phase, with a brightening copy, a pulsing warm glow and up to 18 embers a house, mirrored when the house faces left. Reduced motion, lite graphics, a hidden tab or a house off screen show the still flames, Glitch's look. The house picker, the places window and the site keep the still picture.",
+   "ruling": "Austin 2026-12-11: glow and embers (decision page for I440, option Glow and embers, over Still, Sway and Flicker)",
+   "rows": [
+    "I440"
+   ],
+   "noCompare": "Motion on Tiny Speck's own pictures, nothing newly drawn: the Our additions section (tools/made-art) sets pictures beside their originals, and one frame of the flicker is the still house; only the faint glow and a few embers would show."
   }
  ]
 }

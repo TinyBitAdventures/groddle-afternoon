@@ -15,11 +15,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=f0c36bf4';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=eea6d885';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=a9c2f128';
 import { refuelMachine } from '../public/js/machines.js?v=1e030b15';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=d2374e05';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=3d0b84f7';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=4fae49aa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

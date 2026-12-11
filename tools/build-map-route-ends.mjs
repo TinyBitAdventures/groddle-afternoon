@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pointIntersection, ROUTE_LINE_BUFFER } from '../public/js/map-routes.js?v=52c112de';
-import { STREET_ROTATION_BUFFER } from '../public/js/map-graph.js?v=ca72e4f4';
+import { STREET_ROTATION_BUFFER } from '../public/js/map-graph.js?v=867962bf';
 
 const check = process.argv.includes('--check');
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

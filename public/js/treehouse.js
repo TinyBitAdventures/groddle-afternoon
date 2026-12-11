@@ -39,7 +39,7 @@
  *   Realty. A QA link grants one in a solo save and takes it away again; online never.
  */
 
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=ce9c6b6d';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=ae3b2b6e';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
