@@ -44,6 +44,8 @@ export const TREEHOUSE_PLANK = Object.freeze({
   faceY: 0.475,
   /** The longest character name (change-name.js maxlength 19; the site's Characters). */
   nameMax: 19,
+  /** The longest occasion banner (src/LotBanners.php MAX): two lines, shrunk to the widest board. */
+  bannerMax: 40,
   z: 4,
 });
 
@@ -51,6 +53,17 @@ export const TREEHOUSE_PLANK = Object.freeze({
 export function plankName(name) {
   const chars = [...String(name || '').replace(/\s+/g, ' ').trim()];
   return chars.slice(0, TREEHOUSE_PLANK.nameMax).join('').trim();
+}
+
+/**
+ * PURE (2026-12-07, a player's birthday): an occasion banner's words for a plank, '' for none. An administrator sets
+ * them on the site for a held treehouse (src/LotBanners.php, the option groddle_lot_banners) and the block answer
+ * carries them as the lot's `banner`; never written in the client. Folded and cut to bannerMax (the site's MAX).
+ */
+export function plankBanner(words) {
+  if (typeof words !== 'string') return '';
+  const chars = [...words.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim()];
+  return chars.slice(0, TREEHOUSE_PLANK.bannerMax).join('').trim();
 }
 
 /**
@@ -136,7 +149,7 @@ function plankText(PIXI, text) {
 }
 
 /**
- * The plank for a lot whose owner shows their name (`words` from plankWords), or null: a container in the
+ * The plank for a lot whose owner shows their name (`words` from plankWords) or with an occasion banner (plankBanner), or null: a container in the
  * street's screen space ({ words, lines, boardW, boardH, textScale, textAngle, mirrored } on it for QA and tests).
  * `mirror`: the board drawn flipped (its slant the other way; the words follow it).
  */

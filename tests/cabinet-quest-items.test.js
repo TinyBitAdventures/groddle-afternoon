@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import '../public/js/features/index.js?v=40695681'; // the item catalog
+import '../public/js/features/index.js?v=05571ed9'; // the item catalog
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 import { metaOf } from '../public/js/features/home-storage-feature.js?v=285a7870';
 import { STORAGE_TEXT, cabinetPut, cabinetRefusal, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=e7989f76';

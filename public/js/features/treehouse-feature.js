@@ -40,7 +40,7 @@ import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=84b07c55';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { createMinnAccount } from '../minn-account.js?v=074b15e7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=3c2a1bf8';
+import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=0a10fd7d';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=c7a8fb56';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=da2eb116';
@@ -327,7 +327,7 @@ function takeAnswer(engine, answer, tsid) {
       const lot = Number(row?.lot);
       const id = Number(row?.owner?.id);
       if (!Number.isInteger(lot) || !(id > 0)) continue;
-      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '' });
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '', banner: plankBanner(row.banner) });
     }
     ownersFor = body(tsid);
   }
@@ -381,7 +381,8 @@ function clearViews(engine) {
 function ownerOf(engine, street, lot) {
   const h = slice.held;
   if (h && h.lot === lot && sameStreet(h.street, street.tsid)) return 'mine';
-  if (!multiplayer(engine) || ownersFor !== body(street.tsid)) return null;
+  // Solo has no block answer, unless QA hands one in (groddleTreehouse.block).
+  if (ownersFor !== body(street.tsid)) return null;
   const o = owners.get(lot);
   if (!o) return null;
   return o.id === myId(engine) ? 'mine' : o;
@@ -485,7 +486,9 @@ async function drawLots(street, engine) {
     engine.entityLayer.addChild(sprite);
     const name = other ? (who.hidden || !who.name ? '' : who.name) : '';
     // #1060: the owner's name on a plank under the porch's end while they show it, and in the door's hint.
-    const words = owned ? plankWords({ name: myName(engine, l.lot), showName: slice.held?.showName }) : other ? plankWords({ name, showName: who.showName }) : '';
+    // 2026-12-07: an occasion banner the site sends for a held lot (LotBanners) takes the plank in place of any name.
+    const banner = (who && ownersFor === body(street.tsid) && owners.get(l.lot)?.banner) || '';
+    const words = banner || (owned ? plankWords({ name: myName(engine, l.lot), showName: slice.held?.showName }) : other ? plankWords({ name, showName: who.showName }) : '');
     // Lane treeq: a ground house has no porch: its plank hangs on its right-hand roots, a little over the floor.
     const plankLot = s.ground ? { ...s, trunkSide: 'right', vine: { x: s.x + s.w * 0.32, top: s.door.y - 110 } } : s;
     const plank = treehousePlankView(engine.PIXI, words, plankLot, B);
@@ -494,7 +497,7 @@ async function drawLots(street, engine) {
     const target = engine.register({
       classId: DOOR_CLASS,
       featureId: TREEHOUSE_FEATURE_ID,
-      label: (words && (yours ? TREEHOUSE_TEXT.yourTreehouse : plankDoorLabel(words))) || (owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot, street?.tsid)),
+      label: banner || (words && (yours ? TREEHOUSE_TEXT.yourTreehouse : plankDoorLabel(words))) || (owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot, street?.tsid)),
       // Glitch's tooltip left out "Owned by" when the label already named the owner (LocationRenderer.as 2071-2079).
       subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name && !words ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.forSaleTip,
       sprite,
@@ -914,6 +917,8 @@ export const treehouseFeature = {
       picker: (open = true) => (open ? openStylePicker(engine) : closeTreehousePicker()),
       // #1060 QA: the solo plank's name (solo has no character name; "" puts "You" back).
       soloName: (n) => { qaName = String(n || '').slice(0, 40); if (engine.street) drawLots(engine.street, engine); return qaName; },
+      // QA (a local host): a block answer as the site sends it ({ lots: [{ lot, owner, showName, banner }] }) for the block shown, solo too.
+      block: (answer) => { const tsid = engine.street?.tsid; if (!treehouseBlockOf(tsid)) return false; takeAnswer(engine, { lots: answer?.lots }, tsid); drawLots(engine.street, engine); return true; },
       get held() { return slice.held ? { ...slice.held } : null; },
     });
   },
