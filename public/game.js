@@ -33050,7 +33050,6 @@ function renderQuestDialogueBeat() {
     next.toggleAttribute(ENTER_CHOICE, enter.primary !== 'next');
     cancel.toggleAttribute(ENTER_PRIMARY, enter.primary === 'cancel');
     cancel.toggleAttribute(ENTER_CHOICE, enter.primary !== 'cancel');
-    resetEnterHighlight(modal);
   }
   // G211: Magic Rock offers take QuestConversationUI's look; G225: its other
   // lines the FamiliarDialog CONVERSATION panel (js/familiar.js).
@@ -33077,6 +33076,8 @@ function renderQuestDialogueBeat() {
   const wasHidden = modal.hidden;
   if (wasHidden) armEnterCard(modal);
   modal.hidden = false;
+  // DIALOGENTER: each page starts its ring on the default choice (once shown: a hidden button is no choice).
+  resetEnterHighlight(modal);
   // #1123: Keep it has the focus on a danger card, so a key press keeps the home.
   if (danger && cancel && !cancel.hidden) cancel.focus?.({ preventScroll: true });
   applyFamiliarLook(modal, { look, urgent, grow: wasHidden, at: inLog ? questLogCardSpot(modal) : null });

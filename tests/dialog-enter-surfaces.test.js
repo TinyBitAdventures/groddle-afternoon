@@ -22,7 +22,7 @@ const read = (p) => readFileSync(join(pub, p), 'utf8');
 
 /** Conversation-like modals: each answers Enter (and Escape where it has a way out). */
 export const CONVERSATIONS = [
-  { id: 'quest-card', file: 'game.js', what: 'the quest card: talks (trees, rocks, spirits, vendors), offers, prompts, modal engine.prompt, shrine confirms', enter: /const enter = questCardEnter\(\{[\s\S]{0,300}next\.toggleAttribute\(ENTER_PRIMARY, enter\.primary === 'next'\);[\s\S]{0,300}resetEnterHighlight\(modal\);/, escape: /if \(isQuestDialogueOpen\(\)\) \{\s*closeQuestDialogue\(\{ dismiss: true \}\);/ },
+  { id: 'quest-card', file: 'game.js', what: 'the quest card: talks (trees, rocks, spirits, vendors), offers, prompts, modal engine.prompt, shrine confirms', enter: /const enter = questCardEnter\(\{[\s\S]{0,300}next\.toggleAttribute\(ENTER_PRIMARY, enter\.primary === 'next'\);[\s\S]{0,4000}modal\.hidden = false;\n[^\n]*\n\s*resetEnterHighlight\(modal\);/, escape: /if \(isQuestDialogueOpen\(\)\) \{\s*closeQuestDialogue\(\{ dismiss: true \}\);/ },
   { id: 'quest-card markup', file: 'play/index.html', root: 'quest-dialogue', enter: /id="quest-dialogue-next"/, escape: /id="quest-dialogue-cancel"/ },
   { id: 'qi-dialogue', file: 'js/features/quest-instances-feature.js', what: 'a quest instance\'s conversation and choice pages (Magic Rock, rooms, Keycutter Tonic)', enter: /b\.setAttribute\(i === 0 \? ENTER_PRIMARY : ENTER_CHOICE, ''\);/, escape: /event\.key === 'Escape' && dialog\.escape/ },
   { id: 'rook-museum-exhibit', file: 'play/index.html', root: 'rook-museum-exhibit', what: 'the Museum of the Rook\'s lesson pages', enter: /id="rook-museum-exhibit-next" class="btn-glitch-primary" data-enter-primary>/, escape: /id="rook-museum-exhibit-close"/ },

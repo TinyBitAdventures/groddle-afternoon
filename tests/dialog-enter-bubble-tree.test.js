@@ -120,6 +120,7 @@ describe('in Chrome at 1386x832: the Bubble Tree talks with Enter only', { skip:
         await tab.waitForTimeout(300);
         const second = await card();
         assert.equal(pageOf(second.copy), 1, `Enter answers the Bubble Tree (${JSON.stringify(second)})`);
+        assert.equal(first.lit, 'quest-dialogue-next', 'the first page rings its answer');
         assert.equal(second.lit, 'quest-dialogue-next', 'the answer wears the ring');
         assert.equal(second.ring, 'solid', 'a visible ring');
 
