@@ -303,7 +303,7 @@ import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace
 import { YARD_PIECE_TEXT, goesOutdoors, isYardPiece, yardSpan, yardX } from '../home-campfire.js?v=e44c6973';
 import { attachFireplaceFire } from '../fireplace-view.js?v=1e8448b9';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=e3c0bd1f';
-import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=354ad415';
+import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=ee0dbd75';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=e881f588';
