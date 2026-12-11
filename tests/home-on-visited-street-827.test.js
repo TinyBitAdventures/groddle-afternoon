@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SLASH_TEXT, STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=11e8123a';
-import { slashCommandsFeature, runSlashCommand } from '../public/js/features/slash-commands-feature.js?v=3f9193e6';
+import { slashCommandsFeature, runSlashCommand } from '../public/js/features/slash-commands-feature.js?v=b51ec4a8';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=7558b273';
 
 const root = join(import.meta.dirname, '..');

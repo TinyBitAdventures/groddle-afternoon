@@ -25,6 +25,17 @@
  * trant tables (capacity, fruit, care rates, harvest amounts) are already in
  * data/objects.json's rules, which patches.go reads.
  *
+ * #1175 (Austin 2026-12-11, "shared Patches everywhere"): every street with a
+ * shared street tree is laid out too, with its planting hub and only its own
+ * soil (often none), so the plot a dead street tree leaves (tree:<i>, the
+ * server's patches.go adopt) and whatever is planted in it are everyone's on
+ * every street, as in Glitch (a dead trant and its Patch were items in the
+ * street: include/trants.js die replaceWith, patch.js plantBean). The tree
+ * streets are data/objects.json's (tools/build-realtime-objects.mjs, the same
+ * street data, its own --check): a street whose row, or a built upgrade's,
+ * has trees. Before, only the 100 streets with soil were shared, and a dead
+ * tree's plot anywhere else stayed in each save.
+ *
  * PATCH_PILOT is the one data value that says which streets are shared:
  * null = every street laid out here (slice 3, Austin 2026-11-08: "all 100
  * streets", "no pilot: every street at once"). Slice 1 had ['GM4103L52ID23']
@@ -39,6 +50,7 @@
  * Run from the game repo root:
  *   node tools/build-realtime-patches.mjs
  *   node tools/build-realtime-patches.mjs --check  (fail when stale, writes nothing)
+ * Reads the server's data/objects.json (build it first: node tools/build-realtime-objects.mjs).
  * Writes data/patches.json in the realtime server repo (go:embed in patches.go)
  * and data/patch-streets.json in the site repo.
  */
@@ -68,7 +80,7 @@ import {
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
 import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=b8a2f6fb';
 import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=7042598f';
-import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=b427f5f9';
+import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=0b4536ae';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 
@@ -83,6 +95,20 @@ export const PATCH_PILOT = null;
 /** The streets a layout shares under PATCH_PILOT. */
 export const sharedPatchStreets = (streets, pilot = PATCH_PILOT) => Object.keys(streets).filter((t) => pilot === null || pilot.includes(t)).sort();
 
+/**
+ * #1175: the streets with shared street trees in data/objects.json (its own row's or a built
+ * upgrade's), whose dead trees' plots are shared even with no soil of their own.
+ */
+export function treeStreets(objects) {
+  const out = new Set();
+  for (const [tsid, row] of Object.entries(objects?.streets || {})) {
+    if (isZoneTsid(tsid)) continue;
+    const layouts = [row, ...Object.values(row.upgrades || {})];
+    if (layouts.some((l) => Array.isArray(l?.trees) && l.trees.length)) out.add(tsid);
+  }
+  return out;
+}
+
 /** The soil classes a shared street may hold (an archived patch_seedling is never shared: none is placed). */
 export const SHARED_SOIL_CLASSES = Object.freeze(['patch', 'patch_dark', ...DEAD_TRANT_CLASSES]);
 
@@ -92,9 +118,9 @@ const r1 = (n) => Math.round(n * 10) / 10;
  * One street's plots as the page plans them: [key, class, x, y] (soilSpawnPlan over the full planner
  * pass, js/features/patches-feature.js onStreetEnter), and its planting hub.
  */
-export function streetPatchLayout(data, ecologyCatalog = null) {
+export function streetPatchLayout(data, ecologyCatalog = null, { trees = false } = {}) {
   const counts = soilCountsForStreet(data.tsid);
-  if (!Object.values(counts).some((n) => n > 0)) return null;
+  if (!Object.values(counts).some((n) => n > 0)) return trees ? treeStreetRow(data) : null;
   const population = populationForStreet(data.tsid, ecologyForStreet(data.tsid), { starter: data.tsid === STREET_INDEX.default });
   const plan = planStreetPlacements(platformsScreen(data), creatureRequests(population, data, ecologyCatalog), {
     worldW: streetWidth(data),
@@ -106,14 +132,25 @@ export function streetPatchLayout(data, ecologyCatalog = null) {
     if (!SHARED_SOIL_CLASSES.includes(row.classTsid)) throw new Error(`${data.tsid}: ${row.classTsid} cannot be shared`);
     return [row.key, row.classTsid, r1(row.x), r1(row.y)];
   });
-  if (!plots.length) return null;
-  const meta = STREET_INDEX.streets?.[data.tsid] || {};
-  const hub = plantingHub(data.hubId ?? meta.hubId);
+  if (!plots.length) return trees ? treeStreetRow(data) : null;
+  const hub = streetHub(data);
   // #1078 (R57): where a plot moved off the front art stood before, by key: patches.go keeps a plot
   // planted there (a Seedling, a tree or its dead tree) where it was; only unplanted plots move.
   const was = {};
   for (const row of rows) if (row.was) was[row.key] = [r1(row.was.x), r1(row.was.y)];
-  return { hub: Number.isFinite(hub) ? hub : 0, plots, ...(Object.keys(was).length ? { was } : {}) };
+  return { hub, plots, ...(Object.keys(was).length ? { was } : {}) };
+}
+
+/** The planting hub a street plants by (js/patches.js plantingHub over the street index's hubId). */
+function streetHub(data) {
+  const meta = STREET_INDEX.streets?.[data.tsid] || {};
+  const hub = plantingHub(data.hubId ?? meta.hubId);
+  return Number.isFinite(hub) ? hub : 0;
+}
+
+/** #1175: a street shared for its street trees alone: its hub, no soil of its own. */
+function treeStreetRow(data) {
+  return { hub: streetHub(data), plots: [] };
 }
 
 /** The rule numbers patches.go runs by, from the game's own tables. */
@@ -180,7 +217,7 @@ export function patchPayoutData(streets, index, pilot = PATCH_PILOT) {
   for (const [cls, m] of Object.entries(TRANT_META)) fruit[cls] = m.fruitClass;
   return {
     about: 'Shared street Patches for the one-time payout (src/PatchPayout.php). Generated by the game\'s tools/build-realtime-patches.mjs; do not edit by hand.',
-    format: 'streets[tsid] = { name, plots: [[key, class]] }; beans: tree class -> Seasoned Bean; labels: tree class -> its name; fruit: trant -> fruit class; planks: a Wood Tree\'s Planks at maturity 1..6',
+    format: 'streets[tsid] = { name, plots: [[key, class]] (none on a street shared for its trees alone: #1175) }; beans: tree class -> Seasoned Bean; labels: tree class -> its name; fruit: trant -> fruit class; planks: a Wood Tree\'s Planks at maturity 1..6',
     streets: out,
     beans,
     labels: { ...GROWN_TREE_LABELS },
@@ -199,8 +236,11 @@ async function main() {
   const ecology = JSON.parse(await readFile(join(root, 'public/assets/content/street-ecology.json'), 'utf8'));
   setStreetEcologyCatalog(ecology);
   setCreatureEcology(ecology);
+  // #1175: the streets with shared trees, from the server's own objects layout (built from the same street data).
+  const withTrees = treeStreets(JSON.parse(await readFile(serverPath('data', 'objects.json'), 'utf8')));
   const streets = {};
   const totals = {};
+  let treeOnly = 0;
   // A published zone's streets (GZ) are solo only: never shared.
   for (const tsid of Object.keys(index.streets).filter((t) => !isZoneTsid(t)).sort()) {
     let data;
@@ -210,15 +250,16 @@ async function main() {
       console.warn(`skip ${tsid}: ${err.message}`);
       continue;
     }
-    const row = streetPatchLayout(data, ecology);
+    const row = streetPatchLayout(data, ecology, { trees: withTrees.has(data.tsid) });
     if (!row) continue;
     streets[data.tsid] = row;
+    if (!row.plots.length) treeOnly += 1;
     for (const [, cls] of row.plots) totals[cls] = (totals[cls] || 0) + 1;
   }
   for (const tsid of PATCH_PILOT || []) if (!streets[tsid]) throw new Error(`pilot street ${tsid} has no Patches`);
   const out = {
     about: 'Shared street Patches for patches.go in groddle-afternoon-server. Generated by tools/build-realtime-patches.mjs from public/assets/streets, street-ecology.json and js/patches.js; do not edit by hand.',
-    format: 'streets[tsid] = { hub: planting hub, plots: [[key, class, x, y]], was?: { key: [x, y] } (where a plot moved off the front art stood: a planted one stays there) }; pilot: the streets shared now (null: every street here); rules: js/patches.js numbers',
+    format: 'streets[tsid] = { hub: planting hub, plots: [[key, class, x, y]] (none on a street shared for its trees alone: #1175), was?: { key: [x, y] } (where a plot moved off the front art stood: a planted one stays there) }; pilot: the streets shared now (null: every street here); rules: js/patches.js numbers',
     pilot: PATCH_PILOT === null ? null : [...PATCH_PILOT],
     rules: patchRules(),
     streets,
@@ -235,14 +276,14 @@ async function main() {
       }
     }
     if (stale) process.exit(1);
-    console.log(`${outPath} and ${SITE_OUT} are current (${Object.keys(streets).length} streets)`);
+    console.log(`${outPath} and ${SITE_OUT} are current (${Object.keys(streets).length} streets, ${treeOnly} for their trees alone)`);
     return;
   }
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, text);
   await writeFile(SITE_OUT, siteText);
   const n = Object.values(totals).reduce((a, b) => a + b, 0);
-  console.log(`${Object.keys(streets).length} streets, ${n} plots ${JSON.stringify(totals)} -> ${outPath}`);
+  console.log(`${Object.keys(streets).length} streets (${treeOnly} for their trees alone), ${n} plots ${JSON.stringify(totals)} -> ${outPath}`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();

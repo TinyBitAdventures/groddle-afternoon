@@ -489,19 +489,30 @@ export function plantGrowLevel(upgrades = []) {
 /**
  * The old personal plots a save keeps for a street the server now shares: every soil and tree:<i>
  * key (demo plots stay). Returns how many went. The site pays them out once (plan section 10).
+ *
+ * #1175 (Austin 2026-12-11: shared Patches on every street): a tree:<i> plot holding the player's own
+ * Seedling or tree stays in the save, never drawn while the street is shared, so it never vanishes
+ * unseen: the site's hand-over ("round":"trees", PatchPayout.php) keeps it for everyone where the
+ * shared spot is free, or sends its bean back by letter, and clears it from the save then.
  */
 export function stripSharedPlots(slot) {
   if (!slot || typeof slot !== 'object') return 0;
   let n = 0;
   for (const key of Object.keys(slot.plots || {})) {
-    if (!isSharedKey(key)) continue;
+    if (!isSharedKey(key) || ownTreePlotKept(key, slot.plots[key])) continue;
     delete slot.plots[key];
     n += 1;
   }
   for (const key of Object.keys(slot.adopted || {})) {
-    if (isSharedKey(key)) delete slot.adopted[key];
+    if (isSharedKey(key) && !slot.plots?.[key]) delete slot.adopted[key];
   }
   return n;
+}
+
+/** #1175: a dead street tree's plot (tree:<i>) where the player's own Seedling or tree grows. */
+export function ownTreePlotKept(key, plot) {
+  if (!TREE_KEY.test(String(key || '')) || !plot || typeof plot !== 'object') return false;
+  return (plot.stage === 'seedling' && Boolean(plot.seedling)) || (plot.stage === 'tree' && Boolean(plot.tree));
 }
 
 /** A plot's look for redraw checks: what changes its art, its target or its numbers. */

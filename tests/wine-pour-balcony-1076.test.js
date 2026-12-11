@@ -25,7 +25,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=18feef44');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=fd52e92a');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=3be6e480');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=484754b0');
 const { createGarden } = await import('../public/js/garden.js?v=1e5887ed');
 
 after(() => {

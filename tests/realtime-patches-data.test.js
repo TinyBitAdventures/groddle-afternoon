@@ -21,7 +21,7 @@ import {
   tickPlot,
 } from '../public/js/patches.js?v=9a219d5b';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
-import { PATCH_PILOT, SITE_OUT, sharedPatchStreets } from '../tools/build-realtime-patches.mjs';
+import { PATCH_PILOT, SITE_OUT, sharedPatchStreets, treeStreets } from '../tools/build-realtime-patches.mjs';
 import { HAS_SITE, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const OLD_MAIN = 'GM4103L52ID23';
@@ -37,10 +37,15 @@ describe('the server\'s Patches data and growth agree with the game', { skip: sk
     // Slice 3 (Austin 2026-11-08: "all 100 streets", "no pilot: every street at once"): one data value.
     assert.equal(data.pilot, null);
     assert.equal(PATCH_PILOT, null);
-    assert.equal(sharedPatchStreets(data.streets).length, 100);
+    // #1175 (Austin 2026-12-11, "shared Patches everywhere"): the plan's 100 soil streets and every
+    // street with shared street trees (data/objects.json), so a dead tree's plot is everyone's there too.
+    assert.equal(sharedPatchStreets(data.streets).length, 812);
     assert.deepEqual(sharedPatchStreets(data.streets, [OLD_MAIN]), [OLD_MAIN], 'a list narrows it again');
     const plots = Object.values(data.streets).flatMap((s) => s.plots);
-    assert.equal(Object.keys(data.streets).length, 100, 'the plan\'s 100 streets');
+    assert.equal(Object.values(data.streets).filter((s) => s.plots.length).length, 100, 'the plan\'s 100 soil streets');
+    const objects = JSON.parse(readFileSync(serverPath('data', 'objects.json'), 'utf8'));
+    assert.deepEqual([...treeStreets(objects)].filter((t) => !data.streets[t]), [], 'every street with shared trees is laid out');
+    assert.deepEqual(data.streets.GIFU9C04IE72O8K, { hub: 92, plots: [] }, 'Xhola Mades (#1175): its trees\' plots, no soil');
     assert.equal(plots.length, 188, '175 Patches, 8 Dark Patches, 5 dead trees');
     for (const [key, cls] of plots) assert.match(key, new RegExp(`^${cls}:\\d+$`), 'soilSpawnPlan keys: <class>:<n>');
     const old = data.streets[OLD_MAIN];
