@@ -23,6 +23,10 @@
  * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with seatCommand:
  * the nearest seat in reach (the reach a click on it has) that offers the verb and is free, else
  * the ground for /sit, else a line saying why not.
+ *
+ * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat or the ground,
+ * Sit again (the menu's Sit row, /sit) faces the Glitch the other way on the same spot, no getting
+ * up (turnedSeat); the seat keeps the new facing. Lying down and napping keep their way round.
  */
 import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=e9618c62';
 import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
@@ -60,6 +64,8 @@ export const SEAT_VERBS = Object.freeze([
 
 export const SIT_LIE_TEXT = Object.freeze({
   standTip: 'Jump or walk off to get up.',
+  /** Sit's tip while you sit (lane sitflip): Sit again turns you round. */
+  turnTip: 'Face the other way',
   napMood: (n) => `A nice nap: +${n} mood`,
   napFull: "You've napped all you can today.",
   tooShort: "There isn't room to lie down on that.",
@@ -140,6 +146,22 @@ export function poseFor(classTsid, verbId) {
   const v = SEAT_VERBS.find((row) => row.id === verbId);
   const pose = def && v ? def.verbs[v.verb] : null;
   return pose && POSE_STATES.includes(pose) ? pose : null;
+}
+
+/** True for a sitting pose (on a piece or the ground): Sit again turns round there (lane sitflip). */
+export function sittingPose(pose) {
+  return /^sit_/.test(String(pose || ''));
+}
+
+/**
+ * Lane sitflip (Austin 2026-12-11): the seat a sitter is in, turned to face the other way. Same
+ * spot, pose and way up (standX, standY, jumpY); facing reversed, and side with it (a sitter's side
+ * is its facing). null for a seat that is not a sit (lying and napping keep their way round).
+ */
+export function turnedSeat(seat) {
+  if (!seat || !sittingPose(seat.pose)) return null;
+  const facing = Number(seat.facing) < 0 ? 1 : -1;
+  return { ...seat, facing, side: facing };
 }
 
 /** True for a pose that lies along the line (lie, nap). */
@@ -314,13 +336,15 @@ export function seatTaken(classTsid, verb, otherPoses = []) {
  *   seats: the seat pieces here, [{ key, classTsid, dist, inReach, fits: { sit, lie, nap }, taken: { sit, lie, nap } }]
  *     (dist from your feet, inReach: a click's reach, fits: seatFor finds a place for the verb,
  *     taken: seatTaken, someone else is on it)
- * Returns { stand: true }, { seat: key, verbId }, { ground: true } or { say }.
+ * Returns { stand: true }, { turn: true }, { seat: key, verbId }, { ground: true } or { say }.
+ * /sit while sitting (a piece or the ground) turns round where you are (lane sitflip, turnedSeat).
  */
 export function seatCommand(verb, ctx = {}) {
   const seated = ctx.seated || null;
   if (verb === 'stand') return seated ? { stand: true } : { say: SIT_LIE_TEXT.standing };
   const v = SEAT_VERBS.find((row) => row.verb === verb);
   if (!v) return null;
+  if (verb === 'sit' && seated && sittingPose(seated.pose)) return { turn: true };
   // Seated, the body is held still on the seat: sitting elsewhere starts from there.
   const block = seated ? '' : groundSitBlock(ctx.body);
   if (block) return { say: block };
@@ -334,8 +358,7 @@ export function seatCommand(verb, ctx = {}) {
     return { seat: free.key, verbId: v.id };
   }
   if (verb === 'sit') {
-    if (seated && seated.pose === GROUND_POSE) return { say: SIT_LIE_TEXT.already };
-    // Seated on a piece, /sit with nothing free in reach: down onto the ground from where you stood.
+    // Lying on a piece, /sit with nothing free in reach: down onto the ground from where you stood.
     return { ground: true };
   }
   if (near.length) return { say: SIT_LIE_TEXT.taken };

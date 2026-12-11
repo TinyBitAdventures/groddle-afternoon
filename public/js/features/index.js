@@ -139,7 +139,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=5437b7ad'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=f235fad7'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=d1c676ed'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=5ed6396f'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=e2d8adf8'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=b618b221'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=737bb03d'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=aef87b46'; FEATURES.push(narakaDrinksFeature);
@@ -190,7 +190,7 @@ import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=192aa6b7'; FEAT
 import { homeMachinesFeature } from './home-machines-feature.js?v=78983407'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=ffe9f730'; FEATURES.push(homeStorageFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
-import { seatsFeature } from './seats-feature.js?v=610d475c'; FEATURES.push(seatsFeature);
+import { seatsFeature } from './seats-feature.js?v=ee206b3f'; FEATURES.push(seatsFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=7064fb5b'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=d9222de5'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=2e169d7d'; FEATURES.push(homeLiveFeature);
