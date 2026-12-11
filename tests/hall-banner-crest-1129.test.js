@@ -14,7 +14,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=9b6fe28a';
-import { hallExtrasFeature as X, hallExtrasQA } from '../public/js/features/hall-extras-feature.js?v=41d332e4';
+import { hallExtrasFeature as X, hallExtrasQA } from '../public/js/features/hall-extras-feature.js?v=0cc7cf70';
 import { CREST_SHAPE_ART, crestUrls } from '../public/js/hall-extras.js?v=47680988';
 import { Display, chain, fakePixi } from './fake-scene.js';
 

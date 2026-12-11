@@ -4442,7 +4442,7 @@
       "encyclopedia/items/planner.json": "7ee19c9f",
       "encyclopedia/map/streets.json": "0a749f38",
       "encyclopedia/search.json": "c9bd5f67",
-      "group-halls/data.json": "df7bac56",
+      "group-halls/data.json": "ee45fefb",
       "group-halls/img/art/group_hall_clubhouse_placeholder_bea1.webp": "f610c70d",
       "group-halls/img/art/group_hall_mansion_placeholder_bea1.webp": "0ca08fc6",
       "group-halls/img/art/group_hall_shack_placeholder_bea1.webp": "ed464b75",
