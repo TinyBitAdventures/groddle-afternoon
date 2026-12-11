@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=243ae09e';
+import { createHomeDecorState, INTERIOR, placeFurniture, settleStacks, stackSurfaceAt, STALE_REST_GIVE, surfaceHeight } from '../public/js/home-decor.js?v=f42e7e6a';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=53c0d42b';
 import { isStandable } from '../public/js/street-model.js?v=b305b14d';
 import { BUILDER_TEXT } from '../public/js/ui/home-builder.js?v=148e2286';
@@ -308,7 +308,8 @@ describe('Decoration Mode moves and takes back what is set down', () => {
   it('Pick up is the item\'s own pickup (the pack and the ledger see one move), and a moved piece takes its stacks', () => {
     const fn = game.slice(game.indexOf('pickUpDroppedStack(id, count = Infinity) {'));
     assert.match(fn.slice(0, 300), /return target \? pickupDroppedWorldItem\(target, count\) : false;/);
-    assert.match(homes, /for \(const row of roomStackRows\(engine\)\) \{\s+if \(row\.on !== placing\.moveId \|\| !dx\) continue;\s+row\.x \+= dx;/);
+    // #1185: and by its rise too, so each stays on its own shelf.
+    assert.match(homes, /for \(const row of roomStackRows\(engine\)\) \{\s+if \(row\.on !== placing\.moveId \|\| \(!dx && !dy\)\) continue;\s+row\.x \+= dx;\s+row\.y \+= dy;/);
     // SEATSELECT: saved and redrawn where they went (before, they stayed drawn behind until a reload).
     assert.match(homes, /if \(carried\) engine\.droppedItemsChanged\?\.\(\);/);
     // Only x, y and `on` change on a move, or it joins a like stack (tests/home-stack-merge-593.test.js): no item is made or lost.

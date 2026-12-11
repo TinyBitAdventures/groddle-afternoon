@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=8e4a8635';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=f9d6d2df';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=9ca36b99';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b1c3b100';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -163,13 +163,14 @@ import {
   setHomeTexture,
   snapPlacement,
   settleStacks,
+  shelfClipAt,
   stackSurfaceAt,
   dropSurfaceAt,
   surfaceHeight,
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=243ae09e';
+} from '../home-decor.js?v=f42e7e6a';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=76794552';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -260,7 +261,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=dadbe46d';
+import { projectApi } from './street-jobs-feature.js?v=3b9d9f09';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a0a39bc';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=44f14b4d';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=260990ff';
@@ -360,7 +361,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=f79f1caf';
+} from '../home-floors.js?v=e3a09d9f';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -370,7 +371,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d56d8363';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=d7702036';
 import { YARD_WALL_DX } from '../yard-wander.js?v=120ee022';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=23468f74';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=796def18';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -378,7 +379,7 @@ import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, ap
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=011af741';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=053d0ea1';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ce3a5823';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=adac6d03';
 
 export const HOMES_FEATURE_ID = 'homes';
 /** #1060: the treehouse yard's Back Gate (treehouseGateSprite). */
@@ -6977,15 +6978,20 @@ function placeAtPointer(engine, at) {
     } else if (placing.moveId) {
       const was = placedItem(decor, placing.moveId);
       const fromX = was?.x;
+      const fromY = was?.y;
       // #634: a Door slides at its own y, and its end of the link between floors follows.
       result = isDoor ? slideDoor(floors, decor, houseFloorHere() ?? 0, placing.moveId, at) : moveFurniture(decor, placing.moveId, at);
       // dropFromLocationOnTargetPlatform also_tsids: the stacks on a moved piece go with it.
       if (result.ok && Number.isFinite(fromX)) {
         const dx = placedItem(decor, placing.moveId).x - fromX;
+        // #1185: and up or down with it (a piece onto another placement plat), so each stays on its own
+        // shelf rather than the line nearest where it was (settleStacks).
+        const dy = Number.isFinite(fromY) ? placedItem(decor, placing.moveId).y - fromY : 0;
         let carried = 0;
         for (const row of roomStackRows(engine)) {
-          if (row.on !== placing.moveId || !dx) continue;
+          if (row.on !== placing.moveId || (!dx && !dy)) continue;
           row.x += dx;
+          row.y += dy;
           carried += 1;
         }
         // Saved and redrawn now (SEATSELECT): settleRoomStacks finds them already on the piece and
@@ -8519,6 +8525,43 @@ function endThingDrag(engine, e, cancelled) {
   if (!overCanvas(e)) return null;
   return moveThing(engine, was.id, toRoom(worldPoint(engine, e)));
 }
+
+/**
+ * #1185 (Austin 2026-12-11): a stack on a shelf inside a piece (a Bookcase's middle shelf, the Wine
+ * Cabinet's glass shelf) is drawn inside the opening, so the piece's side posts and the shelf over it
+ * stand in front of it, and it reads as in the bookcase, not stuck on its front. The piece is one
+ * picture, so the stack's sprite is cut to the opening (home-decor.js shelfClipAt, measured by
+ * tools/shelf-lines/build.mjs): a mask child in the sprite's own units, kept in step if the sprite's
+ * size changes (a pack icon sized when it loads). A top, a hearth and the desk's riser draw as before.
+ * Returns whether it was cut. Canvas data homeShelfClips counts the stacks cut.
+ */
+function clipShelfStack(engine, spr, stack) {
+  if (!spr || !stack || stack.on == null || !scene?.furnitureLayer || scene.room !== 'interior') return false;
+  const x0 = roomX0();
+  const clip = shelfClipAt(placedItem(decor, stack.on), Number(stack.x) - x0, Number(stack.y));
+  if (!clip) return false;
+  const { PIXI } = engine;
+  const mask = new PIXI.Graphics();
+  mask.label = 'shelf-clip';
+  const draw = () => {
+    const sx = spr.scale.x || 1;
+    const sy = spr.scale.y || 1;
+    mask.clear().rect((clip.left + x0 - spr.x) / sx, (clip.top - spr.y) / sy, (clip.right - clip.left) / sx, (clip.bottom - clip.top) / sy).fill(0xffffff);
+    mask.drawnAt = `${spr.x},${spr.y},${sx},${sy}`;
+  };
+  draw();
+  spr.addChild(mask);
+  spr.mask = mask;
+  spr.shelfClip = clip;
+  spr.onRender = () => {
+    if (mask.destroyed) return;
+    if (mask.drawnAt !== `${spr.x},${spr.y},${spr.scale.x || 1},${spr.scale.y || 1}`) draw();
+  };
+  shelfClips += 1;
+  engine.setData?.('homeShelfClips', String(shelfClips));
+  return true;
+}
+let shelfClips = 0;
 
 /** Every stack in the room rests on what holds it now (js/home-decor.js settleStacks). */
 function settleRoomStacks(engine) {
@@ -13108,6 +13151,12 @@ async function decorateHouseRadio(engine) {
 
 export const homesFeature = {
   id: HOMES_FEATURE_ID,
+
+  /** game.js spawnDroppedItemStack: #1185, a stack on a shelf inside a piece drawn inside its opening (clipShelfStack). No answer, so later features still dress it. */
+  dressDroppedStack(spr, stack, engine) {
+    clipShelfStack(engine, spr, stack);
+    return null;
+  },
 
   init(engine) {
     ensureFurnitureItems();
