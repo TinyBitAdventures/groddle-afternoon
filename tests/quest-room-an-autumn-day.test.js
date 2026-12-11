@@ -10,6 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=057c0456';
+import { arrivalMusicFile } from '../public/js/ambient-music.js?v=54c9b180';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=e483cf26';
 import {
@@ -159,8 +160,11 @@ describe('An Autumn Day: its music (#323)', () => {
     assert.match(runner, /musicFile: scene\.musicFile \?\? room\.musicFile/);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     const enter = game.slice(game.indexOf('  enterScene(scene) {'), game.indexOf('  playEmotion(emotion'));
-    assert.match(enter, /musicFile: scene\.musicFile \|\| null/);
-    assert.match(enter, /if \(scene\.musicFile\)[\s\S]*setAmbientForStreet\(currentStreet\)/);
+    // #1188: a scene with no music_file plays the default set; one with its own still plays it.
+    assert.match(enter, /musicFile: (?:scene\.musicFile \|\| null|arrivalMusicFile\(scene\.musicFile\))/);
+    // #1188: every scene now sets its street music (its own file, else the default set), so the guard went.
+    assert.match(enter, /(?:if \(scene\.musicFile\)|if \(state\.started && audio\.ctx\))[\s\S]*setAmbientForStreet\(currentStreet\)/);
+    assert.equal(arrivalMusicFile('autumn_day.mp3'), 'autumn_day.mp3', 'a room\'s own music_file is what plays');
   });
 });
 
