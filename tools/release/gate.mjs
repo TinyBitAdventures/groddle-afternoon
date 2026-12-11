@@ -21,13 +21,21 @@
  *
  * The whole browser suite still runs nightly on main; the gate is what a release waits for.
  *
- *   node tools/release/gate.mjs [--base <ref>] [--head <ref>] [--dry-run] [--tier=1|2] [--out=<dir>]
+ * Before either tier it runs the lanes check (tools/release/lanes-check.mjs, the stranded-lanes audit of
+ * 2026-12-11): every unmerged lane branch in the game, server and site younger than 21 days must be
+ * running, held (ruling, target) or dropped (ruling) in tools/release/lanes.json, no lane may be half
+ * landed across the repos, and no held lane may target this release. A failure stops the gate before
+ * the tests (with --dry-run it is only printed).
+ *
+ *   node tools/release/gate.mjs [--base <ref>] [--head <ref>] [--dry-run] [--tier=1|2] [--out=<dir>] [--release=vX.Y.Z]
  *     --base     default: the last v* tag reachable from --head (the last game release)
  *     --head     default: HEAD. The tests run from this checkout: --head only chooses the diff
  *     --dry-run  print the selection, run nothing
  *     --tier     run only tier 1 or tier 2
  *     --smoke    another smoke list (default tools/release/gate-smoke.json)
  *     --out      where the logs go (default ~/.cache/groddle/gate/<time>)
+ *     --release  the version being cut, for the lanes check's held targets (default: the next version
+ *                from the commits since --base, tools/release/notes.mjs nextVersion)
  * GRODDLE_SITE_DIR and GRODDLE_SERVER_DIR pass through to the tests as they are.
  * Exit 0 when every test passed, 1 on any failure, 2 on bad usage, 3 when it could not start.
  */
@@ -38,6 +46,8 @@ import { homedir, hostname } from 'node:os';
 import { basename, dirname, extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isBrowserTestSource } from '../qa/browser-tests.mjs';
+import { runLanesCheck } from './lanes-check.mjs';
+import { nextVersion, since } from './notes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -208,12 +218,13 @@ function parseArgs(argv) {
     const [, name, inline] = m;
     const value = () => inline ?? argv[++i];
     if (name === 'dry-run') opts.dryRun = true;
-    else if (['base', 'head', 'tier', 'smoke', 'out'].includes(name)) {
+    else if (['base', 'head', 'tier', 'smoke', 'out', 'release'].includes(name)) {
       opts[name] = value();
       if (!opts[name]) throw new Error(`--${name} needs a value`);
     } else throw new Error(`unknown option --${name}`);
   }
   if (opts.tier && !['1', '2'].includes(opts.tier)) throw new Error('--tier is 1 or 2');
+  if (opts.release && !/^v\d+\.\d+\.\d+$/.test(opts.release)) throw new Error('--release is vX.Y.Z');
   return opts;
 }
 
@@ -308,7 +319,7 @@ function runTier({ root, files, outDir, name, extraArgs = [], env = process.env 
 
 async function main() {
   let opts;
-  try { opts = parseArgs(process.argv.slice(2)); } catch (e) { console.error(`${e.message}\nusage: node tools/release/gate.mjs [--base <ref>] [--head <ref>] [--dry-run] [--tier=1|2] [--smoke=<file>] [--out=<dir>]`); return 2; }
+  try { opts = parseArgs(process.argv.slice(2)); } catch (e) { console.error(`${e.message}\nusage: node tools/release/gate.mjs [--base <ref>] [--head <ref>] [--dry-run] [--tier=1|2] [--smoke=<file>] [--out=<dir>] [--release=vX.Y.Z]`); return 2; }
   const root = process.cwd();
   if (!existsSync(join(root, 'tests')) || !existsSync(join(root, 'package.json'))) { console.error(`run it from the root of a game checkout (no tests/ in ${root})`); return 2; }
   const head = opts.head || 'HEAD';
@@ -342,7 +353,17 @@ async function main() {
   for (const s of selected) console.log(`    ${s.path}: ${s.reasons.join('; ')}`);
   if (infra.length) console.log(`  the browser machinery changed (${infra.join(', ')}): the smoke set covers it`);
   if (missing.length) console.log(`  WARNING: smoke tests that are not browser tests here: ${missing.join(', ')}`);
+
+  // The lanes check: no approved lane left behind, no half-landed pair (tools/release/lanes-check.mjs).
+  const release = opts.release || nextVersion(base, since(root, base, head));
+  console.log('');
+  // Judged at the commit to tag: the game at --head, the server and the site at their checkouts' HEAD.
+  const lanesCode = await runLanesCheck({ release, main: head, others: 'HEAD', gameDir: root, log: (l) => console.log(`  ${l}`) });
   if (opts.dryRun) return 0;
+  if (lanesCode !== 0) {
+    console.log(`\nrelease gate ${base}..${headSha}: FAILED before the tests: a lane is unaccounted for or half landed (node tools/release/lanes-check.mjs --release=${release})`);
+    return 1;
+  }
 
   const outDir = resolve(opts.out || join(homedir(), '.cache', 'groddle', 'gate', new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)));
   mkdirSync(outDir, { recursive: true });
