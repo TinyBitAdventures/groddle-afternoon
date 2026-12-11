@@ -155,6 +155,15 @@
     "site library408"
    ],
    "note": "The Group Hall Library (I408): upgrade project, reading room, Annex on the hall street; for the release after v0.104.0 (Austin 2026-12-11)."
+  },
+  "snapframe342": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game snapframe342",
+    "site snapframe342"
+   ],
+   "note": "Snap Frame (I342): crop, a Darkroom to edit your own Snaps with the filter packs you own, frame sizes; for the release after v0.104.0 (Austin 2026-12-11)."
   }
  }
 }
