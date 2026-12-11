@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.104.0",
+      "date": "2026-12-11",
+      "lines": [
+        "The Firebog House's flames flicker and glow, and a Camp Fire Pit can go out in your garden or yard.",
+        "Group halls open through the Hall Room, with seats, new Bookcases and a place to vote for your Giant.",
+        "Unbind a Book into its notes, copy a whole Book, pick a cover colour, and fill a Bookcase's shelves.",
+        "Isalan Interval Quarter's 1300 block opens, the Plexus Ball is back, and your Mailbox is on the website.",
+        "Routes can skip the subway (Settings), and friends see the same trees, Patches and Fireflies."
+      ]
+    },
+    {
       "version": "v0.103.0",
       "date": "2026-12-10",
       "lines": [
