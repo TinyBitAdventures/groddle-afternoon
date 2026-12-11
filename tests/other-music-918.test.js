@@ -58,16 +58,20 @@ describe('G918 street music only when it is wanted', () => {
 
   it('game.js makes the element only when allowed, and applyMute starts or drops it', () => {
     const start = game.slice(game.indexOf('function startStreetTrack('), game.indexOf('/** The Sound popover\'s Effects and Music levels'));
-    assert.ok(start.indexOf('if (!streetMusicAllowed()) {') > 0);
-    assert.ok(start.indexOf('if (!streetMusicAllowed()) {') < start.indexOf('streetMusicVoice(url, loop)'));
+    // #1188: nor while a music cue holds the street music.
+    assert.ok(start.indexOf('if (!streetMusicAllowed() || audio.cueHolds.held()) {') > 0);
+    assert.ok(start.indexOf('if (!streetMusicAllowed() || audio.cueHolds.held()) {') < start.indexOf('streetMusicVoice(url, loop)'));
     assert.match(game, /const streetMusicAllowed = \(\) => streetMusicWanted\(\{ muted: state\.muted, music: audioLevels\.music, otherMusic \}\);/);
     // The setting turns the game's own music off on the bus too (music cues).
     assert.match(game, /const musicLevel = \(\) => \(otherMusic \? 0 : audioLevels\.music \/ 100\);/);
     const apply = game.slice(game.indexOf('function applyMute('), game.indexOf('// —— Textures ——'));
     assert.match(apply, /\n  syncStreetMusic\(\);\n\}/);
     const sync = game.slice(game.indexOf('function syncStreetMusic('), game.indexOf('function syncMuteButton('));
-    assert.match(sync, /voice\.stop\(0\);\n    audio\.music = null;/);
-    assert.match(sync, /startStreetTrack\(list\.tracks\[list\.index\], list\.loop, STREET_TRACK_FADE_SEC\);/);
+    // Not allowed: stopped at once (js/music-cues.js streetMusicStep 'stop'; a cue's 'pause' fades 1 s).
+    assert.match(sync, /const fade = step === 'pause' \? CUE_STREET_FADE_SEC : 0;/);
+    assert.match(sync, /voice\.stop\(fade \? fade \+ 0\.05 : 0\);\n    audio\.music = null;/);
+    assert.match(sync, /const fadeIn = audio\.streetPausedForCue \? CUE_STREET_FADE_SEC : STREET_TRACK_FADE_SEC;/);
+    assert.match(sync, /startStreetTrack\(list\.tracks\[list\.index\], list\.loop, fadeIn\);/);
   });
 
   it('a tap that ends (touchend, iPhone) still unlocks Web Audio and the music', () => {

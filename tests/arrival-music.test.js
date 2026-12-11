@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME_STYLES, createHomeState, homeMusicFile, imagineHome } from '../public/js/homes.js?v=2c83fdc3';
-import { HUB_DEFAULT_MUSIC, resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=51b27b38';
+import { HOME_STYLES, createHomeState, homeMusicFile, imagineHome } from '../public/js/homes.js?v=ce9c6b6d';
+import { HUB_DEFAULT_MUSIC, resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=54c9b180';
 import { EXTERIOR_STYLES, streetStyleFor, switchStreetStyle } from '../public/js/home-styles.js?v=aff8ab1c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,7 +90,10 @@ describe('#474 every home names its own music', () => {
   it('the other arrivals name theirs: a street, a scene with a music_file, a scene put back', () => {
     assert.match(fnBody(game, 'async function enterStreet('), /setAmbientForStreet\(data\);/);
     const scene = methodBody(game, '  enterScene(scene) {');
-    assert.match(scene, /if \(scene\.musicFile\) \{[\s\S]{0,200}setAmbientForStreet\(currentStreet\);/);
+    // #1188: every scene names it, its own music_file or the default set (arrivalMusicFile).
+    assert.match(scene, /musicFile: arrivalMusicFile\(scene\.musicFile\),/);
+    assert.match(scene, /\n    if \(state\.started && audio\.ctx\) setAmbientForStreet\(currentStreet\);/);
+    assert.doesNotMatch(scene, /if \(scene\.musicFile\) \{/);
     assert.match(methodBody(game, '  resumeScene(parked, spot = null) {'), /resumeWorld\(parked, spot, \{ scene: true \}\);/);
     // G911: the world park the scenes share (and the rooms game.js holds for a party).
     assert.match(fnBody(game, 'function resumeWorld('), /setAmbientForStreet\(currentStreet\);/);

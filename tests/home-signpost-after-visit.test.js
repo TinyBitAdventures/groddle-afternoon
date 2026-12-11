@@ -17,9 +17,9 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=431d86ac';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=38eb9e4f';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=b8916578';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=c6d8452a';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=e73dfef4';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=716bfba0';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const ME = { id: 1, name: 'Bo' };

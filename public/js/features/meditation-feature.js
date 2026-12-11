@@ -14,7 +14,7 @@
  * keeps its own pose: no glow, hover or progress ring. Max relax shows the
  * rainbow (pc.show_rainbow('rainbow_maxrelax')).
  * Music: the published Wayback meditation tracks stand in for the unrecovered
- * MEDITATIVE_ARTS / FOCUSED_MEDITATION sound keys, over the ducked street BGM.
+ * MEDITATIVE_ARTS / FOCUSED_MEDITATION sound keys, which stop the street music while they play (#1188).
  *
  * Obtaining the Orb: the Hardware Vendor (1,344) and Tool Vendor (1,260) stock
  * it per GSJS catalog_stores.js (QA: ?vendor=hardware).
@@ -98,7 +98,7 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=f476bc8e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
-import { readVisitScene } from '../neighbours-mp.js?v=b8916578';
+import { readVisitScene } from '../neighbours-mp.js?v=716bfba0';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

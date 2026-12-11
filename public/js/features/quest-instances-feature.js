@@ -146,7 +146,7 @@ import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { runStreetTransition } from '../screen-fx.js?v=598565ec';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=2c83fdc3';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ce9c6b6d';
 import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=c68c9d30';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=96a6f84a';
@@ -226,14 +226,14 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=4970e29f'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=8c0e8fdd'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=03df43ff'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=d58928c9'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=582d4f89'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=e894fc19'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=fc0f2e19'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=b18067aa'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=c778e191'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=c1d4922e'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=a735a5f0'),
   penalty: () => import('../quest-rooms/penalty.js?v=aa46932e'),
-  esquibeth: () => import('../quest-rooms/esquibeth.js?v=ecba9c77'),
+  esquibeth: () => import('../quest-rooms/esquibeth.js?v=326dd277'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=96c4aba9'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=06d79bd8'),
   firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=f22b7e9c'),
@@ -1149,6 +1149,7 @@ async function buildStage(engine, stage) {
     // A room whose avatars draw in grey (or another location filter): game.js setAvatarTone.
     avatarFilters: scene.avatarFilters ?? room.avatarFilters ?? null,
     // #323: the instance location's music_file (a GSJS music key), looped as street music in place of the hub's.
+    // #1188: a room with none plays Glitch's default set (game.js enterScene, arrivalMusicFile), never the last street's.
     musicFile: scene.musicFile ?? room.musicFile ?? null,
   });
   if (engine.street) engine.street.barriers = scene.barriers || [];

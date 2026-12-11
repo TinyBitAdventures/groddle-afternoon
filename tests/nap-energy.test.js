@@ -100,7 +100,7 @@ describe('the periodic energy loss pauses while resting (js/energy-decay.js)', (
   });
 
   it('the feature reads it from the seat: lying or napping, not sitting', async () => {
-    const { energyDecayContext } = await import('../public/js/features/energy-decay-feature.js?v=96d8bfd6');
+    const { energyDecayContext } = await import('../public/js/features/energy-decay-feature.js?v=e53ef52d');
     const ctx = (pose) => energyDecayContext({ streetTsid: 'LA5101', playerSeat: () => (pose ? { pose } : null) }).resting;
     assert.equal(ctx('nap_bed'), true);
     assert.equal(ctx('lie_sofa'), true);
@@ -111,8 +111,8 @@ describe('the periodic energy loss pauses while resting (js/energy-decay.js)', (
 });
 
 describe('the seats feature gives it (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9058a837');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=38eb9e4f');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9e0fd2ad');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=e73dfef4');
   const bed = { id: 3, classTsid: 'furniture_bed', upgradeId: '', x: 400, y: 600, facingRight: true };
 
   function fakeEngine({ own = true } = {}) {

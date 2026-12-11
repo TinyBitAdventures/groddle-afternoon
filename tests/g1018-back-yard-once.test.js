@@ -29,8 +29,8 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=38eb9e4f');
-const { normalizeHomeView, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=b8916578');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e73dfef4');
+const { normalizeHomeView, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=716bfba0');
 
 const item = (id, protoClass, endClass, rx) => ({ id, protoClass, endClass, rx, wear: 0, lifeSteps: 0, placedAt: Date.now() - 60_000 });
 /** A back yard with one of each: a rock, a Dirt Pile (a node), a Patch, and a garden. */
@@ -103,7 +103,7 @@ describe('an allowed visitor: each back-yard thing is drawn exactly once, the ro
     };
     const engine = new Proxy(base, { get: (t, k) => (k in t ? t[k] : typeof k === 'symbol' || String(k).startsWith('spawn') ? undefined : () => undefined) });
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=dfc5c6f9');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=d9a27ed7');
       yardVerbsMpFeature.onTick(16, 1, engine);
       for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
       const visit = globalThis.groddleYard?.visit;

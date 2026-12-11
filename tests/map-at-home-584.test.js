@@ -12,7 +12,7 @@ import { ROUTE_TEXT } from '../public/js/map-routes.js?v=2046340b';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=5f133bdd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=10fad86f';
+import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=ca72e4f4';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUBLIC, rel), 'utf8'));

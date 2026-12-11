@@ -51,7 +51,7 @@
  * Meditation: the step into your own head reuses the Focusing Orb's
  * recovered tool animation and the meditation halo palette
  * (js/meditation.js), and the two mind scenes play the recovered meditation
- * tracks (MEDITATION_MUSIC) over the ducked street music.
+ * tracks (MEDITATION_MUSIC), which stop the street music while they play (#1188).
  *
  * Room 23 (the tower_quest instance behind Corridor Five's key 5 door) is
  * where the chain starts: Greeterbot Sentry G-42 greets you and the Ghost of

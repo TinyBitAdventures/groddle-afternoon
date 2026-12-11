@@ -1724,7 +1724,10 @@ export const room = {
     return {};
   },
 
-  clear() {
+  clear(ctx) {
+    // #1188: a run dropped without onLeave (a street replaced the room) stops the waterfall too, as
+    // Gwendolyn's clear does, so the street's music comes back.
+    if (ctx?.data) stopMusic(ctx);
     detachKeys();
   },
 

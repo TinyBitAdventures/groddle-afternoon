@@ -16,7 +16,7 @@ import {
   allAmbientTrackUrls,
   ambientPlaylist,
   SILENT_THEME,
-} from '../public/js/ambient-music.js?v=51b27b38';
+} from '../public/js/ambient-music.js?v=54c9b180';
 
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
 

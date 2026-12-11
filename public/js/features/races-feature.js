@@ -628,6 +628,9 @@ async function startRace(raceId, engine, opts = {}) {
     // G318: no hub line. Race templates sit in hub 67 "Multiplayer Quests" (inc_data_maps_prod.js
     // 301, streets 17957-18004), and getLoadingInfo sends instances no hub_name (location.js 3311).
     hubName: '',
+    // #1188 (R6): a race plays no street music. GSJS set no_ambient_music on a race location
+    // (location.js 2665-2668, is_race), and the client stopped the ambient set there (NetController.as 1843-1844).
+    musicFile: 'NO_MUSIC',
     width: course.width,
     height: course.height,
     background,
