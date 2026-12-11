@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { groundAt } from '../public/js/street-arrival.js?v=1b8d33d0';
+import { groundAt } from '../public/js/street-arrival.js?v=cc6e7127';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=9319d081';
 import { platformYAt, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f78f54be';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=19eb81a8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

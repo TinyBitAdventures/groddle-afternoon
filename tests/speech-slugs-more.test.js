@@ -18,12 +18,12 @@ import {
   verbResponse,
 } from '../public/js/verb-responses.js?v=97df8351';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
-import { runVerb } from '../public/content.js?v=cd495058';
+import { runVerb } from '../public/content.js?v=f52eee5e';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 import { setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=7dfa5d46';
-import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=df0bff4e';
-import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=985c1ef1';
+import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=4e32b540';
+import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=8cb85b1b';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { createToolConditionState } from '../public/js/tools.js?v=a4443966';
 

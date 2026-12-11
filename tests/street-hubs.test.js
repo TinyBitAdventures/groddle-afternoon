@@ -96,7 +96,8 @@ test('instance copies off the map lists carry their own hub or none (follow-up r
   const copies = rows.filter((r) => r.own && !r.maps.length);
   assert.equal(copies.length, 54);
   for (const r of copies) assert.ok(['', r.own].includes(r.meta.hubId), `${r.tsid} ${r.meta.label}: ${r.meta.hubId}`);
-  assert.equal(copies.filter((r) => r.meta.hubId === '').length, 21);
+  // 21 had none; the three hubless "And so it begins..." copies now take their own hub 52, as the other 33 (#1211 follow-up).
+  assert.equal(copies.filter((r) => r.meta.hubId === '').length, 18);
 });
 
 test('a street JSON that carries a hub carries the index hub', () => {

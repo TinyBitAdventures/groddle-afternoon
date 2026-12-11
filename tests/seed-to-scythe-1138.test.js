@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState } from '../public/js/quests.js?v=f79d8d61';
 import { acceptOffer, homeTreesGrown, SEED_TO_SCYTHE } from '../public/js/quest-offers.js?v=e621b5f6';
-import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=54b6faf0';
+import { homeTreePlace, onOwnYard, ownYardPlace, questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=d8b504a6';
 import { createPlot, growTree, normalizePlot, tickPlot } from '../public/js/patches.js?v=9a219d5b';
-import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=985c1ef1';
+import { prepareStreetPlots } from '../public/js/features/patches-feature.js?v=8cb85b1b';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=7042598f';
 
 const here = dirname(fileURLToPath(import.meta.url));

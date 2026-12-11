@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAR_TSID, STATIONS, createRide, nextStation, rideTiming } from '../public/js/subway.js?v=e7be04c6';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=83e5f403';
+import { CAR_TSID, STATIONS, createRide, nextStation, rideTiming } from '../public/js/subway.js?v=132d381e';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=481c4719';
 import { PROMPT_STACK_CSS, createPromptStack, normalizePrompt, promptParts } from '../public/js/prompt-stack.js?v=d58ffe7b';
 import { page } from './social-fake-dom.js';
 

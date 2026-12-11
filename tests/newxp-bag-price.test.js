@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { BAGS_NEEDED, CHEAP_BAG_PRICE, ISLAND_CURRANTS, cheapBagPrice } from '../public/js/newxp.js?v=0baff84b';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=656f8453';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=6dd9caf5';
 import { vendorBuy } from '../public/js/vendor.js?v=431a0540';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 

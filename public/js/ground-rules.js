@@ -15,8 +15,11 @@
  *   (location.js 3837-3846 isGreetingLocation: the newbie_island instance, Gentle Island here, and
  *   config_prod.js:916 greeting_locations). Glitch hid the verb; here it is greyed with our line.
  * - Cup of Water (cup_of_water.js 29-43 verbs.pickup conditions {state: null}): a cup set down is never
- *   picked back up. Glitch also made it unselectable and deleted it after 5 minutes (192-198); here it
- *   stays where it is.
+ *   picked back up. Glitch also made it unselectable and deleted it 5 minutes after it landed in a
+ *   location (onContainerChanged 193-198, onLoad/onPrototypeChanged 200-209 after a restart): #1194,
+ *   Austin 2026-12-11, the same here on every street, home, house, Tower floor and hall
+ *   (cupOfWaterGone, sweepSetDownCups; features/ground-rules-feature.js runs it on load and every few
+ *   seconds; online the realtime server destroys a shared cup, drops_cups.go).
  * - Faded Heart (faded_heart.js 39-43 verbs.pickup: houses_is_at_home): picked up at your own home only.
  * - Conch (conch.js verbs.pickup 66-73 and verbs.drop 116-123): neither after The Last Pilgrimage of
  *   Esquibeth is done until the Conch has been blown (has_blown_conch); js/conch.js conchVerbsOpen.
@@ -54,6 +57,43 @@ export const NOTE_PICKUP_CLASSES = Object.freeze([
 const NOTES = new Set(NOTE_PICKUP_CLASSES);
 
 export const CUP_OF_WATER_CLASS = 'cup_of_water';
+
+/** cup_of_water.js:196 onContainerChanged apiSetTimer('destroy', 5*60*1000). */
+export const CUP_OF_WATER_GONE_MS = 5 * 60 * 1000;
+
+/**
+ * A Cup of Water lying on the ground is gone: set down 5 minutes ago or more, or with no drop time at
+ * all (a save from before stacks kept one: Glitch's onLoad restarted the timer, and nobody can say how
+ * long such a cup has lain). Only the stack itself: a cup inside a bag on the ground is in the bag, not
+ * the location (no hubid), and stays.
+ */
+export function cupOfWaterGone(stack, now = Date.now()) {
+  if (String(stack?.classTsid || '') !== CUP_OF_WATER_CLASS) return false;
+  const at = Number(stack.droppedAt) || 0;
+  return !(at > 0) || now - at >= CUP_OF_WATER_GONE_MS;
+}
+
+/**
+ * Takes every gone cup (cupOfWaterGone) out of a save's own dropped stacks (js/world-items.js state:
+ * { streets: { <place key>: [row] } }), every place at once, in place. Answers what went:
+ * [{ tsid, id, count, droppedAt }] (empty when nothing did); a place left with no rows loses its key.
+ */
+export function sweepSetDownCups(state, now = Date.now()) {
+  const streets = state?.streets;
+  const gone = [];
+  if (!streets || typeof streets !== 'object') return gone;
+  for (const tsid of Object.keys(streets)) {
+    const rows = streets[tsid];
+    if (!Array.isArray(rows)) continue;
+    for (let i = rows.length - 1; i >= 0; i -= 1) {
+      if (!cupOfWaterGone(rows[i], now)) continue;
+      const [row] = rows.splice(i, 1);
+      gone.push({ tsid, id: String(row.id || ''), count: Number(row.count) || 0, droppedAt: Number(row.droppedAt) || 0 });
+    }
+    if (!rows.length) delete streets[tsid];
+  }
+  return gone.reverse();
+}
 export const FADED_HEART_CLASS = 'faded_heart';
 
 export const GROUND_RULE_TEXT = Object.freeze({

@@ -23,7 +23,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { STATIONS, SUBWAY_LINE, rideTiming } from '../public/js/subway.js?v=e7be04c6';
+import { STATIONS, SUBWAY_LINE, rideTiming } from '../public/js/subway.js?v=132d381e';
 
 const outPath = serverPath('data', 'subway.json');
 

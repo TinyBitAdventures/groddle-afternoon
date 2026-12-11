@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCENE_DOOR_CLASSES, doorMarks, sceneDoorMarks, stationMarks, tipFor, markHasMenu } from '../public/js/ui/street-minimap.js?v=03dc9051';
 import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=b8f7c825';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=83e5f403';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=481c4719';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

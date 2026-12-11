@@ -32,7 +32,7 @@
  */
 import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { WORLD_MAP } from './map-views-data.js?v=07734585';
-import { SUBWAY_PAPER, subwayPaper, worldCharts } from './map-views.js?v=3f3a9d39';
+import { SUBWAY_PAPER, subwayPaper, worldCharts } from './map-views.js?v=f79a9580';
 
 /** How many regions' paintings are held at once (the latest previews, your own region among them). */
 export const MAP_BG_PRELOAD_CAP = 4;
