@@ -41,7 +41,7 @@
 
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=2441a970';
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
-import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=c6c8d44d';
+import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 
 /**
  * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the

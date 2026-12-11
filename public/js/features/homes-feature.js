@@ -163,6 +163,7 @@ import {
   setHomeTexture,
   snapPlacement,
   settleStacks,
+  shelfClipAt,
   stackSurfaceAt,
   dropSurfaceAt,
   surfaceHeight,
@@ -174,9 +175,9 @@ import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } 
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=76794552';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=c9c7b26f';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f6132c71';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=02ebacea';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=d014e61d';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=770fe598';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -6977,15 +6978,20 @@ function placeAtPointer(engine, at) {
     } else if (placing.moveId) {
       const was = placedItem(decor, placing.moveId);
       const fromX = was?.x;
+      const fromY = was?.y;
       // #634: a Door slides at its own y, and its end of the link between floors follows.
       result = isDoor ? slideDoor(floors, decor, houseFloorHere() ?? 0, placing.moveId, at) : moveFurniture(decor, placing.moveId, at);
       // dropFromLocationOnTargetPlatform also_tsids: the stacks on a moved piece go with it.
       if (result.ok && Number.isFinite(fromX)) {
         const dx = placedItem(decor, placing.moveId).x - fromX;
+        // #1185: and up or down with it (a piece onto another placement plat), so each stays on its own
+        // shelf rather than the line nearest where it was (settleStacks).
+        const dy = Number.isFinite(fromY) ? placedItem(decor, placing.moveId).y - fromY : 0;
         let carried = 0;
         for (const row of roomStackRows(engine)) {
-          if (row.on !== placing.moveId || !dx) continue;
+          if (row.on !== placing.moveId || (!dx && !dy)) continue;
           row.x += dx;
+          row.y += dy;
           carried += 1;
         }
         // Saved and redrawn now (SEATSELECT): settleRoomStacks finds them already on the piece and
@@ -8519,6 +8525,43 @@ function endThingDrag(engine, e, cancelled) {
   if (!overCanvas(e)) return null;
   return moveThing(engine, was.id, toRoom(worldPoint(engine, e)));
 }
+
+/**
+ * #1185 (Austin 2026-12-11): a stack on a shelf inside a piece (a Bookcase's middle shelf, the Wine
+ * Cabinet's glass shelf) is drawn inside the opening, so the piece's side posts and the shelf over it
+ * stand in front of it, and it reads as in the bookcase, not stuck on its front. The piece is one
+ * picture, so the stack's sprite is cut to the opening (home-decor.js shelfClipAt, measured by
+ * tools/shelf-lines/build.mjs): a mask child in the sprite's own units, kept in step if the sprite's
+ * size changes (a pack icon sized when it loads). A top, a hearth and the desk's riser draw as before.
+ * Returns whether it was cut. Canvas data homeShelfClips counts the stacks cut.
+ */
+function clipShelfStack(engine, spr, stack) {
+  if (!spr || !stack || stack.on == null || !scene?.furnitureLayer || scene.room !== 'interior') return false;
+  const x0 = roomX0();
+  const clip = shelfClipAt(placedItem(decor, stack.on), Number(stack.x) - x0, Number(stack.y));
+  if (!clip) return false;
+  const { PIXI } = engine;
+  const mask = new PIXI.Graphics();
+  mask.label = 'shelf-clip';
+  const draw = () => {
+    const sx = spr.scale.x || 1;
+    const sy = spr.scale.y || 1;
+    mask.clear().rect((clip.left + x0 - spr.x) / sx, (clip.top - spr.y) / sy, (clip.right - clip.left) / sx, (clip.bottom - clip.top) / sy).fill(0xffffff);
+    mask.drawnAt = `${spr.x},${spr.y},${sx},${sy}`;
+  };
+  draw();
+  spr.addChild(mask);
+  spr.mask = mask;
+  spr.shelfClip = clip;
+  spr.onRender = () => {
+    if (mask.destroyed) return;
+    if (mask.drawnAt !== `${spr.x},${spr.y},${spr.scale.x || 1},${spr.scale.y || 1}`) draw();
+  };
+  shelfClips += 1;
+  engine.setData?.('homeShelfClips', String(shelfClips));
+  return true;
+}
+let shelfClips = 0;
 
 /** Every stack in the room rests on what holds it now (js/home-decor.js settleStacks). */
 function settleRoomStacks(engine) {
@@ -13108,6 +13151,12 @@ async function decorateHouseRadio(engine) {
 
 export const homesFeature = {
   id: HOMES_FEATURE_ID,
+
+  /** game.js spawnDroppedItemStack: #1185, a stack on a shelf inside a piece drawn inside its opening (clipShelfStack). No answer, so later features still dress it. */
+  dressDroppedStack(spr, stack, engine) {
+    clipShelfStack(engine, spr, stack);
+    return null;
+  },
 
   init(engine) {
     ensureFurnitureItems();

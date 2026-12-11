@@ -24,7 +24,7 @@ import {
   saveButtonText,
   styleCurrants,
   UPGRADE_TEXT,
-} from '../public/js/furniture-upgrades.js?v=c9c7b26f';
+} from '../public/js/furniture-upgrades.js?v=f6132c71';
 import {
   createHomeDecorState,
   listPlaceable,

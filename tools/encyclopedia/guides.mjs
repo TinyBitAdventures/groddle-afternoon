@@ -73,7 +73,7 @@ import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=cda8dda2';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=21bef582';
 import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=df244464';
 import { CABINETS } from '../../public/js/home-storage.js?v=43982b39';
-import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=c9c7b26f';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=f6132c71';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 

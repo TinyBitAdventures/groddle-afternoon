@@ -52,6 +52,7 @@
  * napMood (today's nap mood), seatsSent (the seat messages sent). window.groddleSeats (QA).
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+<<<<<<< HEAD
 import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=8a01453a';
 import { pieceLabel } from '../furniture-upgrades.js?v=c9c7b26f';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=e08afccb';
@@ -60,6 +61,16 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=84437763';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { homesFeature } from './homes-feature.js?v=4ddd88b0';
+=======
+import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=3d770027';
+import { pieceLabel } from '../furniture-upgrades.js?v=f6132c71';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=7dc1e5bb';
+import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
+import { getGameDayKey } from '../game-day.js?v=1d62b128';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=84fddcb4';
+import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
+import { homesFeature } from './homes-feature.js?v=815b1ce9';
+>>>>>>> shelflines
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=e7be04c6';
 

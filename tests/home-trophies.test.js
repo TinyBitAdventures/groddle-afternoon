@@ -30,7 +30,7 @@ import {
 import { cabinetRefusal } from '../public/js/home-storage.js?v=43982b39';
 import { canSellClass } from '../public/js/home-street-mp.js?v=fb039b8a';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=148e2286';
-import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=c9c7b26f';
+import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=f6132c71';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=be7cf866';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=538276fc';

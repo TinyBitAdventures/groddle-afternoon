@@ -11278,6 +11278,33 @@
    "rows": []
   },
   {
+   "id": "shelf-lines",
+   "title": "The shelves a piece's art draws hold things: a Bookcase's inner shelves, the Wine Cabinet's glass shelf, a side table's cubby, a desk's riser",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "shelfLines, restLines, shelfClipAt, SHELF_INSET"
+    },
+    {
+     "file": "tools/shelf-lines/build.mjs",
+     "symbol": "measureCase, measureRiser, SHELF_PIECES"
+    },
+    {
+     "file": "public/js/shelf-lines-data.js",
+     "symbol": "SHELF_LINES"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "clipShelfStack, dressDroppedStack"
+    }
+   ],
+   "why": "Glitch gave the Bookcase no item plats (items/furniture_bookcase.js placement_set bookshelf; GSJS include/furniture.js 201-209, glitch-client HandOfDecorator.as 956-967 and 1003 set a stack only on a plat), so nothing rested on or in it; the remake's top surface let things stand on top only, and a book let go in front of a middle shelf landed on the chair before it or the floor (#1185, #1155, idea I348 from three players). Ours: the seven Bookcases (plain, Warped Wooden 32, the made styles 9101-9105) hold things on their three drawn shelves, the Wine Cabinet (305) on its glass shelf, the Danish Modern Side Table (242) in its cubby and the Student Glass Desk (68) on its riser, each line measured on the @3x art (tools/shelf-lines/build.mjs --check), mirrored for a flipped piece and scaled with it. A stack on an inner shelf is drawn cut to the opening, so the posts and the shelf above stand in front of it. The Wood Side Table (67) is left out: its slot over the drawer is about 8 px tall. Trophies and Table Lamps keep off the inner shelves; old stacks never move onto a shelf on load.",
+   "ruling": "Austin 2026-12-11 (#1185): shelves hold items on the pieces whose art draws them",
+   "rows": []
+  },
+  {
    "id": "mental-block-climb-out",
    "title": "Mental Block: Climb out of a pocket the blocks leave, back to the station's start with the blocks kept",
    "kind": "behaviour",

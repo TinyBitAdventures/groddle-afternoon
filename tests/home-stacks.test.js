@@ -308,7 +308,8 @@ describe('Decoration Mode moves and takes back what is set down', () => {
   it('Pick up is the item\'s own pickup (the pack and the ledger see one move), and a moved piece takes its stacks', () => {
     const fn = game.slice(game.indexOf('pickUpDroppedStack(id, count = Infinity) {'));
     assert.match(fn.slice(0, 300), /return target \? pickupDroppedWorldItem\(target, count\) : false;/);
-    assert.match(homes, /for \(const row of roomStackRows\(engine\)\) \{\s+if \(row\.on !== placing\.moveId \|\| !dx\) continue;\s+row\.x \+= dx;/);
+    // #1185: and by its rise too, so each stays on its own shelf.
+    assert.match(homes, /for \(const row of roomStackRows\(engine\)\) \{\s+if \(row\.on !== placing\.moveId \|\| \(!dx && !dy\)\) continue;\s+row\.x \+= dx;\s+row\.y \+= dy;/);
     // SEATSELECT: saved and redrawn where they went (before, they stayed drawn behind until a reload).
     assert.match(homes, /if \(carried\) engine\.droppedItemsChanged\?\.\(\);/);
     // Only x, y and `on` change on a move, or it joins a like stack (tests/home-stack-merge-593.test.js): no item is made or lost.

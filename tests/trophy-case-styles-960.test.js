@@ -22,7 +22,7 @@ import {
   caseCapRefusal,
   caseLookOf,
 } from '../public/js/trophy-case-styles.js?v=e411193a';
-import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=c9c7b26f';
+import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=f6132c71';
 import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=76794552';
 import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=8a01453a';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=9b266760';
