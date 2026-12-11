@@ -13998,6 +13998,49 @@
    ]
   },
   {
+   "id": "campfire-yard",
+   "title": "A Camp Fire Pit out in the yard: the Fireplace's Camp Fire Pit style may stand on the ground of your treehouse's garden yard and your house's back yard (carried out by its own verb or dragged there), keeping its fire, Light the fire / Put out the fire and, lit, a warm glow over the yard at night",
+   "kind": "placement",
+   "status": "kept",
+   "ruling": "Austin 2026-12-11 (report #1189, idea I436): build it",
+   "where": [
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "OUTDOOR_STYLES"
+    },
+    {
+     "file": "public/js/home-campfire.js",
+     "symbol": "yardX"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "snapPlacement (at.yard)"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "fitYardPieces"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "furnitureYard"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "carryYardPiece"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "OUTDOOR_POOL"
+    }
+   ],
+   "why": "Report #1189 (Osprey, 2026-12-11): \"Now I would like to put a campfire fireplace in the garden of my treehouse.\" Austin 2026-12-11: build it. Glitch never set furniture outdoors: a home's yard took only Cultivate's classes (locations/inc_cultivation.js cultivation_classes) and the Fireplace's styles stood indoors. Ours: only the Camp Fire Pit (furniture_fireplace upgrade 720, a free style of a Fireplace you own) goes out, to a yard that is part of the room's own place (the treehouse's garden yard, the house's back yard; not the home street, a street of its own). Its row keeps yard: true with its spot, saved with the room and copied whole to visitors by the site (no server change). It keeps clear of the yard's cultivations (they never step aside for it), holds nothing out there and keeps its style until brought in. At night, lit, it adds a warm pool and the room lights' halo over the world's night (home-night's outdoor light).",
+   "noCompare": "Glitch had no furniture outdoors, so there is no original to show beside it; the pit and its fire are Tiny Speck's own Camp Fire Pit and Tabletop Fire art.",
+   "rows": [
+    "#1189",
+    "I436"
+   ]
+  },
+  {
    "id": "under-shelf-lights",
    "title": "Under-shelf lights: a free strip light under a Shelf or a Storage Display Box (any style), a soft warm strip lighting the space below at night and a thin fixture by day",
    "kind": "visual",

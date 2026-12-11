@@ -787,11 +787,13 @@
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "invented: the attic stays owner-only like furniture (inventions": "attic-owner-only",
     "ours: #1173 (ours, js/home-fireplace.js): Light the fire / Put out": "fireplace-light",
+    "ours: #1189 (ours, js/home-campfire.js): Carry out to the yard /": "campfire-yard",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
     "ours: * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its": "home-buyback",
     "ours: * #1151 (ours, inventions house-roof-walk): where a stack let": "house-roof-walk",
     "ours: * #1152 (ours, I413): an under-shelf light's fixture by day": "under-shelf-lights",
     "ours: * #1152 (ours, I413): where a piece's underside is, as a share": "under-shelf-lights",
+    "ours: * #1189 (ours, js/home-campfire.js): the yard this room's": "campfire-yard",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
@@ -1396,6 +1398,10 @@
   "public/js/home-buyback.js": {
     "ours: * #1123 part 2 (ours): a home sold by mistake, bought straight back,": "home-buyback"
   },
+  "public/js/home-campfire.js": {
+    "glitch-had-none: * Glitch never set furniture outdoors: a home's yard took only": "campfire-yard",
+    "ours: * A CAMP FIRE PIT OUT IN THE YARD (ours, report #1189, idea I436; Austin 2026-12-11:": "campfire-yard"
+  },
   "public/js/home-cultivation.js": {
     "guess: * Speck's apartment_2 bed. Guessed: the spots' places on the art's": "apartment-balcony",
     "invented: * Ours (inventions: apartment-balcony): the bed has two fixed spots": "apartment-balcony",
@@ -1418,6 +1424,8 @@
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // #1152 (ours, js/home-lights.js): a light's dimmer level and": "home-light-switches",
     "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit": "fireplace-light",
+    "ours: // #1189 (ours, js/home-campfire.js): a Camp Fire Pit out in": "campfire-yard",
+    "ours: // #1189 (ours, js/home-campfire.js): a piece that may stand": "campfire-yard",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
@@ -1469,6 +1477,7 @@
     "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
   },
   "public/js/home-night.js": {
+    "ours: * #1189 (ours, js/home-campfire.js): a light out in the open": "campfire-yard",
     "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night",
     "ours: // #1152 (ours, I413): an under-shelf light, a soft warm strip": "under-shelf-lights"
   },

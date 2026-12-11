@@ -70,8 +70,9 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=011af741';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
-import { copyLightSettings } from './home-lights.js?v=df244464';
+import { copyLightSettings } from './home-lights.js?v=9ea8637b';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
+import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardX } from './home-campfire.js?v=e44c6973';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -439,6 +440,8 @@ export function scaleShelfRows(rows, s = 1) {
  * (stackSurfaceAt). [] when it holds nothing.
  */
 export function restLines(row) {
+  // #1189: a piece out in the yard holds nothing (things set down there rest on the yard's ground).
+  if (isYardPiece(row)) return [];
   const first = restLine(row);
   if (!first) return [];
   const dir = row.facingRight === false ? -1 : 1;
@@ -649,6 +652,13 @@ function normalizePlaced(row) {
   copyLightSettings(row, out);
   // #1173 (ours, js/home-fireplace.js): a Fireplace's fire, lit or out, kept with the house.
   copyFireSetting(row, out);
+  // #1189 (ours, js/home-campfire.js): a Camp Fire Pit out in the yard keeps its spot there (room x, the yard's
+  // ground); anything else marked so (a style changed by hand) comes back into the room (fitPlacements).
+  if (row?.yard === true && out.slot === 'floor' && goesOutdoors(classTsid, out.upgradeId)) {
+    out.yard = true;
+    out.on = null;
+    delete out.plat;
+  }
   // G683: a 2011 trophy case's trophies on show (js/old-house-storage.js).
   if (isTrophyCaseClass(classTsid) && Array.isArray(row?.trophies)) {
     const trophies = normalizeCaseTrophies(classTsid, row.trophies);
@@ -783,6 +793,8 @@ function fitPlacements(state, legacy) {
   const hosts = state.placed.filter((row) => !row.on || !byId.has(row.on));
   const moved = new Map();
   for (const row of hosts) {
+    // #1189: a piece out in the yard keeps its own spot (the scene fits it to its yard: fitYardPieces).
+    if (isYardPiece(row)) continue;
     const before = { x: row.x, y: row.y };
     // G1136: a floor or rug piece stands on its plat; a save from before plats (every piece's art on
     // the walk line) puts it on the plat nearest where it stood.
@@ -919,7 +931,7 @@ function horizontalClamp(state, classTsid, x, upgradeId = '', set = null) {
 export function surfaceUnder(state, x, excludeId = null) {
   let best = null;
   for (const row of state.placed) {
-    if (row.id === excludeId || row.slot === 'wall' || row.slot === 'ceiling' || row.slot === 'rug') continue;
+    if (row.id === excludeId || row.slot === 'wall' || row.slot === 'ceiling' || row.slot === 'rug' || isYardPiece(row)) continue;
     const h = surfaceHeight(row.classTsid, row.upgradeId);
     if (!h) continue;
     const half = furnitureSize(row.classTsid, row.upgradeId).w / 2 - 6;
@@ -1127,6 +1139,12 @@ export const PLACED_NORMALLY_ON_WALL_SHELVES = true; // Austin 2026-11-29 (#815 
 export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgradeId = '') {
   const def = furnitureDef(classTsid);
   if (!def) return null;
+  // #1189 (ours, js/home-campfire.js): a piece that may stand outdoors, let go over the yard (`at.yard`, the
+  // scene's yard in room x: yardSpan), stands on the yard's ground.
+  if (at?.yard && goesOutdoors(classTsid, upgradeId) && overYard(at.yard, at.x)) {
+    const x = yardX(at.yard, at.x, Math.ceil(furnitureSize(classTsid, upgradeId).w / 2));
+    if (x != null) return { x, y: yardRestY(at.yard, classTsid, upgradeId), slot: 'floor', on: null, yard: true };
+  }
   const sets = standingSets(classTsid);
   const set = sets.includes(at.plat) ? at.plat : standSetAt(classTsid, at.y, upgradeId);
   const x = horizontalClamp(state, classTsid, at.x, upgradeId, set);
@@ -1165,6 +1183,34 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   }
   if (!set) return { x, y: INTERIOR.floorY, slot: 'floor', on: null };
   return { x, y: restY(classTsid, set, upgradeId), slot: 'floor', on: null, plat: set };
+}
+
+/** #1189: where a piece out in the yard stands: its stage YARD_PIECE_DEPTH behind the yard's walk line, its art's bottom its foot under that. */
+export function yardRestY(yard, classTsid, upgradeId = '') {
+  return Math.round(finite(yard?.y, INTERIOR.floorY) - YARD_PIECE_DEPTH - footPx(classTsid, upgradeId));
+}
+
+/**
+ * #1189: the room's pieces out in the yard fitted to the yard the scene shows now (`yard`: yardSpan, room
+ * x): each kept on its ground, between its ends. A piece that may no longer stand outdoors comes back into
+ * the room (snapPlacement). Returns how many moved.
+ */
+export function fitYardPieces(state, yard) {
+  let moved = 0;
+  for (const row of Array.isArray(state?.placed) ? state.placed : []) {
+    if (!isYardPiece(row)) continue;
+    const was = `${row.x},${row.y}`;
+    if (!goesOutdoors(row.classTsid, row.upgradeId)) {
+      delete row.yard;
+      Object.assign(row, snapPlacement(state, row.classTsid, { x: row.x }, row.id, row.upgradeId));
+      delete row.yard;
+    } else if (yard) {
+      row.x = yardX(yard, row.x, Math.ceil(furnitureSize(row.classTsid, row.upgradeId).w / 2)) ?? row.x;
+      row.y = yardRestY(yard, row.classTsid, row.upgradeId);
+    }
+    if (`${row.x},${row.y}` !== was) moved += 1;
+  }
+  return moved;
 }
 
 function topZ(state) {
@@ -1208,6 +1254,7 @@ export function placeFurniture(state, inv, classTsid, at = {}, opts = {}) {
     on: snapped.on,
   };
   if (snapped.plat) item.plat = snapped.plat;
+  if (snapped.yard) item.yard = true;
   if (style) copyStyle(style, item);
   state.placed.push(item);
   return { ok: true, item, from };
@@ -1238,6 +1285,8 @@ export function moveFurniture(state, id, at = {}) {
     if (item.slot === 'wall' && Number.isFinite(item.y)) target.y = item.y;
   }
   const snapped = snapPlacement(state, item.classTsid, target, item.id, item.upgradeId);
+  // #1189: out to the yard only with nothing resting on it (its mantel and hearth are the room's).
+  if (snapped.yard && !isYardPiece(item) && riders(state, item.id).length) return { ok: false, reason: 'not_empty', msg: YARD_PIECE_TEXT.notEmpty };
   const dx = snapped.x - item.x;
   const dy = snapped.y - item.y;
   item.x = snapped.x;
@@ -1245,6 +1294,8 @@ export function moveFurniture(state, id, at = {}) {
   item.on = snapped.on;
   if (snapped.plat) item.plat = snapped.plat;
   else delete item.plat;
+  if (snapped.yard) item.yard = true;
+  else delete item.yard;
   for (const rider of riders(state, item.id)) {
     rider.x += dx;
     rider.y += dy;
