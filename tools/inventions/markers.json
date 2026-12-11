@@ -1251,6 +1251,7 @@
   },
   "public/js/group-hall-furniture.js": {
     "invented: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces drawn for": "group-hall-interior-art",
+    "no-source: its seat line (sit-lie.js; the made art has no source plats), the top board's middle, ends in from its": "sit-lie-nap-on-furniture",
     "ours: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces": "group-hall-interior-art"
   },
   "public/js/group-hall-lot.js": {

@@ -13422,9 +13422,10 @@
   },
   {
    "id": "sit-lie-nap-on-furniture",
-   "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street; sitting on the ground anywhere you stand; and the chat commands /sit, /lie, /nap and /stand",
+   "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street; in a group hall's Hall Room too (its chairs and the Hall Bench, for members and open-house visitors alike); sitting on the ground anywhere you stand; and the chat commands /sit, /lie, /nap and /stand",
    "kind": "feature",
    "status": "proposed",
+   "ruling": "Austin 2026-12-11 (lane hallseats, \"Ability to sit in seat and bench.\"): Sit in the group hall's Hall Room on its seats and benches, as in a house, for everyone in the room",
    "where": [
     {
      "file": "public/js/sit-lie.js",
@@ -13449,9 +13450,17 @@
     {
      "file": "public/js/slash-commands.js",
      "symbol": "SEAT_COMMANDS"
+    },
+    {
+     "file": "public/js/features/seats-feature.js",
+     "symbol": "hallRoomShown"
+    },
+    {
+     "file": "public/js/group-hall-furniture.js",
+     "symbol": "HALL_FURNITURE_DECOR"
     }
    ],
-   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up. Austin (2026-12-10) asked for commands like /sit and a sit on the ground: /sit takes the nearest free seat in reach (a click's reach) or else sits you on the floor where you stand (not on a ladder, in the air, in water, moving or mid-action), /lie and /nap the nearest sofa or bed, /stand gets up. Online the ground sit is one more seat message (f \"ground\") and anim word. Napping and lying at home give a little energy back (entry nap-mood).",
+   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up. Austin (2026-12-10) asked for commands like /sit and a sit on the ground: /sit takes the nearest free seat in reach (a click's reach) or else sits you on the floor where you stand (not on a ladder, in the air, in water, moving or mid-action), /lie and /nap the nearest sofa or bed, /stand gets up. Online the ground sit is one more seat message (f \"ground\") and anim word. Napping and lying at home give a little energy back (entry nap-mood). Austin (2026-12-11) asked to sit on the Hall Room's seat and bench: the room's pieces as the hall draws them (members and open-house visitors alike, Decorate's rights untouched, no seats while its Decorate window is open), the hall's own Hall Bench a bench with a seat line of its own (its made art has no source plats), keys g:<job>:<piece> in the same seat message.",
    "rows": []
   },
   {

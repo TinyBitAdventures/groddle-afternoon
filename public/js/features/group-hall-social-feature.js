@@ -658,7 +658,9 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   };
   room.pieces = spots?.pieces || [];
   // Stage 3 (features/hall-extras-feature.js): the group's vault, and its crest on the Hall Banners (#1129).
-  engine.query?.('hallRoomShown', { job: room.job, group: room.group, groundY: built.groundY, doorX: built.doorX, pieces: room.pieces }, engine);
+  // Lane hallseats: features/seats-feature.js puts Sit on the room's seats from these pieces, for everyone
+  // in the room (its name for their subtitle), and holds them while the Decorate window is open.
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, pieces: room.pieces, decorating: () => Boolean(decorWin) }, engine);
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   renderBar(engine);
 }

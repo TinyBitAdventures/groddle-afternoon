@@ -19,7 +19,7 @@
  * the nearest seat in reach (the reach a click on it has) that offers the verb and is free, else
  * the ground for /sit, else a line saying why not.
  */
-import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=243ae09e';
+import { furnitureDef, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=8a01453a';
 import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
 
 /** The verbs each seat class offers, and the pose each takes. */
@@ -31,7 +31,15 @@ export const SEAT_CLASSES = Object.freeze({
   furniture_sofa: Object.freeze({ kind: 'sofa', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   furniture_loveseat: Object.freeze({ kind: 'sofa', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   furniture_bed: Object.freeze({ kind: 'bed', verbs: Object.freeze({ lie: 'lie_bed', nap: 'nap_bed' }) }),
+  // Lane hallseats (Austin 2026-12-11): the Group Hall's own bench (js/group-hall-furniture.js, its seat line there).
+  hall_furniture_bench: Object.freeze({ kind: 'bench', verbs: Object.freeze({ sit: 'sit_chair' }) }),
 });
+
+/** A piece's seat lines: its plats from the source, else a made piece's own `seat` (js/group-hall-furniture.js). */
+function seatRows(classTsid, upgradeId = '') {
+  const rows = piecePlatRows(classTsid, upgradeId);
+  return rows.length ? rows : furnitureDef(classTsid)?.seat || [];
+}
 
 /** Verb ids (prefixed: feature verbs share one namespace), labels and tips, in menu order. */
 export const SEAT_VERBS = Object.freeze([
@@ -111,7 +119,7 @@ export function seatVerbs(classTsid) {
 
 /** True when a placed piece is a seat with a line to sit on (two hidden test sofas have none). */
 export function hasSeat(row) {
-  return Boolean(SEAT_CLASSES[row?.classTsid]) && piecePlatRows(row.classTsid, row.upgradeId).length > 0;
+  return Boolean(SEAT_CLASSES[row?.classTsid]) && seatRows(row.classTsid, row.upgradeId).length > 0;
 }
 
 /** The pose a verb takes on a class, or null. */
@@ -133,7 +141,7 @@ export function lyingPose(pose) {
  * cut: a seat is never near the ceiling).
  */
 export function seatLines(row, x0 = 0) {
-  const rows = piecePlatRows(row?.classTsid, row?.upgradeId);
+  const rows = seatRows(row?.classTsid, row?.upgradeId);
   if (!rows.length) return [];
   const s = pieceScale(row.classTsid, row.upgradeId);
   const dir = row.facingRight === false ? -1 : 1;

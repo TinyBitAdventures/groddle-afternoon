@@ -34,7 +34,8 @@ const piece = (key, label, desc, w, h, extra = {}) => Object.freeze({
 /** The six pieces, by class. */
 export const HALL_FURNITURE_DECOR = Object.freeze(Object.fromEntries([
   piece('table', 'Hall Table', 'A long plank table for the whole group to sit round.', 278, 90, { surface: 84 }),
-  piece('bench', 'Hall Bench', 'A plain plank bench. Room for three, or two and a hat.', 260, 65, { surface: 56 }),
+  // Lane hallseats: its seat line (sit-lie.js; the made art has no source plats), the top board's middle, ends in from its edges.
+  piece('bench', 'Hall Bench', 'A plain plank bench. Room for three, or two and a hat.', 260, 65, { surface: 56, seat: Object.freeze([Object.freeze([-124, -56, 124, -56, -1])]) }),
   piece('lectern', 'Hall Lectern', 'A lectern with its gavel, for meetings that need calling to order.', 80, 100),
   piece('banner', 'Hall Banner', "A white banner on its stand. Once the group has a crest, it wears it.", 90, 191),
   piece('plinth', 'Hall Plinth', 'A wooden plinth under a glass dome, with nothing in it yet.', 67, 150),
