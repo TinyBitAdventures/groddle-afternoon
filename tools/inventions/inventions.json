@@ -687,6 +687,32 @@
    "rows": []
   },
   {
+   "id": "route-card-hops",
+   "title": "The route card counts the hops left (streets and subway rides broken out, and the total) and opens to the legs left",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "routeHops"
+    },
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "routeLegs"
+    },
+    {
+     "file": "public/js/features/map-routes-feature.js",
+     "symbol": "renderHops"
+    },
+    {
+     "file": "public/css/classic.css"
+    }
+   ],
+   "why": "Glitch's route card (glitch-client GpsUI.as setDestinationText 194-214, getNextText 260-286) showed only \"To: <destination>\" and \"Next: <street>\" (or \"You Have Arrived!\" / \"Return to world for directions\"), the arrow and the close button: no count of the streets left and no list of them, and its routes never rode the subway (the subway in routes is ours, subwayRides). Austin asked to see the estimated hops, with streets and subway rides broken out: a green streets chip, a purple rides chip (one ride is one hop however many stops) and the total, counted from where you are on each arrival and re-plan; a press on the card opens the legs left (walking runs and each ride with its line and stations), the current one marked.",
+   "ruling": "Austin 2026-12-11 (route card mockup: option B with D on tap)",
+   "rows": []
+  },
+  {
    "id": "route-from-sealed-street",
    "title": "A destination set on a street no road leaves (Axis Denyde, Umbra, the colour-puzzle streets) is kept and routed once you leave",
    "kind": "behaviour",

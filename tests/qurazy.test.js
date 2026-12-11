@@ -37,8 +37,8 @@ import {
   qurazyFeatureState,
   qurazyStreetEligible,
   resetQurazyFeatureForTests,
-} from '../public/js/features/qurazy-feature.js?v=050faa3f';
-import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=050faa3f';
+} from '../public/js/features/qurazy-feature.js?v=aed3206c';
+import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=aed3206c';
 import { GENTLE_ISLAND } from '../public/js/newxp.js?v=0baff84b';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -393,7 +393,7 @@ describe('the banner on a street change (G303) and over the feed (G297)', () => 
     const src = readFileSync(join(PUBLIC, 'js/features/qurazy-feature.js'), 'utf8');
     assert.match(src, /playVectorOverlay\(root, QURAZY_OVERLAY\.key/);
     // NOTIFY: its reserved zone ends with the canvas.
-    assert.match(src, /if \(!canvas\.isConnected\) \{\s*engine\.reserveZone\(QURAZY_ZONE, null\);/);
+    assert.match(src, /if \(!canvas\.isConnected\) \{\s*if \(reserve && box\) engine\.reserveZone\(QURAZY_ZONE, null\);/);
   });
 
   it('leaving the street clears it without a banner to stop', () => {
@@ -418,8 +418,9 @@ describe('the banner on a street change (G303) and over the feed (G297)', () => 
     // G297's case: at 760 px and below the banner met the old top-left feed; now nothing draws there.
     const src = readFileSync(join(PUBLIC, 'js/features/qurazy-feature.js'), 'utf8');
     assert.equal(QURAZY_ZONE, 'qurazy-banner');
-    assert.match(src, /if \(canvas\) reserveBannerZone\(engine, canvas, box\);/);
-    assert.match(src, /engine\.reserveZone\(QURAZY_ZONE, box\);/);
+    // routecard (2026-12-11): the zone moves with the banner as it keeps clear of the chrome (followChrome).
+    assert.match(src, /followChrome\(engine, canvas, box, \{/);
+    assert.match(src, /engine\.reserveZone\(QURAZY_ZONE, \{ \.\.\.box, top: box\.top \+ now, bottom: box\.bottom \+ now \}\);/);
     const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
     assert.match(game, /reserveZone: \(name, rect\) => notifyView\?\.reserve\(name, rect\),/);
     for (const [w, h] of [[760, 430], [390, 300]]) {

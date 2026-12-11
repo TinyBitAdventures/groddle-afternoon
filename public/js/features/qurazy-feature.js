@@ -177,17 +177,41 @@ export function boxesOverlap(a, b) {
  */
 export const QURAZY_ZONE = 'qurazy-banner';
 
-function reserveBannerZone(engine, canvas, box) {
-  if (!box || typeof engine?.reserveZone !== 'function') return;
-  engine.reserveZone(QURAZY_ZONE, box);
+/**
+ * PURE (routecard 2026-12-11): how far the banner's canvas moves from where it started (`topY0`, a
+ * fraction of the stage height) so its drawn top stays under the chrome it clears (QURAZY_CLEAR_OF)
+ * as that chrome is now: the route card opens from its chip, gains its hop chips or its legs, folds.
+ * The banner never rises above the source's top_y (qurazyBannerTopY). In px.
+ */
+export function qurazyBannerShift({ height, scale = 1, boxTop = 0, pillBottom = null, topY0 }) {
+  if (!(height > 0) || !Number.isFinite(topY0)) return 0;
+  return (qurazyBannerTopY({ height, scale, boxTop, pillBottom }) - topY0) * height;
+}
+
+/**
+ * G297 + routecard (2026-12-11): while the banner is up it keeps clear of the chrome under the top bar
+ * (G927) every frame, not only where that chrome stood when it started: on an upright phone the route
+ * card opened from its chip (or its legs opened) under a banner placed for the chip, and lay under it.
+ * Its reserved zone moves with it, so the notices stay under both.
+ */
+function followChrome(engine, canvas, box, place) {
+  const reserve = typeof engine?.reserveZone === 'function';
+  let shift = null;
   const step = () => {
     if (!canvas.isConnected) {
-      engine.reserveZone(QURAZY_ZONE, null);
+      if (reserve && box) engine.reserveZone(QURAZY_ZONE, null);
       return;
+    }
+    const now = Math.round(place.shift());
+    if (now !== shift) {
+      shift = now;
+      canvas.style.top = `${place.top + now}px`;
+      engine.setData?.('qurazyOverlayShift', String(now));
+      if (reserve && box) engine.reserveZone(QURAZY_ZONE, { ...box, top: box.top + now, bottom: box.bottom + now });
     }
     requestAnimationFrame(step);
   };
-  requestAnimationFrame(step);
+  step();
 }
 
 /** Bumped when a banner starts or is stopped, so a stopped one does not report "done". */
@@ -243,8 +267,12 @@ async function showSpawnOverlay(engine) {
   const watch = () => {
     if (run !== bannerRun || Date.now() - t0 > 3000) return;
     const canvas = root.querySelector('canvas.qurazy-overlay');
-    if (canvas) reserveBannerZone(engine, canvas, box);
-    else requestAnimationFrame(watch);
+    if (canvas) {
+      followChrome(engine, canvas, box, {
+        top: rect.top,
+        shift: () => qurazyBannerShift({ height: c.height, scale, boxTop, pillBottom: chromeBottomIn(stageCanvas.getBoundingClientRect(), span), topY0: topY }),
+      });
+    } else requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
   bannerLive = true;
