@@ -314,9 +314,13 @@ function closeOverlay() {
   if (overlayDone) overlayDone();
 }
 
-/** The client's in-window announcement: big white lines over the world, "Click anywhere..." under them. */
+/**
+ * The client's in-window announcement: big white lines over the world, "Click anywhere..." under them.
+ * #1186 (R15): the Activity log keeps the line without a notice card (notify.log), which said it
+ * again under the overlay.
+ */
 function announce(engine, text) {
-  engine.pushActivity(text);
+  engine.notify?.log?.(text);
   if (typeof document === 'undefined') return;
   closeOverlay();
   if (!overlayEl) {

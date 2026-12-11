@@ -90,7 +90,8 @@ describe('wiring', () => {
     // G1139: Get off keeps the ride (and the stop picked) until the station is up; arriving off the train forgets it.
     assert.match(feature, /gettingOff = station\.id;\s*clearAnnouncement\(\);\s*closeLineMap\(engine\);/);
     assert.match(feature, /if \(!isCarTsid\(street\?\.tsid\)\) \{\s*chosenStop = null;/);
-    assert.match(feature, /kicker: chosenStop === station\.id \? lineText\.yourStop : CAR_LABEL_KICKER,/);
+    // #1186: the stop's prompt (the prompt stack's plain text) says it is the stop you picked.
+    assert.match(feature, /const text = chosenStop === station\.id \? `\$\{lineText\.yourStop\}! \$\{words\}` : words;/);
   });
 
   it('G874 (#373): Esc closes the station sign\'s Subway System map, as the client\'s Dialog did', () => {
