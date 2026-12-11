@@ -38,8 +38,8 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=58680695');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=9adb2b20');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=bc7cfa73');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=306fa9e9');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=019271eb');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=2c5b56f1');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=1114d622');
 const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=0ad9180e');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,

@@ -59,7 +59,18 @@ import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
  * player's own roll, as in solo. Walked into, not chosen from a menu: features/street-objects-feature.js
  * sharedTrapTrigger asks for it.
  */
-export const SHARED_NODE_CLASSES = Object.freeze(['mortar_barnacle', 'ice_knob', 'jellisac', 'dirt_pile', 'peat_1', 'paper_tree', 'npc_salmon', 'dust_trap']);
+/**
+ * Fireflies too (#930): npc_firefly was one item on the street, so everyone there saw it, and the one a
+ * player's open jar drew in (firefly_jar.js addFirefly 237-262) was gone for everyone until the spawner
+ * put another out 10 s later (spawner.js spawn_interval). The server keeps whether each is there; a
+ * jar's catch asks it first (features/street-objects-feature.js sharedFireflyCatch, the verb "catch",
+ * which no menu shows: SERVER_NODE_VERBS). Fireflies let out of a jar are the street's too, the
+ * server's own list (objects_fireflies.go; sharedFireflyOut).
+ */
+export const SHARED_NODE_CLASSES = Object.freeze(['mortar_barnacle', 'ice_knob', 'jellisac', 'dirt_pile', 'peat_1', 'paper_tree', 'npc_salmon', 'dust_trap', 'npc_firefly']);
+
+/** Verbs the server takes on a shared node that are no verb of the node's own (no menu, no rules row). */
+export const SERVER_NODE_VERBS = Object.freeze({ npc_firefly: Object.freeze(['catch']) });
 
 /** The verbs that change shared state, per kind. Everything else stays local. */
 export const SHARED_VERBS = Object.freeze({
@@ -475,7 +486,8 @@ export function createStreetCopy() {
   // server walks it from (js/street-creatures.js piggyAt), so no page's planner can disagree.
   // guano: the server keeps the Batterflies' hourly Guano, where each fell, for everyone, its
   // clocks running since this Unix ms (objects_guano.go); 0: each page's own clock, as before.
-  return { street: '', snap: false, none: false, objs: new Map(), version: 0, creatures: false, pigPaths: false, pigTrips: false, guano: 0, homes: {}, trunks: null, animals: new Set(), spots: {}, offset: 0, clock: [], harvested: {}, harvestDay: -1 };
+  // flies: the server keeps the street's Fireflies let out of a jar (#930, objects_fireflies.go).
+  return { street: '', snap: false, none: false, objs: new Map(), version: 0, creatures: false, pigPaths: false, pigTrips: false, guano: 0, homes: {}, trunks: null, animals: new Set(), spots: {}, offset: 0, clock: [], harvested: {}, harvestDay: -1, flies: false };
 }
 
 /** Take one objs message; returns the ids it changed, or null when it is for another street. */
@@ -496,6 +508,8 @@ export function takeObjs(copy, msg, now = Date.now()) {
     // The Batterflies' hourly Guano is the server's (objects_guano.go); a server from before says nothing.
     copy.guano = Number.isFinite(Number(msg.guano)) && Number(msg.guano) > 0 ? Number(msg.guano) : 0;
     copy.homes = msg.homes && typeof msg.homes === 'object' ? msg.homes : {};
+    // #930: this server keeps the Fireflies let out of a jar here (objects_fireflies.go "flies").
+    copy.flies = Array.isArray(msg.flies);
     copy.trunks = Array.isArray(msg.trunks) ? msg.trunks.map(Number).filter(Number.isFinite) : null;
     copy.animals = new Set(Array.isArray(msg.animals) ? msg.animals.filter((id) => typeof id === 'string') : []);
     // A Batterfly's, a walker's, and every rock's, tree's and node's place, the same for everyone

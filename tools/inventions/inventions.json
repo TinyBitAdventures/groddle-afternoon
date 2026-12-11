@@ -7592,6 +7592,26 @@
    "noCompare": "A rule of play, with no picture of its own."
   },
   {
+   "id": "fireflies-shared-online",
+   "title": "Online, the street keeps at most 200 let-out Fireflies, a save's let-out ones are handed to the street once, and a Firefly waits at the jar's mouth while the street decides whose jar it goes into",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "applySharedFlies"
+    },
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "fireflyReachedJar"
+    }
+   ],
+   "why": "#930: online a street's Fireflies are the street's, as Glitch's npc_firefly items were (its own shared nodes, the let-out ones the realtime server's list, objects_fireflies.go). Glitch's server moved one Firefly for everyone; ours asks the street when one reaches a jar, so it hangs at the jar's mouth for the answer (the first jar's). Glitch had no cap but its thinning at 50 (npc_firefly.js player_enter 440-443); ours also refuses a let-out past 200 on one street (it stays that player's own for the visit). Let-out Fireflies saved per player before (v0.92.0 to this change) are handed to the street the first time that player is on it online. Each wanders its box on the server's clock, so every page draws it in the same place.",
+   "ruling": "Austin 2026-12-11",
+   "rows": [],
+   "noCompare": "A rule of play, with no picture of its own."
+  },
+  {
    "id": "group-hall-street-layout",
    "title": "Group Hall streets (G1312): Archimedes Acres's hall laid on Fanfoot Flare and Doon Way's on Verdant Green, each with the Community Machine Room hut, its roof and a ladder; named \"<group>'s Group Hall\"; entered from the lot; empty of life; our refusal and wait words",
    "kind": "content",

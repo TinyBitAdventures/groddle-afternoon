@@ -79,7 +79,7 @@ import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../t
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=a4443966';
 import { effectTokens } from '../notify.js?v=c9d79ec5';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=94eff154';
+import { plotSignature, replayRng } from '../shared-patches.js?v=3edd7c49';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 
