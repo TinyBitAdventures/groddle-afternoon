@@ -357,8 +357,18 @@ export function reportContext(engine, errors = [], env = globalThis, bait = null
     // The site keeps only the context keys it knows; a failed probe (and #662's failed images) also
     // ride in the errors so they reach it now.
     // R76 (#1086): the last bag Drops and moves (which bag, how full, exact or refused: js/bag-trail.js).
-    errors: withExtras(errors, [failed && gpu ? `render probe: ${gpu}` : '', String(images || '').slice(0, MAX_ERROR), bagTrailLine(Date.now(), MAX_ERROR)]),
+    // #1209: the last keydown and keyup, the focus, the held keys and what holds them (js/key-trail.js), as a line.
+    errors: withExtras(errors, [failed && gpu ? `render probe: ${gpu}` : '', String(images || '').slice(0, MAX_ERROR), bagTrailLine(Date.now(), MAX_ERROR), keyDiagnostics(engine)]),
   };
+}
+
+/** #1209: game.js's key line (engine.keyLine), or '' without one or when it throws. */
+function keyDiagnostics(engine) {
+  try {
+    return String(engine?.keyLine?.() || '').slice(0, MAX_ERROR);
+  } catch {
+    return '';
+  }
 }
 
 /** The page's last errors with the extra lines after them, MAX_ERRORS in all (the extras kept). */

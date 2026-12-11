@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2f53fad8';
-import { FEATURES } from '../public/js/features/index.js?v=c5be33e9';
+import { FEATURES } from '../public/js/features/index.js?v=9db4dab6';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { hallFeatures, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 import { createMineRock } from '../public/js/mining.js?v=8a842bb6';

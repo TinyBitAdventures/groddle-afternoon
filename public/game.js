@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cd495058';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c5be33e9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9db4dab6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1294,6 +1294,7 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphicsBanner, onSafeGraphicsChange, reloadWithSafeGraphicsPreference, resolveSafeGraphics, safeGraphicsMode, setSafeGraphics } from './js/safe-graphics.js?v=8a117bb6';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
+import { createKeyTrail } from './js/key-trail.js?v=1ec81048';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=92a9f3b7';
 import * as textureUrls from './js/textures.js?v=0b52501e';
@@ -1771,7 +1772,14 @@ const SHEETS = {
 const keys = new Set();
 // Player report 23 (js/held-keys.js): a held key is let go of whenever the page cannot vouch for
 // it (blur, a context menu, Cmd, a text field), as the client's KeyBeacon.reset did.
-const heldKeys = installHeldKeyGuard(keys, { onRelease: (why) => setCanvasData('keysReleased', why) });
+// #1209: the last keydown and keyup, and the last let-go, for a report's key line (js/key-trail.js).
+const keyTrail = createKeyTrail();
+const heldKeys = installHeldKeyGuard(keys, {
+  onRelease: (why) => {
+    keyTrail.released(why);
+    setCanvasData('keysReleased', why);
+  },
+});
 let app, world, bgLayer, entityLayer, fxLayer, player, prompt, promptLayer, camTarget, camY, portalSprites;
 /** #946: the street the vertical hold was taken on, and the feet height it frames (cameraHoldFeetY). */
 let cameraHoldOf = null;
@@ -16997,6 +17005,8 @@ const engine = {
   },
   /** G844 (#393): the boot render-texture probe as one line for a report's context ('' before boot). */
   renderProbeLine: () => renderProbeLine(renderProbe, { resolution: app?.renderer?.resolution, ...contextLossCounts(), motion: motionPreference() }),
+  /** #1209: the key line a report and a stuck press carry (js/key-trail.js; bug-report-feature reportContext). */
+  keyLine: () => keyTrail.line({ held: keys, focused: document.activeElement, blocked: signpostStillHeld() ? 'signpost' : inputBlockReason() }),
   /** G844: the boot probe's result (js/render-probe.js probeRenderTexture), or null. */
   get renderProbe() {
     return renderProbe;
@@ -20330,21 +20340,28 @@ function walkStoppedByWindow() {
 }
 
 function gameplayInputBlocked() {
-  return Boolean(
-    avatarHeldByScene() ||
-    isQuestDialogueOpen() ||
-    isVogOpen() ||
-    isRookMuseumExhibitOpen() ||
-    isScreenFxBlocking() ||
-    isPackPopoverOpen() ||
-    // #861 review: the Get Info window (a new item's card) holds the avatar as the pack's card does.
-    itemInfoWindow.isOpen() ||
-    isMapOpen() ||
-    // Quests, Make, Badges, Skills, Buffs, Feat and the vendors are side sheets: the avatar still walks (SIDE_SHEET_IDS).
-    isGardenOpen() ||
-    isAvatarOpen() ||
-    isShrineOpen()
-  );
+  return Boolean(inputBlockReason());
+}
+
+/**
+ * What holds the avatar's keys now ('' when nothing does), first found first, in gameplayInputBlocked's
+ * order; #1209: a report's key line names it (js/key-trail.js).
+ */
+function inputBlockReason() {
+  if (avatarHeldByScene()) return 'scene';
+  if (isQuestDialogueOpen()) return 'quest dialogue';
+  if (isVogOpen()) return 'vog';
+  if (isRookMuseumExhibitOpen()) return 'rook exhibit';
+  if (isScreenFxBlocking()) return 'screen fx';
+  if (isPackPopoverOpen()) return 'pack popover';
+  // #861 review: the Get Info window (a new item's card) holds the avatar as the pack's card does.
+  if (itemInfoWindow.isOpen()) return 'item info';
+  if (isMapOpen()) return 'map';
+  // Quests, Make, Badges, Skills, Buffs, Feat and the vendors are side sheets: the avatar still walks (SIDE_SHEET_IDS).
+  if (isGardenOpen()) return 'garden';
+  if (isAvatarOpen()) return 'avatar';
+  if (isShrineOpen()) return 'shrine';
+  return '';
 }
 
 /**
@@ -40211,6 +40228,9 @@ async function main() {
   window.addEventListener('keydown', (e) => { if (e.isTrusted) streetMove.keyDown(e.key, { moving: streetMoving() }); }, { capture: true });
   window.addEventListener('keyup', (e) => { if (e.isTrusted) streetMove.keyUp(e.key); }, { capture: true });
   window.addEventListener('blur', () => streetMove.releaseKeys());
+  // #1209: every key the page hears, before anything takes it (js/key-trail.js keeps only the last of each).
+  window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
+  window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
   window.addEventListener('keydown', (e) => {
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) {
       if (e.key === 'Escape') {
