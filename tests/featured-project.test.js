@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=0486f7af';
-import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=981fabe0';
-import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=447a0768';
-import { jobIndicatorView } from '../public/js/job-indicator.js?v=85f4397e';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=fa76f44a';
+import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=07eb2e5a';
+import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=0b909916';
+import { jobIndicatorView } from '../public/js/job-indicator.js?v=6725a492';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
 import { rowFromServer } from '../public/js/street-jobs-mp.js?v=ce411f9e';
 import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=d28a84ee';
@@ -181,7 +181,7 @@ describe('G1140: a stand-in while the featured project waits between phases', ()
     assert.equal(featuredStatus(standIn, NOW + 12 * 60_000), 'Phase 2 of 4 · 37% built');
     const feature = read('public/js/features/street-jobs-feature.js');
     assert.match(feature, /next\.back\.jobId = localOf\(next\.back\.jobId\)/);
-    assert.match(feature, /const text = featuredToast\(prev, featured\);/);
+    assert.match(feature, /const text = featuredToast\(prev, featured, now\);/);
     assert.match(feature, /featuredWaitMins\(f\?\.back, now\) \? f\.back\.readyAt/, 'the minutes count down');
     for (const text of [FEATURED_TEXT.standIn('A', 'B'), FEATURED_TEXT.again('A'), FEATURED_TEXT.backIn('A', 2), FEATURED_TEXT.copy, PROJECTS_TEXT.featuredCopy]) {
       assert.ok(!/[–—]/.test(text), `no dashes: ${text}`);

@@ -59,7 +59,7 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolC
 import { draggedStack, takeDragged } from '../drag-stack.js?v=e6c68d5f';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=52c4ddfa';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=dba0891e';
-import { homesFeature } from './homes-feature.js?v=ad905c57';
+import { homesFeature } from './homes-feature.js?v=a4de5d20';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,

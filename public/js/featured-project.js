@@ -17,6 +17,7 @@
  */
 
 import { projectReachable } from './open-roads.js?v=599eedb9';
+import { inWords } from './hall-goals.js?v=08ea8319';
 
 export const FEATURED_TEXT = Object.freeze({
   tag: 'Featured',
@@ -27,6 +28,10 @@ export const FEATURED_TEXT = Object.freeze({
   // G1140: a project waiting between phases steps aside; another stands in until its next phase opens.
   standIn: (label, back) => `Featured street project while ${back} waits for its next phase: ${label}.`,
   again: (label) => `The next phase of ${label} is open. It is the featured street project again.`,
+  // #1195: back while its next phase still waits (nothing else open to stand in): when, not "open".
+  againWaiting: (phase, label, when) => `${phase} of ${label} opens ${when}. It is the featured street project again.`,
+  // #1195: that wait over, the phase is open (said once, if it is still the featured one).
+  opened: (label) => `The next phase of ${label} is open.`,
   backIn: (back, mins) => `${back} is back in ${mins} min`,
   // G1023: a street in its 30-minute post-build rest shows no board (Glitch inc_jobs.js 463-467).
   waiting: (mins) => `Opens in ${mins} min`,
@@ -112,12 +117,33 @@ export function featuredChanged(prev, next) {
 /**
  * The toast when the featured project changes (G1140): a stand-in for one waiting between phases
  * says so, the waiting one coming back says that, any other change is a new featured project.
+ * #1195: the waiting one comes back early too, when its stand-in is built and nothing else is open
+ * (projects_featured.go): while its "ready" is ahead the toast says when its next phase opens
+ * ("Phase 3 of Ex Lane opens in 2 hours", hall-goals.js inWords), and "open" only once it is
+ * (featuredOpenedToast then says so).
  */
-export function featuredToast(prev, next) {
+export function featuredToast(prev, next, now = Date.now()) {
   if (!next) return '';
   if (next.back) return FEATURED_TEXT.standIn(next.label, featuredName(next.back));
-  if (prev?.back && prev.back.jobId === next.jobId) return FEATURED_TEXT.again(featuredName(next, true));
+  if (prev?.back && prev.back.jobId === next.jobId) {
+    if (featuredWaitMins(next, now)) return FEATURED_TEXT.againWaiting(featuredPhaseName(next), featuredName(next, true), inWords(next.readyAt - now));
+    return FEATURED_TEXT.again(featuredName(next, true));
+  }
   return FEATURED_TEXT.toast(next.label);
+}
+
+/** "Phase 3" (the one that opens next), or "The next phase" for a project of one phase. */
+function featuredPhaseName(f) {
+  return f.phases > 1 ? `Phase ${f.phase + 1}` : 'The next phase';
+}
+
+/**
+ * #1195: the toast when the wait a "opens in" toast named is over: `f` is still the featured
+ * project (same job) and open now; '' otherwise (another one featured, or still waiting).
+ */
+export function featuredOpenedToast(told, f, now = Date.now()) {
+  if (!told || !f || told.jobId !== f.jobId || featuredWaitMins(f, now)) return '';
+  return FEATURED_TEXT.opened(featuredName(f, true));
 }
 
 /** A project by name mid-sentence: "Ex Lane", "the upgrade of Grand Mile". */

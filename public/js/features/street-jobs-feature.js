@@ -166,7 +166,7 @@ import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=ccf8f993';
 import { normalizeGroups } from '../groups.js?v=af4e1220';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=85f4397e';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=6725a492';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=bf0ae0dc';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=6b9ddd76';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=ab4c25b1';
@@ -180,11 +180,11 @@ import { SIGN_ARMS } from '../map-routes.js?v=1935d37f';
 import { TELEPORTERS } from '../hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d28a84ee';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=447a0768';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=0b909916';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=0486f7af';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=981fabe0';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=fa76f44a';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=07eb2e5a';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
@@ -3042,9 +3042,11 @@ function createMp(engine, client) {
     // A new one while you play is said once (the first sync only shows it); G1140: a stand-in for one
     // waiting between phases, and that one coming back, say so (featuredToast).
     if (changed && !first && featured) {
-      const text = featuredToast(prev, featured);
+      const now = Date.now();
+      const text = featuredToast(prev, featured, now);
       engine.toast(text, 4200);
       engine.pushActivity(text);
+      featuredWaitTold = prev?.back?.jobId === featured.jobId && featuredWaitMins(featured, now) ? featured : null;
     }
     // G1206: the start card's tile shows it next time, before the realtime session starts.
     writeFeaturedMemo(featuredStore(), featured);
@@ -3666,6 +3668,8 @@ function recheckFeatured(engine) {
   projectsChanged(engine);
 }
 let featuredTick = 0;
+/** #1195: the featured project a toast said "opens in" for, until it opens (featuredOpenedToast). */
+let featuredWaitTold = null;
 /** G1206: the start card's "See the project" came before project_featured did; the next one opens it. */
 let featuredOpenAsked = false;
 const pj = { panel: null, btn: null, dot: null, open: false, sessionSeen: 0, sig: '', badge: -1, asked: 0, answered: false, openNeeds: new Set(), last: '', pack: '', packAt: 0, aheadOpen: false, aheadTo: '', aheadSig: '', aheadRetry: 0 };
@@ -3754,6 +3758,15 @@ function drawFeatured(engine) {
   const now = Date.now();
   renderFeaturedLine(document, f, { onOpen, now, needs });
   renderFeaturedRow(document, f, { onOpen, now, needs });
+  // #1195: a toast said when its next phase opens; once it is open (this draw comes as the wait ends), say so.
+  if (featuredWaitTold) {
+    const said = featuredOpenedToast(featuredWaitTold, f, now);
+    if (said || f?.jobId !== featuredWaitTold.jobId) featuredWaitTold = null;
+    if (said) {
+      engine?.toast?.(said, 4200);
+      engine?.pushActivity?.(said);
+    }
+  }
   // G1023: "opens in N min" counts down a minute at a time and gives way to the progress when it opens.
   clearTimeout(featuredTick);
   featuredTick = 0;
