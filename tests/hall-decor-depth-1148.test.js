@@ -19,7 +19,7 @@ import {
   hallPiecesAt,
   hallPlaceAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=6abf84db';
+} from '../public/js/group-hall-social.js?v=ce381b8d';
 import {
   INTERIOR,
   moveFurniture,
@@ -28,7 +28,7 @@ import {
   platLineY,
   standingSets,
 } from '../public/js/home-decor.js?v=554258a2';
-import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=67483b2b';
+import { moveGrabOffset } from '../public/js/features/homes-feature.js?v=d30e201d';
 
 describe('#1148 hall furniture depth', () => {
   it('hall pieces are allowed three depths', () => {
@@ -71,7 +71,8 @@ describe('#1148 hall furniture depth', () => {
 
   it('dragging a hall piece snaps cleanly between back (bookshelf), middle (chair) and front, keeping grab offset', () => {
     const s = normalizeHomeDecorState(hallRoomDecor({ placed: [], storage: { hall_furniture_banner: 1 } }));
-    const banner = placeFurniture(s, {}, 'hall_furniture_banner', { x: 700, plat: 'bookshelf' }).item;
+    // Clear of the Hall Room's middle door (lane hallobby: x 750, kept clear by hallDragSnap).
+    const banner = placeFurniture(s, {}, 'hall_furniture_banner', { x: 1000, plat: 'bookshelf' }).item;
     assert.equal(banner.plat, 'bookshelf');
     assert.equal(banner.y, platLineY('bookshelf'));
     const b = hallPieceBounds(banner);
@@ -81,7 +82,7 @@ describe('#1148 hall furniture depth', () => {
     // Horizontal drag keeps it on the back line (no vertical jump).
     const horiz = hallDragSnap(s, banner, { x: start.x + 80, y: start.y }, grab);
     assert.equal(horiz.snap.plat, 'bookshelf');
-    assert.equal(horiz.snap.x, 780);
+    assert.equal(horiz.snap.x, 1080);
     // Drag down 35 px to the middle (chair) line.
     const mid = hallDragSnap(s, banner, { x: start.x + 80, y: start.y + 35 }, grab);
     assert.equal(mid.snap.plat, 'chair');
@@ -93,7 +94,7 @@ describe('#1148 hall furniture depth', () => {
     // Applying the drop via moveFurniture persists both x and y/plat.
     assert.equal(moveFurniture(s, banner.id, { x: front.at.x, y: front.at.y }).ok, true);
     assert.equal(banner.plat, 'front');
-    assert.equal(banner.x, 820);
+    assert.equal(banner.x, 1120);
     assert.equal(banner.y, platLineY('front'));
     // Drag back up to back wall.
     const back = hallDragSnap(s, banner, { x: start.x, y: start.y - 20 }, moveGrabOffset(banner, hallPieceBounds(banner), { x: banner.x, y: banner.y - 80 }, 0, true));
@@ -114,14 +115,15 @@ describe('#1148 hall furniture depth', () => {
 
   it('dragging a table carries tabletop decor along, and wall/ceiling pieces snap cleanly', () => {
     const s = normalizeHomeDecorState(hallRoomDecor({ placed: [], storage: { hall_furniture_table: 1 } }));
-    const table = placeFurniture(s, {}, 'hall_furniture_table', { x: 700, plat: 'bookshelf' }).item;
-    const lamp = placeFurniture(s, { furniture_tablelamp: 1 }, 'furniture_tablelamp', { x: 720 }, { from: 'pack' }).item;
+    // Clear of the Hall Room's middle door (lane hallobby: x 750, kept clear by hallDragSnap).
+    const table = placeFurniture(s, {}, 'hall_furniture_table', { x: 1000, plat: 'bookshelf' }).item;
+    const lamp = placeFurniture(s, { furniture_tablelamp: 1 }, 'furniture_tablelamp', { x: 1020 }, { from: 'pack' }).item;
     assert.equal(lamp.on, table.id);
-    const drag = hallDragSnap(s, table, { x: 860, y: platLineY('front') });
+    const drag = hallDragSnap(s, table, { x: 1160, y: platLineY('front') });
     assert.equal(drag.snap.plat, 'front');
     moveFurniture(s, table.id, { x: drag.at.x, y: drag.at.y });
     assert.equal(table.plat, 'front');
-    assert.equal(lamp.x, 880);
+    assert.equal(lamp.x, 1180);
     assert.equal(lamp.y, table.y - 84);
 
     const shelf = placeFurniture(s, { furniture_shelf: 1 }, 'furniture_shelf', { x: 500, y: 460 }, { from: 'pack' }).item;

@@ -16,7 +16,7 @@
  * - &hallopen=1: an open house on (42 minutes left).
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room, gone into
- *   through the hall building's door) | library
+ *   from the lot by the lot building's Enter, lane hallobby: you stand by its left door) | library
  *   (the hall street at the Bookcase and charter wall) | shrine (beside the group's shrine; its states
  *   &hallshrine=, js/hall-shrine-demo.js). A build stage always starts at the lot.
  * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
@@ -27,7 +27,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=6abf84db';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=ce381b8d';
 
 export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
@@ -41,8 +41,8 @@ export const HALL_DEMO_SPOTS = Object.freeze({
   lot: { tsid: 'GLI32N0F1UD114O', x: 3250, y: 914 },
   street: { tsid: 'GA51318ODPB2UF7', x: 230, y: 560 },
   machine: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
-  // In front of the hall building, whose door leads into the hall room (I415): the demo goes in from here.
-  room: { tsid: 'GA51318ODPB2UF7', x: 2548, y: 749 },
+  // At the lot, whose building leads into the hall room by its left door (lane hallobby): the demo goes in from here.
+  room: { tsid: 'GLI32N0F1UD114O', x: 3250, y: 914 },
   library: { tsid: 'GA51318ODPB2UF7', x: 2240, y: 745 },
   // Beside the group's shrine (js/group-hall-shrine.js HALL_SHRINE_SPOTS 692, world x 1300; lane hallshrine).
   shrine: { tsid: 'GA51318ODPB2UF7', x: 4130, y: 950 },
@@ -113,17 +113,19 @@ function freshWorld() {
     // rug and a chair from the members' homes.
     decor: {
       placed: [
-        // The banner stands clear of the machine room door at the left end (I415).
-        { id: 1, classTsid: 'hall_furniture_banner', x: 1210, y: 620 },
-        { id: 2, classTsid: 'hall_furniture_lectern', x: 360, y: 620 },
-        { id: 3, classTsid: 'furniture_rug', x: 660, y: 620 },
-        { id: 4, classTsid: 'hall_furniture_table', x: 660, y: 620 },
-        { id: 5, classTsid: 'furniture_chair', x: 480, y: 620 },
-        { id: 6, classTsid: 'hall_furniture_bench', x: 930, y: 620 },
-        { id: 7, classTsid: 'hall_furniture_plinth', x: 1120, y: 620 },
-        { id: 8, classTsid: 'hall_furniture_coat_stand', x: 1290, y: 620 },
+        // Today's room (geo 2: 150 px wall segments, home-decor.js fitPlacements), clear of its three doors
+        // (lane hallobby: the left end, the middle at 750, the right end), the cabinet (360) and the vault (1116).
+        { id: 1, classTsid: 'hall_furniture_banner', x: 985, y: 620, plat: 'bookshelf' },
+        { id: 2, classTsid: 'hall_furniture_lectern', x: 480, y: 620, plat: 'bookshelf' },
+        { id: 3, classTsid: 'furniture_rug', x: 1000, y: 620 },
+        { id: 4, classTsid: 'hall_furniture_table', x: 1000, y: 620, plat: 'front' },
+        { id: 5, classTsid: 'furniture_chair', x: 610, y: 620, plat: 'bookshelf' },
+        { id: 6, classTsid: 'hall_furniture_bench', x: 530, y: 620, plat: 'front' },
+        { id: 7, classTsid: 'hall_furniture_plinth', x: 875, y: 620, plat: 'bookshelf' },
+        { id: 8, classTsid: 'hall_furniture_coat_stand', x: 1240, y: 620, plat: 'bookshelf' },
       ],
       nextId: 9,
+      geo: 2,
       place: 'hall',
       storage: { furniture_chair: 2 },
     },
