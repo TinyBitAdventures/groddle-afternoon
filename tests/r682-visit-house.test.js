@@ -4,8 +4,8 @@
 // on their home street (inc_homes.js 2464, 2478-2501).
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=739c7ef6';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=e27ce753';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=2af3b3b1';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=a17e4010';
 
 const answer = (house) => ({ owner: { id: 7, name: 'Owner' }, home: { owned: true, style: 'uralia', house }, homes: {}, key: false, pass: { token: 't' } });
 

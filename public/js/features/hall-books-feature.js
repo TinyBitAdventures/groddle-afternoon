@@ -26,19 +26,19 @@
 
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=d2374e05';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=a4443966';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=24211293';
-import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=43c570b8';
-import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=ae34317a';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=b22ed571';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=cc5274ad';
-import { createMinnAccount } from '../minn-account.js?v=074b15e7';
+import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=249b5ab8';
+import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=c97fb999';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=6500628e';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=b84e2ff0';
+import { createMinnAccount } from '../minn-account.js?v=21895a60';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { floorYAt } from '../group-hall-lot.js?v=bf0ae0dc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=7695bc9c';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=da6c4b9c';
 import { hallOwnerOf } from '../group-hall-street.js?v=7f9e97a5';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
@@ -199,7 +199,26 @@ export function unbindHeldBook(engine, copy = null) {
   engine.updateHud?.();
   engine.save?.();
   publish(engine);
+  if (words.key) endShelfRecord(engine, words.key);
   return true;
+}
+
+/**
+ * A Book taken out of a hall's Bookcase and now unbound is no more (callfixes, Austin 2026-12-11): the
+ * site ends its record (HallLibrary unbind), so the library keeps no entry marked taken for good. The
+ * unbinding never waits on it; a site that does not answer leaves the record as it was. Only the one who
+ * took it out ends it (the site says "kept" to anyone else, and to a Book on a shelf).
+ */
+async function endShelfRecord(engine, key) {
+  const site = siteAccount(engine);
+  if (!site?.unbindHallBook) return;
+  try {
+    const out = await site.unbindHallBook(key);
+    last = out?.status === 'ended' ? `ended:${key}` : `kept:${key}`;
+  } catch (err) {
+    last = err?.data?.why === 'kept' ? `kept:${key}` : `end-failed:${key}`;
+  }
+  publish(engine);
 }
 
 /**
@@ -602,7 +621,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
       return { status: 'taken', book: { ...card(b), pages: b.pages } };
     },
     async shelveHallBook(_job, { book }) {
-      const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me }));
+      const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me, ...(Object.hasOwn(p, 'copier') ? { copier: me } : {}) }));
       const b = { key: book.key && books.some((x) => x.key === book.key) ? book.key : key(), title: book.title || pages[0].title, pages, shelvedBy: me, cover: book.cover || 'blue' };
       const at = books.findIndex((x) => x.key === b.key);
       if (at >= 0) Object.assign(books[at], { out: false, cover: b.cover });
@@ -612,6 +631,17 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
     },
     async reportHallBook() {
       return { status: 'reported', ticket: 1 };
+    },
+    async unbindHallBook(k) {
+      const at = books.findIndex((x) => x.key === k);
+      if (at < 0) return { status: 'ended' };
+      if (!books[at].out) return { status: 'refused', why: 'kept', text: 'That book is not out with you.' };
+      books.splice(at, 1);
+      return { status: 'ended' };
+    },
+    /** Tests: whether the QA account still keeps a record of this key. */
+    _has(k) {
+      return books.some((x) => x.key === k);
     },
     async hallCharter() {
       return charter();

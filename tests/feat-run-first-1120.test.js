@@ -12,7 +12,7 @@ import { describe, it, before } from 'node:test';
 import { join } from 'node:path';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState, assignQuest, completeQuest } from '../public/js/quests.js?v=f79d8d61';
-import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=f8a9f98d';
+import { acceptOffer, turnInQuest } from '../public/js/quest-offers.js?v=e621b5f6';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=5ed6396f';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');

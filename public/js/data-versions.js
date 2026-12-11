@@ -890,6 +890,8 @@
       "assets/loading-strips/GTRPP1100BLOCK1.webp": "fd559ec7",
       "assets/loading-strips/GTRTS1100BLOCK1.far.webp": "2caa77f6",
       "assets/loading-strips/GTRTS1100BLOCK1.webp": "b77a3a2a",
+      "assets/made-art/compare/bookcases-original.webp": "4b1fca04",
+      "assets/made-art/compare/bookcases-ours.webp": "3e079ebc",
       "assets/made-art/compare/houselights-day.webp": "d8b74961",
       "assets/made-art/compare/houselights-night.webp": "e037fd29",
       "assets/made-art/compare/treename-plank-ours.webp": "c4e66fc9",
@@ -4561,7 +4563,7 @@
       "play/whats-new.json": "ad9d178c",
       "restoration/animations/data.json": "dbd19afb",
       "restoration/gaps.json": "353e3cc3",
-      "restoration/made.json": "0caa2492",
+      "restoration/made.json": "8f8d0d98",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -53,10 +53,10 @@ import {
   npcQuestOffers,
   setQuestHeldCheck,
   REMAKE_QUEST_NPCS,
-} from '../../public/js/quest-offers.js?v=f8a9f98d';
+} from '../../public/js/quest-offers.js?v=e621b5f6';
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=8473cb1b';
+import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=e345eb08';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=69601e19';
 import { routeGraph } from '../../public/js/map-routes.js?v=1935d37f';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=8cc52cb7';

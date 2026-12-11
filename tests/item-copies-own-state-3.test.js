@@ -28,16 +28,16 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=d2374e05';
-import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=eb398103';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=43bc28f3';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=13c683c7';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=a23bef57';
-import { normalizeListing } from '../public/js/auctions.js?v=603e34b9';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=e7989f76';
+} from '../public/js/tools.js?v=a4443966';
+import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=e64db6b6';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=3babef0a';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=b576bb64';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=5c7b779d';
+import { normalizeListing } from '../public/js/auctions.js?v=545dc69c';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=12ef7ca1';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=12e3e0e4';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=1e030b15';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=e54d35e1';
 import { teachPhrase } from '../public/js/seasons.js?v=3d9220d4';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { HAS_PHP, PHP } from './php.js';

@@ -56,7 +56,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { canUseTool, copyForVerb, copyTag, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=d2374e05';
+import { canUseTool, copyForVerb, copyTag, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=a4443966';
 import {
   PAPER_CLASS,
   QUILL_CLASS,
@@ -84,10 +84,10 @@ import {
   teleportRank,
   teleportToPoint,
   useScript,
-} from '../teleportation.js?v=e505bab0';
+} from '../teleportation.js?v=52c4ddfa';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { HOME_STREET_TSID } from '../homes.js?v=ce9c6b6d';
-import { readVisitScene } from '../neighbours-mp.js?v=739c7ef6';
+import { readVisitScene } from '../neighbours-mp.js?v=2af3b3b1';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';

@@ -80,7 +80,7 @@
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
   <link rel="stylesheet" href="css/classic.css?v=37697c40" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=12fd110b"></script>
+  <script src="js/data-versions.js?v=ae0341ee"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <!-- ?practice=1: a solo copy that never touches the saved game (must run before the game modules). -->
   <script src="js/practice-mode.js?v=9a7c94a1"></script>
@@ -656,7 +656,7 @@
       <div id="rook-museum-exhibit" class="rook-museum-exhibit" hidden role="dialog" aria-modal="true" aria-labelledby="rook-museum-exhibit-title">
         <div class="rook-museum-exhibit-shade"></div>
         <article class="rook-museum-exhibit-card">
-          <button type="button" id="rook-museum-exhibit-close" class="rook-museum-exhibit-close" aria-label="Close">×</button>
+          <button type="button" id="rook-museum-exhibit-close" class="rook-museum-exhibit-close" aria-label="Close" data-enter-cancel>×</button>
           <div class="rook-museum-exhibit-visual" data-rook-museum-visual>
             <img data-rook-museum-art src="" alt="" />
             <div class="rook-museum-painting" data-rook-museum-painting hidden>
@@ -1049,6 +1049,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script type="module" src="js/boot-progress.js?v=cf0e3e0c"></script>
-  <script type="module" src="game.js?v=e9610650"></script>
+  <script type="module" src="game.js?v=5c7affa0"></script>
 </body>
 </html>

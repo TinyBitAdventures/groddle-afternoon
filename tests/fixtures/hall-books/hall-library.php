@@ -205,6 +205,28 @@ try {
     $out['reportCy'] = $report(CY, $beaKey);
     $ticket = $db->row('SELECT id FROM ' . $db->table('groddle_tickets') . ' ORDER BY id DESC LIMIT 1');
     $out['ticket'] = $ticket === null ? null : $db->value('SELECT body FROM ' . $db->table('groddle_ticket_messages') . ' WHERE ticket_id = ? ORDER BY id ASC LIMIT 1', [(int) $ticket['id']]);
+
+    // == callfixes (Austin 2026-12-11): a copied page stays a copy on the shelf; a Book taken out and unbound ends its record ==
+    $out['copied'] = $shelve(DI, ['op' => 'hb-00000000000000d2', 'book' => ['title' => 'Copies', 'pages' => [
+        ['title' => 'Lost', 'body' => 'Have you seen my piggy?', 'author' => 0, 'copier' => 0],
+        ['title' => 'Claimed', 'body' => 'Cy never copied this.', 'author' => 0, 'copier' => CY],
+        ['title' => 'Plain', 'body' => 'Not a copy.', 'author' => 0],
+    ]]]);
+    $copyKey = (string) ($out['copied']['body']['book']['key'] ?? '');
+    $out['copiedTaken'] = $take(BEA, $copyKey);
+    $unbind = static function (int $who, string $key) use ($request, $answer, $as): array {
+        $r = $request(Method::Post, "/groddle/v1/hall-library/books/{$key}/unbind");
+        return $answer(static fn (): Response => $as($who, $r)->unbindRoute($r, $key));
+    };
+    $out['unbindShelved'] = $unbind(ADA, $beaKey);
+    $out['unbindOther'] = $unbind(DI, $copyKey);
+    $out['unbindTaker'] = $unbind(BEA, $copyKey);
+    $out['unbindAgain'] = $unbind(BEA, $copyKey);
+    $out['unbindLeft'] = (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(HallLibrary::BOOKS) . ' WHERE book_key = ?', [$copyKey]);
+    $out['unbindKeptShelved'] = (string) $db->value('SELECT status FROM ' . $db->table(HallLibrary::BOOKS) . ' WHERE book_key = ?', [$beaKey]);
+    $out['unbindRead'] = $read(BEA, $copyKey);
+    $out['unbindCharter'] = $charter(DI);
+    $out['unbindLibrary'] = $library(DI);
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }

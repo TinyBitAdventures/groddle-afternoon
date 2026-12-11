@@ -93,7 +93,7 @@
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=0b52501e';
-import { questRoomConverse } from './quest-instances-feature.js?v=ba8dfd0a';
+import { questRoomConverse } from './quest-instances-feature.js?v=b33830e8';
 import { hellFeature } from './hell-feature.js?v=954b1539';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=db14c1f3';
@@ -122,8 +122,8 @@ import {
   sendCarriedToMailbox,
   sendDueToMailbox,
 } from '../mail-courier.js?v=2139c60f';
-import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=603e34b9';
-import { formatStack } from '../gifts.js?v=13c683c7';
+import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=545dc69c';
+import { formatStack } from '../gifts.js?v=b576bb64';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 
 export const MAIL_COURIER_FEATURE_ID = 'mail-courier';

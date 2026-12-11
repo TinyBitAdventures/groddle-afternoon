@@ -9254,7 +9254,7 @@
    ],
    "why": "Glitch's Bookcase had one upgrade, 32 Warped Wooden Bookcase at 25 credits (items/catalog_furniture.js add_furniture_32), where every other upgradeable piece had 8 to 30 or more; a player decorating with books found that too thin (#1155). Ours: the five looks (made art, CC0, in made-sprites), their names, ids past the catalog's (9101-9105) and prices in the catalog's credits at CURRANTS_PER_CREDIT (one free as nearly every class has, 15 and 25 as the Shelf and Warped Wooden Bookcase ask, 40 as the metal-trimmed cabinets, beds and doors). They use the furniture picker's rules as they are and stand and hold things as the plain Bookcase does: on its line, things set on the top only (Glitch gave the Bookcase no plats).",
    "rows": [],
-   "compare": "made"
+   "compare": "bookcase-styles"
   },
   {
    "id": "trophy-case-drop-fill",
@@ -10890,7 +10890,7 @@
      "symbol": "COVER_COLOURS"
     }
    ],
-   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is.",
+   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is. Lane callfixes (Austin 2026-12-11): a page keeps a copied note's mark through binding, unbinding and the Bookcase, and Copy on a Book marks every page copied, so a copy stays a copy (Write on refuses it as on the note); unbinding a Book taken out of a Bookcase ends the site's record of it.",
    "rows": [],
    "rulingHints": [
     "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS",
@@ -14170,7 +14170,7 @@
    "id": "dialog-enter-way-out-default",
    "title": "A yes/no prompt whose yes gives something up starts its Enter ring on the way out (No, Close, Not yet), and the ringed choice is drawn",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/ui/enter-primary.js",
@@ -14194,7 +14194,7 @@
     }
    ],
    "why": "Glitch's conversations made the first choice on Enter (ChoicesDialog.as default choice 804-815, _enterHandler 1050-1054) and that part is Glitch's: a talk, an offer, the Rube's trade start on their first choice. Its yes/no ConfirmationDialog focused the last button (getDefaultChoiceIndex 313-315). Ours: a prompt whose yes may give something up (Set free, Spend, Leave the instance, a party pack) starts on its way out, so a stray Enter declines (the ENTERKEY lane had left those prompts with no Enter at all); the arrows or Tab move the ring to the yes. The ring (the client's focused-button look) is drawn on computers only.",
-   "ruling": "Austin 2026-12-11 (Bubble Tree report): Enter chooses the highlighted choice, the first by default; the way-out default on costly prompts is a call for him",
+   "ruling": "Austin 2026-12-11 (Bubble Tree report): Enter chooses the highlighted choice, the first by default; Austin 2026-12-11 (lane callfixes): kept, Enter starts on No on costly yes/no prompts",
    "noCompare": "A key on a dialog's button; there is no picture to show beside Glitch's.",
    "rows": []
   }

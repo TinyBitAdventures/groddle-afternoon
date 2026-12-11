@@ -28,8 +28,8 @@ import {
 } from '../public/js/street-jobs.js?v=69601e19';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=d28a84ee';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=8074ab2d';
-import { createToolConditionState } from '../public/js/tools.js?v=d2374e05';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=929e1139';
+import { createToolConditionState } from '../public/js/tools.js?v=a4443966';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

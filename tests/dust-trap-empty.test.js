@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DUST_TRAP_EMPTY_CHANCE, createResourceNode, resourceNodeFrame, springDustTrapsOnArrival } from '../public/js/resource-nodes.js?v=e258215a';
+import { DUST_TRAP_EMPTY_CHANCE, createResourceNode, resourceNodeFrame, springDustTrapsOnArrival } from '../public/js/resource-nodes.js?v=7dfa5d46';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

@@ -2,6 +2,375 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "hall_hut_group_hall",
+      "anchor": "made-the-group-hall-s-hut",
+      "name": "The Group Hall's hut",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "On a group's hall street, the stone hut with the log roof is the way into the Group Hall. In Glitch the same hut was the Community Machine Room, and its carved board over the door said so, which read wrong once the door led to a group's hall. Its board now reads GROUP HALL, set from the board's own carved letters; nothing else on the hut is new.",
+      "display": {
+        "w": 300,
+        "h": 212
+      },
+      "image": {
+        "src": "/assets/sprites/made/group-hall/hall_hut_group_hall@3x.webp",
+        "w": 1668,
+        "h": 1179,
+        "label": "Made for Groddle",
+        "alt": "Tiny Speck's stone hut with its log roof and arched wooden door, the carved board over the door reading GROUP HALL."
+      },
+      "original": {
+        "src": "/assets/decos/groddle/community_machine_room_ext@1.5x.webp",
+        "w": 1668,
+        "h": 1179,
+        "kind": "original",
+        "alt": "The same stone hut with its log roof and arched door, its carved board reading COMMUNITY MACHINE ROOM.",
+        "label": "Tiny Speck's hut, the drawing it is made from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, editing Tiny Speck's own hut drawing in code, under Austin's direction: the old words taken off the board's wood, and GROUP HALL set in the board's own carved letters with their carved shadow, where the old words were."
+        },
+        {
+          "label": "In the game",
+          "text": "The hut on a group's hall street whose door opens on the Hall Room, and its picture on the Home window's hall card. The public machine rooms keep Tiny Speck's board."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_burgundy",
+      "anchor": "made-book-with-a-burgundy-cover",
+      "name": "Book with a burgundy cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the burgundy one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-burgundy@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a deep wine red with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_forest",
+      "anchor": "made-book-with-a-forest-green-cover",
+      "name": "Book with a forest green cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the forest green one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-forest@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a dark forest green with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_navy",
+      "anchor": "made-book-with-a-navy-cover",
+      "name": "Book with a navy cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the navy one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-navy@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a dark navy blue with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_ochre",
+      "anchor": "made-book-with-an-ochre-cover",
+      "name": "Book with an ochre cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the ochre one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-ochre@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a golden ochre yellow with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_plum",
+      "anchor": "made-book-with-a-plum-cover",
+      "name": "Book with a plum cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the plum one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-plum@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a dusky plum purple with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_teal",
+      "anchor": "made-book-with-a-teal-cover",
+      "name": "Book with a teal cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the teal one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-teal@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a deep teal with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_cream",
+      "anchor": "made-book-with-a-cream-cover",
+      "name": "Book with a cream cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the cream one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-cream@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a pale cream with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
+      "id": "book_cover_chestnut",
+      "anchor": "made-book-with-a-chestnut-cover",
+      "name": "Book with a chestnut cover",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "A Book you bind from your notes can have one of nine cover colours: Tiny Speck's own blue book, and eight more repainted from it. This is the chestnut one. Glitch had no books a player could make, so the colours are new, but the drawing is Tiny Speck's: only the cloth of the cover changes colour, its shading, the pages and the gilt bands stay as they were.",
+      "display": {
+        "w": 144,
+        "h": 72
+      },
+      "image": {
+        "src": "/assets/sprites/books/book-chestnut@3x.webp",
+        "w": 144,
+        "h": 72,
+        "label": "Made for Groddle",
+        "alt": "A closed hardback book lying flat, its cloth cover a warm chestnut brown with two small gilt bands, cream pages along its edge."
+      },
+      "original": {
+        "src": "/assets/sprites/icons/book@3x.webp",
+        "w": 144,
+        "h": 72,
+        "kind": "original",
+        "alt": "The same closed hardback book with a pale blue cloth cover, two small gilt bands and cream pages along its edge.",
+        "label": "Tiny Speck's blue book, the drawing it is repainted from"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, repainting the cover of Tiny Speck's own blue book in code, under Austin's direction: each pixel of the blue cloth turned to the new colour with its lightness kept, so the shading is the original's; the pages and the gilt keep their own colours."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a colour when you bind a Book, or later with Cover colour on a Book you hold. A copy keeps it, and it shows wherever the Book does: your pack, the ground, a shelf, a cabinet and a hall's Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
       "id": "bookcase_groddle_branch",
       "anchor": "made-groddle-branch-bookcase",
       "name": "Groddle Branch Bookcase",
@@ -1374,6 +1743,48 @@
     }
   ],
   "ours": [
+    {
+      "id": "bookcase-styles",
+      "invention": "bookcase-styles",
+      "anchor": "ours-bookcase-styles",
+      "name": "Bookcase styles",
+      "decided": "2026-12-11",
+      "when": "Kept 11 December 2026",
+      "caption": "Five more styles for the Bookcase, drawn for Groddle in the look of Tiny Speck's own, the same height and with empty shelves: Oak Library, Painted Cottage, Mahogany Parlor, Brass & Pipe Workshop and Groddle Branch. In Glitch the Bookcase had one style to change to, the Warped Wooden Bookcase, where most furniture had many, and a player decorating with books found that too few.",
+      "display": {
+        "w": 839,
+        "h": 200
+      },
+      "image": {
+        "src": "/assets/made-art/compare/bookcases-ours.webp",
+        "w": 1977,
+        "h": 471,
+        "label": "Ours, the five new styles",
+        "alt": "Our five bookcases side by side, all the same height with empty shelves: a honey-oak library bookcase, a sage-green painted cottage bookcase, a dark red mahogany bookcase with a drawer, a walnut and brass pipe workshop bookcase, and a bookcase of curving chestnut branches with a few green leaves."
+      },
+      "original": {
+        "src": "/assets/made-art/compare/bookcases-original.webp",
+        "w": 930,
+        "h": 645,
+        "label": "Tiny Speck's Bookcase and its one style, the Warped Wooden Bookcase",
+        "alt": "Tiny Speck's two bookcases side by side: the plain Bookcase in pale wood with three empty shelves and two grey bolts, and the taller Warped Wooden Bookcase in reddish wood with curving sides, three shelves and a drawer.",
+        "kind": "original"
+      },
+      "facts": [
+        {
+          "label": "How they were made",
+          "text": "Drawn by an image model under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+        },
+        {
+          "label": "In the game",
+          "text": "Pick a Bookcase in your house in Decorate and choose Upgrade or Change Style. The Oak Library is free; Painted Cottage and Groddle Branch cost 15,000 currants, Mahogany Parlor 25,000 and Brass & Pipe Workshop 40,000. Things set on one rest on its top, as on the plain Bookcase."
+        },
+        {
+          "label": "Licence",
+          "text": "Ours, made for Groddle and dedicated to the public domain under CC0 1.0, like the Tiny Speck pictures beside them."
+        }
+      ]
+    },
     {
       "id": "house-lights-at-night",
       "invention": "homes-at-night",

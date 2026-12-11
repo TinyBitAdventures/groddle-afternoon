@@ -25,9 +25,9 @@ import {
   skillBubbleWord,
   skillToolClass,
   skillToolFor,
-} from '../public/js/skill-bubbles.js?v=9dcef4d0';
-import { SKILL_BUBBLE_WORD } from '../public/js/realtime-client.js?v=3f57b1c6';
-import { onSkillBubble, skillBubblesFeature } from '../public/js/features/skill-bubbles-feature.js?v=74e87ffc';
+} from '../public/js/skill-bubbles.js?v=4186ab7e';
+import { SKILL_BUBBLE_WORD } from '../public/js/realtime-client.js?v=09190b46';
+import { onSkillBubble, skillBubblesFeature } from '../public/js/features/skill-bubbles-feature.js?v=4accfea7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

@@ -18,7 +18,7 @@
  * glitch-items or OGA item is a book.
  */
 
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanCopyTagOf } from './copy-tags.js?v=eb398103';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_RULES, COPY_TAG_JSON_MAX, cleanBookCover, cleanCopyTagOf } from './copy-tags.js?v=e64db6b6';
 import { NOTE_TEXT, PENMANSHIP_SKILL } from './street-furniture.js?v=24211293';
 
 export const BOOK_CLASS = 'book';
@@ -130,7 +130,7 @@ export function cleanBookWords(words) {
 /**
  * One page from a note as the pack keeps it (js/street-furniture.js normalizeNote): its title and
  * words (a street note's own words when it has them, as it reads), and its writer, last_editor
- * ('player' yours, 'player:<id>' another's with their name, '' nobody's).
+ * ('player' yours, 'player:<id>' another's with their name, '' nobody's), and on a copy who copied it.
  */
 export function pageFromNote(note = {}) {
   const title = String(note.initialTitle || note.title || '');
@@ -138,6 +138,13 @@ export function pageFromNote(note = {}) {
   const by = typeof note.lastEditor === 'string' && (note.lastEditor === 'player' || BY_OTHER.test(note.lastEditor)) ? note.lastEditor : '';
   const page = { title, body, by };
   if (by.startsWith('player:')) page.name = String(note.authorName || 'Someone');
+  // A copied note's mark goes with its page (callfixes, Austin 2026-12-11): unbound, it is a copy again,
+  // which Write on refuses (js/street-furniture.js noteWriteVerb).
+  const copiedBy = typeof note.copiedBy === 'string' && (note.copiedBy === 'player' || BY_OTHER.test(note.copiedBy)) ? note.copiedBy : '';
+  if (copiedBy) {
+    page.copiedBy = copiedBy;
+    if (copiedBy.startsWith('player:')) page.copierName = String(note.copierName || 'Someone');
+  }
   return page;
 }
 
@@ -215,13 +222,19 @@ export function readerLeaves(book = {}, me = BOOK_TEXT.you) {
   return leaves;
 }
 
-/** The Book as the site takes it to a Bookcase (HallLibrary shelve): each page's writer an id, 0 for yours or nobody's. */
+/** The Book as the site takes it to a Bookcase (HallLibrary shelve): each page's writer an id, 0 for yours or nobody's; a copied page's copier likewise. */
 export function shelvePayload(book = {}) {
   const out = {
     title: String(book.title || ''),
     pages: (Array.isArray(book.pages) ? book.pages : []).map((p) => {
       const m = BY_OTHER.exec(String(p.by || ''));
-      return { title: String(p.title || ''), body: String(p.body || ''), author: m ? Number(m[1]) : 0 };
+      const page = { title: String(p.title || ''), body: String(p.body || ''), author: m ? Number(m[1]) : 0 };
+      // A copied page stays a copy on the shelf (callfixes): its copier an id, 0 for you.
+      if (p.copiedBy) {
+        const c = BY_OTHER.exec(String(p.copiedBy));
+        page.copier = c ? Number(c[1]) : 0;
+      }
+      return page;
     }),
   };
   if (book.key) out.key = book.key;
@@ -239,6 +252,12 @@ export function bookFromSite(site = {}, me = 0) {
     const id = Number(p?.author?.id) || 0;
     const page = { title: p?.title, body: p?.body, by: id > 0 ? (id === Number(me) ? 'player' : `player:${id}`) : '' };
     if (page.by.startsWith('player:')) page.name = String(p.author.name || 'Someone');
+    // A copied page (callfixes): the site names its copier as it names a writer.
+    const copier = Number(p?.copier?.id) || 0;
+    if (copier > 0) {
+      page.copiedBy = copier === Number(me) ? 'player' : `player:${copier}`;
+      if (page.copiedBy.startsWith('player:')) page.copierName = String(p.copier.name || 'Someone');
+    }
     return page;
   });
   return cleanBookWords({ key: site.key, title: site.title, pages, cover: site.cover });
@@ -252,8 +271,9 @@ export function bookReportable(book = {}) {
 /**
  * I430 (#1183, Austin 2026-12-11): a Book unbound gives back its pages as notes, in page order, each
  * with its own title, words and writer as the page kept them (lastEditor 'player' yours, 'player:<id>'
- * another's with their name, none for nobody's). They are notes like any other: Write on follows
- * note.js (js/street-furniture.js noteWriteVerb), so only a page you wrote can be changed. The cover
+ * another's with their name, none for nobody's), and a copied page its copied mark. They are notes
+ * like any other: Write on follows note.js (js/street-furniture.js noteWriteVerb), so only a page you
+ * wrote (and did not copy from another's or nobody's) can be changed. The cover
  * colour and the site's key go with the Book.
  */
 export function notesFromBook(words) {
@@ -263,6 +283,10 @@ export function notesFromBook(words) {
     const note = { title: p.title, body: p.body };
     if (p.by) note.lastEditor = p.by;
     if (p.by.startsWith('player:')) note.authorName = p.name || 'Someone';
+    // A copy stays a copy (callfixes, Austin 2026-12-11): a copied page of a note nobody wrote, or
+    // another's, is still not yours to write on once unbound.
+    if (p.copiedBy) note.copiedBy = p.copiedBy;
+    if (p.copierName) note.copierName = p.copierName;
     return note;
   });
 }
@@ -302,14 +326,17 @@ export function copyBookVerb(words, ctx = {}) {
 
 /**
  * The copy: a new Book with the same title, pages (titles, words, writers) and cover, bound now. It is
- * a new Book, so it has no site key (the Bookcase keeps it as a book of its own). Costs one Paper and
- * one Quill use a page.
+ * a new Book, so it has no site key (the Bookcase keeps it as a book of its own). Each page is marked
+ * copied by the player, as Copy on a note marks its copy (copyNote, I202; callfixes), so unbound it is
+ * a copy. Costs one Paper and one Quill use a page.
  */
 export function copyBook(words, ctx = {}, { now = Date.now() } = {}) {
   const verb = copyBookVerb(words, ctx);
   if (!verb.enabled) return { ok: false, error: verb.reason };
   const { key, ...rest } = cleanBookWords(words);
-  const book = cleanBookWords({ ...rest, boundAt: now });
+  const copier = typeof ctx.playerId === 'string' && BY_OTHER.test(ctx.playerId) ? ctx.playerId : 'player';
+  const pages = rest.pages.map(({ copiedBy, copierName, ...p }) => ({ ...p, copiedBy: copier }));
+  const book = cleanBookWords({ ...rest, pages, boundAt: now });
   return { ok: true, book, costs: { paper: verb.pages, quillWear: verb.pages } };
 }
 

@@ -206,7 +206,8 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     }
     shade = el(doc, 'div', { id: 'whats-new-shade', class: 'wn-shade', hidden: true });
     const win = el(doc, 'section', { id: 'whats-new-window', class: 'wn-window', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'whats-new-title', 'data-view': 'latest' });
-    const close = el(doc, 'button', { type: 'button', class: 'wn-close', 'aria-label': WHATS_NEW_WINDOW_TEXT.close, title: WHATS_NEW_WINDOW_TEXT.close }, '×');
+    // callfixes: the X is the way out Escape clicks (js/ui/enter-primary.js ENTER_CANCEL).
+    const close = el(doc, 'button', { type: 'button', class: 'wn-close', 'aria-label': WHATS_NEW_WINDOW_TEXT.close, title: WHATS_NEW_WINDOW_TEXT.close, 'data-enter-cancel': '' }, '×');
     parts.eyebrow = el(doc, 'span', { class: 'wn-eyebrow' });
     parts.title = el(doc, 'h2', { id: 'whats-new-title', tabindex: '-1' });
     parts.sub = el(doc, 'p', { class: 'wn-sub' });

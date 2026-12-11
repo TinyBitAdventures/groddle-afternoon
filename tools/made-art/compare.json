@@ -3,6 +3,37 @@
  "about": "The Our additions section of /restoration/ (Austin 2026-11-25, #699, G1308): each addition of ours that has a Tiny Speck original, the original beside ours; a new way to play (`kind` \"feature\", lane promo1202, 2026-12-02) shows ours beside `inGlitch`, a few words on how Glitch did it, in place of an original picture. Every word players read is here; tools/made-art/build-data.mjs writes them into public/restoration/made.json `ours` with each picture's size read from its file, and the site's groddle/restoration-ours block draws them. `invention` names the entry in tools/inventions/inventions.json; every kept visual invention there names a compare entry here, \"made\" (the Made for Groddle band shows it) or says in `noCompare` why it has none (tests/inventions-register.test.js). Pictures under public/assets/made-art/compare/ are composed by tools/made-art/compare-art.mjs and recorded in `files` with their sha256; anything else is a shipped file of the game. `parts` steps the compare popup through pairs; `partsFrom` builds them from the game's data. Only Tiny Speck's CC0 art and our own: never a player's snap, footage or video frame.",
  "entries": [
   {
+   "id": "bookcase-styles",
+   "invention": "bookcase-styles",
+   "name": "Bookcase styles",
+   "decided": "2026-12-11",
+   "caption": "Five more styles for the Bookcase, drawn for Groddle in the look of Tiny Speck's own, the same height and with empty shelves: Oak Library, Painted Cottage, Mahogany Parlor, Brass & Pipe Workshop and Groddle Branch. In Glitch the Bookcase had one style to change to, the Warped Wooden Bookcase, where most furniture had many, and a player decorating with books found that too few.",
+   "display": {
+    "h": 200
+   },
+   "original": {
+    "file": "public/assets/made-art/compare/bookcases-original.webp",
+    "label": "Tiny Speck's Bookcase and its one style, the Warped Wooden Bookcase",
+    "alt": "Tiny Speck's two bookcases side by side: the plain Bookcase in pale wood with three empty shelves and two grey bolts, and the taller Warped Wooden Bookcase in reddish wood with curving sides, three shelves and a drawer."
+   },
+   "image": {
+    "file": "public/assets/made-art/compare/bookcases-ours.webp",
+    "label": "Ours, the five new styles",
+    "alt": "Our five bookcases side by side, all the same height with empty shelves: a honey-oak library bookcase, a sage-green painted cottage bookcase, a dark red mahogany bookcase with a drawer, a walnut and brass pipe workshop bookcase, and a bookcase of curving chestnut branches with a few green leaves."
+   },
+   "facts": [
+    {
+     "label": "How they were made",
+     "text": "Drawn by an image model under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+    },
+    {
+     "label": "In the game",
+     "text": "Pick a Bookcase in your house in Decorate and choose Upgrade or Change Style. The Oak Library is free; Painted Cottage and Groddle Branch cost 15,000 currants, Mahogany Parlor 25,000 and Brass & Pipe Workshop 40,000. Things set on one rest on its top, as on the plain Bookcase."
+    }
+   ],
+   "licence": "made-cc0"
+  },
+  {
    "id": "house-lights-at-night",
    "invention": "homes-at-night",
    "kind": "feature",
@@ -272,6 +303,52 @@
   }
  ],
  "files": {
+  "public/assets/made-art/compare/bookcases-original.webp": {
+   "what": "Tiny Speck's plain Bookcase and its one upgrade, the Warped Wooden Bookcase (32)",
+   "w": 930,
+   "h": 645,
+   "sha256": "4b1fca04e7d2c50e5fa5919c6d8657870cbec2a2f2596ec5ba584d8f5f13982d",
+   "made": "each shipped 3x file as it is, side by side on one baseline 36 px apart (magick -composite), cwebp -lossless -exact",
+   "from": [
+    {
+     "file": "public/assets/sprites/furniture/furniture_bookcase@3x.webp",
+     "sha256": "6419206171ccf443f01492b2b9cfa2914d27fc285751426be38d4740a236ca56"
+    },
+    {
+     "file": "public/assets/sprites/furniture/upgrades/furniture_bookcase/32@3x.webp",
+     "sha256": "9c0d57f5666a4262c0b269b7051eeafc36cd12f68e4a95a3d6757b8b7364ef0a"
+    }
+   ]
+  },
+  "public/assets/made-art/compare/bookcases-ours.webp": {
+   "what": "Our five Bookcase styles: Oak Library (9101), Painted Cottage (9102), Mahogany Parlor (9103), Brass & Pipe Workshop (9104), Groddle Branch (9105)",
+   "w": 1977,
+   "h": 471,
+   "sha256": "3e079ebc5ae8a85c684ec9836a0965c5bd4082b85aa13d9ddbf036a8dc570b67",
+   "made": "each shipped 3x file as it is, side by side on one baseline 36 px apart (magick -composite), cwebp -lossless -exact",
+   "from": [
+    {
+     "file": "public/assets/sprites/furniture/upgrades/furniture_bookcase/9101@3x.webp",
+     "sha256": "36a30a4aae8d1b71578c9dbb9ca8243a4c974bbb5ec5f2f5bdcda9c92867fbd1"
+    },
+    {
+     "file": "public/assets/sprites/furniture/upgrades/furniture_bookcase/9102@3x.webp",
+     "sha256": "5548193e033876a1ea2c691a150e6d101449cd30d605ad27e8ae225f7ca08d97"
+    },
+    {
+     "file": "public/assets/sprites/furniture/upgrades/furniture_bookcase/9103@3x.webp",
+     "sha256": "a12a309f20e24e1d901d962a37062c6c52a643e176788974b07b2168fdad4e8b"
+    },
+    {
+     "file": "public/assets/sprites/furniture/upgrades/furniture_bookcase/9104@3x.webp",
+     "sha256": "4bd8795965bf9de7b74645b80d425ce5e6d55194305420627896ca2fae2bded0"
+    },
+    {
+     "file": "public/assets/sprites/furniture/upgrades/furniture_bookcase/9105@3x.webp",
+     "sha256": "c910620b6e412bbdd5cee7b6e482adac39db43e204f92e3301f0e83828b20c32"
+    }
+   ]
+  },
   "public/assets/made-art/compare/card-currant-original.svg": {
    "what": "Tiny Speck's icon_currant vector from the Imagination cards, cropped to the icon",
    "w": 54,
