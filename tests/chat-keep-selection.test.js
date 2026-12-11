@@ -180,7 +180,8 @@ describe('rows kept between redraws: the Social drawer', () => {
 
   it('chat text can be selected: no user-select: none on the logs or their lines', () => {
     for (const f of ['public/style.css', 'public/css/classic.css']) {
-      const css = read(f);
+      // Comments out: the NO SELECT block's note (style.css) names the logs it opts back in.
+      const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
       for (const m of css.matchAll(/([^{}]+)\{[^}]*user-select:\s*none[^}]*\}/g)) {
         assert.doesNotMatch(m[1], /social|chat|local-chat|classic-lower/, `${f}: ${m[1].trim()}`);
       }

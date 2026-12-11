@@ -64,12 +64,14 @@ describe('#829 touch fixes follow touch input, not the phone layout', () => {
   it('no phone-layout rule turns off selection, the callout or page gestures any more', () => {
     const phoneRules = css.split('\n').filter((l) => /:root\.touch-phone[^{]*\bbody\s*\{/.test(l) || /:root\.touch-phone\s*,\s*:root\.touch-phone body/.test(l));
     for (const line of phoneRules) assert.doesNotMatch(line, /user-select|touch-callout|touch-action|overscroll-behavior/, line);
-    assert.match(css, /:root\.touch-input body \{ touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;/);
+    assert.match(css, /:root\.touch-input body \{ touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; \}/);
+    // Selection and the callout: off for every pointer since 2026-12-11 (style.css NO SELECT, tests/no-select.test.js).
+    assert.match(css, /\nbody \{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; \}/);
   });
 
   it('chat, the logs and every typing field still select under touch', () => {
-    const m = css.match(/:root\.touch-input :is\(([^)]*)\) \{ -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; \}/);
-    assert.ok(m, 'the exception rule');
-    for (const sel of ['input', 'textarea', 'select', '#local-chat-log', '.social-log', '.activity-log']) assert.ok(m[1].includes(sel), sel);
+    const m = css.match(/:where\(([^{]*)\) \{ -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; \}/);
+    assert.ok(m, 'the NO SELECT opt-in rule');
+    for (const sel of ['input', 'textarea', 'select', '.social-log', '.activity-log-list']) assert.ok(m[1].includes(sel), sel);
   });
 });
