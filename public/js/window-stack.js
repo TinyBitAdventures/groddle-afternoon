@@ -35,6 +35,10 @@ export const WINDOW_SELECTOR = [
   // and a press raises one (a Magic Rock card that came first no longer covers their Close and Calendar).
   '.hi-board',
   '.ur-calendar',
+  // #1180: the storage windows (js/ui/storage-windows.js: a cabinet, a pricer or store, a chooser, a list) are
+  // Dialogs too, though not modal: one opened from another window (the Groups window's Vote, z 34 under its 74)
+  // lands on top of it, and alone it keeps its own z.
+  '.hst-win',
   '[role="dialog"][aria-modal="true"]',
 ].join(', ');
 /** Full-screen views (BaseScreenView): over every dialog, as changeDialogsZ puts them. */
