@@ -4529,10 +4529,10 @@
       "landing/phone-menu.webp": "acea3b23",
       "landing/phone-side.webp": "156a32b2",
       "landing/phone-street.webp": "6291b652",
-      "play/whats-new-all.json": "32b7e81b",
-      "play/whats-new.json": "5156f914",
+      "play/whats-new-all.json": "349f2822",
+      "play/whats-new.json": "ad9d178c",
       "restoration/animations/data.json": "dbd19afb",
-      "restoration/gaps.json": "8623391d",
+      "restoration/gaps.json": "353e3cc3",
       "restoration/made.json": "4cef5e85",
     },
   };
