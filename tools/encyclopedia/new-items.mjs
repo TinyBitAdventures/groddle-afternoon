@@ -92,7 +92,7 @@ export async function loadNewItems(root, { isGsjsItem = () => false } = {}) {
         recipe,
         recipeSeason: recipe?.season ? seasons.SEASONS[recipe.season]?.label || recipe.season : '',
         quest,
-        how: row.how ? String(row.how).replace('{price}', Number(price).toLocaleString('en-US')) : '',
+        how: row.how ? String(row.how).replaceAll('{price}', Number(price).toLocaleString('en-US')) : '',
         use: (Array.isArray(row.use) ? row.use : row.use ? [row.use] : []).map(String),
         search: String(row.search || ''),
         basedOn: row.basedOn || '',
