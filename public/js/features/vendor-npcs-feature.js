@@ -362,6 +362,8 @@ function chatter(engine, npc) {
     cancelable: true,
     primaryLabel: lines.yes,
     cancelLabel: lines.no,
+    // DIALOGENTER: a chat (either answer costs nothing), so Enter gives the yes.
+    talk: true,
     onComplete: () => {
       // A second dialogue opens on the next frame, once this one has closed.
       setTimeout(() => {
@@ -373,6 +375,7 @@ function chatter(engine, npc) {
           cancelable: true,
           primaryLabel: lines.offerYes,
           cancelLabel: lines.offerNo,
+          talk: true,
           onComplete: () => setTimeout(() => openShop(engine, npc.classTsid, npc), 0),
         });
       }, 0);

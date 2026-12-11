@@ -168,8 +168,10 @@ describe('#1123 the card and the menu (game.js)', () => {
     assert.match(render, /if \(danger\) next\.parentNode\.insertBefore\(cancel, next\);/);
     assert.match(render, /next\.classList\.toggle\('btn-danger', danger\)/);
     assert.match(render, /if \(danger && cancel && !cancel\.hidden\) cancel\.focus/);
-    // Enter never presses a yes that gives something up (js/ui/enter-primary.js): two choices, no mark.
-    assert.match(render, /const oneChoice = !cancel \|\| cancel\.hidden;/);
+    // Enter never presses a yes that gives something up (js/ui/enter-primary.js questCardEnter): Keep it is
+    // the danger card's default, the ring starts there (DIALOGENTER).
+    assert.match(render, /danger,\n\s+cancelShown: !cancel\.hidden,/);
+    assert.match(render, /cancel\.toggleAttribute\(ENTER_PRIMARY, enter\.primary === 'cancel'\);/);
   });
 
   it('a danger verb is drawn red, below a gap (both skins)', () => {

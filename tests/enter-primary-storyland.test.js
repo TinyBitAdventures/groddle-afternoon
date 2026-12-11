@@ -39,15 +39,16 @@ describe('ENTERKEY: one helper presses a card\'s primary button (js/ui/enter-pri
 
   it('every card wears the mark on its safe primary only', () => {
     const game = read('public/game.js');
-    // The quest card: an offer's accept or a one-button card's Continue; a yes/no prompt waits for a press.
-    assert.match(game, /next\.toggleAttribute\(ENTER_PRIMARY, !next\.disabled && \(offerCard \|\| oneChoice \|\| questDialogueState\.enterConfirms === true\)\)/);
+    // The quest card: every page answers Enter (DIALOGENTER, tests/dialog-enter-bubble-tree.test.js): a talk's
+    // answer, an offer's accept, a one-button card's Continue; a yes/no prompt starts on its way out.
+    assert.match(game, /next\.toggleAttribute\(ENTER_PRIMARY, enter\.primary === 'next'\);/);
     assert.match(game, /if \(wasHidden\) armEnterCard\(modal\);/);
     assert.match(game, /installEnterPrimary\(window\);/);
     // Make's finished pane: Done (or back), never Make more.
     assert.match(game, /data-mr-done data-enter-primary>Done</);
     assert.doesNotMatch(game, /data-mr-more[^>]*data-enter-primary/);
     assert.match(read('public/js/ui/whats-new-window.js'), /'data-whats-new-done': '', 'data-enter-primary': ''/);
-    assert.match(read('public/js/features/quest-instances-feature.js'), /if \(opts\.length === 1\) b\.setAttribute\('data-enter-primary', ''\)/);
+    assert.match(read('public/js/features/quest-instances-feature.js'), /b\.setAttribute\(i === 0 \? ENTER_PRIMARY : ENTER_CHOICE, ''\);/);
   });
 });
 

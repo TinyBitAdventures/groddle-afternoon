@@ -14056,6 +14056,38 @@
    ],
    "why": "#1177 lane: once quest items could go down in a bag, a bag could leave with a Game mid-play (a copy) or a gift mid-give (lost). Glitch had no such case listed.",
    "rows": []
+  },
+  {
+   "id": "dialog-enter-way-out-default",
+   "title": "A yes/no prompt whose yes gives something up starts its Enter ring on the way out (No, Close, Not yet), and the ringed choice is drawn",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/ui/enter-primary.js",
+     "symbol": "questCardEnter, highlightedChoice, ENTER_HIGHLIGHT"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderQuestDialogueBeat (questCardEnter)"
+    },
+    {
+     "file": "public/js/features/party-spaces-feature.js",
+     "symbol": "showModal"
+    },
+    {
+     "file": "public/style.css",
+     "symbol": "[data-enter-highlight]"
+    },
+    {
+     "file": "public/css/classic.css",
+     "symbol": "[data-enter-highlight]"
+    }
+   ],
+   "why": "Glitch's conversations made the first choice on Enter (ChoicesDialog.as default choice 804-815, _enterHandler 1050-1054) and that part is Glitch's: a talk, an offer, the Rube's trade start on their first choice. Its yes/no ConfirmationDialog focused the last button (getDefaultChoiceIndex 313-315). Ours: a prompt whose yes may give something up (Set free, Spend, Leave the instance, a party pack) starts on its way out, so a stray Enter declines (the ENTERKEY lane had left those prompts with no Enter at all); the arrows or Tab move the ring to the yes. The ring (the client's focused-button look) is drawn on computers only.",
+   "ruling": "Austin 2026-12-11 (Bubble Tree report): Enter chooses the highlighted choice, the first by default; the way-out default on costly prompts is a call for him",
+   "noCompare": "A key on a dialog's button; there is no picture to show beside Glitch's.",
+   "rows": []
   }
  ]
 }

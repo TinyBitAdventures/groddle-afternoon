@@ -150,6 +150,7 @@ import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ce9c6b6d';
 import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=c68c9d30';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=96a6f84a';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, typingIn } from '../ui/enter-primary.js?v=01d7a824';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { sourceFromUrl } from '../textures.js?v=0b52501e';
 import { FIRST_SKILLS } from '../newxp.js?v=0baff84b';
@@ -614,11 +615,9 @@ function buildChrome(engine) {
     choices: modal.querySelector('[data-qi-choices]'),
     resolve: null,
   };
+  // DIALOGENTER: Enter is js/ui/enter-primary.js's (the highlighted choice, the first by default, the arrows
+  // and Tab move it); this used to click the first choice even when Tab had moved the focus to another.
   modal.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      const first = dialog.choices.querySelector('button');
-      first?.click();
-    }
     // #107: Escape makes the dialog's cancel choice, or no choice where the X shows
     // (ChoicesDialog.as _escKeyHandler 1472-1500: cancel_value first, else _makeNoChoice).
     if (event.key === 'Escape' && dialog.escape) {
@@ -720,9 +719,9 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
       dialog.modal.querySelector('.quest-dialogue-card')?.classList.toggle('qi-pinned', pinned);
       opts.forEach((opt, i) => {
         const b = el('button', { type: 'button', class: i === 0 ? 'btn-glitch-primary' : 'quest-dialogue-cancel' });
-        // ENTERKEY (js/ui/enter-primary.js): a page with one button (Continue, OK) takes Enter wherever the
-        // focus went; with several choices the focused one (the first) answers, as before.
-        if (opts.length === 1) b.setAttribute('data-enter-primary', '');
+        // DIALOGENTER (js/ui/enter-primary.js): the first choice is the default (ChoicesDialog default_choice_index
+        // 0, 804-815) and Enter presses the highlighted one wherever the focus went; the arrows and Tab move it.
+        b.setAttribute(i === 0 ? ENTER_PRIMARY : ENTER_CHOICE, '');
         b.textContent = opt.label;
         // #1040: a choice may carry a short line under its label (the Keycutter Tonic's "Opens: ..." per key).
         if (opt.hint) {
@@ -747,7 +746,9 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
       const opening = dialog.modal.hidden;
       if (size === 'bubble' && look === 'plain') dialog.modal.dataset.size = 'bubble';
       else delete dialog.modal.dataset.size;
+      if (opening) armEnterCard(dialog.modal);
       dialog.modal.hidden = false;
+      resetEnterHighlight(dialog.modal);
       // G220: `look: 'vog'` is the source's voice-of-rock overlay (bubble_familiar,
       // inc_announcements.js 375-482): the rock with rays at the top, the bubble under it.
       applyFamiliarLook(dialog.modal, { look, width, grow: opening });
@@ -755,7 +756,8 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
       // #313: a plain conversation sits clear of its speaker, over its head as Glitch's talk bubble did.
       const spot = placeDialogueBySpeaker(dialog.modal, look === 'plain' ? engine.speakerRectIn?.(speaker, dialog.modal) || null : null);
       engine.setData('qiDialogPlace', spot ? `${spot.how}:${spot.x},${spot.y}` : '');
-      dialog.choices.querySelector('button')?.focus?.();
+      // DIALOGENTER: never out of the chat box mid-line (the ring shows the choice; Enter stays the box's).
+      if (!typingIn(document.activeElement)) dialog.choices.querySelector('button')?.focus?.();
     };
     render();
     const ms = promptTimeoutMs({ timeout });

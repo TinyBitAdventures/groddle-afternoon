@@ -52,6 +52,7 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=ba985f6d';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=01d7a824';
 
 export const RUBE_FEATURE_ID = 'rube';
 /** RUBE_APPEARS: the server's own 1317492698-X_yappi_youpi.mp3 (tools/sound/sounds-zip-map.json). */
@@ -466,6 +467,15 @@ function ensureModal() {
       <div data-rube-buttons style="display:flex;flex-direction:column;align-items:center;gap:6px"></div>
     </div>`;
   host.appendChild(el);
+  // DIALOGENTER: Escape is the card's way out, No thanks (or OK); game.js escapeOpenFeatureDialog hands it the key.
+  el.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || el.hidden) return;
+    const out = el.querySelector('[data-rube="no"], [data-rube="ok"]');
+    if (!out) return;
+    event.preventDefault();
+    event.stopPropagation();
+    out.click();
+  });
   modal = { el, open: false, onClose: null };
   return modal;
 }
@@ -495,7 +505,12 @@ function showModal(engine, text, { offer = true } = {}) {
     buttons.innerHTML = '<button type="button" class="btn-glitch-primary" data-rube="ok">OK</button>';
   }
   buttons.querySelectorAll('[data-rube]').forEach((b) => b.addEventListener('click', () => choose(engine, b.dataset.rube)));
+  // DIALOGENTER (js/ui/enter-primary.js): Enter is the first choice, as the Rube's ChoicesDialog default was
+  // (npc_rube.js 246-251: Sounds great!, What else do you have?, No thanks.); the arrows and Tab move the ring.
+  buttons.querySelectorAll('[data-rube]').forEach((b, i) => b.setAttribute(i === 0 ? ENTER_PRIMARY : ENTER_CHOICE, ''));
+  if (m.el.hidden) armEnterCard(m.el);
   m.el.hidden = false;
+  resetEnterHighlight(m.el);
   m.open = true;
   engine.setData?.('rubeModal', offer ? 'offer' : 'reply');
 }

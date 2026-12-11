@@ -5037,6 +5037,11 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   cursor: pointer;
 }
 .quest-dialogue-cancel[hidden] { display: none; }
+/* DIALOGENTER (js/ui/enter-primary.js): the choice Enter presses wears a ring, as Glitch's focused button lit
+   up (ChoicesDialog _focusChoice); the arrows and Tab move it. Not drawn for touch, which has no keys. */
+@media (hover: hover) and (pointer: fine) {
+  [data-enter-highlight]:not(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+}
 /* #1040: a choice's short line under its label (the Keycutter Tonic's "Opens: ..." under each key). */
 .quest-dialogue-card [data-qi-choices] button.has-hint { max-width: 100%; white-space: normal; }
 .quest-dialogue-card [data-qi-choices] .qi-choice-hint { display: inline-block; width: 100%; margin-top: var(--sp-1); font-size: var(--fs-xs); font-weight: var(--fw-regular); line-height: var(--lh-snug); text-decoration: none; opacity: 0.85; }

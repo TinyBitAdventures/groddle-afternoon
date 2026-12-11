@@ -328,6 +328,8 @@ function startConversation(engine, target, now = Date.now(), from = null) {
     beats,
     cancelable: true,
     cancelLabel: 'Close',
+    // DIALOGENTER: a talk: Close only leaves (the saved line resumes), so Enter gives the answer.
+    talk: true,
     onComplete: () => {
       completeConversation(record(), cls, id, def.chain, Date.now());
       clearCurrentState(record());

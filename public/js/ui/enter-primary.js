@@ -21,10 +21,35 @@
  *
  * What never gets the mark: a button that loses something (Set free, Unlearn, Spend, Abandon, Sell): those
  * prompts wait for a press, and Escape stays their cancel.
+ *
+ * DIALOGENTER (Austin 2026-12-11, on live: "Some conversations like this one don't advance with the 'enter'
+ * key", a Bubble Tree's talk card with one blue answer and a Close under it). The quest card gave Enter
+ * only to a card with one button, so every talk that can be left (a tree's, a rock's, a spirit's: the
+ * conversations feature's Close) took no key. The one rule now, for every conversation-like card:
+ * - The card's choices are its primary (`data-enter-primary`) and the buttons marked `data-enter-choice`
+ *   (the way out: Close, Not right now, Never mind; the other answers of a choice list).
+ * - One of them is highlighted (`data-enter-highlight`, a focus ring in each skin): the primary by
+ *   default, as ChoicesDialog focused its default choice (804-815), or the choice that has the focus.
+ * - Enter presses the highlighted choice (ChoicesDialog _enterHandler 1050-1054: _makeChoice on the focused
+ *   one; QuestConversationUI enterKeyHandler 417-428 "figure out which button is focused and mash it").
+ * - The arrows move the highlight between the choices and wrap (ChoicesDialog _startListeningToInput
+ *   1415-1418, _focusNextChoice / _focusPrevChoice 1078-1092; QuestConversationUI 360-367); Tab and
+ *   Shift+Tab do too, moving the focus with it. A card with one choice leaves the arrows to the game.
+ * - No number keys: no Glitch conversation took them (the client's NUMBER keys are the action bar's,
+ *   LocationInputHandler.as).
+ * - Escape stays each card's own (the game's Escape branch, escapeOpenFeatureDialog): ChoicesDialog's
+ *   _escKeyHandler 1472-1497 picked the cancel choice or closed the talk.
+ * - A key typed in a field (the chat box, a name) is the field's; a held key's repeats never press
+ *   (js/key-repeat.js drops them, so a held Enter cannot race through the pages), and a card that just
+ *   opened waits ENTER_ARM_MS, so the key that opened it is never its answer.
  */
 import { WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WHATS_NEW_SELECTOR, REPORT_WINDOW_SELECTOR, NOT_WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
 
 export const ENTER_PRIMARY = 'data-enter-primary';
+/** Another choice of the card the highlight can move to (the way out, the other answers). */
+export const ENTER_CHOICE = 'data-enter-choice';
+/** The choice Enter presses now: drawn with a focus ring in each skin (style.css, css/classic.css). */
+export const ENTER_HIGHLIGHT = 'data-enter-highlight';
 export const ENTER_ARMED_AT = 'data-enter-armed-at';
 /** A card just opened takes no key for this long (a press meant for the street as it popped up). */
 export const ENTER_ARM_MS = 300;
@@ -37,6 +62,19 @@ const CONTROL = 'button, [role="button"], a[href], summary, [role="tab"], input,
 /** A key typed in a field is the field's (send a chat line, a count, a name). */
 export function typingIn(target) {
   return Boolean(target?.isContentEditable || target?.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
+}
+
+/** -1, 1 or 0: an arrow or Tab that moves a card's highlight (ChoicesDialog's arrows wrap both ways). */
+export function enterMoveKey(event) {
+  if (!event || (event.type && event.type !== 'keydown')) return 0;
+  // A held arrow (a walk that ran into the card) never spins the ring: one press, one step.
+  if (event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return 0;
+  if (typingIn(event.target)) return 0;
+  if (event.key === 'Tab') return event.shiftKey ? -1 : 1;
+  if (event.shiftKey) return 0;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') return 1;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') return -1;
+  return 0;
 }
 
 /** 'enter', 'space' or null: a plain first press, not typed in a field, not part of an input method. */
@@ -93,12 +131,50 @@ export function enterPrimaryButton(card) {
   return null;
 }
 
+/** The card's choices in page order: its primary and the other marked choices, shown and pressable. */
+export function enterChoices(card) {
+  return [...(card?.querySelectorAll?.(`[${ENTER_PRIMARY}], [${ENTER_CHOICE}]`) || [])].filter(shownControl);
+}
+
+/** The highlighted choice: the one with the focus, else the marked one, else the primary. */
+export function highlightedChoice(card, doc = card?.ownerDocument) {
+  const list = enterChoices(card);
+  if (!list.length) return null;
+  const active = doc?.activeElement;
+  if (active && list.includes(active)) return active;
+  return list.find((el) => el.hasAttribute(ENTER_HIGHLIGHT)) || list.find((el) => el.hasAttribute(ENTER_PRIMARY)) || null;
+}
+
+/** Moves the card's highlight to `el` (one per card). */
+export function setEnterHighlight(card, el) {
+  for (const old of card?.querySelectorAll?.(`[${ENTER_HIGHLIGHT}]`) || []) if (old !== el) old.removeAttribute(ENTER_HIGHLIGHT);
+  el?.setAttribute?.(ENTER_HIGHLIGHT, '');
+}
+
+/** A new page: the highlight goes back to the primary (ChoicesDialog focuses the default choice on each one). */
+export function resetEnterHighlight(card) {
+  setEnterHighlight(card, enterPrimaryButton(card));
+}
+
 /** Another choice in the card (a second button, a close X): Space then is not a safe answer. */
 export function otherChoice(card, button) {
   for (const el of card?.querySelectorAll?.('button, [role="button"]') || []) {
     if (el !== button && shownControl(el)) return true;
   }
   return false;
+}
+
+/**
+ * DIALOGENTER: the quest card's choice under Enter at the start of a page (game.js renderQuestDialogueBeat).
+ * 'next' is its button (an answer, Continue, an offer's accept); 'cancel' the way out under it (Close, No,
+ * Not right now). The button on a talk (its Close only leaves), an offer (ChoicesDialog's default choice is
+ * the first) and any card with no way out; the way out on a yes/no prompt, whose yes may give something up
+ * (Set free, Spend, Leave the instance), and on a danger card (#1123, selling a home: Keep it has the focus).
+ */
+export function questCardEnter({ mode = 'script', offer = false, talk = false, danger = false, cancelShown = false } = {}) {
+  if (danger && cancelShown) return { primary: 'cancel' };
+  if (!cancelShown || mode === 'offer' || offer || talk) return { primary: 'next' };
+  return { primary: 'cancel' };
 }
 
 /** Marks a card as just opened (its first page): it answers keys ENTER_ARM_MS later. */
@@ -115,14 +191,33 @@ export function enterPrimaryAction(event, { doc = globalThis.document, now = Dat
   const kind = enterPrimaryKey(event);
   if (!kind) return '';
   const card = topEnterCard(doc);
-  const button = enterPrimaryButton(card);
+  const button = highlightedChoice(card, doc);
   if (!button) return '';
   const active = doc.activeElement?.closest?.(CONTROL);
+  // A focused control in the card answers for itself, unless it is one of the choices (then it is the
+  // highlighted one, and this presses it: one press per key, held or not).
   if (active && active !== button && card.contains(active)) return '';
   if (kind === 'space' && otherChoice(card, button)) return '';
   const armed = Number(card.getAttribute?.(ENTER_ARMED_AT) || 0);
   if (armed && now - armed >= 0 && now - armed < ENTER_ARM_MS) return 'held';
   return 'pressed';
+}
+
+/**
+ * The arrows and Tab on a card with two or more choices: the next (or previous) choice, wrapping.
+ * Returns the choice to highlight, or null (not the card's key: the game goes on as before).
+ */
+export function enterMoveTarget(event, { doc = globalThis.document } = {}) {
+  const step = enterMoveKey(event);
+  if (!step) return null;
+  const card = topEnterCard(doc);
+  const list = enterChoices(card);
+  if (list.length < 2) return null;
+  const active = doc.activeElement?.closest?.(CONTROL);
+  // A focused control of the card that is not a choice (a link in the words, the close X) keeps its keys.
+  if (active && card.contains(active) && !list.includes(active)) return null;
+  const at = list.indexOf(highlightedChoice(card, doc));
+  return list[(Math.max(0, at) + step + list.length) % list.length];
 }
 
 const INSTALLED = Symbol.for('groddle.enterPrimary');
@@ -136,11 +231,22 @@ export function installEnterPrimary(win = globalThis.window) {
   if (!win?.addEventListener || win[INSTALLED]) return false;
   const onKey = (event) => {
     const doc = win.document;
+    const to = enterMoveTarget(event, { doc });
+    if (to) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const card = topEnterCard(doc);
+      const focused = doc.activeElement && enterChoices(card).includes(doc.activeElement);
+      setEnterHighlight(card, to);
+      // Tab is a focus key: it takes the focus along; an arrow does when a choice already had it.
+      if (event.key === 'Tab' || focused) to.focus?.({ preventScroll: true });
+      return;
+    }
     const act = enterPrimaryAction(event, { doc });
     if (!act) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (act === 'pressed') enterPrimaryButton(topEnterCard(doc))?.click();
+    if (act === 'pressed') highlightedChoice(topEnterCard(doc), doc)?.click();
   };
   win.addEventListener('keydown', onKey, true);
   win[INSTALLED] = onKey;

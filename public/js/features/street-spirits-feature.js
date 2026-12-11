@@ -122,7 +122,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=3b9f9d39';
 import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
-import { questRoomConverse } from './quest-instances-feature.js?v=2219560a';
+import { questRoomConverse } from './quest-instances-feature.js?v=9048bd2d';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=f822d333';
 import { questDoneAt } from '../quests.js?v=f79d8d61';
 
@@ -271,6 +271,8 @@ function startConversation(engine, target, now, from = null) {
     beats,
     cancelable: true,
     cancelLabel: 'Close',
+    // DIALOGENTER: a talk: Close only leaves, so Enter gives the answer.
+    talk: true,
     onComplete: () => {
       completeTalk(record(), variant, id, Date.now());
       clearCurrentState(record());
