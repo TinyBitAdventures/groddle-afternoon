@@ -11,7 +11,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/js/features/index.js?v=c673f9e1'; // the item catalog
+import '../public/js/features/index.js?v=cc589e9d'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=f61e93a6';
 import { metaOf } from '../public/js/features/home-storage-feature.js?v=bb339556';
