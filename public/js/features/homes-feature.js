@@ -260,7 +260,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=aa07f567';
+import { projectApi } from './street-jobs-feature.js?v=ef4b4cf8';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a0a39bc';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=44f14b4d';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=54d8dcbb';
@@ -10689,8 +10689,19 @@ export function hallRoomScene(engine, hallDecor = {}) {
         door.x = spec.x;
         door.y = spec.y;
         door.zIndex = 8;
-        eng.entityLayer.addChild(door);
-        return { pieces, door };
+        // Lane hallobby (Austin 2026-12-11): the hall's lobby has a door on its left end wall too, the
+        // way in from the lot building: the same door, mirrored onto that wall (the room's own width less x).
+        const leftDoor = new PIXI.Sprite(door.texture);
+        anchorBottomCentre(leftDoor, 'deco');
+        leftDoor.width = spec.w;
+        leftDoor.height = spec.h;
+        leftDoor.scale.x = -Math.abs(leftDoor.scale.x || 1);
+        leftDoor.x = width - spec.x;
+        leftDoor.y = spec.y;
+        leftDoor.zIndex = 8;
+        leftDoor.label = 'group-hall-lot-door';
+        eng.entityLayer.addChild(door, leftDoor);
+        return { pieces, door, leftDoor };
       },
     };
   });

@@ -29,7 +29,7 @@ import { HALL_STREETS, LOT_STAGES, LOT_BUILDINGS, LOT_TEXT, lotStageUrls } from 
 import { HALL_UPGRADES, FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt } from '../../public/js/group-hall-upgrades.js?v=6f73118f';
 import { SOLO_DIVISOR, soloNeed, WORK_UNIT_MS } from '../../public/js/street-jobs.js?v=364401c6';
 import { GROUPS_MAX } from '../../public/js/groups.js?v=437d3afe';
-import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=6abf84db';
+import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=ce381b8d';
 import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=47680988';
 import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=0a4f839c';
 
@@ -104,6 +104,7 @@ export const STEPS = [
     ours: [
       ['The members\' own machine room in the hall', 'group-hall-machine-room'],
       ['The Hall Room, decorating and the Group Cabinet', 'group-hall-social'],
+      ['In from the lot through the Hall Room, the hall\'s lobby', 'group-hall-entry-hall-room'],
       ['The hall room\'s look and its six starter pieces', 'group-hall-interior-art'],
       ['The charter wall', 'hall-charter'],
       ['Books and the Bookcase', 'hall-books'],

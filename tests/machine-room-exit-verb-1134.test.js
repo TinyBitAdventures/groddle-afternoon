@@ -7,6 +7,8 @@
  * goes back into the Hall Room, the one way out: "Go to the hall room" is gone, and a click goes
  * straight through (a door with one verb, #385). The hall building's door outside says "Enter the
  * Hall" (group-hall-social-feature verbOverride; doors-feature's own word for it stays Enter).
+ * Lane hallobby (Austin 2026-12-11): the machine room's door is in the middle of the Hall Room now, and
+ * the Exit comes back to it: you stand beside the middle door.
  *
  * Run: node --test tests/machine-room-exit-verb-1134.test.js (GRODDLE_TEST_PURE=1: pure only).
  */
@@ -16,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=dc0489ae';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=f67ac914';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=7bf770d3';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
@@ -77,7 +79,7 @@ if (process.env.GRODDLE_TEST_PURE !== '1') {
   }
 }
 
-describe('#1134 in Chrome: the machine room arch door is one Exit, back into the Hall Room (I415)', { skip: !chromium && 'no playwright' }, () => {
+describe('#1134 in Chrome: the machine room arch door is one Exit, back into the Hall Room by its middle door (I415, hallobby)', { skip: !chromium && 'no playwright' }, () => {
   const LOCK_WAIT_MS = 30 * 60_000;
   let server = null;
   let chrome = null;
@@ -118,6 +120,13 @@ describe('#1134 in Chrome: the machine room arch door is one Exit, back into the
       await tab.waitForTimeout(300);
       await tab.mouse.click(at.x, at.y - 80);
       await tab.waitForFunction(() => document.querySelector('canvas')?.dataset.hallSocial === 'room:692', null, { timeout: 15_000 });
+      await tab.waitForFunction(() => window.groddleQA.snapshot().interactables.some((x) => x.classId === 'group_hall_machine_door'), null, { timeout: 15_000 });
+      const by = await tab.evaluate(() => {
+        const s = window.groddleQA.snapshot();
+        const d = s.interactables.find((x) => x.classId === 'group_hall_machine_door');
+        return { player: Math.round(s.player.x), door: Math.round(d.x) };
+      });
+      assert.ok(Math.abs(by.player - by.door) <= 100, `beside the middle door: ${JSON.stringify(by)}`);
     } finally {
       await ctx.close();
     }

@@ -41,11 +41,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=6abf84db';
+} from '../public/js/group-hall-social.js?v=ce381b8d';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f67ac914';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=9d4eda4d';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7bf770d3';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=98e9d78e';
 import { normalizeGroup } from '../public/js/groups.js?v=437d3afe';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=11e8123a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -313,7 +313,7 @@ describe('the three repos agree', () => {
 });
 
 describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\")", () => {
-  it("is a house's own door on the right end wall, with one verb, Leave, out to the hall street (I415)", () => {
+  it("is a house's own door on the right end wall, with one verb, out to the hall street (I415, hallobby), and the same door mirrored on the left, Leave, to the lot", () => {
     const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
     assert.doesNotMatch(feature, /drawTowerExit/, 'not the flat Tower door on the slanted left wall');
@@ -322,6 +322,11 @@ describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\"
     const scene = homes.slice(homes.indexOf('export function hallRoomScene'), homes.indexOf('export function visitorHomeScene'));
     assert.match(scene, /background\.room\?\.door \|\| \{ piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y \+ 18, w: 75, h: 236 \}/, "a house interior's door spec (spawnInteriorTargets)");
     const verbs = F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, {});
-    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_leave', 'Leave', "Out to the hall's street"]]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_leave', 'Out to the hall street', "Out to the group's street, in front of the hall building"]]);
+    // Lane hallobby: the left door is the same art, flipped, at the room's width less the right door's x.
+    assert.match(scene, /const leftDoor = new PIXI\.Sprite\(door\.texture\);/);
+    assert.match(scene, /leftDoor\.scale\.x = -Math\.abs\(leftDoor\.scale\.x \|\| 1\);\n\s*leftDoor\.x = width - spec\.x;/);
+    const lot = F.verbsFor({ classId: 'group_hall_lot_door', state: { job: '692' } }, {});
+    assert.deepEqual(lot.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_lot', 'Leave', 'Back out to Archimedes Acres']]);
   });
 });

@@ -685,7 +685,7 @@
     "invented: * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's hall pack": "group-hall-interior-art",
     "ours: * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
     "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
-    "ours: Community Machine Room (js/group-hall-room.js, ours), through the Hall Room's door: the same": "group-hall-machine-room",
+    "ours: Community Machine Room (js/group-hall-room.js, ours), through the Hall Room's middle door: the same": "group-hall-machine-room",
     "ours: group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).": "group-hall-buildings"
   },
   "public/js/features/groups-feature.js": {
@@ -2397,7 +2397,7 @@
     "ours: a group: make or join one in Menu, Groups.', // ours (JobIntroUI.as:410-413 needs": "remake-copy",
     "ours: claim's last half hour, on the lot for everyone (ours).": "group-hall-ux-hallux",
     "ours: currants to claim the project.`, // ours": "remake-copy",
-    "ours: is built (group-hall-lot.js hallStreetOpen). Ours.": "group-hall-street-layout",
+    "ours: is built (group-hall-lot.js hallStreetOpen). Ours. Lane hallobby: the": "group-hall-entry-hall-room",
     "ours: is claiming this project right now.', // ours (the server's": "remake-copy",
     "ours: pickGroup: 'For which group?', // ours": "remake-copy",
     "ours: the client's where it has them (file:line), else ours.": "ours-street-jobs",

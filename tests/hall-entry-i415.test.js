@@ -13,6 +13,11 @@
  *   (tests/fake-scene.js): the founder's walk street -> room -> machine room -> room -> street, an
  *   outsider refused, a visitor in during an open house, the reload, and the hall gate.
  *
+ * Lane hallobby (Austin 2026-12-11) made the Hall Room the hall's lobby: the lot building's Enter leads
+ * into it by a left door (whose Leave goes back to the lot), the front door is its right door ("Out to
+ * the hall street"), and the machine room door is in the middle. tests/hall-lobby-hallobby.test.js walks
+ * that; the checks here follow the doors to their new places.
+ *
  * Run: systemd-run --user --scope -q -p MemoryMax=6G -- node --test tests/hall-entry-i415.test.js
  */
 import assert from 'node:assert/strict';
@@ -27,17 +32,18 @@ import {
   HALL_ROOM,
   HALL_TEXT,
   hallFrontSpot,
+  hallMachineDoorX,
   hallRoomDoor,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=6abf84db';
+} from '../public/js/group-hall-social.js?v=ce381b8d';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
 import { hallStreetAt } from '../public/js/group-hall-upgrades.js?v=6f73118f';
-import { setHallDemo } from '../public/js/hall-demo.js?v=542bda90';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f67ac914';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=9d4eda4d';
+import { setHallDemo } from '../public/js/hall-demo.js?v=91917f54';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7bf770d3';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=98e9d78e';
 import { sceneLocationRecord } from '../public/js/scene-reload.js?v=0ee7081b';
 
 const streetJson = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
@@ -68,7 +74,7 @@ describe('I415: the way in (pure)', () => {
 
   it('you come in in front of the door you came through', () => {
     assert.equal(hallRoomSpawnX('street', { doorX: 1416, width: 1500 }), 1416 - HALL_ROOM.inFront);
-    assert.equal(hallRoomSpawnX('machine', { doorX: 1416, width: 1500 }), HALL_MACHINE_DOOR.x + HALL_ROOM.inFront);
+    assert.equal(hallRoomSpawnX('machine', { doorX: 1416, width: 1500 }), hallMachineDoorX(1500) + HALL_ROOM.inFront);
     assert.equal(hallRoomSpawnX('street', { doorX: 30, width: 1500 }), 60, 'kept inside the room');
   });
 
@@ -90,11 +96,12 @@ describe('I415: the way in (pure)', () => {
     assert.equal(hallFrontSpot({ doors: [{ id: 'other', connect: { street: 'X', arrive: { x: 1, y: 2 } } }] }), null);
   });
 
-  it('the machine room door stands on the back wall at the room\'s left end, clear of the slanted end wall and the cabinet, its art and sign on disk', () => {
+  it('the machine room door stands on the back wall in the middle of the room (hallobby), clear of the cabinet, its art and sign on disk', () => {
     const half = HALL_MACHINE_DOOR.w / 2;
-    assert.ok(HALL_MACHINE_DOOR.x - half >= 120, 'off the slanted end wall (about 120 px)');
-    assert.ok(HALL_MACHINE_DOOR.x + half < HALL_ROOM.cabinetX - 71, 'clear of the 142 px cabinet');
-    assert.ok(HALL_MACHINE_DOOR.x - HALL_MACHINE_DOOR.sign.w / 2 >= 110, 'its sign over the back wall');
+    const x = hallMachineDoorX(1500);
+    assert.equal(x, 750);
+    assert.ok(x - half > HALL_ROOM.cabinetX + 71, 'clear of the 142 px cabinet');
+    assert.ok(x - HALL_MACHINE_DOOR.sign.w / 2 >= 110, 'its sign over the back wall');
     for (const url of [HALL_MACHINE_DOOR.art, HALL_MACHINE_DOOR.sign.art]) assert.ok(existsSync(new URL(`../public/${url}`, import.meta.url)), url);
   });
 
@@ -102,7 +109,7 @@ describe('I415: the way in (pure)', () => {
     assert.equal(HALL_TEXT.roomVerb, 'Enter the Hall');
     assert.equal(HALL_TEXT.machineVerb, 'To the Machine Room');
     assert.equal(HALL_TEXT.leave, 'Leave');
-    assert.equal(HALL_TEXT.leaveTip, "Out to the hall's street");
+    assert.equal(HALL_TEXT.streetVerb, 'Out to the hall street');
     assert.equal(HALL_TEXT.archTip, 'Back to the Hall Room');
   });
 });
@@ -219,16 +226,16 @@ describe('I415: the founder\'s walk (the hall demo, Node)', () => {
     assert.equal(e.scenes.length, 1, `no room: ${e.toasts.join(' / ')}`);
     const scene = e.scenes[0];
     assert.equal(scene.tsid, ROOM);
-    assert.deepEqual(scene.returnTo, { tsid: HALL.tsid, x: 2548, y: 749 }, 'its way back is the street in front of the building');
+    assert.deepEqual(scene.returnTo, { tsid: HALL.lot, x: HALL.lotOut.x, y: HALL.lotOut.y }, 'its way back is the way in, the lot (hallobby)');
     const exit = target(e, 'group_hall_room_exit');
     const machineDoor = target(e, 'group_hall_machine_door');
     assert.ok(exit && machineDoor && target(e, 'group_hall_cabinet'), e.targets.map((t) => t.classId).join(','));
     assert.equal(scene.spawn.x, exit.sprite.x - HALL_ROOM.inFront, 'in front of the front door');
-    assert.equal(machineDoor.sprite.x, HALL_MACHINE_DOOR.x);
+    assert.equal(machineDoor.sprite.x, hallMachineDoorX(1500));
     assert.equal(machineDoor.label, 'Community Machine Room');
     assert.ok(e.entityLayer.children.some((c) => c.label === 'group-hall-machine-sign'), 'the room\'s sign over it');
     assert.deepEqual(F.verbsFor(machineDoor, e).map((v) => [v.id, v.label]), [['hall_room_machine', 'To the Machine Room']]);
-    assert.deepEqual(F.verbsFor(exit, e).map((v) => [v.id, v.label, v.tooltip]), [['hall_room_leave', 'Leave', "Out to the hall's street"]]);
+    assert.deepEqual(F.verbsFor(exit, e).map((v) => [v.id, v.label]), [['hall_room_leave', 'Out to the hall street']]);
 
     // 2. Its machine room door: the Community Machine Room, in front of its arched door.
     assert.equal(F.runVerb(machineDoor, 'hall_room_machine', e), true);
@@ -240,10 +247,10 @@ describe('I415: the founder\'s walk (the hall demo, Node)', () => {
     await wait();
     assert.equal(e.scenes.length, 2);
     assert.equal(e.scenes[1].tsid, ROOM);
-    assert.equal(e.scenes[1].spawn.x, HALL_MACHINE_DOOR.x + HALL_ROOM.inFront);
+    assert.equal(e.scenes[1].spawn.x, hallMachineDoorX(1500) + HALL_ROOM.inFront);
     assert.deepEqual(e.doors, [], 'the arch\'s street route was not taken');
 
-    // 4. Leave: out to the hall street, in front of the building.
+    // 4. The right door: out to the hall street, in front of the building.
     assert.equal(F.runVerb(target(e, 'group_hall_room_exit'), 'hall_room_leave', e), true);
     await wait();
     assert.deepEqual(e.trips.at(-1), { tsid: HALL.tsid, spawnX: 2548, spawnY: 749 });

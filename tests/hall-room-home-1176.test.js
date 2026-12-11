@@ -69,6 +69,11 @@ describe('#1176: going home from a group hall room', () => {
     assert.deepEqual(engine.trips, []);
   });
 
+  it('lane hallobby: the hall room leads back to the hall\'s lot (the way in), so a trip home remembers a public street', () => {
+    const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    assert.match(feature, /returnTo: \{ tsid: hall\.lot, x: hall\.lotOut\.x, y: hall\.lotOut\.y \},/);
+  });
+
   it('the hall room and the Bureaucratic Hall enter as rooms you may leave; the engine keeps it per scene', () => {
     const src = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
     for (const f of ['js/features/group-hall-social-feature.js', 'js/features/bureaucratic-halls-feature.js']) assert.match(src(f), /enterScene\(\{[^]*?leaveFree: true,[^]*?\}\);/, f);

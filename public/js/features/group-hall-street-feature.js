@@ -4,8 +4,10 @@
  *
  * - The way in: the lot on the hall's public street (features/street-jobs-feature.js openLot) calls
  *   enterHall, which checks what the game knows (pols_canEnter, locations/inc_pols.js 286-349: the
- *   group owns the hall and the site's groups list has you in it) and walks you in beside the hall's
- *   signpost. Any other trip into the hall (the Map, a teleport) meets the same check (travelGate).
+ *   group owns the hall and the site's groups list has you in it) and takes you into the hall's Hall
+ *   Room by its left door (lane hallobby, Austin 2026-12-11; features/group-hall-social-feature.js),
+ *   whose right door goes out to this street in front of the hall building (a hall with no Hall Room:
+ *   in beside the hall's signpost). Any other trip into the hall (the Map, a teleport) meets the same check (travelGate).
  *   The realtime server decides (group_hall_streets.go): a join it refuses ("hall_members") or a
  *   member it walks out after they leave the group ("hall_out") sends you back out to the lot with
  *   its words. On a new socket the join can come before the groups list does, so one refusal while
@@ -17,10 +19,10 @@
  *   street is drawn, so the hall cannot be checked at boot).
  * - Nothing grows or lives there (ecologyOverride: no ecology row survives) until the group builds it
  *   up (js/group-hall-upgrades.js), and the hall building grows with it: the hut, then a clubhouse,
- *   then a mansion (prepareStreet, hallStreetAt), each the hall's front door: into the Hall Room
- *   (I415: features/group-hall-social-feature.js takes the door there; a hall with no Hall Room keeps
- *   the door's own way, into the machine room).
- * - Its Community Machine Room (js/group-hall-room.js, ours), through the Hall Room's door: the same gate
+ *   then a mansion (prepareStreet, hallStreetAt), each the hall's front door: into the Hall Room by its
+ *   right door (I415: features/group-hall-social-feature.js takes the door there; a hall with no Hall
+ *   Room keeps the door's own way, into the machine room).
+ * - Its Community Machine Room (js/group-hall-room.js, ours), through the Hall Room's middle door: the same gate
  *   (travelGate, the server's join check and its walk-out), indoors (ecologyOverride), and a reload
  *   there starts at the lot as in the hall. Its machines and Notice Board are
  *   features/machine-rooms-feature.js's and the shared boards' (features/boards-mp-feature.js).
@@ -47,13 +49,13 @@
 import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=7f9e97a5';
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=eec41a69';
 import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=6abf84db';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=ce381b8d';
 import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=6f73118f';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=6f73118f';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=542bda90';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=91917f54';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -143,7 +145,12 @@ export function enterVerb(group) {
   return { id: 'enter', label: HALL_STREET_TEXT.enter, enabled: true, tooltip: HALL_STREET_TEXT.enterTip(group), durationMs: 0 };
 }
 
-/** Into hall `job` from its lot: beside the hall's signpost, or the words why not. */
+/**
+ * Into hall `job` from its lot (and Go to my hall, the open house's card): its Hall Room, the hall's
+ * lobby, by its left door (lane hallobby, Austin 2026-12-11: "you're entering a group hall so you
+ * should immediately go into the hall building"; features/group-hall-social-feature.js hallRoomEnter),
+ * or for a hall with no Hall Room its street beside the signpost; or the words why not.
+ */
 export function enterHall(engine, job) {
   const hall = hallStreetOf(job);
   if (!hall) return false;
@@ -154,6 +161,7 @@ export function enterHall(engine, job) {
     engine.toast?.(entry.text, 3600);
     return false;
   }
+  if (engine.query?.('hallRoomEnter', String(job), engine) === true) return true;
   const owner = hallOwnerFor(engine, job);
   engine.travel?.(hall.tsid, { label: hallLabel(owner?.group?.name), arrive: { ...hall.inside }, via: 'door' });
   return true;
@@ -162,8 +170,13 @@ export function enterHall(engine, job) {
 /**
  * Out of the hall to its lot street, in front of the lot, saying why when the server sent you.
  * R46: a trip that failed (engine.enter's false, already said) leaves you here, so nothing waits
- * for the lot. Answers whether you left.
+ * for the lot. Answers whether you left. Lane hallobby: the Hall Room's left door goes out this way too
+ * (leaveToLot).
  */
+export async function leaveToLot(engine, job, text = '') {
+  return leaveHall(engine, job, text);
+}
+
 async function leaveHall(engine, job, text = '') {
   const hall = hallStreetOf(job);
   if (!hall) return false;

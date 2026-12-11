@@ -19,7 +19,9 @@
  *
  * Ours (inventions group-hall-social): the hall's room (HALLCLUB_<job>), behind the hall building's
  * door on the hall street (I415, Austin 2026-12-11; stage 1 had it behind the Community Machine Room's
- * arched door, which players found a trap: #1129, #1179), with its own door to the machine room, decorated with the homes' own
+ * arched door, which players found a trap: #1129, #1179), and since lane hallobby (Austin 2026-12-11)
+ * the hall's lobby: the lot building's Enter leads into it by its left door, its right door goes out to
+ * the hall street, and its middle door to the machine room (hallRoomDoors). It is decorated with the homes' own
  * furniture, swatches and rules by the members the founder and officers choose. What is placed in it
  * belongs to the hall (Austin 2026-12-07): placing a piece from your pack asks first ("This stays in
  * the hall"), and a piece put away goes into the hall's own store (the decor's storage, as a house
@@ -81,17 +83,48 @@ export function hallRoomDecor(raw) {
   const out = { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
   // hallux: a room nobody has decorated yet (no placed list, or the site's fresh: true, HallSocial.php
   // decorOf) stands its six pieces out, not in storage (the store keeps them all).
-  return Array.isArray(d.placed) && !fresh ? out : hallRoomStarter(out);
+  // Lane hallobby: a piece placed before the room had its three doors stands beside them, for everyone
+  // alike, in the room as it is drawn (normalized: a decor from before the 150 px wall segments is spread
+  // onto today's floor first, home-decor.js fitPlacements, so the doors are measured where it will stand).
+  const room = Array.isArray(d.placed) && !fresh ? createHomeDecorState(out) : hallRoomStarter(out);
+  hallClearOfDoors(room);
+  return room;
 }
 
-/** hallux: the seed with every kit piece in storage placed along the floor, past the door and the cabinet. */
+/**
+ * hallux: the seed with every kit piece in storage placed along the floor, past the cabinet. Lane hallobby:
+ * clear of the room's doors, the narrow pieces between the cabinet and the middle door while they fit, the
+ * rest between the middle door and the right one, spread evenly (overlapping evenly when they can't fit).
+ */
 export function hallRoomStarter(seed) {
   const s = createHomeDecorState(seed);
   const kit = Object.keys(HALL_FURNITURE_KIT).filter((c) => (s.storage[c] || 0) > 0);
   const w = interiorWidth(s);
-  const from = HALL_ROOM.cabinetX + 200;
-  const step = kit.length > 1 ? (w - 200 - from) / (kit.length - 1) : 0;
-  kit.forEach((c, i) => placeFurniture(s, {}, c, { x: Math.round(from + i * step) }));
+  const [, mid, right] = hallRoomDoors(w);
+  const reach = (d) => d.w / 2 + DOOR_KEEP_CLEAR;
+  const widthOf = (c) => furnitureSize(c).w || 0;
+  const spans = [
+    { l: HALL_ROOM.cabinetX + Math.ceil(widthOf('bag_furniture_cabinet') / 2) + DOOR_KEEP_CLEAR, r: mid.x - reach(mid), items: [] },
+    { l: mid.x + reach(mid), r: right.x - reach(right), items: [] },
+  ];
+  let free = spans[0].r - spans[0].l;
+  for (const c of [...kit].sort((a, b) => widthOf(a) - widthOf(b) || a.localeCompare(b))) {
+    if (widthOf(c) <= free) {
+      spans[0].items.push(c);
+      free -= widthOf(c);
+    } else spans[1].items.push(c);
+  }
+  for (const span of spans) {
+    const n = span.items.length;
+    const total = span.items.reduce((sum, c) => sum + widthOf(c), 0);
+    const room = span.r - span.l;
+    const gap = total <= room ? (room - total) / (n + 1) : -(total - room) / Math.max(1, n - 1);
+    let at = span.l + Math.max(0, gap);
+    for (const c of span.items) {
+      placeFurniture(s, {}, c, { x: Math.round(at + widthOf(c) / 2) });
+      at += widthOf(c) + gap;
+    }
+  }
   return s;
 }
 
@@ -141,7 +174,13 @@ export function hallDragSnap(decor, item, point, grab = null) {
   if (!decor || !item || !point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null;
   const at = { x: point.x + (grab?.dx || 0), y: point.y + (grab?.dy || 0) };
   const snap = snapPlacement(decor, item.classTsid, at, item.id, item.upgradeId || '');
-  return snap ? { at, snap } : null;
+  if (!snap) return null;
+  // Lane hallobby: the ghost shows where the piece will stand, off the room's doors (hallClearOfDoors).
+  if (snap.slot !== 'rug' && snap.slot !== 'ceiling' && snap.on == null) {
+    const x = hallDoorClearX(snap.x, Math.ceil((furnitureSize(item.classTsid, item.upgradeId).w || 0) / 2), interiorWidth(decor));
+    if (x !== snap.x) return { at: { ...at, x: at.x + x - snap.x }, snap: { ...snap, x } };
+  }
+  return { at, snap };
 }
 
 /** Normalize a placement spot ({ x, y?, plat? }) for placing furniture in the hall room. */
@@ -155,27 +194,108 @@ export function hallPlaceAt(fallbackX, at = null) {
 
 /**
  * The room: where the cabinet stands (room x), where a piece goes when no one stands there
- * (arriveX), and how far in front of a door you come in. The front door is a house's own door on
- * the right end wall (homes-feature hallRoomScene), out to the hall's street (I415).
+ * (arriveX), and how far in front of a door you come in.
  */
 export const HALL_ROOM = Object.freeze({ arriveX: 210, cabinetX: 360, inFront: 80 });
 
 /**
- * I415: the Hall Room's door to the Community Machine Room, on the back wall at the room's left end,
- * clear of the slanted end wall (about 120 px; a flat door there looked wrong, "This door looks funky")
- * and of the cabinet at 360 (the front door, the vault and the hall keeper are at the right end). Its
- * art is the machine room hut's own door (door_asset_community_machine_room_ext, as group-hall-room.js
- * HUT_DOOR draws it on the hall street), with the room's sign over it, so the way reads at a glance.
- * It stands behind furniture, as a house's own door does (zIndex 8).
+ * The lobby (lane hallobby, Austin 2026-12-11: "you're entering a group hall so you should immediately go
+ * into the hall building. Maybe we enter them from the left side of that building. Then they walk through
+ * to exit the building which dumps them into their group street outside their hall building. ... The
+ * machine room could be a separate exit from the middle of the hall."). The Hall Room has three doors:
+ * - 'lot', on the left end wall: the way in from the lot building on the public street, and back out
+ *   to it. Its art is the house door on the right end wall, mirrored (homes-feature hallRoomScene).
+ * - 'machine', on the back wall in the middle of the room: the Community Machine Room (HALL_MACHINE_DOOR).
+ * - 'street', on the right end wall: a house's own door (door_pos, inc_homes.js: 84 px in from the end,
+ *   75 x 236), out to the hall street in front of the hall building, and the way in from that building.
+ * HALL_END_DOOR is that end-wall door; DOOR_KEEP_CLEAR is how far furniture stays off a door's frame.
+ */
+export const HALL_END_DOOR = Object.freeze({ fromEnd: 84, w: 75, h: 236 });
+export const DOOR_KEEP_CLEAR = 12;
+
+/**
+ * The Hall Room's door to the Community Machine Room, on the back wall in the middle of the room
+ * (hallMachineDoorX; I415 had it at the left end, x 200). Its art is the machine room hut's own door
+ * (door_asset_community_machine_room_ext, as group-hall-room.js HUT_DOOR draws it on the hall street),
+ * with the room's sign over it, so the way reads at a glance. It stands behind furniture, as a house's
+ * own door does (zIndex 8), and furniture is kept off it (hallClearOfDoors).
  */
 export const HALL_MACHINE_DOOR = Object.freeze({
-  x: 200,
   // The hut door's art at 1.2 times the hall street's (118 x 151 there): a room door an avatar fits.
   w: 142,
   h: 181,
   art: 'assets/decos/groddle/door_asset_community_machine_room_ext.webp',
   sign: Object.freeze({ art: 'assets/decos/groddle/sign_community_machine_room.webp', w: 160, h: 45, gap: 10 }),
 });
+
+/** PURE: the machine room door's x in a Hall Room `width` px wide: the middle. */
+export const hallMachineDoorX = (width) => Math.round((Number(width) || 1500) / 2);
+
+/** PURE: the Hall Room's three doors in a room `width` px wide, left to right: [{ id, x, w }] (room x). */
+export function hallRoomDoors(width) {
+  const w = Number(width) || 1500;
+  return [
+    { id: 'lot', x: HALL_END_DOOR.fromEnd, w: HALL_END_DOOR.w },
+    { id: 'machine', x: hallMachineDoorX(w), w: HALL_MACHINE_DOOR.w },
+    { id: 'street', x: w - HALL_END_DOOR.fromEnd, w: HALL_END_DOOR.w },
+  ];
+}
+
+/**
+ * PURE: where a piece `half` px wide either side, wanted at `x`, stands clear of the Hall Room's doors
+ * (each door's frame and DOOR_KEEP_CLEAR beside it): moved off a door to its nearer side (`prefer`
+ * 'right': always past it), or to the room's side of an end-wall door, so nothing covers or blocks a
+ * way in or out.
+ */
+export function hallDoorClearX(x, half, width, prefer = 'near') {
+  const doors = hallRoomDoors(width);
+  let at = Number(x);
+  if (!Number.isFinite(at)) return at;
+  const h = Math.max(0, Number(half) || 0);
+  for (let pass = 0; pass < doors.length; pass += 1) {
+    const door = doors.find((d) => Math.abs(at - d.x) < d.w / 2 + DOOR_KEEP_CLEAR + h);
+    if (!door) break;
+    const reach = door.w / 2 + DOOR_KEEP_CLEAR + h;
+    // Whole px, rounded away from the door.
+    const left = Math.floor(door.x - reach);
+    const right = Math.ceil(door.x + reach);
+    at = door.id === 'lot' ? right : door.id === 'street' ? left : prefer !== 'right' && at < door.x ? left : right;
+  }
+  return Math.round(at);
+}
+
+/** Furniture that could cover a door: what stands on the floor or hangs on the wall, not a rug or a ceiling piece, nor what rides on another piece. */
+const coversDoors = (item) => item && item.slot !== 'rug' && item.slot !== 'ceiling' && (item.on == null);
+
+/**
+ * PURE: the Hall Room's furniture kept off its doors (hallDoorClearX): each piece that stands on one is
+ * moved beside it, what rides on it with it. Changes `decor.placed` in place (rows copied, not the
+ * caller's own objects) and answers how many pieces moved.
+ */
+export function hallClearOfDoors(decor) {
+  if (!decor || !Array.isArray(decor.placed)) return 0;
+  const width = interiorWidth(decor);
+  let moved = 0;
+  decor.placed = decor.placed.map((row) => ({ ...row }));
+  for (const row of decor.placed) {
+    if (!coversDoors(row)) continue;
+    const half = Math.ceil((furnitureSize(row.classTsid, row.upgradeId).w || 0) / 2);
+    const x = hallDoorClearX(row.x, half, width);
+    if (!Number.isFinite(x) || x === row.x) continue;
+    const dx = x - row.x;
+    row.x = x;
+    moved += 1;
+    const ride = (id) => {
+      for (const r of decor.placed) {
+        if (r.on !== id || r === row) continue;
+        r.x += dx;
+        ride(r.id);
+      }
+    };
+    ride(row.id);
+  }
+  return moved;
+}
 
 /**
  * The machine room's arched door (js/group-hall-room.js HALL_ROOM_EXIT_ID, the Meadow room's one door).
@@ -204,10 +324,17 @@ export function hallRoomDoor(tsid, doorId) {
   return null;
 }
 
-/** PURE (I415): where you stand coming into the Hall Room: in front of the door you came through. */
+/**
+ * PURE: where you stand coming into the Hall Room, in front of the door you came through (`from`):
+ * 'lot' by the left end wall's door, 'machine' beside the middle door, 'street' by the right end
+ * wall's door (`doorX`, the room's own door spec, homes-feature hallRoomScene).
+ */
 export function hallRoomSpawnX(from, { doorX, width } = {}) {
-  const x = from === 'machine' ? HALL_MACHINE_DOOR.x + HALL_ROOM.inFront : Number(doorX) - HALL_ROOM.inFront;
   const w = Number(width) || 0;
+  const right = Number.isFinite(Number(doorX)) ? Number(doorX) : (w || 1500) - HALL_END_DOOR.fromEnd;
+  const x = from === 'machine' ? hallMachineDoorX(w) + HALL_ROOM.inFront
+    : from === 'lot' ? (w || 1500) - right + HALL_ROOM.inFront
+      : right - HALL_ROOM.inFront;
   return w > 120 ? Math.max(60, Math.min(w - 60, x)) : x;
 }
 
@@ -386,14 +513,20 @@ export const HALL_TEXT = Object.freeze({
   // The room (ours).
   roomName: (group) => `${String(group || '').trim() || 'A Group'}'s Hall Room`,
   roomDoor: 'Hall Room',
-  roomDoorTip: 'Into the hall\'s room',
+  roomDoorTip: 'Into the Hall Room',
   // I415: the hall building's door on the hall street, and the machine room's way back.
   roomVerb: 'Enter the Hall',
   archTip: 'Back to the Hall Room',
   enter: 'enter',
+  // Lane hallobby: the Hall Room's left door, back out to the lot on the public street (`lot` its name).
   leave: 'Leave',
-  leaveTip: 'Out to the hall\'s street',
-  // I415: the Hall Room's door to the machine room.
+  leaveTip: (lot) => `Back out to ${String(lot || '').trim() || 'the lot'}`,
+  // Lane hallobby: its right door, out to the group's street in front of the hall building.
+  streetDoor: 'The hall street',
+  streetDoorSub: 'Out to the group\'s street',
+  streetVerb: 'Out to the hall street',
+  streetTip: 'Out to the group\'s street, in front of the hall building',
+  // I415: the Hall Room's door to the machine room (lane hallobby: in the middle of the room).
   machineDoor: 'Community Machine Room',
   machineDoorSub: 'The group\'s machines',
   machineVerb: 'To the Machine Room',

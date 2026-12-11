@@ -3280,6 +3280,10 @@
      "invention": "group-hall-social"
     },
     {
+     "label": "In from the lot through the Hall Room, the hall's lobby",
+     "invention": "group-hall-entry-hall-room"
+    },
+    {
      "label": "The hall room's look and its six starter pieces",
      "invention": "group-hall-interior-art"
     },

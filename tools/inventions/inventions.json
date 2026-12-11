@@ -13895,10 +13895,14 @@
   },
   {
    "id": "group-hall-entry-hall-room",
-   "title": "A group hall is entered through its Hall Room: the hall building's door on the hall street (\"Enter the Hall\") opens on the Hall Room; the Hall Room has a marked door to the Community Machine Room (\"To the Machine Room\", the hut's door art under the room's sign); the machine room's Exit comes back to the Hall Room; the Hall Room's Leave goes out to the hall street in front of the building",
+   "title": "A group hall is entered through its Hall Room, the hall's lobby: the lot building's Enter on the public street goes into the Hall Room by a door on its left end wall (the house door mirrored), whose Leave goes back out to the lot; its right door (\"Out to the hall street\") goes out to the group's street in front of the hall building, whose door (\"Enter the Hall\") comes back in by it; its middle door (\"To the Machine Room\", the hut's door art under the room's sign) leads to the Community Machine Room, whose Exit comes back to it; furniture is kept off all three doors",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "hallRoomDoors hallRoomSpawnX hallDoorClearX hallClearOfDoors"
+    },
     {
      "file": "public/js/group-hall-social.js",
      "symbol": "hallRoomDoor"
@@ -13912,15 +13916,27 @@
      "symbol": "hallFrontSpot"
     },
     {
-     "file": "public/js/features/group-hall-social-feature.js",
-     "symbol": "verbOverride runVerbOverride prepareStreet"
+     "file": "public/js/features/group-hall-street-feature.js",
+     "symbol": "enterHall leaveToLot"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "hallRoomScene"
     },
     {
      "file": "public/js/features/group-hall-social-feature.js",
-     "symbol": "spawnMachineDoor toMachineRoom leaveRoom"
+     "symbol": "hallRoomEnter verbOverride runVerbOverride prepareStreet"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "spawnMachineDoor toMachineRoom toLot leaveRoom"
+    },
+    {
+     "file": "public/js/street-jobs-mp.js",
+     "symbol": "HALL_TEXT.openStreet"
     }
    ],
-   "why": "Ideas I415 (reports #1129, #1179 and chat; Austin 2026-12-11 asked to build it): arriving in the machine room felt like a trap, and the Hall Room was reached only by the machine room's exit door. Glitch had no group halls like ours (its hall street held a locked Community Machine Room hut, video PUzIKuL2tPo), so there is no original route. Ours: the building's door leads into the Hall Room (members, or anyone during an open house, as before: mayEnterHall); the machine room is a room off the Hall Room and its Exit goes back the way you came; when the Hall Room cannot be had (offline, the site not answering) the Exit goes out to the hall street by its own route, so nobody is kept in the machine room. A reload in the Hall Room still starts at the hall's lot (#1168). A hall with no Hall Room keeps its door into the machine room.",
+   "why": "Ideas I415 (reports #1129, #1179 and chat). Austin 2026-12-11 asked to build it (lane hallentry: the hall street's building door led into the Hall Room, the machine room's Exit back to it), then the same day ruled the Hall Room the hall's lobby (lane hallobby): \"you're entering a group hall so you should immediately go into the hall building. Maybe we enter them from the left side of that building. Then they walk through to exit the building which dumps them into their group street outside their hall building. I think that flow works way better. The machine room could be a separate exit from the middle of the hall.\" Arriving in the machine room had felt like a trap. Glitch had no group halls like ours (its hall street held a locked Community Machine Room hut, video PUzIKuL2tPo), so there is no original route. Ours: the lot's Enter, Go to my hall and the open house's card all land in the Hall Room by its left door (members, or anyone during an open house, as before: mayEnterHall); the room's way back (its returnTo, a reload, Teleport home's memory) is the lot. When the machine room's Exit cannot reach the Hall Room (offline, the site not answering) it goes out to the hall street by its own route, so nobody is kept in the machine room. A hall with no Hall Room, or the hall work held back, keeps its lot leading to the hall street and its building's door into the machine room.",
    "rows": [
     "I415"
    ]
