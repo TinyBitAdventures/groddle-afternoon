@@ -23,7 +23,7 @@
  *
  * `features` is the game's feature host (js/feature-host.js query), `engine` what the hooks take.
  */
-import { dropInventoryStack, pickupDroppedStack } from './world-items.js?v=53c0d42b';
+import { dropInventoryStack, pickupDroppedStack } from './world-items.js?v=cb8114ef';
 
 /** Whether `count` of a pack class set down at (x, y) went to the shared floor (true: the server weighs it). */
 export function packToSharedFloor(features, engine, { classTsid, count, x, y, floor = false, into = null, merge = true, bag = '' } = {}) {

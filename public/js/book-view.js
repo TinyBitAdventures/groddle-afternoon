@@ -8,8 +8,8 @@
 
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=e6c257ae';
 import { markOff } from './ui/why-off.js?v=98613a13';
-import { BOOK_LIMITS, BOOK_TEXT } from './books.js?v=a21a6266';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=2a170b6f';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=ae34317a';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=b22ed571';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 
@@ -20,6 +20,14 @@ const CSS = `
 .note-view .book-pick button { display: flex; gap: var(--sp-4); align-items: baseline; text-align: left; font: inherit; font-size: var(--fs-base); border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: 0.45rem var(--sp-5); cursor: pointer; overflow-wrap: anywhere; color: var(--c-sand-33); }
 .note-view .book-pick button[aria-pressed="true"] { background: var(--surface-moss); border-color: var(--c-lime-77b); }
 .note-view .book-pick .book-order { min-width: 1.4rem; font-weight: 700; color: var(--c-gold-63); }
+.note-view .book-covers { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-4); }
+.note-view .book-covers button { display: grid; place-items: center; width: 3.6rem; height: 2.6rem; padding: 0; border: 2px solid transparent; border-radius: var(--radius-sm); background: var(--surface-bright); cursor: pointer; }
+.note-view .book-covers button[aria-checked="true"] { border-color: var(--c-lime-77b); background: var(--surface-moss); }
+.note-view .book-covers button:focus-visible { outline: 2px solid var(--c-gold-63); outline-offset: 1px; }
+.note-view .book-covers img { width: 48px; height: 24px; }
+.note-view .note-list .book-icon { width: 48px; height: 24px; vertical-align: middle; margin-right: var(--sp-3); }
+.note-view .book-row .book-icon { width: 48px; height: 24px; flex: none; align-self: center; }
+.note-view .book-row .book-text { flex: 1; min-width: 0; display: flex; gap: var(--sp-4); align-items: center; }
 .note-view .book-shelf { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
 .note-view .book-row { display: flex; gap: var(--sp-5); align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-4) var(--sp-5); }
 .note-view .book-row strong { display: block; font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
@@ -76,8 +84,43 @@ function card(kicker, title, { wide = false, extra = '' } = {}) {
 }
 
 /**
- * Bind written notes into a Book: pick them in page order, give it a title, Bind.
- * opts: { notes: [{ id, title }], max, onBind(ids, title) -> string (an error) | true, onClose }
+ * I428: the nine cover colours as a row of the Book's own icons (a radio group; arrow keys move). The
+ * picked one is `value()`; `onPick(cover)` on each change.
+ */
+function coverPicker(selected = BOOK_COVER_DEFAULT, onPick = null) {
+  let value = BOOK_COVERS.includes(selected) ? selected : BOOK_COVER_DEFAULT;
+  const group = el('div', { className: 'book-covers', role: 'radiogroup', 'aria-label': BOOK_TEXT.coverLabel });
+  const buttons = BOOK_COVERS.map((cover, i) => {
+    const b = el('button', { type: 'button', role: 'radio', 'aria-label': BOOK_COVER_LABELS[cover], title: BOOK_COVER_LABELS[cover], 'data-book-cover': cover });
+    b.appendChild(el('img', { src: bookIcon(cover), alt: '', width: '48', height: '24' }));
+    b.addEventListener('click', () => set(cover));
+    b.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const next = BOOK_COVERS[(i + step + BOOK_COVERS.length) % BOOK_COVERS.length];
+      set(next);
+      buttons[BOOK_COVERS.indexOf(next)].focus();
+    });
+    group.appendChild(b);
+    return b;
+  });
+  function set(cover) {
+    value = cover;
+    buttons.forEach((b, i) => {
+      const on = BOOK_COVERS[i] === value;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    onPick?.(value);
+  }
+  set(value);
+  return { node: group, value: () => value };
+}
+
+/**
+ * Bind written notes into a Book: pick them in page order, give it a title and a cover colour, Bind.
+ * opts: { notes: [{ id, title }], max, onBind(ids, title, cover) -> string (an error) | true, onClose }
  */
 export function openBindView(opts = {}) {
   if (typeof document === 'undefined') return null;
@@ -115,6 +158,9 @@ export function openBindView(opts = {}) {
   form.appendChild(el('label', { for: 'book-bind-title' }, BOOK_TEXT.titleLabel));
   title.addEventListener('input', () => { title.dataset.auto = '0'; });
   form.appendChild(title);
+  form.appendChild(el('label', {}, BOOK_TEXT.coverLabel));
+  const covers = coverPicker(opts.cover);
+  form.appendChild(covers.node);
   const error = el('div', { className: 'note-reason', role: 'status' });
   form.appendChild(error);
   const actions = el('div', { className: 'note-actions' });
@@ -123,7 +169,7 @@ export function openBindView(opts = {}) {
   form.appendChild(actions);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const out = opts.onBind ? opts.onBind([...picked], String(title.value || '')) : true;
+    const out = opts.onBind ? opts.onBind([...picked], String(title.value || ''), covers.value()) : true;
     if (typeof out === 'string' && out) {
       error.textContent = out;
       return;
@@ -132,6 +178,30 @@ export function openBindView(opts = {}) {
   });
   c.appendChild(form);
   return mountNoteView(c, { label: BOOK_TEXT.bindHead, onClose: opts.onClose });
+}
+
+/**
+ * I428: change the cover colour of a Book you hold. opts: { title, cover, onPick(cover) -> string (an error) | true, onClose }
+ */
+export function openCoverView(opts = {}) {
+  if (typeof document === 'undefined') return null;
+  const c = card(`${BOOK_TEXT.kicker} · ${opts.title || ''}`, BOOK_TEXT.coverHead, { extra: 'book-cover-card' });
+  const covers = coverPicker(opts.cover);
+  c.appendChild(covers.node);
+  const error = el('div', { className: 'note-reason', role: 'status' });
+  c.appendChild(error);
+  const actions = el('div', { className: 'note-actions' });
+  actions.appendChild(button('Cancel', () => closeNoteView()));
+  actions.appendChild(button(BOOK_TEXT.coverButton, () => {
+    const out = opts.onPick ? opts.onPick(covers.value()) : true;
+    if (typeof out === 'string' && out) {
+      error.textContent = out;
+      return;
+    }
+    closeNoteView();
+  }, { primary: true, data: { bookCoverDone: '' } }));
+  c.appendChild(actions);
+  return mountNoteView(c, { label: BOOK_TEXT.coverHead, onClose: opts.onClose });
 }
 
 /**
@@ -157,17 +227,20 @@ export function openBookReader(opts = {}) {
 }
 
 /**
- * Pick one Book from the pack (to shelve). opts: { books: [{ copy, title }], onPick(copy), onClose }
+ * Pick one Book from the pack (to shelve). opts: { books: [{ copy, title, cover }], onPick(copy), onClose }
  */
 export function openBookPicker(opts = {}) {
   if (typeof document === 'undefined') return null;
   const c = card(HALL_BOOKS_TEXT.bookcase, HALL_BOOKS_TEXT.shelve);
   const list = el('div', { className: 'note-list' });
   for (const b of opts.books || []) {
-    list.appendChild(button(b.title, () => {
+    const pick = button(b.title, () => {
       closeNoteView({ silent: true });
       opts.onPick?.(b.copy);
-    }, { data: { bookCopy: String(b.copy) } }));
+    }, { data: { bookCopy: String(b.copy) } });
+    // I428: each Book in its own cover.
+    pick.prepend(el('img', { className: 'book-icon', src: bookIcon(b.cover), alt: '', width: '48', height: '24' }));
+    list.appendChild(pick);
   }
   c.appendChild(list);
   const actions = el('div', { className: 'note-actions' });
@@ -195,9 +268,13 @@ export function openBookcaseView(opts = {}) {
   const shelf = el('div', { className: 'book-shelf' });
   for (const b of rows.books) {
     const row = el('div', { className: 'book-row', 'data-book-key': b.key });
-    const text = el('div');
-    text.appendChild(el('strong', {}, b.title));
-    text.appendChild(el('div', { className: 'book-meta' }, [b.by ? BOOK_TEXT.by(b.by) : '', HALL_BOOKS_TEXT.pages(b.pages)].filter(Boolean).join(' · ')));
+    // I428: each Book with its own cover.
+    const text = el('div', { className: 'book-text' });
+    text.appendChild(el('img', { className: 'book-icon', src: bookIcon(b.cover), alt: '', width: '48', height: '24', 'data-book-cover': b.cover || BOOK_COVER_DEFAULT }));
+    const words = el('div');
+    words.appendChild(el('strong', {}, b.title));
+    words.appendChild(el('div', { className: 'book-meta' }, [b.by ? BOOK_TEXT.by(b.by) : '', HALL_BOOKS_TEXT.pages(b.pages)].filter(Boolean).join(' · ')));
+    text.appendChild(words);
     row.appendChild(text);
     const actions = el('div', { className: 'note-actions' });
     actions.appendChild(button(BOOK_TEXT.readVerb, () => opts.onRead?.(b.key), { data: { bookRead: b.key } }));

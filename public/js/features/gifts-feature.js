@@ -42,15 +42,15 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=a765eb41';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9a658c3c';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=31360d89';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=d2374e05';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=e505bab0';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=a985b3dd';
 import { unitRankAt } from '../pack-slots.js?v=be7cf866';
 import { createMinnAccount } from '../minn-account.js?v=074b15e7';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=bb6f1d7e';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=3c499953';
 import { noteDropWire } from '../ground-notes.js?v=8419f4f3';
 import {
   BOX_KEEP,
@@ -77,10 +77,10 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=cda8dda2';
+} from '../gifts.js?v=13c683c7';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=c602895c';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=93d70a82';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 
 export const GIFTS_FEATURE_ID = 'gifts';

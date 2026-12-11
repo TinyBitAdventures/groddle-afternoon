@@ -11,12 +11,15 @@ const ICON_URL = /(^|\/)assets\/sprites\/icons\/([a-z0-9_]+)\.webp(\?.*)?$/;
 // iconic_<state> files have 3x renders from the same SWF beside them (tools/emote-art/bears.py).
 // Hand-written: tools/icon-hires/hires.py --list rewrites only the HIRES_ICONS line.
 const BEAR_ICON_URL = /(^|\/)assets\/sprites\/emotional-bear\/iconic_(plain|kiss|moon|moon_kiss)\.webp(\?.*)?$/;
+// A Book's cover colours (lane bookcraft, I428; js/books.js bookIcon): book-<colour>.webp, each with its
+// 3x beside it (tools/book-art/build.mjs). Hand-written, as the bear's.
+const BOOK_COVER_URL = /(^|\/)assets\/sprites\/books\/book-(burgundy|forest|navy|ochre|plum|teal|cream|chestnut)\.webp(\?.*)?$/;
 
 /** The @3x URL for an icon URL, or null. */
 export function hiresIconUrl(url) {
   const s = String(url || '');
   const m = ICON_URL.exec(s);
-  if (!(m && HIRES_ICONS.has(m[2])) && !BEAR_ICON_URL.test(s)) return null;
+  if (!(m && HIRES_ICONS.has(m[2])) && !BEAR_ICON_URL.test(s) && !BOOK_COVER_URL.test(s)) return null;
   return s.replace(/\.webp(\?.*)?$/, '@3x.webp$1');
 }
 

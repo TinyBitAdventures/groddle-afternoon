@@ -47,19 +47,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=af59b7f6';
-import { copyNote } from '../copy-picks.js?v=31360d89';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=650495e8';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=8a907ca5';
+import { copyNote } from '../copy-picks.js?v=a985b3dd';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=2e075929';
 import { pieceLabel } from '../furniture-upgrades.js?v=f6132c71';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=c602895c';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9a658c3c';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=e4f7ed0f';
-import { homesFeature } from './homes-feature.js?v=e8f2e07e';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=d2374e05';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=93d70a82';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=e505bab0';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=739c7ef6';
+import { homesFeature } from './homes-feature.js?v=6b6956ae';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -94,7 +94,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=43982b39';
+} from '../home-storage.js?v=e7989f76';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -106,7 +106,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=76794552';
+} from '../old-house-storage.js?v=66d2ba8e';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -124,7 +124,8 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=cda8dda2';
+import { GIFT_WRAPPED } from '../gifts.js?v=13c683c7';
+import { copyIcon } from '../books.js?v=ae34317a';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -647,7 +648,9 @@ function itemView(cls, slot = null) {
   const script = copyTagKind(cls) === 'script' ? scriptFromTag(slot?.tags?.[0]) : null;
   // A bag in a slot goes by its own name, or its sort's (items/bag_bigger.js getLabel 592-598).
   const label = script ? scriptLabel(script) : isBagClass(cls) && slot ? ownBagLabel(cls, slot, labelOf(cls)) : labelOf(cls);
-  return { label, plural: pluralOf(cls), icon: iconOf(cls), wear: cap ? (points) => (Array.isArray(points) && points.length ? Math.max(0, Math.min(1, Number(points[0]) / cap)) : null) : null };
+  // I428: a Book in a slot shows its own cover (its words are the slot's tags).
+  const icon = copyIcon(cls, Array.isArray(slot?.tags) ? slot.tags[0] : null) || iconOf(cls);
+  return { label, plural: pluralOf(cls), icon, wear: cap ? (points) => (Array.isArray(points) && points.length ? Math.max(0, Math.min(1, Number(points[0]) / cap)) : null) : null };
 }
 
 function openCabinet(engine, uid, { owner = 0 } = {}) {

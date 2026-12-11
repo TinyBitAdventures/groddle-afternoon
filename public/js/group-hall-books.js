@@ -21,7 +21,7 @@
  * street is open (js/group-hall-lot.js OPEN_HALL_STREETS), beside the hut, clear of its ladder.
  */
 
-import { BOOK_ART } from './books.js?v=a21a6266';
+import { BOOK_ART, bookCover } from './books.js?v=ae34317a';
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97a5';
 import { hallStreetOpen } from './group-hall-lot.js?v=bf0ae0dc';
 
@@ -152,6 +152,8 @@ export function libraryRows(data = {}) {
     by: andList((Array.isArray(b.authors) ? b.authors : []).map((a) => person(a)?.name)),
     pages: Math.max(0, Math.floor(Number(b.pages) || 0)),
     shelvedBy: person(b.shelvedBy),
+    // I428: its cover colour (the site keeps it; blue when none).
+    cover: bookCover(b.cover),
   }));
   const log = (Array.isArray(data.log) ? data.log : []).map((l) => {
     const who = person(l?.who)?.name || 'Someone';

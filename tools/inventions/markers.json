@@ -292,6 +292,7 @@
   "public/js/books.js": {
     "glitch-had-none: * Glitch had no books a player could make. What a Book keeps is": "hall-books",
     "invented: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound into": "hall-books",
+    "invented: * Cover colours (I428, #1182; inventions: hall-books): the blue book is Tiny Speck's, the": "hall-books",
     "not-source: (js/whole-stack.js). It is no tradeable class (not in GameServerJS, so not in": "hall-books",
     "ours: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound": "hall-books"
   },

@@ -85,7 +85,7 @@ import {
   renderRaceCourse,
 } from '../race-render.js?v=b3f6e68b';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { runStreetTransition } from '../screen-fx.js?v=598565ec';
+import { runStreetTransition } from '../screen-fx.js?v=de521774';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=c09fc058';

@@ -3776,6 +3776,198 @@
         "cut": "the old words (the carved fill, luminance over 110 on the board, and its shadow pushed up and left) masked and filled from the board's wood either side on each row; GROUP HALL set from the board's own letters (R, O, U, H, A as they are; P the R without its leg, L the E without its upper arms, G the C with a bar and spur drawn in the fill's colour at the letters' stroke width), the carved shadow drawn again under them, scaled to the old two lines' width, centred across where they were and up and down on the board's face above where the hall street hangs the group's name board"
       },
       "prompt": "Austin 2026-12-11 (lane halldoorsign): \"The 'Community Machine Room' sign is now misleading. I think this should say Group Hall.\" The hut's carved board over its door reads GROUP HALL in matching carved lettering; the group's name board below it stays as it is."
+    },
+    "book_cover_burgundy": {
+      "file": "public/assets/sprites/books/book-burgundy@3x.webp",
+      "sha256": "1fd00e3fbba7fbfed6c303b33ae2542331c12feb78890b977948fa6f8c10cf79",
+      "file1": "public/assets/sprites/books/book-burgundy.webp",
+      "sha256_1": "e3dcb2c01cf6c8df2ab373a4b2eccb74576363aebe67b12e75ae3ddfc1052ec0",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a burgundy cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to burgundy (#7c2433) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_forest": {
+      "file": "public/assets/sprites/books/book-forest@3x.webp",
+      "sha256": "a5e6421bb995d88cdb0b4c542cf36b75fac3d4706ef1b876ecda4cfd8d3c5bf4",
+      "file1": "public/assets/sprites/books/book-forest.webp",
+      "sha256_1": "f534b070c2320dadd7a87355b804ac98825e91093f22581282866ae93d6c6e44",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a forest green cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to forest green (#2f5f3b) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_navy": {
+      "file": "public/assets/sprites/books/book-navy@3x.webp",
+      "sha256": "4216c03ed88524d19c5fde04ecf39132c5df152fae310830e6d591b010c4f3c0",
+      "file1": "public/assets/sprites/books/book-navy.webp",
+      "sha256_1": "21b9b985488142287ca7726137559e92b256d3004196af883742d046b29406e7",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a navy cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to navy (#283f75) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_ochre": {
+      "file": "public/assets/sprites/books/book-ochre@3x.webp",
+      "sha256": "8b648ac481b38ff31dc1cdece19223bbf1d3ef19b71cb2dfd26e9fb2adf74d27",
+      "file1": "public/assets/sprites/books/book-ochre.webp",
+      "sha256_1": "fcc7476630a8f7db531cc82e44b2bf968003a32159377ef06b0e6c1cb95c2b92",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a ochre cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to ochre (#c38d2a) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_plum": {
+      "file": "public/assets/sprites/books/book-plum@3x.webp",
+      "sha256": "01cafcf8a6ff8b7bcd819f32ecb04de75151ed6bbd5b4327d270868f4f4c3e42",
+      "file1": "public/assets/sprites/books/book-plum.webp",
+      "sha256_1": "a8e61cacb8814000aeecf104b406ed8668555b5b56a8b87958f3d777d855dbc8",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a plum cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to plum (#6c3b70) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_teal": {
+      "file": "public/assets/sprites/books/book-teal@3x.webp",
+      "sha256": "b501675e1cc498fdb5073b5783e032f405db719aceb574abf466bef68b95cfae",
+      "file1": "public/assets/sprites/books/book-teal.webp",
+      "sha256_1": "1e7c6e7fe2e70c2759181d1f5686139a7bf4af2d3f9bfd2c651f4f6b18ca7be8",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a teal cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to teal (#2f7268) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_cream": {
+      "file": "public/assets/sprites/books/book-cream@3x.webp",
+      "sha256": "331249a1226c492c1a5d1f9af9156bcc3de134016fcb2a03380170ea71206fc5",
+      "file1": "public/assets/sprites/books/book-cream.webp",
+      "sha256_1": "378a1fea3952d220880d1a6e8e62c8a04cc8d057851acdd1297ba32a31d9a161",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a cream cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to cream (#ede1bf) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
+    },
+    "book_cover_chestnut": {
+      "file": "public/assets/sprites/books/book-chestnut@3x.webp",
+      "sha256": "a1a6d67aa06837f7ed65c41d335ab2d19facfe478c9934780a58831147f654ce",
+      "file1": "public/assets/sprites/books/book-chestnut.webp",
+      "sha256_1": "497a8fb9961e841908130e06573d63afaa3437716ef5791fbc64a4db1e794f8c",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (repainted the cover as code)",
+      "tool": "Claude, repainting the cover of Tiny Speck's own blue book: tools/book-art/build.mjs",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane bookcraft (2026-12-11, I428): the Book cover colours wait on Austin's review; off the Made for Groddle section until they are kept",
+      "uses": [
+        "a Book with a chestnut cover (js/books.js bookIcon, BOOK_COVERS): its pack icon and wherever a Book is drawn (the ground, a shelf or table top, a cabinet, a Display Box, the pickers, a Group Hall's Bookcase and its list)"
+      ],
+      "inputs": [
+        "deco:k04_book_01_blue (Tiny Speck, glitch-locations, the giant's living room in Eesti, CC0): public/assets/decos/groddle/k04_book_01_blue.webp, the only picture used"
+      ],
+      "source": {
+        "tool": "tools/book-art/build.mjs (--check)",
+        "files": "the icon at 1x (48 x 24) and 3x (144 x 72), lossless WebP, each hashed in tools/book-art/built.json",
+        "cut": "only the cover repainted: each pixel weighed by how near its OKLCH hue is to the cloth's (200, full within 30 degrees, none past 60) and how coloured it is (chroma 0.018 to 0.045), so the page edges, the gilt bands and their soft edges keep their own colours; the cover's pixels turned to chestnut (#7d4628) in OKLCH, the hue turned by one angle, the chroma scaled, and the lightness mapped so each is as much lighter or darker than the cloth's middle tone as it was (the deco's shading kept); then trimmed and scaled as the blue icon is"
+      },
+      "prompt": "Austin 2026-12-11 (ruling on #1182, I428): \"Made in code at build time from Tiny Speck's own art\": repaint only the blue cover of k04_book_01_blue into the hall library brief's shelf book colours (art job 27, picture D: burgundy, forest green, navy, ochre, plum, teal, cream, chestnut), keeping its shading, plus the original blue."
     }
   }
 }

@@ -28,7 +28,7 @@
  * 'stopped' (stop() was called).
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { setCopyTagSelf } from './copy-tags.js?v=93c2fa98';
+import { setCopyTagSelf } from './copy-tags.js?v=eb398103';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
 import { POSE_STATES } from './avatar-anims.js?v=aee748e3';
 

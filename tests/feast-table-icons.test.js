@@ -54,7 +54,7 @@ installPixiFixes(PIXI);
 const { isLoaded } = await import('../public/js/textures.js?v=0b52501e');
 const { addItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { TABLE_RULES, TABLE_STREET, HARVEST_DISHES, STUFFING } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=c4bb441b');
+const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=e37657ec');
 
 // The first four dishes go on first; the last two arrive later, with icons not yet loaded.
 const DISHES = HARVEST_DISHES.slice(0, 4);
