@@ -140,6 +140,13 @@ const CSS = `
 
 let panel = null;
 let opts = null;
+/**
+ * houseflash (Austin 2026-12-11): each style's parts as last set while the window is open, by chassis. A style
+ * tried and left gives the house its own parts back, never its start parts drawn over them (visitors are sent
+ * every change). ChassisManager kept them the same way: changeConfigOptions set dm.chosen_upgrade.furniture.config,
+ * and the server's upgrade list carried the house's user_config for its own chassis (items/include/furniture.js 291-330).
+ */
+const styleParts = new Map();
 
 function el(tag, attrs = {}, text = '') {
   const node = document.createElement(tag);
@@ -259,6 +266,7 @@ function change(next, what) {
 function render() {
   if (!panel || panel.hidden || !opts) return;
   const house = normalizeHouse(opts.getHouse());
+  styleParts.set(house.chassis, { ...house.config });
   const lot = opts.lotCard?.() || null;
   const model = housePickerModel(house, lot);
   panel.querySelector('[data-hp-kicker]').textContent = model.kicker;
@@ -272,6 +280,8 @@ function render() {
     if (act.style) {
       const next = { ...house };
       setHouseStyle(next, act.style);
+      const kept = styleParts.get(act.style);
+      if (kept) next.config = { ...kept };
       change(next, 'style');
     } else if (act.lotHouse != null) render();
   };
@@ -345,6 +355,7 @@ export function openHousePicker(options) {
   if (!ensurePanel()) return false;
   opts = options;
   lastDock = '';
+  styleParts.clear();
   panel.hidden = false;
   render();
   return true;
