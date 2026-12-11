@@ -24,7 +24,7 @@ import {
   quoteYardExpansion,
   removeCultivation,
 } from '../public/js/home-cultivation.js?v=cfc985ff';
-import { cultivationIcon } from '../public/js/features/homes-feature.js?v=c0d93580';
+import { cultivationIcon } from '../public/js/features/homes-feature.js?v=4872502d';
 
 const root = join(import.meta.dirname, '..', 'public');
 const rich = () => ({ level: 60, imagination: 1_000_000 });

@@ -16,7 +16,7 @@ import { POWDER_SHAKE, powderShakerSheet } from '../public/js/powder-shakers.js?
 import { POWDERS } from '../public/js/powders.js?v=965f2078';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=279ffdb4';
-import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=ba0a9648';
+import { itemOverlayPlacement } from '../public/js/item-overlay.js?v=bb129f9d';
 import { PLAYER_VERBS } from '../public/js/player-verbs-mp.js?v=44bd6c24';
 import { imageSize } from '../tools/image-size.mjs';
 

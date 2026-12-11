@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import * as T from '../public/js/textures.js?v=0b52501e';
 import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=252bfdee';
 import { createPackedLoader } from '../public/js/packed-sheets.js?v=279ffdb4';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=62ec865e';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=5a466075';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=7dfa5d46';
 import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=765de892';
 
