@@ -493,7 +493,8 @@ describe('the reach reminder', () => {
   it('the wiring: street objects ask on a far refusal of a rock, tree, node or dust; the feature says the notice, never reloads', () => {
     const objects = read('public/js/features/street-objects-feature.js');
     assert.match(objects, /if \(!ok && reachRefusal\(msg\)\) engine\.query\?\.\('updateReminder', 'far', engine\)/);
-    assert.match(objects, /function reachRefusal\(msg\) \{\s*if \(msg\?\.code !== 'far'\) return false;\s*return msg\.verb === 'dust' \|\| \['rock', 'tree', 'node'\]\.includes\(idKind\(msg\.id\)\);/);
+    // Fireflies (f49e65a845c): a firefly caught too far has flown off, no sign of an old page, so a catch is left out.
+    assert.match(objects, /function reachRefusal\(msg\) \{\s*if \(msg\?\.code !== 'far'(?: \|\| msg\.verb === 'catch')?\) return false;\s*return msg\.verb === 'dust' \|\| \['rock', 'tree', 'node'\]\.includes\(idKind\(msg\.id\)\);/);
     const src = read('public/js/features/update-ready-feature.js');
     assert.match(src, /updateReminder\(reason, engine\) \{\s*return session\?\.remind\(\) \? true : null;/);
     assert.match(src, /createReachReminder\(\{\s*check,\s*say: \(text\) => \{\s*engine\.toast\?\.\(text, 6000\);\s*engine\.pushActivity\?\.\(text\);/);
