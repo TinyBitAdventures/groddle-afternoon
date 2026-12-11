@@ -10,8 +10,8 @@ import { beforeEach, describe, it } from 'node:test';
 import { ROOF_JUMP, roofJumpStep, roofUnder } from '../public/js/rooftop.js?v=b29d84e2';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
 import { towerRoofLines } from '../public/js/home-tower.js?v=a9ba723c';
-import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=ec11bcb3';
-import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=eeeea5c8';
+import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=4526d3b9';
+import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=ccefba3a';
 
 const G = 870;
 const ground = { id: 'ground', x1: -5000, y1: G, x2: 5000, y2: G, pc_perm: -1 };

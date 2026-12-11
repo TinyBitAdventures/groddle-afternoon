@@ -56,16 +56,16 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=0b52501e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=074b15e7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=aecc2bf8';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=c7a8fb56';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=385b1f46';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=e27ce753';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=eb7c3608';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=66477adb';
-import { homeStreetLayout } from '../home-cultivation.js?v=f5212ddf';
+import { homeStreetLayout } from '../home-cultivation.js?v=acb16b09';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=66d2ba8e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=b71335a7';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=6c8112eb';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=2e77b7b5';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d56d8363';
 import { refreshHousePicker } from '../ui/house-picker.js?v=682e18de';
@@ -116,8 +116,8 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=3f25d223';
-import { isTreehouseBlock } from '../treehouse.js?v=b0ee4bed';
+} from '../quarter.js?v=3ff09641';
+import { isTreehouseBlock } from '../treehouse.js?v=9fee0896';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
 import { buybackLine } from '../home-buyback.js?v=2398b85e';
 

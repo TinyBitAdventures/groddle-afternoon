@@ -6727,6 +6727,34 @@
    ]
   },
   {
+   "id": "alakol-quarter-1300-block",
+   "title": "Isalan Interval Quarter, 1300 block: a third Alakol block street, the 1100 block's composition again with seven lots laid as the 1200 block's, and an arm on every block's signpost to each other block",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "QUARTERS (Isalan Interval Quarter, 1300 block; links), quarterStreet"
+    },
+    {
+     "file": "public/assets/streets/GQRII1300BLOCK1.json"
+    },
+    {
+     "file": "public/assets/streets/GQRII1100BLOCK1.json",
+     "symbol": "signpost_quarter_exit"
+    },
+    {
+     "file": "public/assets/streets/GQRII1200BLOCK1.json",
+     "symbol": "signpost_quarter_exit"
+    }
+   ],
+   "why": "Alakol's quarter templates (inc_data_pols_prod.js alakol_01..03) are lost, so the 1300 block is the 1100 block's own composition again, as the 1200 block is (alakol-quarter-block, alakol-quarter-1200-block): Glitch's blocks were clones of their quarter's templates and any block could take any of them (groups/quarter.js add_street 170-183). Ours: Isalan Interval's (GCR137T2HK123RR, CC0) sky, layers, filters and decos with the same end cave, rock face and fallen logs left out, on one flat floor at y -100, 6000 px as it is; seven lots at the 1200 block's places, 756 px apart (1008 across the signpost) so an owner's house fits between two, of Tiny Speck's five Alakol house decos (pol_ext_alakol, CC0) in an order neither other block has (2, 5, 1, 3, 4, 1, 3: all five, two of them twice, the large house never beside itself), numbered by their place along the block in hundredths (1310, 1323, 1335, 1352, 1365, 1377, 1390). Its signpost stands between the third house and the fourth (x -378) and leads back to Isalan Interval and to the 1100 and 1200 blocks; the 1100 and 1200 blocks' signposts each gain an arm to the 1300 block, and the QUARTER signpost on Isalan Interval offers all three (locations/quarter.js set_quarter_signposts 58-87 made every signpost on a block a quarter signpost, the way to the other blocks). Each arm lands 100 px right of the other block's signpost, as the way in from Isalan Interval does. No lot, house or signpost on the 1100 or 1200 block moves.",
+   "ruling": "Austin 2026-12-08: \"Yes I'd like another block added to Isalan Interval Quarter for the next release (7 new properties).\"; same claim rules and price as the other quarters, one lot per player across every block; the lot places, house order and signpost arms chosen by lane isalan3",
+   "rows": [
+    "G1186"
+   ]
+  },
+  {
    "id": "quarter-lot-home-house",
    "title": "One house style per player, drawn on their home street and on their Quarter lot alike: Glitch's ten styles always, and the lot's own house (Alakol House, Meadow House) as a Customize your house card only while they hold a lot in that quarter",
    "kind": "behaviour",

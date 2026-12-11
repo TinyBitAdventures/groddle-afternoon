@@ -127,6 +127,7 @@
   "GNV6EEAJS2V26B2": "not swept",
   "GQRII1100BLOCK1": "failed the edge sweep: austin:bare, fhd-wide:bare, qhd-original:seam, qhd-original:bare, rail:bare",
   "GQRII1200BLOCK1": "failed the edge sweep: austin:bare, fhd-wide:bare, qhd-original:seam, qhd-original:bare, rail:bare",
+  "GQRII1300BLOCK1": "not swept",
   "GTJ101M7R9O1HTT": "nothing to draw (fade-only)",
   "GTJ102S2J102N7O": "changed since its sweep",
   "GTJ10M515812V0C": "nothing to draw (fade-only)",

@@ -5,13 +5,13 @@
  * installs this, with the game's engine (its view snapshot, sounds and home) and the player's
  * avatar still (game.js ownerPortraitUrl) for the pictures the 2012 chrome showed.
  */
-import { installClassicFrame } from './classic-frame.js?v=e9cdb103';
-import { installClassicTopbar } from './classic-topbar.js?v=c300cebc';
-import { installClassicGrowl } from './classic-growl.js?v=a8f24b42';
-import { installClassicPanes } from './classic-panes.js?v=321a041f';
-import { installClassicPack } from './classic-pack.js?v=331db28c';
-import { installClassicHub } from './classic-hub.js?v=909e4dce';
-import { installClassicSkills } from './classic-skills.js?v=71a620d7';
+import { installClassicFrame } from './classic-frame.js?v=68e80ef7';
+import { installClassicTopbar } from './classic-topbar.js?v=2d6e3885';
+import { installClassicGrowl } from './classic-growl.js?v=e4a9daff';
+import { installClassicPanes } from './classic-panes.js?v=834916a0';
+import { installClassicPack } from './classic-pack.js?v=6e0fe206';
+import { installClassicHub } from './classic-hub.js?v=8fa497dc';
+import { installClassicSkills } from './classic-skills.js?v=173ff6d8';
 
 let installed = null;
 

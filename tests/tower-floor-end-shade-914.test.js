@@ -10,7 +10,7 @@ import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=df91afd0';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=3f25d223';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=3ff09641';
 import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=66477adb';
 
 const root = join(import.meta.dirname, '..');

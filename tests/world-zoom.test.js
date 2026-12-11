@@ -20,9 +20,9 @@ import {
   saveZoom,
   createWorldZoom,
 } from '../public/js/world-zoom.js?v=917f486e';
-import { stageFor, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=b1c3b100';
-import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=39123004';
-import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=4bdc6002';
+import { stageFor, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=4800aeb3';
+import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=25434594';
+import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=7c1fc368';
 import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=7f8bb6f6';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

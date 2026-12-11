@@ -43,7 +43,7 @@ import { CULTIVATION_CLASSES } from './homes-catalog.js?v=021ff424';
 import { TOWER_CHASSIS, TOWER_PROTO } from './home-tower.js?v=a9ba723c';
 import { GROWN_TREE_LABELS } from './patches.js?v=b24cdb4c';
 import { shortHash } from './profiles.js?v=1daccbb9';
-import { MIN_PACK_HEIGHT, VIEW_CEIL_H, VIEW_MAX_W, stageFor } from './location-view.js?v=b1c3b100';
+import { MIN_PACK_HEIGHT, VIEW_CEIL_H, VIEW_MAX_W, stageFor } from './location-view.js?v=4800aeb3';
 
 export const HOME_LAYOUT_VERSION = 1;
 
