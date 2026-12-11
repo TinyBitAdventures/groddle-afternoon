@@ -2818,121 +2818,116 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6327,
+  "commits": 6458,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "kind": "fix",
-    "text": "the camera holds still on a street a little taller than the view (#1178)"
+    "text": "Dust Path 1A no longer shows two cut plank slabs past its end beside the folded Social rail"
    },
    {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "hall streets 689 and 691 keep the template's far layers (#1178)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "A bag holding the Ancestral Paperweight drops and goes on a shelf (#1177)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "Enter a group hall through its Hall Room, with a door to the machine room (I415)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "A notice and a place in the hall to vote for your group's Giant (I427)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "new",
-    "text": "Furniture styles in the Encyclopedia: every piece and all its styles in pictures (I431)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "An item made for Groddle fills its price into every place its way to get it names one"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The Giant vote opens over the Groups window (#1180)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "The Group Hall bar and room stay behind when you go home from the hall room (#1176)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "On a phone, the open Hi fan sits over a crab asking for a tune, so its emotes take the tap"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Harvesting no longer loses your kindnesses for the \"… And Ask Nothing in Return\" Feat, and its Whoops line stops (Glitch switched it off after the Feat)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "Menu > Groups no longer locks up the browser: crest answers queued a redraw for every earlier redraw, multiplying with each crest still out"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "fix",
-    "text": "/home, /house, /tower, the Map's House button and teleports leave a group hall's room and a Bureaucratic Hall, as Teleport home did (#1176)"
-   },
-   {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "kind": "improve",
-    "text": "The old Storage Display Box and the small apartment cabinet say Not yet in the Encyclopedia: in the code, but nothing hands them out (Austin 2026-12-10)"
+    "text": "At home the Decorate, Cultivate and Change Style buttons fade while you jump or fall, and come back when you land (#808)"
    },
    {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "The room's light switch leaves fires alone; a fire is lit and put out on its own (Austin 2026-12-10)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Finding a street's group hall allocates nothing (#1045)"
-   },
-   {
-    "date": "2026-12-10",
-    "kind": "improve",
-    "text": "Fireplaces start lit (#1173)"
-   },
-   {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "kind": "fix",
-    "text": "The fire in a fireplace anchors through anchorBottomCentre with its reason (#1173)"
+    "text": "Visitors see a house change only when its owner saves Customize your house, as in Glitch"
    },
    {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "The lamp menu's Light row is called Brightness on every lamp, fireplace, Camp Fire Pit and shelf light"
+   },
+   {
+    "date": "2026-12-11",
     "kind": "fix",
-    "text": "Skill pictures on item pages carry their crop in the stylesheet, not an inline style (#1174)"
+    "text": "The Rube stays away from a street with more than 8 players and from a player who is smuggling, as in Glitch (#1193)"
    },
    {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "kind": "new",
-    "text": "Light and put out a fireplace (#1173)"
+    "text": "The eight Encyclopedia places with no thumbnail show one cropped from their own street"
    },
    {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "kind": "fix",
-    "text": "No more pale seam lines in the Imagination card pictures (#1174)"
+    "text": "Animals in your back yard, house, Tower, treehouse and apartment crowd at the full limit with your Happy Animals cards, as Glitch; the Encyclopedia says the limits, that grown Chickens never eat, and Set Free"
    },
    {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "kind": "fix",
-    "text": "The Encyclopedia shows each skill with its skill card picture (#1174)"
+    "text": "The lanes check passes over a branch another lane deletes while it runs, and keeps git's own errors quiet"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "A Blockmaker fuel card lets the Make window count and check the reduced fuel"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "The door guide's fact check finds the door slide again after the campfire lane reworded its line"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "Sit while sitting turns you to face the other way"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "The house-floors guide's door check reads the Camp Fire Pit lane's reflowed line, so the encyclopedia builds again"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "The release gate stops on a lane left behind: tools/release/lanes.json and the lanes check"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "Online, a street's Fireflies are everyone's on it, let out of a jar or its own, as Glitch's"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "The small tower over a friend's door names their apartment and takes you there"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "The Firebog House's flames flicker, glow and send up embers"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "A Camp Fire Pit can stand out in the treehouse garden and the house's back yard (#1189, I436)"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Escape on a cancellable card does what its Cancel or Close does"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "Routes setting, Shortest or Streets only for a stroll (#1190)"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Everyone on a street sees the same tree, the same Patch after it dies and the same Seedling (#1175)"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "The Tower picture and the whole-house snap show what was dropped on every floor online"
    }
   ]
  },
- "tests": 2287,
- "generatedAt": "2026-12-10"
+ "tests": 2292,
+ "generatedAt": "2026-12-11"
 }
