@@ -59,7 +59,7 @@ import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=209303ae';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
-import { homesFeature } from './homes-feature.js?v=2c5b56f1';
+import { homesFeature } from './homes-feature.js?v=f9caac3f';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=e7be04c6';
 

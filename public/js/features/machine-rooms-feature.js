@@ -111,6 +111,8 @@ import { hallRoomJob } from '../group-hall-room.js?v=eec41a69';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';
+/** QA (#1192): the Blockmaker fuel cards machineroomcard may own. */
+const QA_FUEL_CARDS = Object.freeze(['blockmaking_save_fuel_1', 'blockmaking_save_fuel_2']);
 
 /** One job's ingredients per machine, for the QA demo (catalog_recipes.js). */
 const DEMO_JOBS = Object.freeze({
@@ -566,16 +568,32 @@ function setupDemo(engine) {
     engine.pc.imaginationUpgrades ||= [];
     if (!engine.pc.imaginationUpgrades.includes(MUSIC_CARD)) engine.pc.imaginationUpgrades.push(MUSIC_CARD);
   }
+  // QA (#1192): machineroomcard=blockmaking_save_fuel_1|2 owns a Blockmaker fuel card.
+  const card = engine.param?.('machineroomcard');
+  if (QA_FUEL_CARDS.includes(card) && engine.pc) {
+    engine.pc.imaginationUpgrades ||= [];
+    if (!engine.pc.imaginationUpgrades.includes(card)) engine.pc.imaginationUpgrades.push(card);
+  }
   const cls = engine.param?.('machineroomdemo');
   if (!cls || demoDone || !DEMO_JOBS[cls]) return;
   const m = machines.find((row) => row.def.classTsid === cls);
   if (!m) return;
   demoDone = true;
   const job = DEMO_JOBS[cls];
+  // QA (#1192): machineroomfuel=<n> puts n units in the demo machine's tank.
+  const fuel = Number(engine.param?.('machineroomfuel'));
+  const row = m.tank?.condition?.[cls];
+  if (row && engine.param?.('machineroomfuel') != null && Number.isFinite(fuel)) {
+    row.remaining = Math.max(0, Math.min(MAX_FUEL, Math.floor(fuel)));
+    row.broken = row.remaining <= 0;
+    m.target.subtitle = subtitle(m);
+  }
   if (!(engine.learnedSkills || []).includes(MACHINE_SKILLS[cls])) engine.grantSkill?.(MACHINE_SKILLS[cls]);
   if (!jobs[m.def.id] && !hasContents(contents[m.def.id])) {
+    // QA (#1192): machineroomqty=<n> stocks the ingredients for n units (default 1).
+    const units = Math.max(1, Math.min(10, Math.floor(Number(engine.param?.('machineroomqty')) || 1)));
     for (const [id, n] of Object.entries(job.items)) {
-      const short = n - countItem(engine.inv, id);
+      const short = n * units - countItem(engine.inv, id);
       if (short > 0) addItem(engine.inv, id, short);
     }
   }
@@ -588,12 +606,13 @@ function setupDemo(engine) {
       engine.snapCamera?.();
     }
     const auto = engine.param?.('machineroomautoplay');
-    if (auto !== '1' && auto !== 'collect') return;
+    // 'open' (#1192): the Make window on the demo recipe, Make not pressed.
+    if (auto !== '1' && auto !== 'collect' && auto !== 'open') return;
     useMachine(engine, m);
     later(() => {
       const tile = [...document.querySelectorAll('#make-list .make-tile')].find((t) => t.querySelector('.tile-label')?.textContent === job.recipe);
       tile?.click();
-      later(() => document.querySelector('#make-detail [data-make-go]')?.click(), 400);
+      if (auto !== 'open') later(() => document.querySelector('#make-detail [data-make-go]')?.click(), 400);
     }, 600);
     if (auto === 'collect') {
       const poll = () => {

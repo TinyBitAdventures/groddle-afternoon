@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=431a0540';
-import { ensureMakingItems } from '../public/js/making.js?v=baec18f4';
+import { ensureMakingItems } from '../public/js/making.js?v=b0a63faa';
 import { ensureMiningItems } from '../public/js/mining.js?v=8a842bb6';
 import { ensureGardenItems } from '../public/js/garden.js?v=1e5887ed';
 import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=4f108ab2';
