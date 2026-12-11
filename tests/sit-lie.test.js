@@ -20,7 +20,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=24
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=9f0494e4';
+} from '../public/js/sit-lie.js?v=8623b948';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (p) => readFileSync(join(root, p), 'utf8');
@@ -102,6 +102,8 @@ describe('verbs on home furniture', () => {
   it('every visible style of every seat class has a seat line to use, without a hand-set number', () => {
     const missing = [];
     for (const cls of Object.keys(SEAT_CLASSES)) {
+      // #1186: a subway bench brings its own line (row.lines; tests/subway-ride-1186.test.js), no furniture plats.
+      if (cls === 'subway_bench') continue;
       const ups = FURNITURE_UPGRADES[cls]?.upgrades || {};
       for (const id of ['', ...Object.keys(ups)]) {
         if (id && ups[id].visible === false) continue;
@@ -236,7 +238,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=9e0fd2ad');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=8363eb95');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

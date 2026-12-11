@@ -116,6 +116,8 @@ let pendingBoard = null;
 let gettingOff = null;
 let travelLoop = null;
 let dialog = null; // { el, onTimeout, until }
+/** #1186: the stop's "Get off train?" in the corner prompt stack: { uid, station }. */
+let getOff = null;
 let announceTimer = 0;
 let lastData = 0;
 let demo = { stage: 'idle', at: 0 };
@@ -178,7 +180,9 @@ function ensureStyle() {
 .subway-dialog-actions button.subway-ticket { display: inline-flex; align-items: center; gap: var(--sp-3); background: var(--line-colour); color: var(--text-inverse); }
 .subway-dialog-actions button.subway-ticket:hover { filter: brightness(1.08); }
 .subway-ticket-icon { flex: none; }
-.subway-announce { position: absolute; left: 50%; top: 15%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); z-index: calc(var(--z-notice) + 5);
+/* #1186: centred in the location view the Social drawer and a side sheet leave (--inset-l, --inset-r), as the notices are. */
+.subway-announce { position: absolute; left: calc(var(--inset-l, 0px) + (100% - var(--inset-l, 0px) - var(--inset-r, 0px)) / 2); top: 15%; transform: translateX(-50%);
+  width: min(560px, calc(100% - var(--inset-l, 0px) - var(--inset-r, 0px) - 32px)); z-index: calc(var(--z-notice) + 5);
   text-align: center; pointer-events: none; color: var(--text-inverse); font: 700 clamp(var(--fs-xl), 3.2vw, var(--fs-4xl))/var(--lh-tight) var(--font-ui);
   text-shadow: 0 0 3px var(--c-sand-35), 0 2px 4px color-mix(in srgb, var(--c-black) 65%, transparent), 1px 1px 0 var(--c-sand-35), -1px -1px 0 var(--c-sand-35), 1px -1px 0 var(--c-sand-35), -1px 1px 0 var(--c-sand-35); }
 .subway-announce b { color: var(--c-yellow-90); }
@@ -414,7 +418,11 @@ function openDialog(engine, opts, onChoice) {
   return dialog;
 }
 
-/** inc_transit.js transit_make_announcement: centred, 15% down, the station name picked out. */
+/**
+ * inc_transit.js transit_make_announcement 611-626: one vp_overlay, 560 px wide, centred, 15% down,
+ * the station name picked out. #1186: the overlay is the only words on screen; the Activity log keeps
+ * a line (notify.log: no notice card, which stood under the overlay saying it again).
+ */
 function showAnnouncement(engine, msg, durationMs) {
   ensureStyle();
   document.getElementById('subway-announce')?.remove();
@@ -428,12 +436,23 @@ function showAnnouncement(engine, msg, durationMs) {
   const plain = messageText(msg);
   engine.setData('subwayAnnounce', plain);
   const html = messageHtml(msg);
-  engine.pushActivity?.(html.includes('<b>') ? { text: plain, html } : plain);
+  engine.notify?.log?.(plain, { html: html.includes('<b>') ? html : null });
+  // While it shows, its box is a notify zone (js/notify-view.js reserve): any other notice (a tip, a
+  // rider boarding) stands under it, not over its words.
+  const host = root().getBoundingClientRect?.();
+  const b = el.getBoundingClientRect?.();
+  if (host && b?.height) engine.reserveZone?.(ANNOUNCE_ZONE, { left: b.left - host.left, top: b.top - host.top, right: b.right - host.left, bottom: b.bottom - host.top });
+  announceEngine = engine;
 }
+
+export const ANNOUNCE_ZONE = 'subway-announce';
+let announceEngine = null;
 
 function clearAnnouncement() {
   document.getElementById('subway-announce')?.remove();
   announceTimer = 0;
+  announceEngine?.reserveZone?.(ANNOUNCE_ZONE, null);
+  announceEngine = null;
 }
 
 /** The Subway System map (items/subway_map.js view): every station at its map_pos, the line's arrows, you are here. */
@@ -980,22 +999,53 @@ function board(engine) {
   engine.save();
 }
 
+/** inc_transit.js transit_arrive 378-388: the prompt's values (transit_disembark_callback acts on the first alone). */
+export const GET_OFF = Object.freeze({ yes: 'train-disembark', no: 'train-stay', timeout: 'timeout' });
+
+/**
+ * "This stop is X. Get off train?" (#1186): Glitch's prompts_add (inc_transit.js 378-388) with
+ * icon_buttons (a check and an X, PromptView.as 253-282), 10 s and timeout_value 'timeout', in the
+ * non-modal prompt stack docked bottom right (js/prompt-stack.js, PromptView.as refresh 417-419),
+ * not a centred card. It never takes the keyboard (#387: a Space meant elsewhere pressed yes).
+ * Only yes gets you off (players/player.js transit_disembark_callback 2707-2715): no, and no answer
+ * in 10 s, keep you riding to the next stop, seated if you sat (features/seats-feature.js).
+ */
 function getOffPrompt(engine, station) {
-  openDialog(engine, {
-    id: 'get-off',
-    // The stop you picked on the line map: the prompt says so (it asks at every stop, as the source did).
-    kicker: chosenStop === station.id ? lineText.yourStop : CAR_LABEL_KICKER,
-    paras: [announce.getOff(station)],
-    choices: [{ label: TEXT.yes, value: 'yes', primary: true }, { label: TEXT.no, value: 'no' }],
-    // #387: it pops up mid-ride, so it never takes the keyboard (a Space meant elsewhere pressed yes).
-    // No answer keeps you riding, as the source's prompt timing out (inc_transit.js 378-392).
-    focus: false,
+  closeGetOff(engine);
+  const words = messageText(announce.getOff(station));
+  // The stop you picked on the line map: the prompt says so (it asks at every stop, as the source did).
+  const text = chosenStop === station.id ? `${lineText.yourStop}! ${words}` : words;
+  const at = { uid: '', station: station.id };
+  getOff = at;
+  at.uid = engine.prompt?.({
+    text,
+    iconButtons: true,
+    choices: [{ label: TEXT.yes, value: GET_OFF.yes }, { label: TEXT.no, value: GET_OFF.no }],
     timeoutMs: ride.timing.prompt,
-  }, (value) => {
-    if (value === 'yes') disembark(engine);
-  });
+    timeoutValue: GET_OFF.timeout,
+    onChoice: (value) => answerGetOff(engine, at, value),
+    onTimeout: (value) => answerGetOff(engine, at, value ?? GET_OFF.timeout),
+  }) || '';
+  engine.setData('subwayDialog', 'get-off');
+  engine.setData('subwayGetOff', 'asked');
 }
-const CAR_LABEL_KICKER = SUBWAY_LINE.car.label;
+
+function answerGetOff(engine, at, value) {
+  if (getOff !== at) return;
+  getOff = null;
+  if (!dialog) engine.setData('subwayDialog', '');
+  engine.setData('subwayGetOff', String(value || ''));
+  if (value === GET_OFF.yes) disembark(engine);
+}
+
+/** The stop's prompt goes unanswered (the train leaves, you left the car). */
+function closeGetOff(engine) {
+  if (!getOff) return;
+  const { uid } = getOff;
+  getOff = null;
+  if (uid) engine?.removePrompt?.(uid);
+  if (!dialog) engine?.setData?.('subwayDialog', '');
+}
 
 /**
  * Get off at this stop. G1139 (#614): the ride stays until the station is up (the station's
@@ -1010,6 +1060,9 @@ async function disembark(engine) {
   gettingOff = station.id;
   clearAnnouncement();
   closeLineMap(engine);
+  closeGetOff(engine);
+  // #1186: yes gets a sitter up first (a bench, features/seats-feature.js), then off by teleport.
+  if (engine.playerSeat?.()) engine.standPlayer?.('walk');
   engine.setData('subwayLast', `leaving:${station.id}`);
   const spot = disembarkSpot(station);
   let ok = false;
@@ -1058,10 +1111,13 @@ function runRide(engine, now) {
   if (ride.phase === 'moving' && engine.param('subwayhold') === '1') return;
   for (const ev of stepRide(ride, now)) {
     if (ev.type === 'doors') {
+      // The prompt stays up through the doors (its 10 s run to the departure, as the source's did).
       closeDialog(engine);
       showAnnouncement(engine, announce.doorsClose(ev.next), 3000);
       engine.playSound('TRAIN_DEPARTS', { volume: 0.7 });
     } else if (ev.type === 'depart') {
+      // transit_disembark_callback: no getting off once departed, so its prompt goes.
+      closeGetOff(engine);
       showAnnouncement(engine, announce.departing(), 2000);
       setMoving(true);
       stopTravelSound();
@@ -1147,8 +1203,11 @@ function demoStep(engine, now) {
   }
   if (demo.stage === 'riding') {
     if (mode === 'ride' && ride?.phase === 'moving') return set('done');
-    if (dialog?.id === 'get-off') {
-      clickChoice('yes');
+    if (getOff) {
+      // The prompt's check, as a player clicks it (js/prompt-stack.js).
+      const yes = getOff.uid ? document.querySelector(`[data-prompt-uid="${getOff.uid}"] [data-prompt-choice="0"]`) : null;
+      if (yes) yes.click();
+      else answerGetOff(engine, getOff, GET_OFF.yes);
       return set('off', 500);
     }
     return;
@@ -1238,6 +1297,7 @@ export const subwayFeature = {
     generation += 1;
     clearViews(engine);
     closeDialog(engine);
+    closeGetOff(engine);
     closeLineMap(engine);
     if (!isCarTsid(street?.tsid)) {
       chosenStop = null;
@@ -1281,6 +1341,7 @@ export const subwayFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    closeGetOff(engine);
     clearViews(engine);
   },
 
@@ -1391,7 +1452,7 @@ export const subwayFeature = {
 
   /** QA / tests. */
   _state() {
-    return { state: { ...state }, ride: ride ? { ...ride, timing: undefined } : null, dialog: dialog?.id || '', windows: windows.length, lineMap: lineMap?.key || '', chosenStop, gettingOff };
+    return { state: { ...state }, ride: ride ? { ...ride, timing: undefined } : null, dialog: dialog?.id || (getOff ? 'get-off' : ''), getOff: getOff ? { ...getOff } : null, windows: windows.length, lineMap: lineMap?.key || '', chosenStop, gettingOff };
   },
 
   /** Tests (G1139, #674): a ride to set, the Get off answer, the ticket and the boarding trip, as the dialogs run them. */
@@ -1402,6 +1463,8 @@ export const subwayFeature = {
       if ('pendingBoard' in extra) pendingBoard = extra.pendingBoard;
     },
     disembark,
+    getOffPrompt,
+    answerGetOff: (engine, value) => answerGetOff(engine, getOff, value),
     enterCar,
     buyTicket,
   },

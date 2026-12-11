@@ -15,6 +15,11 @@
  * seat is where you stand (groundSeat), the pose 'sit_ground'. Street benches are a later pass:
  * SEAT_CLASSES is keyed by class, and a street bench can give a seatFor-shaped seat of its own.
  *
+ * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186): class 'subway_bench',
+ * a seat whose line is the bench's own (js/subway.js carBenches, the ledge riders stand on), passed
+ * as row.lines in place of a furniture piece's plats. Sit and Lie down, as a sofa: several sit side
+ * by side, one lies alone (seatTaken).
+ *
  * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with seatCommand:
  * the nearest seat in reach (the reach a click on it has) that offers the verb and is free, else
  * the ground for /sit, else a line saying why not.
@@ -31,7 +36,12 @@ export const SEAT_CLASSES = Object.freeze({
   furniture_sofa: Object.freeze({ kind: 'sofa', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   furniture_loveseat: Object.freeze({ kind: 'sofa', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   furniture_bed: Object.freeze({ kind: 'bed', verbs: Object.freeze({ lie: 'lie_bed', nap: 'nap_bed' }) }),
+  // #1186 (I426): a subway car's padded bench, sat and lain on as a sofa; its line is row.lines.
+  subway_bench: Object.freeze({ kind: 'bench', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
 });
+
+/** A seat row that brings its own seat line(s) ([x1, y1, x2, y2] in world px: a subway bench), not a furniture piece's plats. */
+const ownLines = (row) => (Array.isArray(row?.lines) ? row.lines.filter((l) => Array.isArray(l) && l.length === 4 && l[0] !== l[2]).map((l) => (l[0] <= l[2] ? [...l] : [l[2], l[3], l[0], l[1]])) : null);
 
 /** Verb ids (prefixed: feature verbs share one namespace), labels and tips, in menu order. */
 export const SEAT_VERBS = Object.freeze([
@@ -111,7 +121,9 @@ export function seatVerbs(classTsid) {
 
 /** True when a placed piece is a seat with a line to sit on (two hidden test sofas have none). */
 export function hasSeat(row) {
-  return Boolean(SEAT_CLASSES[row?.classTsid]) && piecePlatRows(row.classTsid, row.upgradeId).length > 0;
+  if (!SEAT_CLASSES[row?.classTsid]) return false;
+  const own = ownLines(row);
+  return own ? own.length > 0 : piecePlatRows(row.classTsid, row.upgradeId).length > 0;
 }
 
 /** The pose a verb takes on a class, or null. */
@@ -133,6 +145,8 @@ export function lyingPose(pose) {
  * cut: a seat is never near the ceiling).
  */
 export function seatLines(row, x0 = 0) {
+  const own = ownLines(row);
+  if (own) return own.map(([x1, y1, x2, y2]) => [x0 + x1, y1, x0 + x2, y2]);
   const rows = piecePlatRows(row?.classTsid, row?.upgradeId);
   if (!rows.length) return [];
   const s = pieceScale(row.classTsid, row.upgradeId);

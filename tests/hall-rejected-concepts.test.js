@@ -319,7 +319,7 @@ describe('Hall of Rejected Concepts: the Wall Buttons', () => {
       globalThis.PIXI = { Sprite: Obj, Container: Obj, AnimatedSprite: Anim, Rectangle, ImageSource: Source, Texture: class { constructor(o) { Object.assign(this, o); } } };
       globalThis.Image = class { set src(_u) {} decode() { return new Promise(() => {}); } };
       globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-      ({ midTowerFeature: feature } = await import('../public/js/features/mid-tower-feature.js?v=738e9e9e'));
+      ({ midTowerFeature: feature } = await import('../public/js/features/mid-tower-feature.js?v=69c92cd1'));
     });
     after(() => {
       for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -340,7 +340,9 @@ describe('Hall of Rejected Concepts: the Wall Buttons', () => {
         questState: { active: {}, completed: [] },
         setData: (k, v) => { calls.data[k] = v; },
         param: () => null,
-        pushActivity: (t) => calls.activity.push(t),
+        // #1186: the announcement's line goes to the log alone (notify.log), no notice card.
+        notify: { log: (t) => calls.activity.push(t) },
+        pushActivity: (t) => calls.activity.push(`card:${t}`),
         register: (t) => { calls.registered.push(t); return t; },
         unregister() {},
       };

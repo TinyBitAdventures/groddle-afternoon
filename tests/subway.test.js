@@ -63,7 +63,7 @@ import {
   stepRide,
   ticketOffer,
 } from '../public/js/subway.js?v=e7be04c6';
-import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=8d4bd98d';
+import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=8c1aa06a';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -498,11 +498,13 @@ describe('#387: subway cards and the keyboard', () => {
     assert.equal(dialogMayTakeFocus(fakeDoc([c], fakeEl({ tag: 'button', parent: c })), c), true);
   });
 
-  it('the stop prompt never focuses yes; no answer keeps you riding', () => {
+  it('the stop prompt never focuses yes; no answer keeps you riding (#387, #1186: the prompt stack, which takes no focus)', () => {
     const src = readFileSync(join(pub, 'js/features/subway-feature.js'), 'utf8');
-    const prompt = src.slice(src.indexOf('function getOffPrompt'), src.indexOf('const CAR_LABEL_KICKER'));
-    assert.match(prompt, /focus: false/);
-    assert.doesNotMatch(prompt, /onTimeout/);
+    const prompt = src.slice(src.indexOf('function getOffPrompt'), src.indexOf('function closeGetOff'));
+    assert.match(prompt, /engine\.prompt\?\.\(\{/);
+    assert.doesNotMatch(prompt, /openDialog\(|modal: true/);
+    // Only yes gets you off; the timeout's value is not yes.
+    assert.match(prompt, /if \(value === GET_OFF\.yes\) disembark\(engine\);/);
     assert.match(src, /if \(opts\.focus !== false && dialogMayTakeFocus\(document, el\)\) actions\.querySelector\('button'\)\?\.focus/);
   });
 });

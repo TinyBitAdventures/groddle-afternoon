@@ -10,6 +10,13 @@
  * there until a jump, a walk, a click elsewhere, travel or the piece itself moving (this feature
  * stands you up when it sees the piece is not as it was).
  *
+ * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186): each bench in the
+ * car (js/subway.js carBenches) is a seat piece of class 'subway_bench' (js/sit-lie.js): Sit and Lie
+ * down, several riders side by side as on a sofa. The train runs between stops with no travel, so a
+ * sitter stays seated through the ride and the stop's prompt; its yes stands them up and gets them
+ * off (features/subway-feature.js disembark). Online the seat message's f is the bench ("s:<id>"),
+ * the same for every rider of the train (TRAIN_<id>, one street).
+ *
  * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in reach sits you down
  * where you stand, on any floor line (streets, homes, halls), pose 'sit_ground' (js/sit-lie.js
  * groundSeat, groundSitBlock). Get up the same way: jump or walk.
@@ -47,10 +54,11 @@ import { pieceLabel } from '../furniture-upgrades.js?v=c9c7b26f';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=716bfba0';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=9f0494e4';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=8623b948';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { homesFeature } from './homes-feature.js?v=e73dfef4';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
+import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=e7be04c6';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -73,14 +81,34 @@ const remoteSeats = new Map();
 
 const mp = (engine) => engine?.mode === 'multiplayer';
 
-/** Where the seats are: 'own' (your room, not decorating), 'visit' (someone's room) or ''. */
+/** Where the seats are: 'own' (your room, not decorating), 'visit' (someone's room), 'subway' (a train car) or ''. */
 function where(engine) {
+  if (isCarTsid(engine?.streetTsid)) return 'subway';
   const vs = visit ? readVisitScene(engine.streetTsid) : null;
   if (visit && vs && vs.owner === visit.owner && vs.room === visit.room && Number(vs.floor || 0) === Number(visit.floor || 0)) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
   const st = homesFeature._state?.();
   if (st?.scene?.room !== 'interior' || st.scene.construction) return '';
   return 'own';
+}
+
+/** #1186: the bench's hit box reaches this far over its seat line (the bench's back, subway_interior_1). */
+const BENCH_BACK = 120;
+export const SUBWAY_BENCH = 'subway_bench';
+
+/**
+ * The car's benches as seat rows, in the street's screen space (the car's bounds' corner at 0, 0, as
+ * the player and the car's sprites stand): { key 's:<id>', row: { classTsid, id, x, y (floor), lines } }.
+ */
+export function subwayBenchSeats() {
+  const sx = (x) => x - CAR_BOUNDS.l;
+  const sy = (y) => y - CAR_BOUNDS.t;
+  return carBenches().map((b) => ({
+    key: `s:${b.id}`,
+    row: { classTsid: SUBWAY_BENCH, id: b.id, x: Math.round((sx(b.x1) + sx(b.x2)) / 2), y: sy(CAR_FLOOR), w: b.x2 - b.x1, lines: [[sx(b.x1), sy(b.y1), sx(b.x2), sy(b.y2)]] },
+    x0: 0,
+    owner: false,
+  }));
 }
 
 function ownState() {
@@ -96,6 +124,7 @@ function seatsHere(engine) {
     if (s.mode) return [];
     return (s.decor?.placed || []).filter((p) => hasSeat(p)).map((row) => ({ key: `h:${row.id}`, row, x0: s.roomX, owner: true }));
   }
+  if (w === 'subway') return subwayBenchSeats();
   if (w === 'visit') {
     return (visit.pieces || []).map((p) => p?.item).filter((p) => hasSeat(p))
       .map((row) => ({ key: `v:${visit.owner}:${row.id}`, row, x0: visit.roomX, owner: false }));
@@ -116,9 +145,11 @@ function draw(engine) {
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
   for (const e of seatsHere(engine)) {
-    const def = furnitureDef(e.row.classTsid);
+    const bench = e.row.classTsid === SUBWAY_BENCH;
+    const def = bench ? { label: 'Bench', art: null } : furnitureDef(e.row.classTsid);
     if (!def) continue;
-    const { w: bw, h } = furnitureSize(e.row.classTsid, e.row.upgradeId);
+    // A bench: from the floor up over its back (the car's wall art has it; no piece of its own).
+    const { w: bw, h } = bench ? { w: e.row.w, h: Number(e.row.y) - e.row.lines[0][1] + BENCH_BACK } : furnitureSize(e.row.classTsid, e.row.upgradeId);
     const x = e.x0 + Number(e.row.x);
     const y = Number(e.row.y);
     const box = new PIXI.Container();
@@ -143,7 +174,7 @@ function draw(engine) {
       featureId: SEATS_ID,
       classId: CLASS_SEAT,
       label,
-      subtitle: e.owner ? 'Yours' : possessive(visit?.name || 'Someone'),
+      subtitle: bench ? SUBWAY_LINE.car.label : e.owner ? 'Yours' : possessive(visit?.name || 'Someone'),
       sprite: box,
       chooserIcon: def.art?.path || '',
       state: { key: e.key, itemClass: e.row.classTsid },
@@ -157,6 +188,7 @@ function sceneKey(engine) {
   const w = where(engine);
   if (!w) return '';
   const rows = seatsHere(engine).map((e) => `${e.key}:${e.row.classTsid}:${e.x0 + Number(e.row.x)}:${e.row.y}:${e.row.upgradeId || ''}:${e.row.facingRight !== false}`);
+  if (w === 'subway') return `subway:${engine.streetTsid}|${rows.join(',')}`;
   const scene = w === 'own' ? homesFeature._state?.()?.scene : null;
   if (scene && !scene.__seatId) scene.__seatId = Math.random().toString(36).slice(2);
   return `${w}:${engine.streetTsid}:${scene?.__seatId || visit?.owner || ''}|${rows.join(',')}`;

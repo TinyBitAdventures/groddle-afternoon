@@ -66,9 +66,12 @@ describe('#839 (a) a station is named with its region', () => {
   it('the feature draws messages in bold: the announcement, its activity line (html), dialog words, the footer', () => {
     const show = feature.slice(feature.indexOf('function showAnnouncement('), feature.indexOf('function clearAnnouncement('));
     assert.match(show, /el\.append\(\.\.\.messageNodes\(msg\)\)/);
-    assert.match(show, /pushActivity\?\.\(html\.includes\('<b>'\) \? \{ text: plain, html \} : plain\)/);
+    // #1186: the log keeps the line (html) with no notice card under the overlay.
+    assert.match(show, /engine\.notify\?\.log\?\.\(plain, \{ html: html\.includes\('<b>'\) \? html : null \}\)/);
+    assert.doesNotMatch(show, /pushActivity/);
     assert.match(feature, /p\.append\(\.\.\.messageNodes\(text\)\)/);
-    assert.match(feature, /paras: \[announce\.getOff\(station\)\]/);
+    // #1186: the stop's prompt is the prompt stack's plain text (prompts_add txt).
+    assert.match(feature, /const words = messageText\(announce\.getOff\(station\)\);/);
     for (const call of ['announce.doorsClose(ev.next)', 'announce.nextStop(ev.next)', 'announce.arrived(ev.station)']) assert.ok(feature.includes(call), call);
     assert.match(feature, /lineMap\.now\.replaceChildren\(\.\.\.messageNodes\(/);
   });

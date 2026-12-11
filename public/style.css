@@ -17197,6 +17197,14 @@ body.is-booting .touch-controls { display: none; }
   :root.phone-layout[data-ui="modern"] #game-root .phone-hi-item:active .phone-hi-disc { transform: none; }
   :root.phone-layout[data-ui="modern"] #game-root .phone-hi-item { animation: none; }
 }
+/* #1186: upright, the Hi button (#1137) stands over Jump, a little higher than the stick's corner the prompts
+   started over: a prompt ("Get off train?") lay on its top edge. They start over whichever is higher. */
+@media (orientation: portrait) {
+  :root.phone-layout[data-ui="modern"].touch-phone #game-root .prompt-stack {
+    bottom: max(calc(var(--pack-live-height, 72px) + env(safe-area-inset-bottom, 0px) + 132px + var(--pr-stick-up, 0px) + var(--space-2)),
+      calc(var(--pack-live-height, 72px) + max(0px, var(--safe-b) - 4px) + var(--sp-6) + 76px + var(--sp-6) + 44px + var(--space-2)));
+  }
+}
 /* === end PHONE LAYOUT === */
 
 /* GETINFO: the Get Info window (js/ui/item-info-window.js): Glitch's item card, GetInfoDialog.as with

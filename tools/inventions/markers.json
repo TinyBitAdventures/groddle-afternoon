@@ -1036,7 +1036,8 @@
     "ours: * A rest's energy (ours, Austin approved 2026-12-10; js/sit-lie.js": "nap-mood",
     "ours: * Chat commands (ours, Austin 2026-12-10;": "sit-lie-nap-on-furniture",
     "ours: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
-    "ours: * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in": "sit-lie-nap-on-furniture"
+    "ours: * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in": "sit-lie-nap-on-furniture",
+    "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches"
   },
   "public/js/features/shared-gardens-feature.js": {
     "ours: // R26, ours: the save a plant or a pour waits on first (the": "online-request-save-first-line"
@@ -2228,6 +2229,7 @@
     "ours: * Sitting on the ground (ours, Austin 2026-12-10): anywhere a Glitch stands on": "sit-lie-nap-on-furniture",
     "ours: * The chat commands /sit, /lie, /nap and /stand (ours, Austin 2026-12-10) pick with": "sit-lie-nap-on-furniture",
     "ours: * The nap's mood (ours, an invention: Austin picked \"a little mood": "nap-mood",
+    "ours: * The subway car's benches (ours, idea I426, Austin 2026-12-11, report #1186):": "sit-on-subway-benches",
     "ours: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture"
   },
   "public/js/site-pages.js": {
