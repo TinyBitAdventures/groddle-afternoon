@@ -17,7 +17,11 @@
  * first signpost target instead, which on a border street is the neighbour's
  * hub (Louise Pasture got Ix). A street listed on the map data takes its own
  * hub; an instance copy that is not on the map lists keeps what it has, and a
- * rebuilt room (no L*.xml) keeps the hub its build tool gave it.
+ * rebuilt room (no L*.xml) keeps the hub its build tool gave it. One exception
+ * (Austin 2026-12-11): a copy with no hub at all takes the hub its own L*.xml
+ * names when every other copy of that street (the same label) already carries
+ * it. Three of the 36 "And so it begins..." copies had none (their L*.xml says
+ * hubid 52, as the other 33), so their Patches refused every bean.
  *
  * Published zones (level builder, docs/level-builder/spec.md 11): their streets' rows come from
  * public/assets/zones/*.json (tools/builder/zones.mjs mergeZoneIndex), so a run keeps them, sets
@@ -111,6 +115,12 @@ for (const hubs of Object.values(maps.streets || {})) {
 
 const indexText = await readFile(indexPath, 'utf8');
 const index = JSON.parse(indexText);
+// Each street label's hubs across its copies, for the hubless copies below.
+const labelHubs = new Map();
+for (const meta of Object.values(index.streets || {})) {
+  if (!labelHubs.has(meta.label)) labelHubs.set(meta.label, new Set());
+  if (meta.hubId) labelHubs.get(meta.label).add(String(meta.hubId));
+}
 let renamed = 0;
 let stores = 0;
 let rehubbed = 0;
@@ -157,6 +167,17 @@ for (const [tsid, meta] of Object.entries(index.streets || {})) {
     } catch (err) {
       // Street geometry file missing: the index row is still corrected.
       if (err?.code !== 'ENOENT') throw err;
+    }
+  }
+  if (!found && !meta.hubId) {
+    // A hubless copy off the map lists: its own L*.xml hub, when every other copy carries that hub.
+    const own = await ownLocationHub(key);
+    const hubs = labelHubs.get(meta.label);
+    if (own && hubs?.size === 1 && hubs.has(own)) {
+      meta.hubId = own;
+      const name = maps.hubs?.[own]?.name;
+      if (name) meta.hubName = name;
+      rehubbed += 1;
     }
   }
   const storeName = extras.stores?.[`L${key}`] || extras.stores?.[`G${key}`] || SOURCE_STORES[key];

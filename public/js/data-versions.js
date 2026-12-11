@@ -6225,7 +6225,7 @@
       "assets/streets/GTRFL1100BLOCK1.json": "c7bb5ce4",
       "assets/streets/GTRPP1100BLOCK1.json": "3e64fb95",
       "assets/streets/GTRTS1100BLOCK1.json": "c3162e11",
-      "assets/streets/index.json": "a77dc7c7",
+      "assets/streets/index.json": "a8c79117",
       "assets/streets/missing-decos.json": "fc69fdf3",
       "assets/ui/levelup/badge.webp": "4493435d",
       "assets/ui/levelup/rays.webp": "93532639",
