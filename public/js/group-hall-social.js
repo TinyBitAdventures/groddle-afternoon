@@ -36,9 +36,9 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97a5';
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9e0600bf';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=8a0d9243';
-import { PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=243ae09e';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement } from './home-decor.js?v=8a01453a';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
@@ -198,6 +198,18 @@ export function hallPlaceAt(fallbackX, at = null) {
  * (arriveX), and how far in front of a door you come in.
  */
 export const HALL_ROOM = Object.freeze({ arriveX: 210, cabinetX: 360, inFront: 80 });
+
+/**
+ * Lane hallseats (Austin 2026-12-11: "Move cabinet back to the wall."): the group cabinet stands against
+ * the back wall as a house's Cabinet does: on the bookshelf plat (its placement_set, bag_furniture_cabinet.js),
+ * its art's foot where home-decor.js restY puts it (the plat line, 65 px behind the walk line, less the art's
+ * foot), drawn at the back wall's depth with the room's doors (zIndex 8): behind the furniture holders (12,
+ * 90) and the avatars (50). Its x is HALL_ROOM.cabinetX as before; you use it from the walk line in front.
+ */
+export const HALL_CABINET = Object.freeze({ cls: 'bag_furniture_cabinet', set: 'bookshelf', z: 8 });
+
+/** PURE: the cabinet's foot (its art's bottom) in a Hall Room whose walk line is `groundY`: a house Cabinet's. */
+export const hallCabinetY = (groundY) => Math.round(Number(groundY) - INTERIOR.floorY + restY(HALL_CABINET.cls, HALL_CABINET.set));
 
 /**
  * The lobby (lane hallobby, Austin 2026-12-11: "you're entering a group hall so you should immediately go

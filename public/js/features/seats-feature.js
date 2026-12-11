@@ -2,7 +2,10 @@
  * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked many
  * times, ideas I353 and I241; Austin 2026-12-09). Chairs, stools and benches: Sit. Sofas and
  * loveseats: Sit, Lie down. Beds: Lie down, Nap. Armchairs: Sit (a doze comes on when you stay).
- * Owner and visitors alike, in a house, a Tower floor, an apartment or a treehouse.
+ * Owner and visitors alike, in a house, a Tower floor, an apartment or a treehouse; and in a group
+ * hall's Hall Room (lane hallseats, Austin 2026-12-11), members and open-house visitors alike, from the
+ * room's pieces as features/group-hall-social-feature.js draws them (hallRoomShown), Decorate's rights
+ * untouched: no seat while the Decorate window is open there.
  *
  * Each seat piece in the room gets an invisible hit box (as home-storage-feature's cabinets do) with
  * the verbs (js/sit-lie.js seatVerbs) and, while you sit on it, Get up. A verb puts your Glitch in
@@ -49,14 +52,14 @@
  * napMood (today's nap mood), seatsSent (the seat messages sent). window.groddleSeats (QA).
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=243ae09e';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=8a01453a';
 import { pieceLabel } from '../furniture-upgrades.js?v=c9c7b26f';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=716bfba0';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=e08afccb';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=8623b948';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=84437763';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
-import { homesFeature } from './homes-feature.js?v=e73dfef4';
+import { homesFeature } from './homes-feature.js?v=4ddd88b0';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=e7be04c6';
 
@@ -67,6 +70,8 @@ const STAND_VERB = Object.freeze({ id: 'seat_stand', label: 'Get up', tooltip: S
 let drawn = new Map();
 let drawnKey = '';
 let visit = null;
+/** The Hall Room you are in (lane hallseats): { tsid, job, name, pieces, decorating } from hallRoomShown. */
+let hall = null;
 /** The piece you sit on as it was when you sat: { key, row, x0 }. */
 let sitting = null;
 let nap = normalizeNapState(null);
@@ -81,9 +86,10 @@ const remoteSeats = new Map();
 
 const mp = (engine) => engine?.mode === 'multiplayer';
 
-/** Where the seats are: 'own' (your room, not decorating), 'visit' (someone's room), 'subway' (a train car) or ''. */
+/** Where the seats are: 'own' (your room, not decorating), 'visit' (someone's room), 'subway' (a train car), 'hall' (a Hall Room) or ''. */
 function where(engine) {
   if (isCarTsid(engine?.streetTsid)) return 'subway';
+  if (hall && hall.tsid === engine.streetTsid) return 'hall';
   const vs = visit ? readVisitScene(engine.streetTsid) : null;
   if (visit && vs && vs.owner === visit.owner && vs.room === visit.room && Number(vs.floor || 0) === Number(visit.floor || 0)) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
@@ -129,6 +135,11 @@ function seatsHere(engine) {
     return (visit.pieces || []).map((p) => p?.item).filter((p) => hasSeat(p))
       .map((row) => ({ key: `v:${visit.owner}:${row.id}`, row, x0: visit.roomX, owner: false }));
   }
+  if (w === 'hall') {
+    if (hall.decorating?.()) return [];
+    return (hall.pieces || []).filter((p) => hasSeat(p?.item))
+      .map((p) => ({ key: `g:${hall.job}:${p.item.id}`, row: p.item, x0: 0, owner: false, hall: true, view: p.box }));
+  }
   return [];
 }
 
@@ -167,14 +178,14 @@ function draw(engine) {
         const views = homesFeature._state?.()?.scene?.furnitureViews;
         return (views?.get(e.row.id) || views?.get(Number(e.row.id)))?.art || null;
       };
-    }
+    } else if (e.hall) box.rimArt = () => (e.view && !e.view.destroyed ? e.view.art || null : null);
     engine.entityLayer.addChild(box);
     const label = pieceLabel(e.row, def.label) || def.label;
     const target = engine.register({
       featureId: SEATS_ID,
       classId: CLASS_SEAT,
       label,
-      subtitle: bench ? SUBWAY_LINE.car.label : e.owner ? 'Yours' : possessive(visit?.name || 'Someone'),
+      subtitle: bench ? SUBWAY_LINE.car.label : e.owner ? 'Yours' : possessive((e.hall ? hall?.name : visit?.name) || 'Someone'),
       sprite: box,
       chooserIcon: def.art?.path || '',
       state: { key: e.key, itemClass: e.row.classTsid },
@@ -191,7 +202,7 @@ function sceneKey(engine) {
   if (w === 'subway') return `subway:${engine.streetTsid}|${rows.join(',')}`;
   const scene = w === 'own' ? homesFeature._state?.()?.scene : null;
   if (scene && !scene.__seatId) scene.__seatId = Math.random().toString(36).slice(2);
-  return `${w}:${engine.streetTsid}:${scene?.__seatId || visit?.owner || ''}|${rows.join(',')}`;
+  return `${w}:${engine.streetTsid}:${scene?.__seatId || (w === 'hall' ? hall.shownAt : visit?.owner) || ''}|${rows.join(',')}`;
 }
 
 function redraw(engine, force = false) {
@@ -260,11 +271,31 @@ function runVerb(target, verbId, engine) {
     sitting = null;
     return true;
   }
+  liftOverFront(engine, e.row);
   if (!tipShown) {
     tipShown = true;
     engine.toast?.(SIT_LIE_TEXT.standTip, 2600);
   }
   return true;
+}
+
+/**
+ * Lane hallseats: a piece on the front plat draws over the avatars (home-decor.js furnitureDrawsInFront,
+ * homes-feature's front holder, zIndex 90), so you sat behind a front bench or sofa, not on it. While
+ * you sit on one your Glitch draws just over it; back to its own depth when you get up.
+ */
+const OVER_FRONT_Z = 91;
+let liftedFrom = null;
+function liftOverFront(engine, row) {
+  const p = engine.player;
+  if (!p || !furnitureDrawsInFront(row)) return;
+  if (liftedFrom == null) liftedFrom = p.zIndex;
+  p.zIndex = OVER_FRONT_Z;
+}
+function dropFromFront(engine) {
+  if (liftedFrom == null) return;
+  if (engine?.player && !engine.player.destroyed && engine.player.zIndex === OVER_FRONT_Z) engine.player.zIndex = liftedFrom;
+  liftedFrom = null;
 }
 
 /** The piece you sit on, as it stands now (null: gone from here). */
@@ -567,6 +598,7 @@ export const seatsFeature = {
   onTick(dtMs, now, engine) {
     if (mp(engine)) wire(engine);
     if (visit && !readVisitScene(engine.streetTsid)) visit = null;
+    if (hall && hall.tsid !== engine.streetTsid) hall = null;
     redraw(engine);
     posedemo(engine, now);
     const s = engine.playerSeat?.();
@@ -578,6 +610,7 @@ export const seatsFeature = {
         engine.standPlayer?.('moved');
       }
     } else if (!s) sitting = null;
+    if (!sitting) dropFromFront(engine);
     // The nap: a little mood back, only napping on a bed.
     const seatNow = engine.playerSeat?.();
     const napping = Boolean(seatNow && seatNow.pose === 'nap_bed');
@@ -599,11 +632,13 @@ export const seatsFeature = {
   /** game.js: you sat, changed pose or got up. */
   seatChanged(info, engine) {
     if (!info?.active && info?.how) engine.setData?.('napMood', String(nap.got));
+    if (!info?.active) dropFromFront(engine);
     sendSeat(engine);
     return null;
   },
 
   onStreetClear(engine) {
+    dropFromFront(engine);
     clearDrawn(engine);
     drawnKey = '';
     sitting = null;
@@ -612,6 +647,15 @@ export const seatsFeature = {
 
   onStreetEnter() {
     drawnKey = '';
+  },
+
+  /** Lane hallseats: group-hall-social-feature drew a Hall Room (again, after a decor change): its pieces. */
+  hallRoomShown(info, engine) {
+    hall = info && Array.isArray(info.pieces) && engine?.streetTsid
+      ? { tsid: engine.streetTsid, job: String(info.job || ''), name: String(info.name || ''), pieces: info.pieces, decorating: typeof info.decorating === 'function' ? info.decorating : null, shownAt: (hall?.shownAt || 0) + 1 }
+      : null;
+    drawnKey = '';
+    return null;
   },
 
   /** home-street-mp-feature (and neighbours-mp-feature): a visit scene was built; its pieces are the visit's. */
