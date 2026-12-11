@@ -119,7 +119,7 @@ export function judgeLanes({ branches, lanes = {}, release = null, maxAgeDays = 
   return { problems, notes };
 }
 
-const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
+const git = (dir, args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /**
  * One repo's branches with their age and the commits main has not got (git). `main` is the ref judged
@@ -136,6 +136,17 @@ export function repoBranches(dir, repo, { main = 'main', now = Date.now() } = {}
     if (branch === main || branch === 'main') continue;
     const ageDays = (now / 1000 - Number(when)) / 86400;
     if (NOT_A_LANE.test(branch) || !(ageDays < MAX_AGE_DAYS)) { rows.push({ repo, branch, ageDays, onMain: false, worked: false, real: [], skipped: true }); continue; }
+    try { rows.push(judgeBranch(dir, repo, branch, ageDays, main, hasMainBranch)); } catch (err) {
+      // Another lane may delete its branch while this runs: a branch that no longer resolves is gone, not a lane.
+      try { git(dir, ['rev-parse', '--verify', '-q', `refs/heads/${branch}`]); } catch { continue; }
+      throw err;
+    }
+  }
+  return rows;
+}
+
+function judgeBranch(dir, repo, branch, ageDays, main, hasMainBranch) {
+  {
     let onMain = false;
     try { execFileSync('git', ['-C', dir, 'merge-base', '--is-ancestor', branch, main], { stdio: 'ignore' }); onMain = true; } catch { onMain = false; }
     // Worked on: its reflog holds more than its creation (no reflog: a clone's branch, taken as worked).
@@ -158,9 +169,8 @@ export function repoBranches(dir, repo, { main = 'main', now = Date.now() } = {}
         .filter((c) => !BUILD_SUBJECT.test(c.subject) && !subjects.has(c.subject) && (!notOnMain || notOnMain.has(c.hash)))
         .map((c) => ({ ...c, hash: c.hash.slice(0, 11) }));
     }
-    rows.push({ repo, branch, ageDays, onMain, worked, real });
+    return { repo, branch, ageDays, onMain, worked, real };
   }
-  return rows;
 }
 
 export function readLanes(path = LANES_PATH) {
