@@ -1349,7 +1349,12 @@
     "house_roof_bone_left",
     "house_roof_bone_mid",
     "house_roof_bone_right",
-    "furniture_painting"
+    "furniture_painting",
+    "bookcase_oak_library",
+    "bookcase_painted_cottage",
+    "bookcase_mahogany_parlor",
+    "bookcase_brass_pipe",
+    "bookcase_groddle_branch"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -9146,6 +9151,32 @@
    "rows": [
     "G683"
    ]
+  },
+  {
+   "id": "bookcase-styles",
+   "title": "Five more Bookcase styles (I410, #1155): Oak Library (free), Painted Cottage and Groddle Branch (15,000), Mahogany Parlor (25,000) and Brass & Pipe Workshop (40,000 currants), beside Tiny Speck's Warped Wooden Bookcase; art drawn by Grok Bot (art job 26)",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-10 (idea I410, report #1155): \"create an artpack of new upgraded Bookcase styles\"; 2026-12-11: accepted all five pictures (art queue job 26, pictures 98-102)",
+   "where": [
+    {
+     "file": "public/js/bookcase-styles.js",
+     "symbol": "BOOKCASE_STYLES, BOOKCASE_UPGRADES"
+    },
+    {
+     "file": "public/js/furniture-upgrades.js",
+     "symbol": "FURNITURE_UPGRADES"
+    },
+    {
+     "file": "tools/bookcase-styles/build.py"
+    },
+    {
+     "file": "tools/provenance/made-sprites.json"
+    }
+   ],
+   "why": "Glitch's Bookcase had one upgrade, 32 Warped Wooden Bookcase at 25 credits (items/catalog_furniture.js add_furniture_32), where every other upgradeable piece had 8 to 30 or more; a player decorating with books found that too thin (#1155). Ours: the five looks (made art, CC0, in made-sprites), their names, ids past the catalog's (9101-9105) and prices in the catalog's credits at CURRANTS_PER_CREDIT (one free as nearly every class has, 15 and 25 as the Shelf and Warped Wooden Bookcase ask, 40 as the metal-trimmed cabinets, beds and doors). They use the furniture picker's rules as they are and stand and hold things as the plain Bookcase does: on its line, things set on the top only (Glitch gave the Bookcase no plats).",
+   "rows": [],
+   "compare": "made"
   },
   {
    "id": "trophy-case-drop-fill",

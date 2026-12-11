@@ -41,7 +41,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=554258a2';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=636c6ac6';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { pickFront } from '../pick.js?v=634401b1';
@@ -88,12 +88,12 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=6abf84db';
+} from '../group-hall-social.js?v=3422383b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=542bda90';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=67483b2b';
-import { enterHall } from './group-hall-street-feature.js?v=9d4eda4d';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=73667548';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=f32209cf';
+import { enterHall } from './group-hall-street-feature.js?v=98cd1dbc';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

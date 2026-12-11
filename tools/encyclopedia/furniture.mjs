@@ -24,9 +24,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BONUS_CARDS, BONUS_UPGRADE_CHANCE, BONUS_UPGRADE_MAX_CREDITS, FURNITURE_UPGRADES, UPGRADE_TEXT, styleCurrants,
-} from '../../public/js/furniture-upgrades.js?v=2745b57f';
+} from '../../public/js/furniture-upgrades.js?v=c9c7b26f';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
-import { furnitureDef } from '../../public/js/home-decor.js?v=554258a2';
+import { furnitureDef } from '../../public/js/home-decor.js?v=636c6ac6';
 import { stylesOf, stylePrice } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';
