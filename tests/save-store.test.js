@@ -44,7 +44,7 @@ import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature
 import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=bdba08ab';
 import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=f3576d85';
 import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=7e45c88a';
-import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=bca77a67';
+import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=fd5e436a';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=c9bd011c';

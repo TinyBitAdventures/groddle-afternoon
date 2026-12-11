@@ -30,12 +30,12 @@ import {
 } from '../public/js/small-items.js?v=55744f88';
 import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=06c52ce1';
 import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=58d7e987';
-import { FEATURES } from '../public/js/features/index.js?v=d1d0acbc';
+import { FEATURES } from '../public/js/features/index.js?v=f591ec9e';
 import { countItem } from '../public/js/inventory.js?v=a765eb41';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=7042598f';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=a4443966';
 import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACE_STORE_ITEMS } from '../public/js/races.js?v=ab22a079';
-import { racesFeature } from '../public/js/features/races-feature.js?v=2cdde78e';
+import { racesFeature } from '../public/js/features/races-feature.js?v=350382f4';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');

@@ -10,7 +10,7 @@ import { resourceNodesFeature } from './resource-nodes-feature.js?v=df0bff4e';
 import { questOffersFeature } from './quest-offers-feature.js?v=54b6faf0';
 import { meditationFeature } from './meditation-feature.js?v=deb821c7';
 import { teleportationFeature } from './teleportation-feature.js?v=de8d9308';
-import { racesFeature } from './races-feature.js?v=2cdde78e';
+import { racesFeature } from './races-feature.js?v=350382f4';
 import { mayhemFeature } from './mayhem-feature.js?v=ef0b6836';
 import { crownsFeature } from './crowns-feature.js?v=4bbeca48';
 import { patchesFeature } from './patches-feature.js?v=985c1ef1';
@@ -175,7 +175,7 @@ import { followMpFeature } from './follow-mp-feature.js?v=7a1ddcb9'; FEATURES.pu
 import { summonMpFeature } from './summon-mp-feature.js?v=9c3230f8'; FEATURES.push(summonMpFeature);
 import { greetersFeature } from './greeters-feature.js?v=65b79bfd'; FEATURES.push(greetersFeature);
 import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=d714bea5'; FEATURES.push(hogHaulMpFeature);
-import { dropsMpFeature } from './drops-mp-feature.js?v=bca77a67'; FEATURES.push(dropsMpFeature);
+import { dropsMpFeature } from './drops-mp-feature.js?v=fd5e436a'; FEATURES.push(dropsMpFeature);
 import { gravesMpFeature } from './graves-mp-feature.js?v=79b893e3'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=c28ff7b7'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=2a0e2559'; FEATURES.push(spiceStacksFeature);
@@ -255,7 +255,7 @@ import { tendBubblesFeature } from './tend-bubbles-feature.js?v=3aa1e24f'; FEATU
 // #854: Jump off the balcony of an apartment, onto its tower's street (ours).
 import { balconyJumpFeature } from './balcony-jump-feature.js?v=408806cf'; FEATURES.push(balconyJumpFeature);
 // R64: Glitch's pickup rules for notes on a greeting street, the Cup of Water, the Faded Heart and the Conch.
-import { groundRulesFeature } from './ground-rules-feature.js?v=ffa04988'; FEATURES.push(groundRulesFeature);
+import { groundRulesFeature } from './ground-rules-feature.js?v=4a11bbd4'; FEATURES.push(groundRulesFeature);
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=98f46433'; FEATURES.push(itemDiscoveryFeature);
 // I378 (#1043): released animals on the Quarter's lot blocks, the same for everyone online (realtime server home_pets.go).
