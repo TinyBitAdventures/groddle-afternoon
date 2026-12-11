@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NOTICE_MIN_W, noRoomBeside } from '../public/js/notify-view.js?v=652a0cb5';
+import { NOTICE_MIN_W, noRoomBeside } from '../public/js/notify-view.js?v=7898bf4c';
 import { mountPanelShell } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

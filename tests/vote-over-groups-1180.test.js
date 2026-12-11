@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolveTokens } from './css-tokens.js';
-import { WINDOW_SELECTOR, createWindowStack, stackZ } from '../public/js/window-stack.js?v=0c4a6356';
+import { WINDOW_SELECTOR, createWindowStack, stackZ } from '../public/js/window-stack.js?v=f9167166';
 
 const src = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');
 const zOf = (file, sel) => {

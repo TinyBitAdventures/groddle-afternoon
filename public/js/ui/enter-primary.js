@@ -22,7 +22,7 @@
  * What never gets the mark: a button that loses something (Set free, Unlearn, Spend, Abandon, Sell): those
  * prompts wait for a press, and Escape stays their cancel.
  */
-import { WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WHATS_NEW_SELECTOR, REPORT_WINDOW_SELECTOR, NOT_WINDOW_SELECTOR } from '../window-stack.js?v=0c4a6356';
+import { WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WHATS_NEW_SELECTOR, REPORT_WINDOW_SELECTOR, NOT_WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
 
 export const ENTER_PRIMARY = 'data-enter-primary';
 export const ENTER_ARMED_AT = 'data-enter-armed-at';
