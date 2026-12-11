@@ -13,7 +13,7 @@
 
 import { tickGarden } from '../garden.js?v=86743fbf';
 import { GARDEN_NOTICE_TIMEOUT, gardenNoticeLines, noticeAllowed, plotMarks } from '../garden-notices.js?v=dc26dd82';
-import { homesFeature } from './homes-feature.js?v=1544396c';
+import { homesFeature } from './homes-feature.js?v=38eb9e4f';
 
 export const GARDEN_NOTICES_FEATURE_ID = 'garden-notices';
 const LOOK_MS = 1000;

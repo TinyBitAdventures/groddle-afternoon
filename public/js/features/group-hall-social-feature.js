@@ -93,13 +93,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=d8ed50d9';
+} from '../group-hall-social.js?v=7be0c50e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=1c0ff0f8';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1544396c';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=8678d8d0';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=38eb9e4f';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6b9ddd76';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=4c3dea46';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=1b4adca9';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -676,7 +676,7 @@ function spawnMachineDoor(engine, groundY, width) {
   door.width = D.w;
   door.height = D.h;
   door.x = x;
-  door.y = foot;
+  door.y = foot + D.sink;
   door.zIndex = D.z;
   door.label = 'group-hall-machine-door';
   const sign = new engine.PIXI.Sprite(textureFromUrl(D.sign.art));

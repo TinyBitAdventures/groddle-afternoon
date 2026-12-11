@@ -234,6 +234,9 @@ export const HALL_MACHINE_DOOR = Object.freeze({
   // The hut door's art at 1.2 times the hall street's (118 x 151 there): a room door an avatar fits.
   w: 142,
   h: 181,
+  // Austin 2026-12-11: the door's art stops a few px above the floor's edge and the wall post showed under it;
+  // it is drawn this far down, over the floor's edge, like a threshold (its sign stays where it was).
+  sink: 8,
   z: 8,
   art: 'assets/decos/groddle/door_asset_community_machine_room_ext.webp',
   sign: Object.freeze({ art: 'assets/decos/groddle/sign_community_machine_room.webp', w: 160, h: 45, gap: 10 }),

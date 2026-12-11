@@ -49,15 +49,15 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=d8ed50d9';
+} from '../public/js/group-hall-social.js?v=7be0c50e';
 import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=40c13afe';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=eec41a69';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
 import { furnitureSize, normalizeHomeDecorState, placeFurniture, platLineY } from '../public/js/home-decor.js?v=243ae09e';
-import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=1c0ff0f8';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=932ca150';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=4c3dea46';
+import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=8678d8d0';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=4b219540';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=1b4adca9';
 import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=8a0d9243';
 import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
 import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=051fa645';
@@ -457,11 +457,12 @@ describe('halldoorsign: the machine room door is set into the back wall', () => 
     const scene = e.scenes[0];
     assert.equal(scene.spawn.y, GROUND_Y, 'the room\'s walk line');
     const door = target(e, 'group_hall_machine_door').sprite;
-    assert.equal(door.y, hallMachineDoorY(scene.spawn.y), 'its foot on the wall\'s base, not down in the walk');
+    assert.equal(door.y, hallMachineDoorY(scene.spawn.y) + HALL_MACHINE_DOOR.sink, 'its foot on the wall\'s base (sunk over the floor\'s edge), not down in the walk');
+    assert.ok(HALL_MACHINE_DOOR.sink > 0 && HALL_MACHINE_DOOR.sink < 20, 'a threshold, not out on the floor');
     assert.equal(door.x, 750);
     assert.equal(door.height, HALL_MACHINE_DOOR.h);
     const sign = e.entityLayer.children.find((c) => c.label === 'group-hall-machine-sign');
-    assert.equal(sign.y, door.y - HALL_MACHINE_DOOR.h - HALL_MACHINE_DOOR.sign.gap, 'the sign on the wall over the door');
+    assert.equal(sign.y, door.y - HALL_MACHINE_DOOR.sink - HALL_MACHINE_DOOR.h - HALL_MACHINE_DOOR.sign.gap, 'the sign on the wall over the door');
     assert.ok(sign.y - HALL_MACHINE_DOOR.sign.h > 255, 'under the wall\'s top (INTERIOR.wallTop)');
     const furniture = e.entityLayer.children.filter((c) => /^home-furniture/.test(c.label || ''));
     assert.equal(furniture.length, 2, 'the room\'s back and front furniture holders');
