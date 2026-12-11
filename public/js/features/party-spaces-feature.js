@@ -338,7 +338,7 @@ function showModal(engine, { kind, art, kicker, body = '', copy = '', buttons = 
   // DIALOGENTER (js/ui/enter-primary.js): Enter presses the ringed choice; the arrows and Tab move the ring. An
   // invite starts on Go; a card that spends (a party pack, the ATM's minutes) starts on its way out, as the
   // quest card's yes/no prompts do (questCardEnter).
-  const shown = [...box.querySelectorAll('button:not([disabled])')];
+  const shown = [...(box.querySelectorAll?.('button:not([disabled])') || [])];
   const first = kind === 'invite' || !m.cancel ? shown.find((x) => !x.classList.contains('quest-dialogue-cancel')) || shown[0] : shown.find((x) => x.classList.contains('quest-dialogue-cancel'));
   for (const x of shown) x.setAttribute(x === first ? ENTER_PRIMARY : ENTER_CHOICE, '');
   if (m.el.hidden) armEnterCard(m.el);
