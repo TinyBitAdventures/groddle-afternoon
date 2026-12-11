@@ -78,3 +78,23 @@ describe('#1176: going home from a group hall room', () => {
     assert.match(src('js/features/teleportation-feature.js'), /const noExit = [^\n]*engine\.sceneLeavesFree\?\.\(\) !== true;/);
   });
 });
+
+describe('#1176: the hall room and its bar stay behind when you go home', async () => {
+  const { hallPlaceLeft } = await import(`${S}/features/group-hall-social-feature.js`);
+  const ROOM = hallRoomTsid(697);
+  it('a home scene after the hall room clears the room', () => {
+    for (const home of ['LHOMESTREET_X', 'GHOUSE_INSIDE', '']) assert.equal(hallPlaceLeft({ roomJob: '697', barShown: true, tsid: home }), true, home);
+  });
+  it('the hall room itself keeps it', () => {
+    assert.equal(hallPlaceLeft({ roomJob: '697', barShown: true, tsid: ROOM }), false);
+  });
+  it('a bar left up away from every hall place goes', () => {
+    assert.equal(hallPlaceLeft({ roomJob: null, barShown: true, tsid: 'LHOMESTREET_X' }), true);
+    assert.equal(hallPlaceLeft({ roomJob: null, barShown: false, tsid: 'LHOMESTREET_X' }), false);
+  });
+  it('the feature checks it every tick, online (a home announces no onStreetEnter)', () => {
+    const src = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    const tick = src.slice(src.indexOf('  onTick(dtMs, now, engine) {'), src.indexOf('  verbsFor(target, engine) {'));
+    assert.match(tick, /bind\(engine\);\n\s+if \(hallPlaceLeft\(/);
+  });
+});
