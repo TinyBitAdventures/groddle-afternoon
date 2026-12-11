@@ -214,6 +214,8 @@ const NOT_A_REQUEST = Object.freeze([
   // where you landed (street-jobs draws it from the rows it already holds); it sends no request.
   'public/js/features/group-hall-street-feature.js LOT_WAIT_MS',
   'public/js/features/home-live-feature.js FIRST_WAIT_MS',
+  // #1193: a street entry waits for the roster the server pushes on join before the Rube counts players; it sends no request.
+  'public/js/features/rube-feature.js ROSTER_WAIT_MS',
   'public/js/features/musicblocks-feature.js LAND_WAIT_MS',
   // radionudge1206: the longest the Vine Radio nudge holds back for notices on screen; a timer, no request.
   'public/js/features/vine-radio-feature.js NUDGE_WAIT_MAX_MS',

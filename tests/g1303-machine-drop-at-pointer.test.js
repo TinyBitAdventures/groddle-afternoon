@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 import { MACHINE_SPACING, placeCheck, roomFixedXs, roomMachineSpan, roomSpan } from '../public/js/home-machines.js?v=9b4b0620';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=db2d9c12';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=080943d3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 

@@ -100,7 +100,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';
 import { partySpaceForStreet } from '../party-spaces.js?v=3d12825f';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8fc37afc';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 

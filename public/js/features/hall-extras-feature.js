@@ -27,7 +27,7 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { RECIPE_CATALOG } from '../making.js?v=b0a63faa';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8fc37afc';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=eec41a69';

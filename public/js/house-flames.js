@@ -176,8 +176,8 @@ export function attachHouseFlames(PIXI, box, { seed = Math.random() * 100 } = {}
   const flames = sprites.map((spr, k) => {
     // The brightening copy, added over the flame (the mockup's 'lighter' copy); all copies after all flames, one batch.
     const lit = new PIXI.Sprite(spr.texture);
-    // A flame's anchor is its bottom centre (composeHouse).
-    lit.anchor.set(0.5, 1);
+    // The copy takes the flame's own anchor (composeHouse: its bottom centre), so it sits right over it.
+    lit.anchor.copyFrom(spr.anchor);
     lit.x = spr.x;
     lit.y = spr.y;
     lit.scale.set(spr.scale.x, spr.scale.y);

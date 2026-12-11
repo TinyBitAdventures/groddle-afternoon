@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { TRANT_META, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { TRANT_STAGES, trantFruitShown, trantFrameUrl, trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=008f7e1f';
+import { TRANT_STAGES, trantFruitShown, trantFrameUrl, trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=43d7e800';
 import { TRANT_FRUIT_PIECES } from '../public/js/trant-fruit-pieces.js?v=9aaba213';
 import { fruitState } from '../tools/vector-sprites/trant-states.mjs';
 
