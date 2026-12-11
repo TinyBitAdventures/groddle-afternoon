@@ -106,7 +106,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('carved and lit pumpkins go down by Place; a plain one drops', async () => {
-    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=dbebcab8');
+    const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=6e8105c5');
     for (const cls of ['pumpkin_carved_1', 'pumpkin_carved_5', 'pumpkin_lit_1', 'pumpkin_lit_5']) {
       assert.equal(seasonsFeature.packDropBlockReason(cls), 'Use Place to set the pumpkin down.', cls);
     }
