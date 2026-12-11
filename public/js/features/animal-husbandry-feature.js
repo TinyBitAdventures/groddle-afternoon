@@ -133,7 +133,7 @@ import { flightGroundFor } from '../street-ecology.js?v=f78f54be';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=80129b93';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=89f7ffb6';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=120ee022';
@@ -1780,7 +1780,8 @@ function setupDemo(engine) {
   const mode = String(engine.param('animaldemo') || '');
   if (!['batterfly', 'plop', 'incubate', 'name', 'herd', 'remote', 'sad', 'starve', 'crowd', 'setfree'].includes(mode)) return;
   if ((mode === 'remote' || mode === 'setfree') && !onHomeStreet(engine)) return; // waits for the home street
-  if (mode === 'crowd' && engine.param('homedemo') && !onHomeStreet(engine)) return; // the yard crowd waits for home
+  // The yard crowd waits for home (&homedemo=interior: for the house and its back yard, lane yardcrowd).
+  if (mode === 'crowd' && engine.param('homedemo') && engine.streetTsid !== (engine.param('homedemo') === 'interior' ? HOUSE_TSID : YARD_TSID)) return;
   demoUsed = true;
   demoMode = mode;
   engine_ref = engine;
@@ -1915,11 +1916,12 @@ function setupDemo(engine) {
   }
 
   if (mode === 'crowd') {
-    // G64 QA: fill this street (or, with &homedemo=home, your back yard) to its
-    // crowding limit with released animals, then every one of the class checks.
+    // G64 QA: fill this street (or, with &homedemo=home, your home street; =interior, your back yard)
+    // to its crowding limit with released animals, then every one of the class checks.
+    // &animalcrowdn=N releases exactly N in all instead (lane yardcrowd: 6 Chickens in the back yard).
     const cls = ['npc_chicken', 'npc_butterfly'].includes(engine.param('animalcrowdclass')) ? engine.param('animalcrowdclass') : 'npc_piggy';
     const card = engine.param('animalcard');
-    if (onHomeStreet(engine) && (card === '1' || card === '2')) {
+    if (ownsPlace(engine) && (card === '1' || card === '2')) {
       const ups = (engine.pc.imaginationUpgrades ||= []);
       for (const id of card === '2' ? ['herdkeeping_animal_sadness_1', 'herdkeeping_animal_sadness_2'] : ['herdkeeping_animal_sadness_1']) {
         if (!ups.includes(id)) ups.push(id);
@@ -1929,7 +1931,8 @@ function setupDemo(engine) {
       const max = crowdLimit(engine, cls);
       const have = engine.interactables.filter((t) => t.classId === cls && !t.featureId && t.sprite?.visible !== false).length;
       const over = Math.max(0, Math.floor(Number(engine.param('animalcrowdover')) || 0));
-      const add = Math.max(0, Math.min(60, max - have + over));
+      const exact = engine.param('animalcrowdn');
+      const add = Math.max(0, Math.min(60, exact != null ? Math.floor(Number(exact) || 0) - have : max - have + over));
       const px = engine.player?.x || 400;
       const span = Math.min(900, Math.max(300, add * 40));
       for (let i = 0; i < add; i += 1) {

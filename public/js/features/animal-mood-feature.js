@@ -32,8 +32,8 @@
  * - Crowding (G64, js/animal-crowding.js): every Piggy, Chicken and
  *   Butterfly on a street checks when another of its class arrives
  *   (chickens and butterflies also when one leaves). Near the street's
- *   limit (getSadnessMax: by width, halved on public streets, raised in
- *   your back yard by the Happy Animals cards) it may sulk for 3 minutes
+ *   limit (getSadnessMax: by width, halved on public streets, full in
+ *   every place you own and raised there by the Happy Animals cards) it may sulk for 3 minutes
  *   (stops, crowding lines every 30 s, sulk clips, sad verbs refused), say
  *   it is OUT of here and leave in a puff 7 s later, or, at the limit,
  *   puff away at once. A sad spell checks again 5 minutes after it ends.
@@ -862,13 +862,19 @@ function crowdAnimals(engine, classId) {
     && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t._crowdGone);
 }
 
-/** getSadnessMax for this street: the back yard is your POL, so it is not halved and your cards count. */
+/**
+ * getSadnessMax for this street: every place you own (ownsPlace: both yards, the house floors, the
+ * Tower, the treehouse and its garden, your apartment) is your POL, so it is not halved and your
+ * Happy Animals cards count (animal_sadness.js 135-148: halved only where !pols_is_pol()). Lane
+ * yardcrowd (2026-12-11): this once tested the home street alone, so the back yard (RH_HOME_INT)
+ * held half its Chickens.
+ */
 export function crowdLimit(engine, classId) {
-  const yard = engine?.streetTsid === YARD_TSID;
+  const own = ownsPlace(engine);
   return sadnessMax(classId, {
     width: streetWidth(engine?.street?.bounds, engine?.worldW),
-    pol: yard,
-    upgrades: yard ? engine?.pc?.imaginationUpgrades || [] : [],
+    pol: own,
+    upgrades: own ? engine?.pc?.imaginationUpgrades || [] : [],
   });
 }
 
@@ -1260,7 +1266,7 @@ function publishCrowd(engine) {
   engine.setData('animalCrowdLeaving', String(modes.filter((r) => r.mode === 'leaving').length));
   engine.setData('animalCrowdGone', String(crowdStats.gone));
   engine.setData('animalCrowdChecks', String(crowdStats.checks));
-  engine.setData('animalCrowdCard', engine.streetTsid === YARD_TSID ? crowdCard(engine.pc?.imaginationUpgrades || [])?.id || 'none' : '');
+  engine.setData('animalCrowdCard', ownsPlace(engine) ? crowdCard(engine.pc?.imaginationUpgrades || [])?.id || 'none' : '');
   engine.setData('animalCrowdLast', crowdLast);
   engine.setData('animalCrowdLeft', String(crowdLeft.size));
   engine.setData('animalCrowdReturned', String(crowdStats.returned));

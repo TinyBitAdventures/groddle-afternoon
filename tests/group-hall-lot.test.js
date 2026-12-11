@@ -18,7 +18,7 @@ import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs
 import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { shopBoxXs } from '../public/js/group-hall-social.js?v=35ddcd46';
 import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
-import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=987ac60c';
+import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=8f333c59';
 import { imageSize } from '../tools/image-size.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
