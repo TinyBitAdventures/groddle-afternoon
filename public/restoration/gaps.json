@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.102.0",
+  "release": "v0.103.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 4,
+    "fixing": 6,
     "known": 29,
     "unreleased": 0,
-    "fixed": 1041,
+    "fixed": 1060,
     "lost": 6,
     "purpose": 18,
     "idea": 10
@@ -521,6 +521,12 @@
           "report": 1097,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "F573",
+          "text": "During the “… And Ask Nothing in Return” Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },
@@ -1189,6 +1195,12 @@
           "text": "Some Doon Way Treehouses streets had no signpost out at their right end.",
           "state": "fixed",
           "version": "v0.102.0"
+        },
+        {
+          "id": "F562",
+          "text": "Leaving a Ticket to Paradise course or another one-off trip did not bring a player back to where they were.",
+          "state": "fixed",
+          "version": "v0.103.0"
         },
         {
           "id": "F525",
@@ -2817,6 +2829,36 @@
           "version": "v0.102.0"
         },
         {
+          "id": "F558",
+          "text": "A player could fall under the treehouse from its yard and end up stuck below it.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F559",
+          "text": "Things set on top of some cabinets in a house fell off or could not be placed there.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F561",
+          "text": "Name labels seen at night could stay floating on screen in the next place.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F564",
+          "text": "The Rug's menu would not open on the Rug in an apartment or a house, and a stack set down on it could not be picked up.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F566",
+          "text": "Walking over to something in the treehouse yard stopped working.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3617,6 +3659,16 @@
           "state": "fixing"
         },
         {
+          "id": "F576",
+          "text": "Online, on most streets a patch left by a dead street tree, and anything planted in it, was seen only by the player who planted it.",
+          "state": "fixing"
+        },
+        {
+          "id": "F577",
+          "text": "A group's administrator could not hand the role to someone else, and naming an officer could move the role by mistake.",
+          "state": "fixing"
+        },
+        {
           "id": "G641",
           "text": "A note left on the ground stays private to you. In Glitch anyone could read it.",
           "state": "known"
@@ -3910,6 +3962,24 @@
           "text": "Cancelling an older Tower floor did not return each helper's items to the player who gave them.",
           "state": "fixed",
           "version": "v0.102.0"
+        },
+        {
+          "id": "F565",
+          "text": "After a reload, the door of a Group Hall's machine room would not let members out.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F567",
+          "text": "A Group Hall street's mystery seed and Giant's Request board disappeared after teleporting back.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F571",
+          "text": "Going home with /home, /house, /tower, the Map's House button or a teleport did not work from a Group Hall's room or a Bureaucratic Hall.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },
@@ -4629,6 +4699,18 @@
           "text": "There was no way to say Hi or send an emote without a keyboard.",
           "state": "fixed",
           "version": "v0.102.0"
+        },
+        {
+          "id": "F563",
+          "text": "On a phone, the crab's list of tunes did not show when it asked for a song.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F575",
+          "text": "On a phone, a crab asking for a tune could cover the Hi button's emotes so they could not be tapped.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },
@@ -5875,6 +5957,18 @@
           "text": "Epic badges nobody can earn yet were missing instead of shown as not earnable yet.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F560",
+          "text": "Seed to Scythe did not count the trees grown in a treehouse yard or on an apartment balcony.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F574",
+          "text": "The Achievements list reshuffled itself a few seconds after the game started.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },
@@ -6015,6 +6109,18 @@
           "report": 981,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F557",
+          "text": "The Make window hid recipes behind a Can make now box that was on by default.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F569",
+          "text": "A Crafty Bot that ran out of fuel did not carry on with its job after being refuelled, and a job too big for a full tank stopped.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },
@@ -6170,6 +6276,12 @@
           "text": "The Encyclopedia and the Map search listed streets nobody can reach, such as Old Main Street in Ix, as places to go.",
           "state": "fixed",
           "version": "v0.102.0"
+        },
+        {
+          "id": "F570",
+          "text": "The Encyclopedia showed the wrong picture for skills, and Imagination card pictures had pale seam lines.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },
@@ -6592,6 +6704,18 @@
           "report": 1102,
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F568",
+          "text": "On a computer without graphics acceleration, Safe and Lite graphics showed no sprites or machines.",
+          "state": "fixed",
+          "version": "v0.103.0"
+        },
+        {
+          "id": "F572",
+          "text": "Opening the Groups window could freeze the browser for players in a group.",
+          "state": "fixed",
+          "version": "v0.103.0"
         }
       ]
     },

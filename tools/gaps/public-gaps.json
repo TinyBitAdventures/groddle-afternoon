@@ -10536,6 +10536,189 @@
       "commits": [
         "game:82756358ff0"
       ]
+    },
+    {
+      "id": "F557",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The Make window hid recipes behind a Can make now box that was on by default.",
+      "commits": [
+        "game:db849360338"
+      ]
+    },
+    {
+      "id": "F558",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A player could fall under the treehouse from its yard and end up stuck below it.",
+      "commits": [
+        "game:7b6519dd5c9"
+      ]
+    },
+    {
+      "id": "F559",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Things set on top of some cabinets in a house fell off or could not be placed there.",
+      "commits": [
+        "game:e83a15cca1d"
+      ]
+    },
+    {
+      "id": "F560",
+      "area": "Badges",
+      "show": "fixing",
+      "text": "Seed to Scythe did not count the trees grown in a treehouse yard or on an apartment balcony.",
+      "commits": [
+        "game:6f9654d6320"
+      ]
+    },
+    {
+      "id": "F561",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Name labels seen at night could stay floating on screen in the next place.",
+      "commits": [
+        "game:cf26ff5484f"
+      ]
+    },
+    {
+      "id": "F562",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Leaving a Ticket to Paradise course or another one-off trip did not bring a player back to where they were.",
+      "commits": [
+        "game:1ddc7445432"
+      ]
+    },
+    {
+      "id": "F563",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone, the crab's list of tunes did not show when it asked for a song.",
+      "commits": [
+        "game:ac30791d721"
+      ]
+    },
+    {
+      "id": "F564",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Rug's menu would not open on the Rug in an apartment or a house, and a stack set down on it could not be picked up.",
+      "commits": [
+        "game:48b3d4b20f7"
+      ]
+    },
+    {
+      "id": "F565",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "After a reload, the door of a Group Hall's machine room would not let members out.",
+      "commits": [
+        "game:b0af764e2c6"
+      ]
+    },
+    {
+      "id": "F566",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Walking over to something in the treehouse yard stopped working.",
+      "commits": [
+        "game:c88dec782e0"
+      ]
+    },
+    {
+      "id": "F567",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A Group Hall street's mystery seed and Giant's Request board disappeared after teleporting back.",
+      "commits": [
+        "game:f88358ffbcc"
+      ]
+    },
+    {
+      "id": "F568",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "On a computer without graphics acceleration, Safe and Lite graphics showed no sprites or machines.",
+      "commits": [
+        "game:3f8a4b37547"
+      ]
+    },
+    {
+      "id": "F569",
+      "area": "Making",
+      "show": "fixing",
+      "text": "A Crafty Bot that ran out of fuel did not carry on with its job after being refuelled, and a job too big for a full tank stopped.",
+      "commits": [
+        "game:98c6faa5b91"
+      ]
+    },
+    {
+      "id": "F570",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The Encyclopedia showed the wrong picture for skills, and Imagination card pictures had pale seam lines.",
+      "commits": [
+        "game:0d489273494"
+      ]
+    },
+    {
+      "id": "F571",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Going home with /home, /house, /tower, the Map's House button or a teleport did not work from a Group Hall's room or a Bureaucratic Hall.",
+      "commits": [
+        "game:1fc88f1a4e8"
+      ]
+    },
+    {
+      "id": "F572",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "Opening the Groups window could freeze the browser for players in a group.",
+      "commits": [
+        "game:4af337267c0"
+      ]
+    },
+    {
+      "id": "F573",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "During the “… And Ask Nothing in Return” Feat, harvesting lost a player's kindnesses and showed a Whoops line over and over.",
+      "commits": [
+        "game:2950d067c23"
+      ]
+    },
+    {
+      "id": "F574",
+      "area": "Badges",
+      "show": "fixing",
+      "text": "The Achievements list reshuffled itself a few seconds after the game started.",
+      "commits": [
+        "game:ec3171b84fb"
+      ]
+    },
+    {
+      "id": "F575",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone, a crab asking for a tune could cover the Hi button's emotes so they could not be tapped.",
+      "commits": [
+        "game:806d722c030"
+      ]
+    },
+    {
+      "id": "F576",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Online, on most streets a patch left by a dead street tree, and anything planted in it, was seen only by the player who planted it."
+    },
+    {
+      "id": "F577",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A group's administrator could not hand the role to someone else, and naming an officer could move the role by mistake."
     }
   ]
 }
