@@ -60,6 +60,7 @@ import {
   HALL_MACHINE_DOOR,
   ARCH_RETURN,
   hallMachineDoorX,
+  hallMachineDoorY,
   HALL_TEXT,
   SHOP_BOXES,
   SHOP_BOX_CLASS,
@@ -659,25 +660,31 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   renderBar(engine);
 }
 
-/** I415: the door to the Community Machine Room, the room's sign over it (the sign is only a picture); lane hallobby: in the middle of the room. */
+/**
+ * I415: the door to the Community Machine Room, the room's sign over it (the sign is only a picture); lane
+ * hallobby: in the middle of the room; lane halldoorsign: set into the back wall, its foot on the wall's
+ * base (hallMachineDoorY), behind the furniture and the avatars. You still come back in on the walk line
+ * in front of it (hallRoomSpawnX).
+ */
 function spawnMachineDoor(engine, groundY, width) {
   const D = HALL_MACHINE_DOOR;
   const x = hallMachineDoorX(width);
+  const foot = hallMachineDoorY(groundY);
   const door = new engine.PIXI.Sprite(textureFromUrl(D.art));
   anchorBottomCentre(door, 'deco');
   door.width = D.w;
   door.height = D.h;
   door.x = x;
-  door.y = groundY;
-  door.zIndex = 8;
+  door.y = foot;
+  door.zIndex = D.z;
   door.label = 'group-hall-machine-door';
   const sign = new engine.PIXI.Sprite(textureFromUrl(D.sign.art));
   anchorBottomCentre(sign, 'deco');
   sign.width = D.sign.w;
   sign.height = D.sign.h;
   sign.x = x;
-  sign.y = groundY - D.h - D.sign.gap;
-  sign.zIndex = 8;
+  sign.y = foot - D.h - D.sign.gap;
+  sign.zIndex = D.z;
   sign.eventMode = 'none';
   sign.label = 'group-hall-machine-sign';
   engine.entityLayer.addChild(sign, door);
