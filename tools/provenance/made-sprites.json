@@ -3752,6 +3752,30 @@
         "pack": "research/art-briefs/bookcase-styles-2026-12-10 (outside git): readme.md, prompt-A..E.txt, grok-message.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
+    },
+    "hall_hut_group_hall": {
+      "file": "public/assets/sprites/made/group-hall/hall_hut_group_hall@3x.webp",
+      "sha256": "a72d031c50fa60558692736bb511930df659462511ae5e21d018f9df12f1c1d8",
+      "file1": "public/assets/sprites/made/group-hall/hall_hut_group_hall.webp",
+      "sha256_1": "0bd5e244359e1e889733994d98009e5af0b2cc001ccb97e56c90c414bd695e7d",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (cut the art as code)",
+      "tool": "Claude, editing Tiny Speck's own hut drawing: tools/hall-hut-sign/build.py",
+      "made": "2026-12-11",
+      "experiment": true,
+      "experimentNote": "Lane halldoorsign (2026-12-11): the hall hut's board reads GROUP HALL, behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the hut on a group's hall street, the hall building whose door opens on the Hall Room (js/group-hall-upgrades.js HALL_HUT_ART, hallHutAsHall), and its picture on the Home window's hall card and the Go to my hall chooser"
+      ],
+      "inputs": [
+        "deco:community_machine_room_ext (Tiny Speck, bldg_ext_machine.swf, CC0): its 3x file, community_machine_room_ext@1.5x.webp, the only picture used; the new words are set in the board's own carved letters"
+      ],
+      "source": {
+        "tool": "tools/hall-hut-sign/build.py (python3 -I, --check)",
+        "files": "the 3x file (1668 x 1179, the street's) and its 1x (556 x 393), WebP as the deco library encodes the hut (lossy quality 82, its alpha lossless)",
+        "cut": "the old words (the carved fill, luminance over 110 on the board, and its shadow pushed up and left) masked and filled from the board's wood either side on each row; GROUP HALL set from the board's own letters (R, O, U, H, A as they are; P the R without its leg, L the E without its upper arms, G the C with a bar and spur drawn in the fill's colour at the letters' stroke width), the carved shadow drawn again under them, scaled to the old two lines' width, centred across where they were and up and down on the board's face above where the hall street hangs the group's name board"
+      },
+      "prompt": "Austin 2026-12-11 (lane halldoorsign): \"The 'Community Machine Room' sign is now misleading. I think this should say Group Hall.\" The hut's carved board over its door reads GROUP HALL in matching carved lettering; the group's name board below it stays as it is."
     }
   }
 }

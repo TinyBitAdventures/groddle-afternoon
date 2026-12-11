@@ -37,7 +37,7 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
-import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=636c6ac6';
+import { PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=636c6ac6';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
@@ -217,19 +217,31 @@ export const DOOR_KEEP_CLEAR = 12;
  * The Hall Room's door to the Community Machine Room, on the back wall in the middle of the room
  * (hallMachineDoorX; I415 had it at the left end, x 200). Its art is the machine room hut's own door
  * (door_asset_community_machine_room_ext, as group-hall-room.js HUT_DOOR draws it on the hall street),
- * with the room's sign over it, so the way reads at a glance. It stands behind furniture, as a house's
- * own door does (zIndex 8), and furniture is kept off it (hallClearOfDoors).
+ * with the room's sign over it, so the way reads at a glance. Lane halldoorsign (Austin 2026-12-11: "The
+ * machine door should be up on the wall. Right now it's down in the walk path."): it is set into the back
+ * wall, its foot on the wall's base (hallMachineDoorY, where a house's own Doors stand), drawn at the back
+ * wall's depth: behind the room's furniture (homes-feature's furniture holders, zIndex 12 and up) and the
+ * avatars (50), as a house's own Door is (zIndex 11). Furniture is kept off it (hallClearOfDoors).
  */
 export const HALL_MACHINE_DOOR = Object.freeze({
   // The hut door's art at 1.2 times the hall street's (118 x 151 there): a room door an avatar fits.
   w: 142,
   h: 181,
+  z: 8,
   art: 'assets/decos/groddle/door_asset_community_machine_room_ext.webp',
   sign: Object.freeze({ art: 'assets/decos/groddle/sign_community_machine_room.webp', w: 160, h: 45, gap: 10 }),
 });
 
 /** PURE: the machine room door's x in a Hall Room `width` px wide: the middle. */
 export const hallMachineDoorX = (width) => Math.round((Number(width) || 1500) / 2);
+
+/**
+ * PURE: the machine room door's foot in a Hall Room whose walk line is `groundY`: the back wall's base,
+ * where the wall meets the floor (the floor band runs 65 px behind the walk line, inc_homes.js
+ * homes_rebuild_floor). It is the bookshelf plat (home-decor.js PLAT_DEPTH), where a house's own Doors
+ * stand (inc_homes.js 749-750) and the room's back-wall pieces rest. The door's art ends at its foot.
+ */
+export const hallMachineDoorY = (groundY) => Math.round(Number(groundY) + PLAT_DEPTH.bookshelf);
 
 /** PURE: the Hall Room's three doors in a room `width` px wide, left to right: [{ id, x, w }] (room x). */
 export function hallRoomDoors(width) {

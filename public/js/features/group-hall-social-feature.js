@@ -60,6 +60,7 @@ import {
   HALL_MACHINE_DOOR,
   ARCH_RETURN,
   hallMachineDoorX,
+  hallMachineDoorY,
   HALL_TEXT,
   SHOP_BOXES,
   SHOP_BOX_CLASS,
@@ -92,12 +93,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=91f02619';
+} from '../group-hall-social.js?v=345deecf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=30780b1b';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7233f521';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=04c83ea5';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=90f2bb8d';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=4849ad6f';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6b9ddd76';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=67495221';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -544,7 +546,7 @@ function hallGoCommand(engine) {
   if (list.length === 1) return goHall(engine, list[0].job);
   openPickDialog({
     title: HALL_TEXT.pickHall,
-    items: list.map((c) => ({ cls: c.job, label: `${HALL_TEXT.hallPlace(c.name)}${c.open ? HALL_TEXT.openSuffix : ''}`, icon: 'assets/decos/groddle/community_machine_room_ext.png', count: HALL_STREET_JOBS[c.job].lotName })),
+    items: list.map((c) => ({ cls: c.job, label: `${HALL_TEXT.hallPlace(c.name)}${c.open ? HALL_TEXT.openSuffix : ''}`, icon: HALL_HUT_ART.card, count: HALL_STREET_JOBS[c.job].lotName })),
     onPick: (job) => goHall(engine, job),
   });
   return true;
@@ -659,25 +661,31 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   renderBar(engine);
 }
 
-/** I415: the door to the Community Machine Room, the room's sign over it (the sign is only a picture); lane hallobby: in the middle of the room. */
+/**
+ * I415: the door to the Community Machine Room, the room's sign over it (the sign is only a picture); lane
+ * hallobby: in the middle of the room; lane halldoorsign: set into the back wall, its foot on the wall's
+ * base (hallMachineDoorY), behind the furniture and the avatars. You still come back in on the walk line
+ * in front of it (hallRoomSpawnX).
+ */
 function spawnMachineDoor(engine, groundY, width) {
   const D = HALL_MACHINE_DOOR;
   const x = hallMachineDoorX(width);
+  const foot = hallMachineDoorY(groundY);
   const door = new engine.PIXI.Sprite(textureFromUrl(D.art));
   anchorBottomCentre(door, 'deco');
   door.width = D.w;
   door.height = D.h;
   door.x = x;
-  door.y = groundY;
-  door.zIndex = 8;
+  door.y = foot;
+  door.zIndex = D.z;
   door.label = 'group-hall-machine-door';
   const sign = new engine.PIXI.Sprite(textureFromUrl(D.sign.art));
   anchorBottomCentre(sign, 'deco');
   sign.width = D.sign.w;
   sign.height = D.sign.h;
   sign.x = x;
-  sign.y = groundY - D.h - D.sign.gap;
-  sign.zIndex = 8;
+  sign.y = foot - D.h - D.sign.gap;
+  sign.zIndex = D.z;
   sign.eventMode = 'none';
   sign.label = 'group-hall-machine-sign';
   engine.entityLayer.addChild(sign, door);
