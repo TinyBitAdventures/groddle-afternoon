@@ -19,9 +19,9 @@ import {
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=7d83fe2c';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=c349ae74';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=bae3c422';
 import { hallOwnerOf } from '../group-hall-street.js?v=f386afed';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=aa4d13d4';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=1532a1a6';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
@@ -31,7 +31,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=055802d9';
-import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=5687cd47';
+import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=8577910e';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=79a83af8';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=140f4e5e';
 
@@ -45,7 +45,7 @@ const CLASS_BOX = 'group_hall_shop_box';
  * safe, shut, and open with its gold while the bank's window is open. Both states share one canvas (the
  * open door swings out to the right), drawn at its 1x size. The hopper is still Tiny Speck's barrel.
  */
-const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: 'assets/sprites/made/group-hall/hall_vault_closed@3x.webp', open: 'assets/sprites/made/group-hall/hall_vault_open@3x.webp', w: HALL_VAULT.w, h: HALL_VAULT.h });
+const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: HALL_VAULT.art, open: HALL_VAULT.open, w: HALL_VAULT.w, h: HALL_VAULT.h });
 const HOPPER_ART = Object.freeze({ slot: 'hall-hopper', url: 'assets/sprites/icons/bag_cabinet_barrel@3x.webp', w: 90, h: 105 });
 /** Where the hopper stands: between the Woodworker and the Metal Machine (room world x). The vault's spot: group-hall-social.js hallVaultX. */
 const HOPPER_WORLD_X = 330;
@@ -981,8 +981,9 @@ export const hallExtrasFeature = {
   },
 
   /**
-   * The hall room (group-hall-social-feature showRoom): the vault. #1134 / #1168: against the back wall left of
-   * the cabinet (hallVaultX, hallVaultY), drawn with the cabinet behind the furniture and the avatars (HALL_VAULT.z).
+   * The hall room (group-hall-social-feature showRoom): the vault. #1134 / #1168: against the back wall
+   * (hallVaultX: lane hallfixtures, its default left of the cabinet or where Decorate moved it; hallVaultY: its
+   * feet on the cabinet's floor line), drawn with the cabinet behind the furniture and the avatars (HALL_VAULT.z).
    */
   hallRoomShown({ job, group, groundY, width = 1500, decor = null, pieces = [], library = false } = {}, engine) {
     // Lane library408: the Library's reading room keeps no vault.
@@ -994,6 +995,11 @@ export const hallExtrasFeature = {
     vault.spr.zIndex = HALL_VAULT.z;
     syncVault(engine);
     return null;
+  },
+
+  /** Lane hallfixtures: the vault's sprite in the Hall Room, for Decorate's drag (group-hall-social-feature), or null. */
+  hallVaultView() {
+    return vault?.spr && !vault.spr.destroyed ? vault.spr : null;
   },
 
   /**

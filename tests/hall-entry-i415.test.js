@@ -30,20 +30,21 @@ import {
   ARCH_RETURN,
   HALL_MACHINE_DOOR,
   HALL_ROOM,
+  hallCabinetX,
   HALL_TEXT,
   hallFrontSpot,
   hallMachineDoorX,
   hallRoomDoor,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=5687cd47';
+} from '../public/js/group-hall-social.js?v=8577910e';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=055802d9';
 import { OPEN_HALL_STREETS, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { hallStreetAt } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
-import { setHallDemo } from '../public/js/hall-demo.js?v=c349ae74';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e3343b92';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=7b2280ff';
+import { setHallDemo } from '../public/js/hall-demo.js?v=bae3c422';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c3bcf5d2';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=0368e0be';
 import { sceneLocationRecord } from '../public/js/scene-reload.js?v=0ee7081b';
 
 const streetJson = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
@@ -100,7 +101,7 @@ describe('I415: the way in (pure)', () => {
     const half = HALL_MACHINE_DOOR.w / 2;
     const x = hallMachineDoorX(1500);
     assert.equal(x, 750);
-    assert.ok(x - half > HALL_ROOM.cabinetX + 71, 'clear of the 142 px cabinet');
+    assert.ok(x - half > hallCabinetX(1500) + 71, 'clear of the 142 px cabinet');
     assert.ok(x - HALL_MACHINE_DOOR.sign.w / 2 >= 110, 'its sign over the back wall');
     for (const url of [HALL_MACHINE_DOOR.art, HALL_MACHINE_DOOR.sign.art]) assert.ok(existsSync(new URL(`../public/${url}`, import.meta.url)), url);
   });

@@ -56,9 +56,11 @@ import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS }
 import { daylightState } from '../game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=f386afed';
 import {
-  HALL_ROOM,
   HALL_CABINET,
   hallCabinetY,
+  hallFixtureBounds,
+  hallFixtureSpots,
+  moveHallFixture,
   HALL_MACHINE_DOOR,
   ARCH_RETURN,
   hallMachineDoorX,
@@ -95,13 +97,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=5687cd47';
+} from '../group-hall-social.js?v=8577910e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c349ae74';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=9a6b3134';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bae3c422';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d0aacb30';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=7b2280ff';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=0368e0be';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=73239367';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=8af351e2';
@@ -809,6 +811,11 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   // in the room (its name for their subtitle), and holds them while the Decorate window is open.
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, width: built.width, decor: room.decor, pieces: room.pieces, decorating: () => Boolean(decorWin) }, engine);
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
+  // Lane hallfixtures: what Decorate's drag of the vault and the cabinet measures by.
+  room.groundY = built.groundY;
+  room.width = built.width;
+  const fx = hallFixtureSpots(room.decor, built.width);
+  engine.setData?.('hallFixtures', `vault:${fx.vault},cabinet:${fx.cabinet}`);
   renderBar(engine);
 }
 
@@ -847,6 +854,7 @@ function spawnMachineDoor(engine, groundY, width) {
  * The group cabinet. Lane hallseats (Austin 2026-12-11: "Move cabinet back to the wall."): against the back
  * wall, its foot where a house's Cabinet stands (hallCabinetY: the bookshelf plat less the art's foot), drawn
  * with the room's doors behind the furniture and the avatars (HALL_CABINET.z); its click box is its art.
+ * Lane hallfixtures: at its default spot, or where Decorate moved it (hallFixtureSpots).
  */
 function spawnCabinet(engine, groundY) {
   const art = pieceArt(CABINET_CLASS);
@@ -857,7 +865,7 @@ function spawnCabinet(engine, groundY) {
     spr.width = size.w;
     spr.height = size.h;
   } else spr.scale.set(0.5);
-  spr.x = HALL_ROOM.cabinetX;
+  spr.x = hallFixtureSpots(room?.decor).cabinet;
   spr.y = hallCabinetY(groundY);
   spr.zIndex = HALL_CABINET.z;
   spr.label = 'group-hall-cabinet';
@@ -989,6 +997,39 @@ function hallPieceBox(id) {
   return (room?.pieces || []).find((p) => p.item?.id === id)?.box || null;
 }
 
+/**
+ * Lane hallfixtures: the vault and the cabinet drag like the pieces, x only along the back wall. Their hover
+ * and drag ids are `fx:vault` and `fx:cabinet`; a piece's is its number.
+ */
+const FIXTURE_PREFIX = 'fx:';
+const fixtureOf = (id) => (typeof id === 'string' && id.startsWith(FIXTURE_PREFIX) ? id.slice(FIXTURE_PREFIX.length) : '');
+
+/** The sprite fixture `fx` is drawn as: the cabinet's (this feature's), the vault's (hall-extras-feature's), or null. */
+function hallFixtureView(engine, fx) {
+  const spr = fx === 'cabinet' ? room?.targets?.cabinet?.sprite : fx === 'vault' ? engine?.query?.('hallVaultView') : null;
+  return spr && !spr.destroyed ? spr : null;
+}
+
+/** The fixture under `point` (room px): 'vault', 'cabinet' or ''. Behind every piece (HALL_CABINET.z, HALL_VAULT.z): asked when no piece is. */
+function hallFixtureHit(engine, point) {
+  if (!room || room.lib || !point || !Number.isFinite(room.groundY)) return '';
+  const spots = hallFixtureSpots(room.decor, room.width);
+  for (const fx of ['vault', 'cabinet']) {
+    if (!hallFixtureView(engine, fx)) continue;
+    const b = hallFixtureBounds(fx, spots[fx], room.groundY);
+    if (point.x >= b.x && point.x <= b.x + b.w && point.y >= b.y && point.y <= b.y + b.h) return fx;
+  }
+  return '';
+}
+
+/** What a press or a hover over `point` takes: { id, item } for a piece, { id: 'fx:<name>', fx } for a fixture, or null. */
+function hallGrabAt(engine, point) {
+  const item = hallHit(engine, point);
+  if (item) return { id: item.id, item };
+  const fx = hallFixtureHit(engine, point);
+  return fx ? { id: `${FIXTURE_PREFIX}${fx}`, fx } : null;
+}
+
 function canHallDrag(engine) {
   return Boolean(decorWin && room?.decorate && !decorBusy && hallRoomJob(engine?.streetTsid) === room.job && engine?.entityLayer);
 }
@@ -1016,17 +1057,19 @@ function setHallHover(engine, id) {
   hallHoverGlow = null;
   hallHoverId = id;
   if (id == null || hallDrag) return;
-  const view = hallPieceBox(id);
-  if (!view || view.destroyed || !view.art || !view.parent || !engine?.PIXI) return;
+  // A piece's box holds its art; a fixture is its sprite (the glow then stands where it does).
+  const fx = fixtureOf(id);
+  const view = fx ? hallFixtureView(engine, fx) : hallPieceBox(id);
+  const art = fx ? view : view?.art;
+  if (!view || view.destroyed || !art || !view.parent || !engine?.PIXI) return;
   const { PIXI } = engine;
   const glow = new PIXI.Container();
-  const art = view.art;
   for (const [ox, oy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]]) {
     const s = new PIXI.Sprite(art.texture);
     s.anchor.copyFrom(art.anchor);
     s.scale.copyFrom(art.scale);
-    s.x = art.x + ox;
-    s.y = art.y + oy;
+    s.x = (fx ? 0 : art.x) + ox;
+    s.y = (fx ? 0 : art.y) + oy;
     glow.addChild(s);
   }
   if (PIXI.ColorMatrixFilter) {
@@ -1063,6 +1106,32 @@ function makeHallGhost(engine, item) {
   return g;
 }
 
+/** A fixture's ghost: its art, see-through, carried along the back wall's line. */
+function makeFixtureGhost(engine, fx) {
+  const view = hallFixtureView(engine, fx);
+  if (!view || !engine?.PIXI) return null;
+  const { PIXI } = engine;
+  const g = new PIXI.Container();
+  g.zIndex = 95;
+  const spr = new PIXI.Sprite(view.texture);
+  spr.anchor.copyFrom(view.anchor);
+  spr.scale.copyFrom(view.scale);
+  spr.alpha = 0.72;
+  g.addChild(spr);
+  g.x = view.x;
+  g.y = view.y;
+  g.eventMode = 'none';
+  engine.entityLayer.addChild(g);
+  return g;
+}
+
+/** Where fixture `fx` drops for a pointer at room x `px` (`dx`: where it was grabbed): the legal spot nearest. */
+function fixtureDropX(fx, px, dx) {
+  const copy = { ...room.decor, fixtures: { ...(room.decor?.fixtures || {}) } };
+  const res = moveHallFixture(copy, fx, Math.round(px + dx));
+  return res.ok ? res.x : hallFixtureSpots(room.decor, room.width)[fx];
+}
+
 function unbindHallPress() {
   if (typeof window === 'undefined' || !hallPress?.win) return;
   const { onMove, onUp, onKey } = hallPress.win;
@@ -1076,7 +1145,7 @@ function cancelHallDrag() {
   unbindHallPress();
   if (hallDrag?.ghost && !hallDrag.ghost.destroyed) hallDrag.ghost.destroy({ children: true });
   if (hallDrag?.id != null) {
-    const box = hallPieceBox(hallDrag.id);
+    const box = hallDrag.fx ? hallFixtureView(hallDragEngine, hallDrag.fx) : hallPieceBox(hallDrag.id);
     if (box && !box.destroyed) box.alpha = 1;
   }
   hallDrag = null;
@@ -1085,6 +1154,67 @@ function cancelHallDrag() {
   const canvas = hallCanvas();
   if (canvas?.style) canvas.style.cursor = '';
   hallDragEngine?.setData?.('hallDrag', '');
+}
+
+/**
+ * Lane hallfixtures: a press on the vault or the cabinet in Decorate (mouse, pen or touch: pointer events).
+ * Past HALL_DRAG_DIST it carries a ghost along the back wall (x only, at the spot it would drop: off the
+ * doors and the other fixture, hallFixtureClampX); let go, the hall stores it there (decorEdit, so every
+ * member and visitor sees it). Escape or a cancelled pointer leaves it where it was.
+ */
+function pressFixture(eng, e, fx, p) {
+  const spots = hallFixtureSpots(room.decor, room.width);
+  const dx = spots[fx] - p.x;
+  const id = `${FIXTURE_PREFIX}${fx}`;
+  const onMove = (ev) => {
+    if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
+    if (!canHallDrag(eng)) {
+      cancelHallDrag();
+      return;
+    }
+    if (!hallPress.dragging) {
+      if (Math.hypot(ev.clientX - hallPress.x, ev.clientY - hallPress.y) < HALL_DRAG_DIST) return;
+      hallPress.dragging = true;
+      clearHallHover();
+      const view = hallFixtureView(eng, fx);
+      if (view) view.alpha = 0.3;
+      hallDrag = { id, fx, ghost: makeFixtureGhost(eng, fx), x: spots[fx] };
+      decorWin?.classList?.add('is-dragging');
+      const canvas = hallCanvas();
+      if (canvas?.style) canvas.style.cursor = 'grabbing';
+    }
+    const pt = hallWorldPoint(eng, ev) || hallPress.lastPoint;
+    if (!pt) return;
+    hallPress.lastPoint = pt;
+    const x = fixtureDropX(fx, pt.x, dx);
+    hallDrag.x = x;
+    if (hallDrag.ghost && !hallDrag.ghost.destroyed) hallDrag.ghost.x = x;
+    eng.setData?.('hallDrag', `${id}:${x}`);
+  };
+  const onUp = (ev) => {
+    if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
+    const wasDragging = hallPress.dragging;
+    const cancelled = ev.type === 'pointercancel';
+    const pt = !cancelled ? (hallWorldPoint(eng, ev) || hallPress.lastPoint) : null;
+    cancelHallDrag();
+    if (!wasDragging || cancelled || !pt || !canHallDrag(eng)) return;
+    const x = fixtureDropX(fx, pt.x, dx);
+    if (x === spots[fx]) return;
+    decorEdit(eng, (s) => moveHallFixture(s, fx, x));
+  };
+  const onKey = (ev) => {
+    if (ev.key !== 'Escape' || (!hallDrag && !hallPress)) return;
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+    cancelHallDrag();
+  };
+  hallPress = { id, x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, lastPoint: p, win: { onMove, onUp, onKey } };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointermove', onMove, true);
+    window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('pointercancel', onUp, true);
+    window.addEventListener('keydown', onKey, true);
+  }
 }
 
 /**
@@ -1105,7 +1235,7 @@ function bindHallDrag(engine) {
       if (!hallDrag && hallHoverId != null) clearHallHover();
       return;
     }
-    const hit = hallHit(eng, hallWorldPoint(eng, e));
+    const hit = hallGrabAt(eng, hallWorldPoint(eng, e));
     setHallHover(eng, hit?.id ?? null);
     if (e.target.style) e.target.style.cursor = hit ? 'grab' : '';
   };
@@ -1117,10 +1247,15 @@ function bindHallDrag(engine) {
     if (!canHallDrag(eng) || !isCanvas(e)) return;
     if (e.isPrimary === false || (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey))) return;
     const p = hallWorldPoint(eng, e);
-    const item = hallHit(eng, p);
-    if (!item) return;
+    const got = hallGrabAt(eng, p);
+    if (!got) return;
     e.stopPropagation();
     e.preventDefault();
+    if (got.fx) {
+      pressFixture(eng, e, got.fx, p);
+      return;
+    }
+    const { item } = got;
     const grab = moveGrabOffset(item, hallPieceBounds(item), p, 0, true);
     const onMove = (ev) => {
       if (!hallPress || ev.pointerId !== hallPress.pointerId) return;
@@ -1226,6 +1361,8 @@ function openDecorate(engine) {
 function renderDecorate(engine) {
   if (!decorWin || !room) return;
   const nodes = [el('h2', {}, HALL_TEXT.decorateTitle), el('p', { class: 'hall-hint' }, HALL_TEXT.decorateDragHint)];
+  // Lane hallfixtures: the Hall Room's vault and cabinet move too (the Library's reading room has neither).
+  if (!room.lib) nodes.push(el('p', { class: 'hall-hint', 'data-hall-fixtures-hint': '' }, HALL_TEXT.decorateFixturesHint(Boolean(hallFixtureView(engine, 'vault')))));
   const x = el('button', { type: 'button', class: 'hall-x', 'aria-label': 'Close' }, '×');
   x.addEventListener('click', closeDecorate);
   nodes.push(x);
@@ -1328,6 +1465,8 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
     return false;
   }
   const copy = normalizeHomeDecorState(JSON.parse(JSON.stringify(room.decor)));
+  // Lane hallfixtures: the vault's and the cabinet's spots go with every change (the homes' state keeps no such key).
+  if (!room.lib && room.decor?.fixtures) copy.fixtures = { ...room.decor.fixtures };
   const res = fn(copy);
   if (!res?.ok) {
     if (res?.msg) say(engine, res.msg);
@@ -2231,7 +2370,7 @@ export const groupHallSocialFeature = {
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
   const placed = hallRoomNorm()?.placed || [];
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor, fixtures: room.lib ? null : hallFixtureSpots(room.decor, room.width) } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
@@ -2245,6 +2384,8 @@ export function hallSocialApi(engine) {
     place: (cls, at) => decorPlace(engine, cls, at),
     placeStored: (cls, at) => decorPlaceStored(engine, cls, at),
     move: (id, at) => decorEdit(engine, (s) => moveFurniture(s, id, at)),
+    // Lane hallfixtures: the drag's own save, for QA and tests ('vault' or 'cabinet', room x).
+    moveFixture: (fx, x) => decorEdit(engine, (s) => moveHallFixture(s, fx, x)),
     texture: (kind, key) => decorEdit(engine, (s) => setHomeTexture(s, kind, key)),
     pickUp: (id) => decorEdit(engine, (s) => (placedItem(s, id) ? pickUpFurniture(s, id) : { ok: false })),
     cabinet: () => openCabinet(engine),

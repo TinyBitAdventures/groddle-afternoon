@@ -10971,6 +10971,28 @@
    ]
   },
   {
+   "id": "group-hall-fixtures",
+   "title": "The Hall Room's vault and group cabinet stand on the back wall at default spots clear of the left end wall, its door and each other, and decorators drag either along the back wall in Decorate (x only, mouse or touch), dropped at the nearest spot off the doors and clear of the other, kept with the hall's decor for every member and visitor",
+   "kind": "UI",
+   "status": "kept",
+   "ruling": "Austin 2026-12-11 (live v0.104.0, in a Group Hall Room): \"Can we do drag and drop to move these around? Some of these are too close to the wall.\"",
+   "why": "Glitch's halls had no vault or shared group cabinet (both are ours, group-hall-bank and group-hall-social), so where they stand and how they move are ours too. The drag follows the hall's own Decorate drag of placed pieces (HandOfDecorator.as as the houses use it), along the back wall only.",
+   "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "hallFixtureSpots"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "moveHallFixture"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "pressFixture"
+    }
+   ]
+  },
+  {
    "id": "group-hall-ux-hallux",
    "title": "Group halls, the hallux UX pass (ours): the lot names its builders and counts down its last half hour, a finished hall's party and members' card, the shut door for outsiders, phase headings and waits",
    "kind": "feature",

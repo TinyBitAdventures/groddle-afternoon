@@ -237,6 +237,17 @@ try {
     $out['libraryCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor' && ($c['body']['room'] ?? '') === 'library'));
     $out['libraryAfter'] = $view(BEA, $sun)['body'];
     $out['libraryDi'] = $view(DI, $sun)['body']['library'];
+    // == Lane hallfixtures: where the vault and the cabinet stand, kept with the hall's decor ==
+    $room = $out['viewAfterStorage'];
+    $out['fixturesDi'] = $decor(DI, ['op' => $op('hd'), 'rev' => 5, 'decor' => $room + ['fixtures' => ['vault' => 900]]]);
+    $out['fixturesBadX'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 5, 'decor' => $room + ['fixtures' => ['vault' => 'left']]]);
+    $out['fixturesBadId'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 5, 'decor' => $room + ['fixtures' => ['shelf' => 300]]]);
+    $out['fixturesFar'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 5, 'decor' => $room + ['fixtures' => ['cabinet' => 3001]]]);
+    $out['fixturesSet'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 5, 'decor' => $room + ['fixtures' => ['vault' => 900, 'cabinet' => 372]]]);
+    $out['fixturesAda'] = $view(ADA, $sun)['body'];
+    $out['fixturesCy'] = $view(CY, $sun)['body'];
+    $out['fixturesCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor' && ($c['body']['room'] ?? '') !== 'library'));
+    $out['afterFixtures'] = $peek();
 
     // == Open house ==
     $open = static fn (int $as, int $gid) => $hall($as, Method::Post, "/groddle/v1/halls/{$gid}/open", 'openRoute', [(string) $gid]);

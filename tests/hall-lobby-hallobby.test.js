@@ -45,6 +45,7 @@ import {
   HALL_MACHINE_DOOR,
   HALL_ROOM,
   HALL_TEXT,
+  hallCabinetX,
   hallCabinetY,
   hallClearOfDoors,
   hallDoorClearX,
@@ -55,15 +56,15 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=5687cd47';
+} from '../public/js/group-hall-social.js?v=8577910e';
 import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=055802d9';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, platLineY, restY, standingSets } from '../public/js/home-decor.js?v=4bbfbd42';
-import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=c349ae74';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e3343b92';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=7b2280ff';
+import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=bae3c422';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c3bcf5d2';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0368e0be';
 import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=d0fdbcb9';
 import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
 import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=051fa645';
@@ -89,9 +90,9 @@ describe('hallobby: the three doors (pure)', () => {
     // Lane hallenddoors: the house's door (door_pos, 84 px in, 75 x 236) narrowed to the hall's side wall.
     assert.deepEqual([HALL_END_DOOR.fromEnd, HALL_END_DOOR.w, HALL_END_DOOR.h], [54, 57, 236], 'in the side wall, as homes-feature hallRoomScene draws it');
     assert.equal(hallMachineDoorX(1800), 900, 'the middle of a wider room');
-    // The cabinet (x 360, 142 wide) sits between the left door and the middle one, clear of both.
+    // The cabinet (142 wide; lane hallfixtures: hallCabinetX) sits between the left door and the middle one, clear of both.
     const [lot, mid] = hallRoomDoors(W);
-    assert.ok(HALL_ROOM.cabinetX - 71 > lot.x + lot.w / 2 && HALL_ROOM.cabinetX + 71 < mid.x - mid.w / 2);
+    assert.ok(hallCabinetX(W) - 71 > lot.x + lot.w / 2 && hallCabinetX(W) + 71 < mid.x - mid.w / 2);
   });
 
   it('you come in in front of the door you came through', () => {
@@ -715,7 +716,7 @@ describe('hallseats: the group cabinet stands against the back wall', () => {
     const t = target(e, 'group_hall_cabinet');
     const cab = t.sprite;
     assert.equal(cab.y, hallCabinetY(GROUND_Y), 'not on the walk line');
-    assert.equal(cab.x, HALL_ROOM.cabinetX);
+    assert.equal(cab.x, hallCabinetX(W, { wall: hallSocialState().room.wall }));
     assert.deepEqual([cab.width, cab.height], [pieceArt(CAB).w, pieceArt(CAB).h], 'its click box is its art');
     const furniture = e.entityLayer.children.filter((c) => /^home-furniture/.test(c.label || ''));
     assert.equal(furniture.length, 2);
@@ -725,14 +726,15 @@ describe('hallseats: the group cabinet stands against the back wall', () => {
     const bottom = cab.y;
     assert.ok(GROUND_Y - bottom <= 60, `${GROUND_Y - bottom} px from your feet, nearer than the machine door's foot`);
     assert.ok(GROUND_Y - bottom < GROUND_Y - hallMachineDoorY(GROUND_Y));
-    e.player.x = HALL_ROOM.cabinetX;
+    e.player.x = cab.x;
     assert.equal(F.verbsFor(t, e)[0].id, 'hall_cabinet_open');
   });
 
   it('nothing new overlaps it: clear of the left door, and of the starter pieces and the demo\'s rooms by the wall', async () => {
     const half = Math.ceil(pieceArt(CAB).w / 2);
     const [lot] = hallRoomDoors(W);
-    assert.ok(HALL_ROOM.cabinetX - half > lot.x + lot.w / 2 + DOOR_KEEP_CLEAR, 'right of the left door');
+    const cabX = hallCabinetX(W);
+    assert.ok(cabX - half > lot.x + lot.w / 2 + DOOR_KEEP_CLEAR, 'right of the left door');
     // What stands by the wall with it (the back two plats); a piece on the front plat stands before it, drawn in front.
     const back = (decor) => decor.placed.filter((p) => p.plat === 'bookshelf' || p.plat === 'chair');
     const e = demoEngine(HALL.lot);
@@ -743,7 +745,7 @@ describe('hallseats: the group cabinet stands against the back wall', () => {
     for (const decor of [hallRoomDecor(null), demoRoom, hallRoomDecor({ ...DEMO_DECOR })]) {
       for (const p of back(decor)) {
         const w = furnitureSize(p.classTsid).w / 2;
-        assert.ok(p.x - w >= HALL_ROOM.cabinetX + half || p.x + w <= HALL_ROOM.cabinetX - half, `${p.classTsid} at ${p.x} by the wall stands clear of the cabinet`);
+        assert.ok(p.x - w >= cabX + half || p.x + w <= cabX - half, `${p.classTsid} at ${p.x} by the wall stands clear of the cabinet at ${cabX}`);
       }
     }
   });

@@ -188,6 +188,19 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.deepEqual(r.viewAfterStorage.storage, { furniture_painting: 1 });
   });
 
+  it('lane hallfixtures: the vault\'s and the cabinet\'s spots are kept with the decor, set by a decorator, seen by every member', () => {
+    assert.equal(r.fixturesDi.status, 403, 'Di may not decorate');
+    for (const k of ['fixturesBadX', 'fixturesBadId', 'fixturesFar']) assert.deepEqual([r[k].status, r[k].code], [400, 'groddle_hall_decor'], k);
+    assert.deepEqual([r.fixturesSet.status, r.fixturesSet.body.status, r.fixturesSet.body.rev], [200, 'settled', 6]);
+    assert.deepEqual(r.fixturesSet.body.decor.fixtures, { vault: 900, cabinet: 372 });
+    assert.equal(Object.keys(r.fixturesSet.body.gave).length, 0, 'nothing moves through a ledger');
+    for (const v of [r.fixturesAda, r.fixturesCy]) assert.deepEqual([v.rev, v.decor.fixtures], [6, { vault: 900, cabinet: 372 }]);
+    assert.deepEqual(r.fixturesCalls.at(-1).body, { group: r.fixturesCalls.at(-1).body.group, job: '692', kind: 'decor', rev: 6 }, 'the realtime server tells the room (hall_decor)');
+    assert.deepEqual(r.afterFixtures, r.afterFromStorage);
+    // An open house's visitor reads the same room.
+    assert.deepEqual(r.viewOpenDi.decor.fixtures, { vault: 900, cabinet: 372 });
+  });
+
   it('the Library\'s reading room keeps its own decor and rev, its own kit, decorated by the same members (lane library408)', () => {
     const kit = { library_furniture_armchair: 1, library_furniture_card_catalog: 1, library_furniture_globe: 1, library_furniture_ladder: 1, library_furniture_lamp: 1, library_furniture_table: 1 };
     assert.deepEqual([r.libraryFresh.rev, r.libraryFresh.decor.fresh, r.libraryFresh.decor.storage], [0, true, kit]);

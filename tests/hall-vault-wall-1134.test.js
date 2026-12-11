@@ -2,7 +2,7 @@
  * #1134 (compostghost) / #1168 (Faereluth), lane auditfix: the Group Hall's vault (the group bank's safe)
  * stood on the walk line, a little in from the right door, out in front of the wall. It stands back against
  * the wall as the group cabinet does since lane hallseats (3103aca34be): its foot on the bookshelf plat
- * (home-decor.js restY), drawn behind the furniture and the avatars, clear of the doors and the cabinet and
+ * (home-decor.js restY; lane hallfixtures: its feet on the cabinet's floor line), drawn behind the furniture and the avatars, clear of the doors and the cabinet and
  * the pieces by the wall, still opened from the walk line in front of it.
  *
  * Run: systemd-run --user --scope -q -p MemoryMax=6G -- node --test tests/hall-vault-wall-1134.test.js
@@ -15,8 +15,9 @@ import { Display, chain, fakePixi } from './fake-scene.js';
 import {
   DOOR_KEEP_CLEAR,
   HALL_CABINET,
-  HALL_ROOM,
   HALL_VAULT,
+  hallCabinetFeetY,
+  hallCabinetX,
   hallCabinetY,
   hallDoorClearX,
   hallMachineDoorY,
@@ -24,15 +25,15 @@ import {
   hallRoomDoors,
   hallVaultX,
   hallVaultY,
-} from '../public/js/group-hall-social.js?v=5687cd47';
+} from '../public/js/group-hall-social.js?v=8577910e';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
-import { furnitureSize, restY } from '../public/js/home-decor.js?v=4bbfbd42';
-import { setHallDemo } from '../public/js/hall-demo.js?v=c349ae74';
+import { furnitureSize } from '../public/js/home-decor.js?v=4bbfbd42';
+import { setHallDemo } from '../public/js/hall-demo.js?v=bae3c422';
 import { setHallExtras } from '../public/js/hall-extras.js?v=7d83fe2c';
-import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=e3343b92';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=7b2280ff';
-import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=90b2cde3';
+import { DEMO_DECOR, groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c3bcf5d2';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0368e0be';
+import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=27b5bbb4';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';
@@ -117,12 +118,13 @@ const target = (e, classId) => e.targets.find((t) => t.classId === classId);
 const spanOf = (spr) => ({ l: spr.x - spr.width / 2, r: spr.x + spr.width / 2 });
 
 describe('#1134 / #1168: the vault stands against the back wall (pure)', () => {
-  it('its foot on the bookshelf plat, as the cabinet stands (our art has no foot under it)', () => {
-    assert.equal(hallVaultY(GROUND_Y), restY(HALL_VAULT.cls, HALL_VAULT.set), 'restY, as the cabinet');
-    assert.equal(hallVaultY(GROUND_Y), GROUND_Y - 65);
+  it('its feet on the cabinet\'s floor line, in front of the wall\'s base (lane hallfixtures: it floated on the plat line)', () => {
+    // The art's feet are its bottom row (measured: no blank rows under them), the cabinet's 4 px over its art's bottom.
+    assert.equal(hallVaultY(GROUND_Y), hallCabinetFeetY(GROUND_Y));
+    assert.equal(hallVaultY(GROUND_Y), GROUND_Y - 44);
     assert.ok(hallVaultY(GROUND_Y) < GROUND_Y, 'off the walk line');
-    assert.ok(hallVaultY(GROUND_Y) >= hallMachineDoorY(GROUND_Y) && hallVaultY(GROUND_Y) <= hallCabinetY(GROUND_Y), 'with the cabinet and the machine door, by the wall\'s base');
-    assert.equal(hallVaultY(700), 700 - 65, 'moves with the walk line');
+    assert.ok(hallVaultY(GROUND_Y) > hallMachineDoorY(GROUND_Y) && hallVaultY(GROUND_Y) <= hallCabinetY(GROUND_Y), 'with the cabinet, on the floor in front of the wall\'s base');
+    assert.equal(hallVaultY(700), 700 - 44, 'moves with the walk line');
   });
 
   it('between the left door and the cabinet, clear of both and of every door, whatever the end walls', () => {
@@ -133,7 +135,7 @@ describe('#1134 / #1168: the vault stands against the back wall (pure)', () => {
       const [lot] = hallRoomDoors(W, decor);
       assert.equal(hallDoorClearX(x, Math.ceil(half), W, 'near', decor), x, `x ${x} is off the doors`);
       assert.ok(x - half >= lot.x + lot.w / 2 + DOOR_KEEP_CLEAR, 'right of the left door');
-      assert.ok(x + half <= HALL_ROOM.cabinetX - cabHalf - DOOR_KEEP_CLEAR, 'left of the cabinet');
+      assert.ok(x + half <= hallCabinetX(W, decor) - cabHalf - DOOR_KEEP_CLEAR, 'left of the cabinet');
     }
     assert.equal(hallVaultX(1800), hallVaultX(W), 'the left end is the same in a wider room');
   });
