@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { createCultivationState, cultivate, depleteCultivation, restoreCultivation } from '../public/js/home-cultivation.js?v=cbb07cc1';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=b99da091';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e44a693e';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

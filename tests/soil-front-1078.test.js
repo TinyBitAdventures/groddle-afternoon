@@ -24,10 +24,10 @@ import {
   hiddenBehindFront,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=f78f54be';
+} from '../public/js/street-ecology.js?v=19eb81a8';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=b82e5e40';
+import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=8cb85b1b';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { streetPatchLayout } from '../tools/build-realtime-patches.mjs';
 
@@ -104,7 +104,8 @@ describe('#1078: soil plots stand clear of the front art', () => {
       }
     }
     // 10 plots on 9 streets (2026-12-07): Doon Way's one Patch took the roomiest crowded spot (no clear one left).
-    assert.ok(moved > 0 && moved <= 10, `${moved} moved`);
+    // 12 on 10 since #1205 (2026-12-11): off the piano keys, Piano Party's two Patches were first planned behind its art.
+    assert.ok(moved > 0 && moved <= 12, `${moved} moved`);
   });
 });
 

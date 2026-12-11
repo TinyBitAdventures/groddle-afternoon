@@ -13,7 +13,7 @@ globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: 
 globalThis.PIXI = new Proxy({ Container: Display, Graphics: Display, Sprite: Display, Text: Display, TilingSprite: Display, ImageSource: Display, Texture: Display }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
 globalThis.Image ??= class { set src(_) {} };
 
-const { shellLines } = await import('../public/js/features/homes-feature.js?v=6ee58857');
+const { shellLines } = await import('../public/js/features/homes-feature.js?v=e1ac71b2');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
 const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
 

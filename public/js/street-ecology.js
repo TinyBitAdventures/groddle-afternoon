@@ -34,6 +34,7 @@ import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
 import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=ba45c170';
 import { STREET_INDEX } from './street-loader.js?v=9319d081';
+import { PUZZLE_TRIGGER_BOXES } from './puzzle-trigger-boxes-data.js?v=1fbb3734';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';
 
@@ -1671,10 +1672,32 @@ export function streetReservedSpots(street) {
   (streetStones(street) || []).forEach((m, index) => {
     out.push({ x: m.x, y: m.y, key: `stone:${index}`, clearance: 90, block: box(m.x, m.y, 81, UNDER_CANOPY_HEIGHTS.furnitureStone) });
   });
+  out.push(...triggerBoxCovers(street));
   out.push(...measuredNodeCovers(street?.tsid));
   out.push(...frontDecoCovers(street));
   out.push(...branchArtCovers(street));
   out.push(...penArtCovers(street));
+  return out;
+}
+
+/**
+ * #1205 (Austin 2026-12-11): the boxes a player sets off by walking or standing in them keep clear as a
+ * door does: the puzzle streets' rebuilt trigger boxes (assets/content/puzzle-triggers.json through
+ * puzzle-trigger-boxes-data.js: the piano keys and stars, crumbling boards, pressure switches, gut tube
+ * ends, vents, the collision teleporters). Piano Party's patch:0 stood on key 17 and patch:1 on keys 5
+ * and 6; Glitch set each Patch by hand, off the keys. Each box as it is (bottom-centre x, y, w, h,
+ * screen space), its clearance half its width (the planner takes at least 120). A street's own event
+ * boxes (street.boxes: tutorial stops, location events, dig and secret spots) are areas walked through,
+ * not pads, and stay out: keeping clear of them too would move plots on 40 streets and shared trees,
+ * rocks and nodes on 158.
+ */
+export function triggerBoxCovers(street) {
+  const out = [];
+  const add = (key, x, y, w, h) => {
+    if (![x, y, w, h].every(Number.isFinite) || !(w > 0) || !(h > 0)) return;
+    out.push({ x, y, key, clearance: Math.round(w / 2), block: { l: x - w / 2, r: x + w / 2, t: y - h, b: y }, trigger: true });
+  };
+  for (const [id, x, y, w, h] of PUZZLE_TRIGGER_BOXES[street?.tsid] || []) add(`trigger:${id}`, x, y, w, h);
   return out;
 }
 
