@@ -99,7 +99,7 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c349ae74';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7a1e5135';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=843750f2';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=7b2280ff';
 import { loadStreetData } from '../street-loader.js?v=9319d081';

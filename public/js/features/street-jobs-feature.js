@@ -3806,16 +3806,30 @@ function openFeatured(engine) {
  * no road opens), then the panel opens. Kept in the save like any contribution.
  * &projectsdemo=featured (G805): instead, the featured project's line in the street name bubble as
  * online, for a street project at 40%, and nothing seeded or opened.
+ * &projectsdemo=featuredback (#1195): that project featured again after a stand-in, its phase 2 still
+ * 2 hours off: the toast online shows then (featuredToast), and the line.
  */
 let qaProjectsSeeded = false;
 let qaFeatured = false;
 function qaProjectsDemo(engine) {
   if (qaProjectsSeeded || mpMode || !catalog || !engine.param?.('projectsdemo')) return;
   qaProjectsSeeded = true;
-  if (engine.param('projectsdemo') === 'featured') {
+  const demo = engine.param('projectsdemo');
+  if (demo === 'featured' || demo === 'featuredback') {
     const id = Object.keys(catalog.jobs).find((k) => catalog.jobs[k].kind === 'street' && catalog.jobs[k].phases.length > 1);
     const job = catalog.jobs[id];
-    featured = featuredFromServer({ job: id, kind: 'street', street: job.street, board: job.connecting[0], label: job.label, hub: job.hub, phases: job.phases.length, percent: 40, perc: 0.4 });
+    const msg = { job: id, kind: 'street', street: job.street, board: job.connecting[0], label: job.label, hub: job.hub, phases: job.phases.length, percent: 40, perc: 0.4 };
+    if (demo === 'featured') featured = featuredFromServer(msg);
+    else {
+      const now = Date.now();
+      const ready = now + 2 * 3_600_000;
+      const standIn = featuredFromServer({ ...msg, job: 'qa-stand-in', label: 'A stand-in', back: { job: id, label: job.label, ready } });
+      featured = featuredFromServer({ ...msg, phase: 1, ready });
+      const text = featuredToast(standIn, featured, now);
+      engine.toast(text, 4200);
+      engine.pushActivity(text);
+      featuredWaitTold = featured;
+    }
     qaFeatured = true;
     drawFeatured(engine);
     return;
