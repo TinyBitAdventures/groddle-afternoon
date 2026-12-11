@@ -38,9 +38,9 @@ import {
   takeObjs,
   treeReady,
   treeSkill,
-} from '../public/js/street-objects.js?v=ada84428';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4b23fa2b';
-import { FEATURES } from '../public/js/features/index.js?v=a25705a8';
+} from '../public/js/street-objects.js?v=356b4670';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=00b23da0';
+import { FEATURES } from '../public/js/features/index.js?v=78f3d458';
 import { createMineRock, mineRock } from '../public/js/mining.js?v=6a7dca79';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=e258215a';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
@@ -67,7 +67,7 @@ describe('street objects: the pure rules', () => {
   });
 
   it('shares the stock verbs only', () => {
-    assert.deepEqual(SHARED_NODE_CLASSES, ['mortar_barnacle', 'ice_knob', 'jellisac', 'dirt_pile', 'peat_1', 'paper_tree', 'npc_salmon', 'dust_trap']);
+    assert.deepEqual(SHARED_NODE_CLASSES, ['mortar_barnacle', 'ice_knob', 'jellisac', 'dirt_pile', 'peat_1', 'paper_tree', 'npc_salmon', 'dust_trap', 'npc_firefly']);
     // G946: a Dust Trap is walked into (auto), never a menu verb: sharedTrapTrigger asks for it.
     assert.equal(sharedNodeVerb('dust_trap', 'trigger'), false);
     assert.equal(sharedNodeVerb('peat_2', 'harvest'), true);
