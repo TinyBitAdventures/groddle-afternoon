@@ -224,6 +224,18 @@ export function homePlaceOf(street) {
   return { owner: Number(m[2]), room: m[1] === 'HOUSE' ? 'interior' : 'street', floor: 0 };
 }
 
+/**
+ * #846: the floor of a home a ledger row lies on (groddle-afternoon-site LedgerDrop floorOwner: HOUSE-<owner>,
+ * an upper floor HOUSE-<owner>-<1|2>, a Tower floor TOWER-<owner>-<n>; the realtime server's HOUSE_<owner> ...
+ * with dashes), as homePlaceOf answers: { owner, room: 'interior' | 'tower', floor }, or null.
+ */
+export function ledgerFloorOf(street) {
+  const m = /^HOUSE-([1-9][0-9]{0,17})(?:-([12]))?$|^TOWER-([1-9][0-9]{0,17})-([0-9])$/.exec(String(street || ''));
+  if (!m) return null;
+  if (m[3]) return { owner: Number(m[3]), room: 'tower', floor: Number(m[4]) };
+  return { owner: Number(m[1]), room: 'interior', floor: Number(m[2] || 0) };
+}
+
 /** A street whose drops are everyone's: a public street, or a player's home street, house or Tower floor (drops.go dropShared). */
 export function isSharedStreet(street) {
   return isPublicStreet(street) || homePlaceOf(street) != null;

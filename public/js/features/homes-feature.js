@@ -261,7 +261,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=c632f37f';
+import { projectApi } from './street-jobs-feature.js?v=708cd9a2';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a0a39bc';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=44f14b4d';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=0af8baef';
@@ -1572,6 +1572,23 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0) {
     moved += 1;
   }
   return moved;
+}
+
+/**
+ * #846 PURE: the shared stacks on a floor nobody here stands on (the site's list: drops-mp-feature
+ * homeShotDrops), as a whole-home picture draws them: copies, `dx` added to x (a house's ground floor
+ * keeps x from the house's left end: the room's x0 there; any other floor its own), then settled onto
+ * the floor's lines and pieces as the live room settles a stack the server sends (settleStacksOntoFloor:
+ * the server keeps a drop 20 px over the dropper's feet, takeable.js 166-167). `room` (home-wallpaper.js
+ * roomPieces) gives the house's lines; without it the floor line and the pieces' plats.
+ */
+export function shotGroundStacks(stacks, { decor = null, room = null, x0 = 0, dx = 0 } = {}) {
+  if (!Array.isArray(stacks) || !stacks.length) return [];
+  const rows = stacks.filter((s) => s && Number.isFinite(Number(s.x)) && Number.isFinite(Number(s.y))).map((s) => ({ ...s, x: Number(s.x) + (Number(dx) || 0), y: Number(s.y) }));
+  const width = x0 + (decor ? interiorWidth(decor) : 0) + 400;
+  const lines = room ? housePlatforms(room, x0, width, decor) : [{ id: 'home-floor', x1: 0, y1: GROUND_Y, x2: width, y2: GROUND_Y, pc_perm: -1 }, ...(decor ? furniturePlatforms(decor, x0) : [])];
+  settleStacksOntoFloor(rows, lines, decor, x0);
+  return rows;
 }
 
 /**
@@ -12858,8 +12875,9 @@ async function climbOutOfHouse(engine) {
  * room coordinates, the house's left at x0 as in its own scene): the walls, floor and ceiling
  * (drawRoomShell), the furniture in its order, the Doors with their art for that floor, the
  * front door on the ground floor, a Tower's elevator, exit and Workbench, and the owner's own
- * stacks kept for that floor (engine.drawOwnStacks). Players and shared stacks on a floor nobody
- * here stands on are not known to this page, so they are not drawn.
+ * stacks kept for that floor (engine.drawOwnStacks), and online what lies there for everyone (#846:
+ * the site's list of my floors, drops-mp-feature homeShotDrops, shotGroundStacks). Players on a floor
+ * nobody here stands on are not known to this page, so they are not drawn.
  */
 function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construction = false, towerFloor = null, houseFloor = null, dropTsid = '', shell: withShell = true, kept = true }) {
   const { PIXI } = engine;
@@ -12931,6 +12949,13 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
     // #808: `kept` false on a visit, where the save's own stacks, machines and bot are the visitor's, not the owner's.
     if (!kept) return root;
     if (dropTsid) engine.drawOwnStacks?.(dropTsid, root);
+    // #846: online, what lies on that floor for everyone too (the site's list, read before the picture:
+    // drops-mp-feature homeShotDrops); a house's ground floor keeps its x from the house's left end.
+    const where = towerFloor != null ? { room: 'tower', floor: towerFloor } : houseFloor != null ? { room: 'interior', floor: houseFloor } : null;
+    const shared = where ? engine.query?.('homeShotDrops', where, engine) : null;
+    if (Array.isArray(shared) && shared.length) {
+      engine.drawStacks?.(shotGroundStacks(shared, { decor: floorDecor, room, x0, dx: where.room === 'interior' && where.floor === 0 ? x0 : 0 }), root);
+    }
     // G1290 (#669): the machines and the Crafty Bot that floor keeps, from the saved home (#846: online
     // the machines from the site's list, read before the picture: home-shot-render prepareHomeShot).
     const place = towerFloor != null ? towerPlace(towerFloor) : houseFloor != null ? housePlace(houseFloor) : '';

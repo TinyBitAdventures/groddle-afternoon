@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8a64f2c5';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4a9d80e6';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e127fa1b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1278,7 +1278,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7f7e746f';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=54dd645b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=88e4a88e';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1291,7 +1291,7 @@ import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphic
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=e6bcb77e';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=924af399';
 import * as textureUrls from './js/textures.js?v=0b52501e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=0b52501e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -16405,6 +16405,8 @@ const engine = {
   refreshWindowLocks: () => refreshWindowLocks(),
   /** G1284: the player's own stacks kept for `tsid` drawn into `layer` (drawOwnStacksInto). */
   drawOwnStacks: (tsid, layer) => drawOwnStacksInto(tsid, layer),
+  /** #846: shared stacks on a floor nobody here stands on, for a whole-home picture (drawStacksInto). */
+  drawStacks: (stacks, layer) => drawStacksInto(stacks, layer),
   /**
    * Meteors (js/meteor-shower.js, features/meteor-shower-feature.js): the clock's sky look drawn on
    * this view now (#749 applySkyClock; null where the sky is the street's own, indoors, NIGHT TINT
@@ -18743,7 +18745,12 @@ function droppedStackSprite(stack) {
  */
 function drawOwnStacksInto(tsid, layer) {
   if (!layer || !tsid) return 0;
-  const stacks = listDroppedStacks(droppedItemState, tsid);
+  return drawStacksInto(listDroppedStacks(droppedItemState, tsid), layer);
+}
+
+/** G1284 / #846: stacks (game.js dropped-stack rows: a save's own, or the shared ground's) drawn into `layer` where they lie, nothing registered. */
+function drawStacksInto(stacks, layer) {
+  if (!layer || !Array.isArray(stacks)) return 0;
   for (const stack of stacks) {
     const { spr } = droppedStackSprite(stack);
     sizeDroppedItemSprite(spr);

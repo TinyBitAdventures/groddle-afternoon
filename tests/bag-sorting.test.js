@@ -32,7 +32,7 @@ import {
 } from '../public/js/pack-slots.js?v=be7cf866';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=a765eb41';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=af573689';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=662b5bf3';
 import { createToolConditionState } from '../public/js/tools.js?v=d2374e05';
 import { remakeStatus, isOfferedInRemake } from '../public/js/imagination-remake.js?v=99997003';
 

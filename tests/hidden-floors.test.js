@@ -51,7 +51,7 @@ import {
   teleportersOn,
 } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=8984eb54';
-import { FEATURES } from '../public/js/features/index.js?v=4a9d80e6';
+import { FEATURES } from '../public/js/features/index.js?v=e127fa1b';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=e06f4800';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=8e037b52';
 import { buffPhysics } from '../public/js/buffs.js?v=66da9708';
