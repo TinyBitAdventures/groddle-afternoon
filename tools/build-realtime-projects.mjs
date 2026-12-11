@@ -61,7 +61,7 @@ import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=599eed
 import { routeGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
+import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=f4fd0050';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -169,6 +169,8 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
       // projects.go gate: the hall owned and the upgrade before it built; upgradeOn names the level by option.
       row.hall = job.hall;
       if (job.after) row.after = job.after;
+      // The Library (js/group-hall-upgrades.js HALL_LIBRARY): beside the hall, so no level (projects.go upgradeOn).
+      if (job.side) row.side = true;
       row.options = [job.upgrade];
     }
     if (job.kind === 'hall') {

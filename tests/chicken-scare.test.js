@@ -23,7 +23,7 @@ import {
   scareChance,
   stepFlight,
 } from '../public/js/chicken-scare.js?v=c627105a';
-import { FLYING_HIDDEN_VERBS, chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=998f7e05';
+import { FLYING_HIDDEN_VERBS, chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=8450903f';
 import { bubbleMs } from '../public/js/read-time.js?v=3151fb1a';
 import { imageSize } from '../tools/image-size.mjs';
 

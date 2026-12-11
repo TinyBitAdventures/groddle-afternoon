@@ -100,7 +100,7 @@ describe('every Glitch drop and pickup rule has an answer in the remake (R64)', 
 
 describe('the drop refusals this lane added (R64), as game.js asks them (packDropBlockReason)', () => {
   it('Hog-tied Piggy: Release is its way down (hogtied_piggy.js verbs.drop {state: null})', async () => {
-    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=6fc5f962');
+    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=3e9dbb00');
     assert.equal(animalHusbandryFeature.packDropBlockReason('hogtied_piggy'), 'Use Release to set the Piggy down.');
     assert.equal(animalHusbandryFeature.packDropBlockReason('piglet'), null);
   });
@@ -114,7 +114,7 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('Note Pole: Place is its way down (note_pole.js canDrop {ok: 0})', async () => {
-    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=2e9f729a');
+    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=e78d6bb4');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note_pole'), 'Use Place to set the Note Pole down.');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note'), null);
   });

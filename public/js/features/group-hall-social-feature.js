@@ -43,7 +43,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=4fd68667';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=4bbfbd42';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { pickFront } from '../pick.js?v=634401b1';
@@ -52,9 +52,9 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=bf0ae0dc';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=25fd8b34';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7f9e97a5';
+import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=f386afed';
 import {
   HALL_ROOM,
   HALL_CABINET,
@@ -77,7 +77,7 @@ import {
   hallPiecesAt,
   hallPlaceAt,
   hallRoomDecor,
-  hallRoomJob,
+  hallRoomJob as clubRoomJob,
   hallRoomTsid,
   hallSocialJob,
   hallStore,
@@ -95,14 +95,16 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=13274d3e';
+} from '../group-hall-social.js?v=5687cd47';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=ab4c25b1';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=a4de5d20';
-import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6b9ddd76';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=78807cdf';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c349ae74';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7a1e5135';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=7b2280ff';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=73239367';
+import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=8af351e2';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -112,6 +114,13 @@ const CLASS_MACHINE_DOOR = 'group_hall_machine_door';
 const CLASS_CABINET = 'group_hall_cabinet';
 const CLASS_BOX = 'group_hall_shop_box';
 const CLASS_MASCOT = 'group_hall_mascot';
+const CLASS_LIB_EXIT = 'group_hall_library_exit';
+
+/**
+ * Lane library408: the hall's rooms are the Hall Room (HALLCLUB_<job>) and the Library's reading room
+ * (HALLLIB_<job>, js/group-hall-library.js); both are `room` here, the Library's with room.lib set.
+ */
+const hallRoomJob = (tsid) => clubRoomJob(tsid) || libraryJob(tsid);
 const CABINET_CLASS = 'bag_furniture_cabinet';
 
 // Online, or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the server.
@@ -155,7 +164,7 @@ function seeOpening(engine, job) {
 
 function publish(engine) {
   const job = hallRoomJob(engine?.streetTsid);
-  const here = job ? `room:${job}` : hallStreetJob(engine?.streetTsid) ? `street:${hallStreetJob(engine.streetTsid)}` : shop ? `lot:${shop.job}` : '';
+  const here = job ? `${libraryJob(engine?.streetTsid) ? 'library' : 'room'}:${job}` : hallStreetJob(engine?.streetTsid) ? `street:${hallStreetJob(engine.streetTsid)}` : shop ? `lot:${shop.job}` : '';
   engine?.setData?.('hallSocial', here);
   engine?.setData?.('hallSocialLast', last);
   engine?.setData?.('hallSocialOpen', [...openHalls.values()].map((o) => `${o.job}:${openMinutesLeft(o.until)}`).join(';'));
@@ -617,9 +626,147 @@ async function enterRoom(engine, job, { x = null, from = 'lot' } = {}) {
   return true;
 }
 
+/**
+ * Lane library408: hall `job`'s Library is built (its project row; the demo's &halllib=built), or the server
+ * has not said yet (null).
+ */
+const libraryState = (engine, job) => engine.query?.('groupHallLibrary', job) ?? null;
+
+/**
+ * Lane library408: into hall `job`'s Library through its Annex's door (members only, an open house or not;
+ * the realtime server's group_hall_library.go checks the same), in front of its way out. Answers whether you
+ * went in (null: another way in is already on its way).
+ */
+async function enterLibrary(engine, job) {
+  const hall = HALL_STREET_JOBS[job];
+  const owner = ownerOf(engine, job);
+  if (!hall || !owner) {
+    if (hall) say(engine, HALL_TEXT.offline);
+    return false;
+  }
+  if (libraryState(engine, job) !== 'built') {
+    say(engine, LIBRARY_TEXT.notBuilt);
+    return false;
+  }
+  if (entering) return null;
+  entering = true;
+  let a;
+  try {
+    a = await loadHall(owner.id);
+  } catch (err) {
+    say(engine, err?.message || LIBRARY_TEXT.failed);
+    return false;
+  } finally {
+    entering = false;
+  }
+  if (a?.member !== true || !a?.library) {
+    say(engine, LIBRARY_TEXT.members(a?.group?.name || owner.name));
+    last = `library:${job}:refused`;
+    publish(engine);
+    return false;
+  }
+  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: libraryRoomDecor(a.library.decor), rev: Number(a.library.rev) || 0, member: true, decorate: a?.decorate === true, role: a?.role || null, cabinet: null, from: 'annex', lib: true, front: null };
+  engine.playSound?.('DOOR_OPEN');
+  showRoom(engine, { x: null, quiet: false });
+  last = `library:${job}:in`;
+  publish(engine);
+  return true;
+}
+
+/** Lane library408: the spot in front of hall `job`'s Library Annex on its street (screen px), or null. */
+async function libraryFront(engine, job) {
+  const hall = HALL_STREET_JOBS[job];
+  const place = HALL_BOOK_PLACES[job]?.bookcase;
+  if (!hall || !place) return null;
+  try {
+    const data = await loadStreetData(hall.tsid);
+    const spot = libraryFrontSpot({ x: place.x - (Number(data?.bounds?.l) || 0), y: place.y - (Number(data?.bounds?.t) || 0) }, libraryAnnexFor(job, 'built'));
+    return spot ? { tsid: hall.tsid, ...spot } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Lane library408: out of the Library by its door, onto the hall street in front of the Annex. */
+async function leaveLibrary(engine, { text = '' } = {}) {
+  const job = room?.job || libraryJob(engine.streetTsid);
+  room = null;
+  closeDecorate();
+  if (text) say(engine, text, 4200);
+  const hall = HALL_STREET_JOBS[job];
+  if (!hall) return false;
+  last = `library-out:${job}`;
+  publish(engine);
+  engine.playSound?.('DOOR_OPEN');
+  const front = await libraryFront(engine, job);
+  if (!front) return engine.enter?.(hall.lot, { spawnX: hall.lotOut.x, spawnY: hall.lotOut.y, bypassFeatureGates: true });
+  return engine.enter?.(front.tsid, { spawnX: front.x, spawnY: front.y });
+}
+
+/** Lane library408: the reading room's way out, its sign over it (both on the back wall, behind the furniture). */
+function spawnLibraryExit(engine, groundY) {
+  const D = LIBRARY_EXIT;
+  const foot = hallMachineDoorY(groundY);
+  const door = new engine.PIXI.Sprite(textureFromUrl(D.art));
+  anchorBottomCentre(door, 'deco');
+  door.width = D.w;
+  door.height = D.h;
+  door.x = D.x;
+  door.y = foot + D.sink;
+  door.zIndex = D.z;
+  door.label = 'group-hall-library-exit';
+  const sign = new engine.PIXI.Sprite(textureFromUrl(D.sign.art));
+  anchorBottomCentre(sign, 'deco');
+  sign.width = D.sign.w;
+  sign.height = D.sign.h;
+  sign.x = D.x + D.sign.dx;
+  sign.y = foot - D.h - D.sign.gap;
+  sign.zIndex = D.z;
+  sign.eventMode = 'none';
+  sign.label = 'group-hall-library-sign';
+  engine.entityLayer.addChild(sign, door);
+  return engine.register?.({ classId: CLASS_LIB_EXIT, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: LIBRARY_TEXT.exit, subtitle: LIBRARY_TEXT.exitTip, sprite: door, state: { job: room?.job } }) || null;
+}
+
+/** Lane library408: the Library's reading room as `room` holds it. */
+function showLibrary(engine, { x = null, quiet = false } = {}) {
+  const hall = HALL_STREET_JOBS[room.job];
+  const built = hallRoomScene(engine, room.decor, { endDoors: false });
+  const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : LIBRARY_ARRIVE_X;
+  engine.enterScene({
+    tsid: libraryTsid(room.job),
+    label: LIBRARY_TEXT.roomName(room.name),
+    hubName: hall.hubName,
+    width: built.width,
+    height: built.height,
+    background: built.background,
+    platforms: built.platforms,
+    walls: [],
+    spawn: { x: spawnX, y: built.groundY },
+    returnTo: { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y },
+    keepWindows: quiet,
+    leaveFree: true,
+  });
+  const spots = built.populate(engine);
+  room.targets = { exit: spawnLibraryExit(engine, built.groundY) };
+  room.pieces = spots?.pieces || [];
+  // features/hall-library-feature.js: the bays' books and names, the windows' sky. Lane hallseats: the seats.
+  engine.query?.('hallLibraryShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, width: built.width, background: built.background }, engine);
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: LIBRARY_EXIT.x, width: built.width, decor: room.decor, pieces: room.pieces, library: true, decorating: () => Boolean(decorWin) }, engine);
+  mascot = null;
+  renderBar(engine);
+}
+
 /** Draw the room as `room` holds it (again in place after a change, `quiet`). */
 function showRoom(engine, { x = null, quiet = false } = {}) {
   if (!room) return;
+  if (room.lib) {
+    cancelHallDrag();
+    clearHallHover();
+    room.norm = normalizeHomeDecorState(room.decor);
+    showLibrary(engine, { x, quiet });
+    return;
+  }
   cancelHallDrag();
   clearHallHover();
   room.norm = normalizeHomeDecorState(room.decor);
@@ -1138,10 +1285,12 @@ function renderDecorate(engine) {
   // Walls, floor and ceiling: the homes' swatches.
   nodes.push(el('h3', {}, HALL_TEXT.decorateWalls));
   const ul = el('ul');
-  for (const kind of ['wall', 'floor', 'ceiling']) {
+  // Lane library408: the Library's walls and ceiling are its own (its bookcases are its back wall); its floor
+  // takes the homes' swatches.
+  for (const kind of room.lib ? ['floor'] : ['wall', 'floor', 'ceiling']) {
     const li = el('li', { 'data-hall-kind': kind });
     const sel = el('select', { 'aria-label': kind, 'data-hall-swatch': kind });
-    for (const t of listTextures(kind)) {
+    for (const t of listTextures(kind, room.lib ? { place: 'library' } : {})) {
       const o = el('option', { value: t.key || t.id || t.name }, t.name);
       if ((t.key || t.id) === room.decor[kind]) o.selected = true;
       sel.append(o);
@@ -1184,16 +1333,20 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
     if (res?.msg) say(engine, res.msg);
     return false;
   }
-  // Lane hallobby: a piece set down on one of the room's three doors stands beside it instead.
-  hallClearOfDoors(copy);
+  // Lane hallobby: a piece set down on one of the room's three doors stands beside it instead (the
+  // Library's one door, lane library408).
+  const lib = room.lib === true;
+  if (lib) libraryClearOfDoor(copy);
+  else hallClearOfDoors(copy);
+  const roomDecor = lib ? libraryRoomDecor : hallRoomDecor;
   const op = newOpId('hd');
   decorBusy = true;
   const job = room.job;
   try {
-    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: decorForSite(copy) });
+    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: decorForSite(copy), ...(lib ? { room: 'library' } : {}) });
     applyReceipt(engine, op, a?.gave, a?.got);
-    if (!room || room.job !== job) return true;
-    room.decor = hallRoomDecor(a?.decor || copy);
+    if (!room || room.job !== job || Boolean(room.lib) !== lib) return true;
+    room.decor = roomDecor(a?.decor || copy);
     room.rev = Number(a?.rev) || room.rev + 1;
     last = `decor:${room.rev}`;
     if (placed) say(engine, HALL_TEXT.placed(labelOf(placed)), 2400);
@@ -1201,8 +1354,8 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
     showRoom(engine, { x: Number(engine.player?.x), quiet: true });
   } catch (err) {
     last = `decor:refused:${err?.code || err?.status || ''}`;
-    if (err?.status === 409 && err?.data?.decor && room?.job === job) {
-      room.decor = hallRoomDecor(err.data.decor);
+    if (err?.status === 409 && err?.data?.decor && room?.job === job && Boolean(room.lib) === lib) {
+      room.decor = roomDecor(err.data.decor);
       room.rev = Number(err.data.rev) || room.rev;
       showRoom(engine, { x: Number(engine.player?.x), quiet: true });
       say(engine, HALL_TEXT.stale);
@@ -1218,9 +1371,20 @@ async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
 /** Someone changed the room (the server's hall_decor): read it again and redraw it, if newer. */
 async function decorChanged(engine, msg) {
   if (!room || String(msg?.job) !== room.job || Number(msg?.rev) <= room.rev) return;
+  // Lane library408: the Library's decor is its own (its own rev), told with room 'library'.
+  if ((msg?.room === 'library') !== Boolean(room.lib)) return;
   try {
     const a = await loadHall(room.group);
     if (!room) return;
+    if (room.lib) {
+      if (!a?.library) return;
+      room.decor = libraryRoomDecor(a.library.decor);
+      room.rev = Number(a.library.rev) || room.rev;
+      showRoom(engine, { x: Number(engine.player?.x), quiet: true });
+      renderDecorate(engine);
+      publish(engine);
+      return;
+    }
     room.decor = hallRoomDecor(a?.decor);
     room.rev = Number(a?.rev) || room.rev;
     room.cabinet = Array.isArray(a?.cabinet) ? a.cabinet : room.cabinet;
@@ -1597,7 +1761,7 @@ function bind(engine) {
     leaveRoom(engine, { toLot: true, text: String(msg.text || HALL_TEXT.over) });
   });
   c.on('error', ({ code, message }) => {
-    if (code !== 'hall_members') return;
+    if (code !== 'hall_members' && code !== 'hall_library') return;
     const job = hallRoomJob(engine.streetTsid);
     if (job) leaveRoom(engine, { toLot: true, text: String(message || '') });
   });
@@ -1679,6 +1843,14 @@ let hallDemoDone = false;
 function runHallDemo(engine) {
   if (hallDemoDone || !engine.player) return;
   const d = hallDemo();
+  // Lane library408: &hallstart=library&halllib=built goes into the Library from the hall street, once its
+  // project row says it is built.
+  if (d?.start === 'library' && d.library === 'built') {
+    if (!hallStreetJob(engine.streetTsid) || libraryState(engine, '692') !== 'built') return;
+    hallDemoDone = true;
+    enterLibrary(engine, '692');
+    return;
+  }
   if (d?.start !== 'room') {
     hallDemoDone = true;
     return;
@@ -1790,6 +1962,7 @@ export const groupHallSocialFeature = {
 
   verbsFor(target, engine) {
     const on = online(engine);
+    if (target.classId === CLASS_LIB_EXIT) return [{ id: 'hall_library_leave', label: LIBRARY_TEXT.exitVerb, enabled: true, tooltip: LIBRARY_TEXT.exitTip, durationMs: 0, primary: true }];
     if (target.classId === CLASS_EXIT) return [{ id: 'hall_room_leave', label: HALL_TEXT.streetVerb, enabled: true, tooltip: HALL_TEXT.streetTip, durationMs: 0, primary: true }];
     if (target.classId === CLASS_LOT_DOOR) return [{ id: 'hall_room_lot', label: HALL_TEXT.leave, enabled: true, tooltip: HALL_TEXT.leaveTip(HALL_STREET_JOBS[target.state?.job || room?.job]?.lotName), durationMs: 0, primary: true }];
     if (target.classId === CLASS_MACHINE_DOOR) return [{ id: 'hall_room_machine', label: HALL_TEXT.machineVerb, enabled: true, tooltip: HALL_TEXT.machineTip, durationMs: 0, primary: true }];
@@ -1814,6 +1987,10 @@ export const groupHallSocialFeature = {
     }
     if (target.classId === CLASS_EXIT) {
       leaveRoom(engine);
+      return true;
+    }
+    if (target.classId === CLASS_LIB_EXIT) {
+      leaveLibrary(engine);
       return true;
     }
     if (target.classId === CLASS_LOT_DOOR) {
@@ -1954,7 +2131,18 @@ export const groupHallSocialFeature = {
   realtimeStreet(engine) {
     if (engine?.mode !== 'multiplayer') return null;
     const job = hallRoomJob(engine.streetTsid);
+    if (job && libraryJob(engine.streetTsid)) return libraryTsid(job);
     return job ? hallRoomTsid(job) : null;
+  },
+
+  /**
+   * Lane library408: features/hall-library-feature.js's Annex door into hall `job`'s Library (members only).
+   * Null when the halls are not live here.
+   */
+  hallLibraryEnter(job, engine) {
+    if (!mp(engine) || !HALL_STREET_JOBS[String(job || '')]) return null;
+    enterLibrary(engine, String(job));
+    return true;
   },
 
   /**
@@ -2043,13 +2231,15 @@ export const groupHallSocialFeature = {
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
   const placed = hallRoomNorm()?.placed || [];
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, library: Boolean(room.lib), pieces: placed.length, placed: placed.map((p) => ({ id: p.id, classTsid: p.classTsid, x: p.x, y: p.y, plat: p.plat || '' })), banners: placed.filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */
 export function hallSocialApi(engine) {
   return {
     enterRoom: (job, from) => enterRoom(engine, String(job), from ? { from } : {}),
+    enterLibrary: (job) => enterLibrary(engine, String(job)),
+    leaveLibrary: () => leaveLibrary(engine),
     toLot: () => toLot(engine),
     leaveRoom: () => leaveRoom(engine),
     place: (cls, at) => decorPlace(engine, cls, at),
@@ -2105,6 +2295,7 @@ function hallDemoQA(engine) {
     enterHall: () => enterHall(engine, '692'),
     machineRoom: () => engine.enter?.(machineRoomTsid('692'), { spawnX: ARCH_RETURN.x - 300, spawnY: ARCH_RETURN.y }),
     hallRoom: (from = 'lot') => enterRoom(engine, '692', { from }),
+    library: () => enterLibrary(engine, '692'),
     /** Lane hallobby: the Hall Room's three doors as a click takes them (a door's own verb). */
     door: (which) => {
       const cls = { lot: CLASS_LOT_DOOR, machine: CLASS_MACHINE_DOOR, street: CLASS_EXIT }[which];

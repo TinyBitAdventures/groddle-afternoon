@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=f41ed6d4';
-import { sharedStreet } from '../public/js/shared-street.js?v=537a231b';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=257be5bf';
+import { sharedStreet } from '../public/js/shared-street.js?v=489cf03c';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 
 const root = join(import.meta.dirname, '..');

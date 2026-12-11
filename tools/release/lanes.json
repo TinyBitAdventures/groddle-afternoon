@@ -146,16 +146,6 @@
     "game hotfix1130"
    ]
   },
-  "library408": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game library408",
-    "server library408",
-    "site library408"
-   ],
-   "note": "The Group Hall Library (I408): upgrade project, reading room, Annex on the hall street; for the release after v0.104.0 (Austin 2026-12-11)."
-  },
   "quick1211": {
    "state": "running",
    "since": "2026-12-11",

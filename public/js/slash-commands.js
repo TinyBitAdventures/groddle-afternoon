@@ -47,7 +47,7 @@
  * on that street, so it skips nothing the street gates.
  */
 
-import { hallFeatures } from './group-hall-lot.js?v=bf0ae0dc';
+import { hallFeatures } from './group-hall-lot.js?v=25fd8b34';
 /*
  * /sit, /lie, /nap and /stand are the remake's own (Austin 2026-12-10: "we should add commands like
  * /sit"; Glitch had no sit or lie pose at all). Dead or busy they say so here; the rest (the nearest

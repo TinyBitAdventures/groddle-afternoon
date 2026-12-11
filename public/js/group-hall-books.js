@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART, bookCover } from './books.js?v=c97fb999';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97a5';
-import { hallStreetOpen } from './group-hall-lot.js?v=bf0ae0dc';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=f386afed';
+import { hallStreetOpen } from './group-hall-lot.js?v=25fd8b34';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';
@@ -154,6 +154,8 @@ export function libraryRows(data = {}) {
     shelvedBy: person(b.shelvedBy),
     // I428: its cover colour (the site keeps it; blue when none).
     cover: bookCover(b.cover),
+    // Lane library408: its bay in the Library (the Bookcase's are the first; 1 when the site says none).
+    bay: Number(b.bay) >= 1 && Number(b.bay) <= 3 ? Math.floor(Number(b.bay)) : 1,
   }));
   const log = (Array.isArray(data.log) ? data.log : []).map((l) => {
     const who = person(l?.who)?.name || 'Someone';
@@ -163,6 +165,7 @@ export function libraryRows(data = {}) {
   return {
     group: { id: Number(data.group?.id) || 0, name: String(data.group?.name || '') },
     admin: data.admin === true,
+    officer: data.officer === true,
     capacity: Math.max(0, Math.floor(Number(data.capacity) || 0)),
     books,
     log,

@@ -64,7 +64,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { listRecipesProducing } from '../making.js?v=b0a63faa';
 import { GIANTS } from '../shrines.js?v=148965af';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=de8d9308';
+import { teleportationFeature } from './teleportation-feature.js?v=c6398335';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -161,17 +161,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=ce411f9e';
+} from '../street-jobs-mp.js?v=f86abad4';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { createMinnAccount } from '../minn-account.js?v=ccf8f993';
-import { normalizeGroups } from '../groups.js?v=af4e1220';
+import { createMinnAccount } from '../minn-account.js?v=8e75b707';
+import { normalizeGroups } from '../groups.js?v=2fe3f913';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=6725a492';
-import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=bf0ae0dc';
-import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=6b9ddd76';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=ab4c25b1';
-import { HALL_STREET_TEXT, hallStreetOf, memberHallGroup } from '../group-hall-street.js?v=7f9e97a5';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=78807cdf';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b11ed699';
+import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=25fd8b34';
+import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=d44ae95e';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=c349ae74';
+import { HALL_STREET_TEXT, hallStreetOf, memberHallGroup } from '../group-hall-street.js?v=f386afed';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=7b2280ff';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=65a1e867';
@@ -180,11 +180,11 @@ import { SIGN_ARMS } from '../map-routes.js?v=1935d37f';
 import { TELEPORTERS } from '../hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d28a84ee';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=0b909916';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=af9018e8';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=fa76f44a';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=07eb2e5a';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=f0203f47';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=ff108543';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
@@ -601,6 +601,8 @@ function boardHeadline(engine) {
 const HALL_UPGRADE_DONE = Object.freeze({
   garden: "Your Group Hall has a Community Garden now, and the hall has grown into a clubhouse. Every member can tend its beds.",
   mining: "Your Group Hall has a Mining Area now, and the hall has grown into a mansion. Every member can mine its rocks.",
+  // Lane library408 (I408): the Library Annex stands where the Bookcase was, its first bay holding the Bookcase's books.
+  library: "Your Group Hall has a Library now. The Library Annex stands where the Bookcase was, and its books are on the first shelves inside. Members can read there and fill all three bays.",
 });
 
 export const SPIRIT_PROJECT_VERB = Object.freeze({ id: 'talk_to', label: 'talk to', tooltip: "See what's up with this spirit" });
@@ -4572,6 +4574,17 @@ export const streetJobsFeature = {
   /** How far the group has built hall `jobId` up (js/group-hall-upgrades.js hallLevel): 0, 1 or 2. */
   groupHallLevel(jobId) {
     return hallLevel(String(jobId || ''), (id) => Boolean(state.jobs?.[id]?.doneAt));
+  },
+
+  /**
+   * Lane library408 (I408): hall `jobId`'s Library, from its project row: 'built' (finished), 'build' (started:
+   * the timber build stage stands), or null (not started, js/group-hall-upgrades.js HALL_LIBRARY).
+   */
+  groupHallLibrary(jobId) {
+    const row = state.jobs?.[hallUpgradeId(String(jobId || ''), HALL_LIBRARY.key)];
+    if (!row) return null;
+    if (row.doneAt) return 'built';
+    return hallUpgradeBegun(row) ? 'build' : null;
   },
 
   /** G1312: where the lot of hall `jobId` stands on this street ({ x, y } world px, in front of its sign), or null. */

@@ -49,8 +49,8 @@
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=956b9429';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d9cb3c50';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=a141706a';
-import { HALL_FURNITURE_DECOR } from './group-hall-furniture.js?v=9e0600bf';
-import { HALL_STYLE, HALL_TEXTURES, isHallTexture } from './group-hall-style.js?v=8a0d9243';
+import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=79a83af8';
+import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
 import {
   FURNITURE_CATALOG,
   FURNITURE_STARTER_KIT,
@@ -68,7 +68,7 @@ import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseT
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=011af741';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=36b460a3';
 import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=c895ab33';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
@@ -220,6 +220,7 @@ export function furnitureDef(classTsid) {
   if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
   if (classTsid === KEEPSAKE_CLASS) return KEEPSAKE_DECOR; // G1375: the Glitchmas Tree keepsake (js/glitchmas-keepsake.js)
   if (HALL_FURNITURE_DECOR[classTsid]) return HALL_FURNITURE_DECOR[classTsid]; // the Group Hall's own pieces (js/group-hall-furniture.js)
+  if (LIBRARY_FURNITURE_DECOR[classTsid]) return LIBRARY_FURNITURE_DECOR[classTsid]; // the Library's (lane library408)
   return FURNITURE_CATALOG[classTsid] || (isTrophyDecor(classTsid) ? TROPHY_DECOR[classTsid] : null) || (isOldStorageDecor(classTsid) ? OLD_STORAGE_DECOR[classTsid] : null);
 }
 
@@ -568,11 +569,13 @@ function cleanKey(value) {
 function textureOk(kind, key, place = '') {
   if (place === 'apartment' && isAptTexture(kind, key)) return true;
   if (place === 'hall' && isHallTexture(kind, key)) return true;
+  // The Library's room (lane library408): its own wall and ceiling only; its floor, its own or the homes'.
+  if (place === 'library') return isLibraryTexture(kind, key) || (kind === 'floor' && Boolean(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key]));
   return Boolean(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key]);
 }
 
 export function textureConfig(kind, key) {
-  return HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key] || APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || null;
+  return HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]]?.[key] || APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]]?.[key] || null;
 }
 
 /**
@@ -588,12 +591,14 @@ export function listTextures(kind, { place = '' } = {}) {
   const all = Object.values(HOME_TEXTURE_CONFIGS[TEXTURE_CONFIG_KEY[kind]] || {});
   const sorted = all.sort((a, b) => textureCategory(a).localeCompare(textureCategory(b)) || a.name.localeCompare(b.name));
   if (place === 'hall') return [...Object.values(HALL_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted];
+  if (place === 'library') return [...Object.values(LIBRARY_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...(kind === 'floor' ? sorted : [])];
   return place === 'apartment' ? [...Object.values(APT_TEXTURES[TEXTURE_CONFIG_KEY[kind]] || {}), ...sorted] : sorted;
 }
 
 export function defaultTexture(kind, place = '') {
   if (place === 'apartment') return APT_STYLE[kind];
   if (place === 'hall') return HALL_STYLE[kind];
+  if (place === 'library') return LIBRARY_STYLE[kind];
   return {
     wall: HOME_LIMITS.START_TEXTURE_WALL,
     floor: HOME_LIMITS.START_TEXTURE_FLOOR,
@@ -754,7 +759,7 @@ export function normalizeHomeDecorState(seed = {}) {
   // Your apartment (js/apartment-style.js): its style is its own. An apartment saved before styles
   // (no `look`) carries the house's starter keys its old seed wrote, never shown: it reads as Apt Suite.
   // A Group Hall's room (js/group-hall-style.js): its own look first, a swatch among the homes' after.
-  const place = seed?.place === 'apartment' || seed?.place === 'hall' ? seed.place : '';
+  const place = ['apartment', 'hall', 'library'].includes(seed?.place) ? seed.place : '';
   const fresh = place === 'apartment' && Number(seed?.look) !== APT_LOOK;
   if (place) out.place = place;
   if (place === 'apartment') out.look = APT_LOOK;
@@ -871,7 +876,7 @@ export function listPlaceable(state, inv = {}) {
   const out = [];
   // Trophies count from the one place that answers "which trophies do I own" (js/home-trophies.js, #876).
   const trophies = trophyHoldings({ storage: state.storage, inv });
-  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR, KEEPSAKE_DECOR, ...Object.values(HALL_FURNITURE_DECOR)]) {
+  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR, KEEPSAKE_DECOR, ...Object.values(HALL_FURNITURE_DECOR), ...Object.values(LIBRARY_FURNITURE_DECOR)]) {
     const styles = storedStyles(state, def.classTsid);
     const trophy = isTrophyDecor(def.classTsid) ? trophies[def.classTsid] || { stored: 0, packed: 0 } : null;
     const stored = trophy ? trophy.stored : Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);

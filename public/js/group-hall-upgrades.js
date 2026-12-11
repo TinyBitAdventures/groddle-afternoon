@@ -29,7 +29,7 @@
  * hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97a5';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=f386afed';
 
 /** The upgrades in the order they are built (each needs the one before). */
 export const HALL_UPGRADES = Object.freeze([
@@ -50,6 +50,26 @@ export const HALL_UPGRADES = Object.freeze([
     counts: Object.freeze({ rock_metal_1: 2, rock_dullite_1: 1, rock_beryl_1: 1 }),
   }),
 ]);
+
+/**
+ * The Library (ours, idea I408, Austin 2026-12-10/11; js/group-hall-library.js has its room, shelves and
+ * Annex): an upgrade any built hall can start at any level, beside the hall rather than on it. It needs no
+ * upgrade before it (`after` ''), and `side` keeps it out of the hall's levels (hallLevel walks HALL_UPGRADES
+ * only; the realtime server's upgradeOn skips a side project), so the garden, the rocks and the hall
+ * building stay as the levels have them. Its one phase is job_group_ph2_04 "Engineer and Build" (Urth
+ * Blocks, Metal Rock, Planks, then tinkering: the building one) at the halls' divisor, as the others are.
+ * Its cost, and that it is one phase, are a default for Austin to rule on (the lane's report).
+ */
+export const HALL_LIBRARY = Object.freeze({
+  key: 'library',
+  side: true,
+  classTsid: 'job_group_ph2_04',
+  title: 'Build a Library',
+  desc: "Build a Library beside your Group Hall: a reading room with three tall bookcases, room for 180 books, sixty in each, and a Library Annex on the hall street in place of the Bookcase. The Bookcase's books go onto its first shelves.",
+});
+
+/** Every hall upgrade by key: the levels' and the Library. */
+export const HALL_UPGRADE_KEYS = Object.freeze([...HALL_UPGRADES.map((u) => u.key), HALL_LIBRARY.key]);
 
 /**
  * Who decides (Austin 2026-12-07, stage 1): the group's founder (its administrator) or an officer
@@ -76,7 +96,7 @@ const UPGRADE_ID = /^hall(\d{1,6})-([a-z]+)$/;
 export function hallUpgradeOf(jobId) {
   const m = UPGRADE_ID.exec(String(jobId || ''));
   if (!m || !HALL_STREET_JOBS[m[1]]) return null;
-  const upgrade = HALL_UPGRADES.find((u) => u.key === m[2]);
+  const upgrade = [...HALL_UPGRADES, HALL_LIBRARY].find((u) => u.key === m[2]);
   return upgrade ? { job: m[1], upgrade } : null;
 }
 
@@ -107,9 +127,29 @@ export function hallUpgradeJobs() {
       };
       after = id;
     }
+    // The Library: offered from the start, beside the hall (HALL_LIBRARY).
+    const L = HALL_LIBRARY;
+    out[hallUpgradeId(job, L.key)] = {
+      kind: 'hallup',
+      street: hall.tsid,
+      label: 'A Group Hall',
+      hub: hall.hubName,
+      hubId: hall.hubId,
+      connecting: [hall.tsid],
+      hall: job,
+      upgrade: L.key,
+      side: true,
+      after: '',
+      title: L.title,
+      desc: L.desc,
+      phases: [{ classTsid: L.classTsid, order: 1, delaySeconds: 0, label: L.title }],
+    };
   }
   return out;
 }
+
+/** Is hall `job`'s Library built (`done(id)` true when a project is finished)? */
+export const hallLibraryBuilt = (job, done) => Boolean(done(hallUpgradeId(job, HALL_LIBRARY.key)));
 
 /** How far hall `job` is built up: the upgrades done in order (`done(id)` true when finished). */
 export function hallLevel(job, done) {

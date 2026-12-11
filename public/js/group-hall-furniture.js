@@ -60,9 +60,38 @@ export function isHallFurniture(classTsid) {
 /** What a new hall's room keeps in its storage: one of each (the site's HallSocial::HALL_KIT). */
 export const HALL_FURNITURE_KIT = Object.freeze(Object.fromEntries(HALL_FURNITURE_CLASSES.map((c) => [c, 1])));
 
+/**
+ * The Library's own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's job
+ * 27 interior pack B1-B5, CC0 1.0, and job 28's globe in place of B6; tools/hall-library-art/build.py cuts
+ * them). Placed as the hall's are, in the Library's reading room: a new Library starts with one of each in
+ * its own storage (LIBRARY_KIT; the site's HallSocial::LIBRARY_KIT seeds the same), set out on the floor
+ * (js/group-hall-library.js libraryRoomStarter). They are the Library's: never traded, sold or mailed.
+ */
+const libPiece = (key, label, desc, w, h, extra = {}) => piece(key, label, desc, w, h, {
+  classTsid: `library_furniture_${key}`,
+  art: Object.freeze({ path: `${DIR}/library_furniture_${key}@3x.webp`, w, h, foot: 0 }),
+  library: true,
+  source: 'ours: Grok Bot, job 27 (B1-B5) and job 28 (the globe), 2026-12-10/11, CC0 1.0 (tools/hall-library-art/build.py)',
+  ...extra,
+});
+
+export const LIBRARY_FURNITURE_DECOR = Object.freeze(Object.fromEntries([
+  libPiece('table', 'Reading Table', 'A long reading table with room for open books and elbows.', 260, 95, { surface: 83 }),
+  libPiece('armchair', 'Reading Armchair', 'A deep armchair for one more chapter.', 108, 115, { seat: Object.freeze([Object.freeze([-3, -46, 40, -46, -1])]) }),
+  libPiece('lamp', 'Reading Lamp', 'A brass lamp with a green glass shade.', 75, 99),
+  libPiece('ladder', 'Library Ladder', 'A ladder for the top shelves. Mind the third rung.', 70, 159),
+  libPiece('card_catalog', 'Card Catalog', 'Little drawers of little cards, one for every book, more or less.', 120, 126),
+  libPiece('globe', 'Library Globe', 'A globe of a world nobody has quite finished mapping.', 66, 135),
+].map((row) => [row.classTsid, row])));
+
+export const LIBRARY_FURNITURE_CLASSES = Object.freeze(Object.keys(LIBRARY_FURNITURE_DECOR));
+
+/** What a new Library's room keeps in its storage: one of each (the site's HallSocial::LIBRARY_KIT). */
+export const LIBRARY_KIT = Object.freeze(Object.fromEntries(LIBRARY_FURNITURE_CLASSES.map((c) => [c, 1])));
+
 /** A piece's pack item (inventory ensureItem): the hall's, never sold, traded, auctioned, mailed or dropped. */
 export function hallFurnitureItem(classTsid) {
-  const def = HALL_FURNITURE_DECOR[classTsid];
+  const def = HALL_FURNITURE_DECOR[classTsid] || LIBRARY_FURNITURE_DECOR[classTsid];
   if (!def) return null;
   return {
     label: def.label,

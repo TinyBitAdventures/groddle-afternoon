@@ -9,7 +9,7 @@
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=e6c257ae';
 import { markOff } from './ui/why-off.js?v=98613a13';
 import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=c97fb999';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=6500628e';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=8af351e2';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 
@@ -27,12 +27,13 @@ const CSS = `
 .note-view .book-covers img { width: 48px; height: 24px; }
 .note-view .note-list .book-icon { width: 48px; height: 24px; vertical-align: middle; margin-right: var(--sp-3); }
 .note-view .book-row .book-icon { width: 48px; height: 24px; flex: none; align-self: center; }
-.note-view .book-row .book-text { flex: 1; min-width: 0; display: flex; gap: var(--sp-4); align-items: center; }
+/* A narrow window (a phone): the title keeps the row's width and the buttons go under it, never squeezing it to a word a line. */
+.note-view .book-row .book-text { flex: 1 1 14rem; min-width: 0; display: flex; gap: var(--sp-4); align-items: center; }
 .note-view .book-shelf { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
 .note-view .book-row { display: flex; gap: var(--sp-5); align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-4) var(--sp-5); }
 .note-view .book-row strong { display: block; font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
 .note-view .book-row .book-meta { font-size: var(--fs-sm); color: var(--c-gold-59); font-style: italic; overflow-wrap: anywhere; }
-.note-view .book-row .note-actions { margin-top: 0; }
+.note-view .book-row .note-actions { margin-top: 0; margin-left: auto; flex: none; }
 .note-view .book-log { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--c-sand-44b); }
 .note-view .book-log h3, .note-view .charter-card h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-base); color: var(--c-gold-63); letter-spacing: 0.04em; text-transform: uppercase; }
 .note-view .book-log ul, .note-view .charter-card ul { margin: 0; padding-left: 1.1rem; }
@@ -44,6 +45,9 @@ const CSS = `
 .note-view .charter-member form { display: flex; gap: var(--sp-3); align-items: center; }
 .note-view .charter-member form input { flex: 1; }
 .note-view .charter-member form button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-5); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
+.note-view .bay-name { display: flex; gap: var(--sp-3); align-items: center; margin: var(--sp-2) 0; }
+.note-view .bay-name input { flex: 1; min-width: 0; }
+.note-view .bay-name button { font: inherit; font-size: var(--fs-sm); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-5); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
 `;
 
 function ensureStyle() {
@@ -254,15 +258,30 @@ export function openBookPicker(opts = {}) {
  * log of who shelved and took out what.
  * opts: { title, rows: js/group-hall-books.js libraryRows, shelveEnabled, shelveReason, note,
  *         onRead(key), onTake(key), onShelve(), onClose }
+ * Lane library408 (a Library bay): `kind` names what it is in the line under the title (default
+ * Bookcase), and `rename` { value, max, label, save, onSave(name) } gives an officer a field to name it.
  */
 export function openBookcaseView(opts = {}) {
   if (typeof document === 'undefined') return null;
   const rows = opts.rows || { books: [], log: [], capacity: 0 };
-  const c = card(opts.title || HALL_BOOKS_TEXT.bookcase, `${HALL_BOOKS_TEXT.bookcase} · ${rows.books.length}/${rows.capacity || rows.books.length}`, { wide: true, extra: 'bookcase-card' });
+  const c = card(opts.title || HALL_BOOKS_TEXT.bookcase, `${opts.kind || HALL_BOOKS_TEXT.bookcase} · ${rows.books.length}/${rows.capacity || rows.books.length}`, { wide: true, extra: 'bookcase-card' });
   const head = el('div', { className: 'note-actions' });
   head.style.justifyContent = 'flex-start';
   head.appendChild(button(HALL_BOOKS_TEXT.shelve, () => opts.onShelve?.(), { primary: true, disabled: !opts.shelveEnabled, title: opts.shelveReason || '', data: { bookShelve: '' } }));
   c.appendChild(head);
+  if (opts.rename?.onSave) {
+    const r = opts.rename;
+    const form = el('form', { className: 'bay-name', 'data-bay-name': '' });
+    const input = el('input', { type: 'text', maxlength: String(r.max || 24), autocomplete: 'off', 'aria-label': r.label || '', placeholder: r.label || '' });
+    input.value = r.value || '';
+    form.appendChild(input);
+    form.appendChild(el('button', { type: 'submit', 'data-bay-name-save': '' }, r.save || 'Save'));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      r.onSave(input.value);
+    });
+    c.appendChild(form);
+  }
   if (opts.note) c.appendChild(el('div', { className: 'note-reason', role: 'status' }, opts.note));
   if (!rows.books.length) c.appendChild(el('div', { className: 'note-byline' }, HALL_BOOKS_TEXT.empty));
   const shelf = el('div', { className: 'book-shelf' });

@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 
 // The group hall work is on (stage 1, Austin 2026-12-07); the tests say so in case a kill switch is thrown.
 setHallFeatures(true);
@@ -186,6 +186,19 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.deepEqual(r.decorFromStorage.body.decor.storage, { furniture_painting: 1 });
     assert.deepEqual(r.afterFromStorage, r.afterUntracked);
     assert.deepEqual(r.viewAfterStorage.storage, { furniture_painting: 1 });
+  });
+
+  it('the Library\'s reading room keeps its own decor and rev, its own kit, decorated by the same members (lane library408)', () => {
+    const kit = { library_furniture_armchair: 1, library_furniture_card_catalog: 1, library_furniture_globe: 1, library_furniture_ladder: 1, library_furniture_lamp: 1, library_furniture_table: 1 };
+    assert.deepEqual([r.libraryFresh.rev, r.libraryFresh.decor.fresh, r.libraryFresh.decor.storage], [0, true, kit]);
+    assert.equal(r.libraryDecorDi.status, 403, 'Di is no decorator');
+    assert.deepEqual([r.libraryDecor.status, r.libraryDecor.body.status, r.libraryDecor.body.rev], [200, 'settled', 1]);
+    assert.deepEqual([r.libraryOut.status, r.libraryOut.body.why], [409, 'halls'], 'what is in the Library is the Library\'s');
+    assert.equal(r.libraryRoomBad.status, 400);
+    assert.deepEqual(r.libraryCalls.map((c) => [c.body.rev, c.body.room]), [[1, 'library']]);
+    assert.deepEqual([r.libraryAfter.library.rev, r.libraryAfter.library.decor.placed.map((p) => p.classTsid), r.libraryAfter.library.decor.floor], [1, ['library_furniture_table'], 'library_room_floor']);
+    assert.equal(r.libraryAfter.rev, 5, 'the Hall Room\'s rev is its own');
+    assert.equal(r.libraryDi, null, 'only members see the Library');
     assert.equal(r.decorBadStorage.code, 'groddle_hall_decor');
   });
 

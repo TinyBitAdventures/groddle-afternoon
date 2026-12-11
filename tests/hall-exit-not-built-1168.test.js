@@ -12,16 +12,17 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, it } from 'node:test';
-import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=78807cdf';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=f1f56efc';
-import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=e8aa26a1';
-import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=d0bfb7fa';
-import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=1050ed30';
-import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=0058e539';
+import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=25fd8b34';
+import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=7b2280ff';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=dd7399d3';
+import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=e3adecaf';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=70cb1677';
+import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=5a536bcf';
+import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=f5b5ae16';
+import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=a6db4dde';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
-import { groupOwningHall, hallOwnerRow, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
+import { groupOwningHall, hallOwnerRow, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JOB = '693';
@@ -123,7 +124,7 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
 });
 
 describe('R83: the hall gate hides verbs and UI, never boot rules and saved state', () => {
-  const GATED = { groupHallSocialFeature, hallBooksFeature, hallGoalsFeature, hallExtrasFeature, groupHallShrineFeature };
+  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, groupHallShrineFeature };
 
   it('this test covers every hall-gated feature in features/index.js', () => {
     const src = readFileSync(join(root, 'public/js/features/index.js'), 'utf8');

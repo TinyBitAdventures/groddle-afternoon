@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=fa76f44a';
-import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=07eb2e5a';
-import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=0b909916';
-import { jobIndicatorView } from '../public/js/job-indicator.js?v=6725a492';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=f0203f47';
+import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=ff108543';
+import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=af9018e8';
+import { jobIndicatorView } from '../public/js/job-indicator.js?v=b11ed699';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=ce411f9e';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=d28a84ee';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

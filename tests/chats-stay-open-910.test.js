@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=615c792f';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
-import * as groups from '../public/js/groups.js?v=af4e1220';
+import * as groups from '../public/js/groups.js?v=2fe3f913';
 
 const ANSWER = {
   max: 20,

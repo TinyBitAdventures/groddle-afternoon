@@ -699,7 +699,7 @@ const HELD_HALL_STREETS = Object.freeze(['A947SLPDPB22IF', 'IF3E4IKDPB2SCK', 'IF
 
 export function hallUnlisted(tsid) {
   const t = String(tsid || '').toUpperCase();
-  return (/^[GL]/.test(t) && HELD_HALL_STREETS.includes(t.slice(1))) || /^[GL]HALLROOM\d+$/.test(t) || /^HALLCLUB_\d+$/.test(t);
+  return (/^[GL]/.test(t) && HELD_HALL_STREETS.includes(t.slice(1))) || /^[GL]HALLROOM\d+$/.test(t) || /^HALL(?:CLUB|LIB)_\d+$/.test(t);
 }
 
 /** A street the hall work added that stays out of sight while it is off (the kill switch). */

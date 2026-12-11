@@ -711,6 +711,8 @@
   "public/js/features/hall-books-feature.js": {
     "invented: wall (lane hallbooks1203, idea I270; ours, inventions:": "hall-books",
     "made-up: * QA (solo, the street only, a made-up bookcase in this": "hall-books",
+    "made-up: /** QA: fill bay `bay` with `n` made-up Books (screenshots of full shelves).": "hall-library",
+    "made-up: // The hall demo (js/hall-demo.js): its made-up shelves, the same ones from the street and the": "hall-library",
     "made-up: QA: a made-up bookcase in this page (solo,": "hall-books",
     "made-up: demo = null; // QA: a made-up bookcase in this page": "hall-books",
     "ours: // The charter wall: the hall's charter (ours), the group's name on its": "group-hall-interior-art",
@@ -728,6 +730,10 @@
     "made-up: demo = null; // QA: the made-up": "hall-giants-request",
     "ours: goals, stage 2B (lane hallgoals, 2026-12-08; ours, inventions hall-giants-request": "hall-giants-request",
     "stand-in: A realtime client stand-in for the hall demo: the goals of its group, as": "hall-giants-request"
+  },
+  "public/js/features/hall-library-feature.js": {
+    "invented: Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library",
+    "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library"
   },
   "public/js/features/hell-feature.js": {
     "invented: // invented \"Naraka\" / \"Energy\" kickers and a title": "invented-prompt-kickers"
@@ -848,6 +854,7 @@
     "ours: Lane hallgoals (ours): a group hall's weekly Giant's Request board": "hall-giants-request",
     "ours: Lane hallident (ours): a group's bank and vault, the hall's shared": "group-hall-bank",
     "ours: Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members": "hall-shrine",
+    "ours: Lane library408 (ours, I408): a Group Hall's Library: its Annex (or": "hall-library",
     "ours: Ours (ideas I353, I241): sit, lie down and nap on": "sit-lie-nap-on-furniture",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
@@ -1271,8 +1278,14 @@
   },
   "public/js/group-hall-furniture.js": {
     "invented: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces drawn for": "group-hall-interior-art",
+    "invented: own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's": "hall-library",
     "no-source: its seat line (sit-lie.js; the made art has no source plats), the top board's middle, ends in from its": "sit-lie-nap-on-furniture",
-    "ours: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces": "group-hall-interior-art"
+    "ours: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces": "group-hall-interior-art",
+    "ours: own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's": "hall-library"
+  },
+  "public/js/group-hall-library.js": {
+    "invented: Library (lane library408, idea I408; ours, inventions hall-library-art). Austin": "hall-library",
+    "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). Austin": "hall-library"
   },
   "public/js/group-hall-lot.js": {
     "invented: * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13 D,": "hall-build-stages",
@@ -1329,7 +1342,9 @@
   },
   "public/js/group-hall-style.js": {
     "invented: * The Group Hall room's own look (ours, inventions group-hall-interior-art): a plaster wall": "group-hall-interior-art",
-    "ours: * The Group Hall room's own look (ours, inventions group-hall-interior-art): a plaster": "group-hall-interior-art"
+    "invented: own look (lane library408, idea I408; ours, inventions hall-library-art:": "hall-library",
+    "ours: * The Group Hall room's own look (ours, inventions group-hall-interior-art): a plaster": "group-hall-interior-art",
+    "ours: room's own look (lane library408, idea I408; ours, inventions hall-library-art:": "hall-library"
   },
   "public/js/group-hall-template.js": {
     "invented: * Ours (inventions:": "group-hall-street-templates",
@@ -1342,6 +1357,7 @@
     "invented: and the members-only plaque beside it (ours, inventions": "group-hall-interior-art",
     "invented: new ones set in the board's own carved letters; inventions": "made-sprites",
     "ours: * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's": "hall-forest-buildings",
+    "ours: * The Library (ours, idea I408, Austin 2026-12-10/11;": "hall-library",
     "ours: * The Meadow halls' own buildings (ours, inventions hall-meadow-buildings: Grok Bot's": "hall-meadow-buildings",
     "ours: * The hut as the hall building (ours, lane halldoorsign, Austin 2026-12-11: \"The": "made-sprites",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
@@ -3018,6 +3034,10 @@
   "tools/group-halls-page/pictures.mjs": {
     "no-source: * shot it came from. A slot with no source left is a marked placeholder on the page until": "group-halls-page",
     "no-source: console.log(`${slot.slot}: no source yet": "group-halls-page"
+  },
+  "tools/hall-library-art/build.py": {
+    "invented: 3), list(size1), {'note': 'job 28\\'s globe (an invented map), in place of": "hall-library-art",
+    "invented: invented map, in place of": "hall-library-art"
   },
   "tools/hearth-ledges/build.mjs": {
     "invented: the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface",

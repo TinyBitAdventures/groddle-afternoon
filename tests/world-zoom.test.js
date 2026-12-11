@@ -23,7 +23,7 @@ import {
 import { stageFor, ORIGINAL_VIEW_W, ORIGINAL_VIEW_H, LOCATION_VIEW_W, VIEW_FLOOR_H, MIN_PACK_HEIGHT } from '../public/js/location-view.js?v=4800aeb3';
 import { classicLayout, classicScale, classicZoomScale, chromeWidth, railFor } from '../public/js/classic/classic-layout.js?v=25434594';
 import { classicZoomVar } from '../public/js/classic/classic-zoom.js?v=7c1fc368';
-import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=b1772a6c';
+import { hotkeySections, clientKeyAction } from '../public/js/client-hotkeys.js?v=779aa090';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, 'public', rel), 'utf8');

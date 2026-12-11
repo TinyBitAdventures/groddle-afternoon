@@ -13,7 +13,7 @@
 import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=9a7a7ebb';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
-import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=bf0ae0dc';
+import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=25fd8b34';
 
 /** config_prod.js:39 max_groups. */
 export const GROUPS_MAX = 20;
@@ -168,7 +168,7 @@ export const GROUP_TEXT = Object.freeze({
   makeAdmin: 'Make administrator',
   handOverAsk: (name, officers = true) => `Make ${name} the group's administrator? You'll become ${officers ? 'an officer.' : 'a member.'}`,
   handedOver: (name) => `${name} is the group's administrator now.`,
-  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, and choose who decorates. Only the administrator renames the group and names officers.",
+  officerLine: "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, and choose who decorates. Only the administrator renames the group and names officers.",
   manage: 'Manage',
   manageTip: 'Members, roles and settings in Menu, Groups',
   manageWeb: 'Manage on the website',

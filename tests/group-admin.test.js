@@ -47,7 +47,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
 const ADA = 960;
 const BEA = 961;
 const DI = 963;
-const OFFICER_LINE = "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, and choose who decorates. Only the administrator renames the group and names officers.";
+const OFFICER_LINE = "Officers can take currants out of the group bank, change the crest, choose where the hopper's batches go, open the hall, start its upgrades, open a vote for its Giant, name the Library's bays, and choose who decorates. Only the administrator renames the group and names officers.";
 
 describe('groupadmin: the administrator is stored, handed over, and managed from the website (throwaway database)', { skip: skipDb }, () => {
   let r;
@@ -202,7 +202,7 @@ describe('groupadmin: the site\'s words and scripts (no database)', { skip: !HAS
   const site = (p) => readFileSync(join(SITE_DIR, p), 'utf8');
 
   it('the officer line and the hand-over question are the game\'s words', async () => {
-    const { GROUP_TEXT } = await import('../public/js/groups.js?v=af4e1220');
+    const { GROUP_TEXT } = await import('../public/js/groups.js?v=2fe3f913');
     assert.equal(GROUP_TEXT.officerLine, OFFICER_LINE);
     assert.ok(site('src/Groups.php').includes(`public const OFFICER_LINE = "${OFFICER_LINE}";`));
     assert.equal(GROUP_TEXT.handOverAsk('Zz Bea'), "Make Zz Bea the group's administrator? You'll become an officer.");

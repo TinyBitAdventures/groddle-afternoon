@@ -17,7 +17,7 @@
  * floor platform at `floorY`.
  */
 
-import { hallPieceIndex, hallPieceUrl, isHallPiece, isHallTexture } from './group-hall-style.js?v=8a0d9243';
+import { hallPieceIndex, hallPieceUrl, isHallPiece, lookPiecePrefix } from './group-hall-style.js?v=d0fdbcb9';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=129c514f';
 import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 
@@ -204,13 +204,14 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
   const ceilHash = textureHash('ceiling', state.ceiling);
   // A Group Hall room's own look (js/group-hall-style.js): each segment its cut of the backdrop, which
   // has its own light and shade (no shadow pieces over it).
-  const hallFloor = isHallTexture('floor', state.floor);
-  const hallCeil = isHallTexture('ceiling', state.ceiling);
+  // The Library's room (lane library408) has its own cut pieces the same way (lookPiecePrefix).
+  const hallFloor = lookPiecePrefix('floor', state.floor);
+  const hallCeil = lookPiecePrefix('ceiling', state.ceiling);
   // base: floor and ceiling pieces, then their shadows
   for (let i = 0; i < n; i += 1) {
     const k = hallPieceIndex(i, n);
-    add(out, 'base', hallFloor ? `hall_room_floor_${k}` : split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-    add(out, 'base', hallCeil ? `hall_room_ceiling_${k}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+    add(out, 'base', hallFloor ? `${hallFloor}_floor_${k}` : split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
+    add(out, 'base', hallCeil ? `${hallCeil}_ceiling_${k}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
   }
   if (!hallCeil) {
     add(out, 'base', 'ceiling_shadow_left', 0, ceilBottom, 300, 50);
@@ -225,14 +226,15 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
   for (let i = 0; i < n; i += 1) {
     const x = SEG * i;
     const field = houseWallField(walls, i);
-    if (isHallTexture('wall', walls[i])) {
+    const look = lookPiecePrefix('wall', walls[i]);
+    if (look) {
       const k = hallPieceIndex(i, n);
       if (field === 'left' || field === 'right') {
-        add(out, 'wall', `hall_room_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
+        add(out, 'wall', `${look}_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
         wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
         add(out, 'frame_v', F.end, field === 'left' ? x : x + 151 - F.endW, B, F.endW, F.endH, { flip: field === 'left' });
       } else {
-        add(out, 'wall', `hall_room_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });
+        add(out, 'wall', `${look}_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });
         wallTargets.push({ segment: i, x, y: wallBottom - 300, w: SEG, h: 300 });
       }
       continue;
