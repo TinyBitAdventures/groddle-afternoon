@@ -30,7 +30,7 @@ import { STREET_INDEX, isDraftStreet, resolveIndexTsid } from '../street-loader.
 import { strayWayOut } from '../quest-instance.js?v=e483cf26';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8fc37afc';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const DEAD_ENDS_FEATURE_ID = 'dead-ends';

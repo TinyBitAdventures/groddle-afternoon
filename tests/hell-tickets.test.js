@@ -27,12 +27,12 @@ import {
   recognitionBranch,
   ticketDue,
 } from '../public/js/hell-tickets.js?v=15fc1017';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=1d5282a4';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=10e826d4';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=90898746';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=2c44dc11';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=b4427874';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=6ec6500f';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=54b6faf0';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=87b7cbb4';
+import { FEATURES } from '../public/js/features/index.js?v=739b2477';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');
