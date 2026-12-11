@@ -58,14 +58,14 @@
  * napMood (today's nap mood), seatsSent (the seat messages sent). window.groddleSeats (QA).
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=e9618c62';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=e6ed926e';
 import { pieceLabel } from '../furniture-upgrades.js?v=f6132c71';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=a775f2f0';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=e91c3148';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=2630c24c';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=34598342';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
-import { homesFeature } from './homes-feature.js?v=c0d93580';
+import { homesFeature } from './homes-feature.js?v=fc7adf89';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=e7be04c6';
 

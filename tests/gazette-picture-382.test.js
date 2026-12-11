@@ -26,10 +26,10 @@ const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');
 const read = (rel) => (existsSync(join(pub, rel)) ? readFileSync(join(pub, rel), 'utf8') : '');
 
-const { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazetteSpot } = await import('../public/js/gazette.js?v=155004b9');
-const { gazetteFeature, resetGazetteForTests } = await import('../public/js/features/gazette-feature.js?v=1f8e2dbd');
-const { LISTING_SEEDS } = await import('../public/js/treehouse-listing.js?v=e5584370');
-const { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } = await import('../public/js/treehouse.js?v=85a6a46a');
+const { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazetteSpot } = await import('../public/js/gazette.js?v=edfe4d4a');
+const { gazetteFeature, resetGazetteForTests } = await import('../public/js/features/gazette-feature.js?v=49537664');
+const { LISTING_SEEDS } = await import('../public/js/treehouse-listing.js?v=8b7aec65');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } = await import('../public/js/treehouse.js?v=524d63b9');
 const { addItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=a4443966');
 const fx = await import('../public/js/screen-fx.js?v=de521774');

@@ -70,7 +70,7 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=011af741';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
-import { copyLightSettings } from './home-lights.js?v=9ea8637b';
+import { copyLightSettings } from './home-lights.js?v=c895ab33';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardX } from './home-campfire.js?v=e44c6973';
 

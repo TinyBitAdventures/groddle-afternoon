@@ -24,7 +24,7 @@ import {
   rubeTalk,
   streetCanHostRube,
   tradeablePack,
-} from '../public/js/rube.js?v=35648de6';
+} from '../public/js/rube.js?v=a09bd964';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
