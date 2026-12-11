@@ -13455,6 +13455,25 @@
    "rows": []
   },
   {
+   "id": "sit-on-subway-benches",
+   "title": "Sit and lie down on the subway car's benches: the benches are seats (Sit, Lie down), several riders side by side, staying seated through the ride and the stop's prompt, seen by everyone in a shared train",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "SEAT_CLASSES"
+    },
+    {
+     "file": "public/js/features/seats-feature.js",
+     "symbol": "subwayBenchSeats"
+    }
+   ],
+   "why": "Glitch had no sit or lie pose, and its subway car's benches were only lines to stand on (js/subway.js carBenches). Players ride the loop to hang out (report #1186, idea I426). Each bench is a seat of class subway_bench, its seat line the bench's own ledge: Sit and Lie down, as a sofa (several sit side by side, one lies alone). The train moves with no travel, so a sitter stays seated between stops and through \"Get off train?\"; no and no answer keep you seated, yes stands you up and gets you off. Online the seat message's f is the bench (s:<id>), the same for every rider of the train; the server checks only its shape.",
+   "ruling": "Austin 2026-12-11 (#1186, I426)",
+   "rows": []
+  },
+  {
    "id": "sit-lie-pose-sheets",
    "title": "The sit, lie and nap avatar poses: three new Glitch sheets posed from the avatar rig (sitting with a blink, sitting on the ground with the legs out in front, an armchair doze, lying on the back on a bed or sofa, a curled nap), with breathing while seated",
    "kind": "visual",
