@@ -12,11 +12,11 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=bb3e3cc7';
-import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=0306700d';
-import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=a3550cca';
+import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=cc185c66';
+import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=7f9e97a5';
+import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=6f73118f';
 import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=50bd8936';
+import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=fd164901';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=f78f54be';
 
@@ -85,10 +85,16 @@ for (const job of JOBS) {
     const mg = s.layers.find((l) => l.name === 'middleground');
     const floor = (x, near) => walkY(s.platforms, x, near);
 
-    it('looks out on its lot street: its sky and far layers are the lot\'s', () => {
+    // #1178 (Austin 2026-12-11): the far layers are the lot's unless they leave a gap above the
+    // template's ground (a lot whose walk is higher than the template's: Estevan Hummock 689, Waylon
+    // Way 691); there they are the template's own, drawn for that ground (far: 'template'). The sky is
+    // always the lot's. tests/hall-far-layers-1178.test.js measures the gap and holds the choice to it.
+    it(`looks out on its lot street: its sky is the lot's, its far layers ${row.compose.far === 'template' ? 'the template\'s (the lot\'s leave a gap)' : 'the lot\'s'}`, () => {
       assert.deepEqual(s.gradient, lot.gradient);
-      const far = (st) => st.layers.filter((l) => (Number(l.z) || 0) < 0).map((l) => [l.name, l.decos.length]);
-      assert.deepEqual(far(s), far(lot));
+      const back = (st, sky) => st.layers.filter((l) => (Number(l.z) || 0) < 0 && (l.name === 'sky') === sky).map((l) => [l.name, l.decos.length]);
+      assert.deepEqual(back(s, true), back(lot, true));
+      const own = street(row.template);
+      assert.deepEqual(back(s, false), back(row.compose.far === 'template' ? own : lot, false));
     });
 
     it('one signpost, at an end, back to the lot street; you land beside it, on the floor', () => {
