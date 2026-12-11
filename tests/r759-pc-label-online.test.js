@@ -20,9 +20,9 @@ import { BUTLER_INTRO } from '../public/js/butler.js?v=d131952b';
 import { butlerHiResponse } from '../public/js/hi-signs.js?v=710ad63f';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
 import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=df304dd2';
-import { RUBE_TEXT } from '../public/js/rube.js?v=35648de6';
+import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
-import { rockTicketBeats } from '../public/js/home-ticket.js?v=460e8768';
+import { rockTicketBeats } from '../public/js/home-ticket.js?v=2a2e010b';
 import { cleanQuestMarkup } from '../public/js/quests.js?v=f79d8d61';
 import { questTextPlain } from '../public/js/quest-text.js?v=92213536';
 

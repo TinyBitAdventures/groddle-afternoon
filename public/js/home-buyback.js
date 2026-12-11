@@ -24,8 +24,8 @@
  * the rooms' `placed` rows, never this.
  */
 import { GAME_DAY_MS } from './game-day.js?v=1d62b128';
-import { placeFurniture, storedStyles } from './home-decor.js?v=e9618c62';
-import { copyLightSettings } from './home-lights.js?v=9ea8637b';
+import { placeFurniture, storedStyles } from './home-decor.js?v=e6ed926e';
+import { copyLightSettings } from './home-lights.js?v=c895ab33';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
 /** How long after a sale a rebuy puts the home back: one game day (four real hours). */

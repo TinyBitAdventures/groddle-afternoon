@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a4443966';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=8fe9057f';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=b7c39ce9';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=4800aeb3';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -172,7 +172,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=e9618c62';
+} from '../home-decor.js?v=e6ed926e';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=0ad9180e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -250,7 +250,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=cfc985ff';
+} from '../home-cultivation.js?v=cbb07cc1';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -263,7 +263,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=5df7a973';
+import { projectApi } from './street-jobs-feature.js?v=86d25ef3';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=02eced38';
@@ -298,7 +298,7 @@ import {
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=0b52501e';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=b7e0398f';
 import { markHomeLight } from '../home-night.js?v=eddf8c81';
-import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=9ea8637b';
+import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=c895ab33';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_TEXT, goesOutdoors, isYardPiece, yardSpan, yardX } from '../home-campfire.js?v=e44c6973';
 import { attachFireplaceFire } from '../fireplace-view.js?v=66eb4e39';
@@ -326,7 +326,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=460e8768';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=2a2e010b';
 import { pickFront } from '../pick.js?v=634401b1';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
@@ -365,7 +365,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=da8096c1';
+} from '../home-floors.js?v=ae1438e5';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=8fc37afc';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -373,17 +373,17 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=98daf61b';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=2cf3365b';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=05fbe804';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=120ee022';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=0e3892cc';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=9b4b0620';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=c530129f';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=a1c76e8c';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=011af741';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=85a6a46a';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=524d63b9';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=58c557fc';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ed567333';
 import { copyIcon } from '../books.js?v=c97fb999';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -3734,8 +3734,12 @@ let houseAway = null;
 
 /**
  * furniture_chassis.js verbs.customize -> furniture_upgrade_start (every style with its config,
- * all free here); the client opened ChassisManager on it. Each change is kept at once and the
- * street redrawn round it (ChassisManager previewed every change in place).
+ * all free here); the client opened ChassisManager on it. Each change is drawn at once on the
+ * street round it (ChassisManager previewed every change in place, on the local itemstack).
+ * Austin 2026-12-11: the changes are tries, shown only to you (engine.tryHomeHouse), and kept once when
+ * the window shuts (Save changes, the close button, Esc): one save, one change for visitors, as Glitch
+ * sent one furniture_set_user_config on Save (ChassisManager.as 416-428). Cancel keeps nothing and sends
+ * nothing (closeAndDiscard 267-282).
  * #1046: `away` ({ onChange }) opens it from your Quarter lot too (the same window, the same one house
  * style: the home street and the lot both change); the lot is redrawn by onChange.
  */
@@ -3747,6 +3751,7 @@ export function openHouseCustomize(engine, { away = null } = {}) {
   if (mode) setMode(engine, null);
   if (housePickerOpen()) closeHousePicker();
   const changed = () => houseAway?.onChange?.();
+  const was = ownHouse(engine);
   const ok = openHousePicker({
     getHouse: () => ownHouse(engine),
     apply: (next, what) => {
@@ -3754,6 +3759,7 @@ export function openHouseCustomize(engine, { away = null } = {}) {
       if (result?.ok) changed();
       return result;
     },
+    changed: () => !sameHouse(ownHouse(engine), was),
     // Austin 2026-12-04: your Quarter lot's own house as a style (quarter-feature quarterHouseCard), only while
     // you hold the lot. Austin 2026-12-05: whichever you pick shows on your home street and on your lot alike.
     lotCard: () => engine.query?.('quarterHouseCard', engine) || null,
@@ -3764,7 +3770,10 @@ export function openHouseCustomize(engine, { away = null } = {}) {
       homePictureStale(engine, 'house');
       changed();
     }),
-    onClose: () => {
+    onClose: ({ discard = false } = {}) => {
+      const away = houseAway;
+      endHouseTry(engine, was, { keep: !discard });
+      if (discard) away?.onChange?.();
       releaseHouseLook();
       houseAway = null;
       engine.setData?.('homeHousePicker', '0');
@@ -3781,24 +3790,55 @@ export function openHouseCustomize(engine, { away = null } = {}) {
   });
   if (ok) {
     houseAway = away;
+    houseTries = 0;
+    engine.setData?.('homeHouseTries', '0');
     engine.setData?.('homeHousePicker', away ? 'lot' : '1');
     lookAtHouse(engine);
   }
   return ok;
 }
 
-/** Keep a Customize change: the save, the street round the house, the window and the canvas data. */
+/** QA: Customize tries since the window opened (canvas homeHouseTries). */
+let houseTries = 0;
+
+/** PURE: the same house (style, parts and facing)? */
+export function sameHouse(a, b) {
+  const x = houseOf(a);
+  const y = houseOf(b);
+  return x.chassis === y.chassis && x.facingRight === y.facingRight && JSON.stringify(x.config) === JSON.stringify(y.config);
+}
+
+/**
+ * A Customize try: drawn on the street round the house, the window and the canvas data, kept by nothing
+ * (engine.tryHomeHouse; an engine without it keeps it at once, as before).
+ */
 function applyHouse(engine, next, what) {
-  const before = ownHouse(engine);
-  const result = engine.setHomeHouse?.(next);
+  const result = engine.tryHomeHouse ? engine.tryHomeHouse(next) : engine.setHomeHouse?.(next);
   if (!result?.ok) return result;
-  if (what === 'style' && before.chassis !== result.house.chassis) engine.pushActivity?.(`Your house is now a ${houseLabel(result.house)}.`);
+  houseTries += 1;
+  engine.setData?.('homeHouseTries', String(houseTries));
   engine.refreshHomeScene?.();
   publishHouse(engine);
   lookAtHouse(engine);
   refreshHousePicker();
-  // G1284: ChassisManager.as 552 took the home's picture again after a house change.
-  homePictureStale(engine, 'house');
+  return result;
+}
+
+/**
+ * The window shut (Austin 2026-12-11): keep the last try once (`keep`), or drop it (Cancel). Only a house
+ * that ends up different from the one the window opened on is saved and sent to visitors.
+ */
+function endHouseTry(engine, was, { keep = true } = {}) {
+  if (!engine.endHomeHouseTry) return null;
+  const result = engine.endHomeHouseTry({ keep });
+  if (result?.changed) {
+    if (result.house.chassis !== houseOf(was).chassis) engine.pushActivity?.(`Your house is now a ${houseLabel(result.house)}.`);
+    // G1284: ChassisManager.as 552 took the home's picture again after a house change.
+    homePictureStale(engine, 'house');
+  }
+  engine.setData?.('homeHouseKept', result?.changed ? 'saved' : keep ? 'same' : 'cancelled');
+  engine.refreshHomeScene?.();
+  publishHouse(engine);
   return result;
 }
 
@@ -5126,6 +5166,10 @@ const CSS = `
 .homes-modes button.is-nudge-pulse{animation:homes-nudge-pulse 1.4s ease-out 1}
 @keyframes homes-nudge-pulse{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.97)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.homes-modes button.is-nudge-pulse{animation:none}}
+/* #808 (Austin 2026-12-11): the row fades while you jump or fall and comes back when you land (syncModesAir). */
+.homes-modes{transition:opacity var(--motion-med) var(--ease-out),visibility 0s linear 0s}
+.homes-modes.is-airborne{opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--motion-med) var(--ease-out),visibility 0s linear var(--motion-med)}
+@media (prefers-reduced-motion: reduce){.homes-modes,.homes-modes.is-airborne{transition:none}}
 .homes-nudge{position:absolute;top:calc(100% + var(--sp-3));left:50%;transform:translateX(-50%);margin:0;padding:var(--sp-2) var(--sp-5);border-radius:var(--radius-pill);background:var(--surface-card);color:var(--text-brown);font-size:var(--fs-sm);font-weight:700;white-space:nowrap;box-shadow:var(--shadow-2);pointer-events:none}
 .homes-styles{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:calc(var(--z-panel) + 10);width:min(600px,calc(100% - 20px));max-height:calc(100% - 150px);display:flex;flex-direction:column;background:var(--surface-card);border-radius:var(--radius-2xl);box-shadow:0 12px 32px color-mix(in srgb, var(--c-sand-24) 28%, transparent);border:1px solid color-mix(in srgb, var(--c-umber-41) 18%, transparent);font-family:var(--font-ui);color:var(--text);overflow:hidden}
 .homes-styles[hidden]{display:none}
@@ -5612,6 +5656,34 @@ function renderStyleDialog(engine) {
   box.replaceChildren(header, ...(house ? [house] : []), sel, ...(note ? [note] : []), grid);
   grid.scrollTop = scrollTop;
   paintStylePreviews(choices);
+}
+
+/** #808: how long the Glitch is off the floor before the row fades (a step down a floor's edge is not a jump). */
+export const MODES_AIR_FADE_MS = 80;
+
+/**
+ * #808 (Austin 2026-12-11, ours): the Decorate / Cultivate / Change Style row hid half the crack in the floor
+ * above (1440x727 Modern), so it fades while the Glitch is in the air (a jump or a fall, not a ladder) and
+ * comes back on landing. PURE: is the row out of the way now? `airSince` is when the Glitch left the floor.
+ */
+export function modesAirborne(player, airSince, now) {
+  if (!player || player.onGround !== false || player.climbing) return false;
+  return airSince != null && now - airSince >= MODES_AIR_FADE_MS;
+}
+
+let modesAirSince = null;
+
+function syncModesAir(engine, now) {
+  const row = ui?.modes;
+  if (!row) return;
+  const p = engine.player;
+  const up = Boolean(p) && p.onGround === false && !p.climbing;
+  if (!up) modesAirSince = null;
+  else if (modesAirSince == null) modesAirSince = now;
+  const air = !row.hidden && modesAirborne(p, modesAirSince, now);
+  if (row.classList.contains('is-airborne') === air) return;
+  row.classList.toggle('is-airborne', air);
+  engine.setData?.('homeModesAir', air ? '1' : '0');
 }
 
 function renderModes(engine) {
@@ -13786,6 +13858,7 @@ export const homesFeature = {
     tickHouseFlames(now, { screen: engine.renderer?.screen || null });
     globalThis.groddleHouseFlames ||= houseFlamesState;
     if (!scene) return;
+    syncModesAir(engine, now);
     rockImgBubble(engine);
     if (scene.room === 'street') {
       syncStreetRock(engine);

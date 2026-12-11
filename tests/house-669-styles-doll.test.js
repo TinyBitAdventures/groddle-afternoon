@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { listUpgrades, styleCurrants } from '../public/js/furniture-upgrades.js?v=f6132c71';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { createRubeVisit, makeRubeOffer } from '../public/js/rube.js?v=35648de6';
+import { createRubeVisit, makeRubeOffer } from '../public/js/rube.js?v=a09bd964';
 import { DOLL_WORDS } from '../public/js/doll-quotes-data.js?v=5cda9fec';
 import { PHILOSOPHER_DOLLS, dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine } from '../public/js/dolls.js?v=cc9c07bf';
 import { stylePrice, stylesOf } from '../tools/catalog/styles.mjs';

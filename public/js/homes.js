@@ -262,13 +262,24 @@ export function setHomeLotHouse(state, row) {
   return { ok: true, lotHouse: next, changed };
 }
 
-/** G796: change the house (the Customize window): it is normalized and kept; answers it. */
-export function setHomeHouse(state, house) {
+/**
+ * PURE (Austin 2026-12-11): a house the Customize window may try on your home ({ ok, house } normalized,
+ * or { ok: false, reason }), without keeping it. The window's tries are shown only to you (game.js
+ * tryHomeHouse) until you save or close it; then setHomeHouse keeps the last one, once.
+ */
+export function homeHouseTry(state, house) {
   const home = normalizeHomeState(state);
   if (!home.owned) return { ok: false, reason: 'not_owned' };
   // A lot's house is shown from the lot (setHomeLotHouse), never kept as the home's own house.
   if (isLotHouse(house)) return { ok: false, reason: 'lot_house' };
-  state.house = normalizeHouse(house, home.style);
+  return { ok: true, house: normalizeHouse(house, home.style) };
+}
+
+/** G796: change the house (the Customize window): it is normalized and kept; answers it. */
+export function setHomeHouse(state, house) {
+  const tried = homeHouseTry(state, house);
+  if (!tried.ok) return tried;
+  state.house = tried.house;
   return { ok: true, house: state.house };
 }
 

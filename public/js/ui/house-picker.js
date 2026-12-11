@@ -10,7 +10,9 @@
  *
  * The window draws nothing on the street and keeps no state: `getHouse()` gives the house as
  * it stands ({ chassis, config, facingRight }) and `apply(next, change)` makes a change (the
- * homes feature saves it, redraws the street and tells visitors). Classic's look for it is in
+ * homes feature draws it as a try, shown only to you). Save changes, the close button and Esc keep
+ * the last try; Cancel drops them all (Austin 2026-12-11, ChassisPickerUI's save_bt "Save changes" and
+ * ChassisManager closeAndDiscard): `onClose({ discard })`. Classic's look for it is in
  * css/classic.css (.house-picker).
  */
 
@@ -44,6 +46,10 @@ export const HOUSE_PICKER_TEXT = Object.freeze({
   lotTip: (label) => `The house of ${label}, yours while you own the lot. Your house looks the same here and on your lot.`,
   lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed. You can still turn it around.`,
   lotRandom: (name) => `Randomize changes a house's parts, and the ${name}'s can't be changed.`,
+  // ChassisPickerUI.as 306: save_bt "Save changes". Cancel is ours (Glitch's close asked "save?" first).
+  save: 'Save changes',
+  cancel: 'Cancel',
+  cancelTip: 'Put your house back as it was',
 });
 
 /**
@@ -115,6 +121,9 @@ const CSS = `
 .house-picker [data-hp-flip]>i{width:20px;height:16px}
 .house-picker [data-hp-random]>i{width:18px;height:14px}
 .house-picker .hp-note{margin:0;font-size:var(--fs-sm);color:var(--text-muted)}
+.house-picker .hp-actions{display:flex;flex:none;justify-content:flex-end;gap:var(--sp-3)}
+.house-picker .hp-actions .hp-save{background:var(--accent);border-color:var(--accent);color:var(--text-inverse)}
+.house-picker .hp-actions button:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:480px){.house-picker .hp-styles{grid-template-columns:repeat(4,1fr)}}
 :root.touch-phone .house-picker{z-index:calc(var(--z-panel) + 2)}
 :root.touch-phone .house-picker .hp-card{gap:var(--sp-2);padding:var(--sp-3);box-shadow:var(--shadow-3)}
@@ -204,11 +213,13 @@ function ensurePanel() {
     <div class="hp-head"><div><p class="hp-kicker" data-hp-kicker></p><h2 id="hp-title"></h2></div>
     <button type="button" class="hp-x" data-hp-close aria-label="Close">×</button></div>
     <div class="hp-body" data-hp-body></div>
+    <div class="hp-actions" data-hp-actions></div>
   </div>`;
   panel.querySelector('#hp-title').textContent = HOUSE_PICKER_TEXT.title;
   (document.getElementById('make-panel')?.parentElement || document.body).appendChild(panel);
   panel.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hp-close]')) closeHousePicker();
+    if (e.target.closest('[data-hp-close]') || e.target.closest('[data-hp-save]')) closeHousePicker();
+    else if (e.target.closest('[data-hp-cancel]')) closeHousePicker({ discard: true });
   });
   // G1178: turning the phone moves the sheet (bottom upright, left sideways): the street follows.
   window.addEventListener('resize', () => {
@@ -342,14 +353,23 @@ function render() {
     random.title = model.randomTip;
   }
   if (!model.tools) body.append(el('p', { class: 'hp-note hp-lot-note', dataset: { hpLotNote: '1' } }, model.note));
+  // Austin 2026-12-11: the tries are yours until you save; Cancel puts the house back. Under the body, so a
+  // phone's docked sheet keeps them in view while its parts scroll.
+  const actions = panel.querySelector('[data-hp-actions]');
+  const cancel = el('button', { type: 'button', class: 'hp-cancel', dataset: { hpCancel: '1' }, title: HOUSE_PICKER_TEXT.cancelTip }, HOUSE_PICKER_TEXT.cancel);
+  const save = el('button', { type: 'button', class: 'hp-save', dataset: { hpSave: '1' } }, HOUSE_PICKER_TEXT.save);
+  // ChassisPickerUI setButtonToCorrectState: Save is greyed until something changed.
+  if (opts.changed && !opts.changed()) save.disabled = true;
+  actions.replaceChildren(cancel, save);
   body.append(tools, el('p', { class: 'hp-note' }, HOUSE_PICKER_TEXT.note));
   syncDock();
 }
 
 /**
- * Open the window: { getHouse, apply(next, change), onClose, onDock(dock) }. `onDock` hears where
- * the window docks on a phone (housePickerDock) on opening and whenever that changes, and null on
- * closing.
+ * Open the window: { getHouse, apply(next, change), changed(), onClose({ discard }), onDock(dock) }.
+ * `changed` says whether the house differs from the one it opened on (Save changes greyed when not).
+ * `onDock` hears where the window docks on a phone (housePickerDock) on opening and whenever that
+ * changes, and null on closing.
  */
 export function openHousePicker(options) {
   if (!ensurePanel()) return false;
@@ -361,14 +381,15 @@ export function openHousePicker(options) {
   return true;
 }
 
-export function closeHousePicker() {
+/** Shut the window: its tries are kept, or with `discard` (Cancel) dropped. */
+export function closeHousePicker({ discard = false } = {}) {
   if (!panel || panel.hidden) return;
   panel.hidden = true;
   const done = opts?.onClose;
   if (lastDock) opts?.onDock?.(null);
   lastDock = '';
   opts = null;
-  done?.();
+  done?.({ discard });
 }
 
 export function housePickerOpen() {

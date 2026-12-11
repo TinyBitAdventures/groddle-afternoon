@@ -31,26 +31,26 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=24211293';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=15fc1017';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=542c0e6f';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=da8096c1';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=ae1438e5';
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=021ff424';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=e9618c62';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=e6ed926e';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=03c4661a';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=148965af';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=7400b3be';
-import { HOME_STYLES } from '../../public/js/homes.js?v=38dbde45';
-import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=460e8768';
+import { HOME_STYLES } from '../../public/js/homes.js?v=1db978ad';
+import { HOME_MACHINE, HOME_TICKET_CLASS } from '../../public/js/home-ticket.js?v=2a2e010b';
 import { STYLE_TEXT, styleSwitchCost } from '../../public/js/home-styles.js?v=aff8ab1c';
 import { HOUSE_STYLE_IDS } from '../../public/js/home-house.js?v=2cf3365b';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, TOWER_STYLES, BUILD_A_TOWER } from '../../public/js/home-tower.js?v=a9ba723c';
-import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=58c557fc';
+import { HOME_BUYBACK_MS } from '../../public/js/home-buyback.js?v=ed567333';
 import { HOUSE_FURNISHINGS } from '../../public/js/old-house-storage.js?v=0ad9180e';
 import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=c88ad5cb';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=85a6a46a';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=e5584370';
-import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=155004b9';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=524d63b9';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=8b7aec65';
+import { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=edfe4d4a';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { CONTRIBUTION_BADGES, SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, TROPHY_FAMILIES, soloNeed } from '../../public/js/street-jobs.js?v=69601e19';
 import { SOLO_CURVE, SOLO_PANEL_LINE } from '../../public/js/street-jobs-solo.js?v=fcc6da7e';
@@ -71,7 +71,7 @@ import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.j
 import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=d04b8238';
 import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=b576bb64';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=21bef582';
-import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=9ea8637b';
+import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=c895ab33';
 import { CABINETS } from '../../public/js/home-storage.js?v=12ef7ca1';
 import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=f6132c71';
 import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
@@ -1101,7 +1101,7 @@ export const GUIDES = [
         'A piece that is for sale cannot be restyled.',
       ] },
       { h: 'Lights', steps: [
-        `Click a lamp and choose Light, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}.`,
+        `Click a lamp, fireplace or shelf light and choose Brightness, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}.`,
         'Turn all lights in this room on (or off) does the whole room at once.',
         'A [[item:furniture_shelf]] or a [[item:bag_furniture_sdb]] can have a light under it: choose Add an under-shelf light. It is free.',
         'Only the owner can change the lights.',
@@ -1141,7 +1141,7 @@ export const GUIDES = [
       { say: 'choose Upgrade, or Change style once it has one', ok: () => UPGRADE_TEXT.verbUpgrade === 'Upgrade' && UPGRADE_TEXT.verbChange === 'Change style' },
       { say: `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`, ok: () => UPGRADE_TEXT.freeForEveryone === 'Free for everyone' && UPGRADE_TEXT.owned === 'You own this' && says('js/furniture-upgrades.js', 'export function styleCurrants(credits) {') },
       { say: 'A piece that is for sale cannot be restyled.', ok: () => UPGRADE_TEXT.forSale === "Cannot be upgraded while it's for sale" },
-      { say: `choose Light, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}`, ok: () => LIGHT_TEXT.verb === 'Light' && LIGHT_STEPS.at(-1).level === 0 },
+      { say: `choose Brightness, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}`, ok: () => LIGHT_TEXT.verb === 'Brightness' && LIGHT_STEPS.at(-1).level === 0 },
       { say: 'Turn all lights in this room on (or off)', ok: () => LIGHT_TEXT.roomOn === 'Turn all lights in this room on' && LIGHT_TEXT.roomOff === 'Turn all lights in this room off' },
       { say: 'choose Add an under-shelf light. It is free.', ok: () => LIGHT_TEXT.addUnder === 'Add an under-shelf light' && LIGHT_TEXT.addUnderTip.endsWith(', free') && UNDER_LIGHT_CLASSES.join() === 'furniture_shelf,bag_furniture_sdb' },
       { say: 'Only the owner can change the lights.', ok: () => LIGHT_TEXT.ownerOnly === 'Only the owner can change the lights.' },

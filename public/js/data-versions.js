@@ -6235,7 +6235,7 @@
       "encyclopedia/facts/animals.json": "d5132050",
       "encyclopedia/facts/feats.json": "080e04b1",
       "encyclopedia/facts/giants.json": "7db30f64",
-      "encyclopedia/facts/how.json": "7dd8946a",
+      "encyclopedia/facts/how.json": "a2bf484a",
       "encyclopedia/facts/imagination.json": "607eef1b",
       "encyclopedia/facts/people.json": "9e19ccff",
       "encyclopedia/facts/quests.json": "64329e1d",

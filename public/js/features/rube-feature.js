@@ -33,6 +33,7 @@ import {
   RUBE_LEAVE_MS,
   RUBE_LURE_TICK_MS,
   RUBE_MAX_OFFERS,
+  RUBE_SMUGGLING_BUFF,
   RUBE_TEXT,
   createRubeState,
   createRubeVisit,
@@ -46,7 +47,7 @@ import {
   rubeSpawnChance,
   rubeTalk,
   streetCanHostRube,
-} from '../rube.js?v=35648de6';
+} from '../rube.js?v=a09bd964';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=0b52501e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=8fc37afc';
@@ -171,6 +172,46 @@ function streetCtx(engine) {
     hell: Boolean(hellFeature.inHell?.(engine.streetTsid) || hellFeature.isDead?.()),
     hubId: String(street.hubId || ''),
   };
+}
+
+/** How long a street entry waits online for the street's roster before counting what it has. */
+const ROSTER_WAIT_MS = 4000;
+
+/**
+ * location_spawns' getNumActivePlayers() (Austin 2026-12-11, #1193): the players on the street counting you.
+ * Solo is 1. Online the server's list for the new street comes a moment after entry (realtime-feature joins
+ * on its next tick, and on the first street only once the socket is up), so this waits for the first roster
+ * of a street other than the one an online client stood on (or ROSTER_WAIT_MS, for a street entered again)
+ * and counts client.here then.
+ */
+export function streetPlayersOnEntry(engine, { waitMs = ROSTER_WAIT_MS, pollMs = 250 } = {}) {
+  const first = engine.query?.('realtimeClient');
+  if (engine.mode !== 'multiplayer' && !first) return Promise.resolve(1);
+  return new Promise((resolve) => {
+    let done = false;
+    let off = null;
+    let poll = null;
+    let client = null;
+    let was = '';
+    const finish = () => {
+      if (done) return;
+      done = true;
+      off?.();
+      clearTimeout(timer);
+      clearInterval(poll);
+      resolve(Math.max(1, Number(client?.here) || 1));
+    };
+    const listen = (c) => {
+      if (!c || typeof c.on !== 'function') return false;
+      client = c;
+      was = c.state === 'online' ? c.street : '';
+      off = c.on('roster', ({ street } = {}) => { if (street && street !== was) finish(); });
+      return true;
+    };
+    const timer = setTimeout(finish, waitMs);
+    // Before the session starts there is no client yet: look again until there is.
+    if (!listen(first)) poll = setInterval(() => { if (listen(engine.query?.('realtimeClient'))) clearInterval(poll); }, pollMs);
+  });
 }
 
 function offerCtx(engine) {
@@ -670,15 +711,22 @@ export const rubeFeature = {
     // location_spawns: no QA routes (they need a quiet street).
     const params = [...new URLSearchParams(globalThis.location?.search || '').keys()];
     if (params.some((k) => /demo$|autoplay$/.test(k))) return publish(engine);
-    loadCatalog().then(() => {
+    const entered = engine.streetTsid;
+    Promise.all([loadCatalog(), streetPlayersOnEntry(engine)]).then(([, players]) => {
+      // Left again while the roster came: this entry's roll is gone with it.
+      if (rube || engine.streetTsid !== entered) return;
       const check = rubeEntryCheck(state, {
         street: streetCtx(engine),
         inv: engine.inv,
         catalog,
         rubeweed: (engine.activeBuffIds?.() || []).includes('rubeweed'),
         upgrades: engine.pc?.imaginationUpgrades || [],
+        // #1193: Glitch's two limits (inc_npcs.js 7-15): not while smuggling, not with more than 8 here.
+        smuggling: Boolean(engine.hasBuff?.(RUBE_SMUGGLING_BUFF)),
+        players,
       }, rng);
       engine.setData?.('rubeChance', `${check.reason}:${check.chance ?? ''}`);
+      engine.setData?.('rubePlayers', String(players));
       if (check.spawn) spawnRube(engine);
     });
   },

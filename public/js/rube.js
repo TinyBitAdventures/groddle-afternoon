@@ -11,6 +11,11 @@
  *                          (4 h each) since the last trade, Rube Radar raises
  *                          it to 1%; never within an hour of a trade; only if
  *                          the pack holds something under 2,500 he can take.
+ *                          Never while you smuggle (the dont_get_caught buff
+ *                          takes the smuggling branch first, 7-14), nor on a
+ *                          street with more than 8 players (15,
+ *                          getNumActivePlayers, location.js 1974; called on
+ *                          entry at location.js 466).
  *                          tryRubeLure: the Rube Lure buff spawns him at once.
  *   items/npc_rube.js      makeOffer, talk_to, onConversation, resetOffer
  *                          (gone 4.3 s after a deal ends, fade_out 6 s),
@@ -32,6 +37,10 @@ export const RUBE_LURE_MAX_TRADES = 3;
 export const RUBE_TRADE_COOLDOWN_MS = 60 * 60 * 1000;
 export const RUBE_LURE_COOLDOWN_MS = 30 * 60 * 1000;
 export const RUBE_GAME_DAY_MS = 4 * 60 * 60 * 1000;
+/** location_spawns: no Rube on a street with more players than this (getNumActivePlayers() <= 8, counting you). */
+export const RUBE_MAX_STREET_PLAYERS = 8;
+/** location_spawns: while this buff is on (carrying contraband) the smuggling branch runs instead of the Rube's. */
+export const RUBE_SMUGGLING_BUFF = 'dont_get_caught';
 export const RUBE_BANNED_HUBS = Object.freeze(['77', '96', '122', '132']);
 export const RUBE_MAX_RECEIVE_COST = 2500;
 export const RUBE_LEAVE_MS = 4300;
@@ -131,8 +140,10 @@ export function rubeSpawnChance({ rubeweed = false, lastTrade = 0, now = Date.no
 
 /**
  * Does the Rube turn up on this street entry? ctx: { street (for
- * streetCanHostRube), inv, catalog, now, rubeweed, upgrades, lure }.
- * Returns { spawn, reason, chance, roll }.
+ * streetCanHostRube), inv, catalog, now, rubeweed, upgrades, lure,
+ * smuggling (the dont_get_caught buff), players (on the street counting
+ * you; 1 solo) }. Returns { spawn, reason, chance, roll }.
+ * The lure (tryRubeLure) is not location_spawns and keeps neither limit.
  */
 export function rubeEntryCheck(state, ctx = {}, rng = Math.random) {
   const now = ctx.now ?? Date.now();
@@ -140,7 +151,9 @@ export function rubeEntryCheck(state, ctx = {}, rng = Math.random) {
   if (ctx.lure) {
     return { spawn: true, reason: 'lure', chance: 1 };
   }
+  if (ctx.smuggling) return { spawn: false, reason: 'smuggling' };
   if (state.tradesToday >= RUBE_DAILY_TRADES) return { spawn: false, reason: 'trades' };
+  if ((Number(ctx.players) || 1) > RUBE_MAX_STREET_PLAYERS) return { spawn: false, reason: 'crowd' };
   if (state.lastTrade && now - state.lastTrade < RUBE_TRADE_COOLDOWN_MS) return { spawn: false, reason: 'cooldown' };
   const chance = rubeSpawnChance({ rubeweed: ctx.rubeweed, lastTrade: state.lastTrade, now, upgrades: ctx.upgrades });
   const roll = rng();

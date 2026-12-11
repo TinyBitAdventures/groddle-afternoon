@@ -26,9 +26,9 @@ import vm from 'node:vm';
 
 import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=eddf8c81';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=c7950697';
-import { INTERIOR } from '../public/js/home-decor.js?v=e9618c62';
-import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=85a6a46a';
-import { APARTMENT } from '../public/js/apartment.js?v=c530129f';
+import { INTERIOR } from '../public/js/home-decor.js?v=e6ed926e';
+import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=524d63b9';
+import { APARTMENT } from '../public/js/apartment.js?v=a1c76e8c';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

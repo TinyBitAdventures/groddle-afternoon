@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { page } from './social-fake-dom.js';
 import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=06e7f89e';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=63d1a34f';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=1aca93d9';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=2ad1826d';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));

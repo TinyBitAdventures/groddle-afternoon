@@ -33,10 +33,15 @@ export const LIGHT_STEPS = Object.freeze([
 /** The pieces that take an under-shelf light (every style of each). */
 export const UNDER_LIGHT_CLASSES = Object.freeze(['furniture_shelf', 'bag_furniture_sdb']);
 
+/**
+ * The menu row and its picker are called Brightness (Austin 2026-12-11: it is our verb, not Glitch's, and
+ * "Light" read like Light the fire beside it). The row's id (homes-feature LIGHT_VERB 'home_light') and its
+ * place in the menu are unchanged.
+ */
 export const LIGHT_TEXT = Object.freeze({
-  verb: 'Light',
+  verb: 'Brightness',
   verbTip: 'Dim it or turn it off',
-  pickerTitle: 'Light',
+  pickerTitle: 'Brightness',
   roomOff: 'Turn all lights in this room off',
   roomOn: 'Turn all lights in this room on',
   addUnder: 'Add an under-shelf light',

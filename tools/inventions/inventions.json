@@ -14127,7 +14127,7 @@
      "symbol": "normalizePlaced (copyLightSettings)"
     }
    ],
-   "why": "Report #1152 (ideas I412, I419), Austin 2026-12-10 asked to build it while refining inside lighting. Glitch's placed lamps were always lit (a placed lamp showed scene \"1\", its lit frame) and Glitch had no night indoors, so there was nothing to dim. Ours: the owner's piece menu (right-click or long press in their own room, Decorate's piece card, a Storage Display Box's own menu) offers Light, a picker of five steps saved on the piece's row (`light`, absent = Full so every older home is unchanged; the site keeps the row whole for visitors), plus Turn all lights in this room off / on. At night the level scales the light's pool and halo before the soft ceiling; Off takes it off the light map and draws the lamp's unlit frame (pieces with no unlit frame are drawn a little dimmer), by day too.",
+   "why": "Report #1152 (ideas I412, I419), Austin 2026-12-10 asked to build it while refining inside lighting. Glitch's placed lamps were always lit (a placed lamp showed scene \"1\", its lit frame) and Glitch had no night indoors, so there was nothing to dim. Ours: the owner's piece menu (right-click or long press in their own room, Decorate's piece card, a Storage Display Box's own menu) offers Brightness (called Light until Austin renamed it on 2026-12-11), a picker of five steps saved on the piece's row (`light`, absent = Full so every older home is unchanged; the site keeps the row whole for visitors), plus Turn all lights in this room off / on. At night the level scales the light's pool and halo before the soft ceiling; Off takes it off the light map and draws the lamp's unlit frame (pieces with no unlit frame are drawn a little dimmer), by day too.",
    "noCompare": "Glitch had no light switch, so there is no original to show beside it; Off draws Tiny Speck's own unlit lamp frame.",
    "rows": [
     "I412",
@@ -14420,6 +14420,48 @@
     "I440"
    ],
    "noCompare": "Motion on Tiny Speck's own pictures, nothing newly drawn: the Our additions section (tools/made-art) sets pictures beside their originals, and one frame of the flicker is the still house; only the faint glow and a few embers would show."
+  },
+  {
+   "id": "home-modes-fade-in-air",
+   "title": "At home the Decorate / Cultivate / Change Style buttons fade while you jump or fall, and come back when you land",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "modesAirborne, syncModesAir"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "CSS .homes-modes.is-airborne"
+    }
+   ],
+   "why": "Report #808: from a lower floor the row hid half the crack in the floor above (1440x727, Modern), which a player looks up at while jumping. Glitch had no such row on the stage (Decorate and Cultivate were in its pack and toolbar), so there was nothing to fade. Ours: after 80 ms off the floor (a jump or a fall, not a ladder) the row fades out over the motion token and takes no clicks; it comes back on landing. Reduced motion hides it with no fade. One rule on .homes-modes, so Classic and phones do the same.",
+   "ruling": "Austin 2026-12-11: fade the row while the player is in the air at home, back when they land (#808).",
+   "rows": []
+  },
+  {
+   "id": "house-customize-cancel",
+   "title": "Customize your house has Save changes and Cancel: tries show only to you, Save (or closing it) keeps the last one once, Cancel puts the house back",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/house-picker.js",
+     "symbol": "HOUSE_PICKER_TEXT save, cancel"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "openHouseCustomize, endHouseTry"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "tryHomeHouse, endHomeHouseTry"
+    }
+   ],
+   "why": "Every Customize step was saved and sent to visitors, so a visitor's view redrew about 45 times in 2.5 minutes. Glitch's ChassisManager kept the tries local and sent one furniture_set_user_config on Save (saveConfigAndClose, ChassisManager.as 416-428); its close asked whether to save, and moving away discarded (closeAndDiscard 267-282). Save changes is Glitch's (ChassisPickerUI save_bt, greyed until something changed). Ours: the close button and Esc keep the tries with no question, and a Cancel button puts the house back and sends nothing.",
+   "ruling": "Austin 2026-12-11: visitors see a house change only when the owner saves, as Glitch; send/save once on save or close, cancel sends nothing.",
+   "rows": []
   }
  ]
 }

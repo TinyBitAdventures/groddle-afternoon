@@ -16,7 +16,7 @@ import {
   HALL_LEAVE_VERB,
   bureaucraticHallsFeature,
   hallSceneTsid,
-} from '../public/js/features/bureaucratic-halls-feature.js?v=e5744505';
+} from '../public/js/features/bureaucratic-halls-feature.js?v=716a2194';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=d181a4a3';
 import { LEGALIZE_HALL_TSID, LEGALIZE_SHARED_HALL } from '../public/js/legalize-it.js?v=5e760747';
 

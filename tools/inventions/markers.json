@@ -799,6 +799,7 @@
     "ours: * #1189 (ours, js/home-campfire.js): the yard this room's": "campfire-yard",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
+    "ours: * #808 (Austin 2026-12-11, ours): the Decorate / Cultivate / Change Style row": "home-modes-fade-in-air",
     "ours: * I440 (ours, Austin 2026-12-11): a Firebog House's flames": "firebog-house-flames",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
@@ -2641,6 +2642,7 @@
     "ours: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker"
   },
   "public/js/ui/house-picker.js": {
+    "ours: 306: save_bt \"Save changes\". Cancel is ours (Glitch's close asked \"save?\"": "house-customize-cancel",
     "ours: your Quarter lot's own house as a style (ours), only while you hold the": "quarter-lot-home-house"
   },
   "public/js/ui/imagination-hub.js": {
