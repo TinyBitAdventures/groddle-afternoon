@@ -13639,6 +13639,33 @@
    "rows": []
   },
   {
+   "id": "sit-turns-round",
+   "title": "Sit while sitting turns round: on any seat (chairs, stools, benches, armchairs, sofas, loveseats, the subway car benches, the Hall Bench) or the ground, choosing Sit again (its row stays open with the tip \"Face the other way\") or typing /sit faces your Glitch the other way on the same spot, staying seated, seen by everyone on the street",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-11 (lane sitflip, his idea: Sit while seated is a toggle that turns you to face the other way)",
+   "where": [
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "turnedSeat"
+    },
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "seatCommand"
+    },
+    {
+     "file": "public/js/features/seats-feature.js",
+     "symbol": "turnSeated"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "turnInSeat"
+    }
+   ],
+   "why": "Glitch had no sit pose (entry sit-lie-nap-on-furniture), so nothing to turn in. Seated, the Sit row was locked; now it turns you round where you sit with no stand-up, and the seat keeps the new facing (#1147 reads it when you change pose). Online the seat message's side and the moves' dir carry the new way (the server already relays a new side). Lie down and Nap are unchanged.",
+   "rows": []
+  },
+  {
    "id": "sit-lie-pose-sheets",
    "title": "The sit, lie and nap avatar poses: three new Glitch sheets posed from the avatar rig (sitting with a blink, sitting on the ground with the legs out in front, an armchair doze, lying on the back on a bed or sofa, a curled nap), with breathing while seated",
    "kind": "visual",
