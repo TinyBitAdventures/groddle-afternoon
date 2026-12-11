@@ -40,6 +40,7 @@
     "ours: == What's new (#745, js/ui/whats-new-window.js; ours: the 2012 client had none) in the same dialog": "whats-new-loading-card",
     "ours: G1246 (ours): a sorted bag's strip shows its sort's icon at": "ours-bag-sort-badge",
     "ours: link (js/whats-new.js offerWhatsNewFallback, ours): the": "whats-new-fast-boot-link",
+    "ours: only and no way on foot gets there (#1190, ours).": "route-pref-setting",
     "reimagined: #avatar-panel .avatar-reimagined-tag { background: var(--c-classic-tip); color:": "ours-classic-css",
     "reimagined: #avatar-panel .avatar-tile .avatar-reimagined-tag { border-radius: 0 0 3px 3px;": "ours-classic-css",
     "remake-own: Reactions (js/ui/reaction-strip.js; the remake's own, the client had none): in the chat": "chat-reactions",
@@ -874,6 +875,8 @@
     "stand-in: * them 999 times; their stand-ins are synth ribbits); one-shot": "synth-stand-in-sounds"
   },
   "public/js/features/map-routes-feature.js": {
+    "ours: * #1190 (ours, Austin 2026-12-11): Routes in Settings": "route-pref-setting",
+    "ours: * - #1190 (ours, Austin 2026-12-11; Glitch offered no choice):": "route-pref-setting",
     "ours: x (clamped to the street), to know it is still ours.": "map-route-line",
     "remake-own: * - The remake's own (Austin 2026-12-11; GpsUI.as had only To and": "route-card-hops",
     "remake-own: body is one button that opens the legs left (the remake's own);": "route-card-hops"
@@ -1668,6 +1671,8 @@
   },
   "public/js/map-routes.js": {
     "ours: #839 (ours): a station's place with its region after it": "subway-station-regions",
+    "ours: * #1190 (Osprey's idea I442; ours, Austin 2026-12-11): Routes in Settings,": "route-pref-setting",
+    "ours: * #1190 (ours, Austin 2026-12-11): Routes is Streets only, and": "route-pref-setting",
     "ours: // #1088 (ours, Austin 2026-12-08; Glitch refused here too):": "route-from-sealed-street",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
     "remake-own: * PURE (the remake's own, Austin 2026-12-11; GpsUI.as showed only To and": "route-card-hops",
@@ -2185,6 +2190,9 @@
     "ours: route, the Crusher spots and the nest's spot are ours.": "ours-rook-woods",
     "stand-in: * G892 (stand-ins audit A10): the birds over the wood are rooks,": "ours-rook-woods"
   },
+  "public/js/route-pref.js": {
+    "ours: * Routes (#1190, Osprey's idea I442; ours, Austin 2026-12-11): how Set Map Destination": "route-pref-setting"
+  },
   "public/js/rube-path.js": {
     "stand-in: Hz frame on a walk; a jump flies at the Crowns stand-ins' 3.7.": "solo-stand-ins",
     "stand-in: graph (js/nav-graph.js, the one Game of Crowns' stand-ins run): he walks along": "solo-stand-ins"
@@ -2641,6 +2649,9 @@
   },
   "public/js/ui/reports-sheet.js": {
     "remake-own: * Reactions (Austin 2026-11-18, the remake's own as the chat's are): under each message of a": "report-reactions"
+  },
+  "public/js/ui/settings-window.js": {
+    "ours: // #1190 (ours, Austin 2026-12-11): Routes, Shortest or Streets": "route-pref-setting"
   },
   "public/js/ui/sheet-buffs.js": {
     "glitch-had-none: * the column beside the sheet. Ours: Glitch had no phone layout and kept its buffs over the": "phone-compact-layout",

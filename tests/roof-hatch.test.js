@@ -9,8 +9,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=44f14b4d';
-import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=2a0a39bc';
+import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=884a9621';
+import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=a9ba723c';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines } from '../public/js/home-house.js?v=385b1f46';
 import { runArc } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';

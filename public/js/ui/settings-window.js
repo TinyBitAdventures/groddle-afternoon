@@ -29,6 +29,7 @@ import {
   safeGraphics,
 } from '../safe-graphics.js?v=8a117bb6';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
+import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { focusBack } from './focus-return.js?v=da190597';
@@ -51,6 +52,7 @@ export const SETTINGS_HINTS = Object.freeze({
   streetMap: 'A small map in the corner. Shift+M.',
   zoomKeys: 'The - = and 0 keys zoom the world.',
   packing: Object.freeze({ tight: 'Empty slots move to the end.', fixed: 'Things stay where you put them, as in 2012.' }),
+  routes: Object.freeze({ shortest: 'Takes the subway and the Moshi Moshi doors when quicker.', streets: 'For a stroll: no subway, no Moshi Moshi doors.' }),
   stick: 'Walk from wherever your thumb lands, low on the left.',
   background: 'When you switch to another tab or app.',
   otherMusic: "The game's music stays off; its effects still play.",
@@ -155,7 +157,7 @@ function segmented(doc, name, choices, { get, set }) {
 /**
  * The Settings window. `opts` (js/ui/topbar.js installTopBar):
  *   zoomRow(): { row, input, draw } the Zoom slider (topbar zoomSlider, id settings-zoom)
- *   nightTint, streetMap, zoomKeys, bagPacking: { get, set, onChange }
+ *   nightTint, streetMap, zoomKeys, bagPacking, routes: { get, set, onChange } (routes: js/route-pref.js's own when not given)
  *   audio: { levels(), setLevel(kind, 0..100), background: { get, set, onChange }, otherMusic: { get, set } }
  *   phone: a phone (no Interface, Street map or Zoom keys; the stick's switch; a bottom sheet)
  *   labels: { zoomKeys } the Zoom keys words (js/world-zoom.js)
@@ -363,6 +365,23 @@ export function createSettingsWindow(doc, opts = {}) {
         hint.textContent = SETTINGS_HINTS.packing[opts.bagPacking.get?.()] || SETTINGS_HINTS.packing.tight;
       };
       opts.bagPacking.onChange?.(draw);
+      for (const b of s.buttons) b.addEventListener('click', draw);
+      draws.push(draw);
+      draw();
+      box.append(row);
+    }
+    // #1190 (ours, Austin 2026-12-11): Routes, Shortest or Streets only (js/route-pref.js).
+    {
+      const setting = opts.routes || routePref;
+      const hint = el(doc, 'small', { class: 'set-hint' });
+      const s = segmented(doc, ROUTE_PREF_LABEL, ROUTE_PREF_CHOICES.map((c) => [c.value, c.label]), { get: () => setting.get(), set: (v) => setting.set(v) });
+      const row = settingRow(doc, { title: ROUTE_PREF_LABEL, control: s.box, data: { routePrefControl: 'settings' } });
+      row.querySelector('.set-title').after(hint);
+      const draw = () => {
+        s.draw();
+        hint.textContent = SETTINGS_HINTS.routes[setting.get()] || SETTINGS_HINTS.routes.shortest;
+      };
+      setting.onChange?.(draw);
       for (const b of s.buttons) b.addEventListener('click', draw);
       draws.push(draw);
       draw();

@@ -8690,6 +8690,45 @@
    "rows": []
   },
   {
+   "id": "route-pref-setting",
+   "title": "Routes: Shortest (the subway and the Moshi Moshi doors when quicker, the default) or Streets only (no subway, no Moshi Moshi doors; the shortest route with a one-line note when no way on foot gets there), a choice in Settings",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/route-pref.js",
+     "symbol": "createRoutePref"
+    },
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "streetsOnlyAvoid"
+    },
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "routeOnFoot"
+    },
+    {
+     "file": "public/js/street-graph.js",
+     "symbol": "roadsInto"
+    },
+    {
+     "file": "public/js/features/map-routes-feature.js",
+     "symbol": "onFootFor"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "createSettingsWindow"
+    },
+    {
+     "file": "public/js/classic/classic-prefs.js",
+     "symbol": "createPreferences"
+    }
+   ],
+   "why": "Report #1190 (Osprey, idea I442) asked for a stroll setting for Set Map Destination. Glitch offered no choice: NetOutgoingGetPathToLocationVO.as sends only loc_tsid, and its routes never rode the subway (player.js buildPath 2539-2540). The remake's routes ride the subway when a ride beats the walk (#785) and cut through Moshi Moshi Oshilatis (hub 142, inside the Giant, six doors from six regions). Streets only keeps a route off both when a way on foot gets there; otherwise the route is the shortest and the route card says so in one line. One setting in Modern's Settings (Controls) and Classic Preferences, kept in the map routes save slice (`prefer`, written only for Streets only); a change plans an open route again.",
+   "ruling": "Austin 2026-12-11: build it in Settings (Modern Settings window, Classic Preferences); Streets only skips the Moshi Moshi doors too",
+   "rows": []
+  },
+  {
    "id": "zoom-keys-switch",
    "title": "Zoom keys: a Settings switch, on by default, that turns off the = - and 0 zoom keys (the sliders still zoom)",
    "kind": "UI",

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { hiddenReason, readHiddenSources, STRAYS, TOWERS } from '../tools/build-map-hidden.mjs';
 import { buildHubMapView, listHubsFromIndex, PUBLIC_HUBS, renderHubMapSvg } from '../public/js/map-graph.js?v=ca72e4f4';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
-import { doorRooms } from '../public/js/map-routes.js?v=52c112de';
+import { doorRooms } from '../public/js/map-routes.js?v=1935d37f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '..', 'glitch-GameServerJS');

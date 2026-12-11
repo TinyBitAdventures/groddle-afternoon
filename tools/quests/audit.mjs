@@ -57,11 +57,11 @@ import {
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=8473cb1b';
-import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=364401c6';
-import { routeGraph } from '../../public/js/map-routes.js?v=52c112de';
+import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=69601e19';
+import { routeGraph } from '../../public/js/map-routes.js?v=1935d37f';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../../public/js/wintry-portal.js?v=1437deda';
-import { reachableStreets, streetGraph } from '../../public/js/street-graph.js?v=8e0b0c72';
+import { reachableStreets, streetGraph } from '../../public/js/street-graph.js?v=3ef25a3e';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(ROOT, 'public');

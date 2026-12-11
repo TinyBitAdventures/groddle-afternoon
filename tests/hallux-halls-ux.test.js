@@ -27,7 +27,7 @@ describe('#4 the group card\'s hall strip', () => {
 });
 
 describe('#9 and #6 the lot while a group builds its hall', async () => {
-  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=40c13afe');
+  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=ce411f9e');
   const base = { kind: 'progress', main: ['6.3%', 'of phase 1'], alt: 'Project available', percent: 0.063, clickable: true, featured: false, key: 'x' };
   const hall = (until) => ({ claimed: true, owned: false, until, group: { id: 5, name: 'Walk Club' } });
   it('names the group and the whole build\'s share in the bubble', () => {
@@ -53,8 +53,8 @@ describe('#9 and #6 the lot while a group builds its hall', async () => {
 });
 
 describe('#5 the claim window: what you get, the clock, phase 2 and the skills', async () => {
-  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=40c13afe');
-  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=364401c6');
+  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=ce411f9e');
+  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=69601e19');
   const catalog = JSON.parse(src('assets/content/street-jobs.json'));
   mergeHalls(catalog);
   const state = normalizeStreetJobState({ initialized: true });
@@ -84,8 +84,8 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
 
 describe('#7 finishing, and the build\'s words', async () => {
   const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=a413455b');
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=40c13afe');
-  const { stepCountsText } = await import('../public/js/street-jobs.js?v=364401c6');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=ce411f9e');
+  const { stepCountsText } = await import('../public/js/street-jobs.js?v=69601e19');
   it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
     assert.equal(SOCIAL.builtKicker, 'Your hall is built!');
     assert.equal(SOCIAL.goIn, 'Go in now');
@@ -168,7 +168,7 @@ describe('the members\' shop keeps to what Glitch could sell', async () => {
 });
 
 describe('the claim window names phase 2\'s own asks', async () => {
-  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=40c13afe');
+  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=ce411f9e');
   it('a lot whose phase 2 asks for peat is not told to line up cooks', () => {
     const t = HALL_CLAIM_TEXT.phase2('Peat, Plank', 'Shovel');
     assert.equal(t, 'Phase 2 asks for Peat, Plank, and work with Shovel. Line those up before you claim.');
@@ -210,8 +210,8 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=82c85c10');
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=40c13afe');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=e206ad65');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=ce411f9e');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };
     const before = globalThis.document;
@@ -253,7 +253,7 @@ describe('a fresh Hall Room stands its six pieces out', async () => {
 });
 
 describe('someone outside the building group can look it up', async () => {
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=40c13afe');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=ce411f9e');
   it('About <group> opens Groups with Find filled', () => {
     assert.equal(HALL_TEXT.aboutGroup('Walk Club'), 'About Walk Club (Groups)');
     assert.match(src('js/features/street-jobs-feature.js'), /engine\.query\?\.\('groupsFind', hall\.group\.name, engine\)/);
@@ -262,7 +262,7 @@ describe('someone outside the building group can look it up', async () => {
 });
 
 describe('a work row says a missing skill once (re-walk)', async () => {
-  const { workCheck } = await import('../public/js/street-jobs.js?v=364401c6');
+  const { workCheck } = await import('../public/js/street-jobs.js?v=69601e19');
   it('workCheck marks a missing skill, and the row skips its But! line for it', () => {
     assert.match(String(workCheck), /missingSkill: true, msg: `You don't know/);
     assert.match(src('js/features/street-jobs-feature.js'), /if \(!check\.ok && !check\.missingSkill\) text\.append\(el\('small', \{ class: 'sj-but'/);

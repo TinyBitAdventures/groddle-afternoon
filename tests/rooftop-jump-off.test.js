@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { ROOF_JUMP, roofJumpStep, roofUnder } from '../public/js/rooftop.js?v=b29d84e2';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
-import { towerRoofLines } from '../public/js/home-tower.js?v=2a0a39bc';
+import { towerRoofLines } from '../public/js/home-tower.js?v=a9ba723c';
 import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=ec11bcb3';
 import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=eeeea5c8';
 

@@ -59,7 +59,7 @@
  * restore a stale one after a later croak).
  */
 
-import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, roadsOut, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=8e0b0c72';
+import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, roadsInto, roadsOut, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=3ef25a3e';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=051fa645';
 
 /**
@@ -116,6 +116,11 @@ export const ROUTE_TEXT = Object.freeze({
   subwayOrDoor: (gate, doors, keys) => `The only ways there are the subway, whose gate ${gate}, and ${doors}, which needs ${keys}.`,
   /** The remake's own (Austin 2026-11-25): the only way rides the subway and goes through a locked door. */
   subwayAndDoor: (gate, doors, keys) => `The only way there rides the subway, whose gate ${gate}, and goes through ${doors}, which needs ${keys}.`,
+  /**
+   * #1190 (ours, Austin 2026-12-11): Routes is Streets only, and no way on foot gets there (an island,
+   * a street only the subway or a Moshi Moshi door reaches), so the route card says the route is the shortest.
+   */
+  notOnFoot: "There's no way there on streets alone, so this is the shortest route.",
   /** items/npc_bureaucrat.js 897 (Legalize It proposition, last beat). */
   bureaucratHall: "You can go back to wherever you were now: I'll set the closest Bureaucratic Hall as the destination on your map.",
 });
@@ -274,6 +279,55 @@ export function routeRides(rides, source, refusal = null) {
   return NO_RIDE_SOURCES.includes(String(source || '')) ? null : rides;
 }
 
+/**
+ * #1190 (Osprey's idea I442; ours, Austin 2026-12-11): Routes in Settings, Shortest (the subway when
+ * a ride beats the walk, #785, and the doors into Moshi Moshi) or Streets only, for a stroll: no
+ * subway and no Moshi Moshi doors. Glitch offered no choice (NetOutgoingGetPathToLocationVO.as sends
+ * only loc_tsid) and its routes never rode the subway (player.js buildPath 2539-2540).
+ * Moshi Moshi Oshilatis (hub 142) is inside the Giant: six doors lead in from streets in six
+ * regions, and its signposts lead back out, so a route through it is a shortcut no street makes.
+ */
+export const STREETS_ONLY_SKIP_HUBS = Object.freeze(['142']);
+
+/**
+ * #1190: the roads a Streets only route never takes ("from>to" graph keys): every road into the
+ * regions STREETS_ONLY_SKIP_HUBS names from outside them (the Moshi Moshi doors). Their way out
+ * stays, so a route that starts inside walks out.
+ * @param {object} graph
+ * @param {(tsid: string) => string} hubOf  a street's region id
+ */
+export function streetsOnlyAvoid(graph, hubOf, hubs = STREETS_ONLY_SKIP_HUBS) {
+  const skip = new Set((hubs || []).map(String));
+  return roadsInto(graph, (key) => skip.has(String(hubOf(key) || '')));
+}
+
+/**
+ * #1190: the route findRoute finds, kept to the streets when `onFoot` is given ({ avoid }: no rides,
+ * none of those roads); when no way on foot gets there, the shortest route with `ways` as given.
+ */
+export function routeOnFoot(graph, from, to, ways = {}, onFoot = null) {
+  if (onFoot) {
+    const path = findRoute(graph, from, to, { ...ways, rides: null, avoid: onFoot.avoid || null });
+    if (path) return path;
+  }
+  return findRoute(graph, from, to, ways);
+}
+
+/**
+ * #1190: whether a path leaves the streets: a subway ride (isRide over `rides`) or a road `avoid`
+ * lists. A Streets only route that does was the shortest one (ROUTE_TEXT.notOnFoot).
+ */
+export function offTheStreets(path, { graph = {}, rides = null, avoid = null } = {}) {
+  const list = Array.isArray(path) ? path : [];
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1];
+    const b = list[i];
+    if (isRide(graph, rides, a, b)) return true;
+    if (avoid?.has(`${graphKey(graph, a) || a}>${graphKey(graph, b) || b}`)) return true;
+  }
+  return false;
+}
+
 export function createRouteState() {
   return { route: null, previous: null, reached: 0, lastCleared: '' };
 }
@@ -350,14 +404,15 @@ export function routeNeeds(graph, from, list, ways = {}, refused = null, label =
  * are named instead (routeNeeds: `gated`, `subway`, `doors`); `label` names the streets.
  * @returns {{ ok: boolean, state: object, route?: object, error?: string, gated?: boolean, subway?: boolean, doors?: object[] }}
  */
-export function planRoute(state, graph, { from, to, source = 'player', quest = '', inHome = false, locked = undefined, rides = null, refused = null, oneWay = null, startCut = null, label = (t) => t, now = Date.now(), ...rest } = {}) {
+export function planRoute(state, graph, { from, to, source = 'player', quest = '', inHome = false, locked = undefined, rides = null, refused = null, oneWay = null, startCut = null, onFoot = null, label = (t) => t, now = Date.now(), ...rest } = {}) {
   const s = normalizeRouteState(state);
   if (inHome) return { ok: false, state: s, error: ROUTE_TEXT.fromHome };
   const list = (Array.isArray(to) ? to : [to]).filter(Boolean);
   if (!list.length) return { ok: false, state: s, error: ROUTE_TEXT.notFound };
   if (from && list.some((t) => sameStreet(t, from))) return { ok: false, state: s, error: ROUTE_TEXT.alreadyThere };
   const ways = { ...rest, locked, rides, oneWay, startCut };
-  const path = from ? findRoute(graph, from, list, ways) : null;
+  // #1190: Streets only (`onFoot`) keeps to the streets when a way on foot gets there.
+  const path = from ? routeOnFoot(graph, from, list, ways, onFoot) : null;
   // R24 and Austin 2026-11-25: no way you may take, and the only ones ride the subway this
   // player's gate refuses (`refused`: { rides, text }) or go through a locked door whose key you do
   // not hold: say what each needs instead of a route the gate or the door turns back.
@@ -525,7 +580,7 @@ export function legStep(route, graph, where = {}, { rides = null, stations = [],
  * know (homes, instances, Hell One).
  * @returns {{ state: object, events: string[] }}
  */
-export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWorld = false, locked = undefined, rides = null, allRides = undefined, oneWay = null, startCut = null, ...rest } = {}) {
+export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWorld = false, locked = undefined, rides = null, allRides = undefined, oneWay = null, startCut = null, onFoot = null, ...rest } = {}) {
   let s = normalizeRouteState(state);
   const events = [];
   const r = s.route;
@@ -547,7 +602,7 @@ export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWo
   // route saved before one-way roads were known): a new route from here, as off the path.
   const cutOff = step.status === 'on' && Boolean(startCut?.length) && startCut.includes(graphKey(graph, step.next) || step.next);
   if ((step.status === 'off' || cutOff) && !offWorld && graphKey(graph, currentTsid) && !sealedStart(graph, currentTsid, allRides === undefined ? rides : allRides)) {
-    const path = findRoute(graph, currentTsid, r.destination, { ...rest, locked, rides, oneWay, startCut });
+    const path = routeOnFoot(graph, currentTsid, r.destination, { ...rest, locked, rides, oneWay, startCut }, onFoot);
     if (path && path.length > 1) {
       s = { ...s, route: { ...r, path } };
       events.push('rerouted');

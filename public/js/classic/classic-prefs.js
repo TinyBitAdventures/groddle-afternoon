@@ -14,7 +14,8 @@
  * js/ui/street-minimap.js: the map the 2012 client always showed), Need bubbles nearby (#963, js/need-bubbles.js:
  * the 2011 client's rule), and "Keep playing sound in the
  * background" (#693, js/background-sound.js, the same switch as the Sound popover's), and two of ours (Austin
- * 2026-11-29): "Zoom keys" (js/world-zoom.js zoomKeys) and "Bag packing" (js/bag-packing.js), and "Lite graphics"
+ * 2026-11-29): "Zoom keys" (js/world-zoom.js zoomKeys) and "Bag packing" (js/bag-packing.js), "Routes"
+ * (#1190, Austin 2026-12-11, js/route-pref.js: Shortest or Streets only), and "Lite graphics"
  * (2026-12-06, js/lite-memory.js: Off, On or Auto). The original's six checkboxes
  * have nothing behind them here and are left out. Changes apply at once, so the
  * window has Done where the original had Save.
@@ -29,6 +30,7 @@ import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=39123004';
 import { installClassicChrome } from './classic-chrome.js?v=a01d1fd5';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=917f486e';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
+import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
 import { NEED_BUBBLES_HINT, NEED_BUBBLES_LABEL, needBubblesOn, onNeedBubblesChange, setNeedBubbles } from '../need-bubbles.js?v=d619367f';
 import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=03dc9051';
@@ -132,6 +134,7 @@ export function createPreferences(doc) {
     parts.zoomKeysSwitch.checked = zoomKeysOn();
     parts.zoomKeys.textContent = zoomKeysHint(zoomKeysOn());
     for (const r of parts.packing) r.checked = r.value === bagPackingMode();
+    for (const r of parts.routes) r.checked = r.value === routePrefNow();
     for (const r of parts.lite) r.checked = r.value === liteGraphicsChoice();
     parts.safeGraphics.checked = safeGraphicsOn();
     const safeActive = doc.querySelector?.('#game-root canvas[role="application"]')?.dataset?.safeGraphics === '1';
@@ -203,6 +206,20 @@ export function createPreferences(doc) {
       packBox.append(choice);
       parts.packing.push(input);
     }
+    // ROUTES (#1190, Austin 2026-12-11): Shortest or Streets only, the same choice as Modern's Settings (js/route-pref.js).
+    const routesBox = el(doc, 'fieldset', { class: 'prefs-routes', 'data-route-pref-control': 'prefs' });
+    routesBox.append(el(doc, 'legend', {}, ROUTE_PREF_LABEL));
+    parts.routes = [];
+    for (const c of ROUTE_PREF_CHOICES) {
+      const choice = el(doc, 'label', { class: 'prefs-choice', 'data-prefs-routes': c.value });
+      const input = el(doc, 'input', { type: 'radio', name: 'prefs-routes', value: c.value });
+      input.addEventListener('change', () => { if (input.checked) setRoutePref(c.value); });
+      const words = el(doc, 'span', {}, c.label);
+      words.append(el(doc, 'small', {}, c.hint));
+      choice.append(input, words);
+      routesBox.append(choice);
+      parts.routes.push(input);
+    }
     // LITE GRAPHICS (2026-12-06): Off / On / Auto, the same choice as Modern's Settings (js/lite-memory.js).
     const liteBox = el(doc, 'fieldset', { class: 'prefs-lite-graphics', 'data-lite-graphics-control': 'prefs' });
     liteBox.append(el(doc, 'legend', {}, LITE_GRAPHICS_LABEL));
@@ -262,7 +279,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, liteBox, safeRow, parts.safeReload, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, routesBox, liteBox, safeRow, parts.safeReload, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -284,6 +301,7 @@ export function createPreferences(doc) {
     onBackgroundSoundChange(sync);
     onZoomKeysChange(sync);
     onBagPackingChange(sync);
+    onRoutePrefChange(sync);
     onLiteGraphicsChange(sync);
     onSafeGraphicsChange(sync);
   };
