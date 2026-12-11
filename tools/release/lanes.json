@@ -10,104 +10,13 @@
    ],
    "note": "541c1f3cb46 Trees show their health on their leaves (M33, #735). Held from v0.93 on 12-04 (\"NOT 541c1f3cb46\"; trees at health 7-9 look less full); never asked again. Put the look to Austin as a call."
   },
-  "flames": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game flames"
-   ]
-  },
-  "campfire": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game campfire"
-   ]
-  },
-  "trees1175": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game trees1175",
-    "server trees1175",
-    "site trees1175"
-   ]
-  },
-  "callfixes": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game callfixes",
-    "site callfixes"
-   ]
-  },
-  "auditfix": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game auditfix",
-    "site auditfix"
-   ]
-  },
-  "fireflies930": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game fireflies930"
-   ]
-  },
-  "strandland": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game strandland",
-    "server strandland",
-    "site strandland"
-   ],
-   "note": "Lands the stranded lanes isalan3 (+server), ball1206 (+server), seam1114, bdaybanner and mail1206 (+site) with --no-ff merges, and this check."
-  },
-  "isalan3": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game isalan3",
-    "server isalan3-server"
-   ],
-   "note": "Landing in lane strandland. Owe #109 (#1098) waits on it."
-  },
-  "ball1206": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game ball1206",
-    "server ball1206-server"
-   ],
-   "note": "Landing in lane strandland."
-  },
   "seam1114": {
    "state": "running",
    "since": "2026-12-11",
    "branches": [
     "game seam1114"
    ],
-   "note": "Batches 6-7 landing in lane strandland."
-  },
-  "bdaybanner": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game bdaybanner"
-   ],
-   "note": "Game half landing in lane strandland; the site half (LotBanners) reached site main on 12-07 inside boxwords-site."
-  },
-  "mail1206": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game mail1206",
-    "site mail1206-site"
-   ],
-   "note": "Landing in lane strandland."
+   "note": "Batches 6-7 landed 2026-12-11 (strandland). The worktree still holds six street-ext files never checked; land or drop them, then delete the branch."
   },
   "ext4b": {
    "state": "dropped",
@@ -244,6 +153,13 @@
    "reason": "LANDED-OTHERWISE: the v0.100.1 hotfix for #1130 was never released; folded into v0.101.0 as cherry-pick c1c8713d322",
    "branches": [
     "game hotfix1130"
+   ]
+  },
+  "yardcrowd": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game yardcrowd"
    ]
   }
  }
