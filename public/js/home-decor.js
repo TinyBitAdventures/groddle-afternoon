@@ -298,9 +298,39 @@ export const REST_INSET = 2;
  * at 43 + 25 = 68 up its 85 px art, not the hand-set 80 at the back edge of its
  * top (DECOPOLISH, Austin 2026-11-02).
  */
+/**
+ * #1200, #1206 (root R74, Austin 2026-12-11): a style of a piece that holds nothing as a class (a rug, a
+ * Room Decoration) that Glitch gave a plat things rest on (items/catalog_furniture.js, the plat's
+ * platform_item_perm -1: furniture-plats-data.js): the Sunny Side, Yeti and Spikes rugs, the Fish Tank,
+ * the Uralia Tree. It holds things on that plat (its platY, its itemLines) as a table does. Hidden and
+ * TEST styles are left as they are (STYLE_SURFACE_EXCEPTIONS); standing lines do not change.
+ */
+export const STYLE_SURFACE_EXCEPTIONS = Object.freeze({
+  'furniture_roomdeco:312': 'Pyramid: hidden (visible false), never sold',
+  'furniture_roomdeco:402': 'Floor Hurdle: hidden (visible false), never sold',
+  'furniture_tabledeco:373': 'TEST Blocko Blue: a test style',
+  'furniture_tabledeco:374': 'TEST Blocko Red: a test style',
+  'furniture_tabledeco:375': 'TEST Blocko Yellow: a test style',
+  'furniture_tabledeco:376': 'TEST Blocko Wide Red: a test style',
+  'furniture_tabledeco:377': 'TEST Blocko Wide Blue: a test style',
+  'furniture_tabledeco:378': 'TEST Blocko Green: a test style',
+});
+
+/** Whether Glitch gave this style (not the class) a plat that holds things (platform_item_perm -1). */
+export function styleHoldsItems(classTsid, upgradeId = '') {
+  const id = cleanUpgradeId(classTsid, upgradeId);
+  if (!id || STYLE_SURFACE_EXCEPTIONS[`${classTsid}:${id}`]) return false;
+  const lines = FURNITURE_PLATS[classTsid]?.upgrades?.[id];
+  return Array.isArray(lines) && lines.some((l) => (l?.[4] ?? -1) === -1) && upgradeRow(classTsid, id)?.platY != null;
+}
+
 export function surfaceHeight(classTsid, upgradeId = '') {
   const def = furnitureDef(classTsid);
-  if (!def?.surface) return 0;
+  if (!def?.surface) {
+    if (!def || !styleHoldsItems(classTsid, upgradeId)) return 0;
+    const art = upgradeArt(classTsid, upgradeId);
+    return (art && restOnArt(art, upgradeRow(classTsid, upgradeId).platY, 1)) || 0;
+  }
   const art = upgradeArt(classTsid, upgradeId);
   if (art) {
     const platY = upgradeRow(classTsid, upgradeId)?.platY;
@@ -338,7 +368,7 @@ function restOnArt(art, platY, s) {
  */
 export function extraSurfaceLines(classTsid, upgradeId = '') {
   const def = furnitureDef(classTsid);
-  if (!def?.surface) return [];
+  if (!def?.surface && !styleHoldsItems(classTsid, upgradeId)) return [];
   const up = upgradeArt(classTsid, upgradeId);
   const rows = up ? upgradeRow(classTsid, upgradeId)?.itemLines : def.itemLines;
   if (!Array.isArray(rows) || rows.length < 2) return [];
@@ -1027,11 +1057,34 @@ export const STALE_REST_GIVE = 40;
 
 /** The piece's resting line: { top, left, right } in room px, or null when it holds nothing. */
 function restLine(row) {
-  if (!row || row.slot === 'ceiling' || row.slot === 'rug') return null;
+  // A rug holds things only in a style Glitch gave a plat for them (#1200: styleHoldsItems).
+  if (!row || row.slot === 'ceiling' || (row.slot === 'rug' && !styleHoldsItems(row.classTsid, row.upgradeId))) return null;
   const h = surfaceHeight(row.classTsid, row.upgradeId);
   if (!h) return null;
+  // #1200: a style surface keeps its plat's ends (a rug is not a table top end to end).
+  const span = !furnitureDef(row.classTsid)?.surface ? styleSurfaceSpan(row.classTsid, row.upgradeId) : null;
+  if (span) {
+    const dir = row.facingRight === false ? -1 : 1;
+    const a = row.x + dir * span[0];
+    const b = row.x + dir * span[1];
+    return { top: Math.round(row.y - h), left: Math.min(a, b), right: Math.max(a, b) };
+  }
   const half = Math.max(0, furnitureSize(row.classTsid, row.upgradeId).w / 2 - 6);
   return { top: Math.round(row.y - h), left: row.x - half, right: row.x + half };
+}
+
+/**
+ * #1200: the ends of a style surface's top line (styleHoldsItems), facing right: its itemLines rows at
+ * its platY (the others are extraSurfaceLines'), else its one item plat's ends. Null when it has none.
+ */
+function styleSurfaceSpan(classTsid, upgradeId) {
+  if (!styleHoldsItems(classTsid, upgradeId)) return null;
+  const up = upgradeRow(classTsid, upgradeId);
+  const rows = Array.isArray(up?.itemLines) && up.itemLines.length >= 2 ? up.itemLines.filter((r) => finite(r?.[2]) === finite(up.platY)) : [];
+  const xs = rows.length
+    ? rows.flatMap((r) => [finite(r[0]), finite(r[1])])
+    : (FURNITURE_PLATS[classTsid]?.upgrades?.[cleanUpgradeId(classTsid, upgradeId)] || []).filter((l) => (l?.[4] ?? -1) === -1).flatMap((l) => [finite(l[0]), finite(l[2])]);
+  return xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
 }
 
 /**

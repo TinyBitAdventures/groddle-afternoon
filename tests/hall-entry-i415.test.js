@@ -36,14 +36,14 @@ import {
   hallRoomDoor,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=13274d3e';
+} from '../public/js/group-hall-social.js?v=ef3c4c9c';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS, hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
 import { hallStreetAt } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
-import { setHallDemo } from '../public/js/hall-demo.js?v=ab4c25b1';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=3a58d139';
-import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=78807cdf';
+import { setHallDemo } from '../public/js/hall-demo.js?v=64788a53';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=a5ca9d86';
+import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=f451a898';
 import { sceneLocationRecord } from '../public/js/scene-reload.js?v=0ee7081b';
 
 const streetJson = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
