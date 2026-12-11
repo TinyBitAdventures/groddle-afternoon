@@ -190,15 +190,17 @@ describe('#668 index size', () => {
   // pages and where-to-meet lines (lane encyguides).
   // The gzip budget went from 475 KB to 476 KB on 2026-12-11 with the Isalan Interval Quarter's 1300 block page
   // and the Ball's archive notes (lane strandland).
+  // 1,045 KB since 2026-12-11: the eight regions with no thumbnail got pictures cropped from their streets (#882),
+  // and their 77 streets' search rows carry the picture's path (about 4 KB; the gzip budget went from 476 KB to 477 KB with it).
   it('keeps search.json under 980 KB and the facts, loaded per section after it, under 2x the 870 KB index', () => {
     const names = Buffer.byteLength(read('search.json'));
     const facts = Object.values(data.facts).map((p) => Buffer.byteLength(read(p)));
     const total = facts.reduce((a, b) => a + b, 0);
-    assert.ok(names < 1_040_000, `search.json ${names} bytes`);
+    assert.ok(names < 1_045_000, `search.json ${names} bytes`);
     assert.ok(Math.max(...facts) < 450_000, `largest facts file ${Math.max(...facts)} bytes`);
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
     const zipped = gzipSync(Buffer.concat([read('search.json'), ...Object.values(data.facts).map(read)].map((s) => Buffer.from(s)))).length;
     // The treehouse quarters' block pages and the guide's lines (lane treeq, 2026-12-08) add about 250 bytes zipped, inside the 470 KB.
-    assert.ok(zipped < 476_000, `gzip ${zipped} bytes`);
+    assert.ok(zipped < 477_000, `gzip ${zipped} bytes`);
   });
 });

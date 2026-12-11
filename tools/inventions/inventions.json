@@ -14420,6 +14420,28 @@
     "I440"
    ],
    "noCompare": "Motion on Tiny Speck's own pictures, nothing newly drawn: the Our additions section (tools/made-art) sets pictures beside their originals, and one frame of the flicker is the still house; only the faint glow and a few embers would show."
+  },
+  {
+   "id": "place-street-crops",
+   "title": "A picture for each of the eight Encyclopedia places Glitch drew no thumbnail for, cropped from one of its own streets",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/encyclopedia/place-crops.mjs"
+    },
+    {
+     "file": "tools/encyclopedia/place-crops.json"
+    },
+    {
+     "file": "tools/encyclopedia/data.mjs",
+     "symbol": "placeCrop"
+    }
+   ],
+   "why": "Tiny Speck's world map gave most regions a 150 x 91 thumbnail; Naraka, Ilmenskie Caverns, Ilmenskie Deeps, The Seams, Gentle Island, Moshi Moshi Oshilatis, Party Locations and Underground Puzzles have none, so their Places tiles and region pages drew an empty box (#882). Ours: a window of one of the region's streets' loading strip (the street's CC0 layers, drawn by the game's renderer) over that street's day sky, at the thumbnails' size and JPEG quality, the street and window picked by eye (place-crops.json). No new drawing; each region page says the picture is cropped from the street it names.",
+   "ruling": "Austin 2026-12-11 (report #882): give the eight places a thumbnail cropped from their own street art, original CC0 art only",
+   "noCompare": "Tiny Speck drew no thumbnail for these regions to set beside it; the picture is their own street art, cropped.",
+   "rows": []
   }
  ]
 }
