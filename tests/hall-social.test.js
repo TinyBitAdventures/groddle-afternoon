@@ -41,11 +41,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=345deecf';
+} from '../public/js/group-hall-social.js?v=d8ed50d9';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f0727d9c';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=67495221';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=932ca150';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=4c3dea46';
 import { normalizeGroup } from '../public/js/groups.js?v=437d3afe';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=11e8123a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -318,14 +318,16 @@ describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\"
     const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
     assert.doesNotMatch(feature, /drawTowerExit/, 'not the flat Tower door on the slanted left wall');
     assert.match(feature, /const exit = spots\.door;/);
-    assert.match(feature, /hallRoomSpawnX\(room\.from, \{ doorX: built\.doorX, width: built\.width \}\)/, 'in by the door, in front of it, as in a house');
+    assert.match(feature, /hallRoomSpawnX\(room\.from, \{ doorX: built\.doorX, leftDoorX: built\.leftDoorX, width: built\.width \}\)/, 'in by the door, in front of it, as in a house');
     const scene = homes.slice(homes.indexOf('export function hallRoomScene'), homes.indexOf('export function visitorHomeScene'));
     assert.match(scene, /background\.room\?\.door \|\| \{ piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y \+ 18, w: 75, h: 236 \}/, "a house interior's door spec (spawnInteriorTargets)");
     const verbs = F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, {});
     assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_leave', 'Out to the hall street', "Out to the group's street, in front of the hall building"]]);
-    // Lane hallobby: the left door is the same art, flipped, at the room's width less the right door's x.
+    // Lane hallobby: the left door is the same art, flipped; lane hallenddoors: each end door in its own end wall's
+    // side wall (group-hall-style.js hallEndDoorAt; the left at the right's distance from its end on the hall's walls).
     assert.match(scene, /const leftDoor = new PIXI\.Sprite\(door\.texture\);/);
-    assert.match(scene, /leftDoor\.scale\.x = -Math\.abs\(leftDoor\.scale\.x \|\| 1\);\n\s*leftDoor\.x = width - spec\.x;/);
+    assert.match(scene, /leftDoor\.scale\.x = -Math\.abs\(leftDoor\.scale\.x \|\| 1\);\n\s*leftDoor\.x = leftSpec\.x;/);
+    assert.match(scene, /const d = hallEndDoorAt\(side, width, ends\[side\]\);/);
     const lot = F.verbsFor({ classId: 'group_hall_lot_door', state: { job: '692' } }, {});
     assert.deepEqual(lot.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_lot', 'Leave', 'Back out to Archimedes Acres']]);
   });

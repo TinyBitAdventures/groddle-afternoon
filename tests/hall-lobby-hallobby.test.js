@@ -21,6 +21,10 @@
  * base, drawn behind the furniture and the avatars), and the hall street's hut, the hall building now,
  * has its board reading GROUP HALL (tools/hall-hut-sign/build.py), at every stage the street can show.
  *
+ * Lane hallenddoors (Austin 2026-12-11: "The door exiting the hall needs set back on the wall."): both end
+ * doors stand in their end walls' side walls, their feet on the side walls' floor line (the hall look's side
+ * walls are narrower and steeper than a house's, so the house's spot left them out on the floor).
+ *
  * Run: systemd-run --user --scope -q -p MemoryMax=6G -- node --test tests/hall-lobby-hallobby.test.js
  */
 import assert from 'node:assert/strict';
@@ -45,15 +49,16 @@ import {
   hallRoomDoors,
   hallRoomSpawnX,
   hallRoomTsid,
-} from '../public/js/group-hall-social.js?v=345deecf';
+} from '../public/js/group-hall-social.js?v=d8ed50d9';
 import { HALL_TEXT as LOT_WORDS } from '../public/js/street-jobs-mp.js?v=40c13afe';
 import { HALL_ROOM_DOOR_ID, hallRoomTsid as machineRoomTsid } from '../public/js/group-hall-room.js?v=eec41a69';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { furnitureSize, normalizeHomeDecorState, placeFurniture, platLineY } from '../public/js/home-decor.js?v=636c6ac6';
-import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=90f2bb8d';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f0727d9c';
-import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=67495221';
+import { furnitureSize, normalizeHomeDecorState, placeFurniture, platLineY } from '../public/js/home-decor.js?v=243ae09e';
+import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=1c0ff0f8';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=932ca150';
+import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=4c3dea46';
+import { HALL_END_DOOR_SPEC, HALL_SIDE_WALL, HOUSE_END_DOOR_ART, hallEndDoorAt, hallEndWalls, hallSideWallFloorDy } from '../public/js/group-hall-style.js?v=8a0d9243';
 import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
 import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=051fa645';
 import { createHash } from 'node:crypto';
@@ -69,13 +74,14 @@ const FRONT = { tsid: HALL.tsid, x: 2548, y: 749 }; // in front of hall 692's bu
 const LOT = { tsid: HALL.lot, spawnX: HALL.lotOut.x, spawnY: HALL.lotOut.y };
 
 describe('hallobby: the three doors (pure)', () => {
-  it('left end, middle, right end: the end doors are the house door (84 px in, 75 wide), the middle the machine room\'s', () => {
+  it('left end, middle, right end: the end doors are the house door in the hall\'s side walls (54 px in, 57 wide), the middle the machine room\'s', () => {
     assert.deepEqual(hallRoomDoors(W), [
       { id: 'lot', x: HALL_END_DOOR.fromEnd, w: HALL_END_DOOR.w },
       { id: 'machine', x: 750, w: HALL_MACHINE_DOOR.w },
       { id: 'street', x: W - HALL_END_DOOR.fromEnd, w: HALL_END_DOOR.w },
     ]);
-    assert.deepEqual([HALL_END_DOOR.fromEnd, HALL_END_DOOR.w, HALL_END_DOOR.h], [84, 75, 236], 'door_pos (inc_homes.js), as homes-feature hallRoomScene draws it');
+    // Lane hallenddoors: the house's door (door_pos, 84 px in, 75 x 236) narrowed to the hall's side wall.
+    assert.deepEqual([HALL_END_DOOR.fromEnd, HALL_END_DOOR.w, HALL_END_DOOR.h], [54, 57, 236], 'in the side wall, as homes-feature hallRoomScene draws it');
     assert.equal(hallMachineDoorX(1800), 900, 'the middle of a wider room');
     // The cabinet (x 360, 142 wide) sits between the left door and the middle one, clear of both.
     const [lot, mid] = hallRoomDoors(W);
@@ -83,10 +89,11 @@ describe('hallobby: the three doors (pure)', () => {
   });
 
   it('you come in in front of the door you came through', () => {
-    assert.equal(hallRoomSpawnX('lot', { doorX: 1416, width: W }), 84 + HALL_ROOM.inFront);
-    assert.equal(hallRoomSpawnX('street', { doorX: 1416, width: W }), 1416 - HALL_ROOM.inFront);
-    assert.equal(hallRoomSpawnX('machine', { doorX: 1416, width: W }), 750 + HALL_ROOM.inFront);
-    assert.equal(hallRoomSpawnX('lot', { width: W }), 164, 'the left door mirrors the right one\'s spec');
+    assert.equal(hallRoomSpawnX('lot', { doorX: 1446, leftDoorX: 54, width: W }), 54 + HALL_ROOM.inFront);
+    assert.equal(hallRoomSpawnX('street', { doorX: 1446, leftDoorX: 54, width: W }), 1446 - HALL_ROOM.inFront);
+    assert.equal(hallRoomSpawnX('machine', { doorX: 1446, width: W }), 750 + HALL_ROOM.inFront);
+    assert.equal(hallRoomSpawnX('lot', { width: W }), 134, 'the left door mirrors the right one\'s spec');
+    assert.equal(hallRoomSpawnX('lot', { doorX: 1416, width: W }), 164, 'no left spec: the right one mirrored');
   });
 
   it('a piece wanted on a door stands beside it: an end door\'s room side, the middle door\'s nearer side', () => {
@@ -122,8 +129,9 @@ describe('hallobby: the three doors (pure)', () => {
     assert.equal(at[1], hallDoorClearX(760, half('hall_furniture_table'), W), 'the table, off the middle door');
     assert.equal(at[2] - at[1], 10, 'the lamp on it went with it');
     assert.equal(at[3], 750, 'a rug lies on the floor in front: it covers no door');
-    assert.ok(at[4] - half('hall_furniture_banner') >= 84 + 37.5 + DOOR_KEEP_CLEAR, 'the banner, off the left door');
-    assert.ok(at[5] + half('hall_furniture_bench') <= 1416 - 37.5 - DOOR_KEEP_CLEAR, 'the bench, off the right door');
+    const [lotDoor, , streetDoor] = hallRoomDoors(W);
+    assert.ok(at[4] - half('hall_furniture_banner') >= lotDoor.x + lotDoor.w / 2 + DOOR_KEEP_CLEAR, 'the banner, off the left door');
+    assert.ok(at[5] + half('hall_furniture_bench') <= streetDoor.x - streetDoor.w / 2 - DOOR_KEEP_CLEAR, 'the bench, off the right door');
     assert.equal(hallClearOfDoors(room), 0, 'once moved, nothing moves again');
   });
 
@@ -322,7 +330,7 @@ describe('hallobby: the founder\'s walk, every door both ways (the hall demo, No
     assert.equal(F.hallGo(e), true, e.toasts.join(' / '));
     await wait();
     assert.equal(e.scenes[0]?.tsid, ROOM, e.toasts.join(' / '));
-    assert.equal(e.scenes[0].spawn.x, 84 + HALL_ROOM.inFront);
+    assert.equal(e.scenes[0].spawn.x, HALL_END_DOOR.fromEnd + HALL_ROOM.inFront);
     const e2 = demoEngine('GA9TDDTB6FD27TA');
     assert.equal(F.hallPlaceGo(JOB, e2), true);
     await wait();
@@ -370,7 +378,7 @@ describe('hallobby: who may go in is unchanged', () => {
     assert.equal(hallSocialApi(far).go(JOB), true, far.toasts.join(' / '));
     await wait();
     assert.equal(far.scenes[0]?.tsid, ROOM, far.toasts.join(' / '));
-    assert.equal(far.scenes[0].spawn.x, 84 + HALL_ROOM.inFront);
+    assert.equal(far.scenes[0].spawn.x, HALL_END_DOOR.fromEnd + HALL_ROOM.inFront);
   });
 
   it('with the hall work off, the lot goes to the hall street as before (the Hall Room is gated)', async () => {
@@ -418,7 +426,7 @@ describe('hallobby: the solo hall demo', () => {
     F.onTick(16, 0, e);
     await wait();
     assert.equal(e.scenes[0]?.tsid, ROOM, e.toasts.join(' / '));
-    assert.equal(e.scenes[0].spawn.x, 84 + HALL_ROOM.inFront);
+    assert.equal(e.scenes[0].spawn.x, HALL_END_DOOR.fromEnd + HALL_ROOM.inFront);
   });
 });
 
@@ -560,5 +568,112 @@ describe('halldoorsign: the hall building says Group Hall on the hall street', (
     const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     assert.ok(feature.includes('icon: HALL_HUT_ART.card'));
     assert.ok(!/community_machine_room_ext\.(png|webp)/.test(feature), 'no picture of the old board');
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Lane hallenddoors                                                   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A drawn end door's foot, in room px from its own end of the room (`d`) and under the walk line (`dy`): its
+ * outer corner (the art's bottom, toward the room's end) and its inner one (the hinge jamb, the art's foot
+ * `rise` px higher), as the door art (HOUSE_END_DOOR_ART) is drawn bottom-centre at its sprite's width.
+ */
+function endDoorFoot(sprite, side, width = W) {
+  const A = HOUSE_END_DOOR_ART;
+  const w = Math.abs(sprite.width);
+  const k = w / A.w;
+  const fromEnd = side === 'left' ? sprite.x : width - sprite.x;
+  return {
+    outer: { d: fromEnd - w / 2, dy: sprite.y - GROUND_Y },
+    inner: { d: fromEnd + w / 2 - A.inner * k, dy: sprite.y - GROUND_Y - A.rise },
+  };
+}
+
+describe('hallenddoors: the end doors stand in their side walls', () => {
+  beforeEach(() => {
+    resetHallSocial();
+    resetGroupHallStreet();
+    setHallDemo('?halldemo=built');
+  });
+
+  it('the side wall and the door art are the ones measured (re-measure HALL_SIDE_WALL if the art is cut again)', () => {
+    const sha = (p) => createHash('sha256').update(readFileSync(new URL(`../public/${p}`, import.meta.url))).digest('hex');
+    assert.equal(sha('assets/homes/hall/hall_room_wall_0@2x.webp'), 'f7d4595ec6001a95cf7273ee4e362e4a1aa9f65b9c8501f534db6cc67d4fb141');
+    assert.equal(sha('assets/homes/hall/hall_room_wall_9@2x.webp'), '91a9c76690cb2251640b07609e686a417ed9b354a45b96da51eea45a26450996');
+    assert.equal(sha('assets/homes/wallpaper/door_asset_entry_basic@2x.webp'), '99672545b5372bbfe28e982dbdb8523b94d34e0b99e0c10ba5d6687ad8deb4d3');
+    // The side wall turns in over 83 px (a house's over 133), from 32 px under the walk line at the end to 57 over it at the corner post.
+    assert.deepEqual({ ...HALL_SIDE_WALL }, { frame: 17, corner: 83, floorAtEnd: 32, slope: 1.03 });
+    assert.ok(Math.abs(hallSideWallFloorDy(86) - -57) < 1);
+  });
+
+  it('the door is the house door narrowed to the side wall\'s slope: its foot runs along the wall\'s floor line', () => {
+    const S = HALL_END_DOOR_SPEC;
+    assert.deepEqual([S.w, S.h, S.fromEnd, S.footDy], [57, 236, 54, 6]);
+    // The art's own foot rise over its narrowed width is the side wall's slope.
+    const run = (HOUSE_END_DOOR_ART.w - HOUSE_END_DOOR_ART.inner) * (S.w / HOUSE_END_DOOR_ART.w);
+    assert.ok(Math.abs(HOUSE_END_DOOR_ART.rise / run - HALL_SIDE_WALL.slope) < 0.02, `foot slope ${HOUSE_END_DOOR_ART.rise / run}`);
+  });
+
+  for (const side of ['right', 'left']) {
+    it(`the ${side} door as drawn: its foot on its side wall's floor line, inside the wall's span (not out on the floor)`, async () => {
+      const e = demoEngine(HALL.lot);
+      assert.equal(enterHall(e, JOB), true);
+      await wait();
+      const scene = e.scenes[0];
+      assert.equal(scene.spawn.y, GROUND_Y);
+      const door = target(e, side === 'right' ? 'group_hall_room_exit' : 'group_hall_lot_door').sprite;
+      assert.equal(Math.sign(door.scale.x || 1), side === 'left' ? -1 : 1, 'the left one mirrored');
+      assert.equal(door.height, 236);
+      const foot = endDoorFoot(door, side);
+      for (const [name, p] of Object.entries(foot)) {
+        const line = hallSideWallFloorDy(p.d);
+        assert.ok(Math.abs(p.dy - line) <= 2, `${side} door's ${name} foot ${p.dy} px vs the side wall's floor ${line.toFixed(1)} at d ${p.d.toFixed(1)}`);
+        assert.ok(p.d >= HALL_SIDE_WALL.frame && p.d <= HALL_SIDE_WALL.corner, `${side} door's ${name} edge at d ${p.d.toFixed(1)}: inside the side wall (${HALL_SIDE_WALL.frame}-${HALL_SIDE_WALL.corner})`);
+      }
+      // Before: the house's spot (84 px in, foot 18 px under the walk line) put its foot 40 to 70 px under the wall's.
+      assert.ok(foot.outer.dy < 18 && door.y < GROUND_Y + 18, 'not where the house\'s spot left it');
+      // Its top under the ceiling beam (the room's ceiling band ends 65 + 300 px over the wall's base, y 255).
+      assert.ok(door.y - door.height > 255, `top ${door.y - door.height}`);
+      // Drawn behind the furniture and the avatars, as a house's door is.
+      assert.ok(door.zIndex < AVATAR_Z);
+    });
+  }
+
+  it('tap the door itself; you come in on the walk line just inside each door, beyond the side wall\'s corner', async () => {
+    const e = demoEngine(HALL.lot);
+    assert.equal(enterHall(e, JOB), true);
+    await wait();
+    const left = target(e, 'group_hall_lot_door');
+    const right = target(e, 'group_hall_room_exit');
+    assert.equal(left.sprite.label, 'group-hall-lot-door');
+    assert.ok(left.sprite && right.sprite, 'each door\'s target is its own sprite');
+    const spawn = e.scenes[0].spawn.x;
+    assert.equal(spawn, HALL_END_DOOR_SPEC.fromEnd + HALL_ROOM.inFront);
+    assert.ok(spawn > HALL_SIDE_WALL.corner && spawn - left.sprite.x <= 100, `in by the left door (${spawn})`);
+    assert.equal(hallRoomSpawnX('street', { doorX: right.sprite.x, leftDoorX: left.sprite.x, width: W }), W - spawn, 'and by the right one, its mirror');
+  });
+
+  it('furniture is kept off each door\'s footprint as drawn; an end papered with a house wallpaper keeps the house\'s door spot', () => {
+    assert.deepEqual(hallRoomDoors(W).map((d) => [d.id, d.x, d.w]), [['lot', 54, 57], ['machine', 750, HALL_MACHINE_DOOR.w], ['street', 1446, 57]]);
+    // A piece wanted on the door's footprint stands on the room's side of it.
+    const half = 30;
+    assert.equal(hallDoorClearX(60, half, W), Math.ceil(54 + 57 / 2 + DOOR_KEEP_CLEAR + half));
+    assert.equal(hallDoorClearX(1440, half, W), Math.floor(1446 - 57 / 2 - DOOR_KEEP_CLEAR - half));
+    // Papered ends: the house's own end piece and door (door_pos, 84 px in, 75 wide, foot 18 px under).
+    const walls = Array(10).fill('hall_room');
+    walls[9] = 'wallpaper_basic_paint';
+    const papered = { walls };
+    assert.deepEqual(hallEndWalls(papered), { left: 'hall_room', right: 'wallpaper_basic_paint' });
+    assert.deepEqual(hallEndDoorAt('right', W, 'wallpaper_basic_paint'), { x: 1416, dy: 18, w: 75, h: 236, hall: false });
+    assert.deepEqual(hallEndDoorAt('left', W, 'hall_room'), { x: 54, dy: 6, w: 57, h: 236, hall: true });
+    assert.deepEqual(hallRoomDoors(W, papered).map((d) => [d.id, d.x, d.w]), [['lot', 54, 57], ['machine', 750, HALL_MACHINE_DOOR.w], ['street', 1416, 75]]);
+    assert.equal(hallDoorClearX(1400, half, W, 'near', papered), Math.floor(1416 - 75 / 2 - DOOR_KEEP_CLEAR - half));
+  });
+
+  it('a house\'s own room is unchanged: its door keeps door_pos on its own (wider) side wall', () => {
+    const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
+    assert.match(homes, /const spec = scene\?\.background\?\.room\?\.door \|\| \{ piece: 'door_asset_entry_basic', x: interiorDoorX\(\), y: GROUND_Y \+ 18, w: 75, h: 236 \};/);
   });
 });
