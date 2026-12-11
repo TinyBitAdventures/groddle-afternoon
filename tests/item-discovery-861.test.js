@@ -20,7 +20,7 @@ import {
   newClassesIn,
   normalizeDiscoveryState,
 } from '../public/js/item-discovery.js?v=9626a11c';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=98f46433';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=1ab01400';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${root}${p}`, 'utf8');
@@ -207,7 +207,7 @@ describe('#861 wiring', () => {
     assert.match(game, /features\.get\('item-discovery'\)\?\.stampOnce\(heldItemsSnapshot\(\), engine\)/);
     assert.match(game, /showItemDiscovery: \(items\) => showItemDiscovery\(items\)/);
     // The card waits in the screen queue (js/screen-queue.js) and plays the sound as it shows.
-    assert.match(game, /queueScreen\(\(\) => new Promise\(\(resolve\) => \{\n\s+card\.shown = true;/);
+    assert.match(game, /for \(const r of rows\) \{\n\s+queueScreen\(\(\) => new Promise\(\(resolve\) => \{/);
     assert.match(game, /playSound\(DISCOVERY_SOUND/);
   });
 

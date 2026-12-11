@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cd495058';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f5a45791';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2eff9695';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -2166,40 +2166,31 @@ function openItemInfo(cls) {
 }
 
 /**
- * #861: the new item's card (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js).
- * One card, queued behind the other screens (js/screen-queue.js); new items that come while it waits
- * or shows join it, the newest on top and the ones before behind Back, as a second get_item_info
- * replaced the client's card. It plays DISCOVER_USEFUL_NEW_ITEM as it shows and as an item joins.
- * `items`: [{ cls, xp }].
+ * #861: the new item's card (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js),
+ * queued behind the other screens (js/screen-queue.js). It plays DISCOVER_USEFUL_NEW_ITEM as it shows.
+ * #1198 (Austin 2026-12-11, as Glitch did): one card per new item, each with its own OK. Five parts
+ * bought at a vendor were one card with four behind Back, all closed by one OK. Now each item waits
+ * its own turn: behind the vendor (the 'panel' gate) and behind the card before it (the 'getInfo'
+ * gate), so each is on top once. The client replaced a card only while it was still open; here a
+ * card never takes over another, and an award-style QA close (&awardautoclose) closes its own card
+ * only, never the next one. `items`: [{ cls, xp }].
  */
-let discoveryCard = null;
 function showItemDiscovery(items = []) {
   const rows = (Array.isArray(items) ? items : [items]).filter((r) => r?.cls);
-  if (!rows.length) return;
-  if (discoveryCard) {
-    discoveryCard.rows.push(...rows);
-    if (discoveryCard.shown) {
-      for (const r of rows) itemInfoWindow.openItem(r.cls, { push: true, discovery: { xp: r.xp } });
-      app?.canvas?.setAttribute('data-item-info', rows[rows.length - 1].cls);
+  for (const r of rows) {
+    queueScreen(() => new Promise((resolve) => {
+      let open = true;
+      const done = () => {
+        open = false;
+        resolve();
+      };
+      itemInfoWindow.openItem(r.cls, { discovery: { xp: r.xp }, onClose: done });
+      app?.canvas?.setAttribute('data-item-info', r.cls);
       playSound(DISCOVERY_SOUND, { volume: 0.7 });
-    }
-    return;
+      const auto = awardAutoCloseMs();
+      if (auto != null) setTimeout(() => { if (open) itemInfoWindow.close(); }, auto);
+    }));
   }
-  const card = { rows: [...rows], shown: false };
-  discoveryCard = card;
-  queueScreen(() => new Promise((resolve) => {
-    card.shown = true;
-    const done = () => {
-      if (discoveryCard === card) discoveryCard = null;
-      resolve();
-    };
-    card.rows.forEach((r, i) => itemInfoWindow.openItem(r.cls, { push: i > 0, discovery: { xp: r.xp }, onClose: i === 0 ? done : undefined }));
-    app?.canvas?.setAttribute('data-item-info', card.rows[card.rows.length - 1].cls);
-    playSound(DISCOVERY_SOUND, { volume: 0.7 });
-    // An award-style QA route closes it by itself (&awardautoclose).
-    const auto = awardAutoCloseMs();
-    if (auto != null) setTimeout(() => itemInfoWindow.close(), auto);
-  }));
 }
 
 /** #861: what the player holds now, for the items_collected seeding (js/item-discovery.js heldItemClasses). */
@@ -29624,6 +29615,7 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
   // G1197: every pack stack but what Glitch refused, tools too, however many (js/mailbox.js mailAttachSlots).
   const packSlots = mailAttachSlots(listPackSlots(inv));
   const attachable = online.attachable ? online.attachable(packSlots) : packSlots;
+
   const buddies = (online.buddies || []).map((b) => b.name).filter(Boolean);
   reader.innerHTML = `
     <form id="mail-compose-form" class="mail-compose-form" data-player-mail-compose>
