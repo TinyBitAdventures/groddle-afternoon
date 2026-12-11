@@ -17,8 +17,12 @@
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room, gone into
  *   from the lot by the lot building's Enter, lane hallobby: you stand by its left door) | library
- *   (the hall street at the Bookcase and charter wall) | shrine (beside the group's shrine; its states
- *   &hallshrine=, js/hall-shrine-demo.js). A build stage always starts at the lot.
+ *   (the hall street at the Bookcase and charter wall; with &halllib=built, inside the Library's reading
+ *   room) | shrine (beside the group's shrine; its states &hallshrine=, js/hall-shrine-demo.js). A build
+ *   stage always starts at the lot.
+ * - &halllib= (lane library408, I408): the hall's Library project: none (default: not started, its row
+ *   offered) | build (under way: the timber build stage beside the hall) | built (the Library Annex in
+ *   place of the Bookcase, and its reading room).
  * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
  *   (not in the group, an open house on: the way anyone sees the hall then).
  * - Stage 3 (lane hallident, js/hall-extras-demo.js): ?halldemo=bank (the hall room, by the vault) |
@@ -27,7 +31,8 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=13274d3e';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=5687cd47';
+import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 
 export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
@@ -35,6 +40,8 @@ export const HALL_DEMO_STAGES = Object.freeze(['built', 'build', 'garden', 'club
 export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room', 'library', 'shrine']);
 /** Stage 3's demo states (lane hallident) and where each starts. */
 export const HALL_DEMO_EXTRAS = Object.freeze({ bank: 'room', pool: 'machine', crest: 'lot' });
+/** The Library's demo states (&halllib=, lane library408). */
+export const HALL_DEMO_LIBRARY = Object.freeze(['none', 'build', 'built']);
 
 /** Where each start puts you (screen px on the street, as streetdemo's streetx/streety). */
 export const HALL_DEMO_SPOTS = Object.freeze({
@@ -67,7 +74,8 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
   const visitor = asked === 'visitor' || asked === 'outsider';
   // &hallopening=1: the grand opening (street-jobs-feature grandOpening): the hall finished before the moment went live.
-  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: HALL_DEMO_SPOTS[start] });
+  const library = stage === 'build' ? 'none' : one(q.get('halllib'), HALL_DEMO_LIBRARY, 'none');
+  return Object.freeze({ stage, start, extras, library, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: HALL_DEMO_SPOTS[start] });
 }
 
 let config = hallDemoFrom();
@@ -138,7 +146,10 @@ function freshWorld() {
     ],
     members: PEOPLE.map((p) => ({ ...p, role: p.id === 1 ? role : p.id === 2 ? (role === 'admin' ? 'officer' : 'admin') : 'member', decorate: p.id === 3 })),
     openUntil: config?.open ? now + 42 * 60000 : 0,
-    started: { garden: config?.stage === 'garden' || hallDemoLevel() >= 1, mining: config?.stage === 'mining' || hallDemoLevel() >= 2 },
+    started: { garden: config?.stage === 'garden' || hallDemoLevel() >= 1, mining: config?.stage === 'mining' || hallDemoLevel() >= 2, library: config?.library === 'build' || config?.library === 'built' },
+    // The Library's reading room (lane library408): its own decor, its kit of library pieces (the site's
+    // HallSocial::LIBRARY_KIT) not yet placed.
+    library: { rev: 0, decor: null },
   };
 }
 
@@ -179,6 +190,7 @@ function hallAnswer() {
     lead: !config?.visitor && lead(),
     rev: w.rev,
     decor: clone(w.decor),
+    library: config?.visitor ? null : { rev: w.library.rev, decor: w.library.decor ? clone(w.library.decor) : { placed: [], storage: { ...LIBRARY_KIT }, fresh: true } },
     cabinet: clone(w.cabinet),
     boxes: w.boxes.map(boxJson),
     open: w.openUntil > Date.now() ? { until: w.openUntil } : null,
@@ -214,9 +226,18 @@ export function hallDemoSite() {
     async hall() {
       return hallAnswer();
     },
-    async decor(_gid, { rev, decor }) {
+    async decor(_gid, { rev, decor, room }) {
       const w = W();
       if (!decorates()) throw refuse('Only members the group lets decorate can change the hall.');
+      if (room === 'library') {
+        const was = w.library.decor || { placed: [], storage: { ...LIBRARY_KIT } };
+        if (Number(rev) !== w.library.rev) throw refuse('Someone else changed the hall. Have another look.', 409, { decor: clone(was), rev: w.library.rev });
+        const change = decorChange(was, decor);
+        if (!change.ok) throw refuse('That belongs to the hall.');
+        w.library.decor = clone(decor);
+        w.library.rev += 1;
+        return { status: 'saved', rev: w.library.rev, decor: clone(decor), gave: change.gave, got: {} };
+      }
       if (Number(rev) !== w.rev) throw refuse('Someone else changed the hall. Have another look.', 409, { decor: clone(w.decor), rev: w.rev });
       const change = decorChange(w.decor, decor);
       if (!change.ok) throw refuse('That belongs to the hall.');
@@ -398,5 +419,11 @@ export function hallDemoRows(catalog, now = Date.now()) {
     else if (stage === key) rows[id] = { phase: 0, got: half(catalog.classes?.[job.phases?.[0]?.classTsid]), mine: {}, started: now - 3600 * 1000, top, count: 2, begun: true };
     else if (level === i) rows[id] = { phase: 0, got: {}, mine: {}, begun: hallDemoStarted(key) };
   });
+  // The Library (lane library408): beside the hall, offered at any level (&halllib=).
+  const lib = `hall${HALL_DEMO_JOB}-library`;
+  const libJob = catalog.jobs[lib];
+  if (libJob && config.library === 'built') rows[lib] = { phase: 0, done: now - day, started: now - 2 * day, top, count: 3, begun: true };
+  else if (libJob && (config.library === 'build' || hallDemoStarted('library'))) rows[lib] = { phase: 0, got: half(catalog.classes?.[libJob.phases?.[0]?.classTsid]), mine: {}, started: now - 3600 * 1000, top, count: 2, begun: true };
+  else if (libJob) rows[lib] = { phase: 0, got: {}, mine: {}, begun: false };
   return rows;
 }

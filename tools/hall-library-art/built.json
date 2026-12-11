@@ -1,0 +1,1583 @@
+{
+ "about": "Written by tools/hall-library-art/build.py. Do not edit: rerun it. inputs: the drop pictures and the tool; files: each output, its size in px and sha256; pieces: each piece's 1x size, its files and the anchors the game needs (the room's in room px, the others in 1x px; [x, y, w, h] for rects).",
+ "inputs": {
+  "j27/A-library-room.png": "bb8f1aa99238a50d5f6c2836932ee47b365e176a247042e319ecd1f5de267b3e",
+  "j27/B-library-furniture.png": "e7440eddb51adb0eaa0916b3e1c09ed3dc0461856235046f34d0e62678018e2b",
+  "j27/C-library-sign-door.png": "07ad41a8cd032f7faa6b3da8f29fb8ee24b629714a3e24d2dfeee407547fab4c",
+  "j27/D-library-books.png": "805c52dc91937d25de2e509a67b35c3d654e5daf0770a8ca4f5c19a0f631e119",
+  "j28/B6-library-globe.png": "10c6be25b2e1c678556df36c041ac3db080a89a6d8a7e8d0a8f351d1c1dcc6ab",
+  "j29/A-forest-library.png": "24759392068c8b35a78dd340bc890ea8353ac97f5dd59fe855c75096e93c0ddb",
+  "j29/B-meadow-library.png": "8a5d8d538c47dd82e8f4fdd9680a1340d25dd952ab0be600503f882b5457a4ef",
+  "j29/C-library-build-stage.png": "b29d5e9d73c1de1db877a759188030df9d6fc137fee5f57b128d150e9e5716c0",
+  "tool": "2b568e7e6bf702f9dfcd73955cd854db866ca0114460d15791abc8933426fd59"
+ },
+ "files": {
+  "assets/homes/library/library_room_ceiling_0@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "9d3a3949e494714743516ff6004712bb03fe95bb1716dda8f35391e8d7501bd3"
+  },
+  "assets/homes/library/library_room_ceiling_1@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "a5a886abffb32272d4fed631bc924f4fbf5024061792afdacf0d217860592c45"
+  },
+  "assets/homes/library/library_room_ceiling_2@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "c4891513b311a994d6fdc4fc98182e193d49969a2d0667862de67300337caf3b"
+  },
+  "assets/homes/library/library_room_ceiling_3@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "a0338a88082a159068de9eec9abb88a33a593453b1dff79c3a94250a8ebd16b5"
+  },
+  "assets/homes/library/library_room_ceiling_4@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "256be287c693d27192a91a8b99976760303a1b6aa5ec60caf43007ffb2994def"
+  },
+  "assets/homes/library/library_room_ceiling_5@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "3105ebc50909795172e7fac9f17d6c478225658016a2a32209ce5294e019f5af"
+  },
+  "assets/homes/library/library_room_ceiling_6@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "6e5ff54ca7e1435107238a172c79bb38f044398fdbdcaba3401bbc288724e5a9"
+  },
+  "assets/homes/library/library_room_ceiling_7@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "95e79c55a1395da3199c512a0570a044fe12ad3144c4bf03889cf0581cf39c78"
+  },
+  "assets/homes/library/library_room_ceiling_8@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "7bee576e140f26f9fa24f273dc1538966efd1507ece06d6c9fde93a488561eaf"
+  },
+  "assets/homes/library/library_room_ceiling_9@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "05ea5ac96d5c5f540e4e1e9ec61071cfa222068e0d6c19a402bbc4cb70984ef8"
+  },
+  "assets/homes/library/library_room_ceiling_swatch@2x.webp": {
+   "size": [
+    100,
+    100
+   ],
+   "sha256": "ca842f792455a1b9f1e3044ce8a47e95ec00872252a30a3ba7e5de1a4937beb1"
+  },
+  "assets/homes/library/library_room_floor_0@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "d347b54165f82db7cd14052187a1c4a73410a74931d64460dee59e347ada5fc5"
+  },
+  "assets/homes/library/library_room_floor_1@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "65f123341652e3d81ec55b21a77aaea727fa504c1c3680a8ea10e2af2a07b94c"
+  },
+  "assets/homes/library/library_room_floor_2@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "c3846f49be5ae50b604c340a270856c3c9c6e6c1f57f7423558e60ea9043df30"
+  },
+  "assets/homes/library/library_room_floor_3@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "e23479e76b568fa068892f54bfb2567a4e3370cfbf6679bd22f798ad9c12d781"
+  },
+  "assets/homes/library/library_room_floor_4@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "6c26d9db188f7f7aaecaf55796485b27fc0e04e60dbb8b63b52935e48d0646ef"
+  },
+  "assets/homes/library/library_room_floor_5@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "a567e71c1de116c10882991993bd66bca69eec1c88e274e1d949cb37afeb524f"
+  },
+  "assets/homes/library/library_room_floor_6@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "a73f2112afbc4018598351fbadc4039a8ce1fa64f06a9c07a25b5c01c4dff061"
+  },
+  "assets/homes/library/library_room_floor_7@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "3d276013d50eda9385035974d49376732fe795092bee1ca350f01905946b6bdc"
+  },
+  "assets/homes/library/library_room_floor_8@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "6e8154de4d63ffc222ef59ceead53ca40c09bc8435320cc173a69a265e27b21b"
+  },
+  "assets/homes/library/library_room_floor_9@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "a65109ac790cfc498952e117611ae7b815c8aae5ec3f3209b4fe59da3bf93b32"
+  },
+  "assets/homes/library/library_room_floor_swatch@2x.webp": {
+   "size": [
+    100,
+    100
+   ],
+   "sha256": "6f5edb36895b1588f4dbd17a8288eaa9c4c0d14e9e20e77940088ad750002cf6"
+  },
+  "assets/homes/library/library_room_wall_0@2x.webp": {
+   "size": [
+    300,
+    916
+   ],
+   "sha256": "975ac7381d34b8613f99b3d949a420706ab3541d321de87b459fd1ebbff0f249"
+  },
+  "assets/homes/library/library_room_wall_1@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "924c6a7e50206064182c37e7f496f38c87b7d15ee6872b849601a5d1e5d951c3"
+  },
+  "assets/homes/library/library_room_wall_2@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "30857087f5cc511d8c81f368380d4d7f013addb2a2af7864c22c2f30de99be22"
+  },
+  "assets/homes/library/library_room_wall_3@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "a3360ac6b97bb25067c2e93e63c9f246290ef93b33fc29232ac8031fe3d845bc"
+  },
+  "assets/homes/library/library_room_wall_4@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "8395c3a94c43a59fe5222f554387a8d5ed094d4ac31f125a61343a4bb4e82e28"
+  },
+  "assets/homes/library/library_room_wall_5@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "88c6b701e0d5d8bdc2921ed4d5cccab1fadda8a1b07ea4b31fb100fe6b5421b6"
+  },
+  "assets/homes/library/library_room_wall_6@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "535a705fefe8cff7410def7a8373ee3e3006529a445a1251f126655bf98e3dcd"
+  },
+  "assets/homes/library/library_room_wall_7@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "a9d5d4ec7dd5262a3c12de91faae680e62acc82a103cede46c5e58f304aadac4"
+  },
+  "assets/homes/library/library_room_wall_8@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "799d27569459d1ed1df6fd92b2c02291919eaa45b19ea378d3fc204dc740bedf"
+  },
+  "assets/homes/library/library_room_wall_9@2x.webp": {
+   "size": [
+    300,
+    916
+   ],
+   "sha256": "e0f471e8ab6f4a623e995ca37a2a1e0b7473f07578225a96654ba4527013879b"
+  },
+  "assets/homes/library/library_room_wall_swatch@2x.webp": {
+   "size": [
+    100,
+    100
+   ],
+   "sha256": "23a0abc03acb5599ab1fd3825fe3785f0d0af0d9070a58e4b79b30ba35a27ee1"
+  },
+  "assets/sprites/made/group-hall/library_annex_forest@2x.webp": {
+   "size": [
+    774,
+    680
+   ],
+   "sha256": "c7486407cf06f0d58ad32b834c9933cb2d754b3fd42dbc7480d871fe6687a2bd"
+  },
+  "assets/sprites/made/group-hall/library_annex_meadow@2x.webp": {
+   "size": [
+    770,
+    680
+   ],
+   "sha256": "f23823bf92af1c07ca42bb39b975f4bd4a921ac4f672c73578d03727fd46532b"
+  },
+  "assets/sprites/made/group-hall/library_annex_stage@2x.webp": {
+   "size": [
+    772,
+    680
+   ],
+   "sha256": "1160632654251f34cfa591641da4e8b9af73f55a7474b323af017da23ea951ce"
+  },
+  "assets/sprites/made/group-hall/library_book_blue.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "f25f0dcd7cad4618328d4d7e55504da1470e3492a821baa74f9764e393f2f283"
+  },
+  "assets/sprites/made/group-hall/library_book_blue@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "a333473e86a3e3630dcbc3f053ef2d2cff018425e31328767e743d2928c91a15"
+  },
+  "assets/sprites/made/group-hall/library_book_burgundy.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "3008639ac107917e7aee56bd1b676e9d23942979d1798aaa17430a023ab40237"
+  },
+  "assets/sprites/made/group-hall/library_book_burgundy@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "178e38ff3198f22479a27fb513aeb9e179e2321bca97b65d6220f3dacbc70c48"
+  },
+  "assets/sprites/made/group-hall/library_book_chestnut.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "22b77797cc6d051e5e48e03d92a4ecbe86c6c9fdf9c4a6360489ce7d38bab1a2"
+  },
+  "assets/sprites/made/group-hall/library_book_chestnut@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "c2f13ed85274a962ebff3f57de580af8c290b98c868f0852b92d97daad4a45cf"
+  },
+  "assets/sprites/made/group-hall/library_book_cream.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "772e95e81d40bff71696027ce276daf54ba653e7720f3bb13d37caa063379145"
+  },
+  "assets/sprites/made/group-hall/library_book_cream@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "d04f39f883e07ad3dcae18c589f426813452826401431d9342cab672dd5ff915"
+  },
+  "assets/sprites/made/group-hall/library_book_forest.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "a04e685164b9c2685026fb0e6948ef8c5a4d0018a9e57b33d8dd2a99464dd3d7"
+  },
+  "assets/sprites/made/group-hall/library_book_forest@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "a6f904772f74da95bdb4c3d6b28714ffb668f75ea98c77699baf40fdde3ebc12"
+  },
+  "assets/sprites/made/group-hall/library_book_navy.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "8deccaba85e15b4eda1090c78e2e99be0e6bb8d3e9e042bb6c5e606a2d3269b4"
+  },
+  "assets/sprites/made/group-hall/library_book_navy@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "dab0ce5e7b7ae3f3d7503b3f4d7e356240101d04e95a0c17d018e8ca8463d867"
+  },
+  "assets/sprites/made/group-hall/library_book_ochre.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "cb9949dadb963aa8ea8e6be1e4c0fd84e2e7837a8800942f52a0ce7918edbecb"
+  },
+  "assets/sprites/made/group-hall/library_book_ochre@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "ec90f43aa01364d0262602f178710056736bf92ae5dd3dce7ead4a1779d58403"
+  },
+  "assets/sprites/made/group-hall/library_book_plum.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "c6b2b0a97485ec45478c408c667d1fc2167f9db4ce8dd5144edc7cfd2dccbc42"
+  },
+  "assets/sprites/made/group-hall/library_book_plum@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "4df2fb8d2f5bdfe8abdd3ba4f8266cc433b070fb84f6245e6725ea53aa6e863b"
+  },
+  "assets/sprites/made/group-hall/library_book_teal.webp": {
+   "size": [
+    36,
+    57
+   ],
+   "sha256": "4bf365fe2a72543e3fe68f57216bf0f4b9832b96ee04e48ca620ecd4448ca5ce"
+  },
+  "assets/sprites/made/group-hall/library_book_teal@3x.webp": {
+   "size": [
+    108,
+    171
+   ],
+   "sha256": "f1a09071324bbae617237faa532c58512e108030b3d4533eb18b2a434e7ff081"
+  },
+  "assets/sprites/made/group-hall/library_exit_door.webp": {
+   "size": [
+    117,
+    165
+   ],
+   "sha256": "e60c7a092ce06b61202dcd375fd1d976b91a5d4518ef6ebba9a98c35dec070f0"
+  },
+  "assets/sprites/made/group-hall/library_exit_door@3x.webp": {
+   "size": [
+    351,
+    495
+   ],
+   "sha256": "468789bf9bfcdbb9f5acd12f450cc3becefb2789ebf137afc502456ecbc30341"
+  },
+  "assets/sprites/made/group-hall/library_furniture_armchair.webp": {
+   "size": [
+    108,
+    115
+   ],
+   "sha256": "bad88e825a651ecd54aa17830987cfcb994a58324c0c672ed922b90a2f000924"
+  },
+  "assets/sprites/made/group-hall/library_furniture_armchair@3x.webp": {
+   "size": [
+    324,
+    345
+   ],
+   "sha256": "2e979bcefe6cfb3bac0d5f61bae9d023ebee82393b62a6a6b4526ffd8faf2c96"
+  },
+  "assets/sprites/made/group-hall/library_furniture_card_catalog.webp": {
+   "size": [
+    120,
+    126
+   ],
+   "sha256": "bb7b72c546cc1df9cd756d19489266a52ca126f9e1a7b7e5603bf4693db28257"
+  },
+  "assets/sprites/made/group-hall/library_furniture_card_catalog@3x.webp": {
+   "size": [
+    360,
+    378
+   ],
+   "sha256": "3a9ef82553abbb0287f65c06a1326a46289ce4427c4713cb0b7aa4572d48b253"
+  },
+  "assets/sprites/made/group-hall/library_furniture_globe.webp": {
+   "size": [
+    66,
+    135
+   ],
+   "sha256": "af31d181eabe6adbb6455b3922c29d9eb93d03315b07651ea4b17a75bad40d82"
+  },
+  "assets/sprites/made/group-hall/library_furniture_globe@3x.webp": {
+   "size": [
+    198,
+    405
+   ],
+   "sha256": "8950429e195857a5c635e07bf2811841374f6eeaad0c11008b03d622c2718246"
+  },
+  "assets/sprites/made/group-hall/library_furniture_ladder.webp": {
+   "size": [
+    70,
+    159
+   ],
+   "sha256": "13ac5907d30946a841a0d9f9fe624113525e4034878bf124ef3d848fba745f3e"
+  },
+  "assets/sprites/made/group-hall/library_furniture_ladder@3x.webp": {
+   "size": [
+    210,
+    477
+   ],
+   "sha256": "350fa5145b810be6a2a37ffcbcd17d7ecf6922ed1314eddc9834d75e5897a003"
+  },
+  "assets/sprites/made/group-hall/library_furniture_lamp.webp": {
+   "size": [
+    75,
+    99
+   ],
+   "sha256": "3ec401cc6c9eee6dc9296a958756872be38e29f5ef365d577179a64caac61fa7"
+  },
+  "assets/sprites/made/group-hall/library_furniture_lamp@3x.webp": {
+   "size": [
+    225,
+    297
+   ],
+   "sha256": "6bedaac56eb36b9d39c789837a89f7f7f4ef4b720b35432db4db77605c9adfbb"
+  },
+  "assets/sprites/made/group-hall/library_furniture_table.webp": {
+   "size": [
+    260,
+    95
+   ],
+   "sha256": "f0c8946948f6b898a574a21d996744c3f30979aeaf6979359d98170a50611ab3"
+  },
+  "assets/sprites/made/group-hall/library_furniture_table@3x.webp": {
+   "size": [
+    780,
+    285
+   ],
+   "sha256": "da71a90abd466ade105c32f5e7264732dd4ced78eca8a7ab10f62012d2fff5b9"
+  },
+  "assets/sprites/made/group-hall/library_room_backdrop.webp": {
+   "size": [
+    1303,
+    471
+   ],
+   "sha256": "b929dd290d416568e45f717885c7a6fcca779870e744e8d4fca7c7ac010012d8"
+  },
+  "assets/sprites/made/group-hall/library_room_backdrop@2x.webp": {
+   "size": [
+    2606,
+    942
+   ],
+   "sha256": "d5efc769a2ee5dc6c04913b1890a1aabe61f42797123ed81b2c973176e435710"
+  },
+  "assets/sprites/made/group-hall/library_sign.webp": {
+   "size": [
+    110,
+    110
+   ],
+   "sha256": "c67da438834ef8d7ec8af29ce26b6e7fee42750eb420a753392f1c9bc5c8a4cf"
+  },
+  "assets/sprites/made/group-hall/library_sign@3x.webp": {
+   "size": [
+    330,
+    330
+   ],
+   "sha256": "e0be619a37bece02dafbfe8effb1de82010c9d49221416ddbd0ee5af3191d804"
+  }
+ },
+ "pieces": {
+  "library_annex_forest": {
+   "size": [
+    387,
+    340
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_annex_forest@2x.webp"
+   ],
+   "anchors": {
+    "foot": 1,
+    "door": {
+     "dx": -67,
+     "w": 56,
+     "h": 112,
+     "top": 136,
+     "foot": 24
+    },
+    "note": "foot: how far above the art's bottom its floor line is (the walk, at the foot of the steps); door: the leaf's middle from the art's middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art's bottom"
+   }
+  },
+  "library_annex_meadow": {
+   "size": [
+    385,
+    340
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_annex_meadow@2x.webp"
+   ],
+   "anchors": {
+    "foot": 0,
+    "door": {
+     "dx": -64,
+     "w": 55,
+     "h": 111,
+     "top": 135,
+     "foot": 24
+    },
+    "note": "foot: how far above the art's bottom its floor line is (the walk, at the foot of the steps); door: the leaf's middle from the art's middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art's bottom"
+   }
+  },
+  "library_annex_stage": {
+   "size": [
+    386,
+    340
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_annex_stage@2x.webp"
+   ],
+   "anchors": {
+    "foot": 1,
+    "door": {
+     "dx": -68,
+     "w": 56,
+     "h": 110,
+     "top": 135,
+     "foot": 25
+    },
+    "note": "foot: how far above the art's bottom its floor line is (the walk, at the foot of the steps); door: the leaf's middle from the art's middle (dx, negative left), its width and height, its top and its foot (the upper step) above the art's bottom"
+   }
+  },
+  "library_book_blue": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_blue.webp",
+    "assets/sprites/made/group-hall/library_book_blue@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     1,
+     4,
+     35,
+     45
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas; blue: the navy book's cloth repainted in Tiny Speck's Book icon blue"
+   }
+  },
+  "library_book_burgundy": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_burgundy.webp",
+    "assets/sprites/made/group-hall/library_book_burgundy@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     0,
+     4,
+     35,
+     45
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_chestnut": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_chestnut.webp",
+    "assets/sprites/made/group-hall/library_book_chestnut@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     0,
+     2,
+     36,
+     47
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_cream": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_cream.webp",
+    "assets/sprites/made/group-hall/library_book_cream@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     0,
+     2,
+     35,
+     47
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_forest": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_forest.webp",
+    "assets/sprites/made/group-hall/library_book_forest@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     1,
+     4,
+     35,
+     45
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_navy": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_navy.webp",
+    "assets/sprites/made/group-hall/library_book_navy@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     1,
+     4,
+     35,
+     45
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_ochre": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_ochre.webp",
+    "assets/sprites/made/group-hall/library_book_ochre@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     0,
+     4,
+     35,
+     45
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_plum": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_plum.webp",
+    "assets/sprites/made/group-hall/library_book_plum@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     0,
+     2,
+     36,
+     47
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_book_teal": {
+   "size": [
+    36,
+    57
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_book_teal.webp",
+    "assets/sprites/made/group-hall/library_book_teal@3x.webp"
+   ],
+   "anchors": {
+    "foot": 8,
+    "body": [
+     1,
+     3,
+     34,
+     46
+    ],
+    "note": "foot: px from the canvas's bottom up to the book's bottom edge (its ribbon hangs below); body: the book [x, y, w, h], ribbon left out; all nine share the canvas"
+   }
+  },
+  "library_exit_door": {
+   "size": [
+    117,
+    165
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_exit_door.webp",
+    "assets/sprites/made/group-hall/library_exit_door@3x.webp"
+   ],
+   "anchors": {
+    "leaf": [
+     19,
+     19,
+     79,
+     144
+    ],
+    "note": "leaf: the door itself inside its arched frame [x, y, w, h]; the art's bottom is its threshold"
+   }
+  },
+  "library_furniture_armchair": {
+   "size": [
+    108,
+    115
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_furniture_armchair.webp",
+    "assets/sprites/made/group-hall/library_furniture_armchair@3x.webp"
+   ],
+   "anchors": {
+    "seat": {
+     "y": 46,
+     "x": [
+      -3,
+      40
+     ]
+    },
+    "note": "seat: the cushion's sitting line, y px above the foot, x from..to px from the art's middle (the chair is drawn turned, its seat right of middle)"
+   }
+  },
+  "library_furniture_card_catalog": {
+   "size": [
+    120,
+    126
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_furniture_card_catalog.webp",
+    "assets/sprites/made/group-hall/library_furniture_card_catalog@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "library_furniture_globe": {
+   "size": [
+    66,
+    135
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_furniture_globe.webp",
+    "assets/sprites/made/group-hall/library_furniture_globe@3x.webp"
+   ],
+   "anchors": {
+    "note": "job 28's globe (an invented map), in place of B6"
+   }
+  },
+  "library_furniture_ladder": {
+   "size": [
+    70,
+    159
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_furniture_ladder.webp",
+    "assets/sprites/made/group-hall/library_furniture_ladder@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "library_furniture_lamp": {
+   "size": [
+    75,
+    99
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_furniture_lamp.webp",
+    "assets/sprites/made/group-hall/library_furniture_lamp@3x.webp"
+   ],
+   "anchors": {
+    "shade": [
+     0,
+     86
+    ],
+    "shadeBox": [
+     5,
+     1,
+     65,
+     25
+    ],
+    "note": "shade: the green glass shade's middle, px from the art's middle and above its foot (a night light); shadeBox [x, y, w, h] from the top-left"
+   }
+  },
+  "library_furniture_table": {
+   "size": [
+    260,
+    95
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_furniture_table.webp",
+    "assets/sprites/made/group-hall/library_furniture_table@3x.webp"
+   ],
+   "anchors": {
+    "surface": 83,
+    "note": "surface: px above the foot where things stand on its top"
+   }
+  },
+  "library_room_backdrop": {
+   "size": [
+    1303,
+    471
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_room_backdrop.webp",
+    "assets/sprites/made/group-hall/library_room_backdrop@2x.webp"
+   ],
+   "anchors": {
+    "floor_y": 555.0,
+    "ceiling_bottom_y": 255.0,
+    "door_bay": [
+     106,
+     255,
+     190,
+     300
+    ],
+    "bays": [
+     {
+      "outer": [
+       296,
+       264,
+       221,
+       291
+      ],
+      "inner": [
+       310,
+       275,
+       194,
+       259
+      ],
+      "rows": [
+       {
+        "y": 329.2,
+        "l": 335.4,
+        "r": 477.9,
+        "clear": 54.0,
+        "face": [
+         326.4,
+         332.3
+        ]
+       },
+       {
+        "y": 382.9,
+        "l": 310.2,
+        "r": 504.0,
+        "clear": 43.4,
+        "face": [
+         380.2,
+         386.1
+        ]
+       },
+       {
+        "y": 436.7,
+        "l": 310.2,
+        "r": 504.0,
+        "clear": 43.5,
+        "face": [
+         434.0,
+         439.9
+        ]
+       },
+       {
+        "y": 490.3,
+        "l": 310.2,
+        "r": 504.0,
+        "clear": 42.9,
+        "face": [
+         487.4,
+         493.7
+        ]
+       },
+       {
+        "y": 536.9,
+        "l": 310.7,
+        "r": 503.5,
+        "clear": 36.1,
+        "face": [
+         534.0,
+         540.3
+        ]
+       }
+      ]
+     },
+     {
+      "outer": [
+       644,
+       264,
+       212,
+       291
+      ],
+      "inner": [
+       657,
+       276,
+       187,
+       258
+      ],
+      "rows": [
+       {
+        "y": 329.2,
+        "l": 686.3,
+        "r": 813.3,
+        "clear": 53.2,
+        "face": [
+         326.4,
+         332.3
+        ]
+       },
+       {
+        "y": 382.9,
+        "l": 657.0,
+        "r": 843.0,
+        "clear": 43.4,
+        "face": [
+         380.2,
+         386.1
+        ]
+       },
+       {
+        "y": 436.7,
+        "l": 657.0,
+        "r": 843.0,
+        "clear": 43.5,
+        "face": [
+         434.0,
+         439.9
+        ]
+       },
+       {
+        "y": 490.3,
+        "l": 657.0,
+        "r": 843.0,
+        "clear": 42.9,
+        "face": [
+         487.4,
+         493.7
+        ]
+       },
+       {
+        "y": 536.9,
+        "l": 657.0,
+        "r": 842.5,
+        "clear": 36.1,
+        "face": [
+         534.0,
+         540.3
+        ]
+       }
+      ]
+     },
+     {
+      "outer": [
+       983,
+       264,
+       219,
+       291
+      ],
+      "inner": [
+       996,
+       275,
+       192,
+       259
+      ],
+      "rows": [
+       {
+        "y": 329.2,
+        "l": 1022.5,
+        "r": 1162.4,
+        "clear": 54.0,
+        "face": [
+         326.4,
+         332.3
+        ]
+       },
+       {
+        "y": 382.9,
+        "l": 997.0,
+        "r": 1188.4,
+        "clear": 43.4,
+        "face": [
+         380.2,
+         386.1
+        ]
+       },
+       {
+        "y": 436.7,
+        "l": 997.0,
+        "r": 1188.4,
+        "clear": 43.5,
+        "face": [
+         434.0,
+         439.9
+        ]
+       },
+       {
+        "y": 490.3,
+        "l": 997.0,
+        "r": 1188.4,
+        "clear": 42.9,
+        "face": [
+         487.4,
+         493.7
+        ]
+       },
+       {
+        "y": 536.9,
+        "l": 997.0,
+        "r": 1187.9,
+        "clear": 36.1,
+        "face": [
+         534.0,
+         540.3
+        ]
+       }
+      ]
+     }
+    ],
+    "windows": [
+     {
+      "glass": [
+       559,
+       292,
+       57,
+       116
+      ],
+      "archTop": 292.0,
+      "archFull": 315.5,
+      "recess": [
+       540.1,
+       621.8
+      ]
+     },
+     {
+      "glass": [
+       896,
+       292,
+       57,
+       116
+      ],
+      "archTop": 291.6,
+      "archFull": 316.8,
+      "recess": [
+       877.7,
+       959.5
+      ]
+     }
+    ],
+    "side_walls_x": [
+     [
+      0.0,
+      82.2
+     ],
+     [
+      1417.3,
+      1500.0
+     ]
+    ],
+    "posts_x": [
+     [
+      82.2,
+      106.0
+     ],
+     [
+      1393.5,
+      1417.3
+     ]
+    ],
+    "book_h_src": 114,
+    "note": "ROOM px: x 0..1500 across the ten 150 px segments, y the room's game y (ceiling 192-255, back wall 255-555, floor 555-663, each band stretched as the pieces are). floor_y: the back wall's foot; door_bay: the plain back-wall bay between the left corner post and the first alcove [x, y, w, h]; bays: each alcove's arched frame (outer) and opening (inner) [x, y, w, h], and rows: every surface a book stands on, top board first, the sill last (y: the middle of its top face; l, r: the clear span between the alcove's sides, from 48 px over the surface down; clear: the clear height over it, to the board above or the arch; face: its top face y0, y1); windows: the see-through glass [x, y, w, h] (its arch from archTop, full width from archFull) and the recess x0, x1; side_walls_x, posts_x: [x0, x1]",
+    "src_crop": [
+     15,
+     639,
+     3298,
+     1826
+    ],
+    "opaque_lifted_px": 263
+   }
+  },
+  "library_room_ceiling_0": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_0@2x.webp"
+   ],
+   "anchors": {
+    "segment": 0
+   }
+  },
+  "library_room_ceiling_1": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_1@2x.webp"
+   ],
+   "anchors": {
+    "segment": 1
+   }
+  },
+  "library_room_ceiling_2": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_2@2x.webp"
+   ],
+   "anchors": {
+    "segment": 2
+   }
+  },
+  "library_room_ceiling_3": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_3@2x.webp"
+   ],
+   "anchors": {
+    "segment": 3
+   }
+  },
+  "library_room_ceiling_4": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_4@2x.webp"
+   ],
+   "anchors": {
+    "segment": 4
+   }
+  },
+  "library_room_ceiling_5": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_5@2x.webp"
+   ],
+   "anchors": {
+    "segment": 5
+   }
+  },
+  "library_room_ceiling_6": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_6@2x.webp"
+   ],
+   "anchors": {
+    "segment": 6
+   }
+  },
+  "library_room_ceiling_7": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_7@2x.webp"
+   ],
+   "anchors": {
+    "segment": 7
+   }
+  },
+  "library_room_ceiling_8": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_8@2x.webp"
+   ],
+   "anchors": {
+    "segment": 8
+   }
+  },
+  "library_room_ceiling_9": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_9@2x.webp"
+   ],
+   "anchors": {
+    "segment": 9
+   }
+  },
+  "library_room_ceiling_swatch": {
+   "size": [
+    50,
+    50
+   ],
+   "files": [
+    "assets/homes/library/library_room_ceiling_swatch@2x.webp"
+   ],
+   "anchors": {
+    "swatch": "ceiling"
+   }
+  },
+  "library_room_floor_0": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_0@2x.webp"
+   ],
+   "anchors": {
+    "segment": 0
+   }
+  },
+  "library_room_floor_1": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_1@2x.webp"
+   ],
+   "anchors": {
+    "segment": 1
+   }
+  },
+  "library_room_floor_2": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_2@2x.webp"
+   ],
+   "anchors": {
+    "segment": 2
+   }
+  },
+  "library_room_floor_3": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_3@2x.webp"
+   ],
+   "anchors": {
+    "segment": 3
+   }
+  },
+  "library_room_floor_4": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_4@2x.webp"
+   ],
+   "anchors": {
+    "segment": 4
+   }
+  },
+  "library_room_floor_5": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_5@2x.webp"
+   ],
+   "anchors": {
+    "segment": 5
+   }
+  },
+  "library_room_floor_6": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_6@2x.webp"
+   ],
+   "anchors": {
+    "segment": 6
+   }
+  },
+  "library_room_floor_7": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_7@2x.webp"
+   ],
+   "anchors": {
+    "segment": 7
+   }
+  },
+  "library_room_floor_8": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_8@2x.webp"
+   ],
+   "anchors": {
+    "segment": 8
+   }
+  },
+  "library_room_floor_9": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_9@2x.webp"
+   ],
+   "anchors": {
+    "segment": 9
+   }
+  },
+  "library_room_floor_swatch": {
+   "size": [
+    50,
+    50
+   ],
+   "files": [
+    "assets/homes/library/library_room_floor_swatch@2x.webp"
+   ],
+   "anchors": {
+    "swatch": "floor"
+   }
+  },
+  "library_room_wall_0": {
+   "size": [
+    150,
+    458
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_0@2x.webp"
+   ],
+   "anchors": {
+    "segment": 0,
+    "end": true
+   }
+  },
+  "library_room_wall_1": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_1@2x.webp"
+   ],
+   "anchors": {
+    "segment": 1,
+    "end": false
+   }
+  },
+  "library_room_wall_2": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_2@2x.webp"
+   ],
+   "anchors": {
+    "segment": 2,
+    "end": false
+   }
+  },
+  "library_room_wall_3": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_3@2x.webp"
+   ],
+   "anchors": {
+    "segment": 3,
+    "end": false
+   }
+  },
+  "library_room_wall_4": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_4@2x.webp"
+   ],
+   "anchors": {
+    "segment": 4,
+    "end": false
+   }
+  },
+  "library_room_wall_5": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_5@2x.webp"
+   ],
+   "anchors": {
+    "segment": 5,
+    "end": false
+   }
+  },
+  "library_room_wall_6": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_6@2x.webp"
+   ],
+   "anchors": {
+    "segment": 6,
+    "end": false
+   }
+  },
+  "library_room_wall_7": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_7@2x.webp"
+   ],
+   "anchors": {
+    "segment": 7,
+    "end": false
+   }
+  },
+  "library_room_wall_8": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_8@2x.webp"
+   ],
+   "anchors": {
+    "segment": 8,
+    "end": false
+   }
+  },
+  "library_room_wall_9": {
+   "size": [
+    150,
+    458
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_9@2x.webp"
+   ],
+   "anchors": {
+    "segment": 9,
+    "end": true
+   }
+  },
+  "library_room_wall_swatch": {
+   "size": [
+    50,
+    50
+   ],
+   "files": [
+    "assets/homes/library/library_room_wall_swatch@2x.webp"
+   ],
+   "anchors": {
+    "swatch": "wall"
+   }
+  },
+  "library_sign": {
+   "size": [
+    110,
+    110
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/library_sign.webp",
+    "assets/sprites/made/group-hall/library_sign@3x.webp"
+   ],
+   "anchors": {
+    "plate": [
+     0,
+     0,
+     6,
+     58
+    ],
+    "pages": [
+     23,
+     52,
+     77,
+     40
+    ],
+    "note": "plate: the iron wall plate the bracket is fixed to a wall by; pages: the open book's blank paper ([x, y, w, h] from the top-left)"
+   }
+  }
+ }
+}

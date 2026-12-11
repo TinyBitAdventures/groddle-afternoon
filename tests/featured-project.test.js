@@ -16,7 +16,7 @@ import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine
 import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=447a0768';
 import { jobIndicatorView } from '../public/js/job-indicator.js?v=85f4397e';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=ce411f9e';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=d28a84ee';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

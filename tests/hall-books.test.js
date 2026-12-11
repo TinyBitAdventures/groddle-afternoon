@@ -28,12 +28,12 @@ import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/
 import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=a4443966';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { wholeStack } from '../public/js/whole-stack.js?v=58680695';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=6500628e';
-import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=58d7e987';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=e76122a8';
-import { FEATURES } from '../public/js/features/index.js?v=d1d0acbc';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=8af351e2';
+import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
+import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=6f00dbde';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=824d8119';
+import { FEATURES } from '../public/js/features/index.js?v=1b9bcfd7';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

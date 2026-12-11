@@ -43,7 +43,8 @@ export function sharedStreet(engine) {
 const HOME_SCENE_RE = /^RH_HOME_[0-9A-Z_]{1,24}$/;
 const HOME_RE = /^(?:HOME|HOUSE|APT|TREE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$/;
 const SERVER_INSTANCE_RE = /^(?:PARTY|RACE|CROWNS|MAYHEM|TRAIN)_[0-9A-Z]{1,24}$/;
-const HALL_CLUB_RE = /^HALLCLUB_[0-9]{1,12}$/;
+// Lane library408: the Library's reading room (HALLLIB_<job>) too.
+const HALL_CLUB_RE = /^HALL(?:CLUB|LIB)_[0-9]{1,12}$/;
 const HALL_SCENE_RE = /^HALL_[GL][0-9A-Z]{6,24}$/;
 
 /**

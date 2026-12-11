@@ -19,12 +19,12 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { FEATURES } from '../public/js/features/index.js?v=d1d0acbc';
+import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
+import { FEATURES } from '../public/js/features/index.js?v=1b9bcfd7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=78807cdf';
-import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=1ee93d2a';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=ce411f9e';
+import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=7b2280ff';
+import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=e6d71e13';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';

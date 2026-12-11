@@ -24,12 +24,12 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=5157eccb';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=deb821c7';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=de8d9308';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=9033bc6f';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=c3ef7860';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=93e59496';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=c6398335';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=d84167dc';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=a7f3ff1a';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=e6e27354';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=ee450b5d';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=6f43281a';
 import {
   BUFF_ITEM_CATALOG,

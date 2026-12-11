@@ -10,14 +10,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=8a0d9243';
-import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=9e0600bf';
-import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=13274d3e';
-import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=4fd68667';
-import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=c7950697';
-import { CHARTER_ART } from '../public/js/group-hall-books.js?v=6500628e';
-import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { FOREST_HALL_BUILDINGS, HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE, doorBoardFit } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
+import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
+import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=79a83af8';
+import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=5687cd47';
+import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=4bbfbd42';
+import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=b7f30312';
+import { CHARTER_ART } from '../public/js/group-hall-books.js?v=8af351e2';
+import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=25fd8b34';
+import { FOREST_HALL_BUILDINGS, HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE, doorBoardFit } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -115,7 +115,8 @@ describe('the hall\'s furniture', () => {
     const src = readFileSync(join(SITE_DIR, 'src/HallSocial.php'), 'utf8');
     const kit = Object.fromEntries([...src.match(/HALL_KIT = \[([^\]]*)\]/)[1].matchAll(/'(\w+)' => (\d+)/g)].map((m) => [m[1], Number(m[2])]));
     assert.deepEqual(kit, { ...HALL_FURNITURE_KIT });
-    assert.match(src, /\['placed' => \[\], 'storage' => self::HALL_KIT, 'fresh' => true\]/);
+    // Lane library408: the Library's room seeds its own kit (tests/hall-library.test.js).
+    assert.match(src, /\['placed' => \[\], 'storage' => \$lib \? self::LIBRARY_KIT : self::HALL_KIT, 'fresh' => true\]/);
   });
 });
 

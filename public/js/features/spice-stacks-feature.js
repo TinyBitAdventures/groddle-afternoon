@@ -33,7 +33,7 @@ import {
   spiceStacksOn,
 } from '../spice-stacks.js?v=199531e2';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { sharedStreet } from '../shared-street.js?v=537a231b';
+import { sharedStreet } from '../shared-street.js?v=489cf03c';
 import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';
 
 export const SPICE_STACKS_FEATURE_ID = 'spice-stacks';

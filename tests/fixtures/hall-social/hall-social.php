@@ -227,6 +227,16 @@ try {
     $out['decorBadStorage'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 5, 'decor' => ['placed' => [], 'storage' => ['Not A Class' => 1]]]);
     $out['afterFromStorage'] = $peek();
     $out['viewAfterStorage'] = $view(ADA, $sun)['body']['decor'];
+    // == The Library's reading room (lane library408): its own decor and rev, its own kit, the same decorators ==
+    $out['libraryFresh'] = $view(ADA, $sun)['body']['library'];
+    $libTable = ['id' => 1, 'classTsid' => 'library_furniture_table', 'x' => 750, 'y' => 620];
+    $out['libraryDecorDi'] = $decor(DI, ['op' => $op('hd'), 'rev' => 0, 'room' => 'library', 'decor' => ['placed' => [$libTable], 'storage' => ['library_furniture_armchair' => 1, 'library_furniture_card_catalog' => 1, 'library_furniture_globe' => 1, 'library_furniture_ladder' => 1, 'library_furniture_lamp' => 1]]]);
+    $out['libraryDecor'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 0, 'room' => 'library', 'decor' => ['placed' => [$libTable], 'floor' => 'library_room_floor', 'storage' => ['library_furniture_armchair' => 1, 'library_furniture_card_catalog' => 1, 'library_furniture_globe' => 1, 'library_furniture_ladder' => 1, 'library_furniture_lamp' => 1]]]);
+    $out['libraryOut'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 1, 'room' => 'library', 'decor' => ['placed' => [], 'storage' => []]]);
+    $out['libraryRoomBad'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 1, 'room' => 'attic', 'decor' => ['placed' => []]]);
+    $out['libraryCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor' && ($c['body']['room'] ?? '') === 'library'));
+    $out['libraryAfter'] = $view(BEA, $sun)['body'];
+    $out['libraryDi'] = $view(DI, $sun)['body']['library'];
 
     // == Open house ==
     $open = static fn (int $as, int $gid) => $hall($as, Method::Post, "/groddle/v1/halls/{$gid}/open", 'openRoute', [(string) $gid]);

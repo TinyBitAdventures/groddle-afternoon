@@ -528,6 +528,9 @@ export function createMinnAccount(opts = {}) {
      * unbindHallBook(key) { status: ended } (a Book taken out was unbound);
      * hallCharter(job) { group, builtAt, upgrades, members: [{ id, name, role, title, books }], admin };
      * setHallTitle(job, user, title) (an administrator) answers as hallCharter.
+     * The Library (lane library408): hallLibrary also answers bays [{ bay, name, count }] and officer, each
+     * card its bay; shelveHallBook takes { bay } (1-3; 2 and 3 once the Library is built);
+     * nameHallBay(job, bay, name) (the administrator or an officer) answers { bays }.
      */
     async hallLibrary(job) {
       return buddyCall('Opening the bookcase', `hall-library/${encodeURIComponent(String(job))}`);
@@ -537,8 +540,12 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Opening that book', `hall-library/books/${encodeURIComponent(String(key))}`);
     },
 
-    async shelveHallBook(job, { op, book }) {
-      return buddyCall('Shelving that book', `hall-library/${encodeURIComponent(String(job))}/shelve`, { method: 'POST', body: { op, book } });
+    async shelveHallBook(job, { op, book, bay }) {
+      return buddyCall('Shelving that book', `hall-library/${encodeURIComponent(String(job))}/shelve`, { method: 'POST', body: bay ? { op, book, bay } : { op, book } });
+    },
+
+    async nameHallBay(job, bay, name = '') {
+      return buddyCall('Naming that bay', `hall-library/${encodeURIComponent(String(job))}/bays/${Number(bay)}`, { method: 'PUT', body: { name } });
     },
 
     async takeHallBook(job, key) {
