@@ -12,8 +12,8 @@ import { join } from 'node:path';
 
 import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=8a0d9243';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=9e0600bf';
-import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=a413455b';
-import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=8a907ca5';
+import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=939f2204';
+import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=982d5ad4';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=c7950697';
 import { CHARTER_ART } from '../public/js/group-hall-books.js?v=b22ed571';
 import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=bf0ae0dc';

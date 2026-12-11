@@ -88,7 +88,7 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=8a907ca5';
+} from './home-decor.js?v=982d5ad4';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=f6132c71';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=e7989f76';
 import { MACHINE_LABELS } from './machine-rooms.js?v=f0c36bf4';
