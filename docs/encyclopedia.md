@@ -31,6 +31,7 @@ Words about the remake are ours: plain, factual, no em dashes, never the
 | Giants | `/encyclopedia/giants/` | `/encyclopedia/giants/<giant id>/` (`ti` is Tii) | GSJS `config_base.js` `giants` |
 | Streets | `/encyclopedia/streets/` | `/encyclopedia/streets/<slug of its name>/`, with `-<tsid>` when streets share a name | `assets/streets/index.json` street, named as the 2012 map names it |
 | Stores | `/encyclopedia/stores/` | `/encyclopedia/stores/<store key>/` | `js/vendor.js` VENDOR_PROFILES key (from `catalog_stores.js`) |
+| Furniture styles (I431) | `/encyclopedia/furniture/`, one page, each piece as `#<class>` | each style opens its piece's item page at `#style-<upgrade id>` | `js/furniture-upgrades.js` FURNITURE_UPGRADES class and upgrade id (`catalog_furniture.js`) |
 
 The sections added on 2026-11-05 (Imagination upgrades to Giants) each live in
 their own module, listed in `tools/encyclopedia/sections.mjs`, which says what a

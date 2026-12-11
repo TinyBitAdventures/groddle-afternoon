@@ -6,6 +6,13 @@
  */
 import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=2745b57f';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
+import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';
+
+/** I431: the Encyclopedia's furniture styles page (tools/encyclopedia/furniture.mjs), every piece's styles side by side. */
+export const FURNITURE_PAGE = 'encyclopedia/furniture/';
+
+/** A class's group on that page: its own, or the made Trophy Case's for a case a home comes with (they offer the same styles). */
+export const galleryAnchor = (classTsid) => (TROPHY_CASE_CLASSES.includes(classTsid) ? MADE_CASE : classTsid);
 
 /**
  * The styles of a class, without its plain piece: [{ id, name, credits, currants, art: { path, w, h } }].
@@ -59,6 +66,7 @@ export function stylesSection(classTsid, { p = '', esc }) {
   };
   return `<h3 id="styles">Styles</h3>
           <p>${esc(lead)}</p>
+          <p><a href="${p}${FURNITURE_PAGE}#${esc(galleryAnchor(classTsid))}">Every piece’s styles side by side</a>.</p>
           <ul class="ency-tiles cat-styles">${styles.map(card).join('')}</ul>`;
 }
 
