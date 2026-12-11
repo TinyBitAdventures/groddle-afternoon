@@ -13,6 +13,7 @@
  *   public/encyclopedia/<section>/index.html       a section's list, drawn in full
  *   public/encyclopedia/<section>/<id>/index.html  one page per entry
  *   public/encyclopedia/sounds/still-missing/       every sound whose recording is still missing
+ *   public/encyclopedia/furniture/                 every piece of furniture and its styles (I431, furniture.mjs)
  *
  *   node tools/encyclopedia/build.mjs          write the files
  *   node tools/encyclopedia/build.mjs --check  exit 1 if any file is stale (tests/encyclopedia.test.js)
@@ -53,6 +54,7 @@ import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
+import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=d530aaad';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -320,6 +322,14 @@ export async function buildEncyclopedia(data = null) {
     put(`${PLANNER_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'What do I need? · Groddle Encyclopedia', description: 'Plan any recipe in the Groddle Afternoon remake: every step, the tools and skills, and a shopping list of what to buy and where.', body: plannerPage(recipeList, d, P, p), css, module: 'encyclopedia/planner.js', hook: true }));
   }
 
+  // I431 (report #1184): every piece of furniture and all its styles, with how to get each (furniture.mjs).
+  const furniture = await furniturePieces(d, info, newItems);
+  const furnitureIcon = info('item:furniture_armchair')?.icon || null;
+  {
+    const p = '../../';
+    put(`${FURNITURE_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: `${FURNITURE_TEXT.title} · Groddle Encyclopedia`, description: `${FURNITURE_TEXT.blurb} ${furniture.length} pieces of the Groddle Afternoon remake.`, body: furniturePage(furniture, { P: makeParts(p, info, d.nameOf), p, d, info, entrySearch }), script: true, css: `encyclopedia/sections.css?v=${moduleKeyOf('encyclopedia/sections.css', root)}` }));
+  }
+
   // G917 (#445): the Subway System map (subway.mjs), drawn here as the game draws it.
   const subway = await subwayPage({ d, P: makeParts('../../', info, d.nameOf), p: '../../', info });
   put(`${OUT}/subway/index.html`, shell({ p: '../../', title: subway.title, description: subway.description, body: subway.body, css: 'encyclopedia/streets.css' }));
@@ -379,6 +389,8 @@ export async function buildEncyclopedia(data = null) {
     ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', ...(e.icon?.crop ? { cr: cropOf(e.icon) } : {}), h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
     // Every recipe by what it makes ("lemburger recipe"), opening the result's page at the recipe (recipes-all.mjs).
     ...recipeSearch(recipeList, d),
+    // I431: the furniture styles page, found by its words and every piece's name (furniture.mjs).
+    furnitureSearch(furnitureIcon),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
     // I400: the World map, found by its own words.
     { s: 'lists', id: 'map', n: MAP_TEXT.title, g: 'map of the world regions streets where is', st: 'source', ic: '', h: MAP_PATH, c: worldMap.count },
@@ -400,6 +412,7 @@ export async function buildEncyclopedia(data = null) {
   const sectionKeys = [{ key: 'how', label: HOW_TITLE }, { key: 'items', label: 'Items' }, ...SECTIONS.map(({ key, label }) => ({ key, label }))];
   sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'streets') + 1, 0, { key: 'lists', label: 'Lists of streets' }, { key: 'lost', label: LOST_TEXT.title });
   sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'recipes') + 1, 0, { key: 'recipe', label: 'Recipes' });
+  sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'items') + 1, 0, { key: 'furniture', label: FURNITURE_TEXT.title });
   const factFiles = Object.fromEntries(['items', ...factsOf.keys()].map((k) => [k, factsPath(k)]));
   // A folded variant's class opens the page it shares (data.mjs foldsOf, #505; js/encyclopedia-links.js).
   const folded = Object.fromEntries([
@@ -412,7 +425,7 @@ export async function buildEncyclopedia(data = null) {
   // A folded page keeps its old address, which forwards to the page it shares.
   for (const [key, to] of movedPageKeys(d)) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(entries.get(to).name, `../../${to.replace(':', '/')}/`));
   put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, crops, entries: search, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
-  put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count));
+  put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count, { count: cardCount(furniture), icon: furnitureIcon }));
 
   const keys = committedMap();
   for (const path of Object.keys(files)) if (path.endsWith('.html')) files[path] = keyAssetUrls(files[path], path, keys);
@@ -1161,7 +1174,7 @@ ${here ? statusSelect(list, inCount) : ''}        </div>\n` : ''}
   return shell({ p, title: `${sec.label} · Groddle Encyclopedia`, description: `${sec.blurb} ${inCount} of ${list.length}${sec.noun ? ` ${sec.noun}` : ''} are in the Groddle Afternoon remake.`, body, script: true, css: sec.css });
 }
 
-function homePage(bySection, items, info, nameOf, stations = 0, regions = 0) {
+function homePage(bySection, items, info, nameOf, stations = 0, regions = 0, furniture = { count: 0, icon: null }) {
   const p = '../';
   const P = makeParts(p, info, nameOf);
   const itemsIn = [...items.values()].filter((i) => inRemake(i.status)).length;
@@ -1174,6 +1187,8 @@ function homePage(bySection, items, info, nameOf, stations = 0, regions = 0) {
   const card = (href, label, n, blurb, pic) => `<li><a class="ency-card" href="${href}">${P.img(pic, 'ency-card-ic', 64)}<span class="ency-card-text"><span class="ency-card-name">${esc(label)} <span class="count">${typeof n === 'string' ? esc(n) : fmt(n)}</span>${sep('.')}</span> <span class="ency-card-blurb">${esc(blurb)}</span></span></a></li>`;
   const cards = [
     card('items/', 'Items', items.size, `Every item, how to get it and what it is for. ${fmt(itemsIn)} are in the remake.`, info('item:apple')?.icon),
+    // I431: every piece of furniture and its styles (furniture.mjs).
+    card('furniture/', FURNITURE_TEXT.label, furniture.count, FURNITURE_TEXT.blurb, furniture.icon),
     ...SECTIONS.map((s) => card(`${s.key}/`, s.label, s.cardCount ? s.cardCount(bySection[s.key]) : bySection[s.key].length, blurbOf(s), info(sample[s.key] || s.sample)?.icon || bySection[s.key][0]?.icon)),
   ];
   const body = `

@@ -65,7 +65,7 @@ import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-fa
 import { loadHandouts } from './handouts.mjs';
 import { codeIndex, staleNotes } from './note-refs.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../repos.mjs';
-import { hasAnimatedStyle, hasLitStyle, stylesSection } from './styles.mjs';
+import { FURNITURE_PAGE, galleryAnchor, hasAnimatedStyle, hasLitStyle, stylesSection } from './styles.mjs';
 import { isAnimated, previewFigure } from './anim-preview.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon, picture } from '../encyclopedia/data.mjs';
@@ -1540,6 +1540,7 @@ function newItemPage(n, ctx) {
   // #960: the looks Change Style gives it, each Tiny Speck's own piece, with its price.
   const styles = n.styles?.length ? `<h3>Styles</h3>
           <p>Change Style in Decorate dresses it as any of these. A style bought once stays yours.</p>
+          <p><a href="${p}${FURNITURE_PAGE}#${esc(galleryAnchor(n.id))}">Every piece’s styles side by side</a>.</p>
           ${P.tiles(n.styles.map((s) => P.tile(`item:${s.cls}`, { sub: s.currants ? `${fmt(s.currants)} currants` : 'Free' })))}` : '';
   // #668: the "How do I…" guides that rely on it (guides.mjs covers: the Groddle Gazette's treehouse guide, idea I382).
   const how = howLinks(`item:${n.id}`, ency, p);

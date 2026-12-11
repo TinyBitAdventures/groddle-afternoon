@@ -81,3 +81,20 @@
   .ency-time-table thead th { font-size: 11px; letter-spacing: 0; }
   .ency-time-table thead th a, .ency-time-table thead th strong, .ency-time-mark { font-size: 12px; }
 }
+
+/*
+ * I431: the furniture styles page (tools/encyclopedia/furniture.mjs): a gallery per piece, with the
+ * style cards of the item pages (catalog.css .cat-styles), as wide as the column allows.
+ */
+.furn-piece { scroll-margin-top: calc(var(--site-nav-h, 60px) + 12px); }
+.furn-piece h2 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.furn-how { max-width: 46em; margin: 0 0 14px; }
+.furn-how p { margin: 0 0 6px; }
+.furn-gallery.ency-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.furn-gallery .ency-tile.cat-style { width: 100%; grid-template-rows: 100px auto auto 1fr; }
+.furn-gallery .furn-roll { color: var(--accent); }
+/* Drawn in full (not catalog.css's content-visibility estimate), so a link to a piece's group lands on it. */
+.furn-gallery.ency-grid > li { content-visibility: visible; }
+@media (max-width: 520px) {
+  .furn-gallery .ency-tile.cat-style { grid-template-rows: 80px auto auto 1fr; }
+}
