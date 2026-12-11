@@ -61,7 +61,7 @@ describe('where the crest sits (pure)', () => {
     const show = src.slice(src.indexOf('function showRoom('), src.indexOf('function showRoom(') + 3000);
     assert.ok(show.indexOf('room.pieces = spots?.pieces') < show.indexOf("'hallRoomShown'"));
     // Lane hallseats: the room's name and its Decorate window's state go along too (features/seats-feature.js).
-    assert.match(show, /'hallRoomShown', \{ job: room\.job, group: room\.group, [^}]*groundY: built\.groundY, doorX: built\.doorX, pieces: room\.pieces[,}]/);
+    assert.match(show, /'hallRoomShown', \{ job: room\.job, group: room\.group, [^}]*groundY: built\.groundY, doorX: built\.doorX, [^}]*pieces: room\.pieces[,}]/);
   });
 });
 
