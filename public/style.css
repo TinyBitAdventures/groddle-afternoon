@@ -799,6 +799,12 @@
   /* The subway's lines (js/subway.js LINE_COLOURS, G1127): every subway map, the Map's and the train's */
   --subway-red: var(--c-red-58b);           /* 4.4:1 on --surface */
   --subway-blue: var(--c-blue-53);          /* 4.9:1 on --surface */
+  /* The route card's hops (js/features/map-routes-feature.js, Austin 2026-12-11): streets on foot green,
+     subway rides purple, each chip's ink on its own tint and white on the ink at least 4.5:1. */
+  --route-walk-bg: #eef1dc;                 /* the streets chip */
+  --route-walk-ink: #4d5c1c;                /* 6.4:1 on --route-walk-bg, 6.9:1 on --surface; white on it 7.3:1 */
+  --route-ride-bg: #ece7fb;                 /* the rides chip */
+  --route-ride-ink: #4a3aa3;                /* 7.2:1 on --route-ride-bg, 8.2:1 on --surface; white on it 8.7:1 */
 
   /* Status */
   --status-good: var(--c-green-47b);         /* 6.0:1 on --surface: text-safe */
@@ -1002,6 +1008,12 @@
   --c-classic-skill-cat-alchemy: #a6dc84;      /* PROPOSED, same photo (bubbles) */
   --c-classic-skill-cat-industrial: #c4dfe2;   /* PROPOSED, same photo (metal) */
   --c-classic-skill-cat-intellectual: #ecdfba; /* PROPOSED, same photo (scroll) */
+  /* PROPOSED (the remake's own, Austin 2026-12-11; GpsUI.as had no hop count): the route card's hop chips
+     in Classic, its online green (ContactList) and a purple of the same weight on pale tints. */
+  --c-classic-route-walk: #4a7500;          /* 4.9:1 on its tint, white on it 5.5:1 */
+  --c-classic-route-walk-bg: #eef4dc;
+  --c-classic-route-ride: #5b3fa6;          /* 6.6:1 on its tint, white on it 7.8:1 */
+  --c-classic-route-ride-bg: #efeafb;
   /* classic:end */
   /* Classic type: the 2012 faces (VAG Rounded, Helvetica) are proprietary, so Nunito 800 stands in for
      titles, names, labels and big numbers, and the system Helvetica/Arial stack carries body text. The

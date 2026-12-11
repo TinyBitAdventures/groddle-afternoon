@@ -43,6 +43,7 @@
     "reimagined: #avatar-panel .avatar-reimagined-tag { background: var(--c-classic-tip); color:": "ours-classic-css",
     "reimagined: #avatar-panel .avatar-tile .avatar-reimagined-tag { border-radius: 0 0 3px 3px;": "ours-classic-css",
     "remake-own: Reactions (js/ui/reaction-strip.js; the remake's own, the client had none): in the chat": "chat-reactions",
+    "remake-own: The route card's hops and legs (the remake's own, Austin 2026-12-11; GpsUI.as had only To and": "route-card-hops",
     "remake-own: Threads (js/chat-threads.js; the remake's own): the reply button dressed as the add-reaction": "chat-threads"
   },
   "public/game.js": {
@@ -871,7 +872,9 @@
     "stand-in: * them 999 times; their stand-ins are synth ribbits); one-shot": "synth-stand-in-sounds"
   },
   "public/js/features/map-routes-feature.js": {
-    "ours: x (clamped to the street), to know it is still ours.": "map-route-line"
+    "ours: x (clamped to the street), to know it is still ours.": "map-route-line",
+    "remake-own: * - The remake's own (Austin 2026-12-11; GpsUI.as had only To and": "route-card-hops",
+    "remake-own: body is one button that opens the legs left (the remake's own);": "route-card-hops"
   },
   "public/js/features/meteor-shower-feature.js": {
     "invented: * the drawing are js/meteor-shower.js, inventions register": "meteor-shower",
@@ -1662,6 +1665,7 @@
     "ours: #839 (ours): a station's place with its region after it": "subway-station-regions",
     "ours: // #1088 (ours, Austin 2026-12-08; Glitch refused here too):": "route-from-sealed-street",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
+    "remake-own: * PURE (the remake's own, Austin 2026-12-11; GpsUI.as showed only To and": "route-card-hops",
     "remake-own: * The remake's own (R24): only the subway gets there, and the gate": "subway-ride-cost",
     "remake-own: * the subway (a remake addition, subwayRides): the path holds the two surface": "subway-route-card",
     "remake-own: /** The remake's own (Austin 2026-11-15): the destination is still": "map-route-line",
@@ -2786,6 +2790,7 @@
     "reimagined: .avatar-reimagined-tag #2": "ours-style-css",
     "reimagined: .badge-reimagined": "ours-style-css",
     "remake-own: * remake's own popup column. Strip and feed share each": "ours-style-css",
+    "remake-own: /* PROPOSED (the remake's own, Austin 2026-12-11; GpsUI.as had no hop count):": "route-card-hops",
     "remake-own: a door out, sized as a subway entrance (the remake's own).": "minimap-exit-doors",
     "remake-own: subway entrance, the hub map's subway icon (the remake's own: Glitch's minimap showed only signposts).": "minimap-subway-stations"
   },

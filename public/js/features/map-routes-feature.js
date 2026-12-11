@@ -8,6 +8,11 @@
  *   points at the next signpost, "To: <destination>" and "Next: <street>",
  *   "You Have Arrived!" on the destination, "Return to world for directions"
  *   off the graph, and a close button (clear_location_path).
+ * - The remake's own (Austin 2026-12-11; GpsUI.as had only To and Next): under them the hops left from
+ *   where you are, a green "N streets" chip, a purple "N rides" chip (one subway ride is one hop, however
+ *   many stops) and the total; recounted on each arrival and when the route is planned again. The card's
+ *   body is a button that opens the legs left (Walk 2 streets, Subway, 3 stops, ...), the one you are on
+ *   marked; again, Escape or Fold up folds them. With no legs (arrived, off the route) it opens the Map.
  * - On the street you are on, the signpost board that leads to the next
  *   street glows in the map path colour (0xf0f258, MapHub.as 72), or, when
  *   no signpost leads there, the door that does (loc_path_door, G192).
@@ -43,7 +48,8 @@
  *     its Map card names it and offers Show the way, and a location link opens the Map on its entry)
  *
  * QA (see tests/map-routes.test.js):
- *   &routedemo=<tsid>        set a player route from the street you load on
+ *   &routedemo=<tsid>        set a player route from the street you load on (with &subwaypapers=1
+ *                            a route only the subway reaches waits for the papers)
  *   &routeautoplay=1         walk the route: stand at each highlighted signpost
  *                            or door (&routestepms=N, default 2500), then travel on
  *   &routeautoplay=arrow     walk the route by clicking the GPS arrow on each street
@@ -55,7 +61,9 @@
  * Map's hub while "Set a destination" is on, G198), routeDoorGlow
  * (edge|outline:<w>x<h>, G198), routeGlowLayer (untinted|with-door: where
  * the door glow sits, G200), routeGate (<papers|dubious|open>:replanned|subway-only|kept,
- * R24: the route planned again when the gate's answer changed).
+ * R24: the route planned again when the gate's answer changed), routeHops (streets+rides=total left,
+ * '' with none), routeLegs (walk:<streets>|ride:<stops>, comma-separated), routeLegsOpen (1 while the
+ * card's legs show).
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -79,6 +87,8 @@ import {
   findRoute,
   gpsText,
   graphKey,
+  hopsText,
+  legText,
   hubRouteDrawing,
   isRide,
   legStep,
@@ -87,13 +97,15 @@ import {
   planRoute,
   regionWayIn,
   resurrectRoute,
+  routeHops,
+  routeLegs,
   routeRides,
   routeStopsLine,
   sameStreet,
   startCut,
   subwayRides,
   tsidAliases,
-} from '../map-routes.js?v=2046340b';
+} from '../map-routes.js?v=52c112de';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=8e0b0c72';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
@@ -169,8 +181,14 @@ let lastHudKey = '';
  */
 let gpsOpen = false;
 let gpsRouteKey = '';
+/** Austin 2026-12-11 (option D): the card's list of legs, opened by a press on its body (until pressed again or a new route). */
+let legsOpen = false;
+let escapeBound = false;
 let auto = { at: 0, key: '' };
 let demoDone = false;
+/** &routedemo with &subwaypapers=1: when to try the gated demo route again (demoSetup), and how often it has. */
+let demoRetryAt = 0;
+let demoTries = 0;
 let canvasBound = false;
 /** G1363: map-route-ends.json's `ends` once loaded, and its fetch. */
 let routeEnds = null;
@@ -796,11 +814,43 @@ function ensureStyle() {
 .route-gps-arrow svg{transition:transform .15s linear}
 @media (prefers-reduced-motion: reduce){.route-gps-arrow svg{transition:none}}
 .route-gps-arrow.arrived{background:var(--c-lime-90);box-shadow:inset 0 0 0 2px var(--c-lime-60)}
-.route-gps-text{min-width:0}
-.route-gps-to{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-green-43);background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
-.route-gps-to:hover{text-decoration:underline}
+.route-gps-text{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--sp-4);align-items:center;margin:0;padding:var(--sp-1) var(--sp-2);border:0;border-radius:var(--radius-md);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.route-gps-text:hover .route-gps-to{text-decoration:underline}
+.route-gps-text:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.route-gps-words{min-width:0;display:block}
+.route-gps-to{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-green-43)}
 .route-gps-next{display:block;font-weight:400;font-size:var(--fs-sm);color:var(--c-sand-44);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route-gps-next.off{font-style:italic}
+.route-gps-hops{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);margin-top:var(--sp-3)}
+.route-gps-hops[hidden],.route-gps-total[hidden],.route-gps-chip[hidden]{display:none}
+.route-gps-chip{display:inline-flex;align-items:center;gap:var(--sp-2);padding:1px var(--sp-4);border-radius:var(--radius-pill);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);white-space:nowrap}
+.route-gps-chip svg{flex:none;width:14px;height:14px}
+.route-gps-chip.is-walk{background:var(--route-walk-bg);color:var(--route-walk-ink)}
+.route-gps-chip.is-ride{background:var(--route-ride-bg);color:var(--route-ride-ink)}
+.route-gps-total{display:flex;flex-direction:column;align-items:center;min-width:2.2em;color:var(--text)}
+.route-gps-total b{font:var(--fw-heavy) var(--fs-3xl)/var(--lh-none) var(--font-ui)}
+.route-gps-total small{font:var(--fw-bold) var(--fs-2xs)/var(--lh-snug) var(--font-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.route-gps.has-legs{max-width:min(340px,48%)}
+.route-gps-legs{grid-column:1/-1;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
+.route-gps-legs[hidden]{display:none}
+.route-gps-legs ol{margin:0;padding:0;list-style:none;max-height:min(16rem,45vh);overflow-y:auto;overscroll-behavior:contain}
+.route-gps-leg{display:grid;grid-template-columns:22px minmax(0,1fr);gap:var(--sp-4);align-items:start;padding:var(--sp-3) 0;border-top:1px solid var(--border)}
+.route-gps-leg:first-child{border-top:0}
+.route-gps-leg-n{width:22px;height:22px;display:grid;place-items:center;border-radius:var(--radius-round);font:var(--fw-heavy) var(--fs-sm)/var(--lh-none) var(--font-ui)}
+.route-gps-leg.is-walk .route-gps-leg-n{background:var(--route-walk-bg);color:var(--route-walk-ink);box-shadow:inset 0 0 0 1px var(--route-walk-ink)}
+.route-gps-leg.is-ride .route-gps-leg-n{background:var(--route-ride-bg);color:var(--route-ride-ink);box-shadow:inset 0 0 0 1px var(--route-ride-ink)}
+.route-gps-leg.is-walk.is-here .route-gps-leg-n{background:var(--route-walk-ink);color:var(--text-inverse)}
+.route-gps-leg.is-ride.is-here .route-gps-leg-n{background:var(--route-ride-ink);color:var(--text-inverse)}
+.route-gps-leg-title{display:block;font-weight:var(--fw-heavy)}
+.route-gps-leg.is-walk .route-gps-leg-title{color:var(--route-walk-ink)}
+.route-gps-leg.is-ride .route-gps-leg-title{color:var(--route-ride-ink)}
+.route-gps-leg-detail{display:block;font-size:var(--fs-sm);color:var(--text-muted);overflow-wrap:anywhere}
+.route-gps-leg-here{display:inline-block;margin-top:var(--sp-1);padding:0 var(--sp-3);border-radius:var(--radius-pill);background:var(--surface-sunken);color:var(--text);font:var(--fw-bold) var(--fs-xs)/var(--lh-snug) var(--font-ui)}
+.route-gps-legs-foot{display:flex;justify-content:flex-end;gap:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
+.route-gps-legs-foot button{font:var(--fw-bold) var(--fs-sm) var(--font-ui);padding:2px var(--sp-4);border-radius:var(--radius-md);border:1px solid var(--border-strong);background:var(--surface-bright);color:var(--c-green-43);cursor:pointer}
+.route-gps-legs-foot button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (max-width:440px){.route-gps-chip svg{display:none}.route-gps-chip{padding:1px var(--sp-3)}}
+@media (orientation:portrait){:root.phone-layout .route-gps.is-chip .route-gps-legs{display:none}}
 .route-gps-x{border:0;background:none;color:var(--c-sand-60);font:700 var(--fs-lg)/var(--lh-none) var(--font-ui);cursor:pointer;padding:var(--sp-1) var(--sp-2);align-self:start;opacity:.6}
 .route-gps-x:hover{opacity:1}
 .map-route-card{padding:var(--sp-3) var(--sp-5);border-radius:var(--radius-lg);background:var(--c-cream-99b);box-shadow:0 2px 8px color-mix(in srgb, var(--c-black) 12%, transparent);margin:0 0 var(--sp-4);display:flex;gap:var(--sp-5);align-items:center;flex-wrap:wrap;font-size:var(--fs-md)}
@@ -841,6 +891,9 @@ function ensureStyle() {
 const MAP_ROUTE_CSS = '#ff9326';
 
 const ARROW_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7.2h8.5V3.5L17 9l-6.5 5.5v-3.7H2z" fill="#4a3d10"/></svg>';
+/** The hop chips' stroke icons (the mockup Austin picked, 2026-12-11): walking feet, and a train. */
+const WALK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3c1.7 0 2.5 1.6 2.5 3.5S9.6 11 8.3 11 6 9.3 6 7.2 6.4 3 8 3zM7 13.5h3l-.4 3.5H7.4zM16 7c1.6 0 2.4 1.5 2.4 3.3S17.5 14.5 16.3 14.5 14 13 14 11s.4-4 2-4zM15 17h3l-.4 3.5h-2.2z"/></svg>';
+const RIDE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 20l1.5-4M16 20l-1.5-4"/></svg>';
 const TICK_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15.5 5" fill="none" stroke="#3d6a22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function ensureGps(engine) {
@@ -855,24 +908,171 @@ function ensureGps(engine) {
   el.hidden = true;
   el.setAttribute('role', 'status');
   el.setAttribute('aria-label', 'Map route');
+  // Austin 2026-12-11: the card's body is one button that opens the legs left (the remake's own); the
+  // arrow and the × stay buttons of their own. The hops left are in words (chips and the total).
   el.innerHTML = `<button type="button" class="route-gps-arrow" aria-label="Walk to the next signpost" title="Walk to the next signpost">${ARROW_SVG}</button>
-    <span class="route-gps-text"><button type="button" class="route-gps-to" title="Open the Map"></button><span class="route-gps-next"></span></span>
-    <button type="button" class="route-gps-x" aria-label="Clear this route" title="Clear this route">×</button>`;
+    <button type="button" class="route-gps-text" aria-expanded="false" aria-controls="route-gps-legs" data-route-legs-toggle="">
+      <span class="route-gps-words"><span class="route-gps-to"></span><span class="route-gps-next"></span>
+        <span class="route-gps-hops" hidden><span class="route-gps-chip is-walk" data-route-hops="streets">${WALK_SVG}<span></span></span><span class="route-gps-chip is-ride" data-route-hops="rides">${RIDE_SVG}<span></span></span></span></span>
+      <span class="route-gps-total" data-route-hops="total" hidden><b></b><small></small></span>
+    </button>
+    <button type="button" class="route-gps-x" aria-label="Clear this route" title="Clear this route">×</button>
+    <div class="route-gps-legs" id="route-gps-legs" aria-live="off" hidden><ol aria-label="The route's legs"></ol>
+      <div class="route-gps-legs-foot"><button type="button" class="route-gps-map">Open the Map</button><button type="button" class="route-gps-fold" aria-label="Fold up the route's legs" title="Fold up">Fold up</button></div></div>`;
   host.appendChild(el);
   el.querySelector('.route-gps-x').addEventListener('click', () => {
     dropRoute(engine, { reason: 'closed' });
   });
-  el.querySelector('.route-gps-to').addEventListener('click', () => {
+  const body = el.querySelector('.route-gps-text');
+  body.addEventListener('click', () => {
     if (!state.route) return;
-    engine.openMap?.(hubOf(state.route.destination) || undefined);
+    // No legs to list (arrived, off the route): the body opens the Map, as the destination's link did.
+    if (!gps.hasLegs) {
+      engine.openMap?.(hubOf(state.route.destination) || undefined);
+      return;
+    }
+    setLegsOpen(engine, !legsOpen);
+  });
+  // A body focused by a press keeps Space for the avatar's jump; a body reached by Tab takes Enter and
+  // Space as a button does, and never also the street's keys. Escape folds the legs.
+  body.addEventListener('pointerdown', () => { gps.pressed = true; });
+  body.addEventListener('focus', () => { if (!gps.pressed) gps.keyed = true; });
+  body.addEventListener('blur', () => { gps.pressed = false; gps.keyed = false; });
+  body.addEventListener('keydown', (e) => {
+    if (e.key === ' ' && !gps.keyed) {
+      body.blur();
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !legsOpen) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setLegsOpen(engine, false);
+    body.focus();
+  });
+  // Escape anywhere folds the legs too (a press on the card leaves the focus where the game puts it), unless
+  // the game's own Escape chain had work (it prevents the default: a menu, a window, a verb), or a field has it.
+  if (!escapeBound && typeof window !== 'undefined') {
+    escapeBound = true;
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !legsOpen || e.defaultPrevented || !gps?.el?.isConnected) return;
+      if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+      setLegsOpen(engine, false);
+    });
+  }
+  el.querySelector('.route-gps-fold').addEventListener('click', () => {
+    setLegsOpen(engine, false);
+    body.focus();
+  });
+  el.querySelector('.route-gps-map').addEventListener('click', () => {
+    if (state.route) engine.openMap?.(hubOf(state.route.destination) || undefined);
   });
   el.querySelector('.route-gps-arrow').addEventListener('click', () => {
     // #955: the chip's tap opens the card; the card's arrow walks, as before.
     if (gpsIsChip()) openGpsCard(engine);
     else arrowClick(engine);
   });
-  gps = { el, arrow: el.querySelector('.route-gps-arrow'), to: el.querySelector('.route-gps-to'), next: el.querySelector('.route-gps-next'), angle: null };
+  gps = {
+    el,
+    arrow: el.querySelector('.route-gps-arrow'),
+    body,
+    to: el.querySelector('.route-gps-to'),
+    next: el.querySelector('.route-gps-next'),
+    hops: el.querySelector('.route-gps-hops'),
+    walkChip: el.querySelector('.route-gps-chip.is-walk'),
+    rideChip: el.querySelector('.route-gps-chip.is-ride'),
+    total: el.querySelector('.route-gps-total'),
+    legs: el.querySelector('.route-gps-legs'),
+    legList: el.querySelector('.route-gps-legs ol'),
+    hasLegs: false,
+    angle: null,
+  };
   return gps;
+}
+
+/** Austin 2026-12-11 (option D): open or fold the card's list of legs. */
+function setLegsOpen(engine, open) {
+  legsOpen = Boolean(open);
+  if (!gps) return;
+  const shown = legsOpen && gps.hasLegs;
+  gps.legs.hidden = !shown;
+  // With no legs to list (arrived, off the route) the body opens the Map instead: no expanded state then.
+  if (gps.hasLegs) {
+    gps.body.setAttribute('aria-expanded', String(shown));
+    gps.body.setAttribute('aria-controls', 'route-gps-legs');
+    gps.body.title = shown ? 'Fold up the legs' : 'Show the legs';
+  } else {
+    gps.body.removeAttribute('aria-expanded');
+    gps.body.removeAttribute('aria-controls');
+    gps.body.title = 'Open the Map';
+  }
+  gps.el.classList.toggle('has-legs', shown);
+  engine?.setData?.('routeLegsOpen', shown ? '1' : '0');
+}
+
+/**
+ * Austin 2026-12-11 (option B): the hops left from where you are, walking and riding broken out, and
+ * the legs they make (map-routes.js routeHops, routeLegs). Off the route, or there, none.
+ */
+function hopsNow(engine, step) {
+  const r = state.route;
+  if (!r || step?.status !== 'on' || (step.remaining || []).length < 2) return null;
+  const graph = roads(engine) || {};
+  const rideNow = ridesNow(engine);
+  const ride = (a, b) => isRide(graph, rideNow, a, b);
+  const hops = routeHops(step.remaining, ride);
+  const legs = routeLegs(step.remaining, { ride, graph, stations: STATIONS, lines: SUBWAY_LINES, label });
+  return { hops, legs };
+}
+
+function renderHops(engine, g, step) {
+  const now = hopsNow(engine, step);
+  g.hasLegs = Boolean(now?.legs.length);
+  g.hops.hidden = !now;
+  g.total.hidden = !now;
+  if (!now) {
+    g.legList.replaceChildren();
+    setLegsOpen(engine, legsOpen);
+    return;
+  }
+  const words = hopsText(now.hops);
+  g.walkChip.lastElementChild.textContent = words.streets;
+  g.rideChip.lastElementChild.textContent = words.rides;
+  g.rideChip.hidden = !now.hops.rides;
+  g.total.querySelector('b').textContent = words.total;
+  g.total.querySelector('small').textContent = words.unit;
+  g.legList.replaceChildren(...now.legs.map((leg, i) => {
+    const li = document.createElement('li');
+    li.className = `route-gps-leg is-${leg.kind}${i === 0 ? ' is-here' : ''}`;
+    li.dataset.routeLeg = leg.kind;
+    const text = legText(leg, label);
+    const n = document.createElement('span');
+    n.className = 'route-gps-leg-n';
+    n.textContent = String(i + 1);
+    n.setAttribute('aria-hidden', 'true');
+    const words = document.createElement('span');
+    const title = document.createElement('span');
+    title.className = 'route-gps-leg-title';
+    title.textContent = text.title;
+    words.append(title);
+    if (text.detail) {
+      const detail = document.createElement('span');
+      detail.className = 'route-gps-leg-detail';
+      detail.textContent = text.detail;
+      words.append(detail);
+    }
+    if (i === 0) {
+      const here = document.createElement('span');
+      here.className = 'route-gps-leg-here';
+      here.textContent = 'you are here';
+      words.append(here);
+    }
+    li.append(n, words);
+    return li;
+  }));
+  setLegsOpen(engine, legsOpen);
 }
 
 /** #955: whether the card shows as its chip now (the stylesheet hides the words only on an upright phone). */
@@ -914,22 +1114,26 @@ function renderGps(engine, step) {
   if (!text) {
     g.el.hidden = true;
     lastHudKey = '';
+    legsOpen = false;
     return;
   }
-  // A new route starts as the chip again.
+  // A new route starts as the chip again, with its legs folded.
   const routeKey = String(state.route?.destination || '');
   if (routeKey !== gpsRouteKey) {
     gpsRouteKey = routeKey;
     gpsOpen = false;
+    legsOpen = false;
   }
   if (g.el.classList.contains('is-chip') === gpsOpen) {
     g.el.classList.toggle('is-chip', !gpsOpen);
     lastHudKey = '';
   }
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}`;
+  // Austin 2026-12-11: the hops left change with the path (a route planned again), not only the words.
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
+  renderHops(engine, g, step);
   g.to.textContent = text.to;
   g.next.textContent = text.next;
   g.next.classList.toggle('off', Boolean(text.offPath));
@@ -1149,6 +1353,10 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeReached', String(state.reached));
   engine.setData('routeCleared', state.lastCleared || '');
   engine.setData('routeMode', pickMode ? 'pick' : '');
+  // Austin 2026-12-11: the hops left and the legs, as the card counts them.
+  const now = hopsNow(engine, step);
+  engine.setData('routeHops', now ? `${now.hops.streets}+${now.hops.rides}=${now.hops.total}` : '');
+  engine.setData('routeLegs', now ? now.legs.map((l) => `${l.kind}:${l.kind === 'ride' ? l.stops ?? '' : l.hops}`).join(',') : '');
 }
 
 function refresh(engine) {
@@ -1485,7 +1693,15 @@ function demoSetup(engine) {
   const to = engine.param?.('routedemo');
   if (!to) return;
   demoDone = true;
-  loadGraph().then(() => setRoute(engine, { to, source: 'player' }));
+  loadGraph().then(() => {
+    const res = setRoute(engine, { to, source: 'player' });
+    // &subwaypapers=1 (subway-feature) grants Your Papers a moment after boot: a route only the subway
+    // gets to waits for it (a few tries, onTick), so a preview can start with a subway route planned.
+    if (!res?.ok && res?.gated && engine.param?.('subwaypapers') === '1' && demoTries < 20) {
+      demoTries += 1;
+      demoRetryAt = Date.now() + 1000;
+    }
+  });
 }
 
 /**
@@ -1542,6 +1758,8 @@ export const mapRoutesFeature = {
     lastDead = null;
     pickMode = false;
     demoDone = false;
+    demoRetryAt = 0;
+    demoTries = 0;
     canvasBound = false;
     auto = { at: 0, key: '' };
     loadGraph().then(() => refresh(engine));
@@ -1637,6 +1855,11 @@ export const mapRoutesFeature = {
         refresh(engine);
       }
       checkGate(engine);
+      if (demoRetryAt && now >= demoRetryAt && !state.route) {
+        demoRetryAt = 0;
+        demoDone = false;
+        demoSetup(engine);
+      }
       aimSign(engine);
       pointArrow(engine);
       syncGpsChip(engine);
@@ -1661,7 +1884,10 @@ export const mapRoutesFeature = {
     lastDead = null;
     pickMode = false;
     demoDone = false;
+    demoRetryAt = 0;
+    demoTries = 0;
     lastHudKey = '';
+    legsOpen = false;
     airborne = false;
     oneWayAt = { tsid: '', ways: null, key: null };
     lastGate = null;

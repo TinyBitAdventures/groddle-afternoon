@@ -597,6 +597,104 @@ export function routeStopsLine(stops, shown = ROUTE_STOPS_SHOWN) {
 }
 
 /**
+ * PURE (the remake's own, Austin 2026-12-11; GpsUI.as showed only To and Next): the hops left on a
+ * route, from legStep's `remaining` (the street you are on first). A hop is one move: walking onto the
+ * next street, or one subway ride however many stops it passes (`ride(a, b)`, map-routes.js isRide).
+ * Recomputed from each step, so it goes down on arrival and follows a route planned again.
+ * @param {string[]} remaining
+ * @param {(a: string, b: string) => boolean} ride
+ * @returns {{ streets: number, rides: number, total: number }}
+ */
+export function routeHops(remaining, ride = () => false) {
+  const list = (remaining || []).filter(Boolean);
+  let rides = 0;
+  for (let i = 0; i < list.length - 1; i++) if (ride(list[i], list[i + 1])) rides++;
+  const total = Math.max(0, list.length - 1);
+  return { streets: total - rides, rides, total };
+}
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** The route card's words for routeHops: "5 streets", "2 rides" ('' with none), the total and its label. */
+export function hopsText({ streets = 0, rides = 0, total = streets + rides } = {}) {
+  return {
+    streets: plural(streets, 'street'),
+    rides: rides ? plural(rides, 'ride') : '',
+    total: String(total),
+    unit: total === 1 ? 'hop' : 'hops',
+    /** One plain sentence for screen readers (the chips and the total read as one). */
+    sentence: `${plural(total, 'hop')} left: ${plural(streets, 'street')} on foot${rides ? `, ${plural(rides, 'subway ride')}` : ''}`,
+  };
+}
+
+/** How many street names a walking leg lists whole before it says only the first and the last. */
+export const LEG_STREETS_SHOWN = 3;
+
+/**
+ * PURE (Austin 2026-12-11): the legs left on a route, for the route card's list: runs of walking hops
+ * and each subway ride. `remaining` is legStep's (the street you are on first); the first leg is where
+ * you are. A walking leg names the streets it walks onto; a ride names its line and its two stations as
+ * the subway's own directions do (rideLine: the line with fewer stops, lines[direction]; station names).
+ * @param {string[]} remaining
+ * @param {{ ride?: (a: string, b: string) => boolean, graph?: object, stations?: object[], lines?: Record<string, string>, label?: (tsid: string) => string }} opts
+ * @returns {{ kind: 'walk'|'ride', hops: number, streets: string[], from: string, to: string, stops?: number, line?: string, fromStation?: string, toStation?: string, last: boolean }[]}
+ */
+export function routeLegs(remaining, { ride = () => false, graph = null, stations = [], lines = {}, label = (t) => t } = {}) {
+  const list = (remaining || []).filter(Boolean);
+  const legs = [];
+  for (let i = 0; i < list.length - 1; i++) {
+    const [a, b] = [list[i], list[i + 1]];
+    if (ride(a, b)) {
+      const from = stationOnStreet(stations, graph, a);
+      const to = stationOnStreet(stations, graph, b);
+      const line = from && to ? rideLine(stations, from, to) : null;
+      legs.push({
+        kind: 'ride', hops: 1, streets: [b], from: a, to: b,
+        ...(line ? { stops: line.stops, line: lines[line.direction] || '' } : {}),
+        fromStation: from?.name || label(a), toStation: to?.name || label(b), last: false,
+      });
+      continue;
+    }
+    const prev = legs[legs.length - 1];
+    if (prev?.kind === 'walk') {
+      prev.hops += 1;
+      prev.streets.push(b);
+      prev.to = b;
+    } else {
+      legs.push({ kind: 'walk', hops: 1, streets: [b], from: a, to: b, last: false });
+    }
+  }
+  if (legs.length) legs[legs.length - 1].last = true;
+  return legs;
+}
+
+/**
+ * The words of one leg (routeLegs): a bold `title` and a smaller `detail` line.
+ * "Walk 2 streets" / "Otterlane → Eglesgown Wanks"; "Subway, 2 stops" / "Blue Line, Gregarious Grange to
+ * Kongu Hop"; the last walk names where it ends: "Walk 3 streets to Louise Pasture" / "Via A → B". A run
+ * of more than LEG_STREETS_SHOWN streets names the first and the last.
+ */
+export function legText(leg, label = (t) => t) {
+  if (!leg) return { title: '', detail: '' };
+  if (leg.kind === 'ride') {
+    const title = Number.isFinite(leg.stops) ? `Subway, ${plural(leg.stops, 'stop')}` : 'Subway';
+    const between = `${leg.fromStation} to ${leg.toStation}`;
+    return { title, detail: leg.line ? `${leg.line}, ${between}` : between };
+  }
+  const names = leg.streets.map(label);
+  const walk = `Walk ${plural(leg.hops, 'street')}`;
+  if (leg.last) {
+    const title = `${walk} to ${names[names.length - 1]}`;
+    const before = names.slice(0, -1);
+    return { title, detail: before.length ? `Via ${streetRun(before)}` : '' };
+  }
+  return { title: walk, detail: streetRun(names) };
+}
+
+/** A few street names in order, or the first and the last of many. */
+const streetRun = (names) => (names.length <= LEG_STREETS_SHOWN ? names.join(' → ') : `${names[0]} → … → ${names[names.length - 1]}`);
+
+/**
  * The GPS lines (GpsUI.as setDestinationText / getNextText).
  * @param {(tsid: string) => string} label
  */

@@ -4479,6 +4479,30 @@
 }
 /* The route card (GpsUI, a child of the map in the client) stacks under the map. */
 :root[data-ui="classic"] #game-root .route-gps { top: calc(var(--minimap-h, 0px) + 10 * var(--cu)); }
+/* The route card's hops and legs (the remake's own, Austin 2026-12-11; GpsUI.as had only To and Next), in
+   the client's dress: its body and title faces, square-ish pills like its reward slugs, the row rules of its
+   lists and the Classic online green and a purple for the two kinds of hop. Same DOM and hooks as Modern. */
+:root[data-ui="classic"] #game-root .route-gps-text:focus-visible { outline: 2px solid var(--c-classic-link); }
+:root[data-ui="classic"] #game-root .route-gps-chip { border-radius: calc(4 * var(--cu)); padding: 0 calc(6 * var(--cu)); font: 700 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-chip.is-walk { background: var(--c-classic-route-walk-bg); color: var(--c-classic-route-walk); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-classic-route-walk) 30%, transparent); }
+:root[data-ui="classic"] #game-root .route-gps-chip.is-ride { background: var(--c-classic-route-ride-bg); color: var(--c-classic-route-ride); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-classic-route-ride) 30%, transparent); }
+:root[data-ui="classic"] #game-root .route-gps-total { color: var(--c-classic-title); }
+:root[data-ui="classic"] #game-root .route-gps-total b { font: 800 calc(var(--fs-3xl) * var(--cu-n, 1))/var(--lh-none) var(--font-classic-title); }
+:root[data-ui="classic"] #game-root .route-gps-total small { font: 700 calc(var(--fs-classic-count) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root .route-gps-legs { border-top-color: var(--c-classic-row-rule); color: var(--c-classic-text); font: 400 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-leg { border-top-color: var(--c-classic-row-rule); }
+:root[data-ui="classic"] #game-root .route-gps-leg-n { border-radius: calc(4 * var(--cu)); font: 800 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-none) var(--font-classic-title); }
+:root[data-ui="classic"] #game-root .route-gps-leg.is-walk .route-gps-leg-n { background: var(--c-classic-route-walk-bg); color: var(--c-classic-route-walk); box-shadow: inset 0 0 0 1px var(--c-classic-route-walk); }
+:root[data-ui="classic"] #game-root .route-gps-leg.is-ride .route-gps-leg-n { background: var(--c-classic-route-ride-bg); color: var(--c-classic-route-ride); box-shadow: inset 0 0 0 1px var(--c-classic-route-ride); }
+:root[data-ui="classic"] #game-root .route-gps-leg.is-walk.is-here .route-gps-leg-n { background: var(--c-classic-route-walk); color: var(--c-classic-panel); }
+:root[data-ui="classic"] #game-root .route-gps-leg.is-ride.is-here .route-gps-leg-n { background: var(--c-classic-route-ride); color: var(--c-classic-panel); }
+:root[data-ui="classic"] #game-root .route-gps-leg-title { font-family: var(--font-classic-title); }
+:root[data-ui="classic"] #game-root .route-gps-leg.is-walk .route-gps-leg-title { color: var(--c-classic-route-walk); }
+:root[data-ui="classic"] #game-root .route-gps-leg.is-ride .route-gps-leg-title { color: var(--c-classic-route-ride); }
+:root[data-ui="classic"] #game-root .route-gps-leg-detail { color: var(--c-classic-text); font-size: calc(var(--fs-classic-count) * 1.1 * var(--cu-n, 1)); }
+:root[data-ui="classic"] #game-root .route-gps-leg-here { border-radius: calc(4 * var(--cu)); background: var(--c-classic-well); color: var(--c-classic-title); font: 700 calc(var(--fs-classic-count) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-legs-foot { border-top-color: var(--c-classic-row-rule); }
+:root[data-ui="classic"] #game-root .route-gps-legs-foot button { border-radius: calc(4 * var(--cu)); border: 1px solid var(--c-classic-rule); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 calc(var(--fs-classic-button) * var(--cu-n, 1)) var(--font-classic-body); }
 /* Preferences: the Street map switch in its own well under Night tint; Need bubbles nearby (#963) and
    the background sound switch in wells of their own under it. */
 :root[data-ui="classic"] .prefs-window .prefs-choice.prefs-street-map,
