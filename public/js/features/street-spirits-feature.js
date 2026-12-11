@@ -69,7 +69,7 @@
  * spiritReminisceLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=2c0c1e42';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
@@ -122,7 +122,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e621b5f6';
 import { getQuestCatalog } from '../content-catalogs.js?v=cf2b304f';
-import { questRoomConverse } from './quest-instances-feature.js?v=0c3e7767';
+import { questRoomConverse } from './quest-instances-feature.js?v=2eb740cf';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=ffdd1a49';
 import { questDoneAt } from '../quests.js?v=f79d8d61';
 

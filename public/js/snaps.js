@@ -252,7 +252,9 @@ export function cleanCaption(text) {
  * file's address or anywhere else.
  */
 export function isSnapUrl(url) {
-  return /^\/players\/\d{1,12}\/snaps\/\d{1,12}\/(?:picture|small)$/.test(String(url || ''));
+  // I342: a Snap changed in the Darkroom carries its picture's version (?v=, the site's Snaps::url), so
+  // nothing keeps showing the picture it had; 'original' is the picture as taken (its owner's only).
+  return /^\/players\/\d{1,12}\/snaps\/\d{1,12}\/(?:picture|small|original)(?:\?v=[0-9a-f]{8})?$/.test(String(url || ''));
 }
 
 /** A Snap's download URL from the site (the same route, as a file named for its street and date). */
