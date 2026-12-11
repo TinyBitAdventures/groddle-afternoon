@@ -59,9 +59,9 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=b0ee4bed');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=f6b09c02');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=d945eb79');
+const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=fcc69c71');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=752ab9a5');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=73fcfd40');
 // The plank's own module (absent before the fix: the first two describes are the red check, run without it).
 const { TREEHOUSE_PLANK, plankAt, plankFit, plankName, plankTextPose, plankTwoLines, plankWords, treehousePlankView } = await import('../public/js/treehouse-name-plank.js?v=3c2a1bf8');
 

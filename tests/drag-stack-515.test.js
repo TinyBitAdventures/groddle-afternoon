@@ -25,7 +25,7 @@ import { bagsFeature } from '../public/js/features/bags-feature.js?v=662b5bf3';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=d2374e05';
 import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=93d70a82';
 import { runDrop } from '../public/js/features/world-drop-feature.js?v=7cc83e34';
-import { registerButlerDrop } from '../public/js/butler-drop.js?v=097cbac0';
+import { registerButlerDrop } from '../public/js/butler-drop.js?v=0cae270e';
 import { beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
 
 const root = join(import.meta.dirname, '..', 'public');

@@ -30,8 +30,8 @@ import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { displayRefusal, isFurniture } from '../home-decor.js?v=8a907ca5';
 import { isBagClass } from '../pack-slots.js?v=be7cf866';
 import { canBeTraded } from '../tradeable.js?v=e54cf7bd';
-import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=1116a8fe';
-import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=10f251a4';
+import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=22c5bd3a';
+import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=95883967';
 
 export const FIND_SELLERS_FEATURE_ID = 'find-sellers';
 export const FIND_SELLERS_VERB = 'sellers_find';

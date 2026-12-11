@@ -2007,6 +2007,7 @@
     "ours: claimVerb: 'Buy this lot', // ours (the familiar's choice was \"Purchase location": "housing-prices",
     "ours: else has just claimed that apartment.', // ours": "tower-apartments",
     "ours: for ${currantsText(price)} currants?`, // ours": "housing-prices",
+    "ours: friendMark: (whose) => `${whose} apartment`, // ours: #1026, the tower mark over their door, as their": "friend-apartment-door",
     "ours: gave up ${label}. It is for sale again.`), // ours": "housing-prices",
     "ours: giveUpVerb: 'Give up this apartment', // ours": "tower-apartments",
     "ours: giveUpVerb: 'Give up this lot', // ours (a lot claimed free: nothing comes": "housing-prices",

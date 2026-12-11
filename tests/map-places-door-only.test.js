@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { availableHubStreets, countingStreetsOffMap, hubStreetTotal } from '../public/js/exploration.js?v=77831ddc';
-import { buildHubMapView } from '../public/js/map-graph.js?v=ca72e4f4';
+import { buildHubMapView } from '../public/js/map-graph.js?v=b09c75c7';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { mapPlacesFor, mapPlacesSummary } from '../public/js/map-places.js?v=aceb338a';

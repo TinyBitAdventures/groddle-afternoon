@@ -6786,14 +6786,14 @@
   },
   {
    "id": "friend-apartment-door",
-   "title": "On a friend's home street, their house door's menu has \"Go to <name>'s apartment\" when they hold one, and a small tower over the door shows they have one",
+   "title": "On a friend's home street, their house door's menu has \"Go to <name>'s apartment\" when they hold one, and a small tower over the door shows they have one (hovered and clicked as their Tower is)",
    "kind": "UI",
    "status": "kept",
-   "ruling": "Austin 2026-12-05 (#1024): \"keep the sign for houses only however visiting someone's house also gives us a way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their apartment? Or maybe a small building icon to show they have an apartment.\" Austin 2026-12-05 (#1026): \"players should be able to independently hide their name on their apartment and/or house. A hidden apartment should not display a travel option from their house front door.\"",
+   "ruling": "Austin 2026-12-05 (#1024): \"keep the sign for houses only however visiting someone's house also gives us a way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their apartment? Or maybe a small building icon to show they have an apartment.\" Austin 2026-12-05 (#1026): \"players should be able to independently hide their name on their apartment and/or house. A hidden apartment should not display a travel option from their house front door.\" Austin 2026-12-11 (#1026, lane auditfix): the way to a friend's apartment should be visible from their home street; the tower mark is hovered and clicked as their Tower is.",
    "where": [
     {
      "file": "public/js/features/home-street-mp-feature.js",
-     "symbol": "VISIT_DOOR_CLASS, visitApartment, apartmentDoorVerbs, goApartment, drawApartmentMark, extraVerbs, runVerbOverride"
+     "symbol": "VISIT_DOOR_CLASS, visitApartment, apartmentDoorVerbs, goApartment, drawApartmentMark, extraVerbs, runVerbOverride, APT_MARK_CLASS, verbsFor, runVerb"
     },
     {
      "file": "public/js/features/quarter-feature.js",
@@ -6801,14 +6801,14 @@
     },
     {
      "file": "public/js/quarter.js",
-     "symbol": "friendApartment, APARTMENT_TEXT.friendVerb, friendTip"
+     "symbol": "friendApartment, APARTMENT_TEXT.friendVerb, friendTip, friendMark"
     },
     {
      "file": "public/js/apartment-tower-look.js",
      "symbol": "towerMark, towerMarkSize"
     }
    ],
-   "why": "Glitch's 2012 home streets had no apartments beside them and its apartments no way in from a friend's house (locations/home.js; Apt Suite pols on the tower floors). From v0.85 to v0.87 the Quarter arm on a home street's signpost named an apartment too; v0.88 took that off (#854: the sign names Quarter lots only), and a player missed reaching her friend's apartment from his home street (#1024). Ours: on another player's home street, when they hold an apartment (the site's HomeStreet `apartment`, Quarter::apartmentFor: its floor and door, never what was paid, and, #1026, kept back from everyone but the owner while they hide their name on its door, buddies and key holders too, as a blocked player gets no home street at all; the home street signpost's Quarter arm follows the lot sign's own choice the same way, Quarter::lotFor, and the two names hide apart), their house door's menu has a second verb after Go inside / Knock on the door: \"Go to <name>' apartment\" (StringUtil.nameApostrophe), which goes to that floor standing at their door (lotArrival, the apartment shortcut's arrival), a plain street move with its loading card; the door there knocks or lets in as any apartment door. Over the door's top (clear of the oval plaque beside the door, StaffPlaque), a small picture of the tower (40 px, the Home window's tower picture: Tiny Speck's abandoned apartment building base, extension, apartment sign and lobby door decos, drawn once into a canvas and shown at half size), only while they hold one. Your own home street is unchanged; the sign stays houses only (homeArm).",
+   "why": "Glitch's 2012 home streets had no apartments beside them and its apartments no way in from a friend's house (locations/home.js; Apt Suite pols on the tower floors). From v0.85 to v0.87 the Quarter arm on a home street's signpost named an apartment too; v0.88 took that off (#854: the sign names Quarter lots only), and a player missed reaching her friend's apartment from his home street (#1024). Ours: on another player's home street, when they hold an apartment (the site's HomeStreet `apartment`, Quarter::apartmentFor: its floor and door, never what was paid, and, #1026, kept back from everyone but the owner while they hide their name on its door, buddies and key holders too, as a blocked player gets no home street at all; the home street signpost's Quarter arm follows the lot sign's own choice the same way, Quarter::lotFor, and the two names hide apart), their house door's menu has a second verb after Go inside / Knock on the door: \"Go to <name>' apartment\" (StringUtil.nameApostrophe), which goes to that floor standing at their door (lotArrival, the apartment shortcut's arrival), a plain street move with its loading card; the door there knocks or lets in as any apartment door. Over the door's top (clear of the oval plaque beside the door, StaffPlaque), a small picture of the tower (40 px, the Home window's tower picture: Tiny Speck's abandoned apartment building base, extension, apartment sign and lobby door decos, drawn once into a canvas and shown at half size), only while they hold one. Your own home street is unchanged; the sign stays houses only (homeArm). #1026: the trip was the door's second row only and the mark a picture, so a visitor did not find it; the mark is now a thing of its own as the owner's Tower beside it is (neighbours-mp-feature CLASS_TOWER: named on hover, a menu of one verb on a click): \"<name>' apartment\" over the apartment's address, its one verb the door's \"Go to <name>' apartment\", its hit box a little round the 40 px picture and clear of the door's top.",
    "noCompare": "Tiny Speck's own tower decos made small, as the Home window already shows them; nothing new was drawn.",
    "rows": [
     "G1186"
