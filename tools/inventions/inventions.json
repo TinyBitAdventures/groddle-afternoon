@@ -14688,6 +14688,34 @@
     "G1378"
    ],
    "noCompare": "a feature: its art is hall-library-art's (compare made)"
+  },
+  {
+   "id": "books-stay-with-you",
+   "title": "Books and the Groddle Gazette are refused up front by mail, drop online, give, trade and auction, with one line",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/kept-with-you.js"
+    }
+   ],
+   "why": "A Book's pages carry their writers and the Gazette gates a treehouse; mail and drop refused them only after the fact (#1201, #1207).",
+   "ruling": "Austin 2026-12-11",
+   "rows": []
+  },
+  {
+   "id": "report-key-line",
+   "title": "Reports and stuck presses carry one line of key diagnostics",
+   "kind": "data",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/key-trail.js"
+    }
+   ],
+   "why": "An iPad's arrow keys stopped and nothing showed whether the page heard them (#1209).",
+   "ruling": "Austin 2026-12-11",
+   "rows": []
   }
  ]
 }
