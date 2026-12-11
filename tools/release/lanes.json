@@ -154,13 +154,6 @@
    "branches": [
     "game hotfix1130"
    ]
-  },
-  "yardcrowd": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game yardcrowd"
-   ]
   }
  }
 }
