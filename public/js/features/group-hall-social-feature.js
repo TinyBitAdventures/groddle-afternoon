@@ -330,6 +330,26 @@ function el(tag, attrs = {}, text = '') {
 /** The hall whose street, machine room or room `tsid` is ('' for none). */
 const hereJob = (tsid) => hallRoomJob(tsid) || hallSocialJob(hallStreetJob(tsid)) || hallSocialJob(machineRoomJob(tsid));
 
+/**
+ * PURE (#1176): you have left the hall's places by a way no onStreetEnter announces. A home (your
+ * street, house, tower) is a scene, and scenes run no onStreetEnter (feature-host.js streetClear), so
+ * /home, /house or the Map from the hall room left the room set and the bar up over your own home,
+ * where its Decorate opened the hall's decorating.
+ */
+export function hallPlaceLeft({ roomJob = null, barShown = false, tsid = '' } = {}) {
+  if (roomJob && !hallRoomJob(tsid)) return true;
+  return Boolean(barShown && !hereJob(tsid));
+}
+
+/** The hall's room and bar put away after hallPlaceLeft. */
+function leftHallPlace(engine) {
+  room = null;
+  closeDecorate();
+  closeStorageWindow();
+  renderBar(engine);
+  publish(engine);
+}
+
 /** The bar over a hall's street, machine room and room: whose hall, the open house's time, and what you may do here. */
 function renderBar(engine) {
   if (typeof document === 'undefined') return;
@@ -1612,6 +1632,7 @@ export const groupHallSocialFeature = {
     }
     if (demoPage(engine) && engine.started !== false) runHallDemo(engine);
     bind(engine);
+    if (hallPlaceLeft({ roomJob: room?.job || null, barShown: Boolean(bar && !bar.hidden), tsid: engine.streetTsid })) leftHallPlace(engine);
     // The shop waits for the lot to be placed and its owner known (the street's projects come from the server).
     const lotJob = lotStreetJob(engine.streetTsid);
     if (lotJob && !shop && shopTry < 20 && now - (groupHallSocialFeature._lastTry || 0) > 1000) {
