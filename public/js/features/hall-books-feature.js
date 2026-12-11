@@ -31,7 +31,7 @@ import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } f
 import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=5d32951a';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=c97fb999';
 import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=8af351e2';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=fd5a9ed5';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=8096d18a';
 import { createMinnAccount } from '../minn-account.js?v=9be81b30';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { floorYAt } from '../group-hall-lot.js?v=25fd8b34';

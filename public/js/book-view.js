@@ -27,12 +27,13 @@ const CSS = `
 .note-view .book-covers img { width: 48px; height: 24px; }
 .note-view .note-list .book-icon { width: 48px; height: 24px; vertical-align: middle; margin-right: var(--sp-3); }
 .note-view .book-row .book-icon { width: 48px; height: 24px; flex: none; align-self: center; }
-.note-view .book-row .book-text { flex: 1; min-width: 0; display: flex; gap: var(--sp-4); align-items: center; }
+/* A narrow window (a phone): the title keeps the row's width and the buttons go under it, never squeezing it to a word a line. */
+.note-view .book-row .book-text { flex: 1 1 14rem; min-width: 0; display: flex; gap: var(--sp-4); align-items: center; }
 .note-view .book-shelf { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
 .note-view .book-row { display: flex; gap: var(--sp-5); align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-4) var(--sp-5); }
 .note-view .book-row strong { display: block; font-size: var(--fs-lg); color: var(--c-sand-33); overflow-wrap: anywhere; }
 .note-view .book-row .book-meta { font-size: var(--fs-sm); color: var(--c-gold-59); font-style: italic; overflow-wrap: anywhere; }
-.note-view .book-row .note-actions { margin-top: 0; }
+.note-view .book-row .note-actions { margin-top: 0; margin-left: auto; flex: none; }
 .note-view .book-log { margin-top: var(--sp-6); font-size: var(--fs-sm); color: var(--c-sand-44b); }
 .note-view .book-log h3, .note-view .charter-card h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-base); color: var(--c-gold-63); letter-spacing: 0.04em; text-transform: uppercase; }
 .note-view .book-log ul, .note-view .charter-card ul { margin: 0; padding-left: 1.1rem; }

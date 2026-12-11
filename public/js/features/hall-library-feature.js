@@ -29,7 +29,7 @@ import { dametimeParts } from '../game-day.js?v=1d62b128';
 import { starField } from '../sky-clock.js?v=98daf61b';
 import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=8af351e2';
 import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=c97fb999';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=fd5a9ed5';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=8096d18a';
 import { hallLive } from '../hall-demo.js?v=5aa491a8';
 import { hallOwnerOf } from '../group-hall-street.js?v=f386afed';
 import {
@@ -50,7 +50,7 @@ import {
   mayNameBays,
   shelfBookUrl,
 } from '../group-hall-library.js?v=4b5a8535';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=c9b63622';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=d511c4ad';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
