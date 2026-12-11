@@ -12,9 +12,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=dc0489ae';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=a21376c4';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0306700d';
-import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=ed912698';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=58ed7f55';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
+import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=41d9c60e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

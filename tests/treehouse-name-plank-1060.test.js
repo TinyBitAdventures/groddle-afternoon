@@ -305,7 +305,7 @@ describe("the words follow the plank's slant (Austin 2026-12-07: \"not quite rot
   });
 });
 
-const { cameraKeepOverY } = await import('../public/js/movement.js?v=2e0dfe34');
+const { cameraKeepOverY } = await import('../public/js/movement.js?v=e06f4800');
 
 describe('#1060 on a sideways phone: standing on a porch, its name plank stays over the pack row', () => {
   beforeEach(() => { Date.now = () => NOW; });

@@ -11,12 +11,16 @@
  * camera keeps one height on such a street, as Glitch's did (CameraMan.as 449-452, LocationRenderer.as
  * 1146-1150), the highest that keeps the feet on the deepest floor over the phone's controls (G1229), and
  * follows only where the feet would go under the controls (movement.js cameraPinnedY).
+ * #1178 (Austin 2026-12-11): a real iPhone upright shows 873-898 px of a 1000 px street (Safari's bars), so
+ * the hold missed it and the camera rode every jump about 60 px, below the street's bottom. Now a street up
+ * to CAMERA_HOLD_MARGIN (150 px) taller than the view holds too; a computer, a sideways phone and the tall
+ * streets still follow.
  * Run: node --test tests/phone-jump-camera-946.test.js
  */
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { cameraHoldFeetY, cameraHoldsStillY, cameraPinnedY } from '../public/js/movement.js?v=2e0dfe34';
+import { CAMERA_HOLD_MARGIN, cameraHoldFeetY, cameraHoldsStillY, cameraPinnedY } from '../public/js/movement.js?v=e06f4800';
 
 const root = join(import.meta.dirname, '..');
 let playwright = null;
@@ -26,9 +30,46 @@ describe('#946: the vertical camera holds still on a street the view holds whole
   it('holds when the view is the street\'s height (2 px of rounding), follows a taller street', () => {
     assert.equal(cameraHoldsStillY(1000, 999), true);
     assert.equal(cameraHoldsStillY(1000, 1200), true);
-    assert.equal(cameraHoldsStillY(1000, 990), false);
     assert.equal(cameraHoldsStillY(1500, 999), false);
     assert.equal(cameraHoldsStillY(null, 999), false);
+    // No margin: only the 2 px of rounding.
+    assert.equal(cameraHoldsStillY(1000, 990, 0), false);
+  });
+
+  // #1178: a real iPhone upright (Safari's bars) shows 873-898 world px of a 1000 px street; the camera
+  // followed each jump about 60 px there, below the street's bottom.
+  it('#1178: holds a street only a little taller than the view (CAMERA_HOLD_MARGIN), follows the tall ones', () => {
+    assert.equal(CAMERA_HOLD_MARGIN, 150);
+    for (const view of [873, 898, 990]) assert.equal(cameraHoldsStillY(1000, view), true, `upright iPhone, ${view} px of 1000`);
+    assert.equal(cameraHoldsStillY(1150, 1000), true);
+    // A computer (493 px), a sideways phone and the tall streets still follow.
+    assert.equal(cameraHoldsStillY(1000, 493), false);
+    assert.equal(cameraHoldsStillY(700, 493), false);
+    assert.equal(cameraHoldsStillY(1000, 560), false);
+    assert.equal(cameraHoldsStillY(1200, 999), false);
+    assert.equal(cameraHoldsStillY(1500, 873), false);
+  });
+
+  it('#1178: pinned on the near-height street, a jump moves nothing and the head stays in the view', () => {
+    // An upright iPhone (873 px) on a 1000 px hall street (Estevan Hummock's, 689): the deepest floor 943,
+    // the floor stood on 885, the feet over the controls at 663.5 px down the view.
+    const base = { pinFeetY: 943, worldHeight: 1152.5, viewHeight: 873, topSlack: 109, feetMax: 663.5, headroom: 110, streetHeight: 1000 };
+    const rest = cameraPinnedY({ ...base, feetY: 885 });
+    // Never lower than the floor stood on needs (not the deepest floor's 279.5, the camera's very bottom).
+    assert.equal(rest, 885 - 663.5);
+    // A floor that clears the controls with the view at the street's bottom: the view stops there.
+    assert.equal(cameraPinnedY({ ...base, feetY: 700 }), 1000 - 873);
+    assert.equal(cameraPinnedY({ ...base, feetY: 943 }), 943 - 663.5);
+    // The floor stood on is held through the jump (cameraHoldFeetY), so the pin is one height.
+    let held = cameraHoldFeetY(NaN, { playerY: 885 });
+    for (const y of [860, 820, 800, 830, 885]) {
+      held = cameraHoldFeetY(held, { playerY: y, onGround: y === 885 });
+      assert.equal(cameraPinnedY({ ...base, feetY: held }), rest, `feet ${y}`);
+    }
+    // A computer (no top bar): a high floor still brings the camera up to keep the head in the view.
+    const desk = { pinFeetY: 600, worldHeight: 640, viewHeight: 493, topSlack: 0, feetMax: 453, headroom: 110 };
+    assert.equal(cameraPinnedY({ ...desk, feetY: 600 }), 147);
+    assert.equal(cameraPinnedY({ ...desk, feetY: 200 }), 90);
   });
 
   it('frames the floor last stood on: a jump, a fall or a climb keeps it, a landing takes the new floor', () => {
@@ -73,8 +114,8 @@ describe('#946 in the game, phone upright (Chrome, 402 x 812)', { skip: !playwri
     await server?.stop();
   });
 
-  async function jumpOn(street, x = 0, y = null) {
-    const ctx = await chrome.browser.newContext({ viewport: { width: 402, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  async function jumpOn(street, x = 0, y = null, viewport = { width: 402, height: 812 }) {
+    const ctx = await chrome.browser.newContext({ viewport, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* none */ } });
     const tab = await ctx.newPage();
     try {
@@ -118,6 +159,21 @@ describe('#946 in the game, phone upright (Chrome, 402 x 812)', { skip: !playwri
       assert.ok(span('camY') < 2 && span('bg') < 2, `walking moved the view ${span('camY')} px, the backdrop ${span('bg')} px`);
       for (const r of rows) assert.ok(r.py - r.camY <= r.feetMax + 1, `the feet under the controls: ${JSON.stringify(r)}`);
     } finally { await ctx.close(); }
+  });
+
+  // #1178: 402 x 700 gives the real iPhone's 873 px view of a 1000 px street (Safari's bars).
+  for (const [label, tsid] of [['Estevan Hummock\'s Group Hall (689)', 'GIF3E4IKDPB2SCK'], ['Waylon Way\'s Group Hall (691)', 'GIF3LGVODPB29DT']]) {
+    it(`#1178 ${label}, a little taller than the view: a jump moves neither the view nor the backdrop`, { timeout: 120_000 }, async () => {
+      const r = await jumpOn(tsid, 4450, 900, { width: 402, height: 700 });
+      assert.ok(r.viewH < 1000 - 2 && r.viewH >= 1000 - 150, `the view a little short of the street: ${JSON.stringify(r)}`);
+      assert.ok(r.camMove < 1 && r.bgMove < 1, `the view rode the jump: ${JSON.stringify(r)}`);
+    });
+  }
+
+  it('#1178 a sideways phone on the same hall street still follows a jump', { timeout: 120_000 }, async () => {
+    const r = await jumpOn('GIF3E4IKDPB2SCK', 4450, 900, { width: 812, height: 402 });
+    assert.ok(r.viewH < 1000 - 150, JSON.stringify(r));
+    assert.ok(r.camMove > 5, `the camera followed the jump: ${JSON.stringify(r)}`);
   });
 
   it('a street taller than the view still follows a jump (Vicar\'s Peak)', { timeout: 120_000 }, async () => {

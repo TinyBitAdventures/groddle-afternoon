@@ -27,7 +27,10 @@
  *   Forest 1 Burnabee (hub 56), Group Forest 2 Upper Valley Heights (hub 56).
  * - Made for each hall (parameters, HALL_TEMPLATE_HALLS): its template, whether it is laid mirrored
  *   (so two halls on one template, and halls a street or two apart, do not look the same), and its
- *   sky and far layers, which are its own lot street's (the hall looks out on its neighbourhood).
+ *   sky and far layers, which are its own lot street's (the hall looks out on its neighbourhood),
+ *   unless the lot's far hills were drawn for a walk higher than the template's and stop short of its
+ *   ground (#1178: a strip of sky between the hills and the walk); there (`far: 'template'`) the far
+ *   layers are the template's own, drawn for its ground, under the lot's sky.
  * - Cleared for the hall: within each of those places every middleground and near-layer deco that
  *   stands up out of the ground (trees, bushes, logs) is left out; the ground, its earth and the
  *   low plants stay. The template's other signposts, its event boxes and its doors are left out.
@@ -106,9 +109,11 @@ export const HALL_TEMPLATES = Object.freeze({
  * two on one template are laid mirrored apart, and each has its own lot's sky.
  */
 export const HALL_TEMPLATE_HALLS = Object.freeze({
-  689: Object.freeze({ template: 'meadow-1', mirror: false }),
+  // #1178 (Austin 2026-12-11): Estevan Hummock's walk (ground_y -375) and Waylon Way's (-340) are high, so
+  // their far hills stop 117-141 px over the template's ground: these two keep the template's own far layers.
+  689: Object.freeze({ template: 'meadow-1', mirror: false, far: 'template' }),
   690: Object.freeze({ template: 'meadow-2', mirror: false }),
-  691: Object.freeze({ template: 'meadow-2', mirror: true }),
+  691: Object.freeze({ template: 'meadow-2', mirror: true, far: 'template' }),
   693: Object.freeze({ template: 'meadow-1', mirror: true }),
   694: Object.freeze({ template: 'forest-1', mirror: false }),
   695: Object.freeze({ template: 'forest-1', mirror: true }),
@@ -226,11 +231,12 @@ export function templatePlaces(t, platforms, bounds) {
 
 /**
  * PURE: a template hall's street before the hall's own pieces: the template (mirrored when the
- * hall is), its sky and far layers swapped for the lot street's (`backdrop`), every place cleared,
+ * hall is), its sky and far layers swapped for the lot street's (`backdrop`; with `far: 'template'`
+ * only the sky, the template's far layers kept, #1178), every place cleared,
  * the template's other signposts, boxes and doors left out. Returns { street, places }.
  * @param {object} base the template's archived street JSON
  * @param {object} backdrop the hall's lot street JSON
- * @param {{ template: string, mirror: boolean }} hall HALL_TEMPLATE_HALLS row
+ * @param {{ template: string, mirror: boolean, far?: string }} hall HALL_TEMPLATE_HALLS row
  */
 export function composeTemplateStreet(base, backdrop, hall) {
   const t = { ...HALL_TEMPLATES[hall.template], mirror: hall.mirror === true };
@@ -260,10 +266,15 @@ export function composeTemplateStreet(base, backdrop, hall) {
   const inRoom = (x0, x1, top, bottom) => rooms.find((r) => x1 > r.x0 && x0 < r.x1 && top < r.floor - 30 && bottom > r.top);
   const inFrontRoom = (x0, x1, top, bottom) => frontRooms.find((r) => x1 > r.x0 && x0 < r.x1 && top < r.floor && bottom > r.top);
   const kept = [];
-  const back = (backdrop.layers || []).filter((l) => (Number(l.z) || 0) < 0).map(clone);
+  const farOwn = hall.far === 'template';
+  const isBack = (l) => (Number(l.z) || 0) < 0;
+  // The lot's sky and far layers, or (#1178, far: 'template') the lot's sky over the template's own far layers.
+  const back = farOwn
+    ? [...(backdrop.layers || []).filter((l) => isBack(l) && l.name === 'sky').map(clone), ...(s.layers || []).filter((l) => isBack(l) && l.name !== 'sky')]
+    : (backdrop.layers || []).filter(isBack).map(clone);
   for (const layer of s.layers || []) {
     const z = Number(layer.z) || 0;
-    if (z < 0) continue; // the lot's sky and far layers instead
+    if (z < 0) continue; // the back layers above instead
     if (layer.name === 'middleground') {
       layer.decos = (layer.decos || []).filter((d) => {
         const r = inRoom(d.x - d.w / 2, d.x + d.w / 2, d.y - d.h, d.y);

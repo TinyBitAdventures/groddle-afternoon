@@ -50,7 +50,7 @@
  */
 
 import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=bf0ae0dc';
-import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=bb3e3cc7';
+import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=cc185c66';
 import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=e7843c54';
 
 /** Archimedes Acres's hall's template street (CC0 geometry and decos). */
@@ -160,9 +160,9 @@ function templateHallRows() {
       inside: made ? Object.freeze({ ...made.inside }) : null,
       lotOut: made ? Object.freeze({ ...made.lotOut }) : null,
       template: t.base,
-      compose: Object.freeze({ template: t.key, mirror: t.mirror }),
+      compose: Object.freeze({ template: t.key, mirror: t.mirror, ...(t.far ? { far: t.far } : {}) }),
       layout: made ? templateLayout(job, made.places) : null,
-      source: `reconstruction: ${lot.name}'s Group Hall (L${row.tsid.slice(1)}, hall job ${job}; not in tinyspeck/glitch-locations), laid from the ${t.name} template (${t.glitch}, lost): ${how} geometry and decos (${t.base}, locations-xml.zip, CC0) under ${lot.name}'s sky and far layers, with the Community Machine Room exterior and its roof as on Middle Valley Clearing (GLI23FELDHD1O3C), and a wood ladder`,
+      source: `reconstruction: ${lot.name}'s Group Hall (L${row.tsid.slice(1)}, hall job ${job}; not in tinyspeck/glitch-locations), laid from the ${t.name} template (${t.glitch}, lost): ${how} geometry and decos (${t.base}, locations-xml.zip, CC0) under ${lot.name}'s sky and ${t.far === 'template' ? `${t.baseLabel}'s far layers (drawn for its ground)` : 'far layers'}, with the Community Machine Room exterior and its roof as on Middle Valley Clearing (GLI23FELDHD1O3C), and a wood ladder`,
       geometry: `${t.name} (inc_data_pols_prod.js 585-628; its street is lost): ${how} walk line (hub ${row.hubId}, as this hall's), with a flat run for the hut and the building that grows in its place, one for the Community Garden and one for the Mining Area, and its signpost at the end as the way out.`,
       hutWhy: "The video hall's Community Machine Room hut on the template's flat run, cleared of trees and bushes for the clubhouse and the mansion that grow in its place, its roof walkable (Middle Valley Clearing's roof line) and a ladder up its right side.",
     });
@@ -494,7 +494,7 @@ export function groupHallStreet(archived, jobId, { lotArrive, backdrop = null })
       name: "quest.js 1849-1854 named it after the group ('A Private Group' for a private one); here \"<group>'s Group Hall\" (Austin 2026-11-25).",
       entry: 'inc_pols.js pols_canEnter 286-349: members only; the realtime server checks each join against the site\'s signed groups list.',
       wayOut: 'Its one signpost leads back to the lot street, in front of the lot.',
-      ...(hall.compose ? { template: `${hallTemplateOf(jobId).name}, ours (js/group-hall-template.js): a street of the hall's hub with room for the hut and the building it grows into, the Community Garden and the Mining Area, cleared of what stands up there; the sky and far layers are the lot street's.` } : {}),
+      ...(hall.compose ? { template: `${hallTemplateOf(jobId).name}, ours (js/group-hall-template.js): a street of the hall's hub with room for the hut and the building it grows into, the Community Garden and the Mining Area, cleared of what stands up there; ${hallTemplateOf(jobId).far === 'template' ? "the sky is the lot street's, the far layers the template's own (the lot's stop short of this ground, #1178)" : "the sky and far layers are the lot street's"}.` } : {}),
     },
   };
 }

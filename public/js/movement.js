@@ -339,13 +339,25 @@ export function cameraTargetY(playerY, worldHeight, locationViewHeight, anchorRa
  * allowed). Glitch's CameraMan bounded the camera to the location, so on a street no taller than its view
  * it never moved up or down; the remake's phone camera may still rise over the top (the top bar's slack,
  * G928) and sink under the bottom (the feet over the controls, G1229), so a jump on an upright phone
- * carried the whole street and its backdrop with it (58 px on Ilmenskie's Level 1 West). PURE.
+ * carried the whole street and its backdrop with it (58 px on Ilmenskie's Level 1 West).
+ * #1178 (Austin 2026-12-11): also a street only a little taller than the view (`margin`, CAMERA_HOLD_MARGIN):
+ * a real iPhone upright shows 873-898 world px of a 1000 px street (Safari's bars), and the camera followed
+ * every jump about 60 px there, below the street's bottom. PURE.
  */
-export function cameraHoldsStillY(streetHeight, viewHeight) {
+export function cameraHoldsStillY(streetHeight, viewHeight, margin = CAMERA_HOLD_MARGIN) {
   const street = finite(streetHeight);
   const view = finite(viewHeight);
-  return street > 0 && view > 0 && view >= street - 2;
+  return street > 0 && view > 0 && view >= street - Math.max(2, finite(margin));
 }
+
+/**
+ * #1178: how much taller than the view (world px) a street may be and still hold the camera still
+ * (cameraHoldsStillY). An upright iPhone's view falls 102-127 px short of the common 1000 px street
+ * (873-898 px); 150 keeps that with room for a smaller phone's taller bars, while a computer (493 px)
+ * and a sideways phone (well under 600) stay 200 px or more short of every street of 700 px and over,
+ * so those still follow, as do the tall streets (towers, trees, climbs: 1150 px and over).
+ */
+export const CAMERA_HOLD_MARGIN = 150;
 
 /**
  * #946: the feet height the vertical camera frames on a street that holds still (cameraHoldsStillY): the
@@ -387,9 +399,13 @@ export function cameraKeepOverY(target, { keepY, viewBottom, headY, topCover = 0
  * cameraHoldFeetY) only where the feet would otherwise go under the controls, or the head
  * (`headroom` over the feet) under the top bar. `feetMax`: the lowest the feet may stand on screen
  * (world px from the view's top; 0 or none: no such floor). Never past the camera's own bottom
- * (`worldHeight` less the view). PURE.
+ * (`worldHeight` less the view).
+ * #1178 (Austin 2026-12-11): on a street a little taller than the view (`streetHeight` over the view, held by
+ * cameraHoldsStillY's margin) the pin never shows below the street's bottom; only the floor stood on takes
+ * it lower, as far as its feet need to clear the controls (G1229), as the following camera framed it at rest.
+ * PURE.
  */
-export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSlack = 0, feetMax = 0, headroom = 0 } = {}) {
+export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSlack = 0, feetMax = 0, headroom = 0, streetHeight = 0 } = {}) {
   const view = Math.max(1, finite(viewHeight, 1));
   const world = Math.max(view, finite(worldHeight, view));
   const slack = Math.max(0, finite(topSlack));
@@ -398,8 +414,11 @@ export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSla
   const limit = finite(feetMax);
   const feet = finite(feetY);
   let y = limit > 0 && Number.isFinite(Number(pinFeetY)) ? Math.max(top, Number(pinFeetY) - limit) : top;
-  // The head under the top bar: up as far as it needs (only where the top bar covers the canvas).
-  if (slack > 0) y = Math.min(y, feet - slack - Math.max(0, finite(headroom)));
+  const street = finite(streetHeight);
+  if (street > view + 2) y = Math.min(y, Math.max(top, street - view));
+  // The head under the top bar (or, #1178, over the view's top on a street a little taller than the view):
+  // up as far as it needs.
+  y = Math.min(y, feet - slack - Math.max(0, finite(headroom)));
   // The feet under the controls win: down as far as they need (G1229).
   if (limit > 0) y = Math.max(y, feet - limit);
   return clamp(y, top, bottom);
