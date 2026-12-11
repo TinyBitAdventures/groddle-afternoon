@@ -23,12 +23,12 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=1ee93d2a';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=3c67cce2';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=25ad8cb6';
-import { FEATURES } from '../public/js/features/index.js?v=d1d0acbc';
+} from '../public/js/slash-commands.js?v=e80f9010';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=b1772a6c';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=2350a55c';
+import { FEATURES } from '../public/js/features/index.js?v=779b96cd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=437d3afe';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=af4e1220';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -251,11 +251,7 @@ describe('G563: a command with a stray letter in front runs', () => {
     slashCommandsFeature._onChatSubmit(e);
     assert.equal(input.value, '/leave', 'the game\'s own submit handler then runs /leave');
     assert.equal(engine.data.slashLast, 'stray-letter:/leave');
-    // Typed into a box the / key opened (the slash swallowed, then "d/home"): the same.
-    input.value = '';
-    globalThis.document.activeElement = input;
-    slashCommandsFeature._onSlashKey({ key: '/', target: { matches: () => false } });
-    await new Promise((r) => setTimeout(r, 5));
+    // A walking key's letter before the command ("d/home"): the same.
     input.value = 'd/home';
     slashCommandsFeature._onChatSubmit(e);
     assert.equal(input.value, '/home');

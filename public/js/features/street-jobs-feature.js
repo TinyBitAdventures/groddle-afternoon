@@ -164,7 +164,7 @@ import {
 } from '../street-jobs-mp.js?v=ce411f9e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=ccf8f993';
-import { normalizeGroups } from '../groups.js?v=437d3afe';
+import { normalizeGroups } from '../groups.js?v=af4e1220';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=85f4397e';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=bf0ae0dc';

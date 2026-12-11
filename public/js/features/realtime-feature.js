@@ -58,7 +58,7 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
+import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
 import { createMinnAccount } from '../minn-account.js?v=ccf8f993';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=09190b46';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
@@ -902,6 +902,7 @@ function createSession(engine) {
     if (!engine.started || engine.busy?.() || engine.acting?.() || !input) return;
     e.preventDefault();
     input.focus();
+    putSlash(input);
   });
   // #689: pagehide stops the socket; a page the back/forward cache brings back connects again.
   bindPageLifecycle(client, window, document);

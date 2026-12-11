@@ -17,7 +17,7 @@ import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/av
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=aee748e3';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=09190b46';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=4bcbfc6e';
-import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=1ee93d2a';
+import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=e80f9010';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -164,7 +164,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=0f3c0f74');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=54448463');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

@@ -33,7 +33,7 @@ import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=eec41a69';
 import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=13274d3e';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=9e0600bf';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=140f4e5e';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=615c792f';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

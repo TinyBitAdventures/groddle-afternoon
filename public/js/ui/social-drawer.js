@@ -28,7 +28,8 @@
  *   #local-chat-form and #local-chat-input as they were, so the game's submit
  *   handler, the slash commands and every feature reading the input work as before.
  * - The input keeps what you said: Up and Down walk back through it. "/" opens the
- *   drawer and focuses the input unless something else has the keyboard.
+ *   drawer on Local with the slash typed in its box, ready for a command (#1197, as the
+ *   client did), unless something else has the keyboard.
  * - Keys (ticket 37): a click never takes the keyboard (the arrow keys keep walking the avatar).
  *   With a tab focused (Tab to it) the arrow keys move along the row, with a ring round it; in the
  *   Chats list Up and Down move between rows and Enter opens one; Escape in a conversation goes
@@ -109,11 +110,11 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=7898bf4c';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=02ebacea';
-import { IM_VERB_ID } from '../player-im.js?v=1e5eaa31';
+import { IM_VERB_ID } from '../player-im.js?v=42a8822b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=edeb8d65';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput } from './chat-input.js?v=5289fa8a';
+import { bindChatInput, putSlash } from './chat-input.js?v=5c0cf06e';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
@@ -1846,9 +1847,9 @@ export function mountSocialDrawer({
       if (e.target?.getAttribute?.('data-social-chat') != null) e.target.blur?.();
       return;
     }
-    if (e.key === '/' && !e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) {
       e.preventDefault();
-      focusInput();
+      slashKey();
     }
     e.stopPropagation();
   });
@@ -1954,7 +1955,7 @@ export function mountSocialDrawer({
     return true;
   }
 
-  /** "/": open the drawer and put the keyboard in the input. */
+  /** Opens the drawer and puts the keyboard in the input (a player's IM, the Feat panel). */
   function focusInput() {
     if (!form || !canChat()) return false;
     revealInput({ chosen: true });
@@ -1962,10 +1963,32 @@ export function mountSocialDrawer({
     return true;
   }
 
+  /** A skin's own Local field for the / key (Classic's Local Chat / Activity pane under another chat), or null. */
+  let slashField = () => null;
+  /**
+   * #1197: the / key opens Local with the keyboard in its box and the slash typed, ready for a
+   * command, as the client did (RightSideView.as 120-133: local_chat.focus(), and the key's own
+   * slash landed in the box). Solo, Local is the Activity tab's box. A thread or another chat
+   * gives way to Local; a skin with its own Local field (Classic, under another chat) takes it.
+   */
+  function slashKey() {
+    if (!form || !canChat()) return false;
+    let box = slashField();
+    if (!box) {
+      if (online && tabs.has('local')) select('local');
+      revealInput({ chosen: true });
+      box = input;
+    }
+    if (!box) return false;
+    box.focus?.({ preventScroll: true });
+    putSlash(box);
+    return true;
+  }
+
   globalThis.addEventListener?.('keydown', (e) => {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
-    if (!focusInput()) return;
+    if (!slashKey()) return;
     e.preventDefault();
   });
 
@@ -2095,6 +2118,10 @@ export function mountSocialDrawer({
     restore: () => setOpen(startsOpen(width(), height(), choice)),
     select,
     focusInput,
+    /** #1197: what the / key does (Local, the box focused, the slash typed). */
+    slashKey,
+    /** A skin's own Local field for the / key while it shows one (Classic under another chat): fn() -> field or null. */
+    setSlashField: (fn) => { slashField = typeof fn === 'function' ? fn : () => null; },
     /** Opens the drawer on a tab with the input (the Feat panel's Gather fills it in), without keeping that as the player's choice. */
     revealInput: () => revealInput(),
     /** A tab's unread count (chats: the total of its conversations). */

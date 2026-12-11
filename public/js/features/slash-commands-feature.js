@@ -40,8 +40,8 @@
  *   step: the realtime server shares it as it shares every move (hub.go "move").
  *   G528: the first time you stand 12 s on a floor a plain jump can't leave
  *   (js/street-traps-data.js, by your jump), a one-time hint names /stuck. The /
- *   key opens the box without its slash, so a line that is only a command's name
- *   typed in a box it opened runs that command (js/slash-commands.js bareCommand).
+ *   key opens Local with the slash typed in the box, as the client did (#1197,
+ *   js/ui/social-drawer.js slashKey), so "/stuck" typed from the street is /stuck.
  *   G1086 (#573): standing 4 s in a ladder pocket (js/ladder-pockets-data.js: a floor left only
  *   by a jump and Up onto a ladder whose foot hangs out of reach, Tiny Speck's geometry and
  *   Glitch's grab, as at Jacob's Climb's lower left), a hint says how out, once a visit.
@@ -75,12 +75,12 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=c4569c5c';
+import { butlerApi } from './butler-feature.js?v=ef9be7b2';
 import { hellFeature } from './hell-feature.js?v=b4427874';
 import { locationEventsApi } from './location-events-feature.js?v=218b3231';
 import { towerApi } from './home-tower-feature.js?v=1e40cc7b';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=1ee93d2a';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=e80f9010';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=ccf8f993';
 import { readVisitScene } from '../neighbours-mp.js?v=dba0891e';
@@ -555,39 +555,13 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
  */
 let engineRef = null;
 let hintBound = false;
-/** G528: the chat box was opened by the / key and nothing has been typed elsewhere since (bareCommand). */
-let slashOpened = false;
 const CHAT_INPUT = 'local-chat-input';
-
-/** The / key, outside any field: after the drawer's own handler has run, did it open the box? */
-function onSlashKey(e) {
-  if (e?.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
-  setTimeout(() => {
-    const box = globalThis.document?.getElementById(CHAT_INPUT);
-    slashOpened = Boolean(box) && globalThis.document.activeElement === box && !box.value.trim();
-  }, 0);
-}
-
-function onChatBlur(e) {
-  if (e?.target?.id === CHAT_INPUT) slashOpened = false;
-}
 /** The hint waits this long, so it lands after your own line (a channel's comes back from the server). */
 export const HINT_DELAY_MS = 500;
 function onChatSubmit(e) {
   const engine = engineRef;
   if (!engine?.started || e?.target?.id !== 'local-chat-form') return;
   const box = globalThis.document?.getElementById(CHAT_INPUT);
-  if (slashOpened) {
-    slashOpened = false;
-    const bare = bareCommand(box?.value);
-    if (bare) {
-      box.value = bare;
-      last = `slash-key:${bare}`;
-      publish(engine);
-      return;
-    }
-  }
   // G563: "d/home" is /home (the walking key's letter came first), before every chat reads the box.
   const stray = strayLetterCommand(box?.value);
   if (stray) {
@@ -615,18 +589,12 @@ export const slashCommandsFeature = {
     placeStuckRow(engine);
     if (!hintBound && typeof document !== 'undefined') {
       document.addEventListener('submit', onChatSubmit, true);
-      document.addEventListener('keydown', onSlashKey, true);
-      document.addEventListener('focusout', onChatBlur, true);
       hintBound = true;
     }
   },
 
   /** Tests: the hint's submit handler. */
   _onChatSubmit: (e) => onChatSubmit(e),
-
-  /** Tests: the / key's handlers. */
-  _onSlashKey: (e) => onSlashKey(e),
-  _onChatBlur: (e) => onChatBlur(e),
 
   onStreetEnter(street) {
     stuckTrail = [];
@@ -742,7 +710,6 @@ export const slashCommandsFeature = {
     stuckDeps = null;
     stuckAt = 0;
     stuckHinted = false;
-    slashOpened = false;
     trapLines = [];
     trapMs = 0;
     trapCheckAt = 0;

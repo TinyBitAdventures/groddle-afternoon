@@ -12,7 +12,7 @@
 
 import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=9a7a7ebb';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5289fa8a';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
 import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=bf0ae0dc';
 
 /** config_prod.js:39 max_groups. */
