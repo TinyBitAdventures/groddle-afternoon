@@ -30,10 +30,11 @@ import { starField } from '../sky-clock.js?v=98daf61b';
 import { HALL_BOOK_PLACES, hallBooksJob, libraryRows } from '../group-hall-books.js?v=8af351e2';
 import { bookCover, bookFromSite, shelvePayload } from '../books.js?v=c97fb999';
 import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=8096d18a';
-import { hallLive } from '../hall-demo.js?v=c349ae74';
+import { hallLive } from '../hall-demo.js?v=d392d3d2';
 import { hallOwnerOf } from '../group-hall-street.js?v=f386afed';
 import {
   LIBRARY_BAY_CAPACITY,
+  LIBRARY_BAY_LABEL,
   LIBRARY_BAY_NAME_MAX,
   LIBRARY_ROOM,
   LIBRARY_TEXT,
@@ -41,7 +42,9 @@ import {
   bookBay,
   bookcaseStands,
   cleanBayName,
+  LIBRARY_ROOF_PREFIX,
   libraryAnnexFor,
+  libraryAnnexRoofLines,
   libraryAnnexX,
   libraryBays,
   libraryJob,
@@ -49,8 +52,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=73239367';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=824d8119';
+} from '../group-hall-library.js?v=d1d00013';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=35071eb1';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -89,7 +92,23 @@ const newOp = () => {
 
 const libraryState = (engine, job) => (mpLive(engine) ? engine.query?.('groupHallLibrary', job) ?? null : null);
 
+/**
+ * The Annex's (or the stage's) roof lines now in the street's lines (engine.platforms): every roof line it put in taken
+ * out, then `lines` put in (none: the Library not started, or the street left). Every client on the hall street
+ * reads the same Library state (groupHallLibrary), so everyone stands on the same roof; the realtime server only
+ * relays where players are, as on the Quarters' roofs (I367).
+ */
+function setRoofLines(engine, lines = []) {
+  const plats = engine?.platforms;
+  if (!Array.isArray(plats)) return;
+  for (let i = plats.length - 1; i >= 0; i -= 1) {
+    if (String(plats[i]?.id || '').startsWith(LIBRARY_ROOF_PREFIX)) plats.splice(i, 1);
+  }
+  plats.push(...lines);
+}
+
 function clearStreet(engine) {
+  setRoofLines(engine);
   if (!street) return;
   if (street.target) engine?.unregister?.(street.target);
   if (street.root && !street.root.destroyed) street.root.destroy({ children: true });
@@ -126,6 +145,8 @@ function drawStreet(engine, job, state, bounds) {
   street.root = root;
   street.x = x;
   street.y = y;
+  // Its roof (and the stage's walkway), to stand on: in the street's lines while it stands.
+  setRoofLines(engine, libraryAnnexRoofLines(look, { x, y }));
   if (state === 'built') {
     // Its door: the Annex's way in (the leaf over its top step).
     const door = new PIXI.Container();
@@ -224,11 +245,11 @@ function showRoom(engine, info) {
     shelf.eventMode = 'none';
     lib.shelves.set(B.bay, shelf);
     // Its name, on the alcove's plinth under its sill (eye level: the camera never crops it).
-    const label = new PIXI.Text({ text: LIBRARY_TEXT.bay(B.bay), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 11, fontWeight: '700', fill: 0xfff3d6, stroke: { color: 0x3b2410, width: 3 }, align: 'center', padding: 2 } });
+    const label = new PIXI.Text({ text: LIBRARY_TEXT.bay(B.bay), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: LIBRARY_BAY_LABEL.fontSize, fontWeight: '700', fill: 0xfff3d6, stroke: { color: 0x3b2410, width: LIBRARY_BAY_LABEL.stroke }, align: 'center', padding: 2 } });
     label.resolution = 3;
     label.anchor?.set(0.5, 0.5);
     label.x = B.outer[0] + B.outer[2] / 2;
-    label.y = B.outer[1] + B.outer[3] - 8;
+    label.y = B.outer[1] + B.outer[3] + LIBRARY_BAY_LABEL.dy;
     label.zIndex = SHELF_Z;
     label.eventMode = 'none';
     label.label = `hall-library-bay-${B.bay}-name`;

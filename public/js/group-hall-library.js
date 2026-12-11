@@ -20,7 +20,7 @@
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=f386afed';
 import { hallArt } from './group-hall-upgrades.js?v=d44ae95e';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
-import { createHomeDecorState, furnitureSize, placeFurniture } from './home-decor.js?v=4bbfbd42';
+import { createHomeDecorState, frontSink, furnitureSize, placeFurniture, restY } from './home-decor.js?v=4c8e5147';
 import { skyLook } from './sky-clock.js?v=98daf61b';
 
 /** The reading room's street id (the realtime server's group_hall_library.go hallLibPrefix). */
@@ -170,6 +170,60 @@ export const LIBRARY_ANNEX = Object.freeze({
   stage: annex('stage', 386, 340, 1, { dx: -68, w: 56, h: 110, foot: 25 }),
 });
 
+/** Deep-freezes a table of number rows. */
+function deepFreeze(value) {
+  if (value && typeof value === 'object') {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/**
+ * The Annex's roof lines (lane annexroof, Austin 2026-12-11: the Annex's roof walkable, as I367 made the Quarter
+ * house roofs; ours, inventions hall-library-annex-roof). Each look's lines follow its art, read off the @2x
+ * file's alpha by tools/hall-library-art/roofs.py (its --check keeps this table in step) as
+ * tools/lot-house-roofs/measure.py reads the Quarter houses: from the left eave's tip up the front slope to the
+ * ridge, behind the finial (the open book on its stand) and the chimney, and down to the right eave, a few px into
+ * the shingles, no segment steeper than 1.5 up for 1 across. The build stage's timber frame has a clear top: its
+ * rafters stand the same line, and its scaffold's walkway plank is a second line, the way up to them. Each line
+ * is a polyline of [x, y] points, shares of the art's width from its left and of its height from its top.
+ */
+export const LIBRARY_ANNEX_ROOFS = deepFreeze({
+  forest: [[[0, 0.509], [0.207, 0.331], [0.271, 0.25], [0.487, 0.171], [0.86, 0.344], [0.999, 0.507]]],
+  meadow: [[[0, 0.51], [0.277, 0.274], [0.491, 0.171], [0.638, 0.231], [0.89, 0.387], [0.999, 0.504]]],
+  stage: [[[0, 0.499], [0.505, 0.135], [0.999, 0.497]], [[0.017, 0.709], [0.964, 0.709]]],
+});
+
+/** The ids the Annex's lines take in the street's lines (engine.platforms). */
+export const LIBRARY_ROOF_PREFIX = 'hall-library-roof-';
+
+/**
+ * PURE: the roof lines of `look` (a LIBRARY_ANNEX row, or null: none) standing with its art's middle at x and its
+ * floor line at y (screen px, as features/hall-library-feature.js draws it): [{ id, x1, y1, x2, y2, pc_perm: -1,
+ * item_perm: 0, reachOpen: true, roof }], each segment left to right, a polyline's segments joined end to end. As
+ * the Quarter houses' roofs (lot-houses.js lotHouseRoofLines) they are floors a jump lands on from below, walked
+ * off either end to the street; players only (a stack let go up there drops to the street), and they never stand
+ * between a player and what they reach for (the Annex's door, the Bookcase in front of the stage). `roof` is true
+ * on a roof (js/rooftop.js: stargazing, the jump off), false on the stage's walkway plank.
+ */
+export function libraryAnnexRoofLines(look, { x = 0, y = 0 } = {}) {
+  const rows = look ? LIBRARY_ANNEX_ROOFS[look.key] : null;
+  if (!rows) return [];
+  const fx = Number(x) || 0;
+  const top = (Number(y) || 0) - look.h + look.foot;
+  const px = (s) => Math.round(fx + (s - 0.5) * look.w);
+  const py = (t) => Math.round(top + t * look.h);
+  const out = [];
+  rows.forEach((row, li) => {
+    const pts = row.map(([s, t]) => [px(s), py(t)]);
+    for (let i = 1; i < pts.length; i += 1) {
+      out.push({ id: `${LIBRARY_ROOF_PREFIX}${look.key}-${li}-${i - 1}`, x1: pts[i - 1][0], y1: pts[i - 1][1], x2: pts[i][0], y2: pts[i][1], pc_perm: -1, item_perm: 0, reachOpen: true, roof: li === 0 });
+    }
+  });
+  return out;
+}
+
 /**
  * PURE: what stands at hall `job`'s Bookcase spot for its Library's state ('built' | 'build' | null, the
  * project row: street-jobs-feature groupHallLibrary): the annex of the hall's hub, the build stage, or null.
@@ -229,16 +283,50 @@ export const mayNameBays = (data) => data?.officer === true;
 export const LIBRARY_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10, starterKit: true, place: 'library', storage: LIBRARY_KIT });
 
 /**
- * Where the kit stands in a new Library (room x and plat): the ladder and the card catalog against the plain
- * wall past the third bay, the globe under the first window, the reading table in the middle of the floor,
- * the armchair and its lamp by the second bay; none in front of the way out.
+ * Each bay's name, on the alcove's plinth under its sill (eye level: the camera never crops it): its middle `dy`
+ * over the alcove frame's bottom, in the world's font at `fontSize` with a `stroke` px outline
+ * (features/hall-library-feature.js draws it).
+ */
+export const LIBRARY_BAY_LABEL = Object.freeze({ dy: -8, fontSize: 11, stroke: 3 });
+
+/**
+ * PURE: the box a bay's name takes (room px { l, r, t, b }) for `text` (default the longest name a bay can have):
+ * its middle on the plinth, about 0.62 em a letter, the outline round it.
+ */
+export function libraryBayLabelBox(bay, text = 'W'.repeat(LIBRARY_BAY_NAME_MAX)) {
+  const B = LIBRARY_ROOM.bays[Number(bay) - 1];
+  if (!B) return null;
+  const { dy, fontSize, stroke } = LIBRARY_BAY_LABEL;
+  const half = (Array.from(String(text)).length * fontSize * 0.62) / 2 + stroke;
+  const x = B.outer[0] + B.outer[2] / 2;
+  const y = B.outer[1] + B.outer[3] + dy;
+  return { l: Math.floor(x - half), r: Math.ceil(x + half), t: Math.floor(y - fontSize * 0.6 - stroke), b: Math.ceil(y + fontSize * 0.6 + stroke) };
+}
+
+/**
+ * Where the kit stands in a new Library (room x, plat and sink): the ladder and the card catalog against the plain
+ * wall past the third bay, the globe under the first window, the reading table in front of the middle bay, the
+ * armchair and its lamp under the second window, between the second and third bays; none in front of the way out,
+ * and none over a bay's name (Austin 2026-12-11, lane annexroof: the table hid "Bay 2", the armchair "Bay 3"). The
+ * table is lower than the front plat's line, at the floor's front edge (home-decor.js frontSink): on the line its
+ * top stood over the middle bay's name.
  */
 export const LIBRARY_STARTER = Object.freeze([
   Object.freeze({ classTsid: 'library_furniture_ladder', x: 1240, plat: 'bookshelf' }),
   Object.freeze({ classTsid: 'library_furniture_card_catalog', x: 1333, plat: 'chair' }),
   Object.freeze({ classTsid: 'library_furniture_globe', x: 588, plat: 'chair' }),
+  Object.freeze({ classTsid: 'library_furniture_table', x: 735, plat: 'front', sink: 18 }),
+  Object.freeze({ classTsid: 'library_furniture_armchair', x: 925, plat: 'front', facingRight: false }),
+  Object.freeze({ classTsid: 'library_furniture_lamp', x: 965, plat: 'chair' }),
+]);
+
+/**
+ * Where the library408 kit set those three out (the Library's first day, 2026-12-11): a room whose piece still
+ * stands there (nobody has moved it) is given LIBRARY_STARTER's spot (libraryStarterMoved).
+ */
+export const LIBRARY_STARTER_BEFORE = Object.freeze([
   Object.freeze({ classTsid: 'library_furniture_table', x: 760, plat: 'front' }),
-  Object.freeze({ classTsid: 'library_furniture_armchair', x: 1060, plat: 'front', facingRight: false }),
+  Object.freeze({ classTsid: 'library_furniture_armchair', x: 1060, plat: 'front' }),
   Object.freeze({ classTsid: 'library_furniture_lamp', x: 1150, plat: 'front' }),
 ]);
 
@@ -247,9 +335,45 @@ export function libraryRoomStarter(seed) {
   const s = createHomeDecorState(seed);
   for (const row of LIBRARY_STARTER) {
     if (!(s.storage[row.classTsid] > 0)) continue;
-    placeFurniture(s, {}, row.classTsid, { x: row.x, plat: row.plat }, { facingRight: row.facingRight !== false });
+    const put = placeFurniture(s, {}, row.classTsid, { x: row.x, plat: row.plat }, { facingRight: row.facingRight !== false });
+    if (put.ok && row.sink) {
+      put.item.sink = row.sink;
+      put.item.y += frontSink(put.item);
+    }
   }
   return s;
+}
+
+/**
+ * PURE: a room set out by the library408 kit, its table, armchair or lamp still where that kit put it
+ * (LIBRARY_STARTER_BEFORE: its x and plat, standing on the floor), moved to LIBRARY_STARTER's spot, what rides on it
+ * with it; a piece a player has placed anywhere else is left alone. Changes `decor.placed` in place and answers how
+ * many pieces moved.
+ */
+export function libraryStarterMoved(decor) {
+  if (!decor || !Array.isArray(decor.placed)) return 0;
+  let moved = 0;
+  for (const was of LIBRARY_STARTER_BEFORE) {
+    const now = LIBRARY_STARTER.find((r) => r.classTsid === was.classTsid);
+    const row = decor.placed.find((r) => r.classTsid === was.classTsid && r.x === was.x && r.plat === was.plat && r.on == null);
+    if (!row || !now) continue;
+    const y = restY(row.classTsid, now.plat, row.upgradeId) + frontSink({ sink: now.sink }, now.plat);
+    const dx = now.x - row.x;
+    const dy = y - row.y;
+    row.x = now.x;
+    row.y = y;
+    row.plat = now.plat;
+    if (now.sink) row.sink = now.sink;
+    else delete row.sink;
+    if (now.facingRight != null) row.facingRight = now.facingRight;
+    for (const r of decor.placed) {
+      if (r.on !== row.id) continue;
+      r.x += dx;
+      r.y += dy;
+    }
+    moved += 1;
+  }
+  return moved;
 }
 
 /** PURE: the reading room as the site keeps it (HallSocial view library.decor), or the seed set out. */
@@ -257,6 +381,7 @@ export function libraryRoomDecor(raw) {
   const { fresh, ...d } = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const out = { ...LIBRARY_ROOM_SEED, storage: { ...LIBRARY_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'library' };
   const room = Array.isArray(d.placed) && !fresh ? createHomeDecorState(out) : libraryRoomStarter(out);
+  libraryStarterMoved(room);
   libraryClearOfDoor(room);
   return room;
 }
