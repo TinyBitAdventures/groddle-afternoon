@@ -102,7 +102,13 @@ export function fruitState(children, maturity, health = HEALTH, fruitAmt = 1) {
   const set = {};
   const nine = new Set(FRUIT_HEALTH9_LEAVES[maturity] || []);
   for (const c of children) {
-    if (/^fol_\d+$/.test(c.name) && c.frames) set[c.name] = nine.has(Number(c.name.slice(4))) ? 9 : c.frames;
+    if (!/^fol_\d+$/.test(c.name) || !c.frames) continue;
+    const jittered = nine.has(Number(c.name.slice(4)));
+    // M33: below health 10 a leaf stands on its health frame (gotoAndStop(health + jitter), 1-10); the
+    // leaves the OGA stills show one step down (FRUIT_HEALTH9_LEAVES) stay one step down, the client's
+    // jitter frozen to that one seed.
+    if (health < HEALTH) set[c.name] = Math.max(1, Math.min(c.frames, jittered ? health - 1 : health));
+    else set[c.name] = jittered ? 9 : c.frames;
   }
   if (maturity > 3) {
     const names = new Set(children.map((c) => c.name));
@@ -163,9 +169,9 @@ export function fruitSlots(species) {
  * them (updateTrantDisplay walks id 1 up, the egg plant from 0, and counts only clips that exist):
  * showing k fruit shows the first k of these. The fruit tree's cherries are bounded by maxcherrya.
  */
-export function fruitIds(species, children, maturity, slots) {
+export function fruitIds(species, children, maturity, slots, health = HEALTH) {
   const prefix = FRUIT_CLIPS[species];
-  const top = slots[maturity - 1]?.[HEALTH - 1] ?? 0;
+  const top = slots[maturity - 1]?.[health - 1] ?? 0;
   const max = species === 'fruit' ? Math.min(top, MAXCHERRY[maturity - 1]) : top;
   const from = species === 'egg' ? 0 : 1;
   return [...new Set(children.filter((c) => c.name.startsWith(prefix) && /^\d+$/.test(c.name.slice(prefix.length))).map((c) => Number(c.name.slice(prefix.length))))]
@@ -239,11 +245,18 @@ function growSprites(species, swf) {
   return out;
 }
 
+/** M33: the health levels Glitch drew (updateTrantDisplay: one look per health 1-10, no bands). */
+export const HEALTHS = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
 /**
- * #735: every species and maturity with what drawing it needs: the maturity clip, the health-10
- * frame, its full `set`, the fruit `ids` (fruitIds) and the stills' cell.
+ * #735: every species and maturity with what drawing it needs: the maturity clip, the frame its
+ * health puts it on, its full `set`, the fruit `ids` (fruitIds) and the stills' cell. M33: `health`
+ * (default 10, the stills the game has drawn since #735) is the tree's health 1-10, as each species'
+ * updateTrantDisplay() takes it: bean branches and egg and bubble clips on frame `health`, spice and
+ * gas on 11 - health, fruit-tree leaves on their health frames (fruitState).
  */
-export function trantStages() {
+export function trantStages({ health = HEALTH } = {}) {
+  const H = Math.max(1, Math.min(HEALTH, Math.floor(health)));
   const out = [];
   for (const [species, def] of Object.entries(SPECIES)) {
     const swf = join(ITEMS, def.swf);
@@ -258,20 +271,20 @@ export function trantStages() {
         let frame = 1;
         let set = {};
         if (species === 'bean') {
-          frame = HEALTH;
-          for (const c of children) if (/^branch\d+$/.test(c.name)) set[c.name] = HEALTH;
+          frame = H;
+          for (const c of children) if (/^branch\d+$/.test(c.name)) set[c.name] = H;
         } else if (species === 'egg') {
-          frame = HEALTH;
+          frame = H;
         } else if (species === 'bubble') {
-          frame = HEALTH;
-          set = frameScriptSets(findFile(asDir, `${grow.cls}.as`), HEALTH);
+          frame = H;
+          set = frameScriptSets(findFile(asDir, `${grow.cls}.as`), H);
         } else if (species === 'spice' || species === 'gas') {
-          frame = 11 - HEALTH;
+          frame = 11 - H;
         } else if (species === 'fruit') {
-          set = fruitState(children, m);
+          set = fruitState(children, m, H);
         }
-        const ids = fruitIds(species, children, m, slots);
-        out.push({ species, maturity: m, swf: def.swf, sprite: grow.id, renderer: def.renderer || null, cell: def.cell, frame, set: fruitShownState(species, set, ids, ids.length), ids, slots, oga: OGA_STAGES.includes(m) });
+        const ids = fruitIds(species, children, m, slots, H);
+        out.push({ species, maturity: m, health: H, swf: def.swf, sprite: grow.id, renderer: def.renderer || null, cell: def.cell, frame, set: fruitShownState(species, set, ids, ids.length), ids, slots, oga: H === HEALTH && OGA_STAGES.includes(m) });
       }
     } finally {
       if (asDir) rmSync(asDir, { recursive: true, force: true });

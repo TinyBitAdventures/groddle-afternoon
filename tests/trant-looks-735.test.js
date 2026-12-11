@@ -10,8 +10,8 @@
  * tools/vector-sprites/trant-fruit-levels.mjs).
  *
  * Out of scope (Austin, 2026-11-27): health on the leaves (Glitch's fol_N gotoAndStop(health +/-
- * jitter)) is a later lane. The report's health check is narrowed to what this lane draws: health
- * capping how many fruit show.
+ * jitter)) was a later lane (M33, tests/tree-health-m33.test.js). The report's health check is
+ * narrowed to what this lane draws: health capping how many fruit show.
  * Run: node --test tests/trant-looks-735.test.js
  */
 import assert from 'node:assert/strict';
@@ -20,8 +20,8 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { TRANT_META, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { TRANT_STAGES, trantFruitShown, trantLook, trantLookFiles, trantStage } from '../public/js/trant-looks.js?v=222e0512';
-import { TRANT_FRUIT_PIECES } from '../public/js/trant-fruit-pieces.js?v=72565f3f';
+import { TRANT_STAGES, trantFruitShown, trantLook, trantLookFiles, trantStage } from '../public/js/trant-looks.js?v=008f7e1f';
+import { TRANT_FRUIT_PIECES } from '../public/js/trant-fruit-pieces.js?v=9aaba213';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=765de892';
 
 const root = join(import.meta.dirname, '..');
@@ -41,7 +41,7 @@ function webpSize(path) {
 }
 
 describe('#735 trant looks vs Glitch', () => {
-  it('health caps the fruit that shows: a full health-4 tree draws 2 cherries, a full health-10 one 30 (leaves: a later lane)', () => {
+  it('health caps the fruit that shows: a full health-4 tree draws 2 cherries, a full health-10 one 30 (leaves: M33)', () => {
     const a = keyFor({ maturity: 10, health: 4, fruitCount: 40, fruitCapacity: 40 });
     const b = keyFor({ maturity: 10, health: 10, fruitCount: 40, fruitCapacity: 40 });
     assert.notEqual(a, b, `both draw ${a}`);

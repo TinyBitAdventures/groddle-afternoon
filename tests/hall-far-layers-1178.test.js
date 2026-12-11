@@ -25,7 +25,7 @@ import { join } from 'node:path';
 
 import { composeTemplateStreet } from '../public/js/group-hall-template.js?v=cc185c66';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=66477adb';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=bc605156';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

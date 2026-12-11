@@ -25,9 +25,17 @@
  *   node tools/vector-sprites/build.mjs --manifest tools/vector-sprites/harvestables.json --only trant-
  *   node tools/vector-sprites/trant-fruit-levels.mjs --verify   the built @3x stills equal the renders
  *
- * A later health-on-the-leaves pass (Glitch's fol_N gotoAndStop(health +/- jitter)) would draw one
- * bare still per health the same way (trant-states.mjs fruitState takes the health); the pieces
- * stay as they are.
+ * M33 (player-memories audit), health on the leaves: Glitch drew each tree at its health 1-10
+ * (updateTrantDisplay: bean branches and the egg and bubble clips on frame health, spice and gas on
+ * 11 - health, the fruit tree's fol_N leaves on health +/- jitter). `--health 1-9` draws, per species,
+ * maturity and health below 10, the bare tree at that health (trant_<species>_m<stage>_h<health>.webp
+ * and its @3x, written here from the same render) and, where that health bears fruit, its pieces
+ * (trant_<species>_m<stage>_h<health>_fruit.webp, @3x), each placed by its registration point on the
+ * health-10 tree's, so a tree changes its leaves in place:
+ *
+ *   node tools/vector-sprites/trant-fruit-levels.mjs --health 1-9 [--only <species or job name>]
+ *
+ * The pieces go in trant-fruit-pieces.js under byHealth[health][stage].
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -55,6 +63,17 @@ const opt = (name, fallback) => {
 const WORK = resolve(opt('work', join(os.tmpdir(), 'trant-fruit-levels')));
 const only = opt('only', '');
 const VERIFY = args.includes('--verify');
+/** M33: `--health 1-9` or `--health 7`: the health levels below 10 to draw. */
+const HEALTH_ARG = opt('health', '');
+function healthLevels(arg) {
+  const m = /^(\d+)(?:-(\d+))?$/.exec(String(arg));
+  if (!m) throw new Error(`--health ${arg}: give N or N-M (1-9)`);
+  const lo = Number(m[1]);
+  const hi = Number(m[2] ?? m[1]);
+  const out = [];
+  for (let h = Math.max(1, lo); h <= Math.min(9, hi); h++) out.push(h);
+  return out;
+}
 
 function readRGBA(file) {
   const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', file], { encoding: 'utf8' }).trim().split(' ').map(Number);
@@ -166,6 +185,18 @@ function exportSprites(swf, ids, frame, fmt, dir) {
   });
 }
 
+/** M33: FFDec's export of each sprite of `ids` at its own frame (`frames[i]`): one file per id. */
+function exportAt(swf, ids, frames, fmt, dir) {
+  rmSync(dir, { recursive: true, force: true });
+  runFfdec(['-zoom', String(S), '-select', ids.map((id, i) => `${id}:${frames[i]}-${frames[i]}`).join(','), '-selectid', ids.join(','), '-format', `sprite:${fmt}`, '-export', 'sprite', dir, swf], { stdio: 'ignore' });
+  const subs = readdirSync(dir);
+  return ids.map((id, i) => {
+    const sub = subs.find((n) => n === `DefineSprite_${id}` || n.startsWith(`DefineSprite_${id}_`));
+    if (!sub) throw new Error(`${swf}: no export of sprite ${id}`);
+    return join(dir, sub, `${frames[i]}.${fmt}`);
+  });
+}
+
 async function rasterise(jobs) {
   const { acquireLock } = await import('../qa/browser-lock.mjs');
   const lock = await acquireLock({ label: 'trant-fruit-levels svg' });
@@ -180,8 +211,7 @@ async function rasterise(jobs) {
  * One stage drawn in every state, on one canvas: the full state first, then 0..K-1 fruit shown.
  * { cells: [k] -> 3x cell RGBA (k = 0..K), reg: [x, y] of the registration point in the render }.
  */
-async function renderStage(st, placeOf) {
-  const name = `trant-${st.species}-m${st.maturity}`;
+async function renderStage(st, placeOf, name = `trant-${st.species}-m${st.maturity}`) {
   const K = st.ids.length;
   const states = [st.set, ...Array.from({ length: K }, (_, k) => fruitShownState(st.species, st.set, st.ids, k))];
   const dir = join(WORK, name);
@@ -225,13 +255,148 @@ function writeModule(data) {
  * maturity that bears fruit the clip ids in the order Glitch shows them and one piece per id:
  * [atlas x, atlas y, w, h, x, y] in 1x px (atlas trant_<species>_m<stage>_fruit.webp, its @3x at 3x
  * those numbers), or 0 when that fruit changes nothing. The look holding k fruit is the stage's
- * _f0 still with pieces 1..k pasted in order, each replacing its box (js/trant-looks.js).
+ * _f0 still with pieces 1..k pasted in order, each replacing its box (js/trant-looks.js). M33:
+ * byHealth[health][maturity], for each health below 10, the same for that health's bare still
+ * trant_<species>_m<stage>_h<health>.webp and atlas _h<health>_fruit.webp (no atlas: no fruit).
  */
 export const TRANT_FRUIT_PIECES = ${body};
 `);
 }
 
+/**
+ * M33: the trees below health 10. Each stage at health h is drawn as at health 10 (renderStage:
+ * the bare tree and every fruit count it can show, on one canvas) and placed so its registration
+ * point lands where the health-10 tree's does.
+ */
+async function healthMain(levels) {
+  const results = JSON.parse(readFileSync(join(HERE, 'results.json'), 'utf8'));
+  const ten = trantStages();
+  const want = (st) => !only || st.species === only || `trant-${st.species}-m${st.maturity}`.includes(only);
+  mkdirSync(WORK, { recursive: true });
+  const data = readModule();
+  // Registration point of each health-10 stage in its 3x cell: the OGA stages from results.json,
+  // the drawn ones between them, as main() placed them.
+  const reg10 = new Map();
+  const regOf = (st, tag) => {
+    const dir = join(WORK, `trant-${st.species}-m${st.maturity}-${tag}-reg`);
+    mkdirSync(dir, { recursive: true });
+    const swf = join(dir, 'state.swf');
+    const { ids } = freezeStates(join(ITEMS, st.swf), swf, st.sprite, [st.set]);
+    const f = svgFrame(readFileSync(exportSprites(swf, ids, st.frame, 'svg', join(dir, 'svg'))[0], 'utf8'));
+    return [f.tx, f.ty];
+  };
+  for (const st of ten.filter((s) => s.oga && ten.some((o) => o.species === s.species && want(o)))) {
+    const at = results[`${FRAMES}/trant_${st.species}_m${st.maturity}.webp`]?.offset3x;
+    if (!at) throw new Error(`trant_${st.species}_m${st.maturity} has no 3x placement in results.json`);
+    const reg = regOf(st, 'h10');
+    reg10.set(`${st.species}:${st.maturity}`, [at[0] + reg[0], at[1] + reg[1]]);
+  }
+  const regAt = (species, m) => {
+    const hit = reg10.get(`${species}:${m}`);
+    if (hit) return hit;
+    const lo = Math.max(...OGA_STAGES.filter((s) => s < m));
+    const hi = Math.min(...OGA_STAGES.filter((s) => s > m));
+    const a = reg10.get(`${species}:${lo}`);
+    const b = reg10.get(`${species}:${hi}`);
+    const t = (m - lo) / (hi - lo);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  };
+  const byHealth = new Map(levels.map((h) => [h, trantStages({ health: h })]));
+  for (const st10 of ten) {
+    if (!want(st10)) continue;
+    const name = `trant-${st10.species}-m${st10.maturity}`;
+    const t0 = Date.now();
+    // Every health's states of this stage in one work SWF and two FFDec runs: each health a group
+    // (its full state first, then 0..K-1 fruit), anchored on its own full state.
+    const plan = levels.map((h) => byHealth.get(h).find((s) => s.species === st10.species && s.maturity === st10.maturity));
+    const states = [];
+    const groups = [];
+    const frames = [];
+    plan.forEach((st, g) => {
+      const K = st.ids.length;
+      const list = [st.set, ...Array.from({ length: K }, (_, k) => fruitShownState(st.species, st.set, st.ids, k))];
+      for (const set of list) {
+        states.push(set);
+        groups.push(g);
+        frames.push(st.frame);
+      }
+    });
+    const dir = join(WORK, `${name}-health`);
+    mkdirSync(dir, { recursive: true });
+    const swf = join(dir, 'states.swf');
+    const { ids, missing } = freezeStates(join(ITEMS, st10.swf), swf, st10.sprite, states, { groups });
+    if (missing.length) throw new Error(`${name}: not placed: ${missing.join(' ')}`);
+    const leads = plan.map((_, g) => groups.indexOf(g));
+    const svgAll = st10.renderer === 'svg';
+    const svgIdx = svgAll ? ids.map((_, i) => i) : leads;
+    const svgs = exportAt(swf, svgIdx.map((i) => ids[i]), svgIdx.map((i) => frames[i]), 'svg', join(dir, 'svg'));
+    const svgOf = new Map(svgIdx.map((i, j) => [i, svgs[j]]));
+    let pngs;
+    if (svgAll) {
+      pngs = svgs.map((_, i) => join(dir, `${i}.png`));
+      // One browser-lock hold per health, so no hold runs long.
+      for (let g = 0; g < plan.length; g++) {
+        const idx = svgIdx.filter((i) => groups[i] === g);
+        await rasterise(idx.map((i) => ({ svg: svgs[i], png: pngs[i] })));
+      }
+    } else {
+      pngs = exportAt(swf, ids, frames, 'png', join(dir, 'png'));
+    }
+    const [fw, fh] = st10.cell;
+    const fw3 = fw * S;
+    const fh3 = fh * S;
+    const [rx, ry] = regAt(st10.species, st10.maturity);
+    const notes = [];
+    plan.forEach((st, g) => {
+      const h = levels[g];
+      const idx = ids.map((_, i) => i).filter((i) => groups[i] === g);
+      const renders = idx.map((i) => readRGBA(pngs[i]));
+      for (const r of renders) {
+        if (r.w !== renders[0].w || r.h !== renders[0].h) throw new Error(`${name} h${h}: states on different canvases`);
+      }
+      const f = svgFrame(readFileSync(svgOf.get(idx[0]), 'utf8'));
+      const dx = Math.round(rx - f.tx);
+      const dy = Math.round(ry - f.ty);
+      const K = st.ids.length;
+      // renders[0] is the full state, renders[1 + k] shows k fruit.
+      const cells = [...renders.slice(1).map((r) => cell(r, fw3, fh3, dx, dy)), cell(renders[0], fw3, fh3, dx, dy)];
+      const stem = `${FRAMES}/trant_${st.species}_m${st.maturity}_h${h}`;
+      writeWebp(downscale(cells[0], fw3, fh3), fw, fh, join(PUBLIC, `${stem}.webp`));
+      writeWebp(cells[0], fw3, fh3, join(PUBLIC, `${stem}@3x.webp`));
+      const sp = (data[`trant_${st.species}`] ||= {});
+      sp.byHealth ||= {};
+      const byH = (sp.byHealth[h] ||= {});
+      const boxes = [];
+      for (let k = 1; k <= K; k++) {
+        const box = changedBox(cells[k - 1], cells[k], fw3, fh3);
+        if (box) box.k = k;
+        boxes.push(box);
+      }
+      const real = boxes.filter(Boolean);
+      for (const tail of ['_fruit.webp', '_fruit@3x.webp']) rmSync(join(PUBLIC, `${stem}${tail}`), { force: true });
+      if (real.length) {
+        const { W, H } = pack(real);
+        const sheet3 = new Uint8Array(W * S * H * S * 4);
+        for (const b of real) {
+          const part = crop(cells[b.k], fw3, b.x * S, b.y * S, b.w * S, b.h * S);
+          for (let j = 0; j < b.h * S; j++) sheet3.set(part.subarray(j * b.w * S * 4, (j + 1) * b.w * S * 4), ((b.ay * S + j) * W * S + b.ax * S) * 4);
+        }
+        writeWebp(downscale(sheet3, W * S, H * S), W, H, join(PUBLIC, `${stem}_fruit.webp`));
+        writeWebp(sheet3, W * S, H * S, join(PUBLIC, `${stem}_fruit@3x.webp`));
+      }
+      byH[st.maturity] = { ids: st.ids, pieces: boxes.map((b) => (b ? [b.ax, b.ay, b.w, b.h, b.x, b.y] : 0)) };
+      notes.push(`h${h}:${K}`);
+    });
+    console.log(`${name}: ${notes.join(' ')} ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const sorted = {};
+  for (const key of Object.keys(data).sort()) sorted[key] = data[key];
+  writeModule(sorted);
+}
+
 async function main() {
+  if (HEALTH_ARG) return healthMain(healthLevels(HEALTH_ARG));
   const results = JSON.parse(readFileSync(join(HERE, 'results.json'), 'utf8'));
   const all = trantStages();
   const want = (st) => !only || st.species === only || `trant-${st.species}-m${st.maturity}`.includes(only);

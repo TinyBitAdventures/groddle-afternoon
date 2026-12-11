@@ -1,15 +1,6 @@
 {
  "about": "Every lane not merged into main, so none is left behind by a release (tools/release/lanes-check.mjs; research/reports/audit-2026-12-11/stranded.md). Keyed by lane name: its branches are <lane>, <lane>-server and <lane>-site in the game, server and site repos. state running (in flight), held (approved work kept back: ruling and target, a vX.Y.Z or \"later\") or dropped (ruling and reason; the branch stays until someone deletes it). A branch younger than 21 days with real commits main has not got must have a row; a landed lane's row can go.",
  "lanes": {
-  "mem1204": {
-   "state": "held",
-   "ruling": "Austin 11-27: health later",
-   "target": "later",
-   "branches": [
-    "game mem1204"
-   ],
-   "note": "541c1f3cb46 Trees show their health on their leaves (M33, #735). Held from v0.93 on 12-04 (\"NOT 541c1f3cb46\"; trees at health 7-9 look less full); never asked again. Put the look to Austin as a call."
-  },
   "seam1114": {
    "state": "running",
    "since": "2026-12-11",

@@ -289,8 +289,10 @@ function withAnchor(body, id) {
  * every state the first one's bounds, so FFDec puts them all on the same canvas at the same
  * sub-pixel phase (a state with less fruit has smaller bounds, and its outlines would otherwise
  * land a fraction of a pixel off). The first state must cover the others (the most fruit).
+ * M33: `groups` (one number per state) anchors each state on the first state of its own group
+ * instead, so one export can hold a tree at several healths, each health on its own canvas.
  */
-export function freezeStates(inFile, outFile, spriteId, states, { anchor = true } = {}) {
+export function freezeStates(inFile, outFile, spriteId, states, { anchor = true, groups = null } = {}) {
   const buf = inflate(readFileSync(inFile));
   const sprites = spriteTable(buf);
   const target = sprites.get(spriteId);
@@ -307,7 +309,8 @@ export function freezeStates(inFile, outFile, spriteId, states, { anchor = true 
     ids.push(id);
     bodies.push(body);
   }
-  const variants = bodies.map((body, i) => tagBytes(SPRITE, !anchor || i === 0 ? body : withAnchor(body, ids[0])));
+  const leadOf = (i) => (groups ? groups.indexOf(groups[i]) : 0);
+  const variants = bodies.map((body, i) => tagBytes(SPRITE, !anchor || i === leadOf(i) ? body : withAnchor(body, ids[leadOf(i)])));
   const out = Buffer.concat([
     buf.subarray(0, target.tag.start),
     ...ctx.newTags,
