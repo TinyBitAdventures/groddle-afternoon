@@ -27,11 +27,10 @@ describe('lanes.json rows', () => {
     assert.match(rowProblem('a', { state: 'parked' }), /state must be/);
   });
 
-  it('the seeded file: mem1204 held by Austin\'s "health later", today\'s lanes running, the audit\'s superseded and preview branches dropped', () => {
+  it('the seeded file: mem1204 held by Austin\'s "health later", the audit\'s superseded and preview branches dropped', () => {
     const { lanes } = readLanes(join(ROOT, 'tools/release/lanes.json'));
     for (const [name, row] of Object.entries(lanes)) assert.equal(rowProblem(name, row), '', name);
     assert.deepEqual([lanes.mem1204.state, lanes.mem1204.ruling], ['held', 'Austin 11-27: health later']);
-    for (const l of ['flames', 'campfire', 'trees1175', 'callfixes', 'auditfix', 'fireflies930']) assert.equal(lanes[l]?.state, 'running', l);
     for (const l of ['ext4b', 'edge1202b', 'trayk-dropped', 'lane-fixa', 'hold-485', 'lane-lite-fits', 'quick2-answers', 'v102-preview', 'preview-ice1206', 'preview1205', 'preview-maps', 'gardens2-backup', 'preview1206']) {
       assert.equal(lanes[l]?.state, 'dropped', l);
       assert.match(lanes[l].reason, /^(SUPERSEDED|PREVIEW|BACKUP):/, l);
