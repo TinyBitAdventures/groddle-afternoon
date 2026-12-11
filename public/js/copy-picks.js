@@ -23,10 +23,11 @@
  * Plops are not told apart: what a Plop holds is not known until it is examined (plop.js 219-240),
  * so the picker never shows it; Give still sends the Plop's seeds along as a drop does (G605).
  */
-import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=8e4a8635';
-import { scriptFromTag, scriptLabel } from './teleportation.js?v=9a658c3c';
+import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=d2374e05';
+import { scriptFromTag, scriptLabel } from './teleportation.js?v=e505bab0';
 import { favorGiantName } from './potions.js?v=4f4c996d';
-import { noteTitleOf } from './copy-tags.js?v=93c2fa98';
+import { noteTitleOf } from './copy-tags.js?v=eb398103';
+import { copyIcon } from './books.js?v=ae34317a';
 
 const sameTag = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -164,6 +165,8 @@ export function packPicks(state, rows = []) {
         copies: p.copies.slice(),
         r: p.r,
         t: p.t,
+        // I428: a Book in the picker shows its own cover.
+        ...(copyIcon(row.c, p.t) ? { icon: copyIcon(row.c, p.t) } : {}),
       });
     }
   }

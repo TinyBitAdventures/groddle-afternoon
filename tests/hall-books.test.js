@@ -22,17 +22,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=a21a6266';
-import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=93c2fa98';
-import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=8e4a8635';
+import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=ae34317a';
+import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=eb398103';
+import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=d2374e05';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=2a170b6f';
+import { wholeStack } from '../public/js/whole-stack.js?v=30625b02';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=b22ed571';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=fbf9ed95';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=8c8798ab';
-import { FEATURES } from '../public/js/features/index.js?v=5002fc23';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=824cbfc7';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=99bfb0c0';
+import { FEATURES } from '../public/js/features/index.js?v=0929c3f7';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -189,7 +189,7 @@ describe('a Book (js/books.js)', () => {
 
   it('goes to a Bookcase naming each page\'s writer by id (0: yours), and comes back keeping who wrote what', () => {
     const { book } = bindBook([note('One', 'First.'), note('Two', 'Second.', 'player:943', { authorName: 'Zz Di' })], 'Two');
-    assert.deepEqual(shelvePayload(book), { title: 'Two', pages: [{ title: 'One', body: 'First.', author: 0 }, { title: 'Two', body: 'Second.', author: 943 }] });
+    assert.deepEqual(shelvePayload(book), { title: 'Two', pages: [{ title: 'One', body: 'First.', author: 0 }, { title: 'Two', body: 'Second.', author: 943 }], cover: 'blue' });
     const site = { key: '00000000000000a1', title: 'Two', pages: [{ title: 'One', body: 'First.', author: { id: 940, name: 'Zz Ada' } }, { title: 'Two', body: 'Second.', author: { id: 943, name: 'Zz Di' } }] };
     const mine = bookFromSite(site, 940);
     assert.deepEqual(mine.pages.map((p) => p.by), ['player', 'player:943'], 'the page I wrote is mine again');
@@ -524,14 +524,16 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.deepEqual(bea.pages.map((p) => [p.title, p.author.name]), [['On moss', 'Zz Di'], ['Mine', 'Zz Bea'], ['Fake', 'Zz Bea']], 'Di\'s gift is Di\'s; a made-up writer falls back to the shelver');
     assert.deepEqual(bea.authors.map((a) => a.id), [DI, BEA]);
     assert.equal(r.adaAgain.body.book.key, ada.key, 'the same op again is the same Book');
+    // Lane bookcraft (I428): the cover colour is kept beside the words; none sent is blue.
+    assert.deepEqual([ada.cover, bea.cover], ['blue', 'plum']);
     assert.equal(r.adaAgain.body.book.title, 'Groddle Botany');
     assert.deepEqual([r.blank.status, r.blank.body.why], [409, 'empty']);
     assert.equal(r.bad.status, 400);
   });
 
   it('lists its Books by title and author, and logs each shelving and taking out', () => {
-    const listed = r.listed.body.books.map((b) => [b.title, b.authors.map((a) => a.name), b.pages]);
-    assert.deepEqual(listed.sort(), [['Groddle Botany', ['Zz Ada'], 2], ['bField/b #!@$ notes', ['Zz Di', 'Zz Bea'], 3]].sort());
+    const listed = r.listed.body.books.map((b) => [b.title, b.authors.map((a) => a.name), b.pages, b.cover]);
+    assert.deepEqual(listed.sort(), [['Groddle Botany', ['Zz Ada'], 2, 'blue'], ['bField/b #!@$ notes', ['Zz Di', 'Zz Bea'], 3, 'plum']].sort());
     assert.deepEqual(r.afterTake.body.books.map((b) => b.title), ['bField/b #!@$ notes'], 'a Book taken out is off the shelf');
     assert.deepEqual(r.afterTake.body.log.map((l) => [l.what, l.title, l.who.name]), [['took', 'Groddle Botany', 'Zz Bea'], ['shelved', 'bField/b #!@$ notes', 'Zz Bea'], ['shelved', 'Groddle Botany', 'Zz Ada']]);
   });
@@ -550,6 +552,8 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.equal(back.title, 'Groddle Botany');
     assert.deepEqual(back.pages.map((p) => [p.title, p.author.name]), [['Roots', 'Zz Ada'], ['Leaves', 'Zz Ada']]);
     assert.equal(back.shelvedBy.name, 'Zz Bea');
+    assert.equal(back.cover, 'navy', 'a Book taken out comes back in the cover its holder gave it (I428)');
+    assert.equal(r.notHers.body.book.cover, 'blue', 'a colour not in the list is blue');
     assert.notEqual(r.notHers.body.book.key, r.bea.body.book.key);
     assert.deepEqual(r.notHers.body.book.authors.map((a) => a.name), ['Zz Di']);
   });

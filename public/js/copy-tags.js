@@ -46,12 +46,13 @@
  *    writer) names who wrote it; the game that gets it keeps them as noteWords (noteArrivedWords).
  *  - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js) keeps its title and
  *    pages, each a note's words and writer, as the pack keeps a note's: { key?, title, pages: [{ title,
- *    body, by, name? }], boundAt? }, by 'player' (yours), 'player:<id>' (another's, with their name) or ''
+ *    body, by, name? }], boundAt?, cover? }, by 'player' (yours), 'player:<id>' (another's, with their name) or ''
  *    (nobody's), key the site's when it has been on a Group Hall's Bookcase. A Book is no tradeable class,
  *    so its words never travel between players as a copy's: it moves only whole (the pack, the ground, a
  *    cabinet, a bag, a Moving Box) and through the Bookcase, where the site keeps its words
  *    (groddle-afternoon-site src/HallLibrary.php). So `book` is not in COPY_TAG_RULES (the server and the
- *    site never clean one); BOOK_RULES are its limits.
+ *    site never clean one); BOOK_RULES are its limits. cover (I428) is one of BOOK_COVERS, kept only
+ *    when it is not blue.
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=9a7a7ebb';
@@ -94,6 +95,20 @@ export const COPY_TAG_RULES = Object.freeze({
 
 /** A Book's limits (js/books.js): its title, its pages, and each page as a note's (note.js 246-247). */
 export const BOOK_RULES = Object.freeze({ title: 64, pages: 10, pageTitle: 150, body: 1000, name: 64 });
+
+/**
+ * A Book's cover colours (I428, #1182, Austin 2026-12-11): Tiny Speck's own blue book
+ * (k04_book_01_blue) and eight more repainted from it at build time (tools/book-art/build.mjs), the
+ * shelf books of the hall library's brief (art job 27, picture D). The first is the default: a Book
+ * with no `cover` (every Book bound before covers) is blue, and a blue one keeps none.
+ */
+export const BOOK_COVERS = Object.freeze(['blue', 'burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut']);
+export const BOOK_COVER_DEFAULT = BOOK_COVERS[0];
+
+/** A cover colour as a Book keeps it: one of BOOK_COVERS, else the default (blue). */
+export function cleanBookCover(value) {
+  return typeof value === 'string' && BOOK_COVERS.includes(value) ? value : BOOK_COVER_DEFAULT;
+}
 
 /**
  * The most JSON text one copy's words take where they are kept (the save, a stack on the ground, a
@@ -312,6 +327,9 @@ function cleanBook(value) {
   const out = { title: filterText(cleanNoteText(value.title, BOOK_RULES.title, false)) || pages[0].title.slice(0, BOOK_RULES.title), pages };
   if (typeof value.key === 'string' && BOOK_KEY.test(value.key)) out.key = value.key;
   if (typeof value.boundAt === 'number' && Number.isFinite(value.boundAt) && value.boundAt > 0) out.boundAt = Math.floor(value.boundAt);
+  // I428: the cover colour, kept only when it is not the default blue (so older Books' words are unchanged).
+  const cover = cleanBookCover(value.cover);
+  if (cover !== BOOK_COVER_DEFAULT) out.cover = cover;
   return out;
 }
 

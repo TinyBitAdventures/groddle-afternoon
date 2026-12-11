@@ -149,7 +149,7 @@ try {
         ['title' => 'On moss', 'body' => 'Moss grows on the north side.', 'author' => DI],
         ['title' => 'Mine', 'body' => 'I wrote this one.', 'author' => 0],
         ['title' => 'Fake', 'body' => 'Cy never wrote this.', 'author' => CY],
-    ]]]);
+    ], 'cover' => 'plum']]);
     $out['blank'] = $shelve(BEA, ['op' => 'hb-00000000000000b2', 'book' => ['title' => 'Nothing', 'pages' => [['title' => '', 'body' => '  ']]]]);
     $out['bad'] = $shelve(BEA, ['op' => 'nope', 'book' => ['title' => 'T', 'pages' => [['title' => 'a', 'body' => 'b']]]]);
     $out['outsiderShelve'] = $shelve(CY, ['op' => 'hb-00000000000000c1', 'book' => ['title' => 'T', 'pages' => [['title' => 'a', 'body' => 'b']]]]);
@@ -166,9 +166,10 @@ try {
     $out['takeDi'] = $take(DI, $adaKey);
     $out['afterTake'] = $library(ADA);
     // == Bea puts it back with other words: the site's words and writers stand ==
-    $out['back'] = $shelve(BEA, ['op' => 'hb-00000000000000b3', 'book' => ['key' => $adaKey, 'title' => 'Mine now', 'pages' => [['title' => 'X', 'body' => 'Y', 'author' => 0]]]]);
+    // (lane bookcraft, I428) Its cover colour is the one the game sends: Bea gave it a navy cover.
+    $out['back'] = $shelve(BEA, ['op' => 'hb-00000000000000b3', 'book' => ['key' => $adaKey, 'title' => 'Mine now', 'pages' => [['title' => 'X', 'body' => 'Y', 'author' => 0]], 'cover' => 'navy']]);
     // A key Bea never took out is a new book of hers.
-    $out['notHers'] = $shelve(BEA, ['op' => 'hb-00000000000000b4', 'book' => ['key' => $beaKey, 'title' => 'Copy', 'pages' => [['title' => 'On moss', 'body' => 'Moss grows on the north side.', 'author' => DI]]]]);
+    $out['notHers'] = $shelve(BEA, ['op' => 'hb-00000000000000b4', 'book' => ['key' => $beaKey, 'title' => 'Copy', 'pages' => [['title' => 'On moss', 'body' => 'Moss grows on the north side.', 'author' => DI]], 'cover' => 'magenta']]);
 
     // == Titles: the administrator gives them; a member cannot; filtered and short ==
     $out['titleAda'] = $title(ADA, BEA, 'Provost of the Grand Universitarian Faculty');

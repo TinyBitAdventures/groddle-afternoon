@@ -1207,7 +1207,7 @@
   },
   {
    "id": "made-sprites",
-   "title": "Made sprites (the Fire Dragon walk, the quest book award, the Pot Luck Day chicken costumes, its badge pictures Harvest Stuffing's icon the New Ur chicken party hat and the House Radio, the Vine Radio cutting)",
+   "title": "Made sprites (the Fire Dragon walk, the quest book award, the Pot Luck Day chicken costumes, its badge pictures Harvest Stuffing's icon the New Ur chicken party hat and the House Radio, the Vine Radio cutting, the Book cover colours)",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -1220,6 +1220,10 @@
     {
      "file": "tools/pot-luck-art/variants.mjs",
      "symbol": "makeVariant"
+    },
+    {
+     "file": "tools/book-art/build.mjs",
+     "symbol": "repaint"
     }
    ],
    "why": "New content: the rules and words are ours and the art is AI-generated, CC0.",
@@ -1355,7 +1359,15 @@
     "bookcase_mahogany_parlor",
     "bookcase_brass_pipe",
     "bookcase_groddle_branch",
-    "hall_hut_group_hall"
+    "hall_hut_group_hall",
+    "book_cover_burgundy",
+    "book_cover_forest",
+    "book_cover_navy",
+    "book_cover_ochre",
+    "book_cover_plum",
+    "book_cover_teal",
+    "book_cover_cream",
+    "book_cover_chestnut"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -10741,7 +10753,7 @@
   },
   {
    "id": "hall-books",
-   "title": "Books: written notes bound into a Book (a title, an author line from the notes' own writers, its pages), read page by page and reported; a Group Hall's Bookcase where members shelve, read and take out Books, logged",
+   "title": "Books: written notes bound into a Book (a title, an author line from the notes' own writers, its pages), read page by page and reported; a Group Hall's Bookcase where members shelve, read and take out Books, logged; a Book you hold unbinds back into its notes, copies onto Paper a sheet a page, and has a cover colour of nine",
    "kind": "feature",
    "status": "proposed",
    "items": [
@@ -10779,9 +10791,41 @@
     {
      "file": "public/js/features/index.js",
      "symbol": "hallBooksFeature"
+    },
+    {
+     "file": "public/js/books.js",
+     "symbol": "notesFromBook"
+    },
+    {
+     "file": "public/js/books.js",
+     "symbol": "copyBookVerb"
+    },
+    {
+     "file": "public/js/books.js",
+     "symbol": "bookIcon"
+    },
+    {
+     "file": "public/js/copy-tags.js",
+     "symbol": "BOOK_COVERS"
+    },
+    {
+     "file": "public/js/features/hall-books-feature.js",
+     "symbol": "unbindHeldBook"
+    },
+    {
+     "file": "public/js/features/hall-books-feature.js",
+     "symbol": "copyHeldBook"
+    },
+    {
+     "file": "public/js/features/hall-books-feature.js",
+     "symbol": "recolourHeldBook"
+    },
+    {
+     "file": "tools/book-art/build.mjs",
+     "symbol": "COVER_COLOURS"
     }
    ],
-   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours.",
+   "why": "Glitch had no books a player could make and no bookcase to shelve in (a Group Hall held a Community Machine Room, quests/quest.js 188). Players running clubs (a university, a historical society) asked to publish little papers again and keep a reading room (idea I270). A Book keeps what a Note kept, page by page (note.js 228-260: title, contents, last_editor), so each page names who wrote it; it is no tradeable class, so it reaches others only through the Bookcase, where the site keeps its words word-filtered and checks each page's writer as notes2's NoteTrail does (site src/HallLibrary.php). Art is Tiny Speck's: the k04_book_01_blue deco as its icon (tools/book-art), the furniture_bookcase furniture; the Bookcase's place by the hut, its 60-book shelf and the binding limit of ten pages are ours. Lane bookcraft (Austin's ruling 2026-12-11 on #1182 and #1183, I428-I430): Unbind on a Book you hold gives its pages back as notes in page order, each with its own title, words and writer, so a typo is fixed the way any note is (note.js write_on: only a page you wrote) and the notes bound again; anyone holding the Book may unbind it, as anyone holding a note may drop or bind it, and a shelved Book has to be taken down first by the Bookcase's rules. Copy makes a new Book with the same pages and cover, one Paper and one Quill use a page, by Copy on a note's rule (I202), refused whole without enough Paper. Nine cover colours (Tiny Speck's blue book and eight repainted from it in code: made-sprites book_cover_*) are picked when binding or later, kept on the copy and by the site, and drawn wherever a Book is.",
    "rows": [],
    "rulingHints": [
     "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS",
