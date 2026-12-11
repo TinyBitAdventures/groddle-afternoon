@@ -639,7 +639,7 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
       books.splice(at, 1);
       return { status: 'ended' };
     },
-    /** Tests: whether the made-up site still keeps a record of this key. */
+    /** Tests: whether the QA account still keeps a record of this key. */
     _has(k) {
       return books.some((x) => x.key === k);
     },

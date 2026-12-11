@@ -37,8 +37,13 @@
  *   Shift+Tab do too, moving the focus with it. A card with one choice leaves the arrows to the game.
  * - No number keys: no Glitch conversation took them (the client's NUMBER keys are the action bar's,
  *   LocationInputHandler.as).
- * - Escape stays each card's own (the game's Escape branch, escapeOpenFeatureDialog): ChoicesDialog's
- *   _escKeyHandler 1472-1497 picked the cancel choice or closed the talk.
+ * - Escape is the card's way out (callfixes, Austin 2026-12-11: Escape closed a card without running its
+ *   cancel step, so a yes/no prompt's No never answered). Each card marks the control Escape stands for
+ *   with `data-enter-cancel` (its Cancel, No, Not right now, or the close X where that is the way out),
+ *   and Escape clicks it: exactly what a click does, the cancel step included (ChoicesDialog's
+ *   _escKeyHandler 1472-1497 made the cancel choice, else closed; QuestConversationUI escKeyHandler
+ *   410-414 pressed its close button). A card with none marked keeps its own Escape (the game's Escape
+ *   branch, escapeOpenFeatureDialog).
  * - A key typed in a field (the chat box, a name) is the field's; a held key's repeats never press
  *   (js/key-repeat.js drops them, so a held Enter cannot race through the pages), and a card that just
  *   opened waits ENTER_ARM_MS, so the key that opened it is never its answer.
@@ -51,6 +56,8 @@ export const ENTER_CHOICE = 'data-enter-choice';
 /** The choice Enter presses now: drawn with a focus ring in each skin (style.css, css/classic.css). */
 export const ENTER_HIGHLIGHT = 'data-enter-highlight';
 export const ENTER_ARMED_AT = 'data-enter-armed-at';
+/** The card's way out: Escape clicks it (callfixes), so Escape does what its click does. One per card. */
+export const ENTER_CANCEL = 'data-enter-cancel';
 /** A card just opened takes no key for this long (a press meant for the street as it popped up). */
 export const ENTER_ARM_MS = 300;
 
@@ -177,6 +184,30 @@ export function questCardEnter({ mode = 'script', offer = false, talk = false, d
   return { primary: 'cancel' };
 }
 
+/** Marks `el` as the card's way out (Escape clicks it), and no other control of the card; null marks none. */
+export function setEnterCancel(card, el) {
+  for (const old of card?.querySelectorAll?.(`[${ENTER_CANCEL}]`) || []) if (old !== el) old.removeAttribute(ENTER_CANCEL);
+  el?.setAttribute?.(ENTER_CANCEL, '');
+}
+
+/** The card's way out, if one is marked, shown and pressable. */
+export function enterCancelButton(card) {
+  for (const el of card?.querySelectorAll?.(`[${ENTER_CANCEL}]`) || []) if (shownControl(el)) return el;
+  return null;
+}
+
+/**
+ * The control Escape clicks for this key event: the topmost card's marked way out, or null (not the
+ * card's key: its own Escape and the game's go on as before). A plain Escape, not typed in a field (a
+ * field's Escape is its own: the chat box lets go of the focus).
+ */
+export function enterEscapeTarget(event, { doc = globalThis.document } = {}) {
+  if (!event || (event.type && event.type !== 'keydown') || event.key !== 'Escape') return null;
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
+  if (typingIn(event.target)) return null;
+  return enterCancelButton(topEnterCard(doc));
+}
+
 /** Marks a card as just opened (its first page): it answers keys ENTER_ARM_MS later. */
 export function armEnterCard(el, now = Date.now()) {
   el?.setAttribute?.(ENTER_ARMED_AT, String(now));
@@ -231,6 +262,14 @@ export function installEnterPrimary(win = globalThis.window) {
   if (!win?.addEventListener || win[INSTALLED]) return false;
   const onKey = (event) => {
     const doc = win.document;
+    // Escape: the card's way out, clicked (its cancel step runs as on a click). A held Escape presses once.
+    const out = enterEscapeTarget(event, { doc });
+    if (out) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) out.click();
+      return;
+    }
     const to = enterMoveTarget(event, { doc });
     if (to) {
       event.preventDefault();

@@ -150,7 +150,7 @@ import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ce9c6b6d';
 import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=1f3ffda9';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=96a6f84a';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, typingIn } from '../ui/enter-primary.js?v=01d7a824';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel, typingIn } from '../ui/enter-primary.js?v=8dad47f7';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { sourceFromUrl } from '../textures.js?v=0b52501e';
 import { FIRST_SKILLS } from '../newxp.js?v=0baff84b';
@@ -712,6 +712,8 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
         dialog.note.hidden = !dialog.note.textContent;
       }
       const opts = last && choices?.length ? choices : [{ label: page.response || (last ? 'OK' : 'Continue'), value: last ? 'ok' : null }];
+      // callfixes: Escape clicks the way out (js/ui/enter-primary.js ENTER_CANCEL), so it does what that click does.
+      let wayOut = null;
       // #107: a long list scrolls on its own and the cancel choice stays pinned under it, always in view.
       const pinned = last && cancel !== undefined && opts.length > 2 && opts.at(-1)?.value === cancel;
       const list = pinned ? el('div', { class: 'qi-choice-list', dataset: { qiChoiceList: '' } }) : dialog.choices;
@@ -737,11 +739,15 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
             render();
           } else finish(opt.value ?? 'ok');
         });
+        if (last && cancel !== undefined && opt.value !== undefined && opt.value === cancel && !wayOut) wayOut = b;
         if (pinned && i === opts.length - 1) {
           b.dataset.qiCancel = '';
           dialog.choices.appendChild(b);
         } else list.appendChild(b);
       });
+      // The cancel choice on its page (#107, ChoicesDialog cancel_value); a conversation with none, its X (no
+      // choice). Elsewhere (a page before the choices) Escape stays dialog.escape.
+      setEnterCancel(dialog.modal, wayOut || (cancel === undefined && look === 'conversation' ? dialog.close : null));
       engine.setData('qiDialog', `${title}:${index + 1}/${pages.length}`);
       const opening = dialog.modal.hidden;
       if (size === 'bubble' && look === 'plain') dialog.modal.dataset.size = 'bubble';

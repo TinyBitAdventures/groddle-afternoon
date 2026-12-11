@@ -27,13 +27,13 @@ import { streetJobsFeature } from './street-jobs-feature.js?v=7fef3773';
 import { imaginationFeature } from './imagination-feature.js?v=44bb9665';
 import { supplyFeature } from './supply-feature.js?v=24e52ace';
 import { giantIconsFeature } from './giant-icons-feature.js?v=7fc749b6';
-import { rubeFeature } from './rube-feature.js?v=f8dfb35b';
+import { rubeFeature } from './rube-feature.js?v=a617ed77';
 import { unlearningFeature } from './unlearning-feature.js?v=34aeecb0';
 import { dropsFeature } from './drops-feature.js?v=fb9fedb2';
 import { masterGardenFeature } from './master-garden-feature.js?v=df218b5d';
 import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=9a4754fb';
-import { questInstancesFeature } from './quest-instances-feature.js?v=e3edb567';
-import { partySpacesFeature } from './party-spaces-feature.js?v=00ed9b31';
+import { questInstancesFeature } from './quest-instances-feature.js?v=1a269ed0';
+import { partySpacesFeature } from './party-spaces-feature.js?v=b9a01ade';
 import { seasonsFeature } from './seasons-feature.js?v=d09fd396';
 import { cameraModeFeature } from './camera-mode-feature.js?v=0ff906e8';
 import { newxpFeature } from './newxp-feature.js?v=7b8de135';
@@ -77,7 +77,7 @@ export const FEATURES = [
   newxpFeature,
   streetMinimapFeature,
 ];
-import { smugglingFeature } from './smuggling-feature.js?v=eb286c44'; FEATURES.push(smugglingFeature);
+import { smugglingFeature } from './smuggling-feature.js?v=ea69903b'; FEATURES.push(smugglingFeature);
 import { homeTowerFeature } from './home-tower-feature.js?v=ee152efa'; FEATURES.push(homeTowerFeature);
 import { secretSpotsFeature } from './secret-spots-feature.js?v=836df41e'; FEATURES.push(secretSpotsFeature);
 import { musicblocksFeature } from './musicblocks-feature.js?v=f5156ce4'; FEATURES.push(musicblocksFeature);
@@ -91,7 +91,7 @@ import { craftybotFeature } from './craftybot-feature.js?v=dac9f741'; FEATURES.p
 import { moodDecayFeature } from './mood-decay-feature.js?v=057b0f40'; FEATURES.push(moodDecayFeature);
 import { animalMoodFeature } from './animal-mood-feature.js?v=c50f0b54'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=a855b4a6'; FEATURES.push(butlerFeature);
-import { mailCourierFeature } from './mail-courier-feature.js?v=4de816d7'; FEATURES.push(mailCourierFeature);
+import { mailCourierFeature } from './mail-courier-feature.js?v=07073114'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=76c54293'; FEATURES.push(pouchFeature);
 import { bagsFeature } from './bags-feature.js?v=9692dd75'; FEATURES.push(bagsFeature);
 import { hiSignsFeature } from './hi-signs-feature.js?v=8ffb3703'; FEATURES.push(hiSignsFeature);
@@ -123,10 +123,10 @@ import { powdersFeature } from './powders-feature.js?v=6fac62f6'; FEATURES.push(
 import { itemVerbsFeature } from './item-verbs-feature.js?v=b4a4a0b3'; FEATURES.push(itemVerbsFeature);
 import { artifactsFeature } from './artifacts-feature.js?v=2eb5815a'; FEATURES.push(artifactsFeature);
 import { doorDrinkFeature } from './door-drink-feature.js?v=f28dbd69'; FEATURES.push(doorDrinkFeature);
-import { buffTriggersFeature } from './buff-triggers-feature.js?v=8058a5f4'; FEATURES.push(buffTriggersFeature);
+import { buffTriggersFeature } from './buff-triggers-feature.js?v=6b207656'; FEATURES.push(buffTriggersFeature);
 import { snoConesFeature } from './sno-cones-feature.js?v=db7fca9e'; FEATURES.push(snoConesFeature);
-import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=0efa0319'; FEATURES.push(bureaucraticHallsFeature);
-import { potionsFeature } from './potions-feature.js?v=8786a5f3'; FEATURES.push(potionsFeature);
+import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=7782fc39'; FEATURES.push(bureaucraticHallsFeature);
+import { potionsFeature } from './potions-feature.js?v=52760b8f'; FEATURES.push(potionsFeature);
 import { purpleJourneyFeature } from './purple-journey-feature.js?v=12b9c780'; FEATURES.push(purpleJourneyFeature);
 import { smallItemsFeature } from './small-items-feature.js?v=cbd5edef'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=6e83f1c8'; FEATURES.push(crabsFeature);
@@ -145,7 +145,7 @@ import { hellTicketsFeature } from './hell-tickets-feature.js?v=737bb03d'; FEATU
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=aef87b46'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=d3cd13ae'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=e3ffc115'; FEATURES.push(packToolVerbsFeature);
-import { streetSpiritsFeature } from './street-spirits-feature.js?v=4f9b924d'; FEATURES.push(streetSpiritsFeature);
+import { streetSpiritsFeature } from './street-spirits-feature.js?v=292c45fb'; FEATURES.push(streetSpiritsFeature);
 import { mapRoutesFeature } from './map-routes-feature.js?v=7618eddb'; FEATURES.push(mapRoutesFeature);
 import { swfFeature } from './swf-feature.js?v=559383d2'; FEATURES.push(swfFeature);
 import { machineArtFeature } from './machine-art-feature.js?v=29c2b344'; FEATURES.push(machineArtFeature);
@@ -233,7 +233,7 @@ import { hallGatedFeature } from '../group-hall-lot.js?v=bf0ae0dc';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
 import { groupHallSocialFeature } from './group-hall-social-feature.js?v=ee247a13'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=15dbb5d8'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+import { hallBooksFeature } from './hall-books-feature.js?v=69a181bf'; FEATURES.push(hallGatedFeature(hallBooksFeature));
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
 import { hallGoalsFeature } from './hall-goals-feature.js?v=8bd6d55c'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).

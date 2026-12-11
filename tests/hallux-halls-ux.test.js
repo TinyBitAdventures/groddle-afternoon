@@ -177,7 +177,7 @@ describe('the claim window names phase 2\'s own asks', async () => {
 });
 
 describe('players can find the halls (#8)', async () => {
-  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=3b79908f');
+  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=6fd04698');
   const { readFileSync } = await import('node:fs');
   const pub = (rel) => readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8');
   it('the Group Halls guide is built, and the hall street\'s page no longer says no road leads there', () => {

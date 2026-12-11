@@ -29,7 +29,7 @@ import { wholeStack } from '../public/js/whole-stack.js?v=58680695';
 import { libraryRows } from '../public/js/group-hall-books.js?v=6500628e';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=98d6b0b8';
 import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a65bad88';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=15dbb5d8';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=69a181bf';
 import { COVER_COLOURS, COVER_KEY, OUT, coverWeight, rgbToOklab } from '../tools/book-art/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { FakeEl, fakePixi } from './fake-scene.js';

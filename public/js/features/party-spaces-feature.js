@@ -95,7 +95,7 @@ import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normali
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=01d7a824';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight, setEnterCancel } from '../ui/enter-primary.js?v=8dad47f7';
 
 export const PARTY_FEATURE_ID = 'party-spaces';
 const HOLD = 'party';
@@ -328,13 +328,17 @@ function showModal(engine, { kind, art, kicker, body = '', copy = '', buttons = 
   const box = m.el.querySelector('[data-party-modal-buttons]');
   box.innerHTML = '';
   m.cancel = buttons.find((b) => b.cancel && !b.disabled) || null;
+  let wayOut = null;
   for (const b of buttons) {
     const btn = el('button', { type: 'button', class: b.cancel ? 'quest-dialogue-cancel' : 'btn-glitch-primary', 'data-party-choice': b.id });
     btn.textContent = b.label;
     if (b.disabled) btn.disabled = true;
     btn.addEventListener('click', () => b.run());
     box.appendChild(btn);
+    if (b === m.cancel) wayOut = btn;
   }
+  // callfixes: Escape clicks the choice marked cancel (js/ui/enter-primary.js ENTER_CANCEL), as a click does.
+  setEnterCancel(m.el, wayOut);
   // DIALOGENTER (js/ui/enter-primary.js): Enter presses the ringed choice; the arrows and Tab move the ring. An
   // invite starts on Go; a card that spends (a party pack, the ATM's minutes) starts on its way out, as the
   // quest card's yes/no prompts do (questCardEnter).

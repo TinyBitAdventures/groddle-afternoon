@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cd495058';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=84ce7c2f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=60dafeb8';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -19,7 +19,7 @@ import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, player
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
 import { createPromptStack } from './js/prompt-stack.js?v=d451b192';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
-import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, installEnterPrimary, questCardEnter, resetEnterHighlight } from './js/ui/enter-primary.js?v=01d7a824';
+import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=8dad47f7';
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c88ad5cb';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
@@ -1275,7 +1275,7 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7f7e746f';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=a0aae1f0';
@@ -1311,6 +1311,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1a269ed0';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1327,7 +1328,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; /
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=4dd7fdbe';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=3b79908f';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=0d7c81ca';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=3b555420';
@@ -33141,6 +33142,11 @@ function renderQuestDialogueBeat() {
   if (closeX) closeX.hidden = !['familiar', 'conversation'].includes(look) || (!urgent && (!cancel || cancel.hidden) && !inLog);
   // Split steps show one button; the decline joins the last one (QuestConversationUI.as 207-252).
   if (cancel && look === 'familiar' && offer && closeX && !closeX.hidden && index < beats.length - 1) cancel.hidden = true;
+  // callfixes (Austin 2026-12-11): Escape clicks the card's way out (js/ui/enter-primary.js ENTER_CANCEL), so it
+  // does what that click does, its cancel step included (a prompt's No, an offer's decline): the X where it
+  // shows (QuestConversationUI escKeyHandler 410-414 pressed close_bt; ticket 21: an emergency's X dismisses it
+  // unanswered; in the Quests dialog it only closes the card), else Cancel. Neither: the Escape branch's own.
+  setEnterCancel(modal, closeX && !closeX.hidden ? closeX : cancel && !cancel.hidden ? cancel : null);
   const wasHidden = modal.hidden;
   if (wasHidden) armEnterCard(modal);
   modal.hidden = false;
@@ -41813,6 +41819,28 @@ async function main() {
       const colours = new Set();
       for (let i = 0; i < d.length; i += 4 * 97) colours.add((d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | (d[i + 2] >> 3));
       return { width: g.width, height: g.height, colours: colours.size, url: g.toDataURL('image/jpeg', 0.5) };
+    },
+    /**
+     * callfixes QA (Escape on a card with a way out): opens one kind of card, its answer in the canvas's
+     * data-qa-card ('' while it waits): 'prompt' a modal yes/no (engine.prompt), 'offer' and 'urgent' a quest
+     * offer, 'talk' a conversation with Close, 'qi' a quest room's choices with Never mind, 'qitalk' a quest
+     * room's conversation (its X). Returns the card's id.
+     */
+    escapeCard(kind = 'prompt') {
+      const said = (v) => setCanvasData('qaCard', v);
+      said('');
+      if (kind === 'prompt') {
+        engine.prompt({ title: 'Are you sure?', text: 'Pick one.', modal: true, choices: [{ label: 'Yes', value: 'yes' }, { label: 'No', value: 'no' }], onChoice: (v) => said(`chose:${v}`) });
+      } else if (kind === 'offer' || kind === 'urgent') {
+        engine.offerQuestDialogue({ title: 'A test offer', kicker: 'Magic Rock', beats: [{ text: 'Will you do it?', response: 'OK' }], urgent: kind === 'urgent', onAccept: () => said('accepted'), onDecline: () => said('declined') });
+      } else if (kind === 'talk') {
+        engine.scriptedDialogue({ title: 'A talk', kicker: 'Bubble Tree', beats: [{ text: 'Hello there.', response: 'Hello' }], cancelable: true, cancelLabel: 'Close', talk: true, onComplete: () => said('completed'), onCancel: () => said('closed') });
+      } else if (kind === 'qi' || kind === 'qitalk') {
+        const talk = kind === 'qitalk';
+        questRoomConverse(engine, { title: 'A room', kicker: talk ? 'Magic Rock' : '', look: talk ? 'conversation' : '', text: 'Pick one.', choices: talk ? null : [{ label: 'Go', value: 'go' }, { label: 'Never mind', value: 'cancel' }] }).then((v) => said(`chose:${v}`));
+        return 'qi-dialogue';
+      }
+      return 'quest-dialogue';
     },
     snapshot() {
       const rect = app.canvas.getBoundingClientRect();
