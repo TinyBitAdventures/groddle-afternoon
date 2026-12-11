@@ -507,7 +507,9 @@ describe('halldoorsign: the hall building says Group Hall on the hall street', (
 
   it('the hut\'s own art with GROUP HALL on its board: CC0 provenance, current hashes, the cut its builder makes', () => {
     assert.equal(prov.licence, 'own-work-CC0');
-    assert.equal(prov.experiment, true, 'off the Made for Groddle section until Austin keeps it');
+    // Kept by Austin 2026-12-11 (lane callfixes): on the Made for Groddle section.
+    assert.equal(prov.experiment, undefined, 'kept: on the Made for Groddle section');
+    assert.match(prov.kept, /^Austin 2026-12-11/);
     assert.ok(prov.inputs.every((i) => /^deco:community_machine_room_ext /.test(i)), 'Tiny Speck\'s hut is the only input');
     assert.equal(`public/${HALL_HUT_ART.src}`, prov.file);
     assert.equal(`public/${HALL_HUT_ART.card}`, prov.file1);

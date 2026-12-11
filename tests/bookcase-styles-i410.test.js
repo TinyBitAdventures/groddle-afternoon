@@ -193,7 +193,8 @@ describe('I410 the five made Bookcase styles', () => {
     const reg = json('tools/inventions/inventions.json').entries;
     const family = reg.find((e) => e.id === 'made-sprites').members;
     const entry = reg.find((e) => e.id === 'bookcase-styles');
-    assert.deepEqual([entry.kind, entry.status, entry.compare], ['visual', 'kept', 'made']);
+    // Lane callfixes (Austin 2026-12-11): one compare card for the five together, not five.
+    assert.deepEqual([entry.kind, entry.status, entry.compare], ['visual', 'kept', 'bookcase-styles']);
     for (const s of BOOKCASE_STYLES) {
       const key = PROV[s.id];
       const p = prov[key];
@@ -207,6 +208,26 @@ describe('I410 the five made Bookcase styles', () => {
       assert.ok(piece, `${key} on Made for Groddle`);
       assert.equal(piece.name, s.name);
       assert.equal(piece.original.src, '/assets/sprites/furniture/furniture_bookcase@3x.webp');
+    }
+  });
+
+  it('one compare card in Our additions for the five together: Tiny Speck\'s two bookcases beside our five (callfixes)', () => {
+    const made = json('public/restoration/made.json');
+    const compare = json('tools/made-art/compare.json');
+    assert.equal(compare.entries.filter((c) => c.invention === 'bookcase-styles').length, 1, 'one card, not five');
+    const card = made.ours.find((c) => c.id === 'bookcase-styles');
+    assert.ok(card);
+    assert.equal(card.when, 'Kept 11 December 2026');
+    assert.equal(card.original.src, '/assets/made-art/compare/bookcases-original.webp');
+    assert.equal(card.image.src, '/assets/made-art/compare/bookcases-ours.webp');
+    // Each style beside the plain Bookcase stays on Made for Groddle (the test above); the card is the five at once.
+    assert.equal(card.parts, undefined);
+    // The two strips are the shipped files side by side (tools/made-art/compare-art.mjs bookcases), as recorded.
+    const rows = compare.files;
+    assert.deepEqual(rows['public/assets/made-art/compare/bookcases-original.webp'].from.map((f) => f.file), ['public/assets/sprites/furniture/furniture_bookcase@3x.webp', 'public/assets/sprites/furniture/upgrades/furniture_bookcase/32@3x.webp']);
+    assert.deepEqual(rows['public/assets/made-art/compare/bookcases-ours.webp'].from.map((f) => f.file), BOOKCASE_STYLES.map((s) => `public/${FURNITURE_UPGRADES[CLS].upgrades[s.id].art.path}`));
+    for (const r of [rows['public/assets/made-art/compare/bookcases-original.webp'], rows['public/assets/made-art/compare/bookcases-ours.webp']]) {
+      for (const f of r.from) assert.equal(f.sha256, sha(f.file), `${f.file}: recompose with compare-art.mjs --only bookcases`);
     }
   });
 });
