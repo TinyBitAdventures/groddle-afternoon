@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.103.0",
+  "release": "v0.104.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,11 +39,11 @@
     }
   },
   "counts": {
-    "fixing": 6,
-    "known": 29,
+    "fixing": 4,
+    "known": 31,
     "unreleased": 0,
-    "fixed": 1060,
-    "lost": 6,
+    "fixed": 1087,
+    "lost": 7,
     "purpose": 18,
     "idea": 10
   },
@@ -566,6 +566,11 @@
         {
           "id": "G1360",
           "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on.",
+          "state": "known"
+        },
+        {
+          "id": "G1379",
+          "text": "Six more street ends, such as Puckell Peck and Somewhat Sump, may still show art cut straight past the end while the Social panel is folded to its rail. Their repairs are not checked yet.",
           "state": "known"
         },
         {
@@ -1203,8 +1208,15 @@
           "version": "v0.103.0"
         },
         {
+          "id": "F582",
+          "text": "At the end of Dust Path 1A and eleven more streets, with the Social panel folded to its rail, cut rock, planks or sky blocks showed past the end.",
+          "report": 993,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
           "id": "F525",
-          "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully, Dust Path 1A, Bon'thu Bins and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
+          "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
         }
       ]
@@ -1297,6 +1309,13 @@
           "report": 811,
           "state": "fixed",
           "version": "v0.84.0"
+        },
+        {
+          "id": "F586",
+          "text": "The Rube came to streets with more than eight players and to players who were smuggling, which Glitch never allowed.",
+          "report": 1193,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -1615,6 +1634,13 @@
           "version": "v0.95.0"
         },
         {
+          "id": "F594",
+          "text": "Quest rooms and music cues kept playing the last street's music, and places with no music of their own did not play Glitch's forest set.",
+          "report": 1188,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
           "id": "G11",
           "text": "Some of Glitch's sounds and tunes were never archived anywhere, so they play a simple stand-in.",
           "state": "lost"
@@ -1854,6 +1880,12 @@
           "text": "The Crafty Bot left machine steps unfinished and used up fuel on jobs that made nothing.",
           "state": "fixed",
           "version": "v0.102.0"
+        },
+        {
+          "id": "F598",
+          "text": "A copied note lost its copy mark when bound into a Book and unbound again.",
+          "state": "fixed",
+          "version": "v0.104.0"
         },
         {
           "id": "G174",
@@ -2859,6 +2891,40 @@
           "version": "v0.103.0"
         },
         {
+          "id": "F580",
+          "text": "Online, the Tower picture and the whole house snap left out what was dropped on floors you were not standing on.",
+          "report": 846,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F584",
+          "text": "Isalan Interval Quarter's 1300 block and its seven lots were missing, and its signposts did not point to every other block.",
+          "report": 1098,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F587",
+          "text": "At home in Modern on a computer, the Decorate, Cultivate and Change Style buttons covered the floor above while you jumped.",
+          "report": 808,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F588",
+          "text": "The small tower over a friend's door did not name their apartment or take you there.",
+          "report": 1026,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F596",
+          "text": "A visitor saw a house flash through every look its owner tried while customizing it, not only the one saved.",
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -3462,6 +3528,12 @@
           "report": 1050,
           "state": "fixed",
           "version": "v0.97.0"
+        },
+        {
+          "id": "F601",
+          "text": "Back yards, houses, Towers and other homes held fewer animals than Glitch allowed with the Happy Animals cards.",
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -3656,16 +3728,6 @@
         {
           "id": "F116",
           "text": "A Gameshow Ticket did not work inside a Party Space for one player. We could not make it happen yet.",
-          "state": "fixing"
-        },
-        {
-          "id": "F576",
-          "text": "Online, on most streets a patch left by a dead street tree, and anything planted in it, was seen only by the player who planted it.",
-          "state": "fixing"
-        },
-        {
-          "id": "F577",
-          "text": "A group's administrator could not hand the role to someone else, and naming an officer could move the role by mistake.",
           "state": "fixing"
         },
         {
@@ -3980,6 +4042,26 @@
           "text": "Going home with /home, /house, /tower, the Map's House button or a teleport did not work from a Group Hall's room or a Bureaucratic Hall.",
           "state": "fixed",
           "version": "v0.103.0"
+        },
+        {
+          "id": "F576",
+          "text": "Online, on most streets a patch left by a dead street tree, and anything planted in it, was seen only by the player who planted it.",
+          "report": 1175,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F577",
+          "text": "A group's administrator could not hand the role to someone else, and naming an officer could move the role by mistake.",
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F579",
+          "text": "Online, a street's Fireflies, and any let out of a jar, were each player's own instead of shared by everyone on the street.",
+          "report": 930,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -4711,6 +4793,19 @@
           "text": "On a phone, a crab asking for a tune could cover the Hi button's emotes so they could not be tapped.",
           "state": "fixed",
           "version": "v0.103.0"
+        },
+        {
+          "id": "F592",
+          "text": "On an upright iPhone, a street a little taller than the screen bobbed up and down with every jump.",
+          "report": 1178,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F600",
+          "text": "On a phone, opening the route card while the Qurazy banner played could lay the two over each other.",
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -4847,6 +4942,11 @@
           "report": 965,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F603",
+          "text": "In Naraka, the cauldron over the Hell Bar door that slowly gave things out is missing. No record of what it gave or how often survived, and no footage shows it.",
+          "state": "lost"
         }
       ]
     },
@@ -5066,6 +5166,13 @@
           "report": 1086,
           "state": "fixed",
           "version": "v0.101.0"
+        },
+        {
+          "id": "F590",
+          "text": "A bag holding the Ancestral Paperweight could not be dropped or put on a shelf.",
+          "report": 1177,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -6282,6 +6389,19 @@
           "text": "The Encyclopedia showed the wrong picture for skills, and Imagination card pictures had pale seam lines.",
           "state": "fixed",
           "version": "v0.103.0"
+        },
+        {
+          "id": "F581",
+          "text": "Eight places in the Encyclopedia, such as Naraka and The Seams, had no picture.",
+          "report": 882,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F602",
+          "text": "On some item pages made for Groddle, the price was left as a placeholder instead of the number.",
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -6371,6 +6491,13 @@
           "text": "You could walk past the gate at the end of a subway platform.",
           "state": "fixed",
           "version": "v0.58.1"
+        },
+        {
+          "id": "F595",
+          "text": "The subway showed each announcement twice, and asked Get off train? in a big card instead of Glitch's small corner prompt.",
+          "report": 1186,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -6551,6 +6678,13 @@
           "report": 1048,
           "state": "fixed",
           "version": "v0.97.0"
+        },
+        {
+          "id": "F578",
+          "text": "Trees did not show their health on their leaves, as Glitch's did.",
+          "report": 735,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -6612,6 +6746,13 @@
           "report": 970,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F585",
+          "text": "The Make window ignored a Blockmaker fuel card's saving when it counted and checked the fuel a job needs.",
+          "report": 1192,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -6716,6 +6857,18 @@
           "text": "Opening the Groups window could freeze the browser for players in a group.",
           "state": "fixed",
           "version": "v0.103.0"
+        },
+        {
+          "id": "F597",
+          "text": "Escape on a card did not always do what its Cancel or Close button does.",
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F599",
+          "text": "A drag or double click in the world could highlight the words on the screen.",
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
@@ -7256,6 +7409,12 @@
       "name": "Groups",
       "items": [
         {
+          "id": "G1378",
+          "text": "Books look very small when dropped or shelved in a group hall. A Group Hall Library with proper shelves is coming instead.",
+          "report": 1134,
+          "state": "known"
+        },
+        {
           "id": "G1300",
           "text": "A group's name and description could not be changed after it was made.",
           "state": "fixed",
@@ -7273,6 +7432,34 @@
           "report": 942,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F583",
+          "text": "The Group Hall's vault and cabinet stood out on the floor instead of back against the wall.",
+          "report": 1134,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F589",
+          "text": "Going home from a Group Hall's room left the hall's bar and room up over your own home.",
+          "report": 1176,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F591",
+          "text": "Two group hall streets showed a pale strip of sky between their far hills and the walk.",
+          "report": 1178,
+          "state": "fixed",
+          "version": "v0.104.0"
+        },
+        {
+          "id": "F593",
+          "text": "The Giant vote opened behind the Groups window.",
+          "report": 1180,
+          "state": "fixed",
+          "version": "v0.104.0"
         }
       ]
     },
