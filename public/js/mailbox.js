@@ -13,6 +13,7 @@
 
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { keptLine } from './kept-with-you.js?v=64b417c5';
 
 export const MAIL_BASE_COST = 2;
 export const MAIL_TEXT_LIMIT = 500;
@@ -311,7 +312,13 @@ export const MAIL_REFUSED = Object.freeze({
  */
 export function mailAttachSlots(slots = []) {
   // #782: never the House Radio (a hard rule, js/house-radio-rule.js; the site refuses a class its ledger does not carry).
-  return (Array.isArray(slots) ? slots : []).filter((slot) => slot && Number(slot.count) > 0 && !Object.hasOwn(MAIL_REFUSED, slot.classTsid) && !houseRadioRefusal(slot.classTsid));
+  // #1201: nor a Book or the Gazette (js/kept-with-you.js): the site refused them after you picked one.
+  return (Array.isArray(slots) ? slots : []).filter((slot) => slot && Number(slot.count) > 0 && !Object.hasOwn(MAIL_REFUSED, slot.classTsid) && !houseRadioRefusal(slot.classTsid) && !keptLine(slot.classTsid));
+}
+
+/** #1201: the lines for what Attach leaves out of these pack slots because it stays with you (keptLine), each once. */
+export function mailKeptLines(slots = []) {
+  return [...new Set((Array.isArray(slots) ? slots : []).filter((slot) => slot && Number(slot.count) > 0).map((slot) => keptLine(slot.classTsid)).filter(Boolean))];
 }
 
 /**

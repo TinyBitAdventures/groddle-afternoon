@@ -27,12 +27,13 @@
  *    while you were away are announced once (800-806).
  */
 
-import { formatStack } from './gifts.js?v=b576bb64';
+import { formatStack } from './gifts.js?v=298c6114';
 import { cleanCopyTag } from './tools.js?v=a4443966';
 import { noteArrivedWords } from './copy-tags.js?v=e64db6b6';
 import { groundNoteReportable } from './ground-notes.js?v=8419f4f3';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';
+import { keptLine } from './kept-with-you.js?v=64b417c5';
 
 export const AUCTION_SENDER = 'Auction Fulfillment and Logistics Corporation';
 /** Our save slice keeps this many announced sales. */
@@ -191,10 +192,11 @@ export function auctionRefusal(classTsid) {
 /**
  * Whether a class may go on the Auction House (pure): the trade table carries it (or no table to
  * ask yet), never a class the site refuses (#849: no_auction and bags, inc_auctions.js 789-794), and
- * never the House Radio (#782, a hard rule, js/house-radio.js).
+ * never the House Radio (#782, a hard rule, js/house-radio.js), a Book or the Gazette (#1201 #1207,
+ * js/kept-with-you.js).
  */
 export function auctionable(classTsid, table) {
-  if (houseRadioRefusal(classTsid) || auctionRefusal(classTsid)) return false;
+  if (houseRadioRefusal(classTsid) || keptLine(classTsid) || auctionRefusal(classTsid)) return false;
   return !table || Boolean(table.items?.[classTsid]);
 }
 

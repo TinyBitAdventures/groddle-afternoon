@@ -50,7 +50,7 @@ import { createMinnAccount } from '../minn-account.js?v=8e75b707';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=99a3a8d4';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=458d56e7';
 import { noteDropWire } from '../ground-notes.js?v=8419f4f3';
 import {
   BOX_KEEP,
@@ -77,9 +77,10 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=b576bb64';
+} from '../gifts.js?v=298c6114';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
+import { keptLine } from '../kept-with-you.js?v=64b417c5';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=e6c68d5f';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 
@@ -932,9 +933,11 @@ function createSession(engine, client) {
     // Not while decorating (DragVO.as findDragTargetForStack 147: !decorator_mode).
     if (client.state !== 'online' || !others().length || c === GIFT_WRAPPED || engine.query?.('homeEditMode', engine)) return false;
     const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
+    // #1201 #1207: a Book or the Gazette goes nowhere, but says so (it was a silent drag): its line on the tip and the drop.
+    const kept = keptLine(c);
     // Only a giveable stack targets a player; a soulbound one shows the red tip.
-    if (reason && reason !== GIFT_TEXT.soulbound) return false;
-    drag = { c, soulbound: reason === GIFT_TEXT.soulbound, over: null };
+    if (reason && reason !== GIFT_TEXT.soulbound && !kept) return false;
+    drag = { c, soulbound: reason === GIFT_TEXT.soulbound, kept, over: null };
     engine.setData?.('giftDrag', 'dragging');
     return true;
   }
@@ -959,7 +962,7 @@ function createSession(engine, client) {
         dragTip('');
         return null;
       }
-      dragTip(drag.soulbound ? "You can't give this item away!" : GIFT_TEXT.verb, drag.soulbound, at.x, at.y);
+      dragTip(drag.kept || (drag.soulbound ? "You can't give this item away!" : GIFT_TEXT.verb), drag.soulbound || Boolean(drag.kept), at.x, at.y);
       return { ok: true };
     },
     leave() {
@@ -970,9 +973,11 @@ function createSession(engine, client) {
       const p = playerAt(at.x, at.y) || drag.over;
       const c = drag.c;
       const soulbound = drag.soulbound;
+      const kept = drag.kept;
       const ds = drag.ds || null;
       endDrag();
-      if (!p || soulbound) return;
+      if (p && kept) engine.toast?.(kept, 3200);
+      if (!p || soulbound || kept) return;
       // #515: the give is the dragged stack's (LocationInputHandler.as 851: startPcGiveMenuWithItemstack
       // with the dragged itemstack), as one opened from that stack's menu is; gone, the item as a whole.
       const here = draggedHere(engine, ds);

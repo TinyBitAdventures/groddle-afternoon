@@ -43,12 +43,12 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=4bbfbd42';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=e8da8cd7';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { pickFront } from '../pick.js?v=634401b1';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=a4443966';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=12ef7ca1';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=22de6cb0';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
@@ -95,15 +95,15 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=5687cd47';
+} from '../group-hall-social.js?v=56e62c35';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c349ae74';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=843750f2';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bbc48f45';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=aa80a1d5';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=7b2280ff';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=bf4336c5';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=73239367';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=b15e1ce5';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=8af351e2';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

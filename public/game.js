@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cd495058';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2eff9695';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c5be33e9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -53,7 +53,7 @@ import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-remini
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e621b5f6';
 import { repairLostChainOffers } from './js/chain-offers.js?v=1984c3c7';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=371479f9';
-import { tradeRefusal } from './js/tradeable.js?v=e54cf7bd';
+import { keptLine, tradeRefusal } from './js/tradeable.js?v=c37f3923';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -607,7 +607,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=489cf0c1';
+} from './js/player-save.js?v=4cc40731';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -649,6 +649,7 @@ import {
   mailTitle,
   listMailboxMessages,
   mailAttachSlots,
+  mailKeptLines,
   mailCost,
   readMail,
   receiveMailAttachments,
@@ -656,7 +657,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from './js/mailbox.js?v=d04b8238';
+} from './js/mailbox.js?v=67b78432';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
@@ -742,7 +743,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=b0a63faa';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=e0b009f2';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=138f9f5f';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -817,7 +818,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=93c87ad9';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=bf23d5fc';
+import { bootHouseFile } from './js/house-file-loader.js?v=9d761621';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -840,7 +841,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=1b8d33d0';
 import { tripStartSpot } from './js/trip-save.js?v=7a62cb64';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=25fd8b34';
-import { hallDemo } from './js/hall-demo.js?v=c349ae74';
+import { hallDemo } from './js/hall-demo.js?v=bbc48f45';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -986,7 +987,7 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=b59e0b7b';
+import { turnedSeat } from './js/sit-lie.js?v=5231f118';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=aee748e3';
 import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
@@ -1281,7 +1282,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=44e90df9';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=83e305c6';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1294,7 +1295,7 @@ import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphic
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=a023d2fc';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=92a9f3b7';
 import * as textureUrls from './js/textures.js?v=0b52501e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=0b52501e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1314,7 +1315,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=5a740cd1';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=301f33c8';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -18949,6 +18950,9 @@ function packDropBlockReason(classTsid) {
   // never goes down on its own, by Drop, a drag or Decoration Mode (#139). A pouch goes down whole with
   // its elements (takeable.js 122-130 checks only soulbound contents: packBagDropBlockReason, #1177).
   if (isElementClass(classTsid)) return PACK_COPY.elementNoDrop;
+  // #1207: online a Book or the Gazette never goes down, anywhere (it lay where only you saw it); the Drop row
+  // greys with its line (js/kept-with-you.js). Solo it may: nobody else could find it, and it waits to be picked up.
+  if (engine.mode === 'multiplayer' && keptLine(classTsid)) return keptLine(classTsid);
   const tags = ITEM_CATALOG[classTsid]?.tags || [];
   // #1051: a kept quest item (the Ancestral Paperweight after Carry That Weight II) says what is true
   // once no quest in the log (questState) needs it (js/keepsakes.js).
@@ -29487,6 +29491,8 @@ function renderMailboxCompose(recipient = '', replyTo = null) {
   const attachable = packPicks(toolState, mailAttachSlots(listPackSlots(inv))
     .map((slot) => ({ ...slot, c: slot.classTsid })))
     .map((slot) => ({ ...slot, label: slot.note ? `${slot.label} (${slot.note})` : slot.label }));
+  // #1201: what Attach leaves out because it stays with you says so under it (js/kept-with-you.js).
+  const keptNote = mailKeptLinesHtml(listPackSlots(inv));
   reader.innerHTML = `
     <form id="mail-compose-form" class="mail-compose-form">
       <label>To
@@ -29511,6 +29517,7 @@ function renderMailboxCompose(recipient = '', replyTo = null) {
           <input name="currants" type="number" min="0" max="${Math.max(0, Math.floor(pc.currants))}" value="0" />
         </label>
       </div>
+      ${keptNote}
       <div class="mail-compose-cost">
         <span>Base postage starts at 2 currants</span>
         <strong data-mail-cost>${priceText(2)}</strong>
@@ -29602,6 +29609,11 @@ function themeMailPickers(form) {
   }
 }
 
+/** #1201: the lines for what mail's Attach leaves out because it stays with you (js/mailbox.js mailKeptLines). */
+function mailKeptLinesHtml(slots) {
+  return mailKeptLines(slots).map((line) => `<p class="mail-compose-status" data-mail-kept>${escapeHtml(line)}</p>`).join('');
+}
+
 /**
  * G478: Write mail in multiplayer: To a real player (your buddies offered,
  * MailComposeUI.as:384-411), at most 300 characters, one stack of up to 999,
@@ -29615,7 +29627,8 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
   // G1197: every pack stack but what Glitch refused, tools too, however many (js/mailbox.js mailAttachSlots).
   const packSlots = mailAttachSlots(listPackSlots(inv));
   const attachable = online.attachable ? online.attachable(packSlots) : packSlots;
-
+  // #1201: a Book or the Gazette is not offered (the site refused it after you picked it); the line says why.
+  const keptNote = mailKeptLinesHtml(listPackSlots(inv));
   const buddies = (online.buddies || []).map((b) => b.name).filter(Boolean);
   reader.innerHTML = `
     <form id="mail-compose-form" class="mail-compose-form" data-player-mail-compose>
@@ -29640,6 +29653,7 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
           <input name="currants" type="number" min="0" max="${Math.max(0, Math.min(Number(rules.currantsMax) || 999999, Math.floor(pc.currants)))}" value="0" />
         </label>
       </div>
+      ${keptNote}
       <div class="mail-compose-cost">
         <span>Postage, with any currants you enclose</span>
         <strong data-mail-cost>${priceText(2)}</strong>

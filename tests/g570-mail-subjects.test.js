@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAIL_SUBJECTS, createMailboxState, deliverMail, mailTitle, normalizeMailboxState, seedMailbox, sendMail } from '../public/js/mailbox.js?v=d04b8238';
-import { deliveryMail, mailSubject } from '../public/js/auctions.js?v=545dc69c';
+import { MAIL_SUBJECTS, createMailboxState, deliverMail, mailTitle, normalizeMailboxState, seedMailbox, sendMail } from '../public/js/mailbox.js?v=67b78432';
+import { deliveryMail, mailSubject } from '../public/js/auctions.js?v=0d20436a';
 import { NEIGHBOURS, doChore, normalizeNeighbourState, postNoteReply, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
-import { PLAYER_MAIL_TEXT, letterRow } from '../public/js/player-mail.js?v=c2e6f062';
+import { PLAYER_MAIL_TEXT, letterRow } from '../public/js/player-mail.js?v=6d9c2237';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

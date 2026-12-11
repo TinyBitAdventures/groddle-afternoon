@@ -14,9 +14,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as sitLie from '../public/js/sit-lie.js?v=b59e0b7b';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=bca26dbc';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=278bb59b';
+import * as sitLie from '../public/js/sit-lie.js?v=5231f118';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=601cc9fe';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=b898be93';
 
 const { GROUND_POSE, GROUND_SEAT_ID, SEAT_CLASSES, SIT_LIE_TEXT, groundSeat, seatCommand, seatFor } = sitLie;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

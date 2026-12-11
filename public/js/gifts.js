@@ -34,6 +34,7 @@
 import { cleanCopyTag } from './tools.js?v=a4443966';
 import { noteArrivedWords } from './copy-tags.js?v=e64db6b6';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { keptLine } from './kept-with-you.js?v=64b417c5';
 import { keepsakeReason } from './keepsakes.js?v=371479f9';
 
 export const GIFT_BOX = 'bag_gift_box';
@@ -126,6 +127,8 @@ export function giveReason(classTsid, table, tags = [], questState = null) {
   const c = String(classTsid || '');
   // #782: the House Radio is never given (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return houseRadioRefusal(c);
+  // #1201 #1207: a Book or the Gazette stays with you, said in its own words (js/kept-with-you.js).
+  if (keptLine(c)) return keptLine(c);
   if (c === GIFT_WRAPPED) return '';
   // #1051: a kept quest item no quest in the log needs says so (js/keepsakes.js), not "needed for a quest".
   if (Array.isArray(tags) && tags.includes('quest-item')) return keepsakeReason(c, questState) || GIFT_TEXT.quest;

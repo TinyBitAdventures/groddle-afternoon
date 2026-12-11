@@ -128,11 +128,11 @@ import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
 import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=e621b5f6';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=91c14a74';
-import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=b576bb64';
+import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=298c6114';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=7abc43ca';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=7255bd94';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');

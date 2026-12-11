@@ -71,7 +71,7 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=3babef0a';
+} from '../trade.js?v=3ad047b2';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=e6c68d5f';
