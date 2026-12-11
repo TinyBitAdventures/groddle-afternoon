@@ -37,7 +37,8 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
-import { PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=636c6ac6';
+import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=8a0d9243';
+import { PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=243ae09e';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
@@ -100,7 +101,7 @@ export function hallRoomStarter(seed) {
   const s = createHomeDecorState(seed);
   const kit = Object.keys(HALL_FURNITURE_KIT).filter((c) => (s.storage[c] || 0) > 0);
   const w = interiorWidth(s);
-  const [, mid, right] = hallRoomDoors(w);
+  const [, mid, right] = hallRoomDoors(w, s);
   const reach = (d) => d.w / 2 + DOOR_KEEP_CLEAR;
   const widthOf = (c) => furnitureSize(c).w || 0;
   const spans = [
@@ -177,7 +178,7 @@ export function hallDragSnap(decor, item, point, grab = null) {
   if (!snap) return null;
   // Lane hallobby: the ghost shows where the piece will stand, off the room's doors (hallClearOfDoors).
   if (snap.slot !== 'rug' && snap.slot !== 'ceiling' && snap.on == null) {
-    const x = hallDoorClearX(snap.x, Math.ceil((furnitureSize(item.classTsid, item.upgradeId).w || 0) / 2), interiorWidth(decor));
+    const x = hallDoorClearX(snap.x, Math.ceil((furnitureSize(item.classTsid, item.upgradeId).w || 0) / 2), interiorWidth(decor), 'near', decor);
     if (x !== snap.x) return { at: { ...at, x: at.x + x - snap.x }, snap: { ...snap, x } };
   }
   return { at, snap };
@@ -208,9 +209,15 @@ export const HALL_ROOM = Object.freeze({ arriveX: 210, cabinetX: 360, inFront: 8
  * - 'machine', on the back wall in the middle of the room: the Community Machine Room (HALL_MACHINE_DOOR).
  * - 'street', on the right end wall: a house's own door (door_pos, inc_homes.js: 84 px in from the end,
  *   75 x 236), out to the hall street in front of the hall building, and the way in from that building.
- * HALL_END_DOOR is that end-wall door; DOOR_KEEP_CLEAR is how far furniture stays off a door's frame.
+ * Lane hallenddoors (Austin 2026-12-11: "The door exiting the hall needs set back on the wall."): the end
+ * doors stand in their end walls' side walls. The hall look's side walls are narrower and steeper than a
+ * house's (js/group-hall-style.js HALL_SIDE_WALL), so there each is the house's door narrowed to that wall,
+ * 54 px in, 57 x 236, its foot on the side wall's floor line (HALL_END_DOOR_SPEC); an end papered with a
+ * house wallpaper keeps the house's spot (hallEndDoorAt).
+ * HALL_END_DOOR is the end-wall door on the hall's own walls; DOOR_KEEP_CLEAR is how far furniture stays
+ * off a door's frame.
  */
-export const HALL_END_DOOR = Object.freeze({ fromEnd: 84, w: 75, h: 236 });
+export const HALL_END_DOOR = Object.freeze({ fromEnd: HALL_END_DOOR_SPEC.fromEnd, w: HALL_END_DOOR_SPEC.w, h: HALL_END_DOOR_SPEC.h });
 export const DOOR_KEEP_CLEAR = 12;
 
 /**
@@ -243,13 +250,22 @@ export const hallMachineDoorX = (width) => Math.round((Number(width) || 1500) / 
  */
 export const hallMachineDoorY = (groundY) => Math.round(Number(groundY) + PLAT_DEPTH.bookshelf);
 
-/** PURE: the Hall Room's three doors in a room `width` px wide, left to right: [{ id, x, w }] (room x). */
-export function hallRoomDoors(width) {
+/**
+ * PURE: the Hall Room's three doors in a room `width` px wide, left to right: [{ id, x, w }] (room x).
+ * `decor` (the room's decor, optional): its end walls' paper, which sets where each end door stands
+ * (hallEndDoorAt); without it, the hall's own walls.
+ */
+export function hallRoomDoors(width, decor = null) {
   const w = Number(width) || 1500;
+  const ends = hallEndWalls(decor);
+  const end = (side) => {
+    const d = hallEndDoorAt(side, w, ends[side]);
+    return { x: d.x, w: d.w };
+  };
   return [
-    { id: 'lot', x: HALL_END_DOOR.fromEnd, w: HALL_END_DOOR.w },
+    { id: 'lot', ...end('left') },
     { id: 'machine', x: hallMachineDoorX(w), w: HALL_MACHINE_DOOR.w },
-    { id: 'street', x: w - HALL_END_DOOR.fromEnd, w: HALL_END_DOOR.w },
+    { id: 'street', ...end('right') },
   ];
 }
 
@@ -259,8 +275,8 @@ export function hallRoomDoors(width) {
  * 'right': always past it), or to the room's side of an end-wall door, so nothing covers or blocks a
  * way in or out.
  */
-export function hallDoorClearX(x, half, width, prefer = 'near') {
-  const doors = hallRoomDoors(width);
+export function hallDoorClearX(x, half, width, prefer = 'near', decor = null) {
+  const doors = hallRoomDoors(width, decor);
   let at = Number(x);
   if (!Number.isFinite(at)) return at;
   const h = Math.max(0, Number(half) || 0);
@@ -292,7 +308,7 @@ export function hallClearOfDoors(decor) {
   for (const row of decor.placed) {
     if (!coversDoors(row)) continue;
     const half = Math.ceil((furnitureSize(row.classTsid, row.upgradeId).w || 0) / 2);
-    const x = hallDoorClearX(row.x, half, width);
+    const x = hallDoorClearX(row.x, half, width, 'near', decor);
     if (!Number.isFinite(x) || x === row.x) continue;
     const dx = x - row.x;
     row.x = x;
@@ -338,14 +354,16 @@ export function hallRoomDoor(tsid, doorId) {
 
 /**
  * PURE: where you stand coming into the Hall Room, in front of the door you came through (`from`):
- * 'lot' by the left end wall's door, 'machine' beside the middle door, 'street' by the right end
- * wall's door (`doorX`, the room's own door spec, homes-feature hallRoomScene).
+ * 'lot' by the left end wall's door (`leftDoorX`), 'machine' beside the middle door, 'street' by the
+ * right end wall's door (`doorX`; both the room's own door specs, homes-feature hallRoomScene), on the
+ * walk line just inside it.
  */
-export function hallRoomSpawnX(from, { doorX, width } = {}) {
+export function hallRoomSpawnX(from, { doorX, leftDoorX, width } = {}) {
   const w = Number(width) || 0;
   const right = Number.isFinite(Number(doorX)) ? Number(doorX) : (w || 1500) - HALL_END_DOOR.fromEnd;
+  const left = Number.isFinite(Number(leftDoorX)) ? Number(leftDoorX) : (w || 1500) - right;
   const x = from === 'machine' ? hallMachineDoorX(w) + HALL_ROOM.inFront
-    : from === 'lot' ? (w || 1500) - right + HALL_ROOM.inFront
+    : from === 'lot' ? left + HALL_ROOM.inFront
       : right - HALL_ROOM.inFront;
   return w > 120 ? Math.max(60, Math.min(w - 60, x)) : x;
 }

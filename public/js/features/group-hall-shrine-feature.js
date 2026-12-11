@@ -35,8 +35,8 @@
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=0a4f839c';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=73503f06';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=90f2bb8d';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=4ede6a39';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=1c0ff0f8';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7f9e97a5';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
