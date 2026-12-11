@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as sitLie from '../public/js/sit-lie.js?v=b59e0b7b';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=b3596568';
+import * as sitLie from '../public/js/sit-lie.js?v=cd85f4a5';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=fdb01ac9';
 import { poseOf } from '../public/js/features/realtime-feature.js?v=242eba7a';
 
 const { GROUND_POSE, GROUND_SEAT_ID, SEAT_CLASSES, SIT_LIE_TEXT, groundSeat, seatCommand, seatFor } = sitLie;

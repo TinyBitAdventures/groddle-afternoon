@@ -44,6 +44,9 @@ export const SEAT_CLASSES = Object.freeze({
   subway_bench: Object.freeze({ kind: 'bench', verbs: Object.freeze({ sit: 'sit_sofa', lie: 'lie_sofa' }) }),
   // Lane hallseats (Austin 2026-12-11): the Group Hall's own bench (js/group-hall-furniture.js, its seat line there).
   hall_furniture_bench: Object.freeze({ kind: 'bench', verbs: Object.freeze({ sit: 'sit_chair' }) }),
+  // Lane library408 (Austin 2026-12-11: "I'd like to be able to sit on this red chair"): the Library's Reading
+  // Armchair, sat in as a house Armchair; its seat line is its own `seat` (js/group-hall-furniture.js).
+  library_furniture_armchair: Object.freeze({ kind: 'armchair', verbs: Object.freeze({ sit: 'sit_armchair' }) }),
 });
 
 /** A seat row that brings its own seat line(s) ([x1, y1, x2, y2] in world px: a subway bench), not a furniture piece's plats. */
