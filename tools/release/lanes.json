@@ -145,6 +145,20 @@
    "branches": [
     "game hotfix1130"
    ]
+  },
+  "artpicks": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game artpicks"
+   ]
+  },
+  "calls1211c": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game calls1211c"
+   ]
   }
  }
 }
