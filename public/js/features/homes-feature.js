@@ -5166,6 +5166,10 @@ const CSS = `
 .homes-modes button.is-nudge-pulse{animation:homes-nudge-pulse 1.4s ease-out 1}
 @keyframes homes-nudge-pulse{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.97)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion: reduce){.homes-modes button.is-nudge-pulse{animation:none}}
+/* #808 (Austin 2026-12-11): the row fades while you jump or fall and comes back when you land (syncModesAir). */
+.homes-modes{transition:opacity var(--motion-med) var(--ease-out),visibility 0s linear 0s}
+.homes-modes.is-airborne{opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--motion-med) var(--ease-out),visibility 0s linear var(--motion-med)}
+@media (prefers-reduced-motion: reduce){.homes-modes,.homes-modes.is-airborne{transition:none}}
 .homes-nudge{position:absolute;top:calc(100% + var(--sp-3));left:50%;transform:translateX(-50%);margin:0;padding:var(--sp-2) var(--sp-5);border-radius:var(--radius-pill);background:var(--surface-card);color:var(--text-brown);font-size:var(--fs-sm);font-weight:700;white-space:nowrap;box-shadow:var(--shadow-2);pointer-events:none}
 .homes-styles{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:calc(var(--z-panel) + 10);width:min(600px,calc(100% - 20px));max-height:calc(100% - 150px);display:flex;flex-direction:column;background:var(--surface-card);border-radius:var(--radius-2xl);box-shadow:0 12px 32px color-mix(in srgb, var(--c-sand-24) 28%, transparent);border:1px solid color-mix(in srgb, var(--c-umber-41) 18%, transparent);font-family:var(--font-ui);color:var(--text);overflow:hidden}
 .homes-styles[hidden]{display:none}
@@ -5652,6 +5656,34 @@ function renderStyleDialog(engine) {
   box.replaceChildren(header, ...(house ? [house] : []), sel, ...(note ? [note] : []), grid);
   grid.scrollTop = scrollTop;
   paintStylePreviews(choices);
+}
+
+/** #808: how long the Glitch is off the floor before the row fades (a step down a floor's edge is not a jump). */
+export const MODES_AIR_FADE_MS = 80;
+
+/**
+ * #808 (Austin 2026-12-11, ours): the Decorate / Cultivate / Change Style row hid half the crack in the floor
+ * above (1440x727 Modern), so it fades while the Glitch is in the air (a jump or a fall, not a ladder) and
+ * comes back on landing. PURE: is the row out of the way now? `airSince` is when the Glitch left the floor.
+ */
+export function modesAirborne(player, airSince, now) {
+  if (!player || player.onGround !== false || player.climbing) return false;
+  return airSince != null && now - airSince >= MODES_AIR_FADE_MS;
+}
+
+let modesAirSince = null;
+
+function syncModesAir(engine, now) {
+  const row = ui?.modes;
+  if (!row) return;
+  const p = engine.player;
+  const up = Boolean(p) && p.onGround === false && !p.climbing;
+  if (!up) modesAirSince = null;
+  else if (modesAirSince == null) modesAirSince = now;
+  const air = !row.hidden && modesAirborne(p, modesAirSince, now);
+  if (row.classList.contains('is-airborne') === air) return;
+  row.classList.toggle('is-airborne', air);
+  engine.setData?.('homeModesAir', air ? '1' : '0');
 }
 
 function renderModes(engine) {
@@ -13826,6 +13858,7 @@ export const homesFeature = {
     tickHouseFlames(now, { screen: engine.renderer?.screen || null });
     globalThis.groddleHouseFlames ||= houseFlamesState;
     if (!scene) return;
+    syncModesAir(engine, now);
     rockImgBubble(engine);
     if (scene.room === 'street') {
       syncStreetRock(engine);

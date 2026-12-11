@@ -14422,6 +14422,25 @@
    "noCompare": "Motion on Tiny Speck's own pictures, nothing newly drawn: the Our additions section (tools/made-art) sets pictures beside their originals, and one frame of the flicker is the still house; only the faint glow and a few embers would show."
   },
   {
+   "id": "home-modes-fade-in-air",
+   "title": "At home the Decorate / Cultivate / Change Style buttons fade while you jump or fall, and come back when you land",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "modesAirborne, syncModesAir"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "CSS .homes-modes.is-airborne"
+    }
+   ],
+   "why": "Report #808: from a lower floor the row hid half the crack in the floor above (1440x727, Modern), which a player looks up at while jumping. Glitch had no such row on the stage (Decorate and Cultivate were in its pack and toolbar), so there was nothing to fade. Ours: after 80 ms off the floor (a jump or a fall, not a ladder) the row fades out over the motion token and takes no clicks; it comes back on landing. Reduced motion hides it with no fade. One rule on .homes-modes, so Classic and phones do the same.",
+   "ruling": "Austin 2026-12-11: fade the row while the player is in the air at home, back when they land (#808).",
+   "rows": []
+  },
+  {
    "id": "house-customize-cancel",
    "title": "Customize your house has Save changes and Cancel: tries show only to you, Save (or closing it) keeps the last one once, Cancel puts the house back",
    "kind": "UI",
