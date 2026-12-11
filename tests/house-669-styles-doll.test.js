@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { listUpgrades, styleCurrants } from '../public/js/furniture-upgrades.js?v=f6132c71';
+import { listUpgrades, styleCurrants } from '../public/js/furniture-upgrades.js?v=a54721fb';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { createRubeVisit, makeRubeOffer } from '../public/js/rube.js?v=a09bd964';
 import { DOLL_WORDS } from '../public/js/doll-quotes-data.js?v=5cda9fec';

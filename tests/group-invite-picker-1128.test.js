@@ -6,7 +6,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, page } from './social-fake-dom.js';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=0b5c4e71';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=fdf7083d';
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const GROUPS = {

@@ -10555,6 +10555,116 @@
    ]
   },
   {
+   "id": "snap-crop",
+   "title": "Crop on the snap card: a box over the picture before Save (Free, the Snap Frame's 144 : 70, Square), moved and sized by pointer or keys, never under a Snap's least size; Save keeps only the crop. Solo's Download crops too",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-darkroom.js",
+     "symbol": "clampCrop"
+    },
+    {
+     "file": "public/js/features/snaps-feature.js",
+     "symbol": "snapEditor"
+    }
+   ],
+   "why": "Glitch's polaroid (GlitchrSnapshotView.as) offered the filters and a caption, never a crop; players asked to crop their Snaps. Ours, for anyone with the Snapshottery card.",
+   "ruling": "Austin 2026-12-11 (idea I342, lane snapframe342): crop snaps on the card before saving, for anyone with Snapshottery",
+   "noCompare": "A crop box on the snap card; there is no picture of Glitch's to show beside it.",
+   "rows": [
+    "G332"
+   ]
+  },
+  {
+   "id": "snap-darkroom",
+   "title": "The Darkroom: Edit on your own Snap (album card or viewer) changes its caption (the word filter), crops it again and re-applies a filter from the packs you own; Snaps saved from now on keep the picture as taken so the Darkroom starts clean, older Snaps are cropped smaller or filtered on top (the window says which); an edit replaces the picture and frames showing it update; a Snap moderators hid can't be edited",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-darkroom.js",
+     "symbol": "darkroomState"
+    },
+    {
+     "file": "public/js/features/snaps-feature.js",
+     "symbol": "openDarkroom"
+    },
+    {
+     "file": "public/js/minn-account.js",
+     "symbol": "editSnap"
+    }
+   ],
+   "why": "Glitch's Snaps could not be changed once saved (glitch.com snaps/manage could only delete). Ours: the site keeps each new Snap's recipe and, when it differs, the picture as taken (groddle-afternoon-site src/Snaps.php edit, KEEP_ORIGINALS, FILTER_PACKS), and serves that picture to its owner only (PlayerPages 'original'). No new upgrade: Snapshottery opens it (DARKROOM_UPGRADE). Online only; solo Snaps go to the device.",
+   "ruling": "Austin 2026-12-11 (idea I342, lane snapframe342): edit filters and captions after taking; originals kept from now on and not counted against the album's limit, no new upgrade (calls for Austin, defaults taken)",
+   "noCompare": "A window for changing a saved Snap; there is no picture of Glitch's to show beside it.",
+   "rows": [
+    "G332"
+   ]
+  },
+  {
+   "id": "snap-frame-sizes",
+   "title": "Snap Frame sizes Small (72 x 35), Medium (the frame as it was, 144 x 70) and Large (216 x 105), free Change style choices on a placed frame; the border keeps its width",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-frame.js",
+     "symbol": "SNAP_FRAME_SIZES"
+    },
+    {
+     "file": "public/js/furniture-upgrades.js",
+     "symbol": "FURNITURE_UPGRADES"
+    },
+    {
+     "file": "tools/snap-frame/build.mjs",
+     "symbol": "sizeFrames"
+    },
+    {
+     "file": "public/assets/sprites/furniture/furniture_snap_frame_small.webp"
+    },
+    {
+     "file": "public/assets/sprites/furniture/furniture_snap_frame_large.webp"
+    }
+   ],
+   "why": "Glitch's Snap Frame came in one size (furniture_snap_frame.swf, 144 x 70 picture). Ours: the same SWF shapes drawn by tools/snap-frame/build.mjs round a smaller and a larger picture, the 15 px border and matte unchanged; no new art. Free (SNAP_FRAME_SIZE_CREDITS, a call for Austin).",
+   "ruling": "Austin 2026-12-11 (idea I342, lane snapframe342): frame sizes Small, Medium and Large as Change style choices, no new art, free (a call for Austin, default taken)",
+   "noCompare": "A size of Tiny Speck's own Snap Frame: its SWF's shapes drawn round another picture size, nothing new drawn.",
+   "rows": [
+    "G332"
+   ]
+  },
+  {
+   "id": "snap-frame-fit",
+   "title": "Fit in the frame: on your own framed Snap, pan and zoom which part shows (drag, arrow keys, + and -, a zoom slider); kept on the frame's row in the house save, so visitors see the same view",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-frame.js",
+     "symbol": "fitLayout"
+    },
+    {
+     "file": "public/js/features/snap-frame-feature.js",
+     "symbol": "openFit"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "paintFramedSnap"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced"
+    }
+   ],
+   "why": "Glitch's frame stretched its one test photo to 144 x 70 (HandleSpecialConfigsCmd.as 213-260); ours fills the box keeping the Snap's shape, and the owner chooses which part shows.",
+   "ruling": "Austin 2026-12-11 (idea I342, lane snapframe342): pan and zoom which part of a framed Snap shows, stored on the frame and seen by visitors",
+   "noCompare": "A window for choosing which part of a Snap a frame shows; there is no picture of Glitch's to show beside it.",
+   "rows": [
+    "G332"
+   ]
+  },
+  {
    "id": "badge-not-started",
    "title": "A badge not begun says Not started on its card in the Achievements window",
    "kind": "UI",

@@ -32,33 +32,44 @@
  * (re-checks:repaints); recheck() asks again now.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=9be81b30';
+import { createMinnAccount } from '../minn-account.js?v=8e75b707';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { isSnapUrl } from '../snaps.js?v=1b4695d7';
-import { furnitureDef } from '../home-decor.js?v=2dfc095f';
+import { isSnapUrl } from '../snaps.js?v=91c14a74';
+import { furnitureDef, furnitureSize } from '../home-decor.js?v=4bbfbd42';
 import { openReportView } from '../note-view.js?v=e6c257ae';
-import { homesFeature } from './homes-feature.js?v=fb7404ee';
+import { homesFeature } from './homes-feature.js?v=9a6b3134';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,
+  FIT_ZOOM_MAX,
   canFrame,
+  cleanFit,
+  fitLayout,
   forgetFramedSnaps,
+  frameFit,
   frameReportState,
   framedAnswer,
   framedRecheckDue,
   framedSnapId,
   ownFrameSubtitle,
+  panFit,
   refreshFramedHolder,
   reportAnswerText,
   setFramedSnapSource,
   snapFrameChoices,
   snapFramedIn,
-} from '../snap-frame.js?v=3afa9ae2';
+  zoomFit,
+} from '../snap-frame.js?v=74b8dfd1';
 
 export const SNAP_FRAME_ID = 'snap-frame';
 export const CLASS_SNAP_FRAME_TARGET = 'snap_frame';
 const VERB = 'snap_frame_choose';
 const VERB_REPORT = 'snap_frame_report';
+const VERB_FIT = 'snap_frame_fit';
+/** Fit in the frame's keys: an arrow moves the picture this many stage px (Shift: FIT_KEY_BIG); + and - zoom by FIT_KEY_ZOOM. */
+const FIT_KEY_PX = 8;
+const FIT_KEY_BIG = 32;
+const FIT_KEY_ZOOM = 0.25;
 
 const STYLE = `
 .snap-frame-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); background: color-mix(in srgb, var(--c-mauve-23) 28%, transparent); display: flex; align-items: flex-start; justify-content: center; padding: calc(7vh + var(--safe-t, 0px)) var(--sp-8) var(--sp-8); pointer-events: auto; }
@@ -81,6 +92,14 @@ const STYLE = `
 .snap-frame-foot { display: flex; justify-content: space-between; gap: var(--sp-5); align-items: center; padding: var(--sp-3) var(--sp-7) var(--sp-6); }
 .snap-frame-empty { border: 0; background: transparent; color: var(--c-violet-50); font: 600 var(--fs-md)/var(--lh-tight) var(--font-system); cursor: pointer; text-decoration: underline; padding: var(--sp-1); }
 .snap-frame-empty[hidden] { display: none; }
+.snap-fit-stage { position: relative; width: 100%; aspect-ratio: 144 / 70; overflow: hidden; border: var(--sp-5) solid var(--c-navy-15); outline: var(--sp-3) solid var(--surface-bright); outline-offset: calc(-1 * var(--sp-5) - var(--sp-3)); box-sizing: border-box; border-radius: var(--radius-xs); background: var(--surface-bright); cursor: grab; touch-action: none; user-select: none; }
+.snap-fit-stage:active { cursor: grabbing; }
+.snap-fit-stage:focus-visible { box-shadow: 0 0 0 3px var(--c-violet-50); }
+.snap-fit-stage img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+.snap-fit-row { display: flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-5); font-size: var(--fs-sm); color: var(--text-subtle); }
+.snap-fit-row input[type="range"] { flex: 1 1 auto; accent-color: var(--accent); }
+.snap-fit-actions { display: flex; gap: var(--sp-4); align-items: center; margin-left: auto; }
+.snap-fit-save { border: 0; border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-7); font: 700 var(--fs-base)/var(--lh-tight) var(--font-ui); color: var(--text-inverse); background: linear-gradient(var(--c-lime-76), var(--c-green-61)); box-shadow: 0 2px 0 var(--c-green-48b); cursor: pointer; }
 `;
 
 let engineRef = null;
@@ -194,8 +213,8 @@ function sceneKey(engine) {
   if (!here.length && !away.length) return '';
   const st = homesFeature._state?.();
   if (st?.scene && !st.scene.__snapFrameId) st.scene.__snapFrameId = Math.random().toString(36).slice(2);
-  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}`).join(',');
-  const theirs = away.map(({ row, x, y, owner }) => `v${owner}:${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}`).join(',');
+  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}:${row.upgradeId || ''}`).join(',');
+  const theirs = away.map(({ row, x, y, owner }) => `v${owner}:${row.id}:${Math.round(x)}:${Math.round(y)}:${framedSnapId(row)}:${row.upgradeId || ''}`).join(',');
   return `${engine.streetTsid}:${st?.scene?.__snapFrameId || ''}:${visit?.seq || 0}|${own}|${theirs}`;
 }
 
@@ -204,10 +223,12 @@ function draw(engine) {
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
   const def = furnitureDef(SNAP_FRAME_CLASS);
-  const w = def?.art?.w || 174;
-  const h = def?.art?.h || 100;
   // An invisible hit box over the frame (as home-storage-feature's over a cabinet); its rim is the frame's own art.
-  const hitBox = (x, y, rim) => {
+  // I342: the frame's own size (Small, Medium, Large: its upgrade's art).
+  const hitBox = (x, y, rim, row) => {
+    const size = furnitureSize(SNAP_FRAME_CLASS, row?.upgradeId || '');
+    const w = size.w || def?.art?.w || 174;
+    const h = size.h || def?.art?.h || 100;
     const box = new PIXI.Container();
     box.x = Math.round(x);
     box.y = Math.round(y);
@@ -223,7 +244,7 @@ function draw(engine) {
   };
   const views = () => homesFeature._state?.()?.scene?.furnitureViews;
   for (const { row, x, y } of framesHere(engine)) {
-    const box = hitBox(x, y, () => views()?.get(row.id)?.art || null);
+    const box = hitBox(x, y, () => views()?.get(row.id)?.art || null, row);
     const target = engine.register({
       featureId: SNAP_FRAME_ID,
       classId: CLASS_SNAP_FRAME_TARGET,
@@ -238,7 +259,7 @@ function draw(engine) {
   }
   // A house you visit: Report on each frame that shows a Snap (never `uid`: that is your own pieces').
   for (const f of visitFramesHere(engine)) {
-    const box = hitBox(f.x, f.y, () => f.box?.art || null);
+    const box = hitBox(f.x, f.y, () => f.box?.art || null, f.row);
     const target = engine.register({
       featureId: SNAP_FRAME_ID,
       classId: CLASS_SNAP_FRAME_TARGET,
@@ -327,18 +348,46 @@ function openReport(engine, f) {
   return openReportView(opts);
 }
 
+/** I342: whether Fit in the frame can open on your frame `uid`: online, with its Snap's picture shown. */
+function fitState(engine, uid) {
+  if (!multiplayer(engine)) return { enabled: false, reason: T.solo };
+  const row = ownRow(engine, uid);
+  const shown = shownIn(drawn.get(Number(uid))?.view?.()) || shownIn(homesFeature._state?.()?.scene?.furnitureViews?.get(Number(uid)));
+  if (!row || !framedSnapId(row) || !shown) return { enabled: false, reason: T.fitNone };
+  return { enabled: true, reason: '', shown };
+}
+
 function verbsFor(target, engine) {
   if (target?.state?.owner) return visitVerbs(target, engine);
   const row = ownRow(engine, target?.state?.uid);
   if (!row) return [];
   const online = multiplayer(engine);
-  return [{ id: VERB, label: T.verb, tooltip: online ? T.verbTip : T.solo, enabled: online, reason: online ? '' : T.solo, primary: true, durationMs: 0 }];
+  const fit = fitState(engine, row.id);
+  // I342: Fit in the frame beside Choose a Snap, and the frame's size through Change style (homes-feature's picker).
+  const style = homesFeature.pieceStyleVerb?.(row.id, engine);
+  return [
+    { id: VERB, label: T.verb, tooltip: online ? T.verbTip : T.solo, enabled: online, reason: online ? '' : T.solo, primary: true, durationMs: 0 },
+    // Solo frames stay empty (no Snaps there): nothing to fit.
+    ...(online ? [{ id: VERB_FIT, label: T.fit, tooltip: fit.enabled ? T.fitTip : fit.reason, enabled: fit.enabled, reason: fit.reason, durationMs: 0 }] : []),
+    ...(style ? [{ ...style, tooltip: T.sizeTip }] : []),
+  ];
 }
 
 function runVerb(target, verbId, engine) {
   if (verbId === VERB_REPORT) {
     const f = visitFrame(engine, target?.state?.visitUid);
     if (f) openReport(engine, f);
+    return true;
+  }
+  if (verbId === VERB_FIT) {
+    const uid = Number(target?.state?.uid);
+    const st = fitState(engine, uid);
+    if (!st.enabled) note(engine, st.reason);
+    else openFit(engine, uid, st.shown);
+    return true;
+  }
+  if ((verbId === 'upgrade' || verbId === 'change_style') && ownRow(engine, target?.state?.uid)) {
+    homesFeature.openPieceStyle?.(Number(target.state.uid), engine);
     return true;
   }
   if (verbId !== VERB) return false;
@@ -464,6 +513,164 @@ function openChooser(engine, uid) {
   return handle;
 }
 
+// ~~ Fit in the frame (I342) ~~
+
+/** Keep `fit` on your frame `uid` (undefined: the plain fill), save the house and draw it again. */
+function setFit(engine, uid, fit) {
+  const row = ownRow(engine, uid);
+  if (!row) return { ok: false, reason: 'missing' };
+  const kept = cleanFit(fit);
+  if (kept) row.fit = kept;
+  else delete row.fit;
+  engine.save?.();
+  homesFeature.refreshFurniture?.(engine);
+  drawnKey = '';
+  redraw(engine);
+  last = `fit:${uid}:${kept ? `${kept.x},${kept.y},${kept.z}` : 'plain'}`;
+  publish(engine);
+  return { ok: true, fit: kept || null };
+}
+
+/**
+ * The Fit in the frame window: the framed Snap in a box of the frame's shape (every size has the
+ * 144 : 70 shape), dragged to pan, the slider or + and - to zoom, the arrow keys to pan; Save keeps it
+ * on the frame's row (setFit), Reset goes back to the plain fill, Cancel or Esc keeps what was there.
+ */
+function openFit(engine, uid, shown) {
+  closeChooser();
+  if (typeof document === 'undefined') return null;
+  if (!document.getElementById('snap-frame-style')) {
+    const style = el('style', { id: 'snap-frame-style' });
+    style.textContent = STYLE;
+    document.head.append(style);
+  }
+  const row = ownRow(engine, uid);
+  let fit = frameFit(row);
+  const shade = el('div', { class: 'snap-frame-shade', 'data-snap-fit-window': String(uid) });
+  const card = el('div', { class: 'snap-frame-win', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'snap-fit-title' });
+  const head = el('div', { class: 'snap-frame-head' });
+  const title = el('h2', { id: 'snap-fit-title', tabindex: '-1' }, T.fitTitle);
+  const x = el('button', { type: 'button', class: 'snap-frame-x', 'aria-label': `${T.close} (Esc)` }, '×');
+  head.append(title, x);
+  const sub = el('p', { class: 'snap-frame-sub' }, T.fitSub);
+  const body = el('div', { class: 'snap-frame-body' });
+  const stage = el('div', { class: 'snap-fit-stage', tabindex: '0', role: 'img', 'aria-label': T.fitPicture, 'data-snap-fit-stage': '' });
+  const img = el('img', { alt: '', src: shown.picture, draggable: 'false' });
+  stage.append(img);
+  const zoomRow = el('label', { class: 'snap-fit-row' });
+  const zoom = el('input', { type: 'range', min: '1', max: String(FIT_ZOOM_MAX), step: '0.05', value: String(fit.z), 'data-snap-fit-zoom': '' });
+  zoomRow.append(el('span', {}, T.fitZoom), zoom);
+  body.append(stage, zoomRow);
+  const foot = el('div', { class: 'snap-frame-foot' });
+  const reset = el('button', { type: 'button', class: 'snap-frame-empty', 'data-snap-fit-reset': '' }, T.fitReset);
+  const actions = el('div', { class: 'snap-fit-actions' });
+  const cancel = el('button', { type: 'button', class: 'snap-frame-empty', 'data-snap-fit-cancel': '' }, T.fitCancel);
+  const save = el('button', { type: 'button', class: 'snap-fit-save', 'data-snap-fit-save': '' }, T.fitSave);
+  actions.append(cancel, save);
+  foot.append(reset, actions);
+  card.append(head, sub, body, foot);
+  shade.append(card);
+  document.body.append(shade);
+  const size = () => ({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 });
+  const box = () => {
+    const r = stage.getBoundingClientRect?.() || { width: 0, height: 0 };
+    return { snapW: r.width || stage.clientWidth || 288, snapH: r.height || stage.clientHeight || 140 };
+  };
+  const layout = () => {
+    const { w, h } = size();
+    if (!w || !h) return;
+    const at = fitLayout(w, h, box(), fit);
+    img.style.width = `${at.w}px`;
+    img.style.height = `${at.h}px`;
+    img.style.transform = `translate(calc(-50% + ${at.x}px), calc(-50% + ${at.y}px))`;
+    zoom.value = String(fit.z);
+    engine.setData?.('snapFitDraft', `${fit.x},${fit.y},${fit.z}`);
+  };
+  img.addEventListener('load', layout);
+  if (img.complete) layout();
+  const pan = (dx, dy) => {
+    const { w, h } = size();
+    fit = panFit(fit, dx, dy, w, h, box());
+    layout();
+  };
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY };
+    stage.setPointerCapture?.(e.pointerId);
+    stage.focus?.({ preventScroll: true });
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    pan(e.clientX - drag.x, e.clientY - drag.y);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  const stop = () => { drag = null; };
+  stage.addEventListener('pointerup', stop);
+  stage.addEventListener('pointercancel', stop);
+  stage.addEventListener('keydown', (e) => {
+    const step = e.shiftKey ? FIT_KEY_BIG : FIT_KEY_PX;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[e.key]) {
+      e.preventDefault?.();
+      pan(...moves[e.key]);
+    } else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+      e.preventDefault?.();
+      fit = zoomFit(fit, fit.z + (e.key === '-' || e.key === '_' ? -FIT_KEY_ZOOM : FIT_KEY_ZOOM));
+      layout();
+    }
+  });
+  zoom.addEventListener('input', () => {
+    fit = zoomFit(fit, Number(zoom.value));
+    layout();
+  });
+  const handle = {
+    uid,
+    root: shade,
+    fit: true,
+    closed: false,
+    get draft() { return fit; },
+    close() {
+      if (handle.closed) return;
+      handle.closed = true;
+      shade.remove();
+      if (win === handle) win = null;
+      publish(engine);
+    },
+  };
+  win = handle;
+  reset.addEventListener('click', () => {
+    fit = frameFit(null);
+    layout();
+  });
+  cancel.addEventListener('click', () => handle.close());
+  x.addEventListener('click', () => handle.close());
+  save.addEventListener('click', () => {
+    setFit(engine, uid, fit);
+    handle.close();
+    note(engine, T.fitSaved, 2400);
+  });
+  shade.addEventListener('pointerdown', (e) => {
+    if (e.target === shade) handle.close();
+  });
+  shade.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') handle.close();
+    else if (e.key === 'Tab') {
+      // The focus stays inside the window.
+      const all = [...card.querySelectorAll('button, input, [tabindex="0"]')].filter((n) => !n.disabled);
+      if (!all.length) return;
+      const at = all.indexOf(document.activeElement);
+      const to = e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : (at < 0 || at === all.length - 1 ? 0 : at + 1);
+      e.preventDefault?.();
+      all[to].focus?.();
+    }
+  });
+  stage.focus?.({ preventScroll: true });
+  last = `fit-open:${uid}`;
+  publish(engine);
+  return handle;
+}
+
 // ~~ Re-check (the #897 review: a Snap made private or hidden left a frame only on the next visit) ~~
 
 /** The picture holders of the frames on show that keep a Snap: your own room's and the house you visit. */
@@ -570,6 +777,10 @@ function qa(engine) {
     frame: (uid, snapId) => setFrame(engineRef, uid, snapId),
     // Ask the site again for every frame on show now (the re-check runs on its own every FRAMED_RECHECK_MS).
     recheck: () => recheck(engineRef),
+    // I342: Fit in the frame: open its window, or keep a fit on a frame without it ({x, y, z}; null: the plain fill).
+    openFit: (uid) => runVerb({ state: { uid } }, VERB_FIT, engineRef),
+    fit: (uid, fit) => setFit(engineRef, uid, fit),
+    rows: () => framesHere(engineRef).map(({ row }) => ({ uid: row.id, snap: framedSnapId(row), upgradeId: row.upgradeId || '', fit: row.fit || null })),
     visit: () => visitFramesHere(engineRef).map((f) => ({ owner: f.owner, uid: f.row.id, snap: framedSnapId(f.row), shown: shownIn(f.box)?.id || 0, x: Math.round(f.x), y: Math.round(f.y) })),
     visitVerbs: (uid) => visitVerbs({ state: { visitUid: uid, owner: visit?.owner } }, engineRef),
     report: (uid) => runVerb({ state: { visitUid: uid, owner: visit?.owner } }, VERB_REPORT, engineRef),

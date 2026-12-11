@@ -19,8 +19,8 @@ import {
   PROFILE_ABOUT_MAX, PROFILE_COPY, RETRY_MS,
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=1daccbb9';
-import { createMinnAccount } from '../public/js/minn-account.js?v=9be81b30';
-import { FEATURES } from '../public/js/features/index.js?v=6f6f39d8';
+import { createMinnAccount } from '../public/js/minn-account.js?v=8e75b707';
+import { FEATURES } from '../public/js/features/index.js?v=1b9bcfd7';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { skillTitle } from '../public/js/skill-tree.js?v=8c8a757a';
@@ -247,7 +247,7 @@ describe('the site side (groddle-afternoon-site)', { skip: skipWithoutSite }, ()
     assert.deepEqual(routes('PlayerPages.php'), [
       'Get /players Public',
       'Get /players/ Public',
-      'Get /players/{id:\\d+}/snaps/{snap:\\d+}/{kind:picture|small|download} Public',
+      'Get /players/{id:\\d+}/snaps/{snap:\\d+}/{kind:picture|small|download|original} Public',
       'Get /players/{id:\\d+}/{kind:avatar|tile|home|home-small|tower-image} Public',
       'Get /players/{slug:[a-z0-9][a-z0-9.-]*} Public',
       'Get /players/{slug:[a-z0-9][a-z0-9.-]*}/ Public',

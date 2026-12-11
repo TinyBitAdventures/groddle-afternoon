@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as frame from '../public/js/snap-frame.js?v=3afa9ae2';
+import * as frame from '../public/js/snap-frame.js?v=74b8dfd1';
 
 const T = frame.SNAP_FRAME_TEXT;
 const row = { id: 5, classTsid: frame.SNAP_FRAME_CLASS, snap: 9 };

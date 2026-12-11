@@ -57,7 +57,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=021ff424';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f6132c71';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=a54721fb';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -69,7 +69,7 @@ import { isBagClass, stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=36b460a3';
-import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
+import { SNAP_FRAME_CLASS, cleanFit, cleanSnapId } from './snap-frame.js?v=74b8dfd1';
 import { copyLightSettings } from './home-lights.js?v=c895ab33';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardX } from './home-campfire.js?v=e44c6973';
@@ -649,6 +649,9 @@ function normalizePlaced(row) {
   if (classTsid === SNAP_FRAME_CLASS) {
     const snap = cleanSnapId(row?.snap);
     if (snap) out.snap = snap;
+    // I342: which part of the Snap it shows (Fit in the frame), kept with the house so visitors see the same.
+    const fit = cleanFit(row?.fit);
+    if (fit) out.fit = fit;
   }
   // G1375: a Glitchmas Tree keepsake's lights (js/glitchmas-keepsake.js), kept with the house.
   if (classTsid === KEEPSAKE_CLASS && row?.lit === true) out.lit = true;

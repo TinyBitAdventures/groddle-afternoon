@@ -4,7 +4,7 @@
  * (hidden catalog rows dropped, sorted by price then id), so the page and the picker never differ.
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
-import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=f6132c71';
+import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=a54721fb';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';
 

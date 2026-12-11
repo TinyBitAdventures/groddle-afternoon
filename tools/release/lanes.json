@@ -155,6 +155,32 @@
     "site library408"
    ],
    "note": "The Group Hall Library (I408): upgrade project, reading room, Annex on the hall street; for the release after v0.104.0 (Austin 2026-12-11)."
+  },
+  "quick1211": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game quick1211",
+    "site quick1211"
+   ],
+   "note": "Austin's picks 2026-12-11: / opens Local with the slash (#1197), project toast says when (#1195), one card per new item (#1198), Books refused up front everywhere (#1201 #1207), key diagnostics in reports (#1209)."
+  },
+  "world1211": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game world1211",
+    "server world1211"
+   ],
+   "note": "Austin's picks 2026-12-11: cup of water 5 minutes + clear (#1194), subway ledge to the snaps (#1196), Patches off trigger boxes (#1205), And so it begins hub, Glitch's item lines back on rugs and the Fish Tank (#1200 #1206, R74)."
+  },
+  "apttree1203": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game apttree1203"
+   ],
+   "note": "Austin 2026-12-11: rebuild Apt Tree Lobby and the Apt Tree streets behind the Abbasid Walkway door (#1203) from footage."
   }
  }
 }

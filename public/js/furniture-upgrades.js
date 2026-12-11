@@ -42,13 +42,14 @@
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=2441a970';
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
 import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
+import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=74b8dfd1';
 
 /**
  * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the
  * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's Warped Wooden
- * Bookcase), so each changes its style through the same picker, prices and history as any furniture.
+ * Bookcase) and the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), so each changes its style through the same picker, prices and history as any furniture.
  */
-export const FURNITURE_UPGRADES = Object.freeze({ ...CATALOG_UPGRADES, ...TROPHY_CASE_UPGRADES, ...BOOKCASE_UPGRADES });
+export const FURNITURE_UPGRADES = Object.freeze({ ...CATALOG_UPGRADES, ...TROPHY_CASE_UPGRADES, ...BOOKCASE_UPGRADES, ...SNAP_FRAME_UPGRADES });
 
 export const UPGRADE_TEXT = Object.freeze({
   verbUpgrade: 'Upgrade',
@@ -191,7 +192,8 @@ export function pieceOwns(piece, id) {
 /** verbs.upgrade (base piece) or verbs.change_style (upgraded piece). */
 export function upgradeVerb(piece) {
   if (!hasUpgrades(piece?.classTsid)) return null;
-  const upgraded = Boolean(cleanUpgradeId(piece.classTsid, piece.upgradeId));
+  // I342: a class whose plain piece is one of its styles (the Snap Frame's Medium) says Change style from the start.
+  const upgraded = Boolean(cleanUpgradeId(piece.classTsid, piece.upgradeId)) || FURNITURE_UPGRADES[piece.classTsid]?.changeOnly === true;
   return { id: upgraded ? 'change_style' : 'upgrade', label: upgraded ? UPGRADE_TEXT.verbChange : UPGRADE_TEXT.verbUpgrade, tooltip: UPGRADE_TEXT.verbTip };
 }
 

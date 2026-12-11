@@ -118,8 +118,10 @@ describe('the online cards are wired', () => {
     assert.deepEqual(Object.keys(FILTER_PACKS), ['snapshottery_basic_filter_pack', 'snapshottery_filter_pack_1', 'snapshottery_filter_pack_2', 'snapshottery_filter_pack_3']);
     for (const id of Object.keys(FILTER_PACKS)) assert.equal(remakeStatus(id).status, 'live', id);
     const snaps = read('public/js/features/snaps-feature.js');
-    assert.match(snaps, /const filters = filterRow\(engine, s, picture, img\);/);
-    assert.match(snaps, /const kept = filters \? filters\.picture\(\) : picture;/);
+    // I342: the filters sit in the card's editor (snapEditor) with Crop, on the crop.
+    assert.match(snaps, /const filters = filterRow\(engine, s, current, img, \{ tsid: recipe\?\.f \|\| '', alpha: recipe\?\.a \?\? 1 \}\);/);
+    assert.match(snaps, /if \(filters\) return filters\.picture\(\);/);
+    assert.match(snaps, /const kept = editor\.picture\(\);/);
     assert.match(snaps, /image: kept\.b64/);
     assert.ok(existsSync(join(ROOT, 'public/assets/ui/snaps/filter-thumb.webp')));
   });

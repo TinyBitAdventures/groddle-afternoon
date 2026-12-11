@@ -1092,7 +1092,9 @@
   "public/js/features/snaps-feature.js": {
     "glitch-had-none: * camera-solo-download): Glitch had no solo game; its snaps always went to the": "camera-solo-download",
     "invented: * A remake addition (inventions: camera-whole-house): Glitch's camera snapped": "camera-whole-house",
+    "invented: * I342 (Austin 2026-12-11; ours, inventions snap-crop and snap-darkroom; rules in": "snap-darkroom",
     "invented: and Close (openDownload). A remake addition (inventions:": "camera-solo-download",
+    "ours: * I342 (Austin 2026-12-11; ours, inventions snap-crop and snap-darkroom; rules": "snap-darkroom",
     "ours: went (js/meteor-shower.js meteorOnScreen; ours):": "meteor-shower",
     "remake-own: * A remake addition (inventions: camera-whole-house): Glitch's": "camera-whole-house",
     "remake-own: snapFileName) and Close (openDownload). A remake addition": "camera-solo-download"
@@ -1198,6 +1200,7 @@
   },
   "public/js/furniture-upgrades.js": {
     "ours: * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's": "bookcase-styles",
+    "ours: * Bookcase) and the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), so each": "snap-frame-sizes",
     "ours: upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and": "trophy-case-styles",
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
   },
@@ -2336,13 +2339,22 @@
     "reimagined: // source; the meanings given them below are reimagined": "ball-hit-arc",
     "remake-own: * remake's own. #737: under the street's `gravity` (px/s^2) the": "ball-hit-arc"
   },
+  "public/js/snap-darkroom.js": {
+    "invented: Darkroom (idea I342, Austin 2026-12-11; ours, inventions snap-crop and": "snap-darkroom",
+    "ours: and the Darkroom (idea I342, Austin 2026-12-11; ours, inventions snap-crop and": "snap-darkroom"
+  },
   "public/js/snap-frame.js": {
+    "invented: * Fit in the frame (idea I342; ours, inventions snap-frame-fit): which part of the Snap a frame": "snap-frame-fit",
     "invented: * Ours (inventions: snap-frame,": "snap-frame",
+    "invented: Frame sizes (idea I342, Austin 2026-12-11; ours, inventions snap-frame-sizes): players asked": "snap-frame-sizes",
     "invented: Hide (Austin 2026-12-02, before the frame ships; inventions snap-report-hide):": "snap-report-hide",
     "no-source: picture: Promise of { id, picture } or null (no source, a private or deleted Snap,": "not-an-invention",
+    "ours: * Fit in the frame (idea I342; ours, inventions snap-frame-fit): which part of the": "snap-frame-fit",
     "ours: * Ours (inventions: snap-frame,": "snap-frame",
     "ours: * Ours (the #897 review): while a house with framed": "snap-frame",
-    "ours: * Ours: the Furniture Store's price for it (a call for": "snap-frame-store"
+    "ours: * Ours: the Furniture Store's price for it (a call for": "snap-frame-store",
+    "ours: * piece; ours past the trophy cases' 9001-9008 and the": "snap-frame-sizes",
+    "ours: Snap Frame sizes (idea I342, Austin 2026-12-11; ours, inventions snap-frame-sizes): players asked": "snap-frame-sizes"
   },
   "public/js/snaps.js": {
     "glitch-had-none: * as Glitch had no solo": "camera-solo-download",

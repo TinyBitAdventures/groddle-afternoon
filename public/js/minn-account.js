@@ -636,6 +636,13 @@ export function createMinnAccount(opts = {}) {
       return buddyCall(on ? 'Making the snap public' : 'Making the snap private', `snaps/${Number(id)}/public`, { method: 'POST', body: { public: Boolean(on) } });
     },
 
+    /**
+     * I342: the Darkroom's change to one of your Snaps (src/Snaps.php edit): { caption?, image?, edit?, whole? }
+     * gives { snap, ...album }; a Snap moderators hid answers 403.
+     */
+    async editSnap(id, change) {
+      return buddyCall('Saving your changes', `snaps/${Number(id)}/edit`, { method: 'POST', body: change });
+    },
     async randomSnap(exclude = '') {
       const q = exclude ? `?exclude=${encodeURIComponent(String(exclude))}` : '';
       return buddyCall('Finding a snap', `snaps/random${q}`);

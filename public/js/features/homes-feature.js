@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a4443966';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=4cbb8027';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=18849fd6';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=4800aeb3';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -172,14 +172,14 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=2dfc095f';
+} from '../home-decor.js?v=4bbfbd42';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=0ad9180e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=f6132c71';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=a54721fb';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=02ebacea';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=770fe598';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=da4c3d05';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -254,26 +254,26 @@ import {
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
-import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
+import { SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, fitLayout, frameFit, framedSnapId, refreshFramedHolder, snapFrameGeometry } from '../snap-frame.js?v=74b8dfd1';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
 import { HALL_FURNITURE_CLASSES, LIBRARY_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=79a83af8';
 import { hallEndDoorAt, hallEndWalls, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=2c0c1e42';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=43e4b0dc';
+import { projectApi } from './street-jobs-feature.js?v=f09d0a40';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=a518a993';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=b7f30312';
-import { renderHomeLocation } from '../home-shot-render.js?v=20192df0';
+import { renderHomeLocation } from '../home-shot-render.js?v=5e030a6f';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=5bd67b4b';
-import { patchesFeature, plotStill } from './patches-feature.js?v=0e5983a5';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=df0bff4e';
+import { patchesFeature, plotStill } from './patches-feature.js?v=985c1ef1';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=9a219d5b';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -365,7 +365,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=3ca9c040';
+} from '../home-floors.js?v=d34cd1d7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=d9848500';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -375,7 +375,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=49d87b54';
 import { YARD_WALL_DX } from '../yard-wander.js?v=120ee022';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=087758c9';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=e0b009f2';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -383,7 +383,7 @@ import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, ap
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=36b460a3';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=524d63b9';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=4e9854e9';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=e8a70c6a';
 import { copyIcon } from '../books.js?v=c97fb999';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -4195,7 +4195,7 @@ function furnitureView(PIXI, item) {
     // 909-930) and named the count in the hover (Itemstack.as getTooltip 509-521): the subtitle here.
   }
   // #897: a Snap Frame's picture over its matte (js/snap-frame.js), when its Snap is still public.
-  if (item.classTsid === SNAP_FRAME_CLASS) addFramedSnap(PIXI, box, item);
+  if (item.classTsid === SNAP_FRAME_CLASS) addFramedSnap(PIXI, box, item, upgradeId);
   box.x = item.x;
   box.y = item.y;
   box.furnitureId = item.id;
@@ -4208,14 +4208,19 @@ function furnitureView(PIXI, item) {
  * inner shadow along its top (black1px90DegreesInner_DropShadowA, alpha .6). The site gives it only
  * while the Snap is public (framedSnapPicture: `frameOwner` names a visited house's owner, none your
  * own); otherwise the frame keeps its empty matte. The picture fills the box keeping its shape.
+ * I342: the box is the frame's size's (snapFrameGeometry: Small, Medium, Large), and the part of the
+ * picture it shows is the row's `fit` (Fit in the frame), so a visitor draws the owner's view.
  */
-function addFramedSnap(PIXI, box, item) {
+function addFramedSnap(PIXI, box, item, upgradeId = item.upgradeId) {
   const id = framedSnapId(item);
   if (!id) return;
   const holder = new PIXI.Container();
+  const geo = snapFrameGeometry(upgradeId);
   holder.label = 'snap-frame-picture';
-  holder.y = SNAP_FRAME.pictureDy;
+  holder.y = geo.pictureDy;
   holder.eventMode = 'none';
+  holder.snapGeo = geo;
+  holder.snapFit = frameFit(item);
   // What the holder is for, so snap-frame-feature can ask again (the re-check, refreshFramedHolder).
   holder.snapOwner = item.frameOwner || 0;
   holder.snapAskId = id;
@@ -4235,7 +4240,7 @@ function paintFramedSnap(PIXI, holder, pic) {
   holder.snapShown = null;
   holder.snapId = 0;
   if (!pic) return;
-  const F = SNAP_FRAME;
+  const F = holder.snapGeo || snapFrameGeometry('');
   if (pic.hidden) {
     // Hidden by moderators (the site tells only the owner): the empty matte says why, in small words.
     holder.snapHidden = true;
@@ -4249,9 +4254,12 @@ function paintFramedSnap(PIXI, holder, pic) {
   if (!pic.picture) return;
   const spr = new PIXI.Sprite(textureFromUrl(pic.picture));
   spr.anchor.set(0.5);
+  // I342: covering the frame's box, at the row's fit (fitLayout: its zoom and which part shows).
   const fit = () => {
     if (spr.destroyed) return;
-    spr.scale.set(coverScale(spr.texture.width, spr.texture.height));
+    const at = fitLayout(spr.texture.width, spr.texture.height, F, holder.snapFit);
+    spr.scale.set(at.scale);
+    spr.position.set(at.x, at.y);
   };
   if (isLoaded(spr.texture)) fit();
   else {
