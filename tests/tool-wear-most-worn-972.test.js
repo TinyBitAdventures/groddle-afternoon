@@ -19,7 +19,7 @@ import { createResourceNode, harvestResourceNode } from '../public/js/resource-n
 import { findWorkingPick } from '../public/js/mining.js?v=8a842bb6';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RECIPE_CATALOG, setRecipeCatalog, toolRunsLeft } from '../public/js/making.js?v=baec18f4';
+import { RECIPE_CATALOG, setRecipeCatalog, toolRunsLeft } from '../public/js/making.js?v=b0a63faa';
 
 setRecipeCatalog(JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public/assets/content/recipes.json'), 'utf8')));
 

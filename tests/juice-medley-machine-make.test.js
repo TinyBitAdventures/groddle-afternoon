@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState } from '../public/js/quests.js?v=f79d8d61';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e621b5f6';
-import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=baec18f4';
+import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b0a63faa';
 import { stationForRecipe } from '../public/js/make-tools.js?v=86877c3e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

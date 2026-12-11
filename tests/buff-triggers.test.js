@@ -24,12 +24,12 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=7d836d2e';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=3c8666e7';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=324f7031';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=f36da197';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=00757688';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=a617ed77';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=22854122';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=4f4a9fc8';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=6f43281a';
 import {
   BUFF_ITEM_CATALOG,
@@ -45,7 +45,7 @@ import {
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=8a842bb6';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=ee59534a';
-import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=baec18f4';
+import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=b0a63faa';
 import { sessionPackage } from '../public/js/meditation.js?v=5e214572';
 import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=82524c70';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';

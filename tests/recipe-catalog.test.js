@@ -23,7 +23,7 @@ import {
   loadRecipeCatalogFromFile,
   starterToolsInventory,
   STARTER_TOOL_IDS,
-} from '../public/js/making.js?v=baec18f4';
+} from '../public/js/making.js?v=b0a63faa';
 import {
   ITEM_CATALOG,
   createInventory,
