@@ -10,7 +10,7 @@
  */
 
 import { hallDemo } from './hall-demo.js?v=6dd2d705';
-import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_BLESSING, perksAt } from './group-hall-shrine.js?v=d63060d1';
+import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_BLESSING, perksAt } from './group-hall-shrine.js?v=0a4f839c';
 
 export const HALL_SHRINE_DEMO_STAGES = Object.freeze(['none', 'vote', 'chosen', ...HALL_SHRINE_PERKS.map((p) => p.id)]);
 

@@ -31,7 +31,7 @@ import { SOLO_DIVISOR, soloNeed, WORK_UNIT_MS } from '../../public/js/street-job
 import { GROUPS_MAX } from '../../public/js/groups.js?v=dcf790a8';
 import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=a1a67ea5';
 import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=bbaba21e';
-import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=d63060d1';
+import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=0a4f839c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pub = join(root, 'public');

@@ -133,6 +133,13 @@ export const HALL_SHRINE_TEXT = Object.freeze({
   perkOn: 'on',
   perkAt: (n) => `at ${n.toLocaleString('en-US')}`,
   section: 'Group shrine',
+  // I427 (Austin 2026-12-11, #1181; ours): the shrine's place in the hall before the group has a Giant, and the notice of an open vote.
+  plinth: 'Shrine plinth',
+  plinthSub: 'Your group\'s shrine stands here once it has a Giant',
+  plinthVote: 'vote for our Giant',
+  notice: (group) => (group ? `Your group ${group} is choosing its Giant.` : 'Your group is choosing its Giant.'),
+  noticeVote: 'Vote',
+  noticeLater: 'Not now',
 });
 
 /** A Giant's name ("Alph"), '' for none. */
@@ -248,3 +255,57 @@ export function shrineSub(view) {
 
 /** The hall job whose shrine spot this is, or '' (only halls with a spot). */
 export const hallShrineJob = (job) => (HALL_SHRINE_SPOTS[String(job || '')] ? String(job) : '');
+
+/*
+ * I427 (Austin 2026-12-11, report #1181; ours: Glitch had no group Giant or vote, GSJS groups/group.js):
+ * while a vote is open, a member who hasn't voted gets a notice with a Vote button once a session (on
+ * log-in, or on reaching the hall street), not again once they vote or press Not now, until a new vote
+ * opens; and the empty shrine plinth in the hall carries the vote before there is a Giant.
+ */
+
+/** How many dismissed votes a save keeps (the newest). */
+export const HALL_VOTE_NOTICE_KEEP = 20;
+
+/** The open vote of hall `job`'s view as a key ("692:<opened ms>"), '' with no vote open. */
+export function voteNoticeKey(job, view) {
+  const v = view?.vote;
+  return job && v ? `${job}:${whole(v.opened)}` : '';
+}
+
+/**
+ * Is the open-vote notice due? `view`: the shrine's view (shrineView); `member`: you are in the group;
+ * `shown`: the vote keys shown this session (a Set); `off`: the vote keys you said Not now to (saved).
+ */
+export function voteNoticeDue({ job, view, member = false, shown = new Set(), off = [], now = Date.now() } = {}) {
+  const key = voteNoticeKey(job, view);
+  if (!key || !member) return false;
+  if (view.vote.mine) return false;
+  if (view.vote.ends && view.vote.ends <= now) return false;
+  return !shown.has(key) && !off.includes(key);
+}
+
+/** The saved list of dismissed votes with `key` added (the newest last, at most HALL_VOTE_NOTICE_KEEP). */
+export function voteNoticeOff(list, key) {
+  const clean = cleanVoteNoticeOff(list);
+  if (!key) return clean;
+  return [...clean.filter((k) => k !== key), key].slice(-HALL_VOTE_NOTICE_KEEP);
+}
+
+/** A saved list of dismissed votes, cleaned. */
+export function cleanVoteNoticeOff(list) {
+  return (Array.isArray(list) ? list : []).filter((k) => typeof k === 'string' && /^\d{1,6}:\d{1,16}$/.test(k)).slice(-HALL_VOTE_NOTICE_KEEP);
+}
+
+/**
+ * The plinth's verbs for a member ([{ id, label, tooltip }]): the vote while one is open, else open a vote
+ * for a lead whose group may hold one; look always. `lead`: the founder or an officer.
+ */
+export function plinthVerbs(view, { lead = false, now = Date.now() } = {}) {
+  const T = HALL_SHRINE_TEXT;
+  const v = view || shrineView(null);
+  const out = [];
+  if (v.vote) out.push({ id: 'hall_shrine_vote', label: T.plinthVote, tooltip: T.voteTip });
+  else if (lead && v.nextVote <= now) out.push({ id: 'hall_shrine_open', label: T.openVote.toLowerCase(), tooltip: T.openVoteTip });
+  out.push({ id: 'hall_shrine_look', label: T.look, tooltip: T.lookTip });
+  return out;
+}

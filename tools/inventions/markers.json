@@ -669,6 +669,7 @@
   "public/js/features/group-hall-shrine-feature.js": {
     "invented: 2A of the group halls, lane hallshrine; ours, invention": "hall-shrine",
     "ours: (stage 2A of the group halls, lane hallshrine; ours, invention": "hall-shrine",
+    "ours: * - I427 (Austin 2026-12-11, #1181; ours): before the group has a Giant, the empty dais": "hall-vote-notice",
     "stand-in: The site's routes, or the demo's stand-in.": "hall-shrine"
   },
   "public/js/features/group-hall-social-feature.js": {
@@ -1263,8 +1264,11 @@
     "remake-own: * - The board starts empty (no notice of the remake's own is pinned": "group-hall-machine-room"
   },
   "public/js/group-hall-shrine.js": {
+    "glitch-had-none: * I427 (Austin 2026-12-11, report #1181; ours: Glitch had no group Giant or vote, GSJS": "hall-vote-notice",
     "invented: arch; CC0 1.0, tools/hall-art2/build.py; ours, inventions hall-shrine): a round": "hall-shrine",
     "ours: (stage 2A of the group halls, lane hallshrine; ours: Glitch kept no": "hall-shrine",
+    "ours: * I427 (Austin 2026-12-11, report #1181; ours: Glitch had no group Giant or vote, GSJS": "hall-vote-notice",
+    "ours: // I427 (Austin 2026-12-11, #1181; ours): the shrine's place in the hall before the": "hall-vote-notice",
     "ours: arch; CC0 1.0, tools/hall-art2/build.py; ours, inventions hall-shrine): a round": "hall-shrine"
   },
   "public/js/group-hall-social.js": {

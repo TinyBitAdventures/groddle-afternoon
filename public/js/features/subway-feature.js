@@ -41,7 +41,7 @@
 
 import { countItem } from '../inventory.js?v=a765eb41';
 import { isEditableTarget } from '../held-keys.js?v=737aa80a';
-import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=0c4a6356';
+import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=fa437687';
 import { doorsFeature } from './doors-feature.js?v=dc0489ae';
 import { createMapZoom } from '../map-zoom.js?v=63723e4b';
