@@ -1138,6 +1138,35 @@ body {
     linear-gradient(180deg, var(--c-lime-90) 0%, var(--c-gold-87b) 55%, var(--c-gold-80b) 100%);
 }
 
+/* == NO SELECT (Austin 2026-12-11, live /play/online/, desktop Chrome: "Sometimes I accidentally select
+   the UI text"; a drag in the world highlighted the location pill, the verb menu and a speech bubble).
+   The game is a game, not a page: as in the Flash client, no UI words select. This stylesheet loads only
+   on the play pages (play/index.html and play/online/index.html), so the one rule sits on their <body>
+   and covers the top bar, the verb menu, speech bubbles, notices, the pack, sheets, windows, dialogues,
+   tooltips, the Social drawer's chrome, everything a feature adds to the page and the canvas itself (a
+   double click in the world selects nothing). -webkit-touch-callout keeps iOS's long press menu off the
+   game; long press verbs are the game's own and still fire.
+   Words worth copying opt back in, here and nowhere else (the selector list below):
+   - typing fields (input, textarea, select, contenteditable): Safari will not type into a field under
+     user-select none;
+   - chat: the Social drawer's log (Modern) and Classic's lower log (.social-log, threads and IMs too),
+     the local chat stream, group lines, the realtime log and the Activity log;
+   - reading: notes, books and the Gazette (js/note-view.js), mail being read, a report's messages,
+     and <code>;
+   - .selectable on any element: the shared hook for anything else worth copying (an address, a code).
+   The Encyclopedia and site pages over the game (js/ui/encyclopedia-sheet.js) are frames, their own
+   documents, so they select as on the site. :where() keeps the list at zero specificity: a chip or a
+   button inside a log that says user-select none (.react-add, .thread-reply, .line-delete) stays out of
+   a copied selection. Screen readers do not use selection: nothing here hides text from them.
+   tests/no-select.test.js checks both lists. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:where(input, textarea, select, [contenteditable]:not([contenteditable="false"]), .selectable,
+  .social-log, .local-chat-stream, .grp-lines, .mp-log, .activity-log-list, .activity-history,
+  .note-view .note-card > h2, .note-view .note-body, .note-view .note-byline,
+  .mail-reader :is(.mail-message-from, .mail-message-title, .mail-message-body, .mail-quote),
+  .reports-messages, code) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+/* == end NO SELECT == */
+
 /* Immediate, static boot state: hide partial zeroed HUD/canvas initialization. */
 .boot-loader {
   position: fixed;
@@ -16279,10 +16308,12 @@ body.is-booting .touch-controls { display: none; }
    and the chat and activity logs still select. #829 (root R60, Austin 2026-11-30): these follow touch
    input (html.touch-input, js/touch-controls.js installTouchInput: a coarse main pointer or a real
    touch), not the phone layout: on an iPad a long press on a pack slot selected the whole page and iOS
-   cancelled the drag. A mouse takes the class off, so a computer selects text as before. */
+   cancelled the drag. (A mouse took the class off, so a computer selected text; since 2026-12-11 the
+   NO SELECT block stops that for every pointer.) */
 :root.touch-input, :root.touch-input body { overscroll-behavior: none; }
-:root.touch-input body { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-:root.touch-input :is(input, textarea, select, [contenteditable="true"], [contenteditable=""], .activity-log, .social-log, #local-chat-log) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+:root.touch-input body { touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
+/* Words and the iOS callout: the NO SELECT block near the top (Austin 2026-12-11) now does this for every
+   pointer, mouse included, with the same opt-ins for typing fields and the chat and activity logs. */
 /* —— end TOUCH PANELS —— */
 
 /* PHONEPANELS (reports #272 and #280, iPhone Safari): the Groups and Account windows, and their

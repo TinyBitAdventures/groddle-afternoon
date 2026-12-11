@@ -17,9 +17,13 @@ const css = readFileSync(join(root, 'public/style.css'), 'utf8');
 describe('page gestures under touch input', () => {
   it('no overscroll (pull to refresh), pans only (no pinch or double tap zoom), no selection or callout', () => {
     assert.match(css, /:root\.touch-input, :root\.touch-input body \{ overscroll-behavior: none; \}/);
-    assert.match(css, /:root\.touch-input body \{ touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;/);
+    assert.match(css, /:root\.touch-input body \{ touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; \}/);
+    // No selection or callout: the NO SELECT block does it for every pointer since 2026-12-11 (tests/no-select.test.js).
+    assert.match(css, /\nbody \{ -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; \}/);
   });
   it('typing fields and the logs still select', () => {
-    assert.match(css, /:root\.touch-input :is\(input, textarea, select, \[contenteditable="true"\], \[contenteditable=""\], \.activity-log, \.social-log, #local-chat-log\) \{ -webkit-user-select: text; user-select: text;/);
+    const m = css.match(/:where\(([^{]*)\) \{ -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; \}/);
+    assert.ok(m, 'the NO SELECT opt-in rule');
+    for (const sel of ['input', 'textarea', 'select', '[contenteditable]', '.activity-log-list', '.social-log']) assert.ok(m[1].includes(sel), sel);
   });
 });
