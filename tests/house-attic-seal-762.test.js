@@ -34,9 +34,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4849ad6f');
-const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=636c6ac6');
-const { roomPieces } = await import('../public/js/home-wallpaper.js?v=0404bd77');
+const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1544396c');
+const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=243ae09e');
+const { roomPieces } = await import('../public/js/home-wallpaper.js?v=c7950697');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=8e037b52');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=b305b14d');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');

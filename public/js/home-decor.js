@@ -50,7 +50,7 @@ import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=d9cb3c50';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=a141706a';
 import { HALL_FURNITURE_DECOR } from './group-hall-furniture.js?v=9b6fe28a';
-import { HALL_STYLE, HALL_TEXTURES, isHallTexture } from './group-hall-style.js?v=798c4517';
+import { HALL_STYLE, HALL_TEXTURES, isHallTexture } from './group-hall-style.js?v=8a0d9243';
 import {
   FURNITURE_CATALOG,
   FURNITURE_STARTER_KIT,
@@ -67,7 +67,7 @@ import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseT
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=8c939d32';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=011af741';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
 import { copyLightSettings } from './home-lights.js?v=df244464';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';

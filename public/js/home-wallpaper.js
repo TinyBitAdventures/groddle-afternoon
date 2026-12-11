@@ -17,7 +17,7 @@
  * floor platform at `floorY`.
  */
 
-import { hallPieceIndex, hallPieceUrl, isHallPiece, isHallTexture } from './group-hall-style.js?v=798c4517';
+import { hallPieceIndex, hallPieceUrl, isHallPiece, isHallTexture } from './group-hall-style.js?v=8a0d9243';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=129c514f';
 import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 

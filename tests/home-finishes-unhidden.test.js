@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=021ff424';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=129c514f';
-import { ceilingSprite, roomPieces, swatchPiece } from '../public/js/home-wallpaper.js?v=0404bd77';
-import { createHomeDecorState, listTextures, setHomeTexture, textureCategory } from '../public/js/home-decor.js?v=636c6ac6';
+import { ceilingSprite, roomPieces, swatchPiece } from '../public/js/home-wallpaper.js?v=c7950697';
+import { createHomeDecorState, listTextures, setHomeTexture, textureCategory } from '../public/js/home-decor.js?v=243ae09e';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=148e2286';
 
 const root = join(import.meta.dirname, '..');
