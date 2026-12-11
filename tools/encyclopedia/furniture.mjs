@@ -106,6 +106,12 @@ export function furnitureSearch(icon) {
   return { s: 'furniture', id: 'all', n: FURNITURE_TEXT.title, g: FURNITURE_TEXT.search, st: 'source', ic: icon?.src || '', h: FURNITURE_PATH };
 }
 
+/** A plain piece's art (home-decor furnitureDef, its 1x file) as its @3x sibling where there is one, so it draws sharp as the styles' own art does. */
+function sharpArt(art) {
+  const sharp = art.path.replace(/\.(webp|png)$/, '@3x.$1');
+  return sharp !== art.path && existsSync(join(ROOT, 'public', sharp)) ? { ...art, path: sharp } : art;
+}
+
 /** A style's picture: its @3x file drawn at no more than its 1x size, fitted to the card's box (styles.mjs). */
 function styleImg(p, art, box = 96) {
   const scale = Math.min(1, box / Math.max(art.w, art.h));
@@ -175,7 +181,7 @@ export function furniturePage(pieces, { P, p, d, info, entrySearch }) {
     const page = P.href(`item:${x.id}`);
     const cards = [
       // The plain piece as a room draws it (furnitureDef's art), at the styles' scale; else its icon.
-      card({ href: page, pic: x.art ? styleImg(p, x.art) : x.icon ? P.img(x.icon, 'ency-ic', 96) : '<span class="ency-ic cat-ph" aria-hidden="true"></span>', name: x.name, sub: x.here ? (x.styles.length ? 'the plain piece' : 'no styles') : `<span class="cat-st st-${esc(x.status)}">${esc(statusLabel(x.status))}</span>`, here: x.here, search: `${x.name} plain` }),
+      card({ href: page, pic: x.art ? styleImg(p, sharpArt(x.art)) : x.icon ? P.img(x.icon, 'ency-ic', 96) : '<span class="ency-ic cat-ph" aria-hidden="true"></span>', name: x.name, sub: x.here ? (x.styles.length ? 'the plain piece' : 'no styles') : `<span class="cat-st st-${esc(x.status)}">${esc(statusLabel(x.status))}</span>`, here: x.here, search: `${x.name} plain` }),
       ...x.styles.map((s) => card({
         href: styleHref(x, s, P, page), pic: styleImg(p, s.art), name: s.name, here: x.here,
         sub: esc(s.currants ? stylePrice(s) : 'Free'),

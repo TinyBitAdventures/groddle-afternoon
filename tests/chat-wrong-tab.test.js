@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=140f4e5e';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
-import { drawerChat } from '../public/js/groups.js?v=a852b99c';
+import { drawerChat } from '../public/js/groups.js?v=437d3afe';
 
 const ANSWER = {
   max: 20,

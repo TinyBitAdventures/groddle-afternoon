@@ -31,6 +31,7 @@ export const NATIVE_SELECT_ALLOW = Object.freeze({
   'public/encyclopedia/items/combobox.js': 'The catalog pages\' own combobox (it names <select> in its comments).',
   'public/encyclopedia/achievements/index.html': 'An encyclopedia page (website): its group picker is themed by items/combobox.js (encyclopedia.js).',
   'public/encyclopedia/animals/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
+  'public/encyclopedia/furniture/index.html': 'An encyclopedia page (website): its Piece and Status pickers are themed by items/combobox.js (encyclopedia.js).',
   'public/encyclopedia/people/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/places/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',
   'public/encyclopedia/quests/index.html': 'An encyclopedia page (website): themed by items/combobox.js.',

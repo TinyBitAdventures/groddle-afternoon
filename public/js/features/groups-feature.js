@@ -69,6 +69,7 @@
  * window.groddleGroups.
  */
 
+import { openSitePage, sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { createMinnAccount } from '../minn-account.js?v=074b15e7';
 import { saveStore } from '../save-store.js?v=ca8ff928';
@@ -109,7 +110,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=a852b99c';
+} from '../groups.js?v=437d3afe';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=bf0ae0dc';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -1334,7 +1335,7 @@ function createSession(engine, client) {
       { label: GROUP_TEXT.members, sub: sizeOf(g), attrs: { 'data-group-members': id }, run: () => showPeople(g) },
       admin ? { label: GROUP_TEXT.editVerb, attrs: { 'data-group-edit': id }, run: () => toggleEdit(g) } : null,
       // groupadmin: the group's Manage page on the website (members, roles, rename, hand over, leave).
-      { label: GROUP_TEXT.manageWeb, sub: GROUP_TEXT.manageWebSub, attrs: { 'data-group-manage-web': id }, run: () => globalThis.open?.(groupManageHref(g.id), '_blank', 'noopener') },
+      { label: GROUP_TEXT.manageWeb, sub: GROUP_TEXT.manageWebSub(sitePageWhere(groupManageHref(g.id))), attrs: { 'data-group-manage-web': id }, run: () => openSitePage(groupManageHref(g.id)) },
       { sep: true },
       { label: GROUP_TEXT.leaveVerb, danger: true, attrs: { 'data-group-leave': id }, run: () => confirmLeave(g), disabled: busy },
     ].filter(Boolean);

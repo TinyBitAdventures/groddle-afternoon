@@ -13924,6 +13924,35 @@
    "rows": [
     "I415"
    ]
+  },
+  {
+   "id": "keepsake-bags-drop",
+   "title": "A bag holding the remake's own no_drop keepsakes (House Radio, Glitchmas keepsakes, hall pieces) drops and shelves like one holding a Glitch quest item; only soulbound contents keep a bag in the pack",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "packBagDropBlockReason"
+    }
+   ],
+   "why": "#1177: Glitch refused a bag only for soulbound contents (takeable_drop_conditions 122-130); the remake's own keepsakes have no Glitch rule, so they follow the quest items'.",
+   "ruling": "Austin 2026-12-11",
+   "rows": []
+  },
+  {
+   "id": "bag-busy-contents-stays",
+   "title": "A bag stays in the pack while a feature is using something inside it (a Gift Box being given, a Game being played, a cracker being pulled, a pumpkin being carved)",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "packBagContentBlockReason"
+    }
+   ],
+   "why": "#1177 lane: once quest items could go down in a bag, a bag could leave with a Game mid-play (a copy) or a gift mid-give (lost). Glitch had no such case listed.",
+   "rows": []
   }
  ]
 }

@@ -188,14 +188,14 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.deepEqual(links.map((l) => l.label), ['Encyclopedia', 'Players', 'Community', 'Project', 'Play']);
     const enc = links[0];
     assert.deepEqual(enc.children.map((c) => (c.children ? `${c.label}: ${c.children.map((l) => l.label).join(', ')}` : c.label)), [
-      'Things: Items, Tools and recipes, Imagination upgrades, Buffs',
+      'Things: Items, Furniture, Tools and recipes, Imagination upgrades, Buffs',
       'World: Places, Streets, Stores, People, Animals and creatures, Giants, Music and sounds',
       'Doing: Quests, Skills, Achievements, Feats and projects',
       'Search the Encyclopedia',
       'All sections',
     ]);
     assert.ok(enc.children.slice(0, 3).every((g) => g.href === ''), 'the headings are plain text');
-    const keys = ['items', 'recipes', 'imagination', 'buffs', 'places', 'streets', 'stores', 'people', 'animals', 'giants', 'sounds', 'quests', 'skills', 'achievements', 'feats'];
+    const keys = ['items', 'furniture', 'recipes', 'imagination', 'buffs', 'places', 'streets', 'stores', 'people', 'animals', 'giants', 'sounds', 'quests', 'skills', 'achievements', 'feats'];
     assert.deepEqual(panelLinks(enc.children).map((l) => l.href), [...keys.map((k) => `/encyclopedia/${k}/`), '/encyclopedia/#q', '/encyclopedia/']);
     // Every section the encyclopedia home lists is in the menu, so a new one is not forgotten.
     const home = readFileSync(join(root, 'public/encyclopedia/index.html'), 'utf8');
@@ -213,7 +213,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
     assert.equal(line, '<div class="site-nav-sub"><a href="/encyclopedia/">Encyclopedia</a>'
       + '<button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-sub-0" aria-label="More in Encyclopedia"></button>'
       + '<div class="site-nav-panel site-nav-panel-groups" id="site-nav-sub-0" hidden><div class="site-nav-groups">'
-      + g(0, 'Things', [['Items', 'items'], ['Tools and recipes', 'recipes'], ['Imagination upgrades', 'imagination'], ['Buffs', 'buffs']])
+      + g(0, 'Things', [['Items', 'items'], ['Furniture', 'furniture'], ['Tools and recipes', 'recipes'], ['Imagination upgrades', 'imagination'], ['Buffs', 'buffs']])
       + g(1, 'World', [['Places', 'places'], ['Streets', 'streets'], ['Stores', 'stores'], ['People', 'people'], ['Animals and creatures', 'animals'], ['Giants', 'giants'], ['Music and sounds', 'sounds']])
       + g(2, 'Doing', [['Quests', 'quests'], ['Skills', 'skills'], ['Achievements', 'achievements'], ['Feats and projects', 'feats']])
       + '</div><div class="site-nav-panel-foot"><a href="/encyclopedia/#q">Search the Encyclopedia</a><a href="/encyclopedia/">All sections</a></div></div></div>');
@@ -249,7 +249,7 @@ describe('the header menu in the built pages (tools/site-nav/apply.mjs)', () => 
       const marked = [...html.matchAll(/<a href="[^"]*" aria-current="page">([^<]+)<\/a>/g)].map((m) => m[1]);
       assert.deepEqual(marked, ['Encyclopedia', label], path);
     }
-    assert.equal(currentChild(links[0].children, '/encyclopedia/'), 16, 'the footer counts after the groups');
+    assert.equal(currentChild(links[0].children, '/encyclopedia/'), 17, 'the footer counts after the groups');
     assert.equal(currentIndex(links, '/restoration/'), 3, 'Project still gathers its pages');
     assert.equal(currentIndex(links, '/players/'), 1);
     assert.doesNotMatch(renderLinks(links, '/players/x/'), /site-nav-panel-groups[^\n]*aria-current/, 'nothing in the panel marked off its section');

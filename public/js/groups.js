@@ -172,7 +172,8 @@ export const GROUP_TEXT = Object.freeze({
   manage: 'Manage',
   manageTip: 'Members, roles and settings in Menu, Groups',
   manageWeb: 'Manage on the website',
-  manageWebSub: 'Members and roles, in a new tab',
+  /** where: sitePageWhere (js/site-pages.js): over the game or in a new tab. */
+  manageWebSub: (where) => `Members and roles, ${where}`,
 });
 
 /** groupadmin: a group's Manage page on the website (groddle-afternoon-site src/GroupPages.php), on the site the game is served from. */

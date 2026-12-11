@@ -202,7 +202,7 @@ describe('groupadmin: the site\'s words and scripts (no database)', { skip: !HAS
   const site = (p) => readFileSync(join(SITE_DIR, p), 'utf8');
 
   it('the officer line and the hand-over question are the game\'s words', async () => {
-    const { GROUP_TEXT } = await import('../public/js/groups.js?v=a852b99c');
+    const { GROUP_TEXT } = await import('../public/js/groups.js?v=437d3afe');
     assert.equal(GROUP_TEXT.officerLine, OFFICER_LINE);
     assert.ok(site('src/Groups.php').includes(`public const OFFICER_LINE = "${OFFICER_LINE}";`));
     assert.equal(GROUP_TEXT.handOverAsk('Zz Bea'), "Make Zz Bea the group's administrator? You'll become an officer.");
