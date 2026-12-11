@@ -566,7 +566,8 @@ export function createMinnAccount(opts = {}) {
      * Mail between players (register G478, groddle-afternoon-site/src/LedgerMail.php).
      * playerMail() { letters, sent, next, receipts, rules, now };
      * sendMail({ id, to, text, item: { c, n, r? } | null, currants, reply }) { status: sent, letter, receipt, tell };
-     * collectMail(id) { status: collected | done, receipt, letter }.
+     * collectMail(id) { status: collected | done, receipt, letter };
+     * markMailRead(ids), deleteMail(ids): the read and deleted marks the website and the phone share (mail1206).
      * A refusal throws with the site's { status: refused, why, text } as err.data.
      */
     // playerMail() is in js/minn-account-core.js: the phone reads it.
@@ -577,6 +578,16 @@ export function createMinnAccount(opts = {}) {
 
     async collectMail(id) {
       return buddyCall('Collecting your mail', `mail/${encodeURIComponent(String(id))}/collect`, { method: 'POST' });
+    },
+
+    /** mail1206: letters read here ({ status: read, read: [id], unread }); the site keeps the mark for the website and the phone. */
+    async markMailRead(ids) {
+      return buddyCall('Marking your mail read', 'mail/read', { method: 'POST', body: { ids } });
+    },
+
+    /** mail1206: letters deleted here, nothing left in them ({ status: deleted, deleted: [id], refused: [{ id, why, text }], unread }). */
+    async deleteMail(ids) {
+      return buddyCall('Deleting your mail', 'mail/delete', { method: 'POST', body: { ids } });
     },
 
     /**

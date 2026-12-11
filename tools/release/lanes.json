@@ -1,0 +1,250 @@
+{
+ "about": "Every lane not merged into main, so none is left behind by a release (tools/release/lanes-check.mjs; research/reports/audit-2026-12-11/stranded.md). Keyed by lane name: its branches are <lane>, <lane>-server and <lane>-site in the game, server and site repos. state running (in flight), held (approved work kept back: ruling and target, a vX.Y.Z or \"later\") or dropped (ruling and reason; the branch stays until someone deletes it). A branch younger than 21 days with real commits main has not got must have a row; a landed lane's row can go.",
+ "lanes": {
+  "mem1204": {
+   "state": "held",
+   "ruling": "Austin 11-27: health later",
+   "target": "later",
+   "branches": [
+    "game mem1204"
+   ],
+   "note": "541c1f3cb46 Trees show their health on their leaves (M33, #735). Held from v0.93 on 12-04 (\"NOT 541c1f3cb46\"; trees at health 7-9 look less full); never asked again. Put the look to Austin as a call."
+  },
+  "flames": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game flames"
+   ]
+  },
+  "campfire": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game campfire"
+   ]
+  },
+  "trees1175": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game trees1175",
+    "server trees1175",
+    "site trees1175"
+   ]
+  },
+  "callfixes": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game callfixes",
+    "site callfixes"
+   ]
+  },
+  "auditfix": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game auditfix",
+    "site auditfix"
+   ]
+  },
+  "fireflies930": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game fireflies930"
+   ]
+  },
+  "strandland": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game strandland",
+    "server strandland",
+    "site strandland"
+   ],
+   "note": "Lands the stranded lanes isalan3 (+server), ball1206 (+server), seam1114, bdaybanner and mail1206 (+site) with --no-ff merges, and this check."
+  },
+  "isalan3": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game isalan3",
+    "server isalan3-server"
+   ],
+   "note": "Landing in lane strandland. Owe #109 (#1098) waits on it."
+  },
+  "ball1206": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game ball1206",
+    "server ball1206-server"
+   ],
+   "note": "Landing in lane strandland."
+  },
+  "seam1114": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game seam1114"
+   ],
+   "note": "Batches 6-7 landing in lane strandland."
+  },
+  "bdaybanner": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game bdaybanner"
+   ],
+   "note": "Game half landing in lane strandland; the site half (LotBanners) reached site main on 12-07 inside boxwords-site."
+  },
+  "mail1206": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game mail1206",
+    "site mail1206-site"
+   ],
+   "note": "Landing in lane strandland."
+  },
+  "ext4b": {
+   "state": "dropped",
+   "ruling": "Austin 12-04",
+   "reason": "SUPERSEDED: 8/9 landed; Austin held the #940 overhang clip 50b57243f69, and #940 was fixed otherwise by 06de7af9bbf (fix1206b-940, v0.96.0)",
+   "branches": [
+    "game ext4b"
+   ]
+  },
+  "edge1202b": {
+   "state": "dropped",
+   "ruling": "Austin 12-02",
+   "reason": "SUPERSEDED: stored per-street extensions instead (plans/street-extension-2026-12-02.md); ext lanes a2e7ebdbc35/873daef14ca; its sweep tool landed via ext1203",
+   "branches": [
+    "game edge1202b"
+   ]
+  },
+  "trayk-dropped": {
+   "state": "dropped",
+   "ruling": "Austin 11-29 (#804 ledger)",
+   "reason": "SUPERSEDED: keep the bag tray at 2x8; the one-row lane dropped",
+   "branches": [
+    "game trayk-dropped"
+   ]
+  },
+  "lane-fixa": {
+   "state": "dropped",
+   "ruling": "Austin 11-18 G995",
+   "reason": "SUPERSEDED: the narrow fix 7cdb25f835d landed; \"the wider change in held commit 4370520b2c1 is not taken\"; its other commits landed (73adc642e6d...)",
+   "branches": [
+    "game lane-fixa"
+   ]
+  },
+  "hold-485": {
+   "state": "dropped",
+   "ruling": "Austin 11-18 G995",
+   "reason": "SUPERSEDED: the same held commit 4370520b2c1 as lane-fixa (#485)",
+   "branches": [
+    "game hold-485"
+   ]
+  },
+  "lane-lite-fits": {
+   "state": "dropped",
+   "ruling": "lane litek (G663)",
+   "reason": "SUPERSEDED: replaced by lane litek, G663 lite mode (7bf0a7e8ad0, 31194c2b0c5; game.js \"G663 LITE MODE\")",
+   "branches": [
+    "game lane-lite-fits"
+   ]
+  },
+  "quick2-answers": {
+   "state": "dropped",
+   "ruling": "Austin 11-10 (register G636)",
+   "reason": "SUPERSEDED: verb answers keep their reading time; \"d90973ee32 ... was not landed\"",
+   "branches": [
+    "game quick2-answers"
+   ]
+  },
+  "v102-preview": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "PREVIEW: v0.102 preview merge; its lanes landed via land102 (16f4a1429b3)",
+   "branches": [
+    "game v102-preview"
+   ]
+  },
+  "preview-ice1206": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "PREVIEW: preview merges of treetop/treehome/listen/kitty/ice/pin 1206; constituents on main",
+   "branches": [
+    "game preview-ice1206"
+   ]
+  },
+  "preview1205": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "PREVIEW: small1205+xmas1205+fix1205b preview; constituents on main",
+   "branches": [
+    "game preview1205"
+   ]
+  },
+  "preview-maps": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "PREVIEW: mapkey-game preview on integ083 (game); preview merge of mapkey-site + mapslist (site)",
+   "branches": [
+    "game preview-maps",
+    "site preview-maps-site"
+   ]
+  },
+  "gardens2-backup": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "BACKUP: backup of gardens2 (#469); gardens2 landed (c0a39998511)",
+   "branches": [
+    "game gardens2-backup"
+   ]
+  },
+  "preview1206": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "PREVIEW: preview merges (treehome, kitty, stripe 1206)",
+   "branches": [
+    "site preview1206-site"
+   ]
+  },
+  "bearanim1206": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "LANDED-OTHERWISE: Emotional Bear emotes landed as merge d15221edcb7 + 29e5c05636b; main ships @3x only, this branch's copy of the commit is not taken",
+   "branches": [
+    "game bearanim1206"
+   ]
+  },
+  "ext1203": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "LANDED-OTHERWISE: street extensions and the edge sweep tool landed as 873daef14ca (tools/edge-sweep on main)",
+   "branches": [
+    "game ext1203"
+   ]
+  },
+  "gssart-r1": {
+   "state": "dropped",
+   "ruling": "stranded audit 2026-12-11",
+   "reason": "LANDED-OTHERWISE: Greedy Street Spirit story skies, round 1; landed as lane gssart 2238647cbd6 (daeee6d0122)",
+   "branches": [
+    "game gssart-r1"
+   ]
+  },
+  "hotfix1130": {
+   "state": "dropped",
+   "ruling": "rounds.md (v0.101.0)",
+   "reason": "LANDED-OTHERWISE: the v0.100.1 hotfix for #1130 was never released; folded into v0.101.0 as cherry-pick c1c8713d322",
+   "branches": [
+    "game hotfix1130"
+   ]
+  }
+ }
+}

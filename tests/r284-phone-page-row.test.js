@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MENU_ROWS, PHONE_PAGE_LABEL, menuRowFor, phonePageHref } from '../public/js/ui/topbar.js?v=60b6bb1d';
-import { fullGameHref } from '../public/js/phone/companion-data.js?v=07f09862';
+import { MENU_ROWS, PHONE_PAGE_LABEL, menuRowFor, phonePageHref } from '../public/js/ui/topbar.js?v=df4d60f3';
+import { fullGameHref } from '../public/js/phone/companion-data.js?v=b6c6ca15';
 
 const root = join(import.meta.dirname, '..');
 const topbar = readFileSync(join(root, 'public/js/ui/topbar.js'), 'utf8');

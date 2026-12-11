@@ -9,8 +9,8 @@ import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
-import { quarterOfStreet } from './quarter.js?v=e39729bc';
-import { treehouseQuarterOf } from './treehouse.js?v=a84bd31a';
+import { quarterOfStreet } from './quarter.js?v=7400b3be';
+import { treehouseQuarterOf } from './treehouse.js?v=85a6a46a';
 import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=77831ddc';
 import { hallUnlisted } from './group-hall-lot.js?v=bf0ae0dc';
 

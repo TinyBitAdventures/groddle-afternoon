@@ -225,7 +225,7 @@ describe('groupadmin: the site\'s words and scripts (no database)', { skip: !HAS
     assert.match(js, /run\(`groups\/\$\{gid\}\/members`, 'DELETE'/);
     assert.match(js, /if \(!ask\(link\.dataset\.gmConfirm \|\| ''\)\) return;/);
     assert.match(site('community/community.js'), /import\(`\.\/group-manage\.js\$\{v\}`\)/);
-    assert.match(site('src/CommunityPages.php'), /ASSET_KEY = 'community-29'/, 'community.js, chat-app.js and community.css changed');
+    assert.ok(Number(site('src/CommunityPages.php').match(/ASSET_KEY = 'community-(\d+)'/)?.[1]) >= 29, 'community.js, chat-app.js and community.css changed (community-29 or later)');
   });
 
   it('the Manage page\'s styles use the shared tokens only (both themes come from them)', () => {

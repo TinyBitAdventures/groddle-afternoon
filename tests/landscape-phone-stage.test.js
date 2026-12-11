@@ -19,7 +19,7 @@ import {
   phoneZoomSpan,
   stageFor,
   zoomMovesStage,
-} from '../public/js/location-view.js?v=b1c3b100';
+} from '../public/js/location-view.js?v=4800aeb3';
 import { phoneZoomResolution } from '../public/js/render-density.js?v=397356cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -94,7 +94,7 @@ describe('a sideways phone\'s stage', () => {
 
 describe('the companion page says both ways up', () => {
   it('"Upright or sideways", still new and experimental, still asking for a report', async () => {
-    const { PHONE_TEXT } = await import('../public/js/phone/companion-data.js?v=07f09862');
+    const { PHONE_TEXT } = await import('../public/js/phone/companion-data.js?v=b6c6ca15');
     assert.equal(PHONE_TEXT.fullHint, 'New and experimental. Upright or sideways. Send a report if something goes wrong.');
     assert.doesNotMatch(PHONE_TEXT.fullHint, /upright,|Hold your phone/);
   });

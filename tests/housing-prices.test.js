@@ -35,8 +35,8 @@ import {
   quarterTextFor,
   refusalText,
   sellBack,
-} from '../public/js/quarter.js?v=e39729bc';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e2626f83';
+} from '../public/js/quarter.js?v=7400b3be';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2b885be9';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -92,7 +92,7 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
         for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), want.price, `${b.tsid} ${spot.lot}`);
       }
     }
-    assert.equal(QUARTER_BLOCKS.length, 12);
+    assert.equal(QUARTER_BLOCKS.length, 13);
   });
 
   it('a lot\'s own price wins over the block\'s; a street with none is free', () => {

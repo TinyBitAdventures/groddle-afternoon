@@ -52,7 +52,7 @@ import {
   segmentMid,
   listHubsFromIndex,
   resolveHubId,
-} from '../public/js/map-graph.js?v=04e4c41a';
+} from '../public/js/map-graph.js?v=e762d779';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=9319d081';
 import { listMapDestinations } from '../public/js/travel.js?v=7fd6e363';
 import { readFileSync } from 'node:fs';

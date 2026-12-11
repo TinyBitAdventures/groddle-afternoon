@@ -2262,8 +2262,76 @@
     }
    ],
    "why": "Reimagined around apiHitTheBall's arguments; the curve did not survive. #737: a fixed 200 px knock ignored Plexus's low gravity (345 against 1190).",
-   "ruling": "Austin 2026-11-26 (#737): fly it by the street's gravity; 200 px is the normal-gravity hit (ball.js apiHitTheBall(200,10,0.5)), so on Plexus it floats far and on normal streets it goes as before; kept inside the street; online each player keeps their own ball",
+   "ruling": "Austin 2026-11-26 (#737): fly it by the street's gravity; 200 px is the normal-gravity hit (ball.js apiHitTheBall(200,10,0.5)), so on Plexus it floats far and on normal streets it goes as before; kept inside the street. Austin 2026-12-06 (lane ball1206): online the ball is the street's, one ball everyone sees (balls.go keeps the flight), as Glitch's location item was; solo keeps a ball of your own",
    "noCompare": "Motion, not a picture: apiHitTheBall's engine code and the ball's flight were lost, so there is no Tiny Speck original to set beside it.",
+   "rows": []
+  },
+  {
+   "id": "nandu-pitha-ball",
+   "title": "A Ball on Nandu Pitha, one ball the street shares online",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/small-items.js",
+     "symbol": "BALL_STREETS"
+    },
+    {
+     "file": "tools/build-realtime-balls.mjs"
+    }
+   ],
+   "why": "Built from a misread (items-triage.md, G155): the \"Ball\" in Nandu Pitha's archived players objrefs (LA9DURMSIAA2S1T.xml, PUVMJA4CDI93TFG) is a player whose last Lucky Streak run ended there on 7 Dec 2012, not an item (research/notes-ball-nandu-pitha-2026-12-06.md). Glitch's only placed Ball is on Plexus. Players took to kicking it (chat 2026-11-29, 2026-12-05) and asked for a game with it (idea I371).",
+   "ruling": "Austin 2026-12-06: accepted; keep it as ours, shared online (the realtime server keeps its flight, kicks are events), solo a local ball; the encyclopedia says who Ball was",
+   "rows": [
+    "G155"
+   ]
+  },
+  {
+   "id": "ball-kick-facing",
+   "title": "Standing on the Ball, a hit goes the way you face",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/small-items.js",
+     "symbol": "ballKickDir"
+    },
+    {
+     "file": "public/js/features/small-items-feature.js",
+     "symbol": "hitBall"
+    }
+   ],
+   "why": "apiHitTheBall's engine code is lost. Before, only the side you stood on decided, and the hit turned you to face the ball, so a player on top of it or stuck against an end could not send it back (chat 2026-12-05: \"I couldn't turn around and kick it the other way\"). Off the ball a hit still goes away from you, and you turn to it.",
+   "ruling": "Austin 2026-12-06: fix the facing fault while restoring the Ball (lane ball1206)",
+   "rows": []
+  },
+  {
+   "id": "ball-end-clearance",
+   "title": "The Ball rests no nearer a street's end than you can get behind it",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/small-items.js",
+     "symbol": "BALL_END_CLEAR"
+    }
+   ],
+   "why": "The ball was clamped 40 px from a street's end while the avatar keeps 24 px (avatar-step.js EDGE_MARGIN), inside the ball's own 76 px body, so it stuck where nobody could reach behind it (chat 2026-12-05: \"Mine is stuck at the end of the street\"). Now 24 + 76 = 100 px; an old saved ball in the trap is moved out.",
+   "ruling": "Austin 2026-12-06: fix the end trap while restoring the Ball (lane ball1206)",
+   "rows": []
+  },
+  {
+   "id": "plexus-ball-spot",
+   "title": "Where the Plexus Ball starts: read from footage, not the archive",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/small-items.js",
+     "symbol": "BALL_STREETS"
+    }
+   ],
+   "why": "The archive keeps the item (Plexus items objrefs, IHVOUEH1GT72GUM) but no x,y: items' own records were not dumped. Footage 31RQQ2jCgm0 0:18-0:23 shows the ball flying at the Kanji Sink (east) end; its home is set on the floor there (x 2200, the signpost at 2622). Before, the planner put it anywhere.",
    "rows": []
   },
   {
@@ -6722,6 +6790,34 @@
    ],
    "why": "Alakol's quarter templates (inc_data_pols_prod.js alakol_01..03) are lost, so the 1200 block is the 1100 block's own composition again (alakol-quarter-block): Glitch's blocks were clones of their quarter's templates and any block could take any of them (groups/quarter.js add_street 170-183). Ours: Isalan Interval's (GCR137T2HK123RR, CC0) sky, layers, filters and decos with the same end cave, rock face and fallen logs left out, on one flat floor at y -100, 6000 px as it is; seven lots as the 1100 block has, of Tiny Speck's five Alakol house decos (pol_ext_alakol, CC0), all five with two of them twice and the large house never beside itself, 756 px apart (1008 across the signpost) so an owner's house fits between two, numbered by their place along the block in hundredths as the 1100 block's are (1210, 1223, 1235, 1252, 1265, 1277, 1290). Its signpost stands between the third house and the fourth (x -378), as the 1100 block's does, and leads back to Isalan Interval and to the 1100 block; the 1100 block's signpost gains a second arm to the 1200 block (locations/quarter.js set_quarter_signposts 58-87 made every signpost on a block a quarter signpost, the way to the other blocks). Each arm lands 100 px right of the other block's signpost, as the way in from Isalan Interval does.",
    "ruling": "Austin 2026-12-07: \"Let's open a second block for Isalan Interval Quarter.\" (seven of the 1100 block's lots sold on live), then \"Isalan's 1200 block: add 7 more lots\" (seven lots a block, his 2026-12-04 call); same claim rules and price as the other quarters, one lot per player across every block; the template, width, house order and signpost arms chosen by lane isalan2",
+   "rows": [
+    "G1186"
+   ]
+  },
+  {
+   "id": "alakol-quarter-1300-block",
+   "title": "Isalan Interval Quarter, 1300 block: a third Alakol block street, the 1100 block's composition again with seven lots laid as the 1200 block's, and an arm on every block's signpost to each other block",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "QUARTERS (Isalan Interval Quarter, 1300 block; links), quarterStreet"
+    },
+    {
+     "file": "public/assets/streets/GQRII1300BLOCK1.json"
+    },
+    {
+     "file": "public/assets/streets/GQRII1100BLOCK1.json",
+     "symbol": "signpost_quarter_exit"
+    },
+    {
+     "file": "public/assets/streets/GQRII1200BLOCK1.json",
+     "symbol": "signpost_quarter_exit"
+    }
+   ],
+   "why": "Alakol's quarter templates (inc_data_pols_prod.js alakol_01..03) are lost, so the 1300 block is the 1100 block's own composition again, as the 1200 block is (alakol-quarter-block, alakol-quarter-1200-block): Glitch's blocks were clones of their quarter's templates and any block could take any of them (groups/quarter.js add_street 170-183). Ours: Isalan Interval's (GCR137T2HK123RR, CC0) sky, layers, filters and decos with the same end cave, rock face and fallen logs left out, on one flat floor at y -100, 6000 px as it is; seven lots at the 1200 block's places, 756 px apart (1008 across the signpost) so an owner's house fits between two, of Tiny Speck's five Alakol house decos (pol_ext_alakol, CC0) in an order neither other block has (2, 5, 1, 3, 4, 1, 3: all five, two of them twice, the large house never beside itself), numbered by their place along the block in hundredths (1310, 1323, 1335, 1352, 1365, 1377, 1390). Its signpost stands between the third house and the fourth (x -378) and leads back to Isalan Interval and to the 1100 and 1200 blocks; the 1100 and 1200 blocks' signposts each gain an arm to the 1300 block, and the QUARTER signpost on Isalan Interval offers all three (locations/quarter.js set_quarter_signposts 58-87 made every signpost on a block a quarter signpost, the way to the other blocks). Each arm lands 100 px right of the other block's signpost, as the way in from Isalan Interval does. No lot, house or signpost on the 1100 or 1200 block moves.",
+   "ruling": "Austin 2026-12-08: \"Yes I'd like another block added to Isalan Interval Quarter for the next release (7 new properties).\"; same claim rules and price as the other quarters, one lot per player across every block; the lot places, house order and signpost arms chosen by lane isalan3",
    "rows": [
     "G1186"
    ]

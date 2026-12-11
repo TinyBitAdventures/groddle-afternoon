@@ -50,9 +50,9 @@
  * flat, as the snaps show them.
  */
 
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=39b87dc8';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=00bb9b22';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
-import { deco } from './kit.js?v=ed871443';
+import { deco } from './kit.js?v=057c0456';
 
 const ROOM_ID = 'mental_block';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;

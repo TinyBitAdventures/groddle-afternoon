@@ -31,9 +31,9 @@
  */
 
 import { createAnimalState, resetAnimalDay } from './animals.js?v=9cbcdd51';
-import { allowedVerbs } from './yard-verbs-mp.js?v=f1b4c178';
+import { allowedVerbs } from './yard-verbs-mp.js?v=4510c238';
 import { rowFloor } from './animal-husbandry.js?v=6f43281a';
-import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=e39729bc';
+import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=7400b3be';
 
 export const PETS_MP_ID = 'quarter-pets-mp';
 export const PET_CLASSES = Object.freeze(['npc_piggy', 'npc_chicken', 'npc_butterfly']);

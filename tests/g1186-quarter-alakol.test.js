@@ -37,7 +37,7 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=e39729bc';
+} from '../public/js/quarter.js?v=7400b3be';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=0ad9180e';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=2cf3365b';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
@@ -45,7 +45,7 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=599eedb9';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e2626f83';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2b885be9';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -86,8 +86,8 @@ describe('Isalan Interval Quarter: an Alakol quarter in the quarters list', () =
     const index = readJson('public/assets/streets/index.json').streets;
     assert.equal(index[BLOCK.tsid].label, block.label);
     assert.equal(index[BLOCK.tsid].hubId, '76');
-    // Its grid: the 1100 block and, since 2026-12-07, the 1200 block below it (tests/g1186-quarter-alakol-1200.test.js).
-    assert.deepEqual(quarterInfo(II), { style: 'normal', label: 'Isalan Interval Quarter', cols: 1, rows: 2 });
+    // Its grid: the 1100 block and, since 2026-12-07, the 1200 block below it (tests/g1186-quarter-alakol-1200.test.js), and since 2026-12-08 the 1300 block (tests/g1186-quarter-alakol-1300.test.js).
+    assert.deepEqual(quarterInfo(II), { style: 'normal', label: 'Isalan Interval Quarter', cols: 1, rows: 3 });
   });
 
   it('costs what the other quarters cost (one price per quarter, Austin 2026-11-30)', () => {
@@ -103,7 +103,7 @@ describe('the block street, composed from Isalan Interval on one flat floor (our
   const composed = composeBlockBase(parent, BLOCK);
   it('is what the builder writes from Isalan Interval', () => {
     // Its signpost's arm to the 1200 block (2026-12-07) lands where the builder measured it.
-    const linkArrives = { GQRII1200BLOCK1: block.signposts[0].connects[1].arrive };
+    const linkArrives = { GQRII1200BLOCK1: block.signposts[0].connects[1].arrive, GQRII1300BLOCK1: block.signposts[0].connects[2].arrive };
     assert.deepEqual(quarterStreet(composed, { parentArrive: block.signposts[0].connects[0].arrive, block: BLOCK, linkArrives }), block);
     assert.match(block.source, /composed from Isalan Interval's sky, layers, filters and decos \(GCR137T2HK123RR/);
     assert.match(block.source, /Alakol house decos \(pol_ext_alakol, CC0\)/);
@@ -170,14 +170,14 @@ describe('the QUARTER signpost on Isalan Interval', () => {
     assert.ok(Math.abs(sign.y - groundYAt(parent.platforms, sign.x)) <= 2, 'on the floor');
     for (const other of parent.signposts.filter((p) => p !== sign)) assert.ok(Math.abs(other.x - sign.x) > 600, `clear of ${other.id}`);
     // A connect per block (the 1200 block's since 2026-12-07).
-    assert.deepEqual(sign.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1200 block', '76']]);
+    assert.deepEqual(sign.connects.map((c) => [c.label, c.hub_id]), [['Isalan Interval Quarter, 1100 block', '76'], ['Isalan Interval Quarter, 1200 block', '76'], ['Isalan Interval Quarter, 1300 block', '76']]);
     assert.deepEqual(sign, quarterSignpost({ y: sign.y, arrives: sign.connects.map((x) => x.arrive), quarter: II }));
     const c = sign.connects[0];
     assert.equal(c.tsid.slice(1), BLOCK.tsid.slice(1));
     assert.ok(arrivalInTarget(block, c.arrive.x + block.bounds.l, c.arrive.y + block.bounds.t - 4)?.snapped, 'arrives on the block\'s floor');
     assert.ok(Math.abs(c.arrive.x + block.bounds.l - block.signposts[0].x) < 120, 'beside the block\'s own signpost');
     const back = block.signposts[0].connects;
-    assert.deepEqual(back.map((b) => [b.label, b.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1200 block', '76']]);
+    assert.deepEqual(back.map((b) => [b.label, b.hub_id]), [['Isalan Interval', '76'], ['Isalan Interval Quarter, 1200 block', '76'], ['Isalan Interval Quarter, 1300 block', '76']]);
     assert.ok(Math.abs(back[0].arrive.x + parent.bounds.l - II.parentSignX) < 120, 'lands beside the QUARTER signpost');
     assert.deepEqual(blockChoice(c), { tsid: BLOCK.tsid, label: '1100 block', col: 1, row: 1 });
   });
@@ -185,7 +185,7 @@ describe('the QUARTER signpost on Isalan Interval', () => {
   it('the road graph joins Isalan Interval and the block both ways (and the block to the 1200 block)', () => {
     const g = readJson('public/assets/content/signpost-graph.json').streets;
     assert.ok(g[ISALAN].includes(BLOCK.tsid));
-    assert.deepEqual(g[BLOCK.tsid], [ISALAN, 'GQRII1200BLOCK1']);
+    assert.deepEqual(g[BLOCK.tsid], [ISALAN, 'GQRII1200BLOCK1', 'GQRII1300BLOCK1']);
   });
 });
 

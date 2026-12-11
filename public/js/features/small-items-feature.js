@@ -10,24 +10,27 @@
  * - Plate of Beans: `/beans` in Local chat (the chatCommand hook game.js asks
  *   before saying a line) gives one; "Overthink" asks, and asks again after
  *   1, 2, 4, 8... seconds with one more "really" each time.
- * - Ball: one on Plexus and one on Nandu Pitha; E -> Hit knocks it 200 px
- *   away from you with a bounce (reimagined motion, see small-items.js).
- *   Where it lands is kept in the street slot.
- *
+ * - Ball: Glitch's on Plexus, ours on Nandu Pitha (small-items.js header). Hit (key E, the
+ *   default verb, instant as ball.js's handler) knocks it away from you, or the way you face
+ *   when you stand on it, with a bounce (reimagined motion). Solo: your own ball, kept where it
+ *   lands in the street slot. Online: the street's ball (the realtime server's balls.go): a hit
+ *   is sent as ball_kick {dir}, everyone there (you too) gets ball_kicked {x0, x1, t0, ms, dir}
+ *   and draws the same flight on the server's clock; an arrival gets ball_state. A server that
+ *   sends no ball_state (an older one) leaves each player their own ball, as before.
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&smallitemdemo=fortune|beans|ball|axe
  *     (&smallitemautoplay=1 runs add note -> break -> read / /beans -> overthink
  *     Yes! twice / one hit; axe swaps the Hatchet for a Class Axe, pair it with
  *     &wooddemo=1&woodmaturity=6&woodreset=1). The real balls: &streetdemo=GHVDIELDQQ7228K (Plexus)
  *     or GA9DURMSIAA2S1T (Nandu Pitha). Canvas data: smallItemsLast,
  *     smallItemsCookies, smallItemsFortunes, smallItemsThink, smallItemsBall,
- *     smallItemsBallX.
+ *     smallItemsBallX, smallItemsBallShared ('1' online with the server's ball).
  */
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { openNoteView, openNotePicker } from '../note-view.js?v=e6c257ae';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=0517723d';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=6b557e0c';
 import {
   BALL,
   BALL_HIT,
@@ -37,7 +40,11 @@ import {
   FORTUNE_TEXT,
   PLATE_OF_BEANS,
   addNoteToCookie,
+  ballBounds,
   ballHitPose,
+  ballKickDir,
+  ballLegX,
+  ballPlanFromLeg,
   ballStreet,
   breakCookie,
   chatCommand,
@@ -49,9 +56,12 @@ import {
   overthinkPrompt,
   planBallHit,
   reconcileFortunes,
-} from '../small-items.js?v=0b9ea3fa';
+} from '../small-items.js?v=55744f88';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
+import { worldToScreen } from '../street-model.js?v=b305b14d';
+import { clockOffset } from '../street-creatures.js?v=1582a146';
+import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const SMALL_ITEMS_FEATURE_ID = 'small-items';
 const BALL_GROUP = 'smallItemsBall';
@@ -62,7 +72,10 @@ let thinkCount = 0;
 let thinkTimer = null;
 let last = '';
 let loader = null;
-let ball = null; // { sprite, target, x, y, plan, frame, slot }
+let ball = null; // { sprite, target, x, y, plan, frame, slot, tsid }
+// Online: the realtime client, its listeners, the server's clock and each street's last flight.
+let mp = { client: null, offs: [], clock: [], offset: 0, legs: new Map() };
+export const BALL_KICK = 'ball_kick';
 let demoDone = false;
 
 function ensureItems() {
@@ -107,7 +120,8 @@ function publish(engine) {
   engine.setData?.('smallItemsFortunes', String(fortunes.fortunes.length));
   engine.setData?.('smallItemsThink', String(thinkCount));
   engine.setData?.('smallItemsBall', ball ? 'placed' : '');
-  engine.setData?.('smallItemsBallX', ball ? String(Math.round(ball.x)) : '');
+  engine.setData?.('smallItemsBallX', ball ? String(Math.round(ball.sprite && ball.plan ? ball.sprite.x : ball.x)) : '');
+  engine.setData?.('smallItemsBallShared', ball && sharedBall(engine) ? '1' : '');
 }
 
 function say(engine, text) {
@@ -259,7 +273,14 @@ function groundAt(engine, x, refY) {
   return Number.isFinite(y) ? y : refY;
 }
 
-function spawnBall(engine, point, { persist = true } = {}) {
+/** The street's Ball home in screen pixels (small-items.js BALL_STREETS). */
+function ballHome(street) {
+  const row = ballStreet(street?.tsid);
+  if (!row?.home || !street?.bounds) return null;
+  return worldToScreen(street, row.home.x, row.home.y);
+}
+
+function spawnBall(engine, point, { persist = true, tsid = '' } = {}) {
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer || !point) return;
   loader ||= createSheetLoader(PIXI);
@@ -271,7 +292,9 @@ function spawnBall(engine, point, { persist = true } = {}) {
     slot.ballY = Math.round(point.y);
     if (persist) engine.save?.();
   }
-  const x = Number(slot.ballX);
+  // A ball left in the old end trap (40 px from the end) comes out to where you can get behind it.
+  const { minX, maxX } = ballBounds(engine.worldW || Number(slot.ballX) + BALL_HIT.distance);
+  const x = Math.max(minX, Math.min(maxX, Number(slot.ballX)));
   const y = groundAt(engine, x, Number(slot.ballY));
   const sprite = new PIXI.AnimatedSprite([PIXI.Texture.EMPTY]);
   standOnFeet(sprite);
@@ -284,7 +307,7 @@ function spawnBall(engine, point, { persist = true } = {}) {
   sprite.cursor = 'pointer';
   engine.entityLayer.addChild(sprite);
   const target = engine.register({ classId: BALL, featureId: SMALL_ITEMS_FEATURE_ID, label: 'Ball', sprite });
-  ball = { sprite, target, x, y, plan: null, frame: 0, slot };
+  ball = { sprite, target, x, y, plan: null, frame: 0, slot, tsid, lift: 0 };
   loader.load(BALL_SHEET).then(() => {
     if (!ball || ball.sprite !== sprite || sprite.destroyed) return;
     const frames = loader.frames(BALL_SHEET);
@@ -295,19 +318,124 @@ function spawnBall(engine, point, { persist = true } = {}) {
     sprite.animationSpeed = pixiSpeed(24);
     sprite.play();
   });
+  // Online the server's word may have come while the street loaded.
+  const leg = mp.legs.get(tsid);
+  if (leg) applyLeg(engine, leg);
 }
 
-/** ball.js verbs.hit. */
-export function hitBall(engine) {
-  if (!ball || ball.plan) return false;
-  // #737: it flies by the street's gravity (features/location-events-feature.js streetGravity; normal
-  // when the street has none) and stays under the street's top (y 0). Online it stays your own ball.
-  const plan = planBallHit(ball.x, engine.player?.x, {
-    minX: 40,
-    maxX: (engine.worldW || ball.x + 400) - 40,
+/* ------------------------------------------------------- ball online */
+
+function liveClient(engine) {
+  return engine?.mode === 'multiplayer' ? engine.query?.('realtimeClient') || null : null;
+}
+
+/** Online with a server that keeps this street's ball (it sent ball_state or ball_kicked here). */
+function sharedBall(engine) {
+  const c = liveClient(engine);
+  return Boolean(c && c.state === 'online' && ball?.tsid && mp.legs.has(ball.tsid));
+}
+
+function serverNow() {
+  return Date.now() + (mp.offset || 0);
+}
+
+/** How high a flight may go: under the street's top (y 0). */
+function ballCeiling(y) {
+  return Math.max(0, y - BALL_HIT.draw.h - BALL_HIT.draw.lift);
+}
+
+/** Draw a flight (or a rest) the server sent. */
+function applyLeg(engine, leg) {
+  if (!ball || ball.sprite?.destroyed) return;
+  const plan = ballPlanFromLeg(leg, {
     gravity: engine.query?.('streetGravity', engine) ?? undefined,
-    maxLift: Math.max(0, ball.y - BALL_HIT.draw.h - BALL_HIT.draw.lift),
+    maxLift: ballCeiling(ball.y),
+    lift0: ball.plan ? ball.lift : 0,
   });
+  const now = serverNow();
+  if (!plan || now >= plan.t0 + plan.ms) {
+    // At rest (or it landed before this page heard): where the server has it.
+    const x = Number.isFinite(Number(leg.x1)) && Number(leg.ms) > 0 ? Number(leg.x1) : Number(leg.x0);
+    if (!Number.isFinite(x)) return;
+    ball.plan = null;
+    ball.lift = 0;
+    ball.x = x;
+    ball.y = groundAt(engine, x, ball.y);
+    ball.sprite.x = x;
+    ball.sprite.y = ball.y - BALL_HIT.draw.lift;
+    publish(engine);
+    return;
+  }
+  ball.plan = plan;
+  ball.fromY = groundAt(engine, plan.from, ball.y);
+  ball.toY = groundAt(engine, plan.to, ball.y);
+  last = `ball:hit:${plan.dir > 0 ? 'right' : 'left'}`;
+  publish(engine);
+}
+
+function takeLeg(engine, msg) {
+  if (Number(msg?.now) > 0) mp.offset = clockOffset(mp.clock, Number(msg.now), Date.now());
+  const tsid = String(msg?.street || '');
+  if (!ballStreet(tsid)) return;
+  const leg = { x0: Number(msg.x0), x1: Number(msg.x1), t0: Number(msg.t0) || 0, ms: Number(msg.ms) || 0, dir: Number(msg.dir) < 0 ? -1 : 1 };
+  if (!Number.isFinite(leg.x0)) return;
+  mp.legs.set(tsid, leg);
+  if (ball && ball.tsid === tsid) applyLeg(engine, leg);
+}
+
+/** Listen from the first frame online (a ball_state may come before the street's first tick). */
+function watchBall(engine) {
+  const c = liveClient(engine);
+  if (c === mp.client) return;
+  for (const off of mp.offs) off?.();
+  mp = { client: c, offs: [], clock: [], offset: 0, legs: new Map() };
+  if (!c?.on) return;
+  mp.offs.push(c.on('msg:ball_state', (msg) => takeLeg(engine, msg)));
+  mp.offs.push(c.on('msg:ball_kicked', (msg) => takeLeg(engine, msg)));
+}
+
+/* ------------------------------------------------------------- ball hit */
+
+/** Where the ball is drawn now (in flight, its pose). */
+function ballNowX() {
+  return ball?.plan ? ball.sprite.x : ball?.x;
+}
+
+/** ball.js verbs.hit (offered always: the source's verb has no conditions, so a flying ball can be hit). */
+export function hitBall(engine) {
+  if (!ball || ball.sprite?.destroyed) return false;
+  const p = engine.player;
+  const fromX = ballNowX();
+  const dir = ballKickDir(fromX, p?.x, p?.facing);
+  // You turn to the ball (standing on it you already face the way it goes).
+  if (p) p.facing = dir > 0 ? 'right' : 'left';
+  const c = liveClient(engine);
+  if (sharedBall(engine)) {
+    // Online the ball is the street's: the server sends everyone (you too) the flight.
+    if (c.send(BALL_KICK, { dir })) {
+      last = `ball:kick:${dir > 0 ? 'right' : 'left'}`;
+      publish(engine);
+      return true;
+    }
+  }
+  if (ball.tsid && mp.legs.has(ball.tsid) && sharedOffline(c)) {
+    // G1306: a shared ball is not hit on this page's own rules while the street is not live.
+    engine.toast?.(offlineLine(c), 2400);
+    return true;
+  }
+  // #737: it flies by the street's gravity (features/location-events-feature.js streetGravity; normal
+  // when the street has none) and stays under the street's top (y 0). Solo it is your own ball.
+  const plan = planBallHit(fromX, p?.x, {
+    ...ballBounds(engine.worldW || fromX + 400),
+    gravity: engine.query?.('streetGravity', engine) ?? undefined,
+    maxLift: ballCeiling(ball.y),
+    dir,
+    lift0: ball.plan ? ball.lift : 0,
+  });
+  if (ball.plan) {
+    ball.x = fromX;
+    ball.y = groundAt(engine, fromX, ball.y);
+  }
   ball.plan = plan;
   ball.frame = 0;
   ball.fromY = ball.y;
@@ -319,19 +447,29 @@ export function hitBall(engine) {
 
 function tickBall(dtMs, engine) {
   if (!ball?.plan || ball.sprite.destroyed) return;
-  ball.frame += Math.max(0.25, Math.min(3, dtMs / (1000 / 60)));
+  if (ball.plan.ms > 0) {
+    // The server's flight, on the server's clock.
+    ball.frame = ((serverNow() - ball.plan.t0) / ball.plan.ms) * ball.plan.frames;
+  } else {
+    ball.frame += Math.max(0.25, Math.min(3, dtMs / (1000 / 60)));
+  }
   const pose = ballHitPose(ball.plan, ball.frame);
-  const t = Math.min(1, ball.frame / ball.plan.frames);
+  const t = Math.max(0, Math.min(1, ball.frame / ball.plan.frames));
   const restY = ball.fromY + (ball.toY - ball.fromY) * t;
+  ball.lift = pose.lift;
   ball.sprite.x = pose.x;
   ball.sprite.y = restY - BALL_HIT.draw.lift - pose.lift;
   if (pose.done) {
+    const online = ball.plan.ms > 0;
     ball.x = ball.plan.to;
     ball.y = ball.toY;
     ball.plan = null;
-    ball.slot.ballX = Math.round(ball.x);
-    ball.slot.ballY = Math.round(ball.y);
-    engine.save?.();
+    ball.lift = 0;
+    if (!online) {
+      ball.slot.ballX = Math.round(ball.x);
+      ball.slot.ballY = Math.round(ball.y);
+      engine.save?.();
+    }
     publish(engine);
   }
 }
@@ -377,7 +515,7 @@ function setupDemo(engine) {
   } else if (demo === 'ball') {
     const p = engine.player;
     clearBall(engine);
-    if (p) spawnBall(engine, { x: p.x + 120, y: p.y }, { persist: false });
+    if (p) spawnBall(engine, { x: p.x + 120, y: p.y }, { persist: false, tsid: '' });
     if (auto) setTimeout(() => hitBall(engine), 1500);
   }
 }
@@ -395,8 +533,11 @@ export const smallItemsFeature = {
   onStreetEnter(street, engine) {
     ensureItems();
     clearBall(engine);
+    watchBall(engine);
     if (street && ballStreet(street.tsid) && !engine.transientInstance?.()) {
-      spawnBall(engine, engine.placement(BALL_GROUP)[0]);
+      // Its home (BALL_STREETS); the planner's group stays only to keep that room on the street.
+      const tsid = String(street.tsid);
+      spawnBall(engine, ballHome(street) || engine.placement(BALL_GROUP)[0], { tsid });
     }
     sync(engine);
     setupDemo(engine);
@@ -408,12 +549,14 @@ export const smallItemsFeature = {
   },
 
   onTick(dtMs, now, engine) {
+    watchBall(engine);
     tickBall(dtMs, engine);
   },
 
   verbsFor(target) {
     if (target?.classId !== BALL || target.featureId !== SMALL_ITEMS_FEATURE_ID) return null;
-    return [{ id: 'hit', label: BALL_HIT.label, tooltip: BALL_HIT.tooltip, enabled: !ball?.plan, reason: ball?.plan ? 'The Ball is still rolling.' : '' }];
+    // ball.js verbs.hit: no conditions (offered while it flies), and an instant handler.
+    return [{ id: BALL_HIT.verb, label: BALL_HIT.label, tooltip: BALL_HIT.tooltip, enabled: true, reason: '', durationMs: 0 }];
   },
 
   /**
@@ -481,7 +624,7 @@ export const smallItemsFeature = {
 
   /** Tests. */
   _state() {
-    return { fortunes, thinkCount, last, ball };
+    return { fortunes, thinkCount, last, ball, ballLegs: mp.legs };
   },
   _reset() {
     fortunes = normalizeFortuneState({});
@@ -490,6 +633,8 @@ export const smallItemsFeature = {
     thinkTimer = null;
     last = '';
     ball = null;
+    for (const off of mp.offs) off?.();
+    mp = { client: null, offs: [], clock: [], offset: 0, legs: new Map() };
     demoDone = false;
   },
 };

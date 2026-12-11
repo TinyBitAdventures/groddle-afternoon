@@ -34,6 +34,15 @@ export const RAIL_AUDIT_FIXED = Object.freeze({
   GCR10S7GVKJ1ABI: 'Verdant Green',
   GA9IUTR8JJN28MF: 'Bobo Mondo',
   GCR29V8S4Q12IF4: 'Yan Jaggery',
+  // Batch 6 (v0.102.0): rock pillars and blocks cut at the end.
+  GDO97PV01MQ236V: 'Billore Crys',
+  GHV2JBHA9152QAS: 'Laroo Ledge',
+  GHVT7SA9QT221J2: 'Malaren Urge',
+  GHVLCNLR783251B: 'Mien Evoke',
+  // Batch 7 (v0.102.0): a rock face or dark block cut straight at the end.
+  GIFDIDJT0GU1CR8: 'Ratin Jot Jog',
+  GIFF72DU3O727EA: 'Balkao Blvd',
+  GIFK06CR2JC2K51: 'Zalaib Labra',
 });
 
 /** The copies the builder's STRADDLE reader (with NEAR STRADDLE) would leave out of a shipped extension. */
@@ -86,6 +95,12 @@ export const RAIL_AUDIT_HAND = Object.freeze({
   GA5IUQRKIMB2SGF: 'Larvik Skarn',
   // Batch 4: a blurred shadow box cut at the end.
   GA9RKS1O05F33Q1: 'Mental Space',
+  // Batch 6 (v0.102.0): a sky-coloured or pale block where the backstop stood past the end.
+  GHFJ78CBJ6J2MLM: 'Tsava Tsokola',
+  GHFHUF5304J2F70: "Bon'thu Bins",
+  GHFM9ORBM1J2BS4: 'Kilamu Lamme',
+  // Batch 7 (v0.102.0): the backstop stood as a pale sky block above the hill.
+  GIF5JTDA5EC2A02: 'Marl Pegma',
 });
 
 describe('rail audit batch 2: no copy cut straight at the end, and no backstop slab', () => {

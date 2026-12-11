@@ -219,7 +219,7 @@ describe('alternate characters in the site\'s source (groddle-afternoon-site)', 
     const routes = {
       'src/MultiplayerSave.php': ['write'],
       'src/RealtimeTicket.php': ['ticket'],
-      'src/LedgerMail.php': ['send', 'collect'],
+      'src/LedgerMail.php': ['send', 'collect', 'read', 'delete'],
       'src/LedgerAuction.php': ['start', 'buy', 'cancel', 'collect'],
       'src/ButlerParcels.php': ['takeOne'],
       'src/ButlerGifts.php': ['give', 'adopt'],

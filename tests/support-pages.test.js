@@ -356,7 +356,8 @@ describe('Support: the site code (groddle-afternoon-site)', { skip: skipWithoutS
     assert.ok(ext.indexOf('new SupportPages($minn)') > 0 && ext.indexOf('new SupportPages($minn)') < ext.indexOf('new CommunityPages($minn)'));
     assert.match(ext, /\$minn->routes\(new TicketFiles\(\$minn\)\);/);
     const pages = src('src/CommunityPages.php');
-    assert.equal((pages.match(/if \(\$board === SupportPages::SLUG\) \{\s*throw new RouteMiss\(\);/g) || []).length, 3);
+    // mail1206: a letter's address is never a board thread either (MailPages, registered before the boards too).
+    assert.equal((pages.match(/if \(\$board === SupportPages::SLUG(?: \|\| \$board === MailPages::SLUG)?\) \{\s*throw new RouteMiss\(\);/g) || []).length, 3);
     assert.ok(!src('src/CommunityText.php').match(/'support' =>/), 'support is never a board slug');
   });
 
