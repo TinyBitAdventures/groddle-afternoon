@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.103.0",
+      "date": "2026-12-10",
+      "lines": [
+        "Sit or lie down anywhere, take a nap at home for a little energy, or type /sit, /lie, /nap and /stand.",
+        "Home lights dim or switch off, shelves take under-shelf lights, and fireplaces light and go out like a lamp.",
+        "Copy a note onto Paper with Penpersonship; the copy keeps who wrote it.",
+        "New Encyclopedia guides: getting a home, decorating, trading, travel, street projects and Rook attacks.",
+        "Fixes: Menu > Groups no longer freezes, /home works in group halls, and harvesting keeps your Feat kindnesses."
+      ]
+    },
+    {
       "version": "v0.102.0",
       "date": "2026-12-10",
       "lines": [
