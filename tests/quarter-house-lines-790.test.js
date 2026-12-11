@@ -19,11 +19,11 @@ import { join } from 'node:path';
 
 import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=3f25d223';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=e9af4677';
-import { houseLines } from '../public/js/home-house.js?v=385b1f46';
+import { houseLines } from '../public/js/home-house.js?v=2cf3365b';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { settleStackY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8e037b52';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=7f2b05b6';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=af6e5cd6';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

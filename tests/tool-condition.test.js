@@ -26,7 +26,7 @@ import {
   MINING_COSTS,
 } from '../public/js/mining.js?v=8a842bb6';
 import { craftRecipe } from '../public/js/making.js?v=baec18f4';
-import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=97b58292';
+import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=1c4652a7';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

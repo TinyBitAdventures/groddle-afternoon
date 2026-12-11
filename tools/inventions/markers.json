@@ -795,6 +795,7 @@
     "ours: * #1152 (ours, I413): where a piece's underside is, as a share": "under-shelf-lights",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
+    "ours: * I440 (ours, Austin 2026-12-11): a Firebog House's flames": "firebog-house-flames",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
     "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
@@ -1441,6 +1442,7 @@
   "public/js/home-house.js": {
     "invented: * (inventions:": "house-save-migration",
     "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free",
+    "ours: * `flames` (idea I440, ours, Austin 2026-12-11: glow and embers): a Firebog": "firebog-house-flames",
     "ours: * lot alike; ours: Glitch's homes never showed a POL house): {": "quarter-lot-home-house"
   },
   "public/js/home-layout.js": {
@@ -1537,6 +1539,9 @@
     "invented: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "ours: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
+  },
+  "public/js/house-flames.js": {
+    "ours: * The Firebog House's flames, alive (idea I440, ours, Austin 2026-12-11: \"Glow and embers\"). In": "firebog-house-flames"
   },
   "public/js/house-plaque-art.js": {
     "ours: The home street house's plaque (ours: the placement; the art is `from`'s own plate,": "staff-house-plaque"
@@ -2988,6 +2993,9 @@
   "tools/home-wallpaper/configs.mjs": {
     "glitch-had-none: * Glitch never offered them; their pieces are in the CC0": "unhidden-home-finishes",
     "invented: the hidden home finishes where art survives; inventions": "unhidden-home-finishes"
+  },
+  "tools/house-flames/build.mjs": {
+    "ours: * embers\"; ours: in Glitch they were still,": "firebog-house-flames"
   },
   "tools/item-art/render.mjs": {
     "reimagined: Render reimagined item icons (tools/item-art/*.svg) to the pack": "ours-tools-item-art"

@@ -31,7 +31,7 @@
  */
 
 import { createAnimalState, resetAnimalDay } from './animals.js?v=9cbcdd51';
-import { allowedVerbs } from './yard-verbs-mp.js?v=e8a75a76';
+import { allowedVerbs } from './yard-verbs-mp.js?v=6765d4c9';
 import { rowFloor } from './animal-husbandry.js?v=6f43281a';
 import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=3f25d223';
 

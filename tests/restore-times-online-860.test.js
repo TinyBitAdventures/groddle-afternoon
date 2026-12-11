@@ -16,8 +16,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { createCultivationState, cultivate, depleteCultivation, restoreCultivation } from '../public/js/home-cultivation.js?v=f5212ddf';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=929e1139';
+import { createCultivationState, cultivate, depleteCultivation, restoreCultivation } from '../public/js/home-cultivation.js?v=18feef44';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=068eb461';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

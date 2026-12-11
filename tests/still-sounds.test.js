@@ -15,7 +15,7 @@ import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41
 import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=a4443966';
 import { resolveSound } from '../public/js/sound-board.js?v=0cf77e29';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=24e52ace';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=8f96ea52';
 import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=e54d35e1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
