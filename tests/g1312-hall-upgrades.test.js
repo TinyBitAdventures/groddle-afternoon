@@ -24,8 +24,8 @@ import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=21adb1
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=364401c6';
 import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=0b0c834b';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ef4b4cf8';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=98e9d78e';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1c0ec21f';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=04c83ea5';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

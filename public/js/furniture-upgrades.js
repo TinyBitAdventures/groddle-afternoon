@@ -41,12 +41,14 @@
 
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=2441a970';
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
+import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=c6c8d44d';
 
 /**
- * The catalog's upgrades and the trophy cases' styles (#960, ours: js/trophy-case-styles.js), so a
- * trophy case changes its style through the same picker, prices and history as any furniture.
+ * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the
+ * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's Warped Wooden
+ * Bookcase), so each changes its style through the same picker, prices and history as any furniture.
  */
-export const FURNITURE_UPGRADES = Object.freeze({ ...CATALOG_UPGRADES, ...TROPHY_CASE_UPGRADES });
+export const FURNITURE_UPGRADES = Object.freeze({ ...CATALOG_UPGRADES, ...TROPHY_CASE_UPGRADES, ...BOOKCASE_UPGRADES });
 
 export const UPGRADE_TEXT = Object.freeze({
   verbUpgrade: 'Upgrade',

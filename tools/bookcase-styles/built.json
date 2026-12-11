@@ -1,0 +1,165 @@
+{
+ "about": "Written by tools/bookcase-styles/build.py. Do not edit: rerun it. inputs: the drop pictures and the tool; files: each output, its size in px and sha256; pieces: each style's drop picture, its alpha box there [x0, y0, x1, y1), its 1x size, its visible top in 1x px from the art's top edge, and its files.",
+ "inputs": {
+  "drop/A-oak-library-bookcase.png": "8e64a2bb5fbb020439e27414fd560419174e0c1a5407ac54483b90150811f792",
+  "drop/B-painted-cottage-bookcase.png": "2f163deb25b9e9544898d314736c2d8b8e74538109be34ed8610faaa52647ad5",
+  "drop/C-mahogany-parlor-bookcase.png": "17f109510ffe9530ca19df2d18b4e964c14c618d8affc7d63fa300d76ff00bb5",
+  "drop/D-brass-pipe-bookcase.png": "4f5862c15367f1e9544b711b5ed356171a7752e77ab1d3fc13d0cf052dce35d1",
+  "drop/E-living-branch-bookcase.png": "70d0129ec2a9d87137258c65a9c144afcc93affed0dc354fcbb09228aefadf02",
+  "tool": "18409d741227cc8bcc3f7f0d811618c9b5bd9e9f6965e3dace8bdf94656d6fcb"
+ },
+ "files": {
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9101.webp": {
+   "size": [
+    127,
+    157
+   ],
+   "sha256": "275d153ece36cfe62e0c9fd4f2f811b379b7b0c2caf713bfb05d30745a261049"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9101@3x.webp": {
+   "size": [
+    381,
+    471
+   ],
+   "sha256": "36a30a4aae8d1b71578c9dbb9ca8243a4c974bbb5ec5f2f5bdcda9c92867fbd1"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9102.webp": {
+   "size": [
+    122,
+    157
+   ],
+   "sha256": "7528a51f42843c5ecc4a6180f642fddbed7537ddc96019a42c611f106fce5da1"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9102@3x.webp": {
+   "size": [
+    366,
+    471
+   ],
+   "sha256": "5548193e033876a1ea2c691a150e6d101449cd30d605ad27e8ae225f7ca08d97"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9103.webp": {
+   "size": [
+    115,
+    157
+   ],
+   "sha256": "a13e87cf51725ff1f801953dd5a3b79c09d0821b39aa2781d5858302b92adbcf"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9103@3x.webp": {
+   "size": [
+    345,
+    471
+   ],
+   "sha256": "a12a309f20e24e1d901d962a37062c6c52a643e176788974b07b2168fdad4e8b"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9104.webp": {
+   "size": [
+    117,
+    157
+   ],
+   "sha256": "74d51ef4d79bdd73565f735879659c5f4580ded5e98c7ea6ecd6b0f8b3410743"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9104@3x.webp": {
+   "size": [
+    351,
+    471
+   ],
+   "sha256": "4bd8795965bf9de7b74645b80d425ce5e6d55194305420627896ca2fae2bded0"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9105.webp": {
+   "size": [
+    130,
+    157
+   ],
+   "sha256": "b02368ac298417acfb209078cd4cfc8f8cf713c2a7783abfd2277f78ca722f3e"
+  },
+  "assets/sprites/furniture/upgrades/furniture_bookcase/9105@3x.webp": {
+   "size": [
+    390,
+    471
+   ],
+   "sha256": "c910620b6e412bbdd5cee7b6e482adac39db43e204f92e3301f0e83828b20c32"
+  }
+ },
+ "pieces": {
+  "9101": {
+   "drop": "drop/A-oak-library-bookcase.png",
+   "srcBox": [
+    132,
+    43,
+    892,
+    983
+   ],
+   "w": 127,
+   "h": 157,
+   "top": 0,
+   "files": [
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9101.webp",
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9101@3x.webp"
+   ]
+  },
+  "9102": {
+   "drop": "drop/B-painted-cottage-bookcase.png",
+   "srcBox": [
+    142,
+    41,
+    881,
+    990
+   ],
+   "w": 122,
+   "h": 157,
+   "top": 0,
+   "files": [
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9102.webp",
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9102@3x.webp"
+   ]
+  },
+  "9103": {
+   "drop": "drop/C-mahogany-parlor-bookcase.png",
+   "srcBox": [
+    155,
+    23,
+    869,
+    1001
+   ],
+   "w": 115,
+   "h": 157,
+   "top": 0,
+   "files": [
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9103.webp",
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9103@3x.webp"
+   ]
+  },
+  "9104": {
+   "drop": "drop/D-brass-pipe-bookcase.png",
+   "srcBox": [
+    142,
+    17,
+    881,
+    1010
+   ],
+   "w": 117,
+   "h": 157,
+   "top": 8,
+   "files": [
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9104.webp",
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9104@3x.webp"
+   ]
+  },
+  "9105": {
+   "drop": "drop/E-living-branch-bookcase.png",
+   "srcBox": [
+    113,
+    25,
+    914,
+    996
+   ],
+   "w": 130,
+   "h": 157,
+   "top": 0,
+   "files": [
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9105.webp",
+    "assets/sprites/furniture/upgrades/furniture_bookcase/9105@3x.webp"
+   ]
+  }
+ }
+}

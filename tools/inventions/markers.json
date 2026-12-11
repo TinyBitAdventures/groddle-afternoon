@@ -282,6 +282,11 @@
     "remake-own: * Ours: the opening notices are the remake's own (BOARD_PINS), pinned": "ours-boards",
     "remake-own: * normalizeNote shape): the remake's own words as initial text with remakeText (so the": "remake-copy"
   },
+  "public/js/bookcase-styles.js": {
+    "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
+    "ours: * Bookcase) and ours after": "bookcase-styles",
+    "ours: * Ours (inventions bookcase-styles; the art in": "bookcase-styles"
+  },
   "public/js/books.js": {
     "glitch-had-none: * Glitch had no books a player could make. What a Book keeps is": "hall-books",
     "invented: * Books (lane hallbooks1203, idea I270; ours, inventions: hall-books): written notes bound into": "hall-books",
@@ -1168,7 +1173,8 @@
     "remake-own: * The remake's own rule (desk FUNPICKLE): from level": "funpickle-tuning"
   },
   "public/js/furniture-upgrades.js": {
-    "ours: upgrades and the trophy cases' styles (#960, ours: js/trophy-case-styles.js), so": "trophy-case-styles",
+    "ours: * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's": "bookcase-styles",
+    "ours: upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and": "trophy-case-styles",
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
   },
   "public/js/game-of-crowns.js": {

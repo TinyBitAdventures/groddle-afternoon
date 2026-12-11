@@ -27,7 +27,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=ce381b8d';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=91f02619';
 
 export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });

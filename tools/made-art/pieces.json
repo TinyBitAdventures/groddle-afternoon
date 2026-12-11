@@ -872,6 +872,151 @@
           "text": "The Painting you hang in your house, its icon in your pack and its picture in the Encyclopedia."
         }
       ]
+    },
+    {
+      "id": "bookcase_oak_library",
+      "name": "Oak Library Bookcase",
+      "caption": "One of five Bookcase styles made for Groddle. In Glitch the Bookcase had only one style to change to, the Warped Wooden Bookcase, where most furniture had dozens, and a player decorating with books found that too few. The new styles are drawn in the look of Tiny Speck's own Bookcase, the same height, with empty shelves.",
+      "display": {
+        "w": 191,
+        "h": 236
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The Oak Library Bookcase: a honey-oak library bookcase with a moulded top, panelled sides, three empty shelves and a plinth base."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/furniture_bookcase@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Bookcase, the piece it is a style of",
+        "alt": "Tiny Speck's plain Bookcase: pale wood with three empty shelves and two grey bolts."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Bookcase in your house (free), chosen with Upgrade or Change Style in Decorate. Things set on it rest on its top, as on the plain Bookcase."
+        }
+      ]
+    },
+    {
+      "id": "bookcase_painted_cottage",
+      "name": "Painted Cottage Bookcase",
+      "caption": "One of five Bookcase styles made for Groddle. In Glitch the Bookcase had only one style to change to, the Warped Wooden Bookcase, where most furniture had dozens, and a player decorating with books found that too few. The new styles are drawn in the look of Tiny Speck's own Bookcase, the same height, with empty shelves.",
+      "display": {
+        "w": 183,
+        "h": 236
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The Painted Cottage Bookcase: a sage-green painted bookcase with cream beadboard behind three empty shelves, a scalloped trim under its wooden top and round bun feet."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/furniture_bookcase@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Bookcase, the piece it is a style of",
+        "alt": "Tiny Speck's plain Bookcase: pale wood with three empty shelves and two grey bolts."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Bookcase in your house (15,000 currants), chosen with Upgrade or Change Style in Decorate. Things set on it rest on its top, as on the plain Bookcase."
+        }
+      ]
+    },
+    {
+      "id": "bookcase_mahogany_parlor",
+      "name": "Mahogany Parlor Bookcase",
+      "caption": "One of five Bookcase styles made for Groddle. In Glitch the Bookcase had only one style to change to, the Warped Wooden Bookcase, where most furniture had dozens, and a player decorating with books found that too few. The new styles are drawn in the look of Tiny Speck's own Bookcase, the same height, with empty shelves.",
+      "display": {
+        "w": 173,
+        "h": 236
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The Mahogany Parlor Bookcase: a dark red mahogany bookcase with brass corner caps, three empty shelves, a drawer with two brass knobs and short carved legs."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/furniture_bookcase@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Bookcase, the piece it is a style of",
+        "alt": "Tiny Speck's plain Bookcase: pale wood with three empty shelves and two grey bolts."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Bookcase in your house (25,000 currants), chosen with Upgrade or Change Style in Decorate. Things set on it rest on its top, as on the plain Bookcase."
+        }
+      ]
+    },
+    {
+      "id": "bookcase_brass_pipe",
+      "name": "Brass & Pipe Workshop Bookcase",
+      "caption": "One of five Bookcase styles made for Groddle. In Glitch the Bookcase had only one style to change to, the Warped Wooden Bookcase, where most furniture had dozens, and a player decorating with books found that too few. The new styles are drawn in the look of Tiny Speck's own Bookcase, the same height, with empty shelves.",
+      "display": {
+        "w": 176,
+        "h": 236
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The Brass & Pipe Workshop Bookcase: a tinkerer's bookcase of walnut shelves held up by riveted brass and copper pipes, with thin brass cross-braces across its open back and round brass caps on its top corners."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/furniture_bookcase@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Bookcase, the piece it is a style of",
+        "alt": "Tiny Speck's plain Bookcase: pale wood with three empty shelves and two grey bolts."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Bookcase in your house (40,000 currants), chosen with Upgrade or Change Style in Decorate. Things set on it rest on its top, as on the plain Bookcase."
+        }
+      ]
+    },
+    {
+      "id": "bookcase_groddle_branch",
+      "name": "Groddle Branch Bookcase",
+      "caption": "One of five Bookcase styles made for Groddle. In Glitch the Bookcase had only one style to change to, the Warped Wooden Bookcase, where most furniture had dozens, and a player decorating with books found that too few. The new styles are drawn in the look of Tiny Speck's own Bookcase, the same height, with empty shelves.",
+      "display": {
+        "w": 195,
+        "h": 236
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "The Groddle Branch Bookcase: a woodland bookcase whose sides are curving chestnut branches with flared root feet and a few green leaves near the top, holding three empty plank shelves."
+      },
+      "original": {
+        "file": "public/assets/sprites/furniture/furniture_bookcase@3x.webp",
+        "kind": "original",
+        "label": "Tiny Speck's plain Bookcase, the piece it is a style of",
+        "alt": "Tiny Speck's plain Bookcase: pale wood with three empty shelves and two grey bolts."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's plain Bookcase and Warped Wooden Bookcase as the guide to the look, then cut to the plain Bookcase's height."
+        },
+        {
+          "label": "In the game",
+          "text": "A style for the Bookcase in your house (15,000 currants), chosen with Upgrade or Change Style in Decorate. Things set on it rest on its top, as on the plain Bookcase."
+        }
+      ]
     }
   ]
 }

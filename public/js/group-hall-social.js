@@ -37,7 +37,7 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
-import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=554258a2';
+import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=636c6ac6';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 

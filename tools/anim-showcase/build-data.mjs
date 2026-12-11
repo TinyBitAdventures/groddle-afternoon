@@ -27,7 +27,7 @@ import { ITEM_ANIM } from '../../public/js/item-anim-data.js?v=3e298536';
 import { potionBottleSheet } from '../../public/js/potion-bottles.js?v=17925871';
 import { powderShakerSheet } from '../../public/js/powder-shakers.js?v=fcd18855';
 import { nodeToolSheet } from '../../public/js/node-tools.js?v=47a93d54';
-import { upgradeRow } from '../../public/js/furniture-upgrades.js?v=2745b57f';
+import { upgradeRow } from '../../public/js/furniture-upgrades.js?v=c9c7b26f';
 import { previewOf, stylePreviewOf } from '../catalog/anim-preview.mjs';
 import { stylesOf } from '../catalog/styles.mjs';
 

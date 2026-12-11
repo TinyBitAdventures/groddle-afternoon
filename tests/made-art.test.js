@@ -68,8 +68,9 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
     // G1195 (2026-11-23): Happy New Ur's party hat on the street Chickens.
     // #782 (2026-11-28): the House Radio, the Vine Radio cutting.
     // Lane gssart (2026-11-29, proposed): The Greedy Street Spirit's story screens.
-    // Art job 21 (2026-12-08, newest, Austin accepted 2026-12-09): the Painting's portrait redrawn.
-    assert.deepEqual(made.pieces.map((p) => p.id), ['furniture_painting', 'decos:gss', 'house_radio_cutting', 'chicken_party_hat', 'decos:cc', 'pld_badge_feast_bringer', 'pld_badge_plume_fluffer', 'pld_badge_good_neighbor', 'harvest_stuffing', 'decos:cr', 'decos:vv', 'decos:om', 'chicken_turkey_tailfan', 'chicken_rooster_plume', 'decos:ww', 'decos:ww:room', 'decos:wh', 'decos:lp', 'decos:lp:room', 'decos:rg', 'decos:rg:room', 'map:58', 'decos:ezc', 'decos:ezc:room', 'subway:paper', 'world:2x', 'quest_book_award']);
+    // Art job 21 (2026-12-08, Austin accepted 2026-12-09): the Painting's portrait redrawn.
+    // Art job 26 (I410, Austin accepted 2026-12-11): the five Bookcase styles, the Groddle Branch drawn last (12-11).
+    assert.deepEqual(made.pieces.map((p) => p.id), ['bookcase_groddle_branch', 'bookcase_oak_library', 'bookcase_painted_cottage', 'bookcase_mahogany_parlor', 'bookcase_brass_pipe', 'furniture_painting', 'decos:gss', 'house_radio_cutting', 'chicken_party_hat', 'decos:cc', 'pld_badge_feast_bringer', 'pld_badge_plume_fluffer', 'pld_badge_good_neighbor', 'harvest_stuffing', 'decos:cr', 'decos:vv', 'decos:om', 'chicken_turkey_tailfan', 'chicken_rooster_plume', 'decos:ww', 'decos:ww:room', 'decos:wh', 'decos:lp', 'decos:lp:room', 'decos:rg', 'decos:rg:room', 'map:58', 'decos:ezc', 'decos:ezc:room', 'subway:paper', 'world:2x', 'quest_book_award']);
     const painting = made.pieces.find((p) => p.id === 'furniture_painting');
     assert.equal(painting.image.src, '/assets/sprites/furniture/furniture_painting@3x.webp');
     assert.equal(painting.original.src, '/assets/made-art/painting-before.webp');
