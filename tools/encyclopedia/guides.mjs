@@ -430,7 +430,7 @@ export const GUIDES = [
       { say: 'up to 3 floors', ok: () => MAX_FLOORS === 3 },
       // G1242 (#634): home-floors.js slideDoor / noteDoorMoved, as tests/g1242-door-slide.test.js runs them.
       { say: 'drag a placed Door left or right along its own floor', ok: () => { const r = doorSlide(); return r.slid && r.sameY && r.onItsFloor; } },
-      { say: 'in Decoration Mode or by dragging it in your house', ok: () => says('js/features/homes-feature.js', 'result = isDoor ? slideDoor(floors, decor,', 'Your furniture outside Decorate (register G369)') },
+      { say: 'in Decoration Mode or by dragging it in your house', ok: () => says('js/features/homes-feature.js', 'isDoor ? slideDoor(floors, decor,', 'Your furniture outside Decorate (register G369)') },
       { say: 'It stays inside the walls and never goes up, down or to another floor', ok: () => { const r = doorSlide(); return r.insideWalls && r.sameY && r.onItsFloor && says('js/home-floors.js', 'inside the walls (the same clamp as any piece)'); } },
       { say: 'Each Door of a pair keeps its own spot', ok: () => { const r = doorSlide(); return r.upMoved && r.downStayed; } },
       { say: 'going through one lands you at the other, wherever it stands', ok: () => { const r = doorSlide(); return r.upLandsAtDown && r.downLandsAtUp; } },
