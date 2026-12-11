@@ -60,8 +60,8 @@
  * name ...) ride with a one-copy stack as "t", as its wear rides as "r".
  */
 
-import { cleanCopyTag } from './tools.js?v=d2374e05';
-import { pileMaxOf } from './world-items.js?v=cb8114ef';
+import { cleanCopyTag } from './tools.js?v=a4443966';
+import { pileMaxOf } from './world-items.js?v=545be03a';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=8419f4f3';

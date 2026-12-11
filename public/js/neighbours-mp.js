@@ -24,13 +24,13 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=c1bc4523';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=1e5887ed';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=8e3ae91d';
-import { normalizeVisitIcons } from './giant-icons.js?v=a53044ff';
-import { GIFT_WRAPPED } from './gifts.js?v=13c683c7';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=a23bef57';
-import { housePlace, isHousePlace } from './home-floors.js?v=a60d094e';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=63dbef19';
+import { normalizeVisitIcons } from './giant-icons.js?v=222b4714';
+import { GIFT_WRAPPED } from './gifts.js?v=b576bb64';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=5c7b779d';
+import { housePlace, isHousePlace } from './home-floors.js?v=2f6325fd';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=b71335a7';
 import { blockOf, lotHouseOf } from './quarter.js?v=3f25d223';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';

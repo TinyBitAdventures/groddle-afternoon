@@ -85,8 +85,8 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=f0c36bf4';
-import { refuelMachine, MAX_FUEL } from '../machines.js?v=1e030b15';
+} from '../machine-rooms.js?v=aa6c66f4';
+import { refuelMachine, MAX_FUEL } from '../machines.js?v=e54d35e1';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';

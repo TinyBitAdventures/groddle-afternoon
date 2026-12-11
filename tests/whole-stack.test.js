@@ -35,16 +35,16 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=30625b02');
+const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=58680695');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=b71335a7');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=ce9c6b6d');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6b6956ae');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=6dac337a');
-const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=66d2ba8e');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=47342684');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=a6330ba7');
+const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=0ad9180e');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
-} = await import('../public/js/world-items.js?v=cb8114ef');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=e7989f76');
+} = await import('../public/js/world-items.js?v=545be03a');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=12ef7ca1');
 const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=be7cf866');
 
 after(() => {

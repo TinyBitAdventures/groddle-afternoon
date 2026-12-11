@@ -20,16 +20,16 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_COVERS, BOOK_COVER_LABELS, BOOK_TEXT, bindBook, bookCover, bookFromSite, bookIcon, copyBook, copyBookVerb, copyIcon, notesFromBook, shelvePayload, unbindBookVerb } from '../public/js/books.js?v=ae34317a';
-import { BOOK_COVER_DEFAULT, cleanCopyTagOf } from '../public/js/copy-tags.js?v=eb398103';
-import { NOTE_TEXT, noteWriteVerb, normalizeNote } from '../public/js/street-furniture.js?v=24211293';
-import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=d2374e05';
+import { BOOK_CLASS, BOOK_COVERS, BOOK_COVER_LABELS, BOOK_TEXT, bindBook, bookCover, bookFromSite, bookIcon, copyBook, copyBookVerb, copyIcon, notesFromBook, shelvePayload, unbindBookVerb } from '../public/js/books.js?v=c97fb999';
+import { BOOK_COVER_DEFAULT, cleanCopyTagOf } from '../public/js/copy-tags.js?v=e64db6b6';
+import { NOTE_TEXT, copyNote, noteWriteVerb, normalizeNote } from '../public/js/street-furniture.js?v=24211293';
+import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=a4443966';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { wholeStack } from '../public/js/whole-stack.js?v=30625b02';
-import { libraryRows } from '../public/js/group-hall-books.js?v=b22ed571';
+import { wholeStack } from '../public/js/whole-stack.js?v=58680695';
+import { libraryRows } from '../public/js/group-hall-books.js?v=6500628e';
 import { hiresIconUrl } from '../public/js/icon-hires.js?v=98d6b0b8';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=3c499953';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=c0fe2186';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a65bad88';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=15dbb5d8';
 import { COVER_COLOURS, COVER_KEY, OUT, coverWeight, rgbToOklab } from '../tools/book-art/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { FakeEl, fakePixi } from './fake-scene.js';
@@ -236,7 +236,8 @@ describe('I429: Copy a whole Book, a sheet of Paper and a Quill use a page (#118
     const out = copyBook(kept, ok, { now: 1800000000000 });
     assert.equal(out.ok, true);
     assert.deepEqual(out.costs, { paper: 3, quillWear: 3 });
-    assert.deepEqual(out.book.pages, kept.pages);
+    assert.deepEqual(out.book.pages.map(({ copiedBy, ...p }) => p), kept.pages, 'the same pages and writers');
+    assert.deepEqual(out.book.pages.map((p) => p.copiedBy), ['player', 'player', 'player'], 'each page marked copied by you, as Copy on a note marks its copy (callfixes)');
     assert.deepEqual([out.book.title, out.book.cover, out.book.key, out.book.boundAt], ['Groddle Botany', 'forest', undefined, 1800000000000]);
   });
 
@@ -258,7 +259,7 @@ describe('I429: Copy a whole Book, a sheet of Paper and a Quill use a page (#118
     assert.equal(getToolCondition(engine.toolState, 'quill').remaining, quillBefore - 3, 'three Quill uses');
     const [first, second] = packBooks(engine);
     assert.equal(countItem(engine.inv, BOOK_CLASS), 2);
-    assert.deepEqual(second.pages, first.pages);
+    assert.deepEqual(second.pages.map(({ copiedBy, ...p }) => p), first.pages);
     assert.deepEqual([second.title, bookCover(second)], ['Groddle Botany', 'ochre']);
     assert.ok(engine.log.includes('You copied a book onto 3 sheets of Paper: Groddle Botany.'));
   });
@@ -381,5 +382,98 @@ describe('I428: the covers\' art and where a Book is drawn', () => {
     dom();
     const rows = libraryRows({ books: [{ key: '00000000000000a1', title: 'A', authors: [], pages: 1, cover: 'navy' }, { key: '00000000000000a2', title: 'B', authors: [], pages: 1 }], capacity: 60 });
     assert.deepEqual(rows.books.map((b) => b.cover), ['navy', 'blue']);
+  });
+});
+
+describe('callfixes (Austin 2026-12-11): a copy stays a copy through binding, unbinding, copying and the Bookcase', () => {
+  const ctx = { learned: ['penmanship_1'], quillWorking: true, playerId: ME, paper: 5 };
+  // A street note nobody wrote, copied onto Paper (I202): its copy can't be written on.
+  const STREET = { initialTitle: 'Lost', initialText: 'Have you seen my\\npiggy?', lastEditor: '' };
+  const copied = () => copyNote(STREET, ctx).note;
+  const writable = (n) => noteWriteVerb(normalizeNote(n), ctx) !== null;
+
+  it('a copy of an unsigned note, bound and unbound from the pack, still can\'t be written on', () => {
+    assert.equal(writable(copied()), false, 'before binding (I202)');
+    const engine = engineFor();
+    bindInPack(engine, [copied(), note('Mine', 'My own words.')], 'Lost and Found');
+    const [book] = packBooks(engine);
+    assert.deepEqual(book.pages.map((p) => [p.title, p.by, p.copiedBy || '']), [['Lost', '', 'player'], ['Mine', 'player', '']], 'the page keeps its copied mark');
+    feature.runPackVerb(BOOK_CLASS, 'unbind_book', engine);
+    const [lost, mine] = carriedNoteList(engine);
+    assert.equal(lost.copiedBy, 'player');
+    assert.equal(writable(lost), false, 'unbound, the copy still can\'t be written on');
+    assert.equal(writable(mine), true, 'my own page can');
+    // And bound again, it is still a copy.
+    const again = bindBook([lost], 'Again').book;
+    assert.equal(again.pages[0].copiedBy, 'player');
+  });
+
+  it('a copy of another\'s note keeps who copied it and who wrote it; a copy of your own note is yours to change', () => {
+    const di = copyNote(note('Moss', 'Moss grows north.', 'player:943', { authorName: 'Zz Di' }), ctx).note;
+    const own = copyNote(note('Roots', 'Roots go down.'), ctx).note;
+    const notes = notesFromBook(bindBook([di, own], 'Copies').book);
+    assert.deepEqual(notes.map((n) => [n.lastEditor || '', n.authorName || '', n.copiedBy || '']), [['player:943', 'Zz Di', 'player'], ['player', '', 'player']]);
+    assert.deepEqual(notes.map(writable), [false, true], 'as the notes were before binding');
+    // Another player's copy (online): the copier's name goes with the page.
+    const theirs = { ...copied(), copiedBy: 'player:944', copierName: 'Zz Eve' };
+    const page = bindBook([theirs], 'Theirs').book.pages[0];
+    assert.deepEqual([page.copiedBy, page.copierName], ['player:944', 'Zz Eve']);
+    assert.deepEqual(notesFromBook({ title: 'T', pages: [page] }).map((n) => [n.copiedBy, n.copierName]), [['player:944', 'Zz Eve']]);
+    // Kept wherever a Book is kept (copy-tags), and nothing that is not a writer's shape.
+    assert.deepEqual(cleanCopyTagOf('book', { title: 'T', pages: [{ title: 'a', body: 'b', by: '', copiedBy: 'someone' }] }).pages[0], { title: 'a', body: 'b', by: '' });
+  });
+
+  it('a copied Book\'s unsigned pages, unbound, can\'t be written on (Copy on a Book marks every page, as Copy on a note does)', () => {
+    const engine = engineFor({ paper: 3 });
+    bindInPack(engine, [{ ...STREET }, note('Mine', 'Mine.')], 'Found');
+    feature.runPackVerb(BOOK_CLASS, 'copy_book', engine);
+    assert.equal(countItem(engine.inv, BOOK_CLASS), 2);
+    feature.runPackVerb(BOOK_CLASS, 'unbind_book', engine, { copy: 1 });
+    const notes = carriedNoteList(engine);
+    assert.deepEqual(notes.map((n) => [n.title, n.copiedBy || '']), [['Lost', 'player'], ['Mine', 'player']]);
+    assert.deepEqual(notes.map(writable), [false, true], 'the street page is a copy of nobody\'s note; my page is mine');
+  });
+
+  it('a copied page stays a copy on the Bookcase and taken out again (the made-up site)', async () => {
+    const { book } = bindBook([copied(), note('Mine', 'Mine.')], 'Lost and Found');
+    const payload = shelvePayload(book);
+    assert.deepEqual(payload.pages.map((p) => p.copier), [0, undefined], 'the copier as a writer is sent: an id, 0 for you');
+    const site = demoAccount({ me: { id: 940, name: 'Zz Ada' } });
+    const shelved = await site.shelveHallBook(692, { book: payload });
+    const taken = await site.takeHallBook(692, shelved.book.key);
+    const back = bookFromSite(taken.book, 940);
+    assert.deepEqual(back.pages.map((p) => p.copiedBy || ''), ['player', ''], 'the copied page is still marked copied');
+    assert.equal(notesFromBook(back)[0].copiedBy, 'player');
+    const other = bookFromSite({ ...taken.book, pages: [{ ...taken.book.pages[0], copier: { id: 944, name: 'Zz Eve' } }] }, 940);
+    assert.deepEqual([other.pages[0].copiedBy, other.pages[0].copierName], ['player:944', 'Zz Eve']);
+  });
+
+  it('unbinding a Book taken out of a Bookcase ends the site\'s record of it (no entry left marked taken)', async () => {
+    const site = demoAccount({ me: { id: 940, name: 'Zz Ada' } });
+    feature._setAccount(site);
+    const engine = { ...engineFor(), mode: 'multiplayer' };
+    const { key } = (await site.hallLibrary(692)).books[0];
+    const taken = await site.takeHallBook(692, key);
+    // As takeShelved gives it: the Book in the pack with its site key.
+    addItem(engine.inv, BOOK_CLASS, 1);
+    setCopyTag(engine.toolState, BOOK_CLASS, 0, bookFromSite(taken.book, 940));
+    assert.equal(packBooks(engine)[0].key, key);
+    assert.equal(site._has(key), true, 'taken out: the site keeps it, marked taken');
+    assert.equal(feature.runPackVerb(BOOK_CLASS, 'unbind_book', engine), true);
+    await new Promise((r) => setTimeout(r, 5));
+    assert.equal(site._has(key), false, 'unbound: its record is gone');
+    assert.equal(feature._state().last, `ended:${key}`);
+    // A copy of a Book has no key, so unbinding it asks the site nothing.
+    const asked = [];
+    feature._setAccount({ unbindHallBook: async (k) => asked.push(k) });
+    const copy = engineFor({ paper: 3 });
+    copy.mode = 'multiplayer';
+    addItem(copy.inv, BOOK_CLASS, 1);
+    setCopyTag(copy.toolState, BOOK_CLASS, 0, { ...bindBook(THREE(), 'G').book, key: '00000000000000a1' });
+    feature.runPackVerb(BOOK_CLASS, 'copy_book', copy);
+    assert.equal(packBooks(copy)[1].key, undefined, 'the copy has no site key');
+    feature.runPackVerb(BOOK_CLASS, 'unbind_book', copy, { copy: 1 });
+    await new Promise((r) => setTimeout(r, 5));
+    assert.deepEqual(asked, [], 'unbinding the copy leaves the original\'s record alone');
   });
 });
