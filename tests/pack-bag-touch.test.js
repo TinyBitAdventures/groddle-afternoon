@@ -80,7 +80,9 @@ describe('a bag on touch', () => {
     // The street target takes any pack stack, a bag too, and asks Drop's conditions with the stack (its bag key).
     assert.match(world, /feet = st\.from === 'pack' && st\.cls && typeof engine\.dropDraggedAtFeet === 'function'/);
     assert.match(world, /engine\.packDropBlocked\?\.\(feet\.cls, feet\)/);
-    assert.match(fnSource('packBagDropBlockReason'), /packDropBlockReason\(s\.cls, \{ inBag: true \}\)/);
+    // #1177: only a soulbound content keeps the bag (takeable.js 122-130), not a quest item or no_drop keepsake.
+    assert.match(fnSource('packBagDropBlockReason'), /tradeRefusal\(s\.cls\) === 'soulbound'/);
+    assert.doesNotMatch(fnSource('packBagDropBlockReason'), /packDropBlockReason\(s\.cls/);
     assert.match(game, /packDropBlocked\(classTsid, stack = null\) \{\s*return packDropBlockReason\(classTsid\) \|\| \(stack\?\.bag \? packBagDropBlockReason\(classTsid, stack\.bag\) : ''\);/);
     // Drop from the menu keeps the same rule, in the same words.
     assert.match(fnSource('dropPackBag'), /const locked = packBagDropBlockReason\(classTsid, bagKey\);/);

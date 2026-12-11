@@ -40,8 +40,11 @@ describe('the source', { skip: !existsSync(GS) && 'glitch-GameServerJS is not be
 
 describe('#139 Drop', () => {
   it('every way down refuses an element (packDropBlockReason), a pouch still goes down whole', () => {
-    assert.match(game, /if \(!inBag && isElementClass\(classTsid\)\) return PACK_COPY\.elementNoDrop;/);
-    assert.match(game, /box\??\.slots\??\.some\(\(s\) => s\.kind === 'stack' && packDropBlockReason\(s\.cls, \{ inBag: true \}\)\)/);
+    assert.match(game, /if \(isElementClass\(classTsid\)\) return PACK_COPY\.elementNoDrop;/);
+    // #1177: a bag asks only whether a content is soulbound (takeable.js 122-130), so a pouch of elements goes.
+    const bagRule = game.slice(game.indexOf('function packBagDropBlockReason('), game.indexOf('function dropPackBag('));
+    assert.match(bagRule, /held\.some\(\(s\) => tradeRefusal\(s\.cls\) === 'soulbound'\)\)/);
+    assert.doesNotMatch(bagRule, /packDropBlockReason\(/);
     // Drop, the drop chooser and Decoration Mode all ask packDropBlockReason first.
     // #1086 (bagid): dropPackItem names the bag it drops and answers whether it went.
     assert.match(game, /function dropPackItem\(classTsid, requested = 1, \{ bag = '' \} = \{\}\) \{\s*if \([^)]*\) return false;\s*const blocked = packDropBlockReason\(classTsid\);/);

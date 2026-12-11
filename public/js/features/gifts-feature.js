@@ -1163,6 +1163,11 @@ export const giftsFeature = {
     return held.some((b) => !session.boxSending(b.id)) ? null : GIFT_TEXT.giving;
   },
 
+  /** #1177: game.js packBagDropBlockReason: a bag holding the box being given stays (the send still holds it). */
+  packBagContentBlockReason(classTsid, engine) {
+    return giftsFeature.packDropBlockReason(classTsid, engine);
+  },
+
   /** #1073: game.js: a wrapped Gift Box goes down and comes up whole (packWholeOut, packWholeIn). */
   packKeepsWhole(classTsid, engine) {
     return multiplayer && engine?.mode === 'multiplayer' && classTsid === GIFT_WRAPPED ? true : null;

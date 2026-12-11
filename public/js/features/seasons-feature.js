@@ -1521,6 +1521,15 @@ export const seasonsFeature = {
     return classTsid === 'pumpkin' && carving ? SOURCE_LINES.noDropCarving : null;
   },
 
+  /**
+   * #1177: game.js packBagDropBlockReason: a bag holding the cracker being pulled or the pumpkin being
+   * carved stays; a carved or lit pumpkin (Place only on its own) goes down inside its bag.
+   */
+  packBagContentBlockReason(classTsid) {
+    if (classTsid === 'glitchmas_cracker' && cracker) return SOURCE_LINES.crackerNoDrop;
+    return classTsid === 'pumpkin' && carving ? SOURCE_LINES.noDropCarving : null;
+  },
+
   packVerbs(classTsid, engine) {
     const rows = [];
     const z = isOn('zilloween');

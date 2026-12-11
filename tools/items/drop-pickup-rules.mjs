@@ -51,7 +51,7 @@ export const RULES = Object.freeze([
   { kind: 'pickup', classes: ICONS, status: 'remake', note: 'a placed Icon in a home: Pick up for its owner only',
     marks: [['public/js/features/giant-icons-feature.js', "if (!v.visit) rows.push({ id: 'pickup'"]] },
   { kind: 'drop', classes: /^element_(red|green|blue|shiny)$/, status: 'remake', note: 'G576: no Drop row',
-    marks: [['public/game.js', 'if (!inBag && isElementClass(classTsid)) return PACK_COPY.elementNoDrop;']] },
+    marks: [['public/game.js', 'if (isElementClass(classTsid)) return PACK_COPY.elementNoDrop;']] },
   { kind: 'pickup', classes: /^element_(red|green|blue|shiny)$/, status: 'remake', note: 'old ground stacks go back into a pouch only',
     marks: [['public/content.js', 'element_base canPickup returns {ok: 0}']] },
   { kind: 'drop', classes: /^trophy_/, status: 'remake', noSlot: true, note: 'no pack slot; Decorate sets it down in your own house',
