@@ -26,7 +26,7 @@ import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
 } from '../public/js/home-decor.js?v=e9618c62';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=e5647c4e';
+import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=a84bd31a';
 import { SITE_DIR, HAS_SITE } from '../tools/repos.mjs';
 
 const ROOT = join(import.meta.dirname, '..');

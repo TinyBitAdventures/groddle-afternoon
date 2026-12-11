@@ -80,12 +80,12 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=a4443966';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=8419f4f3';
-import { createMinnAccount } from '../minn-account.js?v=21895a60';
+import { createMinnAccount } from '../minn-account.js?v=b5009e62';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=545be03a';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=5c7b779d';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=7abc43ca';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=c09fc058';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -301,6 +301,37 @@ function createSession(engine, client) {
   function me() {
     const m = client.me || {};
     return { id: Number(m.id) || 0, name: String(m.name || '') };
+  }
+
+  /**
+   * #846: what lies on every floor of my own house and Tower as the site last listed it (homes/drops),
+   * for a whole-home picture's floors I am not on: the realtime server tells this page only the floor
+   * it stands on. { at, rows: [{ room, floor, stack }] } or null.
+   */
+  let shotRows = null;
+
+  /** #846: before a whole-home picture (js/home-shot-render.js prepareHomeShot), my floors' stacks read afresh. */
+  async function prepareShot() {
+    const mine = me().id;
+    try {
+      const answer = await account.homeFloorDrops();
+      const rows = [];
+      for (const raw of Array.isArray(answer?.stacks) ? answer.stacks : []) {
+        const place = ledgerFloorOf(raw?.street);
+        if (!place || place.owner !== mine) continue;
+        const stack = normalizeGroundStack({ ...raw, by: { id: raw.by, name: raw.name } }, String(raw.street), mine);
+        if (stack) rows.push({ room: place.room, floor: place.floor, stack });
+      }
+      shotRows = { at: Date.now(), rows };
+    } catch (err) {
+      // The picture is drawn with what was last listed.
+      console.warn('[drops-mp]', err?.message || err);
+    }
+  }
+
+  /** #846: the stacks on `room` ('interior' | 'tower') floor `floor` of my home, x as the site keeps it (a house's ground floor: from the house). */
+  function shotStacks(room, floor) {
+    return (shotRows?.rows || []).filter((r) => r.room === room && r.floor === floor).map((r) => ({ ...r.stack }));
   }
 
   /** The stack drawn for a drop shown, on its own. */
@@ -1425,6 +1456,8 @@ function createSession(engine, client) {
     move,
     list,
     botStacks,
+    prepareShot,
+    shotStacks,
     botTake,
     botWear,
     wouldShare,
@@ -1531,6 +1564,27 @@ export const dropsMpFeature = {
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
     ensure(engine)?.tick(Date.now());
+  },
+
+  /**
+   * #846: asked (engine.collect) before a whole-home picture is drawn: online, a promise that what lies
+   * on every floor of my house and Tower has been read from the site. Solo answers nothing (the save's
+   * own stacks are drawn from game.js drawOwnStacks).
+   */
+  homeShotPrepare(engine) {
+    if (!multiplayer || engine?.mode !== 'multiplayer') return [];
+    const s = ensure(engine);
+    return s ? [s.prepareShot()] : [];
+  },
+
+  /**
+   * #846: the shared stacks on a floor of my home nobody draws live (homes-feature floorShotContainer),
+   * { room: 'interior' | 'tower', floor }: a list (x as kept: a house's ground floor from the house's left
+   * end, any other floor its own), or null solo.
+   */
+  homeShotDrops(where, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.shotStacks(String(where?.room || ''), Number(where?.floor) || 0);
   },
 
   /** game.js dropPackItem: a public street's drop is everyone's (true: sent to the server). */

@@ -19,9 +19,9 @@ import {
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=0e14d2e4';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=3a9ccf0c';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=7550f04c';
 import { hallOwnerOf } from '../group-hall-street.js?v=7f9e97a5';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=62e3efbd';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=c22b9ef7';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
@@ -31,7 +31,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=eec41a69';
-import { hallSocialJob } from '../group-hall-social.js?v=99843a0c';
+import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=35ddcd46';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=9e0600bf';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=140f4e5e';
 
@@ -45,10 +45,9 @@ const CLASS_BOX = 'group_hall_shop_box';
  * safe, shut, and open with its gold while the bank's window is open. Both states share one canvas (the
  * open door swings out to the right), drawn at its 1x size. The hopper is still Tiny Speck's barrel.
  */
-const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: 'assets/sprites/made/group-hall/hall_vault_closed@3x.webp', open: 'assets/sprites/made/group-hall/hall_vault_open@3x.webp', w: 140, h: 150 });
+const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: 'assets/sprites/made/group-hall/hall_vault_closed@3x.webp', open: 'assets/sprites/made/group-hall/hall_vault_open@3x.webp', w: HALL_VAULT.w, h: HALL_VAULT.h });
 const HOPPER_ART = Object.freeze({ slot: 'hall-hopper', url: 'assets/sprites/icons/bag_cabinet_barrel@3x.webp', w: 90, h: 105 });
-/** Where they stand: the vault a little in from the hall room's door (where you come in), the hopper between the Woodworker and the Metal Machine (room world x). */
-const VAULT_IN_FROM_DOOR = 300;
+/** Where the hopper stands: between the Woodworker and the Metal Machine (room world x). The vault's spot: group-hall-social.js hallVaultX. */
 const HOPPER_WORLD_X = 330;
 
 function say(engine, text, ms = 3600) {
@@ -981,13 +980,17 @@ export const hallExtrasFeature = {
     return true;
   },
 
-  /** The hall room (group-hall-social-feature showRoom): the vault, right of the cabinet. */
-  hallRoomShown({ job, group, groundY, doorX = 900, pieces = [] } = {}, engine) {
+  /**
+   * The hall room (group-hall-social-feature showRoom): the vault. #1134 / #1168: against the back wall left of
+   * the cabinet (hallVaultX, hallVaultY), drawn with the cabinet behind the furniture and the avatars (HALL_VAULT.z).
+   */
+  hallRoomShown({ job, group, groundY, width = 1500, decor = null, pieces = [] } = {}, engine) {
     if (!extrasOn(engine) || !engine?.entityLayer) return null;
     const gid = Number(group) || groupOfJob(engine, job);
     // #1129: the group's crest on the room's Hall Banners.
     bannerCrests(engine, gid, pieces);
-    vault = { job, gid, open: null, ...spawnThing(engine, VAULT_ART, Math.max(480, doorX - VAULT_IN_FROM_DOOR), groundY, CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
+    vault = { job, gid, open: null, ...spawnThing(engine, VAULT_ART, hallVaultX(width, decor), hallVaultY(groundY), CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
+    vault.spr.zIndex = HALL_VAULT.z;
     syncVault(engine);
     return null;
   },

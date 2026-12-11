@@ -33,9 +33,9 @@ import {
 } from '../mood-decay.js?v=49175993';
 import { forceMetabolic, loseMood, moodMax } from '../metabolics.js?v=48f784bf';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=0baff84b';
-import { homesFeature } from './homes-feature.js?v=ddda2576';
-import { newxpFeature } from './newxp-feature.js?v=54a58d55';
-import { meditationFeature } from './meditation-feature.js?v=c0ac753d';
+import { homesFeature } from './homes-feature.js?v=306fa9e9';
+import { newxpFeature } from './newxp-feature.js?v=024dd43a';
+import { meditationFeature } from './meditation-feature.js?v=324f7031';
 
 export const MOOD_DECAY_FEATURE_ID = 'mood-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';

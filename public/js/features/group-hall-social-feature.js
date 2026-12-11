@@ -95,13 +95,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=99843a0c';
+} from '../group-hall-social.js?v=35ddcd46';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=3a9ccf0c';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=ddda2576';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=7550f04c';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=306fa9e9';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6b9ddd76';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=4568a793';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=67f692cb';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -660,7 +660,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   // Stage 3 (features/hall-extras-feature.js): the group's vault, and its crest on the Hall Banners (#1129).
   // Lane hallseats: features/seats-feature.js puts Sit on the room's seats from these pieces, for everyone
   // in the room (its name for their subtitle), and holds them while the Decorate window is open.
-  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, pieces: room.pieces, decorating: () => Boolean(decorWin) }, engine);
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, name: room.name, groundY: built.groundY, doorX: built.doorX, width: built.width, decor: room.decor, pieces: room.pieces, decorating: () => Boolean(decorWin) }, engine);
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   renderBar(engine);
 }

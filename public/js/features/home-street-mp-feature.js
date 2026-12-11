@@ -62,22 +62,22 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=e9618c62';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=12ef7ca1';
 import { pieceLabel } from '../furniture-upgrades.js?v=f6132c71';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=18feef44';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=1808388a';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=66477adb';
-import { addQuarterArm } from './quarter-feature.js?v=3a580199';
-import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=3f25d223';
+import { addQuarterArm } from './quarter-feature.js?v=a9956374';
+import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=e39729bc';
 import { towerMark } from '../apartment-tower-look.js?v=29603cdd';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a8f412b1';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=ddda2576';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=4192d134';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=306fa9e9';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a4fc02f7';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=a9ba723c';
-import { projectApi } from './street-jobs-feature.js?v=e489213d';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=04401cc2';
+import { projectApi } from './street-jobs-feature.js?v=ac3b866a';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=02fc5673';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -116,7 +116,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=369049a6';
+} from '../home-street-mp.js?v=60b5f729';
 import { standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -132,8 +132,17 @@ const CLASS_PROTO = 'mp_restore_proto';
 /** neighbours-mp-feature's CLASS_DOOR: a visited home street's house door, whose menu gains the apartment (#1024). */
 export const VISIT_DOOR_CLASS = 'mp_home_door';
 const GO_APARTMENT = 'go_apartment';
-/** #1024: the apartment mark's height (world px) and its gap over the door's top (the door piece's own top, homes-feature houseDoorTop). */
-const APT_MARK = Object.freeze({ h: 40, gap: 20 });
+/**
+ * #1026 (lane auditfix): the apartment mark over a visited house door is a thing of its own, hovered and
+ * clicked as the owner's Tower on their street is (neighbours-mp-feature CLASS_TOWER: its name, Enter):
+ * "<name>'s apartment", Go to <name>'s apartment. Before, the trip was only the house door's second row.
+ */
+export const APT_MARK_CLASS = 'mp_friend_apartment';
+/**
+ * #1024: the apartment mark's height (world px) and its gap over the door's top (the door piece's own top,
+ * homes-feature houseDoorTop); #1026: `pad` round it for the pointer (the picture is small).
+ */
+const APT_MARK = Object.freeze({ h: 40, gap: 20, pad: 8 });
 const FLOOR_Y = 620;
 const SIGN_ART = { arm: 'assets/ui/signpost/signpost_arm.webp' };
 /** The friends' arms' hit box height (world px): under the post's top arm, Back to Ur (its centre 171 px up). */
@@ -902,8 +911,13 @@ function createSession(engine, client) {
     box.y = Math.round((Number.isFinite(door.y) ? door.y : STREET_GROUND_Y) - doorH - APT_MARK.gap);
     box.zIndex = 10;
     box.eventMode = 'none';
+    // #1026: hovered and clicked as their Tower is (the box's bottom middle at its foot: js/pick.js spriteWorldHitBox).
+    box._worldHitW = Math.max(APT_MARK.h, Number(box._markW) || 0) + APT_MARK.pad * 2;
+    box._worldHitH = APT_MARK.h + APT_MARK.pad * 2;
+    box._worldHitBelow = APT_MARK.pad;
     engine.entityLayer.addChild(box);
-    drawn.aptMark = { box, apt };
+    const target = addTarget({ classId: APT_MARK_CLASS, label: APARTMENT_TEXT.friendMark(possessive(visit.name)), subtitle: apt.label, sprite: box, state: { owner: visit.owner, tsid: apt.tsid, lot: apt.lot } });
+    drawn.aptMark = { box, apt, target };
   }
 
   /** A friend's worn-out cultivations here: their shared Restore project (quest.js type 5). */
@@ -993,6 +1007,8 @@ function createSession(engine, client) {
     }
     if (target.classId === CLASS_PILE) return [{ id: 'pile_collect', label: T.collectVerb, tooltip: T.collectTip, enabled: true, reason: '', primary: true }];
     if (target.classId === CLASS_PROTO) return [{ id: 'restore', label: T.restoreVerb, tooltip: T.restoreTip, enabled: true, reason: '', primary: true }];
+    // #1026: the apartment mark's one verb, the house door's apartment row (a menu of one, as their Tower's Enter).
+    if (target.classId === APT_MARK_CLASS) return apartmentDoorVerbs() || [];
     return [];
   }
 
@@ -1018,6 +1034,7 @@ function createSession(engine, client) {
     if (target.classId === CLASS_SALE) return runSale(target, verbId), true;
     if (target.classId === CLASS_PILE) return collectPile(target.state?.op), true;
     if (target.classId === CLASS_PROTO) return projectApi.open(engine, target.state?.wire), true;
+    if (target.classId === APT_MARK_CLASS && verbId === GO_APARTMENT) return goApartment(), true;
     return false;
   }
 

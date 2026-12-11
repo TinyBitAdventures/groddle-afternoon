@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultHouseConfig } from '../public/js/home-house.js?v=2cf3365b';
-import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=ae3b2b6e';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ddda2576';
+import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=bc7cfa73';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=306fa9e9';
 import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=05fbe804';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
