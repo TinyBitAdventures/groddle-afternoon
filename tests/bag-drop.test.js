@@ -159,6 +159,9 @@ describe('game.js and the bags feature', () => {
 
   it("refuses a bag holding something locked to you, with the source's words (takeable.js:128)", () => {
     assert.match(game, /This contains items locked to you and can't be dropped\./);
+    // #1177: what is locked to you is a soulbound content only (item.js isSoulbound 658-661).
+    const fn = game.slice(game.indexOf('function packBagDropBlockReason('), game.indexOf('function dropPackBag('));
+    assert.match(fn, /tradeRefusal\(s\.cls\) === 'soulbound'\)\) return PACK_BAG_LOCKED/);
   });
 
   it('a bag with things in it stays the player\'s own; an empty one drops as any stack (shared online)', () => {

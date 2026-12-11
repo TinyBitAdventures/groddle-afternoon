@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8ca8cfa1';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a38ee899';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b72ab78d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -53,6 +53,7 @@ import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-remini
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=3b9f9d39';
 import { repairLostChainOffers } from './js/chain-offers.js?v=efe6f70a';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=371479f9';
+import { tradeRefusal } from './js/tradeable.js?v=e54cf7bd';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -18829,14 +18830,14 @@ function refreshDroppedWorldItems() {
  * stay in the pack. The remake marks them with the `quest-item` or `no_drop`
  * tag.
  */
-function packDropBlockReason(classTsid, { inBag = false } = {}) {
+function packDropBlockReason(classTsid) {
   // A feature's own drop conditions (game_box.js verbs.drop while it plays).
   const featureReason = features.query('packDropBlockReason', classTsid, engine);
   if (featureReason) return featureReason;
   // element_base canDrop {ok: 0} (element_red.js 143-145; takeable.js 110-116 hides the verb): an element
   // never goes down on its own, by Drop, a drag or Decoration Mode (#139). A pouch goes down whole with
-  // its elements (takeable.js 122-130 checks only soulbound contents).
-  if (!inBag && isElementClass(classTsid)) return PACK_COPY.elementNoDrop;
+  // its elements (takeable.js 122-130 checks only soulbound contents: packBagDropBlockReason, #1177).
+  if (isElementClass(classTsid)) return PACK_COPY.elementNoDrop;
   const tags = ITEM_CATALOG[classTsid]?.tags || [];
   // #1051: a kept quest item (the Ancestral Paperweight after Carry That Weight II) says what is true
   // once no quest in the log (questState) needs it (js/keepsakes.js).
@@ -19082,11 +19083,26 @@ function pickupWholeStack(target) {
 /** takeable.js 104-135 (takeable_drop_conditions): a bag holding something locked to you stays in the pack. */
 const PACK_BAG_LOCKED = "This contains items locked to you and can't be dropped.";
 
-/** Why the bag `key` (of class `classTsid`) can't go down for what it holds, or '' (Drop and a drag alike). */
+/**
+ * Why the bag `key` (of class `classTsid`) can't go down for what it holds, or '' (Drop, a drag and a
+ * shelf alike). #1177: as takeable_drop_conditions 122-130, only a soulbound content keeps a bag in the
+ * pack (it.isSoulbound(), items/item.js 658-661: the Greeter Twig and the Play Cube, js/tradeable.js).
+ * A quest item (the Ancestral Paperweight, canDrop false in juju_paperweight.js 140-142, which hid only
+ * its own Drop) and the remake's own no_drop keepsakes go down inside their bag (Austin 2026-12-11).
+ * Ours: a content busy right now (a Gift Box being given, a Game being played, a cracker being pulled,
+ * a pumpkin being carved) keeps it too, its feature's own line (packBagContentBlockReason), so the
+ * bag never leaves with something a feature still holds.
+ */
 function packBagDropBlockReason(classTsid, key) {
   const layout = features.query('packLayout', engine);
   const box = layout?.bags?.[key]?.cls === classTsid ? layout.bags[key] : null;
-  return box?.slots?.some((s) => s.kind === 'stack' && packDropBlockReason(s.cls, { inBag: true })) ? PACK_BAG_LOCKED : '';
+  const held = (box?.slots || []).filter((s) => s.kind === 'stack');
+  if (held.some((s) => tradeRefusal(s.cls) === 'soulbound')) return PACK_BAG_LOCKED;
+  for (const s of held) {
+    const busy = features.query('packBagContentBlockReason', s.cls, engine);
+    if (busy) return busy;
+  }
+  return '';
 }
 
 function dropPackBag(classTsid, key) {

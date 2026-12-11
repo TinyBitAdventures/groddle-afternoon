@@ -559,6 +559,11 @@ export const swfFeature = {
     return classTsid === GAME_BOX && playing() ? PLAY.noDrop : null;
   },
 
+  /** #1177: game.js packBagDropBlockReason: a bag holding the Game being played stays. */
+  packBagContentBlockReason(classTsid) {
+    return classTsid === GAME_BOX && playing() ? PLAY.noDrop : null;
+  },
+
   save() {
     const out = { ...state };
     out.game = game ? { stage: game.stage, created: game.created, drops: game.drops } : null;
