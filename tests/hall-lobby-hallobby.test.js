@@ -17,6 +17,10 @@
  * Pure checks, then the features in Node on the solo hall demo's stand-ins (js/hall-demo.js) with the
  * real room drawing (tests/fake-scene.js). The clicks in Chrome: tests/hall-doors-real-click.test.js.
  *
+ * Lane halldoorsign (Austin 2026-12-11): the middle door is set into the back wall (its foot on the wall's
+ * base, drawn behind the furniture and the avatars), and the hall street's hut, the hall building now,
+ * has its board reading GROUP HALL (tools/hall-hut-sign/build.py), at every stage the street can show.
+ *
  * Run: systemd-run --user --scope -q -p MemoryMax=6G -- node --test tests/hall-lobby-hallobby.test.js
  */
 import assert from 'node:assert/strict';
@@ -36,6 +40,7 @@ import {
   hallDoorClearX,
   hallDragSnap,
   hallMachineDoorX,
+  hallMachineDoorY,
   hallRoomDecor,
   hallRoomDoors,
   hallRoomSpawnX,
@@ -49,6 +54,10 @@ import { furnitureSize, normalizeHomeDecorState, placeFurniture, platLineY } fro
 import { HALL_DEMO_SPOTS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=30780b1b';
 import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=77f31119';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=04c83ea5';
+import { HALL_HUT_ART, hallHutAsHall, hallOwnBuildings } from '../public/js/group-hall-upgrades.js?v=6f73118f';
+import { doorSubtitle, doorTooltip } from '../public/js/doors.js?v=051fa645';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const JOB = '692';
@@ -410,5 +419,146 @@ describe('hallobby: the solo hall demo', () => {
     await wait();
     assert.equal(e.scenes[0]?.tsid, ROOM, e.toasts.join(' / '));
     assert.equal(e.scenes[0].spawn.x, 84 + HALL_ROOM.inFront);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Lane halldoorsign                                                   */
+/* ------------------------------------------------------------------ */
+
+/** The avatar's depth in the entity layer (game.js makePlayer: body.zIndex 50). */
+const AVATAR_Z = 50;
+const GROUND_Y = 620; // the Hall Room's walk line (homes-feature GROUND_Y, INTERIOR.floorY)
+
+describe('halldoorsign: the machine room door is set into the back wall', () => {
+  beforeEach(() => {
+    resetHallSocial();
+    resetGroupHallStreet();
+    setHallDemo('?halldemo=built');
+  });
+
+  it('its foot is the back wall\'s base: the bookshelf plat, where a house\'s own Doors stand, 65 px behind the walk line', () => {
+    assert.equal(hallMachineDoorY(GROUND_Y), platLineY('bookshelf'));
+    assert.equal(hallMachineDoorY(GROUND_Y), GROUND_Y - 65);
+  });
+
+  it('drawn there, behind the furniture and the avatars, its sign on the wall over it; you still come back in on the walk line in front of it', async () => {
+    const e = demoEngine(HALL.lot);
+    assert.equal(enterHall(e, JOB), true);
+    await wait();
+    const scene = e.scenes[0];
+    assert.equal(scene.spawn.y, GROUND_Y, 'the room\'s walk line');
+    const door = target(e, 'group_hall_machine_door').sprite;
+    assert.equal(door.y, hallMachineDoorY(scene.spawn.y), 'its foot on the wall\'s base, not down in the walk');
+    assert.equal(door.x, 750);
+    assert.equal(door.height, HALL_MACHINE_DOOR.h);
+    const sign = e.entityLayer.children.find((c) => c.label === 'group-hall-machine-sign');
+    assert.equal(sign.y, door.y - HALL_MACHINE_DOOR.h - HALL_MACHINE_DOOR.sign.gap, 'the sign on the wall over the door');
+    assert.ok(sign.y - HALL_MACHINE_DOOR.sign.h > 255, 'under the wall\'s top (INTERIOR.wallTop)');
+    const furniture = e.entityLayer.children.filter((c) => /^home-furniture/.test(c.label || ''));
+    assert.equal(furniture.length, 2, 'the room\'s back and front furniture holders');
+    for (const layer of furniture) assert.ok(door.zIndex < layer.zIndex && sign.zIndex < layer.zIndex, `behind ${layer.label}`);
+    assert.ok(door.zIndex < AVATAR_Z && sign.zIndex < AVATAR_Z, 'behind the avatars');
+    // Back from the machine room: on the walk line, in front of the door.
+    F.runVerb(target(e, 'group_hall_machine_door'), 'hall_room_machine', e);
+    await wait();
+    F.runVerbOverride(streetDoor(ARCH_DOOR_ID), 'enter', e);
+    await wait();
+    const back = e.scenes.at(-1);
+    assert.deepEqual([back.spawn.x, back.spawn.y], [750 + HALL_ROOM.inFront, GROUND_Y]);
+  });
+
+  it('furniture is still kept off it: its footprint on the floor is its width, as before', () => {
+    const [, mid] = hallRoomDoors(W);
+    assert.deepEqual(mid, { id: 'machine', x: 750, w: HALL_MACHINE_DOOR.w });
+  });
+});
+
+describe('halldoorsign: the hall building says Group Hall on the hall street', () => {
+  const sha = (file) => createHash('sha256').update(readFileSync(new URL(`../${file}`, import.meta.url))).digest('hex');
+  const prov = JSON.parse(readFileSync(new URL('../tools/provenance/made-sprites.json', import.meta.url), 'utf8')).sprites.hall_hut_group_hall;
+  const hallStreet = () => JSON.parse(readFileSync(new URL(`../public/assets/streets/${HALL.tsid}.json`, import.meta.url), 'utf8'));
+  const hutOf = (street) => street.layers.flatMap((l) => l.decos || []).find((d) => d.id === 'deco_group_hall_hut');
+  /** What a player reads on the street: its name, and each door's hover title, subtitle and verbs. */
+  const words = (street, e) => [
+    street.label,
+    ...street.doors.flatMap((d) => [doorTooltip(d), doorSubtitle(d), ...(F.verbOverride({ classId: 'street_door', featureId: 'doors', door: d }, e) || []).flatMap((v) => [v.label, v.tooltip])]),
+  ].filter(Boolean);
+
+  beforeEach(() => {
+    resetHallSocial();
+    resetGroupHallStreet();
+  });
+
+  it('the hut\'s own art with GROUP HALL on its board: CC0 provenance, current hashes, the cut its builder makes', () => {
+    assert.equal(prov.licence, 'own-work-CC0');
+    assert.equal(prov.experiment, true, 'off the Made for Groddle section until Austin keeps it');
+    assert.ok(prov.inputs.every((i) => /^deco:community_machine_room_ext /.test(i)), 'Tiny Speck\'s hut is the only input');
+    assert.equal(`public/${HALL_HUT_ART.src}`, prov.file);
+    assert.equal(`public/${HALL_HUT_ART.card}`, prov.file1);
+    assert.equal(sha(prov.file), prov.sha256);
+    assert.equal(sha(prov.file1), prov.sha256_1);
+    let python = true;
+    try {
+      execFileSync('python3', ['-I', '-c', 'import numpy, PIL'], { stdio: 'pipe' });
+    } catch {
+      python = false;
+    }
+    if (python) execFileSync('python3', ['-I', 'tools/hall-hut-sign/build.py', '--check'], { cwd: new URL('..', import.meta.url), stdio: 'pipe' });
+  });
+
+  it('a hut on a street of its own keeps Tiny Speck\'s board; only a hall street\'s hut is swapped', () => {
+    const street = { layers: [{ name: 'middleground', decos: [{ id: 'deco_other', sprite: 'community_machine_room_ext' }] }] };
+    hallHutAsHall(street);
+    assert.equal(street.layers[0].decos[0].src, undefined);
+  });
+
+  for (const [stage, level] of [['built', 0], ['build', 0], ['garden', 0], ['clubhouse', 1], ['mining', 1], ['mansion', 2]]) {
+    it(`?halldemo=${stage}: the hall building (level ${level}) shows no Community Machine Room words`, () => {
+      setHallDemo(`?halldemo=${stage}`);
+      const e = demoEngine(HALL.tsid);
+      const street = hallStreet();
+      S.prepareStreet(street, e);
+      F.prepareStreet(street, e);
+      assert.equal(street.label, 'Zebra Club\'s Group Hall');
+      const hut = hutOf(street);
+      const door = street.doors.find((d) => d.id === HALL_ROOM_DOOR_ID);
+      if (level === 0) {
+        assert.equal(hut?.src, HALL_HUT_ART.src, 'the hut with GROUP HALL on its board');
+        assert.equal(hut.sprite, 'community_machine_room_ext', 'drawn at the hut\'s place and size');
+        assert.deepEqual([hut.w, hut.h], [556, 393]);
+      } else {
+        assert.equal(hut, undefined, 'the hut has given way to the building');
+        assert.equal(door.src, hallOwnBuildings(JOB)[level].src, 'the region\'s own building, its boards blank for the group\'s name');
+      }
+      for (const t of words(street, e)) assert.doesNotMatch(t, /Community Machine Room/, t);
+      assert.equal(doorTooltip(door), HALL_TEXT.roomDoor);
+    });
+  }
+
+  it('with the hall work off the hut is the live v0.90.0 hut (its door shut, Tiny Speck\'s board)', () => {
+    setHallDemo('?halldemo=built');
+    setHallFeatures(false);
+    try {
+      const street = hallStreet();
+      S.prepareStreet(street, demoEngine(HALL.tsid));
+      assert.equal(hutOf(street).src, undefined);
+    } finally {
+      setHallFeatures(true);
+    }
+  });
+
+  it('the machine room itself keeps its name: its street, its sign in the Hall Room, the middle door\'s words', () => {
+    assert.equal(HALL_TEXT.machineDoor, 'Community Machine Room');
+    assert.equal(HALL_MACHINE_DOOR.sign.art, 'assets/decos/groddle/sign_community_machine_room.webp');
+    assert.equal(HALL_TEXT.machineVerb, 'To the Machine Room');
+  });
+
+  it('the Home window\'s hall card and the Go to my hall chooser show the hut as the hall street draws it', () => {
+    const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+    assert.ok(game.includes(`img.src = '${HALL_HUT_ART.card}'`));
+    const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    assert.ok(feature.includes('icon: HALL_HUT_ART.card'));
+    assert.ok(!/community_machine_room_ext\.(png|webp)/.test(feature), 'no picture of the old board');
   });
 });
