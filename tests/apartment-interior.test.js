@@ -35,13 +35,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=e3ecb913');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=3f25d223');
-const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=e426c0f8');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=1544396c');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=b8916578');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=b59fc561');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=815b1ce9');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=7dc1e5bb');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=2c83fdc3');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=a0749eed');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=3ede4a32');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=b1c3b100');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=acc545e4');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=2c9449a3');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -404,7 +404,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
   });
 
   it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
-    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=b8916578');
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=7dc1e5bb');
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 600;
     const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;

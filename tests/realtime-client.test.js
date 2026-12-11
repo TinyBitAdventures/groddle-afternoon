@@ -33,8 +33,8 @@ import {
   socketUrl,
 } from '../public/js/realtime-client.js?v=20f0dca1';
 import { createMinnAccount } from '../public/js/minn-account.js?v=074b15e7';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=4dd96673';
-import { FEATURES } from '../public/js/features/index.js?v=c673f9e1';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=a95c2162';
+import { FEATURES } from '../public/js/features/index.js?v=073a3627';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
