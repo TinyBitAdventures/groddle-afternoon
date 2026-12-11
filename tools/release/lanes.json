@@ -171,6 +171,14 @@
     "game apttree1203"
    ],
    "note": "Austin 2026-12-11: rebuild Apt Tree Lobby and the Apt Tree streets behind the Abbasid Walkway door (#1203) from footage."
+  },
+  "annexroof": {
+   "state": "running",
+   "since": "2026-12-11",
+   "branches": [
+    "game annexroof"
+   ],
+   "note": "Austin 2026-12-11 previewing the Library: the Annex roof walkable (as I367's Quarter roofs); the bay names clear of the starter furniture."
   }
  }
 }
