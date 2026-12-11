@@ -29,7 +29,7 @@ import {
   teleportCounters,
   teleportKindOf,
 } from '../public/js/follow-mp.js?v=edfa488c';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=7a1ddcb9';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=2abb6d69';
 import { COMPANION_FOLLOW_TRAIL_DISTANCE } from '../public/js/local-companions.js?v=188f756c';
 import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState } from '../public/js/quests.js?v=f79d8d61';

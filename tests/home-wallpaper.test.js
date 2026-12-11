@@ -18,7 +18,7 @@ import {
   swatchPiece,
   towerWallField,
   wallTargetAt,
-} from '../public/js/home-wallpaper.js?v=c7950697';
+} from '../public/js/home-wallpaper.js?v=b7f30312';
 import {
   INTERIOR,
   TOWER_ROOM,
@@ -29,7 +29,7 @@ import {
   normalizeHomeDecorState,
   setHomeTexture,
   wallSlots,
-} from '../public/js/home-decor.js?v=e6ed926e';
+} from '../public/js/home-decor.js?v=2dfc095f';
 import { TOWER_GEO } from '../public/js/home-tower.js?v=a9ba723c';
 
 const root = join(import.meta.dirname, '..');

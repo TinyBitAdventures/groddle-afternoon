@@ -17,7 +17,7 @@
  * QA: canvas data petCat (own|visit:name:state, '' when none here), petCatLast; window.groddlePetCat in
  * multiplayer: state(), verbs(), run(verb), name(value), reload().
  */
-import { createMinnAccount } from '../minn-account.js?v=b1055dea';
+import { createMinnAccount } from '../minn-account.js?v=9be81b30';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
 import { followPath, kittyWalkAt, walkerSpan } from '../street-creatures.js?v=1582a146';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';

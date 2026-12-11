@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=0baff84b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { FEATURES } from '../public/js/features/index.js?v=6397cb38';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=c00c9c66';
+import { FEATURES } from '../public/js/features/index.js?v=57f41360';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=e29658f8';
 import {
   BADGE,
   GREETER_TEXT,
@@ -29,7 +29,7 @@ import {
   twigVerbs,
 } from '../public/js/greeters.js?v=b9cb8379';
 import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=be7cf866';
-import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=437d3afe';
+import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=c6e705cb';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 

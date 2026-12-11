@@ -35,15 +35,43 @@ export const HALL_PIECE_SEGMENTS = 10;
 /** Where the cut pieces live (2x only). */
 export const HALL_PIECE_DIR = 'assets/homes/hall/';
 
-/** Is `piece` one of the hall look's cut pieces? */
-export const isHallPiece = (piece) => /^hall_room_(wall|floor|ceiling)_\d+$|^hall_room_(wall|floor|ceiling)_swatch$/.test(String(piece || ''));
+/**
+ * The Library's reading room's own look (lane library408, idea I408; ours, inventions hall-library-art: Grok
+ * Bot's job 27 room band, CC0 1.0, tools/hall-library-art/build.py cuts it into assets/homes/library/ as the
+ * hall's is cut): its three arched bookcase alcoves and two windows are its back wall, so the wall and the
+ * ceiling stay the Library's (its swatch bag offers no other); only the floor takes the homes' swatches
+ * ("The floor can be decorated like the hall's", Austin 2026-12-10).
+ */
+export const LIBRARY_STYLE = Object.freeze({ wall: 'library_room', floor: 'library_room_floor', ceiling: 'library_room_ceiling' });
+export const LIBRARY_TEXTURES = Object.freeze({
+  walls: Object.freeze({ library_room: Object.freeze({ key: 'library_room', name: 'Library Shelves', category: 'Group Hall', isDefault: true }) }),
+  floors: Object.freeze({ library_room_floor: Object.freeze({ key: 'library_room_floor', name: 'Library Planks', category: 'Group Hall', isDefault: true }) }),
+  ceilings: Object.freeze({ library_room_ceiling: Object.freeze({ key: 'library_room_ceiling', name: 'Library Beams', category: 'Group Hall', isDefault: true }) }),
+});
+export const LIBRARY_PIECE_DIR = 'assets/homes/library/';
 
-/** A hall piece's file. */
-export const hallPieceUrl = (piece) => `${HALL_PIECE_DIR}${piece}@2x.webp`;
+/** Whether `key` is one of the Library's own swatches of `kind`. */
+export function isLibraryTexture(kind, key) {
+  return Boolean(LIBRARY_TEXTURES[KIND_KEY[kind]]?.[key]);
+}
 
-/** The swatch tile of one of the hall's own swatches, else ''. */
+/** PURE: the cut pieces' name start for swatch `key` of `kind`: 'hall_room', 'library_room', or '' (a homes' swatch). */
+export function lookPiecePrefix(kind, key) {
+  if (isHallTexture(kind, key)) return 'hall_room';
+  if (isLibraryTexture(kind, key)) return 'library_room';
+  return '';
+}
+
+/** Is `piece` one of the hall's or the Library's cut pieces? */
+export const isHallPiece = (piece) => /^(hall|library)_room_(wall|floor|ceiling)_(\d+|swatch)$/.test(String(piece || ''));
+
+/** A hall or Library piece's file. */
+export const hallPieceUrl = (piece) => `${String(piece || '').startsWith('library_') ? LIBRARY_PIECE_DIR : HALL_PIECE_DIR}${piece}@2x.webp`;
+
+/** The swatch tile of one of the hall's (or the Library's) own swatches, else ''. */
 export function hallSwatchUrl(kind, key) {
-  return isHallTexture(kind, key) ? hallPieceUrl(`hall_room_${kind}_swatch`) : '';
+  const prefix = lookPiecePrefix(kind, key);
+  return prefix ? hallPieceUrl(`${prefix}_${kind}_swatch`) : '';
 }
 
 /**

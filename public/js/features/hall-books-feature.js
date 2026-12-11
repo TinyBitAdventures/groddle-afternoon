@@ -28,18 +28,18 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=a4443966';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=24211293';
-import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=b5c0c727';
+import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=5d32951a';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb } from '../books.js?v=c97fb999';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=6500628e';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=b84e2ff0';
-import { createMinnAccount } from '../minn-account.js?v=b1055dea';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=8af351e2';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=fd5a9ed5';
+import { createMinnAccount } from '../minn-account.js?v=9be81b30';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
-import { floorYAt } from '../group-hall-lot.js?v=bf0ae0dc';
+import { floorYAt } from '../group-hall-lot.js?v=25fd8b34';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=2a7848dd';
-import { hallOwnerOf } from '../group-hall-street.js?v=7f9e97a5';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=5aa491a8';
+import { hallOwnerOf } from '../group-hall-street.js?v=f386afed';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
 
@@ -71,6 +71,8 @@ function meName(engine) {
 }
 
 function siteAccount(engine) {
+  // The hall demo (js/hall-demo.js): its made-up shelves, the same ones from the street and the Library.
+  if (!demo && engine?.mode !== 'multiplayer' && hallDemo()) demo = hallDemoAccount();
   if (demo) return demo;
   if (!mp(engine)) return null;
   if (!account && typeof document !== 'undefined') account = createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' });
@@ -81,6 +83,7 @@ function publish(engine) {
   engine?.setData?.('hallBooks', pieces?.job || '');
   engine?.setData?.('hallBooksLast', last);
   engine?.setData?.('hallBooksShelf', String(shelfCount));
+  engine?.setData?.('hallBookcase', pieces ? (pieces.bookcase.root?.visible === false ? 'annex' : 'shown') : '');
   engine?.setData?.('hallBooksAt', pieces ? `${Math.round(pieces.bookcase.x)},${Math.round(pieces.bookcase.y)}|${Math.round(pieces.charter.x)},${Math.round(pieces.charter.y)}` : '');
   engine?.setData?.('books', String(engine?.inv ? countItem(engine.inv, BOOK_CLASS) : 0));
 }
@@ -106,6 +109,10 @@ export function giveBook(engine, words) {
 }
 
 /** One Book copy out of the pack (that copy, with its words). */
+export function takePackBook(engine, copy) {
+  return takeBook(engine, copy);
+}
+
 function takeBook(engine, copy) {
   if (!engine?.inv || countItem(engine.inv, BOOK_CLASS) <= copy) return false;
   if (engine.toolState) takeToolCopy(engine.toolState, BOOK_CLASS, { copy });
@@ -492,6 +499,28 @@ function drawShelf(engine, n) {
   publish(engine);
 }
 
+/**
+ * Lane library408: once hall `job`'s Library is built its Annex stands where the Bookcase stood
+ * (features/hall-library-feature.js hallBookcaseHidden), and the Bookcase's Books are read in the Library's
+ * first bay: the Bookcase is put away (drawn and offered again should that change).
+ */
+function syncBookcase(engine) {
+  const b = pieces?.bookcase;
+  if (!b?.root || b.root.destroyed) return;
+  const hidden = engine.query?.('hallBookcaseHidden', pieces.job, engine) === true;
+  if (hidden && b.root.visible) {
+    b.root.visible = false;
+    if (b.target) engine.unregister?.(b.target);
+    b.target = null;
+    last = 'bookcase:annex';
+    publish(engine);
+  } else if (!hidden && !b.root.visible) {
+    b.root.visible = true;
+    b.target = engine.register({ featureId: HALL_BOOKS_FEATURE_ID, classId: BOOKCASE_CLASS, label: HALL_BOOKS_TEXT.bookcase, subtitle: HALL_BOOKS_TEXT.bookcaseSub, sprite: b.root, hallPiece: 'bookcase' });
+    publish(engine);
+  }
+}
+
 function charterName(engine, job) {
   return String(hallOwnerOf(engine, job)?.group?.name || '');
 }
@@ -585,7 +614,7 @@ async function fillShelf(engine, job) {
 // ---------------------------------------------------------------------------
 
 /** An account-shaped stand-in kept in this page (QA only; tests pass their own through _setAccount). */
-export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1, name: 'You' }, founderId = 2, upgrades = [] } = {}) {
+export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1, name: 'You' }, founderId = 2, upgrades = [], officer = false, library = false } = {}) {
   const people = { 1: me, 2: { id: 2, name: 'Mabbie Grendel' }, 3: { id: 3, name: 'Tinker Pot' } };
   let n = 0;
   const key = () => (n += 1).toString(16).padStart(16, '0');
@@ -595,7 +624,11 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   ];
   const log = [{ what: 'shelved', title: 'Field Notes on Moss', who: people[3], at: '2026-12-01T10:00:00Z' }, { what: 'shelved', title: 'A History of Groddle', who: people[2], at: '2026-12-01T09:00:00Z' }];
   const titles = { 2: 'Provost', 3: 'Archivist' };
-  const card = (b) => ({ key: b.key, title: b.title, authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()], pages: b.pages.length, shelvedBy: b.shelvedBy, cover: b.cover || 'blue' });
+  const card = (b) => ({ key: b.key, title: b.title, authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()], pages: b.pages.length, shelvedBy: b.shelvedBy, cover: b.cover || 'blue', bay: b.bay || 1 });
+  // Lane library408: the Library's three bays of sixty (the Bookcase's Books are the first), named by officers.
+  const bayNames = { 1: '', 2: '', 3: '' };
+  const inBay = (bay) => books.filter((b) => !b.out && (b.bay || 1) === bay).length;
+  const bays = () => [1, 2, 3].map((bay) => ({ bay, name: bayNames[bay], count: inBay(bay) }));
   const charter = () => ({
     group: { id: 9, name: groupName, founded: '2026-11-20T10:00:00Z', founder: people[founderId] },
     builtAt: '2026-11-26T12:30:00Z',
@@ -606,7 +639,16 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   return {
     groupName,
     async hallLibrary() {
-      return { group: { id: 9, name: groupName }, admin: false, capacity: 60, books: books.filter((b) => !b.out).map(card), log };
+      return { group: { id: 9, name: groupName }, admin: false, officer, capacity: 60, books: books.filter((b) => !b.out).map(card), log, bays: bays() };
+    },
+    async nameHallBay(_job, bay, name = '') {
+      if (!officer) throw Object.assign(new Error("Only the group's administrator and officers can name the bays."), { status: 403 });
+      bayNames[bay] = String(name || '').trim().slice(0, 24);
+      return { bays: bays() };
+    },
+    /** QA: fill bay `bay` with `n` made-up Books (screenshots of full shelves). */
+    _fill(bay, n, covers = ['burgundy', 'forest', 'navy', 'ochre', 'plum', 'teal', 'cream', 'chestnut', 'blue']) {
+      for (let i = 0; i < n && inBay(bay) < 60; i += 1) books.push({ key: key(), title: `Volume ${books.length + 1}`, pages: [{ title: 'One', body: 'Once upon a time.', author: people[(i % 3) + 1] }], shelvedBy: people[(i % 3) + 1], cover: covers[i % covers.length], bay });
     },
     async hallBook(k) {
       const b = books.find((x) => x.key === k);
@@ -620,11 +662,14 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
       log.unshift({ what: 'took', title: b.title, who: me });
       return { status: 'taken', book: { ...card(b), pages: b.pages } };
     },
-    async shelveHallBook(_job, { book }) {
+    async shelveHallBook(_job, { book, bay = 0 }) {
+      const into = bay || 1;
+      if (bay > 1 && !library) return { status: 'refused', why: 'library', text: 'This hall has no Library yet, so its books go in the Bookcase.' };
+      if (inBay(into) >= 60) return { status: 'refused', why: 'full', text: bay ? 'That bay is full. Shelve it in another bay, or take a book out first.' : HALL_BOOKS_TEXT.full };
       const pages = book.pages.map((p) => ({ title: p.title, body: p.body, author: p.author && people[p.author] ? people[p.author] : me, ...(Object.hasOwn(p, 'copier') ? { copier: me } : {}) }));
-      const b = { key: book.key && books.some((x) => x.key === book.key) ? book.key : key(), title: book.title || pages[0].title, pages, shelvedBy: me, cover: book.cover || 'blue' };
+      const b = { key: book.key && books.some((x) => x.key === book.key) ? book.key : key(), title: book.title || pages[0].title, pages, shelvedBy: me, cover: book.cover || 'blue', bay: into };
       const at = books.findIndex((x) => x.key === b.key);
-      if (at >= 0) Object.assign(books[at], { out: false, cover: b.cover });
+      if (at >= 0) Object.assign(books[at], { out: false, cover: b.cover, bay: into });
       else books.unshift(b);
       log.unshift({ what: 'shelved', title: b.title, who: me });
       return { status: 'shelved', book: { ...card(b), pages: b.pages } };
@@ -654,15 +699,27 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   };
 }
 
+/** The hall demo's account (js/hall-demo.js): you founded its group; its finished upgrades on the wall. */
+function hallDemoAccount() {
+  const hall = hallDemo();
+  const level = hallDemoLevel(hall.stage);
+  const upgrades = [{ id: 'garden', label: 'Community Garden', at: '2026-12-02T15:00:00Z' }, { id: 'mining', label: 'Mining Area', at: '2026-12-04T18:00:00Z' }].slice(0, level);
+  if (hall.library === 'built') upgrades.push({ id: 'library', label: 'Library', at: '2026-12-10T12:00:00Z' });
+  const a = demoAccount({ groupName: HALL_DEMO_GROUP.name, founderId: hall.role === 'admin' ? 1 : 2, upgrades, officer: hall.role === 'admin' || hall.role === 'officer', library: hall.library === 'built' });
+  // A Library well read: its first bay nearly full, its second begun.
+  if (hall.library === 'built') {
+    a._fill(1, 44);
+    a._fill(2, 17);
+  }
+  return a;
+}
+
 function demoStart(engine) {
   const mode = engine.param?.('hallbooksdemo');
   if (!pieces || demo) return;
-  // The hall demo (js/hall-demo.js): you founded its group; its finished upgrades on the wall.
   const hall = engine.mode !== 'multiplayer' ? hallDemo() : null;
   if (!mode && !hall) return;
-  const level = hall ? hallDemoLevel(hall.stage) : 0;
-  const upgrades = [{ id: 'garden', label: 'Community Garden', at: '2026-12-02T15:00:00Z' }, { id: 'mining', label: 'Mining Area', at: '2026-12-04T18:00:00Z' }].slice(0, level);
-  demo = hall ? demoAccount({ groupName: HALL_DEMO_GROUP.name, founderId: hall.role === 'admin' ? 1 : 2, upgrades }) : demoAccount();
+  demo = hall ? hallDemoAccount() : demoAccount();
   nameCharter(engine);
   drawShelf(engine, [{ cover: 'burgundy' }, { cover: 'forest' }]);
   const auto = engine.param?.('hallbooksautoplay');
@@ -747,7 +804,15 @@ export const hallBooksFeature = {
   },
 
   onTick(_dtMs, _now, engine) {
-    if (pieces) nameCharter(engine);
+    if (pieces) {
+      nameCharter(engine);
+      syncBookcase(engine);
+    }
+  },
+
+  /** Lane library408 (features/hall-library-feature.js): the account the Library's bays read and shelve through. */
+  hallBooksAccount(engine) {
+    return siteAccount(engine);
   },
 
   verbsFor(target) {
@@ -845,7 +910,7 @@ export const hallBooksFeature = {
     account = a;
   },
   _state() {
-    return { job: pieces?.job || '', shelf: shelfCount, last, bookcase: pieces ? { x: pieces.bookcase.x, y: pieces.bookcase.y } : null, charter: pieces ? { x: pieces.charter.x, y: pieces.charter.y, name: pieces.charter.name } : null };
+    return { job: pieces?.job || '', shelf: shelfCount, last, bookcase: pieces ? { x: pieces.bookcase.x, y: pieces.bookcase.y, shown: pieces.bookcase.root?.visible !== false, target: Boolean(pieces.bookcase.target) } : null, charter: pieces ? { x: pieces.charter.x, y: pieces.charter.y, name: pieces.charter.name } : null };
   },
   _reset() {
     account = null;

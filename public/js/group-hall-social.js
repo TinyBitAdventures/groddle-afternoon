@@ -33,12 +33,12 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7f9e97a5';
-import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=eec41a69';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9e0600bf';
-import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=8a0d9243';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement } from './home-decor.js?v=e6ed926e';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=f386afed';
+import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=055802d9';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=25fd8b34';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=79a83af8';
+import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, restY, snapPlacement } from './home-decor.js?v=2dfc095f';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 

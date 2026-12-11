@@ -17,15 +17,15 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=6b9ddd76';
-import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=ce411f9e';
+import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
+import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
-import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=0b0c834b';
+import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=81cdb889';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=832bf502';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=b7d4187a';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=43e4b0dc';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=8aa10363';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -42,7 +42,8 @@ describe('the upgrades: two projects per built hall, in order', () => {
 
   it('a Community Garden, then a Mining Area, on each open hall\'s own street', () => {
     assert.deepEqual(HALL_UPGRADES.map((u) => [u.key, u.level]), [['garden', 1], ['mining', 2]]);
-    assert.deepEqual(Object.keys(jobs).sort(), OPEN_HALL_STREETS.flatMap((j) => [hallUpgradeId(j, 'garden'), hallUpgradeId(j, 'mining')]).sort());
+    // Lane library408: and the Library beside them (tests/hall-library.test.js).
+    assert.deepEqual(Object.keys(jobs).sort(), OPEN_HALL_STREETS.flatMap((j) => [hallUpgradeId(j, 'garden'), hallUpgradeId(j, 'mining'), hallUpgradeId(j, 'library')]).sort());
     for (const [job, hall] of Object.entries(HALL_STREET_JOBS)) {
       const garden = jobs[hallUpgradeId(job, 'garden')];
       const mining = jobs[hallUpgradeId(job, 'mining')];
@@ -88,7 +89,7 @@ describe('the upgrades: two projects per built hall, in order', () => {
   it('online, the board merges them onto the hall street; the mining area waits for the garden', () => {
     const catalog = json('assets/content/street-jobs.json');
     mergeHalls(catalog);
-    assert.deepEqual(catalog.byStreet[HALL].filter((id) => id.startsWith('hall')), ['hall692-garden', 'hall692-mining']);
+    assert.deepEqual(catalog.byStreet[HALL].filter((id) => id.startsWith('hall')), ['hall692-garden', 'hall692-mining', 'hall692-library']);
     assert.equal(isSharedJob(catalog, 'hall692-garden'), true);
     const state = normalizeStreetJobState({ initialized: true });
     assert.equal(jobStatus(state, catalog, 'hall692-garden', Date.now(), { sharedWorld: true }).status, 'open');
@@ -105,7 +106,7 @@ describe('the upgrades: two projects per built hall, in order', () => {
       assert.deepEqual(Object.keys(catalog.jobs).filter((id) => /^hall\d+-/.test(id)), [], 'no upgrades before the hello');
       setHallFeatures(true);
       assert.equal(mergeHalls(catalog), true, 'the hello turned the halls on: the upgrades merge now');
-      assert.deepEqual(catalog.byStreet[HALL].filter((id) => id.startsWith('hall')), ['hall692-garden', 'hall692-mining']);
+      assert.deepEqual(catalog.byStreet[HALL].filter((id) => id.startsWith('hall')), ['hall692-garden', 'hall692-mining', 'hall692-library']);
       assert.equal(mergeHalls(catalog), false, 'and only once');
     } finally {
       setHallFeatures(true);

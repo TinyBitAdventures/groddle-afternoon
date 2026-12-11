@@ -1393,7 +1393,28 @@
     "book_cover_plum",
     "book_cover_teal",
     "book_cover_cream",
-    "book_cover_chestnut"
+    "book_cover_chestnut",
+    "library_room_backdrop",
+    "library_furniture_table",
+    "library_furniture_armchair",
+    "library_furniture_lamp",
+    "library_furniture_ladder",
+    "library_furniture_card_catalog",
+    "library_furniture_globe",
+    "library_sign",
+    "library_exit_door",
+    "library_annex_forest",
+    "library_annex_meadow",
+    "library_annex_stage",
+    "library_book_burgundy",
+    "library_book_forest",
+    "library_book_navy",
+    "library_book_ochre",
+    "library_book_plum",
+    "library_book_teal",
+    "library_book_cream",
+    "library_book_chestnut",
+    "library_book_blue"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -14484,6 +14505,79 @@
    "ruling": "Austin 2026-12-11 (report #882): give the eight places a thumbnail cropped from their own street art, original CC0 art only",
    "noCompare": "Tiny Speck drew no thumbnail for these regions to set beside it; the picture is their own street art, cropped.",
    "rows": []
+  },
+  {
+   "id": "hall-library-art",
+   "title": "The Group Hall Library's own art: the reading room's band (three arched bookcase alcoves, two arched windows with see-through glass, cut into the house room's pieces), six pieces of library furniture, the hanging open-book sign and the arched exit door, nine shelf books (one per cover colour), and the Forest and Meadow Library Annexes with their timber build stage",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-11: art jobs 27-29 accepted (the globe redrawn with an invented map in place of job 27's B6), lane library408 started for the release after v0.104.0 (I408)",
+   "where": [
+    {
+     "file": "tools/hall-library-art/build.py"
+    },
+    {
+     "file": "tools/hall-library-art/built.json"
+    },
+    {
+     "file": "tools/provenance/made-sprites.json"
+    }
+   ],
+   "why": "Tiny Speck drew no library, no bookshelves you could fill and no group hall annex; Glitch's halls never came. Grok Bot drew these for the Group Hall Library (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-10/11; research/art-briefs/hall-library-interior-2026-12-10, library-globe-2026-12-11 and hall-library-buildings-2026-12-10, jobs 27-29), CC0 1.0, made for Groddle; how each is cut, where it stands and what it does are ours. The blue shelf book is the navy one repainted in Tiny Speck's Book icon blue (the game's default cover).",
+   "rows": [
+    "G1378"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-10 (#1134): answer small hall books with a Group Hall Library, not bigger books (I408)"
+   ]
+  },
+  {
+   "id": "hall-library",
+   "title": "A Group Hall's Library: an upgrade project any built hall can start at any level, a timber build stage beside the hall while it runs, then a Library Annex (Forest or Meadow) in place of the Bookcase whose door leads into a members-only reading room of three named bays of sixty Books each, two windows onto the sky, and a floor decorated as the hall's is; the Bookcase's Books are its first bay",
+   "kind": "feature",
+   "status": "kept",
+   "ruling": "Austin 2026-12-11: lane library408 (I408) for the release after v0.104.0: an independent upgrade any built hall can start (Level 0+), a 1500 x 471 reading room HALLLIB_<job> with 3 alcoves of 60 Books named by officers, 2 windows on the live night sky, the floor decoratable; the Annex replaces the outdoor Bookcase; shelved Books never lost",
+   "items": [],
+   "where": [
+    {
+     "file": "public/js/group-hall-library.js",
+     "symbol": "LIBRARY_ROOM"
+    },
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "HALL_LIBRARY"
+    },
+    {
+     "file": "public/js/group-hall-style.js",
+     "symbol": "LIBRARY_STYLE"
+    },
+    {
+     "file": "public/js/group-hall-furniture.js",
+     "symbol": "LIBRARY_FURNITURE_DECOR"
+    },
+    {
+     "file": "public/js/features/hall-library-feature.js",
+     "symbol": "hallLibraryFeature"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "enterLibrary"
+    },
+    {
+     "file": "public/js/features/hall-books-feature.js",
+     "symbol": "syncBookcase"
+    },
+    {
+     "file": "public/js/features/index.js",
+     "symbol": "hallLibraryFeature"
+    }
+   ],
+   "why": "Glitch had no library and its group halls never came (a hall held a Community Machine Room, quests/quest.js 188). The hall's outdoor Bookcase (hall-books) holds sixty Books drawn at the size Glitch drew them, too small to read as a library (#1134); Austin asked for a Group Hall Library instead of bigger books (I408). It runs as the hall's other upgrades do (projects.go kind hallup, one phase of Tiny Speck's job_group_ph2_04 at the halls' divisor) but beside the levels, so it never changes the hall street's layout. The room is a house room in its own look (the hall room's way, group-hall-social), members only even during an open house (the realtime server's group_hall_library.go); the site keeps each shelved Book's bay (HallLibrary.php), so the Bookcase's Books are bay 1 with nothing moved.",
+   "rows": [
+    "G1378"
+   ],
+   "noCompare": "a feature: its art is hall-library-art's (compare made)"
   }
  ]
 }
