@@ -177,6 +177,31 @@ describe('NO SELECT in Chrome: drags and double clicks select nothing, chat stil
           nv.remove();
           return res;
         });
+        // A double click on a word (on main it selected "Groddle" in the location pill, Modern).
+        const word = (q) => page.evaluate((s) => {
+          for (const root of document.querySelectorAll(s)) {
+            if (!root.getClientRects().length) continue;
+            const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            for (let n = w.nextNode(); n; n = w.nextNode()) {
+              const at = n.data.search(/[A-Za-z]{4,}/);
+              if (at < 0) continue;
+              const rg = document.createRange();
+              rg.setStart(n, at);
+              rg.setEnd(n, at + 2);
+              const b = rg.getBoundingClientRect();
+              if (b.width && b.bottom > 0 && b.top < innerHeight) return { x: b.x + b.width / 2, y: b.y + b.height / 2, text: n.data.trim().slice(0, 40) };
+            }
+          }
+          return null;
+        }, q);
+        const dbl = async (q) => {
+          const at = await word(q);
+          if (!at) return { missing: q };
+          await page.evaluate(() => getSelection().removeAllRanges());
+          await page.mouse.dblclick(at.x, at.y);
+          return { text: at.text, sel: await sel() };
+        };
+        r.dblVerb = await dbl('#verb-menu');
         const vm = await box('#verb-menu .verb-menu-card') || await box('#verb-menu');
         r.verbMenu = Boolean(vm);
         if (vm) r.dragVerb = await drag({ x: vm.x + 8, y: vm.y + 8 }, { x: vm.x + vm.w - 8, y: vm.y + vm.h - 8 });
@@ -184,6 +209,7 @@ describe('NO SELECT in Chrome: drags and double clicks select nothing, chat stil
         const bar = await box('.top-bar');
         r.dragBar = await drag({ x: bar.x + 6, y: bar.y + bar.h / 2 }, { x: bar.x + bar.w - 6, y: bar.y + bar.h / 2 });
         r.dragWorld = await drag({ x: 300, y: 420 }, { x: 1100, y: 30 });
+        r.dblBar = await dbl('#street-nameplate, .top-bar');
         await page.evaluate(() => getSelection().removeAllRanges());
         await page.mouse.dblclick(520, 430);
         r.dblWorld = await sel();
@@ -221,6 +247,7 @@ describe('NO SELECT in Chrome: drags and double clicks select nothing, chat stil
       assert.equal(r.dragBar, '', `${ui}: a drag across the top bar`);
       assert.equal(r.dragWorld, '', `${ui}: a drag from the world over the HUD`);
       assert.equal(r.dblWorld, '', `${ui}: a double click on the world`);
+      for (const k of ['dblVerb', 'dblBar']) assert.equal(r[k].sel, '', `${ui}: ${k} ${JSON.stringify(r[k])}`);
       assert.equal(r.typed, 'copy me 7Q9X', `${ui}: the chat box types`);
       assert.ok(r.chatLine, `${ui}: the line shows in the chat log`);
       assert.match(r.dragChat, /copy me 7Q9X/, `${ui}: a drag over a chat line selects it`);
