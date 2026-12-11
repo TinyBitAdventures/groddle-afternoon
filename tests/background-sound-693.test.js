@@ -221,7 +221,7 @@ describe('#693 the background sound setting', () => {
     assert.match(prefs, /import \{ BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound \} from '\.\.\/background-sound\.js\?v=[0-9a-f]+';/);
     assert.match(prefs, /parts\.background\.addEventListener\('change', \(\) => setBackgroundSound\(parts\.background\.checked\)\);/);
     assert.match(prefs, /parts\.background\.checked = backgroundSoundOn\(\);/);
-    assert.match(prefs, /win\.append\([^)]*mapRow, (needRow, )?bgRow, (packBox, )?(liteBox, )?(safeRow, parts\.safeReload, )?foot\);/);
+    assert.match(prefs, /win\.append\([^)]*mapRow, (needRow, )?bgRow, (packBox, )?(routesBox, )?(liteBox, )?(safeRow, parts\.safeReload, )?foot\);/);
     assert.match(prefs, /onBackgroundSoundChange\(sync\);/);
   });
 });
