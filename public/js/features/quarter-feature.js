@@ -58,7 +58,7 @@ import { createMinnAccount } from '../minn-account.js?v=074b15e7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=aecc2bf8';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=385b1f46';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6b6956ae';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=20768404';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=66477adb';
 import { homeStreetLayout } from '../home-cultivation.js?v=06050bee';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -68,7 +68,7 @@ import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=66d2ba8e';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=b71335a7';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=2e77b7b5';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d56d8363';
-import { refreshHousePicker } from '../ui/house-picker.js?v=d7702036';
+import { refreshHousePicker } from '../ui/house-picker.js?v=682e18de';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,

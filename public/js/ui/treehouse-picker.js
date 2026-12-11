@@ -11,7 +11,7 @@
  */
 
 import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=b0ee4bed';
-import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=d7702036';
+import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=682e18de';
 
 /** Where the cards' pictures are (the decos the street draws). */
 export const TREEHOUSE_PICKER_ART = 'assets/decos/groddle/';

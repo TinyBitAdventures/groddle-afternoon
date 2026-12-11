@@ -43,7 +43,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=3c2a1bf8';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=aecc2bf8';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=f6c4275e';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=70da2ead';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
