@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=364401c6';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=40c13afe';
+import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=69601e19';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=ce411f9e';
 import {
   PROJECTS_TEXT,
   agoWords,
@@ -27,9 +27,9 @@ import {
   projectPlace,
   shareLine,
   statusLine,
-} from '../public/js/projects-tracker.js?v=4ebfbe04';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=baf25c30';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=d2847685';
+} from '../public/js/projects-tracker.js?v=d28a84ee';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=447a0768';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=60b6bb1d';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=7f8bb6f6';
 

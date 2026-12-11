@@ -17,7 +17,7 @@ describe('the Group Halls page (/group-halls/, tools/group-halls-page)', () => {
     const jobs = JSON.parse(readFileSync(join(root, 'public/assets/content/street-jobs.json'), 'utf8')).halls.jobs;
     assert.deepEqual(d.lots.map((l) => l.job).sort(), Object.keys(jobs).sort());
     assert.equal(d.facts.lots, Object.keys(jobs).length);
-    const { soloNeed } = await import('../public/js/street-jobs.js?v=364401c6');
+    const { soloNeed } = await import('../public/js/street-jobs.js?v=69601e19');
     assert.equal(d.facts.claim, soloNeed(d.facts.claimGlitch));
     for (const lot of d.lots) {
       assert.equal(lot.phases.length, 2, lot.name);

@@ -4526,7 +4526,10 @@
   background: var(--c-classic-well);
   border-bottom: 1px solid var(--c-classic-rule);
 }
-:root[data-ui="classic"] .prefs-window fieldset.prefs-bag-packing { min-height: 0; border-bottom: 1px solid var(--c-classic-rule); }
+:root[data-ui="classic"] .prefs-window fieldset.prefs-bag-packing,
+:root[data-ui="classic"] .prefs-window fieldset.prefs-routes { min-height: 0; border-bottom: 1px solid var(--c-classic-rule); }
+/* The route card's line when Routes is Streets only and no way on foot gets there (#1190, ours). */
+:root[data-ui="classic"] #game-root .route-gps-note { color: var(--c-classic-text); font: italic calc(var(--fs-classic-count) * 1.1 * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
 
 /* == MAPICONS == the hub map's street icons' tips, as TipDisplayManager drew them (the street map's tip above). */
 :root[data-ui="classic"] #game-root #map-panel .map-icon:focus-visible .map-icon-ring { stroke: var(--c-classic-focus); fill: none; }

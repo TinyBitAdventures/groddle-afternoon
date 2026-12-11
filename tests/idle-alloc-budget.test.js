@@ -30,7 +30,7 @@ import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=
 import { isPooped, lowEnergyNow, normalizeHellState, shouldWarnLowEnergy } from '../public/js/hell.js?v=542c0e6f';
 import { ROOM_STREETS, roomForStreet } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { ITEM_CATALOG, ensureItem, itemCatalogClasses } from '../public/js/inventory.js?v=a765eb41';
-import { appliedUpgrade } from '../public/js/street-jobs.js?v=364401c6';
+import { appliedUpgrade } from '../public/js/street-jobs.js?v=69601e19';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

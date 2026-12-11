@@ -251,6 +251,22 @@ export function roadsOut(graph, tsid) {
   return at ? (roadsOf(graph)[at] || []).length : 0;
 }
 
+/**
+ * #1190: every road ("from>to", graph keys) that leads into the streets `inside` says yes to from a
+ * street it says no to, built or not (a lookup, not a walk): the doors into a region.
+ * @param {object} graph
+ * @param {(key: string) => boolean} inside
+ * @returns {Set<string>}
+ */
+export function roadsInto(graph, inside) {
+  const out = new Set();
+  for (const [from, list] of Object.entries(roadsOf(graph))) {
+    if (inside(from)) continue;
+    for (const to of list || []) if (inside(to)) out.add(`${from}>${to}`);
+  }
+  return out;
+}
+
 /** The roads out of a street that are open now (the streets they lead to), [] when it is unknown. */
 export function openRoads(graph, tsid) {
   const at = graphKey(graph, tsid);
@@ -399,7 +415,7 @@ function cheapest(roads, start, targets, closed, locked, rides, { oneWay = null,
   return null;
 }
 
-function routeOver(graph, from, to, closed, { locked = undefined, rides = null, oneWay = null, startCut = null } = {}, held = keysNow(graph)) {
+function routeOver(graph, from, to, closed, { locked = undefined, rides = null, oneWay = null, startCut = null, avoid = null } = {}, held = keysNow(graph)) {
   const roads = roadsOf(graph);
   const start = graphKey(graph, from);
   if (!start) return null;
@@ -416,7 +432,10 @@ function routeOver(graph, from, to, closed, { locked = undefined, rides = null, 
   const ways = { oneWay: oneWay && Object.keys(oneWay).length ? oneWay : null, startCut: startCut ? new Set(startCut) : null };
   // The walk, or a ride when the ride (SUBWAY_BOARD_STREETS plus its stops, #785) and the walk it
   // leaves come to less; a tie walks, and a walk is the same shortest walk as before.
-  const pick = (doors) => {
+  // #1190: `avoid`, roads ("from>to") a route never takes, key or no key (Streets only: the Moshi Moshi doors).
+  const skip = avoid ? [...avoid] : [];
+  const pick = (locks) => {
+    const doors = skip.length ? new Set([...(locks || []), ...skip]) : locks;
     const walk = bfs(roads, start, targets, closed, doors, null, ways);
     const ride = rides ? cheapest(roads, start, targets, closed, doors, rides, ways) : null;
     if (!ride) return walk;
@@ -444,11 +463,12 @@ const ALL_KEYS = Symbol('every key');
  * when nothing else gets there (G192); `rides` (the subway) when a ride, at SUBWAY_BOARD_STREETS
  * plus one street a stop (#785), beats the walk. `oneWay` and
  * `startCut` (map-routes.js oneWayRoads, startCut) keep a route off the roads a one-way street does
- * not lead to from where you came in, or from where you stand (player report 82).
+ * not lead to from where you came in, or from where you stand (player report 82). `avoid` (#1190,
+ * "from>to" graph keys) are roads it never takes (Streets only: map-routes.js streetsOnlyAvoid).
  * @param {object} graph  a street graph (an adjacency map is one with no closed roads)
  * @param {string} from
  * @param {string|string[]} to
- * @param {{ locked?: Set<string>|null, rides?: Record<string, string[]>|null, oneWay?: Record<string, object>|null, startCut?: Iterable<string>|null }} [opts]
+ * @param {{ locked?: Set<string>|null, rides?: Record<string, string[]>|null, oneWay?: Record<string, object>|null, startCut?: Iterable<string>|null, avoid?: Iterable<string>|null }} [opts]
  */
 export function findRoute(graph, from, to, opts = {}) {
   noLooseClosures(opts, 'findRoute');
