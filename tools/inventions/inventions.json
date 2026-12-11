@@ -14462,6 +14462,28 @@
    "why": "Every Customize step was saved and sent to visitors, so a visitor's view redrew about 45 times in 2.5 minutes. Glitch's ChassisManager kept the tries local and sent one furniture_set_user_config on Save (saveConfigAndClose, ChassisManager.as 416-428); its close asked whether to save, and moving away discarded (closeAndDiscard 267-282). Save changes is Glitch's (ChassisPickerUI save_bt, greyed until something changed). Ours: the close button and Esc keep the tries with no question, and a Cancel button puts the house back and sends nothing.",
    "ruling": "Austin 2026-12-11: visitors see a house change only when the owner saves, as Glitch; send/save once on save or close, cancel sends nothing.",
    "rows": []
+  },
+  {
+   "id": "place-street-crops",
+   "title": "A picture for each of the eight Encyclopedia places Glitch drew no thumbnail for, cropped from one of its own streets",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/encyclopedia/place-crops.mjs"
+    },
+    {
+     "file": "tools/encyclopedia/place-crops.json"
+    },
+    {
+     "file": "tools/encyclopedia/data.mjs",
+     "symbol": "placeCrop"
+    }
+   ],
+   "why": "Tiny Speck's world map gave most regions a 150 x 91 thumbnail; Naraka, Ilmenskie Caverns, Ilmenskie Deeps, The Seams, Gentle Island, Moshi Moshi Oshilatis, Party Locations and Underground Puzzles have none, so their Places tiles and region pages drew an empty box (#882). Ours: a window of one of the region's streets' loading strip (the street's CC0 layers, drawn by the game's renderer) over that street's day sky, at the thumbnails' size and JPEG quality, the street and window picked by eye (place-crops.json). No new drawing; each region page says the picture is cropped from the street it names.",
+   "ruling": "Austin 2026-12-11 (report #882): give the eight places a thumbnail cropped from their own street art, original CC0 art only",
+   "noCompare": "Tiny Speck drew no thumbnail for these regions to set beside it; the picture is their own street art, cropped.",
+   "rows": []
   }
  ]
 }

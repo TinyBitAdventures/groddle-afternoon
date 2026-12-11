@@ -171,3 +171,24 @@ describe('rail audit batch 5', () => {
     });
   }
 });
+
+/**
+ * #993 (lane artpicks, 2026-12-11): the straight edges still seen past street ends with the Social
+ * panel folded to its rail (tools/gaps/public-gaps.json F525's streets and Vada Widens, swept at both
+ * rail screens). Dust Path 1A showed a plank copy cut straight at the end, a rectangle beside the
+ * rail; it ships the repair build by hand without it. Tried and kept as they ship: Bokkeum Habitat,
+ * Arkose Gabbro, High Jumper's Gully and Doora Dooms (the REPAIR rules drew the same at the rail;
+ * END CUT drew High Jumper's Gully's cliff cut straight), Motala Dun (the repair build stood a
+ * backstop slab, and with none a dark block showed), Bon'thu Bins and Vada Widens (hand files already).
+ */
+describe('#993: no rectangle cut at the end beside the rail', () => {
+  const index = json('public/assets/street-ext/index.json').streets;
+  it("Dust Path 1A (GA5P9MNTJK42IJS): no plank copy cut straight at the end (hand)", () => {
+    assert.equal(index.GA5P9MNTJK42IJS, 1);
+    const hand = json('tools/street-ext/hand/GA5P9MNTJK42IJS.json');
+    assert.equal(hand.made, 'hand');
+    assert.equal(hand.repair, 1, 'the repair build');
+    assert.deepEqual(cutCopies('GA5P9MNTJK42IJS', 'stalagmite_base_3'), []);
+    assertGated('GA5P9MNTJK42IJS');
+  });
+});

@@ -1,0 +1,86 @@
+{
+  "format": "groddle-place-crops/1",
+  "policy": "Austin 2026-12-11 (#882): a region Glitch drew no world-map thumbnail for gets one cropped from one of its own streets' loading strips (the street's CC0 layers, drawn by the game's renderer) over that street's day sky, at the thumbnails' 150 x 91 and JPEG quality. No new drawing. tools/encyclopedia/place-crops.mjs makes them; x is the window's left edge in the strip's 1680 x 320 pixels.",
+  "regions": {
+    "40": {
+      "region": "Naraka",
+      "slug": "naraka",
+      "street": "GA5RPAFK9OE28GN",
+      "streetName": "Panka Surazu",
+      "x": 500,
+      "why": "the Hell Bar door",
+      "stripSha256": "8cd3f941d9f8bae61a0c151df56c1de52794c55a9391c543c7156ca7015300dd",
+      "sha256": "5b08c99e07d3174b18786261f177919049463f7bc9c2eb94a92d5ded5d97014c"
+    },
+    "50": {
+      "region": "Ilmenskie Caverns",
+      "slug": "ilmenskie-caverns",
+      "street": "GLI1D3B2U5715LL",
+      "streetName": "Level 3 East",
+      "x": 600,
+      "why": "snow ledges over the cave pools",
+      "stripSha256": "62191303fc2db571ed3c8a2dafc700cd53914e2eb77266cabf142dfb44ee2908",
+      "sha256": "eb2d0bffecc4cf81c53be5feb3e9e51ca58763145e9b875e9782ca92618936cd"
+    },
+    "66": {
+      "region": "The Seams",
+      "slug": "the-seams",
+      "street": "GDOB5HTH1ID2MTL",
+      "streetName": "Kristel Kaos",
+      "x": 500,
+      "why": "the pool stump and mushrooms",
+      "stripSha256": "45daa465e95bc86333b271950ac5e66d695178d6f886a7863cfdafbc6c69f4a1",
+      "sha256": "ff7a0c2cfa6147749fab2b262f0f62992951a9d3172759d43451884bf1ba7f6e"
+    },
+    "78": {
+      "region": "Ilmenskie Deeps",
+      "slug": "ilmenskie-deeps",
+      "street": "GA9114MS8B32FB2",
+      "streetName": "Churni Sanctum",
+      "x": 400,
+      "why": "ledges, ladders and the dark water",
+      "stripSha256": "d25163a2617a7e1ad65bd9bdc1642438a2db2cdd7225a1252b76e2b5ee2affab",
+      "sha256": "0ddefb841517c2745b67079076634726842985554571291074a1084bd10bbddf"
+    },
+    "108": {
+      "region": "Party Locations",
+      "slug": "party-locations",
+      "street": "GDOGBH4BG1E2BM0",
+      "streetName": "Double Rainbow",
+      "x": 560,
+      "why": "the rainbow and the candy trees",
+      "stripSha256": "fa3b5e670b52206bff3c84d8ed9d2a216f05db9028d3cc6d33181212d6badba0",
+      "sha256": "4e11c7ccf3afedf1b854fe2a535624135f9d196cde6f84f7685fdea3a9d3195e"
+    },
+    "125": {
+      "region": "Underground Puzzles",
+      "slug": "underground-puzzles",
+      "street": "GHVP8TCLT40336S",
+      "streetName": "Blooian",
+      "x": 600,
+      "why": "the round doors of the puzzle",
+      "stripSha256": "e164e2d43757527a7a259190df0661aca08bb07dc533e443af95b22db2ddf331",
+      "sha256": "55a4e3b1cfb51eb8c9778afab81dae17ca46c61fa7c4c01a01706dbeda1d5e4b"
+    },
+    "129": {
+      "region": "Gentle Island",
+      "slug": "gentle-island",
+      "street": "GA94AEO5H3D35LP",
+      "streetName": "Diversionary Path",
+      "x": 400,
+      "why": "the island's hut houses",
+      "stripSha256": "7fc43dff1f42fee9238c4908ef6b5b2655c94fb7cdcedd7cda7e6eec161cccc1",
+      "sha256": "c0642932c67bed32928594198c2e4fa5b97385c4fbde055efbd47506ad845d93"
+    },
+    "142": {
+      "region": "Moshi Moshi Oshilatis",
+      "slug": "moshi-moshi-oshilatis",
+      "street": "GA9BT2I0ILD340S",
+      "streetName": "Shim Shiri",
+      "x": 660,
+      "why": "the dinosaurs' legs over the signs",
+      "stripSha256": "3796631ed384bda62bdd54dbc079ba2f630dbb320cdd7f783e86b317b7c46772",
+      "sha256": "ac700a7e86dfc5e5a2a8665f927749a4feedf22d3482765cb44663dce6f72960"
+    }
+  }
+}

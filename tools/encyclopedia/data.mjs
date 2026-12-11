@@ -35,6 +35,7 @@ import { addStreets, streetsSection } from './streets.mjs';
 import { addStores, storesSection } from './stores.mjs';
 import { addWhereToFind, GSJS_GIVER_HOW } from './where-to-find.mjs';
 import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
+import { PLACE_CROPS, cropFile } from './place-crops.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
@@ -111,6 +112,19 @@ export function picture(src, caption = '') {
   return { src, w: size.w, h: size.h, hi, ...(hi ? { hiW: sizeCache.get(hiSrc)?.w } : {}), ...(page ? { page } : {}), ...(thumbs ? { thumbs } : {}), caption };
 }
 export const itemIcon = (id) => picture(`assets/sprites/icons/${id}.webp`);
+/**
+ * #882: a region Glitch drew no world-map thumbnail for has one cropped from its own street's
+ * loading strip (place-crops.mjs); the region's page says so (placeCropNote), and the pages that
+ * borrow the picture (its streets, its music) show it plainly.
+ */
+function placeCrop(hubId) {
+  const row = PLACE_CROPS.regions[String(hubId)];
+  return row ? picture(cropFile(row)) : null;
+}
+function placeCropNote(hubId) {
+  const row = PLACE_CROPS.regions[String(hubId)];
+  return row ? `Glitch had no picture of this region; this one is cropped from ${row.streetName}, drawn from its own art.` : '';
+}
 
 /**
  * A skill's picture (#1174): Tiny Speck's skill card art, the one the game (js/familiar.js skillArtFor)
@@ -401,7 +415,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
     const inCount = kept.filter((x) => x.inRemake).length;
     add('places', s, {
       name: hub.hubName, hubId: hub.hubId, status: inCount === kept.length ? 'source' : inCount ? 'partial' : 'missing', register: '',
-      streets: kept, color: hub.color || '', icon: hub.thumbLocal ? picture(hub.thumbLocal.replace(/^\//, '')) : null, group: hubGroup(hub.hubName),
+      streets: kept, color: hub.color || '', icon: hub.thumbLocal ? picture(hub.thumbLocal.replace(/^\//, '')) : placeCrop(hub.hubId), group: hubGroup(hub.hubName),
+      ...(hub.thumbLocal ? {} : { iconCaption: placeCropNote(hub.hubId) }),
     });
   }
 
