@@ -110,7 +110,7 @@
  * multiplayer.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=074b15e7';
+import { createMinnAccount } from '../minn-account.js?v=ad9d3c35';
 import { runStreetTransition } from '../screen-fx.js?v=de521774';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=acb16
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=c1bc4523';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=0782b52c';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=1d218a66';
+import { butlerApi } from './butler-feature.js?v=e56ea057';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=4a2054c1';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=884a9621';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=eb7c3608';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=d47e3dd0';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=c5b63c3b';

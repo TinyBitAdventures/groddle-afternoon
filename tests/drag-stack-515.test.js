@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=af573689';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=1140219f';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=d2374e05';
 import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=93d70a82';
 import { runDrop } from '../public/js/features/world-drop-feature.js?v=7cc83e34';

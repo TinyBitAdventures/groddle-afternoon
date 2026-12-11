@@ -78,7 +78,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
 import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=acb16b09';
-import { homesFeature } from './homes-feature.js?v=eb7c3608';
+import { homesFeature } from './homes-feature.js?v=d47e3dd0';
 import { towerApi } from './home-tower-feature.js?v=4a2054c1';
 import { levelInfoForXp } from '../progression.js?v=05ff0260';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';

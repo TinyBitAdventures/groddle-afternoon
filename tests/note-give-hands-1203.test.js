@@ -21,7 +21,7 @@ import { page } from './social-fake-dom.js';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=d2374e05';
 import { setCopyTagSelf } from '../public/js/copy-tags.js?v=eb398103';
-import { carriedNoteList, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=29bc56e1';
+import { carriedNoteList, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=32fe027a';
 
 const root = join(import.meta.dirname, '..');
 const TABLE = readFileSync(join(root, 'public/assets/content/trade-items.json'), 'utf8');

@@ -20,7 +20,7 @@ import { applyButlerStock, mergeParcels, normalizeButlerStock, normalizeGiftAnsw
 import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=a985b3dd';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, toolCopies } from '../public/js/tools.js?v=d2374e05';
 import { addItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { createMinnAccount } from '../public/js/minn-account.js?v=074b15e7';
+import { createMinnAccount } from '../public/js/minn-account.js?v=ad9d3c35';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

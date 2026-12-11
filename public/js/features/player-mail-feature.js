@@ -30,6 +30,17 @@
  *   with no room keeps the letter as it is (get_mail_items 976).
  * - A letter with things in it that its receiver can't take (gone, or they
  *   blocked you first) comes back to you from the Post with the same things.
+ * - Read and deleted (lane mail1206): the site keeps each letter's read and
+ *   deleted marks, shared with the website's Mailbox (/chat/mail/) and the
+ *   phone. A sync takes the site's marks (read there is read here, deleted
+ *   there is deleted here: applySiteMarks) and sends this save's own (read
+ *   or deleted here, nothing left to collect: marksToSend, POST mail/read
+ *   and mail/delete), as Glitch told its website each time a letter was read
+ *   (inc_mail.js mail_read 588-605). Letters read or deleted here are sent a
+ *   moment later; the website's reach the game at the next sync (every few
+ *   minutes, when the mailbox opens, and when the game's tab comes back into
+ *   view). Something received on the website arrives the same way: its
+ *   receipt is applied once.
  *
  * QA: canvas data playerMail (letters in, waiting to be collected),
  * playerMailLast (the last thing said), playerMailSent (the last letter id
@@ -38,7 +49,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=d2374e05';
-import { createMinnAccount } from '../minn-account.js?v=074b15e7';
+import { createMinnAccount } from '../minn-account.js?v=ad9d3c35';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=a985b3dd';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
@@ -55,10 +66,14 @@ import {
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../player-mail.js?v=70a21d7a';
+} from '../player-mail.js?v=c2e6f062';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=2d87e80a';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;
+/** mail1206: how often this save's read and deleted marks are looked at to send, and the least time between syncs on a return to the tab. */
+const MARKS_EVERY_MS = 3000;
+const SYNC_ON_SHOW_MS = 15_000;
 
 let multiplayer = false;
 let slice = normalizePlayerMailSlice(null);
@@ -81,6 +96,11 @@ function createSession(engine) {
   let lastSent = '';
   let rules = { ...R };
   let client = null;
+  // mail1206: the site's read and deleted marks as of the last sync, and ids it refused (never asked again).
+  let marks = { listed: new Set(), read: new Set(), deleted: new Set() };
+  const refusedMarks = new Set();
+  let marking = null;
+  let marksAt = 0;
 
   function publish() {
     const waiting = (engine.mailMessages?.() || []).filter((m) => m.playerMail && m.ledger && !m.deleted && !m.attachmentsClaimed);
@@ -210,12 +230,44 @@ function createSession(engine) {
       if (d?.rules) rules = { ...rules, ...d.rules };
       for (const receipt of Array.isArray(d?.receipts) ? d.receipts : []) applyReceipt(receipt, { quiet: true });
       take(Array.isArray(d?.letters) ? d.letters : [], Array.isArray(d?.sent) ? d.sent : []);
+      // mail1206: the website's (and the phone's) read and deleted marks, then this save's own back to the site.
+      marks = siteMarks(d);
+      if (applySiteMarks(engine.mailMessages?.() || [], marks)) engine.mailMarksChanged?.();
+      sendMarks();
       nextAt = Number(d?.next) > 0 ? Number(d.next) - (Number(d.now) || Date.now()) + Date.now() + 1000 : 0;
       engine.save?.();
       publish();
       return true;
     })().finally(() => { syncing = null; });
     return syncing;
+  }
+
+  /** mail1206: this save's read and deleted marks the site does not have yet, sent once each (marksToSend). */
+  function sendMarks() {
+    if (marking) return marking;
+    const todo = marksToSend(engine.mailMessages?.() || [], marks, refusedMarks);
+    if (!todo.read.length && !todo.delete.length) return null;
+    marking = (async () => {
+      if (todo.read.length) {
+        try {
+          const d = await account.markMailRead(todo.read);
+          for (const id of Array.isArray(d?.read) ? d.read : []) marks.read.add(String(id));
+          // Not marked (not theirs, not here yet): asked no more this session.
+          for (const id of todo.read) if (!marks.read.has(id)) refusedMarks.add(id);
+        } catch { /* the next look sends them again */ }
+      }
+      if (todo.delete.length) {
+        try {
+          const d = await account.deleteMail(todo.delete);
+          for (const id of Array.isArray(d?.deleted) ? d.deleted : []) {
+            marks.deleted.add(String(id));
+            marks.listed.delete(String(id));
+          }
+          for (const r of Array.isArray(d?.refused) ? d.refused : []) refusedMarks.add(String(r?.id || ''));
+        } catch { /* the next look sends them again */ }
+      }
+    })().finally(() => { marking = null; });
+    return marking;
   }
 
   function hookClient() {
@@ -339,6 +391,12 @@ function createSession(engine) {
 
   sync();
   hookClient();
+  // mail1206: back to the game's tab (from the website's Mailbox, say): a fresh look at the mail.
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - syncedAt > SYNC_ON_SHOW_MS) sync();
+    });
+  }
 
   return {
     get rules() { return rules; },
@@ -357,7 +415,14 @@ function createSession(engine) {
         sync();
         return;
       }
-      if (now - syncedAt > SYNC_EVERY_MS) sync();
+      if (now - syncedAt > SYNC_EVERY_MS) {
+        sync();
+        return;
+      }
+      if (now - marksAt > MARKS_EVERY_MS) {
+        marksAt = now;
+        sendMarks();
+      }
     },
   };
 }
