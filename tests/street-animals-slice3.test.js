@@ -18,7 +18,7 @@ import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=15289de6';
 import { FOX_TIMING } from '../public/js/foxes.js?v=f0ed2803';
 import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=ada84428';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=e258215a';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=4b23fa2b';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=094d8e38';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 describe('a shared Salmon', () => {

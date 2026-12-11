@@ -92,6 +92,41 @@ describe('the street Patches payout (site src/PatchPayout.php)', { skip: !HAS_SI
     assert.match(t[2], /^Good news: street Patches are now shared! Your Spice Plant on Old Main Street is now a shared Patch tree/);
   });
 
+  it('#1175, the trees round: only dead street trees\' plots, on every shared street, one winner each, its own mark', () => {
+    const XHOLA = 'GIFU9C04IE72O8K'; // Xhola Mades: shared trees, no soil
+    const state = save({
+      [XHOLA]: { 'tree:1': seedling('trant_bubble', 'bean_bubble', 1, 1796900000000), 'tree:2': { classTsid: 'patch', stage: 'clean' } },
+      [PENTAL]: { 'patch:0': tree('trant_fruit', 2, 7, 0), 'tree:0': tree('trant_bean', 3, 7, 4) },
+    });
+    const out = php(`$s = json_decode(${arg(state)}); echo json_encode([
+      'first' => P::planted($s, $d), 'trees' => P::planted($s, $d, 'trees'),
+      'refs' => [P::refOf('patches'), P::refOf('trees')],
+      'soil' => count(P::roundStreets($d)), 'all' => count(P::roundStreets($d, 'trees')),
+    ]);`);
+    assert.deepEqual(out.first.streets, [PENTAL], 'the first round reads only its soil streets');
+    assert.equal(out.soil, 100);
+    assert.ok(out.all > 700, 'every street with shared trees');
+    assert.deepEqual(out.trees.streets.sort(), [XHOLA, PENTAL].sort());
+    assert.deepEqual(out.trees.plots.map((p) => `${p.street}|${p.key}`).sort(), [`${PENTAL}|tree:0`, `${XHOLA}|tree:1`].sort());
+    assert.deepEqual(out.refs, ['payout', 'payout-trees']);
+    const all = { 572: { plots: out.trees.plots }, 600: { plots: [{ street: XHOLA, key: 'tree:1', rank: [0, 3, 0, 0], at: 9 }, { street: PENTAL, key: 'patch:0', rank: [1, 9, 9, 9], at: 1 }] } };
+    const w = php(`echo json_encode(P::winners(json_decode(${arg(all)}, true), 'trees'));`);
+    assert.deepEqual(w, { [`${PENTAL}|tree:0`]: 572, [`${XHOLA}|tree:1`]: 600 }, 'more pettings win; a soil plot is never the trees round\'s');
+    // The longest tree name on the longest street name still fits a letter whole.
+    const longest = php(`$n = ''; $l = ''; foreach ($d['streets'] as $t => $r) if (mb_strlen($r['name']) > mb_strlen($n)) { $n = $r['name']; $l = $t; } $k = ''; foreach ($d['labels'] as $c => $x) if (mb_strlen($x) > mb_strlen($d['labels'][$k] ?? '')) $k = $c; echo json_encode([$l, $k]);`);
+    const t = php(`echo json_encode([P::winText(['stage' => 'seedling', 'tree' => 'trant_bubble', 'street' => '${XHOLA}'], $d, 'trees'), P::REFUND_TREES_TEXT,
+      P::winText(['stage' => 'seedling', 'tree' => '${longest[1]}', 'street' => '${longest[0]}'], $d, 'trees'), P::winText(['stage' => 'tree', 'tree' => 'wood_tree', 'street' => '${XHOLA}'], $d, 'trees'),
+      P::subject(P::REFUND_TREES_TEXT), P::subject(P::winText(['stage' => 'seedling', 'tree' => 'trant_bubble', 'street' => '${XHOLA}'], $d, 'trees')), P::subject(P::winText(['stage' => 'tree', 'tree' => 'trant_spice', 'street' => '${OLD_MAIN}'], $d))]);`);
+    assert.equal(t[0], 'Good news: fallen street trees now leave a shared Patch on every street! Your Bubble Tree Seedling on Xhola Mades moves into the shared Patch where you planted it. If the street\'s tree still stands there or someone planted it first, its bean comes back to you. Happy tending!');
+    assert.match(t[3], /Your Wood Tree on Xhola Mades moves into/);
+    for (const text of t.slice(0, 4)) {
+      assert.ok(text.length < 300, `${text.length}: ${text}`);
+      assert.match(text, /Happy (tending|planting)!$/, 'never cut short');
+      assert.doesNotMatch(text, /[—–]|Glitch/, text);
+    }
+    assert.deepEqual(t.slice(4), ['Your Patch beans', "Your planting in a fallen tree's Patch", 'Your Patch tree is shared']);
+  });
+
   it('the route is registered and administrators only', () => {
     const ext = readFileSync(sitePath('src', 'Extension.php'), 'utf8');
     assert.match(ext, /new PatchPayout\(\$minn\)/);

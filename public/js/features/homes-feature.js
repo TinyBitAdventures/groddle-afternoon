@@ -271,7 +271,7 @@ import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=e4575f2c';
-import { patchesFeature, plotStill } from './patches-feature.js?v=76490915';
+import { patchesFeature, plotStill } from './patches-feature.js?v=536356d2';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=b24cdb4c';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';

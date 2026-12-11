@@ -392,7 +392,8 @@ function localObjects(engine) {
   const out = [];
   // G605: street Piggies hidden while the server says they are gone are still the server's, so
   // their return reaches them (animal-husbandry-feature keeps them out of interactables meanwhile).
-  const hidden = engine.query?.('sharedGonePiggies', engine) || [];
+  // #1175: street trees a save's death row holds hidden until the server's word are the server's too.
+  const hidden = [...(engine.query?.('sharedGonePiggies', engine) || []), ...(engine.query?.('sharedHeldTrees', engine) || [])];
   const list = hidden.length ? [...(engine.interactables || []), ...hidden.filter((t) => !(engine.interactables || []).includes(t))] : engine.interactables || [];
   for (const t of list) {
     if (Number.isInteger(t.rockIndex) && t.state?.rock && ROCK_CATALOG[t.classId]) {
@@ -705,6 +706,9 @@ function redraw(engine, obj, before = null) {
   // G334: the server says this street tree died (for everyone): it dies here too.
   if ((obj.kind === 'tree' || obj.kind === 'wood') && obj.state?.sharedDead && obj.target) {
     engine.query?.('sharedTreeDied', obj.target, { by: obj.state.sharedDeadBy || 0 }, engine);
+  } else if ((obj.kind === 'tree' || obj.kind === 'wood') && obj.target) {
+    // #1175: living for the server: a tree the save's own old death row held is back (tree-death-feature).
+    engine.query?.('sharedTreeAlive', obj.target, engine);
   }
   // #476: its menu, if open, shows the new state (another player's water, or this player's answer).
   menuAgain(engine, obj.target);

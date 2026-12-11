@@ -33,10 +33,10 @@ import {
   sharedPatchesOn,
   soilRolls,
   stripSharedPlots,
-} from '../public/js/shared-patches.js?v=a9693d5e';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=7cd1045b';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=76490915';
-import { FEATURES } from '../public/js/features/index.js?v=ba025e1f';
+} from '../public/js/shared-patches.js?v=12e4377f';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=55d02ca5';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=536356d2';
+import { FEATURES } from '../public/js/features/index.js?v=5aaf1b80';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f78f54be';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
@@ -218,6 +218,15 @@ describe('the page\'s own rolls replay the same way (js/patches.js performPlotVe
     assert.deepEqual(Object.keys(slot.plots), ['demo:1']);
     assert.deepEqual(slot.adopted, {});
     assert.equal(stripSharedPlots(null), 0);
+  });
+
+  it('#1175: a dead street tree\'s plot with the player\'s own Seedling or tree stays for the hand-over', () => {
+    const seedling = { stage: 'seedling', seedling: { trantClass: 'trant_bubble' } };
+    const tree = { stage: 'tree', tree: { classId: 'wood_tree', state: { maturity: 3 } } };
+    const slot = { plots: { 'tree:1': seedling, 'tree:2': tree, 'tree:3': { stage: 'clean' }, 'patch:0': { stage: 'seedling', seedling: {} } }, adopted: { 'tree:1': { x: 1, y: 2 }, 'tree:2': { x: 3, y: 4 }, 'tree:3': { x: 5, y: 6 } } };
+    assert.equal(stripSharedPlots(slot), 2, 'the weedy tree:3 and the layout\'s patch:0 go');
+    assert.deepEqual(Object.keys(slot.plots), ['tree:1', 'tree:2']);
+    assert.deepEqual(Object.keys(slot.adopted), ['tree:1', 'tree:2']);
   });
 });
 
