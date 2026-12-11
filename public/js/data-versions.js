@@ -6255,7 +6255,7 @@
       "encyclopedia/items/facts.json": "746f1cd7",
       "encyclopedia/items/planner.json": "7ee19c9f",
       "encyclopedia/map/streets.json": "5ba36778",
-      "encyclopedia/search.json": "4a615993",
+      "encyclopedia/search.json": "9a20d16d",
       "group-halls/data.json": "47b5e43a",
       "group-halls/img/art/group_hall_clubhouse_placeholder_bea1.webp": "f610c70d",
       "group-halls/img/art/group_hall_mansion_placeholder_bea1.webp": "0ca08fc6",
