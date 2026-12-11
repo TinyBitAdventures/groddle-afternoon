@@ -29,6 +29,9 @@
 
 export const SNAP_FRAME_CLASS = 'furniture_snap_frame';
 
+/** The plain frame's art (homes-catalog.js), the Medium size. */
+export const SNAP_FRAME_ART = 'assets/sprites/furniture/furniture_snap_frame.webp';
+
 /**
  * The piece's geometry (art px, from its point: the frame's bottom centre). getExtraConfig: snap_w
  * 144, snap_h 70, delta_y -((70 / 2) + 15); furniture_snap_frame.as: frame_w 5, matte_w 10.
@@ -44,6 +47,136 @@ export const SNAP_FRAME = Object.freeze({
   shadowAlpha: 0.6,
   shadowPx: 1,
 });
+
+/**
+ * Snap Frame sizes (idea I342, Austin 2026-12-11; ours, inventions snap-frame-sizes): players asked for
+ * frames that don't take up most of a room. Small, Medium (the frame as it was, the server's 144 x 70)
+ * and Large, chosen with Change style on the placed frame. No new art: the SWF's own two shapes drawn
+ * round each picture size with the border at its own width (frame_w 5 + matte_w 10), as the client
+ * sized the frame round whatever snap_w and snap_h the server sent (furniture_snap_frame.as
+ * initializehead; tools/snap-frame/build.mjs renders each). Every size keeps the 144 : 70 shape, so a
+ * Snap cropped to "Snap Frame" fills any of them. `id` is the upgrade id the piece saves ('' the plain
+ * piece; ours past the trophy cases' 9001-9008 and the Bookcase's 9101-9105).
+ */
+export const SNAP_FRAME_SIZES = Object.freeze([
+  Object.freeze({ id: '9201', key: 'small', name: 'Small Snap Frame', snapW: 72, snapH: 35 }),
+  Object.freeze({ id: '', key: 'medium', name: 'Snap Frame', snapW: 144, snapH: 70 }),
+  Object.freeze({ id: '9202', key: 'large', name: 'Large Snap Frame', snapW: 216, snapH: 105 }),
+]);
+
+/**
+ * A call for Austin (default: free, like the frame itself costs nothing to change): what a size costs
+ * in the style picker's credits (js/furniture-upgrades.js prices them at CURRANTS_PER_CREDIT). 0 = free.
+ */
+export const SNAP_FRAME_SIZE_CREDITS = 0;
+
+/** A size's art file (tools/snap-frame/build.mjs): the plain frame's for Medium. */
+export function snapFrameSizeArt(key) {
+  return key === 'medium' ? SNAP_FRAME_ART : `assets/sprites/furniture/furniture_snap_frame_${key}.webp`;
+}
+
+/** The size a piece's upgrade id names (Medium for none or anything else). */
+export function snapFrameSize(upgradeId = '') {
+  const id = String(upgradeId ?? '');
+  return SNAP_FRAME_SIZES.find((s) => s.id && s.id === id) || SNAP_FRAME_SIZES[1];
+}
+
+/**
+ * A frame's geometry for its size, in SNAP_FRAME's terms: the picture box, the border, the art and
+ * where the picture's centre sits over the piece's point (getExtraConfig delta_y: -(snap_h / 2 + 15)).
+ */
+export function snapFrameGeometry(upgradeId = '') {
+  const s = snapFrameSize(upgradeId);
+  const border = SNAP_FRAME.border;
+  return Object.freeze({
+    key: s.key,
+    snapW: s.snapW,
+    snapH: s.snapH,
+    border,
+    artW: s.snapW + border * 2,
+    artH: s.snapH + border * 2,
+    pictureDy: -(s.snapH / 2 + border),
+    shadowAlpha: SNAP_FRAME.shadowAlpha,
+    shadowPx: SNAP_FRAME.shadowPx,
+  });
+}
+
+/**
+ * The sizes as js/furniture-upgrades-data.js rows (the picker, prices, history and art of every style):
+ * Medium is the plain piece (upgrade 0, canRevert). `changeOnly`: its verb says Change style from the
+ * start (the plain frame is a size, not a piece waiting for an upgrade).
+ */
+export const SNAP_FRAME_UPGRADES = Object.freeze({
+  [SNAP_FRAME_CLASS]: Object.freeze({
+    canRevert: true,
+    changeOnly: true,
+    upgrades: Object.freeze(Object.fromEntries(SNAP_FRAME_SIZES.filter((s) => s.id).map((s) => {
+      const g = snapFrameGeometry(s.id);
+      return [s.id, Object.freeze({ name: s.name, credits: SNAP_FRAME_SIZE_CREDITS, visible: true, art: Object.freeze({ path: snapFrameSizeArt(s.key), w: g.artW, h: g.artH }) })];
+    }))),
+  }),
+});
+
+/**
+ * Fit in the frame (idea I342; ours, inventions snap-frame-fit): which part of the Snap a frame shows.
+ * Kept on the frame's row in the house save (js/home-decor.js normalizePlaced `fit`, beside `snap`),
+ * so visitors see the same view. `x` and `y` run -1 (the left or top edge) to 1 (the right or bottom
+ * edge) of what the zoomed picture has past the frame, 0 the middle; `z` is the zoom over the picture
+ * filling the frame (coverScale), 1 to FIT_ZOOM_MAX. Shares, not pixels: the same view at any frame size
+ * and from the small copy or the full picture.
+ */
+export const FIT_ZOOM_MAX = 4;
+export const FIT_DEFAULT = Object.freeze({ x: 0, y: 0, z: 1 });
+
+const round3 = (n) => Math.round(n * 1000) / 1000;
+
+/** A fit as kept: {x, y, z} rounded, or undefined for the plain fill (nothing kept). */
+export function cleanFit(value) {
+  if (!value || typeof value !== 'object') return undefined;
+  const num = (v, lo, hi, d) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d;
+  };
+  const fit = { x: round3(num(value.x, -1, 1, 0)), y: round3(num(value.y, -1, 1, 0)), z: round3(num(value.z, 1, FIT_ZOOM_MAX, 1)) };
+  // -0 and the plain fill keep nothing.
+  if (fit.x === 0) fit.x = 0;
+  if (fit.y === 0) fit.y = 0;
+  return fit.x === 0 && fit.y === 0 && fit.z === 1 ? undefined : fit;
+}
+
+/** The fit a frame row keeps, or the plain fill. */
+export function frameFit(row) {
+  return cleanFit(row?.fit) || FIT_DEFAULT;
+}
+
+/**
+ * Where a pw x ph picture is drawn in a frame's box for a fit: its scale and its centre's offset from
+ * the box's centre (box px). The picture always covers the box.
+ */
+export function fitLayout(pw, ph, box = SNAP_FRAME, fit = FIT_DEFAULT) {
+  const f = cleanFit(fit) || FIT_DEFAULT;
+  const scale = coverScale(pw, ph, box) * f.z;
+  const w = Number(pw) > 0 ? Number(pw) * scale : box.snapW;
+  const h = Number(ph) > 0 ? Number(ph) * scale : box.snapH;
+  const ox = Math.max(0, w - box.snapW) / 2;
+  const oy = Math.max(0, h - box.snapH) / 2;
+  return { scale, x: -f.x * ox || 0, y: -f.y * oy || 0, w, h };
+}
+
+/** A fit after dragging the picture dx, dy box px (right and down move it right and down). */
+export function panFit(fit, dx, dy, pw, ph, box = SNAP_FRAME) {
+  const f = cleanFit(fit) || FIT_DEFAULT;
+  const { w, h } = fitLayout(pw, ph, box, f);
+  const ox = Math.max(0, w - box.snapW) / 2;
+  const oy = Math.max(0, h - box.snapH) / 2;
+  return cleanFit({ x: ox ? f.x - (Number(dx) || 0) / ox : 0, y: oy ? f.y - (Number(dy) || 0) / oy : 0, z: f.z }) || FIT_DEFAULT;
+}
+
+/** A fit zoomed to z (kept in 1..FIT_ZOOM_MAX), aiming at the same part. */
+export function zoomFit(fit, z) {
+  const f = cleanFit(fit) || FIT_DEFAULT;
+  return cleanFit({ ...f, z }) || FIT_DEFAULT;
+}
 
 /**
  * Ours: the Furniture Store's price for it (a call for Austin). The nearest piece the source priced
@@ -84,6 +217,20 @@ export const SNAP_FRAME_TEXT = Object.freeze({
   // The site gave no picture for the frame's Snap (made private or deleted since): the frame is empty.
   subtitleGone: 'Empty: its Snap is private or deleted',
   close: 'Close',
+  // Fit in the frame (idea I342): which part of the Snap shows; visitors see the same.
+  fit: 'Fit in the frame',
+  fitTip: 'Pan and zoom which part of the Snap this frame shows.',
+  fitTitle: 'Fit in the frame',
+  fitSub: 'Drag the picture, or use the arrow keys, to choose the part that shows. Visitors see the same.',
+  fitZoom: 'Zoom',
+  fitReset: 'Reset',
+  fitSave: 'Save',
+  fitCancel: 'Cancel',
+  fitSaved: 'The frame shows that part now.',
+  fitNone: 'Choose a Snap for this frame first.',
+  fitPicture: 'The framed Snap. Arrow keys move it; plus and minus zoom.',
+  size: 'Change style',
+  sizeTip: 'Small, Medium or Large.',
   // Hidden by moderators (the site's SnapModeration): the owner is told why the frame is empty.
   hidden: 'Hidden by moderators',
   hiddenChoice: 'Hidden by moderators',

@@ -24,6 +24,8 @@
  * generated public/js/sprite-hires.js. The pack icon is the item's own iconic frame (the OGA icon
  * and its 3x render, js/icon-hires.js), the SWF at its default 100 x 100 config, so it is left as it is.
  *
+ * I342: also the Small and Large frames (sizeFrames), the same shapes round their own picture sizes.
+ *
  *   node tools/snap-frame/build.mjs           write them (then node tools/module-keys/build.mjs)
  *   node tools/snap-frame/build.mjs --check   exit 1 when a file or the results entry differs from a fresh render
  */
@@ -32,6 +34,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePng } from '../builder/art-image.mjs';
 import { pngBufferToWebp, writeLosslessWebp } from '../webp-lossless.mjs';
+import { SNAP_FRAME_SIZES, snapFrameGeometry, snapFrameSizeArt } from '../../public/js/snap-frame.js?v=74b8dfd1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -69,12 +72,12 @@ function kernelCdf(t, half) {
 }
 
 /** PURE: the matte's inner shadow alpha at a point (art px), the filter worked out for its rectangle. */
-export function matteShadow(x, y) {
+export function matteShadow(x, y, artW = SNAP_FRAME_ART_W, artH = SNAP_FRAME_ART_H) {
   const half = (S.shadow.blur * S.shadow.passes) / 2;
   const l = S.frameW;
-  const r = SNAP_FRAME_ART_W - S.frameW;
+  const r = artW - S.frameW;
   const t = S.frameW;
-  const b = SNAP_FRAME_ART_H - S.frameW;
+  const b = artH - S.frameW;
   // angle 90: the shadow falls straight down by `distance`, so the outside is read 1 px up.
   const dy = S.shadow.distance * Math.sin((S.shadow.angle * Math.PI) / 180);
   const dx = S.shadow.distance * Math.cos((S.shadow.angle * Math.PI) / 180);
@@ -85,11 +88,11 @@ export function matteShadow(x, y) {
   return Math.max(0, Math.min(1, (1 - inX * inY) * S.shadow.alpha * S.shadow.strength));
 }
 
-/** PURE: the colour of the art at a point (art px): [r, g, b]. */
-export function artColour(x, y) {
-  const inMatte = x >= S.frameW && x < SNAP_FRAME_ART_W - S.frameW && y >= S.frameW && y < SNAP_FRAME_ART_H - S.frameW;
+/** PURE: the colour of the art at a point (art px) of a frame artW x artH (the Medium's by default): [r, g, b]. */
+export function artColour(x, y, artW = SNAP_FRAME_ART_W, artH = SNAP_FRAME_ART_H) {
+  const inMatte = x >= S.frameW && x < artW - S.frameW && y >= S.frameW && y < artH - S.frameW;
   if (!inMatte) return S.frameColor;
-  const a = matteShadow(x, y);
+  const a = matteShadow(x, y, artW, artH);
   return S.matteColor.map((c) => c * (1 - a));
 }
 
@@ -97,17 +100,17 @@ export function artColour(x, y) {
  * PURE: the frame drawn `w` x `h` px (4 x 4 samples a pixel): { w, h, px } RGBA, opaque, as the
  * SWF's two shapes cover the whole piece.
  */
-export function renderSnapFrame(w = SNAP_FRAME_ART_W, h = SNAP_FRAME_ART_H) {
+export function renderSnapFrame(w = SNAP_FRAME_ART_W, h = SNAP_FRAME_ART_H, artW = SNAP_FRAME_ART_W, artH = SNAP_FRAME_ART_H) {
   const px = new Uint8Array(w * h * 4);
-  const kx = SNAP_FRAME_ART_W / w;
-  const ky = SNAP_FRAME_ART_H / h;
+  const kx = artW / w;
+  const ky = artH / h;
   const n = 4;
   for (let j = 0; j < h; j += 1) {
     for (let i = 0; i < w; i += 1) {
       const sum = [0, 0, 0];
       for (let a = 0; a < n; a += 1) {
         for (let b = 0; b < n; b += 1) {
-          const c = artColour((i + (a + 0.5) / n) * kx, (j + (b + 0.5) / n) * ky);
+          const c = artColour((i + (a + 0.5) / n) * kx, (j + (b + 0.5) / n) * ky, artW, artH);
           sum[0] += c[0];
           sum[1] += c[1];
           sum[2] += c[2];
@@ -123,10 +126,28 @@ export function renderSnapFrame(w = SNAP_FRAME_ART_W, h = SNAP_FRAME_ART_H) {
   return { w, h, px };
 }
 
+/**
+ * I342 (Austin 2026-12-11): the Small and Large frames (js/snap-frame.js SNAP_FRAME_SIZES), the same two
+ * shapes drawn round their picture sizes with the border at its own width, as the SWF's script drew the
+ * frame round whatever snap_w and snap_h the server sent. Each: { key, artW, artH, art, hires } (paths
+ * under public/); Medium is the plain frame above.
+ */
+export function sizeFrames() {
+  return SNAP_FRAME_SIZES.filter((s) => s.key !== 'medium').map((s) => {
+    const g = snapFrameGeometry(s.id);
+    const art = `public/${snapFrameSizeArt(s.key)}`;
+    return { key: s.key, artW: g.artW, artH: g.artH, art, hires: art.replace(/\.webp$/, '@3x.webp') };
+  });
+}
+
 function outputs() {
   return [
     [ART_PATH, encodePng(renderSnapFrame())],
     [HIRES_PATH, encodePng(renderSnapFrame(SNAP_FRAME_ART_W * 3, SNAP_FRAME_ART_H * 3))],
+    ...sizeFrames().flatMap((f) => [
+      [f.art, encodePng(renderSnapFrame(f.artW, f.artH, f.artW, f.artH))],
+      [f.hires, encodePng(renderSnapFrame(f.artW * 3, f.artH * 3, f.artW, f.artH))],
+    ]),
   ];
 }
 
@@ -145,18 +166,23 @@ export function downscaleScore(one, three) {
   return Math.round((1 - err / (one.w * one.h * 3 * 255)) * 10000) / 10000;
 }
 
-/** The results.json entry (tools/vector-sprites) that lists the 3x frame in js/sprite-hires.js. */
-export function resultsEntry() {
-  const score = downscaleScore(renderSnapFrame(), renderSnapFrame(SNAP_FRAME_ART_W * 3, SNAP_FRAME_ART_H * 3));
+/**
+ * The results.json entry (tools/vector-sprites) that lists the 3x frame in js/sprite-hires.js; with a
+ * size frame (sizeFrames), that frame's.
+ */
+export function resultsEntry(size = null) {
+  const w = size?.artW || SNAP_FRAME_ART_W;
+  const h = size?.artH || SNAP_FRAME_ART_H;
+  const score = downscaleScore(renderSnapFrame(w, h, w, h), renderSnapFrame(w * 3, h * 3, w, h));
   return {
-    animal: 'furniture_snap_frame',
+    animal: size ? `furniture_snap_frame_${size.key}` : 'furniture_snap_frame',
     source: 'tools/snap-frame',
     swf: SNAP_FRAME_SOURCE.swf.replace(/^glitch-items\//, ''),
     status: 'ok',
-    hires: HIRES_PATH.replace(/^public\//, ''),
+    hires: (size?.hires || HIRES_PATH).replace(/^public\//, ''),
     cells: 1,
-    fw: SNAP_FRAME_ART_W,
-    fh: SNAP_FRAME_ART_H,
+    fw: w,
+    fh: h,
     scoreKind: 'the SWF shapes drawn at 3x vs at 1x (3:1 box downscale)',
     score,
     minFrame: score,
@@ -183,17 +209,19 @@ async function main() {
     }
   }
   const results = JSON.parse(readFileSync(RESULTS, 'utf8'));
-  const entry = resultsEntry();
+  const entries = [[SHEET, resultsEntry()], ...sizeFrames().map((f) => [f.art.replace(/^public\//, ''), resultsEntry(f)])];
   if (check) {
-    if (JSON.stringify(results[SHEET]) !== JSON.stringify(entry)) {
-      stale += 1;
-      console.error(`stale: tools/vector-sprites/results.json ${SHEET}`);
+    for (const [sheet, entry] of entries) {
+      if (JSON.stringify(results[sheet]) !== JSON.stringify(entry)) {
+        stale += 1;
+        console.error(`stale: tools/vector-sprites/results.json ${sheet}`);
+      }
     }
     if (stale) process.exit(1);
     console.log('snap frame art is current');
     return;
   }
-  results[SHEET] = entry;
+  for (const [sheet, entry] of entries) results[sheet] = entry;
   writeFileSync(RESULTS, `${JSON.stringify(results, null, 1)}\n`);
   const { writeModule } = await import('../vector-sprites/build.mjs');
   writeModule(results);

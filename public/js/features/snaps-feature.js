@@ -57,21 +57,38 @@
  * snapshot, snapFileName) and Close (openDownload). A remake addition (inventions:
  * camera-solo-download): Glitch had no solo game; its snaps always went to the site.
  * QA (solo only): &snapcard=1 gives the player the Snapshottery card on arrival (G1314's phone Snap).
+ *
+ * I342 (Austin 2026-12-11; ours, inventions snap-crop and snap-darkroom; rules in js/snap-darkroom.js):
+ * - Crop on the snap card, before Save (solo's Download too): Crop shows a box over the picture as
+ *   taken, with the shapes Free, Snap Frame and Square; Done shows the crop, and the filters work on it.
+ *   Save sends only the cropped picture, with its recipe (`edit`: the crop as shares, the filter, its
+ *   strength) and, when it differs, the picture as taken (`original`) for the Darkroom.
+ * - The Darkroom (the album's Edit, the viewer's Edit; online only): a new caption, the crop again and
+ *   a filter again from the packs you own, from the picture as taken when the site kept it, else from
+ *   how the Snap looks now (it says which). Save changes replaces the Snap's picture (the site's
+ *   snaps/<id>/edit); note `edited:<id>` tells the Snap Frames showing it (snap-frame-feature
+ *   snapChanged). A Snap moderators hid has no Edit, and the site refuses one.
+ * QA: groddleSnaps.openDarkroom(index), state().darkroom; canvas data snapCropped (x,y,w,h or ''),
+ * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=b1055dea';
+import { createMinnAccount } from '../minn-account.js?v=ccf8f993';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { worldCanvasFont } from '../world-text.js?v=6b49f88c';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=9319d081';
 import {
-  CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, TRAVEL,
+  CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, SNAP_MAX_H, TRAVEL,
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapPlace,
   snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
-} from '../snaps.js?v=1b4695d7';
+} from '../snaps.js?v=91c14a74';
 import { VINTAGE_TEXT, applyFilter, filterComponents, filtersFor } from '../snap-filters.js?v=32315cf1';
+import {
+  CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
+  canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
+} from '../snap-darkroom.js?v=62e0ff29';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
-import { renderHomeLocation } from '../home-shot-render.js?v=20192df0';
+import { renderHomeLocation } from '../home-shot-render.js?v=5e030a6f';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';
@@ -162,6 +179,35 @@ const STYLE = `
 .snap-filter-strength { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: var(--text-subtle); }
 .snap-filter-strength[hidden] { display: none; }
 .snap-filter-strength input { width: min(220px, 60%); accent-color: var(--accent); }
+/* I342: Crop on the card and in the Darkroom. */
+.snap-crop-wrap { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; touch-action: none; }
+.snap-polaroid .snap-crop-wrap > img { display: block; width: auto; max-width: 100%; max-height: 45vh; max-height: 45dvh; object-fit: contain; }
+.snap-crop-box { position: absolute; box-sizing: border-box; border: 2px solid var(--surface-bright); box-shadow: 0 0 0 9999px color-mix(in srgb, var(--c-black) 55%, transparent); cursor: move; touch-action: none; }
+.snap-crop-box[hidden] { display: none; }
+.snap-crop-box:focus-visible { outline: 2px solid var(--c-gold-55); outline-offset: -5px; }
+.snap-crop-box::before, .snap-crop-box::after { content: ''; position: absolute; pointer-events: none; border: 0 solid color-mix(in srgb, var(--c-white) 45%, transparent); }
+.snap-crop-box::before { left: 33.33%; right: 33.33%; top: 0; bottom: 0; border-left-width: 1px; border-right-width: 1px; }
+.snap-crop-box::after { top: 33.33%; bottom: 33.33%; left: 0; right: 0; border-top-width: 1px; border-bottom-width: 1px; }
+/* I342: the handles sit inside the box: the stage clips at the picture's edge (its shade is the box's shadow). */
+.snap-crop-h { position: absolute; width: 22px; height: 22px; box-sizing: border-box; border: 3px solid var(--surface-bright); background: var(--c-violet-50); border-radius: var(--radius-sm); touch-action: none; }
+.snap-crop-h[data-corner="nw"] { left: -2px; top: -2px; cursor: nwse-resize; }
+.snap-crop-h[data-corner="ne"] { right: -2px; top: -2px; cursor: nesw-resize; }
+.snap-crop-h[data-corner="sw"] { left: -2px; bottom: -2px; cursor: nesw-resize; }
+.snap-crop-h[data-corner="se"] { right: -2px; bottom: -2px; cursor: nwse-resize; }
+.snap-crop-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; justify-content: center; margin: var(--sp-4) 0 0; }
+.snap-crop-row [hidden] { display: none; }
+.snap-chip { border: 1px solid var(--c-mauve-85); border-radius: 999px; padding: var(--sp-1) var(--sp-5); background: var(--surface-bright); color: var(--text); font: 600 var(--fs-sm)/var(--lh-tight) var(--font-system); cursor: pointer; min-height: 32px; }
+.snap-chip[aria-checked="true"], .snap-chip[aria-pressed="true"] { border-color: var(--c-violet-50); box-shadow: inset 0 0 0 1px var(--c-violet-50); color: var(--c-violet-36); }
+.snap-chip:focus-visible { outline: 2px solid var(--c-violet-50); outline-offset: 2px; }
+.snap-chip:disabled { opacity: 0.5; cursor: default; }
+.snap-crop-shapes { display: inline-flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; }
+.snap-darkroom { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 8); }
+.snap-darkroom-note { color: var(--text-subtle); font-size: var(--fs-sm); margin: 0 0 var(--sp-4); }
+.snap-darkroom .snap-darkroom-caption { display: block; margin-top: var(--sp-5); text-align: left; font-size: var(--fs-sm); color: var(--text-subtle); }
+.snap-darkroom .snap-darkroom-caption input { margin-top: var(--sp-2); }
+.snap-darkroom h2[tabindex="-1"]:focus { outline: none; } /* the title takes focus to be read out, not to be used */
+.snap-viewer-bar { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: center; align-items: center; margin-top: var(--sp-2); }
+.snap-viewer-bar .snap-viewer-actions { margin-top: 0; }
 `;
 
 function el(tag, attrs = {}, text = '') {
@@ -233,10 +279,12 @@ function createSession(engine) {
   }
   // G738: a QA lever (js/qa-gate.js): solo, or online on a local host only.
   exposeQA('groddleSnaps', {
-    state: () => ({ stage: s.travel?.stage || 'idle', dialog: s.dialog?.stage || 'closed', album: s.album, last: s.last, travelSnap: s.travel?.snap || null, viewer: s.viewer ? s.viewer.index : -1, size: s.size }),
+    state: () => ({ stage: s.travel?.stage || 'idle', dialog: s.dialog?.stage || 'closed', album: s.album, last: s.last, travelSnap: s.travel?.snap || null, viewer: s.viewer ? s.viewer.index : -1, size: s.size, darkroom: s.darkroom ? { id: s.darkroom.id, mode: s.darkroom.mode, ready: Boolean(s.darkroom.editor) } : null }),
     album: () => loadAlbum(s, true),
     openAlbum: () => openAlbum(engine, s),
     openViewer: (index = 0) => openViewer(engine, s, index),
+    // I342: the Darkroom on the album's Snap at `index`.
+    openDarkroom: (index = 0) => openDarkroom(engine, s, s.album?.snaps?.[index]?.id),
     takePicture: () => openTravel(engine, s),
     snap: () => snapNow(engine, s, {}),
     snapWhole: () => snapWhole(engine, s, {}),
@@ -262,7 +310,8 @@ function note(engine, s, line) {
   publish(engine, s);
   // #897: a Snap made public or private, or deleted: the Snap Frames showing it look again
   // (features/snap-frame-feature.js snapChanged, which also tells the visitors at your home).
-  const m = /^(public|private|deleted):(\d+)$/.exec(String(line || ''));
+  // I342: and a Snap changed in the Darkroom (edited), whose picture is new.
+  const m = /^(public|private|deleted|edited):(\d+)$/.exec(String(line || ''));
   if (m) engine?.query?.('snapChanged', { id: Number(m[2]), what: m[1] }, engine);
 }
 
@@ -410,10 +459,11 @@ function encodeSnap(canvas, limits = null) {
  * (onFilterAlphaChanged). Returns { el, picture() } (picture: the Snap as it
  * would be saved now), or null with no filters.
  */
-function filterRow(engine, s, picture, img) {
+function filterRow(engine, s, picture, img, start = {}) {
   const owned = filtersFor(upgrades(engine));
   if (!owned.length || !picture.canvas) return null;
-  const base = imageDataOf(picture.canvas);
+  // I342: the picture the filters work on can change (Crop's Done: setBase); `start` picks a filter at once (the Darkroom).
+  let base = imageDataOf(picture.canvas);
   const wrap = el('div', { class: 'snap-filter-wrap' });
   const row = el('div', { class: 'snap-filters', role: 'radiogroup', 'aria-label': 'Filters' });
   const strength = el('label', { class: 'snap-filter-strength', hidden: true });
@@ -434,7 +484,7 @@ function filterRow(engine, s, picture, img) {
   const render = () => {
     if (!state.tsid) {
       state.out = picture;
-      img.src = picture.url;
+      img.src = picture.url || picture.canvas.toDataURL('image/jpeg', 0.92);
       return;
     }
     const out = canvasOf(applyFilter(base, state.tsid, state.alpha, { ...FILTER_OPTS, filtered: state.filtered }));
@@ -491,16 +541,224 @@ function filterRow(engine, s, picture, img) {
   wrap.append(row, strength);
   mark();
   engine.setData?.('snapFilters', owned.map((f) => f.tsid).join(','));
+  // The Darkroom starts on the Snap's filter, when it is one you still own (js/snap-darkroom.js mayUseFilter).
+  if (start.tsid && owned.some((f) => f.tsid === start.tsid)) choose(start.tsid, Math.max(0, Math.min(1, Number(start.alpha ?? 1))));
   return {
     el: wrap,
     /** What Save snap keeps (getOutputBitmapData): the picture as filtered now, encoded under the cap. */
     picture() {
-      if (!state.tsid) return picture;
+      if (!state.tsid) return picture.b64 ? picture : encodeSnap(picture.canvas, picture.limits || null);
       if (!state.filtered) state.filtered = filterComponents(base, state.tsid);
       const out = canvasOf(applyFilter(base, state.tsid, state.alpha, { ...FILTER_OPTS, filtered: state.filtered }));
       return encodeSnap(out, picture.limits || null);
     },
+    /** I342: filter a new picture (the crop) with the same filter and strength. */
+    setBase(next) {
+      picture = next;
+      base = imageDataOf(next.canvas);
+      state.filtered = null;
+      if (!state.tsid) return render();
+      const want = state.tsid;
+      wrap.dataset.busy = '1';
+      setTimeout(() => {
+        if (state.tsid !== want) return;
+        state.filtered = filterComponents(base, want);
+        render();
+        delete wrap.dataset.busy;
+      }, 30);
+      return undefined;
+    },
+    disable(on = true) {
+      for (const b of buttons.values()) b.disabled = on;
+      range.disabled = on;
+    },
     get tsid() { return state.tsid; },
+    get alpha() { return state.alpha; },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Crop (I342, js/snap-darkroom.js)                                     */
+/* ------------------------------------------------------------------ */
+
+/** A box of a canvas, 1:1, as a canvas of its own. */
+function cropCanvas(src, box) {
+  const c = document.createElement('canvas');
+  c.width = box.w;
+  c.height = box.h;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(src, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+  return c;
+}
+
+/**
+ * The editor of a Snap's picture: its stage (the picture, and the crop box over it while cropping),
+ * Crop with its shapes, and the filter row working on the crop. `source` is the picture as taken (the
+ * card's, encoded) or the Darkroom's start ({ canvas, url, w, h, limits? }); `recipe` where it starts
+ * ({ c: shares or null, f, a }). Returns { stage, el, picture(), recipe(), cropping(), disable() }.
+ */
+function snapEditor(engine, s, source, img, { recipe = null } = {}) {
+  const W = source.canvas.width;
+  const H = source.canvas.height;
+  let crop = recipe?.c ? cropFromShares(recipe.c, W, H, 0) : null;
+  if (crop && isWhole(crop, W, H)) crop = null;
+  const view = (box) => {
+    if (!box) return source;
+    const canvas = cropCanvas(source.canvas, box);
+    return { canvas, url: canvas.toDataURL('image/jpeg', 0.92), w: box.w, h: box.h, limits: source.limits || null };
+  };
+  let current = view(crop);
+  const stage = el('div', { class: 'snap-crop-wrap', 'data-snap-crop-stage': '' });
+  stage.append(img);
+  if (crop) img.src = current.url;
+  const filters = filterRow(engine, s, current, img, { tsid: recipe?.f || '', alpha: recipe?.a ?? 1 });
+  const wrap = el('div', { class: 'snap-edit' });
+  const publishCrop = () => {
+    engine.setData?.('snapCropped', crop ? `${crop.x},${crop.y},${crop.w},${crop.h}` : '');
+    engine.setData?.('snapCropShape', crop ? shapeOf(crop) : '');
+  };
+  const st = { on: false, box: crop || wholeCrop(W, H), shape: crop ? shapeOf(crop) : 'free', drag: null };
+  const row = el('div', { class: 'snap-crop-row', role: 'group', 'aria-label': CT.crop });
+  const cropBtn = el('button', { type: 'button', class: 'snap-chip', 'data-snap-crop': '', 'aria-pressed': 'false', title: CT.cropTip }, CT.crop);
+  const shapes = el('div', { class: 'snap-crop-shapes', role: 'radiogroup', 'aria-label': CT.shapes, hidden: true });
+  const shapeBtns = new Map();
+  for (const sh of CROP_SHAPES) {
+    const b = el('button', { type: 'button', class: 'snap-chip', role: 'radio', 'aria-checked': 'false', 'data-snap-crop-shape': sh.id }, sh.label);
+    b.addEventListener('click', () => setShape(sh.id));
+    shapeBtns.set(sh.id, b);
+    shapes.append(b);
+  }
+  const whole = el('button', { type: 'button', class: 'snap-chip', 'data-snap-crop-whole': '', hidden: true }, CT.whole);
+  const done = el('button', { type: 'button', class: 'snap-chip', 'data-snap-crop-done': '', hidden: true }, CT.done);
+  row.append(cropBtn, shapes, whole, done);
+  const croppable = canCrop(W, H);
+  if (!croppable) {
+    cropBtn.disabled = true;
+    cropBtn.setAttribute('title', CT.tooSmall);
+  }
+  // The box over the picture, its four corners to drag; focusable, so the keys move and size it.
+  const box = el('div', { class: 'snap-crop-box', tabindex: '0', role: 'group', 'aria-label': `${CT.box}. ${CT.cropTip}`, 'data-snap-crop-box': '', hidden: true });
+  for (const corner of ['nw', 'ne', 'sw', 'se']) box.append(el('span', { class: 'snap-crop-h', 'data-corner': corner }));
+  stage.append(box);
+  const drawBox = () => {
+    const b = st.box;
+    if (box.style) {
+      box.style.left = `${(b.x / W) * 100}%`;
+      box.style.top = `${(b.y / H) * 100}%`;
+      box.style.width = `${(b.w / W) * 100}%`;
+      box.style.height = `${(b.h / H) * 100}%`;
+    }
+    for (const [id, btn] of shapeBtns) btn.setAttribute('aria-checked', id === st.shape ? 'true' : 'false');
+    engine.setData?.('snapCropDraft', `${b.x},${b.y},${b.w},${b.h}`);
+  };
+  function setShape(id) {
+    st.shape = id;
+    st.box = shapeCrop(W, H, shapeRatio(id), st.box);
+    drawBox();
+  }
+  const enter = () => {
+    if (!croppable || st.on) return;
+    st.on = true;
+    st.box = crop || wholeCrop(W, H);
+    if (!crop) st.box = shapeCrop(W, H, shapeRatio(st.shape), null);
+    img.src = source.url || source.canvas.toDataURL('image/jpeg', 0.92);
+    box.hidden = false;
+    shapes.hidden = false;
+    whole.hidden = false;
+    done.hidden = false;
+    cropBtn.hidden = true;
+    if (filters) filters.el.hidden = true;
+    drawBox();
+    box.focus?.({ preventScroll: true });
+  };
+  const leave = () => {
+    if (!st.on) return;
+    st.on = false;
+    crop = isWhole(st.box, W, H) ? null : { ...st.box };
+    current = view(crop);
+    box.hidden = true;
+    shapes.hidden = true;
+    whole.hidden = true;
+    done.hidden = true;
+    cropBtn.hidden = false;
+    cropBtn.setAttribute('aria-pressed', crop ? 'true' : 'false');
+    if (filters) {
+      filters.el.hidden = false;
+      filters.setBase(current);
+    } else img.src = current.url || source.url;
+    publishCrop();
+    cropBtn.focus?.({ preventScroll: true });
+  };
+  cropBtn.addEventListener('click', enter);
+  done.addEventListener('click', leave);
+  whole.addEventListener('click', () => {
+    st.shape = 'free';
+    st.box = wholeCrop(W, H);
+    drawBox();
+  });
+  // Pointer: the box moves, a corner resizes; picture px from the stage's size on screen.
+  const scale = () => {
+    const r = stage.getBoundingClientRect?.();
+    return r?.width > 0 ? W / r.width : 1;
+  };
+  box.addEventListener('pointerdown', (e) => {
+    if (!st.on) return;
+    e.preventDefault?.();
+    e.stopPropagation?.();
+    st.drag = { x: e.clientX, y: e.clientY, box: { ...st.box }, corner: e.target?.dataset?.corner || '', k: scale() };
+    box.setPointerCapture?.(e.pointerId);
+  });
+  box.addEventListener('pointermove', (e) => {
+    const d = st.drag;
+    if (!d) return;
+    const dx = (e.clientX - d.x) * d.k;
+    const dy = (e.clientY - d.y) * d.k;
+    const ratio = shapeRatio(st.shape);
+    st.box = d.corner ? resizeCrop(d.box, d.corner, dx, dy, W, H, ratio) : moveCrop(d.box, dx, dy, W, H, ratio);
+    drawBox();
+  });
+  const stopDrag = () => { st.drag = null; };
+  box.addEventListener('pointerup', stopDrag);
+  box.addEventListener('pointercancel', stopDrag);
+  box.addEventListener('keydown', (e) => {
+    const sx = Math.max(1, Math.round(W * CROP_KEY_STEP));
+    const sy = Math.max(1, Math.round(H * CROP_KEY_STEP));
+    const moves = { ArrowLeft: [-sx, 0], ArrowRight: [sx, 0], ArrowUp: [0, -sy], ArrowDown: [0, sy] };
+    const ratio = shapeRatio(st.shape);
+    if (moves[e.key]) {
+      e.preventDefault?.();
+      e.stopPropagation?.();
+      const [dx, dy] = moves[e.key];
+      st.box = e.shiftKey ? growCrop(st.box, dx, dy, W, H, ratio) : moveCrop(st.box, dx, dy, W, H, ratio);
+      drawBox();
+    } else if (e.key === 'Enter') {
+      e.preventDefault?.();
+      e.stopPropagation?.();
+      leave();
+    }
+  });
+  wrap.append(row, ...(filters ? [filters.el] : []));
+  publishCrop();
+  return {
+    stage,
+    el: wrap,
+    /** The picture to keep: the crop, filtered as it shows, encoded under the cap (encodeSnap). */
+    picture() {
+      if (st.on) leave();
+      if (filters) return filters.picture();
+      if (!crop) return source.b64 ? source : encodeSnap(source.canvas, source.limits || null);
+      return encodeSnap(current.canvas, source.limits || null);
+    },
+    /** Where it ends: { c, f, a } (js/snap-darkroom.js cleanRecipe). */
+    recipe() {
+      if (st.on) leave();
+      return { c: crop ? cropShares(crop, W, H) : null, f: filters?.tsid || '', a: filters ? filters.alpha : 1 };
+    },
+    cropping: () => st.on,
+    disable(on = true) {
+      for (const b of [cropBtn, whole, done, ...shapeBtns.values()]) b.disabled = on || (b === cropBtn && !croppable);
+      filters?.disable(on);
+    },
   };
 }
 
@@ -646,8 +904,9 @@ function openPolaroid(engine, s, picture, spot, ctx) {
   const discard = el('button', { type: 'button', class: 'snap-link', 'data-snap-discard': '' }, T.discard);
   const msg = el('p', { role: 'status', 'aria-live': 'polite' });
   row.append(save, discard);
-  const filters = filterRow(engine, s, picture, img);
-  card.append(img, ...(filters ? [filters.el] : []), input, row, msg);
+  // I342: Crop and the filters (snapEditor), on the picture as taken.
+  const editor = snapEditor(engine, s, picture, img);
+  card.append(editor.stage, editor.el, input, row, msg);
   shade.append(card);
   root().append(shade);
   s.dialog = { el: shade, stage: 'open' };
@@ -663,16 +922,19 @@ function openPolaroid(engine, s, picture, spot, ctx) {
     discard.disabled = true;
     input.disabled = true;
     msg.textContent = T.saving;
-    for (const b of card.querySelectorAll('.snap-filter, [data-snap-strength]')) b.disabled = true;
+    editor.disable(true);
     try {
-      // The filter baked in as it shows (GlitchrSnapshotView.as 299-301: getFiltererdBMD).
+      // The filter baked in as it shows (GlitchrSnapshotView.as 299-301: getFiltererdBMD), on the crop (I342).
       await new Promise((r) => setTimeout(r, 0));
-      const kept = filters ? filters.picture() : picture;
+      const recipe = editor.recipe();
+      const kept = editor.picture();
       if (!kept?.b64) throw Object.assign(new Error('the filtered picture is too large'), { code: 'too_large' });
-      if (filters?.tsid) note(engine, s, `filter:${filters.tsid}`);
+      if (recipe.f) note(engine, s, `filter:${recipe.f}`);
       shown = kept;
+      // I342: the recipe always (a Snap the Darkroom can redo), and the picture as taken when the kept one differs.
+      const darkroom = { edit: recipe, ...(recipe.c || recipe.f ? { original: picture.b64 } : {}) };
       // G1284: a whole-home Snap says so, and the site checks it against its larger limits.
-      const out = await s.account.saveSnap({ image: kept.b64, caption: cleanCaption(input.value), street: spot.street, x: spot.x, y: spot.y, ...(spot.place ? { place: spot.place } : {}), ...(kept.limits === WHOLE_SNAP ? { whole: true } : {}), ...(spot.meteor ? { meteor: true } : {}) });
+      const out = await s.account.saveSnap({ image: kept.b64, caption: cleanCaption(input.value), street: spot.street, x: spot.x, y: spot.y, ...(spot.place ? { place: spot.place } : {}), ...((kept.limits || picture.limits) === WHOLE_SNAP ? { whole: true } : {}), ...(spot.meteor ? { meteor: true } : {}), ...darkroom });
       setAlbum(s, out);
       s.size = `${kept.w || shown.w}x${kept.h || shown.h}`;
       note(engine, s, `saved:${out?.snap?.id || ''}`);
@@ -701,6 +963,7 @@ function openPolaroid(engine, s, picture, spot, ctx) {
     if (e.key === 'Escape') closeDialog(engine, s);
     else if (e.key === 'Enter' && e.target === input) doSave();
   });
+  void shown;
 }
 
 /** G1286: a JPEG's base64 as a blob: URL for a download link (a plain page: no upload, no album). */
@@ -728,8 +991,9 @@ function openDownload(engine, s, picture, ctx) {
   const close = el('button', { type: 'button', class: 'snap-link', 'data-snap-close': '' }, T.close);
   const msg = el('p', { class: 'snap-note', role: 'status', 'aria-live': 'polite' }, T.soloNote);
   row.append(download, close);
-  const filters = filterRow(engine, s, picture, img);
-  card.append(img, ...(filters ? [filters.el] : []), row, msg);
+  // I342: Crop works here too; the Darkroom (changing a Snap later) is online only.
+  const editor = snapEditor(engine, s, picture, img);
+  card.append(editor.stage, editor.el, row, msg, el('p', { class: 'snap-note', 'data-snap-darkroom-online': '' }, D.online));
   shade.append(card);
   root().append(shade);
   s.dialog = { el: shade, stage: 'open', urls: [] };
@@ -738,7 +1002,8 @@ function openDownload(engine, s, picture, ctx) {
 
   download.addEventListener('click', (e) => {
     if (!s.dialog) return;
-    const kept = filters ? filters.picture() : picture;
+    const recipe = editor.recipe();
+    const kept = editor.picture();
     if (!kept?.b64) {
       e.preventDefault?.();
       msg.textContent = T.error('the filtered picture is too large');
@@ -750,7 +1015,8 @@ function openDownload(engine, s, picture, ctx) {
     s.dialog.urls.push(url);
     download.setAttribute('href', url);
     download.setAttribute('download', name);
-    if (filters?.tsid) note(engine, s, `filter:${filters.tsid}`);
+    if (recipe.f) note(engine, s, `filter:${recipe.f}`);
+    if (recipe.c) note(engine, s, `crop:${recipe.c.join(',')}`);
     s.dialog.stage = 'downloaded';
     s.download = name;
     s.size = `${kept.w || picture.w}x${kept.h || picture.h}`;
@@ -874,7 +1140,7 @@ function openAlbum(engine, s) {
   shade.append(win);
   document.body.append(shade);
   s.win = shade;
-  const close = () => { closeViewer(engine, s); shade.remove(); if (s.win === shade) s.win = null; };
+  const close = () => { closeDarkroom(engine, s); closeViewer(engine, s); shade.remove(); if (s.win === shade) s.win = null; };
   x.addEventListener('click', close);
   shade.addEventListener('pointerdown', (e) => { if (e.target === shade) close(); });
   shade.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
@@ -904,6 +1170,12 @@ function openAlbum(engine, s) {
       const where = placeText(snap.street, snap.place);
       if (where) c.append(el('b', {}, where));
       if (snap.caption) c.append(el('i', {}, snap.caption));
+      // I342: the Darkroom, for a Snap it may open on (never one moderators hid).
+      if (darkroomState(snap, upgrades(engine)).ok) {
+        const edit = el('button', { type: 'button', class: 'snap-link', 'data-snap-edit': String(snap.id), title: D.editTip }, D.edit);
+        edit.addEventListener('click', () => openDarkroom(engine, s, snap.id, edit));
+        c.append(edit);
+      }
       grid.append(c);
     });
     body.append(grid);
@@ -965,7 +1237,11 @@ function openViewer(engine, s, index = 0, returnTo = null) {
   const actions = el('div', { class: 'snap-viewer-actions', 'data-snap-actions': '' });
   const confirm = el('div', { class: 'snap-viewer-confirm', 'data-snap-confirm-row': '', hidden: true });
   const msg = el('p', { class: 'snap-viewer-msg', role: 'status', 'aria-live': 'polite', 'data-snap-viewer-msg': '' });
-  info.append(caption, meta, state, actions, confirm, msg);
+  // I342: Edit (the Darkroom) beside the actions, for a Snap it may open on.
+  const bar = el('div', { class: 'snap-viewer-bar' });
+  const edit = el('button', { type: 'button', class: 'snap-viewer-btn', 'data-snap-edit': '', title: D.editTip, hidden: true }, D.edit);
+  bar.append(edit, actions);
+  info.append(caption, meta, state, bar, confirm, msg);
   shade.append(x, stage, info);
   document.body.append(shade);
   const v = { el: shade, index: Math.max(0, Math.min(list().length - 1, Number(index) || 0)), returnTo, lastId: null, busy: false };
@@ -1009,6 +1285,7 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     next.disabled = viewerStep(list().length, v.index, 1) < 0;
     confirm.hidden = true;
     actions.hidden = false;
+    edit.hidden = !darkroomState(snap, upgrades(engine)).ok;
     actions.replaceChildren();
     off.clear();
     for (const action of viewerActions(snap)) {
@@ -1042,6 +1319,7 @@ function openViewer(engine, s, index = 0, returnTo = null) {
   // Delete asks first, in place of the actions.
   const askDelete = (snap) => {
     actions.hidden = true;
+    edit.hidden = true;
     confirm.hidden = false;
     const yes = el('button', { type: 'button', class: 'snap-viewer-btn', 'data-snap-confirm': 'yes' }, T.confirmYes);
     const no = el('button', { type: 'button', class: 'snap-viewer-btn', 'data-snap-confirm': 'no' }, T.confirmNo);
@@ -1081,6 +1359,15 @@ function openViewer(engine, s, index = 0, returnTo = null) {
   };
   prev.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
+  edit.addEventListener('click', () => {
+    const snap = current();
+    if (snap && !v.busy) openDarkroom(engine, s, snap.id, edit);
+  });
+  v.redraw = () => {
+    if (!list().length) return closeViewer(engine, s);
+    v.index = Math.max(0, Math.min(list().length - 1, list().findIndex((y) => y.id === v.lastId)));
+    return draw();
+  };
   x.addEventListener('click', () => closeViewer(engine, s));
   shade.addEventListener('keydown', (e) => {
     e.stopPropagation();
@@ -1118,6 +1405,152 @@ function openViewer(engine, s, index = 0, returnTo = null) {
   stage.addEventListener('click', (e) => { if (e.target === stage) closeViewer(engine, s); });
   draw();
   x.focus?.({ preventScroll: true });
+  return true;
+}
+
+/* ------------------------------------------------------------------ */
+/* The Darkroom (I342, js/snap-darkroom.js)                             */
+/* ------------------------------------------------------------------ */
+
+/** A picture route loaded into a canvas (the site's own address: same origin, so it can be filtered). */
+function loadCanvas(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = image.naturalWidth;
+      c.height = image.naturalHeight;
+      c.getContext('2d').drawImage(image, 0, 0);
+      resolve(c);
+    };
+    image.onerror = () => reject(new Error(D.failed));
+    image.src = url;
+  });
+}
+
+function closeDarkroom(engine, s) {
+  const d = s.darkroom;
+  if (!d) return;
+  s.darkroom = null;
+  d.el.remove();
+  engine.setData?.('snapDarkroom', 'closed');
+  publish(engine, s);
+  if (d.returnTo?.isConnected) d.returnTo.focus?.({ preventScroll: true });
+}
+
+/**
+ * The Darkroom on one of your Snaps (`id`): its picture as taken when the site kept it (mode clean, the
+ * Snap's recipe to start from), else as it looks now (mode onTop: crop smaller, filter on top), with
+ * Crop, the filters you own and its caption. Save changes sends what changed (darkroomChange) to the
+ * site's snaps/<id>/edit, which replaces the picture; the album, the viewer and every Snap Frame
+ * showing it follow (note edited:<id>). Refused for a Snap moderators hid (darkroomState).
+ */
+function openDarkroom(engine, s, id, returnTo = null) {
+  const snap = (s.album?.snaps || []).find((x) => x.id === Number(id)) || null;
+  const st = darkroomState(snap, upgrades(engine));
+  if (!st.ok) {
+    if (st.reason && st.reason !== 'missing') engine.toast?.(st.reason, 3200);
+    note(engine, s, `darkroom-refused:${Number(id) || 0}`);
+    return false;
+  }
+  closeDarkroom(engine, s);
+  const shade = el('div', { class: 'snap-shade snap-darkroom', 'data-snap-darkroom': String(snap.id) });
+  const card = el('div', { class: 'snap-polaroid', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'snap-darkroom-title' });
+  const title = el('h2', { id: 'snap-darkroom-title', tabindex: '-1' }, D.title);
+  const mode = el('p', { class: 'snap-darkroom-note', 'data-snap-darkroom-mode': st.mode }, st.mode === 'clean' ? D.clean : D.onTop);
+  const body = el('div', { 'data-snap-darkroom-body': '' });
+  body.append(el('p', { class: 'snap-note' }, D.loading));
+  const label = el('label', { class: 'snap-darkroom-caption' }, D.caption);
+  const input = el('input', { type: 'text', maxlength: String(CAPTION_MAX), placeholder: T.caption, 'data-snap-darkroom-caption': '' });
+  input.value = snap.caption || '';
+  label.append(input);
+  const row = el('div', { class: 'snap-row' });
+  const save = el('button', { type: 'button', class: 'snap-save', 'data-snap-darkroom-save': '', disabled: true }, D.save);
+  const cancel = el('button', { type: 'button', class: 'snap-link', 'data-snap-darkroom-cancel': '' }, D.cancel);
+  const msg = el('p', { role: 'status', 'aria-live': 'polite', 'data-snap-darkroom-msg': '' });
+  row.append(save, cancel);
+  card.append(title, mode, body, label, row, msg);
+  shade.append(card);
+  document.body.append(shade);
+  const d = { el: shade, id: snap.id, mode: st.mode, editor: null, busy: false, returnTo };
+  s.darkroom = d;
+  engine.setData?.('snapDarkroom', `open:${snap.id}:${st.mode}`);
+  publish(engine, s);
+  title.focus?.({ preventScroll: true });
+
+  loadCanvas(st.base).then((canvas) => {
+    if (s.darkroom !== d) return;
+    // A whole-home Snap (G1284) may be taller than a Snap: it keeps the whole-home limits.
+    const limits = canvas.height > SNAP_MAX_H ? WHOLE_SNAP : null;
+    const source = { canvas, url: st.base, w: canvas.width, h: canvas.height, limits };
+    const img = el('img', { alt: '', src: st.base, width: String(canvas.width), height: String(canvas.height) });
+    d.editor = snapEditor(engine, s, source, img, { recipe: st.recipe });
+    body.replaceChildren(d.editor.stage, d.editor.el, ...(filtersFor(upgrades(engine)).length ? [] : [el('p', { class: 'snap-note' }, D.noFilters)]));
+    save.disabled = false;
+  }).catch(() => {
+    if (s.darkroom === d) body.replaceChildren(el('p', { class: 'snap-note' }, D.failed));
+  });
+
+  const doSave = async () => {
+    if (s.darkroom !== d || d.busy || !d.editor) return;
+    const change = darkroomChange({ caption: cleanCaption(input.value), was: snap.caption || '', recipe: d.editor.recipe(), wasRecipe: st.recipe, mode: st.mode });
+    if (!change) {
+      msg.textContent = D.nothing;
+      return;
+    }
+    d.busy = true;
+    save.disabled = true;
+    cancel.disabled = true;
+    input.disabled = true;
+    d.editor.disable(true);
+    msg.textContent = D.saving;
+    engine.setData?.('snapDarkroom', 'saving');
+    try {
+      await new Promise((r) => setTimeout(r, 0));
+      const out = { ...('caption' in change ? { caption: change.caption } : {}) };
+      if (change.recipe) {
+        const kept = d.editor.picture();
+        if (!kept?.b64) throw Object.assign(new Error('the filtered picture is too large'), { code: 'too_large' });
+        Object.assign(out, { image: kept.b64, edit: change.recipe, ...(kept.limits === WHOLE_SNAP ? { whole: true } : {}) });
+      }
+      const answer = await s.account.editSnap(snap.id, out);
+      setAlbum(s, answer);
+      redrawAlbum(s);
+      s.viewer?.redraw?.();
+      note(engine, s, `edited:${snap.id}`);
+      engine.setData?.('snapDarkroom', 'saved');
+      closeDarkroom(engine, s);
+      engine.toast?.(D.saved, 2400);
+    } catch (err) {
+      if (s.darkroom !== d) return;
+      d.busy = false;
+      save.disabled = false;
+      cancel.disabled = false;
+      input.disabled = false;
+      d.editor.disable(false);
+      msg.textContent = err?.message || T.failed;
+      engine.setData?.('snapDarkroom', `error:${err?.code || ''}`);
+    }
+  };
+  save.addEventListener('click', doSave);
+  cancel.addEventListener('click', () => closeDarkroom(engine, s));
+  shade.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape' && !d.busy) {
+      if (d.editor?.cropping()) return;
+      closeDarkroom(engine, s);
+    } else if (e.key === 'Enter' && e.target === input) doSave();
+    else if (e.key === 'Tab') {
+      // The focus stays inside the Darkroom.
+      const all = focusables(card);
+      if (!all.length) return;
+      const at = all.indexOf(document.activeElement);
+      const to = e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : (at < 0 || at === all.length - 1 ? 0 : at + 1);
+      e.preventDefault?.();
+      all[to].focus?.();
+    }
+  });
   return true;
 }
 

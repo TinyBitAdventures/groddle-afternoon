@@ -146,7 +146,8 @@ describe('Act on a Snap Frame in the browser (phone 384x748, Modern, solo)', { s
     }
     await page.waitForTimeout(600);
     const verbs = await page.evaluate((u) => globalThis.groddleSnapFrame.verbs(u), uid);
-    assert.deepEqual(verbs.map((v) => [v.label, v.enabled]), [['Choose a Snap', false]], 'solo: its one verb is locked');
+    // I342: the frame's size (Change style) works solo too; Fit in the frame is online only (solo frames stay empty).
+    assert.deepEqual(verbs.map((v) => [v.label, v.enabled]), [['Choose a Snap', false], ['Change style', true]], 'solo: Choose a Snap is locked');
     const act = page.locator('[data-touch-act]');
     assert.equal(await act.textContent(), 'Act', 'no menu yet');
     const p = await page.evaluate((u) => globalThis.groddleHomePieces.point(u), uid);
@@ -154,7 +155,11 @@ describe('Act on a Snap Frame in the browser (phone 384x748, Modern, solo)', { s
     await page.waitForFunction(() => !document.getElementById('verb-menu')?.hidden, null, { timeout: 5000 });
     await page.waitForTimeout(400);
     const menu = await page.evaluate(() => [...document.querySelectorAll('#verb-menu .vm-row')].map((r) => [r.textContent.trim().replace(/^\d/, ''), r.getAttribute('aria-disabled') === 'true']));
-    assert.deepEqual(menu, [['Choose a Snap', true]], 'the menu shows it locked');
+    assert.deepEqual(menu, [['Choose a Snap', true], ['Change style', false]], 'the menu shows Choose a Snap locked');
+    // I342: the menu lights Change style (it works); Act reads Choose for it. A step up lights the locked row.
+    assert.equal((await act.textContent()).trim(), 'Choose', 'Act chooses the lit row that works');
+    await page.focus('#verb-menu .vm-row');
+    await page.waitForTimeout(400);
     const look = await act.evaluate((b) => ({ text: b.textContent.trim(), locked: b.dataset.actLocked ?? null, label: b.getAttribute('aria-label'), lock: Boolean(b.querySelector('.touch-act-lock')), color: getComputedStyle(b).color, row: getComputedStyle(document.querySelector('#verb-menu .vm-row')).color }));
     assert.notEqual(look.text, 'Choose', 'Act no longer reads Choose as if it works');
     assert.equal(look.text, 'Locked');

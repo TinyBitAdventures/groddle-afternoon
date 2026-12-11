@@ -85283,5 +85283,41 @@
    1
   ],
   "drift": []
+ },
+ "assets/sprites/furniture/furniture_snap_frame_small.webp": {
+  "animal": "furniture_snap_frame_small",
+  "source": "tools/snap-frame",
+  "swf": "furniture/furniture_base/furniture_snap_frame/furniture_snap_frame.swf",
+  "status": "ok",
+  "hires": "assets/sprites/furniture/furniture_snap_frame_small@3x.webp",
+  "cells": 1,
+  "fw": 102,
+  "fh": 65,
+  "scoreKind": "the SWF shapes drawn at 3x vs at 1x (3:1 box downscale)",
+  "score": 0.9999,
+  "minFrame": 0.9999,
+  "drift": [],
+  "firstDraw": true,
+  "frameScores": [
+   0.9999
+  ]
+ },
+ "assets/sprites/furniture/furniture_snap_frame_large.webp": {
+  "animal": "furniture_snap_frame_large",
+  "source": "tools/snap-frame",
+  "swf": "furniture/furniture_base/furniture_snap_frame/furniture_snap_frame.swf",
+  "status": "ok",
+  "hires": "assets/sprites/furniture/furniture_snap_frame_large@3x.webp",
+  "cells": 1,
+  "fw": 246,
+  "fh": 135,
+  "scoreKind": "the SWF shapes drawn at 3x vs at 1x (3:1 box downscale)",
+  "score": 0.9999,
+  "minFrame": 0.9999,
+  "drift": [],
+  "firstDraw": true,
+  "frameScores": [
+   0.9999
+  ]
  }
 }

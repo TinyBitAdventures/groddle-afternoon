@@ -17,7 +17,7 @@ import { SHELF_LINES } from '../public/js/shelf-lines-data.js?v=2300f440';
 import {
   INTERIOR, SHELF_INSET, createHomeDecorState, furnitureSize, pieceScale, placeFurniture, restLines, scaleShelfRows,
   settleStacks, shelfClipAt, shelfLines, snapPlacement, stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=e6ed926e';
+} from '../public/js/home-decor.js?v=4fd68667';
 import { SHELF_PIECES } from '../tools/shelf-lines/build.mjs';
 import { hasMagick } from '../tools/furniture-upgrades/tops.mjs';
 
