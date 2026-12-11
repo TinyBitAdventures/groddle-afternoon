@@ -49,13 +49,13 @@
 import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=7f9e97a5';
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=eec41a69';
 import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=05ed456c';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=99843a0c';
 import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=6b9ddd76';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=6b9ddd76';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=da6c4b9c';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=3a9ccf0c';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 

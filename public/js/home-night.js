@@ -274,11 +274,11 @@ export function enableHomeNight(on) {
  * view the first time the room darkens. #1152: `level` is the piece's dimmer (js/home-lights.js; 0, Off,
  * marks nothing), `under` its under-shelf light (a strip in place of a light of its own).
  */
-export function markHomeLight(PIXI, box, spr, classTsid, upgradeId = '', { level = 1, under = false } = {}) {
+export function markHomeLight(PIXI, box, spr, classTsid, upgradeId = '', { level = 1, under = false, outdoor = false } = {}) {
   if (!enabled || !box || !spr) return null;
   const light = dimmedLight(under ? stripLight() : lightFor(classTsid, upgradeId), level);
   if (!light) return null;
-  box.homeLight = { ...light, sprite: spr, glassPath: glassFor(classTsid) };
+  box.homeLight = { ...light, sprite: spr, glassPath: glassFor(classTsid), ...(outdoor ? { outdoor: true } : {}) };
   if (lights.size > 256) liveLights();
   lights.add(box);
   return box.homeLight;
@@ -303,6 +303,14 @@ function glassOf(PIXI, box) {
   L.glass = g;
   return g;
 }
+
+/**
+ * #1189 (ours, js/home-campfire.js): a light out in the open air (a Camp Fire Pit in the yard, markHomeLight's
+ * `outdoor`) glows over the world's night: no room's light map reaches it, so a warm pool (`pool`: its size as
+ * a share of the light's radius, its strength at full night) lies over the yard round it with the room lights'
+ * own halo over that, both added on the Dametime atmosphere, as a lamp's pool and halo light a room.
+ */
+export const OUTDOOR_POOL = Object.freeze({ size: 2.4, strength: 0.42, lift: 0.3 });
 
 /** The registered pieces still drawn (destroyed ones leave). */
 export function liveLights() {
@@ -470,7 +478,10 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   halos.label = 'home-night-halos';
   const lifts = new PIXI.Container();
   lifts.label = 'home-night-lifts';
-  host.addChild(dark, halos, lifts);
+  // #1189: the open air's lights (a Camp Fire Pit in the yard): their pools under the halos.
+  const pools = new PIXI.Container();
+  pools.label = 'home-night-pools';
+  host.addChild(dark, pools, halos, lifts);
   const text = typeof PIXI.RenderLayer === 'function' ? new PIXI.RenderLayer() : null;
   if (text) text.label = 'home-night-text';
   const at = before && world.children.includes(before) ? world.getChildIndex(before) : world.children.length;
@@ -485,7 +496,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   let textAt = -Infinity;
   const attached = new Set();
   let shown = [];
-  const st = { active: false, level: 0, lights: 0, glass: 0, points: [], paints: 0, paintMs: 0, lite: false, scale: SCALE, text: 0, area: null, rect: null, size: '', lifts: 0, shapes: 0 };
+  const st = { active: false, level: 0, lights: 0, glass: 0, points: [], paints: 0, paintMs: 0, lite: false, scale: SCALE, text: 0, area: null, rect: null, size: '', lifts: 0, shapes: 0, outdoor: 0 };
 
   function spotTex() {
     if (!spot) spot = spotTexture(doc, makeTexture);
@@ -493,7 +504,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   }
 
   /** Each light's world point, colour and size this moment (#1152: phones/lite keep all room lights too). */
-  function gather(inner) {
+  function gather(inner, outdoor = null) {
     const out = [];
     for (const box of liveLights()) {
       const L = box.homeLight;
@@ -503,8 +514,12 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const b = spr.getLocalBounds();
       const p = world.toLocal(spr.toGlobal({ x: b.minX + L.fx * (b.maxX - b.minX), y: b.minY + L.fy * (b.maxY - b.minY) }));
       const y = p.y + L.radius * L.drop;
-      // Only a light inside the room: one out in the open air (the yard, the balcony) lights nothing.
-      if (p.x < inner.l || p.x > inner.r || p.y < inner.t || p.y > inner.b) continue;
+      // Only a light inside the room: one out in the open air (the yard, the balcony) lights nothing here;
+      // #1189: a piece set out in the yard glows there instead (its pool and halo, syncPools).
+      if (p.x < inner.l || p.x > inner.r || p.y < inner.t || p.y > inner.b) {
+        if (L.outdoor && outdoor) outdoor.push({ x: Math.round(p.x), y: Math.round(p.y), src: { x: Math.round(p.x), y: Math.round(p.y) }, L, box, span: 0 });
+        continue;
+      }
       // #1152: an under-shelf strip is as wide as its piece (world px).
       const span = L.stretch ? Math.round(Math.abs(world.toLocal(spr.toGlobal({ x: b.maxX, y: b.maxY })).x - world.toLocal(spr.toGlobal({ x: b.minX, y: b.maxY })).x)) : 0;
       out.push({ x: Math.round(p.x), y: Math.round(y), src: { x: Math.round(p.x), y: Math.round(p.y) }, L, box, span });
@@ -798,9 +813,60 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     shown = want;
   }
 
+  /**
+   * #1189: each outdoor light's pool (a soft warm spot over the ground round it, wider than tall) and its halo
+   * (the room lights' own, over its source), added on the world's night. Phones and lite keep the pool (it is
+   * the only light out there), without the halo or the flicker, as lite keeps a room's map without halos.
+   */
+  function syncPools(list, level, lite) {
+    const want = list.length * (lite ? 1 : 2);
+    while (pools.children.length > want) pools.removeChildAt(pools.children.length - 1).destroy();
+    while (pools.children.length < want) {
+      const s = new PIXI.Sprite(spotTex());
+      s.anchor.set(0.5);
+      s.blendMode = 'add';
+      s.eventMode = 'none';
+      pools.addChild(s);
+    }
+    list.forEach((l, i) => {
+      const pool = pools.children[i * (lite ? 1 : 2)];
+      pool.x = l.src.x;
+      pool.y = l.src.y + l.L.radius * OUTDOOR_POOL.lift;
+      pool.tint = l.L.color;
+      pool.width = l.L.radius * OUTDOOR_POOL.size;
+      pool.height = l.L.radius * OUTDOOR_POOL.size * 0.62;
+      pool.baseAlpha = OUTDOOR_POOL.strength * l.L.strength * level;
+      pool.alpha = pool.baseAlpha;
+      pool.flicker = !lite && l.L.flicker;
+      pool.seed = (l.src.x * 5 + l.src.y * 11) % 89;
+      pool.baseSize = pool.width;
+      pool.baseH = pool.height;
+      if (lite) return;
+      const halo = pools.children[i * 2 + 1];
+      halo.x = l.src.x;
+      halo.y = l.src.y;
+      halo.tint = l.L.color;
+      halo.width = halo.height = l.L.radius * 0.9;
+      halo.baseAlpha = l.L.halo * level;
+      halo.alpha = halo.baseAlpha;
+      halo.flicker = l.L.flicker;
+      halo.seed = (l.src.x * 7 + l.src.y * 13) % 97;
+      halo.baseSize = halo.width;
+      halo.baseH = halo.height;
+    });
+  }
+
   /** Fire flickers, the Disco Ball turns its colours: halos only, the map stays (never under reduced motion). */
   function animate(t, reduced) {
     if (reduced) return;
+    // #1189: an outdoor fire's pool and halo flicker as a hearth's halo does.
+    for (const s of pools.children) {
+      if (!s.flicker) continue;
+      const f = 0.82 + 0.1 * Math.sin(t / 97 + s.seed) + 0.08 * Math.sin(t / 41 + s.seed * 3);
+      s.alpha = s.baseAlpha * f;
+      s.width = s.baseSize * (0.96 + 0.04 * f);
+      s.height = s.baseH * (0.96 + 0.04 * f);
+    }
     for (const s of halos.children) {
       if (s.flicker) {
         const f = 0.82 + 0.1 * Math.sin(t / 97 + s.seed) + 0.08 * Math.sin(t / 41 + s.seed * 3);
@@ -914,16 +980,22 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       }
       const inner = { l: grid.x.lo, r: grid.x.hi, t: grid.y.lo, b: grid.y.hi };
       const edge = Number.isFinite(scope.edge) ? scope.edge : -Infinity;
-      const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) });
+      const outdoor = [];
+      const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) }, outdoor);
       const ambient = homeNightAmbient(opts.hour);
       const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
-      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo},${x.span || 0}`)].join('|');
+      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo},${x.span || 0}`), ...outdoor.map((x) => `o${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo}`), lite ? 'lite' : ''].join('|');
       if (next !== sig) {
         sig = next;
         paint(list, ambient, outside, level, grid, shapes, polys);
         syncHalos(list, level, lite);
+        syncPools(outdoor, level, lite);
         st.lights = list.length;
-        st.points = list.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color, level: x.L.level ?? 1, strength: Math.round(x.L.strength * 1000) / 1000, ...(x.span ? { span: x.span } : {}) }));
+        st.outdoor = outdoor.length;
+        st.points = [
+          ...list.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color, level: x.L.level ?? 1, strength: Math.round(x.L.strength * 1000) / 1000, ...(x.span ? { span: x.span } : {}) })),
+          ...outdoor.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color, level: x.L.level ?? 1, strength: Math.round(x.L.strength * 1000) / 1000, outdoor: true })),
+        ];
         st.scale = scale;
         const fin = (v) => (Number.isFinite(v) ? v : null);
         st.area = { l: fin(area.l), t: fin(area.t), r: fin(area.r), b: fin(area.b) };
@@ -957,7 +1029,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   return {
     update,
     off,
-    state: () => ({ ...st, halos: shown.length }),
+    state: () => ({ ...st, halos: shown.length, pools: pools.children.length }),
     host,
   };
 }

@@ -19,9 +19,9 @@ import vm from 'node:vm';
 import {
   LIGHT_STEPS, canUnderLight, cleanLightLevel, hasUnderLight, isSwitchable, lightPickerRows, mayTendLights,
   pickedLevel, pieceLightLevel, roomLightState, setPieceLight, setRoomLights, setUnderLight,
-} from '../public/js/home-lights.js?v=df244464';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=de53998e';
-import { buybackRoom } from '../public/js/home-buyback.js?v=85c2ade4';
+} from '../public/js/home-lights.js?v=9ea8637b';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=e9618c62';
+import { buybackRoom } from '../public/js/home-buyback.js?v=58c557fc';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -314,7 +314,7 @@ describe('#1152 at night: Off leaves the map and halos, Soft halves, the under-s
     assert.match(body, /const lightLevel = pieceLightLevel\(item\);/);
     assert.match(body, /const lit = switchedOff \? null : attachLitFrame\(PIXI, box, spr, art\);/);
     // #1173: a Fireplace's glow only while its fire is lit (js/home-fireplace.js fireplaceGlowLevel; any other light: its level).
-    assert.match(body, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under \}\);/);
+    assert.match(body, /markHomeLight\(PIXI, box, spr, item\.classTsid, upgradeId, \{ level: fireplaceGlowLevel\(item, lightLevel\), under(, outdoor: isYardPiece\(item\))? \}\);/);
     assert.match(body, /if \(under\) drawUnderShelfFixture\(/);
   });
 });

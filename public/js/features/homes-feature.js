@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=a4443966';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=e0e209db';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=8fe9057f';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b1c3b100';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -137,6 +137,7 @@ import {
   flipFurniture,
   furnishDemoRoom,
   floorRestY,
+  fitYardPieces,
   furnitureDef,
   furnitureDrawsInFront,
   furniturePlatforms,
@@ -155,6 +156,7 @@ import {
   pieceScale,
   placeFurniture,
   placedItem,
+  placementRoom,
   quoteInteriorExpansion,
   quoteInteriorUnexpand,
   renderOrder,
@@ -170,7 +172,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=de53998e';
+} from '../home-decor.js?v=e9618c62';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=0ad9180e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -261,7 +263,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=252bfdee';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=068eb461';
+import { projectApi } from './street-jobs-feature.js?v=e489213d';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=a4fc02f7';
@@ -295,9 +297,10 @@ import {
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=0b52501e';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=b7e0398f';
-import { markHomeLight } from '../home-night.js?v=874b7ed5';
-import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=df244464';
+import { markHomeLight } from '../home-night.js?v=eddf8c81';
+import { LIGHT_TEXT, canUnderLight, hasUnderLight, lightPickerRows, mayTendLights, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight } from '../home-lights.js?v=9ea8637b';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
+import { YARD_PIECE_TEXT, goesOutdoors, isYardPiece, yardSpan, yardX } from '../home-campfire.js?v=e44c6973';
 import { attachFireplaceFire } from '../fireplace-view.js?v=ac86506d';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=e3c0bd1f';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=81463b15';
@@ -362,7 +365,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=2f6325fd';
+} from '../home-floors.js?v=da8096c1';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -372,7 +375,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=35f3e4cd';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=05fbe804';
 import { YARD_WALL_DX } from '../yard-wander.js?v=120ee022';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=c0b1d5c3';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=b746df51';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -380,7 +383,7 @@ import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, ap
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=011af741';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=e5647c4e';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=85c2ade4';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=58c557fc';
 import { copyIcon } from '../books.js?v=c97fb999';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -947,7 +950,36 @@ function roomX0() {
 }
 
 function toRoom(p) {
-  return { x: p.x - roomX0(), y: p.y };
+  // #1189: over a yard that is part of this room's place, a Camp Fire Pit may be let go there (snapPlacement).
+  const yard = furnitureYard();
+  return yard ? { x: p.x - roomX0(), y: p.y, yard } : { x: p.x - roomX0(), y: p.y };
+}
+
+/**
+ * #1189 (ours, js/home-campfire.js): the yard this room's furniture may stand in (a Camp Fire Pit), in room
+ * x ({ left, right, y }: yardSpan), or null: your treehouse's garden yard (from past the Back Gate to the round
+ * wall, or a Ground treehouse's yard's end) and your house's back yard on its ground floor (from its far end to
+ * the foot of the ramp up into the house). Never a Tower floor, an upper floor, the apartment or a hall room.
+ */
+function furnitureYard() {
+  if (!scene || scene.room !== 'interior' || scene.construction) return null;
+  if (inTreehouse()) {
+    const Y = treehouseYard();
+    const gate = treehouseBackGate();
+    const right = Y.right <= 0 ? Y.right : Math.min(Y.right, TREEHOUSE.back.wallX);
+    return yardSpan({ left: gate.x + gate.half, right, y: Y.floorY, spans: yardCultSpans(treeYardCult()) }, TREEHOUSE.x0);
+  }
+  if (inHouse() && roomX0() > 0) return yardSpan({ left: 0, right: roomX0() - YARD_DROP_EDGE, y: BACK_YARD_GROUND_Y, spans: yardCultSpans(backCult) }, roomX0());
+  return null;
+}
+
+/** #1189: the world spans a yard's cultivations stand on (a Camp Fire Pit keeps clear of them). */
+function yardCultSpans(st) {
+  try {
+    return st ? cultivationSpans(st, cultivationArtHalf) : [];
+  } catch {
+    return [];
+  }
 }
 
 function publish(engine) {
@@ -3876,6 +3908,49 @@ function furnishFireDemo(engine) {
   renderFurniture(engine);
 }
 
+/**
+ * #1189 QA (solo): `&homecampfire=1` in your treehouse (?qa=treehouse-inside) or your house sets a lit Camp Fire Pit
+ * out in the yard once (a Fireplace from storage in its Camp Fire Pit style, carried out by its own verb), at the
+ * yard's end by the room, or at world x N with `&homecampfire=N`; `&homecampfirelit=0` leaves it out.
+ * `groddleCampfire` (QA): list() the room's Camp Fire Pits ({ id, x, y, yard, lit, light, art }: art in page px),
+ * carry(id, out) the verb, yard() the yard's span (room x) and x0 the room's world x.
+ */
+let campfireDemoDone = '';
+function campfireDemo(engine) {
+  const ask = engine.param?.('homecampfire');
+  const yard = furnitureYard();
+  globalThis.groddleCampfire = {
+    list: () => decor.placed.filter((row) => isFireplace(row) && row.upgradeId === '720').map((row) => {
+      const box = scene?.furnitureViews?.get(row.id);
+      const f = canvasFrame(engine);
+      const b = box?.art && !box.art.destroyed ? box.art.getBounds() : null;
+      return { id: row.id, x: row.x, y: row.y, yard: isYardPiece(row), lit: fireplaceLit(row), light: box?.homeLight ? box.homeLight.strength : 0, outdoorLight: Boolean(box?.homeLight?.outdoor), fire: box?.fire && !box.fire.destroyed ? box.fire.fireKind : null, art: b && f ? { x: Math.round(f.rect.left + b.x / f.k), y: Math.round(f.rect.top + b.y / f.k), w: Math.round(b.width / f.k), h: Math.round(b.height / f.k) } : null };
+    }),
+    carry: (id, out = true) => carryYardPiece(engine, id, out),
+    menu: (id) => {
+      const row = placedItem(decor, id);
+      return row ? [...pieceLightRows(engine, row), ...pieceYardRows(engine, row)].map((r) => r.label) : null;
+    },
+    yard: () => furnitureYard(),
+    x0: () => roomX0(),
+  };
+  if (!ask || !yard || campfireDemoDone === `${scene?.treehouse ? 'tree' : 'house'}`) return;
+  campfireDemoDone = scene?.treehouse ? 'tree' : 'house';
+  let row = decor.placed.find((r) => isFireplace(r) && r.upgradeId === '720');
+  if (!row) {
+    decor.storage.furniture_fireplace = (decor.storage.furniture_fireplace || 0) + 1;
+    row = placeFurniture(decor, engine.inv, 'furniture_fireplace', { x: placementRoom(decor).start + 200 }, { from: 'storage' }).item;
+    if (!row) return;
+    row.upgradeId = '720';
+  }
+  setFireplaceLit(row, engine.param?.('homecampfirelit') !== '0');
+  const at = Number(ask);
+  if (!isYardPiece(row)) carryYardPiece(engine, row.id, true);
+  if (Number.isFinite(at) && ask !== '1') moveFurniture(decor, row.id, { x: at - roomX0(), yard });
+  engine.save?.();
+  renderFurniture(engine);
+}
+
 /** #1173 QA: each Fireplace drawn in the room on show and its fire. */
 const fireplacesState = (engine = null) => [...(scene?.furnitureViews?.entries() || [])].map(([id, box]) => {
   const row = placedItem(decor, id);
@@ -4016,7 +4091,8 @@ function furnitureView(PIXI, item) {
   if (fireOn) attachFireplaceFire(PIXI, box, spr, upgradeId, art);
   // Homes at night (ours, js/home-night.js, behind its flag): a piece that gives light says so, and a
   // window gets its night glass (hidden until the room darkens). #1173: a Fireplace only while lit.
-  markHomeLight(PIXI, box, spr, item.classTsid, upgradeId, { level: fireplaceGlowLevel(item, lightLevel), under });
+  // #1189: a Camp Fire Pit out in the yard glows there (home-night's outdoor pool and halo).
+  markHomeLight(PIXI, box, spr, item.classTsid, upgradeId, { level: fireplaceGlowLevel(item, lightLevel), under, outdoor: isYardPiece(item) });
   if (under) drawUnderShelfFixture(PIXI, box, spr, lightLevel, furnitureSize(item.classTsid, upgradeId).w);
   if (item.slot === 'ceiling') {
     const cord = new PIXI.Graphics();
@@ -4158,6 +4234,8 @@ function furnitureHolder(layers, item) {
 
 function renderFurniture(engine) {
   if (!scene?.furnitureLayer) return;
+  // #1189: a Camp Fire Pit out in the yard stands on the ground of the yard shown now.
+  fitYardPieces(decor, furnitureYard());
   const { PIXI } = engine;
   const layers = { back: scene.furnitureLayer, front: scene.furnitureFrontLayer };
   for (const layer of [layers.back, layers.front]) {
@@ -5888,6 +5966,11 @@ function upgradeButtons(engine, item) {
 function openUpgradeFor(engine, id) {
   const item = placedItem(decor, id);
   if (!item || !hasUpgrades(item.classTsid)) return false;
+  // #1189: out in the yard a Camp Fire Pit keeps its style (only it stands outdoors): bring it in to change it.
+  if (isYardPiece(item)) {
+    engine.toast?.(YARD_PIECE_TEXT.styleOutside);
+    return false;
+  }
   const def = furnitureDef(item.classTsid);
   const ok = openUpgradePicker({
     piece: item,
@@ -6987,8 +7070,12 @@ function placeAtPointer(engine, at) {
       const was = placedItem(decor, placing.moveId);
       const fromX = was?.x;
       const fromY = was?.y;
+      // #1189: a Camp Fire Pit goes out to the yard only with nothing set on it (its mantel and hearth are the room's).
+      const outside = !isDoor && was && !isYardPiece(was) && at?.yard ? snapPlacement(decor, was.classTsid, at, was.id, was.upgradeId)?.yard === true : false;
+      const loaded = outside && roomStackRows(engine).some((row) => row?.on === placing.moveId && Number(row.count) > 0);
       // #634: a Door slides at its own y, and its end of the link between floors follows.
-      result = isDoor ? slideDoor(floors, decor, houseFloorHere() ?? 0, placing.moveId, at) : moveFurniture(decor, placing.moveId, at);
+      result = loaded ? { ok: false, reason: 'not_empty', msg: YARD_PIECE_TEXT.notEmpty }
+        : isDoor ? slideDoor(floors, decor, houseFloorHere() ?? 0, placing.moveId, at) : moveFurniture(decor, placing.moveId, at);
       // dropFromLocationOnTargetPlatform also_tsids: the stacks on a moved piece go with it.
       if (result.ok && Number.isFinite(fromX)) {
         const dx = placedItem(decor, placing.moveId).x - fromX;
@@ -7486,6 +7573,8 @@ function looseItemAt(engine, p) {
 
 /** The piece's verb for its style, or null: upgrade or change style, off while it is for sale (furniture_*.js 264, 334). */
 function pieceStyleRow(engine, item) {
+  // #1189: none out in the yard (openUpgradeFor).
+  if (isYardPiece(item)) return null;
   const verb = upgradeVerb(item);
   if (!verb) return null;
   const sale = houseFloorHere() === 0 ? engine.query?.('furnitureSaleLock', decor, item.id, engine) : null;
@@ -7496,7 +7585,7 @@ function pieceStyleRow(engine, item) {
 /** The little menu on a piece with no menu of its own. False when it has no style or light to change. */
 function openPieceMenu(engine, item, at) {
   const style = pieceStyleRow(engine, item);
-  const rows = [...(style ? [style] : []), ...pieceLightRows(engine, item)];
+  const rows = [...(style ? [style] : []), ...pieceLightRows(engine, item), ...pieceYardRows(engine, item)];
   if (!rows.length || typeof document === 'undefined') return false;
   pieceMenuEcho = Date.now() + ECHO_MS;
   return homePieceMenu(engine).open({
@@ -7508,6 +7597,7 @@ function openPieceMenu(engine, item, at) {
       if (id === LIGHT_VERB) return openLightPicker(engine, item.id, { at });
       if (id === UNDER_LIGHT_VERB) return toggleUnderLightFor(engine, item.id);
       if (id === FIRE_VERB) return toggleFireFor(engine, item.id);
+      if (id === YARD_VERB) return carryYardPiece(engine, item.id, !isYardPiece(item));
       return openUpgradeFor(engine, item.id);
     },
   });
@@ -7524,6 +7614,53 @@ const LIGHT_VERB = 'home_light';
 const UNDER_LIGHT_VERB = 'home_under_light';
 /** #1173 (ours, js/home-fireplace.js): Light the fire / Put out the fire on a Fireplace. */
 const FIRE_VERB = 'home_fire';
+/** #1189 (ours, js/home-campfire.js): Carry out to the yard / Bring inside on a Camp Fire Pit. */
+const YARD_VERB = 'home_yard_piece';
+
+/** #1189: the piece's yard row for its menu (owner only, in a room with a yard): out for a Camp Fire Pit inside, in for one outside. */
+function pieceYardRows(engine, item) {
+  if (!item || !furnitureYard() || !mayTendLightsHere(engine)) return [];
+  if (isYardPiece(item)) return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.bringIn, tip: YARD_PIECE_TEXT.bringInTip }];
+  if (!goesOutdoors(item.classTsid, item.upgradeId)) return [];
+  return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.carryOut, tip: YARD_PIECE_TEXT.carryOutTip }];
+}
+
+/**
+ * #1189: carry a Camp Fire Pit out to the yard (`out` true) or bring it inside (false). Out it goes under your
+ * feet when you stand in the yard, else at the yard's end nearest the room; in, to the room's left end. Owner
+ * only, and only with nothing resting on it; the room is drawn again and the home saved.
+ */
+function carryYardPiece(engine, id, out = true) {
+  const item = placedItem(decor, id);
+  const yard = furnitureYard();
+  if (!item || !yard) return { ok: false, reason: 'none' };
+  if (!mayTendLightsHere(engine)) return { ok: false, reason: 'owner', msg: YARD_PIECE_TEXT.ownerOnly };
+  if (out && !goesOutdoors(item.classTsid, item.upgradeId)) return { ok: false, reason: 'indoor' };
+  if (Boolean(out) === isYardPiece(item)) return { ok: true, changed: false };
+  if (out && roomStackRows(engine).some((row) => row?.on === id && Number(row.count) > 0)) {
+    engine.toast?.(YARD_PIECE_TEXT.notEmpty);
+    return { ok: false, reason: 'not_empty', msg: YARD_PIECE_TEXT.notEmpty };
+  }
+  const half = Math.ceil(furnitureSize(item.classTsid, item.upgradeId).w / 2);
+  const me = engine.player ? engine.player.x - roomX0() : null;
+  const x = out
+    ? yardX(yard, me != null && me <= yard.right ? me : yard.right, half)
+    : (me != null && me > yard.right ? me : -Infinity);
+  const res = moveFurniture(decor, id, out ? { x, yard } : { x });
+  if (!res.ok) {
+    if (res.msg) engine.toast?.(res.msg);
+    return res;
+  }
+  const name = pieceLabel(item, furnitureDef(item.classTsid).label);
+  engine.playSound?.('ITEM_DROP', { volume: 0.45 });
+  engine.pushActivity?.(out ? YARD_PIECE_TEXT.outLine(name) : YARD_PIECE_TEXT.inLine(name));
+  if (selected?.kind === 'furniture' && selected.id === id) selected = null;
+  renderFurniture(engine);
+  if (mode) renderBar(engine);
+  engine.setData?.('homeYardPieceLast', `${out ? 'out' : 'in'}:${id}:${item.x}`);
+  engine.save?.();
+  return { ok: true, changed: true, yard: isYardPiece(item), x: item.x, y: item.y };
+}
 
 /** Whether this player may change the lights in the room on show: Decorate (its own gate), or their own home. */
 function mayTendLightsHere(engine) {
@@ -9645,8 +9782,13 @@ function decorFloorFront(engine) {
  */
 function panSpan() {
   const span = roomSpan();
-  const yard = inHouse() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag));
-  return yard ? { left: 0, right: span.right } : span;
+  // #1189: a Camp Fire Pit carried in a room with a yard reaches the yard too (outside Decorate as well).
+  const fire = placing?.kind === 'furniture' && goesOutdoors(placing.classTsid, placing.upgradeId) && Boolean(furnitureYard());
+  const yard = inHouse() && roomX0() > 0 && (mode === 'decorate' || yardTrayDrag() || Boolean(placeDrag) || fire);
+  if (yard) return { left: 0, right: span.right };
+  // Your treehouse's yard: outside Decorate (the view follows you down there), or in it when the yard's ground is the room's floor (a Ground treehouse).
+  if (fire && inTreehouse() && (!mode || Math.abs(treehouseYard().floorY - INTERIOR.floorY) < 120)) return { left: treehouseCameraLeft(), right: span.right };
+  return span;
 }
 
 function interiorCameraLook(engine, dtMs) {
@@ -10040,6 +10182,7 @@ function demoSetup(engine) {
   holeDemo(engine);
   houseRadioDemo(engine);
   demoFurniture(engine);
+  campfireDemo(engine);
   // QA: &homestyledemo=open opens Change Style on the home street once.
   if (!styleDialogDemoDone && scene?.room === 'street' && engine.param('homestyledemo') === 'open') {
     styleDialogDemoDone = true;
@@ -13550,10 +13693,10 @@ export const homesFeature = {
     return openUpgradeFor(engine, id);
   },
 
-  /** #1152: a piece with a menu of its own (a Storage Display Box) offers its light rows there, as verbs. */
+  /** #1152: a piece with a menu of its own (a Storage Display Box) offers its light rows there, as verbs; #1189: and a Camp Fire Pit's yard row. */
   pieceLightVerbs(id, engine) {
     const item = scene?.room === 'interior' && !mode ? placedItem(decor, id) : null;
-    return item ? pieceLightRows(engine, item).map((row, i) => ({ id: row.id, label: row.label, sort: 57 + i, tooltip: row.tip, enabled: true, reason: '', energy: 0, durationMs: 0 })) : [];
+    return item ? [...pieceLightRows(engine, item), ...pieceYardRows(engine, item)].map((row, i) => ({ id: row.id, label: row.label, sort: 57 + i, tooltip: row.tip, enabled: true, reason: '', energy: 0, durationMs: 0 })) : [];
   },
 
   /** Runs one of those: true when it was a light verb. */
@@ -13561,6 +13704,7 @@ export const homesFeature = {
     if (verbId === LIGHT_VERB) return openLightPicker(engine, id), true;
     if (verbId === UNDER_LIGHT_VERB) return toggleUnderLightFor(engine, id), true;
     if (verbId === FIRE_VERB) return toggleFireFor(engine, id), true;
+    if (verbId === YARD_VERB) return carryYardPiece(engine, id, !isYardPiece(placedItem(decor, id))), true;
     return false;
   },
 
