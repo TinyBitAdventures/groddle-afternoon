@@ -215,6 +215,31 @@ export const hallOwnBuildings = (job) => HALL_ART_BUILDINGS[hallArt(job)] || nul
  */
 export const HALL_ENTRY_DX = -52;
 
+/**
+ * The hut as the hall building (ours, lane halldoorsign, Austin 2026-12-11: "The 'Community Machine Room'
+ * sign is now misleading. I think this should say Group Hall."): Tiny Speck's community_machine_room_ext
+ * with its carved board reading GROUP HALL, cut from the hut's own 3x art by tools/hall-hut-sign/build.py
+ * (the old words taken off the board's wood, the new ones set in the board's own carved letters; inventions
+ * made-sprites, tools/provenance/made-sprites.json hall_hut_group_hall). On a hall street whose door opens on
+ * the Hall Room the hut draws it (hallHutAsHall); the public machine rooms' huts keep Tiny Speck's own.
+ * `src` the street's file (3x, drawn at the hut's 556 x 393), `card` its 1x (the Home window's place card).
+ */
+export const HALL_HUT_ART = Object.freeze({
+  src: 'assets/sprites/made/group-hall/hall_hut_group_hall@3x.webp',
+  card: 'assets/sprites/made/group-hall/hall_hut_group_hall.webp',
+});
+
+/**
+ * PURE: hall street `street` with its hut (deco_group_hall_hut) drawn as the hall building (HALL_HUT_ART).
+ * In place; a street with no hut (built up, or not a hall street) is returned unchanged.
+ */
+export function hallHutAsHall(street) {
+  for (const layer of street?.layers || []) {
+    for (const d of layer.decos || []) if (d.id === 'deco_group_hall_hut') d.src = HALL_HUT_ART.src;
+  }
+  return street;
+}
+
 /** The building on hall `job`'s street at `level` (1 or 2; the hut stands at 0): null at 0. */
 export function hallBuildingFor(level, job) {
   const l = Math.min(2, Math.max(0, Math.floor(Number(level) || 0)));

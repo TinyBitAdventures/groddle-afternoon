@@ -29208,10 +29208,11 @@ function renderHomePanel() {
     </div>` : ''}
   `;
   body.querySelectorAll('[data-home-place-pic]').forEach((slot) => {
-    // Lane hallsocial1203: a hall's card shows its Community Machine Room hut (Tiny Speck's community_machine_room_ext).
+    // Lane hallsocial1203: a hall's card shows its hut (Tiny Speck's community_machine_room_ext); lane halldoorsign:
+    // as the hall street draws it, its board reading GROUP HALL (group-hall-upgrades.js HALL_HUT_ART.card).
     if (slot.dataset.homePlacePic === 'hall') {
       const img = document.createElement('img');
-      img.src = 'assets/decos/groddle/community_machine_room_ext.webp';
+      img.src = 'assets/sprites/made/group-hall/hall_hut_group_hall.webp';
       img.alt = '';
       img.width = 72;
       img.height = 60;

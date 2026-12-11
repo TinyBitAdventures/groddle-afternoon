@@ -98,6 +98,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=30780b1b';
 import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=7233f521';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6f73118f';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=04c83ea5';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 
@@ -545,7 +546,7 @@ function hallGoCommand(engine) {
   if (list.length === 1) return goHall(engine, list[0].job);
   openPickDialog({
     title: HALL_TEXT.pickHall,
-    items: list.map((c) => ({ cls: c.job, label: `${HALL_TEXT.hallPlace(c.name)}${c.open ? HALL_TEXT.openSuffix : ''}`, icon: 'assets/decos/groddle/community_machine_room_ext.png', count: HALL_STREET_JOBS[c.job].lotName })),
+    items: list.map((c) => ({ cls: c.job, label: `${HALL_TEXT.hallPlace(c.name)}${c.open ? HALL_TEXT.openSuffix : ''}`, icon: HALL_HUT_ART.card, count: HALL_STREET_JOBS[c.job].lotName })),
     onPick: (job) => goHall(engine, job),
   });
   return true;

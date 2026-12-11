@@ -45,7 +45,7 @@ export const SLOTS = [
   { slot: 'phase2', alt: 'The second phase\'s window: cooked dishes to give and kitchen-tool work.', sources: [{ walk2: '30-phase-two-waiting' }, { walk: '30-phase-two-waiting' }] },
   { slot: 'party', alt: 'The moment a hall is finished: confetti over the new hall with two members and a visitor in front, and a note to everyone on the street whose hall it is.', sources: [{ own: 'party' }] },
   { slot: 'built', alt: 'A finished Forest group hall on its lot: a log and stone shack with the Zebra Club on the sign beside it.', sources: [{ art: 'art1314/lot-forest-shack-built' }] },
-  { slot: 'hall-street', alt: 'A Forest hall street: the Community Machine Room hut with its ladder, and the Bookcase.', sources: [{ art: 'art1314/forest-doonway-level0' }] },
+  { slot: 'hall-street', alt: 'A Forest hall street: the hall building, a log and stone hut with a ladder up its side, and the Bookcase.', sources: [{ art: 'art1314/forest-doonway-level0' }] },
   { slot: 'charter', alt: 'The charter wall: the group\'s founder, the day the hall was built, its upgrades and every member with a title.', sources: [{ walk2: '42-charter-window' }, { walk: '42-charter-window' }] },
   { slot: 'request', alt: 'The Giant\'s Request board: Pot asks the hall to bring 12 Eggs this week.', sources: [{ walk2: '43-request-board' }, { walk: '43-request-board' }] },
   { slot: 'machine-room', alt: 'The Community Machine Room: its sign, five machines, the hall\'s hopper barrel and a notice board.', sources: [{ walk2: '47-machine-room' }, { walk: '47-machine-room' }] },

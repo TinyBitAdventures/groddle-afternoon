@@ -50,7 +50,7 @@ import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallOwnerOf, 
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=eec41a69';
 import { hallFeatures, hallStreetName, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=bf0ae0dc';
 import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=91f02619';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=6f73118f';
+import { hallHutAsHall, hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=6f73118f';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -347,6 +347,9 @@ export const groupHallStreetFeature = {
       street.doors = (street.doors || []).filter((d) => d.id !== 'door_group_hall_room');
       return;
     }
+    // Lane halldoorsign: the hut is the hall building now (its door opens on the Hall Room), its board
+    // reading GROUP HALL (js/group-hall-upgrades.js HALL_HUT_ART).
+    hallHutAsHall(street);
     // The hall building grows with the group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).
     hallStreetAt(street, hallLevelOf(engine, job));
   },
