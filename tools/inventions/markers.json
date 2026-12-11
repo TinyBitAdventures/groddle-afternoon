@@ -1064,7 +1064,8 @@
     "remake-own: * - /stuck (the remake's own; js/slash-commands.js STUCK_TEXT,": "stuck-command"
   },
   "public/js/features/small-items-feature.js": {
-    "reimagined: * away from you with a bounce (reimagined motion, see": "ball-hit-arc"
+    "ours: * - Ball: Glitch's on Plexus, ours on Nandu Pitha (small-items.js header). Hit (key": "nandu-pitha-ball",
+    "reimagined: * when you stand on it, with a bounce (reimagined motion). Solo: your own ball, kept where": "ball-hit-arc"
   },
   "public/js/features/smuggling-feature.js": {
     "remake-own: false); the give Smuggler then stays hidden. The remake's own rule (Glitch had every": "smuggler-hidden-no-walkable-run"
@@ -2289,7 +2290,12 @@
     "remake-adds: * The remake adds gravity every frame and puts the feet back on a": "ours-slope-walk"
   },
   "public/js/small-items.js": {
-    "reimagined: * REIMAGINED (decision desk BALL, 2026-10-25): only the three": "ball-hit-arc",
+    "ours: * (Glitch's own ball, item IHVOUEH1GT72GUM) or ours.": "nandu-pitha-ball",
+    "ours: * - Nandu Pitha: ours; on the open floor east of the middle (x 1200 to": "nandu-pitha-ball",
+    "ours: * OURS: the Ball on Nandu Pitha (Austin 2026-12-06,": "nandu-pitha-ball",
+    "ours: * Ours (2026-12-06, the end trap): the ball rests no": "ball-end-clearance",
+    "ours: way a hit sends the ball (1 right, -1 left). Ours (2026-12-06): away from the hitter, but": "ball-kick-facing",
+    "reimagined: * REIMAGINED (decision desk BALL, 2026-10-25). RULED (Austin,": "ball-hit-arc",
     "reimagined: * bouncing once at half height. Reimagined around the apiHitTheBall": "ball-hit-arc",
     "reimagined: // source; the meanings given them below are reimagined": "ball-hit-arc",
     "remake-own: * remake's own. #737: under the street's `gravity` (px/s^2) the": "ball-hit-arc"
@@ -2875,6 +2881,9 @@
   },
   "tools/build-mail.mjs": {
     "ours: * - R70 (ours): refused as unobtainable, the no_trade classes": "mail-refuses-unobtainable"
+  },
+  "tools/build-realtime-balls.mjs": {
+    "ours: * Plexus and ours on Nandu Pitha, each one ball the whole street": "nandu-pitha-ball"
   },
   "tools/build-realtime-boards.mjs": {
     "remake-own: * the remake's own words, marked as such), pinned online": "remake-copy"

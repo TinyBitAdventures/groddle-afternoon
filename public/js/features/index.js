@@ -128,7 +128,7 @@ import { snoConesFeature } from './sno-cones-feature.js?v=78702b0b'; FEATURES.pu
 import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=d5a5ee12'; FEATURES.push(bureaucraticHallsFeature);
 import { potionsFeature } from './potions-feature.js?v=61b0d795'; FEATURES.push(potionsFeature);
 import { purpleJourneyFeature } from './purple-journey-feature.js?v=d5b99e7f'; FEATURES.push(purpleJourneyFeature);
-import { smallItemsFeature } from './small-items-feature.js?v=0b10ffa9'; FEATURES.push(smallItemsFeature);
+import { smallItemsFeature } from './small-items-feature.js?v=da65017a'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=98ed9a76'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
 import { radioFeature } from './vine-radio-feature.js?v=2a7d7afa'; FEATURES.push(radioFeature);

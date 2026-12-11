@@ -27,10 +27,10 @@ import {
   overthinkPrompt,
   planBallHit,
   reconcileFortunes,
-} from '../public/js/small-items.js?v=0b9ea3fa';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=0b10ffa9';
+} from '../public/js/small-items.js?v=55744f88';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=da65017a';
 import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=29bc56e1';
-import { FEATURES } from '../public/js/features/index.js?v=758810ed';
+import { FEATURES } from '../public/js/features/index.js?v=40695681';
 import { countItem } from '../public/js/inventory.js?v=a765eb41';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=a707f8a0';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=d2374e05';
@@ -212,10 +212,13 @@ describe('Ball (ball.js) on Plexus and Nandu Pitha', () => {
     assert.equal(ballStreet('GA9DURMSIAA2S1T').label, 'Nandu Pitha');
     assert.equal(ballStreet('GLI2V0UN7RD1T2J'), null);
     if (existsSync(LOCATION_XML)) {
-      for (const row of Object.values(BALL_STREETS)) {
-        const xml = readFileSync(join(LOCATION_XML, `${row.source}.xml`), 'utf8');
-        assert.ok(xml.includes(`<objref tsid="${row.item}" label="Ball"/>`), row.label);
-      }
+      // Glitch's one Ball item is on Plexus; Nandu Pitha's "Ball" is a player (P tsid), the remake's ball there is ours.
+      const plexus = readFileSync(join(LOCATION_XML, `${BALL_STREETS.GHVDIELDQQ7228K.source}.xml`), 'utf8');
+      assert.ok(plexus.includes(`<objref tsid="${BALL_STREETS.GHVDIELDQQ7228K.item}" label="Ball"/>`));
+      const nandu = readFileSync(join(LOCATION_XML, `${BALL_STREETS.GA9DURMSIAA2S1T.source}.xml`), 'utf8');
+      assert.ok(nandu.includes('<objref tsid="PUVMJA4CDI93TFG" label="Ball"/>'));
+      assert.ok(nandu.indexOf('<objrefs id="players">') < nandu.indexOf('PUVMJA4CDI93TFG" label="Ball"'));
+      assert.equal(BALL_STREETS.GA9DURMSIAA2S1T.item, null);
     }
     for (const tsid of Object.keys(BALL_STREETS)) assert.ok(existsSync(join(root, 'public/assets/streets', `${tsid}.json`)), tsid);
     assert.ok(existsSync(join(root, 'public', BALL_HIT.art.url)));
@@ -237,10 +240,10 @@ describe('Ball (ball.js) on Plexus and Nandu Pitha', () => {
     assert.ok(end.done);
   });
 
-  it('asks for one placement on the two streets only and offers Hit', () => {
+  it('asks for one placement on the two streets only and offers Hit, always, as an instant verb', () => {
     assert.deepEqual(smallItemsFeature.placementGroups({}, { tsid: 'GHVDIELDQQ7228K' }), [{ key: 'smallItemsBall', count: 1, clearance: 60 }]);
     assert.deepEqual(smallItemsFeature.placementGroups({}, { tsid: 'GLI2V0UN7RD1T2J' }), []);
-    assert.deepEqual(smallItemsFeature.verbsFor({ classId: 'ball', featureId: 'small-items' }).map((v) => [v.id, v.label, v.enabled]), [['hit', 'Hit', true]]);
+    assert.deepEqual(smallItemsFeature.verbsFor({ classId: 'ball', featureId: 'small-items' }).map((v) => [v.id, v.label, v.enabled, v.durationMs]), [['hit', 'Hit', true, 0]]);
     assert.equal(smallItemsFeature.verbsFor({ classId: 'ball', featureId: 'other' }), null);
   });
 });
