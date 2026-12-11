@@ -43,7 +43,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=243ae09e';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture, pieceScale } from '../home-decor.js?v=8a01453a';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=0d7c81ca';
 import { pickFront } from '../pick.js?v=634401b1';
@@ -57,6 +57,8 @@ import { daylightState } from '../game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=7f9e97a5';
 import {
   HALL_ROOM,
+  HALL_CABINET,
+  hallCabinetY,
   HALL_MACHINE_DOOR,
   ARCH_RETURN,
   hallMachineDoorX,
@@ -93,13 +95,13 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=7be0c50e';
+} from '../group-hall-social.js?v=d5d84a59';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=eec41a69';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=8678d8d0';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=38eb9e4f';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=a96e1f0b';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=83353aba';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=6b9ddd76';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=1b4adca9';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=aa939473';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -692,6 +694,11 @@ function spawnMachineDoor(engine, groundY, width) {
   return engine.register?.({ classId: CLASS_MACHINE_DOOR, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.machineDoor, subtitle: HALL_TEXT.machineDoorSub, sprite: door, state: { job: room?.job } }) || null;
 }
 
+/**
+ * The group cabinet. Lane hallseats (Austin 2026-12-11: "Move cabinet back to the wall."): against the back
+ * wall, its foot where a house's Cabinet stands (hallCabinetY: the bookshelf plat less the art's foot), drawn
+ * with the room's doors behind the furniture and the avatars (HALL_CABINET.z); its click box is its art.
+ */
 function spawnCabinet(engine, groundY) {
   const art = pieceArt(CABINET_CLASS);
   const spr = new engine.PIXI.Sprite(textureFromUrl(art.path));
@@ -702,8 +709,8 @@ function spawnCabinet(engine, groundY) {
     spr.height = size.h;
   } else spr.scale.set(0.5);
   spr.x = HALL_ROOM.cabinetX;
-  spr.y = groundY;
-  spr.zIndex = 5;
+  spr.y = hallCabinetY(groundY);
+  spr.zIndex = HALL_CABINET.z;
   spr.label = 'group-hall-cabinet';
   // #1132: its click box is the art as drawn (142 x 187), not a hand-set 90 x 120 that left its upper doors dead.
   engine.entityLayer.addChild(spr);
