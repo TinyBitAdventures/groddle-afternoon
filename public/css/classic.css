@@ -1033,6 +1033,10 @@
   width: min(calc(300 * var(--cu)), calc(100% - 32px));
 }
 :root[data-ui="classic"] #prompt-stack .game-prompt { background: color-mix(in srgb, var(--c-classic-prompt) 90%, transparent); font-family: var(--font-classic-body); }
+/* #839: Helvetica and Arial have no weight over bold, so a prompt with words picked out (the subway's station and
+   region) reads in the regular weight with those words bold. */
+:root[data-ui="classic"] #prompt-stack .game-prompt p.has-bold { font-weight: 400; }
+:root[data-ui="classic"] #prompt-stack .game-prompt p.has-bold b { font-weight: 700; }
 
 /* == The pack (classic-spec spec §8): js/ui/pack-row.js's one row, restyled in place on the band.
    51 x 53 slots, radius 5, 4 apart (55 px pitch), no band background: the slots sit on the page

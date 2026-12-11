@@ -1012,13 +1012,16 @@ export const GET_OFF = Object.freeze({ yes: 'train-disembark', no: 'train-stay',
  */
 function getOffPrompt(engine, station) {
   closeGetOff(engine);
-  const words = messageText(announce.getOff(station));
+  const msg = announce.getOff(station);
   // The stop you picked on the line map: the prompt says so (it asks at every stop, as the source did).
-  const text = chosenStop === station.id ? `${lineText.yourStop}! ${words}` : words;
+  const mine = chosenStop === station.id ? `${lineText.yourStop}! ` : '';
+  const text = `${mine}${messageText(msg)}`;
   const at = { uid: '', station: station.id };
   getOff = at;
   at.uid = engine.prompt?.({
     text,
+    // #839: the station and its region in bold, as the announcements write them (the prompt stack's parts).
+    parts: [mine, ...messageParts(msg)],
     iconButtons: true,
     choices: [{ label: TEXT.yes, value: GET_OFF.yes }, { label: TEXT.no, value: GET_OFF.no }],
     timeoutMs: ride.timing.prompt,
@@ -1464,6 +1467,7 @@ export const subwayFeature = {
     },
     disembark,
     getOffPrompt,
+    chooseStop,
     answerGetOff: (engine, value) => answerGetOff(engine, getOff, value),
     enterCar,
     buyTicket,

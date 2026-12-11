@@ -222,8 +222,8 @@ describe('the game wires them', () => {
 
   it('engine.prompt passes timeout, timeoutMs, timeoutValue and onTimeout to the prompt stack, or the card when modal', () => {
     // G294: a normal prompt joins the bottom-right stack (js/prompt-stack.js); only modal: true takes the card.
-    assert.match(game, /prompt\(\{ title = '', kicker = '', text = '', choices = null, timeout = 0, timeoutMs = 0, timeoutValue = null, onTimeout = null, onChoice = null, modal = false, iconButtons = false, sound = '' \} = \{\}\) \{/);
-    assert.match(game, /if \(modal !== true\) return promptStackUi\(\)\.add\(\{ text, choices, timeout, timeoutMs, timeoutValue, onTimeout, onChoice, iconButtons, sound \}\);/);
+    assert.match(game, /prompt\(\{ title = '', kicker = '', text = '', parts = null, choices = null, timeout = 0, timeoutMs = 0, timeoutValue = null, onTimeout = null, onChoice = null, modal = false, iconButtons = false, sound = '' \} = \{\}\) \{/);
+    assert.match(game, /if \(modal !== true\) return promptStackUi\(\)\.add\(\{ text, parts, choices, timeout, timeoutMs, timeoutValue, onTimeout, onChoice, iconButtons, sound \}\);/);
     // G213: `choices` sets the buttons (one choice: no Close), between the signature and the call.
     assert.match(game, /modal = false, iconButtons = false, sound = '' \} = \{\}\) \{[\s\S]{0,800}?openScriptedQuestDialogue\(\{[\s\S]{0,600}timeout,\s*timeoutMs,\s*timeoutValue,\s*onTimeout,/);
     assert.match(game, /renderQuestDialogueBeat\(\);\n  armQuestDialogueTimeout\(\{ timeout, timeoutMs, timeoutValue, onTimeout \}\);/);

@@ -95,11 +95,28 @@ export function promptStackHasRoom(stackHeight, viewHeight) {
   return (Number(stackHeight) || 0) < view / 2;
 }
 
+/**
+ * #839: a prompt's words with some picked out in bold, as parts: plain strings and { b } (js/subway.js
+ * messageParts). PromptView.as 237 sets the text as htmlText, so a prompt's txt could carry <b>; here
+ * the parts are drawn as text nodes and <b> elements, never as HTML. Null when there are none (the
+ * prompt's plain `text` is drawn); `text` stays the plain words (promptLast, shown()).
+ */
+export function promptParts(parts) {
+  if (!Array.isArray(parts)) return null;
+  const out = [];
+  for (const p of parts) {
+    if (typeof p === 'string') { if (p) out.push(p); }
+    else if (p && typeof p.b === 'string' && p.b) out.push({ b: p.b });
+  }
+  return out.length ? out : null;
+}
+
 /** A prompt as the stack keeps it. */
 export function normalizePrompt(opts = {}, uid = '') {
   return {
     uid: String(opts.uid || uid),
     text: String(opts.text ?? opts.txt ?? ''),
+    parts: promptParts(opts.parts),
     choices: promptChoices(opts.choices),
     iconButtons: Boolean(opts.iconButtons ?? opts.icon_buttons),
     timeoutMs: promptTimeoutMs({ timeout: opts.timeout, timeoutMs: opts.timeoutMs }),
@@ -124,6 +141,7 @@ html[data-street-cards] .prompt-stack { visibility: hidden; }
 .prompt-stack .game-prompt.is-below { flex-direction: column; align-items: stretch; gap: ${PROMPT_PAD}px; }
 .prompt-stack .game-prompt p { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 0 var(--sp-1) var(--sp-1); white-space: pre-line; overflow-wrap: anywhere;
   text-shadow: -1px -1px 0 var(--c-grey-35); }
+.prompt-stack .game-prompt p b { font-weight: 900; }
 .prompt-stack .game-prompt-choices { flex: none; display: flex; align-self: flex-end; }
 .prompt-stack .game-prompt-choices button { min-width: 34px; height: 25px; padding: 0 var(--sp-6); border: 1px solid color-mix(in srgb, var(--c-white) 28%, transparent); border-radius: 0;
   font: 800 var(--fs-md)/var(--lh-none) var(--font-round); color: var(--text-inverse); cursor: pointer; background: linear-gradient(var(--c-lime-68), var(--c-lime-54)); }
@@ -199,7 +217,18 @@ export function createPromptStack(opts = {}) {
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'false');
     const text = doc.createElement('p');
-    text.textContent = p.text;
+    if (p.parts) {
+      // #839: the station and its region in bold (subway Get off train?).
+      text.classList.add('has-bold');
+      for (const part of p.parts) {
+        if (typeof part === 'string') text.appendChild(doc.createTextNode(part));
+        else {
+          const b = doc.createElement('b');
+          b.textContent = part.b;
+          text.appendChild(b);
+        }
+      }
+    } else text.textContent = p.text;
     box.appendChild(text);
     const row = doc.createElement('div');
     const icons = usesIconButtons(p);

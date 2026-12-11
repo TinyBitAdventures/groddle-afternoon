@@ -11,13 +11,13 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8a64f2c5';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8b72e2a2';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4a9d80e6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
-import { createPromptStack } from './js/prompt-stack.js?v=d451b192';
+import { createPromptStack } from './js/prompt-stack.js?v=d58ffe7b';
 import { createWindowStack } from './js/window-stack.js?v=f9167166';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, installEnterPrimary, questCardEnter, resetEnterHighlight } from './js/ui/enter-primary.js?v=01d7a824';
 import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=c88ad5cb';
@@ -17264,9 +17264,10 @@ const engine = {
    * (js/prompt-stack.js, PromptView.as) and returns its uid for removePrompt;
    * only `modal: true` (is_modal: ConfirmationDialog, PromptView.as 438-470) takes the centre card.
    */
-  prompt({ title = '', kicker = '', text = '', choices = null, timeout = 0, timeoutMs = 0, timeoutValue = null, onTimeout = null, onChoice = null, modal = false, iconButtons = false, sound = '' } = {}) {
+  prompt({ title = '', kicker = '', text = '', parts = null, choices = null, timeout = 0, timeoutMs = 0, timeoutValue = null, onTimeout = null, onChoice = null, modal = false, iconButtons = false, sound = '' } = {}) {
     // Prompt.as 8: a title is only drawn on a modal prompt; the stack shows the text alone (PromptView.as 210-237).
-    if (modal !== true) return promptStackUi().add({ text, choices, timeout, timeoutMs, timeoutValue, onTimeout, onChoice, iconButtons, sound });
+    // #839: `parts` (strings and { b }) draws the same words with some in bold (PromptView.as 237 is htmlText).
+    if (modal !== true) return promptStackUi().add({ text, parts, choices, timeout, timeoutMs, timeoutValue, onTimeout, onChoice, iconButtons, sound });
     // G213: one button per source choice and nothing else (PromptView.as 286-322): a one-choice
     // prompt has no Close, and Escape does not answer it. No choices: one OK.
     const list = (Array.isArray(choices) ? choices : []).filter((c) => c && c.label);
