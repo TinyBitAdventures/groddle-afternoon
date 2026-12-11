@@ -124,7 +124,7 @@ import {
   jobRewardsText,
   streetOpenWords,
 } from '../street-jobs.js?v=69601e19';
-import { gateTerms } from '../subway.js?v=e7be04c6';
+import { gateTerms } from '../subway.js?v=132d381e';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=e345eb08';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=3ef25a3e';

@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STATIONS, STATION_BUTTON, STATION_FLOOR, STATION_GATE_WALL, STATION_X, stationScreen } from '../public/js/subway.js?v=e7be04c6';
+import { STATIONS, STATION_BUTTON, STATION_FLOOR, STATION_GATE_WALL, STATION_X, stationScreen } from '../public/js/subway.js?v=132d381e';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8e037b52';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 

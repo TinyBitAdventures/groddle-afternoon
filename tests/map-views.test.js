@@ -15,7 +15,7 @@ import { HUB_COLOURS, WORLD_MAP } from '../public/js/map-views-data.js?v=0773458
 import { buildHubMapView, goColour, GO_FALLBACK_COLOUR, PUBLIC_HUBS, renderHubMapSvg } from '../public/js/map-graph.js?v=3cf45f69';
 import { CARD_PICTURE, CARD_PICTURE_MAX, CARDS_MANIFEST, FLA, hubColours, overStop, readWorldMap } from '../tools/map-views/build.mjs';
 import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
-import { STATIONS } from '../public/js/subway.js?v=e7be04c6';
+import { STATIONS } from '../public/js/subway.js?v=132d381e';
 import {
   MAP_VIEW_TITLES,
   SUBWAY_PAPER,
@@ -29,7 +29,7 @@ import {
   subwaySegments,
   worldCharts,
   worldRegionList,
-} from '../public/js/map-views.js?v=3f3a9d39';
+} from '../public/js/map-views.js?v=f79a9580';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

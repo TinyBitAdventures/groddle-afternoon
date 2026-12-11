@@ -639,6 +639,15 @@ export const STATION_SIGN_W = 174;
 export const STATION_Y_CAM_OFFSET = 216;
 export const stationSpots = (station) => STATION_SPOTS[station?.name] || STATION_SPOTS['Groddle Forest Junction'];
 
+/**
+ * #1196: the back wall's ledge (back_platform_1) in all 12 station snaps: its top (the wall's foot, the
+ * light band's first row) at world y -340 (snap row 379, snap y - 719), drawn 1.2 times its art (light
+ * band to -314, dark band to -297, as the snaps), the same scale as the wall crack's.
+ */
+export const STATION_LEDGE_TOP = -340;
+export const STATION_LEDGE_SCALE = 1.2;
+export const STATION_LEDGE_Z = -64;
+
 const art = (piece, x, y, z, extra = {}) => {
   const [, w, h] = SUBWAY_ART[piece] || [null, 0, 0];
   return Object.freeze({ piece, x, y, w: extra.w ?? w, h: extra.h ?? h, z, ...(extra.flip ? { flip: true } : {}), ...(extra.alpha ? { alpha: extra.alpha } : {}), ...(extra.frame ? { frame: Object.freeze([...extra.frame]) } : {}) });
@@ -656,7 +665,16 @@ export function stationArt(station) {
   tiles('wall_1', F - 160, -70);
   tiles('wall_1', F - 160 - 220, -71);
   tiles('ceiling_1', F - 410, -66);
-  tiles('back_platform_1', F - 120, -64);
+  // #1196: the ledge along the back wall, as every 2012 station snap draws it: 1.2 times its art (light
+  // band 26 px, dark band to 43 px), its top at STATION_LEDGE_TOP; cut at the floor's top edge (F - 120),
+  // where the trench meets the platform. Before it stood at 1x with its top 27 px higher (-367).
+  {
+    const [, lw] = SUBWAY_ART.back_platform_1;
+    const w = Math.round(lw * STATION_LEDGE_SCALE);
+    const seen = F - 120 - STATION_LEDGE_TOP;
+    const frame = [0, 0, lw, Math.round(seen / STATION_LEDGE_SCALE)];
+    for (let x = l - 20; x < r + 20; x += w - 2) rows.push(art('back_platform_1', x + w / 2, F - 120, STATION_LEDGE_Z, { w, h: seen, frame }));
+  }
   // The crack with its pipes, drawn 1.2 times its art in the snaps; the narrow crack at 0.8.
   rows.push(art('wall_crack_1', X.crack, F - 238, -62, { w: 247, h: 122 }));
   const piece = signPiece(station);
@@ -664,7 +682,8 @@ export function stationArt(station) {
   const signH = Math.round((STATION_SIGN_W * sh) / sw);
   const [signX, signY] = stationSpots(station).sign;
   rows.push(art(piece, signX, signY + signH / 2, -60, { w: STATION_SIGN_W, h: signH }));
-  rows.push(art('wall_crack_2', X.crack2, F - 203, -62, { w: 59, h: 118 }));
+  // #1196: its foot runs behind the ledge (the snaps: the ledge's light band cuts it), so it draws under it.
+  rows.push(art('wall_crack_2', X.crack2, F - 203, STATION_LEDGE_Z - 1, { w: 59, h: 118 }));
   // The train stands in the trench: nose at the left, body running off the right end (0.91 of the art).
   rows.push(art('train_1', X.train + 629 / 2, F - 129, -56, { w: 629, h: 297 }));
   rows.push(art('platform_crack_1', X.floorCrack, F - 10, -48));
