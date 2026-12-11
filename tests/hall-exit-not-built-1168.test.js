@@ -63,12 +63,16 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
   it('a reload in the Hall Room starts at the lot street, as the hall room promises', () => {
     setHallFeatures(false); // online boot: off until the realtime server's hello
     const features = [groupHallStreetFeature, hallGatedFeature(groupHallSocialFeature)]; // features/index.js
-    const saved = sceneLocationRecord({ tsid: `HALLCLUB_${JOB}`, x: 900, y: 600, back: { tsid: MACHINE_ROOM, x: 1262, y: 560 } });
-    const start = bootStart(saved, features);
-    assert.equal(start?.tsid, LOT, `boot starts in ${start?.tsid} (the machine room), not the lot street`);
-    // The feature host's query, as game.js asks it.
-    const host = createFeatureHost(features);
-    assert.equal(host.query('reloadLocation', saved, {})?.tsid, LOT);
+    // I415: the Hall Room's way back is the hall street in front of its building now; a save written
+    // before it still names the machine room. Both start at the lot.
+    for (const back of [{ tsid: HALL_STREET, x: 2548, y: 749 }, { tsid: MACHINE_ROOM, x: 1262, y: 560 }]) {
+      const saved = sceneLocationRecord({ tsid: `HALLCLUB_${JOB}`, x: 900, y: 600, back });
+      const start = bootStart(saved, features);
+      assert.equal(start?.tsid, LOT, `boot starts in ${start?.tsid} (its way back), not the lot street`);
+      // The feature host's query, as game.js asks it.
+      const host = createFeatureHost(features);
+      assert.equal(host.query('reloadLocation', saved, {})?.tsid, LOT);
+    }
   });
 
   it("the machine room's door lets a member of the owning group out before the lot street's row has come", () => {

@@ -17,9 +17,9 @@
  *   Display Boxes (bag_furniture_sdb.js sellItem 1139-1278 and collect_currants 804-853), the words
  *   theirs where the source has them (js/home-storage.js STORAGE_TEXT).
  *
- * Ours (inventions group-hall-social): the hall's room (HALLCLUB_<job>), behind the Community Machine
- * Room's own arched door (stage 1, Austin 2026-12-07: the hall room is entered from the machine room
- * through its arch door; the tree door on the hall street is gone), decorated with the homes' own
+ * Ours (inventions group-hall-social): the hall's room (HALLCLUB_<job>), behind the hall building's
+ * door on the hall street (I415, Austin 2026-12-11; stage 1 had it behind the Community Machine Room's
+ * arched door, which players found a trap: #1129, #1179), with its own door to the machine room, decorated with the homes' own
  * furniture, swatches and rules by the members the founder and officers choose. What is placed in it
  * belongs to the hall (Austin 2026-12-07): placing a piece from your pack asks first ("This stays in
  * the hall"), and a piece put away goes into the hall's own store (the decor's storage, as a house
@@ -32,6 +32,7 @@
  */
 
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=0306700d';
+import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=ed912698';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=bf0ae0dc';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
 import { createHomeDecorState, furnitureDrawsInFront, furnitureSize, interiorWidth, placeFurniture, renderOrder, snapPlacement } from './home-decor.js?v=554258a2';
@@ -154,18 +155,75 @@ export function hallPlaceAt(fallbackX, at = null) {
 
 /**
  * The room: where the cabinet stands (room x), where a piece goes when no one stands there
- * (arriveX), and how far in front of the way out you come in. The way out is a house's own door on
- * the right end wall (homes-feature hallRoomScene), back to the machine room.
+ * (arriveX), and how far in front of a door you come in. The front door is a house's own door on
+ * the right end wall (homes-feature hallRoomScene), out to the hall's street (I415).
  */
 export const HALL_ROOM = Object.freeze({ arriveX: 210, cabinetX: 360, inFront: 80 });
 
 /**
- * The machine room's arched door (js/group-hall-room.js HALL_ROOM_EXIT_ID, the Meadow room's one door)
- * leads both ways: out to the hall's street (the door's own Enter) and into the hall room (ours).
- * Coming back from the hall room you stand in front of it (the machine room's screen px).
+ * I415: the Hall Room's door to the Community Machine Room, on the back wall at the room's left end,
+ * clear of the slanted end wall (about 120 px; a flat door there looked wrong, "This door looks funky")
+ * and of the cabinet at 360 (the front door, the vault and the hall keeper are at the right end). Its
+ * art is the machine room hut's own door (door_asset_community_machine_room_ext, as group-hall-room.js
+ * HUT_DOOR draws it on the hall street), with the room's sign over it, so the way reads at a glance.
+ * It stands behind furniture, as a house's own door does (zIndex 8).
+ */
+export const HALL_MACHINE_DOOR = Object.freeze({
+  x: 200,
+  // The hut door's art at 1.2 times the hall street's (118 x 151 there): a room door an avatar fits.
+  w: 142,
+  h: 181,
+  art: 'assets/decos/groddle/door_asset_community_machine_room_ext.webp',
+  sign: Object.freeze({ art: 'assets/decos/groddle/sign_community_machine_room.webp', w: 160, h: 45, gap: 10 }),
+});
+
+/**
+ * The machine room's arched door (js/group-hall-room.js HALL_ROOM_EXIT_ID, the Meadow room's one door).
+ * Since I415 its Exit goes back into the Hall Room, the way you came; its street data still leads out to
+ * the hall's street, the way taken when the Hall Room cannot be had. ARCH_RETURN: where you stand
+ * coming into the machine room from the Hall Room (in front of it, the machine room's screen px).
  */
 export const ARCH_DOOR_ID = 'door_group_hall_room_exit';
 export const ARCH_RETURN = Object.freeze({ x: 1262, y: 560 });
+
+/**
+ * PURE (I415): the door `doorId` on street `tsid` leads into hall `job`'s Hall Room: the hall
+ * building's door on the hall street (from 'street') or the machine room's arched door (from
+ * 'machine'). Null for any other door, or a hall with no Hall Room (its door keeps its street route).
+ */
+export function hallRoomDoor(tsid, doorId) {
+  const id = String(doorId || '');
+  if (id === HALL_ROOM_DOOR_ID) {
+    const job = hallSocialJob(hallStreetJob(tsid));
+    return job ? { job, from: 'street' } : null;
+  }
+  if (id === ARCH_DOOR_ID) {
+    const job = hallSocialJob(machineRoomJob(tsid));
+    return job ? { job, from: 'machine' } : null;
+  }
+  return null;
+}
+
+/** PURE (I415): where you stand coming into the Hall Room: in front of the door you came through. */
+export function hallRoomSpawnX(from, { doorX, width } = {}) {
+  const x = from === 'machine' ? HALL_MACHINE_DOOR.x + HALL_ROOM.inFront : Number(doorX) - HALL_ROOM.inFront;
+  const w = Number(width) || 0;
+  return w > 120 ? Math.max(60, Math.min(w - 60, x)) : x;
+}
+
+/**
+ * PURE (I415): the spot in front of the hall building on its street, from hall `job`'s machine room
+ * street (its arched door's way out, which tools/build-rebuilt-rooms.mjs stands on the floor beside the
+ * hut's door): { tsid, x, y } in the hall street's screen px, or null.
+ */
+export function hallFrontSpot(machineRoom) {
+  const door = (machineRoom?.doors || []).find((d) => d?.id === ARCH_DOOR_ID);
+  const to = door?.connect;
+  const x = Number(to?.arrive?.x);
+  const y = Number(to?.arrive?.y);
+  if (!to?.street || !Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return { tsid: String(to.street), x, y };
+}
 
 /* ------------------------------------------------------------------ */
 /* Roles                                                               */
@@ -329,10 +387,17 @@ export const HALL_TEXT = Object.freeze({
   roomName: (group) => `${String(group || '').trim() || 'A Group'}'s Hall Room`,
   roomDoor: 'Hall Room',
   roomDoorTip: 'Into the hall\'s room',
-  roomVerb: 'Go to the hall room',
+  // I415: the hall building's door on the hall street, and the machine room's way back.
+  roomVerb: 'Enter the Hall',
+  archTip: 'Back to the Hall Room',
   enter: 'enter',
   leave: 'Leave',
-  leaveTip: 'Back to the Community Machine Room',
+  leaveTip: 'Out to the hall\'s street',
+  // I415: the Hall Room's door to the machine room.
+  machineDoor: 'Community Machine Room',
+  machineDoorSub: 'The group\'s machines',
+  machineVerb: 'To the Machine Room',
+  machineTip: 'Through to the Community Machine Room',
   mascot: 'The hall keeper',
   mascotSub: 'Minds the hall. Naps at night.',
   mascotWave: 'Wave',

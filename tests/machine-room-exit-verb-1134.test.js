@@ -1,8 +1,12 @@
 /**
  * Report #1134: inside a Group Hall's Community Machine Room, clicking the arched door offered
  * "Enter" (beside "Go to the hall room") even though that choice takes you outside to the hall
- * street. The way out now reads "Exit" (keeping "Go to the hall room" and keeping "Enter" for
- * doors that go in).
+ * street. The way out now reads "Exit" (keeping "Enter" for doors that go in).
+ *
+ * I415 (Austin 2026-12-11): the machine room is reached from the Hall Room now, so the arch's Exit
+ * goes back into the Hall Room, the one way out: "Go to the hall room" is gone, and a click goes
+ * straight through (a door with one verb, #385). The hall building's door outside says "Enter the
+ * Hall" (group-hall-social-feature verbOverride; doors-feature's own word for it stays Enter).
  *
  * Run: node --test tests/machine-room-exit-verb-1134.test.js (GRODDLE_TEST_PURE=1: pure only).
  */
@@ -15,23 +19,27 @@ import { doorsFeature } from '../public/js/features/doors-feature.js?v=dc0489ae'
 import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=a21376c4';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0306700d';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=ed912698';
+import { OPEN_HALL_STREETS } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 
 describe('#1134: the Community Machine Room door labels the way out as Exit (pure)', () => {
-  it('every Group Hall machine room door offers Exit and Go to the hall room (not Enter)', () => {
-    const engine = { inv: { slots: [] }, mode: 'online', multiplayer: { isConnected: () => true } };
+  it('every Group Hall machine room door offers one Exit (not Enter), back to the Hall Room online', () => {
+    const engine = { inv: { slots: [] }, mode: 'multiplayer', query: (h) => (h === 'realtimeClient' ? { state: 'online' } : null) };
     for (const tsid of HALL_ROOM_TSIDS) {
       const s = street(tsid);
       assert.equal(s.doors.length, 1, `${tsid} has one door`);
       const target = { classId: 'street_door', featureId: 'doors', door: s.doors[0] };
       const own = doorsFeature.verbsFor(target, { ...engine, streetTsid: tsid });
-      const extra = groupHallSocialFeature.extraVerbs(target, { ...engine, streetTsid: tsid }) || [];
-      const labels = [...own, ...extra].map((v) => v.label);
-      assert.deepEqual(labels, ['Exit', 'Go to the hall room'], `${tsid}: ${JSON.stringify(labels)}`);
+      assert.deepEqual(own.map((v) => v.label), ['Exit'], `${tsid}: its own (a hall with no Hall Room)`);
       assert.equal(own[0].id, 'enter', `${tsid}: verb id stays enter for door routing`);
+      const job = String(Number(tsid.slice(-5)));
+      if (!OPEN_HALL_STREETS.includes(job)) continue;
+      const menu = groupHallSocialFeature.verbOverride(target, { ...engine, streetTsid: tsid });
+      assert.deepEqual(menu.map((v) => [v.id, v.label, v.tooltip]), [['enter', 'Exit', 'Back to the Hall Room']], tsid);
     }
+    assert.equal(groupHallSocialFeature.extraVerbs, undefined, 'no "Go to the hall room" beside it');
   });
 
   it('public Community Machine Rooms label their interior door Exit too', () => {
@@ -44,14 +52,18 @@ describe('#1134: the Community Machine Room door labels the way out as Exit (pur
     }
   });
 
-  it('the exterior hut door on every hall street still offers Enter', () => {
+  it('the exterior hut door on every hall street still offers Enter: "Enter the Hall" online (I415)', () => {
     const engine = { inv: { slots: [] } };
+    const online = { ...engine, mode: 'multiplayer', query: (h) => (h === 'realtimeClient' ? { state: 'online' } : null) };
     for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
       const s = street(row.tsid);
       const hutDoor = s.doors.find((d) => d.id === 'door_group_hall_room');
       assert.ok(hutDoor, `hall ${job} has hut door`);
-      const own = doorsFeature.verbsFor({ classId: 'street_door', featureId: 'doors', door: hutDoor }, engine);
+      const target = { classId: 'street_door', featureId: 'doors', door: hutDoor };
+      const own = doorsFeature.verbsFor(target, engine);
       assert.equal(own[0].label, 'Enter', `hall ${job} exterior hut door`);
+      if (!OPEN_HALL_STREETS.includes(job)) continue;
+      assert.deepEqual(groupHallSocialFeature.verbOverride(target, { ...online, streetTsid: row.tsid }).map((v) => [v.id, v.label]), [['enter', 'Enter the Hall']], `hall ${job}`);
     }
   });
 });
@@ -65,7 +77,7 @@ if (process.env.GRODDLE_TEST_PURE !== '1') {
   }
 }
 
-describe('#1134 in Chrome: machine room arch door shows Exit and Go to the hall room', { skip: !chromium && 'no playwright' }, () => {
+describe('#1134 in Chrome: the machine room arch door is one Exit, back into the Hall Room (I415)', { skip: !chromium && 'no playwright' }, () => {
   const LOCK_WAIT_MS = 30 * 60_000;
   let server = null;
   let chrome = null;
@@ -80,7 +92,7 @@ describe('#1134 in Chrome: machine room arch door shows Exit and Go to the hall 
     await server?.stop();
   });
 
-  it('clicking the arch door opens a menu with Exit (to the hall street) and Go to the hall room', { timeout: 60_000 }, async () => {
+  it('a right-click on the arch door shows one Exit; a click goes through into the Hall Room', { timeout: 60_000 }, async () => {
     const base = `http://127.0.0.1:${server.address().port}`;
     const ctx = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 } });
     const tab = await ctx.newPage();
@@ -95,13 +107,17 @@ describe('#1134 in Chrome: machine room arch door shows Exit and Go to the hall 
       });
       await tab.waitForTimeout(800);
       const at = await tab.evaluate(() => window.groddleQA.snapshot().interactables.find((x) => x.classId === 'street_door')?.page);
-      await tab.mouse.click(at.x, at.y - 80);
+      await tab.mouse.click(at.x, at.y - 80, { button: 'right' });
       await tab.waitForTimeout(600);
       const labels = await tab.evaluate(() => [...document.querySelectorAll('#verb-menu button')]
         .filter((b) => b.getClientRects().length)
         .map((b) => b.textContent.replace(/^\s*\d+\s*/, '').trim()));
       if (process.env.OUT) await tab.screenshot({ path: join(process.env.OUT, 'machine-room-door-1134.png') });
-      assert.deepEqual(labels, ['Exit', 'Go to the hall room']);
+      assert.deepEqual(labels, ['Exit']);
+      await tab.keyboard.press('Escape');
+      await tab.waitForTimeout(300);
+      await tab.mouse.click(at.x, at.y - 80);
+      await tab.waitForFunction(() => document.querySelector('canvas')?.dataset.hallSocial === 'room:692', null, { timeout: 15_000 });
     } finally {
       await ctx.close();
     }

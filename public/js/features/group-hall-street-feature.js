@@ -17,8 +17,10 @@
  *   street is drawn, so the hall cannot be checked at boot).
  * - Nothing grows or lives there (ecologyOverride: no ecology row survives) until the group builds it
  *   up (js/group-hall-upgrades.js), and the hall building grows with it: the hut, then a clubhouse,
- *   then a mansion (prepareStreet, hallStreetAt), each the door into the machine room.
- * - Its Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same gate
+ *   then a mansion (prepareStreet, hallStreetAt), each the hall's front door: into the Hall Room
+ *   (I415: features/group-hall-social-feature.js takes the door there; a hall with no Hall Room keeps
+ *   the door's own way, into the machine room).
+ * - Its Community Machine Room (js/group-hall-room.js, ours), through the Hall Room's door: the same gate
  *   (travelGate, the server's join check and its walk-out), indoors (ecologyOverride), and a reload
  *   there starts at the lot as in the hall. Its machines and Notice Board are
  *   features/machine-rooms-feature.js's and the shared boards' (features/boards-mp-feature.js).

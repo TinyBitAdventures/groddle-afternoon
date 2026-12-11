@@ -3,9 +3,10 @@
  * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as the halls
  * are (G331); solo nothing here draws or runs.
  *
- * - The hall's room (HALLCLUB_<job>): the Community Machine Room's arched door leads into it (stage
- *   1, Austin 2026-12-07; the door's own Enter still goes out to the hall's street), and its Leave
- *   back into the machine room. It is drawn as a house room from the hall's decor (homes-feature hallRoomScene) and the group
+ * - The hall's room (HALLCLUB_<job>): the hall building's door on the hall street leads into it (I415,
+ *   Austin 2026-12-11: "Enter the Hall"; stage 1 had it behind the machine room), its Leave goes back
+ *   out to the street in front of the building, and its own door ("To the Machine Room", the hut's
+ *   door art under the room's sign) leads to the Community Machine Room, whose Exit comes back here. It is drawn as a house room from the hall's decor (homes-feature hallRoomScene) and the group
  *   decorates it together: the Decorate window places furniture from your pack where you stand,
  *   moves, flips and picks up what is there, and papers the walls, floor and ceiling with the homes'
  *   swatches (home-decor.js does each change, so it follows the house's rules). Each change is the
@@ -54,7 +55,7 @@ import { daylightState } from '../game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=0306700d';
 import {
   HALL_ROOM,
-  ARCH_DOOR_ID,
+  HALL_MACHINE_DOOR,
   ARCH_RETURN,
   HALL_TEXT,
   SHOP_BOXES,
@@ -62,6 +63,9 @@ import {
   decorForSite,
   hallChoices,
   hallDragSnap,
+  hallFrontSpot,
+  hallRoomDoor,
+  hallRoomSpawnX,
   hallPieceBounds,
   hallPiecesAt,
   hallPlaceAt,
@@ -89,12 +93,13 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=ed912698';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=6dd2d705';
 import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=18a60e57';
+import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { enterHall } from './group-hall-street-feature.js?v=50bd8936';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
-const ARCH_VERB = 'hall_room_enter';
 const CLASS_EXIT = 'group_hall_room_exit';
+const CLASS_MACHINE_DOOR = 'group_hall_machine_door';
 const CLASS_CABINET = 'group_hall_cabinet';
 const CLASS_BOX = 'group_hall_shop_box';
 const CLASS_MASCOT = 'group_hall_mascot';
@@ -544,17 +549,48 @@ function hallGoCommand(engine) {
 /* The room                                                            */
 /* ------------------------------------------------------------------ */
 
-/** Into the hall's room from its door (members, or anyone while it is open). */
-async function enterRoom(engine, job, { x = null } = {}) {
+/**
+ * I415: the spot in front of hall `job`'s building on its street (the machine room's way out stands
+ * there: hallFrontSpot), else beside the hall's signpost. Kept once read.
+ */
+const fronts = new Map();
+async function frontOf(job) {
+  if (fronts.has(job)) return fronts.get(job);
+  let spot = null;
+  try {
+    spot = hallFrontSpot(await loadStreetData(machineRoomTsid(job)));
+  } catch { /* the signpost below */ }
+  if (spot) fronts.set(job, spot);
+  const hall = HALL_STREET_JOBS[job];
+  return spot || (hall?.inside ? { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y } : null);
+}
+
+/** A way into a room on its way (one at a time: a second click on the door waits for the first). */
+let entering = false;
+
+/**
+ * Into the hall's room through one of its doors (members, or anyone while it is open): `from` 'street'
+ * (the hall building's door, I415) puts you in front of the front door, 'machine' in front of the
+ * machine room's door. Answers whether you went in (null: another way in is already on its way).
+ */
+async function enterRoom(engine, job, { x = null, from = 'street' } = {}) {
   const hall = HALL_STREET_JOBS[job];
   const owner = ownerOf(engine, job);
-  if (!hall || !owner) return false;
+  if (!hall || !owner) {
+    if (hall) say(engine, HALL_TEXT.offline);
+    return false;
+  }
+  if (entering) return null;
+  entering = true;
   let a;
+  let front = null;
   try {
-    a = await loadHall(owner.id);
+    [a, front] = await Promise.all([loadHall(owner.id), frontOf(job)]);
   } catch (err) {
     say(engine, err?.message || HALL_TEXT.offline);
     return false;
+  } finally {
+    entering = false;
   }
   if (!mayEnterHall({ member: a?.member === true, openUntil: Number(a?.open?.until) || 0 })) {
     say(engine, `The location is the property of ${a?.group?.name || owner.name}, and you are not a member.`);
@@ -562,9 +598,10 @@ async function enterRoom(engine, job, { x = null } = {}) {
     publish(engine);
     return false;
   }
-  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: hallRoomDecor(a?.decor), rev: Number(a?.rev) || 0, member: a?.member === true, decorate: a?.decorate === true && a?.member === true, role: a?.role || null, cabinet: Array.isArray(a?.cabinet) ? a.cabinet : null };
+  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: hallRoomDecor(a?.decor), rev: Number(a?.rev) || 0, member: a?.member === true, decorate: a?.decorate === true && a?.member === true, role: a?.role || null, cabinet: Array.isArray(a?.cabinet) ? a.cabinet : null, from: from === 'machine' ? 'machine' : 'street', front };
+  engine.playSound?.('DOOR_OPEN');
   showRoom(engine, { x, quiet: false });
-  last = `room:${job}`;
+  last = `room:${job}:${room.from}`;
   publish(engine);
   return true;
 }
@@ -577,8 +614,9 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   room.norm = normalizeHomeDecorState(room.decor);
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor);
-  // In by the door, in front of it, as you come into a house (its spawn: the door's x less 80).
-  const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : built.doorX - HALL_ROOM.inFront;
+  // In by the door you came through, in front of it, as you come into a house (the front door's x less
+  // 80, or the machine room door's x plus 80: hallRoomSpawnX).
+  const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : hallRoomSpawnX(room.from, { doorX: built.doorX, width: built.width });
   engine.enterScene({
     tsid: hallRoomTsid(room.job),
     label: HALL_TEXT.roomName(room.name),
@@ -589,8 +627,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     platforms: built.platforms,
     walls: [],
     spawn: { x: spawnX, y: built.groundY },
-    // Out by the room's door: back in the machine room, in front of its arched door (screen space).
-    returnTo: { tsid: machineRoomTsid(room.job), x: ARCH_RETURN.x, y: ARCH_RETURN.y },
+    // Out by the room's front door: the hall's street, in front of its building (I415; screen space).
+    returnTo: room.front || { tsid: hall.tsid, x: hall.inside.x, y: hall.inside.y },
     keepWindows: quiet,
     // #1176: a room in the hall holds nobody; /home and teleports leave it.
     leaveFree: true,
@@ -600,6 +638,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   const exit = spots.door;
   room.targets = {
     exit: engine.register?.({ classId: CLASS_EXIT, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.leave, subtitle: HALL_TEXT.leaveTip, sprite: exit, state: { job: room.job } }),
+    machine: spawnMachineDoor(engine, built.groundY),
     cabinet: spawnCabinet(engine, built.groundY),
   };
   room.pieces = spots?.pieces || [];
@@ -607,6 +646,30 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, groundY: built.groundY, doorX: built.doorX, pieces: room.pieces }, engine);
   mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   renderBar(engine);
+}
+
+/** I415: the door to the Community Machine Room, the room's sign over it (the sign is only a picture). */
+function spawnMachineDoor(engine, groundY) {
+  const D = HALL_MACHINE_DOOR;
+  const door = new engine.PIXI.Sprite(textureFromUrl(D.art));
+  anchorBottomCentre(door, 'deco');
+  door.width = D.w;
+  door.height = D.h;
+  door.x = D.x;
+  door.y = groundY;
+  door.zIndex = 8;
+  door.label = 'group-hall-machine-door';
+  const sign = new engine.PIXI.Sprite(textureFromUrl(D.sign.art));
+  anchorBottomCentre(sign, 'deco');
+  sign.width = D.sign.w;
+  sign.height = D.sign.h;
+  sign.x = D.x;
+  sign.y = groundY - D.h - D.sign.gap;
+  sign.zIndex = 8;
+  sign.eventMode = 'none';
+  sign.label = 'group-hall-machine-sign';
+  engine.entityLayer.addChild(sign, door);
+  return engine.register?.({ classId: CLASS_MACHINE_DOOR, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.machineDoor, subtitle: HALL_TEXT.machineDoorSub, sprite: door, state: { job: room?.job } }) || null;
 }
 
 function spawnCabinet(engine, groundY) {
@@ -661,9 +724,14 @@ function tickMascot(engine, m, now) {
   m.spr.height = HALL_MASCOT.h * (1 + breath);
 }
 
+/**
+ * Out of the room: by its front door to the hall's street in front of the building (I415), or, walked
+ * out by the server (`toLot`), to the hall's lot street.
+ */
 async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   const job = room?.job || hallRoomJob(engine.streetTsid);
   const hall = HALL_STREET_JOBS[job];
+  const known = room?.front || null;
   room = null;
   closeDecorate();
   closeStorageWindow();
@@ -671,7 +739,21 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   if (!hall) return false;
   last = `left:${job}`;
   publish(engine);
-  if (toLot) return engine.enter?.(hall.lot, { spawnX: hall.lotOut.x, spawnY: hall.lotOut.y, bypassFeatureGates: true });
+  const front = toLot ? null : known || (await frontOf(job));
+  if (!front) return engine.enter?.(hall.lot, { spawnX: hall.lotOut.x, spawnY: hall.lotOut.y, bypassFeatureGates: true });
+  return engine.enter?.(front.tsid, { spawnX: front.x, spawnY: front.y });
+}
+
+/** I415: through the Hall Room's door into the Community Machine Room, in front of its arched door. */
+function toMachineRoom(engine) {
+  const job = room?.job || hallRoomJob(engine.streetTsid);
+  if (!HALL_STREET_JOBS[job]) return false;
+  room = null;
+  closeDecorate();
+  closeStorageWindow();
+  last = `machine:${job}`;
+  publish(engine);
+  engine.playSound?.('DOOR_OPEN');
   return engine.enter?.(machineRoomTsid(job), { spawnX: ARCH_RETURN.x, spawnY: ARCH_RETURN.y });
 }
 
@@ -1542,8 +1624,8 @@ function runDemo(engine) {
 }
 
 /**
- * The hall demo (js/hall-demo.js, ?halldemo=&hallstart=room): once the machine room is drawn, through
- * its arched door into the hall room, as a member would go.
+ * The hall demo (js/hall-demo.js, ?halldemo=&hallstart=room): once the hall street is drawn (you stand
+ * in front of its building), through the building's door into the hall room, as a member would go (I415).
  */
 let hallDemoDone = false;
 function runHallDemo(engine) {
@@ -1553,7 +1635,7 @@ function runHallDemo(engine) {
     hallDemoDone = true;
     return;
   }
-  if (!machineRoomJob(engine.streetTsid)) return;
+  if (!hallStreetJob(engine.streetTsid)) return;
   hallDemoDone = true;
   enterRoom(engine, hallDemo() ? '692' : '');
 }
@@ -1661,6 +1743,7 @@ export const groupHallSocialFeature = {
   verbsFor(target, engine) {
     const on = online(engine);
     if (target.classId === CLASS_EXIT) return [{ id: 'hall_room_leave', label: HALL_TEXT.leave, enabled: true, tooltip: HALL_TEXT.leaveTip, durationMs: 0, primary: true }];
+    if (target.classId === CLASS_MACHINE_DOOR) return [{ id: 'hall_room_machine', label: HALL_TEXT.machineVerb, enabled: true, tooltip: HALL_TEXT.machineTip, durationMs: 0, primary: true }];
     if (target.classId === CLASS_MASCOT) return [{ id: 'hall_mascot_wave', label: HALL_TEXT.mascotWave, enabled: true, tooltip: HALL_TEXT.mascotSub, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CABINET) {
       const ok = Boolean(room?.member);
@@ -1684,6 +1767,10 @@ export const groupHallSocialFeature = {
       leaveRoom(engine);
       return true;
     }
+    if (target.classId === CLASS_MACHINE_DOOR) {
+      toMachineRoom(engine);
+      return true;
+    }
     if (target.classId === CLASS_CABINET) return openCabinet(engine);
     if (target.classId === CLASS_BOX) {
       shopAct(engine, target.state?.uid, verbId);
@@ -1693,22 +1780,46 @@ export const groupHallSocialFeature = {
   },
 
   /**
-   * The machine room's arched door (a street door, doors-feature's): besides its own Enter (out to the
-   * hall's street) it leads into the hall room (stage 1, Austin 2026-12-07).
+   * I415: the doors that lead into the Hall Room are named for it (their tooltip): the hall building's
+   * on the hall street, and the machine room's arched door. Their street data keeps its route (the
+   * machine room, the hall street) for a hall with no Hall Room.
    */
-  extraVerbs(target, engine) {
-    if (target?.classId !== 'street_door' || target.door?.id !== ARCH_DOOR_ID) return null;
-    const job = hallSocialJob(machineRoomJob(engine?.streetTsid));
-    if (!job) return null;
-    const on = online(engine);
-    return [{ id: ARCH_VERB, label: HALL_TEXT.roomVerb, enabled: on, reason: on ? '' : HALL_TEXT.offline, tooltip: HALL_TEXT.roomDoorTip, durationMs: 0, through: true }];
+  prepareStreet(street, engine) {
+    if (!mp(engine) || !Array.isArray(street?.doors)) return;
+    street.doors = street.doors.map((d) => (hallRoomDoor(street.tsid, d?.id) && d.connect ? { ...d, connect: { ...d.connect, label: HALL_TEXT.roomDoor } } : d));
   },
 
+  /**
+   * I415: the hall building's door says "Enter the Hall"; the machine room's arched door keeps its Exit
+   * (#1134), which now goes back into the Hall Room. One verb each, so one click goes through.
+   */
+  verbOverride(target, engine) {
+    if (!mp(engine) || target?.classId !== 'street_door') return null;
+    const way = hallRoomDoor(engine?.streetTsid, target.door?.id);
+    if (!way) return null;
+    if (way.from === 'machine') return [{ id: 'enter', label: 'Exit', enabled: true, tooltip: HALL_TEXT.archTip, durationMs: 0 }];
+    const on = online(engine);
+    return [{ id: 'enter', label: HALL_TEXT.roomVerb, enabled: on, reason: on ? '' : HALL_TEXT.offline, tooltip: HALL_TEXT.roomDoorTip, durationMs: 0 }];
+  },
+
+  /**
+   * I415: through those doors into the Hall Room. The machine room's Exit, when the room cannot be had
+   * (offline, the site not answering), goes out by its own street route to the hall's street instead,
+   * so nobody is kept in the machine room.
+   */
   runVerbOverride(target, verbId, engine) {
-    if (verbId !== ARCH_VERB || target?.classId !== 'street_door') return null;
-    const job = hallSocialJob(machineRoomJob(engine?.streetTsid));
-    if (!job) return null;
-    enterRoom(engine, job);
+    if (verbId !== 'enter' || target?.classId !== 'street_door' || !mp(engine)) return null;
+    const way = hallRoomDoor(engine?.streetTsid, target.door?.id);
+    if (!way) return null;
+    if (way.from === 'street') {
+      enterRoom(engine, way.job, { from: 'street' });
+      return true;
+    }
+    const out = () => engine.query?.('doorEnter', target, engine);
+    if (!online(engine)) return out() ?? null;
+    enterRoom(engine, way.job, { from: 'machine' }).then((went) => {
+      if (went === false && engine.streetTsid === machineRoomTsid(way.job)) out();
+    });
     return true;
   },
 

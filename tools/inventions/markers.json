@@ -682,7 +682,7 @@
     "invented: * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's hall pack": "group-hall-interior-art",
     "ours: * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
     "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
-    "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room",
+    "ours: Community Machine Room (js/group-hall-room.js, ours), through the Hall Room's door: the same": "group-hall-machine-room",
     "ours: group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).": "group-hall-buildings"
   },
   "public/js/features/groups-feature.js": {
@@ -1270,7 +1270,6 @@
   "public/js/group-hall-social.js": {
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: (Administrator, Member); Officer is ours.": "group-hall-social",
-    "ours: (the door's own Enter) and into the hall room (ours).": "group-hall-social",
     "ours: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: * The grand opening (ours, Austin 2026-12-09): the halls finished before": "group-hall-grand-opening",
     "ours: // Decorating (ours).": "group-hall-social",
