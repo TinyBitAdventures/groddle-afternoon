@@ -15,7 +15,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=baec18f4';
+import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=b0a63faa';
 import { loadCosts } from '../catalog/costs.mjs';
 import { esc, fmt, pathOf } from './parts.mjs';
 

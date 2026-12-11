@@ -162,7 +162,8 @@ export const REMAKE_COMMANDS = Object.freeze({
    * Austin 2026-12-10 ("we should add commands like /sit and etc"; inventions sit-lie-nap-on-furniture):
    * the furniture verbs as commands (features/seats-feature.js seatCommand, js/sit-lie.js seatCommand).
    */
-  '/sit': 'Sit on the nearest seat in reach, else on the ground where you stand.',
+  // Lane sitflip (Austin 2026-12-11): sitting already, /sit turns you round (js/sit-lie.js seatCommand).
+  '/sit': 'Sit on the nearest seat in reach, else on the ground where you stand. Already sitting: face the other way.',
   '/lie': 'Lie down on the nearest sofa or bed in reach.',
   '/nap': 'Nap on the nearest bed in reach.',
   '/stand': 'Get up.',

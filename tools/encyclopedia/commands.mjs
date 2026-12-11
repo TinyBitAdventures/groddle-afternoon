@@ -31,8 +31,8 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=11e8123a';
-import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=209303ae';
+} from '../../public/js/slash-commands.js?v=1ee93d2a';
+import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=2630c24c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -150,12 +150,13 @@ export const COMMAND_MORE = Object.freeze({
   },
   '/sit': {
     p: [
-      'At home that is a chair, a stool, a bench, a sofa or an armchair. With none in reach, you sit down on the ground right where you are: on a street, at home or in a hall. Jump or walk to get up.',
+      'At home that is a chair, a stool, a bench, a sofa or an armchair. With none in reach, you sit down on the ground right where you are: on a street, at home or in a hall. Jump or walk to get up. /sit again while you sit turns you to face the other way.',
       `Not on a ladder, in the air, in water or while you are moving: "${SIT_LIE_TEXT.ladder}", "${SIT_LIE_TEXT.inAir}", "${SIT_LIE_TEXT.water}", "${SIT_LIE_TEXT.moving}"`,
     ],
     facts: [
       { say: 'you sit down on the ground right where you are', ok: () => seatCommand('sit', { body: STILL, seats: [] })?.ground === true && says('js/sit-lie.js', `GROUND_POSE = '${GROUND_POSE}'`) },
       { say: 'Jump or walk to get up', ok: () => SIT_LIE_TEXT.standTip === 'Jump or walk off to get up.' },
+      { say: '/sit again while you sit turns you to face the other way', ok: () => seatCommand('sit', { body: STILL, seats: [], seated: { id: 'ground', pose: GROUND_POSE } })?.turn === true },
       { say: 'Not on a ladder, in the air, in water or while you are moving', ok: () => [['climbing', 'ladder'], ['water', 'water'], ['moving', 'moving']].every(([k, t]) => seatCommand('sit', { body: { ...STILL, [k]: true }, seats: [] })?.say === SIT_LIE_TEXT[t]) && seatCommand('sit', { body: { ...STILL, onGround: false }, seats: [] })?.say === SIT_LIE_TEXT.inAir },
     ],
   },

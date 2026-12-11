@@ -405,6 +405,21 @@ function recipeToolWears(recipe) {
 }
 
 /**
+ * #1192: the fuel the `unitIndex`-th Urth Block of a batch takes from the Blockmaker's tank. Glitch took
+ * the Better / Betterer Blockmaker share off the batch's whole fuel, rounded once (inc_making.js 359-377
+ * the check, 763-777 the burn: fuel * count, less Math.round of 20 / 40% of it), so unit i pays
+ * total(i) - total(i - 1) and a batch pays what the job does (home-machines.js jobFuel).
+ * Null for any other recipe (their wear is the recipe's own or a skill package's).
+ */
+export function machineUnitFuel(recipe, unitIndex = 1, upgrades = []) {
+  if (recipe?.tool !== 'blockmaker') return null;
+  const fuel = Number(recipe.toolWear) || 0;
+  if (!(fuel > 0)) return null;
+  const i = Math.max(1, Math.floor(Number(unitIndex) || 1));
+  return blockmakerFuel(fuel * i, upgrades) - blockmakerFuel(fuel * (i - 1), upgrades);
+}
+
+/**
  * #884 (root R5): how many of a recipe the tool can make now, counting no further than `cap`.
  * The one answer the Make panel's Max and the refusals share, the way #675 capped Max by fuel.
  * - A spin, smelt or crush takes its whole wear from one copy (#507), the one in use (the most
@@ -458,11 +473,15 @@ export function toolRunsLeft(inv, recipe, opts = {}, cap = Infinity) {
   if (opts.toolState.inv) Object.defineProperty(sim, 'inv', { value: opts.toolState.inv, enumerable: false });
   const simOpts = { ...opts, toolState: sim };
   for (let i = 1; i <= most; i++) {
-    const checkTool = atStation ? recipe.tool : recipeToolChosen(inv, recipe, simOpts, checkWear);
-    if (!canUseTool(sim, checkTool, checkWear).ok) return i - 1;
-    const tool = recipeToolChosen(inv, recipe, simOpts, base);
+    // #1192: a Blockmaker unit is checked and charged the same card-reduced fuel (machineUnitFuel).
+    const fuel = opts.toolWear ? null : machineUnitFuel(recipe, i, upgrades);
+    const unitCheck = fuel ?? checkWear;
+    const unitBase = fuel ?? base;
+    const checkTool = atStation ? recipe.tool : recipeToolChosen(inv, recipe, simOpts, unitCheck);
+    if (unitCheck > 0 && !canUseTool(sim, checkTool, unitCheck).ok) return i - 1;
+    const tool = recipeToolChosen(inv, recipe, simOpts, unitBase);
     const unitWear = batchWearUnits(recipe, i) - batchWearUnits(recipe, i - 1);
-    const points = unitWear > 0 ? scaledToolWear(sim, tool, base * unitWear, toolWearMultiplier(tool, upgrades)) : 0;
+    const points = unitWear > 0 && unitBase > 0 ? scaledToolWear(sim, tool, unitBase * unitWear, toolWearMultiplier(tool, upgrades)) : 0;
     if (points > 0) useToolCondition(sim, tool, points);
   }
   return most;
@@ -1282,9 +1301,11 @@ export function canCraft(inv, recipe, opts = {}) {
     return { ok: false, reason: 'tool', tool: recipe.tool, need: label };
   }
   if (requireTool && recipe.tool && opts.toolState) {
-    const wear = opts.toolWear || recipe.toolWear || 1;
+    // #1192: a Blockmaker checks the fuel the unit really takes, less the card (machineUnitFuel).
+    const fuel = opts.toolWear ? null : machineUnitFuel(recipe, opts.unitIndex, opts.upgrades);
+    const wear = opts.toolWear || (fuel ?? recipe.toolWear) || 1;
     const toolId = atStation ? recipe.tool : recipeToolChosen(inv, recipe, opts, wear);
-    const condition = canUseTool(opts.toolState, toolId, wear);
+    const condition = fuel === 0 ? { ok: true } : canUseTool(opts.toolState, toolId, wear);
     if (!condition.ok) {
       return {
         ok: false,
@@ -1368,7 +1389,8 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
     return { ok: false, reason: 'unknown', msgs: ['Unknown recipe.'] };
   }
 
-  const check = canCraft(inv, recipe, opts);
+  // #1192: the check prices a Blockmaker's fuel with the same cards the unit is charged with.
+  const check = canCraft(inv, recipe, Array.isArray(opts.upgrades) || !pc?.imaginationUpgrades ? opts : { ...opts, upgrades: pc.imaginationUpgrades });
   if (!check.ok) {
     if (check.reason === 'tool') {
       return {
@@ -1442,6 +1464,7 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   // (1-based) and batchQty the whole batch, for batch-level rules.
   const unitIndex = Math.max(1, Math.floor(Number(opts.unitIndex) || 1));
   const batchQty = Math.max(unitIndex, Math.floor(Number(opts.batchQty) || 1));
+  const unitFuel = opts.toolWear ? null : machineUnitFuel(recipe, unitIndex, upgrades);
   const baseWear = opts.toolWear || adjust.toolWear || recipe.toolWear || 1;
   // Unskilled transmogrification: once per batch the tool takes the whole
   // batch's wear, then 20% of the time nothing is made and the player loses
@@ -1551,7 +1574,8 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   const bonusImagination = grantMoodXp(pc, rollMakingBonusImagination(recipe.tool, upgrades, outputValue, opts.rng || Math.random, Boolean(opts.maxLuck)));
 
   const unitWear = batchWearUnits(recipe, unitIndex) - batchWearUnits(recipe, unitIndex - 1);
-  const wearPoints = recipe.tool && opts.toolState && unitWear > 0 ? wearFor(baseWear * unitWear) : 0;
+  // #1192: a Blockmaker unit burns its share of the batch's card-reduced fuel (machineUnitFuel).
+  const wearPoints = recipe.tool && opts.toolState && unitWear > 0 ? (unitFuel != null ? (unitFuel > 0 ? wearFor(unitFuel * unitWear) : 0) : wearFor(baseWear * unitWear)) : 0;
   const toolUse = wearPoints > 0 ? useToolCondition(opts.toolState, wornTool, wearPoints) : null;
 
   const toolLabel = TOOL_CATALOG[wornTool]?.label || wornTool || 'hands';

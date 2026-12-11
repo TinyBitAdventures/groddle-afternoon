@@ -20,6 +20,12 @@
  * off (features/subway-feature.js disembark). Online the seat message's f is the bench ("s:<id>"),
  * the same for every rider of the train (TRAIN_<id>, one street).
  *
+ * Sit while sitting turns round (ours, Austin 2026-12-11, lane sitflip): on any seat piece, the Sit
+ * row stays open while you sit there, its tip "Face the other way"; choosing it (or /sit, on a piece
+ * or the ground) faces your Glitch the other way on the same spot with no getting up
+ * (engine.turnSeated, js/sit-lie.js turnedSeat). Online the seat message's side and the moves' dir
+ * carry the turn to the street (seats.go relays a new side). Lie down and Nap are as they were.
+ *
  * Sitting on the ground (ours, Austin 2026-12-10): /sit with no free seat in reach sits you down
  * where you stand, on any floor line (streets, homes, halls), pose 'sit_ground' (js/sit-lie.js
  * groundSeat, groundSitBlock). Get up the same way: jump or walk.
@@ -57,9 +63,9 @@ import { pieceLabel } from '../furniture-upgrades.js?v=f6132c71';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=a775f2f0';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs } from '../sit-lie.js?v=209303ae';
+import { GROUND_POSE, REST_ENERGY_TEXT, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, napStep, normalizeNapState, poseFor, restEnergyStep, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, sittingPose } from '../sit-lie.js?v=2630c24c';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
-import { homesFeature } from './homes-feature.js?v=9578c1a4';
+import { homesFeature } from './homes-feature.js?v=c0d93580';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=e7be04c6';
 
@@ -233,12 +239,14 @@ function verbsFor(target, engine) {
   const rows = seatVerbs(e.row.classTsid).map((v, i) => {
     const at = seatFor(e.row, v.id, { x0: e.x0, fromX: engine.player?.x ?? 0, fromY: engine.player?.y ?? 0, facing });
     const here = mine && mine.id === e.key && mine.pose === at?.pose;
+    // Lane sitflip: sitting here, Sit stays open and turns you round.
+    const turn = here && sittingPose(mine.pose);
     return {
       id: v.id,
       label: v.label,
-      tooltip: v.tooltip,
-      enabled: Boolean(at) && !here,
-      reason: at ? (here ? '' : '') : SIT_LIE_TEXT.tooShort,
+      tooltip: turn ? SIT_LIE_TEXT.turnTip : v.tooltip,
+      enabled: Boolean(at) && (!here || turn),
+      reason: at ? '' : SIT_LIE_TEXT.tooShort,
       primary: i === 0,
       durationMs: 0,
       energy: 0,
@@ -258,6 +266,11 @@ function runVerb(target, verbId, engine) {
   const p = engine.player;
   if (!p) return true;
   const mine = engine.playerSeat?.();
+  // Lane sitflip: Sit on the piece you sit on turns you round there, no getting up.
+  if (mine && mine.id === e.key && sittingPose(mine.pose) && poseFor(e.row.classTsid, verbId) === mine.pose) {
+    turnSeated(engine);
+    return true;
+  }
   // Changing pose on the same piece starts from where you got on.
   const from = mine && mine.id === e.key ? { x: mine.standX, y: mine.standY } : { x: p.x, y: p.y };
   if (mine) engine.standPlayer?.('stand');
@@ -370,6 +383,15 @@ function commandSeats(engine) {
   });
 }
 
+/** Lane sitflip: turn round where you sit (engine.turnSeated); canvas seatTurns counts them (QA). */
+let turns = 0;
+function turnSeated(engine) {
+  if (engine.turnSeated?.() !== true) return false;
+  turns += 1;
+  engine.setData?.('seatTurns', String(turns));
+  return true;
+}
+
 /** Sit on the ground where you stand (or, seated on a piece, where you got on). */
 function sitOnGround(engine) {
   const p = engine.player;
@@ -399,6 +421,7 @@ function runSeatCommand(verb, engine) {
   let out;
   if (plan.say) out = { ok: false, how: 'refused', line: plan.say };
   else if (plan.stand) out = { ok: engine.standPlayer?.('walk') === true, how: 'stand', line: '' };
+  else if (plan.turn) out = { ok: turnSeated(engine), how: 'turn', line: '' };
   else if (plan.ground) out = { ok: sitOnGround(engine), how: 'ground', line: '' };
   else {
     const e = drawn.get(plan.seat);
