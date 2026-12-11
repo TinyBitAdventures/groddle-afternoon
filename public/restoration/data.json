@@ -1343,7 +1343,7 @@
  "lost": [
   {
    "name": "Streets",
-   "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully, Dust Path 1A, Bon'thu Bins and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
+   "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
   },
   {
    "name": "Sounds",
@@ -1364,6 +1364,10 @@
   {
    "name": "Homes",
    "blurb": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch."
+  },
+  {
+   "name": "Hell",
+   "blurb": "In Naraka, the cauldron over the Hell Bar door that slowly gave things out is missing. No record of what it gave or how often survived, and no footage shows it."
   }
  ],
  "tally": {
@@ -2818,9 +2822,19 @@
   "deployed": "2026-12-10"
  },
  "git": {
-  "commits": 6458,
+  "commits": 6468,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "The lit flame copies its anchor's numbers, so house drawings with plain anchors (tests, the lot look) don't break"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "A house flame's lit copy takes the flame's own anchor, not a hand-written bottom centre"
+   },
    {
     "date": "2026-12-11",
     "kind": "fix",
@@ -2895,36 +2909,6 @@
     "date": "2026-12-11",
     "kind": "fix",
     "text": "The small tower over a friend's door names their apartment and takes you there"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "The Firebog House's flames flicker, glow and send up embers"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "A Camp Fire Pit can stand out in the treehouse garden and the house's back yard (#1189, I436)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Escape on a cancellable card does what its Cancel or Close does"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "Routes setting, Shortest or Streets only for a stroll (#1190)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Everyone on a street sees the same tree, the same Patch after it dies and the same Seedling (#1175)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "The Tower picture and the whole-house snap show what was dropped on every floor online"
    }
   ]
  },
