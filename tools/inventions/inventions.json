@@ -7591,7 +7591,7 @@
   },
   {
    "id": "group-hall-machine-room",
-   "title": "A Group Hall's hut door opens on the group's own Community Machine Room: the Meadow room's geometry, machines (Woodworker, two Blockmakers, Fuelmaker, Metal Machine) and Altar bonus, and a Notice Board, for its members only",
+   "title": "A Group Hall's own Community Machine Room (through the Hall Room's door since I415; the hut's door for a hall with no Hall Room): the Meadow room's geometry, machines (Woodworker, two Blockmakers, Fuelmaker, Metal Machine) and Altar bonus, and a Notice Board, for its members only",
    "kind": "content",
    "status": "proposed",
    "where": [
@@ -10557,7 +10557,7 @@
   },
   {
    "id": "group-hall-social",
-   "title": "Group halls together: roles (an Officer between Glitch's Administrator and Member) choosing who decorates; the hall's room (HALLCLUB_<job>) decorated with the homes' furniture and swatches, entered through the Community Machine Room's arched door (which asks out or in), what is placed there the hall's own, kept in its store when put away; a shared group cabinet with Activity lines in the group chat; a members' shop of four display boxes at the lot, each box its stocker's, who is paid for what sells; Go to my hall (Home window places, /hall); an hour's open house announced in Global, kept through a server restart",
+   "title": "Group halls together: roles (an Officer between Glitch's Administrator and Member) choosing who decorates; the hall's room (HALLCLUB_<job>) decorated with the homes' furniture and swatches, entered by the hall building's door on the hall street since I415 (stage 1 had it through the Community Machine Room's arched door), what is placed there the hall's own, kept in its store when put away; a shared group cabinet with Activity lines in the group chat; a members' shop of four display boxes at the lot, each box its stocker's, who is paid for what sells; Go to my hall (Home window places, /hall); an hour's open house announced in Global, kept through a server restart",
    "kind": "feature",
    "status": "kept",
    "ruling": "Austin 2026-12-02 (group halls decision page): decorate together, a shared cabinet, a members' shop, Go to my hall and the open house approved; Austin 2026-12-07 (stage 1): the room through the machine room's arch door, not the tree door; the founder and officers decide; a shop item's currants go to its stocker; what is placed in the hall stays the hall's, with a confirm; hall rooms stay out of the public encyclopedia",
@@ -13891,6 +13891,38 @@
    "why": "Report #1172 (idea I425) asked for an easy way to compare the upgrades a player owns with the Encyclopedia's list. Glitch's Your upgrades had no sort (newest first only). Ours: a Sort list in the search and kind bar (report 135); A to Z orders by name, the search and kind still apply, and it goes back to Newest first when the window closes.",
    "rows": [
     "I425"
+   ]
+  },
+  {
+   "id": "group-hall-entry-hall-room",
+   "title": "A group hall is entered through its Hall Room: the hall building's door on the hall street (\"Enter the Hall\") opens on the Hall Room; the Hall Room has a marked door to the Community Machine Room (\"To the Machine Room\", the hut's door art under the room's sign); the machine room's Exit comes back to the Hall Room; the Hall Room's Leave goes out to the hall street in front of the building",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "hallRoomDoor"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "HALL_MACHINE_DOOR"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "hallFrontSpot"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "verbOverride runVerbOverride prepareStreet"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "spawnMachineDoor toMachineRoom leaveRoom"
+    }
+   ],
+   "why": "Ideas I415 (reports #1129, #1179 and chat; Austin 2026-12-11 asked to build it): arriving in the machine room felt like a trap, and the Hall Room was reached only by the machine room's exit door. Glitch had no group halls like ours (its hall street held a locked Community Machine Room hut, video PUzIKuL2tPo), so there is no original route. Ours: the building's door leads into the Hall Room (members, or anyone during an open house, as before: mayEnterHall); the machine room is a room off the Hall Room and its Exit goes back the way you came; when the Hall Room cannot be had (offline, the site not answering) the Exit goes out to the hall street by its own route, so nobody is kept in the machine room. A reload in the Hall Room still starts at the hall's lot (#1168). A hall with no Hall Room keeps its door into the machine room.",
+   "rows": [
+    "I415"
    ]
   }
  ]

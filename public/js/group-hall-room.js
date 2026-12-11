@@ -27,7 +27,10 @@
  *
  * Ours (inventions: group-hall-machine-room):
  * - The room itself: the Meadow room's geometry, its machines where they stand there and its Notice
- *   Board, as each hall's own, behind the hut's door, for the group's members only. Its machines pay
+ *   Board, as each hall's own, for the group's members only. Since I415 (Austin 2026-12-11) members
+ *   come in through the Hall Room's door to it and its Exit goes back there
+ *   (features/group-hall-social-feature.js); the doors' street data below (the hut's door in, the
+ *   arched door out to the hall's street) is the way for a hall with no Hall Room. Its machines pay
  *   the public rooms' Altar bonus, and anyone in the room uses them as in a public room.
  * - The street id "GHALLROOM<job, five digits>" (no such location was ever made).
  * - The board starts empty (no notice of the remake's own is pinned there).

@@ -97,17 +97,17 @@ const bandBody = {
   ],
   hall: () => [
     p('', 'Members go in from the lot and arrive on the hall’s own street. Everyone else can come in during an open house.'),
-    fig('hall-street', 'A hall street in Groddle Forest: the machine room hut and the Bookcase.'),
+    fig('hall-street', 'A hall street in Groddle Forest: the hall building and the Bookcase.'),
     pair([
       feature('The charter wall', 'Who founded the group and when, when the hall was built, its upgrades, and every member with a title.', 'charter', 'The charter wall.'),
       feature('The Giant’s Request', 'Each week a Giant asks the hall for something. Every member who brings some is rewarded.', 'request', 'This week Pot wants Eggs.'),
     ]),
     pair([
-      feature('The machine room', 'The hut is the group’s own Community Machine Room: its machines, its bonus, and a shared hopper members fill together.', 'machine-room', 'The Community Machine Room.'),
+      feature('The machine room', 'Through its own door in the Hall Room is the group’s Community Machine Room: its machines, its bonus, and a shared hopper members fill together.', 'machine-room', 'The Community Machine Room.'),
       feature('The Bookcase and the Group Cabinet', 'Bind notes into a book and shelve it in the Bookcase for every member to read. The Group Cabinet in the Hall Room holds things for the whole group.', null, ''),
     ]),
     pair([
-      feature('The Hall Room', 'Through the machine room’s arched door is the Hall Room, with the cabinet and the group’s vault.', 'hall-room', 'The Hall Room.'),
+      feature('The Hall Room', 'The hall building’s door opens on the Hall Room, with the cabinet and the group’s vault.', 'hall-room', 'The Hall Room.'),
       feature('Decorate', 'Members the founder chooses decorate the room with the hall’s own furniture and any furniture from home, and pick its wallpaper, floor and ceiling.', 'decorate', 'Decorating the Hall Room.'),
     ]),
     origins('hall'),

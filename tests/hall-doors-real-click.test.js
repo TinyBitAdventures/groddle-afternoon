@@ -1,7 +1,9 @@
 /**
  * hallux #10 (the halls UX walk, 2026-12-08): a player's own clicks take them from a finished hall's
- * lot into its room: the building's door (Enter), the hall street's hut door (one click goes through),
- * then the Community Machine Room's arch door, which asks out or in ("Go to the hall room").
+ * lot into its room: the building's door (Enter), the hall street's hut door (one click goes through).
+ * Since I415 (Austin 2026-12-11) that door opens on the Hall Room itself ("Enter the Hall"); the room's
+ * own door ("To the Machine Room") leads to the Community Machine Room, whose arch (one Exit, one
+ * click) comes back to the Hall Room, and the room's Leave goes out to the hall street.
  *
  * The walk found the doors "did nothing": the rock's quest card (the familiar look, no shade), up on
  * arrival, ate every click on the street (game.js worldPress, isScreenFxBlocking's quest card). Glitch's
@@ -10,7 +12,8 @@
  *
  * - pure: the click guard and the card's CSS;
  * - the real game, in Chrome at 1280x800 on the solo hall demo (js/hall-demo.js, ?halldemo=built):
- *   mouse clicks only from the lot to the hall room, the rock's card up for the hut door's click.
+ *   mouse clicks only from the lot to the hall room and round the machine room back to the street, the
+ *   rock's card up for the hut door's click.
  * Run: node --test tests/hall-doors-real-click.test.js (GRODDLE_TEST_PURE=1: the pure checks only).
  */
 import { after as afterAll, before as beforeAll, describe, it } from 'node:test';
@@ -40,7 +43,7 @@ if (process.env.GRODDLE_TEST_PURE !== '1') {
   try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
 }
 
-describe('in Chrome: lot, hall street, hut, arch, room, by clicks', { skip: !chromium && 'no playwright' }, () => {
+describe('in Chrome: lot, hall street, hut, room, machine room, room, street, by clicks', { skip: !chromium && 'no playwright' }, () => {
   const LOCK_WAIT_MS = 30 * 60_000;
   let server = null;
   let chrome = null;
@@ -104,24 +107,46 @@ describe('in Chrome: lot, hall street, hut, arch, room, by clicks', { skip: !chr
     await leaves(lot);
     const hall = await street();
 
-    // 2. The hut door, with the rock's card up (as on a real arrival): one click goes through.
+    // 2. The hut door, with the rock's card up (as on a real arrival): one click goes through, into the Hall Room.
     await tab.evaluate(() => {
       const qd = document.getElementById('quest-dialogue');
       qd.hidden = false;
       qd.dataset.look = 'familiar';
     });
-    await clickOn(/^street_door:Community Machine Room/);
-    await leaves(hall);
+    await clickOn(/^street_door:Hall Room/);
+    await tab.waitForFunction(() => document.querySelector('canvas').dataset.hallSocial === 'room:692', null, { timeout: 20_000 });
+    await tab.waitForTimeout(1500);
     await tab.evaluate(() => { document.getElementById('quest-dialogue').hidden = true; });
+    const room = await street();
+    assert.match(String(room), /^HALLCLUB_692/, 'in the hall room');
+
+    // 3. The room's machine room door: its menu's To the Machine Room.
+    await clickOn(/^group_hall_machine_door:/, 70);
+    const rows = await menu();
+    assert.equal(rows.length, 1, `the machine door's menu: ${rows}`);
+    assert.match(rows[0], /To the Machine Room/);
+    await clickRow(/machine room/);
+    await leaves(room);
+    assert.equal(await tab.evaluate(() => document.querySelector('canvas').dataset.groupHallRoom), '692', 'in the machine room');
     const machine = await street();
 
-    // 3. The arch door asks out or in: in.
+    // 4. The arch: one click, back into the Hall Room.
     await clickOn(/^street_door:/);
-    assert.ok((await menu()).some((v) => /hall room/i.test(v)), `the arch's menu: ${await menu()}`);
-    await clickRow(/hall room/);
-    await leaves(machine);
-    const room = await tab.evaluate(() => document.querySelector('canvas').dataset.groupHallRoom);
-    assert.ok(room, 'in the hall room');
+    await tab.waitForFunction(() => document.querySelector('canvas').dataset.hallSocial === 'room:692', null, { timeout: 20_000 });
+    assert.notEqual(await street(), machine);
+    await tab.waitForTimeout(1500);
+
+    // 5. Leave: out to the hall street, in front of the building.
+    await clickOn(/^group_hall_room_exit:/, 90);
+    await clickRow(/leave/);
+    await tab.waitForFunction((h) => { const s = window.groddleQA.snapshot(); return (s.street?.tsid || s.street) === h; }, hall, { timeout: 20_000 });
+    await tab.waitForFunction(() => window.groddleQA.snapshot().interactables.some((x) => x.classId === 'street_door'), null, { timeout: 20_000 });
+    const by = await tab.evaluate(() => {
+      const s = window.groddleQA.snapshot();
+      const d = s.interactables.find((x) => x.classId === 'street_door');
+      return { dx: Math.abs(s.player.x - d.x) };
+    });
+    assert.ok(by.dx < 120, `out in front of the building (${by.dx} px from its door)`);
     await ctx.close();
     assert.deepEqual(errors, []);
   });

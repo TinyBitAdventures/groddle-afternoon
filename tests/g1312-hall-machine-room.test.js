@@ -20,11 +20,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=41d9c60e';
+import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=eec41a69';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=d3b15e83';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=a61065d9';
-import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=fd164901';
+import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=6e96e303';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=b3054405';
+import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9d4eda4d';
 import { doorDestination } from '../public/js/doors.js?v=051fa645';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';

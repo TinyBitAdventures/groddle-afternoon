@@ -13,12 +13,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, it } from 'node:test';
 import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
-import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=fd164901';
-import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=58ed7f55';
-import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=9865bb22';
-import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=c24a1f1b';
-import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=776fb393';
-import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=d2e02de4';
+import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=9d4eda4d';
+import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=d40ece52';
+import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=ab9e6433';
+import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=3f6c2cd6';
+import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=c3863960';
+import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=2fb47ffa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { groupOwningHall, hallOwnerRow, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
@@ -63,12 +63,16 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
   it('a reload in the Hall Room starts at the lot street, as the hall room promises', () => {
     setHallFeatures(false); // online boot: off until the realtime server's hello
     const features = [groupHallStreetFeature, hallGatedFeature(groupHallSocialFeature)]; // features/index.js
-    const saved = sceneLocationRecord({ tsid: `HALLCLUB_${JOB}`, x: 900, y: 600, back: { tsid: MACHINE_ROOM, x: 1262, y: 560 } });
-    const start = bootStart(saved, features);
-    assert.equal(start?.tsid, LOT, `boot starts in ${start?.tsid} (the machine room), not the lot street`);
-    // The feature host's query, as game.js asks it.
-    const host = createFeatureHost(features);
-    assert.equal(host.query('reloadLocation', saved, {})?.tsid, LOT);
+    // I415: the Hall Room's way back is the hall street in front of its building now; a save written
+    // before it still names the machine room. Both start at the lot.
+    for (const back of [{ tsid: HALL_STREET, x: 2548, y: 749 }, { tsid: MACHINE_ROOM, x: 1262, y: 560 }]) {
+      const saved = sceneLocationRecord({ tsid: `HALLCLUB_${JOB}`, x: 900, y: 600, back });
+      const start = bootStart(saved, features);
+      assert.equal(start?.tsid, LOT, `boot starts in ${start?.tsid} (its way back), not the lot street`);
+      // The feature host's query, as game.js asks it.
+      const host = createFeatureHost(features);
+      assert.equal(host.query('reloadLocation', saved, {})?.tsid, LOT);
+    }
   });
 
   it("the machine room's door lets a member of the owning group out before the lot street's row has come", () => {

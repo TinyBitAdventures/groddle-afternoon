@@ -20,6 +20,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import {
   ARCH_DOOR_ID,
   HALL_TEXT,
+  hallRoomDoor,
   SHOP_BOXES,
   decorForSite,
   hallChoices,
@@ -40,11 +41,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=c3774c8b';
+} from '../public/js/group-hall-social.js?v=6abf84db';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=bf0ae0dc';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7f9e97a5';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=58ed7f55';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=fd164901';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d40ece52';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=9d4eda4d';
 import { normalizeGroup } from '../public/js/groups.js?v=dcf790a8';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=11e8123a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -105,7 +106,7 @@ function fakeEngine(client, extra = {}) {
 }
 
 describe('the rules (js/group-hall-social.js)', () => {
-  it('the room is HALLCLUB_<job> for each hall with a street, entered from its machine room\'s arched door', () => {
+  it('the room is HALLCLUB_<job> for each hall with a street, entered by the hall building\'s door (I415); its machine room keeps its one arched door', () => {
     for (const job of OPEN_HALL_STREETS) {
       assert.equal(hallRoomJob(hallRoomTsid(job)), job);
       assert.equal(hallHere(hallRoomTsid(job)), job);
@@ -113,6 +114,7 @@ describe('the rules (js/group-hall-social.js)', () => {
       assert.equal(lotStreetJob(HALL_STREET_JOBS[job].lot), job);
       const machine = JSON.parse(readFileSync(new URL(`../public/assets/streets/GHALLROOM${job.padStart(5, '0')}.json`, import.meta.url), 'utf8'));
       assert.deepEqual(machine.doors.map((d) => d.id), [ARCH_DOOR_ID], `hall ${job}'s machine room has its one arched door`);
+      assert.deepEqual(hallRoomDoor(HALL_STREET_JOBS[job].tsid, 'door_group_hall_room'), { job, from: 'street' }, `hall ${job}: in by the building's door`);
     }
     const street = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     assert.doesNotMatch(street, /woodtreedoor/, 'no tree door on the hall street (Austin 2026-12-07)');
@@ -257,14 +259,18 @@ describe('the feature, online', () => {
     assert.equal(e.inv.plum, 3);
   });
 
-  it("the machine room's arched door leads into the room too; the room's exit, cabinet and the shop's boxes answer their verbs", () => {
+  it("the hall building's door and the machine room's arch lead into the room (I415); the room's doors, cabinet and the shop's boxes answer their verbs", () => {
     const c = fakeClient();
     const e = fakeEngine(c);
     const arch = { classId: 'street_door', featureId: 'doors', door: { id: ARCH_DOOR_ID } };
-    assert.equal(F.extraVerbs(arch, { ...e, streetTsid: 'GHALLROOM00692' })[0].id, 'hall_room_enter');
-    assert.equal(F.extraVerbs(arch, { ...e, streetTsid: 'GA51318ODPB2UF7' }), null, 'only in the machine room');
-    assert.equal(F.extraVerbs({ ...arch, door: { id: 'door_other' } }, { ...e, streetTsid: 'GHALLROOM00692' }), null);
+    const hut = { classId: 'street_door', featureId: 'doors', door: { id: 'door_group_hall_room' } };
+    assert.deepEqual(F.verbOverride(arch, { ...e, streetTsid: 'GHALLROOM00692' }).map((v) => [v.id, v.label]), [['enter', 'Exit']], 'one Exit, back into the room');
+    assert.deepEqual(F.verbOverride(hut, { ...e, streetTsid: 'GA51318ODPB2UF7' }).map((v) => [v.id, v.label]), [['enter', 'Enter the Hall']]);
+    assert.equal(F.verbOverride(arch, { ...e, streetTsid: 'GA51318ODPB2UF7' }), null, 'the arch only in the machine room');
+    assert.equal(F.verbOverride(hut, { ...e, streetTsid: 'GHALLROOM00692' }), null, 'the building door only on the hall street');
+    assert.equal(F.verbOverride({ ...arch, door: { id: 'door_other' } }, { ...e, streetTsid: 'GHALLROOM00692' }), null);
     assert.equal(F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, e)[0].id, 'hall_room_leave');
+    assert.equal(F.verbsFor({ classId: 'group_hall_machine_door', state: { job: '692' } }, e)[0].id, 'hall_room_machine');
     const cab = F.verbsFor({ classId: 'group_hall_cabinet', state: { job: '692' } }, e)[0];
     assert.equal(cab.enabled, false, 'not a member here: no cabinet');
     assert.equal(cab.reason, HALL_TEXT.cabinetVisitor);
@@ -307,15 +313,15 @@ describe('the three repos agree', () => {
 });
 
 describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\")", () => {
-  it("is a house's own door on the right end wall, with one verb, Leave, back to the machine room", () => {
+  it("is a house's own door on the right end wall, with one verb, Leave, out to the hall street (I415)", () => {
     const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
     assert.doesNotMatch(feature, /drawTowerExit/, 'not the flat Tower door on the slanted left wall');
     assert.match(feature, /const exit = spots\.door;/);
-    assert.match(feature, /built\.doorX - HALL_ROOM\.inFront/, 'in by the door, in front of it, as in a house');
+    assert.match(feature, /hallRoomSpawnX\(room\.from, \{ doorX: built\.doorX, width: built\.width \}\)/, 'in by the door, in front of it, as in a house');
     const scene = homes.slice(homes.indexOf('export function hallRoomScene'), homes.indexOf('export function visitorHomeScene'));
     assert.match(scene, /background\.room\?\.door \|\| \{ piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y \+ 18, w: 75, h: 236 \}/, "a house interior's door spec (spawnInteriorTargets)");
     const verbs = F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, {});
-    assert.deepEqual(verbs.map((v) => [v.id, v.label]), [['hall_room_leave', 'Leave']]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_leave', 'Leave', "Out to the hall's street"]]);
   });
 });
