@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=8e4a8635';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=caacb912';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=f9d6d2df';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b1c3b100';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -169,7 +169,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=636c6ac6';
+} from '../home-decor.js?v=243ae09e';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=76794552';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
@@ -254,17 +254,17 @@ import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
 import { HALL_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=9b6fe28a';
-import { hallSwatchUrl } from '../group-hall-style.js?v=798c4517';
+import { hallEndDoorAt, hallEndWalls, hallSwatchUrl } from '../group-hall-style.js?v=8a0d9243';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=4fbfa7a9';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=2b135c36';
+import { projectApi } from './street-jobs-feature.js?v=dadbe46d';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a0a39bc';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=44f14b4d';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=54d8dcbb';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=0404bd77';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=260990ff';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=c7950697';
 import { renderHomeLocation } from '../home-shot-render.js?v=1e39bb62';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
@@ -360,7 +360,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=7e10dbd0';
+} from '../home-floors.js?v=f79f1caf';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=0d7c81ca';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -370,15 +370,15 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d56d8363';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=d7702036';
 import { YARD_WALL_DX } from '../yard-wander.js?v=120ee022';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=03f34222';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=23468f74';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=e3ecb913';
-import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=8c939d32';
+import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=011af741';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=053d0ea1';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=e9379662';
+import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=ce3a5823';
 
 export const HOMES_FEATURE_ID = 'homes';
 /** #1060: the treehouse yard's Back Gate (treehouseGateSprite). */
@@ -10664,7 +10664,19 @@ export function hallRoomScene(engine, hallDecor = {}) {
     const furniture = renderOrder(room).map((item) => ({ ...item }));
     // The way out is a house's own (spawnInteriorTargets): the room's door spec, else
     // door_asset_entry_basic on the right end wall, 84 px in (inc_homes.js door_pos).
-    const spec = background.room?.door || { piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y + 18, w: 75, h: 236 };
+    const house = background.room?.door || { piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y + 18, w: 75, h: 236 };
+    // Lane hallenddoors (Austin 2026-12-11: "The door exiting the hall needs set back on the wall."): each end
+    // door stands in its own end wall's side wall. On the hall look's side wall (much narrower and steeper than a
+    // house's, js/group-hall-style.js HALL_SIDE_WALL) the house's spot put it out on the floor: there it is the
+    // house's door narrowed to that wall, its foot on that wall's floor line; on a house wallpaper's end piece,
+    // the house's own spot.
+    const ends = hallEndWalls(room);
+    const at = (side) => {
+      const d = hallEndDoorAt(side, width, ends[side]);
+      return { piece: house.piece, x: d.x, y: GROUND_Y + d.dy, w: d.w, h: d.h };
+    };
+    const spec = at('right');
+    const leftSpec = at('left');
     return {
       width,
       height: background.worldH,
@@ -10672,6 +10684,7 @@ export function hallRoomScene(engine, hallDecor = {}) {
       background,
       platforms: background.platformsScreen,
       doorX: spec.x,
+      leftDoorX: leftSpec.x,
       populate(eng) {
         const { PIXI } = eng;
         const layers = addFurnitureLayers(eng, 0);
@@ -10690,14 +10703,14 @@ export function hallRoomScene(engine, hallDecor = {}) {
         door.y = spec.y;
         door.zIndex = 8;
         // Lane hallobby (Austin 2026-12-11): the hall's lobby has a door on its left end wall too, the
-        // way in from the lot building: the same door, mirrored onto that wall (the room's own width less x).
+        // way in from the lot building: the same door, mirrored onto that wall (lane hallenddoors: in its side wall).
         const leftDoor = new PIXI.Sprite(door.texture);
         anchorBottomCentre(leftDoor, 'deco');
-        leftDoor.width = spec.w;
-        leftDoor.height = spec.h;
+        leftDoor.width = leftSpec.w;
+        leftDoor.height = leftSpec.h;
         leftDoor.scale.x = -Math.abs(leftDoor.scale.x || 1);
-        leftDoor.x = width - spec.x;
-        leftDoor.y = spec.y;
+        leftDoor.x = leftSpec.x;
+        leftDoor.y = leftSpec.y;
         leftDoor.zIndex = 8;
         leftDoor.label = 'group-hall-lot-door';
         eng.entityLayer.addChild(door, leftDoor);
