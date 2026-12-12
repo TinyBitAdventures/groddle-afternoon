@@ -172,6 +172,14 @@
     "server nudgery2"
    ],
    "note": "Austin 12-12: simplified Nudgery plan (artifact VLJAAgxS5pXPVzeJKeaBKZ): Nudgery II Fine Touch (grid, guides, arrow-key nudge, swap) plus free undo/redo and position readout. Nudgery III Steward follows in its own lane."
+  },
+  "xmaspage": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game xmaspage"
+   ],
+   "note": "Austin 12-12: keep the Grok Glitchmas tree art (mark kept); add a Light the Glitchmas Tree section to the Groddle Originals page like Pot Luck Day's."
   }
  }
 }
