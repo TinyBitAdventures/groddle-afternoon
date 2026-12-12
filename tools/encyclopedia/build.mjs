@@ -111,7 +111,9 @@ const CANT_EARN_PILL = 'Can’t be earned yet';
 
 /** People met only inside a quest's own place (where-to-meet.mjs), set once the data is loaded. */
 let PEOPLE_WHERE = {};
-const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') && e.status === 'source' && PEOPLE_WHERE[e.id]) || statusText(e.section, e.status);
+// Nudgery II (inventions nudgery-2-fine-touch): a skill Tiny Speck never made says so, not "part of it is reimagined".
+const GRODDLE_SKILL_WORDS = 'You can learn this skill in the remake. It is Groddle’s own: Tiny Speck never made it.';
+const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') && e.status === 'source' && PEOPLE_WHERE[e.id]) || (e.section === 'skills' && e.skill?.groddle && GRODDLE_SKILL_WORDS) || statusText(e.section, e.status);
 
 /**
  * What a skill does in the remake beyond Tiny Speck's game, in our words (the inventions register
@@ -119,6 +121,7 @@ const remakeWords = (e) => ((e.section === 'people' || e.section === 'animals') 
  */
 const SKILL_REMAKE_EXTRA = {
   penmanship_1: 'New in the remake: with Penpersonship, a working Quill and a sheet of Paper you can copy a note you find, on a street, on the ground, on a Notice Board or in your pack. The copy keeps its first writer, and the note stays where it was for others to find.',
+  nudgery_2: 'New in the remake: in Decorate and Cultivate, a placement grid (Shift+G, in three sizes), guides that show when a piece lines up with another and snap it there (hold Alt to place freely), the arrow keys or a nudge pad to move the piece you picked a pixel at a time, and swapping two pieces of the same kind by dropping one on the other, even in a full yard. Where things may go never changes. Undo, redo and the position readout are for everyone.',
 };
 
 /** The remake's reasons a quest is not solo (quests.json soloReason), in our words. */
@@ -784,7 +787,7 @@ function skillPage(e, P, { linkFor, backOf, uniqBy, info, d }) {
         ${s.description ? `<div class="cat-desc">${paras(tsHtml(s.description, linkFor))}</div>` : ''}
         ${s.learned ? `<h3>When you learn it</h3><div class="ency-talk">${paras(tsHtml(s.learned, linkFor))}</div>` : ''}
         ${giants.length ? `<h3>Giants</h3>${P.chips(giants)}` : ''}
-        <p class="cat-source">${own ? 'Its words are the remake’s: the original’s did not survive.' : 'From Tiny Speck’s game code.'} The learn time is how long it takes in the remake, before Better Learning.</p>
+        <p class="cat-source">${s.groddle ? 'Groddle’s own skill: Tiny Speck never made it, so its words are the remake’s.' : own ? 'Its words are the remake’s: the original’s did not survive.' : 'From Tiny Speck’s game code.'} The learn time is how long it takes in the remake, before Better Learning.</p>
       </div>
     </section>
 ${times.length ? band('time-h', 'How long it takes', times.map((t) => timeTableHtml(t, P, info, { skill: e.id })).join('\n        '), { lead: timeLead(times) }) : ''}${band('needs-h', 'What it needs', P.tiles(needs) || '<p class="cat-muted">Nothing: anyone can learn it.</p>', { alt: true })}

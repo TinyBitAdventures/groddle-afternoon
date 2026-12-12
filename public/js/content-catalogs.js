@@ -4,7 +4,8 @@
  * Node tests: loadFromDir(fs path)
  *
  * The skill catalog also gets Better Learning I to V (better-learning.js,
- * register G62): 2011 skills the late inc_data_skills.js no longer has.
+ * register G62): 2011 skills the late inc_data_skills.js no longer has, and Nudgery II, Fine
+ * Touch (nudgery.js, Austin 2026-12-12), Groddle's own second Nudgery rank.
  * The quest catalog also gets our own quests (G1245: Tunes for Crabs, the Vine
  * Radio's, js/vine-radio.js withOursQuests; Back to Gentle Island, a skipped
  * tutorial played later, js/newxp-replay.js withReplayQuest); quests.json keeps
@@ -13,6 +14,7 @@
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
+import { withNudgery } from './nudgery.js?v=b7bb9b40';
 import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=bc9bc022';
 
@@ -39,7 +41,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
   };
   CACHE.quests = withReplayQuest(withOursQuests(await load('quests')));
   CACHE.achievements = await load('achievements');
-  CACHE.skills = withBetterLearning(await load('skills'));
+  CACHE.skills = withNudgery(withBetterLearning(await load('skills')));
   CACHE.buffs = await load('buffs');
   try {
     CACHE.meta = await load('meta');
@@ -59,7 +61,7 @@ export async function loadContentCatalogsFromDir(dir) {
   const { join } = await import('node:path');
   CACHE.quests = withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
-  CACHE.skills = withBetterLearning(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8')));
+  CACHE.skills = withNudgery(withBetterLearning(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));
   try {
     CACHE.meta = JSON.parse(await readFile(join(dir, 'meta.json'), 'utf8'));
