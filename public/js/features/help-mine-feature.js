@@ -58,7 +58,7 @@ import { addItem, removeItem } from '../inventory.js?v=a765eb41';
 import { MEGA_ROCK_CHUNKS } from '../imagination-effects.js?v=0731ad34';
 import { crowdScaleX } from '../avatar-anims.js?v=aee748e3';
 import { frameTexture, loadTexture } from '../textures.js?v=0b52501e';
-import { acceptOffer } from '../quest-offers.js?v=e621b5f6';
+import { acceptOffer } from '../quest-offers.js?v=4a994c42';
 import { CREW_NODES, CREW_VERBS, HELP_DIG_COUNTER, HELP_DIG_LABEL, HELP_SCRAPE_LABEL, digHelpFrom, helpDigMessage, helpScrapeMessage, othersDigging } from '../help-dig.js?v=7a854b00';
 import {
   COMPANION_MINE_RULES,

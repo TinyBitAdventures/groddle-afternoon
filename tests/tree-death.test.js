@@ -41,7 +41,7 @@ import {
 } from '../public/js/tree-poison.js?v=c27031ff';
 import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=9a219d5b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { FEATURES } from '../public/js/features/index.js?v=c09e7407';
+import { FEATURES } from '../public/js/features/index.js?v=45ec1963';
 import { adoptedPlan } from '../public/js/features/patches-feature.js?v=8cb85b1b';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=8cb85b1b';
 import {
@@ -49,8 +49,8 @@ import {
   streetTreeIndex,
   treeDeathFeature,
 } from '../public/js/features/tree-death-feature.js?v=af1b4662';
-import { skillRemakeNote } from '../public/js/skill-tree.js?v=8c8a757a';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=cf2b304f';
+import { skillRemakeNote } from '../public/js/skill-tree.js?v=0411bccf';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=acbf4aca';
 
 const T0 = 1_000_000;
 
