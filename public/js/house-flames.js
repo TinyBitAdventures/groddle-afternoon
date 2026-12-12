@@ -19,7 +19,7 @@
  * flames, Glitch's look. Nothing loads: the two soft textures are drawn once on a canvas.
  */
 
-import { furnitureAnimAllowed } from './furniture-anim-core.js?v=eba4657f';
+import { furnitureAnimAllowed } from './furniture-anim-core.js?v=45e692ad';
 
 /** How often (ms) a house looks again at whether it is on screen. */
 export const ON_SCREEN_CHECK_MS = 250;

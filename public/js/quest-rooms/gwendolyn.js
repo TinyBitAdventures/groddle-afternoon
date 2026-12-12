@@ -65,14 +65,14 @@
  * they end with the room.
  */
 
-import { ensureQuestOfferState } from '../quest-offers.js?v=4a994c42';
+import { ensureQuestOfferState } from '../quest-offers.js?v=4e81d5e5';
 import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=5e214572';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=a19f4df1';
+import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=f4e1649e';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=00ab1133';
 import { GWENDOLYN_INNER_FILES } from './gwendolyn-inner-art.js?v=06b4d5d6';
-import { standOnFeet } from '../sprite-feet.js?v=d9848500';
+import { standOnFeet } from '../sprite-feet.js?v=94f0a60e';
 
 export const ROOM_ID = 'gwendolyn';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;

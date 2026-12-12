@@ -73,7 +73,7 @@
  */
 
 import { VENDOR_NPCS, VENDOR_NPC_CLASSES } from './vendor-npcs.js?v=90b0c123';
-import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=acbf4aca';
+import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=b36fc6a0';
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import { brokenToolCopies } from './tools.js?v=a4443966';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=e697cec3';
@@ -85,7 +85,7 @@ import {
   parseQuestConversation,
   cleanQuestMarkup,
   eventToCounter,
-} from './quests.js?v=e9aa8ed6';
+} from './quests.js?v=a75225f5';
 
 /** Original: only one offer every 5 minutes (quests_offer delay = 60 * 5). */
 export const OFFER_INTERVAL_MS = 5 * 60 * 1000;

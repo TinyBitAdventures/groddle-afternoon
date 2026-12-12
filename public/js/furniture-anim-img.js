@@ -6,7 +6,7 @@
  * motion and lite graphics leave the <img> alone. Nothing but the atlas loads, when the img has.
  */
 
-import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, furnitureAnim, furnitureAnimAllowed } from './furniture-anim-core.js?v=eba4657f';
+import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, furnitureAnim, furnitureAnimAllowed } from './furniture-anim-core.js?v=45e692ad';
 
 
 const imgs = new Set();

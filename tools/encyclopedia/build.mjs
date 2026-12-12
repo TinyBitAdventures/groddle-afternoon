@@ -56,7 +56,7 @@ import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=d530aaad';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=658ea0f3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';

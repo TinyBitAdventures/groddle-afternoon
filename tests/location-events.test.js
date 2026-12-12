@@ -23,7 +23,7 @@ import {
   streetOwner,
 } from '../public/js/location-events.js?v=38d93b15';
 import { inOriginalOrder } from '../tools/stable-json.mjs';
-import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
+import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

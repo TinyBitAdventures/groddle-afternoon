@@ -32,12 +32,12 @@
  */
 
 import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=9a219d5b';
-import { getQuestCatalog } from '../content-catalogs.js?v=acbf4aca';
+import { getQuestCatalog } from '../content-catalogs.js?v=b36fc6a0';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
+import { onLoaded, textureFromUrl } from '../textures.js?v=f4e1649e';
 import { ensureItem } from '../inventory.js?v=a765eb41';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=d9848500';
+import { standOnFeet } from '../sprite-feet.js?v=94f0a60e';
 
 export const PART_1 = 'smuggle_the_smuggler_part1';
 export const PART_2 = 'smuggle_the_smuggler_part2';

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from '../public/js/home-house-flames.js?v=d86cc795';
 import { composeHouse, defaultHouseConfig, houseBounds, housePicture } from '../public/js/home-house.js?v=2cf3365b';
-import { EMBER_CAP, emberLook, flamePhase, flameShape, glowAlpha, spawnEmbers, stepEmbers } from '../public/js/house-flames.js?v=ee0dbd75';
+import { EMBER_CAP, emberLook, flamePhase, flameShape, glowAlpha, spawnEmbers, stepEmbers } from '../public/js/house-flames.js?v=c0cbb411';
 import { HOUSE_FLAMES_FILE } from '../tools/house-flames/files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

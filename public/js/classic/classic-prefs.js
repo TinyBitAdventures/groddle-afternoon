@@ -27,13 +27,13 @@
  */
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=08d34674';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=0e404893';
-import { installClassicChrome } from './classic-chrome.js?v=a0b2c353';
+import { installClassicChrome } from './classic-chrome.js?v=38242d3d';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=917f486e';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
 import { NEED_BUBBLES_HINT, NEED_BUBBLES_LABEL, needBubblesOn, onNeedBubblesChange, setNeedBubbles } from '../need-bubbles.js?v=d619367f';
-import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=03dc9051';
+import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=ef7f209c';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_HINT, LITE_GRAPHICS_LABEL, liteGraphicsChoice, onLiteGraphicsChange, setLiteGraphics } from '../lite-memory.js?v=6519a96d';
 import {
   SAFE_GRAPHICS_HINT,

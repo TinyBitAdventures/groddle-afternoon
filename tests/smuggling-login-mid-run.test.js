@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CONTRABAND, SMUGGLING_QUEST } from '../public/js/smuggling.js?v=2fde7da3';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=90dc7821';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=ab5c2fff';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=0b1368b3';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=ed81eb9f';
 import { createInventory, addItem } from '../public/js/inventory.js?v=a765eb41';
 
 const PUB = join(import.meta.dirname, '..', 'public');

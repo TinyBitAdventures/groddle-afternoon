@@ -117,7 +117,7 @@ if (CHECK) {
   }
   const want = new Set(writes.flatMap((wr) => [wr.name, wr.name.replace(/\.webp$/, '@3x.webp')]));
   for (const f of readdirSync(OUT_DIR)) if (HOUSE_FLAMES_FILE.test(f) && !want.has(f)) bad.push(`${f}: not built here`);
-  const { HIRES_SPRITES } = await import('../../public/js/sprite-hires.js?v=f63d9646');
+  const { HIRES_SPRITES } = await import('../../public/js/sprite-hires.js?v=96fdf20d');
   bad.push(...checkPairs(results, SOURCE, rows.map((r) => r.path), PUB, HIRES_SPRITES));
   if (bad.length) {
     for (const b of bad) console.error(`stale: ${b}`);

@@ -48,11 +48,11 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
-import { playOverlay } from '../overlays.js?v=fa437687';
+import { playOverlay } from '../overlays.js?v=0492be1b';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=a4443966';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=4a994c42';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=acbf4aca';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=4e81d5e5';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b36fc6a0';
 import { listRecipesProducing } from '../making.js?v=b0a63faa';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=00b5449f';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -121,14 +121,14 @@ import {
   workCheck,
 } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=884a9621';
-import { textureFromUrl } from '../textures.js?v=0b52501e';
+import { textureFromUrl } from '../textures.js?v=f4e1649e';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=b7f30312';
 import { wantsHiresDecos } from '../deco-hires.js?v=1131b640';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=94f0a60e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';

@@ -32,7 +32,7 @@
  */
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { STREET_INDEX } from '../street-loader.js?v=9319d081';
+import { STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import {
   MUSICBLOCK_CATALOG,
   MUSICBLOCK_ENDGAME_GIFT,

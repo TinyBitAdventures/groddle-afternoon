@@ -82,7 +82,7 @@ import {
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=a4443966';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
-import { JOB_WORK_REMOTE_BUBBLE_DY, buildJobWorkBubble, jobWorkToolSheet } from '../job-work-fx.js?v=65a1e867';
+import { JOB_WORK_REMOTE_BUBBLE_DY, buildJobWorkBubble, jobWorkToolSheet } from '../job-work-fx.js?v=5dca078c';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';

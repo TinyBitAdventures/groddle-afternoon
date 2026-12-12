@@ -11,7 +11,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=f63d9646';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=96fdf20d';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=98d6b0b8';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=3d9220d4';
@@ -28,9 +28,9 @@ import {
   dressWhy,
   featherDrop,
 } from '../public/js/pot-luck.js?v=e704c060';
-import { applyCreatureState } from '../public/js/street-creatures.js?v=acb7c495';
+import { applyCreatureState } from '../public/js/street-creatures.js?v=8867f7c9';
 import { dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
-import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=c0ce96c5';
+import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=37f6f73d';
 import { problems } from '../tools/pot-luck-art/build.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

@@ -14,9 +14,9 @@
  * stays the body for the pointer (js/pick.js `drawnBy`), so hit areas do not change.
  */
 
-import { animCell, animFrameAt, animSheetUrl, furnitureAnimAllowed, stillAroundBand } from './furniture-anim-core.js?v=eba4657f';
+import { animCell, animFrameAt, animSheetUrl, furnitureAnimAllowed, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
 import { ITEM_ANIM } from './item-anim-data.js?v=3e298536';
-import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=0b52501e';
+import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=f4e1649e';
 
 /** How often (ms) an item looks again at whether it is on screen. */
 const ON_SCREEN_CHECK_MS = 250;

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, groundSeat, groundSitBlock, seatCommand, seatTaken } from '../public/js/sit-lie.js?v=afc52743';
+import { GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, groundSeat, groundSitBlock, seatCommand, seatTaken } from '../public/js/sit-lie.js?v=c581a1c4';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=0d1f7bf8';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=aee748e3';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=c21345b9';
@@ -164,7 +164,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=a633879d');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=35cc6645');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

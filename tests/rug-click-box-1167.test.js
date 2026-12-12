@@ -9,13 +9,13 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=acbf4aca';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=39bd1968';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f9ace483';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b36fc6a0';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=623d3952';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9e658a59';
 import { APARTMENT } from '../public/js/apartment.js?v=a1c76e8c';
-import { furnitureSize } from '../public/js/home-decor.js?v=481c7713';
+import { furnitureSize } from '../public/js/home-decor.js?v=a4df433b';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=524d63b9';
-import { pickTarget } from '../public/js/pick.js?v=634401b1';
+import { pickTarget } from '../public/js/pick.js?v=cef1ef65';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 before(async () => { await loadContentCatalogsFromDir(join(publicRoot, 'assets/content')); });

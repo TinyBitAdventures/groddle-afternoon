@@ -108,7 +108,7 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=7898bf4c';
+import { colorizeAmounts } from '../notify-view.js?v=c022e876';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=02ebacea';
 import { IM_VERB_ID } from '../player-im.js?v=42a8822b';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';

@@ -20,8 +20,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { husbandryDrawnRows, undrawCopies } from '../public/js/features/animal-husbandry-feature.js?v=4b600816';
+import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
+import { husbandryDrawnRows, undrawCopies } from '../public/js/features/animal-husbandry-feature.js?v=9824e29f';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

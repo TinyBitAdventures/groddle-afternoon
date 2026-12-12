@@ -39,7 +39,7 @@ import { PLACE_CROPS, cropFile } from './place-crops.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
 import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=e24684be';
-import { skillArtFor } from '../../public/js/familiar.js?v=5ef4240b';
+import { skillArtFor } from '../../public/js/familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../../public/js/imagination-data.js?v=4a85e7fe';
 import { counterNamesThing } from './quest-counters.mjs';
 

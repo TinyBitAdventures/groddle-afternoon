@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LIGHT_TEXT } from '../public/js/home-lights.js?v=c895ab33';
+import { LIGHT_TEXT } from '../public/js/home-lights.js?v=c1d62b31';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

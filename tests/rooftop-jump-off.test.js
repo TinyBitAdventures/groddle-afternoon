@@ -11,7 +11,7 @@ import { ROOF_JUMP, roofJumpStep, roofUnder } from '../public/js/rooftop.js?v=b2
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
 import { towerRoofLines } from '../public/js/home-tower.js?v=a9ba723c';
 import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=45628384';
-import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=408806cf';
+import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=fc1d83b0';
 
 const G = 870;
 const ground = { id: 'ground', x1: -5000, y1: G, x2: 5000, y2: G, pc_perm: -1 };

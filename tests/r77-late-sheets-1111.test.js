@@ -17,12 +17,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as T from '../public/js/textures.js?v=0b52501e';
-import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=2c0c1e42';
-import { createPackedLoader } from '../public/js/packed-sheets.js?v=819e3d16';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=69bcd774';
+import * as T from '../public/js/textures.js?v=f4e1649e';
+import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=9f5a6427';
+import { createPackedLoader } from '../public/js/packed-sheets.js?v=ff899288';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=fc05cbc4';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=7dfa5d46';
-import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=f63d9646';
+import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=96fdf20d';
 
 const root = join(import.meta.dirname, '..');
 const flush = async (n = 12) => {

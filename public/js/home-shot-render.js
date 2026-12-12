@@ -27,9 +27,9 @@
  * path) and every texture under it is waited for first, so nothing still loading comes out blank.
  */
 import { readbackCanvas } from './render-probe.js?v=b8bc631d';
-import { isLoaded, whenLoaded } from './textures.js?v=0b52501e';
+import { isLoaded, whenLoaded } from './textures.js?v=f4e1649e';
 import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=8198618a';
-import { homeFrameFor } from './home-layout-scene.js?v=1af0f9a9';
+import { homeFrameFor } from './home-layout-scene.js?v=0812d866';
 import { withPublicView } from './public-picture.js?v=1a0b03fa';
 
 /** How long a texture still loading is waited for before the picture is drawn anyway (ms). */

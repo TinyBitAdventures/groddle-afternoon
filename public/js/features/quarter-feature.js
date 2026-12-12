@@ -49,20 +49,20 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
+import { anchorBottomCentre } from '../sprite-feet.js?v=94f0a60e';
 import { doorSaleArt } from '../door-sign-art.js?v=3731d873';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
-import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=0b52501e';
+import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=f4e1649e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=428d554c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=950e1f4a';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=2cf3365b';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=f9ace483';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b498ad8c';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=9e658a59';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=94d0e4eb';
 import { homeStreetLayout } from '../home-cultivation.js?v=cbb07cc1';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
-import { loadStreetData } from '../street-loader.js?v=9319d081';
+import { loadStreetData } from '../street-loader.js?v=7ce163c8';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=0ad9180e';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=a1c76e8c';
@@ -119,7 +119,7 @@ import {
 } from '../quarter.js?v=7400b3be';
 import { isTreehouseBlock } from '../treehouse.js?v=524d63b9';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
-import { buybackLine } from '../home-buyback.js?v=3c78f7b8';
+import { buybackLine } from '../home-buyback.js?v=d02b39e0';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

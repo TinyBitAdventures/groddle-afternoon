@@ -41,10 +41,10 @@ import {
   isHerdHomeKey,
   machineIntervalMs,
   rowFloor,
-} from '../public/js/animal-husbandry.js?v=274969a2';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=4b600816';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=a6012094';
-import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=4e126b1a';
+} from '../public/js/animal-husbandry.js?v=e523bc17';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=9824e29f';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=e6230b05';
+import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=e00ca801';
 import { yardFixtureRows } from '../public/js/yard-fixtures-mp.js?v=779efe3d';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

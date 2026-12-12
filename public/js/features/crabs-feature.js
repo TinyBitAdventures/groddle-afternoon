@@ -44,17 +44,17 @@
  * played. &crabautoplay=...,radioquest answers the offer with Deal!
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=2c0c1e42';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=9f5a6427';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=a765eb41';
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=4f108ab2';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { cleanQuestMarkup } from '../quests.js?v=e9aa8ed6';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=4a994c42';
+import { cleanQuestMarkup } from '../quests.js?v=a75225f5';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=4e81d5e5';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=acb7c495';
+import { followPath } from '../street-creatures.js?v=8867f7c9';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { isStandable } from '../street-model.js?v=b305b14d';
 import {
@@ -89,9 +89,9 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=c455b355';
-import { standOnFeet } from '../sprite-feet.js?v=d9848500';
-import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=96a6f84a';
-import { measureLocationViewport } from '../familiar.js?v=5ef4240b';
+import { standOnFeet } from '../sprite-feet.js?v=94f0a60e';
+import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
+import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 
 const ART = 'assets/sprites/crabs/';
 /** OGA npc_crab sheets: 131x129 cells, 6 columns; populated counts measured. */

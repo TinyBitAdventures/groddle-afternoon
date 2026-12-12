@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
 import { isItemFloor, platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import {
   FRONT_HIDE_SHARE,
@@ -26,12 +26,12 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=19eb81a8';
+} from '../public/js/street-ecology.js?v=9ff2d3a7';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcStoreProfile, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=431a0540';
-import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=3a229b70';
+import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=1931e335';
 import { followFloorY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { streetGardenBeds } from '../public/js/garden.js?v=1e5887ed';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';

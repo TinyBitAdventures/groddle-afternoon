@@ -46,13 +46,13 @@
  * this map" (js/map-vote.js), reading "You voted" once pressed. A guest, or the map's owner, gets
  * no button. Pressing it is the only write a map play makes.
  */
-import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=9319d081';
+import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=7ce163c8';
 import { streetWithEdits, editsOn } from './zone.js?v=4746e651';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=19eb81a8';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=9ff2d3a7';
 import { createBuilderApi } from './api.js?v=c91d917f';
 import { installNewArt } from './new-art.js?v=e13c0169';
-import { loadDecoManifest } from '../street-render.js?v=b498ad8c';
-import * as textureUrls from '../textures.js?v=0b52501e';
+import { loadDecoManifest } from '../street-render.js?v=94d0e4eb';
+import * as textureUrls from '../textures.js?v=f4e1649e';
 import { setCommunityMap } from '../community-map.js?v=b19fffb9';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=f7426e2d';
 import { setPlayJump } from './play-jump.js?v=a55134ee';

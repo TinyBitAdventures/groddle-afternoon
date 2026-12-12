@@ -17,10 +17,11 @@
  *   or walk off (or /stand); /code again puts the laptop away and stands you up; /sit turns you round.
  * - The look: a small laptop open on the lap, its lid's back (with stickers) to us and its screen to the
  *   Glitch, a soft screen glow, now and then a little code glyph or spark rising from it, and once in a while a
- *   tiny bug popping out. Placeholder art (simple shapes, ours) in assets/sprites/code-mode/ until the art
- *   queue's pictures are accepted; swapping them is a file drop (same names and sizes, CODE_ART).
+ *   tiny bug popping out. The art in assets/sprites/code-mode/ was drawn by Grok Bot (art queue job 30,
+ *   research/art-briefs/devlook-2026-12-12/drop/) and accepted by Austin on 2026-12-12, cut to CODE_ART's sizes
+ *   (alpha-trimmed, Lanczos); swapping it is a file drop (same names and sizes).
  */
-import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=afc52743';
+import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=c581a1c4';
 import { teamPreview } from './patch-hoodie.js?v=e7d132ae';
 
 /** The laptop sit's seat id (online, the seat message's f; groddle-afternoon-server seats.go codeSeat). */

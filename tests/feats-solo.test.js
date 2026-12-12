@@ -43,9 +43,9 @@ import {
   reopensAt,
 } from '../public/js/solo-feats.js?v=c3dfb3f8';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=0f3a4535';
-import { FEATURES } from '../public/js/features/index.js?v=f1dcb6d1';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=f957c47f';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=2ffbce0f';
+import { FEATURES } from '../public/js/features/index.js?v=f8075a4a';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=9d4966f1';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=7dfa5d46';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -527,7 +527,7 @@ describe('G178 Feat follow-ups', () => {
   });
 
   it('hands the detail to every onEvent through the feature host', async () => {
-    const { createFeatureHost } = await import('../public/js/feature-host.js?v=2d7ccc8d');
+    const { createFeatureHost } = await import('../public/js/feature-host.js?v=87faaee5');
     const seen = [];
     const host = createFeatureHost([{ id: 't', onEvent: (...args) => seen.push(args) }]);
     host.event('npc_batterfly:feed', 1, 'E', { animal: 'x' });

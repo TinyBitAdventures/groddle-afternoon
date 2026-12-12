@@ -17,7 +17,7 @@
  *  - img[data-lit]: a lamp style's card shows it lit, as it stands in a room (js/lamp-lit.js), once
  *    it is in view.
  */
-import { animateStyleImgs } from '../../js/furniture-anim-img.js?v=cf9b75cf';
+import { animateStyleImgs } from '../../js/furniture-anim-img.js?v=56c314c2';
 
 const ROOT = '../../../';
 const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');

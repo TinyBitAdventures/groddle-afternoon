@@ -19,21 +19,21 @@ import {
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=7d83fe2c';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=925f08d0';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=5fdb6859';
 import { hallOwnerOf } from '../group-hall-street.js?v=f386afed';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=5e2d850f';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=726ccb4b';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { RECIPE_CATALOG } from '../making.js?v=b0a63faa';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0b52501e';
-import { anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=f4e1649e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=94f0a60e';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fa5ff992';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=055802d9';
-import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=dcb29809';
+import { hallSocialJob, HALL_VAULT, hallVaultX, hallVaultY } from '../group-hall-social.js?v=36deb20d';
 import { BANNER_CREST } from '../group-hall-furniture.js?v=79a83af8';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=615c792f';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=55e6e9a9';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

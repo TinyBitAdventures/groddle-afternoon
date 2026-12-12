@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BESIDE_MIN_W, clearOfControls, noticesBetweenControls } from '../public/js/notify-view.js?v=7898bf4c';
+import { BESIDE_MIN_W, clearOfControls, noticesBetweenControls } from '../public/js/notify-view.js?v=c022e876';
 import { PIN_LINE_GAP, pinLineDrop } from '../public/js/ui/quest-pin-button.js?v=9b768a79';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

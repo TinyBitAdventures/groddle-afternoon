@@ -36,7 +36,7 @@ import {
   treeYear,
 } from '../public/js/glitchmas-tree.js?v=f4fd0050';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_DECOR, KEEPSAKE_ITEM, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, keepsakeLit, keepsakeTwinkle } from '../public/js/glitchmas-keepsake.js?v=a141706a';
-import { furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=481c7713';
+import { furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=a4df433b';
 import { tradeRefusal } from '../public/js/tradeable.js?v=c37f3923';
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 
