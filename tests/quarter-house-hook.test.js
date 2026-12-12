@@ -36,8 +36,8 @@ import {
 import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=1db978ad';
 import { lotHouseOf } from '../public/js/quarter.js?v=7400b3be';
 import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=49d87b54';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=4504b945';
-import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3646628a';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=a70a10a6';
+import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6e9e67f7';
 import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=4b8c3e96';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=cbb07cc1';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=db14c1f3';

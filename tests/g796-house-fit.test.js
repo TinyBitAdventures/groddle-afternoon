@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { HOUSE_HEADROOM, HOUSE_STYLE_IDS, houseFitViewH, houseLot } from '../public/js/home-house.js?v=2cf3365b';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=cbb07cc1';
-import { LANDSCAPE_PHONE_FIT_MIN_SHARE, MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=4800aeb3';
+import { LANDSCAPE_PHONE_FIT_MIN_SHARE, MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=6ffdfe97';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=e06f4800';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

@@ -49,6 +49,10 @@ const NO_DOOR = Object.freeze({
   GHFS40864GB396O: "Talking 'bout Soil Appreciation: its quest takes you",
   GIFII3UBRFB3KBE: "Breezy, EZ Cookin': its quest takes you",
   GIFM2QAIQ1C31JV: 'Penumbra: its puzzle takes you',
+  // Report #1203: Places lists Apt Tree Lobby (behind Abbasid Walkway's door); the rest climb its trunks.
+  GA9QFNQAV4F3HM0: 'Apt Tree Floor 1: up a trunk from Apt Tree Lobby',
+  GA9QGB6CV4F3454: 'Apt Tree Floor 2: up a trunk from Apt Tree Floor 1',
+  GA9QE7H9V4F345H: 'Apt Tree Basement: down a trunk from Apt Tree Lobby',
 });
 
 describe('Places: the streets behind a door', () => {

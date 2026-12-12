@@ -27,6 +27,8 @@
  * laid on Fanfoot Flare) and Doon Way's (job 697, laid on Verdant Green), each with one signpost
  * back to its lot street (the lot is the way in), and each hall's Community Machine Room behind its
  * hut's door (public/js/group-hall-room.js, GHALLROOM<job>).
+ * Also the Apt Tree (public/js/apt-tree.js, report #1203): Apt Tree Lobby behind Abbasid Walkway's
+ * door_1353965313742, and Floor 1, Floor 2 and the Basement, reached by the trunks' posts.
  * Each door's own connect x/y is kept and snapped to the rebuilt floor. Safe to
  * re-run; run it again after a street re-import or a build-street-navigation.mjs
  * pass.
@@ -122,6 +124,14 @@ import {
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=f386afed';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=055802d9';
 import { composeTemplateStreet, walkY } from '../public/js/group-hall-template.js?v=cc185c66';
+import {
+  ABBASID_WALKWAY_DOOR,
+  ABBASID_WALKWAY_TSID,
+  APT_TREE_LOBBY_ARRIVE,
+  APT_TREE_LOBBY_TSID,
+  aptTreeIndexEntry,
+  aptTreeStreets,
+} from '../public/js/apt-tree.js?v=0f176329';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -220,6 +230,32 @@ function indexRow(tsid, row) {
   put(`${GROWING_STUFF_TSID}.json`, `${JSON.stringify(room)}\n`);
   put(`${ABBASID_JAIL_TSID}.json`, `${JSON.stringify(jail)}\n`);
   indexRow(GROWING_STUFF_TSID, growingStuffIndexEntry(room));
+}
+
+// The Apt Tree (report #1203), behind Abbasid Walkway's door: the Lobby, then Floor 1, Floor 2 and
+// the Basement by the trunks; every trunk post's landing must stand on its street's floor.
+{
+  const walkway = read(`${ABBASID_WALKWAY_TSID}.json`);
+  const { door, xy, arrive } = inFrontOf(walkway, ABBASID_WALKWAY_DOOR);
+  if (door.is_locked || door.key_id) throw new Error("Abbasid Walkway's door is no longer an open door");
+  const streets = aptTreeStreets({ walkwayArrive: arrive, walkwayXY: xy });
+  const byTsid = new Map(streets.map((s) => [s.tsid, s]));
+  for (const street of streets) {
+    for (const post of street.signposts) {
+      for (const c of post.connects) {
+        const target = byTsid.get(`G${c.tsid.slice(1)}`);
+        const at = target && arrivalInTarget(target, c.arrive.x + target.bounds.l, c.arrive.y + target.bounds.t);
+        if (!at?.snapped || at.x !== c.arrive.x || at.y !== c.arrive.y) throw new Error(`${street.label}'s ${post.id} lands off ${c.label}'s floor`);
+      }
+    }
+  }
+  const lobby = byTsid.get(APT_TREE_LOBBY_TSID);
+  wireDoor(walkway, door, lobby, APT_TREE_LOBBY_ARRIVE);
+  for (const street of streets) {
+    put(`${street.tsid}.json`, `${JSON.stringify(street)}\n`);
+    indexRow(street.tsid, aptTreeIndexEntry(street));
+  }
+  put(`${ABBASID_WALKWAY_TSID}.json`, `${JSON.stringify(walkway)}\n`);
 }
 
 // Winter Walk and Winter Haven: the quest's two instance streets, entered only by the route (js/winter-walk.js).

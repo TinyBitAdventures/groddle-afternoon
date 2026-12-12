@@ -88,7 +88,7 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=62e0ff29';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
-import { renderHomeLocation } from '../home-shot-render.js?v=5e030a6f';
+import { renderHomeLocation } from '../home-shot-render.js?v=29742251';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

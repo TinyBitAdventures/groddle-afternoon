@@ -123,7 +123,8 @@ describe('ladder-top signposts: the street data', () => {
     assert.equal((l.match(/label="Collision-triggered Teleporter"/g) || []).length, 2);
   });
 
-  it('sweep: Groddle Ladder is the only signpost or visible door reached only from a ladder', () => {
+  // Report #1203: the Apt Tree's trunks (js/apt-tree.js) lead up the same way, each to the floor above.
+  it('sweep: Groddle Ladder and the Apt Tree trunks are the only signposts or visible doors reached only from a ladder', () => {
     const posts = [];
     const doors = [];
     for (const tsid of Object.keys(index)) {
@@ -139,7 +140,8 @@ describe('ladder-top signposts: the street data', () => {
         if (ladderTopSignpostLadder(probe, probe.signposts[0])) doors.push(`${tsid}:${d.id}`);
       }
     }
-    assert.deepEqual(posts, [`${GRODDLE_LADDER}:signpost_3`]);
+    const aptTree = ['GA9QH59DV4F3MGT', 'GA9QFNQAV4F3HM0', 'GA9QE7H9V4F345H'].flatMap((t) => [`${t}:signpost_apt_tree_left_up`, `${t}:signpost_apt_tree_right_up`]);
+    assert.deepEqual(posts.sort(), [`${GRODDLE_LADDER}:signpost_3`, ...aptTree].sort());
     assert.deepEqual(doors, []);
   });
 });

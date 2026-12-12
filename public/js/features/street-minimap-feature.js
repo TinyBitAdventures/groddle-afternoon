@@ -75,7 +75,7 @@
 import { STREET_ENTITY_KINDS } from '../street-render.js?v=e881f588';
 import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=03dc9051';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
-import { onUiModeChange } from '../classic/ui-mode.js?v=c06bf040';
+import { onUiModeChange } from '../classic/ui-mode.js?v=08d34674';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { isFailed, isLoaded, onFailed, onLoaded } from '../textures.js?v=0b52501e';
