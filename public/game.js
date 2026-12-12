@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c37141b9';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=87faaee5';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=92ce6059';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fe9b169e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1283,7 +1283,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=edeea027';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=9fd7b0a8';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1317,7 +1317,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=67136a26';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=57d9cecd';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -10534,6 +10534,48 @@ function syncPostGlow() {
   if (app?.canvas) app.canvas.dataset.postGlow = String(postGlow.rims.length);
 }
 
+/**
+ * The highlights drawn in the world that are on now (visible): the hover rim, the reach glows, the
+ * signpost glow's rims, and each feature's own (snapHighlights: Decorate's selection and hover
+ * outlines, the route glow). A lit signpost arm (setSignpostHover) is put out separately.
+ */
+function shownHighlights() {
+  const out = [];
+  const add = (node) => {
+    if (node && !node.destroyed && node.visible !== false && !out.includes(node)) out.push(node);
+  };
+  for (const rim of hoverTarget?._hoverGlow || []) add(rim);
+  for (const rims of reachGlows.values()) for (const rim of rims || []) add(rim);
+  for (const rim of postGlow.rims) add(rim);
+  for (const node of features.collect('snapHighlights', engine)) add(node);
+  return out;
+}
+
+/**
+ * snaprims (Austin 2026-12-12, a Snap of his treehouse yard with the Camp Fire Pit's hover rim and
+ * a tree's reach glow in it: "I don't think snapshots should include the highlight lines"): `fn()`
+ * with every highlight in the world hidden (shownHighlights, and the lit signpost arm), then put
+ * back, whatever `fn` does. Synchronous: nothing is drawn to the screen between, so the player never
+ * sees them go. Used by every picture made for the player (snapshotView: Camera Mode's Snap, the
+ * home picture; js/home-shot-render.js: the whole-house Snap). A report's picture (snapshotCanvas)
+ * keeps them: it shows what the player saw. Glitch did the same: getSnapshot, a user's Snap too,
+ * began with mgr.unglowAllInteractionSprites() (LocationRenderer.as 608, MiddleGroundRenderer.as
+ * 1133), and the next step glowed them again.
+ */
+function withoutHighlights(fn) {
+  const hidden = shownHighlights();
+  for (const node of hidden) node.visible = false;
+  const lit = hoveredSignBoard?.view && !hoveredSignBoard.view.destroyed ? hoveredSignBoard : null;
+  if (lit) setSignpostHover(lit.view, false);
+  if (app?.canvas) app.canvas.dataset.snapHighlightsHidden = String(hidden.length + (lit ? 1 : 0));
+  try {
+    return fn();
+  } finally {
+    for (const node of hidden) if (!node.destroyed) node.visible = true;
+    if (lit && hoveredSignBoard === lit && !lit.view.destroyed) setSignpostHover(lit.view, true, lit.index);
+  }
+}
+
 function wireInteractableSprite(target) {
   const spr = target.sprite;
   if (!spr || spr.destroyed) return;
@@ -17223,6 +17265,8 @@ const engine = {
    * drawn to a new canvas: the home picture on a multiplayer profile
    * (features/profiles-feature.js, G338). Null before the renderer starts.
    * HOMESHOT: with `frame` ({ x, y, w, h } in world px, viewAt), that frame instead of the view.
+   * Camera Mode's Snap too (features/snaps-feature.js drawSnap). snaprims: without the highlights
+   * (withoutHighlights), as without the prompt.
    */
   snapshotView({ resolution = 1, frame = null } = {}) {
     if (!app?.renderer || !app.stage) return null;
@@ -17231,7 +17275,8 @@ const engine = {
     if (prompt) prompt.visible = false;
     const copies = snapshotScreenCopies;
     try {
-      const shot = (w, h) => stageCanvas(w, h, resolution);
+      // snaprims: nor are the hover rim, the reach glows and the other highlights (withoutHighlights).
+      const shot = (w, h) => withoutHighlights(() => stageCanvas(w, h, resolution));
       return frame ? engine.viewAt(frame, () => shot(frame.w, frame.h)) : shot(VIEW_W, LOCATION_VIEW_H);
     } finally {
       if (prompt) prompt.visible = hint;
@@ -17246,6 +17291,12 @@ const engine = {
    * drawn to the screen between, so the player never sees it move. The home street's layout and
    * picture are taken in the frame a computer shows (js/home-layout.js homeViewFrame).
    */
+  /**
+   * snaprims: `fn()` with the highlights in the world (the hover rim, the reach glows, a signpost's
+   * glow and lit arm, a feature's snapHighlights) hidden, then put back; synchronous. A picture
+   * drawn for the player goes through it (snapshotView; js/home-shot-render.js, the whole house).
+   */
+  withoutHighlights: (fn) => withoutHighlights(fn),
   viewAt(frame, fn) {
     if (!world || !frame) return fn();
     const was = { x: world.x, y: world.y };
@@ -17269,7 +17320,8 @@ const engine = {
    * works without preserveDrawingBuffer): a report's one read-back of the canvas, its world
    * picture (the location view's rows) and the world under the picture that includes the page's
    * windows (features/bug-report-feature.js captureFrame, ticket 73). The "Enter: choose" prompt
-   * is left out, as snapshotView leaves it. Null before the renderer starts.
+   * is left out, as snapshotView leaves it. Null before the renderer starts. snaprims: the hover rim
+   * and the other highlights stay in (snapshotView leaves them out): a report shows what the player saw.
    */
   snapshotCanvas({ width = VIEW_W } = {}) {
     if (!app?.renderer || !app.stage) return null;

@@ -31,7 +31,7 @@ import { SITE_DIR } from '../tools/repos.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=8198618a';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=e6af3fc1';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=c878fa03';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=b7f30312';
 import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=a4df433b';
 import { HOME_STALE_DELAY_MS, RETRY_MS, staleRefreshDue } from '../public/js/profiles.js?v=1daccbb9';
@@ -519,5 +519,28 @@ describe('Camera Mode wiring and the home picture refresh', () => {
     const src = read('public/js/features/profiles-feature.js');
     assert.match(src, /uploadHome\(engine, state, \{ force: homeStale \}\)/);
     assert.match(src, /uploadLayout\(engine, state, \{ force: layoutStale \}\)/);
+  });
+});
+
+describe('snaprims: the whole-house Snap leaves out the highlights (engine.withoutHighlights)', () => {
+  it('each live floor is read inside withoutHighlights, the camera over it; built floors need none', async () => {
+    const { engine, world } = fakeRenderEngine();
+    let hiding = false;
+    let calls = 0;
+    engine.withoutHighlights = (fn) => {
+      calls += 1;
+      hiding = true;
+      try { return fn(); } finally { hiding = false; }
+    };
+    const { io, reads } = fakeIo(world);
+    const read = io.read;
+    io.read = (container, opts) => { const out = read(container, opts); reads.at(-1).hidden = hiding; return out; };
+    const floors = floorsOf('house', 2, { live: 1 }).map((f) => (f.live ? f : { ...f, live: false, build: () => ({ children: [], destroy() {} }) }));
+    await renderHomeShot(engine, { kind: 'house', width: floors[0].width, floors }, { resolution: 1, io, timeoutMs: 0 });
+    assert.equal(calls, 1, 'one live floor, one hidden draw');
+    assert.deepEqual(reads.map((r) => [r.live, r.hidden]), reads.map((r) => [r.live, r.live]), 'the live floor drawn with the highlights hidden');
+    const street = await renderHomeShot(engine, { kind: 'street', frame: { x: 0, y: 150, w: 2670, h: 720 } }, { resolution: 1, io, timeoutMs: 0 });
+    assert.ok(street, 'the home street drew');
+    assert.equal(reads.at(-1).hidden, true, 'the home street too');
   });
 });

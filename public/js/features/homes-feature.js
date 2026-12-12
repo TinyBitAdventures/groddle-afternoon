@@ -303,7 +303,7 @@ import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, nor
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d7462faa';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=b7f30312';
-import { renderHomeLocation } from '../home-shot-render.js?v=e6af3fc1';
+import { renderHomeLocation } from '../home-shot-render.js?v=c878fa03';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=1131b640';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
@@ -4358,10 +4358,14 @@ function renderFurniture(engine) {
   refreshDoorTargets(engine);
   scene.hoverGlow = null;
   if (hoverId != null) drawHover(engine);
+  scene.furnSel = null;
   if (selected?.kind === 'furniture' && placing?.moveId !== selected.id) {
     const item = placedItem(decor, selected.id);
-    if (item) furnitureHolder(layers, item).addChild(selectionOutline(PIXI, furnitureBounds(item)));
-    else selected = null;
+    if (item) {
+      // snaprims: kept, so a picture can leave it out (snapHighlights).
+      scene.furnSel = selectionOutline(PIXI, furnitureBounds(item));
+      furnitureHolder(layers, item).addChild(scene.furnSel);
+    } else selected = null;
   }
   engine.setData('homeFurnitureFront', layers.front ? layers.front.children.length : 0);
   scene.background?.redraw?.();
@@ -15030,6 +15034,17 @@ export const homesFeature = {
     if (!engine || engine.streetTsid !== HOME_INTERIOR_TSID || !inHouse()) return null;
     const x0 = roomX0();
     return x0 > 0 ? x0 + YARD_WALL_DX : null;
+  },
+
+  /**
+   * snaprims (Austin 2026-12-12: no highlight lines in a Snap): Decorate's and Cultivate's marks
+   * a picture leaves out (game.js withoutHighlights): the selection and hover outlines, the drop
+   * rings, the stamp glow and the cultivation pads.
+   */
+  snapHighlights() {
+    if (!scene) return null;
+    return [scene.furnSel, scene.stackSel, scene.hoverGlow, scene.sdbMarker, scene.caseMarker, scene.markers, scene.background?.marks]
+      .filter((node) => node && !node.destroyed);
   },
 
   /** G1284 (js/home-shot-render.js): the home location a whole-home picture shows, or null. */

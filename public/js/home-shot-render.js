@@ -91,14 +91,17 @@ function worldOf(engine) {
 
 /**
  * One live frame of the scene: the camera over it (engine.viewAt), textures waited for, drawn, put
- * back. `isPublic`: drawn with players and everything over them hidden (withPublicView).
+ * back. `isPublic`: drawn with players and everything over them hidden (withPublicView). Always
+ * without the highlights (snaprims: engine.withoutHighlights, the hover rim and the reach glows).
  */
 async function liveFrame(engine, io, frame, resolution, timeoutMs, isPublic = false) {
   const world = worldOf(engine);
   if (!world || typeof engine.viewAt !== 'function') return null;
   await settle(engine.viewAt(frame, () => pendingTextures(world)), timeoutMs);
   const read = () => io.read(world, { width: frame.w, height: frame.h, resolution, x: frame.x, y: frame.y });
-  return engine.viewAt(frame, () => (isPublic ? withPublicView(engine, read) : read()));
+  const draw = () => (isPublic ? withPublicView(engine, read) : read());
+  // snaprims (Austin 2026-12-12): never the hover rim, the reach glows or the other highlights (engine.withoutHighlights).
+  return engine.viewAt(frame, () => (typeof engine.withoutHighlights === 'function' ? engine.withoutHighlights(draw) : draw()));
 }
 
 /**
