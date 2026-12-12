@@ -1326,6 +1326,7 @@
   "public/js/group-hall-social.js": {
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: (Administrator, Member); Officer is ours.": "group-hall-social",
+    "ours: * (hallFixtureDefaults). Ours: Glitch's halls had no vault or shared": "group-hall-fixtures",
     "ours: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: * The grand opening (ours, Austin 2026-12-09): the halls finished before": "group-hall-grand-opening",
     "ours: // Decorating (ours).": "group-hall-social",

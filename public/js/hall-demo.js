@@ -31,7 +31,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=0b1516e8';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=dcb29809';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 
 export const HALL_DEMO_JOB = '692';
@@ -122,9 +122,10 @@ function freshWorld() {
     decor: {
       placed: [
         // Today's room (geo 2: 150 px wall segments, home-decor.js fitPlacements), clear of its three doors
-        // (lane hallobby: the left end, the middle at 750, the right end), the cabinet (360) and the vault (1116).
+        // (lane hallobby: the left end, the middle at 750, the right end), and of the vault and the cabinet by the
+        // left end (lane hallfixtures: 211 and 372, group-hall-social.js hallFixtureDefaults).
         { id: 1, classTsid: 'hall_furniture_banner', x: 985, y: 620, plat: 'bookshelf' },
-        { id: 2, classTsid: 'hall_furniture_lectern', x: 480, y: 620, plat: 'bookshelf' },
+        { id: 2, classTsid: 'hall_furniture_lectern', x: 490, y: 620, plat: 'bookshelf' },
         { id: 3, classTsid: 'furniture_rug', x: 1000, y: 620 },
         { id: 4, classTsid: 'hall_furniture_table', x: 1000, y: 620, plat: 'front' },
         { id: 5, classTsid: 'furniture_chair', x: 610, y: 620, plat: 'bookshelf' },
