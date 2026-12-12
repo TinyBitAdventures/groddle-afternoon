@@ -197,12 +197,29 @@
    "landed": "2026-12-12"
   },
   "neonfix": {
-   "state": "running",
+   "state": "landed",
    "since": "2026-12-12",
    "branches": [
     "game neonfix"
    ],
-   "note": "Fixes for Neon's six perf commits on main (23b83a5d23b..12fc5b18bdc), from Claude's review: entity cull never rechecks moving entities, baked signposts lost on context loss, signpost bake ignores the phone cap, trant bitmaps closed in use, QA canvas data cache stale."
+   "note": "Fixes for Neon's six perf commits on main (23b83a5d23b..12fc5b18bdc), from Claude's review: entity cull never rechecks moving entities, baked signposts lost on context loss, signpost bake ignores the phone cap, trant bitmaps closed in use, QA canvas data cache stale.",
+   "landed": "2026-12-12"
+  },
+  "puzzlefix": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game puzzlefix"
+   ],
+   "note": "Live reports #1219 (Purplysa float wedges a short avatar: one head measure for hold and walls, as Glitch), #1218 (Amberlyza dot's box reaches the cap), #1217 (chicken verbs in Glitch's order)."
+  },
+  "snaprims": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game snaprims"
+   ],
+   "note": "Austin 12-12: Snaps leave out the hover and reach highlight lines."
   }
  }
 }
