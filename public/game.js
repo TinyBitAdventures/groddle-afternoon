@@ -2981,6 +2981,8 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
       stageCanvasSize = null;
     }
     pinStageCanvasSize();
+    // --stage-gap and a dock's margin move the canvas, maybe without resizing it: measure it again.
+    invalidateLayoutRects();
     // #348: the band above a short street is not the page's blue. G880 (Austin 2026-11-16): dark on a
     // computer's narrow window. SKY FILL (Austin's iPhone 2026-11-24): on an upright phone the band is
     // the scene's own sky carried on up, faded over the canvas's top edge (js/location-view.js
@@ -4646,6 +4648,9 @@ function getCanvasRect() {
     if (typeof ResizeObserver === 'function') {
       cachedCanvasRo = new ResizeObserver(() => { cachedCanvasRect = null; });
       cachedCanvasRo.observe(c);
+      // The canvas moves without resizing when #game-root does: a portrait phone's held view keeps its
+      // --stage-h while the root grows or shrinks round it (the top bar, the band above, G1178's dock).
+      if (c.parentElement) cachedCanvasRo.observe(c.parentElement);
     }
   }
   if (!cachedCanvasRect || !cachedCanvasRect.width || !cachedCanvasRect.height) {
