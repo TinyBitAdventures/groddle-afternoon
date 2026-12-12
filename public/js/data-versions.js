@@ -942,6 +942,7 @@
       "assets/loading-strips/GTRPP1100BLOCK1.webp": "fd559ec7",
       "assets/loading-strips/GTRTS1100BLOCK1.far.webp": "2caa77f6",
       "assets/loading-strips/GTRTS1100BLOCK1.webp": "b77a3a2a",
+      "assets/made-art/code-mode.webp": "16917ce4",
       "assets/made-art/compare/bookcases-original.webp": "4b1fca04",
       "assets/made-art/compare/bookcases-ours.webp": "3e079ebc",
       "assets/made-art/compare/houselights-day.webp": "d8b74961",
@@ -952,6 +953,7 @@
       "assets/made-art/glitchmas-ornaments.webp": "b17b2532",
       "assets/made-art/glitchmas-trim.webp": "793d0e2d",
       "assets/made-art/painting-before.webp": "d32d9110",
+      "assets/made-art/patch-print.webp": "10e0d922",
       "assets/maps/art/place-crops/gentle-island.jpg": "c0642932",
       "assets/maps/art/place-crops/ilmenskie-caverns.jpg": "eb2d0bff",
       "assets/maps/art/place-crops/ilmenskie-deeps.jpg": "0ddefb84",
@@ -6455,7 +6457,7 @@
       "play/whats-new.json": "41bf48dd",
       "restoration/animations/data.json": "dbd19afb",
       "restoration/gaps.json": "04edabcc",
-      "restoration/made.json": "7068e7a4",
+      "restoration/made.json": "a43f5dd1",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
