@@ -55,7 +55,7 @@ import { TOWERS } from '../public/js/tower-floors.js?v=df91afd0';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
-import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=6232ee6a';
+import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=003e77fc';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

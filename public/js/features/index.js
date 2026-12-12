@@ -223,7 +223,7 @@ import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=3d5032a2'; F
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=06e9f5a2'; FEATURES.push(streetFixesFeature);
 // Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby (its street project is street-jobs').
-import { apartmentTowerRestoreFeature } from './apartment-tower-restore-feature.js?v=6232ee6a'; FEATURES.push(apartmentTowerRestoreFeature);
+import { apartmentTowerRestoreFeature } from './apartment-tower-restore-feature.js?v=003e77fc'; FEATURES.push(apartmentTowerRestoreFeature);
 import { skillBubblesFeature } from './skill-bubbles-feature.js?v=64a34911'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
 import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=54293a7f'; FEATURES.push(homeCrewMpFeature);

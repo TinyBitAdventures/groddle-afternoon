@@ -69,6 +69,15 @@ function restoredNow(engine, restore) {
   return isRestoredOption(on);
 }
 
+/**
+ * Build the place again where you stand. R46: a trip that fails says so itself (engine.enter answers false);
+ * forget what was shown so the next check tries once more instead of leaving the old look up.
+ */
+async function rebuildHere(engine, was) {
+  const ok = await engine.enter(was.tsid, { spawnX: engine.player?.x, spawnY: engine.player?.y, useTransition: false, quiet: true });
+  if (ok === false && shown === was) shown.on = null;
+}
+
 export const apartmentTowerRestoreFeature = {
   id: APT_TOWER_RESTORE_FEATURE_ID,
 
@@ -114,7 +123,7 @@ export const apartmentTowerRestoreFeature = {
     if (!switched && !relook) return;
     shown.on = on;
     if (known != null) shown.restored = known;
-    engine.enter(shown.tsid, { spawnX: engine.player?.x, spawnY: engine.player?.y, useTransition: false, quiet: true });
+    rebuildHere(engine, shown);
   },
 
   /** The Home window's tower picture and the apartment mark: is this tower (js/tower-floors.js id) restored? */
