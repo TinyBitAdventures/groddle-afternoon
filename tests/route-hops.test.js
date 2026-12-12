@@ -264,10 +264,12 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('27 such pairs on 18 streets', () => {
+  it('33 such pairs on 22 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end.
-    assert.equal(pairs.length, 27);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 18);
+    // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
+    // Floor 2 and the Basement have six pairs between them.
+    assert.equal(pairs.length, 33);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 22);
   });
 
   it('standing by either post, the GPS picks that post', () => {
