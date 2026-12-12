@@ -9072,7 +9072,6 @@ header.top-bar + .sub { display: none; }
   box-shadow:
     var(--shadow-3),
     inset 0 0 0 1px color-mix(in srgb, var(--c-sky-65) 32%, transparent);
-  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 
@@ -9093,7 +9092,6 @@ header.top-bar + .sub { display: none; }
   box-shadow:
     var(--shadow-3),
     inset 0 0 0 1px color-mix(in srgb, var(--c-violet-50) 30%, transparent);
-  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 .greedy-street-hud[hidden] { display: none; }
@@ -9286,7 +9284,6 @@ header.top-bar + .sub { display: none; }
   box-shadow:
     0 9px 28px color-mix(in srgb, var(--c-sky-47) 25%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--c-sky-65b) 28%, transparent);
-  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 .summers-day-hud[hidden] { display: none; }
@@ -9390,7 +9387,6 @@ header.top-bar + .sub { display: none; }
   box-shadow:
     0 10px 30px color-mix(in srgb, var(--c-grey-12) 58%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--c-gold-76b) 20%, transparent);
-  backdrop-filter: blur(7px);
   pointer-events: none;
 }
 .rook-woods-hud[hidden] { display: none; }
@@ -9493,7 +9489,6 @@ header.top-bar + .sub { display: none; }
     radial-gradient(circle at 8% 10%, color-mix(in srgb, var(--c-gold-73c) 24%, transparent), transparent 31%),
     linear-gradient(180deg, color-mix(in srgb, var(--c-brown-32) 97%, transparent), color-mix(in srgb, var(--c-sand-24) 97%, transparent));
   box-shadow: 0 10px 32px color-mix(in srgb, var(--c-sand-16) 48%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--c-gold-96) 17%, transparent);
-  backdrop-filter: blur(7px);
   pointer-events: none;
 }
 .rook-museum-hud[hidden] { display: none; }
@@ -9580,7 +9575,6 @@ header.top-bar + .sub { display: none; }
     radial-gradient(circle at 8% 15%, color-mix(in srgb, var(--c-gold-93b) 42%, transparent), transparent 30%),
     linear-gradient(180deg, color-mix(in srgb, var(--c-cream-99b) 97%, transparent), color-mix(in srgb, var(--c-gold-84b) 96%, transparent));
   box-shadow: var(--shadow-3), inset 0 0 0 1px color-mix(in srgb, var(--c-umber-47) 22%, transparent);
-  backdrop-filter: blur(7px);
   pointer-events: none;
 }
 .de-embiggenify-hud[hidden] { display: none; }
@@ -9667,7 +9661,6 @@ header.top-bar + .sub { display: none; }
   box-shadow:
     var(--shadow-3),
     inset 0 0 0 1px color-mix(in srgb, var(--c-violet-52) 24%, transparent);
-  backdrop-filter: blur(7px);
   pointer-events: none;
 }
 .paradise-flight-hud[hidden] { display: none; }

@@ -50,6 +50,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { ensureStreetIndex } from '../street-loader.js?v=9319d081';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
@@ -510,7 +511,7 @@ function load() {
   if (!loading) {
     loading = Promise.all([
       fetchRetry('assets/content/street-jobs.json?v=jobs-6').then((r) => r.json()),
-      fetchRetry('assets/streets/index.json').then((r) => r.json()),
+      ensureStreetIndex(),
       // Report #425: without the graph every project keeps the far-out amounts.
       loadGraph().catch(() => null),
     ])

@@ -29,27 +29,44 @@ const CACHE = {
 
 export const CONTENT_BASE = 'assets/content';
 
+let loading = null;
+
 /**
  * @param {typeof fetch} [fetchImpl]
  */
 export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchRetry) {
   if (CACHE.ready) return CACHE;
+  const defaultFetch = globalThis.fetch && fetchRetry;
+  if (loading && fetchImpl === defaultFetch) return loading;
   const load = async (name) => {
     const res = await fetchImpl(`${CONTENT_BASE}/${name}.json`);
     if (!res.ok) throw new Error(`Failed to load content/${name}.json: ${res.status}`);
     return res.json();
   };
-  CACHE.quests = withReplayQuest(withOursQuests(await load('quests')));
-  CACHE.achievements = await load('achievements');
-  CACHE.skills = withBetterLearning(withNudgery(await load('skills')));
-  CACHE.buffs = await load('buffs');
-  try {
-    CACHE.meta = await load('meta');
-  } catch {
-    CACHE.meta = null;
+  const run = (async () => {
+    const [quests, achievements, skills, buffs, meta] = await Promise.all([
+      load('quests'),
+      load('achievements'),
+      load('skills'),
+      load('buffs'),
+      load('meta').catch(() => null),
+    ]);
+    CACHE.quests = withReplayQuest(withOursQuests(quests));
+    CACHE.achievements = achievements;
+    CACHE.skills = withBetterLearning(withNudgery(skills));
+    CACHE.buffs = buffs;
+    CACHE.meta = meta;
+    CACHE.ready = true;
+    return CACHE;
+  })();
+  if (fetchImpl === defaultFetch) {
+    loading = run.catch((err) => {
+      loading = null;
+      throw err;
+    });
+    return loading;
   }
-  CACHE.ready = true;
-  return CACHE;
+  return run;
 }
 
 /**

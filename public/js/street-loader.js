@@ -98,6 +98,8 @@ export function isDraftStreet(tsid) {
   return draftStreets.has(tsid);
 }
 
+let indexLoading = null;
+
 /**
  * Load assets/streets/index.json (browser) or return already-applied index.
  */
@@ -106,16 +108,24 @@ export async function ensureStreetIndex(fetchImpl = globalThis.fetch && fetchRet
     return STREET_INDEX;
   }
   if (typeof fetchImpl !== 'function') return STREET_INDEX;
-  try {
-    const res = await fetchImpl('assets/streets/index.json');
-    if (res.ok) {
-      const idx = await res.json();
-      applyStreetIndex(idx);
+  const defaultFetch = globalThis.fetch && fetchRetry;
+  if (indexLoading && fetchImpl === defaultFetch) return indexLoading;
+  const run = (async () => {
+    try {
+      const res = await fetchImpl('assets/streets/index.json');
+      if (res.ok) {
+        const idx = await res.json();
+        applyStreetIndex(idx);
+      }
+    } catch {
+      /* keep bootstrap */
+    } finally {
+      if (fetchImpl === defaultFetch) indexLoading = null;
     }
-  } catch {
-    /* keep bootstrap */
-  }
-  return STREET_INDEX;
+    return STREET_INDEX;
+  })();
+  if (fetchImpl === defaultFetch) indexLoading = run;
+  return run;
 }
 
 /**

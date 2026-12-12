@@ -6,6 +6,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
+import { getStreetEcologyCatalog, loadStreetEcologyCatalog } from './street-ecology.js?v=19eb81a8';
 
 export const STREET_ECOLOGY_JSON = 'assets/content/street-ecology.json';
 
@@ -28,14 +29,21 @@ export function wildlifeCatalog() {
   return catalog;
 }
 
-/** Fetch the ecology catalog once (shared by the fox and kitty features). */
+/** Fetch the ecology catalog once (shared with street-ecology.js by the fox and kitty features). */
 export function loadWildlifeCatalog(fetchImpl = globalThis.fetch && fetchRetry) {
   if (catalog) return Promise.resolve(catalog);
+  const defaultFetch = globalThis.fetch && fetchRetry;
   if (!loading) {
-    loading = (typeof fetchImpl === 'function'
-      ? fetchImpl(STREET_ECOLOGY_JSON).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-      : Promise.resolve(null)
-    ).then((json) => {
+    const source = fetchImpl === defaultFetch
+      ? (() => {
+        const existing = getStreetEcologyCatalog();
+        if (existing?.wildlife) return Promise.resolve(existing);
+        return loadStreetEcologyCatalog();
+      })()
+      : (typeof fetchImpl === 'function'
+        ? fetchImpl(STREET_ECOLOGY_JSON).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        : Promise.resolve(null));
+    loading = source.then((json) => {
       catalog = json && typeof json === 'object' ? json : { streets: {}, wildlife: {} };
       return catalog;
     });

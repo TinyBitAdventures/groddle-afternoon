@@ -661,10 +661,14 @@ export function streetEcologyAliases(tsid) {
   return [...out];
 }
 
+let ecologyLoading = null;
+let ecologyLoaded = false;
+
 export function setStreetEcologyCatalog(next) {
   catalog = next && typeof next === 'object' && next.streets
     ? next
     : { streets: {} };
+  ecologyLoaded = Boolean(next && typeof next === 'object' && next.streets && Object.keys(next.streets).length > 0);
   return catalog;
 }
 
@@ -674,13 +678,24 @@ export function getStreetEcologyCatalog() {
 
 export async function loadStreetEcologyCatalog(fetchImpl = globalThis.fetch && fetchRetry) {
   if (!fetchImpl) return catalog;
-  try {
-    const response = await fetchImpl(STREET_ECOLOGY_URL);
-    if (response.ok) setStreetEcologyCatalog(await response.json());
-  } catch {
-    // No catalog: streets load with no ecology (the starter keeps its onboarding set).
+  const defaultFetch = globalThis.fetch && fetchRetry;
+  if (fetchImpl === defaultFetch) {
+    if (ecologyLoaded) return catalog;
+    if (ecologyLoading) return ecologyLoading;
   }
-  return catalog;
+  const run = (async () => {
+    try {
+      const response = await fetchImpl(STREET_ECOLOGY_URL);
+      if (response.ok) setStreetEcologyCatalog(await response.json());
+    } catch {
+      // No catalog: streets load with no ecology (the starter keeps its onboarding set).
+    } finally {
+      if (fetchImpl === defaultFetch) ecologyLoading = null;
+    }
+    return catalog;
+  })();
+  if (fetchImpl === defaultFetch) ecologyLoading = run;
+  return run;
 }
 
 /**

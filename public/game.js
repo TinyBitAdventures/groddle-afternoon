@@ -4996,6 +4996,26 @@ function warmStreetStrip(tsid) {
   if (row) preloadStrip(row);
 }
 
+let mapsIndexCache = null;
+let mapsIndexLoading = null;
+async function loadMapsIndex() {
+  if (mapsIndexCache) return mapsIndexCache;
+  if (!mapsIndexLoading) {
+    mapsIndexLoading = fetchRetry('assets/maps/index.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((idx) => {
+        if (idx) mapsIndexCache = idx;
+        mapsIndexLoading = null;
+        return idx;
+      })
+      .catch(() => {
+        mapsIndexLoading = null;
+        return null;
+      });
+  }
+  return mapsIndexLoading;
+}
+
 async function resolveHubColors(hubId) {
   if (!hubId) return { top: null, bottom: null };
   const id = String(hubId);
@@ -5006,10 +5026,9 @@ async function resolveHubColors(hubId) {
     };
   }
   try {
-    // maps index points at hub JSON with top_color / btm_color
-    const idxRes = await fetchRetry('assets/maps/index.json');
-    if (!idxRes.ok) return { top: null, bottom: null };
-    const idx = await idxRes.json();
+    // maps index points at hub JSON with top_color / btm_color (cached once per session)
+    const idx = await loadMapsIndex();
+    if (!idx) return { top: null, bottom: null };
     const hubMeta = idx.hubs?.[id];
     if (!hubMeta?.file) {
       // Ticket 41: a hub with no map ('home', 'scene') is a miss for good; asking again refetched
@@ -9784,11 +9803,24 @@ function loadTexture(url, opts) {
 const TRANT_PRELOAD_STAGES = [1, 3, 5, 7, 10];
 
 async function loadSheets() {
-  // Every sheet loads at once (the browser fetches and decodes in parallel);
+  // Every sheet and trant frame loads at once (the browser fetches and decodes in parallel);
   // the table fills in the original order. G663: in lite mode a sheet few streets draw waits for its
   // first draw (js/lite-memory.js lazySheet).
   const entries = Object.entries(SHEETS);
-  const sheets = await Promise.all(entries.map(([, def]) => (LITE_MEMORY && lazySheet(def.url) ? Promise.resolve(textureFromUrl(def.url, { lazy: true })) : loadTexture(def.url))));
+  const trantKeys = [];
+  for (const classTsid of Object.keys(TRANT_META)) {
+    for (const m of TRANT_PRELOAD_STAGES) trantKeys.push(`${classTsid}_m${m}`);
+  }
+  const trantUrl = trantFrameUrl;
+  // Optional: a missing stage falls back to the raw sheet or treeFruit at spawn. R77 (#1111): one that
+  // failed is not missing for the session: it asks again by itself and is taken in when it lands.
+  const trantStill = (key, tex) => {
+    if (!textures[key]) textures[key] = { def: { url: trantUrl(key), whole: true }, frames: [tex] };
+  };
+  const [sheets, trants] = await Promise.all([
+    Promise.all(entries.map(([, def]) => (LITE_MEMORY && lazySheet(def.url) ? Promise.resolve(textureFromUrl(def.url, { lazy: true })) : loadTexture(def.url)))),
+    Promise.all(trantKeys.map((key) => loadKeptTexture(trantUrl(key), {}, (tex) => trantStill(key, tex)))),
+  ]);
   entries.forEach(([key, def], i) => {
     const tex = sheets[i];
     if (def.whole || !def.fw) {
@@ -9800,18 +9832,6 @@ async function loadSheets() {
       };
     }
   });
-  // Living trant maturity frames (one complete plant cell from each OGA sheet)
-  const trantKeys = [];
-  for (const classTsid of Object.keys(TRANT_META)) {
-    for (const m of TRANT_PRELOAD_STAGES) trantKeys.push(`${classTsid}_m${m}`);
-  }
-  const trantUrl = trantFrameUrl;
-  // Optional: a missing stage falls back to the raw sheet or treeFruit at spawn. R77 (#1111): one that
-  // failed is not missing for the session: it asks again by itself and is taken in when it lands.
-  const trantStill = (key, tex) => {
-    if (!textures[key]) textures[key] = { def: { url: trantUrl(key), whole: true }, frames: [tex] };
-  };
-  const trants = await Promise.all(trantKeys.map((key) => loadKeptTexture(trantUrl(key), {}, (tex) => trantStill(key, tex))));
   trantKeys.forEach((key, i) => {
     if (trants[i]) trantStill(key, trants[i]);
   });
@@ -30922,12 +30942,13 @@ async function enterStreet(tsid, opts = {}) {
   // #1043: frames run while the street below loads; its features tick again once it has arrived.
   clearWorldEntities({ arriving: true });
 
-  const available = await loadDecoManifest();
-  await loadSignpostTextures(PIXI);
-  if (load.stale()) return null;
   // STREET EXTENSIONS (js/street-ext.js): the street's stored art past its right end, if it has one.
   // QA `&streetext=off`: the street's old edge (the mirrored strips), for the tests of that path.
-  const streetExt = STREET_EXT_OFF ? null : await loadStreetExt(data);
+  const [available, , streetExt] = await Promise.all([
+    loadDecoManifest(),
+    loadSignpostTextures(PIXI),
+    STREET_EXT_OFF ? Promise.resolve(null) : loadStreetExt(data),
+  ]);
   if (load.stale()) return null;
   // G1208: the scene shown goes only now, right before this street's is built, so a load that
   // overlapped can never leave two scenes in the world (the older one drawn over the newer).
@@ -39116,11 +39137,22 @@ async function main() {
     }).observe(app.canvas);
   }
 
+  // Start independent boot JSON/manifest fetches concurrently with loadSheets() so they overlap
+  // in a single network wave while keeping bootStep() ordering and initialization sequence intact.
+  const bootAvatarCatalogP = loadAvatarCatalog().catch(() => null);
+  const bootTrantTablesP = loadTrantTables();
+  const bootContentCatalogsP = loadContentCatalogs();
+  const bootRecipeCatalogP = loadRecipeCatalog();
+  const bootTransitionAssetsP = loadTransitionAssets();
+  const bootStreetIndexP = ensureStreetIndex();
+  const bootStreetEcologyP = loadStreetEcologyCatalog();
+  loadDecoManifest().catch(() => null);
+
   bootStep('pictures');
   await loadSheets();
   // The vector avatar's catalog (looks, colourways); the default look's sheets are already loaded.
-  avatarCatalog = await loadAvatarCatalog().catch(() => null);
-  await loadTrantTables();
+  avatarCatalog = await bootAvatarCatalogP;
+  await bootTrantTablesP;
   bootStep('sounds');
   await loadAudio();
   features.init(engine);
@@ -39175,7 +39207,7 @@ async function main() {
   // {pc_label} in quest copy: your name online, "friend" solo (js/pc-label.js).
   setPcLabelSource(() => pcLabel(engine));
   bootStep('catalogs');
-  await loadContentCatalogs();
+  await bootContentCatalogsP;
   const summerCatalog = getQuestCatalog();
   if (summerCatalog[SUMMERS_DAY_QUEST_ID]) {
     Object.assign(summerCatalog[SUMMERS_DAY_QUEST_ID], {
@@ -39205,9 +39237,9 @@ async function main() {
     }
   }
   bootStep('recipes');
-  await loadRecipeCatalog();
+  await bootRecipeCatalogP;
   ensureMakingItems();
-  await loadTransitionAssets();
+  await bootTransitionAssetsP;
   // The demo kit's starter quest and skills (solo). A new multiplayer player starts with
   // none (players/inc_skills.js skills_init) and learns a first skill in the tutorial.
   if (!NEW_PLAYER) {
@@ -39233,7 +39265,7 @@ async function main() {
 
   // Full locations-xml street catalog (index.json), then last saved street (or default)
   bootStep('world');
-  await Promise.all([ensureStreetIndex(), loadStreetEcologyCatalog()]);
+  await Promise.all([bootStreetIndexP, bootStreetEcologyP]);
   bootStep('street');
   const bootParams = new URLSearchParams(location.search);
   // LEVEL BUILDER play-test (js/builder/draft-play.js): ?draft=<id>&street=<key> registers the
