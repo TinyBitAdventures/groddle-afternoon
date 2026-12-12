@@ -328,9 +328,13 @@ const drawer = (pl) => pl.p.evaluate(() => {
   return { open: d?.dataset.socialOpen, tab: c.socialTab, tabs: c.socialTabs, chats: c.socialChats, here: c.realtimeHere, party: c.partyState, railLocalBadge: badge('[data-social-rail-tab="local"]') };
 });
 async function say(pl, text) {
+  // A season's quest offer (Glitchmas's "A Holiday Thing", 2026-12-12) can open late and take the / key.
+  await dismiss(pl);
   await blur(pl);
   await pl.p.keyboard.press('/');
   await wait(300);
+  // #1197 (v0.105.0): / opens Local chat with the slash typed, ready for a command; a chat line drops it.
+  if (await pl.p.evaluate(() => document.activeElement?.value === '/')) await pl.p.keyboard.press('Backspace');
   await pl.p.keyboard.type(text);
   await pl.p.keyboard.press('Enter');
   await wait(800);
