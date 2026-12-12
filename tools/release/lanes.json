@@ -146,15 +146,6 @@
     "game hotfix1130"
    ]
   },
-  "quick1211": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game quick1211",
-    "site quick1211"
-   ],
-   "note": "Austin's picks 2026-12-11: / opens Local with the slash (#1197), project toast says when (#1195), one card per new item (#1198), Books refused up front everywhere (#1201 #1207), key diagnostics in reports (#1209)."
-  },
   "apttree1203": {
    "state": "running",
    "since": "2026-12-11",
