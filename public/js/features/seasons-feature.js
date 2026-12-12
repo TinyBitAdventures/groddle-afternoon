@@ -142,7 +142,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=0b52501e';
 import { playOverlay } from '../overlays.js?v=fa437687';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=67b78432';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';

@@ -546,6 +546,7 @@
   "public/js/featured-project.js": {
     "glitch-had-none: * project at a time. Glitch had no featured-project screen (Tiny Speck chose which": "featured-project",
     "ours: * so the screen and its words are ours.": "featured-project",
+    "stand-in: the waiting one comes back early too, when its stand-in is built and nothing else is": "featured-project",
     "stand-in: when the featured project changes (G1140): a stand-in for one waiting between": "featured-project"
   },
   "public/js/features/aggressive-hoeing-feature.js": {
@@ -1128,8 +1129,10 @@
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
     "ours: the sign, in the world's nameplate lettering (ours:": "group-hall-owned",
     "remake-own: gems are found, under a gem ask still open (the remake's own line; no": "gem-hints",
+    "stand-in: (#1195): that project featured again after a stand-in, its phase 2": "featured-project",
     "stand-in: // G1140: a stand-in's \"Ex Lane is back in N min\" counts down the": "featured-project",
-    "stand-in: once (the first sync only shows it); G1140: a stand-in for": "featured-project"
+    "stand-in: once (the first sync only shows it); G1140: a stand-in for": "featured-project",
+    "stand-in: standIn = featuredFromServer({ ...msg, job: 'qa-stand-in', label: 'A stand-in', back: { job: id, label:": "featured-project"
   },
   "public/js/features/street-minimap-feature.js": {
     "remake-own: * entrance (#463, kind 'station': the remake's own) is a row like a signpost's, its station's": "minimap-subway-stations",
@@ -1622,6 +1625,13 @@
     "invented: * (inventions": "ours-keepsake-words",
     "ours: * (inventions ours-keepsake-words).": "ours-keepsake-words",
     "ours: its quests may still want it, when it says why (ours:": "cabinet-quest-item-hold"
+  },
+  "public/js/kept-with-you.js": {
+    "ours: had neither item; the rule and the words are ours.": "books-stay-with-you",
+    "remake-own: #1207 (Austin 2026-12-11): the classes of the remake's own that stay with whoever holds": "books-stay-with-you"
+  },
+  "public/js/key-trail.js": {
+    "ours: * Ours: Glitch's reports sent no key": "report-key-line"
   },
   "public/js/koulato-jars.js": {
     "ours: * (ours: every 10th,": "koulato-jars-every-tenth-arrival",

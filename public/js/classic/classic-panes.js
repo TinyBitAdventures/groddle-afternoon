@@ -26,7 +26,7 @@
  */
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=c06bf040';
 import { classicArtUrl } from './classic-art.js?v=37201593';
-import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5289fa8a';
+import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -129,6 +129,9 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
     e.stopPropagation();
     if (e.key === 'Escape') lowerInput.blur();
   });
+  // #1197: under another chat, the / key goes to this pane's field (the client's local_chat.focus()
+  // left the active chat open above it, RightSideView.as 120-133); with Local picked, the drawer's own.
+  d.setSlashField?.(() => (classic() && paneLayout({ online, tab: d.showing ?? d.tab }).lowerOwn && lower.style.display !== 'none' ? lowerInput : null));
   // The divider: chat_divider.png on its 13 px strip, dragged to share the column between the panes.
   const divider = el(doc, 'div', { class: 'classic-divider', role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal', 'aria-label': 'Resize the chat panes', 'aria-valuemin': String(PANE_MIN_H) });
   const setUpper = (px, save = false) => {

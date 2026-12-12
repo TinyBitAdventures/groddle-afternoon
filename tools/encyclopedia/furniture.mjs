@@ -26,7 +26,7 @@ import {
   BONUS_CARDS, BONUS_UPGRADE_CHANCE, BONUS_UPGRADE_MAX_CREDITS, FURNITURE_UPGRADES, UPGRADE_TEXT, styleCurrants,
 } from '../../public/js/furniture-upgrades.js?v=a54721fb';
 import { MADE_CASE, TROPHY_CASE_CLASSES, TROPHY_CASE_STYLES } from '../../public/js/trophy-case-styles.js?v=e411193a';
-import { furnitureDef } from '../../public/js/home-decor.js?v=1936dfaa';
+import { furnitureDef } from '../../public/js/home-decor.js?v=b2479bb2';
 import { stylesOf, stylePrice } from '../catalog/styles.mjs';
 import { loadCosts } from '../catalog/costs.mjs';
 import { andList, esc, fmt, inRemake, orList, statusLabel } from './parts.mjs';

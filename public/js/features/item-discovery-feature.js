@@ -22,8 +22,8 @@
  * held too (a new solo game's kit is packed into a Red Toolbox and Bigger Bags as it starts).
  *
  * QA: &discoverydemo=1 gives one item the save has never seen a few seconds after the start
- * (&discoveryitem=<class> picks it), =batch gives three at once (one card, Back to the others;
- * &discoveryitem=a,b,c names up to eight).
+ * (&discoveryitem=<class> picks it), =batch gives three at once (a card each, one OK each since
+ * #1198; &discoveryitem=a,b,c names up to eight).
  * Other lanes' QA routes (any *demo / *autoplay param, unless discoverydemo is one) stay quiet: their items are recorded as
  * seen, with no iMG and no card, so their own numbers and screens hold (&discovery=on lifts it,
  * &discovery=off quiets any route). Canvas: itemDiscoveryStamped, itemDiscoverySeen,
@@ -157,7 +157,7 @@ function discover(engine, fresh) {
 function runDemo(engine) {
   const mode = String(engine.param?.('discoverydemo') || '');
   const pick = String(engine.param?.('discoveryitem') || '');
-  // &discoveryitem= takes a list (a,b,c) for =batch: up to eight on one card.
+  // &discoveryitem= takes a list (a,b,c) for =batch: up to eight, a card each (#1198).
   const pool = (pick ? pick.split(',') : DEMO_ITEMS).filter((c) => /^[a-z0-9_]{1,64}$/.test(c));
   const unseen = pool.filter((c) => !seen.has(c));
   const give = (mode === 'batch' ? unseen.slice(0, pick ? 8 : 3) : unseen.slice(0, 1));

@@ -44,9 +44,9 @@ import {
   oldestAt,
   normalState,
   refusalText,
-} from '../player-im.js?v=1e5eaa31';
+} from '../player-im.js?v=42a8822b';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_TEXT } from '../groups.js?v=c6e705cb';
+import { EARLIER_TEXT } from '../groups.js?v=2fe3f913';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { createMinnAccount } from '../minn-account.js?v=8e75b707';
 

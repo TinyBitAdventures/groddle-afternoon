@@ -58,7 +58,7 @@
  * administrator sent you to, once there); window.groddleRealtime in multiplayer.
  */
 
-import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
+import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
 import { createMinnAccount } from '../minn-account.js?v=8e75b707';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=09190b46';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
@@ -70,7 +70,7 @@ import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=1db978ad';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=f386afed';
-import { hallRoomJob } from '../group-hall-social.js?v=72404419';
+import { hallRoomJob } from '../group-hall-social.js?v=bc6e5b3f';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
@@ -902,6 +902,7 @@ function createSession(engine) {
     if (!engine.started || engine.busy?.() || engine.acting?.() || !input) return;
     e.preventDefault();
     input.focus();
+    putSlash(input);
   });
   // #689: pagehide stops the socket; a page the back/forward cache brings back connects again.
   bindPageLifecycle(client, window, document);

@@ -277,18 +277,6 @@ export function strayLetterCommand(text) {
   return commandHelp().some(([c]) => c === cmd) ? `${cmd}${m[2] || ''}` : '';
 }
 
-/**
- * G528: a line typed into a box the / key opened. The key opens the box without its slash here
- * (js/ui/social-drawer.js), so "/stuck" comes out as the word "stuck" and goes to the street. A
- * line that is only a listed command's name is that command, in its slash form; anything else
- * stays chat, so / keeps working as the chat key. The client left the slash in the box instead
- * (RightSideView.as 130-132), which would turn every chat line typed after / into a command.
- */
-export function bareCommand(text) {
-  const t = `/${String(text || '').trim().toLowerCase()}`;
-  return t === '/help' || commandHelp().some(([cmd]) => cmd === t) ? t : '';
-}
-
 /** main.js:1844: words = txt.split(" "). */
 export function slashWords(text) {
   return String(text || '').trim().split(' ');

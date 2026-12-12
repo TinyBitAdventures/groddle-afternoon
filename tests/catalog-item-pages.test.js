@@ -25,7 +25,7 @@ const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=b0a63faa');
 const vendor = await import('../public/js/vendor.js?v=431a0540');
 const pack = await import('../public/js/pack-slots.js?v=be7cf866');
-const storage = await import('../public/js/home-storage.js?v=12ef7ca1');
+const storage = await import('../public/js/home-storage.js?v=22de6cb0');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
 const forLines = (html) => {
@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=a765eb41');
-    const { FEATURES } = await import('../public/js/features/index.js?v=175012d7');
+    const { FEATURES } = await import('../public/js/features/index.js?v=664470ef');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

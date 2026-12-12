@@ -31,7 +31,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=72404419';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=bc6e5b3f';
 import { LIBRARY_KIT } from './group-hall-furniture.js?v=79a83af8';
 
 export const HALL_DEMO_JOB = '692';

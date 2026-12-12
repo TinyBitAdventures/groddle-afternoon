@@ -12,12 +12,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=175012d7'; // the item catalog
+import '../public/js/features/index.js?v=664470ef'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
-import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=1936dfaa';
-import { depositChoices } from '../public/js/features/home-storage-feature.js?v=331607dc';
-import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=12ef7ca1';
-import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
+import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=b2479bb2';
+import { depositChoices } from '../public/js/features/home-storage-feature.js?v=df0f6f05';
+import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=22de6cb0';
+import { canBeTraded } from '../public/js/tradeable.js?v=c37f3923';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=2033d66b';
 
 const root = join(import.meta.dirname, '..');

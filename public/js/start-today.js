@@ -17,7 +17,7 @@
  *   studyLeft(seconds)              "2h 04m", "12m", "45s"
  */
 
-import { FEATURED_TEXT, featuredWhere } from './featured-project.js?v=0486f7af';
+import { FEATURED_TEXT, featuredWhere } from './featured-project.js?v=f0203f47';
 
 /** Tips about things players miss (report #568 asked for a tip that changes each visit). */
 export const START_TIPS = Object.freeze([

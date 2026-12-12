@@ -63,6 +63,7 @@
 import { cleanCopyTag } from './tools.js?v=a4443966';
 import { pileMaxOf } from './world-items.js?v=545be03a';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { keptLine } from './kept-with-you.js?v=64b417c5';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=8419f4f3';
 
@@ -272,6 +273,8 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   const c = String(classTsid || '');
   // #782: the House Radio never lies where another player could take it (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return 'kept';
+  // #1207: nor a Book or the Gazette; game.js packDropBlockReason refuses their drop online first (keptLine).
+  if (keptLine(c)) return 'kept';
   if (ICON_CLASSES.has(c)) return 'icon';
   if (!isSharedStreet(street)) return 'private';
   if (!table?.items) return 'table';

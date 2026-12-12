@@ -110,7 +110,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=c6e705cb';
+} from '../groups.js?v=2fe3f913';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=25fd8b34';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';

@@ -12,8 +12,8 @@ import { before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests } from '../public/js/features/item-discovery-feature.js?v=98f46433';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=b7473a79';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests } from '../public/js/features/item-discovery-feature.js?v=1ab01400';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4504b945';
 import { ensureMakingItems, setRecipeCatalog } from '../public/js/making.js?v=b0a63faa';
 
 const root = fileURLToPath(new URL('..', import.meta.url));

@@ -2,17 +2,17 @@
  * Register G528: /stuck is the way off a floor no plain jump leaves, and it has to be findable.
  * - A one-time hint after a while on such a floor (tools/ecology/build-street-traps.mjs lists
  *   them with the builder's reach graph).
- * - The / key opens the chat box without its slash, so "/stuck" typed from the street came out as
- *   "stuck", said aloud: the time it "did nothing" (narwhal probe, 2026-11-05). The client left the
- *   slash in the box (RightSideView.as 130-132); here a line that is only a command's name runs it.
+ * - The / key opened the chat box without its slash, so "/stuck" typed from the street came out as
+ *   "stuck", said aloud: the time it "did nothing" (narwhal probe, 2026-11-05). Since #1197 the key
+ *   keeps its slash in the box, as the client did (RightSideView.as 120-133).
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STUCK_TEXT, bareCommand, slashPlan } from '../public/js/slash-commands.js?v=e6d71e13';
-import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=f1ed13de';
+import { STUCK_TEXT, bareCommand, slashPlan } from '../public/js/slash-commands.js?v=c89e7ab7';
+import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=ae1ffa9b';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
 import { TRAP_JUMPS, renderTraps, trapLinesOf } from '../tools/ecology/build-street-traps.mjs';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
@@ -255,75 +255,16 @@ describe('the / key and a command typed after it', () => {
     delete globalThis.document;
   });
 
-  it('names only a whole line that is a listed command', () => {
-    for (const [line, want] of [['stuck', '/stuck'], [' STUCK ', '/stuck'], ['help', '/help'], ['home', '/home'], ['who', '/who']]) assert.equal(bareCommand(line), want);
-    for (const line of ['', 'stuck here', 'hello', 'beans', '/stuck', 'help me']) assert.equal(bareCommand(line), '', line);
-  });
-
-  const dom = (value) => {
-    const box = { id: 'local-chat-input', value };
+  // #1197: the / key keeps its slash in the box (js/ui/social-drawer.js slashKey), as the client did,
+  // so "/stuck" typed from the street is /stuck as typed, and a plain word after it is chat.
+  it('the box is left as typed: "/stuck" is the command, "stuck" is chat', () => {
+    const box = { id: 'local-chat-input', value: '/stuck' };
     globalThis.document = { activeElement: box, getElementById: (id) => (id === 'local-chat-input' ? box : null), addEventListener: () => {} };
-    return box;
-  };
-  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-  const submit = () => slashCommandsFeature._onChatSubmit({ target: { id: 'local-chat-form' } });
-  const slash = (target = { matches: () => false }) => slashCommandsFeature._onSlashKey({ key: '/', target });
-
-  it('a box the key opened turns "stuck" into the command, before the chats read it', async () => {
-    const engine = fakeEngine();
-    const box = dom('');
-    slashCommandsFeature.init(engine);
-    slash();
-    await flush();
-    box.value = 'stuck';
-    submit();
+    slashCommandsFeature.init(fakeEngine());
+    slashCommandsFeature._onChatSubmit({ target: { id: 'local-chat-form' } });
     assert.equal(box.value, '/stuck');
-    assert.equal(slashCommandsFeature._state().last, 'slash-key:/stuck');
-  });
-
-  it('ordinary chat after the key is left alone, and the line after it is not rewritten', async () => {
-    const box = dom('');
-    slashCommandsFeature.init(fakeEngine());
-    slash();
-    await flush();
-    box.value = 'stuck in the caves';
-    submit();
-    assert.equal(box.value, 'stuck in the caves');
     box.value = 'stuck';
-    submit();
-    assert.equal(box.value, 'stuck', 'the mark lasts one line');
-  });
-
-  it('a box opened by a click, the key in a field, or a blur in between is plain chat', async () => {
-    const box = dom('');
-    slashCommandsFeature.init(fakeEngine());
-    box.value = 'stuck';
-    submit();
-    assert.equal(box.value, 'stuck', 'never pressed');
-    box.value = '';
-    slash({ matches: () => true });
-    await flush();
-    box.value = 'stuck';
-    submit();
-    assert.equal(box.value, 'stuck', 'pressed while typing');
-    box.value = '';
-    slash();
-    await flush();
-    slashCommandsFeature._onChatBlur({ target: { id: 'local-chat-input' } });
-    box.value = 'stuck';
-    submit();
-    assert.equal(box.value, 'stuck', 'left the box');
-  });
-
-  it('the key that opened nothing (a dialog up) marks nothing', async () => {
-    const box = dom('');
-    globalThis.document.activeElement = null;
-    slashCommandsFeature.init(fakeEngine());
-    slash();
-    await flush();
-    globalThis.document.activeElement = box;
-    box.value = 'stuck';
-    submit();
-    assert.equal(box.value, 'stuck');
+    slashCommandsFeature._onChatSubmit({ target: { id: 'local-chat-form' } });
+    assert.equal(box.value, 'stuck', 'no word is turned into a command any more');
   });
 });

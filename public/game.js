@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f52eee5e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=175012d7';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=664470ef';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -53,7 +53,7 @@ import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-remini
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e621b5f6';
 import { repairLostChainOffers } from './js/chain-offers.js?v=1984c3c7';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=371479f9';
-import { tradeRefusal } from './js/tradeable.js?v=e54cf7bd';
+import { keptLine, tradeRefusal } from './js/tradeable.js?v=c37f3923';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -607,7 +607,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=489cf0c1';
+} from './js/player-save.js?v=4cc40731';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -649,6 +649,7 @@ import {
   mailTitle,
   listMailboxMessages,
   mailAttachSlots,
+  mailKeptLines,
   mailCost,
   readMail,
   receiveMailAttachments,
@@ -656,7 +657,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from './js/mailbox.js?v=d04b8238';
+} from './js/mailbox.js?v=67b78432';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
@@ -742,7 +743,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=b0a63faa';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=ee5a0290';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=f2db2d5f';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=0432f0ee';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -817,7 +818,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=5ae2b159';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=a4b36376';
+import { bootHouseFile } from './js/house-file-loader.js?v=ba7c5994';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -840,7 +841,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=cc6e7127';
 import { tripStartSpot } from './js/trip-save.js?v=17418f97';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=25fd8b34';
-import { hallDemo } from './js/hall-demo.js?v=a38d8e14';
+import { hallDemo } from './js/hall-demo.js?v=76d8bccc';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -960,7 +961,7 @@ import {
   awardAutoCloseMs,
 } from './js/screen-fx.js?v=de521774';
 import { momentMoreText } from './js/ui/moment-card.js?v=8c42eb1d';
-import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
+import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5c0cf06e';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=c06bf040';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
@@ -986,7 +987,7 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=d62187ca';
+import { turnedSeat } from './js/sit-lie.js?v=2d4d04d5';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=aee748e3';
 import { followFloorY, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=fa5ff992';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
@@ -1257,7 +1258,7 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=7898bf4c';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=140f4e5e';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=615c792f';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=40e16bf4';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=1e7428d7';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
@@ -1274,14 +1275,14 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=c4efbb3b';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=79dadeb5';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=779aa090';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=121852a3';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=55c2bb6b';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1293,8 +1294,9 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { armSafeGraphicsAfterLoss, disarmSafeGraphicsOnRecover, mountSafeGraphicsBanner, onSafeGraphicsChange, reloadWithSafeGraphicsPreference, resolveSafeGraphics, safeGraphicsMode, setSafeGraphics } from './js/safe-graphics.js?v=8a117bb6';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
+import { createKeyTrail } from './js/key-trail.js?v=1ec81048';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=bf93b293';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8a3d8620';
 import * as textureUrls from './js/textures.js?v=0b52501e';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=0b52501e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1314,7 +1316,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=31da2dbf';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=1bb5930f';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1330,7 +1332,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=dff29bb4';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3675d03f';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=6fd04698';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=d9848500';
@@ -1770,7 +1772,14 @@ const SHEETS = {
 const keys = new Set();
 // Player report 23 (js/held-keys.js): a held key is let go of whenever the page cannot vouch for
 // it (blur, a context menu, Cmd, a text field), as the client's KeyBeacon.reset did.
-const heldKeys = installHeldKeyGuard(keys, { onRelease: (why) => setCanvasData('keysReleased', why) });
+// #1209: the last keydown and keyup, and the last let-go, for a report's key line (js/key-trail.js).
+const keyTrail = createKeyTrail();
+const heldKeys = installHeldKeyGuard(keys, {
+  onRelease: (why) => {
+    keyTrail.released(why);
+    setCanvasData('keysReleased', why);
+  },
+});
 let app, world, bgLayer, entityLayer, fxLayer, player, prompt, promptLayer, camTarget, camY, portalSprites;
 /** #946: the street the vertical hold was taken on, and the feet height it frames (cameraHoldFeetY). */
 let cameraHoldOf = null;
@@ -2166,40 +2175,31 @@ function openItemInfo(cls) {
 }
 
 /**
- * #861: the new item's card (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js).
- * One card, queued behind the other screens (js/screen-queue.js); new items that come while it waits
- * or shows join it, the newest on top and the ones before behind Back, as a second get_item_info
- * replaced the client's card. It plays DISCOVER_USEFUL_NEW_ITEM as it shows and as an item joins.
- * `items`: [{ cls, xp }].
+ * #861: the new item's card (GetInfoDialog.startFromServer with is_new and xp; js/item-discovery.js),
+ * queued behind the other screens (js/screen-queue.js). It plays DISCOVER_USEFUL_NEW_ITEM as it shows.
+ * #1198 (Austin 2026-12-11, as Glitch did): one card per new item, each with its own OK. Five parts
+ * bought at a vendor were one card with four behind Back, all closed by one OK. Now each item waits
+ * its own turn: behind the vendor (the 'panel' gate) and behind the card before it (the 'getInfo'
+ * gate), so each is on top once. The client replaced a card only while it was still open; here a
+ * card never takes over another, and an award-style QA close (&awardautoclose) closes its own card
+ * only, never the next one. `items`: [{ cls, xp }].
  */
-let discoveryCard = null;
 function showItemDiscovery(items = []) {
   const rows = (Array.isArray(items) ? items : [items]).filter((r) => r?.cls);
-  if (!rows.length) return;
-  if (discoveryCard) {
-    discoveryCard.rows.push(...rows);
-    if (discoveryCard.shown) {
-      for (const r of rows) itemInfoWindow.openItem(r.cls, { push: true, discovery: { xp: r.xp } });
-      app?.canvas?.setAttribute('data-item-info', rows[rows.length - 1].cls);
+  for (const r of rows) {
+    queueScreen(() => new Promise((resolve) => {
+      let open = true;
+      const done = () => {
+        open = false;
+        resolve();
+      };
+      itemInfoWindow.openItem(r.cls, { discovery: { xp: r.xp }, onClose: done });
+      app?.canvas?.setAttribute('data-item-info', r.cls);
       playSound(DISCOVERY_SOUND, { volume: 0.7 });
-    }
-    return;
+      const auto = awardAutoCloseMs();
+      if (auto != null) setTimeout(() => { if (open) itemInfoWindow.close(); }, auto);
+    }));
   }
-  const card = { rows: [...rows], shown: false };
-  discoveryCard = card;
-  queueScreen(() => new Promise((resolve) => {
-    card.shown = true;
-    const done = () => {
-      if (discoveryCard === card) discoveryCard = null;
-      resolve();
-    };
-    card.rows.forEach((r, i) => itemInfoWindow.openItem(r.cls, { push: i > 0, discovery: { xp: r.xp }, onClose: i === 0 ? done : undefined }));
-    app?.canvas?.setAttribute('data-item-info', card.rows[card.rows.length - 1].cls);
-    playSound(DISCOVERY_SOUND, { volume: 0.7 });
-    // An award-style QA route closes it by itself (&awardautoclose).
-    const auto = awardAutoCloseMs();
-    if (auto != null) setTimeout(() => itemInfoWindow.close(), auto);
-  }));
 }
 
 /** #861: what the player holds now, for the items_collected seeding (js/item-discovery.js heldItemClasses). */
@@ -17005,6 +17005,8 @@ const engine = {
   },
   /** G844 (#393): the boot render-texture probe as one line for a report's context ('' before boot). */
   renderProbeLine: () => renderProbeLine(renderProbe, { resolution: app?.renderer?.resolution, ...contextLossCounts(), motion: motionPreference() }),
+  /** #1209: the key line a report and a stuck press carry (js/key-trail.js; bug-report-feature reportContext). */
+  keyLine: () => keyTrail.line({ held: keys, focused: document.activeElement, blocked: signpostStillHeld() ? 'signpost' : inputBlockReason() }),
   /** G844: the boot probe's result (js/render-probe.js probeRenderTexture), or null. */
   get renderProbe() {
     return renderProbe;
@@ -18958,6 +18960,9 @@ function packDropBlockReason(classTsid) {
   // never goes down on its own, by Drop, a drag or Decoration Mode (#139). A pouch goes down whole with
   // its elements (takeable.js 122-130 checks only soulbound contents: packBagDropBlockReason, #1177).
   if (isElementClass(classTsid)) return PACK_COPY.elementNoDrop;
+  // #1207: online a Book or the Gazette never goes down, anywhere (it lay where only you saw it); the Drop row
+  // greys with its line (js/kept-with-you.js). Solo it may: nobody else could find it, and it waits to be picked up.
+  if (engine.mode === 'multiplayer' && keptLine(classTsid)) return keptLine(classTsid);
   const tags = ITEM_CATALOG[classTsid]?.tags || [];
   // #1051: a kept quest item (the Ancestral Paperweight after Carry That Weight II) says what is true
   // once no quest in the log (questState) needs it (js/keepsakes.js).
@@ -20335,21 +20340,28 @@ function walkStoppedByWindow() {
 }
 
 function gameplayInputBlocked() {
-  return Boolean(
-    avatarHeldByScene() ||
-    isQuestDialogueOpen() ||
-    isVogOpen() ||
-    isRookMuseumExhibitOpen() ||
-    isScreenFxBlocking() ||
-    isPackPopoverOpen() ||
-    // #861 review: the Get Info window (a new item's card) holds the avatar as the pack's card does.
-    itemInfoWindow.isOpen() ||
-    isMapOpen() ||
-    // Quests, Make, Badges, Skills, Buffs, Feat and the vendors are side sheets: the avatar still walks (SIDE_SHEET_IDS).
-    isGardenOpen() ||
-    isAvatarOpen() ||
-    isShrineOpen()
-  );
+  return Boolean(inputBlockReason());
+}
+
+/**
+ * What holds the avatar's keys now ('' when nothing does), first found first, in gameplayInputBlocked's
+ * order; #1209: a report's key line names it (js/key-trail.js).
+ */
+function inputBlockReason() {
+  if (avatarHeldByScene()) return 'scene';
+  if (isQuestDialogueOpen()) return 'quest dialogue';
+  if (isVogOpen()) return 'vog';
+  if (isRookMuseumExhibitOpen()) return 'rook exhibit';
+  if (isScreenFxBlocking()) return 'screen fx';
+  if (isPackPopoverOpen()) return 'pack popover';
+  // #861 review: the Get Info window (a new item's card) holds the avatar as the pack's card does.
+  if (itemInfoWindow.isOpen()) return 'item info';
+  if (isMapOpen()) return 'map';
+  // Quests, Make, Badges, Skills, Buffs, Feat and the vendors are side sheets: the avatar still walks (SIDE_SHEET_IDS).
+  if (isGardenOpen()) return 'garden';
+  if (isAvatarOpen()) return 'avatar';
+  if (isShrineOpen()) return 'shrine';
+  return '';
 }
 
 /**
@@ -29496,6 +29508,8 @@ function renderMailboxCompose(recipient = '', replyTo = null) {
   const attachable = packPicks(toolState, mailAttachSlots(listPackSlots(inv))
     .map((slot) => ({ ...slot, c: slot.classTsid })))
     .map((slot) => ({ ...slot, label: slot.note ? `${slot.label} (${slot.note})` : slot.label }));
+  // #1201: what Attach leaves out because it stays with you says so under it (js/kept-with-you.js).
+  const keptNote = mailKeptLinesHtml(listPackSlots(inv));
   reader.innerHTML = `
     <form id="mail-compose-form" class="mail-compose-form">
       <label>To
@@ -29520,6 +29534,7 @@ function renderMailboxCompose(recipient = '', replyTo = null) {
           <input name="currants" type="number" min="0" max="${Math.max(0, Math.floor(pc.currants))}" value="0" />
         </label>
       </div>
+      ${keptNote}
       <div class="mail-compose-cost">
         <span>Base postage starts at 2 currants</span>
         <strong data-mail-cost>${priceText(2)}</strong>
@@ -29611,6 +29626,11 @@ function themeMailPickers(form) {
   }
 }
 
+/** #1201: the lines for what mail's Attach leaves out because it stays with you (js/mailbox.js mailKeptLines). */
+function mailKeptLinesHtml(slots) {
+  return mailKeptLines(slots).map((line) => `<p class="mail-compose-status" data-mail-kept>${escapeHtml(line)}</p>`).join('');
+}
+
 /**
  * G478: Write mail in multiplayer: To a real player (your buddies offered,
  * MailComposeUI.as:384-411), at most 300 characters, one stack of up to 999,
@@ -29624,6 +29644,8 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
   // G1197: every pack stack but what Glitch refused, tools too, however many (js/mailbox.js mailAttachSlots).
   const packSlots = mailAttachSlots(listPackSlots(inv));
   const attachable = online.attachable ? online.attachable(packSlots) : packSlots;
+  // #1201: a Book or the Gazette is not offered (the site refused it after you picked it); the line says why.
+  const keptNote = mailKeptLinesHtml(listPackSlots(inv));
   const buddies = (online.buddies || []).map((b) => b.name).filter(Boolean);
   reader.innerHTML = `
     <form id="mail-compose-form" class="mail-compose-form" data-player-mail-compose>
@@ -29648,6 +29670,7 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
           <input name="currants" type="number" min="0" max="${Math.max(0, Math.min(Number(rules.currantsMax) || 999999, Math.floor(pc.currants)))}" value="0" />
         </label>
       </div>
+      ${keptNote}
       <div class="mail-compose-cost">
         <span>Postage, with any currants you enclose</span>
         <strong data-mail-cost>${priceText(2)}</strong>
@@ -40205,6 +40228,9 @@ async function main() {
   window.addEventListener('keydown', (e) => { if (e.isTrusted) streetMove.keyDown(e.key, { moving: streetMoving() }); }, { capture: true });
   window.addEventListener('keyup', (e) => { if (e.isTrusted) streetMove.keyUp(e.key); }, { capture: true });
   window.addEventListener('blur', () => streetMove.releaseKeys());
+  // #1209: every key the page hears, before anything takes it (js/key-trail.js keeps only the last of each).
+  window.addEventListener('keydown', (e) => keyTrail.note(e), { capture: true });
+  window.addEventListener('keyup', (e) => keyTrail.note(e), { capture: true });
   window.addEventListener('keydown', (e) => {
     if (e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) {
       if (e.key === 'Escape') {

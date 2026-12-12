@@ -66,8 +66,8 @@ import {
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../player-mail.js?v=c2e6f062';
-import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=2d87e80a';
+} from '../player-mail.js?v=6d9c2237';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=7f1b68bd';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;

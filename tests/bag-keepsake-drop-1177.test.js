@@ -19,7 +19,7 @@ import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 import { ROOM_ITEMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { keepsakeReason } from '../public/js/keepsakes.js?v=371479f9';
 import { PACK_COPY, isElementClass } from '../public/js/pack-slots.js?v=be7cf866';
-import { tradeRefusal } from '../public/js/tradeable.js?v=e54cf7bd';
+import { tradeRefusal } from '../public/js/tradeable.js?v=c37f3923';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM } from '../public/js/glitchmas-keepsake.js?v=a141706a';
 import { CONTRABAND as CONTRABAND_CLASS, CONTRABAND_ITEM } from '../public/js/smuggling.js?v=2fde7da3';
 

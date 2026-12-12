@@ -35,11 +35,11 @@ import { nameCubimal } from '../public/js/cubimals.js?v=12e3e0e4';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=d131952b';
 import { cleanTowerName } from '../public/js/home-tower.js?v=a9ba723c';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=24211293';
-import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=d04b8238';
+import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=67b78432';
 import { teachPhrase } from '../public/js/seasons.js?v=3d9220d4';
 import { cleanCaption } from '../public/js/snaps.js?v=91c14a74';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d';
-import { groupNameProblem } from '../public/js/groups.js?v=c6e705cb';
+import { groupNameProblem } from '../public/js/groups.js?v=2fe3f913';
 import { characterNameProblem } from '../public/js/account-forms.js?v=683e1475';
 import { HAS_PHP, PHP } from './php.js';
 

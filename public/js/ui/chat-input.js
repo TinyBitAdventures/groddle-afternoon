@@ -65,6 +65,20 @@ export function oneLine(text) {
 }
 
 /**
+ * #1197: the / key's slash, typed into the chat box it opened (the client's key landed in the
+ * focused box: RightSideView.as 129-132). It goes at the end of anything already there, the caret
+ * after it, and the box hears an input as if typed (it grows, the send button wakes).
+ */
+export function putSlash(box) {
+  if (!box) return false;
+  box.value = `${box.value || ''}/`;
+  const end = box.value.length;
+  box.setSelectionRange?.(end, end);
+  if (typeof box.dispatchEvent === 'function' && typeof Event === 'function') box.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+}
+
+/**
  * PURE: the box's height for its content: { height, scroll } (px; scroll when the words need more than
  * MAX_ROWS lines). `scrollHeight` is the content's height with its padding, `lineHeight` one line's,
  * `extra` the padding and border round the lines.
