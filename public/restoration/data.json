@@ -2814,13 +2814,58 @@
   ]
  },
  "release": {
-  "game": "0.104.0",
-  "deployed": "2026-12-11"
+  "game": "0.105.0",
+  "deployed": "2026-12-12"
  },
  "git": {
-  "commits": 6593,
+  "commits": 6634,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Groddle Forest Junction's Bean Tree stands clear of the Glitchmas Tree site"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The Glitchmas Tree's season card holds for &questoffer=off, as the Pot Luck feast's does"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "stuck-hint test drops the bareCommand import again (the Vivara lane brought it back)"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "A Salmon hidden behind Vivara's front rock in its vent is left out, not hidden"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The Small Snap Frame draws sharp on the Encyclopedia's furniture pages"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The Patch Hoodie's print names its input on Made for Groddle"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Decorate's grid and guides keep their device setting through one place, home-arrange.js"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Decoration Mode's bar keeps off the open Furniture Store again"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "The /stuck hint test drops the retired bare-word import again (the snaprims merge brought it back)"
+   },
    {
     "date": "2026-12-12",
     "kind": "fix",
@@ -2850,99 +2895,9 @@
     "date": "2026-12-11",
     "kind": "fix",
     "text": "Signpost wood drops after the street's other bakes on a lost context; bake checks count it"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Bubbles, the plot card and hover picking follow a canvas that moves without resizing"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "QA canvas data stays true when other paths write the same keys"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Fruit trees draw when their pictures leave the cache mid-draw"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Signposts come back after a lost graphics context and bake at a phone's resolution cap"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Animals, NPCs and other players walking into a still view are drawn"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "The /code laptop and coding sparks and the Patch Hoodie's print on Made for Groddle"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "Grok Bot's laptop, code glyphs and bug for /code, accepted by Austin"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Eliminate remaining hot-loop DOM queries and forced layouts"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Parallelize boot/street fetches, deduplicate boot JSONs, and drop opaque HUD blurs"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Enable CanvasSource texture GC, cap caches, and avoid 2D GPU readback stalls"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Fix parallax cull hysteresis, cull entities/masks, and bake signpost filters"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Eliminate per-frame DOM thrashing and forced synchronous layouts"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Pre-index feature hooks and cut per-frame CPU overhead"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "The Patch Hoodie's print is a green </> alone, no badge behind it"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "The Patch Hoodie is black with green strings to match its green print"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "The four Apt Tree streets get an edge status, and Abbasid Walkway's end waits for a fresh sweep since its door changed"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "The team's Patch Hoodie and /code laptop sit"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Pandu Chepa's far hills show past the end, by hand"
    }
   ]
  },
- "tests": 2325,
+ "tests": 2327,
  "generatedAt": "2026-12-12"
 }
