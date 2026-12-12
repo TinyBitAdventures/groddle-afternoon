@@ -17,6 +17,7 @@ const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 
 export const EDGEPASS = Object.freeze({
   GA94O989H3D3RN7: "High Jumper's Gully",
+  GCR10UJQ1922K16: 'Motala Dun',
 });
 
 const ext = (tsid) => json(`public/assets/street-ext/${tsid}.json`);
@@ -56,5 +57,16 @@ describe('edge pass: hand street ends', () => {
     assert.ok(faces.length >= 8);
     for (const d of faces) assert.ok(own.has(d.y), `${d.sprite} at y ${d.y}`);
     assert.ok(faces.some((d) => d.x - d.w / 2 <= 3140), 'a face behind the end face that stopped square 134 px past the end');
+  });
+
+  it('Motala Dun: the lit wall stands once, framed by a dripstone column in front of its square side', () => {
+    const tsid = 'GCR10UJQ1922K16';
+    assert.equal(decos(tsid, 'middleground').filter((d) => /ug_wall_heights|light_ray/.test(d.sprite)).length, 0);
+    const wall = street(tsid).layers.find((l) => l.id === 'middleground').decos.find((d) => d.sprite === 'ug_wall_heights' && d.x > 2900);
+    const rightSide = wall.x + wall.w / 2 - street(tsid).bounds.l;
+    const column = decos(tsid, 'middleplus').filter((d) => /heights_bandaid/.test(d.sprite));
+    assert.equal(column.length, 2);
+    for (const d of column) assert.ok(Math.abs(d.x - rightSide) < 40, `${d.sprite} at ${d.x}, the wall's side at ${rightSide}`);
+    assert.deepEqual(ext(tsid).right.backstop, []);
   });
 });
