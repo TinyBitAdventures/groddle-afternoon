@@ -126,7 +126,9 @@ describe('game wiring', () => {
     assert.match(body, /for \(const name of PLACEHOLDER_SHEETS\)/);
     assert.match(body, /canvas\.width = def\.cols \* def\.fw;\s*canvas\.height = def\.rows \* def\.fh;/);
     assert.match(body, /washPlaceholderPixels\(px\.data\);/);
-    assert.match(body, /new PIXI\.CanvasSource\(\{ resource: canvas, resolution: 1, scaleMode: 'linear' \}\)/);
+    // autoGarbageCollect (5b6b1393a83) only lets Pixi drop the idle GPU copy; the washed canvas stays and uploads again.
+    assert.match(body, /new PIXI\.CanvasSource\(\{ resource: canvas, resolution: 1, scaleMode: 'linear'(, autoGarbageCollect: true)? \}\)/);
+    assert.doesNotMatch(body, /\.destroy\(/, 'washed once, never freed');
   });
 
   it('a painted look\'s first climb borrows the placeholder\'s climb, not the default outfit\'s', () => {
