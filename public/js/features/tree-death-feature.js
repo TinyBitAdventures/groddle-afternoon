@@ -106,7 +106,7 @@ import {
   quotePoisonVerb,
   treeDeathOutcome,
 } from '../tree-poison.js?v=c27031ff';
-import { patchesFeature } from './patches-feature.js?v=a2fac004';
+import { patchesFeature } from './patches-feature.js?v=67a5ec64';
 
 export const TREE_DEATH_FEATURE_ID = 'tree-death';
 const VERB_PREFIX = 'treepoison:';

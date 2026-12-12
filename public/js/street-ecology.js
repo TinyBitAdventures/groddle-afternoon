@@ -24,7 +24,7 @@ import {
 } from './node-spots-data.js?v=97d4281c';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from './node-picture-spots-data.js?v=36608622';
 import { SHRINE_SPOTS } from './shrine-spots-data.js?v=c45dc2c2';
-import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=4c1165b3';
+import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=5abf025e';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=8b7b6b5b';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';

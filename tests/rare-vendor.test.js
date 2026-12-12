@@ -15,7 +15,7 @@ import {
   readRareVendorFrame,
 } from '../public/js/rare-vendor.js?v=21bef582';
 import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=88d0aaaf';
-import { FEATURES } from '../public/js/features/index.js?v=889c72de';
+import { FEATURES } from '../public/js/features/index.js?v=c570256c';
 import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=c35bd2c8';
 import { daylightState, timestampForGameHour, GAME_HOUR_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';

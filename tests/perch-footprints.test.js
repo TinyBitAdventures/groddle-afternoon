@@ -29,10 +29,10 @@ import {
   streetReservedSpots,
   measuredTreeSpots,
   measuredWoodTreeSpots,
-} from '../public/js/street-ecology.js?v=c2ccb247';
+} from '../public/js/street-ecology.js?v=b4d3e3b2';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SHEETS } from '../public/js/shrine-variants.js?v=e151ccc2';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=a2fac004';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=67a5ec64';
 import { createPlot } from '../public/js/patches.js?v=9a219d5b';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -185,8 +185,10 @@ describe('the archived streets', () => {
     assert.equal(plan.groups.trees.length, pop.treeClasses.length);
     assert.ok(plan.groups.trees.every((spot) => spot.fixed || lineOf(spot) !== 'plat_1319844128815'));
     // The placements audit (2026-11-12): the trees its snap shows stand where it shows them, none in the pine.
-    const shown = plan.groups.trees.filter((spot) => spot.fixed);
+    const shown = plan.groups.trees.filter((spot) => spot.fixed && !spot.pinned);
     assert.equal(shown.length, measuredTreeSpots(data.tsid).length);
+    // beanmove (Austin 2026-12-12): the Bean Tree planned on the Glitchmas Tree site's left edge (tree 3) is pinned left of it.
+    assert.deepEqual(plan.groups.trees.flatMap((spot, i) => (spot.pinned ? [[i, spot.x, spot.y]] : [])), [[3, 1220, 1115]]);
     assert.ok(shown.length >= 5 && shown.every((spot) => spot.y > 1000), shown.map((p) => `${p.x},${p.y}`).join(' '));
     const byId = new Map(buildPlatformCandidates(platformsScreen(data), { worldW: streetWidth(data), seed: data.tsid }).map((c) => [c.id, c]));
     // #892: the tree planned on the rock face (tree 6) had the rock's top ledge in its crown; it moves up

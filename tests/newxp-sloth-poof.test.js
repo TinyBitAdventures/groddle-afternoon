@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SLOTH_POOF_ART, slothPoofBase } from '../public/js/features/newxp-feature.js?v=83f1a672';
+import { SLOTH_POOF_ART, slothPoofBase } from '../public/js/features/newxp-feature.js?v=6f8c2e58';
 import { itemstackOverlayPoint, standPlacement } from '../public/js/overlay-art.js?v=00ab1133';
 import { training1Layout } from '../public/js/newxp.js?v=f25543e2';
 
