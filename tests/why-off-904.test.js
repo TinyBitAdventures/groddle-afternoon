@@ -88,6 +88,11 @@ const ALLOWED = [
   { file: 'public/js/features/homes-feature.js', has: "disabled: !left.ok, title: left.msg", why: 'a home-builder model button: js/ui/home-builder.js button() marks it off', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
   { file: 'public/js/features/homes-feature.js', has: "disabled: !right.ok, title: right.msg", why: 'as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
   { file: 'public/js/features/homes-feature.js', has: "label: 'Nudge', disabled: !nudge, title:", why: 'as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
+  // Nudgery II's arrange bar (7fa581299b8): banner model buttons, drawn by the same button().
+  { file: 'public/js/features/homes-feature.js', has: 'disabled: !canUndo, title: canUndo ?', why: 'arrange bar Undo: a home-builder banner button, marked off by button()', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
+  { file: 'public/js/features/homes-feature.js', has: 'disabled: !canRedo, title: canRedo ?', why: 'arrange bar Redo: as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
+  { file: 'public/js/features/homes-feature.js', has: 'disabled: !skill, title: skill ? ARRANGE_TEXT.gridTip', why: 'arrange bar Grid without Nudgery II: as above (arrangeNote also says it under the banner)', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
+  { file: 'public/js/features/homes-feature.js', has: 'disabled: !skill, title: skill ? ARRANGE_TEXT.guidesTip', why: 'arrange bar Guides without Nudgery II: as above', via: ['public/js/ui/home-builder.js', 'markOff(node, b.title)'] },
   { file: 'public/js/features/neighbours-mp-feature.js', has: 'disabled: here, title: here ? T.alreadyHere', why: 'row() marks a key action off with its title', via: ['public/js/features/neighbours-mp-feature.js', 'markOff(button, b.title)'] },
   { file: 'public/js/note-view.js', has: 'b.disabled = Boolean(disabled);', why: 'the branch with no reason: button() marks one with a title off', via: ['public/js/note-view.js', 'markOff(b, title)'] },
   { file: 'public/js/note-view.js', has: 'disabled: !opts.addEnabled, title: opts.addReason', why: 'button() marks it off with its reason', via: ['public/js/note-view.js', 'markOff(b, title)'] },

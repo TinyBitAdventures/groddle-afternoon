@@ -262,6 +262,7 @@ import {
   STACK_FIELDS,
   alignGuide,
   applySnapshot,
+  arrangeStorage,
   createArrangeHistory,
   cultivationGuide,
   cultivationReadout,
@@ -283,7 +284,7 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../home-arrange.js?v=1d345c4b';
+} from '../home-arrange.js?v=fd19606f';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=b7bb9b40';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
@@ -8011,14 +8012,6 @@ let nudgeSceneTimer = 0;
 /** The readout node in the selected piece's actions (its words change in place as the piece moves). */
 let readoutNode = null;
 let arrangeLast = '';
-
-function arrangeStorage() {
-  try {
-    return typeof window !== 'undefined' ? window.localStorage : null;
-  } catch {
-    return null;
-  }
-}
 
 function fineTouch(engine) {
   return hasFineTouch(engine?.learnedSkills);

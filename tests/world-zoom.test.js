@@ -114,7 +114,8 @@ test('purely local: no save, server or multiplayer module knows the zoom', () =>
   const offenders = [];
   for (const rel of fs.readdirSync(path.join(root, 'public', 'js'), { recursive: true })) {
     if (!String(rel).endsWith('.js')) continue;
-    const src = read(path.join('js', String(rel)));
+    // Code only: a comment naming the zoom (home-arrange.js: "like groddle.zoom") is not a module knowing it.
+    const src = read(path.join('js', String(rel))).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
     if (!/from '[^']*world-zoom\.js|groddle\.zoom/.test(src)) continue;
     offenders.push(String(rel));
   }

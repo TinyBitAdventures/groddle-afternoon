@@ -41,9 +41,9 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=d3c84567';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=defc0397';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=8ddff489';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=b403add7';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=45150cee';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=3c0f2ad9';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=d5b53b97';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=8f2af14c';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=9739a679';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=e04f6243';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
@@ -1106,8 +1106,9 @@ describe('every save read and write goes through the store', () => {
   // js/features/slash-commands-feature.js hands localStorage to I'm stuck's sender (I390, js/stuck-report.js), which keeps the
   // times this browser sent a stuck press per player, a send limit beside the site's own, never a save.
   // js/home-night.js reads and keeps the homes-at-night flag (groddle.homeNight, on by default since v0.101.0) for this device, never a save.
+  // js/home-arrange.js keeps Decorate's and Cultivate's grid and guides (groddle.arrange, arrangeStorage) for this device, never a save.
   // js/safe-graphics.js remembers that graphics were lost for good (groddle.safeGraphics: auto) for this device, so the next visit starts in Safe graphics mode (#1000), never a save.
-  const ALLOWED = new Set(['js/safe-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js']);
+  const ALLOWED = new Set(['js/home-arrange.js', 'js/safe-graphics.js', 'js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js', 'js/make-filter-pref.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

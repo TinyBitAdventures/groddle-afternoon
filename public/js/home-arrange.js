@@ -89,6 +89,19 @@ export function normalizeArrangePrefs(raw = {}) {
   };
 }
 
+/**
+ * This device's storage for the preferences (localStorage), or null where the page has none or refuses it.
+ * A device preference like the world zoom, never a save: the one place the arrange tools touch localStorage
+ * (tests/save-store.test.js ALLOWED).
+ */
+export function arrangeStorage() {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
 export function loadArrangePrefs(storage = null) {
   try {
     return normalizeArrangePrefs(JSON.parse(storage?.getItem?.(ARRANGE_PREFS_KEY) || '{}'));
