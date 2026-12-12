@@ -135,7 +135,7 @@ describe('moving the Mailbox and the Magic Rock (PORCH)', () => {
 
   it('is wired into Cultivate and the street, solo and for visitors', () => {
     const src = read('features/homes-feature.js');
-    assert.match(src, /bannerActions: back \|\| scene\?\.room !== 'street' \? \[\] : fixtureBannerActions\(engine\)/);
+    assert.match(src, /bannerActions: \[\.\.\.\(back \|\| scene\?\.room !== 'street' \? \[\] : fixtureBannerActions\(engine\)\), \.\.\.arrangeBannerActions\(engine\)\]/);
     assert.match(src, /mailbox\.x = Math\.round\(fixtureWorldX\('mailbox'\) \?\? bg\?\.houseSignX/);
     assert.match(src, /rockTarget = spawnRock\(engine, fixtureWorldX\('rock'\)/);
     // A visitor's view of the owner's street reads the owner's saved spot.
