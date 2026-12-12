@@ -302,7 +302,8 @@ function tickRocks() {
       continue;
     }
     // Only advance rocks that are on screen (hidden dialogs keep their frame).
-    if (rock.el.offsetParent === null) continue;
+    // Check hidden ancestors before offsetParent to avoid forcing synchronous layout at 30 Hz.
+    if (rock.el.hidden || rock.el.closest?.('[hidden]') || rock.el.offsetParent === null) continue;
     rock.frame = (rock.frame + 1) % (PET_ROCK_SHEETS[rock.state] || PET_ROCK_SHEETS.idle).frames;
     paintRock(rock);
   }

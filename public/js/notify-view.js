@@ -617,6 +617,13 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
       stack.style.setProperty('--notify-room', `${room}px`);
       setData('notifyInset', room ? key : '');
     }
+    if (!stack.childElementCount) {
+      place = { dy: 0, wait: false };
+      shownBox = null;
+      // G878: the notices are gone, so the next ones pick their side afresh.
+      besideHold = null;
+      return;
+    }
     const h = stack.offsetHeight;
     const w = stack.offsetWidth;
     if (!h) {
@@ -696,6 +703,17 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
     setData('notifyBeside', key);
   }
 
+  const verbMenus = typeof root.getElementsByClassName === 'function' ? root.getElementsByClassName('verb-menu') : null;
+  function hasOpenVerbMenu() {
+    if (verbMenus) {
+      for (let i = 0; i < verbMenus.length; i += 1) {
+        if (!verbMenus[i].hidden) return true;
+      }
+      return false;
+    }
+    return Boolean(root.querySelector('.verb-menu:not([hidden])'));
+  }
+
   return {
     stack,
     log: logView,
@@ -712,7 +730,7 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
      */
     frame(t, { hold = '', dropBefore = -Infinity } = {}) {
       // While an interaction menu is open, every frame: a conversation card can appear under it at any moment.
-      if (root.querySelector('.verb-menu:not([hidden])') || menuShifts.size) measuredAt = -Infinity;
+      if (hasOpenVerbMenu() || menuShifts.size) measuredAt = -Infinity;
       measure(t);
       layout();
       const why = hold || (place.wait && notifier.notices.length ? 'no room' : '');

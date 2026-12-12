@@ -371,15 +371,18 @@ let talkEngine = null;
 /** The bubble's size when last drawn: it changes only when its words do. */
 let talkSize = null;
 
-/**
- * #1041: put the bubble over its crab, inside the location viewport and clear of an open side sheet
- * or the Social drawer (--inset-l / --inset-r); hidden while the crab is out of that view.
- */
-function placeTalk(engine) {
-  if (!talk || !talkEl || talkEl.hidden) return;
-  const root = talkEl.offsetParent || talkEl.parentElement;
-  if (!root?.getBoundingClientRect) return;
-  if (!talkSize) talkSize = { w: talkEl.offsetWidth, h: talkEl.offsetHeight };
+/** Cached viewport/top-bar geometry for placeTalk (refreshed periodically or on resize, not at 60 fps). */
+let talkViewCache = { at: -Infinity, root: null, view: null };
+let talkLastCss = { x: '', y: '', tail: '', place: '' };
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', () => { talkViewCache.at = -Infinity; }, { passive: true });
+}
+
+function readTalkView(root) {
+  const now = performance.now();
+  if (talkViewCache.root === root && talkViewCache.view && now - talkViewCache.at < 200) {
+    return talkViewCache.view;
+  }
   const vp = measureLocationViewport(root);
   const css = globalThis.getComputedStyle?.(document.documentElement);
   const inset = (name) => Math.max(0, parseFloat(css?.getPropertyValue(name)) || 0);
@@ -390,6 +393,20 @@ function placeTalk(engine) {
   const barRect = bar && bar.offsetParent !== null ? bar.getBoundingClientRect() : null;
   const top = barRect && barRect.height > 0 ? Math.max(vp.y, Math.round(barRect.bottom - root.getBoundingClientRect().top)) : vp.y;
   const view = { x: vp.x + left, y: top, w: Math.max(1, vp.w - left - right), h: Math.max(1, vp.y + vp.h - top) };
+  talkViewCache = { at: now, root, view };
+  return view;
+}
+
+/**
+ * #1041: put the bubble over its crab, inside the location viewport and clear of an open side sheet
+ * or the Social drawer (--inset-l / --inset-r); hidden while the crab is out of that view.
+ */
+function placeTalk(engine) {
+  if (!talk || !talkEl || talkEl.hidden) return;
+  const root = talkEl.parentElement;
+  if (!root?.getBoundingClientRect) return;
+  if (!talkSize) talkSize = { w: talkEl.offsetWidth, h: talkEl.offsetHeight };
+  const view = readTalkView(root);
   const cell = engine.speakerRectIn?.(talk.crab.target, root) || null;
   // The bubble's pointer meets the crab's art, not the empty top of its cell (opaque rows 43 of 129 on).
   const speaker = cell && { ...cell, top: cell.top + (cell.bottom - cell.top) * CRAB_ART_TOP };
@@ -397,7 +414,10 @@ function placeTalk(engine) {
   // Glitch's bubble was (keep_in_viewport_within_reason); hidden only while the crab is out of view.
   const spot = speaker ? placeCardBySpeaker({ view, card: talkSize, speaker }) || placeCardOverSpeaker({ view, card: talkSize, speaker }) : null;
   if (!spot) {
-    talkEl.dataset.place = 'off';
+    if (talkLastCss.place !== 'off') {
+      talkLastCss.place = 'off';
+      talkEl.dataset.place = 'off';
+    }
     engine.setData('crabTalkPlace', 'off');
     return;
   }
@@ -405,10 +425,13 @@ function placeTalk(engine) {
   const tail = how === 'above' || how === 'below'
     ? Math.min(talkSize.w - 18, Math.max(18, (speaker.left + speaker.right) / 2 - spot.x))
     : Math.min(talkSize.h - 18, Math.max(18, (speaker.top + speaker.bottom) / 2 - spot.y));
-  talkEl.style.setProperty('--ct-x', `${spot.x}px`);
-  talkEl.style.setProperty('--ct-y', `${spot.y}px`);
-  talkEl.style.setProperty('--ct-tail', `${Math.round(tail)}px`);
-  talkEl.dataset.place = how;
+  const sx = `${spot.x}px`;
+  const sy = `${spot.y}px`;
+  const st = `${Math.round(tail)}px`;
+  if (talkLastCss.x !== sx) { talkLastCss.x = sx; talkEl.style.setProperty('--ct-x', sx); }
+  if (talkLastCss.y !== sy) { talkLastCss.y = sy; talkEl.style.setProperty('--ct-y', sy); }
+  if (talkLastCss.tail !== st) { talkLastCss.tail = st; talkEl.style.setProperty('--ct-tail', st); }
+  if (talkLastCss.place !== how) { talkLastCss.place = how; talkEl.dataset.place = how; }
   engine.setData('crabTalkPlace', `${how}:${spot.x},${spot.y}`);
 }
 
@@ -436,6 +459,8 @@ function renderTalk(engine, text, choices) {
   el.hidden = false;
   talkEngine = engine;
   talkSize = null;
+  talkViewCache.at = -Infinity;
+  talkLastCss = { x: '', y: '', tail: '', place: 'off' };
   el.dataset.place = 'off';
   placeTalk(engine);
   engine.setData('crabTalk', talk?.step || '');
@@ -445,6 +470,8 @@ function closeTalk(engine) {
   talk = null;
   talkEngine = null;
   talkSize = null;
+  talkViewCache.at = -Infinity;
+  talkLastCss = { x: '', y: '', tail: '', place: '' };
   if (talkEl) talkEl.hidden = true;
   engine?.setData?.('crabTalk', '');
   engine?.setData?.('crabTalkPlace', '');

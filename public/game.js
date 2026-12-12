@@ -3237,7 +3237,7 @@ function dropSceneMirror() {
   if (sprite && !sprite.destroyed) sprite.destroy();
   rt?.destroy(true);
   sceneMirror = null;
-  if (app?.canvas) delete app.canvas.dataset.sceneEdgeMirror;
+  clearCanvasData('sceneEdgeMirror');
 }
 
 function syncSceneEdgeMirror() {
@@ -4475,7 +4475,7 @@ function tickAtmosphere() {
   atmosphere.alpha = now.opacity;
   atmosphere.visible = now.opacity > 0.001;
   const shown = atmosphere.visible ? `rgb(${r} ${g} ${b}) ${now.opacity.toFixed(3)}` : '';
-  if (app?.canvas && app.canvas.dataset.atmosphere !== shown) app.canvas.dataset.atmosphere = shown;
+  setCanvasData('atmosphere', shown);
 }
 
 /**
@@ -4605,9 +4605,73 @@ const MODERN_UI = true;
 let panelShell = null;
 /** #893: the buff chips in an open sheet's header when it leaves no room beside it (js/ui/sheet-buffs.js). */
 let sheetBuffs = null;
+const canvasDataCache = Object.create(null);
+let canvasDataTarget = null;
 const setCanvasData = (key, value) => {
-  if (app?.canvas && app.canvas.dataset[key] !== value) app.canvas.dataset[key] = value;
+  const c = app?.canvas;
+  if (!c) return;
+  if (canvasDataTarget !== c) {
+    canvasDataTarget = c;
+    for (const k in canvasDataCache) delete canvasDataCache[k];
+  }
+  const s = String(value);
+  if (canvasDataCache[key] === s) return;
+  canvasDataCache[key] = s;
+  c.dataset[key] = s;
 };
+const clearCanvasData = (key) => {
+  delete canvasDataCache[key];
+  if (app?.canvas) delete app.canvas.dataset[key];
+};
+
+let cachedCanvasEl = null;
+let cachedCanvasRect = null;
+let cachedCanvasRo = null;
+let cachedRootEl = null;
+let cachedRootRect = null;
+let cachedRootRo = null;
+const invalidateLayoutRects = () => {
+  cachedCanvasRect = null;
+  cachedRootRect = null;
+};
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', invalidateLayoutRects, { passive: true });
+  window.addEventListener('scroll', invalidateLayoutRects, { passive: true, capture: true });
+}
+function getCanvasRect() {
+  const c = app?.canvas;
+  if (!c) return null;
+  if (cachedCanvasEl !== c) {
+    cachedCanvasEl = c;
+    cachedCanvasRect = null;
+    if (cachedCanvasRo) { try { cachedCanvasRo.disconnect(); } catch {} }
+    if (typeof ResizeObserver === 'function') {
+      cachedCanvasRo = new ResizeObserver(() => { cachedCanvasRect = null; });
+      cachedCanvasRo.observe(c);
+    }
+  }
+  if (!cachedCanvasRect || !cachedCanvasRect.width || !cachedCanvasRect.height) {
+    cachedCanvasRect = c.getBoundingClientRect();
+  }
+  return cachedCanvasRect;
+}
+function getRootRect(root) {
+  if (!root?.getBoundingClientRect) return null;
+  if (root.id !== 'game-root') return root.getBoundingClientRect();
+  if (cachedRootEl !== root) {
+    cachedRootEl = root;
+    cachedRootRect = null;
+    if (cachedRootRo) { try { cachedRootRo.disconnect(); } catch {} }
+    if (typeof ResizeObserver === 'function') {
+      cachedRootRo = new ResizeObserver(() => { cachedRootRect = null; });
+      cachedRootRo.observe(root);
+    }
+  }
+  if (!cachedRootRect || !cachedRootRect.width || !cachedRootRect.height) {
+    cachedRootRect = root.getBoundingClientRect();
+  }
+  return cachedRootRect;
+}
 const notifyView = mountNotifyView(notify, {
   root: document.getElementById('game-root'),
   setData: setCanvasData,
@@ -5159,9 +5223,27 @@ function screenGateState() {
 const GATED_DIALOG_IDS = new Set(['award-screen', 'new-day-screen', 'giant-screen-panel', 'quest-dialogue', 'verb-menu', 'pack-popover', 'familiar-dialog', 'imagination-panel', 'overlay']);
 
 /** NOTIFY: a visible [role="dialog"] in the game (a feature's conversation card, the Activity log). */
+let convCardRoot = null;
+let convCardObserver = null;
+let convCardDirty = true;
+let convCardValue = false;
 function conversationCardOpen() {
   const root = document.getElementById('game-root');
   if (!root) return false;
+  if (convCardRoot !== root) {
+    convCardRoot = root;
+    convCardDirty = true;
+    if (convCardObserver) { try { convCardObserver.disconnect(); } catch {} }
+    if (typeof MutationObserver === 'function') {
+      convCardObserver = new MutationObserver(() => { convCardDirty = true; });
+      convCardObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'role'] });
+    }
+  } else if (convCardObserver && convCardObserver.takeRecords().length > 0) {
+    convCardDirty = true;
+  }
+  if (!convCardDirty) return convCardValue;
+  convCardDirty = false;
+  let open = false;
   for (const d of root.querySelectorAll('[role="dialog"]')) {
     // Interaction menus (.verb-menu: the verb menu, Enter chooser, pickers) have their own gate (3384).
     if (d.hidden || GATED_DIALOG_IDS.has(d.id) || d.classList.contains('glitch-modal') || d.classList.contains('verb-menu')) continue;
@@ -5174,9 +5256,11 @@ function conversationCardOpen() {
     if (d.closest('#pack-bar')) continue;
     if (d.closest('[hidden]') || !d.getClientRects().length) continue;
     if (getComputedStyle(d).visibility === 'hidden') continue;
-    return true;
+    open = true;
+    break;
   }
-  return false;
+  convCardValue = open;
+  return open;
 }
 
 /** A scene's own way in or out (its fade and street swap) is under way. */
@@ -8685,13 +8769,17 @@ function updateHud() {
   const quoinEl = document.getElementById('quoin-stat');
   if (quoinEl) {
     const multiplier = Number(quoinState.multiplier || 1);
-    quoinEl.innerHTML = `<span aria-hidden="true">◉</span> <strong>${quoinState.collectedToday}/${quoinState.dailyLimit}</strong><small>×${multiplier.toFixed(multiplier % 1 ? 1 : 0)}</small>`;
-    quoinEl.setAttribute(
-      'aria-label',
-      `${quoinState.collectedToday} of ${quoinState.dailyLimit} quoins collected today. Multiplier ${multiplier}.`
-    );
-    quoinEl.dataset.sub = `${quoinState.totalCollected} collected in all`;
-    quoinEl.classList.toggle('at-limit', quoinState.collectedToday >= quoinState.dailyLimit);
+    const qKey = `${quoinState.collectedToday}|${quoinState.dailyLimit}|${multiplier}|${quoinState.totalCollected}`;
+    if (quoinEl._lastQKey !== qKey) {
+      quoinEl._lastQKey = qKey;
+      quoinEl.innerHTML = `<span aria-hidden="true">◉</span> <strong>${quoinState.collectedToday}/${quoinState.dailyLimit}</strong><small>×${multiplier.toFixed(multiplier % 1 ? 1 : 0)}</small>`;
+      quoinEl.setAttribute(
+        'aria-label',
+        `${quoinState.collectedToday} of ${quoinState.dailyLimit} quoins collected today. Multiplier ${multiplier}.`
+      );
+      quoinEl.dataset.sub = `${quoinState.totalCollected} collected in all`;
+      quoinEl.classList.toggle('at-limit', quoinState.collectedToday >= quoinState.dailyLimit);
+    }
   }
   // The top bar's rings (js/ui/topbar.js): energy and mood with their states (g458, js/vitals.js:
   // amber under 20%, red with a slow pulse under 10%, said in words too), the level, and favor
@@ -11697,14 +11785,16 @@ function placeMenuAtTarget(menu, target, dataKey) {
 /** #313: a speaking thing's sprite in `el`'s px (clipped to it), or null when it is gone or off screen. */
 function speakerRectIn(target, el) {
   if (!target?.sprite || target.sprite.destroyed || !el?.getBoundingClientRect) return null;
-  return targetPageRect(target, el.getBoundingClientRect());
+  const rr = getRootRect(el);
+  return rr ? targetPageRect(target, rr) : null;
 }
 
 /** A thing's sprite as a rect in #game-root's px (its bounds, clipped to the view), or null. */
 function targetPageRect(target, rr) {
   const spr = target?.sprite;
   if (!spr || spr.destroyed || !app?.canvas || typeof spr.getBounds !== 'function') return null;
-  const c = app.canvas.getBoundingClientRect();
+  const c = getCanvasRect();
+  if (!c || !c.width || !c.height) return null;
   const sx = c.width / VIEW_W;
   const sy = c.height / VIEW_H;
   let b;
@@ -13603,7 +13693,7 @@ function syncPlotCard() {
     plotCard.update(info);
   }
   const root = document.getElementById('game-root');
-  const rr = root?.getBoundingClientRect();
+  const rr = getRootRect(root);
   const plotRect = rr ? targetPageRect(want, rr) : null;
   // The bed with everything growing in it: its frame's foot, and the tallest crop's top (above it, when below has no room).
   let bedRect = rr ? targetPageRect(want.state?.gardenEntity || want, rr) || plotRect : null;
@@ -13620,7 +13710,7 @@ function syncPlotCard() {
       return Number.isFinite(v) ? v : fallback;
     };
     const pack = document.getElementById('pack-row')?.getBoundingClientRect();
-    const canvasW = app?.canvas?.getBoundingClientRect().width || VIEW_W;
+    const canvasW = getCanvasRect()?.width || VIEW_W;
     plotCard.place(plotCardPlace({
       plot: plotRect,
       bed: bedRect,
@@ -17205,7 +17295,7 @@ const engine = {
   preloadSounds: (keys) => (audio.board ? audio.board.preload(keys) : Promise.resolve([])),
   save: () => savePlayerState(),
   setData(key, value) {
-    if (app?.canvas) app.canvas.dataset[key] = String(value);
+    setCanvasData(key, value);
   },
   param(name) {
     return searchParams().get(name);
@@ -18636,19 +18726,23 @@ function trantArtKey(target) {
  * street's word online) redraws with the fruit it holds, as paper and wood trees follow theirs.
  * Glitch's client redrew on every state change (updateTrantDisplay).
  */
+let trantFruitArtStreet = null;
 function syncTrantFruitArt() {
+  let changed = trantFruitArtStreet !== currentStreet;
   for (const target of interactables) {
     if (!TRANT_META[target?.classId] || target.grownFromBean || !target.sprite || target.sprite.destroyed || !target.state) continue;
     const key = trantArtKey(target);
     if (target.sprite._trantArt === key) continue;
     target.sprite._trantArt = key;
+    changed = true;
     engine.refreshTreeVisual(target);
   }
-  if (app?.canvas) {
-    app.canvas.dataset.trantFruitArt = interactables
+  if (changed && app?.canvas) {
+    trantFruitArtStreet = currentStreet;
+    setCanvasData('trantFruitArt', interactables
       .filter((t) => TRANT_META[t?.classId] && !t.grownFromBean && t.sprite && !t.sprite.destroyed && t.state)
       .map((t) => `${t.classId}:${t.state.fruitCount}:${trantLook(t.classId, t.state.maturity ?? 7, t.state).key}`)
-      .join(',');
+      .join(','));
   }
 }
 
@@ -20454,13 +20548,13 @@ function fadeInPlacedFollower(now) {
 
 function publishJumpState(result = null) {
   if (!app?.canvas) return;
-  app.canvas.dataset.jumpChain = String(jumpState.chainCount || 0);
-  app.canvas.dataset.tripleJumps = String(jumpState.tripleJumps || 0);
+  setCanvasData('jumpChain', String(jumpState.chainCount || 0));
+  setCanvasData('tripleJumps', String(jumpState.tripleJumps || 0));
   if (player) {
-    app.canvas.dataset.playerX = player.x.toFixed(2);
-    app.canvas.dataset.playerY = player.y.toFixed(2);
+    setCanvasData('playerX', player.x.toFixed(2));
+    setCanvasData('playerY', player.y.toFixed(2));
     if (Number.isFinite(camTarget)) {
-      app.canvas.dataset.playerScreenX = (player.x - camTarget).toFixed(2);
+      setCanvasData('playerScreenX', (player.x - camTarget).toFixed(2));
     }
   }
   if (Number.isFinite(camTarget)) app.canvas.dataset.cameraX = camTarget.toFixed(2);
@@ -21223,13 +21317,12 @@ function physics(dt) {
   camY = cameraRest.y.value;
   world.y = -camY;
   if (app?.canvas) {
-    app.canvas.dataset.cameraY = camY.toFixed(2);
-    app.canvas.dataset.cameraHold = holdStill ? '1' : '0';
-    app.canvas.dataset.cameraWorldHeight = streetH.toFixed(2);
-    app.canvas.dataset.locationViewportHeight = String(LOCATION_VIEW_H);
-    app.canvas.dataset.playerScreenY = (player.y - camY).toFixed(2);
-    app.canvas.dataset.groundClearance =
-      (LOCATION_VIEW_H - (player.y - camY)).toFixed(2);
+    setCanvasData('cameraY', camY.toFixed(2));
+    setCanvasData('cameraHold', holdStill ? '1' : '0');
+    setCanvasData('cameraWorldHeight', streetH.toFixed(2));
+    setCanvasData('locationViewportHeight', String(LOCATION_VIEW_H));
+    setCanvasData('playerScreenY', (player.y - camY).toFixed(2));
+    setCanvasData('groundClearance', (LOCATION_VIEW_H - (player.y - camY)).toFixed(2));
   }
 
   // GrowlQueue.as moveMoveStarted 243-247 / moveMoveEnded 249-253: a notice's clock stops while
@@ -33774,6 +33867,14 @@ function clearFeatCompanionTimers() {
   featCompanionTimers = [];
 }
 
+let packDockObservedEl = null;
+let packDockObservedH = -1;
+let packDockRo = null;
+function applyPackLiveHeight(pack, root, h) {
+  if (!pack || !root || pack.dataset.hbDock) return;
+  const height = `${Math.ceil(h) + 8}px`;
+  if (root.style.getPropertyValue('--pack-live-height') !== height) root.style.setProperty('--pack-live-height', height);
+}
 function updateLocalChatDockPosition() {
   const pack = document.getElementById('pack-bar');
   const root = document.getElementById('game-root');
@@ -33781,9 +33882,31 @@ function updateLocalChatDockPosition() {
   // Docked in Decoration Mode's Pack tab (js/ui/home-builder.js renderDock) the band is the tray's
   // height: what stops above the pack keeps its place, as on the tray's other tabs.
   if (pack.dataset.hbDock) return;
+  if (packDockObservedEl !== pack) {
+    packDockObservedEl = pack;
+    packDockObservedH = -1;
+    if (packDockRo) { try { packDockRo.disconnect(); } catch {} }
+    if (typeof ResizeObserver === 'function') {
+      packDockRo = new ResizeObserver((entries) => {
+        const entry = entries[entries.length - 1];
+        const h = entry?.borderBoxSize?.[0]?.blockSize ?? entry?.contentRect?.height;
+        if (Number.isFinite(h)) {
+          packDockObservedH = h;
+          const curRoot = document.getElementById('game-root');
+          applyPackLiveHeight(pack, curRoot, h);
+        }
+      });
+      packDockRo.observe(pack);
+    }
+  }
   // #811: written only when it changes (a custom property set on #game-root restyles all it holds).
-  const height = `${Math.ceil(pack.offsetHeight) + 8}px`;
-  if (root.style.getPropertyValue('--pack-live-height') !== height) root.style.setProperty('--pack-live-height', height);
+  if (packDockObservedH >= 0) {
+    applyPackLiveHeight(pack, root, packDockObservedH);
+    return;
+  }
+  const h = pack.offsetHeight;
+  packDockObservedH = h;
+  applyPackLiveHeight(pack, root, h);
 }
 
 function showLocalChatBubble(participant, message, { feat = false, mine = false, playerId = 0, rk = '' } = {}) {
@@ -40951,20 +41074,6 @@ async function main() {
 
   // World pointer moves — hover pick by true sprite bounds (not foot-anchor distance),
   // coalesced to once per animation frame with a ResizeObserver-cached canvas rect.
-  let cachedCanvasRect = null;
-  const invalidateCanvasRect = () => { cachedCanvasRect = null; };
-  if (typeof ResizeObserver === 'function') {
-    const canvasRo = new ResizeObserver(invalidateCanvasRect);
-    canvasRo.observe(app.canvas);
-  }
-  window.addEventListener('resize', invalidateCanvasRect, { passive: true });
-  window.addEventListener('scroll', invalidateCanvasRect, { passive: true, capture: true });
-  const getCanvasRect = () => {
-    if (!cachedCanvasRect || !cachedCanvasRect.width || !cachedCanvasRect.height) {
-      cachedCanvasRect = app.canvas.getBoundingClientRect();
-    }
-    return cachedCanvasRect;
-  };
   let pendingHoverEvent = null;
   let hoverMoveRaf = 0;
   const runHoverMove = () => {
@@ -40975,7 +41084,7 @@ async function main() {
     recentInteractionTarget = null;
     recentInteractionUntil = 0;
     const bounds = getCanvasRect();
-    if (!bounds.width || !bounds.height) return;
+    if (!bounds?.width || !bounds.height) return;
     const wx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const wy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
     const signBoard = signBoardUnder(wx, wy);
@@ -42548,19 +42657,19 @@ async function main() {
         settlePrompt(TOUCH_PHONE ? touchPrompt(want) : want, performance.now());
         // QA: canvas data enterHint, "key|label" of the chip shown ('' for none).
         const hintLine = prompt.visible ? `${prompt.promptKey}|${prompt.promptLabel}` : '';
-        if (app.canvas.dataset.enterHint !== hintLine) app.canvas.dataset.enterHint = hintLine;
+        setCanvasData('enterHint', hintLine);
         if (prompt.visible) {
           prompt.x = clampWorldOverlayX(prompt.x, prompt.width, 12);
           promptKeepClear(wantArms);
-          app.canvas.dataset.promptScreenX = (prompt.x - camTarget).toFixed(2);
-          app.canvas.dataset.promptSafeRight = horizontalLocationViewWidth().toFixed(2);
-          app.canvas.dataset.promptWidth = prompt.width.toFixed(2);
+          setCanvasData('promptScreenX', (prompt.x - camTarget).toFixed(2));
+          setCanvasData('promptSafeRight', horizontalLocationViewWidth().toFixed(2));
+          setCanvasData('promptWidth', prompt.width.toFixed(2));
         } else syncPromptCss(0);
       } else {
         prompt.visible = false;
         syncPromptCss(0);
         showSignpostKeys(null);
-        if (app.canvas.dataset.enterHint) app.canvas.dataset.enterHint = '';
+        setCanvasData('enterHint', '');
       }
     });
   };
