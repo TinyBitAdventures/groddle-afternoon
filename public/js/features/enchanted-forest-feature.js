@@ -47,7 +47,7 @@ import {
   petEnchantedSeedling,
   seedlingStatusLabel,
 } from '../enchanted-forests.js?v=f280df86';
-import { standOnFeet } from '../sprite-feet.js?v=94f0a60e';
+import { standOnFeet } from '../sprite-feet.js?v=4f45bbd5';
 
 export const ENCHANTED_FEATURE_ID = 'enchanted-forest';
 const SEEDLING_URL = 'assets/sprites/soil/patch-seedling@3x.webp';

@@ -17,11 +17,11 @@ import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=69601e19';
 import { stationByTsid } from '../public/js/subway.js?v=132d381e';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=93898b5e';
-import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=45165deb';
+import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=7d8c6839';
 import { postReachY } from '../public/js/street-model.js?v=b305b14d';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
-import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=aaff4634';
+import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=94dacecf';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -264,10 +264,12 @@ describe('#516: two posts to one neighbour, the GPS walks to the one on your flo
     return ids.map((id) => targets.find((g) => g.id === id));
   };
 
-  it('27 such pairs on 18 streets', () => {
+  it('33 such pairs on 22 streets', () => {
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end.
-    assert.equal(pairs.length, 27);
-    assert.equal(new Set(pairs.map((p) => p.t)).size, 18);
+    // #1203 (apttree1203): Apt Tree's two trunks each carry a post up and a post down, so the Lobby, Floor 1,
+    // Floor 2 and the Basement have six pairs between them.
+    assert.equal(pairs.length, 33);
+    assert.equal(new Set(pairs.map((p) => p.t)).size, 22);
   });
 
   it('standing by either post, the GPS picks that post', () => {

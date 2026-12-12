@@ -27,7 +27,7 @@ import {
 } from '../public/js/street-ecology.js?v=2f5f4365';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=e1da8d1f';
+import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=f977f3b3';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { streetPatchLayout } from '../tools/build-realtime-patches.mjs';
 

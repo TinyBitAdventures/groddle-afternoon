@@ -4770,7 +4770,9 @@
         "the chest print on the Patch Hoodie the team's Glitches wear online (tools/patch-hoodie/build.mjs PRINT, public/assets/avatar/team/patch_hoodie.json)"
       ],
       "prompt": "Austin 2026-12-12: the Patch Hoodie's chest print is a green \"</>\" alone, no badge behind it; a square transparent PNG that tools/patch-hoodie/build.mjs fits into the print's box on the hoodie front.",
-      "inputs": [],
+      "inputs": [
+        "own:the green \"</>\" drawn as code on a transparent 256 x 256 square; no other picture went into it"
+      ],
       "source": {
         "cut": "drawn as code, a 256 x 256 transparent square; tools/patch-hoodie/build.mjs places it on Tiny Speck's plain hoodie front where the star hoodie has its star"
       }

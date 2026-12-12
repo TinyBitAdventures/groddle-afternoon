@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createFeatureHost } from '../public/js/feature-host.js?v=87faaee5';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=a4443966';
-import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=13b94bef';
+import { levitateHint, meditationFeature } from '../public/js/features/meditation-feature.js?v=cb4398e3';
 import { TOUCH_JUMP_EVENT } from '../public/js/touch-controls.js?v=0bbc6974';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=c66b16c2';
 
