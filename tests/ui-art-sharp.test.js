@@ -182,7 +182,7 @@ describe('the Get Info card\'s picture in Chrome at 1440 x 900, 2x', { skip: !ch
   let page = null;
   const cards = {};
   const q = 'autostart=1&resetgame=1&fresh=1&questoffer=off&qurazy=off&companions=0&hstip=0';
-  // Page art, a capped @3x (focusing_orb) and a 1x only (batterfly_bar), newest on top: Back walks the rest.
+  // Page art, a capped @3x (focusing_orb) and a 1x only (batterfly_bar): a card each since #1198 (1c80e02414b), OK brings the next.
   const BATCH = ['pickle', 'cloud_11_smoothie', 'hot_pepper', 'focusing_orb', 'batterfly_bar'];
   const measure = async () => {
     const cls = await page.evaluate(() => document.getElementById('item-info')?.dataset.itemInfo || '');
@@ -209,9 +209,10 @@ describe('the Get Info card\'s picture in Chrome at 1440 x 900, 2x', { skip: !ch
     await card();
     for (let i = 0; i < BATCH.length; i += 1) {
       await measure();
-      const back = page.locator('#item-info [data-item-info-back]');
-      if (!(await back.count())) break;
-      await back.click();
+      const shown = await page.evaluate(() => document.getElementById('item-info')?.dataset.itemInfo || '');
+      await page.locator('#item-info [data-item-info-ok]').click();
+      // The next card comes up in its turn (another item), or none is left.
+      if (i < BATCH.length - 1) await page.waitForFunction((was) => { const el = document.getElementById('item-info'); return el && !el.hidden && el.querySelector('.item-info-card.is-new') && el.dataset.itemInfo && el.dataset.itemInfo !== was; }, shown, { timeout: 15_000 }).catch(() => {});
     }
   }, { timeout: 31 * 60_000 });
   after(async () => {
