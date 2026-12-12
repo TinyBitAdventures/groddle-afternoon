@@ -10935,7 +10935,6 @@ function demoSetup(engine) {
     for (const id of nudgeryQa === '2' ? ['nudgery_1', 'nudgery_2'] : ['nudgery_1']) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
   }
   // QA (ARRANGE): homesFeature.homeArrange's actions ('undo', 'redo', 'nudge', 'grid', 'select', 'state'), with &nudgery= or &homedemo=.
-  if (nudgeryQa || engine.param('homedemo')) exposeQA('groddleHomeArrange', (action, ...args) => homesFeature.homeArrange(action, ...args, engine));
   // QA: &homegrid=fine|medium|coarse|off and &homeguides=0|1 set the remembered grid and guides.
   const gridQa = qaHandlesAllowed() ? engine.param('homegrid') : null;
   if (gridQa) arrangePrefs = saveArrangePrefs(arrangeStorage(), { ...arrangePrefs, grid: gridQa, lastGrid: gridQa === 'off' ? arrangePrefs.lastGrid : gridQa });
@@ -14084,6 +14083,8 @@ export const homesFeature = {
   },
 
   init(engine) {
+    // QA (ARRANGE): homeArrange's actions on this page (solo, or online on a developer's machine: exposeQA).
+    exposeQA('groddleHomeArrange', (action, ...args) => homesFeature.homeArrange(action, ...args, engine));
     ensureFurnitureItems();
     towerApi.connect(towerBridge);
     houseVisits = qaHouseVisits(engine) ?? houseVisits;
@@ -14960,6 +14961,12 @@ export const homesFeature = {
     if (action === 'redo') return undoArrange(engine, true);
     if (action === 'nudge') return nudgeSelected(engine, args[0], Boolean(args[1]));
     if (action === 'swap') return swapForQa(engine, args[0], Number(args[1]), Number(args[2]));
+    // QA only, never off a developer's machine online: learn Nudgery I and II as &nudgery=2 does.
+    if (action === 'learn' && qaHandlesAllowed() && engine.grantSkill) {
+      for (const id of ['nudgery_1', 'nudgery_2']) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
+      renderBar(engine);
+      return engine.learnedSkills.filter((id) => id.startsWith('nudgery'));
+    }
     if (action === 'grid') return toggleArrangeGrid(engine);
     if (action === 'size') return setArrangePrefs(engine, nextGridSize(arrangePrefs));
     if (action === 'guides') return setArrangePrefs(engine, { ...arrangePrefs, guides: !arrangePrefs.guides });
