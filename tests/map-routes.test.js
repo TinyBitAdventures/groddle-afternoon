@@ -38,12 +38,12 @@ import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=cf2b304f';
 import { createQuestState } from '../public/js/quests.js?v=f79d8d61';
 import { HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=542c0e6f';
-import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=2fe22503';
+import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=99cf86b1';
 import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=1935d37f';
 import { streetGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=de521774';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=e621b5f6';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=e6e27354';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=c607a6a9';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
 import { resurrect } from '../public/js/hell.js?v=542c0e6f';
 
@@ -961,7 +961,8 @@ describe('G192 the GPS arrow walks you there', () => {
       for (const [to, n] of posts) if (n > 1) multi.push([tsid, to]);
     }
     // #1139 (signs1139): the Doon Way Treehouses 1100, 1200 and 1300 blocks have an exit to Doon Way at each end.
-    assert.equal(new Set(multi.map(([t]) => t)).size, 18, 'Groddle Heights, Northwest Passage and three Doon Way Treehouses blocks');
+    // Report #1203: the four Apt Tree streets have a post at each trunk to the floor above or below.
+    assert.equal(new Set(multi.map(([t]) => t)).size, 22, 'Groddle Heights, Northwest Passage, three Doon Way Treehouses blocks and the Apt Tree');
     const oneWay = JSON.parse(read(join(PUBLIC, 'assets/content/one-way-roads.json'))).streets;
     assert.ok(multi.every(([t]) => !oneWay[t] && !oneWay[`L${t.slice(1)}`]), 'none is a one-way street');
     for (const [tsid, to] of multi.filter(([t], i) => i % 4 === 0 || t.startsWith('GTRDW'))) {

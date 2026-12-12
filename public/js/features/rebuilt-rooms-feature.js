@@ -38,6 +38,7 @@
 
 import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=5ef5618f';
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
+import { aptTreeEcology, isAptTreeTsid } from '../apt-tree.js?v=0f176329';
 import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=557238c1';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
 import {
@@ -60,7 +61,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const REBUILT_ROOMS_FEATURE_ID = 'rebuilt-rooms';
 
-const isRoom = (tsid) => isRebuiltRoomTsid(tsid) || isLouiseVillaTsid(tsid);
+const isRoom = (tsid) => isRebuiltRoomTsid(tsid) || isLouiseVillaTsid(tsid) || isAptTreeTsid(tsid);
 
 let caption = null;
 let icicles = null;
@@ -318,7 +319,7 @@ export const rebuiltRoomsFeature = {
 
   ecologyOverride(street) {
     // Winter Walk and Winter Haven (js/winter-walk-streets.js) are empty too: the route clears them.
-    return rebuiltRoomEcology(street?.tsid) || louiseVillaEcology(street?.tsid) || winterStreetEcology(street?.tsid) || practiceStreetEcology(street?.tsid);
+    return rebuiltRoomEcology(street?.tsid) || louiseVillaEcology(street?.tsid) || aptTreeEcology(street?.tsid) || winterStreetEcology(street?.tsid) || practiceStreetEcology(street?.tsid);
   },
 
   onStreetEnter(street, engine) {

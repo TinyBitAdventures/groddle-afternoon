@@ -25,9 +25,9 @@
  * focus goes back where it was. Its modern look is the <style> below; Classic
  * restyles it in public/css/classic.css.
  */
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=c06bf040';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=25434594';
-import { installClassicChrome } from './classic-chrome.js?v=ec1920fe';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=08d34674';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=0e404893';
+import { installClassicChrome } from './classic-chrome.js?v=b2cb7be8';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=917f486e';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, onRoutePrefChange, routePrefNow, setRoutePref } from '../route-pref.js?v=3db01881';

@@ -64,7 +64,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // The eight template halls' machine rooms (1400 px, lane hallstreets): 2500 before.
     assert.deepEqual(world.size.w, [2400, 6000, 6000, 8000]);
     // The eight template halls' machine rooms (700 px high): 1000 before.
-    assert.deepEqual(world.size.h.slice(0, 3), [900, 1000, 2400]);
+    // The four Apt Tree streets (642 px high, report #1203): 900 before.
+    assert.deepEqual(world.size.h.slice(0, 3), [850, 1000, 2400]);
     // The Enchanted Forests draw their shelves on their own layers, so their middleground is nearly bare (28.2 before 2026-10-31).
     // The Interrogation room (G352) puts only its sign, bulb and door on its middleground: 86.7 before.
     // G682: the two practice streets (big lane planes on a wide middleground) move the median: 28 before.
@@ -74,7 +75,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // The birthday party room (2026-12-07: the Interrogation shell with its table, cakes and lights): 27.7 before.
     // Doon Way Treehouses' 1200 and 1300 blocks and the party room together (integ1207): 27.5 before.
     // The eight template halls and their machine rooms (lane hallstreets): 27.7 before.
-    assert.deepEqual(world.roles.middleground.density, [0.4, 27.5, 86.5]);
+    // The four Apt Tree streets (report #1203, a full hall of decos on 642 px streets): 0.4 before.
+    assert.deepEqual(world.roles.middleground.density, [0.5, 27.5, 86.5]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.

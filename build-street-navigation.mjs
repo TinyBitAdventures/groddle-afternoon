@@ -27,6 +27,10 @@
  * zone adds to a shipped street has no source in the XML, so the rebuild above
  * keeps it without its `arrive`. Every run ends by putting the zones' edits
  * back as publishing left them (tools/builder/apply-zone-edits.mjs).
+ *
+ * Dead doors (report #1203): the run fails (exit 1, nothing written) while any visible door on any
+ * street leads to no street of the index and tools/dead-doors.mjs DEAD_DOOR_EXCEPTIONS does not
+ * name it, or an exception names a door that works now.
  */
 
 import { readFile, writeFile, readdir, access } from 'node:fs/promises';
@@ -38,6 +42,7 @@ import {
   streetAliases,
 } from './public/js/location-navigation.js';
 import { applyZoneEdits, files as checkoutFiles, listZones } from './tools/builder/zones.mjs';
+import { DEAD_DOOR_EXCEPTIONS, deadDoors, staleExceptions } from './tools/dead-doors.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const streetsDir = join(root, 'public/assets/streets');
@@ -93,6 +98,7 @@ const totals = {
   signpostArrivals: 0,
 };
 const missingTargets = new Map();
+const toWrite = [];
 const sprites = new Set();
 
 for (const [tsid, { file, street }] of streets) {
@@ -148,8 +154,20 @@ for (const [tsid, { file, street }] of streets) {
     if (sign.connects.length && hidden === sign.connects.length) totals.hiddenSignposts += 1;
     totals.signpostArrivals += sign.connects.filter((c) => c.arrive).length;
   }
-  await writeFile(join(streetsDir, file), `${JSON.stringify(street)}\n`);
+  toWrite.push([file, street]);
 }
+
+// Report #1203: no visible door may lead nowhere (checked over every street, before anything is written).
+const allStreets = [...streets.values()].map((s) => s.street);
+const dead = deadDoors(allStreets, Object.keys(index.streets));
+const stale = staleExceptions(allStreets, Object.keys(index.streets), DEAD_DOOR_EXCEPTIONS);
+if (dead.length || stale.length) {
+  for (const d of dead) console.error(`dead door: ${d.label} (${d.street}) ${d.door} -> ${d.toLabel || '?'} (${d.to || 'no connect'})`);
+  for (const e of stale) console.error(`stale dead-door exception: ${e.street} ${e.door} (it works now, or is gone)`);
+  console.error(`${dead.length} dead door(s), ${stale.length} stale exception(s): build a target, or list a deliberate one in tools/dead-doors.mjs DEAD_DOOR_EXCEPTIONS`);
+  process.exit(1);
+}
+for (const [file, street] of toWrite) await writeFile(join(streetsDir, file), `${JSON.stringify(street)}\n`);
 
 const zoneFiles = checkoutFiles(root);
 const zoneEdits = applyZoneEdits(zoneFiles, listZones(zoneFiles).map((z) => z.zone));

@@ -14594,6 +14594,101 @@
    "ruling": "Austin 2026-12-11 (report #882): give the eight places a thumbnail cropped from their own street art, original CC0 art only",
    "noCompare": "Tiny Speck drew no thumbnail for these regions to set beside it; the picture is their own street art, cropped.",
    "rows": []
+  },
+  {
+   "id": "apt-tree-lobby",
+   "title": "Apt Tree Lobby: a reconstruction (not in tinyspeck/glitch-locations)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apt-tree.js",
+     "symbol": "aptTreeLobbyStreet"
+    },
+    {
+     "file": "public/assets/streets/GA9QH59DV4F3MGT.json"
+    }
+   ],
+   "why": "Rebuilt from the GoodnightGroddleArchive still 'Apt Tree Lobby.png' (1500 x 642) and footage 2h7_pXF2iAU 326-345, 412-445 and 488-496 s; GSJS inc_data_maps_prod.js:17863 (hub 143); Abbasid Walkway's door connect (GA9R3FG405F3B9P.xml 1736-1752). Tiny Speck's apartment_lobby hall with its lift door as the way back to Abbasid Walkway, both trunks with rungs, the crates, torn plaster, roots and ferns where the still has them. Ours: the broken boards along the top and in front (planks laid to the still's shapes), the trunk legs not seen taken (left down, right up), and landing beside the trunk rather than on it.",
+   "ruling": "Austin 2026-12-11 (report #1203): rebuild Apt Tree Lobby and the Apt Tree streets beyond it, as Snowed In was rebuilt, keeping plain what the footage does not show",
+   "noCompare": "A reconstruction: no Tiny Speck original of this street survives to set beside it (no location XML); the only pictures are the walk-through footage 2h7_pXF2iAU and a community full-street screenshot, both reference only and never shipped.",
+   "rows": []
+  },
+  {
+   "id": "apt-tree-floor-1",
+   "title": "Apt Tree Floor 1: a reconstruction (not in tinyspeck/glitch-locations)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apt-tree.js",
+     "symbol": "aptTreeFloor1Street"
+    },
+    {
+     "file": "public/assets/streets/GA9QFNQAV4F3HM0.json"
+    }
+   ],
+   "why": "Rebuilt from the still 'Apt Tree Floor 1.png' (3110 x 642) and footage 2h7_pXF2iAU 333-415 s; inc_data_maps_prod.js:17861. The plaster hall with pilasters, window, two boarded doors, the boarded lift with its up arrow, both trunks with branches, moss, stones, toadstools and broken boards. Ours: the dark far ends (plain wall), the subway slab as the floor, and two of the four trunk legs (left down, right up).",
+   "ruling": "Austin 2026-12-11 (report #1203): rebuild Apt Tree Lobby and the Apt Tree streets beyond it, as Snowed In was rebuilt, keeping plain what the footage does not show",
+   "noCompare": "A reconstruction: no Tiny Speck original of this street survives to set beside it (no location XML); the only pictures are the walk-through footage 2h7_pXF2iAU and a community full-street screenshot, both reference only and never shipped.",
+   "rows": []
+  },
+  {
+   "id": "apt-tree-floor-2",
+   "title": "Apt Tree Floor 2: a reconstruction (not in tinyspeck/glitch-locations)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apt-tree.js",
+     "symbol": "aptTreeFloor2Street"
+    },
+    {
+     "file": "public/assets/streets/GA9QGB6CV4F3454.json"
+    }
+   ],
+   "why": "Rebuilt from the still 'Apt Tree Floor 2.png' (3110 x 642) and footage 2h7_pXF2iAU 384-407 s; inc_data_maps_prod.js:17862. Floor 1's hall with the braced deck across the lift, a ladder up to it at each trunk, barrels and crates on it, two windows, the clothesline, barrels and fallen stone along the wall. Ours: the left trunk down (only the right was seen taken), the deck boards (Tiny Speck's braced board, three wide), the dark ends; the footage's glowing doors were players' portal items and are left out.",
+   "ruling": "Austin 2026-12-11 (report #1203): rebuild Apt Tree Lobby and the Apt Tree streets beyond it, as Snowed In was rebuilt, keeping plain what the footage does not show",
+   "noCompare": "A reconstruction: no Tiny Speck original of this street survives to set beside it (no location XML); the only pictures are the walk-through footage 2h7_pXF2iAU and a community full-street screenshot, both reference only and never shipped.",
+   "rows": []
+  },
+  {
+   "id": "apt-tree-basement",
+   "title": "Apt Tree Basement: a reconstruction (not in tinyspeck/glitch-locations)",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apt-tree.js",
+     "symbol": "aptTreeBasementStreet"
+    },
+    {
+     "file": "public/assets/streets/GA9QE7H9V4F345H.json"
+    }
+   ],
+   "why": "Rebuilt from the still 'Apt Tree Basement.png' (3110 x 642) and footage 2h7_pXF2iAU 420-472 s; inc_data_maps_prod.js:17860. The darker hall with roots, funnel mushrooms, the boarded lift, the left trunk's red and yellow bracket fungus and the right trunk's rungs, toadstools and stones. Ours: the right trunk up (only the left was seen taken), the dark ends; the Qurazy quoin the footage mentions is not placed.",
+   "ruling": "Austin 2026-12-11 (report #1203): rebuild Apt Tree Lobby and the Apt Tree streets beyond it, as Snowed In was rebuilt, keeping plain what the footage does not show",
+   "noCompare": "A reconstruction: no Tiny Speck original of this street survives to set beside it (no location XML); the only pictures are the walk-through footage 2h7_pXF2iAU and a community full-street screenshot, both reference only and never shipped.",
+   "rows": []
+  },
+  {
+   "id": "apt-tree-trunk-travel",
+   "title": "The Apt Tree trunks: climb a trunk off its top or bottom to the next floor, landing beside the same trunk",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apt-tree.js",
+     "symbol": "trunkPosts"
+    },
+    {
+     "file": "public/js/apt-tree.js",
+     "symbol": "trunkLadder"
+    }
+   ],
+   "why": "In the footage (2h7_pXF2iAU 333-445 s) every move between the four Apt Tree streets is by climbing a trunk; Glitch's teleporter boxes there were never archived. Ours: each trunk carries the game's two existing stand-ins (a ladder-top signpost above the street, a buried signpost under the floor, js/ladder-top-signposts.js and street-model.js isBuriedSignpost), both out of view, and you land on the floor beside the trunk (the footage lands a climb down at the trunk's top, still climbing).",
+   "ruling": "Austin 2026-12-11 (report #1203): rebuild Apt Tree Lobby and the Apt Tree streets beyond it, as Snowed In was rebuilt, keeping plain what the footage does not show",
+   "rows": []
   }
  ]
 }

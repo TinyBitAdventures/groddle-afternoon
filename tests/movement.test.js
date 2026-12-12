@@ -27,7 +27,7 @@ import {
   cameraWorldHeightForGround,
 } from '../public/js/movement.js?v=e06f4800';
 import { streetHeight, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { MIN_VP_H, MAX_VP_H, VIEW_CEIL_H, VIEW_FLOOR_H, locationViewHeightFor } from '../public/js/location-view.js?v=4800aeb3';
+import { MIN_VP_H, MAX_VP_H, VIEW_CEIL_H, VIEW_FLOOR_H, locationViewHeightFor } from '../public/js/location-view.js?v=6ffdfe97';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

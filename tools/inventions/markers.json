@@ -171,6 +171,11 @@
     "ours: stone wall, under its log railing (#854, ours:": "apartment-balcony-jump",
     "remake-own: * The remake's own (inventions:": "apartment-interior"
   },
+  "public/js/apt-tree.js": {
+    "guess: and so is ours (listed in each street's `why.guessed`).": "apt-tree-trunk-travel",
+    "ours: the footage and pictures do not show, and so is ours (listed in each street's `why.guessed`).": "apt-tree-trunk-travel",
+    "stand-in: * the game's existing stand-ins: a signpost at the ladder's top, just above the": "apt-tree-trunk-travel"
+  },
   "public/js/arrival-line.js": {
     "invented: begins <in|on> <place>\", by Groddle time. Ours (inventions:": "arrival-line-follows-clock",
     "ours: begins <in|on> <place>\", by Groddle time. Ours": "arrival-line-follows-clock"

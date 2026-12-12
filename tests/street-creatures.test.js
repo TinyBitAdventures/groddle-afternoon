@@ -40,7 +40,7 @@ import {
 } from '../public/js/street-creatures.js?v=1582a146';
 import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=6bc7a4ee';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2f53fad8';
-import { FEATURES } from '../public/js/features/index.js?v=d1d0acbc';
+import { FEATURES } from '../public/js/features/index.js?v=dde26858';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=9319d081';
