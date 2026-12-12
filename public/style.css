@@ -15210,6 +15210,13 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   box-shadow: var(--shadow-2);
 }
 [data-ui="modern"] #game-root .hb-banner .hb-title { color: var(--text); font-size: var(--fs-m); font-weight: var(--fw-heavy); line-height: var(--lh-tight); }
+/* #743: with a side sheet open (the Furniture Store, Make, Quests) the bar centres in the width the sheet leaves,
+   as a quest room's HUD does, so it never lies over the sheet. Nudgery II's Undo, Redo, Grid and Guides
+   (7fa581299b8) made it about 780 px wide, which reached under the store at 1352 px. Not on a phone: there the
+   sheet docks under the bar's row and the 640 px rule spans the bar. */
+@media (min-width: 641px) {
+  :root:not(.phone-layout)[data-ui="modern"] #game-root[data-sheet] .hb-banner { left: calc(50% + var(--inset-l, 0px) / 2); max-width: calc(100% - var(--inset-l, 0px) - 16px); }
+}
 [data-ui="modern"] #game-root .hb-banner .hb-hint { color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-tight); }
 [data-ui="modern"] #game-root .hb-banner-actions { gap: var(--space-1); padding-left: var(--space-3); border-left: 1px solid var(--border); }
 [data-ui="modern"] #game-root .hb-banner .hb-banner-note { margin-top: var(--space-1); padding: var(--space-1) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-m); background: var(--surface); box-shadow: var(--shadow-1); color: var(--text); font-size: var(--fs-s); line-height: var(--lh-snug); }
