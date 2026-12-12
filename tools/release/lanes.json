@@ -215,12 +215,13 @@
    "landed": "2026-12-12"
   },
   "snaprims": {
-   "state": "running",
+   "state": "landed",
    "since": "2026-12-12",
    "branches": [
     "game snaprims"
    ],
-   "note": "Austin 12-12: Snaps leave out the hover and reach highlight lines."
+   "note": "Austin 12-12: Snaps leave out the hover and reach highlight lines.",
+   "landed": "2026-12-12"
   }
  }
 }
