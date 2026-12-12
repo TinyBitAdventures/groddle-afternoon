@@ -15333,6 +15333,15 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #game-root .hb-pop .hb-pop-sub { color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
 [data-ui="modern"] #game-root .hb-pop .hb-actions { gap: var(--sp-2); }
 [data-ui="modern"] #game-root .hb-pop .hb-bt { min-height: 30px; padding: 0 var(--sp-5); font-size: var(--fs-xs); }
+/* ARRANGE (ours, Austin 2026-12-12, simplified Nudgery plan): the selected piece's readout, the touch
+   nudge pad (Nudgery II) beside it, and the line that says what teaches the greyed tools. */
+#game-root .hb-pop .hb-readout { flex: 1 0 100%; margin: 0; font-variant-numeric: tabular-nums; }
+#game-root .hb-pop .hb-nudge-pad { display: grid; grid-template-columns: repeat(4, auto); gap: var(--sp-2); flex: 0 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#game-root .hb-pop .hb-nudge { min-width: 40px; min-height: 40px; touch-action: none; }
+#game-root .hb-pop .hb-nudge:disabled { opacity: 0.4; }
+[data-ui="modern"] #game-root .hb-pop .hb-readout { color: var(--text-muted); font-size: var(--fs-xs); line-height: var(--lh-snug); }
+[data-ui="modern"] #game-root .hb-pop .hb-nudge { padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-m); background: var(--surface-raised); color: var(--text); font-size: var(--fs-s); }
+[data-ui="modern"] #game-root .hb-pop .hb-nudge:active:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
 [data-ui="modern"] #game-root .hb-pop select { min-height: 30px; max-width: 180px; padding: 0 var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--fs-xs); }
 [data-ui="modern"] #game-root .hb-place {
   min-height: 30px;

@@ -38,6 +38,7 @@
   "public/css/classic.css": {
     "no-original: as small page-colour controls; the help line has no original.": "ours-classic-css",
     "ours: == What's new (#745, js/ui/whats-new-window.js; ours: the 2012 client had none) in the same dialog": "whats-new-loading-card",
+    "ours: ARRANGE (ours): the readout in the client's small face, the": "nudgery-2-fine-touch",
     "ours: G1246 (ours): a sorted bag's strip shows its sort's icon at": "ours-bag-sort-badge",
     "ours: link (js/whats-new.js offerWhatsNewFallback, ours): the": "whats-new-fast-boot-link",
     "ours: only and no way on foot gets there (#1190, ours).": "route-pref-setting",
@@ -416,6 +417,7 @@
     "stand-in: alone where there is none (art_brain is the stand-in).": "ours-skills"
   },
   "public/js/client-hotkeys.js": {
+    "ours: // Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "remake-own: * client's sheet had none (hotkeys.png): the remake's own.": "hotkeys-of-ours",
     "remake-own: // Ticket 62: F is the remake's own eat key (the client had none); it opens Eat": "hotkeys-of-ours"
   },
@@ -836,7 +838,9 @@
     "ours: // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never": "group-hall-interior-art",
     "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
+    "ours: ARRANGE (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-2-fine-touch",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
+    "ours: Ours (Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
     "ours: all on it; Glitch's prompt said nothing of it, ours says": "patch-remove-tree-warning",
     "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
@@ -1433,6 +1437,14 @@
   "public/js/hidden-floors.js": {
     "not-source: * Inferred, not in source: every teleporter's box and landing point": "ours-hidden-floors"
   },
+  "public/js/home-arrange-ui.js": {
+    "invented: 2026-12-12, simplified Nudgery plan; ours, inventions": "nudgery-2-fine-touch",
+    "ours: (Austin 2026-12-12, simplified Nudgery plan; ours,": "nudgery-2-fine-touch"
+  },
+  "public/js/home-arrange.js": {
+    "invented: * keys (inventions entry": "nudgery-2-fine-touch",
+    "ours: * All of it is ours: Glitch's HandOfDecorator and CultManager had no": "nudgery-2-fine-touch"
+  },
   "public/js/home-buyback.js": {
     "ours: * #1123 part 2 (ours): a home sold by mistake, bought straight back,": "home-buyback"
   },
@@ -1842,6 +1854,14 @@
   },
   "public/js/npc-glitch.js": {
     "stand-in: // Glitches showing the stand-in frame for this sheet switch to the real": "solo-stand-ins"
+  },
+  "public/js/nudgery.js": {
+    "invented: * inventions entry nudgery-2-fine-touch). It is not Tiny": "nudgery-2-fine-touch",
+    "invented: Ruling recorded with the skill (tools/inventions/inventions.json).": "nudgery-2-fine-touch",
+    "not-source: * inventions entry nudgery-2-fine-touch). It is not Tiny Speck's: Glitch shipped one": "nudgery-2-fine-touch",
+    "ours: * about other players' cultivations; ours takes the id because it is the second rank of": "nudgery-2-fine-touch",
+    "ours: * primary like Nudgery I. Its words are ours.": "nudgery-2-fine-touch",
+    "ours: Nudgery II, Fine Touch: ours.": "nudgery-2-fine-touch"
   },
   "public/js/old-house-storage.js": {
     "invented: 'items/bag_sdb.js (art: the Storage Display Box, inventions": "old-house-furnishings",
@@ -2311,6 +2331,9 @@
     "ours: * The viewer over the game is ours, for the one window a Home Screen app": "home-screen-page-viewer",
     "ours: * and every other link from the game to our own site opened a new tab. A Home Screen app has": "home-screen-page-viewer",
     "ours: in the Home Screen app every link to our own site opens in the in-game page": "home-screen-page-viewer"
+  },
+  "public/js/skill-tree.js": {
+    "ours: // Ours (js/nudgery.js, Austin 2026-12-12): Groddle's": "nudgery-2-fine-touch"
   },
   "public/js/skills-panel.js": {
     "ours: longer than its points say, in one plain line. Ours": "ours-study-time-hint"
@@ -2875,6 +2898,7 @@
     "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
     "ours: #842 (Austin 2026-11-30, ours; js/map-places.js): a region's special places, a": "map-places",
     "ours: #894 (I329, ours): Find beside an ingredient you are short of,": "make-find-vendor",
+    "ours: ARRANGE (ours, Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "ours: G1245 Vine Radio (#661, ours; js/features/vine-radio-feature.js): Choose": "ours-vine-radio",
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
     "reimagined: .avatar-reimagined-tag": "ours-style-css",

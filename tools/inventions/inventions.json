@@ -14853,6 +14853,34 @@
    "why": "The first starter kit (library408) stood the Reading Table on the front plat in front of the middle bay, its top over \"Bay 2\" on the alcove's plinth, and the armchair over \"Bay 3\". Glitch had no library. A piece on the front plat may now stand up to 23 px further forward than the line, to the floor's front edge, by its row's sink: only a layout sets one (the starter table, 18 px), and a piece a player moves stands on its plat again. The armchair and its lamp moved under the second window, between the second and third bays. A room the first kit set out is moved the same way while those pieces stand where that kit put them; a piece a player placed is left alone. The names stay where they were.",
    "ruling": "Austin 2026-12-11 (lane annexroof): \"Maybe we bump the table down a bit so it doesn't cover up the shelf name?\"",
    "rows": []
+  },
+  {
+   "id": "nudgery-2-fine-touch",
+   "title": "Nudgery II, Fine Touch: a placement grid, alignment guides, arrow-key and nudge-pad nudging and swapping two pieces in Decorate and Cultivate; undo, redo and a position readout for everyone",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/nudgery.js",
+     "symbol": "NUDGERY_2_SKILL, withNudgery, hasFineTouch"
+    },
+    {
+     "file": "public/js/home-arrange.js",
+     "symbol": "createArrangeHistory, snapToGrid, gridFurnitureSpot, alignGuide, cultivationGuide, nudgeFurniture, swapFurniture, swapCultivations, furnitureReadout"
+    },
+    {
+     "file": "public/js/home-arrange-ui.js",
+     "symbol": "drawArrangeGrid, drawArrangeGuides, nudgePad"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "ARRANGE section: undoArrange, arrangeKey, arrangeBannerActions, arrangeFurnitureSpot, arrangeCultivationRx, nudgeSelected"
+    }
+   ],
+   "why": "Glitch shipped one Nudgery (inc_data_skills.js 2667-2701: move cultivations in your own yard), and its HandOfDecorator and CultManager had no grid, guides, undo, nudge keys or swapping. Its locations/inc_cultivation.js 108-109 checks a nudgery_2 (can_nudge_others) it never defined; ours takes that id as the family's second rank, and arranging others' places is left to Nudgery III, Steward (a later lane, nudgery_3). Nudgery II is learned like any skill (72,000 points, about 2 h; level 12; after Nudgery I; Growing; Mab), and its words are ours. Undo, redo (Ctrl+Z, Ctrl+Shift+Z, the Decorate and Cultivate bars' buttons; the last 20 moves, restoring exactly the fields a move changed and saving as a move does, so visitors see it) and the readout are free. Grid (Shift+G; fine 10, medium 25, coarse 50 px), guides (6 px; Alt places freely) and swaps (a drop over the middle half of a piece of the same kind; a nudged cultivation let go over another) keep every result inside today's placement rules; a nudge or swap they refuse says their usual words.",
+   "ruling": "Austin 2026-12-12: simplified Nudgery plan (published plan page, Nudgery II Fine Touch built first; undo, redo and the position readout free for everyone)",
+   "rows": [],
+   "noCompare": "A skill and editing tools, no picture: nothing of Tiny Speck's to show beside it."
   }
  ]
 }
