@@ -4,13 +4,13 @@
   "releases": [
     {
       "version": "v0.105.0",
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "lines": [
         "Group halls can build a Library, with a walkable Annex roof and a reading room of three named bays.",
         "Nudgery II adds a grid, guides, nudging and swapping, and everyone gets undo and a position readout.",
         "Apt Tree Lobby and its floors are open again through the door on Abbasid Walkway.",
         "Crop a snap, develop it in the Darkroom, and fit it to any size of Snap Frame.",
-        "A Cup of Water set down dries up after 5 minutes, and rugs and the Fish Tank hold things again."
+        "The / key opens Local chat with the slash typed, ready for a command; Enter opens it empty for chatting."
       ]
     },
     {
