@@ -4579,6 +4579,201 @@
         "pack": "research/art-briefs/hall-library-interior-2026-12-10 (outside git): README.md, prompt.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
+    },
+    "code_laptop_open": {
+      "file": "public/assets/sprites/code-mode/laptop_open.png",
+      "sha256": "6b90c8d6497b5b6e677e68c4763df62199a63e3cbf855e01591d7849e8bd08c6",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the laptop on a team member's lap while they sit with /code, closed as it comes out, then open (js/code-mode.js CODE_ART, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:wardrobe/coat/plain_hoodie (Tiny Speck, glitch-avatars, CC0), its front as the garment (ref 1-plain-hoodie-front.png)",
+        "own:the Glitch sitting on the ground at game size with the placeholder laptop, drawn by the game (ref 2-avatar-sit-pose.png)",
+        "own:the placeholder laptop and glyphs drawn for the brief, shapes and sizes only (ref 3-placeholders.png)",
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)"
+      ],
+      "source": {
+        "model": "B1-laptop-open.png  GPT Image 2.6 Sunburst (T3 Chat Canvas), 1024x1024 RGBA, 1:1 Standard 1K, transparency ON, refs 1-4; saved untouched, 2026-12-11",
+        "cut": "the open laptop alpha-trimmed and fitted to 96 x 84 (its base along the bottom, the hinge at the right end), Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "c4eb4a5b2e1bab87382ebc7c0c159e9357f035e442247fa1a77d641a703645e2"
+      }
+    },
+    "code_laptop_closed": {
+      "file": "public/assets/sprites/code-mode/laptop_closed.png",
+      "sha256": "c51e77e3b697c4e3b22bfc003315844f555573e42cacba2ebc8f86cdb6b6ecb3",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the laptop on a team member's lap while they sit with /code, closed as it comes out, then open (js/code-mode.js CODE_ART, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:wardrobe/coat/plain_hoodie (Tiny Speck, glitch-avatars, CC0), its front as the garment (ref 1-plain-hoodie-front.png)",
+        "own:the Glitch sitting on the ground at game size with the placeholder laptop, drawn by the game (ref 2-avatar-sit-pose.png)",
+        "own:the placeholder laptop and glyphs drawn for the brief, shapes and sizes only (ref 3-placeholders.png)",
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)",
+        "made:the open laptop above (B1-laptop-open.png), so both are the same laptop in the same place"
+      ],
+      "source": {
+        "model": "B2-laptop-closed.png  GPT Image 2.6 Sunburst (T3 Chat Canvas), 1024x1024 RGBA, 1:1 Standard 1K, transparency ON, refs 1-4 + B1; saved untouched, 2026-12-11",
+        "cut": "the closed laptop alpha-trimmed and fitted to 96 x 84 on the open one's base line, Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "dd2bbfc50972df9ae7b6b0e6d8f62387cc1f0376f5ec58db7c58fc29712288c4"
+      }
+    },
+    "code_glyph_code": {
+      "file": "public/assets/sprites/code-mode/glyph_code.png",
+      "sha256": "ac9e9ef7dca5dec9311bd20975f27ed93dd9763dcaef0d1e3edbd5b79b303116",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the little coding marks rising from the laptop's screen during /code (js/code-mode.js CODE_ART glyphs, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:wardrobe/coat/plain_hoodie (Tiny Speck, glitch-avatars, CC0), its front as the garment (ref 1-plain-hoodie-front.png)",
+        "own:the Glitch sitting on the ground at game size with the placeholder laptop, drawn by the game (ref 2-avatar-sit-pose.png)",
+        "own:the placeholder laptop and glyphs drawn for the brief, shapes and sizes only (ref 3-placeholders.png)",
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)"
+      ],
+      "source": {
+        "model": "C1-glyph-code.png  GPT Image 2.6 Sunburst (T3 Chat Canvas), 1024x1024 RGBA, 1:1 Standard 1K, transparency ON, refs 1-4; saved untouched, 2026-12-11",
+        "cut": "alpha-trimmed and fitted, centred, to 48 x 48, Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "82dc7529b7bebecfbdcbf12cfc37db43a923e7e866533d05407fd3205a4d21d8"
+      }
+    },
+    "code_glyph_braces": {
+      "file": "public/assets/sprites/code-mode/glyph_braces.png",
+      "sha256": "34cd803cde89866081ab6f3b857553007006c9a85bc6b4c2eb670160301754ec",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the little coding marks rising from the laptop's screen during /code (js/code-mode.js CODE_ART glyphs, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:wardrobe/coat/plain_hoodie (Tiny Speck, glitch-avatars, CC0), its front as the garment (ref 1-plain-hoodie-front.png)",
+        "own:the Glitch sitting on the ground at game size with the placeholder laptop, drawn by the game (ref 2-avatar-sit-pose.png)",
+        "own:the placeholder laptop and glyphs drawn for the brief, shapes and sizes only (ref 3-placeholders.png)",
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)"
+      ],
+      "source": {
+        "model": "C2-glyph-braces.png  GPT Image 2.6 Sunburst (T3 Chat Canvas), 1024x1024 RGBA, 1:1 Standard 1K, transparency ON, refs 1-4; saved untouched, 2026-12-11",
+        "cut": "alpha-trimmed and fitted, centred, to 48 x 48, Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "e761bdabe065db2b821ba26cda3728821a42d14e458c67e2a574b01e15b2b729"
+      }
+    },
+    "code_glyph_semicolon": {
+      "file": "public/assets/sprites/code-mode/glyph_semicolon.png",
+      "sha256": "dc812fa3ec57a2953b218861abc57c8027585c2cb9845da2864e03e91e099068",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the little coding marks rising from the laptop's screen during /code (js/code-mode.js CODE_ART glyphs, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:wardrobe/coat/plain_hoodie (Tiny Speck, glitch-avatars, CC0), its front as the garment (ref 1-plain-hoodie-front.png)",
+        "own:the Glitch sitting on the ground at game size with the placeholder laptop, drawn by the game (ref 2-avatar-sit-pose.png)",
+        "own:the placeholder laptop and glyphs drawn for the brief, shapes and sizes only (ref 3-placeholders.png)",
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)"
+      ],
+      "source": {
+        "model": "C3-glyph-semicolon.png  GPT Image 2.6 Sunburst (T3 Chat Canvas), 1024x1024 RGBA, 1:1 Standard 1K, transparency ON, refs 1-4; saved untouched, 2026-12-11",
+        "cut": "alpha-trimmed and fitted, centred, to 48 x 48, Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "f8bffd570174347c4c4b4bf2f5a9eaabcdb25698e394e1e09fb31e9e50b4e252"
+      }
+    },
+    "code_glyph_spark": {
+      "file": "public/assets/sprites/code-mode/glyph_spark.png",
+      "sha256": "dba509dd50794d76ece7bc6e4f64220c037971c33dbaa3f4be4875a871fb2c48",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in Gemini",
+      "tool": "Nano Banana 3",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the little coding marks rising from the laptop's screen during /code (js/code-mode.js CODE_ART glyphs, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)"
+      ],
+      "source": {
+        "model": "C4-glyph-spark.png  Nano Banana 3 / Hydrogen (Gemini), 2048x2048 RGBA, gemini.google.com/image, 1:1 Image, ref 4; saved untouched, 2026-12-11",
+        "cut": "alpha-trimmed and fitted, centred, to 48 x 48, Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "82b5560e2f6c1da6180e7e001723266cfb4eb99bc9cbf403d0ba0e63332f9b57"
+      }
+    },
+    "code_bug": {
+      "file": "public/assets/sprites/code-mode/bug.png",
+      "sha256": "64ec337c68e8ff7e560f95f2bf69738e04fc68ef52e7b7ecd77b1dcd732ae77c",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in Gemini",
+      "tool": "Nano Banana 3",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: accepted (art queue job 30, pictures 111-117)",
+      "uses": [
+        "the tiny bug that now and then hops off the laptop during /code (js/code-mode.js CODE_ART bug, js/features/code-mode-feature.js)"
+      ],
+      "prompt": "Draw small pieces of art for the video game Glitch (Tiny Speck, 2011-2012), in its exact style: clean rounded vector shapes, a soft dark brown outline, flat fills with one gentle shade and one small highlight, warm saturated colours, no texture, no text, no logos, no real brands. Match the line weight and palette of attachment 4 (Tiny Speck's own item icons). Every piece alone, centred, on a fully transparent background (or flat pure magenta #FF00FF if transparency is unavailable): no floor, no shadow, no border.\n\nA. (Dropped: Austin chose the chest print himself on 2026-12-12, a plain green \"</>\" with no badge. Draw only B and C below.)\n\nB. A small laptop for a seated character's lap, seen from the side in a slight three-quarter view, as it sits on the thighs of a character facing right (attachment 2 shows the pose and size; attachment 3 shows the placeholder's layout).\n B1 open: the thin base lies flat, the lid rises from a hinge at the base's right end, tilted back a little, its back toward the viewer showing three small stickers (a green leaf, a little red bug, a yellow star). A pale blue screen light spills from the lid's left edge toward the character.\n B2 closed: the same laptop folded flat, the leaf sticker showing on top.\n Proportions about 96 wide by 84 tall with the base along the bottom. Canvas 1024 x 1024 each, B1 and B2 drawn in the same place on the canvas.\n\nC. Five tiny effects that float up from the laptop: C1 the coding marks \"</>\" in bright green, C2 curly braces \"{ }\" in sky blue, C3 a semicolon \";\" in sun yellow, C4 a small four-point sparkle in pale yellow, C5 a tiny friendly round red ladybug-like bug with six little legs. Chunky, outlined, readable at 16 pixels. Canvas 512 x 512 each, centred.\n",
+      "inputs": [
+        "sprite:Tiny Speck's item icons (glitch-items, CC0) as the style sheet (ref 4-glitch-style.png)",
+        "made:the spark above (C4-glyph-spark.png), in the same chat"
+      ],
+      "source": {
+        "model": "C5-bug.png  Nano Banana 3 / Hydrogen (Gemini), 2048x2048 RGBA, gemini.google.com/image, 1:1 Image, same chat as C4 with ref 4; saved untouched, 2026-12-11",
+        "cut": "alpha-trimmed and fitted, centred, to 48 x 48, Lanczos (js/code-mode.js CODE_ART sizes, drawn at 3x)",
+        "pack": "research/art-briefs/devlook-2026-12-12 (outside git): README.md, prompt.txt, ref/, drop/ (model.txt)",
+        "sheet_sha256": "c2a3734e6490b83f7c227a33f13a20a70e8417f69b7dc05795ca9fe78b5a0cd9"
+      }
+    },
+    "patch_print": {
+      "file": "public/assets/avatar/team/patch-print.png",
+      "sha256": "1a166cb576fafa01efc91638aaf07515cab18ddfa1f08eb924a60346561ec654",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "Claude, drawing it in code",
+      "made": "2026-12-11",
+      "kept": "Austin 2026-12-12: chose the print himself, a plain green \"</>\" with no badge (art brief devlook-2026-12-12, section A dropped)",
+      "uses": [
+        "the chest print on the Patch Hoodie the team's Glitches wear online (tools/patch-hoodie/build.mjs PRINT, public/assets/avatar/team/patch_hoodie.json)"
+      ],
+      "prompt": "Austin 2026-12-12: the Patch Hoodie's chest print is a green \"</>\" alone, no badge behind it; a square transparent PNG that tools/patch-hoodie/build.mjs fits into the print's box on the hoodie front.",
+      "inputs": [],
+      "source": {
+        "cut": "drawn as code, a 256 x 256 transparent square; tools/patch-hoodie/build.mjs places it on Tiny Speck's plain hoodie front where the star hoodie has its star"
+      }
     }
   }
 }

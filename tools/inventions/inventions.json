@@ -1233,7 +1233,7 @@
   },
   {
    "id": "made-sprites",
-   "title": "Made sprites (the Fire Dragon walk, the quest book award, the Pot Luck Day chicken costumes, its badge pictures Harvest Stuffing's icon the New Ur chicken party hat and the House Radio, the Vine Radio cutting, the Book cover colours)",
+   "title": "Made sprites (the Fire Dragon walk, the quest book award, the Pot Luck Day chicken costumes, its badge pictures Harvest Stuffing's icon the New Ur chicken party hat and the House Radio, the Vine Radio cutting, the Book cover colours, the /code laptop and coding sparks, the Patch Hoodie's chest print)",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -1414,7 +1414,15 @@
     "library_book_teal",
     "library_book_cream",
     "library_book_chestnut",
-    "library_book_blue"
+    "library_book_blue",
+    "code_laptop_open",
+    "code_laptop_closed",
+    "code_glyph_code",
+    "code_glyph_braces",
+    "code_glyph_semicolon",
+    "code_glyph_spark",
+    "code_bug",
+    "patch_print"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -14967,7 +14975,7 @@
     },
     {
      "file": "public/assets/avatar/team/patch-print.png",
-     "symbol": "the chest print (placeholder until the art queue's print is accepted)"
+     "symbol": "the chest print, a green </> (Austin 2026-12-12), on the Made for Groddle section (made-sprites patch_print)"
     },
     {
      "file": "public/js/avatar-compositor.js",
@@ -14982,10 +14990,10 @@
      "symbol": "makeRemote (hood)"
     }
    ],
-   "why": "Glitch had no staff clothing. Austin wanted something unique for his administrator character (lane devlook) and picked a hoodie. Ours: Tiny Speck's plain hoodie (glitch-avatars/wardrobe/coat/plain_hoodie.swf, CC0) in the team's deep teal with leaf-green strings and trims (the builder's colour pick only tints one colour flat and no colourway pairs these, so no player can make it) and a small print on its front where Tiny Speck's star hoodie has its star (a placeholder leaf of </> until Austin accepts the art queue's print). The article lives in assets/avatar/team/, in no catalog, so nothing offers it and a saved or sent look naming it is cleaned away; it goes on over the look from the site's word only. Online only: the site decides (groddle-afternoon-site src/PatchHoodie.php: the team, as the Staff plaque; on by default, switched in the console's Players menu, a player refused), groddle/v1/me patchHoodie for the wearer's own Glitch and the realtime ticket's hood claim, which the server puts on the player (Player.hood) for the street. Solo QA only on a developer's machine (?teamlook=1).",
+   "why": "Glitch had no staff clothing. Austin wanted something unique for his administrator character (lane devlook) and picked a hoodie. Ours: Tiny Speck's plain hoodie (glitch-avatars/wardrobe/coat/plain_hoodie.swf, CC0) in the team's black with leaf-green strings and trims (the builder's colour pick only tints one colour flat and no colourway pairs these, so no player can make it) and a small print on its front where Tiny Speck's star hoodie has its star (a green </> alone, Austin's pick, 2026-12-12). The article lives in assets/avatar/team/, in no catalog, so nothing offers it and a saved or sent look naming it is cleaned away; it goes on over the look from the site's word only. Online only: the site decides (groddle-afternoon-site src/PatchHoodie.php: the team, as the Staff plaque; on by default, switched in the console's Players menu, a player refused), groddle/v1/me patchHoodie for the wearer's own Glitch and the realtime ticket's hood claim, which the server puts on the player (Player.hood) for the street. Solo QA only on a developer's machine (?teamlook=1).",
    "ruling": "Austin 2026-12-12: a unique look for the administrator",
-   "noCompare": "No picture of its own yet: the hoodie is Tiny Speck's plain hoodie, and its chest print is a placeholder until Austin accepts the art queue's print (job devlook-2026-12-12).",
-   "rows": []
+   "rows": [],
+   "compare": "made"
   },
   {
    "id": "code-command",
@@ -15007,13 +15015,13 @@
     },
     {
      "file": "public/assets/sprites/code-mode/laptop_open.png",
-     "symbol": "the laptop, glyphs and bug (placeholders until the art queue's pictures are accepted)"
+     "symbol": "the laptop, glyphs and bug (Grok Bot, art queue job 30, accepted by Austin 2026-12-12), on the Made for Groddle section (sprites:code-mode)"
     }
    ],
-   "why": "Glitch had no laptop and no such command. Austin (lane devlook): \"The /code command put my avatar in sit mode with a laptop out and coding happening.\" Ours: the ground sit (sit_ground, the same refusals) with its own seat id, so the seat message (f \"code\") tells the street and late arrivals; everyone there draws the laptop on that Glitch facing its way, its lid opening, a breathing screen glow, a glyph rising now and then and once in a while a bug hopping off. Up like any sit (jump, walk, /stand); /code again puts it away. The team only, the site's word: groddle/v1/me team and the realtime ticket's team claim (groddle-afternoon-server seats.go refuses anyone else's laptop sit); for anyone else /code is an unknown command, as the staff commands are, and it is never listed. Placeholder art (simple shapes) until Austin accepts the art queue's laptop and glyphs.",
+   "why": "Glitch had no laptop and no such command. Austin (lane devlook): \"The /code command put my avatar in sit mode with a laptop out and coding happening.\" Ours: the ground sit (sit_ground, the same refusals) with its own seat id, so the seat message (f \"code\") tells the street and late arrivals; everyone there draws the laptop on that Glitch facing its way, its lid opening, a breathing screen glow, a glyph rising now and then and once in a while a bug hopping off. Up like any sit (jump, walk, /stand); /code again puts it away. The team only, the site's word: groddle/v1/me team and the realtime ticket's team claim (groddle-afternoon-server seats.go refuses anyone else's laptop sit); for anyone else /code is an unknown command, as the staff commands are, and it is never listed. The laptop, glyphs and bug were drawn by Grok Bot (art queue job 30) and accepted by Austin on 2026-12-12.",
    "ruling": "Austin 2026-12-12: a unique look for the administrator",
-   "noCompare": "No picture of its own yet: the laptop, glyphs and bug are placeholders until Austin accepts the art queue's pictures (job devlook-2026-12-12).",
-   "rows": []
+   "rows": [],
+   "compare": "made"
   }
  ]
 }

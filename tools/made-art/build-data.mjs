@@ -149,7 +149,7 @@ export function build(provenance, curated, read = (file) => readFileSync(join(GA
   const setProblems = [];
   for (const c of curated.pieces) {
     // A set of made sprites shown as one piece (sprites:<name>, its `sprites` the made-sprites ids; Glitchmas
-    // Tree art, Austin 2026-12-12): every member's file checked, one licence and tool, a composed picture.
+    // Tree art, Austin 2026-12-12): every member's file checked, one licence, its tools, a composed picture.
     if (/^sprites:[a-z0-9-]+$/.test(c.id)) {
       const ids = Array.isArray(c.sprites) ? c.sprites : [];
       const missing = ids.filter((id) => !made[id]);
@@ -162,7 +162,8 @@ export function build(provenance, curated, read = (file) => readFileSync(join(GA
         file: rows[0].file,
         files: rows.flatMap((r) => r.files),
         licence: oneOf(c.id, rows.map((r) => r.licence), 'licence'),
-        tool: oneOf(c.id, rows.map((r) => r.tool), 'tool'),
+        // Several image models may share a set (the /code art, 2026-12-12: GPT Image 2.6 Sunburst and Nano Banana 3), named in turn.
+        tool: [...new Set(rows.map((r) => r.tool))].join(' and '),
         made: latest(rows.map((r) => r.made)),
       };
       for (const id of ids) delete made[id];

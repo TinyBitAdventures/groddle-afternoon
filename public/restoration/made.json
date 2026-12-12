@@ -2,6 +2,72 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "sprites:code-mode",
+      "anchor": "made-the-code-laptop-and-coding-sparks",
+      "name": "The code laptop and coding sparks",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "When one of the game's administrators types the code command, their Glitch sits down on the ground with a small laptop open on its lap, its screen glowing, little coding marks rising from it and now and then a tiny bug hopping off. It is the administrators' own look, seen by everyone on the street, and no one else can use it. Glitch had no staff clothing and no laptop, so all of it was drawn new.",
+      "display": {
+        "w": 308,
+        "h": 167
+      },
+      "image": {
+        "src": "/assets/made-art/code-mode.webp",
+        "w": 616,
+        "h": 334,
+        "label": "Made for Groddle",
+        "alt": "A small grey laptop lying closed with a green leaf sticker, and the same laptop open with a leaf, a ladybug and a star on its lid and pale blue light spilling from the screen; below, green angle brackets around a slash, sky blue curly braces, a yellow semicolon, a pale yellow four-point sparkle and a little red ladybug."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by image models (GPT Image 2.6 Sunburst and Nano Banana 3) under Austin's direction, with Tiny Speck's own item icons as the guide to the look and a seated Glitch to size the laptop to its lap. Each piece was trimmed and sized for the game."
+        },
+        {
+          "label": "In the game",
+          "text": "An administrator's code command sit: the laptop closed as it comes out, then open, the marks and sparkle rising from the screen and the bug hopping off now and then."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
+      "id": "patch_print",
+      "anchor": "made-the-patch-hoodie-s-chest-print",
+      "name": "The Patch Hoodie's chest print",
+      "made": "2026-12-11",
+      "madeLabel": "11 December 2026",
+      "caption": "The game's administrators wear the Patch Hoodie when they are online: Tiny Speck's plain hoodie in black with green strings, and on its chest this green code sign, two angle brackets around a slash, where Tiny Speck's star hoodie has its star. It is the administrators' own look, in no store or wardrobe. Glitch had no staff clothing, so the print was drawn new.",
+      "display": {
+        "w": 152,
+        "h": 152
+      },
+      "image": {
+        "src": "/assets/made-art/patch-print.webp",
+        "w": 304,
+        "h": 304,
+        "label": "Made for Groddle",
+        "alt": "Two bold green angle brackets with a slash between them, in a dark green outline."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by Claude, drawing it in code, under Austin's direction: he chose the plain green sign with no badge behind it."
+        },
+        {
+          "label": "In the game",
+          "text": "The chest of the Patch Hoodie, worn by the administrators' Glitches online and seen by everyone on their street."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it is made from."
+        }
+      ]
+    },
+    {
       "id": "hall_hut_group_hall",
       "anchor": "made-the-group-hall-s-hut",
       "name": "The Group Hall's hut",
