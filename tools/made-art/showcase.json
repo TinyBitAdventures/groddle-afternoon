@@ -109,6 +109,158 @@
     }
    ]
   },
+  "public/assets/made-art/glitchmas-felt.webp": {
+   "what": "The felt Glitchmas Tree keepsake dark and lit, the felt star off and lit, and the red ornament, all cut from Tiny Speck's own drawings",
+   "w": 713,
+   "h": 508,
+   "sha256": "14032f46fc9aa47793290c7b0dcfc560f6f161f3e1dcc9c2d071919e41dc158a",
+   "made": "the files (3x) on paper: the keepsake tree at 0.6, alone and with its three light layers and star glow drawn over it, then a stack of the felt star off and lit at 0.45 and the red ornament at its own size",
+   "from": [
+    {
+     "file": "public/assets/sprites/made/glitchmas/glitchmas_tree@3x.webp",
+     "sha256": "acac156a50266bfab22a5247db9d2a6c0d16690f87c1ce970c9a48c52d530678"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_lights_1@3x.webp",
+     "sha256": "19de480087c81dfcd5a6bcfc15f138dcc7298215e4a579cf4ef2bc4bc3c35205"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_lights_2@3x.webp",
+     "sha256": "ac2b531a73b6200fe64267d0315dc466df64c5c8936d4f8627389a208b12efc5"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_lights_3@3x.webp",
+     "sha256": "7392c182edf575c8c2617ca76da7bc6974618dd7f0848687fba11659c83052af"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_star@3x.webp",
+     "sha256": "ceb353f8ba6996ca85f61b7b82199fc1a454a6a64f7a8f27dbaaa333fa830f30"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_star_felt_off@3x.webp",
+     "sha256": "bc1a68e6cb45628f14ddd4377af687ffafcf2dd18b17ee0050b388b07b4ca7d6"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_star_felt_lit@3x.webp",
+     "sha256": "18e9e7124f8b7c9ef32145ffd0a21c8be1bdbd7d6c71575dca977da9cd535d18"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/ornament_xmas@3x.webp",
+     "sha256": "aa9c184594bda294f2ea12e6c55c16cd66fc2c54a305fa3cc5e9bf964bfed3b5"
+    }
+   ]
+  },
+  "public/assets/made-art/glitchmas-lights.webp": {
+   "what": "The Glitchmas Tree's string-light bulbs in five colours, lit and off",
+   "w": 586,
+   "h": 286,
+   "sha256": "919b83d77841eab0f9dd8b8d015f03c6427d48b213a9202a0e484f1b94b58711",
+   "made": "the ten bulb files (3x) at their own size on paper: lit in a row above, off below, gold, red, green, ice blue and pink",
+   "from": [
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_gold_on@3x.webp",
+     "sha256": "0a2908f15558a49ab4228161a721a9138bc93e7b96b4ba447467ba68d0e39239"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_red_on@3x.webp",
+     "sha256": "693ea21e5856a8a164ce6afecf8966cbcb9acb5e0643a4cbcf91c334d99c1a4e"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_green_on@3x.webp",
+     "sha256": "f2ff336a0abf1c8348d314b63a3257917b528924baea646a795f2d4958f151cb"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_ice_on@3x.webp",
+     "sha256": "d81f26ff3cbaeead0a7df61c5d8058a2317361e8629b93e90165a06d2c31b30d"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_pink_on@3x.webp",
+     "sha256": "c064d6afa73ec7b6947203c04ec7fa1e8d7a0ba8261b4f012cb3a1708638fe5c"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_gold_off@3x.webp",
+     "sha256": "47ab082e4532b737c671bdca9b107aacb6050324178541a2f0bb49d72d73bda5"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_red_off@3x.webp",
+     "sha256": "f22b55400bac25dce71ceff5da07ed88e973f2bfc3b07842f5620b7ad6455251"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_green_off@3x.webp",
+     "sha256": "c2e21d87f4865f599717e808248fe6382c2ed8b6b858904336a3bfad7294e736"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_ice_off@3x.webp",
+     "sha256": "066b68381fb9b15e0898aa862401388cc2418bd81df40522abe506ebaf50e83e"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_bulb_pink_off@3x.webp",
+     "sha256": "8fc93f25237f4fa657f721dd864beabc0f2c7f6bfb6d3891d49fa0500ab5d2a1"
+    }
+   ]
+  },
+  "public/assets/made-art/glitchmas-ornaments.webp": {
+   "what": "The four ornaments the Glitchmas Tree's helpers hang: gold swirl, icy snowflake, striped and Piggy",
+   "w": 534,
+   "h": 204,
+   "sha256": "b17b2532347bb5f4684aee640576f984b67db377edd3aab28708db912e8561be",
+   "made": "the four ornament files (3x) at their own size on paper, side by side",
+   "from": [
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_ornament_gold@3x.webp",
+     "sha256": "2918d31f63a4f71cf96c3db99bc3cabd0b4de3d6d1792fc0a6ff5d20c1a53a3c"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_ornament_ice@3x.webp",
+     "sha256": "9acbfec22b78af5780fb6ad0e24c6048d3dfa1c0934e8d4cebdd8e8dcea99110"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_ornament_stripe@3x.webp",
+     "sha256": "724effc2dd49b7ccb6aced8e2e92e9f9a80e24ad122e1ccd056eb2de7f560bae"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_ornament_piggy@3x.webp",
+     "sha256": "477dbf477d25ba3ae7422918fbd7296ab79e4d0213eb2f56e014fb2b26483514"
+    }
+   ]
+  },
+  "public/assets/made-art/glitchmas-trim.webp": {
+   "what": "The Glitchmas Tree's star off and lit, its three tinsel swags, its stand and the empty site",
+   "w": 886,
+   "h": 532,
+   "sha256": "793d0e2d59bf30ef56f429141722953e40044639f73bf379743116d06ce62dac",
+   "made": "the files (3x) at 0.6 of their size on paper: the star off and lit, the three swags, then the empty site and the stand on one baseline",
+   "from": [
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_star_topper_off@3x.webp",
+     "sha256": "82cc927807bdd2b50e337ef6ca56c4ac69fcdfc174b7d60c30b3d5d1fe3192ec"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_star_topper_lit@3x.webp",
+     "sha256": "4fe094f535bf493a9f522d091c443e787a3d089413f476083bdf2a63a9824127"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_tinsel_1@3x.webp",
+     "sha256": "ef830702561251a10b734e2a798d23372e4f9a60032704e7aa3684141e764799"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_tinsel_2@3x.webp",
+     "sha256": "c51cc2fe497dbcffbb7928f5a90c53d5b2904445063ffde3365b74bd36d9f752"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_tinsel_3@3x.webp",
+     "sha256": "023890d8bf2bcd676358e47bd82ccadcdeb5b086b4cf17a188d41ddae29bb8d5"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_tree_site@3x.webp",
+     "sha256": "fa4d72ba4cbf412f50cac640252315f8c2812be1dffa78c35a76d93a57510f3f"
+    },
+    {
+     "file": "public/assets/sprites/made/glitchmas/xmas_tree_stand@3x.webp",
+     "sha256": "a2c1cde947b69df45cbf00483d9c204e615af11a15fe7b1a26ab3cf9cef866a0"
+    }
+   ]
+  },
   "public/assets/made-art/gss-screen-before.webp": {
    "what": "The Greedy Street Spirit's Act III screen before: the theatre's brick wall behind the story",
    "w": 720,

@@ -874,6 +874,186 @@
       ]
     },
     {
+      "id": "sprites:glitchmas-trim",
+      "name": "The Glitchmas Tree's star, tinsel and stand",
+      "sprites": [
+        "xmas_star_topper_off",
+        "xmas_star_topper_lit",
+        "xmas_tinsel_1",
+        "xmas_tinsel_2",
+        "xmas_tinsel_3",
+        "xmas_tree_site",
+        "xmas_tree_stand"
+      ],
+      "caption": "Glitch never had a town tree, so Light the Glitchmas Tree needed pieces Tiny Speck never drew: a star for the top of the pine, off and lit, three gold tinsel swags, the tub with a red felt skirt and presents that the pine stands in, and the empty site where the tree goes, with its hole, planks, rope, spade and sign. The pine itself is Tiny Speck's snowy pine from the Winter Wingding party space.",
+      "display": {
+        "w": 354,
+        "h": 213
+      },
+      "image": {
+        "file": "public/assets/made-art/glitchmas-trim.webp",
+        "label": "Made for Groddle",
+        "alt": "A gold five-point star plain and glowing, three gold tinsel swags of growing length, a snowy patch with stacked planks, a rope coil, a dug hole, a spade and a sign painted with a pine, and a wooden tub with a red felt skirt and three small presents."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own Glitchmas art as the guide to its look. Each piece was cut from its sheet and sized to the pine."
+        },
+        {
+          "label": "In the game",
+          "text": "The town Glitchmas Tree on Groddle Forest Junction during Glitchmas: the site until the pine stands, the stand under the pine, the tinsel once it is trimmed, and the star, lit by the last Bulb."
+        }
+      ]
+    },
+    {
+      "id": "xmas_badge_tree_lighter",
+      "name": "Tree Lighter badge picture",
+      "caption": "The picture in the middle of the Tree Lighter badge, for helping light the Glitchmas Tree. Glitch's one Glitchmas badge was Pop Idol, for pulling crackers, so there was no Tiny Speck tree badge to bring back: the medallion around it is drawn the way Tiny Speck drew theirs.",
+      "display": {
+        "w": 144,
+        "h": 198
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A snowy pine treetop with a shining gold star and a string of gold, red and green bulbs, with a thick white edge like a sticker."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own badges and Glitchmas art as the guide to its look."
+        },
+        {
+          "label": "In the game",
+          "text": "The Tree Lighter badge, for everyone who helped with a Glitchmas Tree that got lit."
+        }
+      ]
+    },
+    {
+      "id": "sprites:glitchmas-felt",
+      "name": "The felt Glitchmas Tree",
+      "sprites": [
+        "glitchmas_tree",
+        "glitchmas_tree_lights_1",
+        "glitchmas_tree_lights_2",
+        "glitchmas_tree_lights_3",
+        "glitchmas_tree_star",
+        "glitchmas_tree_icon",
+        "xmas_star_felt_off",
+        "xmas_star_felt_lit",
+        "ornament_xmas"
+      ],
+      "caption": "In 2009 Tiny Speck drew a little felt Glitchmas tree with a stitched star and garlands, and a red ornament, and shipped neither. The tree is now a keepsake for everyone who helps with the town Glitchmas Tree: set up at home it lights up, its own garland stitches glowing in three colours and its star shining. Its star was also cut out on its own, lit and unlit, and the red ornament hangs on the town tree.",
+      "display": {
+        "w": 285,
+        "h": 203
+      },
+      "image": {
+        "file": "public/assets/made-art/glitchmas-felt.webp",
+        "label": "Made for Groddle",
+        "alt": "Two small felt fir trees with a stitched yellow star: one plain with white stitched garlands, one with its garlands glowing gold, coral and blue and its star shining; beside them a felt star plain and glowing, and a wine-red ornament with gold waves."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Made by {tool}, under Austin's direction: Tiny Speck's vector drawings rendered large, the garland stitches recoloured gold, coral and ice with a soft glow of their own for the lights, and the stitched star given a halo."
+        },
+        {
+          "label": "In the game",
+          "text": "The Glitchmas Tree keepsake, home furniture with Light up and Lights out, and its pack icon; the red ornaments on the trimmed town tree."
+        }
+      ]
+    },
+    {
+      "id": "sprites:glitchmas-lights",
+      "name": "The Glitchmas Tree's bulbs",
+      "sprites": [
+        "xmas_bulb_gold_on",
+        "xmas_bulb_gold_off",
+        "xmas_bulb_red_on",
+        "xmas_bulb_red_off",
+        "xmas_bulb_green_on",
+        "xmas_bulb_green_off",
+        "xmas_bulb_ice_on",
+        "xmas_bulb_ice_off",
+        "xmas_bulb_pink_on",
+        "xmas_bulb_pink_off"
+      ],
+      "caption": "Every Bulb given to the Glitchmas Tree hangs one bulb on it, 66 in all along six swags, in five colours. By day they show their glass; from dusk to dawn they glow. Glitch's Glitchmas art had no lights that switch on and off, so these were drawn new, each colour lit and unlit.",
+      "display": {
+        "w": 234,
+        "h": 114
+      },
+      "image": {
+        "file": "public/assets/made-art/glitchmas-lights.webp",
+        "label": "Made for Groddle",
+        "alt": "Ten small string-light bulbs with dark green sockets: a top row glowing gold, red, green, ice blue and pink, and the same five unlit below."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own Glitchmas art and its caged bulbs as the guide to its look."
+        },
+        {
+          "label": "In the game",
+          "text": "The bulbs on the town Glitchmas Tree, and on a String of Lights wound round a felt Glitchmas Tree at home."
+        }
+      ]
+    },
+    {
+      "id": "sprites:glitchmas-ornaments",
+      "name": "Glitchmas ornaments",
+      "sprites": [
+        "xmas_ornament_gold",
+        "xmas_ornament_ice",
+        "xmas_ornament_stripe",
+        "xmas_ornament_piggy"
+      ],
+      "caption": "Four ornaments for the town Glitchmas Tree: a gold swirl, an icy snowflake, a green and red stripe and a Piggy. The top 11 helpers each hang a bigger one, and every helper hangs one of their own, named when you point at it.",
+      "display": {
+        "w": 214,
+        "h": 82
+      },
+      "image": {
+        "file": "public/assets/made-art/glitchmas-ornaments.webp",
+        "label": "Made for Groddle",
+        "alt": "Four round baubles with gold caps and loops: gold with red swirls, pale blue with a white snowflake, striped green, cream and red, and a pink Piggy face."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own Glitchmas art as the guide to its look."
+        },
+        {
+          "label": "In the game",
+          "text": "The helpers' ornaments on the trimmed town Glitchmas Tree: the top helpers' by rank, and every helper's own where Tiny Speck's red ornaments hang."
+        }
+      ]
+    },
+    {
+      "id": "string_of_lights_icon",
+      "name": "String of Lights",
+      "caption": "A string of little coloured bulbs, given with the felt Glitchmas Tree keepsake to everyone who helped light the town tree. Wound round the keepsake at home, it hangs 21 bulbs along its stitched garlands. Glitch had no such item, so its icon was drawn new.",
+      "display": {
+        "w": 100,
+        "h": 100
+      },
+      "image": {
+        "label": "Made for Groddle",
+        "alt": "A coil of dark green wire tied with a red bow, with six small glowing bulbs along it in yellow, red, blue, green and pink."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Drawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own Glitchmas art as the guide to its look."
+        },
+        {
+          "label": "In the game",
+          "text": "The String of Lights item, given to every helper of a Glitchmas Tree that got lit."
+        }
+      ]
+    },
+    {
       "id": "bookcase_oak_library",
       "name": "Oak Library Bookcase",
       "caption": "One of five Bookcase styles made for Groddle. In Glitch the Bookcase had only one style to change to, the Warped Wooden Bookcase, where most furniture had dozens, and a player decorating with books found that too few. The new styles are drawn in the look of Tiny Speck's own Bookcase, the same height, with empty shelves.",

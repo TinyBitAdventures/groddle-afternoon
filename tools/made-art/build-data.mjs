@@ -8,7 +8,8 @@
  *
  * Which pieces there are, when they were made, with what tool and under what
  * licence come from the provenance lists: tools/provenance/made-sprites.json
- * (a piece per sprite), repainted-maps.json (map:<hub>, or maps:<hub>,<hub>
+ * (a piece per sprite, or sprites:<name> for a set of them shown as one piece,
+ * its ids in the piece's `sprites`), repainted-maps.json (map:<hub>, or maps:<hub>,<hub>
  * for a gallery), subway-map-paper.json (subway:paper), world-map-2x.json
  * (world:2x, the World map's two charts sharpened at 2x) and made-decos.json
  * (decos:<group> or decos:<group>:<view>: the made decos named gz_ai_<group>_*,
@@ -145,7 +146,28 @@ export function build(provenance, curated, read = (file) => readFileSync(join(GA
   const regionCount = Object.keys(maps.regions).length;
   const madeDecos = Object.entries(decos.art || {});
   const shownDecos = new Set();
+  const setProblems = [];
   for (const c of curated.pieces) {
+    // A set of made sprites shown as one piece (sprites:<name>, its `sprites` the made-sprites ids; Glitchmas
+    // Tree art, Austin 2026-12-12): every member's file checked, one licence and tool, a composed picture.
+    if (/^sprites:[a-z0-9-]+$/.test(c.id)) {
+      const ids = Array.isArray(c.sprites) ? c.sprites : [];
+      const missing = ids.filter((id) => !made[id]);
+      if (!ids.length || missing.length) {
+        setProblems.push(`${c.id}: ${ids.length ? `${missing.join(', ')} not in the provenance list (an experiment, or on another piece)` : 'a set needs its sprites'}`);
+        continue;
+      }
+      const rows = ids.map((id) => made[id]);
+      made[c.id] = {
+        file: rows[0].file,
+        files: rows.flatMap((r) => r.files),
+        licence: oneOf(c.id, rows.map((r) => r.licence), 'licence'),
+        tool: oneOf(c.id, rows.map((r) => r.tool), 'tool'),
+        made: latest(rows.map((r) => r.made)),
+      };
+      for (const id of ids) delete made[id];
+      continue;
+    }
     // A repainted region map (tools/provenance/repainted-maps.json) is a piece by the id map:<hub id>: its 2x painting;
     // maps:<hub>,<hub> is a gallery of several, shown as a picture composed from them (image.file).
     const hubs = /^maps?:([\d,]+)$/.exec(c.id)?.[1]?.split(',');
@@ -194,7 +216,7 @@ export function build(provenance, curated, read = (file) => readFileSync(join(GA
     }
   }
   const byId = new Map(curated.pieces.map((p) => [p.id, p]));
-  const problems = [];
+  const problems = [...setProblems];
   for (const id of Object.keys(made)) if (!byId.has(id)) problems.push(`${id}: in the provenance list but has no words in tools/made-art/pieces.json`);
   for (const id of byId.keys()) if (!made[id]) problems.push(`${id}: has words but is not in the provenance list`);
   for (const [name] of madeDecos) if (!shownDecos.has(name)) problems.push(`${name}: a made deco (made-decos.json) on no piece of tools/made-art/pieces.json`);

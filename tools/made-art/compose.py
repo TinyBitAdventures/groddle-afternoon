@@ -7,7 +7,7 @@ and what it was made from), which tools/made-art/build-data.mjs checks against t
 
   python3.11 -I tools/made-art/compose.py --shots <dir> [--only <group>,...]
 
---only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss, painting) and keeps every other record of
+--only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss, painting, glitchmas) and keeps every other record of
 showcase.json as it is, so a new piece does not need the older pieces' screenshots.
 
 <dir> holds the PNG screenshots of the game served from this checkout at deviceScaleFactor 2
@@ -278,6 +278,73 @@ def wh_sheet(made):
     return img, list(used.values())
 
 
+# The Glitchmas Tree's made art (Austin 2026-12-12: "keep the Grok set"), four sheets of the shipped 3x files on paper, each
+# piece at one scale per sheet (GX_SHEETS): a sheet is rows, a row is cells side by side on one baseline, a cell one picture
+# (its layers drawn over each other on one canvas, as the keepsake's lights ride its tree) or a stack of pictures.
+GX = 'assets/sprites/made/glitchmas'
+GX_PAD, GX_GAP = 24, 22
+GX_SHEETS = {
+    'glitchmas-lights': ("The Glitchmas Tree's string-light bulbs in five colours, lit and off",
+                         'the ten bulb files (3x) at their own size on paper: lit in a row above, off below, gold, red, green, ice blue and pink',
+                         [[[f'xmas_bulb_{c}_on'] for c in ('gold', 'red', 'green', 'ice', 'pink')],
+                          [[f'xmas_bulb_{c}_off'] for c in ('gold', 'red', 'green', 'ice', 'pink')]], 1.0),
+    'glitchmas-ornaments': ("The four ornaments the Glitchmas Tree's helpers hang: gold swirl, icy snowflake, striped and Piggy",
+                            'the four ornament files (3x) at their own size on paper, side by side',
+                            [[[f'xmas_ornament_{v}'] for v in ('gold', 'ice', 'stripe', 'piggy')]], 1.0),
+    'glitchmas-trim': ("The Glitchmas Tree's star off and lit, its three tinsel swags, its stand and the empty site",
+                       'the files (3x) at 0.6 of their size on paper: the star off and lit, the three swags, then the empty site and the stand on one baseline',
+                       [[['xmas_star_topper_off'], ['xmas_star_topper_lit']],
+                        [['xmas_tinsel_1'], ['xmas_tinsel_2'], ['xmas_tinsel_3']],
+                        [['xmas_tree_site'], ['xmas_tree_stand']]], 0.6),
+    'glitchmas-felt': ("The felt Glitchmas Tree keepsake dark and lit, the felt star off and lit, and the red ornament, all cut from Tiny Speck's own drawings",
+                       'the files (3x) on paper: the keepsake tree at 0.6, alone and with its three light layers and star glow drawn over it, then a stack of the felt star off and lit at 0.45 and the red ornament at its own size',
+                       [[['glitchmas_tree'], ['glitchmas_tree', 'glitchmas_tree_lights_1', 'glitchmas_tree_lights_2', 'glitchmas_tree_lights_3', 'glitchmas_tree_star'],
+                         {'stack': [(['xmas_star_felt_off'], 0.45), (['xmas_star_felt_lit'], 0.45), (['ornament_xmas'], 1.0)]}]], 0.6),
+}
+
+
+def gx_picture(names, scale, used):
+    img = None
+    for n in names:
+        p = os.path.join(PUB, GX, f'{n}@3x.webp')
+        used[p] = source(p)
+        layer = Image.open(p).convert('RGBA')
+        img = layer if img is None else (img.alpha_composite(layer) or img)
+    return img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+
+
+def gx_sheet(rows, scale):
+    used = {}
+    laid = []
+    for row in rows:
+        cells = []
+        for cell in row:
+            if isinstance(cell, dict):
+                parts = [gx_picture(names, k, used) for names, k in cell['stack']]
+                w, h = max(p.width for p in parts), sum(p.height for p in parts) + GX_GAP * (len(parts) - 1)
+                stack = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+                y = 0
+                for part in parts:
+                    stack.alpha_composite(part, ((w - part.width) // 2, y))
+                    y += part.height + GX_GAP
+                cells.append(stack)
+            else:
+                cells.append(gx_picture(cell, scale, used))
+        laid.append(cells)
+    widths = [sum(c.width for c in cells) + GX_GAP * (len(cells) - 1) for cells in laid]
+    heights = [max(c.height for c in cells) for cells in laid]
+    W, H = max(widths) + 2 * GX_PAD, sum(heights) + GX_GAP * (len(laid) - 1) + 2 * GX_PAD
+    img = Image.new('RGBA', (W, H), PAPER)
+    y = GX_PAD
+    for cells, w, h in zip(laid, widths, heights):
+        x = (W - w) // 2
+        for c in cells:
+            img.alpha_composite(c, (x, y + h - c.height))
+            x += c.width + GX_GAP
+        y += h + GX_GAP
+    return img, list(used.values())
+
+
 # Region maps: none since lane maps17. The gallery of regions painted again from their thumbnails (maps:<hub>,...) lost its
 # last region when Vortex of Random took The Seams' restore (its 2012 map is the same painting), so the piece, its two
 # composed pictures (maps-thumbs.webp, maps-painted.webp) and this part were dropped; they stay in git history.
@@ -428,6 +495,11 @@ def main():
         put('painting-before', webp(s, 'painting-before', lossless=True), "The Painting before its portrait was redrawn: Tiny Speck's own 51 x 70 pixels",
             f'{path} of {rev} (v0.100.0 and main before art job 21) as it is: the 3x still, Tiny Speck\'s frame, mat and shine with the portrait\'s 51 x 70 pixels resampled once to its drawn size, lossless',
             [{'file': f'{path}@{rev}', 'sha256': hashlib.sha256(blob).hexdigest()}])
+
+    if want('glitchmas'):
+        for name, (what, how, rows, scale) in GX_SHEETS.items():
+            img, used = gx_sheet(rows, scale)
+            put(name, webp(img, name, q=90), what, how, used)
 
     doc = {'format': 'groddle-made-showcase/1',
            'about': 'Pictures of the Made for Groddle section composed by tools/made-art/compose.py from shipped files and game screenshots; tools/made-art/build-data.mjs checks each against its sha256.',

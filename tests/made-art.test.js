@@ -54,8 +54,12 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
 
   it('lists every piece in the provenance list once, newest first, with its date, licence and the original it comes from', () => {
     // Every made sprite that is not an experiment (the Fire Dragon stays in the builder, off the page), plus the curated region map.
-    const shown = Object.entries(provenance.sprites).filter(([, p]) => p.experiment !== true).map(([id]) => id);
-    assert.deepEqual(made.pieces.map((p) => p.id).filter((id) => !/^(maps?|subway|world|decos):/.test(id)).sort(), shown.sort());
+    // A set of made sprites shown as one piece (sprites:<name>, the Glitchmas Tree's, kept 2026-12-12) stands for its members, each on one piece only.
+    const curated = readJson(join(GAME_DIR, 'tools/made-art/pieces.json')).pieces;
+    const inSets = curated.filter((c) => c.id.startsWith('sprites:')).flatMap((c) => c.sprites);
+    assert.equal(new Set(inSets).size, inSets.length, 'a sprite on one set only');
+    const shown = Object.entries(provenance.sprites).filter(([, p]) => p.experiment !== true).map(([id]) => id).filter((id) => !inSets.includes(id));
+    assert.deepEqual(made.pieces.map((p) => p.id).filter((id) => !/^(maps?|subway|world|decos|sprites):/.test(id)).sort(), shown.sort());
     assert.ok(!made.pieces.some((p) => p.id.startsWith('npc_fire_dragon')), 'the Fire Dragon experiment is not on the page');
     const dates = made.pieces.map((p) => p.made);
     assert.deepEqual(dates, [...dates].sort().reverse());
@@ -71,7 +75,8 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
     // Art job 21 (2026-12-08, Austin accepted 2026-12-09): the Painting's portrait redrawn.
     // Art job 26 (I410, Austin accepted 2026-12-11): the five Bookcase styles, the Groddle Branch drawn last (12-11).
     // Lane callfixes (Austin kept them 2026-12-11): the Group Hall's hut and the eight Book cover colours lead, made the same day.
-    assert.deepEqual(made.pieces.map((p) => p.id), ['hall_hut_group_hall', 'book_cover_burgundy', 'book_cover_forest', 'book_cover_navy', 'book_cover_ochre', 'book_cover_plum', 'book_cover_teal', 'book_cover_cream', 'book_cover_chestnut', 'bookcase_groddle_branch', 'bookcase_oak_library', 'bookcase_painted_cottage', 'bookcase_mahogany_parlor', 'bookcase_brass_pipe', 'furniture_painting', 'decos:gss', 'house_radio_cutting', 'chicken_party_hat', 'decos:cc', 'pld_badge_feast_bringer', 'pld_badge_plume_fluffer', 'pld_badge_good_neighbor', 'harvest_stuffing', 'decos:cr', 'decos:vv', 'decos:om', 'chicken_turkey_tailfan', 'chicken_rooster_plume', 'decos:ww', 'decos:ww:room', 'decos:wh', 'decos:lp', 'decos:lp:room', 'decos:rg', 'decos:rg:room', 'map:58', 'decos:ezc', 'decos:ezc:room', 'subway:paper', 'world:2x', 'quest_book_award']);
+    // Austin 2026-12-12 ("keep the Grok set"): the Glitchmas Tree's art after the Painting, 2026-12-05 then 2026-12-03, as four sets and two pieces.
+    assert.deepEqual(made.pieces.map((p) => p.id), ['hall_hut_group_hall', 'book_cover_burgundy', 'book_cover_forest', 'book_cover_navy', 'book_cover_ochre', 'book_cover_plum', 'book_cover_teal', 'book_cover_cream', 'book_cover_chestnut', 'bookcase_groddle_branch', 'bookcase_oak_library', 'bookcase_painted_cottage', 'bookcase_mahogany_parlor', 'bookcase_brass_pipe', 'furniture_painting', 'sprites:glitchmas-trim', 'xmas_badge_tree_lighter', 'sprites:glitchmas-felt', 'sprites:glitchmas-lights', 'sprites:glitchmas-ornaments', 'string_of_lights_icon', 'decos:gss', 'house_radio_cutting', 'chicken_party_hat', 'decos:cc', 'pld_badge_feast_bringer', 'pld_badge_plume_fluffer', 'pld_badge_good_neighbor', 'harvest_stuffing', 'decos:cr', 'decos:vv', 'decos:om', 'chicken_turkey_tailfan', 'chicken_rooster_plume', 'decos:ww', 'decos:ww:room', 'decos:wh', 'decos:lp', 'decos:lp:room', 'decos:rg', 'decos:rg:room', 'map:58', 'decos:ezc', 'decos:ezc:room', 'subway:paper', 'world:2x', 'quest_book_award']);
     const painting = made.pieces.find((p) => p.id === 'furniture_painting');
     assert.equal(painting.image.src, '/assets/sprites/furniture/furniture_painting@3x.webp');
     assert.equal(painting.original.src, '/assets/made-art/painting-before.webp');
@@ -91,7 +96,8 @@ describe('Made for Groddle data (tools/made-art/build-data.mjs)', () => {
     assert.match(map.caption, /2012 Encyclopedia/);
     for (const p of made.pieces) {
       assert.match(p.facts.at(-1).text, /CC0 1\.0/, `${p.id} says its licence`);
-      const tool = /^(maps?|subway|world|decos):/.test(p.id) ? 'GPT Image 2.6 Sunburst' : provenance.sprites[p.id].tool;
+      const set = curated.find((c) => c.id === p.id)?.sprites;
+      const tool = /^(maps?|subway|world|decos):/.test(p.id) ? 'GPT Image 2.6 Sunburst' : provenance.sprites[set ? set[0] : p.id].tool;
       assert.ok(p.facts.some((f) => f.label === 'How it was made' && f.text.includes(tool)), `${p.id} names its tool`);
     }
   });
@@ -299,5 +305,21 @@ describe('Made for Groddle on the restoration page (tools/made-art/to-minn.mjs)'
     assert.equal(withMade(added), null, 'a page with the section is left alone');
     assert.equal(withMade('<p>no foot</p>\n'), `<p>no foot</p>\n\n${madeBand()}`, 'no footer: at the end');
     assert.equal(withMade(restorationContent()), null, 'a page made fresh carries it');
+  });
+});
+
+describe('the Glitchmas Tree art kept (Austin 2026-12-12: "keep the Grok set")', () => {
+  it('every piece in made/glitchmas is kept, off experiment, and on the Made for Groddle section once', () => {
+    const rows = Object.entries(provenance.sprites).filter(([, p]) => p.file.startsWith('public/assets/sprites/made/glitchmas/'));
+    assert.equal(rows.length, 32);
+    const curated = readJson(join(GAME_DIR, 'tools/made-art/pieces.json')).pieces;
+    for (const [id, p] of rows) {
+      assert.equal(p.experiment, undefined, `${id}: off experiment`);
+      assert.match(p.kept, /^Austin 2026-12-12: keep the Grok set/, `${id}: the ruling`);
+      assert.doesNotMatch(p.tool, /tools\//, `${id}: its tool line names no script (source.tool does)`);
+      const on = curated.filter((c) => c.id === id || c.sprites?.includes(id));
+      assert.equal(on.length, 1, `${id}: on one piece`);
+      assert.ok(made.pieces.some((m) => m.id === on[0].id), `${id}: ${on[0].id} is on the page`);
+    }
   });
 });
