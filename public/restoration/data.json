@@ -1343,7 +1343,7 @@
  "lost": [
   {
    "name": "Streets",
-   "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
+   "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
   },
   {
    "name": "Sounds",
@@ -1364,10 +1364,6 @@
   {
    "name": "Homes",
    "blurb": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch."
-  },
-  {
-   "name": "Hell",
-   "blurb": "In Naraka, the cauldron over the Hell Bar door that slowly gave things out is missing. No record of what it gave or how often survived, and no footage shows it."
   }
  ],
  "tally": {
@@ -2335,9 +2331,9 @@
   "reimaginedArt": 9
  },
  "skills": {
-  "total": 110,
+  "total": 111,
   "counts": {
-   "live": 104,
+   "live": 105,
    "later": 1,
    "partial": 2,
    "multiplayer": 3
@@ -2822,91 +2818,131 @@
   "deployed": "2026-12-11"
  },
  "git": {
-  "commits": 6473,
+  "commits": 6567,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-11",
-    "kind": "fix",
-    "text": "The lit flame copies its anchor's numbers, so house drawings with plain anchors (tests, the lot look) don't break"
+    "kind": "new",
+    "text": "The /code laptop and coding sparks and the Patch Hoodie's print on Made for Groddle"
    },
    {
     "date": "2026-12-11",
-    "kind": "fix",
-    "text": "A house flame's lit copy takes the flame's own anchor, not a hand-written bottom centre"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Dust Path 1A no longer shows two cut plank slabs past its end beside the folded Social rail"
+    "kind": "new",
+    "text": "Grok Bot's laptop, code glyphs and bug for /code, accepted by Austin"
    },
    {
     "date": "2026-12-11",
     "kind": "improve",
-    "text": "At home the Decorate, Cultivate and Change Style buttons fade while you jump or fall, and come back when you land (#808)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Visitors see a house change only when its owner saves Customize your house, as in Glitch"
+    "text": "Eliminate remaining hot-loop DOM queries and forced layouts"
    },
    {
     "date": "2026-12-11",
     "kind": "improve",
-    "text": "The lamp menu's Light row is called Brightness on every lamp, fireplace, Camp Fire Pit and shelf light"
+    "text": "Parallelize boot/street fetches, deduplicate boot JSONs, and drop opaque HUD blurs"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "Enable CanvasSource texture GC, cap caches, and avoid 2D GPU readback stalls"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "Fix parallax cull hysteresis, cull entities/masks, and bake signpost filters"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "Eliminate per-frame DOM thrashing and forced synchronous layouts"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "Pre-index feature hooks and cut per-frame CPU overhead"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "The Patch Hoodie's print is a green </> alone, no badge behind it"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "The Patch Hoodie is black with green strings to match its green print"
    },
    {
     "date": "2026-12-11",
     "kind": "fix",
-    "text": "The Rube stays away from a street with more than 8 players and from a player who is smuggling, as in Glitch (#1193)"
+    "text": "The four Apt Tree streets get an edge status, and Abbasid Walkway's end waits for a fresh sweep since its door changed"
    },
    {
     "date": "2026-12-11",
     "kind": "new",
-    "text": "The eight Encyclopedia places with no thumbnail show one cropped from their own street"
+    "text": "The team's Patch Hoodie and /code laptop sit"
    },
    {
     "date": "2026-12-11",
     "kind": "fix",
-    "text": "Animals in your back yard, house, Tower, treehouse and apartment crowd at the full limit with your Happy Animals cards, as Glitch; the Encyclopedia says the limits, that grown Chickens never eat, and Set Free"
+    "text": "Pandu Chepa's far hills show past the end, by hand"
    },
    {
     "date": "2026-12-11",
-    "kind": "fix",
-    "text": "The lanes check passes over a branch another lane deletes while it runs, and keeps git's own errors quiet"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "A Blockmaker fuel card lets the Make window count and check the reduced fuel"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "The door guide's fact check finds the door slide again after the campfire lane reworded its line"
+    "kind": "improve",
+    "text": "18 rail street ends reviewed by eye as fine (known.json)"
    },
    {
     "date": "2026-12-11",
     "kind": "new",
-    "text": "Sit while sitting turns you to face the other way"
+    "text": "Light the Glitchmas Tree on the Groddle Originals page"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "The arranging QA hook stands from the start, with a swap and, on a developer's machine only, a way to learn Nudgery II"
    },
    {
     "date": "2026-12-11",
     "kind": "fix",
-    "text": "The house-floors guide's door check reads the Camp Fire Pit lane's reflowed line, so the encyclopedia builds again"
+    "text": "Balbemo Ghee's cave window carries on past the end, by hand"
    },
    {
     "date": "2026-12-11",
     "kind": "new",
-    "text": "The release gate stops on a lane left behind: tools/release/lanes.json and the lanes check"
+    "text": "Restore the apartment towers as street projects, dormant until started"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Motala Dun's right end carries its cave on, by hand (#993)"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "A guide shows only where the room's rules really set the piece, the bar's Undo lights after a nudge, and the readout follows it in both skins"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "High Jumper's Gully's right end carries its cliff on level, by hand (#993)"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "improve",
+    "text": "Nudgery II sits before Better Learning in the catalog, its tests cover the hall, and the skill tree counts it"
    },
    {
     "date": "2026-12-11",
     "kind": "new",
-    "text": "Online, a street's Fireflies are everyone's on it, let out of a jar or its own, as Glitch's"
+    "text": "A group hall's Decorate undoes, redoes and nudges its pieces, vault and cabinet, inside the fixtures' own rules"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "new",
+    "text": "Arrange finely in Decorate and Cultivate: undo, redo and a position readout for all; grid, guides, nudging and swapping with Nudgery II"
    }
   ]
  },
- "tests": 2293,
+ "tests": 2316,
  "generatedAt": "2026-12-11"
 }

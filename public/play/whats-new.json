@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.105.0",
+      "date": "2026-12-11",
+      "lines": [
+        "Group halls can build a Library, with a walkable Annex roof and a reading room of three named bays.",
+        "Nudgery II adds a grid, guides, nudging and swapping, and everyone gets undo and a position readout.",
+        "Apt Tree Lobby and its floors are open again through the door on Abbasid Walkway.",
+        "Crop a snap, develop it in the Darkroom, and fit it to any size of Snap Frame.",
+        "A Cup of Water set down dries up after 5 minutes, and rugs and the Fish Tank hold things again."
+      ]
+    },
+    {
       "version": "v0.104.0",
       "date": "2026-12-11",
       "lines": [
@@ -203,17 +214,6 @@
         "Making keeps going while you look at other windows, and Make more goes back to the recipe.",
         "Badges for mining, repairs, project phases, currants and time played now count up.",
         "Enter presses Continue on story cards, and holding a key no longer flickers a window."
-      ]
-    },
-    {
-      "version": "v0.87.0",
-      "date": "2026-12-01",
-      "lines": [
-        "One People window holds your buddies and groups, and Auctions has the same tidy look.",
-        "Groddle street spirits glide back and forth again and spin around at each end.",
-        "Play the Conch for another player and they hear Esquibeth's tune.",
-        "Region maps list their special places, and every street on the map has Get information.",
-        "An Apartment button takes you to your hallway, and X then H takes you straight home."
       ]
     }
   ]

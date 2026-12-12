@@ -6453,10 +6453,10 @@
       "landing/phone-menu.webp": "acea3b23",
       "landing/phone-side.webp": "156a32b2",
       "landing/phone-street.webp": "6291b652",
-      "play/whats-new-all.json": "1e70ca51",
-      "play/whats-new.json": "41bf48dd",
+      "play/whats-new-all.json": "df69075b",
+      "play/whats-new.json": "adee7c50",
       "restoration/animations/data.json": "dbd19afb",
-      "restoration/gaps.json": "04edabcc",
+      "restoration/gaps.json": "df7c96e5",
       "restoration/made.json": "a43f5dd1",
     },
   };
