@@ -171,6 +171,14 @@
     "site hallfixtures"
    ],
    "note": "Austin 2026-12-11 on live: the Hall Room's vault floats and it and the cabinet sit too close to the wall; let Decorate drag them along the back wall."
+  },
+  "edgepass": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game edgepass"
+   ],
+   "note": "Austin 12-12: resume the street-end review and hand-make improvements; hand-pass list High Jumper's Gully, Motala Dun (#993), Vada Widens."
   }
  }
 }
