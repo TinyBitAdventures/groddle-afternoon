@@ -6459,7 +6459,7 @@
       "play/whats-new-all.json": "614e183a",
       "play/whats-new.json": "197697c6",
       "restoration/animations/data.json": "dbd19afb",
-      "restoration/gaps.json": "df7c96e5",
+      "restoration/gaps.json": "e897ebfc",
       "restoration/made.json": "a43f5dd1",
     },
   };
