@@ -289,6 +289,24 @@ async function readShelves(engine) {
   return data;
 }
 
+/**
+ * Lane annexroof (the two-player check: a bay renamed by an officer kept its old name painted on the alcove for
+ * everyone in the room until they came back in, its target and menu already renamed). At dusk and night Homes at
+ * Night lifts the room's words over its dark through a Pixi RenderLayer (js/home-night.js liftText), and Pixi
+ * leaves a Text attached to one undrawn when its words change (or its font arrives after it was attached: the names
+ * were missing at night): its group's draw list is built again here, so the new words show at once.
+ */
+/** How many seconds running a newly lifted name is drawn again (its font can land after it was lifted). */
+const LIFT_DRAWS = 3;
+function redrawLifted(label) {
+  const layer = label?.parentRenderLayer;
+  if (!layer) return false;
+  const group = layer.renderGroup || layer.parentRenderGroup || label.parentRenderGroup;
+  if (!group) return false;
+  group.structureDidChange = true;
+  return true;
+}
+
 function drawShelves(engine, data) {
   if (!lib) return;
   lib.data = data;
@@ -309,7 +327,10 @@ function drawShelves(engine, data) {
       shelf.addChild(s);
     });
     const label = lib.labels.find((l) => l.label === `hall-library-bay-${b.bay}-name`);
-    if (label && !label.destroyed) label.text = b.label;
+    if (label && !label.destroyed && label.text !== b.label) {
+      label.text = b.label;
+      redrawLifted(label);
+    }
     const target = lib.targets.find((t) => t?.state?.bay === b.bay);
     if (target) {
       target.label = b.label;
@@ -473,6 +494,19 @@ export const hallLibraryFeature = {
       hallLibraryFeature._at = now;
       const state = libraryState(engine, street.job);
       if (state !== street.state) drawStreet(engine, street.job, state, street.bounds);
+    }
+    // A name newly lifted over the night's dark is drawn again for its first few seconds there (redrawLifted).
+    if (lib && now - (hallLibraryFeature._liftAt || 0) > 1000) {
+      hallLibraryFeature._liftAt = now;
+      for (const l of lib.labels || []) {
+        if (l.destroyed || typeof l.text !== 'string') continue;
+        const layer = l.parentRenderLayer || null;
+        if (l._liftLayer !== layer) {
+          l._liftLayer = layer;
+          l._liftDraws = 0;
+        }
+        if (layer && l._liftDraws < LIFT_DRAWS && redrawLifted(l)) l._liftDraws += 1;
+      }
     }
     if (lib && now - (hallLibraryFeature._skyAt || 0) > 5000) {
       hallLibraryFeature._skyAt = now;

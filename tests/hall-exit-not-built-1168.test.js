@@ -16,7 +16,7 @@ import { setHallFeatures, hallGatedFeature, HALL_STREETS, HALL_GATE_KEEPS } from
 import { groupHallStreetFeature, enterHall } from '../public/js/features/group-hall-street-feature.js?v=4270a822';
 import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=f663cbf9';
 import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=35071eb1';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=dae93b7e';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=0cb3f6a6';
 import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=5530a325';
 import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=96785a00';
 import { groupHallShrineFeature } from '../public/js/features/group-hall-shrine-feature.js?v=9e9558cc';

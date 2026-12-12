@@ -22,7 +22,8 @@ import {
   libraryRoomDecor,
 } from '../public/js/group-hall-library.js?v=d1d00013';
 import { FRONT_SINK_MAX, INTERIOR, createHomeDecorState, frontSink, furnitureSize, moveFurniture, platLineY, restY } from '../public/js/home-decor.js?v=4c8e5147';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=dae93b7e';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=35071eb1';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=0cb3f6a6';
 
 globalThis.PIXI = fakePixi;
 
@@ -122,6 +123,45 @@ describe('the names stay where they were (features/hall-library-feature.js)', ()
       const b = libraryBayLabelBox(B.bay, LIBRARY_TEXT.bay(B.bay));
       assert.ok(label.x > b.l && label.x < b.r && label.y > b.t && label.y < b.b);
     }
+    L._reset();
+  });
+});
+
+describe('a renamed bay\'s name is painted at once, at night too (features/hall-library-feature.js redrawLifted)', () => {
+  const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));
+  /** The room up, its names lifted over the night's dark as js/home-night.js liftText does (a RenderLayer in a render group). */
+  async function nightRoom() {
+    const layer = new Display();
+    const acc = demoAccount({ groupName: 'Zebra Club', library: true, officer: true });
+    const engine = { mode: 'multiplayer', PIXI: fakePixi, entityLayer: layer, data: {}, setData() {}, toast() {}, register: (t) => t, unregister() {}, streetTsid: 'HALLLIB_692', query: (hook) => (hook === 'hallBooksAccount' ? acc : null) };
+    L._reset();
+    L.hallLibraryShown({ job: '692', group: 1, name: 'Zebra Club', background: null }, engine);
+    await wait();
+    const group = { structureDidChange: false };
+    const night = { label: 'home-night-text', parentRenderGroup: group };
+    const names = layer.children.filter((c) => /^hall-library-bay-\d-name$/.test(c.label || ''));
+    for (const n of names) n.parentRenderLayer = night;
+    return { engine, group, names };
+  }
+
+  it('an officer renames a bay: its painted name changes and its night layer is drawn again', async () => {
+    const { engine, group, names } = await nightRoom();
+    group.structureDidChange = false;
+    await L._api(engine).nameBay(2, 'Zz Poetry');
+    assert.equal(names[1].text, 'Zz Poetry');
+    assert.equal(group.structureDidChange, true, 'the lifted name drawn again with its new words');
+    L._reset();
+  });
+
+  it('a name newly lifted over the dark is drawn again for its first seconds there (its font can land late)', async () => {
+    const { engine, group } = await nightRoom();
+    let draws = 0;
+    for (let t = 1; t <= 6; t += 1) {
+      group.structureDidChange = false;
+      L.onTick(16, 1e6 + t * 1100, engine);
+      if (group.structureDidChange) draws += 1;
+    }
+    assert.ok(draws >= 1 && draws <= 3, `${draws} draws`);
     L._reset();
   });
 });
