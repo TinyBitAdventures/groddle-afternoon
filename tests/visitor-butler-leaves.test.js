@@ -23,7 +23,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=6230358c';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=48bb6fad';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=87faaee5';
 import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=5b40b310';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -218,12 +218,15 @@ describe('one throw no longer stops the game loop (report 116)', () => {
     assert.match(game, /import \{ createErrorOnce, createFeatureHost[^}]*\} from '\.\/js\/feature-host\.js/);
     assert.match(game, /const frameFailed = createErrorOnce\(\);/);
     // R30 (#513): and each stage inside it in its own guard (tests/r30-frame-stages.test.js).
-    assert.match(game, /const gameFrame = \(ticker\) => \{\n\s*run\('street front', syncStreetFront\);/);
+    assert.match(game, /const gameFrame = \(ticker\) => \{(?:\s*frameSeq \+= 1;)?\n\s*run\('street front', syncStreetFront\);/);
     assert.match(game, /app\.ticker\.add\(\(ticker\) => \{\n\s*try \{\n\s*gameFrame\(ticker\);\n\s*\} catch \(err\) \{\n\s*frameFailed\('game loop', err\);\n\s*\}\n\s*\}\);/);
     // The features tick inside the frame, each in the host's own guard.
     const frame = game.slice(game.indexOf('const gameFrame = (ticker) => {'), game.indexOf("frameFailed('game loop', err);"));
     assert.ok(frame.includes("run('features', () => features.tick(ms, Date.now(), engine));"));
     // #1043: while a street arrives, features that own street content wait (tests/street-arrival-doubles-1043.test.js).
-    assert.match(read('public/js/feature-host.js'), /tick\(dtMs, now, engine\) \{\n\s*eachGuarded\('onTick', \[dtMs, now, engine\], /);
+    // 23b83a5: the onTick lists are indexed once; each feature still ticks in its own guard.
+    const host = read('public/js/feature-host.js');
+    assert.match(host, /const onTickNonStreet = onTickAll\.filter\(\(feature\) => typeof feature\.onStreetEnter !== 'function'\);/);
+    assert.match(host, /tick\(dtMs, now, engine\) \{\n\s*const targets = arriving \? onTickNonStreet : onTickAll;[\s\S]{0,200}try \{\n\s*feature\.onTick\(dtMs, now, engine\);\n\s*\} catch \(err\) \{\n\s*failed\(/);
   });
 });

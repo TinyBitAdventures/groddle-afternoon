@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStreetView, layerDrawsInFront, layerIsDrawn } from '../public/js/street-render.js?v=7fbd6adb';
+import { buildStreetView, layerDrawsInFront, layerIsDrawn } from '../public/js/street-render.js?v=aaff4634';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');
@@ -177,7 +177,7 @@ describe('game wiring', () => {
   });
   it('follows every scene swap: on street entry and every frame', () => {
     assert.match(game, /world\.addChildAt\(bgLayer, 0\);\n\s*syncStreetFront\(\);/);
-    assert.match(game, /const gameFrame = \(ticker\) => \{\n\s*run\('street front', syncStreetFront\);/);
+    assert.match(game, /const gameFrame = \(ticker\) => \{(?:\s*frameSeq \+= 1;)?\n\s*run\('street front', syncStreetFront\);/);
     assert.match(game, /syncStreetFront\(\);\n\s*bgLayer\?\.updateParallax\?\./);
   });
 });

@@ -22,7 +22,8 @@ const make = new Function(
   'VIEW_W',
   'VIEW_H',
   'spriteWorldHitBox',
-  `${fnSource('targetPageRect')}\nreturn targetPageRect;`,
+  // 59b21cd: the canvas rect comes from getCanvasRect (cached; here the fake canvas's rect each time).
+  `const getCanvasRect = () => app.canvas.getBoundingClientRect();\n${fnSource('targetPageRect')}\nreturn targetPageRect;`,
 );
 const canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 600 }) };
 const targetPageRect = make({ canvas }, 960, 600, spriteWorldHitBox);
