@@ -320,7 +320,8 @@ describe('phone layout: wiring', () => {
 
   it('Classic keeps its own look: the layout is Modern and phones only, and classic.css never names it', () => {
     for (const line of css.split('\n').filter((l) => l.includes('phone-layout') && /\{/.test(l) && !l.trim().startsWith('/*') && !l.trim().startsWith('.phone-pill-btn'))) {
-      assert.ok(/:root\.phone-layout(\[data-ui="modern"\])?/.test(line), line.slice(0, 120));
+      // A rule may also keep a desktop-only look off phones: :root:not(.phone-layout)[data-ui="modern"] (#743's bar).
+      assert.ok(/:root\.phone-layout(\[data-ui="modern"\])?|:root:not\(\.phone-layout\)\[data-ui="modern"\]/.test(line), line.slice(0, 120));
     }
     assert.ok(!read('public/css/classic.css').includes('phone-layout'));
   });

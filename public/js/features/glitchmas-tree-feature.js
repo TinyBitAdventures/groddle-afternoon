@@ -960,9 +960,14 @@ function treeNow() {
   return { stage: st.stage, bulbs: st.bulbs, line: TREE_TEXT.calendar(st.stage, st.bulbs), pin: TREE_TEXT.mapPin(st.stage, st.bulbs) };
 }
 
-/** Solo's notices (online Global says them): the spawn, each stage, once a season each. */
+/**
+ * Solo's notices (online Global says them): the spawn, each stage, once a season each. QA: &seasonnotice=off
+ * or &questoffer=off holds them, as the Pot Luck feast's (the season's card would sit over every browser test
+ * from December 12 on).
+ */
 function tellStages(engine) {
-  if (multiplayer(engine) || !season.on || !registered || engine.param?.('seasonnotice') === 'off') return;
+  if (multiplayer(engine) || !season.on || !registered) return;
+  if (engine.param?.('seasonnotice') === 'off' || engine.param?.('questoffer') === 'off') return;
   if (engine.questOffersHeld?.()) return;
   const due = treeNotices(told, standing().stage, season.key);
   if (!due.length) return;
