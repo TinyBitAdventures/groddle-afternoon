@@ -162,12 +162,11 @@
    "since": "2026-12-12",
    "branches": [
     "game gfxfix",
-    "server gfxfix",
-    "site gfxfix"
+    "server gfxfix"
    ],
    "ruling": "Austin 2026-12-12 (Calls Dec 12): the tree's Map pin in the next release, with #1215 and #1216",
    "target": "v0.106.0",
-   "note": "#1215 #1216, Glitchmas tree for everyone online, Nudgery II on player pages"
+   "note": "#1215 #1216, Glitchmas tree for everyone online, Nudgery II on player pages (its site half, Nudgery II on player pages, went into v0.105.0 through gatefixc)"
   }
  }
 }
