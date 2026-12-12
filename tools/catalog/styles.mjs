@@ -7,6 +7,11 @@
 import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=a54721fb';
 import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { MADE_CASE, TROPHY_CASE_CLASSES } from '../../public/js/trophy-case-styles.js?v=e411193a';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
 
 /** I431: the Encyclopedia's furniture styles page (tools/encyclopedia/furniture.mjs), every piece's styles side by side. */
 export const FURNITURE_PAGE = 'encyclopedia/furniture/';
@@ -21,7 +26,19 @@ export const galleryAnchor = (classTsid) => (TROPHY_CASE_CLASSES.includes(classT
 export function stylesOf(classTsid) {
   return listUpgrades({ classTsid }, '')
     .filter((row) => row.id !== '0' && row.art)
-    .map((row) => ({ id: row.id, name: row.label, credits: row.credits, currants: styleCurrants(row.credits), art: row.art }));
+    .map((row) => ({ id: row.id, name: row.label, credits: row.credits, currants: styleCurrants(row.credits), art: sharpStyleArt(row.art) }));
+}
+
+/**
+ * A style's art as its @3x file. The catalog's and the Bookcase's rows already name it; the Snap Frame's
+ * sizes (js/snap-frame.js SNAP_FRAME_UPGRADES) name the 1x file the room draws, which the game sharpens
+ * through js/sprite-hires.js, so the pages take the @3x sibling beside it (tests/page-art-sharp.test.js:
+ * the Small Snap Frame's 102 px file was drawn at 96 css px).
+ */
+function sharpStyleArt(art) {
+  if (!art?.path || /@\d+x\.(webp|png)$/.test(art.path)) return art;
+  const sharp = art.path.replace(/\.(webp|png)$/, '@3x.$1');
+  return sharp !== art.path && existsSync(join(PUBLIC, sharp)) ? { ...art, path: sharp } : art;
 }
 
 /** I394: whether any of a class's styles is an animated one (its page loads encyclopedia/items/anim-preview.js). */
