@@ -4605,22 +4605,20 @@ const MODERN_UI = true;
 let panelShell = null;
 /** #893: the buff chips in an open sheet's header when it leaves no room beside it (js/ui/sheet-buffs.js). */
 let sheetBuffs = null;
-const canvasDataCache = Object.create(null);
-let canvasDataTarget = null;
+/**
+ * QA data on the canvas, written only when it changes (59b21cd). Compared with the dataset itself, not
+ * a copy of our own: many keys are also written straight to app.canvas.dataset (contextMenu, packLast,
+ * promptTimeout, mapZoom, locationViewportHeight, the features' own), and a copy went stale (a menu
+ * opened again on the same thing kept the '' another path had written). A dataset read is an
+ * attribute read: no style or layout work.
+ */
 const setCanvasData = (key, value) => {
   const c = app?.canvas;
   if (!c) return;
-  if (canvasDataTarget !== c) {
-    canvasDataTarget = c;
-    for (const k in canvasDataCache) delete canvasDataCache[k];
-  }
   const s = String(value);
-  if (canvasDataCache[key] === s) return;
-  canvasDataCache[key] = s;
-  c.dataset[key] = s;
+  if (c.dataset[key] !== s) c.dataset[key] = s;
 };
 const clearCanvasData = (key) => {
-  delete canvasDataCache[key];
   if (app?.canvas) delete app.canvas.dataset[key];
 };
 
