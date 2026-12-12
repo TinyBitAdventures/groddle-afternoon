@@ -319,13 +319,13 @@
     {
      "id": "secret_dot",
      "x": 1334,
-     "y": 404,
+     "y": 424,
      "w": 36,
-     "h": 40,
+     "h": 60,
      "onEnter": [
       "unhide_secret1_a"
      ],
-     "why": "pulseDot_1341884449719 (layer T_1341884449718, x=1334 y=402), the glowing dot unhide_secret1_a hides: it sits on the low cap (plat 8231, y≈421) beside bling_charms_3."
+     "why": "pulseDot_1341884449719 (layer T_1341884449718, x=1334 y=402), the glowing dot unhide_secret1_a hides: it sits on the low cap (plat 8231, y≈421) beside bling_charms_3. #1218: the box reaches down to the cap (feet standing on it at y 420-421 fire it; it ended 12 px above, so only a jump did) and up to 364 (a jump through the dot still fires it); Glitch's touch box for it was never archived."
     },
     {
      "id": "secret_rope_a",
