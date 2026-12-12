@@ -285,7 +285,7 @@ test.describe('smooth directional camera and client wiring', () => {
     // G214: the class offset_x moves the bubble (js/speech-placement.js).
     assert.match(game, /clampWorldOverlayX\(spr\.x \+ offset\.x, meta\.width/);
     assert.match(game, /dataset\.actionSafeRight/);
-    assert.match(game, /dataset\.promptWidth/);
+    assert.match(game, /dataset\.promptWidth|setCanvasData\('promptWidth'/);
     assert.match(game, /dataset\.speechWidth/);
     assert.match(game, /dataset\.actionWidth/);
     assert.match(game, /const PACK_VIEW_RESERVE = 132/);
@@ -297,8 +297,8 @@ test.describe('smooth directional camera and client wiring', () => {
     assert.match(game, /cameraTargetY\(player\.y, streetH, LOCATION_VIEW_H\)/);
     assert.match(game, /cameraWorldHeightForGround/);
     assert.doesNotMatch(game, /player\.y - VIEW_H \* 0\.72/);
-    assert.match(game, /dataset\.playerScreenY/);
-    assert.match(game, /dataset\.groundClearance/);
+    assert.match(game, /dataset\.playerScreenY|setCanvasData\('playerScreenY'/);
+    assert.match(game, /dataset\.groundClearance|setCanvasData\('groundClearance'/);
     assert.match(game, /resolveIndexTsid\(bootParams\.get\('streetdemo'\)\)/);
     assert.match(game, /jumpdemo/);
     assert.match(game, /TRIPLE JUMP ×/);

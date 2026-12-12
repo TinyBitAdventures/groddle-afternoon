@@ -381,7 +381,7 @@ describe('the frame a home street is taken in (homeViewFrame, HOMESHOT)', () => 
     const game = read('public/game.js');
     assert.match(game, /viewAt\(frame, fn\) \{\n\s*if \(!world \|\| !frame\) return fn\(\);/);
     assert.match(game, /bgLayer\?\.updateParallax\?\.\(frame\.x, frame\.y, frame\.w, frame\.h, frame\.h \+ PACK_VIEW_RESERVE, parallaxSnap\(\)\);/);
-    assert.match(game, /bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\), parallaxReach\(\)\);\n\s*bgLayer\?\.cullDecos\?\.\(-world\.x, -world\.y, VIEW_W, VIEW_H\);\n\s*\}\n\s*\},/);
+    assert.match(game, /bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\), parallaxReach\(\)\);\n\s*bgLayer\?\.cullDecos\?\.\(-world\.x, -world\.y, VIEW_W, VIEW_H\);\n(?:\s*cullEntities\(-world\.x, -world\.y, VIEW_W, VIEW_H, true\);\n)?\s*\}\n\s*\},/);
     assert.match(game, /return frame \? engine\.viewAt\(frame, \(\) => shot\(frame\.w, frame\.h\)\) : shot\(VIEW_W, LOCATION_VIEW_H\);/);
     const profiles = read('public/js/features/profiles-feature.js');
     // G1283: drawn as a public picture (js/public-picture.js withPublicView: no players, bubbles or name plates).
