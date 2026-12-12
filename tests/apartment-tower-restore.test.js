@@ -52,6 +52,7 @@ import {
 } from '../public/js/street-jobs.js?v=69601e19';
 import { towerLook } from '../public/js/apartment-tower-look.js?v=16266e48';
 import { TOWERS } from '../public/js/tower-floors.js?v=df91afd0';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=f86abad4';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 import { apartmentTowerRestoreFeature } from '../public/js/features/apartment-tower-restore-feature.js?v=6232ee6a';
@@ -231,6 +232,22 @@ describe('the restoration projects (js/apartment-tower-restore.js)', () => {
     const back = normalizeStreetJobState(JSON.parse(JSON.stringify(state)));
     assert.equal(appliedUpgrade(back, catalog, r.street).id, APT_RESTORE_OPTION);
     assert.equal(appliedUpgrade(back, catalog, TOWER_RESTORES.sabudana.street), null);
+    // Finished, it offers nothing: no open row on the street or in the lobby, so no board and no "Project
+    // available" (features/street-jobs-feature.js boardNeeded counts only rows not done or built).
+    for (const tsid of [r.street, r.lobby]) {
+      for (const row of streetJobs(back, catalog, tsid, now + 1)) if (row.jobId === r.jobId) assert.equal(row.status, 'done', tsid);
+    }
+    assert.deepEqual(streetJobs(back, catalog, r.lobby, now + 1).filter((row) => row.status !== 'done' && row.status !== 'built'), []);
+  });
+
+  it('finished online (the server\'s project_world), it offers nothing on the street or in the lobby either', () => {
+    const r = TOWER_RESTORES.sabudana;
+    const state = normalizeStreetJobState({ initialized: true });
+    assert.equal(streetJobs(state, catalog, r.lobby, 1000)[0].status, 'open');
+    applyWorld(state, catalog, { built: { [r.jobId]: { at: 5000, option: APT_RESTORE_OPTION } } });
+    assert.equal(appliedUpgrade(state, catalog, r.street).id, APT_RESTORE_OPTION);
+    assert.deepEqual(streetJobs(state, catalog, r.lobby, 6000).map((row) => row.status), ['done']);
+    assert.ok(streetJobs(state, catalog, r.street, 6000).filter((row) => row.jobId === r.jobId).every((row) => row.status === 'done'));
   });
 
   it('go to the realtime server as shared street upgrades (tools/build-realtime-projects.mjs)', () => {
