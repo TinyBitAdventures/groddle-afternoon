@@ -186,14 +186,15 @@
    "landed": "2026-12-12"
   },
   "devlook": {
-   "state": "running",
+   "state": "landed",
    "since": "2026-12-12",
    "branches": [
     "game devlook",
     "server devlook",
     "site devlook"
    ],
-   "note": "Austin 12-12: a unique look for the administrator: the Patch Hoodie (Glitch's plain hoodie, a team-only colour and chest print) and /code (sit with a laptop out, coding)."
+   "note": "Austin 12-12: a unique look for the administrator: the Patch Hoodie (Glitch's plain hoodie, a team-only colour and chest print) and /code (sit with a laptop out, coding).",
+   "landed": "2026-12-12"
   }
  }
 }
