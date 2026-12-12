@@ -41,9 +41,9 @@ import {
   quoteWoodTreeHarvest,
   woodTreeStatusLabel,
 } from '../public/js/woodcutting.js?v=7042598f';
-import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=4cc4689a';
+import { isTreeTarget } from '../public/js/features/tree-death-feature.js?v=adc64d4c';
 import { enchantedForestFeature, hollowTrees, treeScreenSpots } from '../public/js/features/enchanted-forest-feature.js?v=c4e2da76';
-import { FEATURES } from '../public/js/features/index.js?v=2cd031ca';
+import { FEATURES } from '../public/js/features/index.js?v=0be6909c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

@@ -24,8 +24,8 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=2f5f4365';
-import { UNPLANNED_RESOURCE_CLASSES, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=b930878a';
+} from '../public/js/street-ecology.js?v=c2ccb247';
+import { UNPLANNED_RESOURCE_CLASSES, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=2eb88c62';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
 
@@ -77,6 +77,7 @@ describe('#490 planned nodes stay out from behind the front art', () => {
 
   it('only the covered nodes move, each at its turn: the groups before it keep their spots (a stable layout)', async () => {
     let moved = 0;
+    const dropped = [];
     for (const tsid of Object.keys(index.streets).filter((t) => !/^GZ/.test(t)).sort()) {
       let data;
       try { data = await loadStreetDataFromFs(tsid, streetsDir); } catch { continue; }
@@ -91,24 +92,37 @@ describe('#490 planned nodes stay out from behind the front art', () => {
         assert.equal(hiddenBehindFront(q, m.key, fronts), false, `${tsid} ${m.key}:${m.index} is clear now`);
         moved += 1;
       }
+      // Gate v0.105.0 (#1205 follow-up): a covered node with no clear spot that stood in a puzzle trigger
+      // box is left out (one fewer); it was covered there, and stood in that box. Only Vivara's eighth Salmon.
+      for (const d of after.nodeDropped) {
+        assert.equal(hiddenBehindFront(d.from, d.key, fronts), true, `${tsid} ${d.key}:${d.index} left out was covered`);
+        const box = streetReservedSpots(data).find((s) => s.key === d.trigger)?.block;
+        assert.ok(box && d.from.x >= box.l && d.from.x <= box.r && d.from.y >= box.t && d.from.y <= box.b, `${tsid} ${d.key}:${d.index} stood in ${d.trigger}`);
+        dropped.push(`${tsid} ${d.key}:${d.index}`);
+      }
       // R43 (#680): a covered node moves before the next group is planned, so the groups after it are
       // planned round where it stands (never moved by it later); up to the first group with a move, and
       // in that group every node but the moved ones, the layout is the plan without the move.
       // #1034: a node moved off another node's box or a spirit's walk (nodeMoved) moves at its turn too.
+      // A node left out (nodeDropped) takes its group's later nodes' indices down by one; they keep their spots.
       const movedKeys = new Set([...after.moved, ...after.nodeMoved, ...before.nodeMoved].map((m) => `${m.key}:${m.index}`));
       for (const { key } of placementRequests(pop)) {
-        (before.groups[key] || []).forEach((p, i) => {
+        const gone = new Set(after.nodeDropped.filter((d) => d.key === key).map((d) => d.index));
+        const kept = (before.groups[key] || []).filter((p, i) => !gone.has(i));
+        assert.equal((after.groups[key] || []).length, kept.length, `${tsid} ${key} keeps all but the nodes left out`);
+        kept.forEach((p, i) => {
           if (movedKeys.has(`${key}:${i}`)) return;
           const q = after.groups[key][i];
           assert.deepEqual([q.x, q.y], [p.x, p.y], `${tsid} ${key}:${i} moved without being covered`);
         });
-        if ([...after.moved, ...after.nodeMoved, ...before.nodeMoved].some((m) => m.key === key)) break;
+        if ([...after.moved, ...after.nodeMoved, ...before.nodeMoved, ...after.nodeDropped].some((m) => m.key === key)) break;
       }
     }
     // Census (2026-11-18): only the covered planned nodes move (344 rows of the server data/objects.json;
     // the rest are solo-only Dust Traps); the rest of every layout stays. 2026-11-27 (G1323): 302, Drifa's
     // Ice Nubbins hang on its walls now (370 while they were planned on its floors, many under front snow).
     assert.ok(moved >= 295, `${moved} moved`);
+    assert.deepEqual(dropped, ['GUVVASOS2FC3J3Q resource:npc_salmon:7'], 'only Vivara\'s eighth Salmon is left out');
   });
 
   it('no planned node on any street is mostly behind front art while the street has room for it', async () => {
