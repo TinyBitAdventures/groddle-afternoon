@@ -22,7 +22,7 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { HALL_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=79a83af8';
 import { setHallDemo } from '../public/js/hall-demo.js?v=bae3c422';
 import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=cd85f4a5';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c3bcf5d2';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=8ea0729c';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0368e0be';
 import { seatsFeature } from '../public/js/features/seats-feature.js?v=0438b448';
 

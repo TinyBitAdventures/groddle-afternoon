@@ -48,7 +48,7 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
 import { createHomeDecorState, furnitureSize, interiorWidth, pieceArt } from '../public/js/home-decor.js?v=4bbfbd42';
 import { setHallDemo } from '../public/js/hall-demo.js?v=bae3c422';
 import { setHallExtras } from '../public/js/hall-extras.js?v=7d83fe2c';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c3bcf5d2';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=8ea0729c';
 import { enterHall, groupHallStreetFeature as S, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=0368e0be';
 import { hallExtrasFeature as X } from '../public/js/features/hall-extras-feature.js?v=27b5bbb4';
 
@@ -374,6 +374,20 @@ describe('hallfixtures: in the Hall Room (the hall demo)', () => {
     assert.equal(HALL_TEXT.decorateFixturesHint(false), 'Drag the cabinet along the back wall.');
     assert.match(HALL_TEXT.decorateDragHint, /^Drag furniture in the room to move it/);
     for (const t of [HALL_TEXT.decorateDragHint, hint.textContent]) assert.doesNotMatch(t, /—/);
+  });
+
+  it('the Decorate window stands on the side away from the player, so the vault and the cabinet by the left end stay in sight', async () => {
+    const e = await inRoom();
+    const win = () => page.made.filter((n) => n.attrs['data-hall-deco'] === '').at(-1);
+    e.player.x = hallSocialState().room.fixtures.vault;
+    assert.equal(hallSocialApi(e).decorate(), true);
+    assert.equal(win().dataset.side, 'right');
+    // The canvas is 960 px wide; the window (360 px when not measured) ends 16 px short of its right edge.
+    assert.equal(win().style.left, `${960 - 360 - 16}px`);
+    e.player.x = 880;
+    assert.equal(hallSocialApi(e).decorate(), true);
+    assert.equal(win().dataset.side, 'left');
+    assert.equal(win().style.left, '', 'back at its stylesheet spot, the left edge');
   });
 
   for (const kind of ['mouse', 'touch']) {

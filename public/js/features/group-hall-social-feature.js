@@ -1355,7 +1355,31 @@ function openDecorate(engine) {
   document.body.append(decorWin);
   bindHallDrag(engine);
   renderDecorate(engine);
+  placeDecorWin(engine);
   return true;
+}
+
+/**
+ * Lane hallfixtures: the Decorate window stands on the side of the game away from the player, so what they are
+ * moving stays in sight (at the room's left end the vault and the cabinet were under it). The window's left
+ * edge goes to the game's right edge less its width; on a phone it fills the width either way.
+ */
+function placeDecorWin(engine) {
+  if (!decorWin || hallDrag) return;
+  const canvas = hallCanvas();
+  const rect = canvas?.getBoundingClientRect?.();
+  const at = engine?.player && engine.entityLayer?.toGlobal && engine.PIXI?.Point ? engine.entityLayer.toGlobal(new engine.PIXI.Point(Number(engine.player.x) || 0, Number(engine.player.y) || 0)) : null;
+  if (!rect?.width || !at) return;
+  const k = rect.width / (engine.camera?.w || 960);
+  // A little give around the middle, so a player standing there does not swing it from side to side.
+  const sx = at.x * k;
+  const right = decorWin.dataset.side === 'right' ? sx < rect.width * 0.6 : sx < rect.width * 0.4;
+  const side = right ? 'right' : 'left';
+  const w = decorWin.offsetWidth || 360;
+  const left = right ? `${Math.max(12, Math.round(rect.left + rect.width - w - 16))}px` : '';
+  if (decorWin.dataset.side === side && decorWin.style.left === left) return;
+  decorWin.dataset.side = side;
+  decorWin.style.left = left;
 }
 
 function renderDecorate(engine) {
@@ -2067,6 +2091,10 @@ export const groupHallSocialFeature = {
 
   onTick(dtMs, now, engine) {
     if (mascot) tickMascot(engine, mascot, performance.now());
+    if (decorWin && now - (groupHallSocialFeature._decoAt || 0) > 400) {
+      groupHallSocialFeature._decoAt = now;
+      placeDecorWin(engine);
+    }
     if (!mp(engine)) {
       if (engine.started !== false) runDemo(engine);
       return;
