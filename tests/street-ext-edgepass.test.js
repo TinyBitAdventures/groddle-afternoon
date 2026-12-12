@@ -18,6 +18,7 @@ const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 export const EDGEPASS = Object.freeze({
   GA94O989H3D3RN7: "High Jumper's Gully",
   GCR10UJQ1922K16: 'Motala Dun',
+  GA510OD56BH2CBJ: 'Balbemo Ghee',
 });
 
 const ext = (tsid) => json(`public/assets/street-ext/${tsid}.json`);
@@ -68,5 +69,11 @@ describe('edge pass: hand street ends', () => {
     assert.equal(column.length, 2);
     for (const d of column) assert.ok(Math.abs(d.x - rightSide) < 40, `${d.sprite} at ${d.x}, the wall's side at ${rightSide}`);
     assert.deepEqual(ext(tsid).right.backstop, []);
+  });
+
+  it('Balbemo Ghee: no backstop block in the cave window; the far layers carry on past their own ends', () => {
+    const tsid = 'GA510OD56BH2CBJ';
+    assert.deepEqual(ext(tsid).right.backstop, []);
+    for (const id of ['T_1317338073609', 'T_1317338073611', 'T_1317338073612']) assert.ok(decos(tsid, id).length >= 3, `${id} carries on`);
   });
 });

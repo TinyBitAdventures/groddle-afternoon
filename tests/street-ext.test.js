@@ -85,6 +85,8 @@ describe('street extension data (public/assets/street-ext)', () => {
   const HAND_THINGS = {
     // Lane ext9: Penumbra's floor and ledge are the newxp black cover itself, not a shade at the end.
     GIFM2QAIQ1C31JV: new Set(['newxpblack_blackcover_01a']),
+    // Lane edgepass: Balbemo Ghee's far cave layers lay penaltybox_roof flat as rock bands; copied as bands, no roof stands.
+    GA510OD56BH2CBJ: new Set(['penaltybox_roof']),
   };
 
   it('never copies a building, sign or other thing, nor a tree on a walking layer: nothing stands twice', () => {
