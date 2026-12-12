@@ -206,12 +206,13 @@
    "landed": "2026-12-12"
   },
   "puzzlefix": {
-   "state": "running",
+   "state": "landed",
    "since": "2026-12-12",
    "branches": [
     "game puzzlefix"
    ],
-   "note": "Live reports #1219 (Purplysa float wedges a short avatar: one head measure for hold and walls, as Glitch), #1218 (Amberlyza dot's box reaches the cap), #1217 (chicken verbs in Glitch's order)."
+   "note": "Live reports #1219 (Purplysa float wedges a short avatar: one head measure for hold and walls, as Glitch), #1218 (Amberlyza dot's box reaches the cap), #1217 (chicken verbs in Glitch's order).",
+   "landed": "2026-12-12"
   },
   "snaprims": {
    "state": "running",
