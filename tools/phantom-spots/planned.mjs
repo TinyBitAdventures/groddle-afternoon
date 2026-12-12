@@ -27,7 +27,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../../public/js/street-ecology.js?v=c2ccb247';
+} from '../../public/js/street-ecology.js?v=b4d3e3b2';
 import { placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../build-realtime-objects.mjs?v=9d65af5b';
 
 const KINDS = ['trees', 'vendor', 'shrine', 'rocks'];

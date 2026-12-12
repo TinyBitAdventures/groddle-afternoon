@@ -24,7 +24,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iceMaskSprites, iceNubbinReach, iceNubbinWallSpots } from '../public/js/ice-nubbin-walls.js?v=e4345b99';
 import { DECO_TWINS } from '../public/js/street-render.js?v=94dacecf';
-import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=c2ccb247';
+import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=b4d3e3b2';
 import { fixedPictureBoxes } from './build-barnacle-wall-spots.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

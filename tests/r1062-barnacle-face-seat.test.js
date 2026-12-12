@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MEASURED_NODE_SPOTS, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=c2ccb247';
+import { MEASURED_NODE_SPOTS, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=b4d3e3b2';
 import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleSeats, barnacleWallSpots, shellPoints } from '../public/js/barnacle-walls.js?v=7e40b1de';
 import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from '../public/js/barnacle-wall-spots-data.js?v=757cdaef';
 import { BARNACLE_SPOTS } from '../public/js/barnacle-spots-data.js?v=cea3daec';

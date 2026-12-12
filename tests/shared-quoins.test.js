@@ -33,7 +33,7 @@ import {
   QUOIN_SHARD_FALL,
 } from '../public/js/quoin-shards.js?v=121156a0';
 import { placementRequests, streetQuoinLayout, classTable, mysteryTable } from '../tools/build-realtime-quoins.mjs';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c2ccb247';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=b4d3e3b2';
 import { QUOIN_CLASSES } from '../public/js/quoins.js?v=d7c4e3ec';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

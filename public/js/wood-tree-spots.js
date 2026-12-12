@@ -31,8 +31,14 @@ export const WOOD_TREE_SPOTS = Object.freeze({
  * clear of the Bean and Fruit Trees beside it (tools/hall-lot-fit/sweep.mjs). Rows are [tree index, x,
  * y, class]: pinned as WOOD_TREE_SPOTS's (its index, id tree:<i> and saved state kept; only its x
  * changes), for a tree of that class (street-ecology.js pinnedWoodTrees). The realtime server's
- * objects.json is built from the same pin (tools/build-realtime-objects.mjs).
+ * objects.json is built from the same pin (tools/build-realtime-objects.mjs). Trees moved off another
+ * landmark's ground are pinned here the same way.
  */
 export const HALL_LOT_TREE_SPOTS = Object.freeze({
   GLI32KHF0UD1AOK: Object.freeze([Object.freeze([7, 2219, 805, 'trant_bubble'])]),
+  // Groddle Forest Junction (Austin 2026-12-12): the Bean Tree (tree 3, planned at x 1356.3, y 1108.1)
+  // stood on the left edge of the Glitchmas Tree site (glitchmas-tree.js TREE_AT, street x -1410), its
+  // canopy over the snow patch and lumber pile. 136 px left on the same walk line (x 1220 = street
+  // x -1780), its canopy clear of the site and of the Gas Tree's (tree 7, x 959.9).
+  GLI3272LOTD1B1F: Object.freeze([Object.freeze([3, 1220, 1115, 'trant_bean'])]),
 });

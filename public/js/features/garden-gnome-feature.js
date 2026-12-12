@@ -28,7 +28,7 @@ import { frameTexture, sourceFromUrl } from '../textures.js?v=f4e1649e';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=1db978ad';
-import { homesFeature } from './homes-feature.js?v=a1a3a800';
+import { homesFeature } from './homes-feature.js?v=12894e6c';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
