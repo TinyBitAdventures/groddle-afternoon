@@ -385,7 +385,7 @@ describe('SKY FILL: a short scene on an upright phone leaves no flat dark band',
     assert.match(game, /band = stageSkyEdge \|\| clear;/);
     assert.match(game, /return Number\.isFinite\(layer\?\.viewSkyTop\) \? layer\.viewSkyTop : layer\?\.skyTop;/);
     const frame = game.slice(game.indexOf('const drawStreetFrame = () => {'));
-    assert.match(frame.slice(0, 900), /bgLayer\?\.updateParallax\?\.\([^\n]*\n[^\n]*cullDecos[^\n]*\n[^\n]*\n    syncStageSky\(\);/);
+    assert.match(frame.slice(0, 900), /bgLayer\?\.updateParallax\?\.\([^\n]*\n[^\n]*cullDecos[^\n]*\n(?:[^\n]*cullEntities[^\n]*\n)?[^\n]*\n    syncStageSky\(\);/);
     const css = read('public/style.css');
     const rule = /#game-root\[data-stage-sky-fill\]::before \{([^}]*)\}/.exec(css)?.[1] || '';
     assert.match(rule, /top: var\(--stage-gap, 0px\);/);
