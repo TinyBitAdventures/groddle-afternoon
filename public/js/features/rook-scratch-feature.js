@@ -39,10 +39,21 @@ export function scratchArtBytes(art = ROOK_SCRATCH_ART) {
   return [...art.rook.pages, art.fx.page].reduce((a, p) => a + p.w * p.h * 4, 0);
 }
 
+let reducedWin = null;
+let reducedMm = null;
+let reducedMql = null;
+
 /** prefers-reduced-motion: no screen rooks and no damage. */
 export function reducedMotion(win = globalThis) {
   try {
-    return Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const mm = win?.matchMedia;
+    if (typeof mm !== 'function') return false;
+    if (win !== reducedWin || mm !== reducedMm || !reducedMql) {
+      reducedWin = win;
+      reducedMm = mm;
+      reducedMql = mm.call(win, '(prefers-reduced-motion: reduce)');
+    }
+    return Boolean(reducedMql?.matches);
   } catch {
     return false;
   }

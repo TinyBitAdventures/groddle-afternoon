@@ -82,10 +82,19 @@ export function setFurnitureAnimReducedMotion(on) {
   reducedOverride = on == null ? null : Boolean(on);
 }
 
+let reducedMm = null;
+let reducedMql = null;
+
 export function reducedMotion() {
   if (reducedOverride != null) return reducedOverride;
   try {
-    return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    const mm = globalThis.matchMedia;
+    if (typeof mm !== 'function') return false;
+    if (mm !== reducedMm || !reducedMql) {
+      reducedMm = mm;
+      reducedMql = mm.call(globalThis, '(prefers-reduced-motion: reduce)');
+    }
+    return Boolean(reducedMql?.matches);
   } catch {
     return false;
   }

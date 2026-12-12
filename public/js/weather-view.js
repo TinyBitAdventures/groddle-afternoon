@@ -51,8 +51,18 @@ import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=299379f
 /** The fire presets crackle with Tiny Speck's Fireplace recording (quietly); the beds are js/weather-beds.js. */
 export const WEATHER_SOUNDS = Object.freeze(Object.fromEntries(Object.entries(WEATHER_CRACKLE).map(([k, v]) => [k, v.key])));
 
+let reducedMm = null;
+let reducedMql = null;
 const reducedMotion = () => {
-  try { return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches); } catch { return false; }
+  try {
+    const mm = globalThis.matchMedia;
+    if (typeof mm !== 'function') return false;
+    if (mm !== reducedMm || !reducedMql) {
+      reducedMm = mm;
+      reducedMql = mm.call(globalThis, '(prefers-reduced-motion: reduce)');
+    }
+    return Boolean(reducedMql?.matches);
+  } catch { return false; }
 };
 const coarsePhone = () => {
   try {

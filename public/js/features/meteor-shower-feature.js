@@ -64,8 +64,18 @@ const run = {
   last: '',
 };
 
+let reducedMm = null;
+let reducedMql = null;
 const reducedMotion = () => {
-  try { return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches); } catch { return false; }
+  try {
+    const mm = globalThis.matchMedia;
+    if (typeof mm !== 'function') return false;
+    if (mm !== reducedMm || !reducedMql) {
+      reducedMm = mm;
+      reducedMql = mm.call(globalThis, '(prefers-reduced-motion: reduce)');
+    }
+    return Boolean(reducedMql?.matches);
+  } catch { return false; }
 };
 
 const clockNow = () => Date.now() + run.offset;

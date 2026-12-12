@@ -147,9 +147,31 @@ export function createFeatureHost(features = [], { onError } = {}) {
     list.push(feature);
   }
 
+  const byHook = new Map();
+  const hookList = (hook) => {
+    let cached = byHook.get(hook);
+    if (!cached) {
+      cached = [];
+      for (let i = 0; i < list.length; i += 1) {
+        if (typeof list[i][hook] === 'function') cached.push(list[i]);
+      }
+      byHook.set(hook, cached);
+    }
+    return cached;
+  };
+  const onTickAll = hookList('onTick');
+  const onTickNonStreet = onTickAll.filter((feature) => typeof feature.onStreetEnter !== 'function');
+  const physicsList = hookList('physics');
+  const extraVerbsList = hookList('extraVerbs');
+  const decorateVerbsList = hookList('decorateVerbs');
+  const travelGateList = hookList('travelGate');
+  const metabolicGateList = hookList('metabolicGate');
+  const packVerbsList = hookList('packVerbs');
+
   const each = (hook, ...args) => {
-    for (const feature of list) {
-      if (typeof feature[hook] === 'function') feature[hook](...args);
+    const targets = hookList(hook);
+    for (let i = 0; i < targets.length; i += 1) {
+      targets[i][hook](...args);
     }
   };
   // Every-frame hooks: one feature's throw is reported once (with its id) and the rest still run.
@@ -160,21 +182,10 @@ export function createFeatureHost(features = [], { onError } = {}) {
   const kept = new Map();
   /** #1043: a street is on its way in (cleared, its onStreetEnter not run yet). */
   let arriving = false;
-  const eachGuarded = (hook, args, only = null) => {
-    for (const feature of list) {
-      if (typeof feature[hook] !== 'function') continue;
-      if (only && !only(feature)) continue;
-      try {
-        feature[hook](...args);
-      } catch (err) {
-        failed(`${feature.id}.${hook}`, err);
-      }
-    }
-  };
   const first = (hook, ...args) => {
-    for (const feature of list) {
-      if (typeof feature[hook] !== 'function') continue;
-      const out = feature[hook](...args);
+    const targets = hookList(hook);
+    for (let i = 0; i < targets.length; i += 1) {
+      const out = targets[i][hook](...args);
       if (out != null) return out;
     }
     return null;
@@ -214,7 +225,15 @@ export function createFeatureHost(features = [], { onError } = {}) {
      * street has arrived: its tick drew the street's animals then, and onStreetEnter drew them again.
      */
     tick(dtMs, now, engine) {
-      eachGuarded('onTick', [dtMs, now, engine], arriving ? (feature) => typeof feature.onStreetEnter !== 'function' : null);
+      const targets = arriving ? onTickNonStreet : onTickAll;
+      for (let i = 0; i < targets.length; i += 1) {
+        const feature = targets[i];
+        try {
+          feature.onTick(dtMs, now, engine);
+        } catch (err) {
+          failed(`${feature.id}.onTick`, err);
+        }
+      }
     },
     /** QA: true between a street's clear and its features' onStreetEnter (#1043). */
     arriving() {
@@ -241,8 +260,9 @@ export function createFeatureHost(features = [], { onError } = {}) {
       if (!feature || typeof feature.verbsFor !== 'function') return null;
       const own = feature.verbsFor(target, engine) || [];
       let out = own;
-      for (const other of list) {
-        if (other === feature || typeof other.extraVerbs !== 'function') continue;
+      for (let i = 0; i < extraVerbsList.length; i += 1) {
+        const other = extraVerbsList[i];
+        if (other === feature) continue;
         const rows = other.extraVerbs(target, engine);
         if (Array.isArray(rows) && rows.length) out = [...out, ...rows];
       }
@@ -255,9 +275,8 @@ export function createFeatureHost(features = [], { onError } = {}) {
      */
     decorateVerbs(target, verbs, engine) {
       let out = verbs;
-      for (const feature of list) {
-        if (typeof feature.decorateVerbs !== 'function') continue;
-        const next = feature.decorateVerbs(target, out, engine);
+      for (let i = 0; i < decorateVerbsList.length; i += 1) {
+        const next = decorateVerbsList[i].decorateVerbs(target, out, engine);
         if (Array.isArray(next)) out = next;
       }
       return out;
@@ -268,9 +287,8 @@ export function createFeatureHost(features = [], { onError } = {}) {
       return feature.runVerb(target, verbId, engine) === true;
     },
     travelGate(tsid, engine, meta = {}) {
-      for (const feature of list) {
-        if (typeof feature.travelGate !== 'function') continue;
-        const gate = feature.travelGate(tsid, engine, meta);
+      for (let i = 0; i < travelGateList.length; i += 1) {
+        const gate = travelGateList[i].travelGate(tsid, engine, meta);
         if (gate && gate.ok === false) return gate;
       }
       return { ok: true };
@@ -280,10 +298,10 @@ export function createFeatureHost(features = [], { onError } = {}) {
     },
     /** Concatenated array answers from every feature implementing `hook`. */
     collect(hook, ...args) {
+      const targets = hookList(hook);
       const out = [];
-      for (const feature of list) {
-        if (typeof feature[hook] !== 'function') continue;
-        const rows = feature[hook](...args);
+      for (let i = 0; i < targets.length; i += 1) {
+        const rows = targets[i][hook](...args);
         if (Array.isArray(rows)) out.push(...rows);
       }
       return out;
@@ -300,15 +318,15 @@ export function createFeatureHost(features = [], { onError } = {}) {
      * false or null never hides another's hold (R58, #771).
      */
     held(hook, ...args) {
-      for (const feature of list) {
-        if (typeof feature[hook] === 'function' && feature[hook](...args) === true) return true;
+      const targets = hookList(hook);
+      for (let i = 0; i < targets.length; i += 1) {
+        if (targets[i][hook](...args) === true) return true;
       }
       return false;
     },
     metabolicGate(stat, direction, engine) {
-      for (const feature of list) {
-        if (typeof feature.metabolicGate !== 'function') continue;
-        const gate = feature.metabolicGate(stat, direction, engine);
+      for (let i = 0; i < metabolicGateList.length; i += 1) {
+        const gate = metabolicGateList[i].metabolicGate(stat, direction, engine);
         if (gate && gate.ok === false) return gate;
       }
       return { ok: true };
@@ -316,9 +334,8 @@ export function createFeatureHost(features = [], { onError } = {}) {
     physics(engine) {
       const out = { speed: 1, jump: 1, gravity: 1 };
       // Street-physics extras (location-events) appear only when a feature sets them.
-      for (const feature of list) {
-        if (typeof feature.physics !== 'function') continue;
-        const p = feature.physics(engine) || NO_PHYSICS;
+      for (let fi = 0; fi < physicsList.length; fi += 1) {
+        const p = physicsList[fi].physics(engine) || NO_PHYSICS;
         for (let i = 0; i < PHYSICS_FACTORS.length; i += 1) {
           const key = PHYSICS_FACTORS[i];
           if (Number.isFinite(p[key])) out[key] = (out[key] ?? 1) * p[key];
@@ -334,8 +351,8 @@ export function createFeatureHost(features = [], { onError } = {}) {
     /** Pack popover verbs every feature offers for one item class. */
     packVerbs(classTsid, engine, opts = {}) {
       const out = [];
-      for (const feature of list) {
-        if (typeof feature.packVerbs !== 'function') continue;
+      for (let i = 0; i < packVerbsList.length; i += 1) {
+        const feature = packVerbsList[i];
         for (const verb of feature.packVerbs(classTsid, engine, opts) || []) {
           if (verb && typeof verb.id === 'string') out.push({ ...verb, featureId: feature.id });
         }

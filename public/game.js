@@ -4337,10 +4337,21 @@ const DAMETIME_DEMO_HOURS = {
  * Visual-only Dametime override. Daily mechanics always use the real clock. #799: on a community
  * map the viewer's own Time and weather panel (js/map-view-panel.js) wins over ?timedemo=.
  */
+let cachedSearchRaw = null;
+let cachedSearchParams = null;
+function searchParams() {
+  const raw = location.search;
+  if (raw !== cachedSearchRaw) {
+    cachedSearchRaw = raw;
+    cachedSearchParams = new URLSearchParams(raw);
+  }
+  return cachedSearchParams;
+}
+
 function dametimeDisplayNow() {
   const viewMinute = mapViewMinute(communityMap());
   if (viewMinute !== null) return timestampForGameHour(Date.now(), Math.floor(viewMinute / 60), viewMinute % 60);
-  const demo = new URLSearchParams(location.search).get('timedemo');
+  const demo = searchParams().get('timedemo');
   const hour = DAMETIME_DEMO_HOURS[String(demo || '').toLowerCase()];
   return Number.isFinite(hour)
     ? timestampForGameHour(Date.now(), hour, 30)
@@ -17197,7 +17208,7 @@ const engine = {
     if (app?.canvas) app.canvas.dataset[key] = String(value);
   },
   param(name) {
-    return new URLSearchParams(location.search).get(name);
+    return searchParams().get(name);
   },
   /** The target of the verb finishing now (executeVerb), or null: features/pot-luck-feature.js reads the squeezed Chicken. */
   verbTarget: () => finishingVerb?.target || null,
@@ -20503,17 +20514,28 @@ function streetPhysicsTripleJump(buff, result) {
   return result;
 }
 
+/** Frame counter incremented once at the top of gameFrame(), for per-frame memo caches. */
+let frameSeq = 0;
+let combinedPhysicsFrame = -1;
+let combinedPhysicsCache = null;
+
 /** Buff physics with feature multipliers (e.g. Pooped) folded in. */
 function combinedPhysics() {
+  if (frameSeq > 0 && combinedPhysicsFrame === frameSeq && combinedPhysicsCache) return combinedPhysicsCache;
   const base = buffPhysics(buffState, Date.now());
   const extra = features.physics(engine);
-  return {
+  const res = {
     ...base,
     ...streetPhysicsExtras(extra),
     speed: base.speed * extra.speed,
     jump: base.jump * extra.jump,
     gravity: (base.gravity ?? 1) * extra.gravity,
   };
+  if (frameSeq > 0) {
+    combinedPhysicsFrame = frameSeq;
+    combinedPhysicsCache = res;
+  }
+  return res;
 }
 
 /** Player report 23: whether the last frame held the avatar (a menu, a verb, a scene). */
@@ -40927,13 +40949,33 @@ async function main() {
     if (event.target?.id === 'shrine-panel') closeShrinePanel();
   });
 
-  // World pointer moves — hover pick by true sprite bounds (not foot-anchor distance)
-  app.canvas.addEventListener('pointermove', (e) => {
-    plotCardPointerMoved(e);
-    if (!state.started || menuTarget || isMapOpen() || isScreenFxBlocking()) return;
+  // World pointer moves — hover pick by true sprite bounds (not foot-anchor distance),
+  // coalesced to once per animation frame with a ResizeObserver-cached canvas rect.
+  let cachedCanvasRect = null;
+  const invalidateCanvasRect = () => { cachedCanvasRect = null; };
+  if (typeof ResizeObserver === 'function') {
+    const canvasRo = new ResizeObserver(invalidateCanvasRect);
+    canvasRo.observe(app.canvas);
+  }
+  window.addEventListener('resize', invalidateCanvasRect, { passive: true });
+  window.addEventListener('scroll', invalidateCanvasRect, { passive: true, capture: true });
+  const getCanvasRect = () => {
+    if (!cachedCanvasRect || !cachedCanvasRect.width || !cachedCanvasRect.height) {
+      cachedCanvasRect = app.canvas.getBoundingClientRect();
+    }
+    return cachedCanvasRect;
+  };
+  let pendingHoverEvent = null;
+  let hoverMoveRaf = 0;
+  const runHoverMove = () => {
+    hoverMoveRaf = 0;
+    const e = pendingHoverEvent;
+    pendingHoverEvent = null;
+    if (!e || !state.started || menuTarget || isMapOpen() || isScreenFxBlocking()) return;
     recentInteractionTarget = null;
     recentInteractionUntil = 0;
-    const bounds = app.canvas.getBoundingClientRect();
+    const bounds = getCanvasRect();
+    if (!bounds.width || !bounds.height) return;
     const wx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const wy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
     const signBoard = signBoardUnder(wx, wy);
@@ -40946,8 +40988,17 @@ async function main() {
     const hit = pickInteractableAt(wx, wy);
     if (hit) setHoverTarget(hit, { pointer: true });
     else if (hoverTarget) clearHoverGlow();
+  };
+  app.canvas.addEventListener('pointermove', (e) => {
+    plotCardPointerMoved(e);
+    if (!state.started || menuTarget || isMapOpen() || isScreenFxBlocking()) return;
+    pendingHoverEvent = e;
+    if (!hoverMoveRaf) hoverMoveRaf = requestAnimationFrame(runHoverMove);
   });
-  app.canvas.addEventListener('pointerleave', clearSignpostBoardHover);
+  app.canvas.addEventListener('pointerleave', () => {
+    pendingHoverEvent = null;
+    clearSignpostBoardHover();
+  });
 
   // PINCH (js/touch-pinch.js): on a phone a touch on the street acts when it lifts as a tap, so two
   // fingers zoom (the phone zoom) and never open a menu or walk; synthetic presses act at once.
@@ -42282,6 +42333,7 @@ async function main() {
   /** A frame stage in its own guard; QA &framethrow=<name> makes that one throw every frame. */
   const run = (name, fn) => stage(name, FRAME_THROW === name ? () => { throw new Error(`QA framethrow ${name}`); } : fn);
   const gameFrame = (ticker) => {
+    frameSeq += 1;
     run('street front', syncStreetFront);
     run('prompt layer', orderPromptLayer);
     // G655: freed textures go once the renders since have rebuilt their batches (retireTextures).

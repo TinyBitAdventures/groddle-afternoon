@@ -87,10 +87,19 @@ function setData(engine, key, value) {
   engine.setData?.(key, value);
 }
 
+let hoverMm = null;
+let hoverMql = null;
 function touchMode(engine) {
   let hoverNone = false;
   try {
-    hoverNone = Boolean(globalThis.matchMedia?.('(hover: none)')?.matches);
+    const mm = globalThis.matchMedia;
+    if (typeof mm === 'function') {
+      if (mm !== hoverMm || !hoverMql) {
+        hoverMm = mm;
+        hoverMql = mm.call(globalThis, '(hover: none)');
+      }
+      hoverNone = Boolean(hoverMql?.matches);
+    }
   } catch { /* no media queries */ }
   return touchTendMode({ phone: isPhoneDevice(), hoverNone, forced: engine.param?.('tendtouch') || '' });
 }

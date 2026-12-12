@@ -4409,6 +4409,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   // entity layer (game.js syncStreetFront) and it goes when the street view is destroyed.
   const front = new PIXI.Container();
   front.sortableChildren = true;
+  front.interactiveChildren = false;
   front.label = 'street-front';
   root.frontView = front;
   root.once('destroyed', () => {
@@ -4420,6 +4421,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     if (!layerIsDrawn(layer)) continue;
     const lc = new PIXI.Container();
     lc.sortableChildren = true;
+    lc.interactiveChildren = false;
     lc.zIndex = (layer.z ?? li) * 10;
     lc.label = layer.id;
     lc.skirtLayer = layer;

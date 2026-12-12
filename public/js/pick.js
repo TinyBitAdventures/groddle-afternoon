@@ -264,8 +264,14 @@ function targetArt(t, PIXI, artParts) {
 
 /** Whether a drawn candidate has a solid pixel at the point (its parts front first). */
 function drawnSolid(d, global, x, y, pixelsOf) {
-  for (const part of [...d.parts].sort((a, b) => drawOrderCompare(drawPath(b), drawPath(a)))) {
-    const s = spriteSolidAt(part, global, pixelsOf);
+  let parts = d.parts;
+  if (parts.length > 1) {
+    parts = parts.map((part) => ({ part, path: drawPath(part) }))
+      .sort((a, b) => drawOrderCompare(b.path, a.path))
+      .map((entry) => entry.part);
+  }
+  for (let i = 0; i < parts.length; i += 1) {
+    const s = spriteSolidAt(parts[i], global, pixelsOf);
     // An unreadable texture counts as solid over its rectangle (the old behaviour for it).
     if (s === true || (s === null && pointInHitBox(spriteWorldHitBox(d.t.sprite, 0), x, y))) return true;
   }
@@ -384,13 +390,19 @@ function handBox(t) {
  */
 function artBeyondBoxHits(targets, hits, x, y, global, PIXI, artParts, pixelsOf) {
   if (!PIXI && !artParts) return [];
-  const had = new Set(hits.map((h) => h.t));
+  const had = hits.length ? new Set(hits.map((h) => h.t)) : null;
   const out = [];
   for (const t of targets || []) {
-    if (had.has(t) || !t?.sprite || t.sprite.destroyed || t.absent || !handBox(t) || !shown(t.sprite)) continue;
+    if ((had && had.has(t)) || !t?.sprite || t.sprite.destroyed || t.sprite.culled || t.absent || !handBox(t) || !shown(t.sprite)) continue;
+    const s = t.sprite;
+    if (Number.isFinite(s.x) && Number.isFinite(s.y)) {
+      const padX = Math.max(600, Math.abs(s._worldHitW || s.width || 0) + 200);
+      const padY = Math.max(600, Math.abs(s._worldHitH || s.height || 0) + 200);
+      if (Math.abs(x - s.x) > padX || Math.abs(y - s.y) > padY) continue;
+    }
     const parts = targetArt(t, PIXI, artParts);
     if (!parts.length || !parts.some((part) => spriteSolidAt(part, global, pixelsOf) === true)) continue;
-    const box = spriteWorldHitBox(t.sprite, targetPad(t));
+    const box = spriteWorldHitBox(s, targetPad(t));
     out.push({ t, box, area: box ? box.w * box.h : 1 });
   }
   return out;
