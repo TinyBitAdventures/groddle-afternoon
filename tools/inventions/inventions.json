@@ -14875,6 +14875,42 @@
    "why": "The first starter kit (library408) stood the Reading Table on the front plat in front of the middle bay, its top over \"Bay 2\" on the alcove's plinth, and the armchair over \"Bay 3\". Glitch had no library. A piece on the front plat may now stand up to 23 px further forward than the line, to the floor's front edge, by its row's sink: only a layout sets one (the starter table, 18 px), and a piece a player moves stands on its plat again. The armchair and its lamp moved under the second window, between the second and third bays. A room the first kit set out is moved the same way while those pieces stand where that kit put them; a piece a player placed is left alone. The names stay where they were.",
    "ruling": "Austin 2026-12-11 (lane annexroof): \"Maybe we bump the table down a bit so it doesn't cover up the shelf name?\"",
    "rows": []
+  },
+  {
+   "id": "apt-tower-restore",
+   "title": "Restoring an apartment tower is a street project: Restore Gregarious Towers and Restore Sabudana Drama Towers, three phases each, and a finished one shows the tower and its lobby clean for everyone",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apartment-tower-restore.js",
+     "symbol": "TOWER_RESTORES, TOWER_RESTORE_CLASSES, mergeTowerRestores, applyTowerStreetLook, applyTowerLobbyLook"
+    },
+    {
+     "file": "public/js/features/apartment-tower-restore-feature.js",
+     "symbol": "apartmentTowerRestoreFeature"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "load (mergeTowerRestores), streetUpgradeOn, finishJob (made)"
+    },
+    {
+     "file": "public/js/apartment-tower-look.js",
+     "symbol": "APARTMENT_TOWER_RESTORED_LOOKS"
+    },
+    {
+     "file": "tools/build-realtime-projects.mjs",
+     "symbol": "projectTable (TOWER_RESTORES)"
+    },
+    {
+     "file": "public/js/realtime-client.js",
+     "symbol": "hello aptTowers"
+    }
+   ],
+   "why": "Glitch only went one way: the towers stood clean while their apartments sold (Gregarious Grange's 2011-07 and 2012-01 renders), and on 2012-05-10 (config_base.js 249 disable_old_pols; every abandoned_apt_* deco carries that date) they were dressed as ruins and their area became Abandoned Apartments. No Glitch project ever restored a street to an earlier look. Ours: each tower with apartments for sale starts as the 2012 ruin and has a street upgrade (job type 2, as locations/inc_upgrades.js ran them) with one option, offered on its street and in its lobby: Clear Out the Tower, Mend the Walls, Hang the Doors and Windows (Glitch's base costs, items and tools; ten minutes between phases; the street upgrade class's rewards). Finished, the street shows the 2011 tower from Tiny Speck's own clean pieces (apartment_exterior, two apartment_topper_1 floors read from the 2011 render, door_asset_apartment_exterior, the sign it always had) without the 2012-05-10 rubble, boards and posters; the lobby is Louise Pasture Villa's 2011 hall; the Home window's picture follows. Online the realtime server's project_world / project_built carry it for everyone; solo saves keep their own. Dormant (Austin 2026-12-12, Glitchmas first): a tower's project reaches no player until it is switched on: online an administrator's Start on the console's Apartment towers card (the site's src/AdminAptTowers.php, the realtime server's signed apt_tower call, apt_towers.go; told in the hello as aptTowers and to everyone online as apt_towers), solo APT_TOWER_PROJECTS_SOLO; off, no board, nothing featured or announced, and the street, lobby and Home window picture are the ruin as before. QA: &aptproject= switches one on solo, &aptrestored= previews the look.",
+   "ruling": "Austin 2026-12-12: make restoring the tower a street project",
+   "noCompare": "Every picture is Tiny Speck's own (CC0): the restored tower is the 2011 one their own renders show, and nothing new is drawn",
+   "rows": []
   }
  ]
 }

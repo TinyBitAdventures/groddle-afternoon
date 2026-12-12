@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { CHANGE_NAME_COPY, RENAME_COST, RENAME_DAYS, applyRename, mountChangeName, renameDate, renameProblem } from '../public/js/change-name.js?v=4685ccda';
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=a0910610';
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=09190b46';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=44684f52';
 import { PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

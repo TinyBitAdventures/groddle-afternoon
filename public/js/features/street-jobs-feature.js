@@ -58,7 +58,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=02f0fabb';
 import { floorRun } from '../street-spirits.js?v=ba45c170';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { signArmWidth } from '../street-render.js?v=e881f588';
+import { signArmWidth } from '../street-render.js?v=b498ad8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=cf2b304f';
 import { listRecipesProducing } from '../making.js?v=b0a63faa';
@@ -172,7 +172,7 @@ import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=925f08d0';
 import { HALL_STREET_TEXT, hallStreetOf, memberHallGroup } from '../group-hall-street.js?v=f386afed';
 import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=74891962';
-import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
+import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=1131b640';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=65a1e867';
 import { itemZ } from '../item-bands.js?v=66a98f62';
@@ -192,6 +192,7 @@ import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-s
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d9848500';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
+import { mergeTowerRestores, onTowerProjects } from '../apartment-tower-restore.js?v=ea622e55';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -496,6 +497,11 @@ function retryDistances() {
     });
 }
 
+// The apartment tower switch (online the server's hello): its projects come into the catalog or leave it.
+onTowerProjects(() => {
+  if (catalog) mergeTowerRestores(catalog);
+});
+
 function load() {
   if (catalog) {
     retryDistances();
@@ -513,6 +519,9 @@ function load() {
         streetIndex = idx;
         // Group halls are multiplayer only (G331): solo's board never sees them.
         if (mpMode || hallDemo()) mergeHalls(catalog);
+        // Lane apttower (ours): the apartment towers' restorations, street upgrades on their streets and lobbies,
+        // only those switched on (dormant until Austin turns one on: js/apartment-tower-restore.js).
+        mergeTowerRestores(catalog);
         // Report #425: solo projects scale by distance from the start (js/street-jobs-solo.js); online never.
         applySoloScale(catalog, hopsFromStart(graph, idx?.default), !mpMode);
         // B9: without the graph the far-out amounts stand for now; the next load asks for it again.
@@ -1709,14 +1718,18 @@ function finishJob(engine, jobId, out, solo) {
     return { title: header || job.title, steps };
   }
   const option = out.option;
+  // Lane apttower (ours): a restored tower is no archived upgrade tree; its own art stands (js/apartment-tower-restore.js).
+  const made = Boolean(catalog.upgrades?.[job.street]?.made);
   const steps = [
     { text: `Hooray! The project ${job.title} has been completed! Your contributions: ${contributions}`, response: 'View Rewards' },
-    { text: `${job.label} is now ${option?.name || 'upgraded'}. ${option?.desc || ''}`, response: 'Continue' },
+    { text: made ? `${option?.name || job.title}. ${option?.desc || ''} ${solo}`.trim() : `${job.label} is now ${option?.name || 'upgraded'}. ${option?.desc || ''}`, response: made ? 'OK' : 'Continue' },
+  ];
+  if (!made) steps.push(
     {
       text: `The original upgrade template geometry is not in the public archive, so ${job.label} keeps its shape and gains what the option promises that the remake can show: its shrine, more animals, mining rocks, and flowers or mushrooms. ${solo}`,
       response: 'OK',
     },
-  ];
+  );
   // locations/inc_upgrades.js upgrades_move_players: reload the street once the award closes. Standing on the
   // upgraded street, the reload is the upgrade's and its screen shows (StreetUpgradeView; a contributor
   // elsewhere gets only the completion, as players off the street did: upgrades_move_players 731).
@@ -2330,7 +2343,7 @@ function renderPanel(engine) {
   const pcx = phaseClass(catalog, jobId, Math.min(status.phase, job.phases.length - 1));
   const def = pcx.def;
   const q = (s) => panel.querySelector(s);
-  const kind = external.get(jobId)?.kindLabel || { upgrade: 'Street Upgrade', restore: 'Restoration Project', hall: HALL_TEXT.kicker }[job.kind] || 'Street Project';
+  const kind = external.get(jobId)?.kindLabel || job.kindLabel || { upgrade: 'Street Upgrade', restore: 'Restoration Project', hall: HALL_TEXT.kicker }[job.kind] || 'Street Project';
   q('[data-sj-kicker]').textContent = `${kind} · ${external.get(jobId)?.kicker || job.hub || streetLabel(engine.streetTsid)}`;
   q('[data-sj-title]').textContent = job.title;
   // Job 13 E: a hall's build window carries the hall's thought icon by its title (the hall work's switch on).
@@ -4289,6 +4302,14 @@ export const streetJobsFeature = {
     if (featured) openFeatured(engine);
     else featuredOpenAsked = true;
     return true;
+  },
+
+  /**
+   * Lane apttower: the upgrade built on street `tsid` as far as this page knows (its option id, '' for none,
+   * null while unknown: online before the first project_world), for features that draw it.
+   */
+  streetUpgradeOn(tsid) {
+    return upgradeKnown(String(tsid || ''));
   },
 
   ecologyOverride(street) {

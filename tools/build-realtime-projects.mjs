@@ -41,6 +41,8 @@
  * the game's own js/home-tower.js TOWER_JOBS (towerFloorClass, the source's
  * quests/job_tower_floor_N.js field for field); the server makes each floor's
  * project from the site's word on the owner's save (home_projects.go).
+ * Tower restorations (lane apttower, ours): each apartment tower's restoration (js/apartment-tower-restore.js),
+ * a street upgrade with one option, offered on the tower's street and in its lobby.
  * Group halls (G331, kind 'hall', the catalog's `halls`) are, with what
  * claiming one costs (claim, currants at the remake's amount) and how many
  * minutes the claimed phase has (minutes).
@@ -62,6 +64,7 @@ import { routeGraph } from '../public/js/street-graph.js?v=3ef25a3e';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=8cc52cb7';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=d44ae95e';
+import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=ea622e55';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=f4fd0050';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -143,6 +146,15 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
   }
   // A built hall's upgrades (js/group-hall-upgrades.js, ours: kind 'hallup'), offered on the hall's own street.
   for (const [id, job] of Object.entries(hallUpgradeJobs())) keep.push([id, job, halls.classes || {}, job.connecting]);
+  // Lane apttower (ours): the apartment towers' restorations (js/apartment-tower-restore.js), street upgrades
+  // offered on the tower's street and in its lobby, with their one option. Both are always in the table; the
+  // server keeps each dormant until an administrator starts it from the console (apt_towers.go), no rebuild.
+  const madeUpgrades = {};
+  for (const r of Object.values(TOWER_RESTORES)) {
+    if (catalog.jobs?.[r.jobId]) continue;
+    keep.push([r.jobId, towerRestoreJob(r), TOWER_RESTORE_CLASSES, [r.street, r.lobby]]);
+    madeUpgrades[r.street] = towerRestoreUpgrade(r);
+  }
   keep.sort(([a], [b]) => (Number(a) - Number(b)) || a.localeCompare(b));
   for (const [id, job, defs, offeredAt] of keep) {
     const divisor = jobDivisor(job);
@@ -164,7 +176,9 @@ export function projectTable(catalog = JSON.parse(readFileSync(CATALOG, 'utf8'))
     }
     // Built in every new world (tools/street-jobs-built-from-start.json; projects.go load marks it done).
     if (job.builtFromStart) row.built = true;
-    if (job.kind === 'upgrade') row.options = (catalog.upgrades?.[job.street]?.options || []).map((o) => String(o.id));
+    // Lane apttower: an apartment tower's restoration, dormant on the server until an admin starts its tower (apt_towers.go).
+    if (job.made === 'apttower' && job.tower) row.tower = String(job.tower);
+    if (job.kind === 'upgrade') row.options = ((catalog.upgrades?.[job.street] || madeUpgrades[job.street])?.options || []).map((o) => String(o.id));
     if (job.kind === 'hallup') {
       // projects.go gate: the hall owned and the upgrade before it built; upgradeOn names the level by option.
       row.hall = job.hall;

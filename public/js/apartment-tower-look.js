@@ -8,7 +8,10 @@
  * - Gregarious Towers: Gregarious Grange (GLI32G3NUTD100I): base 86, extension 74, sign 2, door to GA5134UPLRU29OH.
  * - Sabudana Drama Towers: Sabudana Drama (GHV2SQS7ENA25BL): base 466, extension 480, sign 117, door to GIFI4FP9GRU2CC8.
  * Tiny Speck's art (CC0), as the streets draw it; nothing new is drawn. PURE apart from towerThumb's DOM.
+ * Lane apttower: a restored tower (js/apartment-tower-restore.js) is drawn as its street then stands it, the
+ * clean base and floors, the sign and the round-window door (APARTMENT_TOWER_RESTORED_LOOKS, `restored`).
  */
+import { RESTORED_PIECES, TOWER_RESTORES, restoredTowerPieces } from './apartment-tower-restore.js?v=ea622e55';
 
 const DECO_DIR = 'assets/decos/groddle/';
 
@@ -28,9 +31,22 @@ export const APARTMENT_TOWER_LOOKS = Object.freeze({
   ]),
 });
 
-/** A tower's pieces as boxes ({ file, l, t, w, h }) and their bounds (Gregarious Towers' for a tower with no look of its own). */
-export function towerLook(towerId) {
-  const pieces = APARTMENT_TOWER_LOOKS[towerId] || APARTMENT_TOWER_LOOKS.gregarious;
+/** A restored tower's pieces, back to front, from its street's restored look (js/apartment-tower-restore.js). */
+function restoredLook(towerId) {
+  const r = TOWER_RESTORES[towerId];
+  const sign = (APARTMENT_TOWER_LOOKS[towerId] || []).find((p) => p.file === 'sign_apartment_groddle');
+  const [base, ...floors] = restoredTowerPieces(r).map((d) => Object.freeze({ file: d.sprite, x: d.x, y: d.y, w: d.w, h: d.h }));
+  const door = Object.freeze({ file: RESTORED_PIECES.door.sprite, x: r.door.x, y: r.door.y, w: RESTORED_PIECES.door.w, h: RESTORED_PIECES.door.h });
+  return Object.freeze([base, ...(sign ? [sign] : []), ...floors, door]);
+}
+export const APARTMENT_TOWER_RESTORED_LOOKS = Object.freeze(Object.fromEntries(Object.keys(TOWER_RESTORES).map((id) => [id, restoredLook(id)])));
+
+/**
+ * A tower's pieces as boxes ({ file, l, t, w, h }) and their bounds (Gregarious Towers' for a tower with no look
+ * of its own); `restored` (lane apttower) the restored tower's, where it has one.
+ */
+export function towerLook(towerId, { restored = false } = {}) {
+  const pieces = (restored && APARTMENT_TOWER_RESTORED_LOOKS[towerId]) || APARTMENT_TOWER_LOOKS[towerId] || APARTMENT_TOWER_LOOKS.gregarious;
   const boxes = pieces.map((p) => ({ file: p.file, l: p.x - p.w / 2, t: p.y - p.h, w: p.w, h: p.h }));
   const l = Math.min(...boxes.map((b) => b.l));
   const r = Math.max(...boxes.map((b) => b.l + b.w));
@@ -43,12 +59,13 @@ export function towerLook(towerId) {
  * A small picture of the tower (the house picker's houseThumb shape: span.hp-thumb > i > img), scaled
  * to fit `w` x `h`, standing on the box's bottom middle.
  */
-export function towerThumb(towerId, { w = 64, h = 52 } = {}) {
-  const { boxes, bounds } = towerLook(towerId);
+export function towerThumb(towerId, { w = 64, h = 52, restored = false } = {}) {
+  const { boxes, bounds } = towerLook(towerId, { restored });
   const k = Math.min(h / bounds.h, w / bounds.w);
   const box = document.createElement('span');
   box.className = 'hp-thumb';
   box.setAttribute('aria-hidden', 'true');
+  box.dataset.towerLook = restored && APARTMENT_TOWER_RESTORED_LOOKS[towerId] ? 'restored' : 'ruin';
   const stage = document.createElement('i');
   stage.style.width = `${Math.round(bounds.w * k)}px`;
   stage.style.height = `${Math.round(bounds.h * k)}px`;
@@ -74,8 +91,8 @@ const MARKS = new Map();
  * PURE: the mark's size for a tower at `h` px tall (the picture's own proportions): { w, h, k }, k the
  * street-px to mark-px scale.
  */
-export function towerMarkSize(towerId, h = 40) {
-  const { bounds } = towerLook(towerId);
+export function towerMarkSize(towerId, h = 40, { restored = false } = {}) {
+  const { bounds } = towerLook(towerId, { restored });
   const k = h / bounds.h;
   return { w: Math.round(bounds.w * k), h: Math.round(h), k };
 }
@@ -88,15 +105,15 @@ export function towerMarkSize(towerId, h = 40) {
  * Container, its bottom middle at 0,0; the picture comes in when its decos have loaded (empty with
  * no DOM, as in the tests).
  */
-export function towerMark(PIXI, towerId, { h = 40, res = 2 } = {}) {
+export function towerMark(PIXI, towerId, { h = 40, res = 2, restored = false } = {}) {
   const box = new PIXI.Container();
   box.label = 'apartment-mark';
-  const size = towerMarkSize(towerId, h);
+  const size = towerMarkSize(towerId, h, { restored });
   box._markW = size.w;
   box._markH = size.h;
   if (typeof document === 'undefined' || typeof Image === 'undefined') return box;
-  const key = `${towerId}:${h}:${res}`;
-  if (!MARKS.has(key)) MARKS.set(key, drawMark(towerId, size, res).catch(() => null));
+  const key = `${towerId}:${h}:${res}:${restored ? 'restored' : 'ruin'}`;
+  if (!MARKS.has(key)) MARKS.set(key, drawMark(towerId, size, res, restored).catch(() => null));
   MARKS.get(key).then((canvas) => {
     if (!canvas || box.destroyed) return;
     const sprite = new PIXI.Sprite(PIXI.Texture.from(canvas));
@@ -107,8 +124,8 @@ export function towerMark(PIXI, towerId, { h = 40, res = 2 } = {}) {
   return box;
 }
 
-function drawMark(towerId, size, res) {
-  const { boxes, bounds } = towerLook(towerId);
+function drawMark(towerId, size, res, restored = false) {
+  const { boxes, bounds } = towerLook(towerId, { restored });
   const load = (file) => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
