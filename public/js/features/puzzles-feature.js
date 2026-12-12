@@ -72,7 +72,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=218b3231';
+import { locationEventsApi } from './location-events-feature.js?v=f2727916';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import {
@@ -123,6 +123,8 @@ let run = null; // per visit
 let lastData = 0;
 let demo = { stage: 'idle', at: 0, queue: [], target: '' };
 let leaving = false;
+/** QA `&puzzlespriteh=<px>`: the avatar's sprite height the hold reads, in place of the sprite's own (#1219). */
+let qaSpriteH = 0;
 // G888: the colour level the Map card is taking you to (this page only: a reload ends the trip).
 let cardTrip = '';
 /** G911: a run held with a game.js instance for a party (not saved: the instance lives in the page). */
@@ -554,7 +556,7 @@ function respawn(engine, msg) {
 }
 
 function avatarHeight(p) {
-  return gutBodyHeight(p.height, BODY_H);
+  return gutBodyHeight(qaSpriteH || p.height, BODY_H);
 }
 
 /**
@@ -1177,6 +1179,7 @@ export const puzzlesFeature = {
   init(engine) {
     bindGravityFlip(engine);
     if (engine.param('puzzledemo')) engine.setData('puzzleDemo', 'idle');
+    qaSpriteH = Number(engine.param('puzzlespriteh')) || 0;
     load();
   },
 

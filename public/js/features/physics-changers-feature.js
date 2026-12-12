@@ -24,7 +24,7 @@ import {
   regionScaleAt,
   stackedChangers,
 } from '../physics-changers.js?v=3e5ce031';
-import { AVATAR_BODY_H } from '../avatar-step.js?v=8e037b52';
+import { AVATAR_BODY_H } from '../avatar-step.js?v=85ce767e';
 
 export const PHYSICS_CHANGERS_FEATURE_ID = 'physics-changers';
 

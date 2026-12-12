@@ -7,10 +7,10 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyRewards, roundTo5 } from '../public/js/quests.js?v=a75225f5';
+import { applyRewards, roundTo5 } from '../public/js/quests.js?v=06f0634d';
 import { scaleRewards } from '../public/js/imagination-effects.js?v=0731ad34';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=b36fc6a0';
-import { createAchievementState, unlockAchievement } from '../public/js/achievements.js?v=63f83640';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=e197a179';
+import { createAchievementState, unlockAchievement } from '../public/js/achievements.js?v=b0361b07';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

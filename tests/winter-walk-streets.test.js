@@ -45,8 +45,8 @@ import {
   winterStreetEcology,
 } from '../public/js/winter-walk-streets.js?v=86d97f14';
 import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=e070c42f';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=8e037b52';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=93898b5e';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=85ce767e';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

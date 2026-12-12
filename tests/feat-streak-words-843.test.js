@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SOLO_FEATS, FEAT_BY_ID, STREAK_PX, streakCheck, LOST_COMMIT_TEXT, COMPLETE_TITLE, REWARD_LABEL } from '../public/js/solo-feats.js?v=c3dfb3f8';
 import { MP_TEXT } from '../public/js/feats-mp.js?v=085950a9';
-import { WALK_MAX } from '../public/js/avatar-step.js?v=8e037b52';
+import { WALK_MAX } from '../public/js/avatar-step.js?v=85ce767e';
 
 const WALK_PX_S = WALK_MAX * 60;
 

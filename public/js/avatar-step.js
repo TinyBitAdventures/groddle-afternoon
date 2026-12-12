@@ -91,6 +91,14 @@ export const AVATAR_BODY_H = 80;
 export const GROUND_SNAP = 16;
 /** The avatar never goes nearer the street's ends than this. */
 export const EDGE_MARGIN = 24;
+/**
+ * #1219: a wall's end poking no more than this far (px) down into the head a puzzle's ceilings hold
+ * is rounded, not met: the 4 px the feet already get (street-model.js blockBarrierCrossing), as
+ * Glitch's head circle slid round a segment's end (AvatarPhysicsHandler.as 1033-1037). Tiny Speck's
+ * walls end a px or two past the ceiling corner they hang from (Greyving Grays wall_1351638699102,
+ * 2 px under plat_1351638699106's end).
+ */
+export const HOLD_WALL_GRACE = 3;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -432,7 +440,13 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   // #1090: walls meet the head circle too, not an 80 px box: the client tests the foot and the head
   // circles against walls (AvatarPhysicsHandler.as 1006-1016, the head at calcCircleGap 567), so at
   // Le Misérable's 0.866 only a shrunk avatar fits the 69 px crawl doorways.
-  const bodyH = head.reach;
+  // #1219: where a puzzle owns the ceilings (`hold`) the walls meet the head the ceilings hold
+  // (hold.height, the avatar's own height: puzzles-feature avatarHeight), as Glitch tested walls
+  // with the same head circle that stops under a ceiling (AvatarPhysicsHandler.as 1000-1037). With
+  // the fixed head circle (46.1 px at Purplysa's 0.41) a shorter avatar's body, held under the T
+  // rock's overhang at its own height, poked into the wall hanging from the overhang's open corner
+  // and the walk stopped at x 627 for good. A wall end within the grace is rounded (HOLD_WALL_GRACE).
+  const bodyH = hold ? hold.height - HOLD_WALL_GRACE : head.reach;
   // #296: the head is tested where the walls let the avatar be this frame, not past a wall it is
   // pressed into (there the ceiling ran out and the head went up past it, then over the wall).
   const headX = barriers.length ? blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH) : body.x;

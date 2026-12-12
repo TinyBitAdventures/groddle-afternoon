@@ -37,10 +37,10 @@ import {
   restAt,
   sharedCreatureLabel,
   walkerAt,
-} from '../public/js/street-creatures.js?v=8867f7c9';
-import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=2003091e';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cea74e88';
-import { FEATURES } from '../public/js/features/index.js?v=f8075a4a';
+} from '../public/js/street-creatures.js?v=d9bf47b5';
+import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=b84d668f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=e5e10d19';
+import { FEATURES } from '../public/js/features/index.js?v=d2e14bc7';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';

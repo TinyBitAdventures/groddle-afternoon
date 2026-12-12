@@ -31,7 +31,7 @@ import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcStoreProfile, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=431a0540';
-import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=1931e335';
+import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=844dd332';
 import { followFloorY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { streetGardenBeds } from '../public/js/garden.js?v=1e5887ed';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
