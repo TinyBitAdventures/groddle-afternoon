@@ -236,8 +236,20 @@ SCENE_DECOS.update({f'door_asset_alakol_{i}': 'an Alakol house on Isalan Interva
 # is treehouse_interior_01 (pol_int_forest.swf) and its way out door_asset_treehouse_interior (groddle1.swf).
 # No archived street places them (the forest quarters are lost). js/treehouse.js lays them.
 SCENE_DECOS.update({f'door_asset_treehouse_{i:02d}': f'treehouse gf{i:02d} on its trunk (js/treehouse.js)' for i in range(1, 10)})
+# Restored apartment towers (Austin 2026-12-12, lane apttower: "Make restoring the tower a street project").
+# Until 2012-05-10 (every abandoned_apt_* placement on Gregarious Grange, Sabudana Drama and the other tower
+# streets carries that date) the towers stood clean: the 2011-07 render of Gregarious Grange
+# (research/wayback/raw/street-images/groddle-meadow/LLI32G3NUTD100I_main_1311272441.jpg, reference only)
+# shows the plastered base with its arched door and upper floors stacked on it. Those pieces are
+# source/apartment_exterior apartment_exterior.swf, apartment_topper_1.swf and door_asset_apartment_exterior.swf;
+# no archived street places them any more. js/apartment-tower-restore.js lays them once a tower is restored.
 SCENE_DECOS.update({
-    'treehouse_interior_01': 'the treehouse room: the round log room, its deck and the shelf under it (js/treehouse.js)',
+    'apartment_exterior': 'a restored apartment tower: its ground floor, front arch and first two floors (js/apartment-tower-restore.js)',
+    'apartment_topper_1': 'a restored apartment tower: one more floor stacked on top (js/apartment-tower-restore.js)',
+    'door_asset_apartment_exterior': 'a restored apartment tower\'s round-window front door (js/apartment-tower-restore.js)',
+})
+SCENE_DECOS.update({
+    'treehouse_interior_01':'the treehouse room: the round log room, its deck and the shelf under it (js/treehouse.js)',
     'door_asset_treehouse_interior': 'the treehouse room\'s door out (js/treehouse.js)',
 })
 

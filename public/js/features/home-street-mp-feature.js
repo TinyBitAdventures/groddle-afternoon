@@ -67,17 +67,17 @@ import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=0b52501e';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=e881f588';
-import { addQuarterArm } from './quarter-feature.js?v=a557b86e';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b498ad8c';
+import { addQuarterArm } from './quarter-feature.js?v=edb6f0a8';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=7400b3be';
-import { towerMark } from '../apartment-tower-look.js?v=29603cdd';
+import { towerMark } from '../apartment-tower-look.js?v=16266e48';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=da35638d';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=1ce4d128';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=a518a993';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=0ecc4375';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=6703ec01';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=a9ba723c';
-import { projectApi } from './street-jobs-feature.js?v=61aca3ef';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=f0364b7e';
+import { projectApi } from './street-jobs-feature.js?v=aed57bbf';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=4f29cc53';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -904,7 +904,7 @@ function createSession(engine, client) {
     const apt = visitApartment();
     const door = visit?.door;
     if (!apt || !door || !Number.isFinite(door.x) || !engine.PIXI || !engine.entityLayer) return;
-    const box = towerMark(engine.PIXI, apt.tower, { h: APT_MARK.h });
+    const box = towerMark(engine.PIXI, apt.tower, { h: APT_MARK.h, restored: engine.query?.('apartmentTowerRestored', apt.tower) === true });
     // The door's hit box reaches from the ground to the door piece's top (homes-feature visitor populate).
     const doorH = Number(door.height) > 0 ? Number(door.height) : 150;
     box.x = Math.round(door.x);

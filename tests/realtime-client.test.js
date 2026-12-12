@@ -31,10 +31,10 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=09190b46';
+} from '../public/js/realtime-client.js?v=44684f52';
 import { createMinnAccount } from '../public/js/minn-account.js?v=8e75b707';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=ba073d20';
-import { FEATURES } from '../public/js/features/index.js?v=5ac9d328';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=8b5527d5';
+import { FEATURES } from '../public/js/features/index.js?v=132fc87a';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -195,7 +195,7 @@ describe('realtime-client: connecting', () => {
     ws.receive({ t: 'hello', you: { id: 7, name: 'Ada' } });
     assert.equal(ctx.client.state, 'online');
     // off: "Appear offline" as the ticket said (presence-mp-feature reads it).
-    assert.deepEqual(ctx.client.me, { id: 7, name: 'Ada', off: false, cone: false, halls: false, hallExtras: false });
+    assert.deepEqual(ctx.client.me, { id: 7, name: 'Ada', off: false, cone: false, halls: false, hallExtras: false, aptTowers: [] });
     assert.equal(ctx.client.here, 0, 'not on a street yet');
   });
 

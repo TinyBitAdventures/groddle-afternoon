@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f386afed';
+import { TOWER_RESTORES } from '../public/js/apartment-tower-restore.js?v=ea622e55';
 import {
   APPLIED_KEEP,
   applyWorld,
@@ -68,7 +69,9 @@ describe('the server table (tools/build-realtime-projects.mjs)', () => {
     // Three for each hall street (lane hallstreets: Archimedes Acres, Doon Way and the eight laid from a template):
     // the two levels and the Library (lane library408).
     assert.equal(hallups, 3 * Object.keys(HALL_STREET_JOBS).length);
-    assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups);
+    // + each apartment tower's restoration (js/apartment-tower-restore.js, ours: tests/apartment-tower-restore.test.js).
+    const towers = Object.keys(TOWER_RESTORES).length;
+    assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups + towers);
     assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall' || j.kind === 'hallup'));
     const job = t.jobs[JOB];
     assert.deepEqual(job.offer, ['GLI57DI72HI153U']);

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { GROUND_POSE, GROUND_SEAT_ID, SIT_LIE_TEXT, groundSeat, groundSitBlock, seatCommand, seatTaken } from '../public/js/sit-lie.js?v=afc52743';
 import { POSE_FRAMES, GROUND_SINK, groundRest, solvePose } from '../public/js/avatar-poses.js?v=0d1f7bf8';
 import { ANIMS, POSE_STATES, SHEET_FRAMES, poseSheetFor } from '../public/js/avatar-anims.js?v=aee748e3';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=09190b46';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=44684f52';
 import { expandRig, mergeIdleRig } from '../public/js/avatar-rig.js?v=4bcbfc6e';
 import { SLASH_TEXT, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=c89e7ab7';
 import { commandsGuide, guideCommands } from '../tools/encyclopedia/commands.mjs';
@@ -164,7 +164,7 @@ describe('the commands in chat, /help and the guide', () => {
 });
 
 describe('the seats feature runs the commands (features/seats-feature.js seatCommand)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=43c6a84a');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=bbcaf481');
 
   function fakeEngine(body = STILL, { reach = () => true } = {}) {
     class Node { constructor() { this.children = []; this.destroyed = false; } addChild(c) { this.children.push(c); return c; } destroy() { this.destroyed = true; } }

@@ -160,6 +160,13 @@
     "ours: them?\"; inventions: apartment-room-styles, ours). Pure: no": "apartment-room-styles",
     "remake-own: * The remake's own:": "apartment-room-styles"
   },
+  "public/js/apartment-tower-restore.js": {
+    "guess: tower is stood the same way from its own door (a guess).": "apt-tower-restore",
+    "invented: went from clean to ruined, never back (tools/inventions/inventions.json": "apt-tower-restore",
+    "ours: * What is ours": "apt-tower-restore",
+    "ours: * project\"). Ours: Glitch only ever went from clean to ruined,": "apt-tower-restore",
+    "ours: Marks the catalog rows that are ours (js/features/street-jobs-feature.js words,": "apt-tower-restore"
+  },
   "public/js/apartment.js": {
     "guess: * as the render shows them) are guessed.": "apartment-interior",
     "guess: * to the room's floor at its door (guessed: the template's lines are": "apartment-interior",
@@ -856,6 +863,7 @@
     "ours: #1173 (ours): Light the fire / Put out the fire on a": "fireplace-light",
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
+    "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
     "ours: Lane hallgoals (ours): a group hall's weekly Giant's Request board": "hall-giants-request",
     "ours: Lane hallident (ours): a group's bank and vault, the hall's shared": "group-hall-bank",
@@ -1127,6 +1135,8 @@
     "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is": "group-hall-upgrades",
     "ours: // Chat 12-04 (ours, inventions project-phase-ency): the page of the": "project-phase-ency",
+    "ours: // Lane apttower (ours): a restored tower is no archived upgrade tree;": "apt-tower-restore",
+    "ours: // Lane apttower (ours): the apartment towers' restorations, street": "apt-tower-restore",
     "ours: // The hall's name sign on its posts (ours, Grok Bot's hall pack): the @3x file draws at": "group-hall-interior-art",
     "ours: A cancelled Tower floor's refund line (ours, project_refund).": "tower-floor-cancel",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
@@ -2969,6 +2979,8 @@
     "ours: builds it up to (js/group-hall-upgrades.js, ours),": "group-hall-upgrades"
   },
   "tools/build-realtime-projects.mjs": {
+    "ours: * Tower restorations (lane apttower, ours): each apartment tower's restoration": "apt-tower-restore",
+    "ours: // Lane apttower (ours): the apartment towers' restorations": "apt-tower-restore",
     "ours: hall's upgrades (js/group-hall-upgrades.js, ours: kind 'hallup'), offered on the hall's own": "group-hall-upgrades"
   },
   "tools/build-realtime-quoins.mjs": {
