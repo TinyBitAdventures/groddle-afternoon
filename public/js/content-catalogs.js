@@ -16,7 +16,7 @@ import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
 import { withNudgery } from './nudgery.js?v=b7bb9b40';
 import { withOursQuests } from './vine-radio.js?v=73986513';
-import { withReplayQuest } from './newxp-replay.js?v=bc9bc022';
+import { withReplayQuest } from './newxp-replay.js?v=50806a16';
 
 const CACHE = {
   quests: null,

@@ -19,7 +19,7 @@ import {
   INCUBATION,
   isFoodItem,
   itemLabel,
-} from './animal-husbandry.js?v=e523bc17';
+} from './animal-husbandry.js?v=aa1968c7';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([
@@ -57,7 +57,8 @@ function defaultsFor(classId) {
   }
   if (classId === 'npc_chicken') {
     // G282: no `buttered` flag: butter up has no daily limit (npc_chicken.js 163-236); js/animal-flattery.js counts butteredUp.
-    return { squeezedToday: 0, squeezed: 0, fed: false, hunger: 1, feedCount: 0 };
+    // #1217: no `fed`, `hunger` or `feedCount` either: npc_chicken.js has no feed or hunger (G280).
+    return { squeezedToday: 0, squeezed: 0 };
   }
   if (classId === 'npc_butterfly') {
     return {
@@ -204,8 +205,10 @@ export function resetAnimalDay(classId, state) {
     delete s.lastFed;
   } else if (classId === 'npc_chicken') {
     delete s.buttered; // G282: an old save's unused flag
-    s.fed = false;
-    s.hunger = Math.min(3, (s.hunger || 0) + 1);
+    // #1217: an old save's feeding fields (nothing reads them since G280 took Feed away).
+    delete s.fed;
+    delete s.hunger;
+    delete s.feedCount;
     delete s.lastFed;
   } else if (classId === 'npc_butterfly') {
     // Exact daily counters/legacy booleans are reset by resetAnimalKinshipDay.
@@ -229,7 +232,6 @@ export function animalStatusLabel(classId, state = {}) {
   }
   if (classId === 'npc_chicken') {
     if (s.squeezeUsesToday) return `Squeezed ${s.squeezeUsesToday}× today · still suspicious`;
-    if (s.fed) return 'Well fed · grain still available';
     return 'Bok · squeeze for grain';
   }
   if (classId === 'npc_butterfly') {

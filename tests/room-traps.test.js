@@ -28,8 +28,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
-import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=8e037b52';
+import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=93898b5e';
+import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=85ce767e';
 import * as kit from '../public/js/quest-rooms/kit.js?v=0556168e';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=6d3400c4';
@@ -37,7 +37,7 @@ import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=fd45bc02';
 import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=382545d6';
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=57ba6aa7';
-import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=0baff84b';
+import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=f25543e2';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=cdfed28c';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';

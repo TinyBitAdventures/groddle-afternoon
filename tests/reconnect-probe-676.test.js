@@ -15,8 +15,8 @@ import { join } from 'node:path';
 
 import { CLOSE_QUIET, PROBE_TIMEOUT_MS, QUIET_MS, createRealtimeClient } from '../public/js/realtime-client.js?v=c21345b9';
 import { PROBE_AFTER_MS, RECONNECTING_LINE, createOnlineRequests, waitLine } from '../public/js/online-request.js?v=5fa7a635';
-import { COPY } from '../public/js/street-objects.js?v=2003091e';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cea74e88';
+import { COPY } from '../public/js/street-objects.js?v=f9c34c1a';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=1d42e9e6';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 
 const root = join(import.meta.dirname, '..');

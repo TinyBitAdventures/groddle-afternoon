@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
-import { GENTLE_ISLAND, ISLAND_ARRIVAL } from '../public/js/newxp.js?v=0baff84b';
+import { GENTLE_ISLAND, ISLAND_ARRIVAL } from '../public/js/newxp.js?v=f25543e2';
 import { loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
 import { isStandable, platformYAt, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 

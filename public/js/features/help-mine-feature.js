@@ -53,12 +53,12 @@
  */
 
 import { MINING_COSTS, ROCK_CATALOG, crumbleRock, findWorkingPick, miningProfile, miningToolWear, setMiningBuffs } from '../mining.js?v=8a842bb6';
-import { rockId } from '../street-objects.js?v=2003091e';
+import { rockId } from '../street-objects.js?v=f9c34c1a';
 import { addItem, removeItem } from '../inventory.js?v=a765eb41';
 import { MEGA_ROCK_CHUNKS } from '../imagination-effects.js?v=0731ad34';
 import { crowdScaleX } from '../avatar-anims.js?v=aee748e3';
 import { frameTexture, loadTexture } from '../textures.js?v=f4e1649e';
-import { acceptOffer } from '../quest-offers.js?v=4e81d5e5';
+import { acceptOffer } from '../quest-offers.js?v=c005c117';
 import { CREW_NODES, CREW_VERBS, HELP_DIG_COUNTER, HELP_DIG_LABEL, HELP_SCRAPE_LABEL, digHelpFrom, helpDigMessage, helpScrapeMessage, othersDigging } from '../help-dig.js?v=7a854b00';
 import {
   COMPANION_MINE_RULES,

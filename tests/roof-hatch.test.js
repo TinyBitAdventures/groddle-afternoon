@@ -13,8 +13,8 @@ import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatch
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=a9ba723c';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines } from '../public/js/home-house.js?v=2cf3365b';
-import { runArc } from '../public/js/builder/reach-graph.js?v=9ee6ab7d';
-import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=8e037b52';
+import { runArc } from '../public/js/builder/reach-graph.js?v=93898b5e';
+import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=85ce767e';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

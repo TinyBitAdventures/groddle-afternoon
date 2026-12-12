@@ -61,7 +61,7 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=16ee4815';
+} from './js/animals.js?v=3792318d';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
@@ -86,7 +86,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=e523bc17';
+} from './js/animal-husbandry.js?v=aa1968c7';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';
@@ -599,8 +599,10 @@ export function getVerbsFor(target, ctx) {
       inv,
       learned: ctx.skills?.learned || ctx.learned || [],
     });
+    // #1217: the menu in Glitch's order, npc_chicken.js sort_on (the client sorted ascending):
+    // butter up 50, set free 52, talk to 53, incubate 56, name 57, rename 58, squeeze 59.
     add('squeeze', 'squeeze', {
-      sort: 10,
+      sort: 59,
       energy: squeeze.profile?.energyCost || 1,
       durationMs: squeeze.profile?.durationMs,
       tooltip: squeeze.ok
@@ -613,7 +615,7 @@ export function getVerbsFor(target, ctx) {
     const butter = butterUpVerbState(s);
     if (butter) {
       add('butter_up', BUTTER_UP.label, {
-        sort: 60,
+        sort: 50,
         // No energy field: the source has no energy check (it may spend you to 0).
         tooltip: BUTTER_UP.tooltip,
         enabled: butter.enabled,
@@ -637,7 +639,7 @@ export function getVerbsFor(target, ctx) {
     // G284: set free in a place you own (npc_chicken.js 359-414); features/animal-husbandry-feature.js runs it.
     const free = setFreeVerbState(classId, s, hk);
     if (free) add('set_free', SET_FREE.verb, free);
-    add('talk_to', 'talk to', { sort: 90, tooltip: 'I have something to tell you!' });
+    add('talk_to', 'talk to', { sort: 53, tooltip: 'I have something to tell you!' });
   }
 
   if (classId === 'npc_butterfly') {
