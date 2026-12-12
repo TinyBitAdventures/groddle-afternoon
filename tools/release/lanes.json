@@ -147,12 +147,13 @@
    ]
   },
   "edgepass": {
-   "state": "running",
+   "state": "landed",
    "since": "2026-12-12",
    "branches": [
     "game edgepass"
    ],
-   "note": "Austin 12-12: resume the street-end review and hand-make improvements; hand-pass list High Jumper's Gully, Motala Dun (#993), Vada Widens."
+   "note": "Austin 12-12: resume the street-end review and hand-make improvements; hand-pass list High Jumper's Gully, Motala Dun (#993), Vada Widens.",
+   "landed": "2026-12-12"
   },
   "apttower": {
    "state": "landed",
