@@ -4861,7 +4861,16 @@ function keepOfferCardClear() {
 }
 
 /** The open panel (.glitch-modal: shrine, vendor, Feat, ...), if any. */
+const glitchModalsLive = typeof document !== 'undefined' && typeof document.getElementsByClassName === 'function'
+  ? document.getElementsByClassName('glitch-modal')
+  : null;
 function openGlitchModal() {
+  if (glitchModalsLive) {
+    for (let i = 0; i < glitchModalsLive.length; i += 1) {
+      if (!glitchModalsLive[i].hidden) return glitchModalsLive[i];
+    }
+    return null;
+  }
   return document.querySelector('.glitch-modal:not([hidden])');
 }
 
@@ -5244,26 +5253,24 @@ const GATED_DIALOG_IDS = new Set(['award-screen', 'new-day-screen', 'giant-scree
 /** NOTIFY: a visible [role="dialog"] in the game (a feature's conversation card, the Activity log). */
 let convCardRoot = null;
 let convCardObserver = null;
-let convCardDirty = true;
-let convCardValue = false;
+let convCardNodes = null;
 function conversationCardOpen() {
   const root = document.getElementById('game-root');
   if (!root) return false;
   if (convCardRoot !== root) {
     convCardRoot = root;
-    convCardDirty = true;
+    convCardNodes = null;
     if (convCardObserver) { try { convCardObserver.disconnect(); } catch {} }
     if (typeof MutationObserver === 'function') {
-      convCardObserver = new MutationObserver(() => { convCardDirty = true; });
-      convCardObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style', 'role'] });
+      convCardObserver = new MutationObserver(() => { convCardNodes = null; });
+      convCardObserver.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['role'] });
     }
   } else if (convCardObserver && convCardObserver.takeRecords().length > 0) {
-    convCardDirty = true;
+    convCardNodes = null;
   }
-  if (!convCardDirty) return convCardValue;
-  convCardDirty = false;
-  let open = false;
-  for (const d of root.querySelectorAll('[role="dialog"]')) {
+  if (!convCardNodes) convCardNodes = [...root.querySelectorAll('[role="dialog"]')];
+  for (let i = 0; i < convCardNodes.length; i += 1) {
+    const d = convCardNodes[i];
     // Interaction menus (.verb-menu: the verb menu, Enter chooser, pickers) have their own gate (3384).
     if (d.hidden || GATED_DIALOG_IDS.has(d.id) || d.classList.contains('glitch-modal') || d.classList.contains('verb-menu')) continue;
     // Report 213: the prompt stack's prompts (js/prompt-stack.js, PromptView.as) are not modal and the
@@ -5275,11 +5282,9 @@ function conversationCardOpen() {
     if (d.closest('#pack-bar')) continue;
     if (d.closest('[hidden]') || !d.getClientRects().length) continue;
     if (getComputedStyle(d).visibility === 'hidden') continue;
-    open = true;
-    break;
+    return true;
   }
-  convCardValue = open;
-  return open;
+  return false;
 }
 
 /** A scene's own way in or out (its fade and street swap) is under way. */
@@ -11300,8 +11305,8 @@ const quoinGotNodes = [];
 function crabTalkOverNotices() {
   const talk = document.getElementById('crab-talk');
   if (!talk || talk.hidden || talk.dataset.place === 'off') return false;
-  const stack = document.querySelector('.notify-notices:not(.is-waiting)');
-  if (!stack?.children.length) return false;
+  const stack = notifyView?.stack || document.querySelector('.notify-notices:not(.is-waiting)');
+  if (!stack || !stack.childElementCount || stack.classList.contains('is-waiting')) return false;
   const a = talk.getBoundingClientRect();
   const b = stack.getBoundingClientRect();
   return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -16476,12 +16481,43 @@ const instanceTripHeld = () => instanceTrip.held();
  * panel lives inside a hidden shade without a hidden attribute of its own, and
  * counting it made the game busy for good on the Groddle site (G338 lane).
  */
+let panelNodesDoc = null;
+let panelNodesObserver = null;
+let panelNodesList = null;
+function panelMutationMatters(records) {
+  for (let i = 0; i < records.length; i += 1) {
+    const m = records[i];
+    if (m.type === 'childList' || m.attributeName === 'id') return true;
+    if (m.target?.classList?.contains('glitch-modal')) return true;
+  }
+  return false;
+}
 function panelOnScreen() {
   if (typeof document === 'undefined') return false;
-  const sel = '.glitch-modal:not([hidden]), [id$="-panel"]:not([hidden])';
-  const found = document.querySelectorAll ? [...document.querySelectorAll(sel)] : [document.querySelector(sel)].filter(Boolean);
+  if (panelNodesDoc !== document) {
+    panelNodesDoc = document;
+    panelNodesList = null;
+    if (panelNodesObserver) { try { panelNodesObserver.disconnect(); } catch {} }
+    if (typeof MutationObserver === 'function' && document.body) {
+      panelNodesObserver = new MutationObserver((records) => {
+        if (panelMutationMatters(records)) panelNodesList = null;
+      });
+      panelNodesObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['id', 'class'] });
+    }
+  } else if (panelNodesObserver && panelMutationMatters(panelNodesObserver.takeRecords())) {
+    panelNodesList = null;
+  }
+  if (!panelNodesList) {
+    const sel = '.glitch-modal, [id$="-panel"]';
+    panelNodesList = document.querySelectorAll ? [...document.querySelectorAll(sel)] : [document.querySelector(sel)].filter(Boolean);
+  }
   // A side sheet sits beside the world (js/ui/panel-shell.js SIDE_SHEET_IDS): it never makes the game busy.
-  return found.some((n) => !SIDE_SHEET_IDS.includes(n.id) && (typeof n.getClientRects !== 'function' || n.getClientRects().length > 0));
+  for (let i = 0; i < panelNodesList.length; i += 1) {
+    const n = panelNodesList[i];
+    if (n.hidden || SIDE_SHEET_IDS.includes(n.id) || n.closest?.('[hidden]')) continue;
+    if (typeof n.getClientRects !== 'function' || n.getClientRects().length > 0) return true;
+  }
+  return false;
 }
 
 /** HUB: the modern skin's Imagination hub on X (js/ui/imagination-hub.js), mounted at boot. */

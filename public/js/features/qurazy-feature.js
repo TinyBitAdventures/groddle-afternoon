@@ -209,7 +209,7 @@ function followChrome(engine, canvas, box, place) {
       engine.setData?.('qurazyOverlayShift', String(now));
       if (reserve && box) engine.reserveZone(QURAZY_ZONE, { ...box, top: box.top + now, bottom: box.bottom + now });
     }
-    requestAnimationFrame(step);
+    setTimeout(step, 120);
   };
   step();
 }
