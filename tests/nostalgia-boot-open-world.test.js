@@ -28,7 +28,7 @@ import { applyStreetIndex } from '../public/js/street-loader.js?v=7ce163c8';
 import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=0b1368b3';
 import { STARTER_LANDING, openBootTarget } from '../public/js/ancestral-nostalgia.js?v=7c972d9f';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
-import { FEATURES } from '../public/js/features/index.js?v=f8075a4a';
+import { FEATURES } from '../public/js/features/index.js?v=8e39505c';
 import { createBuffState, applyBuff, hasBuff, removeBuff } from '../public/js/buffs.js?v=bd68ce7f';
 
 const root = join(import.meta.dirname, '..');

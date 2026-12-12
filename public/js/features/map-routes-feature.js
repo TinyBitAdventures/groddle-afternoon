@@ -1854,6 +1854,11 @@ export const mapRoutesFeature = {
    * The host API for other modules: engine.query('mapRoute', action, opts, engine).
    * 'set' needs the graph; before it loads, the route waits for it.
    */
+  /** snaprims (Austin 2026-12-12): the route glow is a guide, not the street: a Snap leaves it out (game.js withoutHighlights). */
+  snapHighlights() {
+    return (highlight?.glows || (highlight?.glow ? [highlight.glow] : [])).filter((g) => g && !g.destroyed);
+  },
+
   mapRoute(action, opts, engine) {
     if (action === 'get') return state.route;
     // #1010: the street the GPS points to next (its loading picture is fetched ahead), or ''.
