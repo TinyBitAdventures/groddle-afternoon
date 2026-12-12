@@ -284,6 +284,7 @@ import {
   swapTargetAt,
   toggleGrid,
 } from '../home-arrange.js?v=cc05a4d4';
+import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=b7bb9b40';
 import { drawArrangeGrid, drawArrangeGuides, nudgePad, isTouchUi } from '../home-arrange-ui.js?v=e6491a8d';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -8055,7 +8056,10 @@ function commitArrange(engine, start, { key = null } = {}) {
   if (!Object.keys(parts).length) return null;
   // Another room's or yard's moves never undo here: a move in a new place starts a new list.
   if (arrangeHistory.size && !arrangeHistory.canUndo(start.scope) && !arrangeHistory.canRedo(start.scope)) arrangeHistory.clear();
-  return arrangeHistory.record({ scope: start.scope, kind: start.kind, key, parts });
+  const entry = arrangeHistory.record({ scope: start.scope, kind: start.kind, key, parts });
+  // The bar's Undo lights up (a nudge rebuilds nothing else).
+  if (entry) renderBar(engine);
+  return entry;
 }
 
 /** Put one side of a move back ('before' undoes, 'after' redoes); refused when it can no longer stand. */
@@ -8240,10 +8244,14 @@ function arrangeFurnitureSpot(engine, spot) {
     if (snapped && !snapped.yard) {
       const row = { ...snapped, classTsid: placing.classTsid, upgradeId: placing.upgradeId || '' };
       const others = decor.placed.filter((r) => r.id !== placing.moveId && !isYardPiece(r) && r.slot === snapped.slot).map((r) => pieceBox(r));
-      const g = alignGuide(pieceBox(row), others, { yFree: snapped.slot === 'wall' });
+      const yFree = snapped.slot === 'wall';
+      const g = alignGuide(pieceBox(row), others, { yFree });
       if (g.lines.some((l) => l.axis === 'x')) s = { ...s, x: snapped.x + g.dx, ...(snapped.plat ? { plat: snapped.plat } : {}) };
       if (g.lines.some((l) => l.axis === 'y')) s = { ...s, y: snapped.y + g.dy };
-      out.lines = g.lines;
+      // A line shows only where the piece truly lines up once the room's own rules set it down (they may
+      // move it on, off another piece or the wall's end).
+      const landed = g.lines.length ? snapPlacement(decor, placing.classTsid, s, placing.moveId || null, placing.upgradeId || '') : null;
+      out.lines = landed && !landed.yard ? alignGuide(pieceBox({ ...landed, classTsid: placing.classTsid, upgradeId: placing.upgradeId || '' }), others, { yFree, snap: 0.5 }).lines : [];
     }
   }
   out.spot = s;
@@ -8346,6 +8354,40 @@ function refreshAfterNudge(engine, wait = 160) {
  * Nudge the selected piece (Nudgery II): `dir` [dx, dy], `fast` a grid step (10 px with no grid).
  * A nudge the room's rules refuse moves nothing and says why where they have words. Returns the result.
  */
+/**
+ * QA (homeArrange 'swap'): what letting piece `a` go over piece `b` does in this mode ('furniture' or
+ * 'cultivation'), the same rules, the same undo entry and the same save, without the pointer.
+ */
+function swapForQa(engine, kind, a, b) {
+  if (kind === 'cultivation' && mode === 'cultivate') {
+    const st = activeCult();
+    const start = captureArrange(engine, 'cultivation');
+    const res = swapCultivations(st, a, b, engine.learnedSkills, { machines: yardMachinesFor(engine, st) });
+    arrangeLast = `swap:${res.ok ? 'ok' : res.reason || 'no'}`;
+    if (res.ok) {
+      commitArrange(engine, start);
+      engine.save();
+      refreshAfterNudge(engine);
+    } else if (res.msg) engine.toast?.(res.msg, 2000);
+    publish(engine);
+    return res;
+  }
+  if (kind === 'furniture' && mode === 'decorate' && fineTouch(engine)) {
+    const start = captureArrange(engine, 'furniture');
+    const res = swapFurniture(decor, a, b, { doorClass: DOOR_CLASS });
+    arrangeLast = `swap:${res.ok ? 'ok' : res.reason || 'no'}`;
+    if (res.ok) {
+      for (const m of res.moves) carryRiders(engine, m.id, m.dx, m.dy);
+      commitArrange(engine, start);
+      renderFurniture(engine);
+      engine.save();
+    } else if (res.msg) engine.toast?.(res.msg, 2000);
+    publish(engine);
+    return res;
+  }
+  return { ok: false, reason: 'mode' };
+}
+
 function nudgeSelected(engine, dir, fast = false) {
   if (!fineTouch(engine)) {
     engine.toast?.(FINE_TOUCH_TEACHES, 2600);
@@ -8460,7 +8502,9 @@ function readoutText() {
 
 function syncReadout() {
   const text = readoutText();
-  if (readoutNode?.isConnected && readoutNode.textContent !== text) readoutNode.textContent = text;
+  // The pop keeps its nodes while its key stands, so the readout shown may be an earlier build's.
+  const shown = typeof document !== 'undefined' && document.querySelectorAll ? [...document.querySelectorAll('[data-home-readout]')] : [];
+  for (const node of new Set([readoutNode, ...shown])) if (node?.isConnected && node.textContent !== text) node.textContent = text;
 }
 
 /** The selected piece's readout and (Nudgery II, on touch) its nudge pad, for its floating actions. */
@@ -10885,12 +10929,15 @@ function houseRadioDemo(engine) {
 
 function demoSetup(engine) {
   // QA (ARRANGE): &nudgery=2 learns Nudgery I and II (the grid, guides, nudging, swapping); &nudgery=1 Nudgery I only.
-  const nudgeryQa = engine.param('nudgery');
+  // Never online off a developer's machine (qaHandlesAllowed): a grant there would be a free skill.
+  const nudgeryQa = qaHandlesAllowed() ? engine.param('nudgery') : null;
   if ((nudgeryQa === '1' || nudgeryQa === '2') && engine.grantSkill) {
     for (const id of nudgeryQa === '2' ? ['nudgery_1', 'nudgery_2'] : ['nudgery_1']) if (!engine.learnedSkills.includes(id)) engine.grantSkill(id);
   }
+  // QA (ARRANGE): homesFeature.homeArrange's actions ('undo', 'redo', 'nudge', 'grid', 'select', 'state'), with &nudgery= or &homedemo=.
+  if (nudgeryQa || engine.param('homedemo')) exposeQA('groddleHomeArrange', (action, ...args) => homesFeature.homeArrange(action, ...args, engine));
   // QA: &homegrid=fine|medium|coarse|off and &homeguides=0|1 set the remembered grid and guides.
-  const gridQa = engine.param('homegrid');
+  const gridQa = qaHandlesAllowed() ? engine.param('homegrid') : null;
   if (gridQa) arrangePrefs = saveArrangePrefs(arrangeStorage(), { ...arrangePrefs, grid: gridQa, lastGrid: gridQa === 'off' ? arrangePrefs.lastGrid : gridQa });
   if (engine.param('homeguides') === '0' || engine.param('homeguides') === '1') arrangePrefs = saveArrangePrefs(arrangeStorage(), { ...arrangePrefs, guides: engine.param('homeguides') === '1' });
   floorDemo(engine);
@@ -14912,6 +14959,7 @@ export const homesFeature = {
     if (action === 'undo') return undoArrange(engine);
     if (action === 'redo') return undoArrange(engine, true);
     if (action === 'nudge') return nudgeSelected(engine, args[0], Boolean(args[1]));
+    if (action === 'swap') return swapForQa(engine, args[0], Number(args[1]), Number(args[2]));
     if (action === 'grid') return toggleArrangeGrid(engine);
     if (action === 'size') return setArrangePrefs(engine, nextGridSize(arrangePrefs));
     if (action === 'guides') return setArrangePrefs(engine, { ...arrangePrefs, guides: !arrangePrefs.guides });
@@ -14924,7 +14972,7 @@ export const homesFeature = {
       publish(engine);
       return selected;
     }
-    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive };
+    return { prefs: { ...arrangePrefs }, undo: arrangeHistory.size, redo: arrangeHistory.redoSize, readout: readoutText(), last: arrangeLast, live: arrangeLive, pieces: (decor?.placed || []).map((r) => ({ id: r.id, classTsid: r.classTsid, x: r.x, y: r.y, plat: r.plat || '', facingRight: Boolean(r.facingRight) })), cultivations: (activeCult()?.items || []).map((r) => ({ id: r.id, protoClass: r.protoClass, rx: r.rx })) };
   },
 
   /** QA / tests. */
