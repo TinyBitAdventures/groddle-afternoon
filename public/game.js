@@ -4609,7 +4609,7 @@ let panelShell = null;
 let sheetBuffs = null;
 /**
  * QA data on the canvas, written only when it changes (59b21cd). Compared with the dataset itself, not
- * a copy of our own: many keys are also written straight to app.canvas.dataset (contextMenu, packLast,
+ * a separate cache: many keys are also written straight to app.canvas.dataset (contextMenu, packLast,
  * promptTimeout, mapZoom, locationViewportHeight, the features' own), and a copy went stale (a menu
  * opened again on the same thing kept the '' another path had written). A dataset read is an
  * attribute read: no style or layout work.
