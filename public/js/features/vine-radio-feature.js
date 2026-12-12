@@ -53,7 +53,7 @@ import { textureFromUrl } from '../textures.js?v=0b52501e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
 import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=da35638d';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=3a77fcbf';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=aa2f57ed';
 import {
   PREVIEW_MS,
   RADIO_ART,

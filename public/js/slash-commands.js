@@ -169,6 +169,16 @@ export const REMAKE_COMMANDS = Object.freeze({
   '/stand': 'Get up.',
 });
 
+/**
+ * The team's own commands (the site decides who is on the team; never listed, never in COMMAND_HELP): for anyone
+ * else they are unknown, as STAFF_COMMANDS are, so players never learn they are there.
+ * /code (lane devlook, Austin 2026-12-12: "The /code command put my avatar in sit mode with a laptop out and
+ * coding happening"; inventions code-command): js/code-mode.js, features/code-mode-feature.js.
+ */
+export const TEAM_COMMANDS = Object.freeze({
+  '/code': 'Sit down on the ground with a laptop open on your lap, coding (team only; everyone on the street sees it). Again to put it away.',
+});
+
 /** The seat commands (REMAKE_COMMANDS above) and the verb each asks seatCommand for. */
 export const SEAT_COMMANDS = Object.freeze({ '/sit': 'sit', '/lie': 'lie', '/nap': 'nap', '/stand': 'stand' });
 
@@ -340,6 +350,7 @@ function travelBlock(ctx) {
  *   { command, hall: true }          lane hallsocial1203: to your group's hall (features/group-hall-social-feature.js hallGo)
  *   { command, stuck: 'arrival' | 'home-door' | 'tower-door' | 'quest-room' }  /stuck's move
  *   { command, seat: 'sit' | 'lie' | 'nap' | 'stand' }  /sit, /lie, /nap, /stand (features/seats-feature.js seatCommand)
+ *   { command, code: true }          /code, the team only (ctx.team; null, so unknown, for anyone else): features/code-mode-feature.js
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
  *   { command, silent: true }        the source returns without a word
  */
@@ -416,6 +427,13 @@ export function slashPlan(text, ctx = {}) {
       if (ctx.dead) return { command, say: SLASH_TEXT.dead };
       if (ctx.busy && command !== '/stand') return { command, say: SLASH_TEXT.busy };
       return { command, seat: SEAT_COMMANDS[command] };
+    }
+    case '/code': {
+      // The team only (TEAM_COMMANDS, the site's word in ctx.team): anyone else gets "Unknown command", as for staff commands.
+      if (ctx.team !== true) return null;
+      if (ctx.dead) return { command, say: SLASH_TEXT.dead };
+      if (ctx.busy) return { command, say: SLASH_TEXT.busy };
+      return { command, code: true };
     }
     case '/stuck': {
       if (ctx.dead) return { command, say: STUCK_TEXT.dead };

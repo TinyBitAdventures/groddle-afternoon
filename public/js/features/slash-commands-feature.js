@@ -54,6 +54,8 @@
  * - /sit, /lie, /nap, /stand (ours, Austin 2026-12-10): sit, lie down or nap on the nearest free
  *   seat piece in reach, /sit on the ground when there is none, /stand gets up
  *   (features/seats-feature.js seatCommand); dead or busy they say so (js/slash-commands.js).
+ * - /code (lane devlook, Austin 2026-12-12): the team's laptop sit (js/code-mode.js, features/code-mode-feature.js),
+ *   the site's word on who is on the team; anyone else sees the ordinary Unknown command line.
  * - /tp: the administrators' teleport (js/admin-teleport.js, v0.2.2), multiplayer
  *   only; the site's admin/teleport route decides who may, and anyone else sees
  *   the ordinary Unknown command line. Solo says /tp is not available.
@@ -75,21 +77,22 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=4d2fa0d9';
+import { butlerApi } from './butler-feature.js?v=66d813ae';
 import { hellFeature } from './hell-feature.js?v=b4427874';
 import { locationEventsApi } from './location-events-feature.js?v=218b3231';
 import { towerApi } from './home-tower-feature.js?v=a518a993';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=c89e7ab7';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=bca53db5';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { minnUrls } from '../minn-account.js?v=8e75b707';
+import { codeAllowed } from '../code-mode.js?v=8b60a35a';
+import { minnUrls } from '../minn-account.js?v=428d554c';
 import { readVisitScene } from '../neighbours-mp.js?v=da35638d';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=787e08ca';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=d86761de';
-import { createReportsApi } from '../reports.js?v=fc9e6aee';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=216eff63';
+import { createReportsApi } from '../reports.js?v=4d1bce20';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 
@@ -163,6 +166,8 @@ export function slashContext(engine) {
     questRoom: engine.query?.('questRoomHere', engine) || null,
     butlerOwned: butlerApi.owned?.() === true,
     stuckWaitMs: Math.max(0, stuckAt + STUCK_COOLDOWN_MS - now()),
+    // Lane devlook: on the team, the site's word (js/code-mode.js codeAllowed): /code, else it is unknown.
+    team: codeAllowed(engine),
   };
 }
 
@@ -535,6 +540,11 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
   } else if (plan.seat) {
     // Ours: /sit, /lie, /nap, /stand (features/seats-feature.js seatCommand: its checks, its words).
     const out = engine.query?.('seatCommand', plan.seat, engine);
+    if (out?.line) activity(engine, out.line);
+    last = `${plan.command}:${out ? (out.ok ? out.how : 'refused') : 'none'}`;
+  } else if (plan.code) {
+    // Lane devlook: /code, the team's laptop sit (features/code-mode-feature.js codeCommand: its checks, its words).
+    const out = engine.query?.('codeCommand', engine);
     if (out?.line) activity(engine, out.line);
     last = `${plan.command}:${out ? (out.ok ? out.how : 'refused') : 'none'}`;
   } else if (plan.butler) {

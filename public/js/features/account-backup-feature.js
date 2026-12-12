@@ -35,13 +35,13 @@
  * QA: /play/ on groddle.localhost, Menu, Account; /play/online/, Menu, Sign out.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=8e75b707';
+import { createMinnAccount } from '../minn-account.js?v=428d554c';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=683e1475';
 import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=ca8ff928';
 import { formatGameDayLabel } from '../game-day.js?v=1d62b128';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=873ce6fe';
-import { installCharacterSwitcher } from '../character-switcher.js?v=e05b3370';
+import { markContinued, quietSession } from '../online-boot.js?v=c99177f9';
+import { installCharacterSwitcher } from '../character-switcher.js?v=15e4c26b';
 import { mountChangeName } from '../change-name.js?v=4685ccda';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */

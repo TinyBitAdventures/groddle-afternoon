@@ -262,13 +262,21 @@ export async function loadCatalog(dir = AVATAR_DATA_DIR) {
   return expandCatalog(await loadJson(`${dir}catalog.json`));
 }
 
+/**
+ * Where an outfit entry's article files are (from assets/avatar/, without .json): articles/<type>/<name>,
+ * or the entry's own `path` under team/ (the team's Patch Hoodie: js/patch-hoodie.js; in no catalog).
+ */
+export function articleBase(type, a) {
+  return typeof a?.path === 'string' && /^team\/[a-z0-9_]+$/.test(a.path) ? a.path : `articles/${type}/${a.name}`;
+}
+
 /** Article data for every part of an outfit. */
 export async function loadArticles(outfit, dir = AVATAR_DATA_DIR) {
   const out = new Map();
   const sources = new Map();
   await Promise.all(Object.entries(outfit || {}).map(async ([type, a]) => {
     if (!a || !a.name || a.name === 'none') return;
-    const data = await loadJson(`${dir}articles/${type}/${a.name}.json`);
+    const data = await loadJson(`${dir}${articleBase(type, a)}.json`);
     out.set(a.name, data);
     sources.set(a.name, await sourceFrom(data, dir));
   }));
@@ -314,7 +322,7 @@ export async function prepareIdle(prep) {
     if (!a || !a.name || a.name === 'none') return;
     const data = prep.look.articles.get(a.name);
     if (!data) return;
-    const more = await loadJson(`${dir}articles/${type}/${a.name}.idle.json`);
+    const more = await loadJson(`${dir}${articleBase(type, a)}.idle.json`);
     if (!data.idleMerged) mergeIdleArticle(data, more, CORE_FRAMES.length, IDLE_FRAMES.length);
     const src = prep.sources.get(a.name);
     if (src) await addBitmaps(src.bitmaps, more.bitmaps, dir);

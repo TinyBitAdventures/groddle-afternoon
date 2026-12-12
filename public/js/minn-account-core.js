@@ -219,7 +219,7 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       }
       if (!me.ok || typeof me.data?.signedIn !== 'boolean') return none;
       // admin (G567): the account is an administrator (only then present); a hint for the chat's Delete line, the site checks again.
-      return { minn: true, signedIn: me.data.signedIn, player: me.data.player || null, backups: me.data.backups || null, account: me.data.account || null, ...(me.data.admin === true ? { admin: true } : {}), ...(me.data.staffPlaque === true ? { staffPlaque: true } : {}) };
+      return { minn: true, signedIn: me.data.signedIn, player: me.data.player || null, backups: me.data.backups || null, account: me.data.account || null, ...(me.data.admin === true ? { admin: true } : {}), ...(me.data.staffPlaque === true ? { staffPlaque: true } : {}), ...(me.data.patchHoodie === true ? { patchHoodie: true } : {}), ...(me.data.team === true ? { team: true } : {}) };
     },
 
     /**

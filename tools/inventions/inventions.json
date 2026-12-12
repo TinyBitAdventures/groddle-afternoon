@@ -14875,6 +14875,70 @@
    "why": "The first starter kit (library408) stood the Reading Table on the front plat in front of the middle bay, its top over \"Bay 2\" on the alcove's plinth, and the armchair over \"Bay 3\". Glitch had no library. A piece on the front plat may now stand up to 23 px further forward than the line, to the floor's front edge, by its row's sink: only a layout sets one (the starter table, 18 px), and a piece a player moves stands on its plat again. The armchair and its lamp moved under the second window, between the second and third bays. A room the first kit set out is moved the same way while those pieces stand where that kit put them; a piece a player placed is left alone. The names stay where they were.",
    "ruling": "Austin 2026-12-11 (lane annexroof): \"Maybe we bump the table down a bit so it doesn't cover up the shelf name?\"",
    "rows": []
+  },
+  {
+   "id": "patch-hoodie",
+   "title": "The Patch Hoodie: an administrator's Glitch wears Tiny Speck's plain hoodie in a team colour no player can pick, with a small print on its chest, seen by everyone online; in no store, catalog, wardrobe or trade, and a look cannot copy it",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/patch-hoodie.js",
+     "symbol": "PATCH_HOODIE, ownPatchHoodie, remotePatchHoodie, withPatchHoodie, patchHoodieLook, teamPreview"
+    },
+    {
+     "file": "tools/patch-hoodie/build.mjs",
+     "symbol": "PRINT, buildArticle (public/assets/avatar/team/patch_hoodie.json)"
+    },
+    {
+     "file": "public/assets/avatar/team/patch-print.png",
+     "symbol": "the chest print (placeholder until the art queue's print is accepted)"
+    },
+    {
+     "file": "public/js/avatar-compositor.js",
+     "symbol": "articleBase (team/ article files)"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "vectorAnimPack, appearanceKeyOf, ownAppearanceOpts, glitchPack ({ hood })"
+    },
+    {
+     "file": "public/js/features/realtime-feature.js",
+     "symbol": "makeRemote (hood)"
+    }
+   ],
+   "why": "Glitch had no staff clothing. Austin wanted something unique for his administrator character (lane devlook) and picked a hoodie. Ours: Tiny Speck's plain hoodie (glitch-avatars/wardrobe/coat/plain_hoodie.swf, CC0) in the team's deep teal with leaf-green strings and trims (the builder's colour pick only tints one colour flat and no colourway pairs these, so no player can make it) and a small print on its front where Tiny Speck's star hoodie has its star (a placeholder leaf of </> until Austin accepts the art queue's print). The article lives in assets/avatar/team/, in no catalog, so nothing offers it and a saved or sent look naming it is cleaned away; it goes on over the look from the site's word only. Online only: the site decides (groddle-afternoon-site src/PatchHoodie.php: the team, as the Staff plaque; on by default, switched in the console's Players menu, a player refused), groddle/v1/me patchHoodie for the wearer's own Glitch and the realtime ticket's hood claim, which the server puts on the player (Player.hood) for the street. Solo QA only on a developer's machine (?teamlook=1).",
+   "ruling": "Austin 2026-12-12: a unique look for the administrator",
+   "noCompare": "No picture of its own yet: the hoodie is Tiny Speck's plain hoodie, and its chest print is a placeholder until Austin accepts the art queue's print (job devlook-2026-12-12).",
+   "rows": []
+  },
+  {
+   "id": "code-command",
+   "title": "/code: a team member sits down on the ground with a small laptop open on their lap, coding (a soft screen glow, little code glyphs and sparks rising, now and then a tiny bug), seen by everyone on the street; unknown to anyone else",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/code-mode.js",
+     "symbol": "CODE_SEAT_ID, CODE_ART, CODE_PLACE, CODE_FX, codeAllowed, codeSeat, isCodeSeat, codePlan, codeFxStep, codeFxAt, codeGlowAlpha"
+    },
+    {
+     "file": "public/js/features/code-mode-feature.js",
+     "symbol": "codeModeFeature"
+    },
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "TEAM_COMMANDS"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/laptop_open.png",
+     "symbol": "the laptop, glyphs and bug (placeholders until the art queue's pictures are accepted)"
+    }
+   ],
+   "why": "Glitch had no laptop and no such command. Austin (lane devlook): \"The /code command put my avatar in sit mode with a laptop out and coding happening.\" Ours: the ground sit (sit_ground, the same refusals) with its own seat id, so the seat message (f \"code\") tells the street and late arrivals; everyone there draws the laptop on that Glitch facing its way, its lid opening, a breathing screen glow, a glyph rising now and then and once in a while a bug hopping off. Up like any sit (jump, walk, /stand); /code again puts it away. The team only, the site's word: groddle/v1/me team and the realtime ticket's team claim (groddle-afternoon-server seats.go refuses anyone else's laptop sit); for anyone else /code is an unknown command, as the staff commands are, and it is never listed. Placeholder art (simple shapes) until Austin accepts the art queue's laptop and glyphs.",
+   "ruling": "Austin 2026-12-12: a unique look for the administrator",
+   "noCompare": "No picture of its own yet: the laptop, glyphs and bug are placeholders until Austin accepts the art queue's pictures (job devlook-2026-12-12).",
+   "rows": []
   }
  ]
 }

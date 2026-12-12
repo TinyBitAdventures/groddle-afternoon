@@ -19,7 +19,7 @@
  * and drawer, so the tests run it without a page (tests/report-pictures.test.js).
  */
 
-import { REPORT_PICTURE, REPORT_SEND, base64Size, pictureSize } from './reports.js?v=fc9e6aee';
+import { REPORT_PICTURE, REPORT_SEND, base64Size, pictureSize } from './reports.js?v=4d1bce20';
 
 export const REPORT_PICTURES = Object.freeze({
   /** The most pictures one message carries (src/ReportPicture.php MAX_PER_MESSAGE; 30 since 2026-12-07). */

@@ -13,8 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { seatFor } from '../public/js/sit-lie.js?v=afc52743';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=6d4a969d';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=9160727e';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=865eceaa';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=630f1f07';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

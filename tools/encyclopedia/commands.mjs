@@ -11,7 +11,7 @@
  * - a few lines of our own per command (COMMAND_MORE), each checked by a fact like any guide's.
  *
  * Left off, as the in-game list leaves them off: the jokes and easter eggs (COMMAND_HELP_LEFT_OUT),
- * the staff commands Glitch had (STAFF_COMMANDS) and the administrators' /tp (js/admin-teleport.js),
+ * the staff commands Glitch had (STAFF_COMMANDS), the team's own (TEAM_COMMANDS: /code) and the administrators' /tp (js/admin-teleport.js),
  * which answers "Unknown command" to everyone else.
  *
  *   node tools/encyclopedia/commands.mjs --check   exit 1 when the built page lists other commands
@@ -26,12 +26,13 @@ import { fileURLToPath } from 'node:url';
 import {
   COMMAND_HELP_LEFT_OUT,
   STAFF_COMMANDS,
+  TEAM_COMMANDS,
   STUCK_COOLDOWN_MS,
   STUCK_MENU,
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=c89e7ab7';
+} from '../../public/js/slash-commands.js?v=bca53db5';
 import { GROUND_POSE, REST_ENERGY, SIT_LIE_TEXT, seatCommand } from '../../public/js/sit-lie.js?v=afc52743';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -43,7 +44,7 @@ export const COMMANDS_SLUG = 'chat-commands';
 /** Where the page is, from the site root (the in-game list links it: js/slash-commands.js COMMAND_HELP_GUIDE). */
 export const COMMANDS_PAGE = `encyclopedia/how/${COMMANDS_SLUG}/index.html`;
 /** Commands that never go on the public page, whatever the list says: the administrators' own. */
-export const ADMIN_ONLY = Object.freeze(['/tp', ...Object.keys(STAFF_COMMANDS).filter((c) => c.startsWith('/'))]);
+export const ADMIN_ONLY = Object.freeze(['/tp', ...Object.keys(TEAM_COMMANDS), ...Object.keys(STAFF_COMMANDS).filter((c) => c.startsWith('/'))]);
 
 const STUCK_MINUTES = STUCK_COOLDOWN_MS / 60000;
 
