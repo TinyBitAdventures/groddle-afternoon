@@ -78,6 +78,17 @@ export function sizesText(rows) {
   return `{"format":"groddle-deco-sizes/1","count":${keys.length},"files":{\n${keys.map((k) => `${JSON.stringify(k)}:${JSON.stringify(rows[k])}`).join(',\n')}\n}}\n`;
 }
 
+/** PURE: whether `have` holds another sized sharp copy of `name` whose logical size is `logical` [w, h], to a pixel. */
+export function resizedSharp(have, name, logical) {
+  const re = new RegExp(`^decos/groddle/${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}@([\\d.]+)x\\.webp$`);
+  return Object.entries(have).some(([rel, size]) => {
+    const m = re.exec(rel);
+    if (!m || m[1] === '1.5' || !Array.isArray(size)) return false;
+    const res = Number(m[1]);
+    return size.every((n, i) => Math.abs(n / res - logical[i]) <= 1);
+  });
+}
+
 /** Problems: listed files gone, or with another size (or other strip rects), against sizes.json. */
 export function sizeDrift(root = ROOT) {
   const want = JSON.parse(readFileSync(OUT, 'utf8')).files;
@@ -88,6 +99,10 @@ export function sizeDrift(root = ROOT) {
     // SVG replaced: js/deco-hires.js draws either at the deco's logical size, so nothing moves.
     const sharp = /^decos\/groddle\/(.+)@([\d.]+)x\.webp$/.exec(rel);
     if (!(rel in have) && sharp && sharp[2] !== '1.5' && existsSync(join(root, 'public/assets/decos/groddle', `${sharp[1]}.svg`))) continue;
+    // One sharp.py sized again at another resolution (its rule moved with the deco's placements): the new
+    // copy carries its resolution in its name, so it is the same logical canvas when its size over that
+    // resolution is the old size over the old one (to a pixel), and nothing moves.
+    if (!(rel in have) && sharp && sharp[2] !== '1.5' && Array.isArray(w) && resizedSharp(have, sharp[1], w.map((n) => n / Number(sharp[2])))) continue;
     if (!(rel in have)) out.push(`${rel}: gone`);
     else if (JSON.stringify(have[rel]) !== JSON.stringify(w)) {
       out.push(Array.isArray(w) ? `${rel}: ${w.join('x')} -> ${have[rel].join('x')}` : `${rel}: its strips' size or frame rects changed`);
