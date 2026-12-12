@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RUBE_MAX_STREET_PLAYERS, RUBE_SMUGGLING_BUFF, createRubeState, rubeEntryCheck } from '../public/js/rube.js?v=a09bd964';
-import { streetPlayersOnEntry } from '../public/js/features/rube-feature.js?v=67b053cc';
+import { streetPlayersOnEntry } from '../public/js/features/rube-feature.js?v=0e46475b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const CATALOG = JSON.parse(readFileSync(join(root, 'assets/content/rube-catalog.json'), 'utf8')).items;

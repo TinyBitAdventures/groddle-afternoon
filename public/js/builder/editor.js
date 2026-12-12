@@ -42,7 +42,7 @@
  * Addresses: #draft=<id>&street=<key> opens a draft's street, #view=<tsid> a shipped street.
  * QA: window.groddleBuilderQA (state, with the effects' stats; camera, matchView, select, anchorOf, selectGeo, geoHandles).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=aaff4634';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=94dacecf';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=b305b14d';
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=7ce163c8';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=2f5f4365';
@@ -65,7 +65,7 @@ import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=e13c0169';
 import * as textureUrls from '../textures.js?v=f4e1649e';
 import { installPixiFixes } from '../pixi-fixes.js?v=9e4a2959';
-import { installHiresDecos } from '../deco-hires.js?v=1131b640';
+import { installHiresDecos } from '../deco-hires.js?v=3cb3cb7e';
 import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawEffectMarkers, strokeSegs } from './overlays.js?v=9a6c1d81';
 import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=a2fb434d';
 import { effectInspector, rumbleSection } from './editor-effects.js?v=03969e7b';
@@ -2625,7 +2625,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=879f4a1c').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=de77bd44').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }

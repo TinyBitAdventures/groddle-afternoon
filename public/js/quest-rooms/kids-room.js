@@ -35,7 +35,7 @@ import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=a765eb41';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=f4e1649e';
 import { playPoofIn } from '../overlay-art.js?v=00ab1133';
 import { KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W, buildKidsRoomScene } from '../kids-room-scene.js?v=9066a74c';
-import { standOnFeet } from '../sprite-feet.js?v=94f0a60e';
+import { standOnFeet } from '../sprite-feet.js?v=4f45bbd5';
 
 const W = KIDS_ROOM_W;
 const H = KIDS_ROOM_H;

@@ -20,7 +20,7 @@ import { heldDirection } from './held-keys.js?v=737aa80a';
 import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=dc5d5109';
 import { SKY_PLUNGE_FILES } from './sky-plunge-art.js?v=47e01e53';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=f4e1649e';
-import { anchorBottomCentre } from './sprite-feet.js?v=94f0a60e';
+import { anchorBottomCentre } from './sprite-feet.js?v=4f45bbd5';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 
 const DECO_ROOT = 'assets/decos/groddle';
