@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as mod from '../public/js/quest-rooms/juju-camp.js?v=2033d66b';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=7f231db7';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=8b404358';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=acbf4aca';
 import { acceptOffer, listDeclinedOffers, normalizeQuestOfferState, questStatus } from '../public/js/quest-offers.js?v=4a994c42';
 import { createQuestState } from '../public/js/quests.js?v=e9aa8ed6';
