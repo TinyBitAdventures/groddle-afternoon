@@ -125,7 +125,7 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
 
   it('has one row per library deco, with layer usage, sizes and flags', () => {
     const manifest = json('public/assets/decos/manifest.json');
-    assert.equal(cat.count, 3016); // + the group hall shack (group_hall_shack_placeholder_bea1, bldg_ext_apt.swf); + the nine treehouses (door_asset_treehouse_01..09), the treehouse room (treehouse_interior_01) and its door out (door_asset_treehouse_interior), js/treehouse.js; + the five Alakol houses (door_asset_alakol_1..5, Isalan Interval Quarter's lots, drawn by js/features/quarter-feature.js), + the group hall clubhouse and mansion (js/group-hall-upgrades.js HALL_BUILDINGS), door_asset_striped_01a_newxpblack (G962, Mental Block), + rook_hall_placeholder_painting_frame (the Stoot shrine's empty frame), + door_asset_apartment_pol (apartments), + apartment_room (the apartment itself, js/apartment.js)
+    assert.equal(cat.count, 3019); // + the apartment tower's three (apartment_exterior, apartment_topper_1, door_asset_apartment_exterior: apttower, js/apartment-tower-restore.js); + the group hall shack (group_hall_shack_placeholder_bea1, bldg_ext_apt.swf); + the nine treehouses (door_asset_treehouse_01..09), the treehouse room (treehouse_interior_01) and its door out (door_asset_treehouse_interior), js/treehouse.js; + the five Alakol houses (door_asset_alakol_1..5, Isalan Interval Quarter's lots, drawn by js/features/quarter-feature.js), + the group hall clubhouse and mansion (js/group-hall-upgrades.js HALL_BUILDINGS), door_asset_striped_01a_newxpblack (G962, Mental Block), + rook_hall_placeholder_painting_frame (the Stoot shrine's empty frame), + door_asset_apartment_pol (apartments), + apartment_room (the apartment itself, js/apartment.js)
     assert.equal(cat.decos.length, manifest.length);
     assert.equal(cat.streetsScanned, 1516); // + the four Apt Tree streets (report #1203), + Isalan Interval Quarter's 1300 block (2026-12-08), + the other three treehouse quarters' blocks (lane treeq, 2026-12-08), + Isalan Interval Quarter's 1200 block (2026-12-07), + the eight template halls' streets and their machine rooms (lane hallstreets), + the birthday party room, + Doon Way Treehouses' 1200 and 1300 blocks (treemore), + Doon Way Treehouses' block, + Isalan Interval Quarter's block, + the two practice streets (G682), the Quarters' three blocks (G1186), the Group Halls of Archimedes Acres and Doon Way (G1312) and their machine rooms
     assert.deepEqual(cat.decos.map((d) => d.name), [...manifest].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
@@ -136,7 +136,8 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // + apartment_room (the apartment, js/apartment.js): placed by its scene's code, not by a street.
     // + the treehouse's eleven (js/treehouse.js, 2026-12-05): its door on Doon Way and its room, placed by code.
     // + the group hall clubhouse and mansion: placed by js/group-hall-upgrades.js hallStreetAt as the hall grows, not by a street file; + the shack, the same.
-    assert.equal(cat.decos.length - placed.length, 156, 'spec 2.4: 156 library decos never placed (the treehouse\'s eleven are drawn by js/treehouse.js\'s scene and door) (the five Alakol houses are the quarter feature\'s lots) (the Enchanted Forest door is a door sprite)');
+    // + the apartment tower's three: a restored tower is drawn by js/apartment-tower-restore.js, not by a street file.
+    assert.equal(cat.decos.length - placed.length, 159, 'spec 2.4: 159 library decos never placed (the treehouse\'s eleven are drawn by js/treehouse.js\'s scene and door) (the five Alakol houses are the quarter feature\'s lots) (the Enchanted Forest door is a door sprite)');
     assert.ok(placed.every((d) => Object.keys(d.layers).length > 0 && d.drawn && d.streets > 0));
     assert.ok(cat.decos.every((d) => Object.keys(d.layers).every((r) => LAYER_ROLES.includes(r))));
     assert.ok(cat.decos.every((d) => Array.isArray(d.size2) && d.size2.length === 2));
@@ -149,7 +150,7 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // + 4 with 3x files from the sharpness round (Firebog ground fronts, 2026-11-12); + 8 SWF renders of exports that lost a bitmap fill (G1169);
     // - 21 whose only hard edges were FFDec's seams, now sealed, so 3x adds nothing over the 2x file (G1162);
     // + 18 SWF renders of low-resolution exports (G1172); + the apartment door (apartments, 2026-11-29); + apartment_room (2026-11-30)
-    assert.equal(cat.decos.filter((d) => d.hires).length, 2368); // + the group hall's shack, rendered from bldg_ext_apt.swf (hallon, 2026-12-07); + the group hall's clubhouse and mansion, rendered from bldg_ext_apt.swf (hallon, 2026-12-07); + the treehouse's eleven (2026-12-05); + the five Alakol houses (2026-12-04); + the two Jethimadh tower lock doors, rendered from firebog.swf (222320a3aec)
+    assert.equal(cat.decos.filter((d) => d.hires).length, 2371); // + the apartment tower's three, with their @1.5x files (apttower, 2026-12-12); + the group hall's shack, rendered from bldg_ext_apt.swf (hallon, 2026-12-07); + the group hall's clubhouse and mansion, rendered from bldg_ext_apt.swf (hallon, 2026-12-07); + the treehouse's eleven (2026-12-05); + the five Alakol houses (2026-12-04); + the two Jethimadh tower lock doors, rendered from firebog.swf (222320a3aec)
     assert.equal(cat.decos.filter((d) => d.animated).length > 0, true);
   });
 
