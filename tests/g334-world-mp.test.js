@@ -34,8 +34,8 @@ import { HELP_DIG_COUNTER, HELP_DIG_LABEL, IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=7dfa5d46';
 import { isPoisoned, TREE_ANTIDOTE, TREE_POISON, BOTANY_SKILL } from '../public/js/tree-poison.js?v=c27031ff';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=64c57220';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=526bf069';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=f460e84a';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=623d8175';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=cea74e88';
 import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=8cac6654';
 import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=e6230b05';
