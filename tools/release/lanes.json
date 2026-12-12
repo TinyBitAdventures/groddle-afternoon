@@ -146,82 +146,37 @@
     "game hotfix1130"
    ]
   },
-  "edgepass": {
-   "state": "landed",
+  "playerfix": {
+   "state": "held",
    "since": "2026-12-12",
    "branches": [
-    "game edgepass"
+    "game playerfix",
+    "server playerfix"
    ],
-   "note": "Austin 12-12: resume the street-end review and hand-make improvements; hand-pass list High Jumper's Gully, Motala Dun (#993), Vada Widens.",
-   "landed": "2026-12-12"
+   "ruling": "Austin 2026-12-12 (Calls Dec 12): hall shop words, Autumn Day hint, Naraka spawns, region averages; the next release",
+   "target": "v0.106.0",
+   "note": "#1223 #1221 #1214 #1220"
   },
-  "apttower": {
-   "state": "landed",
+  "gfxfix": {
+   "state": "held",
    "since": "2026-12-12",
    "branches": [
-    "game apttower",
-    "server apttower",
-    "site apttower"
+    "game gfxfix",
+    "server gfxfix",
+    "site gfxfix"
    ],
-   "note": "Austin 12-12: \"Make restoring the tower a street project\": Gregarious and Sabudana Drama Towers start as Glitch's 2012 ruin; a community street project restores each to Tiny Speck's clean 2011 art (street tower and lobby).",
-   "landed": "2026-12-12"
+   "ruling": "Austin 2026-12-12 (Calls Dec 12): the tree's Map pin in the next release, with #1215 and #1216",
+   "target": "v0.106.0",
+   "note": "#1215 #1216, Glitchmas tree for everyone online, Nudgery II on player pages"
   },
-  "nudgery2": {
-   "state": "landed",
+  "gatefixc": {
+   "state": "running",
    "since": "2026-12-12",
    "branches": [
-    "game nudgery2",
-    "server nudgery2"
+    "game gatefixc",
+    "site gatefixc"
    ],
-   "note": "Austin 12-12: simplified Nudgery plan (artifact VLJAAgxS5pXPVzeJKeaBKZ): Nudgery II Fine Touch (grid, guides, arrow-key nudge, swap) plus free undo/redo and position readout. Nudgery III Steward follows in its own lane.",
-   "landed": "2026-12-12"
-  },
-  "xmaspage": {
-   "state": "landed",
-   "since": "2026-12-12",
-   "branches": [
-    "game xmaspage"
-   ],
-   "note": "Austin 12-12: keep the Grok Glitchmas tree art (mark kept); add a Light the Glitchmas Tree section to the Groddle Originals page like Pot Luck Day's.",
-   "landed": "2026-12-12"
-  },
-  "devlook": {
-   "state": "landed",
-   "since": "2026-12-12",
-   "branches": [
-    "game devlook",
-    "server devlook",
-    "site devlook"
-   ],
-   "note": "Austin 12-12: a unique look for the administrator: the Patch Hoodie (Glitch's plain hoodie, a team-only colour and chest print) and /code (sit with a laptop out, coding).",
-   "landed": "2026-12-12"
-  },
-  "neonfix": {
-   "state": "landed",
-   "since": "2026-12-12",
-   "branches": [
-    "game neonfix"
-   ],
-   "note": "Fixes for Neon's six perf commits on main (23b83a5d23b..12fc5b18bdc), from Claude's review: entity cull never rechecks moving entities, baked signposts lost on context loss, signpost bake ignores the phone cap, trant bitmaps closed in use, QA canvas data cache stale.",
-   "landed": "2026-12-12"
-  },
-  "puzzlefix": {
-   "state": "landed",
-   "since": "2026-12-12",
-   "branches": [
-    "game puzzlefix"
-   ],
-   "note": "Live reports #1219 (Purplysa float wedges a short avatar: one head measure for hold and walls, as Glitch), #1218 (Amberlyza dot's box reaches the cap), #1217 (chicken verbs in Glitch's order).",
-   "landed": "2026-12-12"
-  },
-  "snaprims": {
-   "state": "landed",
-   "since": "2026-12-12",
-   "branches": [
-    "game snaprims"
-   ],
-   "note": "Austin 12-12: Snaps leave out the hover and reach highlight lines.",
-   "landed": "2026-12-12"
+   "note": "v0.105.0 gate: built data and content tests"
   }
  }
 }
