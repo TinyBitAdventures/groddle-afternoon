@@ -28,7 +28,7 @@ import {
   streakShape,
 } from '../public/js/meteor-shower.js?v=c430156e';
 import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=60f7df27';
-import { buildStreetView } from '../public/js/street-render.js?v=94d0e4eb';
+import { buildStreetView } from '../public/js/street-render.js?v=7fbd6adb';
 import { ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=98daf61b';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1899,7 +1899,7 @@ export function streetBakeResolution(renderer, cap = Infinity) {
  * rebake uploads it again from the image js/textures.js keeps; only an image source is unloaded
  * (a render texture has no other copy).
  */
-function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity, { keepBase = false } = {}) {
+function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity) {
   trimTexturePool(PIXI);
   const holder = new PIXI.Sprite(frameTexture(base));
   holder.filters = [colour];
@@ -1911,7 +1911,7 @@ function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity, { keepBase =
   holder.texture.destroy();
   holder.filters = null;
   holder.destroy();
-  if (!keepBase && PIXI.ImageSource && base instanceof PIXI.ImageSource && !base.destroyed) base.unload();
+  if (PIXI.ImageSource && base instanceof PIXI.ImageSource && !base.destroyed) base.unload();
   return texture;
 }
 
@@ -1919,22 +1919,34 @@ function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity, { keepBase =
  * Bake the street colour matrix once onto shared signpost wood sprites (sign-post, sign-arm,
  * sign-deco-art) so every signpost avoids 4-24 live FilterSystem FBO passes per frame while keeping
  * bit-for-bit identical pixels and preserving `g.signColour` for `signpostGlowFilters`.
+ * The bakes sit in `cache.signs` (by colour and art) with the sprites drawing them, so a lost WebGL
+ * context gives them back (dropSignpostBakes, G714). Like a deco's copy they bake at no more than the
+ * device's cap (`cache.resolutionCap`, #284) and the original's GPU copy goes (it uploads again from
+ * its image for a rebake).
  */
-function bakeSignpostWood(PIXI, renderer, g, colour, cache) {
+export function bakeSignpostWood(PIXI, renderer, g, colour, cache) {
   if (!PIXI || !renderer || !g || !colour || !cache) return;
   const key = colour.matrix.join(',');
+  const signs = cache.signs || (cache.signs = new Map());
   const bakeSprite = (spr) => {
     if (spr.destroyed || !spr.texture?.source || !isLoaded(spr.texture)) return;
-    const base = spr.texture.source;
+    const original = spr.signWood?.original || spr.texture;
+    const base = original.source;
     const cacheKey = `sign|${key}|${base.uid}`;
-    let baked = cache.textures.get(cacheKey);
-    if (!baked || baked.destroyed) {
-      baked = bakeRecolour(PIXI, renderer, base, colour, cache.cap, { keepBase: true });
-      cache.textures.set(cacheKey, baked);
+    let bake = signs.get(cacheKey);
+    if (!bake) {
+      bake = { id: cacheKey, base, colour, texture: null, users: new Set() };
+      signs.set(cacheKey, bake);
+    }
+    if (!bake.texture || bake.texture.destroyed) {
+      bake.texture = bakeRecolour(PIXI, renderer, base, colour, cache.resolutionCap);
+      cache.textures.set(cacheKey, bake.texture);
     }
     const w = spr.width;
     const h = spr.height;
-    spr.texture = baked;
+    spr.signWood = { bake, original };
+    bake.users.add(spr);
+    spr.texture = bake.texture;
     if (w > 0 && h > 0) {
       spr.width = w;
       spr.height = h;
@@ -1952,6 +1964,52 @@ function bakeSignpostWood(PIXI, renderer, g, colour, cache) {
     }
   };
   walk(g);
+}
+
+/**
+ * G714 for the signpost bakes: a restored context gives render textures back empty, so each baked
+ * post, arm, shadow and tower lift goes back to its own art under the live colour filter (as before
+ * its bake), and rebakeSignposts bakes it again on the next frame. Returns how many it dropped.
+ */
+export function dropSignpostBakes(cache) {
+  let dropped = 0;
+  for (const bake of cache.signs?.values() || []) {
+    if (!bake.texture) continue;
+    for (const spr of bake.users) {
+      if (spr.destroyed) continue;
+      const w = spr.width;
+      const h = spr.height;
+      spr.texture = spr.signWood.original;
+      if (w > 0 && h > 0) {
+        spr.width = w;
+        spr.height = h;
+      }
+      spr.filters = [bake.colour];
+    }
+    bake.texture.destroy(true);
+    bake.texture = null;
+    cache.textures.delete(bake.id);
+    dropped += 1;
+  }
+  return dropped;
+}
+
+/** Bake again the signpost wood dropSignpostBakes gave back to its art. Returns how many baked. */
+export function rebakeSignposts(PIXI, renderer, cache) {
+  let baked = 0;
+  for (const bake of cache.signs?.values() || []) {
+    if (bake.texture) continue;
+    const users = [...bake.users].filter((spr) => !spr.destroyed);
+    bake.users.clear();
+    if (!users.length) {
+      cache.signs.delete(bake.id);
+      continue;
+    }
+    const holder = { children: users };
+    bakeSignpostWood(PIXI, renderer, holder, bake.colour, cache);
+    baked += 1;
+  }
+  return baked;
 }
 
 /**
@@ -4293,7 +4351,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   const root = new PIXI.Container();
   root.sortableChildren = true;
   // #284: recoloured copies bake at most at the device's render cap (recolourBakeResolution).
-  const recolourCache = { PIXI, textures: new Map(), entries: new Map(), bytes: 0, evictions: 0, rebakes: 0, lastEvict: 0, resolutionCap: Number(opts.bakeResolutionCap) || Infinity };
+  const recolourCache = { PIXI, textures: new Map(), entries: new Map(), signs: new Map(), bytes: 0, evictions: 0, rebakes: 0, lastEvict: 0, resolutionCap: Number(opts.bakeResolutionCap) || Infinity };
   root.recolourCache = recolourCache;
   /** QA (game.js groddleQA.recolourStats, #284): recoloured deco copies, how many are baked now and their GPU MB. */
   root.recolourStats = () => recolourStats(recolourCache);
@@ -4964,6 +5022,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
    */
   let lastCull = null;
   let cullAgain = false;
+  /** dropBakes gave the signposts' wood back to its art: bake it again on the next frame. */
+  let signRebake = false;
   /**
    * G714 (#312): a lost and restored WebGL context (WebKit drops it under memory pressure or in a
    * background tab) gives back every image texture, which uploads again from its image, but a
@@ -4990,6 +5050,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
         dropped += 1;
       }
     }
+    // The signposts' baked wood (bakeSignpostWood): their art under the live filter until rebaked.
+    const signsDropped = dropSignpostBakes(recolourCache);
+    dropped += signsDropped;
+    if (signsDropped) signRebake = true;
     vectorClips?.redraw();
     root.edgeMirrorRebuild?.();
     // G1166: the ground skirt and the front layers' fades are render textures too.
@@ -5017,6 +5081,10 @@ export function buildStreetView(street, PIXI, opts = {}) {
     if (cullAgain) {
       cullAgain = false;
       force = true;
+    }
+    if (signRebake && opts.renderer) {
+      signRebake = false;
+      rebakeSignposts(PIXI, opts.renderer, recolourCache);
     }
     if (now - recolourCache.lastEvict > 2000) {
       recolourCache.lastEvict = now;

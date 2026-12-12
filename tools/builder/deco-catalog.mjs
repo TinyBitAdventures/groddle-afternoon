@@ -20,7 +20,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=94d0e4eb';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=7fbd6adb';
 import { HIRES_DECOS } from '../../public/js/deco-hires-list.js?v=b3256e9c';
 import { SHARP_DECOS } from '../../public/js/deco-sharp-list.js?v=5a76c159';
 import { ANIM_DECOS } from '../../public/js/deco-anim-list.js?v=e5f4d34a';
