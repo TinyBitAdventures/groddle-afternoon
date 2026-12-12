@@ -28,6 +28,43 @@
     }
    ]
   },
+  "public/assets/made-art/code-mode.webp": {
+   "what": "The /code laptop closed and open, the four coding marks that rise from it and the bug that hops off",
+   "w": 616,
+   "h": 334,
+   "sha256": "16917ce43736f2faa17673f8130b45667eab116fc1c06401ce5472a088bb7592",
+   "made": "the seven files (3x) at twice their size on paper: the laptop closed and open on one baseline, then </>, { }, ;, the spark and the bug in a row",
+   "from": [
+    {
+     "file": "public/assets/sprites/code-mode/laptop_closed.png",
+     "sha256": "c51e77e3b697c4e3b22bfc003315844f555573e42cacba2ebc8f86cdb6b6ecb3"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/laptop_open.png",
+     "sha256": "6b90c8d6497b5b6e677e68c4763df62199a63e3cbf855e01591d7849e8bd08c6"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/glyph_code.png",
+     "sha256": "ac9e9ef7dca5dec9311bd20975f27ed93dd9763dcaef0d1e3edbd5b79b303116"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/glyph_braces.png",
+     "sha256": "34cd803cde89866081ab6f3b857553007006c9a85bc6b4c2eb670160301754ec"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/glyph_semicolon.png",
+     "sha256": "dc812fa3ec57a2953b218861abc57c8027585c2cb9845da2864e03e91e099068"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/glyph_spark.png",
+     "sha256": "dba509dd50794d76ece7bc6e4f64220c037971c33dbaa3f4be4875a871fb2c48"
+    },
+    {
+     "file": "public/assets/sprites/code-mode/bug.png",
+     "sha256": "64ec337c68e8ff7e560f95f2bf69738e04fc68ef52e7b7ecd77b1dcd732ae77c"
+    }
+   ]
+  },
   "public/assets/made-art/cr-course-vectors.webp": {
    "what": "Cloud Rings before: rings of code-drawn cloud lobes in five colours under the shared night sky",
    "w": 720,
@@ -386,6 +423,19 @@
     {
      "file": "public/assets/sprites/furniture/furniture_painting@3x.webp@8697a88294b",
      "sha256": "12e7c15f474b5b27d9fa12a8bc730a660d86b8ce4067c5fece8b44287bf75b80"
+    }
+   ]
+  },
+  "public/assets/made-art/patch-print.webp": {
+   "what": "The Patch Hoodie's chest print, a green </>",
+   "w": 304,
+   "h": 304,
+   "sha256": "10e0d922fc4ffb756815dfdee249f54b57949b890e509ad73c159a324deba351",
+   "made": "assets/avatar/team/patch-print.png at its own size on paper",
+   "from": [
+    {
+     "file": "public/assets/avatar/team/patch-print.png",
+     "sha256": "1a166cb576fafa01efc91638aaf07515cab18ddfa1f08eb924a60346561ec654"
     }
    ]
   },

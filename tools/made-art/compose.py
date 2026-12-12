@@ -7,7 +7,7 @@ and what it was made from), which tools/made-art/build-data.mjs checks against t
 
   python3.11 -I tools/made-art/compose.py --shots <dir> [--only <group>,...]
 
---only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss, painting, glitchmas) and keeps every other record of
+--only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss, painting, glitchmas, code) and keeps every other record of
 showcase.json as it is, so a new piece does not need the older pieces' screenshots.
 
 <dir> holds the PNG screenshots of the game served from this checkout at deviceScaleFactor 2
@@ -345,6 +345,44 @@ def gx_sheet(rows, scale):
     return img, list(used.values())
 
 
+# The administrators' own look (lane devlook, Austin 2026-12-12): the /code art (Grok Bot, art queue job 30) and the Patch
+# Hoodie's chest print (drawn by Claude), each on paper. The /code files are drawn at 3x and small (96 x 84, 48 x 48), so the
+# sheet doubles them (Lanczos) and the page shows it at half size, one shipped pixel to a CSS pixel.
+CODE = 'assets/sprites/code-mode'
+CODE_SHEETS = {
+    'code-mode': ("The /code laptop closed and open, the four coding marks that rise from it and the bug that hops off",
+                  'the seven files (3x) at twice their size on paper: the laptop closed and open on one baseline, then </>, { }, ;, the spark and the bug in a row',
+                  [['laptop_closed', 'laptop_open'], ['glyph_code', 'glyph_braces', 'glyph_semicolon', 'glyph_spark', 'bug']], 2.0),
+    'patch-print': ("The Patch Hoodie's chest print, a green </>",
+                    "assets/avatar/team/patch-print.png at its own size on paper",
+                    [['../../avatar/team/patch-print']], 1.0),
+}
+
+
+def code_sheet(rows, scale):
+    used, laid = {}, []
+    for row in rows:
+        cells = []
+        for n in row:
+            p = os.path.normpath(os.path.join(PUB, CODE, f'{n}.png'))
+            used[p] = source(p)
+            art = Image.open(p).convert('RGBA')
+            cells.append(art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS))
+        laid.append(cells)
+    widths = [sum(c.width for c in cells) + GX_GAP * (len(cells) - 1) for cells in laid]
+    heights = [max(c.height for c in cells) for cells in laid]
+    W, H = max(widths) + 2 * GX_PAD, sum(heights) + GX_GAP * (len(laid) - 1) + 2 * GX_PAD
+    img = Image.new('RGBA', (W, H), PAPER)
+    y = GX_PAD
+    for cells, w, h in zip(laid, widths, heights):
+        x = (W - w) // 2
+        for c in cells:
+            img.alpha_composite(c, (x, y + h - c.height))
+            x += c.width + GX_GAP
+        y += h + GX_GAP
+    return img, list(used.values())
+
+
 # Region maps: none since lane maps17. The gallery of regions painted again from their thumbnails (maps:<hub>,...) lost its
 # last region when Vortex of Random took The Seams' restore (its 2012 map is the same painting), so the piece, its two
 # composed pictures (maps-thumbs.webp, maps-painted.webp) and this part were dropped; they stay in git history.
@@ -499,6 +537,10 @@ def main():
     if want('glitchmas'):
         for name, (what, how, rows, scale) in GX_SHEETS.items():
             img, used = gx_sheet(rows, scale)
+            put(name, webp(img, name, q=90), what, how, used)
+    if want('code'):
+        for name, (what, how, rows, scale) in CODE_SHEETS.items():
+            img, used = code_sheet(rows, scale)
             put(name, webp(img, name, q=90), what, how, used)
 
     doc = {'format': 'groddle-made-showcase/1',

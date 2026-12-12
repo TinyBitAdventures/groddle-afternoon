@@ -195,6 +195,14 @@
    ],
    "note": "Austin 12-12: a unique look for the administrator: the Patch Hoodie (Glitch's plain hoodie, a team-only colour and chest print) and /code (sit with a laptop out, coding).",
    "landed": "2026-12-12"
+  },
+  "neonfix": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game neonfix"
+   ],
+   "note": "Fixes for Neon's six perf commits on main (23b83a5d23b..12fc5b18bdc), from Claude's review: entity cull never rechecks moving entities, baked signposts lost on context loss, signpost bake ignores the phone cap, trant bitmaps closed in use, QA canvas data cache stale."
   }
  }
 }
