@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=f52eee5e';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4a706b6f';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=592dc0df';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1005,7 +1005,7 @@ import { createNpcGlitchKit } from './js/npc-glitch.js?v=9873bf5a';
 import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=61977068';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=c95b0b6d';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=211a3e0f';
-import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=ef14b94d';
+import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=496b9073';
 import {
   createDefaultAppearance,
   loadAppearance,

@@ -16,12 +16,12 @@
  *   from the site's word alone, so copying someone's look never copies it. Its files are
  *   assets/avatar/team/patch_hoodie(.idle).json (tools/patch-hoodie/build.mjs: plain_hoodie with the print on
  *   its front), outside the articles folder the wardrobe is built in.
- * - The colour: a deep teal body (color_1) with leaf-green strings and trims (color_2); the lining's
- *   shade (color_01, nested under color_1) stays Tiny Speck's, as every colourway leaves it. The front
- *   nests color_1 three deep (avatar-rig.js groupMatrix multiplies them), so the tint is a light aqua that
- *   comes out deep teal there and bright on the sleeves, as Tiny Speck's own colourways do. The builder's
- *   own colour pick only sets color_1 as a flat tint, and no colourway of
- *   any article pairs these, so no player can make it.
+ * - The colour (Austin 2026-12-12: "a black hoodie with maybe green logo"): a black body (color_1, cool near-black,
+ *   after Tiny Speck's own charcoal plain_hoodie 474747 colourway but darker) with leaf-green strings and trims
+ *   (color_2) to match the green print; the lining's shade (color_01, nested under color_1) stays Tiny Speck's,
+ *   as every colourway leaves it. The front nests color_1 three deep (avatar-rig.js groupMatrix multiplies them),
+ *   so it comes out black there and charcoal on the sleeves, as Tiny Speck's charcoal colourway does. No colourway
+ *   of any article pairs these two, so no player can make it.
  * - The print: assets/avatar/team/patch-print.png, a bitmap on the hoodie's front where Tiny Speck's star
  *   hoodie has its star (a placeholder leaf of "</>" until the art queue's print is accepted; swapping it is
  *   a file drop and `node tools/patch-hoodie/build.mjs`).
@@ -41,8 +41,8 @@ export const PATCH_HOODIE = Object.freeze({
   base: 'plain_hoodie',
   /** The team's colours (GSJS colour filters, as catalog.json's colourways unpack: avatar-looks.js COLOR_FIELDS). */
   colors: Object.freeze({
-    color_1: filter('60E8D8', '-10', '0', '20'),
-    color_2: filter('B5EE58', '12', '10', '0'),
+    color_1: filter('3A3A3E', '30', '-60', '100'),
+    color_2: filter('6CD24A', '0', '10', '0'),
   }),
 });
 

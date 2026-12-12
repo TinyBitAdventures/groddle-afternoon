@@ -139,7 +139,7 @@ import { gardenGuanoFeature } from './garden-guano-feature.js?v=5437b7ad'; FEATU
 import { worldDropFeature } from './world-drop-feature.js?v=24a0d90f'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=1cfb76af'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=0f3a4535'; FEATURES.push(soloFeatsFeature);
-import { slashCommandsFeature } from './slash-commands-feature.js?v=a35df3e9'; FEATURES.push(slashCommandsFeature);
+import { slashCommandsFeature } from './slash-commands-feature.js?v=522613f8'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=4adb7fff'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=64c9832e'; FEATURES.push(narakaDrinksFeature);
@@ -187,11 +187,11 @@ import { homeStreetMpFeature } from './home-street-mp-feature.js?v=e236f43e'; FE
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=cc357fba'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=5ab6f6b7'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=4f2d0f51'; FEATURES.push(homeMachinesFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=62a1f897'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=9e3d8e4e'; FEATURES.push(homeStorageFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
 import { seatsFeature } from './seats-feature.js?v=a633879d'; FEATURES.push(seatsFeature);
-import { codeModeFeature } from './code-mode-feature.js?v=13b1bb03'; FEATURES.push(codeModeFeature);
+import { codeModeFeature } from './code-mode-feature.js?v=21b06f28'; FEATURES.push(codeModeFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=c63b9047'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=12740604'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=2e169d7d'; FEATURES.push(homeLiveFeature);
@@ -293,5 +293,5 @@ import { rareVendorFeature } from './rare-vendor-feature.js?v=281f751c'; FEATURE
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.
 import { rareStockFeature } from './rare-stock-feature.js?v=b43fa8e2'; FEATURES.push(rareStockFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=d664ed4a'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=31574721'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=54306429'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=41f54973'; FEATURES.push(accountBackupFeature);
