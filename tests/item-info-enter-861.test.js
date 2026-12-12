@@ -101,8 +101,8 @@ describe('in Chrome at 1352x802: Enter closes the card and the street stays put'
       await tab.evaluate(() => document.activeElement?.blur?.());
       const before = await look();
       assert.equal(before.open, true);
-      // #1198 (1c80e02414b): a batch is a card per item, each with its own OK, none behind Back.
-      if (mode === 'batch') assert.equal(before.back, false, 'a batch card has no Back');
+      // #1198 (1c80e02414b, Austin 2026-12-11, as Glitch did): a batch is a card per item, each with its own OK, none behind Back.
+      assert.equal(before.back, false, 'no card behind Back');
 
       await tab.keyboard.press(' ');
       await tab.keyboard.down('ArrowRight');
@@ -116,12 +116,21 @@ describe('in Chrome at 1352x802: Enter closes the card and the street stays put'
       assert.ok(Math.abs(held.x - before.x) <= 2, `the arrows do not walk (${before.x} -> ${held.x})`);
       assert.ok(Math.abs(held.y - before.y) <= 2, `Space does not jump (${before.y} -> ${held.y})`);
 
-      await tab.evaluate(() => document.activeElement?.blur?.());
-      await tab.keyboard.press('Enter');
-      await tab.waitForTimeout(1200);
-      const after = await look();
-      // Enter is OK on this card; in a batch the next new item's card may take its place.
-      assert.ok(!after.open || (mode === 'batch' && after.cls !== before.cls), `Enter is OK (${JSON.stringify(after)})`);
+      // Enter is each card's OK: a batch's next card comes up in its turn (a new item), the last leaves the street.
+      const seen = [before.cls];
+      let after = before;
+      for (let i = 0; i < (mode === 'batch' ? 3 : 1); i += 1) {
+        await tab.evaluate(() => document.activeElement?.blur?.());
+        await tab.keyboard.press('Enter');
+        await tab.waitForTimeout(1200);
+        after = await look();
+        if (!after.open) break;
+        assert.ok(!seen.includes(after.cls), `Enter closes its own card only, and the next is a new item (${seen.join(', ')} -> ${after.cls})`);
+        assert.equal(after.back, false, 'no card behind Back');
+        seen.push(after.cls);
+      }
+      if (mode === 'batch') assert.equal(seen.length, 3, `three new items, three cards (${seen.join(', ')})`);
+      assert.equal(after.open, false, `Enter is OK (${JSON.stringify(after)})`);
       assert.equal(after.street, before.street, 'and the door behind is not entered');
       assert.equal(after.menu, '', 'nor its menu opened');
       await ctx.close();

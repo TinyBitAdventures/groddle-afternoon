@@ -99,8 +99,9 @@ describe('#687 the expand dialog states', () => {
     const btn = src.slice(at, src.indexOf('{ label: UNEXPAND_TEXT.button', at));
     assert.match(btn, /onClick: \(\) => openHouseExpandDialog\(engine\)/);
     assert.doesNotMatch(btn, /disabled:/);
-    // #789: the only banner note is why Classic's Tower Add floor is off (no cost, and never the house's).
-    assert.doesNotMatch(src, /bannerNote: (?!towerAddFloorNote\(\),)/);
+    // #789: the banner notes are why Classic's Tower Add floor is off and, since Nudgery II (7fa581299b8),
+    // what teaches the greyed arrange tools; never a cost, and never the house's.
+    assert.doesNotMatch(src, /bannerNote: (?!towerAddFloorNote\(\)(,| \|\| arrangeNote\(engine\),)|arrangeNote\(engine\),)/);
     assert.match(src, /if \(next !== 'decorate'\) closeHouseExpandDialog\(engine\);/);
     // Both skins dress it (Classic in place, the same ids and hooks).
     assert.match(read('public/style.css'), /\[data-ui="modern"\] #game-root \.hb-pop\.hb-expand \{/);

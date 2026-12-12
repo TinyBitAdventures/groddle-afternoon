@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
+import { SNAP_FRAME_UPGRADES } from '../public/js/snap-frame.js?v=74b8dfd1';
 import { MADE_CASE, TROPHY_CASE_STYLES, TROPHY_CASE_UPGRADES } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
 
@@ -23,8 +24,11 @@ const unkey = (s) => s.replace(/\?v=[0-9a-f]{8}/g, '');
 const cards = [...page.matchAll(/<li data-name="([^"]*)" data-here="(yes|no)">([\s\S]*?)<\/li>/g)].map((m) => ({ name: m[1], here: m[2], html: unkey(m[3]) }));
 const groups = [...page.matchAll(/<section class="ency-group furn-piece" id="([a-z0-9_]+)"[^>]*data-group="([^"]+)">([\s\S]*?)<\/section>/g)].map((m) => ({ id: m[1], name: m[2], html: unkey(m[3]) }));
 const group = (id) => groups.find((g) => g.id === id);
-/** The pieces with styles: the catalog's furniture and the made Trophy Case (a home's own case offers the same styles). */
-const STYLED = [...Object.keys(CATALOG_UPGRADES), MADE_CASE];
+/**
+ * The pieces with styles: the catalog's furniture, the Snap Frame's sizes (I342, 2301ea6bd35: ours, styles of a
+ * piece the catalog has none for) and the made Trophy Case (a home's own case offers the same styles).
+ */
+const STYLED = [...Object.keys(CATALOG_UPGRADES), ...Object.keys(SNAP_FRAME_UPGRADES), MADE_CASE];
 
 describe('I431: every piece of furniture and all its styles', () => {
   it('shows each style the picker offers exactly once, with its picture and its price', () => {

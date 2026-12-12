@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=a9ba723c';
+import { FINE_TOUCH_TEACHES } from '../public/js/nudgery.js?v=b7bb9b40';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -267,7 +268,8 @@ describe('#789 in the browser', { skip: !playwright && 'no playwright' }, () => 
       assert.equal(f.text, 'Build a New Floor');
       assert.equal(f.art, '');
       assert.ok(f.inView && f.clickable);
-      assert.equal(f.note, '');
+      // No floor note in Modern (its button says it); the only note is Nudgery II's (7fa581299b8) for a player without it.
+      assert.ok(['', FINE_TOUCH_TEACHES].includes(f.note), `no floor note in Modern (${f.note})`);
       await page.locator('[data-tower-expand]:visible').click();
       await page.waitForTimeout(300);
       const d = await dialog(page);

@@ -40,7 +40,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const LANES_PATH = join(HERE, 'lanes.json');
+/** tools/release/lanes.json; $GRODDLE_LANES_PATH names another (the gate's own test runs on a scratch checkout). */
+export const LANES_PATH = process.env.GRODDLE_LANES_PATH ? resolve(process.env.GRODDLE_LANES_PATH) : join(HERE, 'lanes.json');
 export const MAX_AGE_DAYS = 21;
 export const STATES = Object.freeze(['running', 'held', 'dropped']);
 /** Branch names that are previews or backups, never lanes. */

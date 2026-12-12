@@ -295,7 +295,10 @@ describe('a whole gate run on a small checkout', () => {
       git('add', '-A');
       git('commit', '-qm', 'next');
       write('smoke.json', '{"tests":[]}\n');
-      const env = { ...process.env, GRODDLE_BROWSER_LOCK: join(dir, 'locks', 'browser'), GRODDLE_HEAVY_LOCK: join(dir, 'locks', 'heavy') };
+      // The lanes check judges this scratch checkout alone: an empty lanes list and no server or site
+      // checkout, so the live repos' lanes (rows, branches in flight) never decide this test.
+      write('lanes.json', '{"lanes":{}}\n');
+      const env = { ...process.env, GRODDLE_BROWSER_LOCK: join(dir, 'locks', 'browser'), GRODDLE_HEAVY_LOCK: join(dir, 'locks', 'heavy'), GRODDLE_LANES_PATH: join(dir, 'lanes.json'), GRODDLE_SERVER_DIR: join(dir, 'no-server'), GRODDLE_SITE_DIR: join(dir, 'no-site') };
       delete env.NODE_TEST_CONTEXT;
       delete env.GRODDLE_RELEASE_GATE;
       delete env.GRODDLE_RELEASE_MARKER;
