@@ -180,6 +180,16 @@
     "game xmaspage"
    ],
    "note": "Austin 12-12: keep the Grok Glitchmas tree art (mark kept); add a Light the Glitchmas Tree section to the Groddle Originals page like Pot Luck Day's."
+  },
+  "devlook": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game devlook",
+    "server devlook",
+    "site devlook"
+   ],
+   "note": "Austin 12-12: a unique look for the administrator: the Patch Hoodie (Glitch's plain hoodie, a team-only colour and chest print) and /code (sit with a laptop out, coding)."
   }
  }
 }
