@@ -166,13 +166,14 @@
    "landed": "2026-12-12"
   },
   "nudgery2": {
-   "state": "running",
+   "state": "landed",
    "since": "2026-12-12",
    "branches": [
     "game nudgery2",
     "server nudgery2"
    ],
-   "note": "Austin 12-12: simplified Nudgery plan (artifact VLJAAgxS5pXPVzeJKeaBKZ): Nudgery II Fine Touch (grid, guides, arrow-key nudge, swap) plus free undo/redo and position readout. Nudgery III Steward follows in its own lane."
+   "note": "Austin 12-12: simplified Nudgery plan (artifact VLJAAgxS5pXPVzeJKeaBKZ): Nudgery II Fine Touch (grid, guides, arrow-key nudge, swap) plus free undo/redo and position readout. Nudgery III Steward follows in its own lane.",
+   "landed": "2026-12-12"
   },
   "xmaspage": {
    "state": "running",
