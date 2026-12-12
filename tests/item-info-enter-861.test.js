@@ -20,13 +20,33 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
+/**
+ * inputBlockReason (game.js; since #1209, 227204ea20a, gameplayInputBlocked is Boolean(inputBlockReason())),
+ * run with every check it asks closed but the ones named in `open` ('isVogOpen', 'itemInfoWindow.isOpen', ...).
+ */
+function inputBlockReasonWith(game, open = []) {
+  assert.match(game, /function gameplayInputBlocked\(\) \{\s*return Boolean\(inputBlockReason\(\)\);\s*\}/);
+  const body = game.match(/function inputBlockReason\(\) \{[\s\S]*?\n\}/)[0];
+  const asked = (k) => typeof k === 'string' && (/^is[A-Z]/.test(k) || k === 'avatarHeldByScene' || k === 'itemInfoWindow');
+  const scope = new Proxy({}, {
+    has: (_, k) => asked(k),
+    get: (_, k) => {
+      if (!asked(k)) return undefined;
+      if (k === 'itemInfoWindow') return { isOpen: () => open.includes('itemInfoWindow.isOpen') };
+      return () => open.includes(k);
+    },
+  });
+  return new Function('scope', `with (scope) { ${body}; return inputBlockReason(); }`)(scope);
+}
+
 describe('#861 review: the new item card takes Enter and holds the street keys', () => {
   it('OK wears the Enter mark, the card arms as it opens, and game.js holds the keys under it', () => {
     const win = read('public/js/ui/item-info-window.js');
     assert.match(win, /data-item-info-ok data-enter-primary>/);
     assert.match(win, /armEnterCard\(root\);/);
     const game = read('public/game.js');
-    assert.match(game, /isPackPopoverOpen\(\) \|\|\n\s*\/\/ #861 review[^\n]*\n\s*itemInfoWindow\.isOpen\(\) \|\|/, 'gameplayInputBlocked holds the avatar');
+    assert.equal(inputBlockReasonWith(game, ['itemInfoWindow.isOpen']), 'item info', 'gameplayInputBlocked holds the avatar');
+    assert.equal(inputBlockReasonWith(game), '');
     assert.match(game, /if \(itemInfoWindow\.isOpen\(\)\) \{\n[^\n]*\n\s*keys\.delete\(e\.key\);\n\s*return;/, 'the key handler stops there');
   });
 });
@@ -69,6 +89,7 @@ describe('in Chrome at 1352x802: Enter closes the card and the street stays put'
         return {
           open: Boolean(el && !el.hidden),
           back: Boolean(el?.querySelector('[data-item-info-back]')),
+          cls: el?.dataset.itemInfo || '',
           street: s.street?.tsid || s.street,
           x: Math.round(s.player.x),
           y: Math.round(s.player.y),
@@ -80,7 +101,8 @@ describe('in Chrome at 1352x802: Enter closes the card and the street stays put'
       await tab.evaluate(() => document.activeElement?.blur?.());
       const before = await look();
       assert.equal(before.open, true);
-      if (mode === 'batch') assert.equal(before.back, true, 'a batch card has Back');
+      // #1198 (1c80e02414b): a batch is a card per item, each with its own OK, none behind Back.
+      if (mode === 'batch') assert.equal(before.back, false, 'a batch card has no Back');
 
       await tab.keyboard.press(' ');
       await tab.keyboard.down('ArrowRight');
@@ -98,7 +120,8 @@ describe('in Chrome at 1352x802: Enter closes the card and the street stays put'
       await tab.keyboard.press('Enter');
       await tab.waitForTimeout(1200);
       const after = await look();
-      assert.equal(after.open, false, `Enter is OK (${JSON.stringify(after)})`);
+      // Enter is OK on this card; in a batch the next new item's card may take its place.
+      assert.ok(!after.open || (mode === 'batch' && after.cls !== before.cls), `Enter is OK (${JSON.stringify(after)})`);
       assert.equal(after.street, before.street, 'and the door behind is not entered');
       assert.equal(after.menu, '', 'nor its menu opened');
       await ctx.close();

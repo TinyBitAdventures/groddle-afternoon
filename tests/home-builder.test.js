@@ -43,6 +43,25 @@ import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
+
+/**
+ * inputBlockReason (game.js; since #1209, 227204ea20a, gameplayInputBlocked is Boolean(inputBlockReason())),
+ * run with every check it asks closed but the ones named in `open` ('isVogOpen', 'itemInfoWindow.isOpen', ...).
+ */
+function inputBlockReasonWith(game, open = []) {
+  assert.match(game, /function gameplayInputBlocked\(\) \{\s*return Boolean\(inputBlockReason\(\)\);\s*\}/);
+  const body = game.match(/function inputBlockReason\(\) \{[\s\S]*?\n\}/)[0];
+  const asked = (k) => typeof k === 'string' && (/^is[A-Z]/.test(k) || k === 'avatarHeldByScene' || k === 'itemInfoWindow');
+  const scope = new Proxy({}, {
+    has: (_, k) => asked(k),
+    get: (_, k) => {
+      if (!asked(k)) return undefined;
+      if (k === 'itemInfoWindow') return { isOpen: () => open.includes('itemInfoWindow.isOpen') };
+      return () => open.includes(k);
+    },
+  });
+  return new Function('scope', `with (scope) { ${body}; return inputBlockReason(); }`)(scope);
+}
 const client = join(root, '..', 'glitch-client', 'com', 'tinyspeck', 'engine');
 
 describe('the furniture bag (DecorateModel furniture_panesA, FurnitureBagFilterUI)', () => {
@@ -244,8 +263,8 @@ describe('drags go through the existing rules', () => {
 
   it('holds the avatar while decorating and lets the builder buttons take Enter and Space', () => {
     const game = read('public/game.js');
-    const blocked = game.slice(game.indexOf('function gameplayInputBlocked() {'), game.indexOf('function avatarHeldByScene() {'));
-    assert.match(blocked, /avatarHeldByScene\(\) \|\|/);
+    assert.equal(inputBlockReasonWith(game, ['avatarHeldByScene']), 'scene', 'what holds the avatar holds its keys');
+    assert.equal(inputBlockReasonWith(game), '');
     // Ticket 71: it holds the avatar itself, so a follow does not walk through it either.
     const held = game.slice(game.indexOf('function avatarHeldByScene() {'));
     assert.match(held.slice(0, 1400), /features\.query\('homeEditMode', engine\) === 'decorate'/);
