@@ -1390,6 +1390,9 @@
     "invented: -1). Ours: it departs from Tiny Speck's data (inventions": "ours-gut-roof-lines",
     "ours: * platform_pc_perm -1). Ours: it departs from Tiny Speck's data (inventions": "ours-gut-roof-lines"
   },
+  "public/js/hall-arrange.js": {
+    "invented: * inventions entry nudgery-2-fine-touch). The hall's room is": "nudgery-2-fine-touch"
+  },
   "public/js/hall-demo.js": {
     "stand-in: * online code against the stand-ins (hallLive, hallClient, hallSite). Nothing here": "group-hall-solo-demo",
     "stand-in: A realtime client stand-in: always online, answering the hall's own frames.": "group-hall-solo-demo"

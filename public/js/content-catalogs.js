@@ -41,7 +41,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
   };
   CACHE.quests = withReplayQuest(withOursQuests(await load('quests')));
   CACHE.achievements = await load('achievements');
-  CACHE.skills = withNudgery(withBetterLearning(await load('skills')));
+  CACHE.skills = withBetterLearning(withNudgery(await load('skills')));
   CACHE.buffs = await load('buffs');
   try {
     CACHE.meta = await load('meta');
@@ -61,7 +61,7 @@ export async function loadContentCatalogsFromDir(dir) {
   const { join } = await import('node:path');
   CACHE.quests = withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
-  CACHE.skills = withNudgery(withBetterLearning(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
+  CACHE.skills = withBetterLearning(withNudgery(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));
   try {
     CACHE.meta = JSON.parse(await readFile(join(dir, 'meta.json'), 'utf8'));

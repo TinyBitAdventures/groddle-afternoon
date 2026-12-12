@@ -13,9 +13,9 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6421ddea';
-import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=50e234b1';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=3d11808c';
+import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=acbf4aca';
+import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=9a413494';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=0411bccf';
 import { skillArtFor } from '../public/js/familiar.js?v=5ef4240b';
 import { FINE_TOUCH_LEARNED, FINE_TOUCH_RULING, NUDGERY_2, NUDGERY_2_SKILL, hasFineTouch, withNudgery } from '../public/js/nudgery.js?v=b7bb9b40';
 import {
@@ -52,7 +52,9 @@ import {
   swapTargetAt,
   toggleGrid,
 } from '../public/js/home-arrange.js?v=cc05a4d4';
-import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=481c7713';
+import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=481c7713';
+import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=ab64fcf1';
+import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=dcb29809';
 import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=cbb07cc1';
 
 const root = join(import.meta.dirname, '..');
@@ -432,5 +434,110 @@ describe('the position readout (free for everyone)', () => {
     assert.equal(deco.on, table.id);
     assert.match(furnitureReadout(state, deco, table, 'Coffee Table').text, /px up, on the Coffee Table$/);
     assert.equal(cultivationReadout({ rx: -300 }, -750).text, '450 px along the yard, on the ground');
+  });
+});
+
+describe('in a group hall’s Decorate (lane nudgery2 on hallfixtures)', () => {
+  const fresh = () => hallRoomDecor({ placed: [] });
+  /** decorEdit's shape: fn changes a copy, saved when ok. */
+  function hall(decor, learned = BOTH) {
+    const box = { decor, said: [] };
+    box.arr = createHallArrange({
+      edit: async (fn) => {
+        const copy = JSON.parse(JSON.stringify(box.decor));
+        const res = fn(copy);
+        if (!res?.ok) {
+          if (res?.msg) box.said.push(res.msg);
+          return false;
+        }
+        box.decor = copy;
+        return true;
+      },
+      decor: () => box.decor,
+      scope: () => 'hall:692',
+      learned: () => learned,
+      say: (m) => box.said.push(m),
+      delay: 0,
+    });
+    return box;
+  }
+
+  it('undoes and redoes a vault drag, through the fixtures’ own rule', async () => {
+    const h = hall(fresh());
+    const was = hallFixtureSpots(h.decor);
+    await h.arr.tracked((s) => moveHallFixture(s, 'vault', was.vault + 200), ['fx:vault']);
+    const moved = hallFixtureSpots(h.decor).vault;
+    assert.notEqual(moved, was.vault);
+    assert.equal(h.arr.state().undo, 1);
+    assert.equal(await h.arr.undo(), true);
+    assert.equal(hallFixtureSpots(h.decor).vault, was.vault);
+    assert.equal(hallFixtureSpots(h.decor).cabinet, was.cabinet, 'the cabinet unmoved');
+    assert.equal(await h.arr.redo(), true);
+    assert.equal(hallFixtureSpots(h.decor).vault, moved);
+  });
+
+  it('nudges the vault along the back wall a pixel, or ten with Shift (left: the cabinet is 8 px off on its right), and one undo takes the run back', async () => {
+    const h = hall(fresh());
+    const was = hallFixtureSpots(h.decor).vault;
+    h.arr.select('fx:vault');
+    await h.arr.nudge([-1, 0]);
+    await h.arr.nudge([-1, 0], true);
+    assert.equal(hallFixtureSpots(h.decor).vault, was - 11);
+    assert.equal(h.arr.state().undo, 1, 'one move');
+    assert.equal(await h.arr.nudge([0, -1]), false, 'along the wall only');
+    assert.equal(h.said.at(-1), HALL_ARRANGE_TEXT.fixtureAlong);
+    await h.arr.undo();
+    assert.equal(hallFixtureSpots(h.decor).vault, was);
+  });
+
+  it('refuses a fixture nudge into the other fixture or a door, and nothing moves', () => {
+    const d = fresh();
+    const { cabinet } = hallFixtureSpots(d);
+    const reach = hallFixtureHalf('vault') + HALL_FIXTURE_GAP.keep + hallFixtureHalf('cabinet');
+    moveHallFixture(d, 'vault', cabinet - reach);
+    const at = { ...d.fixtures };
+    const res = nudgeHallTarget(d, 'fx:vault', [1, 0], 1);
+    assert.equal(res.ok, false);
+    assert.equal(res.msg, HALL_ARRANGE_TEXT.fixtureClear);
+    assert.deepEqual(d.fixtures, at);
+    assert.equal(nudgeHallTarget(d, 'fx:vault', [-1, 0], 1).ok, true);
+  });
+
+  it('a piece nudged and undone in the hall like in a house; only its own move is kept', async () => {
+    const decor = fresh();
+    decor.storage = { furniture_chair: 1 };
+    const chair = placeFurniture(decor, {}, 'furniture_chair', { x: 900 }).item;
+    const h = hall(decor);
+    h.arr.select(chair.id);
+    await h.arr.nudge([-1, 0]);
+    const row = () => h.decor.placed.find((p) => p.id === chair.id);
+    assert.equal(row().x, chair.x - 1);
+    const before = hallSnapshot(h.decor);
+    const after = hallSnapshot({ ...h.decor, placed: h.decor.placed.map((p) => ({ ...p, x: p.x + 5 })) });
+    assert.deepEqual(Object.keys(hallDiff(before, after, [999]).furniture || {}), [], 'another piece’s change is not this move’s');
+    await h.arr.undo();
+    assert.equal(row().x, chair.x);
+  });
+
+  it('without Nudgery II the arrows do nothing; undo is still there', async () => {
+    const h = hall(fresh(), ['nudgery_1']);
+    h.arr.select('fx:vault');
+    assert.equal(h.arr.nudge([1, 0]), false);
+    const was = hallFixtureSpots(h.decor).vault;
+    await h.arr.tracked((s) => moveHallFixture(s, 'vault', was + 150), ['fx:vault']);
+    await h.arr.undo();
+    assert.equal(hallFixtureSpots(h.decor).vault, was);
+  });
+
+  it('an undo the room no longer allows is refused and kept to try again', async () => {
+    const decor = fresh();
+    decor.storage = { furniture_chair: 1 };
+    const chair = placeFurniture(decor, {}, 'furniture_chair', { x: 900 }).item;
+    const h = hall(decor);
+    await h.arr.tracked((s) => ({ ok: true, ...(placedItem(s, chair.id).x = 950, {}) }), [chair.id]);
+    h.decor.placed = [];
+    assert.equal(await h.arr.undo(), false);
+    assert.equal(h.said.at(-1), ARRANGE_TEXT.gone);
+    assert.equal(h.arr.state().undo, 0, 'a piece picked up since: dropped from the list');
   });
 });

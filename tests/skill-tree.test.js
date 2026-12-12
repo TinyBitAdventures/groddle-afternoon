@@ -8,8 +8,8 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=cf2b304f';
-import { createSkillState, grantSkill } from '../public/js/skills.js?v=82524c70';
+import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=acbf4aca';
+import { createSkillState, grantSkill } from '../public/js/skills.js?v=9a413494';
 import {
   SKILL_REMAKE_NOTES,
   SKILL_CATEGORIES,
@@ -22,7 +22,7 @@ import {
   emblemUnlockFor,
   spendEmblemForSkill,
   skillTitle,
-} from '../public/js/skill-tree.js?v=8c8a757a';
+} from '../public/js/skill-tree.js?v=0411bccf';
 
 const root = join(import.meta.dirname, '..', 'public');
 
@@ -31,15 +31,16 @@ before(async () => {
 });
 
 describe('the full skill tree', () => {
-  it('covers all 105 skills and Better Learning I to V, every family has an honest remake note', () => {
+  it('covers all 105 skills, Better Learning I to V and Nudgery II, every family has an honest remake note', () => {
     const catalog = getSkillCatalog();
-    assert.equal(Object.keys(catalog).length, 110);
+    // 105 from inc_data_skills.js, Better Learning I to V (G62) and Nudgery II, Fine Touch (ours, js/nudgery.js).
+    assert.equal(Object.keys(catalog).length, 111);
     for (const family of skillFamilies()) {
       assert.ok(SKILL_REMAKE_NOTES[family.name], `missing note for ${family.name}`);
       assert.ok(SKILL_CATEGORIES[family.categoryId], `unknown category for ${family.name}`);
     }
     const table = skillAuditTable();
-    assert.equal(table.length, 110);
+    assert.equal(table.length, 111);
     const counts = table.reduce((acc, row) => ({ ...acc, [row.status]: (acc[row.status] || 0) + 1 }), {});
     assert.ok(counts.live >= 70, JSON.stringify(counts));
   });
@@ -73,9 +74,9 @@ describe('the full skill tree', () => {
     const cooking = filterSkillTree(state, { category: 8 }, { level: 99 });
     assert.deepEqual(cooking.groups.map((g) => g.name), ['Cooking']);
     const counts = skillTreeCounts(state, { level: 99 });
-    // 105 from inc_data_skills.js plus Better Learning I to V (G62).
-    assert.equal(counts.all, 110);
-    assert.equal(counts.learned + counts.available + counts.learning + counts.locked, 110);
+    // 105 from inc_data_skills.js plus Better Learning I to V (G62) and Nudgery II (ours).
+    assert.equal(counts.all, 111);
+    assert.equal(counts.learned + counts.available + counts.learning + counts.locked, 111);
   });
 
   it('spends a Giant emblem for its skill unlock badge', () => {

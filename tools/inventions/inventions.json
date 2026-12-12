@@ -1475,7 +1475,7 @@
   },
   {
    "id": "inventory-reimagined",
-   "title": "Inventory rows overridden to reimagined (places, Better Learning skills, furniture-making cards, a wardrobe item, the mail dispatcher)",
+   "title": "Inventory rows overridden to reimagined (places, Better Learning skills, Nudgery II, furniture-making cards, a wardrobe item, the mail dispatcher)",
    "kind": "data",
    "status": "kept",
    "where": [
@@ -1504,6 +1504,7 @@
     "skill:betterlearning_3",
     "skill:betterlearning_4",
     "skill:betterlearning_5",
+    "skill:nudgery_2",
     "imagination:furnituremaking_bonus_upgrade_1",
     "imagination:furnituremaking_bonus_upgrade_2",
     "imagination:furnituremaking_bonus_upgrade_3",
@@ -14897,6 +14898,14 @@
     {
      "file": "public/js/features/homes-feature.js",
      "symbol": "ARRANGE section: undoArrange, arrangeKey, arrangeBannerActions, arrangeFurnitureSpot, arrangeCultivationRx, nudgeSelected"
+    },
+    {
+     "file": "public/js/hall-arrange.js",
+     "symbol": "createHallArrange, nudgeHallTarget, applyHallSide (a group hall's Decorate: its pieces, vault and cabinet)"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "arrangeFor, bindArrangeKeys, arrangeRow"
     }
    ],
    "why": "Glitch shipped one Nudgery (inc_data_skills.js 2667-2701: move cultivations in your own yard), and its HandOfDecorator and CultManager had no grid, guides, undo, nudge keys or swapping. Its locations/inc_cultivation.js 108-109 checks a nudgery_2 (can_nudge_others) it never defined; ours takes that id as the family's second rank, and arranging others' places is left to Nudgery III, Steward (a later lane, nudgery_3). Nudgery II is learned like any skill (72,000 points, about 2 h; level 12; after Nudgery I; Growing; Mab), and its words are ours. Undo, redo (Ctrl+Z, Ctrl+Shift+Z, the Decorate and Cultivate bars' buttons; the last 20 moves, restoring exactly the fields a move changed and saving as a move does, so visitors see it) and the readout are free. Grid (Shift+G; fine 10, medium 25, coarse 50 px), guides (6 px; Alt places freely) and swaps (a drop over the middle half of a piece of the same kind; a nudged cultivation let go over another) keep every result inside today's placement rules; a nudge or swap they refuse says their usual words.",

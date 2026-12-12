@@ -297,16 +297,16 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=a19f4df1';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=2c0c1e42';
 import { fadeInNewNear } from '../poof-fade.js?v=20069ca7';
-import { projectApi } from './street-jobs-feature.js?v=f0708714';
+import { projectApi } from './street-jobs-feature.js?v=e253acae';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=a9ba723c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=884a9621';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=23c63959';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=7d5f10dc';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=b7f30312';
 import { renderHomeLocation } from '../home-shot-render.js?v=29742251';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=761c36ba';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=69bcd774';
 import { patchesFeature, plotStill } from './patches-feature.js?v=8cb85b1b';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=9a219d5b';
@@ -364,7 +364,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=2a2e010b';
 import { pickFront } from '../pick.js?v=634401b1';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor, effectiveYCamOffset } from '../movement.js?v=e06f4800';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a64bdda6';
-import { payDrop } from './drops-feature.js?v=a670ff44';
+import { payDrop } from './drops-feature.js?v=95d66d0c';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=22de6cb0';
@@ -7308,12 +7308,13 @@ function placeAtPointer(engine, at) {
     publish(engine);
     return result;
   }
-  if (arrangeStart) commitArrange(engine, arrangeStart);
   // #558: a thing bought or moved is set down with nothing selected, so the next Esc leaves the
   // mode, as the banner says. Glitch's purchaseIt and onMove (CultManager.as 706-743, 686-700)
   // end with picker_ui.setChoice(null) and stopCarry(), and nothing stays chosen.
   selected = null;
   placing = null;
+  // ARRANGE: kept for undo.
+  if (arrangeStart) commitArrange(engine, arrangeStart);
   destroyGhost();
   engine.updateHud();
   engine.save();
