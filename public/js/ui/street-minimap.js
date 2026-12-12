@@ -808,6 +808,7 @@ export function snapshotStreetView(PIXI, renderer, view, { width, height } = {},
       for (const lc of view.layerContainers || []) {
         for (const child of lc.children || []) if (child.culled) set(child, 'culled', false);
       }
+      for (const g of view.signViews || []) if (g.culled) set(g, 'culled', false);
       // #561: a blurred layer's tiles exist only where the camera has been (street-render
       // bakeForSnapshot): bake the rest now, unculled, and free them again once the cull is back.
       if (typeof view.bakeForSnapshot === 'function') release = view.bakeForSnapshot();

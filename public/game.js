@@ -16512,6 +16512,47 @@ function avatarOnRoot() {
   return { head: { x, y: top }, feet: { x, y: bottom }, box: { left, top, right: left + b.width * sx, bottom } };
 }
 
+let entityCullLast = null;
+let entityCullBg = null;
+let entityCullCount = -1;
+function cullEntities(camX, camY, vpW, vpH, force = false) {
+  if (!entityLayer || entityLayer.destroyed) return;
+  const children = entityLayer.children;
+  const step = 64;
+  if (
+    !force &&
+    entityCullBg === bgLayer &&
+    entityCullCount === children.length &&
+    entityCullLast &&
+    Math.abs(entityCullLast.x - camX) < step &&
+    Math.abs(entityCullLast.y - camY) < step &&
+    entityCullLast.w === vpW &&
+    entityCullLast.h === vpH
+  ) {
+    return;
+  }
+  entityCullBg = bgLayer;
+  entityCullCount = children.length;
+  entityCullLast = { x: camX, y: camY, w: vpW, h: vpH };
+  // Generous margin (256 px cull margin + 440 px entity half-extent) skips off-screen entities
+  // and entityLayer.filters bounds walks without ever clipping large trees or houses.
+  const x0 = camX - 700;
+  const x1 = camX + vpW + 700;
+  const y0 = camY - 700;
+  const y1 = camY + vpH + 700;
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
+    if (!child || child.destroyed || child === player || child.isRenderLayer || !child.visible) continue;
+    // Never cull world-space group containers at (0,0) whose children live at world coords.
+    if (!(child instanceof PIXI.Sprite) && child.x === 0 && child.y === 0) {
+      if (child.culled) child.culled = false;
+      continue;
+    }
+    const out = child.x < x0 || child.x > x1 || child.y < y0 || child.y > y1;
+    if (child.culled !== out) child.culled = out;
+  }
+}
+
 const engine = {
   PIXI,
   /** 'solo' | 'multiplayer' (js/game-mode.js); solo everywhere until multiplayer opens. */
@@ -17164,6 +17205,7 @@ const engine = {
     world.y = -frame.y;
     bgLayer?.updateParallax?.(frame.x, frame.y, frame.w, frame.h, frame.h + PACK_VIEW_RESERVE, parallaxSnap());
     bgLayer?.cullDecos?.(frame.x, frame.y, frame.w, frame.h + PACK_VIEW_RESERVE);
+    cullEntities(frame.x, frame.y, frame.w, frame.h + PACK_VIEW_RESERVE, true);
     try {
       return fn();
     } finally {
@@ -17171,6 +17213,7 @@ const engine = {
       world.y = was.y;
       bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
       bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
+      cullEntities(-world.x, -world.y, VIEW_W, VIEW_H, true);
     }
   },
   /**
@@ -42418,6 +42461,7 @@ async function main() {
     syncStreetFront();
     bgLayer?.updateParallax?.(-world.x, -world.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap(), parallaxLowestY(), parallaxReach());
     bgLayer?.cullDecos?.(-world.x, -world.y, VIEW_W, VIEW_H);
+    cullEntities(-world.x, -world.y, VIEW_W, VIEW_H);
     // SKY FILL: the band over a short street follows its sky at the camera's top edge.
     syncStageSky();
   };

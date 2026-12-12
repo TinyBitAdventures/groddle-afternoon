@@ -1896,7 +1896,7 @@ export function streetBakeResolution(renderer, cap = Infinity) {
  * rebake uploads it again from the image js/textures.js keeps; only an image source is unloaded
  * (a render texture has no other copy).
  */
-function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity) {
+function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity, { keepBase = false } = {}) {
   trimTexturePool(PIXI);
   const holder = new PIXI.Sprite(frameTexture(base));
   holder.filters = [colour];
@@ -1908,8 +1908,47 @@ function bakeRecolour(PIXI, renderer, base, colour, cap = Infinity) {
   holder.texture.destroy();
   holder.filters = null;
   holder.destroy();
-  if (PIXI.ImageSource && base instanceof PIXI.ImageSource && !base.destroyed) base.unload();
+  if (!keepBase && PIXI.ImageSource && base instanceof PIXI.ImageSource && !base.destroyed) base.unload();
   return texture;
+}
+
+/**
+ * Bake the street colour matrix once onto shared signpost wood sprites (sign-post, sign-arm,
+ * sign-deco-art) so every signpost avoids 4-24 live FilterSystem FBO passes per frame while keeping
+ * bit-for-bit identical pixels and preserving `g.signColour` for `signpostGlowFilters`.
+ */
+function bakeSignpostWood(PIXI, renderer, g, colour, cache) {
+  if (!PIXI || !renderer || !g || !colour || !cache) return;
+  const key = colour.matrix.join(',');
+  const bakeSprite = (spr) => {
+    if (spr.destroyed || !spr.texture?.source || !isLoaded(spr.texture)) return;
+    const base = spr.texture.source;
+    const cacheKey = `sign|${key}|${base.uid}`;
+    let baked = cache.textures.get(cacheKey);
+    if (!baked || baked.destroyed) {
+      baked = bakeRecolour(PIXI, renderer, base, colour, cache.cap, { keepBase: true });
+      cache.textures.set(cacheKey, baked);
+    }
+    const w = spr.width;
+    const h = spr.height;
+    spr.texture = baked;
+    if (w > 0 && h > 0) {
+      spr.width = w;
+      spr.height = h;
+    }
+    spr.filters = null;
+  };
+  const walk = (node) => {
+    for (const child of node.children || []) {
+      if (SIGN_WOOD.has(child.label) && child instanceof PIXI.Sprite && child.texture?.source) {
+        if (isLoaded(child.texture)) bakeSprite(child);
+        else onLoaded(child.texture.source, () => bakeSprite(child));
+      } else if (child.children?.length) {
+        walk(child);
+      }
+    }
+  };
+  walk(g);
 }
 
 /**
@@ -2743,6 +2782,7 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
     // trunks); the back layers' art down there stays hidden (Matsya's light glow).
     strip.zIndex = main.inFront ? -1 : main.zIndex + 1;
     strip.label = 'ground-skirt';
+    strip.interactiveChildren = false;
     const textures = [];
     // Frame views of those textures (quadPieceViews, the edge mirror's flips): freed first.
     const views = [];
@@ -3024,6 +3064,7 @@ function buildGroundSkirt(PIXI, renderer, root, grounds, W, sourceH, depthPx, gr
     }
     for (const child of culled) child.culled = true;
     root.addChild(strip);
+    root.groundSkirtStrip = strip;
     made = { strip, covers, views, textures };
     // STREET EXTENSIONS (BACKSTOP): the ground's colour, now it is known.
     root.onGroundColour?.(average ?? colour);
@@ -3702,6 +3743,9 @@ function extEndClip(PIXI, lw) {
  */
 export function extEndClipFrame(layers, camX, vpW) {
   for (const lc of layers) {
+    if (lc.extHolder && !lc.extHolder.destroyed) {
+      lc.extHolder.visible = lc.visible && lc.x + lc.extStartX - camX < vpW + CULL_MARGIN;
+    }
     const clip = lc.extEndClip;
     if (!clip || lc.destroyed || clip.destroyed) continue;
     clip.shown = lc.visible && lc.x + clip.endX - camX < vpW + 1;
@@ -4018,6 +4062,43 @@ export function decoBox(spr) {
   return { x0: spr.x + Math.min(xa, xb), y0: spr.y + Math.min(ya, yb), x1: spr.x + Math.max(xa, xb), y1: spr.y + Math.max(ya, yb) };
 }
 
+/** Cached variant of decoBox() for cullLayer: avoids allocating an object per deco per cull pass. */
+function decoBoxCached(spr) {
+  const orig = spr.texture?.orig;
+  if (!orig) return null;
+  const w = orig.width;
+  const h = orig.height;
+  const sx = spr.scale.x;
+  const sy = spr.scale.y;
+  const ax = spr.anchor?.x ?? 0;
+  const ay = spr.anchor?.y ?? 0;
+  const rot = spr.rotation || 0;
+  const x = spr.x;
+  const y = spr.y;
+  let c = spr._decoBox;
+  if (c && c.w === w && c.h === h && c.sx === sx && c.sy === sy && c.ax === ax && c.ay === ay && c.rot === rot && c.x === x && c.y === y) {
+    return c;
+  }
+  const xa = -ax * w * sx;
+  const xb = (1 - ax) * w * sx;
+  const ya = -ay * h * sy;
+  const yb = (1 - ay) * h * sy;
+  let x0, y0, x1, y1;
+  if (rot) {
+    const r = Math.max(Math.hypot(xa, ya), Math.hypot(xb, ya), Math.hypot(xa, yb), Math.hypot(xb, yb));
+    x0 = x - r; y0 = y - r; x1 = x + r; y1 = y + r;
+  } else {
+    x0 = x + Math.min(xa, xb);
+    y0 = y + Math.min(ya, yb);
+    x1 = x + Math.max(xa, xb);
+    y1 = y + Math.max(ya, yb);
+  }
+  if (!c) c = spr._decoBox = {};
+  c.w = w; c.h = h; c.sx = sx; c.sy = sy; c.ax = ax; c.ay = ay; c.rot = rot; c.x = x; c.y = y;
+  c.x0 = x0; c.y0 = y0; c.x1 = x1; c.y1 = y1;
+  return c;
+}
+
 /**
  * Cull one layer's sprites against the camera; returns how many are culled. A recoloured deco
  * or a blur tile coming into range is baked first (`rebake`).
@@ -4028,8 +4109,14 @@ function cullLayer(lc, camX, camY, vpW, vpH, rebake, now) {
   const y0 = camY - lc.y - CULL_MARGIN;
   const x1 = x0 + vpW + CULL_MARGIN * 2;
   const y1 = y0 + vpH + CULL_MARGIN * 2;
+  lc._cullOffX = camX - lc.x;
+  lc._cullOffY = camY - lc.y;
+  lc._cullW = vpW;
+  lc._cullH = vpH;
   let culled = 0;
-  for (const child of lc.children) {
+  const children = lc.children;
+  for (let i = 0; i < children.length; i += 1) {
+    const child = children[i];
     const tile = child.blurTile;
     if (tile) {
       const out = tile.x + tile.w < x0 || tile.x > x1 || tile.y + tile.h < y0 || tile.y > y1;
@@ -4037,19 +4124,20 @@ function cullLayer(lc, camX, camY, vpW, vpH, rebake, now) {
         if (!tile.texture) rebake(child);
         tile.seen = now;
       }
-      child.culled = out;
+      if (child.culled !== out) child.culled = out;
       if (out) culled += 1;
       continue;
     }
     if (!child.texture) continue;
-    const b = decoBox(child);
+    const b = decoBoxCached(child);
     if (!b) continue;
     const out = b.x1 < x0 || b.x0 > x1 || b.y1 < y0 || b.y0 > y1;
     if (!out && child.recolour && !child.recolour.entry.texture) rebake(child);
-    child.culled = out;
+    if (child.culled !== out) child.culled = out;
     if (child.decoAnim) syncAnim(child, now);
     if (out) culled += 1;
   }
+  lc._culledCount = culled;
   return culled;
 }
 
@@ -4571,12 +4659,15 @@ export function buildStreetView(street, PIXI, opts = {}) {
       // #749: tinted with its layer by the sky clock (setSkyLook), never as a layer of its own.
       holder.skyTintOf = lc;
       holder.eventMode = 'none';
+      holder.interactiveChildren = false;
       const clip = new PIXI.Graphics();
       clip.rect(lw, -EXT_CLIP_FAR, EXT_CLIP_FAR, EXT_CLIP_FAR * 2).fill(0xffffff);
       clip.label = 'street-ext-clip';
       holder.addChild(ext, clip);
       holder.mask = clip;
       ext.extClip = clip;
+      ext.extHolder = holder;
+      ext.extStartX = lw;
       if (extCutsLayer(streetExt, layer.id)) lc.extEndClip = lc.addChild(extEndClip(PIXI, lw));
       (lc.inFront ? front : root).addChild(holder);
       layerContainers.push(ext);
@@ -4936,12 +5027,37 @@ export function buildStreetView(street, PIXI, opts = {}) {
       blurState.dirty = false;
       force = true;
     }
-    if (!force && lastCull && Math.abs(lastCull.x - camX) < CULL_MARGIN / 4 && Math.abs(lastCull.y - camY) < CULL_MARGIN / 4 && lastCull.w === vpW && lastCull.h === vpH) return;
-    lastCull = { x: camX, y: camY, w: vpW, h: vpH };
-    let culled = 0;
+    const step = CULL_MARGIN / 4;
     const rebake = (spr) => (spr.blurTile ? bakeBlurTile(spr.blurTile, blurState) : ensureRecoloured(PIXI, opts.renderer, recolourCache, spr));
-    for (const lc of layerContainers) culled += cullLayer(lc, camX, camY, vpW, vpH, rebake, now);
-    root.culledDecos = culled;
+    let culled = 0;
+    let anyRan = false;
+    for (let i = 0; i < layerContainers.length; i += 1) {
+      const lc = layerContainers[i];
+      const offX = camX - lc.x;
+      const offY = camY - lc.y;
+      if (force || lc._cullW !== vpW || lc._cullH !== vpH || Math.abs(offX - lc._cullOffX) >= step || Math.abs(offY - lc._cullOffY) >= step) {
+        culled += cullLayer(lc, camX, camY, vpW, vpH, rebake, now);
+        anyRan = true;
+      } else {
+        culled += lc._culledCount || 0;
+      }
+    }
+    if (anyRan) root.culledDecos = culled;
+    const worldMoved = force || !lastCull || Math.abs(lastCull.x - camX) >= step || Math.abs(lastCull.y - camY) >= step || lastCull.w !== vpW || lastCull.h !== vpH;
+    if (worldMoved) {
+      lastCull = { x: camX, y: camY, w: vpW, h: vpH };
+      const sx0 = camX - CULL_MARGIN - 320;
+      const sx1 = camX + vpW + CULL_MARGIN + 320;
+      for (let i = 0; i < signViews.length; i += 1) {
+        const g = signViews[i];
+        if (!g || g.destroyed) continue;
+        const out = g.x < sx0 || g.x > sx1;
+        if (g.culled !== out) g.culled = out;
+      }
+      if (root.groundSkirtStrip && !root.groundSkirtStrip.destroyed) {
+        cullLayer(root.groundSkirtStrip, camX, camY, vpW, vpH, rebake, now);
+      }
+    }
   };
   /**
    * Call once per frame with the camera's top-left in screen space. `snap` ({ x, y, dx, dy }: the
@@ -4965,7 +5081,6 @@ export function buildStreetView(street, PIXI, opts = {}) {
       // The slide's own view height: vpH, or (#800) what the street leaves under a higher end.
       const dirY = !slidesY ? 0 : heldY ? -Math.sign(snap?.dy || 0) : layerScreenDir(snap?.dy, sourceH - endY, layer.h);
       const y = drawnLayerOffset(at.y, camY, snap?.y || 0, dirY, lc.screenY);
-      if (lc.x !== x || lc.y !== y) lastCull = null;
       lc.x = x;
       lc.y = y;
       // STREET EXTENSIONS: the clip at the layer's end goes with its extension.
@@ -5021,6 +5136,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     const pos = worldToScreen(street, s.x, s.y);
     const g = s.deco?.sprite ? buildSignDecoView(PIXI, s, pos, { art: signDecoArt(s), plate: s.plate || '' }) : buildSignpostSprite(PIXI, s, pos);
     colourSignpost(g, signColour);
+    if (signColour && opts.renderer) bakeSignpostWood(PIXI, opts.renderer, g, signColour, recolourCache);
     g.nav = pickConnection(s, availableStreetTsids());
     root.addChild(g);
     signViews.push(g);
