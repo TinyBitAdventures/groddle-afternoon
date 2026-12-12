@@ -16,7 +16,7 @@ import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=b3256e9c';
 import { NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
 import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=1131b640';
 import { resolutionOfUrl } from '../public/js/textures.js?v=f4e1649e';
-import { landscapeArt } from '../public/js/features/homes-feature.js?v=9e658a59';
+import { landscapeArt } from '../public/js/features/homes-feature.js?v=f0205cdc';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { layoutArtPath } from '../public/js/home-layout.js?v=08482d5f';
 
@@ -234,7 +234,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
       }
     };
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=94d0e4eb');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=aaff4634');
     const handlers = {};
     const renderer = {
       resolution: 1,
@@ -280,7 +280,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
   });
 
   it('far layers: sharp copies within the street budget, the rest on their 2x files', async () => {
-    const { buildStreetView } = await import('../public/js/street-render.js?v=94d0e4eb');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=aaff4634');
     const manifest = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
     const renderer = { resolution: 3.9, gl: { MAX_TEXTURE_SIZE: 1, getParameter: () => 8192 }, generateTexture: () => null, on() {}, off() {} };
     for (const tsid of ['GA95U14319524O9', 'GHFC3I4EKMI20JD', 'GA9117J18492SRS']) {

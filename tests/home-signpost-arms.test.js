@@ -20,9 +20,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=94d0e4eb';
-import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=9e658a59';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=ebb6b138';
+import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=aaff4634';
+import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=f0205cdc';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=695cd062';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -133,7 +133,9 @@ describe('FRIENDPOST: each arm of the home street\'s signpost is its own sign', 
     assert.match(take, /const target = board\?\.target \|\| interactables\.find\(\(t\) => t\?\.sprite === hit\?\.view\) \|\| null;/);
     assert.match(take, /const verbs = menuVerbsFor\(target\) \|\| \[\];/);
     assert.match(take, /requestVerb\(target, verb\);/);
-    const move = game.slice(game.indexOf("app.canvas.addEventListener('pointermove'"), game.indexOf("app.canvas.addEventListener('pointerleave'"));
+    // 12fc5b1: the pointer's moves are answered once a frame (runHoverMove), scheduled by pointermove.
+    const move = game.slice(game.indexOf('const runHoverMove = () => {'), game.indexOf("app.canvas.addEventListener('pointerleave'"));
+    assert.match(move, /app\.canvas\.addEventListener\('pointermove'[\s\S]{0,300}requestAnimationFrame\(runHoverMove\)/);
     assert.match(move, /signBoardUnder\(wx, wy\)/);
     // The scene's posts are the registered targets' sprites with scene boards.
     assert.match(game, /if \(v && !v\.destroyed && v\.parent && v\.signBoards\?\.some\(\(b\) => b\.scene\) && !out\.includes\(v\)\) out\.push\(v\);/);

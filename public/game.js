@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=46f669bc';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=87faaee5';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f8075a4a';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a165f8af';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=ba45c170';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=d5cd5856';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -815,7 +815,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=7ce163c8';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=0a92508e';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f95a2a3a';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=048a27c1';
@@ -857,7 +857,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=94d0e4eb';
+} from './js/street-render.js?v=aaff4634';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -947,7 +947,7 @@ import {
   trantStatusLabel,
   fruitCapacityAt,
 } from './js/trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=9e0c72e7';
+import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=ba6da45a';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=9a219d5b';
 import {
   cardTip,
@@ -1283,7 +1283,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=2136db14';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=38717aa4';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=c26d9599';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1317,7 +1317,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=6f416e71';
 import { createSavePace } from './js/save-pace.js?v=219464d3';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=eda90d13';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=33803b17';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -2981,6 +2981,8 @@ function syncLocationViewHeight({ keepFraming = false } = {}) {
       stageCanvasSize = null;
     }
     pinStageCanvasSize();
+    // --stage-gap and a dock's margin move the canvas, maybe without resizing it: measure it again.
+    invalidateLayoutRects();
     // #348: the band above a short street is not the page's blue. G880 (Austin 2026-11-16): dark on a
     // computer's narrow window. SKY FILL (Austin's iPhone 2026-11-24): on an upright phone the band is
     // the scene's own sky carried on up, faded over the canvas's top edge (js/location-view.js
@@ -4605,22 +4607,20 @@ const MODERN_UI = true;
 let panelShell = null;
 /** #893: the buff chips in an open sheet's header when it leaves no room beside it (js/ui/sheet-buffs.js). */
 let sheetBuffs = null;
-const canvasDataCache = Object.create(null);
-let canvasDataTarget = null;
+/**
+ * QA data on the canvas, written only when it changes (59b21cd). Compared with the dataset itself, not
+ * a separate cache: many keys are also written straight to app.canvas.dataset (contextMenu, packLast,
+ * promptTimeout, mapZoom, locationViewportHeight, the features' own), and a copy went stale (a menu
+ * opened again on the same thing kept the '' another path had written). A dataset read is an
+ * attribute read: no style or layout work.
+ */
 const setCanvasData = (key, value) => {
   const c = app?.canvas;
   if (!c) return;
-  if (canvasDataTarget !== c) {
-    canvasDataTarget = c;
-    for (const k in canvasDataCache) delete canvasDataCache[k];
-  }
   const s = String(value);
-  if (canvasDataCache[key] === s) return;
-  canvasDataCache[key] = s;
-  c.dataset[key] = s;
+  if (c.dataset[key] !== s) c.dataset[key] = s;
 };
 const clearCanvasData = (key) => {
-  delete canvasDataCache[key];
   if (app?.canvas) delete app.canvas.dataset[key];
 };
 
@@ -4648,6 +4648,9 @@ function getCanvasRect() {
     if (typeof ResizeObserver === 'function') {
       cachedCanvasRo = new ResizeObserver(() => { cachedCanvasRect = null; });
       cachedCanvasRo.observe(c);
+      // The canvas moves without resizing when #game-root does: a portrait phone's held view keeps its
+      // --stage-h while the root grows or shrinks round it (the top bar, the band above, G1178's dock).
+      if (c.parentElement) cachedCanvasRo.observe(c.parentElement);
     }
   }
   if (!cachedCanvasRect || !cachedCanvasRect.width || !cachedCanvasRect.height) {
@@ -16568,28 +16571,17 @@ function avatarOnRoot() {
   return { head: { x, y: top }, feet: { x, y: bottom }, box: { left, top, right: left + b.width * sx, bottom } };
 }
 
-let entityCullLast = null;
-let entityCullBg = null;
-let entityCullCount = -1;
-function cullEntities(camX, camY, vpW, vpH, force = false) {
+/**
+ * Skip drawing entities far outside the view (39215a8): trees, houses, animals, NPCs and the other
+ * players on entityLayer. Every frame, each by its own position: an animal, an NPC or another
+ * player walks into view while the camera stands still (a gate on the camera alone left them
+ * undrawn until it moved 64 px). The pass is a few compares per entity; the win is in what it
+ * skips (their render and entityLayer.filters bounds walks).
+ * `_force` is kept for the callers that frame another view (engine.viewAt); every pass is full.
+ */
+function cullEntities(camX, camY, vpW, vpH, _force = false) {
   if (!entityLayer || entityLayer.destroyed) return;
   const children = entityLayer.children;
-  const step = 64;
-  if (
-    !force &&
-    entityCullBg === bgLayer &&
-    entityCullCount === children.length &&
-    entityCullLast &&
-    Math.abs(entityCullLast.x - camX) < step &&
-    Math.abs(entityCullLast.y - camY) < step &&
-    entityCullLast.w === vpW &&
-    entityCullLast.h === vpH
-  ) {
-    return;
-  }
-  entityCullBg = bgLayer;
-  entityCullCount = children.length;
-  entityCullLast = { x: camX, y: camY, w: vpW, h: vpH };
   // Generous margin (256 px cull margin + 440 px entity half-extent) skips off-screen entities
   // and entityLayer.filters bounds walks without ever clipping large trees or houses.
   const x0 = camX - 700;
@@ -42370,7 +42362,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=ce330aec').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=20436c70').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

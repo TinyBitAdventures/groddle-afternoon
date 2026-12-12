@@ -150,15 +150,55 @@ export function trantLookFiles(look) {
 
 /** Drawn counts by key: { texture, promise }. */
 const drawn = new Map();
-/** Decoded base/atlas ImageBitmaps kept in a byte-budgeted LRU (32 MB); closed on eviction. */
+/**
+ * Decoded base/atlas ImageBitmaps kept in a byte-budgeted LRU (32 MB); closed on eviction. A draw
+ * pins the urls it waits on (pinBitmaps) from before its first await to after its last drawImage:
+ * an evicted bitmap a draw holds is closed when the last draw holding it lets go, not under it (a
+ * closed bitmap throws in drawImage, and the tree never drew).
+ */
 const TRANT_BITMAP_BUDGET = 32 * 1024 * 1024;
+/** Pins by url, and the evicted bitmaps waiting for their url's pins to go. */
+const bitmapPins = new Map();
+const bitmapEvicted = new Map();
+const closeBitmap = (bmp) => {
+  try {
+    bmp?.close?.();
+  } catch {
+    // Already closed.
+  }
+};
 const bitmapCache = createByteLru({
   budget: TRANT_BITMAP_BUDGET,
-  onEvict(bmp) {
-    try { bmp?.close?.(); } catch {}
+  onEvict(bmp, url) {
+    if (!bitmapPins.get(url)) return closeBitmap(bmp);
+    let held = bitmapEvicted.get(url);
+    if (!held) bitmapEvicted.set(url, (held = new Set()));
+    held.add(bmp);
   },
 });
 const bitmapPending = new Map();
+
+/** Hold `urls`' bitmaps open for a draw; the function returned lets go (once). */
+function pinBitmaps(urls) {
+  for (const url of urls) bitmapPins.set(url, (bitmapPins.get(url) || 0) + 1);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    for (const url of urls) {
+      const n = (bitmapPins.get(url) || 0) - 1;
+      if (n > 0) {
+        bitmapPins.set(url, n);
+        continue;
+      }
+      bitmapPins.delete(url);
+      const held = bitmapEvicted.get(url);
+      if (!held) continue;
+      bitmapEvicted.delete(url);
+      for (const bmp of held) closeBitmap(bmp);
+    }
+  };
+}
 
 function bitmap(url) {
   const cached = bitmapCache.get(url);
@@ -196,10 +236,19 @@ async function draw(look) {
   // M33: a health look has no hires listing of its own; it goes sharp when its health-10 tree does.
   const hi = look.ref ? (hiresSpriteUrl(look.ref) ? at3x(look.base) : null) : hiresSpriteUrl(look.base);
   const res = hi ? 3 : 1;
-  const [base, atlas] = await Promise.all([
-    bitmap(hi || look.base),
-    look.atlas && look.pieces.length ? bitmap(hi ? at3x(look.atlas) : look.atlas) : null,
-  ]);
+  const baseUrl = hi || look.base;
+  const atlasUrl = look.atlas && look.pieces.length ? (hi ? at3x(look.atlas) : look.atlas) : null;
+  const unpin = pinBitmaps(atlasUrl ? [baseUrl, atlasUrl] : [baseUrl]);
+  try {
+    const [base, atlas] = await Promise.all([bitmap(baseUrl), atlasUrl ? bitmap(atlasUrl) : null]);
+    return paint(PIXI, look, res, base, atlas);
+  } finally {
+    unpin();
+  }
+}
+
+/** draw's picture: the bare still with its pieces pasted on, as a Texture. */
+function paint(PIXI, look, res, base, atlas) {
   const canvas = document.createElement('canvas');
   canvas.width = base.width;
   canvas.height = base.height;

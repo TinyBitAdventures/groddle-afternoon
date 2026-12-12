@@ -95,8 +95,9 @@ describe('#818: no street-load art can end a trip', () => {
     // Every wait in enterStreet is one of these, or the street file itself: a new wait on art fails this.
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     const enter = game.slice(game.indexOf('async function enterStreet('), game.indexOf('async function travelTo('));
-    const waits = [...enter.matchAll(/await\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
-    const allowed = new Set(['loadStreetData', 'arrivalsTable', 'loadDecoManifest', 'loadSignpostTextures', 'settledWithin', 'loadStreetExt']);
+    // 5c00242: the deco manifest, signpost pictures and extension load together (await Promise.all): each member counts.
+    const waits = [...enter.matchAll(/await\s+(?:Promise\.all\(\[([^\]]*)\]\)|([A-Za-z_$][\w$]*))/g)].flatMap((m) => (m[2] ? [m[2]] : [...m[1].matchAll(/([A-Za-z_$][\w$.]*)\(/g)].map((c) => c[1])));
+    const allowed = new Set(['loadStreetData', 'arrivalsTable', 'loadDecoManifest', 'loadSignpostTextures', 'settledWithin', 'loadStreetExt', 'Promise.resolve']);
     // The street's extension (js/street-ext.js): null for a failed or stalled fetch, within its wait.
     const ext = { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS };
     ext.resetStreetExtIndex();

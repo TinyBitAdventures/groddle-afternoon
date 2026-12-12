@@ -52,7 +52,7 @@ const ALLOW = {
   'js/deco-vector.js': [1, "a vector deco's baked RenderTexture, made by the module (makeTexture) and freed before a new size (hellface1206)"],
   'js/weather-view.js': [3, 'the weather atlas, puff and glow ramp: canvases it painted itself (drawAtlas, drawPuff, drawRamp)'],
   'game.js': [2, "the scene edge mirror's RenderTexture (#875 buildSceneEdgeMirror, dropSceneMirror), made for the strip"],
-  'js/street-render.js': [16, 'tiles, recolour copies, the edge column ground band ramp, the edge reach column top pass, the tower floor end shade ramp (#914), the street extension fade and backstop edge ramps, and bakes: canvases and render textures it made'],
+  'js/street-render.js': [17, 'tiles, recolour copies, signpost wood bakes dropped on a lost context (neonfix), the edge column ground band ramp, the edge reach column top pass, the tower floor end shade ramp (#914), the street extension fade and backstop edge ramps, and bakes: canvases and render textures it made'],
 };
 
 function stripComments(src) {

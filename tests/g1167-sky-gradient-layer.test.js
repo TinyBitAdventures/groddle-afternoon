@@ -23,7 +23,7 @@ import {
   skyGradientPlacement,
   groundBelowSpan,
   skirtFadeColour,
-} from '../public/js/street-render.js?v=94d0e4eb';
+} from '../public/js/street-render.js?v=aaff4634';
 import { PHONE_HOME_MIN_VIEW_W, PHONE_PORTRAIT_MIN_VIEW_W, SHORT_SCENE_BAND, STAGE_EDGE_GAP_MS, STAGE_EDGE_MOVE, STAGE_EDGE_SETTLE_MS, STAGE_SKY_FADE, phoneStage, shortSceneBand, stageBandColour, stageEdgeColour, stageEdgeSampler, stageFor } from '../public/js/location-view.js?v=6ffdfe97';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -385,7 +385,7 @@ describe('SKY FILL: a short scene on an upright phone leaves no flat dark band',
     assert.match(game, /band = stageSkyEdge \|\| clear;/);
     assert.match(game, /return Number\.isFinite\(layer\?\.viewSkyTop\) \? layer\.viewSkyTop : layer\?\.skyTop;/);
     const frame = game.slice(game.indexOf('const drawStreetFrame = () => {'));
-    assert.match(frame.slice(0, 900), /bgLayer\?\.updateParallax\?\.\([^\n]*\n[^\n]*cullDecos[^\n]*\n[^\n]*\n    syncStageSky\(\);/);
+    assert.match(frame.slice(0, 900), /bgLayer\?\.updateParallax\?\.\([^\n]*\n[^\n]*cullDecos[^\n]*\n(?:[^\n]*cullEntities[^\n]*\n)?[^\n]*\n    syncStageSky\(\);/);
     const css = read('public/style.css');
     const rule = /#game-root\[data-stage-sky-fill\]::before \{([^}]*)\}/.exec(css)?.[1] || '';
     assert.match(rule, /top: var\(--stage-gap, 0px\);/);
