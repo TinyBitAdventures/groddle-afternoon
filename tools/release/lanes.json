@@ -146,16 +146,6 @@
     "game hotfix1130"
    ]
   },
-  "hallfixtures": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game hallfixtures",
-    "server hallfixtures",
-    "site hallfixtures"
-   ],
-   "note": "Austin 2026-12-11 on live: the Hall Room's vault floats and it and the cabinet sit too close to the wall; let Decorate drag them along the back wall."
-  },
   "edgepass": {
    "state": "running",
    "since": "2026-12-12",
@@ -173,6 +163,15 @@
     "site apttower"
    ],
    "note": "Austin 12-12: \"Make restoring the tower a street project\": Gregarious and Sabudana Drama Towers start as Glitch's 2012 ruin; a community street project restores each to Tiny Speck's clean 2011 art (street tower and lobby)."
+  },
+  "nudgery2": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game nudgery2",
+    "server nudgery2"
+   ],
+   "note": "Austin 12-12: simplified Nudgery plan (artifact VLJAAgxS5pXPVzeJKeaBKZ): Nudgery II Fine Touch (grid, guides, arrow-key nudge, swap) plus free undo/redo and position readout. Nudgery III Steward follows in its own lane."
   }
  }
 }
