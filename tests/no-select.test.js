@@ -214,7 +214,9 @@ describe('NO SELECT in Chrome: drags and double clicks select nothing, chat stil
         await page.mouse.dblclick(520, 430);
         r.dblWorld = await sel();
         // A line in the chat log selects.
+        // #1197 (5497acdad63, as Glitch did): / opens Local chat with the slash typed, ready for a command; a plain line drops it.
         await page.keyboard.press('/');
+        await page.keyboard.press('Backspace');
         await page.keyboard.type('copy me 7Q9X', { delay: 10 });
         r.typed = await page.evaluate(() => document.activeElement?.value || '');
         await page.keyboard.press('Enter');
