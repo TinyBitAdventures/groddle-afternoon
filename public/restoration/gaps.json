@@ -39,11 +39,11 @@
     }
   },
   "counts": {
-    "fixing": 4,
-    "known": 31,
-    "unreleased": 0,
+    "fixing": 8,
+    "known": 30,
+    "unreleased": 14,
     "fixed": 1087,
-    "lost": 7,
+    "lost": 6,
     "purpose": 18,
     "idea": 10
   },
@@ -534,6 +534,17 @@
       "name": "Streets",
       "items": [
         {
+          "id": "F616",
+          "text": "Along the bottom of Scribe's Weald and about 220 other streets, a thin line of the sky's colour shows under the art.",
+          "report": 1215,
+          "state": "fixing"
+        },
+        {
+          "id": "F618",
+          "text": "Not every street end flagged by the latest sweep is reviewed yet, so some may still show a flat or bare strip past the end while the Social panel is folded to its rail. Organish Chute shows a black gap and a block past its end, and Abbasid Walkway shows its plain edge until it is swept again.",
+          "state": "fixing"
+        },
+        {
           "id": "G351",
           "text": "A few named streets, such as Celestial Strum and Coulcairn, have no map and no layout anywhere we have found.",
           "state": "known"
@@ -572,6 +583,18 @@
           "id": "G1379",
           "text": "Six more street ends, such as Puckell Peck and Somewhat Sump, may still show art cut straight past the end while the Social panel is folded to its rail. Their repairs are not checked yet.",
           "state": "known"
+        },
+        {
+          "id": "F604",
+          "text": "At the right ends of High Jumper's Gully, Motala Dun, Balbemo Ghee and Pandu Chepa, a square edge, a bare patch or a plain block showed past the end.",
+          "report": 993,
+          "state": "unreleased"
+        },
+        {
+          "id": "F611",
+          "text": "Piano Party's Patches sat on its piano keys, and Patches, resource spots and quoins could be placed on other puzzle triggers.",
+          "report": 1205,
+          "state": "unreleased"
         },
         {
           "id": "G678",
@@ -1216,7 +1239,7 @@
         },
         {
           "id": "F525",
-          "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
+          "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
         }
       ]
@@ -1715,6 +1738,18 @@
           "state": "known"
         },
         {
+          "id": "F605",
+          "text": "A Cup of Water set down never went away. In Glitch it was gone after 5 minutes.",
+          "report": 1194,
+          "state": "unreleased"
+        },
+        {
+          "id": "F610",
+          "text": "Mail offered to send a Book or the Gazette and only refused it afterwards, and online a dropped one was seen only by the player who dropped it.",
+          "report": 1201,
+          "state": "unreleased"
+        },
+        {
           "id": "F83",
           "text": "The top line over a picked-up Musicblock vanished too fast to read.",
           "report": 311,
@@ -1911,6 +1946,12 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
+        },
+        {
+          "id": "F609",
+          "text": "The Sunny Side, Yeti and Spikes rugs, the Fish Tank and the Uralia Tree would not hold things set on them, as they did in Glitch.",
+          "report": 1200,
+          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -2990,6 +3031,12 @@
           "id": "G1364",
           "text": "Eight of the ten streets where the Smuggler stands are street projects not built yet, so he is hard to find.",
           "state": "known"
+        },
+        {
+          "id": "G1380",
+          "text": "The toast said the next phase of the featured street project was open while it was still waiting to open.",
+          "report": 1195,
+          "state": "unreleased"
         },
         {
           "id": "F17",
@@ -4084,6 +4131,11 @@
           "state": "known"
         },
         {
+          "id": "F615",
+          "text": "On a phone, a Book's title in the Bookcase window was squeezed to one word a line.",
+          "state": "unreleased"
+        },
+        {
           "id": "G673",
           "text": "Zoomed in on a phone, your Glitch sits high in the view.",
           "state": "fixed",
@@ -4906,6 +4958,12 @@
       "name": "Hell",
       "items": [
         {
+          "id": "F603",
+          "text": "In Naraka, the Cauldron that now and then appeared over the Hell Bar door to be picked up, and the Ancestral Spirits that appeared on a high pillar in Valuka Himsa, do not appear yet. Both came back slowly, so you never knew if they would be there.",
+          "report": 1214,
+          "state": "fixing"
+        },
+        {
           "id": "F57",
           "text": "With a full pack, the drink ticket went to your Magic Rock without saying so, and the Bartender's wine followed it unseen.",
           "report": 292,
@@ -4942,11 +5000,6 @@
           "report": 965,
           "state": "fixed",
           "version": "v0.93.0"
-        },
-        {
-          "id": "F603",
-          "text": "In Naraka, the cauldron over the Hell Bar door that slowly gave things out is missing. No record of what it gave or how often survived, and no footage shows it.",
-          "state": "lost"
         }
       ]
     },
@@ -5299,6 +5352,12 @@
     {
       "name": "Gardens",
       "items": [
+        {
+          "id": "F612",
+          "text": "The Patches on three copies of the And so it begins street refused every bean.",
+          "report": 1211,
+          "state": "unreleased"
+        },
         {
           "id": "F93",
           "text": "Joining a street with a felled tree drew its Patch twice.",
@@ -6409,6 +6468,12 @@
       "name": "Chat",
       "items": [
         {
+          "id": "F607",
+          "text": "The / key opened the front chat tab and dropped the slash, instead of opening Local chat with the slash typed, ready for a command, as Glitch did.",
+          "report": 1197,
+          "state": "unreleased"
+        },
+        {
           "id": "G1025",
           "text": "A reply to an older chat line could be refused after a server restart, and the typed words were lost.",
           "state": "fixed",
@@ -6468,6 +6533,12 @@
           "state": "known"
         },
         {
+          "id": "F606",
+          "text": "The ledge in the subway stations sat higher than the 2012 snaps show it, in front of the crack in the wall.",
+          "report": 1196,
+          "state": "unreleased"
+        },
+        {
           "id": "G1029",
           "text": "A subway station's red button sat a few pixels off and glowed past the gate it is mounted on.",
           "state": "fixed",
@@ -6515,6 +6586,12 @@
     {
       "name": "Doors",
       "items": [
+        {
+          "id": "F613",
+          "text": "Abbasid Walkway's door did not open, because Apt Tree Lobby and the Apt Tree floors past it were missing. They are rebuilt from footage.",
+          "report": 1203,
+          "state": "unreleased"
+        },
         {
           "id": "G1035",
           "text": "A door or a subway station's steps opened a menu instead of taking you through on a click.",
@@ -6759,6 +6836,12 @@
     {
       "name": "Interface",
       "items": [
+        {
+          "id": "F608",
+          "text": "Several new items bought at once shared one card and one OK, instead of a card each.",
+          "report": 1198,
+          "state": "unreleased"
+        },
         {
           "id": "G1071",
           "text": "Stat icons and colours in speech bubbles did not match the top bar.",
@@ -7100,6 +7183,12 @@
       "name": "Graphics",
       "items": [
         {
+          "id": "F617",
+          "text": "When the browser resets the game's graphics, your avatar can vanish until you reload.",
+          "report": 1216,
+          "state": "fixing"
+        },
+        {
           "id": "G1166",
           "text": "After a device briefly lost its graphics, some rocks or a Glitch's skin could look wrong until a reload. Partly fixed; still looking.",
           "state": "fixed",
@@ -7410,9 +7499,14 @@
       "items": [
         {
           "id": "G1378",
-          "text": "Books look very small when dropped or shelved in a group hall. A Group Hall Library with proper shelves is coming instead.",
+          "text": "Books looked very small when dropped or shelved in a group hall. A Group Hall Library with proper shelves came instead.",
           "report": 1134,
-          "state": "known"
+          "state": "unreleased"
+        },
+        {
+          "id": "F614",
+          "text": "The Group Hall's vault stood a little above the floor, Decorate could not move the vault or the cabinet, and Decorate's window could cover them.",
+          "state": "unreleased"
         },
         {
           "id": "G1300",
