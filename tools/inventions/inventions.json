@@ -12205,7 +12205,7 @@
    "id": "glitchmas-tree-art",
    "title": "The Glitchmas Tree's new art: Grok's bulbs (pack 1, five colours, on and off), star (pack 2's C2, off with no glow and lit), three tinsel swags (E), the stand (F: tub, red felt skirt, presents) and the empty site (G: hole, planks, rope, spade, a painted-pine sign), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos, the felt star from tree_xmas and Tiny Speck decos as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; the Tree Lighter badge's centre picture (H) ready for slice 2; slice 2: pack 1's A ornaments (gold swirl, icy snowflake, striped, Piggy) for the top helpers, the keepsake cut from Tiny Speck's tree_xmas with its lights and star glow and its pack icon, and pack 1's D String of Lights icon for slice 3",
    "kind": "visual",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/glitchmas-tree.js",
@@ -12236,10 +12236,12 @@
      "symbol": "keepsake"
     }
    ],
-   "why": "Austin 2026-12-05 (G1375): the 12-03 Grok drop once he approves the lineup (bulbs and star in slice 1, ornaments later), Tiny Speck's decos as the fallback behind one switch. Provenance: tools/provenance/made-sprites.json. A compare entry (tools/made-art/compare.json) is owed when it is kept.",
+   "why": "Austin 2026-12-05 (G1375): the 12-03 Grok drop once he approves the lineup (bulbs and star in slice 1, ornaments later), Tiny Speck's decos as the fallback behind one switch. Provenance: tools/provenance/made-sprites.json. Kept: its pieces are on the Made for Groddle section (tools/made-art/pieces.json sprites:glitchmas-*, the Tree Lighter badge picture and the String of Lights icon).",
    "rows": [
     "G1375"
-   ]
+   ],
+   "ruling": "Austin 2026-12-12: keep the Grok set (the bulbs, star, tinsel, stand, site, ornaments, badge picture and String of Lights icon, with the felt tree, its star and ornament cut from Tiny Speck's drawings), on the Made for Groddle section",
+   "compare": "made"
   },
   {
    "id": "glitchmas-tree-lighters",

@@ -944,6 +944,10 @@
       "assets/made-art/compare/houselights-day.webp": "d8b74961",
       "assets/made-art/compare/houselights-night.webp": "e037fd29",
       "assets/made-art/compare/treename-plank-ours.webp": "c4e66fc9",
+      "assets/made-art/glitchmas-felt.webp": "14032f46",
+      "assets/made-art/glitchmas-lights.webp": "919b83d7",
+      "assets/made-art/glitchmas-ornaments.webp": "b17b2532",
+      "assets/made-art/glitchmas-trim.webp": "793d0e2d",
       "assets/made-art/painting-before.webp": "d32d9110",
       "assets/maps/art/place-crops/gentle-island.jpg": "c0642932",
       "assets/maps/art/place-crops/ilmenskie-caverns.jpg": "eb2d0bff",
@@ -6442,7 +6446,7 @@
       "play/whats-new.json": "41bf48dd",
       "restoration/animations/data.json": "dbd19afb",
       "restoration/gaps.json": "04edabcc",
-      "restoration/made.json": "8f8d0d98",
+      "restoration/made.json": "7068e7a4",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
