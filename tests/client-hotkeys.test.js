@@ -87,10 +87,11 @@ describe('G221 client hotkeys', () => {
 });
 
 describe('G186 hubless instance copies', () => {
-  it('the 21 copies have no hub in the index, and the location label has no Groddle Forest fallback', () => {
+  it('the 18 copies have no hub in the index, and the location label has no Groddle Forest fallback', () => {
     const index = JSON.parse(read('assets/streets/index.json'));
     const hubless = Object.entries(index.streets).filter(([, row]) => !row.hubId && !row.hubName);
-    assert.equal(hubless.length, 21);
+    // 21 until the three "And so it begins..." copies took their own hub 52 (#1211, 76db856228a).
+    assert.equal(hubless.length, 18);
     assert.ok(hubless.some(([tsid]) => tsid === 'GNVV9IM8PL4301V'), "A Summer's Day");
     const game = read('game.js');
     assert.match(game, /: currentStreet\.hubName \|\| ''\);\s+writeStreetName\(streetEl, hubLabel \? `\$\{streetLabel\} · \$\{hubLabel\}` : streetLabel\);/);
