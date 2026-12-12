@@ -697,7 +697,7 @@ export function vectorCellTexture(PIXI, art, cell, t = cellClock()) {
   const ctx = frameContext(canvas);
   if (!ctx) return null;
   ctx.drawImage(img, 0, 0, art.w, art.h);
-  const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear' });
+  const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear', autoGarbageCollect: true });
   const texture = new PIXI.Texture({ source });
   art.cells.set(cell, { canvas, texture, usedAt: t });
   art.cachedBytes += bytes;
@@ -719,7 +719,7 @@ export function vectorTexture(PIXI, art) {
   canvas.height = art.h;
   const ctx = frameContext(canvas);
   if (!ctx) return null;
-  const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear' });
+  const source = new PIXI.CanvasSource({ resource: canvas, resolution: art.density, scaleMode: 'linear', autoGarbageCollect: true });
   const texture = new PIXI.Texture({ source });
   let shown = -1;
   const draw = (cell) => {

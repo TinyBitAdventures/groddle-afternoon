@@ -318,7 +318,7 @@ function ensureRigArt(engine) {
   if (!rigArt) {
     const { PIXI } = engine;
     const painter = new ButlerPainter(rig, st.parts, BUTLER_RIG_SCALE);
-    const source = new PIXI.CanvasSource({ resource: painter.canvas, resolution: BUTLER_RIG_SCALE, scaleMode: 'linear' });
+    const source = new PIXI.CanvasSource({ resource: painter.canvas, resolution: BUTLER_RIG_SCALE, scaleMode: 'linear', autoGarbageCollect: true });
     rigArt = { painter, source, texture: new PIXI.Texture({ source }) };
   }
   return rigArt;

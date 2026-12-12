@@ -386,7 +386,7 @@ async function rasteriseSvg(url, { width, height, scale } = {}, signal, key = nu
   const h = Math.max(1, Math.round(height || (img.naturalHeight || img.height) * (scale || 1)));
   const draw = () => {
     // Another load of the same deco and size may have drawn it meanwhile.
-    const again = key ? svgRasters.get(key) : undefined;
+    const again = key && svgRasters.has(key) ? svgRasters.get(key) : undefined;
     if (again) return again;
     const canvas = document.createElement('canvas');
     canvas.width = w;

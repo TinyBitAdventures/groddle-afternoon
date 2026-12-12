@@ -46,14 +46,20 @@ function pathOf(src, id, i, d) {
   return p;
 }
 
-/** Bitmap fills recoloured by a colour matrix (the skin texture). */
+/** Bitmap fills recoloured by a colour matrix (the skin texture), bounded LRU (24 MB). */
+const TINT_CACHE_BUDGET = 24 * 1024 * 1024;
 const tintCache = new Map();
+let tintCacheBytes = 0;
 function tintedBitmap(img, cm, key) {
   if (!cm) return img;
   const k = `${key}|${cm.map((v) => v.toFixed(4)).join(',')}`;
-  let c = tintCache.get(k);
-  if (c) return c;
-  c = document.createElement('canvas');
+  const hit = tintCache.get(k);
+  if (hit) {
+    tintCache.delete(k);
+    tintCache.set(k, hit);
+    return hit.canvas;
+  }
+  const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
   const g = c.getContext('2d', { willReadFrequently: true }) || c.getContext('2d');
@@ -65,7 +71,17 @@ function tintedBitmap(img, cm, key) {
     px[i] = o[0]; px[i + 1] = o[1]; px[i + 2] = o[2]; px[i + 3] = o[3] * 255;
   }
   g.putImageData(data, 0, 0);
-  tintCache.set(k, c);
+  const bytes = c.width * c.height * 4;
+  tintCache.set(k, { canvas: c, bytes });
+  tintCacheBytes += bytes;
+  for (const [ek, entry] of tintCache) {
+    if (tintCacheBytes <= TINT_CACHE_BUDGET) break;
+    if (ek === k) continue;
+    tintCache.delete(ek);
+    tintCacheBytes -= entry.bytes;
+    entry.canvas.width = 0;
+    entry.canvas.height = 0;
+  }
   return c;
 }
 

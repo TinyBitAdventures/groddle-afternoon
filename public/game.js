@@ -14760,7 +14760,7 @@ function placeholderSheets() {
       const px = ctx.getImageData(0, 0, canvas.width, canvas.height);
       washPlaceholderPixels(px.data);
       ctx.putImageData(px, 0, 0);
-      const source = new PIXI.CanvasSource({ resource: canvas, resolution: 1, scaleMode: 'linear' });
+      const source = new PIXI.CanvasSource({ resource: canvas, resolution: 1, scaleMode: 'linear', autoGarbageCollect: true });
       out[name] = { frames: sliceSheet(source, { fw: def.fw, fh: def.fh, cols: def.cols, rows: def.rows }, def.cells) };
     }
   } catch (err) {
@@ -14845,7 +14845,7 @@ function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
     const baseStats = {};
     /** A painted canvas as a sheet of frames; the bake owns its texture (freed with it). */
     const adopt = (name, canvas, def, at, stats = null) => {
-      const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear' });
+      const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear', autoGarbageCollect: true });
       bake.bases.push(base);
       vectorBakeLog.push({ look: lk, sheet: name, at: Math.round(at), ms: Math.round(performance.now() - at), bytes: canvas.width * canvas.height * 4, ...(stats || {}) });
       if (vectorBakeLog.length > 200) vectorBakeLog.shift();
@@ -14879,7 +14879,7 @@ function vectorAnimPack(key, app, { full = false, hood = false } = {}) {
           if (!vectorBakes.has(lk)) return null;
           const { canvas, def, stats } = await bakeIdleSheet(bake.prep, name, scale);
           if (!vectorBakes.has(lk)) return null;
-          const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear' });
+          const base = new PIXI.CanvasSource({ resource: canvas, resolution: scale, scaleMode: 'linear', autoGarbageCollect: true });
           bake.bases.push(base);
           const release = () => {
             bake.bases = bake.bases.filter((b) => b !== base);

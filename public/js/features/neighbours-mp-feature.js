@@ -1125,7 +1125,7 @@ function createSession(engine, client) {
     const paint = (rig) => {
       if (vb !== me2 || box.destroyed || !rig) return;
       me2.painter = new ButlerPainter(rig, b.parts, BUTLER_RIG_SCALE);
-      me2.source = new PIXI.CanvasSource({ resource: me2.painter.canvas, resolution: BUTLER_RIG_SCALE, scaleMode: 'linear' });
+      me2.source = new PIXI.CanvasSource({ resource: me2.painter.canvas, resolution: BUTLER_RIG_SCALE, scaleMode: 'linear', autoGarbageCollect: true });
       me2.sprite = new PIXI.Sprite(new PIXI.Texture({ source: me2.source }));
       const a = me2.painter.anchor();
       me2.sprite.anchor.set(a.x, a.y);

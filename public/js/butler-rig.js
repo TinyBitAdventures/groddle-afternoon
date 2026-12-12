@@ -146,7 +146,7 @@ export class ButlerPainter {
     this.parts = { ...parts };
     this.scale = scale;
     this.canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-    this.ctx = this.canvas?.getContext('2d') || null;
+    this.ctx = this.canvas?.getContext('2d', { willReadFrequently: true }) || this.canvas?.getContext('2d') || null;
     this.clip = null;
     this.frame = -1;
     // One box for every clip, so the texture never changes size mid-street.

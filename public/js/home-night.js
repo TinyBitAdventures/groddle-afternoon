@@ -679,7 +679,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       dark.texture = tex;
       old?.destroy(true);
     }
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }) || canvas.getContext('2d');
     const out = `rgb(${outside.join(',')})`;
     const rx = gx.dark0;
     const ry = gy.dark0;
@@ -695,7 +695,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     let lit = ctx;
     if (masked) {
       maskCanvas = scratch(maskCanvas, w, h);
-      const m = maskCanvas.getContext('2d');
+      const m = maskCanvas.getContext('2d', { willReadFrequently: true }) || maskCanvas.getContext('2d');
       m.setTransform(1, 0, 0, 1, 0, 0);
       m.globalCompositeOperation = 'source-over';
       m.clearRect(0, 0, w, h);
@@ -705,7 +705,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       m.fillRect(rx, ry, rw, rh);
       m.globalCompositeOperation = 'source-over';
       lightCanvas = scratch(lightCanvas, w, h);
-      lit = lightCanvas.getContext('2d');
+      lit = lightCanvas.getContext('2d', { willReadFrequently: true }) || lightCanvas.getContext('2d');
       lit.setTransform(1, 0, 0, 1, 0, 0);
       lit.globalCompositeOperation = 'source-over';
       lit.clearRect(0, 0, w, h);

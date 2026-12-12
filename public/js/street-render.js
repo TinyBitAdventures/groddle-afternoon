@@ -266,7 +266,10 @@ function applyLostBlur(PIXI, spr, tex, deco, fix, sizeDeco) {
   let blurred = lostBlurCache.get(key);
   if (!blurred || blurred.destroyed) {
     try {
-      blurred = PIXI.Texture.from(blurredDecoCanvas(image, deco.w, deco.h, fix).canvas);
+      const canvas = blurredDecoCanvas(image, deco.w, deco.h, fix).canvas;
+      blurred = PIXI.CanvasSource
+        ? new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, scaleMode: 'linear', autoGarbageCollect: true }) })
+        : PIXI.Texture.from(canvas);
     } catch {
       return;
     }
@@ -762,7 +765,7 @@ export function signKeyTexture(PIXI, n, doc = globalThis.document) {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = canvasColour(L.text);
   ctx.fillText(key, 0, 0.5);
-  const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear' }) });
+  const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear', autoGarbageCollect: true }) });
   tex.label = `sign-key-${key}`;
   if (doc.fonts?.check?.(font) !== false) made.set(key, tex);
   return tex;

@@ -252,7 +252,7 @@ export function jobBangTexture(PIXI, doc = globalThis.document) {
       ctx.beginPath();
     },
   });
-  const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear' }) });
+  const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear', autoGarbageCollect: true }) });
   tex.label = 'job-bang';
   bangTextures.set(PIXI, tex);
   return tex;

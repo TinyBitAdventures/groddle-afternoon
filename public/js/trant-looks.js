@@ -20,6 +20,7 @@
  * byHealth), drawn like any count between bare and full; it stands on the health-10 tree's foot and
  * goes sharp when the health-10 tree does. A health with no art drawn yet shows the health-10 tree.
  */
+import { createByteLru } from './byte-lru.js?v=3c09d03e';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { fruitCapacityAt } from './trants.js?v=cf0fe1a3';
 import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=9aaba213';
@@ -149,20 +150,38 @@ export function trantLookFiles(look) {
 
 /** Drawn counts by key: { texture, promise }. */
 const drawn = new Map();
-const bitmaps = new Map();
+/** Decoded base/atlas ImageBitmaps kept in a byte-budgeted LRU (32 MB); closed on eviction. */
+const TRANT_BITMAP_BUDGET = 32 * 1024 * 1024;
+const bitmapCache = createByteLru({
+  budget: TRANT_BITMAP_BUDGET,
+  onEvict(bmp) {
+    try { bmp?.close?.(); } catch {}
+  },
+});
+const bitmapPending = new Map();
 
 function bitmap(url) {
-  if (!bitmaps.has(url)) {
-    const p = fetchRetry(url)
+  const cached = bitmapCache.get(url);
+  if (cached) return Promise.resolve(cached);
+  let p = bitmapPending.get(url);
+  if (!p) {
+    p = fetchRetry(url)
       .then((res) => {
         if (!res.ok) throw new Error(`${url}: ${res.status}`);
         return res.blob();
       })
-      .then((blob) => createImageBitmap(blob));
-    p.catch(() => bitmaps.delete(url));
-    bitmaps.set(url, p);
+      .then((blob) => createImageBitmap(blob))
+      .then((bmp) => {
+        bitmapPending.delete(url);
+        bitmapCache.set(url, bmp, (bmp.width || 1) * (bmp.height || 1) * 4);
+        return bmp;
+      }, (err) => {
+        bitmapPending.delete(url);
+        throw err;
+      });
+    bitmapPending.set(url, p);
   }
-  return bitmaps.get(url);
+  return p;
 }
 
 /** A url at 3x: `name.webp?v=..` -> `name@3x.webp?v=..`. */
@@ -193,7 +212,7 @@ async function draw(look) {
     ctx.clearRect(x, y, w, h);
     ctx.drawImage(atlas, ax, ay, w, h, x, y, w, h);
   }
-  const source = new PIXI.CanvasSource({ resource: canvas, resolution: res, scaleMode: 'linear' });
+  const source = new PIXI.CanvasSource({ resource: canvas, resolution: res, scaleMode: 'linear', autoGarbageCollect: true });
   const texture = new PIXI.Texture({ source, label: look.key });
   setTextureFoot(texture, look.ref || look.base);
   return texture;
