@@ -146,16 +146,6 @@
     "game hotfix1130"
    ]
   },
-  "hallfixtures": {
-   "state": "running",
-   "since": "2026-12-11",
-   "branches": [
-    "game hallfixtures",
-    "server hallfixtures",
-    "site hallfixtures"
-   ],
-   "note": "Austin 2026-12-11 on live: the Hall Room's vault floats and it and the cabinet sit too close to the wall; let Decorate drag them along the back wall."
-  },
   "edgepass": {
    "state": "running",
    "since": "2026-12-12",
