@@ -2592,6 +2592,10 @@ export function planStreetPlacements(
   // #1034: planned nodes moved off another node or a spirit's walk ({ key, index, from, onto }), and any left (no clear spot).
   const nodeMoved = [];
   const nodeLeft = [];
+  // Gate v0.105.0 (#1205 follow-up): planned nodes left out ({ key, index, from, trigger }): covered by the
+  // front art, no clear spot to move to, and standing in a puzzle trigger box (reseatHiddenNodes).
+  const nodeDropped = [];
+  const triggerBlocks = occupied.filter((p) => p.trigger && p.block);
   // #1034: every node's art box so far ({ point, box }: measured, on a wall or planned, where it stands), and the pacing vendors' walks.
   const nodeBoxes = fixtures.filter((f) => /^node:/.test(f.key || '') && f.block).map((f) => ({ point: f, box: f.block }));
   const paceBlocks = [];
@@ -2854,7 +2858,17 @@ export function planStreetPlacements(
     // soil groups after a moved plot (a dead tree's) are planned as before and only covered plots move.
     const soilKeys = reseat && lastSoilRequest === requestIndex ? SOIL_FRONT_KEYS.filter((k) => fits.has(k)) : [];
     const reseatKeys = reseat && fits.has(request.key) && !SOIL_FRONT_KEYS.includes(request.key) ? [request.key, ...soilKeys] : soilKeys;
-    if (reseatKeys.length) moved.push(...reseatHiddenNodes({ groups, occupied: reachMoved.length ? [...occupied, ...reachMoved.filter((m) => !isQuoinGroup(m.key))] : occupied, candidates, used, fronts, fits, keys: reseatKeys }));
+    if (reseatKeys.length) {
+      const dropped = [];
+      moved.push(...reseatHiddenNodes({ groups, occupied: reachMoved.length ? [...occupied, ...reachMoved.filter((m) => !isQuoinGroup(m.key))] : occupied, candidates, used, fronts, fits, keys: reseatKeys, triggers: triggerBlocks, dropped }));
+      // A node left out frees its spot before the next group is planned, as a moved one does.
+      for (const d of dropped) {
+        const at = occupied.indexOf(d.point);
+        if (at >= 0) occupied.splice(at, 1);
+        used.delete(d.point.id);
+        nodeDropped.push({ key: d.key, index: d.index, from: d.from, trigger: d.trigger });
+      }
+    }
     // A rock or quoin (NEW_PLAYER_REACH_GROUPS) on a floor only a triple jump lands on (`plainOut`) moves
     // now to the nearest free spot a plain jump reaches, ranked as the loop above ranks (tierOf; a rock
     // also keeps off the spots the later groups would take, laterSpots), then keeping half of every
@@ -3205,7 +3219,7 @@ export function planStreetPlacements(
   }
 
   const seated = seatOnFloor(groups, requests, platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, nodeDropped, seated };
 }
 
 /**
@@ -3272,8 +3286,15 @@ export const SEATED_GROUP = (key) => key === 'rocks' || String(key || '').starts
  * thing's clearance where it can, half of it at least); every other spot stays as planned, so a street's layout moves only where
  * something was hidden. With no such spot it stays (the front art covers every floor left). The
  * point is moved in place (groups and occupied share it), so its index and key stay its own.
+ *
+ * Gate v0.105.0 (#1205 follow-up): a planned resource node (`resource:*`) with no such spot that stands
+ * in a puzzle trigger box (`triggers`, triggerBoxCovers) is left out instead: one fewer, never one
+ * hidden on a pad a player sets off. Vivara's eighth Salmon (1660, 1993) stood behind the front rock
+ * inside vent1 once #1205 kept the planner off the box, with no clear floor left. It is taken out of
+ * its group (the ones after it in the group take its index) and pushed to `dropped` ({ key, index,
+ * from, trigger, point }); the caller frees its spot.
  */
-function reseatHiddenNodes({ groups, occupied, candidates, used, fronts, fits, keys = [...fits.keys()] }) {
+function reseatHiddenNodes({ groups, occupied, candidates, used, fronts, fits, keys = [...fits.keys()], triggers = [], dropped = null }) {
   const moved = [];
   if (!fronts.length) return moved;
   for (const key of keys) {
@@ -3323,7 +3344,13 @@ function reseatHiddenNodes({ groups, occupied, candidates, used, fronts, fits, k
           share = Math.round(pick.seen * 100) / 100;
         }
       }
-      if (!best) continue;
+      if (!best) {
+        const trigger = dropped && key.startsWith('resource:')
+          ? triggers.find((t) => point.x >= t.block.l && point.x <= t.block.r && point.y >= t.block.t && point.y <= t.block.b)
+          : null;
+        if (trigger) dropped.push({ key, index, from: { x: point.x, y: point.y }, trigger: trigger.key, point });
+        continue;
+      }
       used.delete(point.id);
       used.add(best.id);
       moved.push({ key, index, from: { x: point.x, y: point.y }, ...(share != null ? { share } : {}) });
@@ -3332,6 +3359,9 @@ function reseatHiddenNodes({ groups, occupied, candidates, used, fronts, fits, k
       Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
       if (best.afloat) point.afloat = true;
       else delete point.afloat;
+    }
+    if (dropped?.some((d) => d.key === key)) {
+      groups[key] = groups[key].filter((point) => !dropped.some((d) => d.key === key && d.point === point));
     }
   }
   return moved;

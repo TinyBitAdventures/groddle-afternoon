@@ -26,9 +26,9 @@ import {
   measuredTreeSpots,
   populationForStreet,
   setStreetEcologyCatalog,
-} from '../public/js/street-ecology.js?v=2f5f4365';
+} from '../public/js/street-ecology.js?v=c2ccb247';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from '../public/js/node-picture-spots-data.js?v=36608622';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=b930878a';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=2eb88c62';
 import { homeToFromPopulation } from '../public/js/exploration.js?v=77831ddc';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
@@ -112,6 +112,9 @@ const DRAWN_SHORT = Object.freeze({
   // A small round street (2,500 px, 11 platforms) whose floors seat 6 of the 8 Salmon the render cap
   // allows at their 60 px clearance; its file names 17.
   'GUVSBGGQCHC386B npc_salmon': 'Hetuhila: the planner has room for 6 Salmon',
+  // Gate v0.105.0 (#1205 follow-up): the eighth stood behind the front rock inside the vent1 trigger box
+  // with no clear floor left, so the planner leaves it out (street-ecology.js reseatHiddenNodes).
+  'GUVVASOS2FC3J3Q npc_salmon': 'Vivara: the planner has room for 7 Salmon off the front rock and the vent',
 });
 
 describe('every street draws as many nodes of each kind as its card counts (G1182 siblings)', () => {

@@ -38,15 +38,15 @@ import {
   takeObjs,
   treeReady,
   treeSkill,
-} from '../public/js/street-objects.js?v=f9c34c1a';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=1d42e9e6';
-import { FEATURES } from '../public/js/features/index.js?v=2cd031ca';
+} from '../public/js/street-objects.js?v=09ca4f2b';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=6a3bf601';
+import { FEATURES } from '../public/js/features/index.js?v=0be6909c';
 import { createMineRock, mineRock } from '../public/js/mining.js?v=8a842bb6';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=7dfa5d46';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { placementRequests, ruleTables, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=7ce163c8';
-import { PLANNED_NODE_CAPS, measuredNodeSpots, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2f5f4365';
+import { PLANNED_NODE_CAPS, measuredNodeSpots, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c2ccb247';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
 

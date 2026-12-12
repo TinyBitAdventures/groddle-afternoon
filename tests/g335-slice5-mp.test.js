@@ -16,8 +16,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
-import { actMessage } from '../public/js/street-objects.js?v=f9c34c1a';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=57386ce9';
+import { actMessage } from '../public/js/street-objects.js?v=09ca4f2b';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=0337d54f';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

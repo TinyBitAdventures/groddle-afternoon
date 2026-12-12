@@ -24,10 +24,10 @@ import {
   hiddenBehindFront,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=2f5f4365';
+} from '../public/js/street-ecology.js?v=c2ccb247';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=7ce163c8';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=f977f3b3';
+import { keepPlantedSpots } from '../public/js/features/patches-feature.js?v=a2fac004';
 import { setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { streetPatchLayout } from '../tools/build-realtime-patches.mjs';
 

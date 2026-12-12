@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 
 import { actMessage, applyPigState } from '../public/js/street-objects.js?fresh=piggies-gone';
 import { COPY_TAG_CLASSES, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?fresh=piggies-gone';
-import { PIGGY_CROP_SEEDS, husbandryPack, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=aa1968c7';
+import { PIGGY_CROP_SEEDS, husbandryPack, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=2c309b28';
 import { copyTagKind } from '../public/js/tools.js?v=a4443966';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?fresh=piggies-gone';
 
