@@ -32,10 +32,10 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=9b4878eb';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=a70a10a6';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6e9e67f7';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=4b8c3e96';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=4ad06d89';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=1ce4d128';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a557b86e';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=da35638d';
 import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=7400b3be';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=29603cdd';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';

@@ -45,7 +45,7 @@ import {
 import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=4cc40731';
 import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=81cdb889';
-import { applyTendAct } from '../public/js/neighbours-mp.js?v=4b8c3e96';
+import { applyTendAct } from '../public/js/neighbours-mp.js?v=da35638d';
 import { potionTendGarden } from '../public/js/master-garden.js?v=b514f9b0';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

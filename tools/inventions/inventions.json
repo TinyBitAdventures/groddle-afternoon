@@ -14811,6 +14811,48 @@
    "why": "In the footage (2h7_pXF2iAU 333-445 s) every move between the four Apt Tree streets is by climbing a trunk; Glitch's teleporter boxes there were never archived. Ours: each trunk carries the game's two existing stand-ins (a ladder-top signpost above the street, a buried signpost under the floor, js/ladder-top-signposts.js and street-model.js isBuriedSignpost), both out of view, and you land on the floor beside the trunk (the footage lands a climb down at the trunk's top, still climbing).",
    "ruling": "Austin 2026-12-11 (report #1203): rebuild Apt Tree Lobby and the Apt Tree streets beyond it, as Snowed In was rebuilt, keeping plain what the footage does not show",
    "rows": []
+  },
+  {
+   "id": "hall-library-annex-roof",
+   "title": "The Library Annex stands its roof: the Forest and Meadow Annexes hold a player from eave over the ridge to eave, and the build stage its rafters and its scaffold's walkway, on the hall street while they stand",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/group-hall-library.js",
+     "symbol": "LIBRARY_ANNEX_ROOFS, libraryAnnexRoofLines"
+    },
+    {
+     "file": "tools/hall-library-art/roofs.py",
+     "symbol": "measure (read off the art, --check)"
+    },
+    {
+     "file": "public/js/features/hall-library-feature.js",
+     "symbol": "setRoofLines, drawStreet"
+    }
+   ],
+   "why": "Glitch had no library and its group halls never came, so no Annex had lines. As the Quarter houses' pitched roofs (pitched-roof-lines, I367), each Annex's roof is a polyline read off its 2x art's alpha (tools/hall-library-art/roofs.py, measure.py's tops, walkable and rdp): the silhouette's top across the art's top half, the chimney bridged and the ridge's finial (the open book on its stand) bridged through the ridge cap under it, kept no steeper than 1.5 up for 1 across, sunk 4 px into the shingles. The build stage's timber frame has a clear top: its rafters stand the same line (past the king post and its flag), and its scaffold's walkway plank, about 100 px over the street, is a second line and the way up. Each segment is a one-way floor (pc_perm -1) a jump lands on from below, players only, never in the way of reach (the Annex's door and the Bookcase in front of the stage still work from the ground); the roof is marked roof (rooftop jump off and stargazing), the plank not. The lines go into the hall street's lines only while the Annex or the stage stands and come out when it goes; every member on the street reads the same Library state, and the realtime server only relays positions, as on the Quarters. Getting up: the eaves stand about 170 px over the street and the ridge about 285, so a triple jump gets a player up; the jump sweep (tests/hall-library-annex-roof.test.js) finds no pocket on any of the ten hall streets.",
+   "ruling": "Austin 2026-12-11 (lane annexroof, previewing the Library): make the Library Annex's roof walkable, the way I367 made the Quarter house roofs walkable; the build stage was left to the lane (its frame and walkway stand lines).",
+   "rows": []
+  },
+  {
+   "id": "library-starter-names-clear",
+   "title": "The Library's starter furniture leaves every bay's name in sight: the Reading Table stands at the floor's front edge, the armchair and its lamp under the second window",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "FRONT_SINK_MAX, frontSink"
+    },
+    {
+     "file": "public/js/group-hall-library.js",
+     "symbol": "LIBRARY_STARTER, LIBRARY_STARTER_BEFORE, libraryStarterMoved, libraryBayLabelBox"
+    }
+   ],
+   "why": "The first starter kit (library408) stood the Reading Table on the front plat in front of the middle bay, its top over \"Bay 2\" on the alcove's plinth, and the armchair over \"Bay 3\". Glitch had no library. A piece on the front plat may now stand up to 23 px further forward than the line, to the floor's front edge, by its row's sink: only a layout sets one (the starter table, 18 px), and a piece a player moves stands on its plat again. The armchair and its lamp moved under the second window, between the second and third bays. A room the first kit set out is moved the same way while those pieces stand where that kit put them; a piece a player placed is left alone. The names stay where they were.",
+   "ruling": "Austin 2026-12-11 (lane annexroof): \"Maybe we bump the table down a bit so it doesn't cover up the shelf name?\"",
+   "rows": []
   }
  ]
 }

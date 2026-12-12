@@ -33,7 +33,7 @@ import {
   CROWNS_TEXT,
   CROWNS_TICKET,
 } from '../public/js/game-of-crowns.js?v=44ed32e6';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=e1006bf3';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=ba073d20';
 import { HAS_SERVER, HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -1292,7 +1292,9 @@
     "ours: own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's": "hall-library"
   },
   "public/js/group-hall-library.js": {
+    "invented: * house roofs; ours, inventions hall-library-annex-roof). Each look's lines": "hall-library-annex-roof",
     "invented: Library (lane library408, idea I408; ours, inventions hall-library-art). Austin": "hall-library",
+    "ours: * house roofs; ours, inventions hall-library-annex-roof). Each": "hall-library-annex-roof",
     "ours: Hall's Library (lane library408, idea I408; ours, inventions hall-library-art). Austin": "hall-library"
   },
   "public/js/group-hall-lot.js": {
@@ -1449,6 +1451,7 @@
   },
   "public/js/home-decor.js": {
     "invented: * (inventions": "ours-sdb-display-only",
+    "invented: * it doesn't cover up the shelf name?\"; ours, inventions library-starter-names-clear): a piece on the": "library-starter-names-clear",
     "invented: own Apt Suite ones too (js/apartment-style.js; inventions:": "apartment-room-styles",
     "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
@@ -1456,6 +1459,7 @@
     "ours: * Ours (#1095, Austin 2026-12-08, \"Yes, on all five\"):": "hearth-ledge-surface",
     "ours: * Ours (#1185, #1155, idea I348; Austin 2026-12-11):": "shelf-lines",
     "ours: * Ours (live chat 2026-12-02, a player; Austin": "firebox-opening-drop",
+    "ours: * it doesn't cover up the shelf name?\"; ours, inventions library-starter-names-clear): a": "library-starter-names-clear",
     "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // #1152 (ours, js/home-lights.js): a light's dimmer level and": "home-light-switches",

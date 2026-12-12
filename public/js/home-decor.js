@@ -132,6 +132,19 @@ export const PLACEMENT_INSET = Object.freeze({ ceiling: 10, wall: 10, bookshelf:
  * piece stands art.foot under the line (restY).
  */
 export const PLAT_DEPTH = Object.freeze({ bookshelf: -65, chair: -30, rug: 0, front: 20 });
+/**
+ * Lane annexroof (Austin 2026-12-11, of the Library's starter Reading Table: "Maybe we bump the table down a bit so
+ * it doesn't cover up the shelf name?"; ours, inventions library-starter-names-clear): a piece on the front plat may stand up to FRONT_SINK_MAX px further
+ * forward than the line, to the floor's front edge (INTERIOR.floorFront), by its row's `sink` px. Only a layout
+ * sets one (js/group-hall-library.js LIBRARY_STARTER); a piece a player moves stands on its plat again
+ * (moveFurniture drops it), and on any other plat it means nothing.
+ */
+export const FRONT_SINK_MAX = INTERIOR.floorFront - (INTERIOR.floorY + PLAT_DEPTH.front);
+/** PURE: how far forward of its plat line a placed row stands (0..FRONT_SINK_MAX px, front plat only). */
+export function frontSink(row, set = row?.plat) {
+  const n = Math.round(Number(row?.sink));
+  return set === 'front' && Number.isFinite(n) && n > 0 ? Math.min(n, FRONT_SINK_MAX) : 0;
+}
 /** The standing sets back to front: the order the source pushes the plats, which wins a tie. */
 const STANDING_ORDER = Object.freeze(['bookshelf', 'chair', 'rug', 'front']);
 /** HandOfDecorator.as 102 plat_under_allowance: a plat this far over the pointer still counts as under it. */
@@ -652,6 +665,7 @@ function normalizePlaced(row) {
   };
   // G1136: the plat a floor piece stands on (fitPlacements puts it there, or on the nearest plat).
   if (out.slot === 'floor' && !out.on && standingSets(classTsid).includes(row?.plat)) out.plat = row.plat;
+  if (out.plat && frontSink(row, out.plat)) out.sink = frontSink(row, out.plat);
   copyStyle(row, out);
   if (isSdbClass(classTsid) && row?.display?.classTsid) {
     const count = Math.max(0, Math.min(SDB_COUNT_MAX, Math.floor(finite(row.display.count, 0))));
@@ -843,13 +857,14 @@ function fitPlacements(state, legacy) {
     else delete row.plat;
     row.x = horizontalClamp(state, row.classTsid, mapX(row.x), row.upgradeId, set);
     if (row.slot === 'ceiling') row.y = INTERIOR.ceilingY;
-    else if (set) row.y = restY(row.classTsid, set, row.upgradeId);
+    else if (set) row.y = restY(row.classTsid, set, row.upgradeId) + frontSink(row, set);
     else if (row.slot === 'wall') {
       const h = furnitureSize(row.classTsid, row.upgradeId).h;
       const top = wallTopY(h);
       const bottom = INTERIOR.floorY - INTERIOR.wallMarginBottom;
       row.y = Math.round(Math.max(top, Math.min(bottom, row.y)));
     }
+    if (!frontSink(row, set)) delete row.sink;
     moved.set(row.id, { dx: row.x - before.x, dy: row.y - before.y });
   }
   // Tabletop decor follows its host.
@@ -1353,6 +1368,8 @@ export function moveFurniture(state, id, at = {}) {
   item.x = snapped.x;
   item.y = snapped.y;
   item.on = snapped.on;
+  // Lane annexroof: moved, it stands on its plat (a layout's sink, frontSink, is the layout's).
+  delete item.sink;
   if (snapped.plat) item.plat = snapped.plat;
   else delete item.plat;
   if (snapped.yard) item.yard = true;
