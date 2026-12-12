@@ -115,7 +115,7 @@ import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=be7cf866';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=7d2206fb';
+import { showWorldDropTip } from './world-drop-feature.js?v=e3001e4d';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=e6c68d5f';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {

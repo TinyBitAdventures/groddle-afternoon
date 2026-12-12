@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { applyHarvestedToday, gameDayIndex, harvestAnswer, harvestedToday, optimisticHarvest, createStreetCopy, takeObjs } from '../public/js/street-objects.js?v=f9c34c1a';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=7fec7bb2';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=1d42e9e6';
 import { canHarvestTrant, createTrantState, harvestTrant, resolveArborologyPackage } from '../public/js/trants.js?v=cf0fe1a3';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
 

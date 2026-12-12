@@ -38,7 +38,7 @@
  */
 
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=74485931';
+import { createAnimalState } from './animals.js?v=3792318d';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=b8a2f6fb';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';

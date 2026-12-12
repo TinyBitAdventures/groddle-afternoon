@@ -36,9 +36,9 @@ import { createResourceNode, harvestResourceNode } from '../public/js/resource-n
 import { isPoisoned, TREE_ANTIDOTE, TREE_POISON, BOTANY_SKILL } from '../public/js/tree-poison.js?v=c27031ff';
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=d235e28c';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=ca4f5456';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=7fec7bb2';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=1d42e9e6';
 import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=6b8bc304';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=5d9539cf';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=74a887ab';
 
 // ---------------------------------------------------------------------------
 // Pure helpers
