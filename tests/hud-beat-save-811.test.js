@@ -267,7 +267,11 @@ describe('#811: the pack row on the beat reads its layout only when something mo
   });
 
   it('the chat dock writes its pack height only when it changes', () => {
-    assert.match(body(src, 'updateLocalChatDockPosition'), /if \(root\.style\.getPropertyValue\('--pack-live-height'\) !== height\) root\.style\.setProperty/);
+    // 59b21cd: the pack's height comes from a ResizeObserver; every write goes through applyPackLiveHeight.
+    const dock = body(src, 'updateLocalChatDockPosition');
+    assert.match(dock, /applyPackLiveHeight\(pack, root, /);
+    assert.doesNotMatch(dock, /setProperty\('--pack-live-height'/);
+    assert.match(body(src, 'applyPackLiveHeight'), /if \(root\.style\.getPropertyValue\('--pack-live-height'\) !== height\) root\.style\.setProperty/);
   });
 });
 
