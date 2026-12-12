@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { recolourBakeResolution, recolourStats } from '../public/js/street-render.js?v=7fbd6adb';
+import { recolourBakeResolution, recolourStats } from '../public/js/street-render.js?v=aaff4634';
 import { PHONE_RENDER_RESOLUTION, MAX_RENDER_RESOLUTION, resolutionCap } from '../public/js/render-density.js?v=397356cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,7 +42,7 @@ describe('#284: recoloured deco copies bake at the device render cap', () => {
     assert.match(game, /const STREET_BAKE_CAP = RENDER_CAP;/);
     assert.match(render, /resolutionCap: Number\(opts\.bakeResolutionCap\) \|\| Infinity/);
     assert.match(render, /resolution: recolourBakeResolution\(base\.resolution, cap\),/);
-    assert.equal((render.match(/bakeRecolour\(PIXI, renderer, [^)]*, cache\.resolutionCap\)/g) || []).length, 2, 'the first bake and the rebake');
+    assert.equal((render.match(/bakeRecolour\(PIXI, renderer, [^)]*, cache\.resolutionCap\)/g) || []).length, 3, 'the first bake, the rebake and the signpost wood');
     assert.match(render, /if \(PIXI\.ImageSource && base instanceof PIXI\.ImageSource && !base\.destroyed\) base\.unload\(\);\n  return texture;/);
   });
 

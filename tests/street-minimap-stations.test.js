@@ -10,8 +10,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATION_MARK, markHasMenu, stationMarks, tipFor } from '../public/js/ui/street-minimap.js?v=ef7f209c';
-import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=5787d0df';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=0f493157';
+import { phoneSignRows } from '../public/js/features/street-minimap-feature.js?v=6e9a35ab';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=41829144';
 import { STATIONS } from '../public/js/subway.js?v=132d381e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

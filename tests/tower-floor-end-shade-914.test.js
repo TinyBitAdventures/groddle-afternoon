@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=df91afd0';
 import { apartmentQuarterField } from '../public/js/quarter.js?v=7400b3be';
-import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=7fbd6adb';
+import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=aaff4634';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

@@ -5050,15 +5050,15 @@ export function buildStreetView(street, PIXI, opts = {}) {
         dropped += 1;
       }
     }
-    // The signposts' baked wood (bakeSignpostWood): their art under the live filter until rebaked.
-    const signsDropped = dropSignpostBakes(recolourCache);
-    dropped += signsDropped;
-    if (signsDropped) signRebake = true;
     vectorClips?.redraw();
     root.edgeMirrorRebuild?.();
     // G1166: the ground skirt and the front layers' fades are render textures too.
     root.groundSkirtRebuild?.();
     cullAgain = true;
+    // The signposts' baked wood (bakeSignpostWood): their art under the live filter until rebaked.
+    const signsDropped = dropSignpostBakes(recolourCache);
+    dropped += signsDropped;
+    if (signsDropped) signRebake = true;
     return dropped;
   };
   /**
