@@ -25,7 +25,7 @@ import {
   wetPlot,
 } from '../public/js/garden.js?v=1e5887ed';
 import { canPour, mgDetails, plotsFor } from '../public/js/master-garden.js?v=b514f9b0';
-import { gardenPlotEvents } from '../public/js/quest-offers.js?v=e621b5f6';
+import { gardenPlotEvents } from '../public/js/quest-offers.js?v=4a994c42';
 
 const MG = ['croppery_1', 'mastergardener_1'];
 

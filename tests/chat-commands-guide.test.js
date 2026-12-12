@@ -25,7 +25,7 @@ import {
 } from '../tools/encyclopedia/commands.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_LEFT_OUT, SLASH_TEXT, STUCK_TEXT, commandGuideLine, commandHelp, commandHelpLines } from '../public/js/slash-commands.js?v=c89e7ab7';
-import { chatCommandsSection } from '../public/js/client-hotkeys.js?v=779aa090';
+import { chatCommandsSection } from '../public/js/client-hotkeys.js?v=8df0646d';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=25fd8b34';
 
 setHallFeatures(true);

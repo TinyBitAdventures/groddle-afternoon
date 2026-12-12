@@ -15,9 +15,9 @@
  *   studied as 1,000 favor would (shrines.js quoteEmblemSpend).
  */
 
-import { getSkillCatalog } from './content-catalogs.js?v=cf2b304f';
-import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=82524c70';
-import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=d99244e2';
+import { getSkillCatalog } from './content-catalogs.js?v=acbf4aca';
+import { SKILL_POINTS_PER_SECOND, canLearnSkill, getStudyStatus, studySecondsForSkill } from './skills.js?v=9a413494';
+import { cardBadgeLock, upgradeCardName } from './upgrade-badge-locks.js?v=31cc39d2';
 
 export const SKILL_CATEGORIES = Object.freeze({
   6: 'Alchemy',
@@ -117,6 +117,10 @@ export const SKILL_REMAKE_NOTES = Object.freeze({
   Nudgery: {
     status: 'live',
     note: 'Lets you nudge (move) the cultivation items on your home street.',
+    ranks: {
+      // Ours (js/nudgery.js, Austin 2026-12-12): Groddle's own second rank, Fine Touch.
+      nudgery_2: { note: "Fine Touch, Groddle's own rank: in Decorate and Cultivate, a placement grid (Shift+G), guides when a piece lines up with another, arrow keys or a nudge pad to move the selected piece a pixel or a grid step, and swapping two pieces by dropping one onto the other." },
+    },
   },
 
   // Gathering

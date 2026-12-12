@@ -158,6 +158,10 @@ export function hotkeySections({ keyring = false, hub = false, reports = false }
       rows: [
         ['Cultivation Mode', [['Shift', 'C']], '(Only on home streets and yards)'],
         ['Decorate Mode', [['Shift', 'D']], '(Only inside your house or tower)'],
+        // Ours (Austin 2026-12-12, simplified Nudgery plan): features/homes-feature.js arrangeKey.
+        ['Undo / Redo', [['Ctrl', 'Z'], ['Ctrl', 'Shift', 'Z']], '(The last 20 moves in Decorate and Cultivate)'],
+        ['Placement Grid', [['Shift', 'G']], '(Decorate and Cultivate, with Nudgery II; hold Alt to place freely)'],
+        ['Nudge', [['←', '→', '↑', '↓']], '(The selected piece 1 px, with Shift a grid step; Nudgery II)'],
       ],
     },
     // G787: LocationInputHandler.as 134-185, the client's number keys.

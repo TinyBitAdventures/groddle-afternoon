@@ -282,7 +282,8 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
 
   const quests = content('quests.json');
   const { withBetterLearning } = await import(js('better-learning.js'));
-  const skills = withBetterLearning(content('skills.json'));
+  const { withNudgery } = await import(js('nudgery.js'));
+  const skills = withBetterLearning(withNudgery(content('skills.json')));
   const achievements = content('achievements.json');
   const ecology = content('street-ecology.json').streets;
   const streetIndex = JSON.parse(readFileSync(join(PUB, 'assets', 'streets', 'index.json'), 'utf8')).streets;

@@ -101,12 +101,15 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=055802d9';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=925f08d0';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=dd8dd5cc';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=dad9bb3e';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=d44ae95e';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=74891962';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=263fb40f';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=8af351e2';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=ab64fcf1';
+import { ARRANGE_TEXT, loadArrangePrefs } from '../home-arrange.js?v=cc05a4d4';
+import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=b7bb9b40';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -330,6 +333,9 @@ body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: 
 .hall-deco li span { flex: 1; }
 .hall-deco select { max-width: 60%; font: inherit; }
 .hall-deco .hall-note { color: var(--text-muted); }
+.hall-deco .hall-arrange { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.hall-deco .hall-arrange button:disabled { opacity: 0.5; cursor: not-allowed; }
+.hall-deco .hall-arrange small { flex: 1 0 100%; }
 .hall-deco .hall-x { position: absolute; right: var(--sp-4); top: var(--sp-3); border: 0; background: transparent; font-size: var(--fs-xl); }
 `;
 
@@ -1200,7 +1206,7 @@ function pressFixture(eng, e, fx, p) {
     if (!wasDragging || cancelled || !pt || !canHallDrag(eng)) return;
     const x = fixtureDropX(fx, pt.x, dx);
     if (x === spots[fx]) return;
-    decorEdit(eng, (s) => moveHallFixture(s, fx, x));
+    arrangeFor(eng).tracked((s) => moveHallFixture(s, fx, x), [id]);
   };
   const onKey = (ev) => {
     if (ev.key !== 'Escape' || (!hallDrag && !hallPress)) return;
@@ -1251,6 +1257,8 @@ function bindHallDrag(engine) {
     if (!got) return;
     e.stopPropagation();
     e.preventDefault();
+    // Lane nudgery2: what was pressed is what the arrows nudge (Nudgery II).
+    arrangeFor(eng).select(got.id);
     if (got.fx) {
       pressFixture(eng, e, got.fx, p);
       return;
@@ -1297,7 +1305,7 @@ function bindHallDrag(engine) {
       if (!wasDragging || cancelled || !finalNext || !canHallDrag(eng)) return;
       const { at, snap } = finalNext;
       if (snap.x === item.x && snap.y === item.y && (snap.plat || '') === (item.plat || '') && (snap.on ?? null) === (item.on ?? null)) return;
-      decorEdit(eng, (s) => moveFurniture(s, item.id, { x: at.x, y: at.y }));
+      arrangeFor(eng).tracked((s) => moveFurniture(s, item.id, { x: at.x, y: at.y }), [item.id]);
     };
     const onKey = (ev) => {
       if (ev.key !== 'Escape' || (!hallDrag && !hallPress)) return;
@@ -1335,6 +1343,85 @@ function closeDecorate() {
   confirming = '';
   decorWin?.remove();
   decorWin = null;
+  unbindArrangeKeys();
+}
+
+/**
+ * Lane nudgery2 (Austin 2026-12-12, simplified Nudgery plan; js/hall-arrange.js): undo and redo of the room's
+ * moves (the pieces, the vault and the cabinet) for everyone, and with Nudgery II the arrows nudge the one last
+ * pressed. Each goes through decorEdit, so every member and visitor sees it.
+ */
+let hallArrange = null;
+let hallArrangeEngine = null;
+let arrangeKeys = null;
+function arrangeFor(engine) {
+  hallArrangeEngine = engine || hallArrangeEngine;
+  hallArrange ||= createHallArrange({
+    edit: (fn) => decorEdit(hallArrangeEngine, fn),
+    decor: () => room?.decor || null,
+    scope: () => (room ? `${room.job}:${room.lib ? 'library' : 'hall'}` : ''),
+    lib: () => Boolean(room?.lib),
+    width: () => room?.width || null,
+    learned: () => hallArrangeEngine?.learnedSkills || [],
+    prefs: () => loadArrangePrefs(typeof localStorage === 'undefined' ? null : localStorage),
+    say: (msg) => msg && say(hallArrangeEngine, msg, 2400),
+    changed: () => {
+      renderDecorate(hallArrangeEngine);
+      publish(hallArrangeEngine);
+      const st = hallArrange?.state();
+      if (st) hallArrangeEngine?.setData?.('hallArrange', `${st.undo},${st.redo},${st.target ?? ''},${st.last}`);
+    },
+  });
+  return hallArrange;
+}
+
+/** The name of what the arrows move: a piece's label, the vault or the cabinet. */
+function arrangeTargetName(t) {
+  const fx = fixtureOfTarget(t);
+  if (fx) return fx;
+  const row = (hallRoomNorm()?.placed || []).find((p) => p.id === Number(t));
+  return row ? labelOf(row.classTsid) : '';
+}
+
+function bindArrangeKeys(engine) {
+  if (typeof window === 'undefined' || arrangeKeys) return;
+  arrangeKeys = (e) => {
+    if (!decorWin || e.target?.matches?.('input, textarea, select, [contenteditable="true"]')) return;
+    const k = String(e.key || '');
+    const arr = arrangeFor(engine);
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zZyY]$/.test(k)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (k === 'y' || k === 'Y' || e.shiftKey) arr.redo();
+      else arr.undo();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey || hallDrag || hallPress) return;
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    if (!dir || arr.target == null || !hasFineTouch(engine?.learnedSkills)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    arr.nudge(dir, e.shiftKey);
+  };
+  window.addEventListener('keydown', arrangeKeys, true);
+}
+
+function unbindArrangeKeys() {
+  if (typeof window !== 'undefined' && arrangeKeys) window.removeEventListener('keydown', arrangeKeys, true);
+  arrangeKeys = null;
+}
+
+/** The Decorate window's Undo and Redo, and what the arrows do (or that Nudgery II teaches them). */
+function arrangeRow(engine) {
+  const arr = arrangeFor(engine);
+  const skill = hasFineTouch(engine?.learnedSkills);
+  const undo = button(`↶ ${ARRANGE_TEXT.undo}`, { 'data-hall-arrange': 'undo', title: ARRANGE_TEXT.undoTip, 'aria-keyshortcuts': 'Control+Z' }, () => arr.undo());
+  const redo = button(`↷ ${ARRANGE_TEXT.redo}`, { 'data-hall-arrange': 'redo', title: ARRANGE_TEXT.redoTip, 'aria-keyshortcuts': 'Control+Shift+Z' }, () => arr.redo());
+  undo.disabled = !arr.canUndo();
+  redo.disabled = !arr.canRedo();
+  const name = arr.target != null ? arrangeTargetName(arr.target) : '';
+  const line = !skill ? FINE_TOUCH_TEACHES : name ? HALL_ARRANGE_TEXT.nudgeHint(name) : HALL_ARRANGE_TEXT.pickFirst;
+  return el('div', { class: 'hall-arrange', 'data-hall-arrange-row': skill ? 'skill' : 'no-skill' }, undo, redo, el('small', { class: skill ? 'hall-note' : 'hall-note is-greyed' }, line));
 }
 
 /** The furniture in your pack (one line a class). */
@@ -1354,6 +1441,7 @@ function openDecorate(engine) {
   decorWin = el('div', { class: 'hall-deco', role: 'dialog', 'aria-label': HALL_TEXT.decorateTitle, 'data-hall-deco': '' });
   document.body.append(decorWin);
   bindHallDrag(engine);
+  bindArrangeKeys(engine);
   renderDecorate(engine);
   placeDecorWin(engine);
   return true;
@@ -1390,6 +1478,8 @@ function renderDecorate(engine) {
   const x = el('button', { type: 'button', class: 'hall-x', 'aria-label': 'Close' }, '×');
   x.addEventListener('click', closeDecorate);
   nodes.push(x);
+  // Lane nudgery2: undo, redo and the nudge line.
+  nodes.push(arrangeRow(engine));
   // Furniture in your pack: placed where you stand.
   nodes.push(el('h3', {}, HALL_TEXT.decoratePack));
   const pack = packFurniture(engine);
@@ -1436,8 +1526,8 @@ function renderDecorate(engine) {
     for (const row of placed.slice(0, 40)) {
       const li = el('li', { 'data-hall-piece': String(row.id) });
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, labelOf(row.classTsid)),
-        button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => decorEdit(engine, (s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }))),
-        button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => decorEdit(engine, (s) => flipFurniture(s, row.id))),
+        button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
+        button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
         button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid })));
       ul.append(li);
     }
@@ -2414,6 +2504,15 @@ export function hallSocialApi(engine) {
     move: (id, at) => decorEdit(engine, (s) => moveFurniture(s, id, at)),
     // Lane hallfixtures: the drag's own save, for QA and tests ('vault' or 'cabinet', room x).
     moveFixture: (fx, x) => decorEdit(engine, (s) => moveHallFixture(s, fx, x)),
+    // Lane nudgery2: 'undo', 'redo', 'select' (a piece id or 'fx:vault'), 'nudge' ([dx, dy], fast), 'state'.
+    arrange: (action, ...a) => {
+      const arr = arrangeFor(engine);
+      if (action === 'select') return arr.select(a[0]);
+      if (action === 'nudge') return arr.nudge(a[0], Boolean(a[1]));
+      if (action === 'flush') return arr.flush();
+      if (action === 'undo' || action === 'redo') return arr[action]();
+      return arr.state();
+    },
     texture: (kind, key) => decorEdit(engine, (s) => setHomeTexture(s, kind, key)),
     pickUp: (id) => decorEdit(engine, (s) => (placedItem(s, id) ? pickUpFurniture(s, id) : { ok: false })),
     cabinet: () => openCabinet(engine),

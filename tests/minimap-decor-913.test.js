@@ -24,7 +24,7 @@ const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const part = (src, from, to) => src.slice(src.indexOf(from), src.indexOf(to, src.indexOf(from)));
 let chromium = null;
 try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
-const { roomRedraw } = await import('../public/js/features/homes-feature.js?v=dd8dd5cc');
+const { roomRedraw } = await import('../public/js/features/homes-feature.js?v=dad9bb3e');
 
 describe('#913 the corner map follows what Decoration Mode changes', () => {
   it('roomRedraw tells when the pattern has really drawn: at once, or when its pieces land', async () => {
