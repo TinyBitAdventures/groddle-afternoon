@@ -402,7 +402,7 @@ describe('a picture of the game with a report (Austin 2026-10-30)', () => {
     assert.match(f, /capture: \(\{ ui = false, world = null \} = \{\}\) => \(ui \? capturePictureWithUi\(engine, document, REPORT_PICTURE, world\?\.frame\) : capturePicture\(engine\)\),/);
     // snapshotView (profiles, snaps) is the stage inside the location view (the pack strip below it left out).
     // HOMESHOT: with a frame (the home street's, js/home-layout.js homeViewFrame), that frame instead.
-    assert.match(read('public/game.js'), /snapshotView\(\{ resolution = 1, frame = null \} = \{\}\) \{[\s\S]*?const shot = \(w, h\) => stageCanvas\(w, h, resolution\);\n\s*return frame \? engine\.viewAt\(frame, \(\) => shot\(frame\.w, frame\.h\)\) : shot\(VIEW_W, LOCATION_VIEW_H\);/);
+    assert.match(read('public/game.js'), /snapshotView\(\{ resolution = 1, frame = null \} = \{\}\) \{[\s\S]*?const shot = \(w, h\) => withoutHighlights\(\(\) => stageCanvas\(w, h, resolution\)\);\n\s*return frame \? engine\.viewAt\(frame, \(\) => shot\(frame\.w, frame\.h\)\) : shot\(VIEW_W, LOCATION_VIEW_H\);/);
   });
 
   function pictureApi({ refusePicture = false } = {}) {

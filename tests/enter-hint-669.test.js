@@ -64,7 +64,8 @@ describe('#669 point 3: no walk-past chip on a computer', () => {
     assert.match(game, /const pick = enterHintPick\(\{\s*recent,\s*hover: nearHover,\s*hoverInReach,\s*nearest: TOUCH_PHONE && !recent && !hoverInReach \? nearestInteractable\(100\) : null,\s*phone: TOUCH_PHONE,\s*\}\);\s*const near = pick\?\.target \|\| null;/);
     assert.match(game, /key: pick\.via === 'name' \? '' : 'Enter',/);
     assert.doesNotMatch(game, /: nearestInteractable\(100\)\);\n\s*const nearSign/, 'the old walk-past pick is gone');
-    assert.match(game, /app\.canvas\.dataset\.enterHint = hintLine;/);
+    // Written through setCanvasData since 59b21cdb16b (writes only on change; same dataset key).
+    assert.match(game, /(app\.canvas\.dataset\.enterHint = hintLine;|setCanvasData\('enterHint', hintLine\);)/);
   });
 
   it('game.js: the reach glow is a computer\'s, in the hover\'s rim, every frame', () => {

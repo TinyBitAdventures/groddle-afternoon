@@ -373,7 +373,9 @@ describe('game wiring (G614)', () => {
 
   it('every canvas a look paints is the bake\'s to free, and a freed look frees them all', () => {
     const body = fnBody(game, 'vectorAnimPack');
-    assert.match(body, /const adopt = [\s\S]*?new PIXI\.CanvasSource\(\{ resource: canvas, resolution: scale, scaleMode: 'linear' \}\);\s*bake\.bases\.push\(base\);/);
+    // Pixi's texture GC may drop an idle sheet's GPU copy (autoGarbageCollect, 5b6b1393a83): the canvas stays
+    // the source's resource and uploads again when drawn; only the bake destroys the source.
+    assert.match(body, /const adopt = [\s\S]*?new PIXI\.CanvasSource\(\{ resource: canvas, resolution: scale, scaleMode: 'linear'(, autoGarbageCollect: true)? \}\);\s*bake\.bases\.push\(base\);/);
     assert.match(body, /const sheet = adopt\(name, canvas, def, at, stats\);/);
     const trim = fnBody(game, 'trimVectorBakes');
     // G655: every base goes, through the retire queue (destroyed once no batch binds it).

@@ -46,7 +46,9 @@ describe('side sheets are not modal', () => {
       assert.ok(!blocked.includes(open), `${open} does not stop the avatar`);
     }
     for (const open of ['isMapOpen()', 'isQuestDialogueOpen()', 'isPackPopoverOpen()', 'isScreenFxBlocking()']) assert.ok(blocked.includes(open), `${open} still does`);
-    assert.match(game, /return found\.some\(\(n\) => !SIDE_SHEET_IDS\.includes\(n\.id\) &&/);
+    // panelOnScreen passes over a side sheet (a loop over its cached list since 12fc5b18bdc; tests/panel-on-screen.test.js runs it).
+    const onScreen = game.match(/function panelOnScreen\(\) \{[\s\S]*?\n\}/)[0];
+    assert.match(onScreen, /if \(n\.hidden \|\| SIDE_SHEET_IDS\.includes\(n\.id\)[^\n]*\) continue;/);
     assert.match(game, /if \(modal \|\| !sheetKeyToWorld\(e, \{ focusInSheet, focusOnControl \}\)\) return;/);
     // A field (the recipe search) has the keys: the window's handler stops at an input, Esc blurs it.
     assert.match(game, /if \(e\.target\?\.matches\?\.\('input, textarea, select, \[contenteditable="true"\]'\)\) \{\s+if \(e\.key === 'Escape'\) \{\s+e\.target\.blur\(\);/);

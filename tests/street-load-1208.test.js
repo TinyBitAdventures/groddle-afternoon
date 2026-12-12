@@ -96,12 +96,15 @@ describe('G1208 the street named is the street drawn', () => {
     assert.ok(awaits.length >= 5, `awaits: ${awaits.length}`);
     for (const [line, i] of awaits) {
       assert.ok(body.indexOf(line) > begin, `turn taken before: ${line.trim()}`);
-      const next = lines.slice(i + 1, i + 3).join('\n');
-      const own = /await loadDecoManifest\(\)/.test(line); // the signpost art follows it at once
-      assert.ok(own || /if \(load\.stale\(\)\) return null;/.test(next), `checked after: ${line.trim()}`);
+      // The turn is checked once the awaited statement ends (a Promise.all spans lines: 5c002420c5b).
+      let end = i;
+      while (end < lines.length - 1 && !/;\s*(\/\/.*)?$/.test(lines[end])) end += 1;
+      const next = lines.slice(end + 1, end + 3).join('\n');
+      assert.ok(/if \(load\.stale\(\)\) return null;/.test(next), `checked after: ${line.trim()}`);
     }
     const removal = body.indexOf('world.removeChild(bgLayer);');
-    assert.ok(removal > body.indexOf('await loadSignpostTextures(PIXI);'), 'the old scene goes after the art awaits');
+    const art = Math.max(body.indexOf('loadDecoManifest()'), body.indexOf('loadSignpostTextures(PIXI)'), body.indexOf('loadStreetExt(data)'));
+    assert.ok(body.indexOf('loadDecoManifest()') > begin && removal > art, 'the old scene goes after the art awaits');
     assert.ok(removal < body.indexOf('bgLayer = buildStreetView('), 'and right before the new one');
     assert.match(src, /async function renderHomeScene\([^)]*\) \{\n(?:\s*\/\/[^\n]*\n)*\s*streetLoads\.begin\(\);/, 'a home scene takes a turn');
     assert.match(src, /await streetMove\.run\(\(\) => enterStreet\(startTsid, startOpts\)\);/, 'the first street is a trip');

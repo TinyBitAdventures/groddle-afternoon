@@ -19,6 +19,25 @@ const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');
 const game = read('game.js');
+
+/**
+ * inputBlockReason (game.js; since #1209, 227204ea20a, gameplayInputBlocked is Boolean(inputBlockReason())),
+ * run with every check it asks closed but the ones named in `open` ('isVogOpen', 'itemInfoWindow.isOpen', ...).
+ */
+function inputBlockReasonWith(game, open = []) {
+  assert.match(game, /function gameplayInputBlocked\(\) \{\s*return Boolean\(inputBlockReason\(\)\);\s*\}/);
+  const body = game.match(/function inputBlockReason\(\) \{[\s\S]*?\n\}/)[0];
+  const asked = (k) => typeof k === 'string' && (/^is[A-Z]/.test(k) || k === 'avatarHeldByScene' || k === 'itemInfoWindow');
+  const scope = new Proxy({}, {
+    has: (_, k) => asked(k),
+    get: (_, k) => {
+      if (!asked(k)) return undefined;
+      if (k === 'itemInfoWindow') return { isOpen: () => open.includes('itemInfoWindow.isOpen') };
+      return () => open.includes(k);
+    },
+  });
+  return new Function('scope', `with (scope) { ${body}; return inputBlockReason(); }`)(scope);
+}
 const gsjs = join(here, '../../glitch-GameServerJS');
 const client = join(here, '../../glitch-client/com/tinyspeck/engine');
 
@@ -185,8 +204,8 @@ describe('game.js wiring', () => {
   });
 
   it('it locks the avatar and counts as busy', () => {
-    const blocked = game.slice(game.indexOf('function gameplayInputBlocked()'), game.indexOf('function publishJumpState('));
-    assert.match(blocked, /isVogOpen\(\) \|\|/);
+    assert.equal(inputBlockReasonWith(game, ['isVogOpen']), 'vog');
+    assert.equal(inputBlockReasonWith(game), '');
     const busy = game.slice(game.indexOf('  busy({ ignoreHome = false, ignoreInstance = false, ignoreHold = false, leaving = false } = {}) {'), game.indexOf('  /** A verb in progress or the verb menu open'));
     assert.match(busy, /isVogOpen\(\) \|\|/);
   });
