@@ -163,6 +163,16 @@
     "game edgepass"
    ],
    "note": "Austin 12-12: resume the street-end review and hand-make improvements; hand-pass list High Jumper's Gully, Motala Dun (#993), Vada Widens."
+  },
+  "apttower": {
+   "state": "running",
+   "since": "2026-12-12",
+   "branches": [
+    "game apttower",
+    "server apttower",
+    "site apttower"
+   ],
+   "note": "Austin 12-12: \"Make restoring the tower a street project\": Gregarious and Sabudana Drama Towers start as Glitch's 2012 ruin; a community street project restores each to Tiny Speck's clean 2011 art (street tower and lobby)."
   }
  }
 }
