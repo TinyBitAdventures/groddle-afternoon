@@ -21,7 +21,7 @@
  *   queue's pictures are accepted; swapping them is a file drop (same names and sizes, CODE_ART).
  */
 import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=afc52743';
-import { teamPreview } from './patch-hoodie.js?v=496b9073';
+import { teamPreview } from './patch-hoodie.js?v=e7d132ae';
 
 /** The laptop sit's seat id (online, the seat message's f; groddle-afternoon-server seats.go codeSeat). */
 export const CODE_SEAT_ID = 'code';

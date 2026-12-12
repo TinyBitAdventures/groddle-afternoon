@@ -23,8 +23,9 @@
  *   so it comes out black there and charcoal on the sleeves, as Tiny Speck's charcoal colourway does. No colourway
  *   of any article pairs these two, so no player can make it.
  * - The print: assets/avatar/team/patch-print.png, a bitmap on the hoodie's front where Tiny Speck's star
- *   hoodie has its star (a placeholder leaf of "</>" until the art queue's print is accepted; swapping it is
- *   a file drop and `node tools/patch-hoodie/build.mjs`).
+ *   hoodie has its star: a leaf-green "</>" with a dark green edge and no badge behind it (Austin 2026-12-12:
+ *   "make the logo only </> without the background badge"). Changing it is a file drop and
+ *   `node tools/patch-hoodie/build.mjs`.
  *
  * QA (solo, on this machine only): ?teamlook=1 wears it, as js/code-mode.js lets /code run; the hosted game
  * never does (isLocalHost), so the look stays the team's.

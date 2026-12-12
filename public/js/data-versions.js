@@ -8,9 +8,9 @@
     epoch: '5630c2d6',
     files: {
       "assets/audio/sfx/RUBE_APPEARS.mp3": "2b92106a",
-      "assets/avatar/team/patch-print.png": "ef504625",
+      "assets/avatar/team/patch-print.png": "1a166cb5",
       "assets/avatar/team/patch_hoodie.idle.json": "bb1fede2",
-      "assets/avatar/team/patch_hoodie.json": "654ce135",
+      "assets/avatar/team/patch_hoodie.json": "3990b536",
       "assets/badges/gx_tree_lighter.webp": "9967548d",
       "assets/content/achievements.json": "73e8139e",
       "assets/content/ambient-music.json": "5da87093",

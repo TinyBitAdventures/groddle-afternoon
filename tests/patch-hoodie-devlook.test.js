@@ -21,7 +21,7 @@ import { join, relative } from 'node:path';
 
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamPreview, withPatchHoodie } from '../public/js/patch-hoodie.js?v=496b9073';
+import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamPreview, withPatchHoodie } from '../public/js/patch-hoodie.js?v=e7d132ae';
 import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=211a3e0f';
 import { articleBase } from '../public/js/avatar-compositor.js?v=61977068';
 import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=b0f1e437';

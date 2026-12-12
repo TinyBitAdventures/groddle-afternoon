@@ -23,7 +23,7 @@ import * as HM from '../public/js/home-machines.js?v=5016cbb0';
 import { BACK_YARD_OPENING, createBackYardState, cultivate, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=cbb07cc1';
 import { ASSEMBLY_SKILL } from '../public/js/machines.js?v=e54d35e1';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=62a1f897';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f87e2cd2';
 import { BACK_YARD_GROUND_Y, homesFeature } from '../public/js/features/homes-feature.js?v=f9ace483';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';

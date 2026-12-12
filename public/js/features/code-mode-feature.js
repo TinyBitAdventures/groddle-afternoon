@@ -24,7 +24,7 @@
  */
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadTexture } from '../textures.js?v=0b52501e';
-import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=7cb29288';
+import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=58432c03';
 
 export const CODE_MODE_ID = 'code-mode';
 const MINE = 'me';
