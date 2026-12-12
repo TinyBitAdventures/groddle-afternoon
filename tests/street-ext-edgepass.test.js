@@ -19,6 +19,7 @@ export const EDGEPASS = Object.freeze({
   GA94O989H3D3RN7: "High Jumper's Gully",
   GCR10UJQ1922K16: 'Motala Dun',
   GA510OD56BH2CBJ: 'Balbemo Ghee',
+  GA9TIJ7S4JA2CNF: 'Pandu Chepa',
 });
 
 const ext = (tsid) => json(`public/assets/street-ext/${tsid}.json`);
@@ -75,5 +76,9 @@ describe('edge pass: hand street ends', () => {
     const tsid = 'GA510OD56BH2CBJ';
     assert.deepEqual(ext(tsid).right.backstop, []);
     for (const id of ['T_1317338073609', 'T_1317338073611', 'T_1317338073612']) assert.ok(decos(tsid, id).length >= 3, `${id} carries on`);
+  });
+
+  it('Pandu Chepa: no backstop band over the far hills past the end', () => {
+    assert.deepEqual(ext('GA9TIJ7S4JA2CNF').right.backstop, []);
   });
 });
