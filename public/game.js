@@ -16568,28 +16568,17 @@ function avatarOnRoot() {
   return { head: { x, y: top }, feet: { x, y: bottom }, box: { left, top, right: left + b.width * sx, bottom } };
 }
 
-let entityCullLast = null;
-let entityCullBg = null;
-let entityCullCount = -1;
-function cullEntities(camX, camY, vpW, vpH, force = false) {
+/**
+ * Skip drawing entities far outside the view (39215a8): trees, houses, animals, NPCs and the other
+ * players on entityLayer. Every frame, each by its own position: an animal, an NPC or another
+ * player walks into view while the camera stands still (a gate on the camera alone left them
+ * undrawn until it moved 64 px). The pass is a few compares per entity; the win is in what it
+ * skips (their render and entityLayer.filters bounds walks).
+ * `_force` is kept for the callers that frame another view (engine.viewAt); every pass is full.
+ */
+function cullEntities(camX, camY, vpW, vpH, _force = false) {
   if (!entityLayer || entityLayer.destroyed) return;
   const children = entityLayer.children;
-  const step = 64;
-  if (
-    !force &&
-    entityCullBg === bgLayer &&
-    entityCullCount === children.length &&
-    entityCullLast &&
-    Math.abs(entityCullLast.x - camX) < step &&
-    Math.abs(entityCullLast.y - camY) < step &&
-    entityCullLast.w === vpW &&
-    entityCullLast.h === vpH
-  ) {
-    return;
-  }
-  entityCullBg = bgLayer;
-  entityCullCount = children.length;
-  entityCullLast = { x: camX, y: camY, w: vpW, h: vpH };
   // Generous margin (256 px cull margin + 440 px entity half-extent) skips off-screen entities
   // and entityLayer.filters bounds walks without ever clipping large trees or houses.
   const x0 = camX - 700;
