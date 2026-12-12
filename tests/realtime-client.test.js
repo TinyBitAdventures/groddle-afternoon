@@ -31,10 +31,10 @@ import {
   pushSample,
   sampleTrack,
   socketUrl,
-} from '../public/js/realtime-client.js?v=44684f52';
-import { createMinnAccount } from '../public/js/minn-account.js?v=8e75b707';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=9abf324c';
-import { FEATURES } from '../public/js/features/index.js?v=41c78b4b';
+} from '../public/js/realtime-client.js?v=c21345b9';
+import { createMinnAccount } from '../public/js/minn-account.js?v=428d554c';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=31574721';
+import { FEATURES } from '../public/js/features/index.js?v=4a706b6f';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -641,7 +641,7 @@ describe('realtime feature', () => {
     // The typed line goes to the server (it filters it for everyone; its chat log keeps it as typed, js/word-filter.js).
     assert.match(game, /features\.query\('localChatSaid', typed, engine\)/);
     assert.match(game, /features\.query\('playerChatName', engine\)/);
-    assert.match(game, /glitchPack\(look\)/);
+    assert.match(game, /glitchPack\(look(, \{ hood = false \} = \{\})?\)/);
     assert.match(game, /heldGlitchAnims\.has\(bake\.pack\.anims\)/);
     assert.doesNotMatch(game, /realtime-client\.js/);
   });

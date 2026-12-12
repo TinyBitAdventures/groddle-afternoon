@@ -59,8 +59,8 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
-import { createMinnAccount } from '../minn-account.js?v=8e75b707';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=44684f52';
+import { createMinnAccount } from '../minn-account.js?v=428d554c';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=c21345b9';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=aee748e3';
 import { redrawFrame } from '../avatar-pack.js?v=c95b0b6d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -82,6 +82,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=ba3d6f70';
+import { remotePatchHoodie } from '../patch-hoodie.js?v=ef14b94d';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };
@@ -518,7 +519,9 @@ function createSession(engine) {
   // —— Other players' Glitches ——
   function makeRemote(p) {
     const PIXI = engine.PIXI;
-    const pack = engine.glitchPack(p.look);
+    // Lane devlook: `hood`, the team's Patch Hoodie (js/patch-hoodie.js remotePatchHoodie), the server's word.
+    const hood = remotePatchHoodie(p);
+    const pack = engine.glitchPack(p.look, { hood });
     const root = new PIXI.Container();
     const body = new PIXI.AnimatedSprite(pack.anims?.idle0?.length ? pack.anims.idle0 : [pack.idleFrame]);
     body.updateAnchor = true;
@@ -542,6 +545,7 @@ function createSession(engine) {
       id: p.id,
       name: p.name,
       look: p.look,
+      hood,
       pack,
       root,
       body,
@@ -653,7 +657,7 @@ function createSession(engine) {
       if ((r.body.filters?.[0] || null) !== tone) r.body.filters = tone ? [tone] : null;
       if (r.pack.pending && t >= r.packCheckAt) {
         r.packCheckAt = t + 400;
-        const next = engine.glitchPack(r.look);
+        const next = engine.glitchPack(r.look, { hood: r.hood });
         if (!next.pending) {
           r.pack = next;
           r.st = null;
@@ -795,7 +799,8 @@ function createSession(engine) {
     const r = remotes.get(p.id);
     if (!r) return;
     r.look = p.look;
-    r.pack = engine.glitchPack(p.look);
+    r.hood = remotePatchHoodie(p);
+    r.pack = engine.glitchPack(p.look, { hood: r.hood });
     r.packCheckAt = 0;
     r.st = null;
     holdPacks();

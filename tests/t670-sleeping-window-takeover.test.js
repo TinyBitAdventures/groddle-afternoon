@@ -11,10 +11,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=44684f52';
+import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=c21345b9';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
-import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=9abf324c';
-import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=873ce6fe';
+import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=31574721';
+import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=c99177f9';
 import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=ca8ff928';
 
 const BASE = 'https://groddle.localhost/play/online/';

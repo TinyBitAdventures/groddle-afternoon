@@ -645,6 +645,8 @@ export function createRealtimeClient({
       dir: p.dir < 0 ? -1 : 1,
       anim: decodeAnim(p.anim),
       look: p.look && typeof p.look === 'object' ? p.look : null,
+      // Lane devlook: the team's Patch Hoodie, the server's word from the site's ticket (never the look's).
+      ...(p.hood === true ? { hood: true } : {}),
     };
   }
 

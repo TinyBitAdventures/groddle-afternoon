@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=adea6ad2';
-import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=a0910610';
+import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=13ef3267';
+import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=5f0dd4d6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

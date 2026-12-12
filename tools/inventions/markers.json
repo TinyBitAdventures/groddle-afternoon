@@ -428,6 +428,12 @@
     "remake-own: * client's sheet had none (hotkeys.png): the remake's own.": "hotkeys-of-ours",
     "remake-own: // Ticket 62: F is the remake's own eat key (the client had none); it opens Eat": "hotkeys-of-ours"
   },
+  "public/js/code-mode.js": {
+    "glitch-had-none: happening\"; ours, inventions code-command). Glitch had no such command and no laptop. PURE: who": "code-command",
+    "invented: * coding happening\"; ours, inventions code-command). Glitch had no such command and no": "code-command",
+    "ours: * coding happening\"; ours, inventions code-command). Glitch had no such": "code-command",
+    "ours: bug popping out. Placeholder art (simple shapes, ours) in assets/sprites/code-mode/ until the": "code-command"
+  },
   "public/js/collection-trophies.js": {
     "invented: rule, kept by Austin 2026-11-18 (G1001, #487; invention": "collection-count-on-arrival",
     "remake-own: * remake's own rule, kept by Austin 2026-11-18 (G1001, #487;": "collection-count-on-arrival"
@@ -633,6 +639,10 @@
     "ours: * phone client, so this is ours (inventions: camera-phone-snap). Computers are": "camera-phone-snap",
     "ours: the touch way in is ours.": "ours-camera-mode",
     "remake-own: * { end }) to take it. A remake addition: Glitch's camera only ever snapped the": "camera-whole-house"
+  },
+  "public/js/features/code-mode-feature.js": {
+    "invented: * coding happening\"; ours, inventions code-command): the team's laptop sit.": "code-command",
+    "ours: * coding happening\"; ours, inventions code-command): the team's laptop": "code-command"
   },
   "public/js/features/crabs-feature.js": {
     "ours: * G1245 (ours, Austin 2026-11-24): every tune a crab hears": "ours-vine-radio"
@@ -1967,6 +1977,11 @@
     "not-source: friends who came to the party (remake ambience, not in the source).": "ours-party-spaces",
     "ours: 505 pointed at the Party Chat pane's join; ours is the Map's Join party": "ours-party-spaces"
   },
+  "public/js/patch-hoodie.js": {
+    "glitch-had-none: * ours, inventions patch-hoodie). Glitch had no staff clothing. An administrator's Glitch wears": "patch-hoodie",
+    "invented: * ours, inventions patch-hoodie). Glitch had no staff clothing. An": "patch-hoodie",
+    "ours: * ours, inventions patch-hoodie). Glitch had no staff": "patch-hoodie"
+  },
   "public/js/patches.js": {
     "ours: Beans (patch_dark.js canPlant; that line is ours).": "dark-patch-bean-line"
   },
@@ -2367,6 +2382,7 @@
     "glitch-had-none: inventions home-places-and-apartment-command). Glitch had none: /home went home from": "home-places-and-apartment-command",
     "invented: (\"we should add commands like /sit and etc\"; inventions": "sit-lie-nap-on-furniture",
     "invented: * Lane hallsocial1203 (Austin 2026-12-02, inventions group-hall-social): to your group's hall,": "group-hall-social",
+    "invented: * coding happening\"; inventions code-command): js/code-mode.js,": "code-command",
     "invented: under Teleport home's rules; inventions": "home-places-and-treehouse-command",
     "invented: under Teleport home's rules; inventions home-places-and-apartment-command). Glitch had": "home-places-and-apartment-command",
     "no-source: /stuck's words (the remake's own, no source line).": "stuck-command",
@@ -3159,6 +3175,9 @@
   },
   "tools/overlay-art/build.mjs": {
     "stand-in: // G251: the hand-drawn stand-ins swapped for the real": "hand-drawn-overlays"
+  },
+  "tools/patch-hoodie/build.mjs": {
+    "invented: * inventions patch-hoodie). Tiny Speck's plain hoodie": "patch-hoodie"
   },
   "tools/phantom-spots/build.py": {
     "invented: the player walks in. The inventions register lists that choice": "phantom-spot-chosen",
