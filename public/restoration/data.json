@@ -2818,9 +2818,64 @@
   "deployed": "2026-12-11"
  },
  "git": {
-  "commits": 6567,
+  "commits": 6593,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Snaps and home pictures leave out the hover rim, the reach glows and other highlight lines"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "A tower's rebuild in place tries again when the trip fails, and the /stuck hint test drops the retired bare-word import"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "improve",
+    "text": "The Chicken's menu lists Butter Up first, as in Glitch"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "Standing on Amberlyza's pulsing red dot lights the charm"
+   },
+   {
+    "date": "2026-12-12",
+    "kind": "fix",
+    "text": "A short avatar floating on Purplysa no longer sticks under the overhang"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Signpost wood drops after the street's other bakes on a lost context; bake checks count it"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Bubbles, the plot card and hover picking follow a canvas that moves without resizing"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "QA canvas data stays true when other paths write the same keys"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Fruit trees draw when their pictures leave the cache mid-draw"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Signposts come back after a lost graphics context and bake at a phone's resolution cap"
+   },
+   {
+    "date": "2026-12-11",
+    "kind": "fix",
+    "text": "Animals, NPCs and other players walking into a still view are drawn"
+   },
    {
     "date": "2026-12-11",
     "kind": "new",
@@ -2885,64 +2940,9 @@
     "date": "2026-12-11",
     "kind": "fix",
     "text": "Pandu Chepa's far hills show past the end, by hand"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "18 rail street ends reviewed by eye as fine (known.json)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "Light the Glitchmas Tree on the Groddle Originals page"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "The arranging QA hook stands from the start, with a swap and, on a developer's machine only, a way to learn Nudgery II"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Balbemo Ghee's cave window carries on past the end, by hand"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "Restore the apartment towers as street projects, dormant until started"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "Motala Dun's right end carries its cave on, by hand (#993)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "A guide shows only where the room's rules really set the piece, the bar's Undo lights after a nudge, and the readout follows it in both skins"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "fix",
-    "text": "High Jumper's Gully's right end carries its cliff on level, by hand (#993)"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "improve",
-    "text": "Nudgery II sits before Better Learning in the catalog, its tests cover the hall, and the skill tree counts it"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "A group hall's Decorate undoes, redoes and nudges its pieces, vault and cabinet, inside the fixtures' own rules"
-   },
-   {
-    "date": "2026-12-11",
-    "kind": "new",
-    "text": "Arrange finely in Decorate and Cultivate: undo, redo and a position readout for all; grid, guides, nudging and swapping with Nudgery II"
    }
   ]
  },
- "tests": 2319,
- "generatedAt": "2026-12-11"
+ "tests": 2325,
+ "generatedAt": "2026-12-12"
 }
