@@ -30,7 +30,7 @@
     "cou-libregame": { "title": "Libregamewiki: Children of Ur", "url": "https://libregamewiki.org/Children_of_Ur", "checked": "2026-10-22" },
     "cou-revival": { "title": "davidmanheim/ChildrenOfUr: local revival of the archived code (August 2026)", "url": "https://github.com/davidmanheim/ChildrenOfUr", "checked": "2026-10-26" },
     "cou-vid": { "title": "Video: Children of Ur, very early alpha stream (Button Mash, 2019-03-06)", "url": "https://www.youtube.com/watch?v=UqdRwLaIdp0", "checked": "2026-10-22" },
-    "cou-play": { "title": "Children of Ur game client (play.childrenofur.com), still served", "url": "https://play.childrenofur.com/", "checked": "2026-10-26" },
+    "cou-play": { "title": "Children of Ur game client (play.childrenofur.com), live", "url": "https://play.childrenofur.com/", "checked": "2026-12-16" },
     "cou-status": { "title": "Children of Ur game server status (players online, uptime)", "url": "https://server.childrenofur.com:8181/serverStatus", "checked": "2026-10-26" },
     "cou-blog": { "title": "Children of Ur blog, last release Alpha 1.5.1 (Wayback Machine copy, March 2026)", "url": "https://web.archive.org/web/20260317005011/http://server.childrenofur.com/blog/?page=1", "checked": "2026-10-26" },
     "og-site": { "title": "Odd Giants website", "url": "https://oddgiants.com/", "checked": "2026-10-26" },
@@ -95,24 +95,53 @@
     "cou-mapdata": { "title": "coUserver: lib/common/mapdata/mapdata.dart", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/common/mapdata/mapdata.dart", "checked": "2026-11-04" },
     "cou-fox": { "title": "coUserver: lib/entities/npcs/animals/fox.dart", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/entities/npcs/animals/fox.dart", "checked": "2026-11-04" },
     "cou-batterfly": { "title": "coUserver: lib/entities/npcs/animals/batterfly.dart", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/entities/npcs/animals/batterfly.dart", "checked": "2026-11-04" },
-    "cou-furniture-badges": { "title": "coUserver: lib/achievements/json/furniture.json (achievement data)", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/achievements/json/furniture.json", "checked": "2026-11-04" }
+    "cou-furniture-badges": { "title": "coUserver: lib/achievements/json/furniture.json (achievement data)", "url": "https://github.com/ChildrenOfUr/coUserver/blob/master/lib/achievements/json/furniture.json", "checked": "2026-11-04" },
+    "cou2-server": { "title": "ChildrenOfUr/cou-server-2 on GitLab (Python server, MIT)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2", "checked": "2026-12-16" },
+    "cou2-commits": { "title": "cou-server-2 master branch history (releases of 9 and 14 December 2026)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/commits/master", "checked": "2026-12-16" },
+    "cou2-client": { "title": "ChildrenOfUr/cou-python-client on GitLab (Python client)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client", "checked": "2026-12-16" },
+    "cou2-boot": { "title": "cou-python-client web/files/js/boot.js (loads Pyodide)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/files/js/boot.js", "checked": "2026-12-17" },
+    "cou2-joystick": { "title": "cou-python-client web/lib/game/joystick.py (touch joystick)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/lib/game/joystick.py", "checked": "2026-12-16" },
+    "cou2-mobile-css": { "title": "cou-python-client web/files/css/mobile/_mobile.css (phone layout)", "url": "https://gitlab.com/ChildrenOfUr/cou-python-client/-/blob/main/web/files/css/mobile/_mobile.css", "checked": "2026-12-16" },
+    "cou2-quests": { "title": "cou-server-2 data/quests/README.md (where each quest comes from)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/README.md", "checked": "2026-12-16" },
+    "cou2-not-ported": { "title": "cou-server-2 data/quests/NOT_PORTED.md (Glitch quests still to port)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/quests/NOT_PORTED.md", "checked": "2026-12-16" },
+    "cou2-subway": { "title": "cou-server-2 cou_server/entities/npcs/subway.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/entities/npcs/subway.py", "checked": "2026-12-16" },
+    "cou2-subway-hops": { "title": "cou-server-2 data/subway_hops.json (stops and fares)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/subway_hops.json", "checked": "2026-12-16" },
+    "cou2-bureaucracy": { "title": "cou-server-2 cou_server/bureaucracy.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/bureaucracy.py", "checked": "2026-12-16" },
+    "cou2-teleporting": { "title": "cou-server-2 cou_server/teleporting.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/teleporting.py", "checked": "2026-12-16" },
+    "cou2-intro": { "title": "cou-server-2 cou_server/quests/intro.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/quests/intro.py", "checked": "2026-12-16" },
+    "cou2-quest-rooms": { "title": "cou-server-2 cou_server/quests/quest_rooms.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/quests/quest_rooms.py", "checked": "2026-12-16" },
+    "cou2-skills": { "title": "cou-server-2 data/skills/skills_data.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/skills/skills_data.json", "checked": "2026-12-16" },
+    "cou2-trading": { "title": "cou-server-2 cou_server/trading.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/trading.py", "checked": "2026-12-16" },
+    "cou2-market": { "title": "cou-server-2 cou_server/market.py (auction house)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/market.py", "checked": "2026-12-16" },
+    "cou2-homes": { "title": "cou-server-2 cou_server/homes.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/homes.py", "checked": "2026-12-16" },
+    "cou2-visiting": { "title": "cou-server-2 cou_server/visiting.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/visiting.py", "checked": "2026-12-16" },
+    "cou2-furniture": { "title": "cou-server-2 cou_server/furniture.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/furniture.py", "checked": "2026-12-16" },
+    "cou2-party": { "title": "cou-server-2 data/party_spaces.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/party_spaces.json", "checked": "2026-12-16" },
+    "cou2-rook": { "title": "cou-server-2 cou_server/rook_attacks.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/rook_attacks.py", "checked": "2026-12-16" },
+    "cou2-minigames": { "title": "cou-server-2 cou_server/minigames/ (Game of Crowns, Hog Haul, Grab 'Em Good)", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/tree/master/cou_server/minigames", "checked": "2026-12-16" },
+    "cou2-feats": { "title": "cou-server-2 data/feats.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/feats.json", "checked": "2026-12-16" },
+    "cou2-holidays": { "title": "cou-server-2 cou_server/holidays.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/holidays.py", "checked": "2026-12-16" },
+    "cou2-glitchmas": { "title": "cou-server-2 data/glitchmas.json", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/data/glitchmas.json", "checked": "2026-12-16" },
+    "cou2-projects": { "title": "cou-server-2 cou_server/street_projects.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/street_projects.py", "checked": "2026-12-16" },
+    "cou2-musicblocks": { "title": "cou-server-2 cou_server/musicblocks.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/musicblocks.py", "checked": "2026-12-16" },
+    "cou2-trophies": { "title": "cou-server-2 cou_server/trophies.py", "url": "https://gitlab.com/ChildrenOfUr/cou-server-2/-/blob/master/cou_server/trophies.py", "checked": "2026-12-16" }
   },
   "projects": [
     {
       "id": "cou",
       "name": "Children of Ur",
-      "years": "2013 to 2019",
+      "years": "2013 to today",
       "approach": "Rewrite",
-      "badge": { "label": "Archived code · game server still up", "tone": "stone" },
-      "summary": "A browser MMO that rebuilt Glitch in Dart and called itself a spinoff, with new areas and updated storylines alongside the original world.",
-      "link": { "label": "Source code on GitHub", "url": "https://github.com/ChildrenOfUr" },
+      "badge": { "label": "Live · Python rewrite since December 2026", "tone": "moss" },
+      "summary": "A browser MMO that rebuilt Glitch, first in Dart (2013 to 2019) and since 2026 in Python, porting Glitch's systems and quests alongside new ones of its own, such as an intro story and an order-book auction house.",
+      "link": { "label": "Source code on GitLab", "url": "https://gitlab.com/ChildrenOfUr" },
       "facts": [
-        { "label": "Client", "text": "Dart, compiled to JavaScript, in the browser. No Flash.", "sources": ["cou-client"] },
-        { "label": "Server and rules", "text": "Dart server and auth server; game systems rewritten from the original ActionScript and data rather than running Tiny Speck's server code.", "sources": ["cou-server", "cou-libregame"] },
-        { "label": "Platform", "text": "Web browser (its page lists Safari and Edge as unsupported). The client has phone and tablet layouts and a touch joystick.", "sources": ["cou-play", "cou-client"] },
-        { "label": "Licence and code", "text": "Client and server are MIT on GitHub (client 74 stars). Last client commit 2019-02-22; repositories archived.", "sources": ["cou-client", "cou-server"] },
-        { "label": "Status", "text": "Released alphas up to 1.5.1. The website answers with an error, but the game client at play.childrenofur.com still loads and its game server reported a player online when checked on 2026-10-26. A 2019 headline reports the team joining forces with Eleven.", "sources": ["cou-blog", "cou-home", "cou-play", "cou-status", "mop-merge"] },
-        { "label": "How to play", "text": "The browser client at play.childrenofur.com still connects to a running server; whether new players can still sign up was not tested. In August 2026 one developer published a local Docker setup that runs the archived code on your own machine.", "sources": ["cou-play", "cou-status", "cou-revival"] },
+        { "label": "Client", "text": "Python in the browser through Pyodide, replacing the archived Dart client. No Flash.", "sources": ["cou2-client", "cou2-boot"] },
+        { "label": "Server and rules", "text": "A Python server. Quests and systems are ported from Tiny Speck's GameServerJS, naming the Glitch file each came from; the archived Dart server's first quests were carried over.", "sources": ["cou2-server", "cou2-quests"] },
+        { "label": "Platform", "text": "Web browser, on computers and phones: the client has a phone layout and a touch joystick.", "sources": ["cou2-mobile-css", "cou2-joystick"] },
+        { "label": "Licence and code", "text": "The Python server is MIT and the Python client is public, both on GitLab. The Dart client and server stay archived on GitHub.", "sources": ["cou2-server", "cou2-client", "cou-client", "cou-server"] },
+        { "label": "Status", "text": "Live at play.childrenofur.com on the Python server since 1 December 2026, with releases on 9 and 14 December 2026.", "sources": ["cou-play", "cou2-commits"] },
+        { "label": "How to play", "text": "Open play.childrenofur.com in a browser and sign in.", "sources": ["cou-play"] },
         { "label": "Team", "text": "Size not published.", "sources": ["cou-home"] }
       ]
     },
@@ -195,7 +224,7 @@
       "id": "subway", "name": "The Ur subway", "group": "world",
       "ours": ["subway"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No subway code in the archived server or client.", "sources": [] },
+        "cou": { "status": "partial", "note": "An entrance on each of Glitch's twelve subway streets; riding needs Your Papers and charges a fare by distance, but takes you straight up out of the chosen stop's entrance, with no station or train to see.", "sources": ["cou2-subway", "cou2-subway-hops"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "unknown", "note": "Not mentioned in its patch notes.", "sources": [] }
       }
@@ -213,7 +242,7 @@
       "id": "teleport", "name": "Teleportation", "group": "world",
       "ours": ["meditation"],
       "cells": {
-        "cou": { "status": "partial", "note": "The client's map offers Teleport for 50 energy (\"You need at least 50 energy to teleport\"); its 10 skills have no Teleportation.", "sources": ["cou-client-js", "cou-skills"] },
+        "cou": { "status": "partial", "note": "The map's Teleport (any street, 50 energy) and Teleportation Scripts written with a Quill; no Teleportation skill.", "sources": ["cou2-teleporting"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Map teleportation with the Teleportation I skill (0.8.0).", "sources": ["og-0-8-0"] }
       }
@@ -222,7 +251,7 @@
       "id": "bureaucratic-halls", "name": "Bureaucratic Halls", "group": "world",
       "ours": ["bureaucratic-halls"],
       "cells": {
-        "cou": { "status": "partial", "note": "A Bureaucratic Hall door in the server, and the map marks the streets that have one; no hall inside.", "sources": ["cou-hall-door", "cou-client-js"] },
+        "cou": { "status": "yes", "note": "Three Bureaucratic Halls sell the Card-Carrying Qualification; Legalize It and Your Papers lead to riding the subway.", "sources": ["cou2-bureaucracy"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Bureaucratic Hall behind doors on Chego Chase, Gregarious Grange and Beali Bray, with the Card Carrying Qualification (0.15.0).", "sources": ["og-0-15-0"] }
       }
@@ -249,7 +278,7 @@
       "id": "tutorial", "name": "New-player tutorial", "group": "world",
       "ours": ["newxp"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "partial", "note": "Its own intro, on a private copy of Surveyor's Stroll, in place of Glitch's tutorial.", "sources": ["cou2-intro", "cou2-quests"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "A tutorial level, improved in 0.19.0.", "sources": ["og-0-19-0"] }
       }
@@ -267,7 +296,7 @@
       "id": "skills", "name": "Skills", "group": "growing",
       "ours": ["skills"],
       "cells": {
-        "cou": { "status": "partial", "note": "10 skills with 31 levels in the archived server data.", "sources": ["cou-lib"] },
+        "cou": { "status": "partial", "note": "21 skills in the server data.", "sources": ["cou2-skills"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Skill learning since the early alphas; Teleportation and Piety skills mentioned in notes.", "sources": ["og-0-3-5", "og-0-8-0", "og-0-18-0"] }
       }
@@ -276,7 +305,7 @@
       "id": "quests", "name": "Quests", "group": "growing",
       "ours": ["quests"],
       "cells": {
-        "cou": { "status": "partial", "note": "12 quests written for the project, such as Race to the Forest.", "sources": ["cou-lib"] },
+        "cou": { "status": "partial", "note": "215 quests: 183 ported from Glitch, 11 written for the project and 21 in its own story. A list says which Glitch quests are still to port.", "sources": ["cou2-quests", "cou2-not-ported"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Quests since 0.5.0, more added since; total count not published.", "sources": ["og-0-5-0", "og-0-19-0"] }
       }
@@ -285,7 +314,7 @@
       "id": "instances", "name": "Private quest rooms and Paradise", "group": "growing",
       "ours": ["quest-rooms", "paradise"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "partial", "note": "Quests that take place in a private copy of a street; no Paradise.", "sources": ["cou2-quest-rooms"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "partial", "note": "Cloud Rings and Cloud Flight instances added in 0.19.0.", "sources": ["og-0-19-0"] }
       }
@@ -411,7 +440,7 @@
       "id": "trading", "name": "Trading between players", "group": "trade",
       "ours": ["trading"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "yes", "note": "Trading between two players on the same street, as Glitch's, with what is offered held until both accept.", "sources": ["cou2-trading"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "partial", "note": "Give Item (0.14.1): give a single item to any online player. A trade window is not mentioned.", "sources": ["og-0-14-1"] }
       }
@@ -420,7 +449,7 @@
       "id": "auctions", "name": "Auction house", "group": "trade",
       "ours": ["auctions"],
       "cells": {
-        "cou": { "status": "yes", "note": "An auctions service in the server.", "sources": ["cou-lib"] },
+        "cou": { "status": "yes", "note": "One order book for the whole world, with buy and sell orders on each kind of item.", "sources": ["cou2-market"] },
         "eleven": { "status": "unknown", "note": "The FAQ notes the auction pages belonged to a web app Tiny Speck never released.", "sources": ["eg-faq"] },
         "odd": { "status": "yes", "note": "A Vendor Auction (0.8.1): items players sell appear for others to buy.", "sources": ["og-0-8-1"] }
       }
@@ -447,7 +476,7 @@
       "id": "homes", "name": "Houses and home streets", "group": "social",
       "ours": ["homes"],
       "cells": {
-        "cou": { "status": "partial", "note": "The client picks a home street through a separate service; no house code in the archived server.", "sources": ["cou-client", "cou-lib"] },
+        "cou": { "status": "yes", "note": "Every player gets a home street with a house, made from Glitch's 2012 templates.", "sources": ["cou2-homes"] },
         "eleven": { "status": "yes", "note": "A 2019 player video tours a home street.", "sources": ["eg-vid-home"] },
         "odd": { "status": "yes", "note": "Home streets in 0.10.0, houses in 0.12.0, wall customising in 0.18.0.", "sources": ["og-0-10-0", "og-0-12-0", "og-0-18-0"] }
       }
@@ -456,7 +485,7 @@
       "id": "visiting", "name": "Visiting friends' homes", "group": "social",
       "ours": ["neighbours"],
       "cells": {
-        "cou": { "status": "partial", "note": "A Visiting Stone in the server; the client sets and visits your own home street with /makehome and /gohome.", "sources": ["cou-visiting-stone", "cou-client-js"] },
+        "cou": { "status": "yes", "note": "Anyone can visit a home street; the house is for its owner, key holders and whoever the owner lets in.", "sources": ["cou2-visiting"] },
         "eleven": { "status": "unknown", "note": "A 2019 player video tours a home street; no public source shows visiting another player's.", "sources": ["eg-vid-home"] },
         "odd": { "status": "yes", "note": "Visit Home Street from another player's menu (0.10.0), house party badges for hosting guests (0.15.3), gifts left on a friend's home street (0.16.4).", "sources": ["og-0-10-0", "og-0-15-3", "og-0-16-4"] }
       }
@@ -465,7 +494,7 @@
       "id": "furniture", "name": "Furniture and decorating", "group": "social",
       "ours": ["furniture"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No furniture or decorating code in the archived server; furniture appears only in its achievement data.", "sources": ["cou-furniture-badges"] },
+        "cou": { "status": "yes", "note": "A furniture bag and starter kit, with placing, moving, flipping and picking up pieces as in Glitch's 2012 homes.", "sources": ["cou2-furniture"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Furniture moved by drag and drop in your house (0.12.0), Storage Display Boxes (0.14.0) that sell (0.16.0), cabinets (0.16.3).", "sources": ["og-0-12-0", "og-0-14-0", "og-0-16-0", "og-0-16-3"] }
       }
@@ -483,7 +512,7 @@
       "id": "parties", "name": "Party spaces", "group": "social",
       "ours": ["parties"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "yes", "note": "Party Packs open a private party space for an hour; 8 spaces, Winter Wingding among them.", "sources": ["cou2-party"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Eight party locations, opened with party packs (0.18.0).", "sources": ["og-0-18-0"] }
       }
@@ -493,7 +522,7 @@
       "ours": ["rooks"],
       "oursCell": { "status": "partial", "note": "Online the Rook runs Glitch's rules at full cost; solo keeps lighter rules for one player." },
       "cells": {
-        "cou": { "status": "unknown", "note": "No Rook attack code in the archived server or client; Rook items appear only in its item data.", "sources": [] },
+        "cou": { "status": "yes", "note": "The Rook hangs over a street with a shrine and players can drive it off; if they don't, it strikes and closes the street.", "sources": ["cou2-rook"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "unknown", "note": "Its patch notes name only a Rook Hat (0.18.0).", "sources": ["og-0-18-0"] }
       }
@@ -503,7 +532,7 @@
       "ours": ["races", "hog-haul"],
       "oursCell": { "status": "partial", "note": "Online races use Glitch's rules; solo races are against a stand-in rival." },
       "cells": {
-        "cou": { "status": "unknown", "note": "Race tickets appear only in its item data; Race to the Forest is a quest written for the project.", "sources": [] },
+        "cou": { "status": "partial", "note": "Game of Crowns, Hog Haul and Grab 'Em Good open for sign-ups at set times each day; no races.", "sources": ["cou2-minigames"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "unknown", "note": "Not mentioned in its patch notes.", "sources": [] }
       }
@@ -512,7 +541,7 @@
       "id": "feats", "name": "Feats and world events", "group": "games",
       "ours": ["feats"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "yes", "note": "15 of Glitch's Feats, counted from what players do across the world.", "sources": ["cou2-feats"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Feats since 0.15.0; a new feat in 0.19.0.", "sources": ["og-0-15-0", "og-0-19-0"] }
       }
@@ -521,7 +550,7 @@
       "id": "holidays", "name": "Holidays", "group": "games",
       "ours": ["seasons"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "yes", "note": "12 holidays on real-world dates, among them Glitchmas, Zilloween and Croppaday.", "sources": ["cou2-holidays", "cou2-glitchmas"] },
         "eleven": { "status": "yes", "note": "A 2019 player video shows Zilloween.", "sources": ["eg-vid-zilloween"] },
         "odd": { "status": "yes", "note": "Zilloween quests (0.14.1); Glitchmas and an egg hunt on its calendar (0.18.0).", "sources": ["og-0-14-1", "og-0-18-0"] }
       }
@@ -530,7 +559,7 @@
       "id": "street-projects", "name": "Street projects", "group": "games",
       "ours": ["street-jobs"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No public source.", "sources": [] },
+        "cou": { "status": "yes", "note": "Glitch's street-building phases, used differently than Glitch did: to rebuild streets the Rook has struck and closed, not to open new ones.", "sources": ["cou2-projects"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "unknown", "note": "Not mentioned in its patch notes.", "sources": [] }
       }
@@ -539,7 +568,7 @@
       "id": "collectibles", "name": "Musicblocks, Cubimals and trophies", "group": "collecting",
       "ours": ["collectibles"],
       "cells": {
-        "cou": { "status": "partial", "note": "Cubimal code in the server; Musicblocks and trophies appear only in its item data.", "sources": ["cou-cubimal", "cou-cubimals", "cou-collectibles"] },
+        "cou": { "status": "yes", "note": "Musicblocks play their recordings, trophies stand in homes, and Cubimals are in the server.", "sources": ["cou2-musicblocks", "cou2-trophies", "cou-cubimal"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "yes", "note": "Music blocks (0.4.2), Cubimals and trophies (0.6.0).", "sources": ["og-0-4-2", "og-0-6-0"] }
       }
@@ -548,7 +577,7 @@
       "id": "camera", "name": "Camera Mode and Snaps", "group": "collecting",
       "ours": ["camera", "snaps"],
       "cells": {
-        "cou": { "status": "unknown", "note": "No camera code in the archived server or client.", "sources": [] },
+        "cou": { "status": "no", "note": "Not in the game yet: neither the Python client nor the server has a Camera Mode or Snaps.", "sources": ["cou2-client", "cou2-server"] },
         "eleven": { "status": "unknown", "note": "No public source.", "sources": [] },
         "odd": { "status": "partial", "note": "Camera Mode, fixed in 0.4.0, with a hint on how to leave it (0.13.0). Snaps are not mentioned.", "sources": ["og-0-4-0", "og-0-13-0"] }
       }
