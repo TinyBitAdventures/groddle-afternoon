@@ -3020,19 +3020,12 @@ body.nx-hide-mood.nx-hide-energy .meta-vitals { visibility: hidden; }
   position: absolute;
   left: 0;
   top: 0;
-  /* #1779: give the drop-shadow filter surface a 4px transparent margin on all sides so opaque
-     letter pixels never touch y=0/x=0 of the GPU filter target (margin cancels padding). */
-  padding: 4px;
-  margin: -4px;
-  box-sizing: content-box;
-  /* A soft dark edge (CSS only, the art keeps the original's colours) so a light word reads on a
-     light rock or sky, and is barely there on dark ground (Austin 2026-10-28, the grey Dullite). */
-  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--c-black) 55%, transparent)) drop-shadow(0 1px 1.5px color-mix(in srgb, var(--c-black) 30%, transparent));
+  /* No filter, blend or mask here or on the layers: the word changes every frame, and some graphics
+     drivers draw a live filter over it as a coloured ghost. The soft dark edge that lets a light word
+     read on a light rock is in the art (tools/word-progress/build.mjs softEdge). */
 }
 .word-progress-word > i {
   position: absolute;
-  left: 4px;
-  top: 4px;
   background-image: var(--word-progress-sheet);
   background-size: var(--word-progress-atlas);
   background-repeat: no-repeat;
@@ -4257,30 +4250,37 @@ button.play-context-head:focus-visible {
   font: inherit;
   color: var(--text);
 }
-/* I706 (#1677): the tabs' two groups, the Look (hair, face, skin) and the Outfit, each named over its tabs. */
-/* Where the groups take a row each (a phone), the lower one's name needs its own room. */
-.avatar-tabs:has(.avatar-tab-group) { margin-top: var(--sp-5); row-gap: var(--sp-9); }
-.avatar-tab-group {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
+/* I706 (#1677): the tabs' two groups, the Look (hair, face, skin) and the Outfit. Each is a row with its name in
+   front and its tabs in one pill, as Mail's tabs (Austin 2026-12-24: the names on lines over the tabs looked broken).
+   Start fresh sits at the end of the first row. Classic keeps the Vanity page's plain row (css/classic.css). */
+[data-ui="modern"] .avatar-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
 }
-.avatar-tab-group-name {
-  position: absolute;
-  bottom: 100%;
-  left: var(--sp-1);
-  right: 0;
-  padding-bottom: 1px;
-  border-bottom: 2px solid var(--border-strong);
+[data-ui="modern"] .avatar-tab-group { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+[data-ui="modern"] .avatar-tab-group[data-tab-group="look"] { grid-area: 1 / 1; }
+[data-ui="modern"] .avatar-tab-group-name { flex: none; width: 3.6em; color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-heavy); }
+[data-ui="modern"] .avatar-tab-set { display: flex; flex-wrap: wrap; min-width: 0; padding: 3px; border-radius: var(--radius-l); background: var(--surface-sunken); }
+[data-ui="modern"] .avatar-tab {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--text-muted);
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  pointer-events: none;
+  font-size: var(--fs-s);
+  font-weight: var(--fw-heavy);
+  white-space: nowrap;
 }
+[data-ui="modern"] .avatar-tab:hover { color: var(--text); }
+[data-ui="modern"] .avatar-tab.active { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-1); }
+[data-ui="modern"] .avatar-tab[data-slot="fresh"] { grid-area: 1 / 2; box-shadow: inset 0 0 0 1px var(--border-strong); }
+[data-ui="modern"] .avatar-tab[data-slot="fresh"].active { box-shadow: inset 0 0 0 2px var(--accent); }
+[data-ui="modern"] .avatar-swatches { border-radius: var(--radius-l); }
+:root.touch-phone[data-ui="modern"] .avatar-tab { min-height: 38px; padding: 0 var(--space-2); }
 .avatar-tab.active {
   background: var(--surface-card);
   border-bottom-color: var(--c-cream-99);
