@@ -31,8 +31,8 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
-import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=ff0849c6';
-import { LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
+import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=ff0849c6';
+import { HALL_LAMP, LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
 import { arrangeOnlyChange } from './home-steward.js?v=7085459e';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=5ad1b429';
@@ -173,7 +173,7 @@ function freshWorld() {
       nextId: 9,
       geo: 2,
       place: 'hall',
-      storage: { furniture_chair: 2 },
+      storage: { furniture_chair: 2, [HALL_LAMP]: 1 },
     },
     cabinet: [{ classTsid: 'cherry', count: 12 }, { classTsid: 'plank', count: 30 }, { classTsid: 'meat', count: 8 }],
     boxes: [
@@ -228,6 +228,7 @@ function hallAnswer() {
     arrange: !config?.visitor && (decorates() || config?.steward === true),
     lead: !config?.visitor && lead(),
     rev: w.rev,
+    share: !config?.visitor && decorates(),
     decor: clone(w.decor),
     library: config?.visitor ? null : { rev: w.library.rev, decor: w.library.decor ? clone(w.library.decor) : { placed: [], storage: { ...LIBRARY_KIT }, fresh: true } },
     cabinet: clone(w.cabinet),
@@ -259,13 +260,31 @@ export function decorChange(before, after) {
   return { ok: true, gave };
 }
 
+/** I660: a change that takes one `take` out of the other room's store (the site's HallSocial::decorate `take`). */
+async function demoTake(site, gid, { rev, decor, room, take, otherRev }) {
+  const w = W();
+  const lib = room === 'library';
+  const libNow = () => w.library.decor || { placed: [], storage: { ...LIBRARY_KIT }, fresh: true };
+  const left = Number(otherRev) === (lib ? w.rev : w.library.rev) ? hallRoomWithout(lib ? w.decor : libNow(), take) : null;
+  if (!left) throw refuse('Someone else changed the hall. Have another look.', 409, { decor: clone(lib ? libNow() : w.decor), rev: lib ? w.library.rev : w.rev });
+  const was = clone(lib ? libNow() : w.decor);
+  const mine = { ...was, storage: { ...was.storage, [take]: (was.storage?.[take] || 0) + 1 } };
+  if (lib) w.library.decor = mine;
+  else w.decor = mine;
+  const a = await site.decor(gid, { rev, decor, room });
+  if (lib) Object.assign(w, { decor: left, rev: w.rev + 1 });
+  else Object.assign(w.library, { decor: left, rev: w.library.rev + 1 });
+  return { ...a, other: { room: lib ? 'hall' : 'library', rev: lib ? w.rev : w.library.rev, decor: clone(left) } };
+}
+
 /** The site's routes for the demo (the shape of group-hall-social-feature's siteApi). */
 export function hallDemoSite() {
   return {
     async hall() {
       return hallAnswer();
     },
-    async decor(_gid, { rev, decor, room }) {
+    async decor(gid, { rev, decor, room, take = '', otherRev = 0 }) {
+      if (take) return demoTake(this, gid, { rev, decor, room, take, otherRev });
       const w = W();
       // Nudgery III (the site's HallSocial::arrangeOnly): a Steward who may not decorate only arranges.
       const steward = !decorates() && config?.steward === true && !config?.visitor;

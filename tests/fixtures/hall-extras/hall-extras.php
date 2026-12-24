@@ -348,6 +348,14 @@ try {
     $out['crests'] = $x(DI, Method::Get, '/groddle/v1/groups/crests', 'crests', [], [], ['ids' => "{$sun},{$none},999"]);
     $out['crestOutsider'] = $view(DI)['body']['crest'] ?? null;
     $out['cards'] = ['ada' => $view(ADA)['body']['card'] ?? null, 'bea' => $view(BEA)['body']['card'] ?? null, 'cy' => $view(CY)['body']['card'] ?? null];
+    // I406: the banner's cloth, a fifth part. A game from before it sends four, and does not turn it white.
+    $stored = static fn (): string => (string) $db->value('SELECT crest FROM ' . $db->table(HallExtras::TABLE) . ' WHERE group_id = ?', [$g]);
+    $out['cloth'] = ['none' => $stored(), 'set' => $crest(ADA, $good + ['cloth' => 'plum']), 'kept' => $stored(), 'seen' => $view(DI)['body']['crest'] ?? null,
+        'list' => $x(DI, Method::Get, '/groddle/v1/groups/crests', 'crests', [], [], ['ids' => (string) $sun])['body']['crests'][$sun] ?? null];
+    $out['cloth'] += ['member' => $crest(BEA, $good + ['cloth' => 'red'])['status'], 'bad' => $crest(ADA, $good + ['cloth' => '#ff0000'])['status'], 'list2' => $crest(ADA, $good + ['cloth' => ['red']])['status'],
+        'oldGame' => $crest(ADA, ['field' => 'red'] + $good)['body']['crest'] ?? null, 'oldKept' => $stored(), 'white' => $crest(ADA, $good + ['cloth' => ''])['body']['crest'] ?? null, 'whiteKept' => $stored(),
+        'six' => HallExtras::crestFrom('heater:leaf:blue:gold:plum:red'), 'odd' => HallExtras::crestFrom('heater:leaf:blue:gold:mauve')];
+    $crest(ADA, $good + ['cloth' => 'teal']);
     $out['crestClear'] = $crest(CY, ['shape' => '', 'symbol' => '', 'field' => '', 'charge' => '']);
     $out['kinds'] = array_values(array_unique(array_map(static fn (array $c): string => (string) ($c['body']['kind'] ?? ''), array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_extra'))));
 } catch (Throwable $e) {

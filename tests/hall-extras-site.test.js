@@ -235,6 +235,15 @@ describe('hallident: the bank, the hopper and the crest (throwaway database)', {
     assert.deepEqual(r.legacy, { shape: 'heater', symbol: '', field: 'red', charge: 'cream' });
     assert.deepEqual(Object.keys(r.crests.body.crests), ['1']);
     assert.equal(r.crestClear.status, 200);
+    const four = { shape: 'heater', symbol: 'leaf', field: 'blue', charge: 'gold' };
+    const c = r.cloth;
+    assert.equal(c.none, 'heater:leaf:blue:gold', 'white is kept as no cloth');
+    assert.deepEqual([c.set.status, c.kept], [200, 'heater:leaf:blue:gold:plum']);
+    for (const seen of [c.set.body.crest, c.seen, c.list]) assert.deepEqual(seen, { ...four, cloth: 'plum' });
+    assert.deepEqual([c.member, c.bad, c.list2], [403, 400, 400]);
+    assert.deepEqual([c.oldGame, c.oldKept], [{ ...four, field: 'red', cloth: 'plum' }, 'heater:leaf:red:gold:plum'], 'four parts from an older game leave the cloth as it was');
+    assert.deepEqual([c.white, c.whiteKept], [four, 'heater:leaf:blue:gold']);
+    assert.deepEqual([c.six, c.odd], [null, null]);
     assert.equal(r.crestClear.body.crest, null);
     assert.deepEqual(r.kinds, ['bank', 'pool', 'crest']);
   });

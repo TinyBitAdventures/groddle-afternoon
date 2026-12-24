@@ -39,6 +39,7 @@
  * (uid:class:stock:price;...), hallDecor (rev:pieces).
  */
 
+import { HALL_LAMP } from '../group-hall-furniture.js?v=b729949d';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
@@ -94,6 +95,9 @@ import {
   hallDragSnap,
   hallMoveFurniture,
   hallFrontSpot,
+  hallOtherRoom,
+  hallOtherStore,
+  placeFromOther,
   hallRoomDoor,
   hallRoomSpawnX,
   hallPieceBounds,
@@ -802,7 +806,7 @@ async function enterRoom(engine, job, { x = null, from = 'lot' } = {}) {
     publish(engine);
     return false;
   }
-  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: hallRoomDecor(a?.decor), raw: rawDecor(a?.decor), rev: Number(a?.rev) || 0, member: a?.member === true, decorate: a?.decorate === true && a?.member === true, arrange: a?.member === true && (a?.arrange === true || a?.decorate === true), role: a?.role || null, cabinet: Array.isArray(a?.cabinet) ? a.cabinet : null, from: ['machine', 'street'].includes(from) ? from : 'lot', front };
+  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: hallRoomDecor(a?.decor), raw: rawDecor(a?.decor), rev: Number(a?.rev) || 0, member: a?.member === true, decorate: a?.decorate === true && a?.member === true, arrange: a?.member === true && (a?.arrange === true || a?.decorate === true), role: a?.role || null, other: hallOtherRoom(a, false), cabinet: Array.isArray(a?.cabinet) ? a.cabinet : null, from: ['machine', 'street'].includes(from) ? from : 'lot', front };
   engine.playSound?.('DOOR_OPEN');
   showRoom(engine, { x, quiet: false });
   last = `room:${job}:${room.from}`;
@@ -849,7 +853,7 @@ async function enterLibrary(engine, job) {
     publish(engine);
     return false;
   }
-  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: libraryRoomDecor(a.library.decor), raw: rawDecor(a.library.decor), rev: Number(a.library.rev) || 0, member: true, decorate: a?.decorate === true, arrange: a?.arrange === true || a?.decorate === true, role: a?.role || null, cabinet: null, from: 'annex', lib: true, front: null };
+  room = { job, group: owner.id, name: String(a?.group?.name || owner.name), decor: libraryRoomDecor(a.library.decor), raw: rawDecor(a.library.decor), rev: Number(a.library.rev) || 0, member: true, decorate: a?.decorate === true, arrange: a?.arrange === true || a?.decorate === true, role: a?.role || null, other: hallOtherRoom(a, true), cabinet: null, from: 'annex', lib: true, front: null };
   engine.playSound?.('DOOR_OPEN');
   showRoom(engine, { x: null, quiet: false });
   last = `library:${job}:in`;
@@ -2015,7 +2019,26 @@ function openDecorate(engine) {
   bindArrangeKeys(engine);
   renderDecorate(engine);
   placeDecorWin(engine);
+  refreshOther(engine);
   return true;
+}
+
+/** I660: what is put away in the hall's other room, read again as Decorate opens (someone there may have changed it). */
+async function refreshOther(engine) {
+  const at = room;
+  if (!at?.decorate || !at.other) return;
+  try {
+    const a = await loadHall(at.group);
+    const other = hallOtherRoom(a, Boolean(at.lib));
+    if (room !== at || decorBusy || !other || other.rev <= (at.other?.rev || 0)) return;
+    at.other = other;
+    renderDecorate(engine);
+  } catch { /* what came with the room is shown */ }
+}
+
+/** The other room's list goes with every answer that says how it is now. */
+function takeOther(a) {
+  if (room && a?.other?.decor) room.other = { room: a.other.room, rev: Number(a.other.rev) || 0, decor: a.other.decor };
 }
 
 /**
@@ -2183,10 +2206,23 @@ function renderDecorate(engine) {
     const ul = el('ul');
     for (const { cls, n } of store) {
       const li = el('li', { 'data-hall-store': cls });
-      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(cls) }), el('span', {}, `${labelOf(cls)} × ${n}`), button(HALL_TEXT.decoratePlace, { 'data-hall-place-store': cls }, () => decorPlaceStored(engine, cls), { primary: true }));
+      const name = el('span', {}, `${labelOf(cls)} × ${n}`);
+      if (cls === HALL_LAMP && !room.lib) name.append(el('br'), el('small', { 'data-hall-lamp-comes': '' }, HALL_TEXT.lampComes));
+      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(cls) }), name, button(HALL_TEXT.decoratePlace, { 'data-hall-place-store': cls }, () => decorPlaceStored(engine, cls), { primary: true }));
       ul.append(li);
     }
     nodes.push(ul);
+  }
+  // I660: what is put away in the hall's other room stands here with the same press.
+  const elsewhere = only ? [] : hallOtherStore(room.other);
+  if (elsewhere.length) {
+    const ul = el('ul');
+    for (const { cls, n } of elsewhere) {
+      const li = el('li', { 'data-hall-other': cls });
+      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(cls) }), el('span', {}, `${labelOf(cls)} × ${n}`), button(HALL_TEXT.decoratePlace, { 'data-hall-place-other': cls }, () => decorPlaceOther(engine, cls), { primary: true }));
+      ul.append(li);
+    }
+    nodes.push(el('h3', { 'data-hall-other-store': room.other.room }, HALL_TEXT.decorateStoreOther(room.other.room)), ul);
   }
   // In the room: nearest first. #1595: the vault and the cabinet among them (Move here and their depths).
   nodes.push(el('h3', {}, HALL_TEXT.decorateRoom));
@@ -2300,6 +2336,11 @@ function decorPlaceStored(engine, cls, at = null) {
   return decorEdit(engine, (s) => placeFurniture(s, {}, cls, hallPlaceAt(engine.player?.x, at)), { placed: cls });
 }
 
+/** I660: place one `cls` put away in the hall's other room here, where you stand (or at `at`): the site moves it in one step. */
+function decorPlaceOther(engine, cls, at = null) {
+  return decorEdit(engine, (s) => placeFromOther(s, room.other, cls, hallPlaceAt(engine.player?.x, at)), { placed: cls, take: cls });
+}
+
 /**
  * One change to the room: made on a copy by the homes' own rule (`fn` answers { ok, msg }), then the
  * site settles it: furniture placed from your pack leaves it once (ledgerReceipt); put away, it goes
@@ -2310,7 +2351,7 @@ function rawDecor(d) {
   return d && typeof d === 'object' && !Array.isArray(d) ? JSON.parse(JSON.stringify(d)) : null;
 }
 
-async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = false } = {}) {
+async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = false, take = '' } = {}) {
   if (!room?.decorate && !room?.arrange && !(lightOnly && room?.member)) {
     say(engine, HALL_TEXT.decorateNot);
     return false;
@@ -2357,13 +2398,14 @@ async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = fal
   const job = room.job;
   let saved = false;
   try {
-    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: send, ...(lib ? { room: 'library' } : {}) });
+    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: send, ...(lib ? { room: 'library' } : {}), ...(take ? { take, otherRev: room.other?.rev || 0 } : {}) });
     applyReceipt(engine, op, a?.gave, a?.got);
     saved = true;
     if (!room || room.job !== job || Boolean(room.lib) !== lib) return true;
     room.decor = roomDecor(a?.decor || send);
     room.raw = rawDecor(a?.decor || send);
     room.rev = Number(a?.rev) || room.rev + 1;
+    takeOther(a);
     last = `decor:${room.rev}`;
     if (placed) say(engine, HALL_TEXT.placed(labelOf(placed)), 2400);
     if (lifted) say(engine, HALL_TEXT.pickedUp(labelOf(lifted)), 2400);
@@ -2374,6 +2416,7 @@ async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = fal
       room.decor = roomDecor(err.data.decor);
       room.raw = rawDecor(err.data.decor);
       room.rev = Number(err.data.rev) || room.rev;
+      takeOther(err.data);
       showRoom(engine, { x: Number(engine.player?.x), quiet: true });
       say(engine, HALL_TEXT.stale);
     } else say(engine, err?.message || HALL_TEXT.offline);
@@ -2393,6 +2436,7 @@ async function decorChanged(engine, msg) {
   try {
     const a = await loadHall(room.group);
     if (!room) return;
+    room.other = hallOtherRoom(a, Boolean(room.lib)) || room.other;
     if (room.lib) {
       if (!a?.library) return;
       room.decor = libraryRoomDecor(a.library.decor);
@@ -3778,6 +3822,7 @@ export function hallSocialApi(engine) {
     leaveRoom: () => leaveRoom(engine),
     place: (cls, at) => decorPlace(engine, cls, at),
     placeStored: (cls, at) => decorPlaceStored(engine, cls, at),
+    placeOther: (cls, at) => decorPlaceOther(engine, cls, at),
     move: (id, at) => decorEdit(engine, (s) => moveFurniture(s, id, at)),
     restack: (id, back = false) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, Boolean(back)), [id]),
     bringForward: (id) => arrangeFor(engine).tracked((s) => restackFurniture(s, id, false), [id]),

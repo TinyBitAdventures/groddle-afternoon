@@ -115,6 +115,7 @@ export const EXTRAS_TEXT = Object.freeze({
   symbol: 'Symbol',
   field: 'Colour',
   charge: 'Rim colour',
+  cloth: 'Banner cloth',
   save: 'Save',
   clear: 'Take down',
   card: 'ID card',
@@ -177,7 +178,15 @@ export const CREST_COLOURS = Object.freeze([
 const HEX = Object.fromEntries(CREST_COLOURS.map((c) => [c.key, c.hex]));
 export const crestHex = (key) => HEX[key] || '';
 
-/** A crest the site would keep ({shape, symbol, field, charge}), or null. */
+/**
+ * I406 (ours): the Hall Banner's cloth, white (every group's until they choose, kept as no `cloth` at all)
+ * and then the crest's own twelve colours.
+ */
+export const CLOTH_COLOURS = Object.freeze([Object.freeze({ key: '', label: 'White', hex: '#ffffff' }), ...CREST_COLOURS]);
+
+const isCloth = (key) => typeof key === 'string' && Object.hasOwn(HEX, key);
+
+/** A crest the site would keep ({shape, symbol, field, charge, cloth?}; a cloth it does not know is white), or null. */
 export function normalizeCrest(c) {
   if (!c || typeof c !== 'object') return null;
   const shape = LEGACY_SHAPES[c.shape] || String(c.shape || '');
@@ -185,7 +194,36 @@ export function normalizeCrest(c) {
   const field = String(c.field || '');
   const charge = String(c.charge || '');
   if (!CREST_SHAPES.includes(shape) || !(symbol === '' || CREST_SYMBOLS.includes(symbol)) || !HEX[field] || !HEX[charge] || field === charge) return null;
-  return { shape, symbol, field, charge };
+  return { shape, symbol, field, charge, ...(isCloth(c.cloth) ? { cloth: c.cloth } : {}) };
+}
+
+/** What a save sends: the crest with its cloth always said (none said leaves it as it was, for a game from before it). */
+export const crestToSend = (c) => ({ shape: c.shape, symbol: c.symbol, field: c.field, charge: c.charge, cloth: isCloth(c.cloth) ? c.cloth : '' });
+
+/**
+ * PURE: dyes the Hall Banner's cloth in its art's pixels (`data`: RGBA bytes, `width` across, changed in place).
+ * The cloth is the art's only pale grey (its wood is far more coloured), so each pixel is dyed by how grey it is:
+ * the folds and the outline stay, darker, and the pole, its knobs and the foot stay wood.
+ */
+export function dyeCloth(data, width, hex) {
+  const dye = [1, 3, 5].map((i) => parseInt(String(hex).slice(i, i + 2), 16));
+  if (dye.some((v) => !Number.isFinite(v))) return data;
+  const height = data.length / 4 / width;
+  // Between the pole's knobs and down to the cloth's points, as parts of the art's size.
+  const box = { l: 0.126 * width, r: 0.86 * width, t: 0.073 * height, b: 0.737 * height };
+  for (let i = 0; i < data.length; i += 4) {
+    const x = (i / 4) % width;
+    const y = Math.floor(i / 4 / width);
+    if (!data[i + 3] || x < box.l || x > box.r || y < box.t || y > box.b) continue;
+    const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+    const top = Math.max(r, g, b);
+    const colour = (top - Math.min(r, g, b)) / Math.max(1, top);
+    const cloth = Math.max(0, Math.min(1, (0.36 - colour) / 0.1));
+    if (!cloth) continue;
+    const light = Math.min(1.1, (0.299 * r + 0.587 * g + 0.114 * b) / 218);
+    for (let k = 0; k < 3; k += 1) data[i + k] = Math.round(data[i + k] * (1 - cloth) + Math.min(255, dye[k] * light) * cloth);
+  }
+  return data;
 }
 
 /** A fresh crest to start the picker from (a group with none). */

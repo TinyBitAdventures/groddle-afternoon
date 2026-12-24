@@ -36,7 +36,7 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=b729949d';
+import { HALL_FURNITURE_KIT, LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
 import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=3d049733';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
 import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=6992a32a';
@@ -184,6 +184,54 @@ export function hallStore(decor) {
     .map(([cls, n]) => ({ cls, n: Math.max(0, Math.floor(Number(n) || 0)) }))
     .filter((r) => r.n > 0)
     .sort((a, b) => a.cls.localeCompare(b.cls));
+}
+
+/**
+ * I660 (ours): the hall's other room as its Decorate window keeps it, from the site's answer for the hall:
+ * { room: 'hall' | 'library', rev, decor }, or null when the site does not move pieces between them (one from
+ * before it did, or a member who may not decorate). `lib`: you are in the Library, so the other is the Hall Room.
+ */
+export function hallOtherRoom(answer, lib) {
+  if (answer?.share !== true || !answer.library) return null;
+  return lib
+    ? { room: 'hall', rev: Number(answer.rev) || 0, decor: answer.decor || {} }
+    : { room: 'library', rev: Number(answer.library.rev) || 0, decor: answer.library.decor || {} };
+}
+
+/** PURE: what is put away in the other room (hallStore). A room nobody has decorated yet has its kit standing out, not put away. */
+export function hallOtherStore(other) {
+  const kit = other?.decor?.fresh ? { ...HALL_FURNITURE_KIT, ...LIBRARY_KIT } : {};
+  return hallStore(other?.decor)
+    .map(({ cls, n }) => ({ cls, n: n - (kit[cls] || 0) }))
+    .filter((r) => r.n > 0);
+}
+
+/**
+ * PURE (I660): one `cls` out of the other room's store and placed in `state` at `at`, in one change (the site takes
+ * it out of the other room as it saves this one: HallSocial::taken, which picks the same one: a plain piece
+ * first, then the first styled one). Answers as placeFurniture.
+ */
+export function placeFromOther(state, other, cls, at) {
+  const n = hallOtherStore(other).find((r) => r.cls === cls)?.n || 0;
+  if (!n) return { ok: false, reason: 'none', msg: HALL_TEXT.otherGone };
+  const styles = Array.isArray(other.decor.styles?.[cls]) ? other.decor.styles[cls] : [];
+  const style = styles.length >= n ? styles[0] : null;
+  state.storage[cls] = (state.storage[cls] || 0) + 1;
+  if (!style) return placeFurniture(state, {}, cls, at);
+  const mine = [...(state.styles?.[cls] || []), JSON.parse(JSON.stringify(style))];
+  state.styles = { ...state.styles, [cls]: mine };
+  return placeFurniture(state, {}, cls, at, { style: mine.length - 1 });
+}
+
+/** PURE: a room's layout with one `cls` taken out of its store, or null when none is put away (the site's HallSocial::taken; the solo demo's site uses it). */
+export function hallRoomWithout(decor, cls) {
+  const n = hallOtherStore({ decor }).find((r) => r.cls === cls)?.n || 0;
+  if (!n) return null;
+  const out = JSON.parse(JSON.stringify(decor));
+  if ((out.styles?.[cls]?.length || 0) >= n) out.styles[cls].shift();
+  out.storage[cls] -= 1;
+  if (out.storage[cls] <= 0) delete out.storage[cls];
+  return out;
 }
 
 /**
@@ -1106,6 +1154,11 @@ export const HALL_TEXT = Object.freeze({
   decorateNone: "No furniture in your pack. Furniture comes from vendors and crafting, or out of your house's Furniture tab if you have a house. The pieces stored in this room are below.",
   decorateStore: 'Stored in this room',
   decorateStoreNone: 'Nothing is put away.',
+  // I660: the other room's store, listed only when something is put away there.
+  decorateStoreOther: (room) => (room === 'library' ? 'Stored in the Library' : 'Stored in the Hall Room'),
+  otherGone: 'That is not put away in the other room any more. Have another look.',
+  // I703: beside the Ceiling Lamp put away in the Hall Room.
+  lampComes: 'One comes with every hall.',
   staysTitle: 'This stays in the hall',
   staysBody: (label) => `The ${label} will belong to the hall, not to you: anyone who decorates can move it or put it away, and it stays here if you leave the group.`,
   staysOk: 'Place it',

@@ -63,6 +63,12 @@ export function isHallFurniture(classTsid) {
 export const HALL_FURNITURE_KIT = Object.freeze(Object.fromEntries(HALL_FURNITURE_CLASSES.map((c) => [c, 1])));
 
 /**
+ * I703 (ours; a new Glitch house came with one, players/inc_furniture.js 73-86): the plain Ceiling Lamp every
+ * hall is given once, put away in the Hall Room's storage (the site's HallSocial::HALL_LAMP). It stays the hall's.
+ */
+export const HALL_LAMP = 'furniture_ceilinglamp';
+
+/**
  * The Library's own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's job
  * 27 interior pack B1-B5, CC0 1.0, and job 28's globe in place of B6; tools/hall-library-art/build.py cuts
  * them). Placed as the hall's are, in the Library's reading room: a new Library starts with one of each in

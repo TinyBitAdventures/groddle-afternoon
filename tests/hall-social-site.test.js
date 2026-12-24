@@ -113,7 +113,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     const v = r.viewBefore;
     assert.equal(v.ada.body.job, '692');
     assert.equal(v.ada.body.member, true);
-    assert.deepEqual(v.ada.body.decor, { placed: [], storage: { hall_furniture_banner: 1, hall_furniture_bench: 1, hall_furniture_coat_stand: 1, hall_furniture_lectern: 1, hall_furniture_plinth: 1, hall_furniture_table: 1 }, fresh: true }, 'a new hall room keeps one of each piece of hall furniture, marked fresh (the game stands them out)');
+    assert.deepEqual(v.ada.body.decor, { placed: [], storage: { furniture_ceilinglamp: 1, hall_furniture_banner: 1, hall_furniture_bench: 1, hall_furniture_coat_stand: 1, hall_furniture_lectern: 1, hall_furniture_plinth: 1, hall_furniture_table: 1 }, fresh: true }, 'a new hall room keeps one of each piece of hall furniture and the lamp every hall is given (I703), marked fresh (the game stands the furniture out)');
     assert.equal(v.ada.body.cabinet.length, 32);
     assert.equal(v.ada.body.boxes.length, 4);
     assert.equal(v.bea.body.decorate, false);
@@ -133,7 +133,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.decorPlace.body.status, 'settled');
     assert.equal(r.decorPlace.body.rev, 1);
     assert.deepEqual(r.decorPlace.body.gave, { furniture_chair: 2 });
-    assert.equal(r.decorPlace.body.decor.storage, undefined, 'nothing in the hall\'s storage yet');
+    assert.deepEqual(r.decorPlace.body.decor.storage, [], 'nothing in the hall\'s storage yet');
     assert.equal(r.decorPlaceTrade.length, 1);
     assert.equal(r.decorPlaceTrade[0].a_id, ADA);
     assert.equal(r.afterPlace[ADA].items.furniture_chair, undefined);

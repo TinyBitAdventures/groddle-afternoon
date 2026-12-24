@@ -188,9 +188,10 @@ try {
     $out['viewBefore'] = ['ada' => $view(ADA, $sun), 'bea' => $view(BEA, $sun), 'di' => $view(DI, $sun), 'diPrivate' => $view(DI, $quiet), 'far' => $view(ADA, $far), 'none' => $view(ADA, $none), 'missing' => $view(ADA, 99999)];
     // A new hall's room keeps one of each piece of hall furniture (HallSocial::HALL_KIT). The rest of
     // these steps are of a hall decorated before the kit (its decor saved, an empty room): what they
-    // check is the decorating, not the kit.
+    // check is the decorating, not the kit (nor the lamp every hall is given, already given and gone here:
+    // tests/fixtures/hall-both-rooms).
     $db->execute('INSERT IGNORE INTO ' . $db->table(HallSocial::TABLE) . ' (group_id, job_id, rev, updated_at) VALUES (?, ?, 0, ?)', [$sun, '692', $at($now)]);
-    $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET decor = ? WHERE group_id = ?', ['{"placed":[]}', $sun]);
+    $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET decor = ? WHERE group_id = ?', ['{"placed":[],"storage":[],"hallLamp":true}', $sun]);
 
     // == Decor ==
     $decorPath = "/groddle/v1/halls/{$sun}/decor";

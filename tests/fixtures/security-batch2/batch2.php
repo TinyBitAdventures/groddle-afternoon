@@ -156,7 +156,7 @@ try {
         return $answer(static fn (): Response => (new HallSocial($seams($who, $r)))->decorRoute($r, (string) $gid));
     };
     // Place glitchmas_tree with strung: true, lit: true (plus keep starter hall kit in storage)
-    $kit = HallSocial::HALL_KIT;
+    $kit = HallSocial::HALL_KIT + [HallSocial::HALL_LAMP => 1];
     $out['hallPlaceStrung'] = $putDecor(ADA, 'hd-0000000000000001', 0, [
         'placed' => [['id' => 10, 'classTsid' => 'glitchmas_tree', 'x' => 500, 'y' => 620, 'strung' => true, 'lit' => true]],
         'storage' => $kit,

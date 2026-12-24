@@ -16,8 +16,8 @@
 
 import { itemName } from '../item-names.js?v=02574403';
 import {
-  CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
-  crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
+  CLOTH_COLOURS, CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
+  crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=2f09e44c';
 import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=37c052d0';
@@ -33,7 +33,7 @@ import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=ff0849c6';
-import { BANNER_CREST } from '../group-hall-furniture.js?v=b729949d';
+import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../group-hall-furniture.js?v=b729949d';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=703e6044';
 import { markStreetEntity } from '../street-render.js?v=46446b5e';
 
@@ -709,11 +709,12 @@ function crestNodes(engine, v) {
     out.push(el('h3', {}, title));
     const row = el('div', { class: 'hx-picks', role: 'group', 'aria-label': title });
     for (const it of items) {
-      const b = el('button', { type: 'button', 'aria-pressed': String(d[key] === it.value), title: it.label, 'aria-label': it.label, [`data-hx-${key}`]: it.value });
+      const b = el('button', { type: 'button', 'aria-pressed': String((d[key] ?? '') === it.value), title: it.label, 'aria-label': it.label, [`data-hx-${key}`]: it.value });
       b.append(it.node());
       b.addEventListener('click', () => {
         d[key] = it.value;
         // One colour for both would hide the symbol: the other one moves.
+        // (The banner's cloth may be any colour: the crest's rim stands between them.)
         if (key === 'field' && d.charge === d.field) d.charge = d.field === 'cream' ? 'ink' : 'cream';
         if (key === 'charge' && d.charge === d.field) d.field = d.charge === 'ink' ? 'cream' : 'ink';
         redraw();
@@ -737,10 +738,11 @@ function crestNodes(engine, v) {
   };
   pick(T.field, CREST_COLOURS.map((c) => ({ value: c.key, label: c.label, node: swatch(c) })), 'field');
   pick(T.charge, CREST_COLOURS.map((c) => ({ value: c.key, label: c.label, node: swatch(c) })), 'charge');
+  pick(T.cloth, CLOTH_COLOURS.map((c) => ({ value: c.key, label: c.label, node: swatch(c) })), 'cloth');
   const row = el('div', { class: 'hx-row' });
   row.append(
     btn(T.save, { 'data-hx-crest-save': '' }, () => act(engine, async () => {
-      const a = await siteOf(engine).crest(gid, d);
+      const a = await siteOf(engine).crest(gid, crestToSend(d));
       crests.set(gid, normalizeCrest(a?.crest));
       win.draft = null;
       refreshSigns(engine);
@@ -969,9 +971,63 @@ function bannerCrests(engine, gid, pieces = []) {
   return banners.length;
 }
 
+/** I406: colour key -> the banner's art with its cloth dyed (a canvas), or a promise of it. */
+const dyed = new Map();
+
+function dyedBanner(cloth) {
+  const have = dyed.get(cloth);
+  if (have) return have;
+  const p = new Promise((resolve) => {
+    const img = new Image();
+    img.addEventListener('load', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const g = canvas.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, canvas.width, canvas.height);
+      dyeCloth(px.data, canvas.width, crestHex(cloth));
+      g.putImageData(px, 0, 0);
+      dyed.set(cloth, canvas);
+      resolve(canvas);
+    }, { once: true });
+    img.addEventListener('error', () => { dyed.delete(cloth); resolve(null); }, { once: true });
+    img.src = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art.path;
+  });
+  dyed.set(cloth, p);
+  return p;
+}
+
+/**
+ * I406 (ours): the banner's cloth in the colour the group chose: its own art dyed (dyeCloth), standing where the
+ * piece's art stands (as a lamp's lit frame does, homes-feature.js), under the crest. White: the art as it is.
+ */
+async function drawCloth(engine, spot) {
+  const cloth = crests.get(spot.gid)?.cloth || '';
+  spot.want = cloth;
+  spot.dyed?.destroy?.();
+  spot.dyed = null;
+  const art = spot.box?.art;
+  if (art) art.renderable = true;
+  if (!cloth || !art) return;
+  const canvas = await dyedBanner(cloth);
+  if (!canvas || spot.want !== cloth || spot.dyed || !spot.box || spot.box.destroyed || art.destroyed || !engine.PIXI) return;
+  const spr = new engine.PIXI.Sprite(engine.PIXI.Texture.from(canvas));
+  const { w } = HALL_FURNITURE_DECOR[BANNER_CREST.classTsid].art;
+  spr.label = 'hall-banner-cloth';
+  spr.anchor?.set?.(0.5, 1);
+  spr.scale.set((art.scale.x * w) / canvas.width, (art.scale.y * w) / canvas.width);
+  spr.x = art.x;
+  spr.y = art.y;
+  spot.box.addChildAt(spr, spot.box.getChildIndex(art) + 1);
+  art.renderable = false;
+  spot.dyed = spr;
+}
+
 function drawBanner(engine, spot) {
   spot.sprite?.destroy?.();
   spot.sprite = null;
+  drawCloth(engine, spot);
   crestCanvas(crests.get(spot.gid), (canvas) => {
     if (spot.sprite) spot.sprite.destroy?.();
     if (!spot.box || spot.box.destroyed || !engine.PIXI) return;
@@ -1123,11 +1179,12 @@ export const hallExtrasFeature = {
    * feet on the cabinet's floor line), drawn with the cabinet behind the furniture and the avatars (HALL_VAULT.z).
    */
   hallRoomShown({ job, group, groundY, width = 1500, decor = null, pieces = [], library = false } = {}, engine) {
-    // Lane library408: the Library's reading room keeps no vault.
-    if (library || !extrasOn(engine) || !engine?.entityLayer) return null;
+    if (!extrasOn(engine) || !engine?.entityLayer) return null;
     const gid = Number(group) || groupOfJob(engine, job);
-    // #1129: the group's crest on the room's Hall Banners.
+    // #1129: the group's crest on the room's Hall Banners (I660: and on one standing in the Library).
     bannerCrests(engine, gid, pieces);
+    // Lane library408: the Library's reading room keeps no vault.
+    if (library) return null;
     const styleId = hallVaultStyle(decor);
     const art = hallVaultArt(styleId);
     const spec = { ...VAULT_ART, url: art.art, open: art.open, w: art.w, h: art.h };
@@ -1243,5 +1300,5 @@ export const hallExtrasQA = Object.freeze({
   close: (engine) => closeWin(engine),
   view: (gid) => views.get(Number(gid)) || null,
   crest: (gid) => crests.get(Number(gid)) ?? null,
-  state: () => ({ open: Boolean(win), tab: win?.tab || '', say: win?.say || '', vault: Boolean(vault), hopper: Boolean(hopper), signs: signs.map((s) => ({ gid: s.gid, drawn: Boolean(s.sprite) })), banners: banners.map((b) => ({ gid: b.gid, drawn: Boolean(b.sprite && !b.sprite.destroyed) })) }),
+  state: () => ({ open: Boolean(win), tab: win?.tab || '', say: win?.say || '', vault: Boolean(vault), hopper: Boolean(hopper), signs: signs.map((s) => ({ gid: s.gid, drawn: Boolean(s.sprite) })), banners: banners.map((b) => ({ gid: b.gid, drawn: Boolean(b.sprite && !b.sprite.destroyed), ...(b.dyed && !b.dyed.destroyed ? { cloth: b.want } : {}) })) }),
 });
