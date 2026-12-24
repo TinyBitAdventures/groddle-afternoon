@@ -57,7 +57,7 @@ import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { createItemPicker } from '../ui/item-picker.js?v=cb8ac9db';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=7af622e4';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=ef04894c';
 import { noteDropWire } from '../ground-notes.js?v=f60f8069';
 import {
   BOX_KEEP,

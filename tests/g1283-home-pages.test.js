@@ -281,7 +281,7 @@ describe('public pictures leave out players and everything over them (js/public-
     assert.match(prof, /render\(engine, \{ kind: 'tower', width: TOWER_SHOT_WIDTH, public: true \}\)/);
     assert.match(read('public/js/features/realtime-feature.js'), /root\.addChild\(body, plate, name\);\n[^\n]*\n\s*root\.publicPicture = PUBLIC_HIDE;/);
     const snaps = read('public/js/features/snaps-feature.js');
-    assert.match(snaps, /renderHomeLocation\(engine, \{ kind: st\.kind, resolution:/);
+    assert.match(snaps, /renderHomeLocation\(engine, \{ kind: st\.kind, \.\.\.fit \}\)/);
     assert.doesNotMatch(snaps, /public: true/, 'a Snap is private until its owner shares it, and keeps what is on screen');
     // The speech bubbles, hi-signs and floating text are all in fxLayer.
     assert.match(read('public/game.js'), /speechBubbles\.push\(bubble\);\n\s*fxLayer\.addChild\(bubble\);/);

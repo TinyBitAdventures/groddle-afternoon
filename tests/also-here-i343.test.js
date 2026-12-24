@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { alsoHereLine, alsoHerePlaces } from '../public/js/map-also-here.js?v=bd8ecb66';
-import { HALL_DOORS, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=33e09c29';
+import { HALL_DOORS, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=8093976f';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
 import { DINO_DOOR_STREETS } from '../public/js/map-graph.js?v=a80a430d';
 

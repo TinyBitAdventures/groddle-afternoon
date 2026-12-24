@@ -517,7 +517,7 @@ const CARD_CSS = `
 .tp-map-card .tp-note-form{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0}
 .tp-map-card .tp-note-form~.tp-actions{display:none}
 .tp-map-card .tp-note-input{flex:1 1 100%;min-width:0;box-sizing:border-box;padding:5px var(--sp-3);border:1px solid var(--c-violet-75);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:600 var(--fs-sm)/var(--lh-snug) var(--font-ui)}
-html.touch-phone .tp-map-card .tp-note-input{font-size:16px}
+html.touch-phone .tp-map-card .tp-note-input{font-size:var(--fs-lg)}
 .tp-map-card .tp-confirm .tp-note-input{display:block;width:100%;margin:0 0 var(--sp-4)}
 .tp-map-card .tp-confirm{margin-top:9px;padding:var(--sp-4);border-radius:var(--radius-md);background:color-mix(in srgb, var(--surface-bright) 55%, transparent)}
 .tp-map-card .tp-confirm strong{display:block}

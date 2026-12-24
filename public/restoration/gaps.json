@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.122.0",
+  "release": "v0.123.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -9049,7 +9049,7 @@
   "ideas": [
     {
       "id": "G128",
-      "text": "Badges Tiny Speck defined but never let anyone earn, such as Homesteader and The Speedhermit.",
+      "text": "Badges Tiny Speck defined but never let anyone earn.",
       "area": "Badges"
     },
     {

@@ -1430,7 +1430,7 @@ function ensureStyle() {
 .route-gps-errand:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .route-gps-errand-form{display:flex;gap:var(--sp-2);align-items:center}
 .route-gps-errand-form input{flex:1;min-width:0;padding:var(--sp-2) var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:600 var(--fs-sm)/var(--lh-snug) var(--font-ui)}
-html.touch-phone .route-gps-errand-form input{font-size:16px}
+html.touch-phone .route-gps-errand-form input{font-size:var(--fs-lg)}
 .route-gps-errand-form button{flex:none;padding:var(--sp-2) var(--sp-4);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--c-green-43);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);cursor:pointer}
 .route-gps-goal{display:inline-flex;margin-top:var(--sp-2);padding:1px var(--sp-4);border-radius:var(--radius-pill);background:var(--route-walk-bg);color:var(--route-walk-ink);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui)}
 @supports (grid-template-rows:subgrid){
@@ -1439,7 +1439,7 @@ html.touch-phone .route-gps-errand-form input{font-size:16px}
   .route-gps-head{grid-row:1}
   .route-gps-rest{grid-row:3}
   .route-gps .route-gps-total{grid-row:1/-1}
-  .route-gps-errand,.route-gps-errand-form{grid-column:2;grid-row:2;z-index:1;margin:var(--sp-1) 0 var(--sp-1) var(--sp-2)}
+  .route-gps-errand,.route-gps-errand-form{grid-column:2;grid-row:2;z-index:var(--z-raised);margin:var(--sp-1) 0 var(--sp-1) var(--sp-2)}
   .route-gps-errand-form{grid-column:2/4}
   .route-gps:has(.route-gps-errand-form:not([hidden])) .route-gps-total{visibility:hidden}
   .route-gps.no-arrow .route-gps-errand{grid-column:1}

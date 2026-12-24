@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ERRAND_MAX, ERRAND_TEXT, cleanErrand, errandOf, normalizeGoal, withErrand } from '../public/js/map-errand.js?v=c5c2dc50';
 import { addRouteStop, createRouteState, enterStreet, normalizeRouteState, planRoute } from '../public/js/map-routes.js?v=a25b5d7a';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=3b0c2a53';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a1ad02ef';
 import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=dbd194df';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=78355c55';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';

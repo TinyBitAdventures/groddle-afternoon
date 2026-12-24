@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { grabbedPoint, moveGrabOffset } from '../public/js/features/homes-feature.js?v=bf075642';
+import { grabbedPoint, moveGrabOffset } from '../public/js/features/homes-feature.js?v=d588f952';
 import { createHomeDecorState, snapPlacement } from '../public/js/home-decor.js?v=31af6a7f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

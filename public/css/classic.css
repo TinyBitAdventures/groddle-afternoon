@@ -5256,7 +5256,7 @@
 :root[data-ui="classic"] .hgb-sign input { border: 1px solid var(--c-classic-input-border); border-radius: var(--radius-xs); background: var(--c-classic-input); color: var(--c-classic-text); }
 :root[data-ui="classic"] .hgb-win :is(.hgb-hint, .hgb-by time, .hst-note, .hgb-empty, .hgb-why),
 :root[data-ui="classic"] .hgb-win .hgb-acts button { color: var(--c-classic-dialog-text); }
-:root[data-ui="classic"] .hgb-win .hgb-acts button:hover { color: var(--c-white); }
+:root[data-ui="classic"] .hgb-win .hgb-acts button:hover { color: var(--c-classic-quest-title); }
 :root[data-ui="classic"] .hgb-list li { border-top-color: color-mix(in srgb, var(--c-classic-dialog-text) 25%, transparent); }
 
 /* I720, I317: the Rook's waves card in the 2012 client's own dark box (its conversations and growls). */

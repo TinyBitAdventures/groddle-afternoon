@@ -586,7 +586,7 @@ describe('ending a Rook attack from the console (Austin 2026-11-03: three player
     const end = src.slice(src.indexOf('func (m *rook) endByAdmin('));
     assert.match(end, /m\.departLocked\(a, /);
     assert.doesNotMatch(end, /m\.defeat\(|m\.you\(|m\.youID\(|primeComplete\(/, 'no rewards, no costs');
-    assert.match(readFileSync(serverPath('rook.go'), 'utf8'), /m\.departLocked\(a, map\[string\]any\{"type": "depart"\}\)/, 'the third wing beat leaves the same way');
+    assert.match(readFileSync(serverPath('rook.go'), 'utf8'), /m\.departLocked\(a, map\[string\]any\{"type": "depart", "lost": true\}\)/, 'the third wing beat leaves the same way');
     for (const t of ['TestAdminRookCallsRefuseUnsignedBadAndReplayed', 'TestAdminRookEndOnAStreetWithNoRook', 'TestAdminRooksListsAndRookEndSendsTheRookOffWithNoRewards', 'TestAdminRookEndIsKeptAcrossARestart']) assert.match(readFileSync(serverPath('rook_admin_test.go'), 'utf8'), new RegExp(`func ${t}\\(`), t);
   });
 });

@@ -18876,7 +18876,7 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 .rook-waves { position: absolute; z-index: var(--z-hud); left: calc(var(--inset-l, 0px) + var(--safe-l, 0px) + var(--hud-inset, 12px)); top: 72px;
   display: grid; justify-items: start; gap: var(--sp-3); width: min(290px, calc(100% - 2 * var(--hud-inset, 12px))); pointer-events: none; color: var(--text); font-size: var(--fs-md); line-height: var(--lh-snug); }
 .rook-waves[hidden], .rook-waves [hidden] { display: none; }
-.rook-waves-pill { padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-pill); background: #b0132f; color: #fff; font-weight: 800; box-shadow: var(--shadow-2); pointer-events: auto; }
+.rook-waves-pill { padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-pill); background: var(--c-red-51); color: var(--c-white); font-weight: 800; box-shadow: var(--shadow-2); pointer-events: auto; }
 .rook-waves-card { display: flex; align-items: flex-start; gap: var(--sp-4); box-sizing: border-box; width: 100%; padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-xl); background: var(--surface-card); color: var(--text); font-weight: 600; box-shadow: var(--shadow-2); }
 .rook-waves-card > img { flex: none; width: 34px; height: 34px; object-fit: contain; }
 .rook-waves-body { flex: 1; align-self: center; min-width: 0; display: grid; justify-items: start; gap: var(--sp-3); overflow-wrap: anywhere; }
