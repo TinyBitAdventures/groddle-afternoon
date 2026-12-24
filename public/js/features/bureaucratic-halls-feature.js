@@ -80,6 +80,7 @@ import { CUP_CLASS, CUP_OF_WATER, WATER_COOLER, WATER_COOLER_CLASS, drinkCup, ge
 import { BUREAUCRAT_CLASS, HALL, HALL_BARRIERS, HALL_EXIT_DOOR_Y, HALL_LAYOUT, HALL_TEXT, PLEASE_WAIT_BUFF, TALK_VERB, createHallFlow } from '../bureaucratic-hall.js?v=5cb28b7c';
 import { closeQuestRoomConverse, questRoomConverse } from './quest-instances-feature.js?v=913db7d3';
 import { HALL_MP_TEXT, HALL_POSE_MS, clerkAt, clerkRow, poseChanged } from '../halls-mp.js?v=044b5c5a';
+import { alsoHereLine } from '../map-also-here.js?v=5c1e90d7';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 
@@ -652,6 +653,11 @@ function runDemo(engine, now) {
 
 export const bureaucraticHallsFeature = {
   id: HALLS_FEATURE_ID,
+
+  /** I343 (ours): the arrival card's "Also here:" line for a street (js/map-also-here.js), or null; a place still being built is left out. */
+  alsoHere(tsid, engine) {
+    return alsoHereLine(tsid, { halls: Object.values(HALL_DOORS), closed: (to) => Boolean(engine?.query?.('streetUnderConstruction', to, engine)) }) || null;
+  },
 
   onStreetEnter(street, engine) {
     // The reload's first street: the hall's, then walk in; any other (a failed load), forget it.

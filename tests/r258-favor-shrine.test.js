@@ -28,7 +28,7 @@ describe('report #258: the closest Shrine to a Giant', () => {
   it('a row click asks for the route to all of them, so the nearest by road wins', () => {
     const game = readFileSync(join(pub, 'game.js'), 'utf8');
     assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null\), find: \(giant\) => findNearestShrine\(giant\) \}/);
-    assert.match(game, /engine\.query\('mapRoute', 'set', \{ to: streets, source: 'player' \}, engine\)/);
+    assert.match(game, /engine\.query\('mapRoute', 'set', \{ to: streets, source: 'player', goalAt \}, engine\)/);
     assert.match(game, /The nearest \$\{shrine\} is right here in your location!/);
     const topbar = readFileSync(join(pub, 'js/ui/topbar.js'), 'utf8');
     assert.match(topbar, /title="\$\{esc\(`Find the closest Shrine to \$\{r\.name\}`\)\}"/);

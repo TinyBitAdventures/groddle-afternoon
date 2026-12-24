@@ -745,7 +745,7 @@ function hallGoCommand(engine) {
   if (list.length === 1) return goHall(engine, list[0].job);
   openPickDialog({
     title: HALL_TEXT.pickHall,
-    items: list.map((c) => ({ cls: c.job, label: `${HALL_TEXT.hallPlace(c.name)}${c.open ? HALL_TEXT.openSuffix : ''}`, icon: HALL_HUT_ART.card, count: HALL_STREET_JOBS[c.job].lotName })),
+    items: list.map((c) => ({ cls: c.job, label: `${HALL_TEXT.hallPlace(c.name)}${c.open ? HALL_TEXT.openSuffix : ''}`, icon: HALL_HUT_ART.card, note: HALL_STREET_JOBS[c.job].lotName })),
     onPick: (job) => goHall(engine, job),
   });
   return true;

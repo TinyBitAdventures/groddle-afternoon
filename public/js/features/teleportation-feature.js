@@ -40,7 +40,8 @@
  * teleports, imbuing and the summonses past the day's two are not offered. The remake's Map already
  * travels freely between loaded streets, so Teleportation IV's map teleports
  * add nothing there; IV's new power here is writing scripts. The script's
- * free-text note is not collected.
+ * free-text note is not collected. I476 (ours): a saved point has a note of its own on the Map's card, up to
+ * 60 characters, for the player only; it goes when the point moves to another street.
  *
  * QA: ?autostart=1&teleportdemo=1 (optional &teleportrank=1..5) learns
  * Teleportation, sets point 1 on the first street, walks you to Sylvan Grove
@@ -80,6 +81,8 @@ import {
   scriptLabel,
   scriptTag,
   setTarget,
+  setTargetNote,
+  TARGET_NOTE_MAX,
   teleportEnergyCost,
   teleportRank,
   teleportToPoint,
@@ -364,8 +367,8 @@ function teleportFromMap(engine, opts) {
   return true;
 }
 
-function setPoint(engine, id) {
-  const out = setTarget(state, id, here(engine), { learned: learned(engine), unsavable: unsavable(engine) });
+function setPoint(engine, id, note = undefined) {
+  const out = setTarget(state, id, { ...here(engine), note }, { learned: learned(engine), unsavable: unsavable(engine) });
   if (!out.ok) return engine.toast(out.error), false;
   state = out.state;
   for (const event of out.events) engine.achievement(event.counter, event.amount);
@@ -505,6 +508,17 @@ const CARD_CSS = `
 .tp-map-card button[disabled],.tp-map-card button[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
 .tp-map-card li .tp-set{white-space:normal;text-align:center}
 .tp-map-card ol[hidden]{display:none}
+.tp-map-card .tp-note{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-3);min-width:0;padding:var(--sp-1) var(--sp-3);border:1px solid var(--c-violet-75);border-radius:var(--radius-md);background:var(--surface-bright)}
+.tp-map-card .tp-note[hidden],.tp-map-card .tp-note-form[hidden]{display:none}
+.tp-map-card .tp-note-words{flex:1 1 auto;min-width:0;font-size:var(--fs-sm);font-style:italic;color:var(--c-violet-39);overflow-wrap:anywhere}
+.tp-map-card .tp-note-edit{flex:none;padding:var(--sp-1) var(--sp-2);border:0;border-radius:var(--radius-sm);background:none;color:var(--c-violet-44);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);cursor:pointer}
+.tp-map-card .tp-note-edit:hover{text-decoration:underline}
+.tp-map-card .tp-actions .tp-note-edit{padding:5px var(--sp-2)}
+.tp-map-card .tp-note-form{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0}
+.tp-map-card .tp-note-form~.tp-actions{display:none}
+.tp-map-card .tp-note-input{flex:1 1 100%;min-width:0;box-sizing:border-box;padding:5px var(--sp-3);border:1px solid var(--c-violet-75);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:600 var(--fs-sm)/var(--lh-snug) var(--font-ui)}
+html.touch-phone .tp-map-card .tp-note-input{font-size:16px}
+.tp-map-card .tp-confirm .tp-note-input{display:block;width:100%;margin:0 0 var(--sp-4)}
 .tp-map-card .tp-confirm{margin-top:9px;padding:var(--sp-4);border-radius:var(--radius-md);background:color-mix(in srgb, var(--surface-bright) 55%, transparent)}
 .tp-map-card .tp-confirm strong{display:block}
 .tp-map-card .tp-confirm p{margin:var(--sp-2) 0 var(--sp-4);font-size:var(--fs-sm)}
@@ -609,11 +623,100 @@ function buildMapCard(engine) {
     const actions = document.createElement('div');
     actions.className = 'tp-actions';
     actions.append(set, go);
-    row.append(info, actions);
+    row.append(info);
+    if (target) noteRow(engine, row, actions, id, target);
+    row.append(actions);
     list.appendChild(row);
   }
   card.append(head, list);
   return card;
+}
+
+/** I476: a note's field. Its keys are its own (never the Map's or the street's); Escape is the caller's. */
+function noteInput(id, value = '') {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'tp-note-input';
+  input.maxLength = TARGET_NOTE_MAX;
+  input.autocomplete = 'off';
+  input.value = value;
+  input.placeholder = 'A note for yourself';
+  input.dataset.teleportNoteInput = String(id);
+  input.setAttribute('aria-label', `Note for Point ${id}`);
+  input.addEventListener('keydown', (e) => { if (e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation(); });
+  return input;
+}
+
+/** I476: a set point's note under its place with Edit note, or Add note by its buttons; either opens the field in the row. */
+function noteRow(engine, row, actions, id, target) {
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'tp-note-edit';
+  edit.dataset.teleportNote = String(id);
+  edit.textContent = target.note ? 'Edit note' : 'Add note';
+  edit.setAttribute('aria-label', `${edit.textContent}, Point ${id}`);
+  let shown = null;
+  if (target.note) {
+    shown = document.createElement('div');
+    shown.className = 'tp-note';
+    const words = document.createElement('div');
+    words.className = 'tp-note-words';
+    words.textContent = target.note;
+    shown.append(words, edit);
+    row.append(shown);
+  } else actions.append(edit);
+  edit.addEventListener('click', () => {
+    if (row.querySelector('.tp-note-form')) return;
+    const form = document.createElement('form');
+    form.className = 'tp-note-form';
+    const input = noteInput(id, target.note || '');
+    const save = document.createElement('button');
+    save.type = 'submit';
+    save.className = 'tp-set';
+    save.textContent = 'Save';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'tp-set';
+    cancel.textContent = 'Cancel';
+    form.append(input, save, cancel);
+    const back = () => {
+      form.remove();
+      if (shown) shown.hidden = false;
+      edit.hidden = false;
+      edit.focus({ preventScroll: true });
+    };
+    cancel.addEventListener('click', back);
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      back();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const card = row.closest('[data-teleport-card]');
+      saveNote(engine, id, input.value);
+      const fresh = buildMapCard(engine);
+      if (!card || !fresh) return;
+      card.replaceWith(fresh);
+      fresh.querySelector(`[data-teleport-note="${id}"]`)?.focus({ preventScroll: true });
+    });
+    if (shown) shown.hidden = true;
+    edit.hidden = true;
+    if (shown) shown.after(form);
+    else row.insertBefore(form, actions);
+    input.focus({ preventScroll: true });
+    input.select();
+  });
+}
+
+function saveNote(engine, id, text) {
+  const out = setTargetNote(state, id, text);
+  if (!out.ok) return false;
+  state = out.state;
+  engine.save();
+  publish(engine);
+  return true;
 }
 
 /**
@@ -651,14 +754,23 @@ function confirmSetPoint(engine, card, id) {
   cancel.dataset.teleportCancel = String(id);
   cancel.textContent = 'Cancel';
   actions.append(save, cancel);
-  pane.append(title, body, actions);
+  // I476: say why, while you stand there. Moved within its street, the point still has its note.
+  const old = state.targets[id];
+  const note = noteInput(id, old && old.tsid === here(engine).tsid ? old.note : '');
+  note.placeholder = 'Add a note, if you like';
+  note.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    save.click();
+  });
+  pane.append(title, body, note, actions);
   const back = () => {
     pane.remove();
     if (list) list.hidden = false;
     card.querySelector(`[data-teleport-set="${id}"]`)?.focus({ preventScroll: true });
   };
   save.addEventListener('click', () => {
-    if (setPoint(engine, id)) engine.openMap();
+    if (setPoint(engine, id, note.value)) engine.openMap();
     else back();
   });
   cancel.addEventListener('click', back);

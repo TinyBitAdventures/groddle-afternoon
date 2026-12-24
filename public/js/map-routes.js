@@ -61,6 +61,7 @@
 
 import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, roadsInto, roadsOut, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=f8e1e050';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=c68aff30';
+import { normalizeGoal } from './map-errand.js?v=a7e31c04';
 
 /**
  * R11 (G969): the graph and its walks live in js/street-graph.js, closed roads included; these
@@ -403,6 +404,8 @@ function normalizeRoute(route) {
   const findNote = String(route.findNote || '').trim();
   const routeName = cleanRouteName(route.routeName);
   const stopNotes = multi ? normalizeStopNotes(route.stopNotes, rawStops.length) : null;
+  // I355: the vendor or Shrine the route was set for (map-errand.js), kept while its street is a stop.
+  const goal = normalizeGoal(route.goal, multi ? rawStops : [destination]);
   return {
     destination,
     path: path && path.length ? path : null,
@@ -415,6 +418,7 @@ function normalizeRoute(route) {
     ...(routeName ? { routeName } : {}),
     ...(multi ? { stops: rawStops, stopIndex } : {}),
     ...(stopNotes ? { stopNotes } : {}),
+    ...(goal ? { goal } : {}),
   };
 }
 

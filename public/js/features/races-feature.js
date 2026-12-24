@@ -2028,7 +2028,8 @@ export const racesFeature = {
       primary: true,
       enabled: !block,
       reason: block,
-      tooltip: `Challenge nearby players to ${name}`,
+      // I421: and where the race brings you back to (game.js wayBackLineHere).
+      tooltip: [`Challenge nearby players to ${name}`, engine.wayBackLine?.()].filter(Boolean).join('. '),
     }];
   },
 

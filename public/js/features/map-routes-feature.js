@@ -35,6 +35,13 @@
  *   shortest, and the card says so in one line (ROUTE_TEXT.notOnFoot). A change plans an open route
  *   again; the choice is saved in this feature's slice (`prefer`).
  *
+ * - I407 (ours; map-errand.js): the card says what the route is for ("Buy 5 Oats, Groceries Vendor"), from
+ *   whoever set it (`findNote`) or its quest's name; its pencil lets you write your own (Add a note in the
+ *   opened card when there is none). Saved with the route, gone with it.
+ * - I355 (ours): a route set for a vendor or a Shrine (`goalAt`) goes on to it on the last street: the card
+ *   names it, the arrow points at it, it glows, and a click walks you there. You Have Arrived! waits until
+ *   you stand beside it, or shows at once when it is not on the street.
+ *
  * Other modules set and clear routes through the feature host, so they need
  * no import:
  *   engine.query('mapRoute', 'set', { to, from, source, quest }, engine)  -> { ok, error, route, gated, subway, doors }
@@ -42,6 +49,10 @@
  *     Austin 2026-11-25: and goes through a locked door only with its key in your pack, the street
  *     graph's keys. gated: true when only those get there, error says what each needs; subway: true
  *     when the subway is one of them; doors: the locked doors, map-routes.js routeNeeds)
+ *     findNote: the errand line; goalAt: (destination) => ({ findNote, goal: { kind: 'vendor'|'shrine', keys, label, item } })
+ *     for a route with several possible ends (I355, map-errand.js).
+ *   engine.query('mapRoute', 'here', { goalAt }, engine)                   -> { ok } the same goal on the street you are on,
+ *     only while no other route is under way
  *   engine.query('mapRoute', 'clear', { source, reason }, engine)          -> { cleared }
  *   engine.query('mapRoute', 'get', null, engine)                         -> route | null
  *   engine.query('mapRoute', 'next', null, engine)                        -> the GPS's next street, or '' (#1010)
@@ -69,7 +80,8 @@
  * R24: the route planned again when the gate's answer changed), routeHops (streets+rides=total left,
  * '' with none), routeLegs (walk:<streets>|ride:<stops>, comma-separated), routeLegsOpen (1 while the
  * card's legs show), routePref (shortest|streets), routeNotOnFoot (1 while a Streets only route is the
- * shortest), routePrefReplan (replanned|kept, after Routes changed).
+ * shortest), routePrefReplan (replanned|kept, after Routes changed), routeErrand (the card's errand line),
+ * routeGoal (<label>@<x> while the arrow leads to it on this street, <label>:met once beside it).
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
@@ -77,7 +89,7 @@ import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=6ee47fb4';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
-import { countItem } from '../inventory.js?v=f2b875a0';
+import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { hellFeature } from './hell-feature.js?v=6b0ea779';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
@@ -130,6 +142,8 @@ import {
   tsidAliases,
   upsertSavedRoute,
 } from '../map-routes.js?v=b8a4a767';
+import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=a7e31c04';
+import { getQuestCatalog } from '../content-catalogs.js?v=d436fb08';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
@@ -281,6 +295,8 @@ let lastHudKey = '';
  */
 let gpsOpen = false;
 let gpsRouteKey = '';
+/** I407: the errand line's own field is open on the card. */
+let errandEditing = false;
 /** Austin 2026-12-11 (option D): the card's list of legs, opened by a press on its body (until pressed again or a new route). */
 let legsOpen = false;
 let escapeBound = false;
@@ -527,10 +543,37 @@ function setRoute(engine, opts = {}) {
     if (m.routeName) state.route.routeName = m.routeName;
   }
   if (state.route && opts.findNote) state.route.findNote = String(opts.findNote);
+  if (state.route) applyGoal(state.route, opts);
   engine.save?.();
   refresh(engine);
   redrawOpenMap(engine);
   return res;
+}
+
+/** I355: what the route ends at (`goalAt`, asked once the route has its end; or the goal it already had). */
+function applyGoal(route, opts = {}) {
+  const at = typeof opts.goalAt === 'function' ? opts.goalAt(route.destination) || {} : null;
+  if (at?.findNote) route.findNote = String(at.findNote);
+  const goal = opts.goal || (at?.goal ? normalizeGoal({ ...at.goal, street: route.destination }) : null);
+  if (goal) route.goal = goal;
+}
+
+/**
+ * I355: the vendor or Shrine is on the street you are on already: the card leads to it all the same. Another
+ * route under way is left alone.
+ */
+function goalHere(engine, opts = {}) {
+  const here = engine.streetTsid || '';
+  if (!here || offWorld(engine) || (state.route && !state.route.arrivedAt)) return { ok: false };
+  const now = Date.now();
+  const route = { destination: here, path: null, source: 'player', quest: '', setAt: now, arrivedAt: now };
+  applyGoal(route, opts);
+  if (!findGoal(route.goal, engine.interactables)) return { ok: false };
+  state = { ...state, route, lastCleared: '' };
+  engine.setData?.('routeLast', 'set:here');
+  engine.save?.();
+  refresh(engine);
+  return { ok: true, route };
 }
 
 function replanCurrentLeg(engine, extraOpts = {}) {
@@ -543,6 +586,7 @@ function replanCurrentLeg(engine, extraOpts = {}) {
     quest: r.quest,
     prefer: 'prefer' in extraOpts ? extraOpts.prefer : r.prefer,
     findNote: r.findNote,
+    goal: r.goal,
     _preserveMulti: stops.length > 1
       ? { stops, stopIndex: routeStopIndex(r), stopNotes: r.stopNotes, routeName: r.routeName }
       : (r.routeName ? { routeName: r.routeName } : null),
@@ -870,6 +914,7 @@ function dropRoute(engine, opts = {}) {
 /* ------------------------------------------------------------ signpost glow */
 
 function clearHighlight() {
+  if (highlight?.rims) highlight.dropRims?.(highlight.rims);
   for (const glow of highlight?.glows || (highlight?.glow ? [highlight.glow] : [])) {
     if (!glow || glow.destroyed) continue;
     glow.parent?.removeChild(glow);
@@ -880,6 +925,49 @@ function clearHighlight() {
     for (const tex of highlight.bakedTextures) if (tex && !tex.destroyed) tex.destroy(true);
   }
   highlight = null;
+}
+
+/** I355: the vendor or Shrine this route was set for, on the street it ends on and not stood beside yet, or null. */
+function goalTarget(engine, step) {
+  const goal = step?.status === 'arrived' && !offWorld(engine) ? goalOf(state.route) : null;
+  return goal && !goal.met ? findGoal(goal, engine.interactables, engine.player) : null;
+}
+
+/** The goal's glow: the hover rim's own shape (game.js thingRims) in the route's colour, thicker and soft. */
+const GOAL_RIM = Object.freeze({ color: ROUTE_COLOR, thickness: 5, blur: 3 });
+
+function placeGoal(engine, target) {
+  const sprite = target.sprite;
+  if (highlight?.kind === 'goal' && highlight.view === sprite && !sprite.destroyed) return;
+  clearHighlight();
+  highlight = {
+    kind: 'goal', view: sprite, glow: null, key: `goal:${engine.streetTsid}:${target.classId}`, target,
+    rims: engine.thingRims?.make?.(target, GOAL_RIM) || [], dropRims: engine.thingRims?.drop, x: sprite.x, y: sprite.y - 60,
+  };
+}
+
+/** Each frame: the glow and the arrow follow the vendor, and standing beside it is the arrival. */
+function followGoal(engine) {
+  if (highlight?.kind !== 'goal') return;
+  const { view, target } = highlight;
+  const gone = view.destroyed || target.sprite !== view || !(engine.interactables || []).includes(target);
+  if (gone) {
+    clearHighlight();
+    refresh(engine);
+    return;
+  }
+  highlight.x = view.x;
+  highlight.y = view.y - 60;
+  if (engine.thingRims?.stale?.(highlight.rims, target)) {
+    engine.thingRims.drop(highlight.rims);
+    highlight.rims = engine.thingRims.make(target, GOAL_RIM) || [];
+  }
+  for (const rim of highlight.rims) if (!rim.destroyed) rim.syncOutlineTexture?.();
+  if (!besideGoal(view, engine.player)) return;
+  if (state.route?.goal) state = { ...state, route: { ...state.route, goal: { ...state.route.goal, met: true } } };
+  if (walk?.kind === 'goal') stopWalk(engine, 'arrived');
+  engine.save?.();
+  refresh(engine);
 }
 
 /** The door targets on this street (features/doors-feature.js registers them as street_door). */
@@ -1321,15 +1409,45 @@ function ensureStyle() {
   const style = document.createElement('style');
   style.id = 'map-routes-style';
   style.textContent = `
-.route-gps{position:absolute;top:10px;right:10px;z-index:var(--z-hud);display:grid;grid-template-columns:30px 1fr auto;gap:var(--sp-3);align-items:center;
+.route-gps{position:absolute;top:10px;right:10px;z-index:var(--z-hud);display:grid;grid-template-columns:30px 1fr auto auto;gap:0 var(--sp-3);align-items:center;
   max-width:min(300px,42%);padding:5px var(--sp-3) 5px var(--sp-4);border:1px solid var(--border-strong);border-radius:var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-xs);background:color-mix(in srgb, var(--surface-card) 94%, transparent);
   box-shadow:var(--shadow-2);color:var(--c-green-43);font:700 var(--fs-md)/var(--lh-snug) var(--font-ui);pointer-events:auto}
 .route-gps[hidden]{display:none}
-.route-gps.no-arrow{grid-template-columns:1fr auto}
+.route-gps.no-arrow{grid-template-columns:1fr auto auto}
 .route-gps.no-arrow .route-gps-arrow{display:none}
+.route-gps-arrow{grid-row:1/4}
+.route-gps-text{grid-column:2/4;grid-row:1/4}
+.route-gps.no-arrow .route-gps-text{grid-column:1/3}
+.route-gps-x{grid-column:-2;grid-row:1/4}
+.route-gps-head,.route-gps-rest{display:block;min-width:0}
+.route-gps-errand,.route-gps-errand-form{grid-column:1/-1;grid-row:4;min-width:0;margin:var(--sp-2) 0}
+.route-gps-errand{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);text-align:left;cursor:pointer}
+.route-gps-errand[hidden],.route-gps-errand-form[hidden],.route-gps-errand img[hidden],.route-gps-goal[hidden]{display:none}
+.route-gps-errand img{flex:none;width:24px;height:24px;object-fit:contain}
+.route-gps-errand-words{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.route-gps-errand svg{flex:none;width:14px;height:14px;color:var(--accent-ink,var(--text-muted))}
+.route-gps-errand:hover{border-color:var(--border-strong)}
+.route-gps-errand:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.route-gps-errand-form{display:flex;gap:var(--sp-2);align-items:center}
+.route-gps-errand-form input{flex:1;min-width:0;padding:var(--sp-2) var(--sp-3);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:600 var(--fs-sm)/var(--lh-snug) var(--font-ui)}
+html.touch-phone .route-gps-errand-form input{font-size:16px}
+.route-gps-errand-form button{flex:none;padding:var(--sp-2) var(--sp-4);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--c-green-43);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);cursor:pointer}
+.route-gps-goal{display:inline-flex;margin-top:var(--sp-2);padding:1px var(--sp-4);border-radius:var(--radius-pill);background:var(--route-walk-bg);color:var(--route-walk-ink);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui)}
+@supports (grid-template-rows:subgrid){
+  .route-gps .route-gps-text{grid-template-columns:subgrid;grid-template-rows:subgrid;padding-block:0}
+  .route-gps .route-gps-words{grid-row:1/-1;display:grid;grid-template-rows:subgrid;align-self:stretch}
+  .route-gps-head{grid-row:1}
+  .route-gps-rest{grid-row:3}
+  .route-gps .route-gps-total{grid-row:1/-1}
+  .route-gps-errand,.route-gps-errand-form{grid-column:2;grid-row:2;z-index:1;margin:var(--sp-1) 0 var(--sp-1) var(--sp-2)}
+  .route-gps-errand-form{grid-column:2/4}
+  .route-gps:has(.route-gps-errand-form:not([hidden])) .route-gps-total{visibility:hidden}
+  .route-gps.no-arrow .route-gps-errand{grid-column:1}
+  .route-gps.no-arrow .route-gps-errand-form{grid-column:1/3}
+}
 @media (max-width:700px){.route-gps{top:46px;max-width:calc(100% - 20px)}}
 @media (orientation:portrait){:root.phone-layout .route-gps.is-chip{grid-template-columns:30px;gap:0;padding:3px;border-radius:var(--radius-round)}
-  :root.phone-layout .route-gps.is-chip :is(.route-gps-text,.route-gps-x){display:none}
+  :root.phone-layout .route-gps.is-chip :is(.route-gps-text,.route-gps-x,.route-gps-errand,.route-gps-errand-form){display:none}
   :root.phone-layout .route-gps.is-chip.no-arrow .route-gps-arrow{display:grid}}
 .route-gps-arrow{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--radius-round);background:${ROUTE_COLOR_CSS};box-shadow:inset 0 0 0 2px var(--c-gold-58);cursor:pointer}
 .route-gps-arrow:hover,.route-gps-arrow:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold-58),0 0 0 3px color-mix(in srgb, var(--c-yellow-93) 55%, transparent);outline:none}
@@ -1357,7 +1475,7 @@ function ensureStyle() {
 .route-gps-total b{font:var(--fw-heavy) var(--fs-3xl)/var(--lh-none) var(--font-ui)}
 .route-gps-total small{font:var(--fw-bold) var(--fs-2xs)/var(--lh-snug) var(--font-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
 .route-gps.has-legs{max-width:min(340px,48%)}
-.route-gps-legs{grid-column:1/-1;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
+.route-gps-legs{grid-column:1/-1;grid-row:5;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
 .route-gps-legs[hidden]{display:none}
 .route-gps-mode{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0 0 var(--sp-2);padding:2px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-sunken)}
 .route-gps-mode[hidden]{display:none}
@@ -1470,6 +1588,7 @@ const ARROW_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="
 /** The hop chips' stroke icons (the mockup Austin picked, 2026-12-11): walking feet, and a train. */
 const WALK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3c1.7 0 2.5 1.6 2.5 3.5S9.6 11 8.3 11 6 9.3 6 7.2 6.4 3 8 3zM7 13.5h3l-.4 3.5H7.4zM16 7c1.6 0 2.4 1.5 2.4 3.3S17.5 14.5 16.3 14.5 14 13 14 11s.4-4 2-4zM15 17h3l-.4 3.5h-2.2z"/></svg>';
 const RIDE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14M8.5 13h.01M15.5 13h.01M8 20l1.5-4M16 20l-1.5-4"/></svg>';
+const PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a1.8 1.8 0 0 1 2.6 0l.9.9a1.8 1.8 0 0 1 0 2.6L8.5 19z"/></svg>';
 const TICK_SVG = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9.5l4 4L15.5 5" fill="none" stroke="#3d6a22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function ensureGps(engine) {
@@ -1489,11 +1608,13 @@ function ensureGps(engine) {
   const modeButtons = ROUTE_PREF_CHOICES.map((c) => `<button type="button" data-route-mode="${esc(c.value)}" aria-pressed="false" title="${esc(`${c.hint} Changes this route only.`)}">${esc(c.label)}</button>`).join('');
   el.innerHTML = `<button type="button" class="route-gps-arrow" aria-label="Walk to the next signpost" title="Walk to the next signpost">${ARROW_SVG}</button>
     <button type="button" class="route-gps-text" aria-expanded="false" aria-controls="route-gps-legs" data-route-legs-toggle="">
-      <span class="route-gps-words"><span class="route-gps-stop" data-route-stop-badge="" hidden></span><span class="route-gps-to"></span><span class="route-gps-next"></span>
+      <span class="route-gps-words"><span class="route-gps-head"><span class="route-gps-stop" data-route-stop-badge="" hidden></span><span class="route-gps-to"></span></span><span class="route-gps-rest"><span class="route-gps-next"></span>
         <span class="route-gps-hops" hidden><span class="route-gps-chip is-walk" data-route-hops="streets">${WALK_SVG}<span></span></span><span class="route-gps-chip is-ride" data-route-hops="rides">${RIDE_SVG}<span></span></span></span>
-        <span class="route-gps-note" data-route-note="" hidden></span></span>
+        <span class="route-gps-goal" data-route-goal="" hidden></span><span class="route-gps-note" data-route-note="" hidden></span></span></span>
       <span class="route-gps-total" data-route-hops="total" hidden><b></b><small></small></span>
     </button>
+    <button type="button" class="route-gps-errand" data-route-errand="" title="${ERRAND_TEXT.edit}" hidden><img alt="" hidden><span class="route-gps-errand-words"></span>${PENCIL_SVG}</button>
+    <form class="route-gps-errand-form" data-route-errand-form="" hidden><input type="text" maxlength="${ERRAND_MAX}" autocomplete="off" enterkeyhint="done" aria-label="${ERRAND_TEXT.field}" placeholder="${ERRAND_TEXT.placeholder}"><button type="submit">${ERRAND_TEXT.save}</button></form>
     <button type="button" class="route-gps-x" aria-label="Clear this route" title="Clear this route">×</button>
     <div class="route-gps-legs" id="route-gps-legs" aria-live="off" hidden>
       <div class="route-gps-queue" data-route-gps-queue="" hidden>
@@ -1502,7 +1623,7 @@ function ensureGps(engine) {
       </div>
       <div class="route-gps-mode" role="group" aria-label="Routing method for this route" data-route-mode-toggle="">${modeButtons}</div>
       <ol aria-label="The route's legs"></ol>
-      <div class="route-gps-legs-foot"><button type="button" class="route-gps-map">Open the Map</button><button type="button" class="route-gps-fold" aria-label="Fold up the route's legs" title="Fold up">Fold up</button></div></div>`;
+      <div class="route-gps-legs-foot"><button type="button" class="route-gps-add-note" data-route-errand-add="">${ERRAND_TEXT.add}</button><button type="button" class="route-gps-map">Open the Map</button><button type="button" class="route-gps-fold" aria-label="Fold up the route's legs" title="Fold up">Fold up</button></div></div>`;
   host.appendChild(el);
   el.querySelector('.route-gps-x').addEventListener('click', () => {
     dropRoute(engine, { reason: 'closed' });
@@ -1510,6 +1631,11 @@ function ensureGps(engine) {
   const body = el.querySelector('.route-gps-text');
   body.addEventListener('click', () => {
     if (!state.route) return;
+    // I355: on the last street the card's words walk you to the vendor or Shrine, as its arrow does.
+    if (highlight?.kind === 'goal') {
+      arrowClick(engine);
+      return;
+    }
     // No legs to list (arrived, off the route): the body opens the Map, as the destination's link did.
     if (!gps.hasLegs) {
       engine.openMap?.(hubOf(state.route.destination) || undefined);
@@ -1573,6 +1699,7 @@ function ensureGps(engine) {
     setLegsOpen(engine, false);
     body.focus();
   });
+  bindErrand(engine, el);
   el.querySelector('.route-gps-map').addEventListener('click', () => {
     if (state.route) engine.openMap?.(hubOf(state.route.destination) || undefined);
   });
@@ -1593,6 +1720,12 @@ function ensureGps(engine) {
     rideChip: el.querySelector('.route-gps-chip.is-ride'),
     total: el.querySelector('.route-gps-total'),
     note: el.querySelector('.route-gps-note'),
+    goal: el.querySelector('.route-gps-goal'),
+    errand: el.querySelector('.route-gps-errand'),
+    errandWords: el.querySelector('.route-gps-errand-words'),
+    errandIcon: el.querySelector('.route-gps-errand img'),
+    errandForm: el.querySelector('.route-gps-errand-form'),
+    errandAdd: el.querySelector('.route-gps-add-note'),
     legs: el.querySelector('.route-gps-legs'),
     queueBox: el.querySelector('.route-gps-queue'),
     queueTitle: el.querySelector('[data-route-gps-queue-title]'),
@@ -1604,6 +1737,70 @@ function ensureGps(engine) {
     angle: null,
   };
   return gps;
+}
+
+/** I407: the errand line now: the route's note, else its quest's name. */
+const errandNow = () => errandOf(state.route, (id) => getQuestCatalog()[id]?.title || '');
+
+/** I407: the pencil's field. Enter or Save keeps it, Escape leaves it; its keys are its own, never the street's. */
+function bindErrand(engine, el) {
+  const form = el.querySelector('.route-gps-errand-form');
+  const input = form.querySelector('input');
+  const close = (focus) => {
+    setErrandEditing(engine, false);
+    const line = el.querySelector('.route-gps-errand');
+    if (focus && !line.hidden) line.focus();
+  };
+  el.querySelector('.route-gps-errand').addEventListener('click', () => setErrandEditing(engine, true));
+  el.querySelector('.route-gps-add-note').addEventListener('click', () => setErrandEditing(engine, true));
+  for (const b of el.querySelectorAll('.route-gps-errand, .route-gps-add-note, .route-gps-errand-form button')) {
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+  }
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    close(true);
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (state.route) {
+      setErrand(engine, input.value);
+      close(false);
+      input.blur();
+    }
+  });
+}
+
+function setErrandEditing(engine, on) {
+  errandEditing = Boolean(on && state.route);
+  lastHudKey = '';
+  renderGps(engine, currentStep(engine));
+  if (!errandEditing || !gps) return;
+  const input = gps.errandForm.querySelector('input');
+  input.value = [...errandNow()].slice(0, ERRAND_MAX).join('');
+  input.focus({ preventScroll: true });
+  input.select();
+}
+
+/** I407: the player's own words for this route; blank goes back to its quest's name, or to nothing. */
+function setErrand(engine, text) {
+  if (!state.route) return { ok: false };
+  if (String(text ?? '').trim() !== errandNow()) state = { ...state, route: withErrand(state.route, text) };
+  engine.save?.();
+  refresh(engine);
+  return { ok: true, errand: errandNow() };
+}
+
+function renderErrand(g, line, item) {
+  g.errand.hidden = errandEditing || !line;
+  g.errandForm.hidden = !errandEditing;
+  g.errandAdd.hidden = Boolean(line) || errandEditing;
+  g.errandWords.textContent = line;
+  g.errand.setAttribute('aria-label', line ? `${line}. ${ERRAND_TEXT.edit}` : ERRAND_TEXT.add);
+  const icon = item ? itemIcon(item) : '';
+  g.errandIcon.hidden = !icon;
+  if (icon && g.errandIcon.getAttribute('src') !== icon) g.errandIcon.src = icon;
 }
 
 /** Austin 2026-12-11 (option D): open or fold the card's list of legs. */
@@ -1779,11 +1976,12 @@ function renderGpsQueue(engine, g) {
 function renderGps(engine, step) {
   const g = ensureGps(engine);
   if (!g) return;
-  const text = gpsText(state.route, step, label);
+  let text = gpsText(state.route, step, label);
   if (!text) {
     g.el.hidden = true;
     lastHudKey = '';
     legsOpen = false;
+    errandEditing = false;
     return;
   }
   // A new route starts as the chip again, with its legs folded.
@@ -1792,7 +1990,12 @@ function renderGps(engine, step) {
     gpsRouteKey = routeKey;
     gpsOpen = false;
     legsOpen = false;
+    errandEditing = false;
   }
+  // I355: on the last street, the vendor or Shrine itself until you stand beside it.
+  const goalOn = highlight?.kind === 'goal' ? goalOf(state.route) : null;
+  const goalName = goalOn ? goalOn.label || highlight.target.label || '' : '';
+  if (goalOn) text = { ...text, to: `${ROUTE_TEXT.to}${goalName}`, next: ERRAND_TEXT.onStreet, arrived: false };
   if (g.el.classList.contains('is-chip') === gpsOpen) {
     g.el.classList.toggle('is-chip', !gpsOpen);
     lastHudKey = '';
@@ -1802,11 +2005,13 @@ function renderGps(engine, step) {
   const note = notOnFoot(engine, step);
   const activePref = effectiveRoutePref(state.route);
   const canToggle = hasAlternateRoute(engine, step);
-  const findNote = String(state.route?.findNote || '');
-  const noteText = note ? ROUTE_TEXT.notOnFoot : findNote;
+  // The errand says nothing new when it is only the vendor's name and the card is naming it (I355).
+  const errand = errandNow();
+  const errandLine = goalOn && errand === goalName ? '' : errand;
+  const noteText = note ? ROUTE_TEXT.notOnFoot : '';
   const stops = routeStops(state.route);
   const stopSig = stops.length > 1 ? `${routeStopIndex(state.route)}:${stops.join(',')}:${state.route?.routeName || ''}` : '';
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}|${stopSig}`;
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}|${stopSig}|${errandLine}|${state.route?.goal?.item || ''}|${errandEditing}|${Boolean(goalOn)}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
@@ -1823,6 +2028,10 @@ function renderGps(engine, step) {
     g.hasLegs = true;
     setLegsOpen(engine, legsOpen);
   }
+  renderErrand(g, errandLine, state.route?.goal?.item);
+  g.goal.textContent = goalOn ? (isPhoneDevice() ? ERRAND_TEXT.walkTap : ERRAND_TEXT.walk) : '';
+  g.goal.hidden = !goalOn;
+  if (goalOn) g.body.title = ERRAND_TEXT.walkTip(goalName);
   g.note.textContent = noteText;
   g.note.hidden = !noteText;
   g.to.textContent = text.to;
@@ -1834,7 +2043,7 @@ function renderGps(engine, step) {
   // #538: in the train nothing glows to walk to (its stop prompt asks), so no arrow. #839: the pill drops
   // the arrow's column too (no-arrow), so the words start at the left edge.
   g.el.classList.toggle('no-arrow', Boolean(text.offPath || text.noArrow));
-  const tip = text.arrived ? 'Close the route' : 'Walk to the next signpost';
+  const tip = text.arrived ? 'Close the route' : goalOn ? ERRAND_TEXT.walkTip(goalName) : 'Walk to the next signpost';
   // #955: the chip's arrow names the card it opens (the words are there for a computer's chip-less card).
   const chipTip = text.arrived ? 'You have arrived. Show the route' : `Show the route ${String(text.to).replace(/^To:\s*/, 'to ')}`;
   g.tips = { tip, chipTip };
@@ -1916,7 +2125,7 @@ function startWalk(engine, now) {
 
 /** Take the highlighted signpost board or door (the end of the walk, or QA autoplay). */
 function takeHop(engine) {
-  if (!highlight || !state.route) return;
+  if (!highlight || !state.route || highlight.kind === 'goal') return;
   const step = currentStep(engine);
   if (highlight.kind === 'transport') {
     engine.setData?.('routeHop', `${highlight.verb}:${step.next}`);
@@ -1962,6 +2171,7 @@ export function hopInReach(hop, feetY) {
   if (!Number.isFinite(footY)) return true;
   if (hop.kind === 'sign') return postReachY(footY, hop.view?.signpost?.h, feetY);
   if (hop.kind === 'door') return Math.abs(feetY - footY) < DOOR_REACH_Y;
+  if (hop.kind === 'goal') return Math.abs(feetY - footY) <= GOAL_NEAR_Y;
   return true;
 }
 
@@ -1972,6 +2182,12 @@ function stepWalk(engine, now) {
   if (!p || !highlight || highlight.key !== walk.key || offWorld(engine) || engine.acting?.()) {
     stopWalk(engine, 'lost');
     return;
+  }
+  // I355: a vendor that wandered off is walked after.
+  if (walk.kind === 'goal' && Math.abs(highlight.x - walk.x) > WALK_REACH && walkStillOurs(engine.userWalkGoal, walk.goalX)) {
+    const { startedAt } = walk;
+    if (!startWalk(engine, now)) return;
+    walk.startedAt = startedAt;
   }
   const dx = walk.x - p.x;
   if (Math.abs(dx) <= WALK_REACH) {
@@ -2005,7 +2221,8 @@ function stepWalk(engine, now) {
 function arrowClick(engine) {
   if (!state.route) return;
   const step = currentStep(engine);
-  if (step.status === 'arrived') {
+  const toGoal = highlight?.kind === 'goal';
+  if (step.status === 'arrived' && !toGoal) {
     dropRoute(engine, { reason: 'closed' });
     return;
   }
@@ -2013,7 +2230,7 @@ function arrowClick(engine) {
     stopWalk(engine, 'again');
     return;
   }
-  if (step.status !== 'on' || !highlight || offWorld(engine)) return;
+  if ((step.status !== 'on' && !toGoal) || !highlight || offWorld(engine)) return;
   if (engine.busy?.() || engine.acting?.()) return;
   // onTick's clock (game.js features.tick passes Date.now()).
   startWalk(engine, Date.now());
@@ -2057,11 +2274,16 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeActivePref', r ? effectiveRoutePref(r) : '');
   engine.setData('routeAltMode', hasAlternateRoute(engine, step) ? '1' : '0');
   engine.setData('routeNotOnFoot', notOnFoot(engine, step) ? '1' : '0');
+  engine.setData('routeErrand', errandNow());
+  const goal = goalOf(r);
+  engine.setData('routeGoal', !goal ? '' : highlight?.kind === 'goal' ? `${goal.label}@${Math.round(highlight.x)}` : `${goal.label}${goal.met ? ':met' : ''}`);
 }
 
 function refresh(engine) {
   const step = currentStep(engine);
-  placeHighlight(engine, step.status === 'on' && !offWorld(engine) ? step.next : '');
+  const goal = goalTarget(engine, step);
+  if (goal) placeGoal(engine, goal);
+  else placeHighlight(engine, step.status === 'on' && !offWorld(engine) ? step.next : '');
   renderGps(engine, step);
   publish(engine, step);
   return step;
@@ -2913,7 +3135,7 @@ export const mapRoutesFeature = {
    */
   /** snaprims (Austin 2026-12-12): the route glow is a guide, not the street: a Snap leaves it out (game.js withoutHighlights). */
   snapHighlights() {
-    return (highlight?.glows || (highlight?.glow ? [highlight.glow] : [])).filter((g) => g && !g.destroyed);
+    return (highlight?.glows || highlight?.rims || (highlight?.glow ? [highlight.glow] : [])).filter((g) => g && !g.destroyed);
   },
 
   mapRoute(action, opts, engine) {
@@ -2924,6 +3146,8 @@ export const mapRoutesFeature = {
       const stops = routeStops(state.route);
       return { stops, stopIndex: routeStopIndex(state.route), routeName: state.route?.routeName || '' };
     }
+    if (action === 'here') return goalHere(engine, opts || {});
+    if (action === 'errand') return setErrand(engine, opts?.text);
     if (action === 'find') return findNearest(engine, opts || {});
     if (action === 'wayIn') return wayInto(engine, opts?.hubId);
     if (action === 'setPref') return setActiveRoutePref(engine, opts?.prefer);
@@ -3033,6 +3257,7 @@ export const mapRoutesFeature = {
       if (highlight.kind === 'door') syncDoorGlow(highlight, engine);
     }
     checkLanding(engine);
+    followGoal(engine);
     stepWalk(engine, now);
     if (now - lastPublish > 120) {
       lastPublish = now;
@@ -3081,6 +3306,7 @@ export const mapRoutesFeature = {
     walk = null;
     clearHighlight();
     gps = null;
+    errandEditing = false;
     lastDead = null;
     pickMode = '';
     routePlannerOpen = false;

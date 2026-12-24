@@ -1003,7 +1003,7 @@ export function openPickDialog({ title, items, onPick, onClose, searchable } = {
     for (const it of shown) {
       const li = el('li');
       const b = el('button', { type: 'button', 'data-hst-item': it.cls });
-      b.append(el('img', { src: it.icon, alt: '' }), el('span', { class: 'hst-label' }, it.label), el('span', { class: 'hst-n' }, `× ${it.count}`));
+      b.append(el('img', { src: it.icon, alt: '' }), el('span', { class: 'hst-label' }, it.label), el('span', { class: 'hst-n' }, it.note ?? `× ${it.count}`));
       b.addEventListener('click', () => {
         h.close();
         onPick(it.cls);

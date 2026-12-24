@@ -5296,3 +5296,20 @@
   padding: 0 0 var(--sp-3) var(--sp-2);
 }
 :root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row[data-pack-big] .pack-bag-head > :is(img, .pack-bag-head-pic) { display: inline-grid; }
+
+/* I581: the "Built-in things" list in Classic's small white window. */
+:root[data-ui="classic"] #game-root .hb-pop .hb-builtin { min-height: calc(24 * var(--cu)); color: var(--c-classic-text); font-family: var(--font-classic-body); font-size: calc(var(--fs-classic-row) * var(--cu-n, 1)); }
+:root[data-ui="classic"] #game-root .hb-pop .hb-builtin:hover { color: var(--c-classic-title); }
+:root[data-ui="classic"] #game-root .hb-pop .hb-switch { background: color-mix(in srgb, var(--c-classic-ink) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-classic-ink) 37%, transparent); }
+:root[data-ui="classic"] #game-root .hb-pop .hb-builtin[aria-checked="true"] .hb-switch { background: var(--c-classic-btn-minor-label); }
+:root[data-ui="classic"] #game-root .hb-pop .hb-builtin:focus-visible { outline-color: var(--c-classic-focus); }
+/* A Bog apartment's long hint pushed the toolbar's buttons and its X off the screen: it is cut short as Modern's is. */
+:root[data-ui="classic"] #game-root .hb-banner:has([data-bog-list]) .hb-banner-text { max-width: calc(208 * var(--cu)); }
+
+/* I407, I355: the route card's errand line, its small form and "On this street", in the card's own Classic dress. */
+:root[data-ui="classic"] #game-root .route-gps-errand { border-color: var(--c-classic-rule); border-radius: calc(4 * var(--cu)); background: var(--c-classic-well); color: var(--c-classic-text); font: 700 calc(var(--fs-classic-body) * 0.9 * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-errand svg { color: var(--c-classic-link); }
+:root[data-ui="classic"] #game-root .route-gps-errand:focus-visible { outline: 2px solid var(--c-classic-link); }
+:root[data-ui="classic"] #game-root .route-gps-errand-form input { border-color: var(--c-classic-rule); border-radius: calc(4 * var(--cu)); background: var(--c-classic-panel); color: var(--c-classic-text); font-family: var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-errand-form button { border: 1px solid var(--c-classic-rule); border-radius: calc(4 * var(--cu)); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 calc(var(--fs-classic-button) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] #game-root .route-gps-goal { border-radius: calc(4 * var(--cu)); background: var(--c-classic-route-walk-bg); color: var(--c-classic-route-walk); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-classic-route-walk) 30%, transparent); font: 700 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }

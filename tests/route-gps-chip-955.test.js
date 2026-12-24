@@ -16,7 +16,7 @@ const src = readFileSync(join(root, 'public/js/features/map-routes-feature.js'),
 describe('#955 the route card is a chip on an upright phone', () => {
   it('the chip rules apply only on an upright phone layout', () => {
     assert.match(src, /@media \(orientation:portrait\)\{:root\.phone-layout \.route-gps\.is-chip\{grid-template-columns:30px;/);
-    assert.match(src, /:root\.phone-layout \.route-gps\.is-chip :is\(\.route-gps-text,\.route-gps-x\)\{display:none\}/);
+    assert.match(src, /:root\.phone-layout \.route-gps\.is-chip :is\(\.route-gps-text,\.route-gps-x,\.route-gps-errand,\.route-gps-errand-form\)\{display:none\}/);
   });
   it('the chip\'s tap opens the card; the card\'s arrow walks as before', () => {
     assert.match(src, /if \(gpsIsChip\(\)\) openGpsCard\(engine\);\n\s+else arrowClick\(engine\);/);

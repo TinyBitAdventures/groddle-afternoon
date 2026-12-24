@@ -93,6 +93,8 @@ import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
 import { capturePicture, reportContext } from './bug-report-feature.js?v=feea1ce6';
 import { createReportsApi } from '../reports.js?v=2bd6d60b';
+import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
+import { openPickDialog } from '../ui/storage-windows.js?v=954e9879';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 
@@ -491,12 +493,61 @@ export function mapHomeShortcuts(engine) {
   const ctx = slashContext(engine);
   const owned = ctx.home.owned === true;
   const place = owned && ctx.home.inHome === true ? ctx.home.place || (ctx.onTowerFloor ? 'tower' : ctx.home.room === 'interior' ? 'house' : 'street') : null;
-  return MAP_HOME_SHORTCUTS.filter((s) => {
+  const list = MAP_HOME_SHORTCUTS.filter((s) => {
     if (s.command === '/tower') return ctx.towerBuilt;
     if (!owned) return false;
     if (s.command === '/house') return place !== 'house';
     return place === 'house' || place === 'tower';
   });
+  const hall = mapHallShortcut(engine);
+  return hall ? [...list, hall] : list;
+}
+
+/** I403: the Hall button's words. */
+export const MAP_HALL_TEXT = Object.freeze({
+  label: 'Hall',
+  pickTip: 'Go to one of your group halls',
+  pick: 'Which hall?',
+});
+
+/** I403: your groups' halls but the one you are in, as the Home window lists them ({ job, name, sub, here, tip }). */
+function hallsToGo(engine) {
+  const list = engine?.query?.('hallPlaces', engine);
+  return (Array.isArray(list) ? list : []).filter((h) => h?.job && !h.here);
+}
+
+/**
+ * I403 (ours; Glitch's group hall ferry never left its test settings, config_dev.js 129-160): a Hall
+ * button after them, while one of your groups has a hall you are not in. One hall: straight there.
+ * Several (Austin 2026-12-24): a small window to pick from, each by its group and its street.
+ */
+export function mapHallShortcut(engine) {
+  const halls = hallsToGo(engine);
+  if (!halls.length) return null;
+  return { command: '/hall', label: MAP_HALL_TEXT.label, tip: halls.length === 1 ? halls[0].tip : MAP_HALL_TEXT.pickTip };
+}
+
+/** The Hall button's click: the trip's checks and words are the hall's own (group-hall-social-feature.js hallPlaceGo). */
+export function goMapHall(engine, { pick = openPickDialog } = {}) {
+  const halls = hallsToGo(engine);
+  const go = (job) => {
+    const went = engine.query?.('hallPlaceGo', job, engine);
+    last = `/hall:${went ? 'travelling' : 'refused'}`;
+    publish(engine);
+    return went;
+  };
+  if (!halls.length) return null;
+  if (halls.length === 1) return go(halls[0].job);
+  pick({
+    title: MAP_HALL_TEXT.pick,
+    // The window's title says these are halls: the group's own name is enough, and has room.
+    items: halls.map((h) => ({ cls: h.job, label: String(h.name).replace(/['’]s Group Hall$/, ''), note: h.sub, count: h.sub, icon: HALL_HUT_ART.card })),
+    onPick: go,
+    searchable: false,
+  });
+  last = '/hall:pick';
+  publish(engine);
+  return true;
 }
 
 /**
@@ -672,13 +723,14 @@ export const slashCommandsFeature = {
     return runSlashCommand(engine, text);
   },
 
-  /** #722 game.js renderHomeMapCallout: the home card's Home, House and Tower buttons. */
+  /** #722 game.js renderHomeMapCallout: the home card's Home, House and Tower buttons (I403: and Hall). */
   mapHomeShortcuts(engine) {
     return mapHomeShortcuts(engine);
   },
 
   /** #722: one of those buttons, run as its command; null for anything else. */
   mapHomeShortcut(command, engine) {
+    if (command === '/hall') return goMapHall(engine);
     if (!MAP_HOME_SHORTCUTS.some((s) => s.command === command)) return null;
     return runSlashCommand(engine, command, { typed: false });
   },

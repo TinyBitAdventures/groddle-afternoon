@@ -158,7 +158,8 @@ describe('G774: the feature (features/vendor-finder-feature.js)', () => {
     const res = vendorFinderFeature.vendorFinderFind('liquor', e);
     assert.equal(res.ok, true);
     const set = e.asked.find(([, a]) => a === 'set');
-    assert.deepEqual(set[2], { to: ['GM413RQ6LRG9N'], source: 'player' });
+    const { goalAt, ...asked } = set[2]; // I355: the route goes on to the vendor (route-goal-i355.test.js)
+    assert.deepEqual(asked, { to: ['GM413RQ6LRG9N'], source: 'player' });
     assert.match(e.toasts[0], /^Helga's Liquor Store is in .+\. It is set as your destination\.$/);
     assert.equal(e.log[0], e.toasts[0]);
     assert.equal(e.data.vendorFinder, 'liquor@GM413RQ6LRG9N');
@@ -170,7 +171,7 @@ describe('G774: the feature (features/vendor-finder-feature.js)', () => {
     const e = engine();
     const res = vendorFinderFeature.vendorFinderFind('groceries', e);
     assert.equal(res.here, true);
-    assert.equal(e.asked.length, 0);
+    assert.deepEqual(e.asked.map(([, a]) => a), ['here'], 'I355: only the way to it on this street');
     assert.equal(e.toasts[0], 'The nearest Groceries Vendor is right here in your location!');
     assert.equal(res.line, e.toasts[0]);
   });

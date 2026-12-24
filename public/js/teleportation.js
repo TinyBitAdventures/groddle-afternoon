@@ -28,6 +28,7 @@
  */
 
 import { cleanCopyTagOf } from './copy-tags.js?v=0824b483';
+import { cleanErrand } from './map-errand.js?v=a7e31c04';
 
 export const TELEPORT_SKILLS = Object.freeze([
   'teleportation_1',
@@ -155,6 +156,21 @@ function cleanLocation(loc) {
   return out;
 }
 
+/**
+ * I476 (ours): the most a note on a saved point holds. Glitch had one on a Teleportation Script ("Add a
+ * custom note", TeleportationScriptDialog.as 42-44, 180 characters), none on a point. Private: it stays in
+ * the player's own save, and a script written at the point never takes it.
+ */
+export const TARGET_NOTE_MAX = 60;
+
+/** A saved point: its place, and its note if it has one. */
+function cleanTarget(loc) {
+  const out = cleanLocation(loc);
+  const note = out ? cleanErrand(loc.note, TARGET_NOTE_MAX) : '';
+  if (note) out.note = note;
+  return out;
+}
+
 /** A row of an older save's list: what it needs is its destination, whatever else it has lost. */
 function cleanScript(row) {
   if (!row || typeof row !== 'object') return null;
@@ -187,7 +203,7 @@ export function normalizeTeleportState(seed = {}) {
   const targets = {};
   for (const [id, loc] of Object.entries(s.targets || {})) {
     const slot = Number(id);
-    const clean = cleanLocation(loc);
+    const clean = cleanTarget(loc);
     if (Number.isInteger(slot) && slot >= 1 && slot <= 3 && clean) targets[slot] = clean;
   }
   const scripts = cleanRows(s.scripts);
@@ -243,18 +259,34 @@ export function canSetTarget(state, id = 1, ctx = {}) {
   return { ok: true };
 }
 
-/** teleportation_set_target: remember the current street and position. */
+/**
+ * teleportation_set_target: remember the current street and position. I476: `location.note` is the point's
+ * note; without one a point moved within its street keeps the note it had, and one moved to another loses it.
+ */
 export function setTarget(state, id, location, ctx = {}) {
   const gate = canSetTarget(state, id, ctx);
   if (!gate.ok) return gate;
-  const target = cleanLocation(location);
+  const target = cleanTarget(location);
   if (!target) return { ok: false, error: TELEPORT_TEXT.cantSave };
   const s = normalizeTeleportState(state);
+  const old = s.targets[id];
+  if (location.note === undefined && old?.note && old.tsid === target.tsid) target.note = old.note;
   s.targets[id] = target;
   s.totals.set += 1;
   const events = [{ counter: `teleport_point_set:${target.tsid}`, amount: 1 }];
   if (target.hubId === XALANGA_HUB_ID) events.push({ counter: 'teleport_point_set:xalanga', amount: 1 });
   return { ok: true, state: s, target, events };
+}
+
+/** I476: the note on a set point; blank takes it away. */
+export function setTargetNote(state, id, text) {
+  const s = normalizeTeleportState(state);
+  const target = s.targets[id];
+  if (!target) return { ok: false, error: TELEPORT_TEXT.noDestination };
+  const note = cleanErrand(text, TARGET_NOTE_MAX);
+  if (note) target.note = note;
+  else delete target.note;
+  return { ok: true, state: s, target };
 }
 
 /**

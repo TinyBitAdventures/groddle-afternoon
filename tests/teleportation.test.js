@@ -157,7 +157,7 @@ describe('ticket 91: setting a Teleportation Point asks first, in the client\'s 
     assert.doesNotMatch(src, /'Move here'|'Set here'/);
     // A press only asks: setPoint is reached from the question's Save, never from the row.
     assert.match(card, /set\.addEventListener\('click', \(\) => confirmSetPoint\(engine, card, id\)\);/);
-    assert.doesNotMatch(card, /setPoint\(engine, id\)/);
+    assert.doesNotMatch(card, /setPoint\(engine, id/);
   });
 
   it('"New Teleport Point?": only "Save this point" sets it; Cancel and Esc bring the points back', () => {
@@ -168,9 +168,9 @@ describe('ticket 91: setting a Teleportation Point asks first, in the client\'s 
     assert.match(ask, /where\.textContent = place \|\| 'your current position';/);
     assert.match(ask, /save\.textContent = 'Save this point';/);
     assert.match(ask, /cancel\.textContent = 'Cancel';/);
-    assert.match(ask, /save\.addEventListener\('click', \(\) => \{\n\s+if \(setPoint\(engine, id\)\) engine\.openMap\(\);/);
+    assert.match(ask, /save\.addEventListener\('click', \(\) => \{\n\s+if \(setPoint\(engine, id, note\.value\)\) engine\.openMap\(\);/);
     assert.match(ask, /cancel\.addEventListener\('click', back\);/);
     assert.match(ask, /if \(e\.key !== 'Escape'\) return;[\s\S]*?back\(\);/);
-    assert.equal((src.match(/[^ ]setPoint\(engine, id\)/g) || []).length, 1, 'one way to set a point (the QA demo sets point 1 itself)');
+    assert.equal((src.match(/[^ ]setPoint\(engine, id, note\.value\)/g) || []).length, 1, 'one way to set a point (the QA demo sets point 1 itself)');
   });
 });

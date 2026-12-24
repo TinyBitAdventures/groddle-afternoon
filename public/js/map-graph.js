@@ -243,6 +243,7 @@ export function buildHubMapView(hubData, currentTsid, streetIndex = {}, { shrine
       store: s.store || '',
       shrine: (shrineAt ? shrineAt(loadedTsid || s.tsid) : s.shrine) || '',
       hasSubway: !!s.has_subway,
+      dino: isDinoDoorStreet(loadedTsid || s.tsid),
       // Left off the map unless you stand on it (MapHub.as drawStreet 638-640): the Start
       // streets, apartment towers and basements, machine rooms (tools/build-map-hidden.mjs).
       hidden: !!s.invisible_to_outsiders && !isCurrent,
@@ -439,6 +440,17 @@ export function quadsOverlap(a, b) {
   return true;
 }
 
+/**
+ * I352 (ours): the six streets whose Dino door leads into Moshi Moshi Oshilatis, one to a region: Buna Belt
+ * (Tamila), Hazy Gate 3 (Xalanga), Tambra Tiss (Kalavana), Teobocci Shasha (Sura), Indulcet Fames (Balzare)
+ * and Cinnabar Chibe (Kloro). MapHub.as drew vendors, shrines and subway stations only; Places under the map
+ * lists the same six (assets/content/map-places.json). A street's G and L names are one street.
+ */
+export const DINO_DOOR_STREETS = Object.freeze(['GIF153KDV872SE5', 'GIFF8A7EAO72NPH', 'GA9T7IFRDIA2N0K', 'GA5AAB0VNKR2VRN', 'GA5GNCQ4T3137M7', 'GIFR1RLV0G43647']);
+/** Where they lead: Moshi Moshi Oshilatis' hub. */
+export const DINO_DOOR_HUB = '142';
+export const isDinoDoorStreet = (tsid) => DINO_DOOR_STREETS.some((t) => t.slice(1) === String(tsid || '').slice(1));
+
 /** The corners of a street label: text centred on (x, y), its baseline at y, turned by rot. */
 export function labelQuad(x, y, w, h, rot) {
   return rotatedQuad(x, y, rot, -w / 2, -h * 0.8, w, h);
@@ -549,14 +561,24 @@ export const MAP_ICON_ART = Object.freeze({
       '<circle cx="9.5" cy="11.5" r="0.6" fill="#4a6fae"/><ellipse cx="13.9" cy="11.5" rx="0.8" ry="0.6" fill="#ad7a62"/>' +
       '</g>',
   }),
+  // I352 (ours): the Dino door's own picture (the minimap's, tools/build-minimap-door-icons.py) on a white disc.
+  dino: Object.freeze({
+    id: 'mapIconDino',
+    w: 26,
+    h: 26,
+    body: '<circle cx="13" cy="13" r="12.2" fill="#fffdf4" stroke="#3b5a63" stroke-width="1.2"/>',
+    image: Object.freeze({ href: 'assets/ui/minimap/door_look_dino_hd.webp', x: 2.6, y: 2.6, w: 20.8, h: 20.8 }),
+  }),
 });
 
 /** The <symbol> for one kind of street icon (renderHubMapSvg writes one per kind its map shows). */
 export function mapIconSymbol(kind) {
   const art = MAP_ICON_ART[kind];
+  const pic = art.image;
   return (
     `<symbol id="${art.id}" viewBox="0 0 ${art.w} ${art.h}" overflow="visible">` +
-    `<rect width="${art.w}" height="${art.h}" fill="none"/>${art.body}</symbol>`
+    `<rect width="${art.w}" height="${art.h}" fill="none"/>${art.body}` +
+    `${pic ? `<image href="${escapeXml(keyedArt(pic.href))}" x="${pic.x}" y="${pic.y}" width="${pic.w}" height="${pic.h}"/>` : ''}</symbol>`
   );
 }
 
@@ -572,7 +594,7 @@ const capitalizeFirst = (s) => {
 /**
  * An icon's tooltip, as the client's tipsH: "<Store> Vendor", "Shrine to <Giant>" and
  * "Subway Station". A shrine named `ti` reads Tii (Street.as updateFromAnonymous).
- * @param {'store'|'shrine'|'subway'} kind
+ * @param {'store'|'shrine'|'subway'|'dino'} kind
  * @param {string} [value] the store name or the Giant's id
  */
 export function mapIconTip(kind, value = '') {
@@ -580,6 +602,7 @@ export function mapIconTip(kind, value = '') {
   if (kind === 'store' && value === 'Fox Ranger') return value;
   if (kind === 'store') return `${capitalizeFirst(value)} Vendor`;
   if (kind === 'shrine') return `Shrine to ${capitalizeFirst(value === 'ti' ? 'tii' : value)}`;
+  if (kind === 'dino') return 'Dino door to Moshi Moshi Oshilatis';
   return 'Subway Station';
 }
 
@@ -841,6 +864,13 @@ export function layoutStreetIcons(streets, { labels = [], hubs = [], mapW = 760,
       }
     }
   }
+  // I352: the Dino door last, so every icon the client drew keeps its place; it takes the subway's rows.
+  for (const { s, len } of segMeta) {
+    if (!s.dino) continue;
+    const rad = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
+    const w = MAP_ICON_ART.dino.w;
+    placeSingle(s, (rad * 180) / Math.PI, Math.cos(rad), Math.sin(rad), len / 2, 'dino', '', -w / 2, SUBWAY_ICON_ROWS, 1, 24);
+  }
   return out;
 }
 
@@ -968,7 +998,7 @@ export function layoutStreetLabels(streets, mapW = 760, mapH = 460, { hubs = [],
         let score = Math.abs(t - 0.5) * 20 + side * 3 + (side >= 2 ? 12 : 0);
         // The street's own icons sit by its middle (layoutStreetIcons): the vendor and shrine below the
         // line, the subway above it, so the name keeps to the other side there.
-        if (Math.abs(t - 0.5) < 0.25 && ((side % 2 === 1 && (s.store || s.shrine)) || (side % 2 === 0 && s.hasSubway))) score += 40;
+        if (Math.abs(t - 0.5) < 0.25 && ((side % 2 === 1 && (s.store || s.shrine)) || (side % 2 === 0 && (s.hasSubway || s.dino)))) score += 40;
         for (const q of placed) if (quadsOverlap(pad, q)) score += 1000;
         for (const q of blockers) if (quadsOverlap(pad, q)) score += 300;
         for (const o of shown) if (o !== s && segmentHitsQuad(o.x1, o.y1, o.x2, o.y2, quad)) score += 40;
@@ -1275,14 +1305,19 @@ export function renderHubMapSvg(view) {
     parts.push(`<defs>${kinds.map(mapIconSymbol).join('')}</defs>`, `<g class="map-icons">`);
     ordered.forEach((ic, i) => {
       const f = (n) => Number(n.toFixed(2));
+      // I352: a press on the Dino door opens the map it leads to (game.js); its picture stands upright
+      // on a leaning street (it is round, so its room is the same).
+      const dino = ic.kind === 'dino';
       parts.push(
-        `<g class="map-icon map-icon-${ic.kind}" tabindex="${i === 0 ? 0 : -1}" role="img" ` +
+        `<g class="map-icon map-icon-${ic.kind}" tabindex="${i === 0 ? 0 : -1}" role="${dino ? 'button' : 'img'}" ` +
           `aria-label="${escapeXml(`${ic.tip}, ${ic.streetName}`)}" data-tip="${escapeXml(ic.tip)}" ` +
-          `data-kind="${ic.kind}" data-tsid="${escapeXml(ic.tsid)}" ` +
+          `data-kind="${ic.kind}" data-tsid="${escapeXml(ic.tsid)}"${dino ? ` data-opens-hub="${DINO_DOOR_HUB}"` : ''} ` +
           `transform="translate(${f(ic.mx)} ${f(ic.my)}) rotate(${f(ic.rot)})">` +
           `<rect class="map-icon-ring" x="${ic.lx - 2}" y="${ic.ly - 2}" width="${ic.w + 4}" height="${ic.h + 4}" rx="3"/>` +
-          `<use href="#${ic.symbol}" x="${ic.lx}" y="${ic.ly}" width="${ic.w}" height="${ic.h}"` +
-          `${ic.kind === 'subway' ? '' : ' filter="url(#mapIconGlow)"'}/>` +
+          // (In a group of its own: style.css counter-scales .map-icon's children, over their own transform.)
+          `${dino ? '<g>' : ''}<use href="#${ic.symbol}" x="${ic.lx}" y="${ic.ly}" width="${ic.w}" height="${ic.h}"` +
+          `${dino ? ` transform="rotate(${f(-ic.rot)} ${f(ic.lx + ic.w / 2)} ${f(ic.ly + ic.h / 2)})"` : ''}` +
+          `${ic.kind === 'subway' || dino ? '' : ' filter="url(#mapIconGlow)"'}/>${dino ? '</g>' : ''}` +
           `</g>`
       );
     });

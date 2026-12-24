@@ -318,7 +318,8 @@ describe('the card in the browser', { skip: !chromium && 'no playwright' }, () =
         return { normal, narrow };
       });
       for (const list of [footCheck.normal, footCheck.narrow]) {
-        assert.equal(list.length, 2);
+        // I407: Add a note, on a route that says nothing of what it is for.
+        assert.deepEqual(list.map((b) => b.text), ['Add a note', 'Open the Map', 'Fold up']);
         for (const b of list) {
           assert.equal(b.lines, 1, `${b.text} wrapped to ${b.lines} lines`);
           assert.equal(b.clipH, false, `${b.text} clipped vertically`);

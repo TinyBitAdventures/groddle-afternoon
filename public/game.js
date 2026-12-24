@@ -1047,7 +1047,7 @@ import {
   appearanceCacheKey,
 } from './js/character-builder.js?v=8ce33a08';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=240a7bc0';
-import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=80798a5e';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=80798a5e';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1227,6 +1227,7 @@ import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSu
 import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=e305158e';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=2c6a8507';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
+import { wayBackLine } from './js/map-way-back.js?v=e09b47d2';
 import { followRides } from './js/map-rides.js?v=8b6caac6';
 import { createMapZoom } from './js/map-zoom.js?v=6c8f6b2f';
 import {
@@ -5882,7 +5883,13 @@ async function earlyLoadingDetails(tsid) {
   ];
   const shrineGiant = pop.shrine ? giantForStreet({ ...data, officialGiantId: pop.giantId || data.officialGiantId }).id : '';
   const extraTargets = features.collect('homeToTargets', data, engine);
-  return { features: homeToFeatures(homeToFromPopulation(pop, { vendorLabel: vendor?.label || '', shrineGiant, gardenBeds, extraTargets })) };
+  return { features: withAlsoHere(homeToFeatures(homeToFromPopulation(pop, { vendorLabel: vendor?.label || '', shrineGiant, gardenBeds, extraTargets })), key) };
+}
+
+/** I343: a street's Home to: list with its "Also here:" line, when it has one (js/map-also-here.js). */
+function withAlsoHere(features, tsid) {
+  const line = engine.query('alsoHere', tsid, engine);
+  return line ? [...features, line] : features;
 }
 
 async function streetTripTo(tsid, opts = {}) {
@@ -5963,6 +5970,7 @@ async function streetTripTo(tsid, opts = {}) {
         // #1568: the upgrade's own leaders (streetProjectInfo), never the viewer by default.
         ...(features.query('streetProjectInfo', currentStreetTsid, engine) || {}),
       });
+      info.features = withAlsoHere(info.features, currentStreetTsid);
       homeToSeen.set(currentStreetTsid, info.features);
       return info;
     },
@@ -8932,6 +8940,14 @@ function drawQuestLogCard(p) {
       card.appendChild(half);
     }
   }
+  // I699: a feature's own lines under the steps (Every Tool in the Box: the tools counted today).
+  for (const text of (p.active && features.query('questLogLines', p.def.classTsid, engine)) || []) {
+    const line = document.createElement('div');
+    line.className = 'q-req q-hint';
+    line.dataset.questLine = p.def.classTsid;
+    line.textContent = text;
+    card.appendChild(line);
+  }
   // G757: It Takes Two's step keeps Tiny Speck's words; our hint says who clicks Help dig (dirt_pile.js 481-483).
   if (p.active && p.def.classTsid === IT_TAKES_TWO_QUEST) {
     const hint = document.createElement('div');
@@ -9425,6 +9441,7 @@ function updateHud() {
       points: shrineState.favor?.[favorGiant.id] || 0,
       target: emblemCostFor(shrineState, favorGiant.id),
       icon: giantSymbolUrl(favorGiant.id),
+      ...favorReadyNow(favorGiant.id),
       any: favorAny,
     } : { name: '', any: favorAny },
   });
@@ -11155,7 +11172,7 @@ function tintBedTag(target, on) {
  * for a rock's art or a Street Spirit's body follows the Container's place, scale and flip.
  */
 function addTargetRims(target) {
-  return rimParts(target).map(addSpriteRim);
+  return rimParts(target).map((spr) => addSpriteRim(spr));
 }
 function dropRims(rims) {
   for (const rim of rims || []) {
@@ -11176,8 +11193,8 @@ const rimsStale = (rims, target) => !rims?.length || rims.some((rim) => {
 }) || (target ? !rimsTraceParts(rims, rimParts(target)) : false);
 
 /** The cyan rim (tsSprite_GlowA) behind one art sprite, in the sprite's own holder. */
-function addSpriteRim(spr) {
-  const outline = createSpriteOutline(spr, { color: 0xa8e4ff, thickness: 2 });
+function addSpriteRim(spr, look = null) {
+  const outline = createSpriteOutline(spr, { color: look?.color ?? 0xa8e4ff, thickness: look?.thickness ?? 2, filters: look?.blur ? [new PIXI.BlurFilter({ strength: look.blur, quality: 2 })] : [] });
   const holder = spr.parent;
   if (holder && holder !== entityLayer) {
     outline._zGap = 0;
@@ -16064,7 +16081,7 @@ const AVATAR_PANEL_META = `Pick hair, face, clothes and colours from the origina
  */
 const VECTOR_TAB_GROUPS = Object.freeze({ hair: 'Look', top: 'Outfit' });
 /** Builder tabs: Tiny Speck's starter picker, then the vector Glitch's parts. */
-const VECTOR_BUILDER_TABS = [['fresh', 'Start fresh'], ['hair', 'Hair'], ['face', 'Face'], ['skin', 'Skin'], ['top', 'Top'], ['coat', 'Coat'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat'], ['glasses', 'Glasses']];
+const VECTOR_BUILDER_TABS = [['fresh', 'Start fresh'], ['hair', 'Hair'], ['face', 'Face'], ['skin', 'Skin'], ['top', 'Top'], ['coat', 'Coat'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat'], ['glasses', 'Glasses'], ['bracelet', 'Bracelet']];
 /** Which article types each vector tab edits, with section titles. */
 const VECTOR_TAB_TYPES = {
   hair: [['hair', 'Hair style']],
@@ -16076,6 +16093,7 @@ const VECTOR_TAB_TYPES = {
   shoes: [['shoes', 'Shoes']],
   hat: [['hat', 'Hat']],
   glasses: [['glasses', 'Glasses']],
+  bracelet: [['bracelet', 'Bracelet']],
 };
 
 function renderAvatarBuilder() {
@@ -16308,7 +16326,7 @@ function renderVectorPane(box) {
 }
 
 /** #1582: the types whose colour row is always shown (clothes; face parts and hair have none of their own). */
-const COLOURWAY_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
+const COLOURWAY_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
 /** Per article type, kept across re-renders: { q: search text, page, seen } (js/avatar-tiles.js pageFor). */
 const vectorChipState = new Map();
 /** The part shown in a tab of several (Face, Top, Bottom). */
@@ -16373,6 +16391,7 @@ function renderStyleChips(box, type, title, { titled = true } = {}) {
     }
     box.appendChild(note);
   }
+  if (type === 'bracelet') braceletNote(box, vector, catalog);
   if (!item?.variants || item.variants.length < 2) {
     if (colours) {
       const none = document.createElement('span');
@@ -18032,6 +18051,8 @@ const engine = {
   paradiseVisits: () => paradiseState.visits,
   /** A Paradise ticket's price and day count now, and why it is refused ('' when it can go). */
   paradiseTicketQuote: (courseId) => paradiseTicketQuote(courseId),
+  /** I421: where a one-off trip started here brings you back to, in words ('' with nothing to say). */
+  wayBackLine: () => wayBackLineHere(),
   /** Activate a scene's Paradise ticket as the flight courses' are: prompt, price, the 11 a day; `start` enters it. */
   activateParadiseTicket: (courseId, start) => confirmParadiseTicketActivation(courseId, { start }),
   get learnedSkills() {
@@ -18674,6 +18695,8 @@ const engine = {
   openShrineDonate: (target, classTsid, { copy = null } = {}) => openShrinePanel(target, { item: classTsid, copy }),
   /** Light a thing as the pointer does (null: none), for a stack dragged over it (features/world-drop-feature.js). */
   setHoverTarget: (target) => (target ? setHoverTarget(target) : clearHoverGlow()),
+  /** I355: a thing's rims in a feature's own colour (the route's glow on a vendor or Shrine): made, checked against its art, dropped. */
+  thingRims: { make: (target, look) => rimParts(target).map((spr) => addSpriteRim(spr, look)), stale: rimsStale, drop: dropRims },
   /** #1448: force an immediate reach-glow & hover-rim refresh (e.g. toggling Quiet finished decor). */
   refreshReachGlow: () => { reachGlowAt = 0; updateReachGlow(performance.now()); },
   /**
@@ -22527,6 +22550,14 @@ function handleInput(dt = 1) {
   const jumpRequested = hasQueuedJump(jumpState, now);
   // Ours: seated (js/sit-lie.js), Jump hops straight out and a walking key stands you by the piece;
   // otherwise the pose holds.
+  // I720: knocked down by the Rook (rook-attack-feature avatarHeld, 10 s at most), nothing gets you up.
+  if (seat.active && features.query('avatarHeld', engine) === true) {
+    clearJumpQueue(jumpState);
+    if (avatarWalk?.user) endUserWalk('held');
+    player.vx = 0;
+    setPlayerAnim('idle');
+    return;
+  }
   if (seat.active) {
     if (jumpRequested) {
       standFromSeat('jump');
@@ -30531,6 +30562,7 @@ function confirmParadiseTicketActivation(courseId, { start = null } = {}) {
       text: `Activating this ticket to ${course.name} will cost you ${quote.cost.toLocaleString()} iMG (though you're sure to make it back, and more). Any quoins collected will not count toward your daily quoin limit. Do you want to?!${lowMoodNote}`,
       response: 'Activate',
     }],
+    note: wayBackLineHere(),
     onComplete: async () => {
       if (countItem(inv, course.ticketId) < 1) {
         toast('That ticket is no longer in your pack.');
@@ -32689,6 +32721,13 @@ function instanceSourceHere(here) {
   return back?.tsid ? { tsid: back.tsid, x: back.x, y: back.y } : here;
 }
 
+/** I421: "You'll come back to Hechey Track." for a trip started here now, from the place its return reads. */
+function wayBackLineHere() {
+  const back = instanceSourceHere({ tsid: currentStreetTsid });
+  const label = (back.tsid === currentStreetTsid && currentStreet?.label) || features.query('labelFor', back.tsid, engine)?.street || STREET_INDEX.streets?.[back.tsid]?.label;
+  return wayBackLine(back, { home: isHomePlaceTsid(back.tsid), label });
+}
+
 /**
  * #827: why the trip home can't start here, or null: { reason, msg }. Teleport home (teleportHome)
  * stops on these, and /home, /house and /tower ask the same (engine.homeTripBlock,
@@ -34837,6 +34876,17 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
     lab.addEventListener('pointerleave', () => road.classList.remove('is-hot'));
   });
 
+  // I352: the Dino door's icon opens the map it leads to, as a GO button does.
+  canvas.querySelectorAll('.map-icon[data-opens-hub]').forEach((g) => {
+    const open = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openMap(g.getAttribute('data-opens-hub'));
+    };
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(e); });
+  });
+
   canvas.querySelectorAll('.map-hub-go').forEach((g) => {
     g.addEventListener('click', () => {
       const nextHub = g.getAttribute('data-hub');
@@ -36162,6 +36212,7 @@ const PANEL_CLOSERS = Object.freeze({
   'skills-panel': () => closeSkillsPanel(),
   'buffs-panel': () => closeBuffsPanel(),
   'projects-panel': () => closeProjectsPanel(),
+  'people-shade': () => panelShell?.escapeOpen(),
   'make-panel': () => closeMakePanel(),
   'garden-panel': () => closeGardenPanel(),
   'avatar-panel': () => askCloseAvatarPanel(),
@@ -36210,6 +36261,7 @@ function escapeHasWork() {
     isSkillsOpen() ||
     isBuffsOpen() ||
     isProjectsOpen() ||
+    Boolean(panelShell?.open()) ||
     isMakeOpen() ||
     isGardenOpen() ||
     isAvatarOpen() ||
@@ -38046,6 +38098,11 @@ function runMakeCraft(key, qty) {
     refuse();
     return;
   }
+  // I574: what the pack is short of comes out of your Refrigerator first; online the make starts again once it is here.
+  if (features.query('makingLarderPull', recipe, n, () => { if (isMakeOpen()) runMakeCraft(key, qty); }, engine) === true) {
+    refuse();
+    return;
+  }
   // A room machine takes the ingredients now and runs on its own; the panel
   // closes (inc_making.js:306-308, rsp.no_modal :504) and you collect later (G175).
   // Only a recipe of the machine's own tool (craftOpts(recipe).station): a Blender recipe chosen after
@@ -38448,6 +38505,7 @@ function makeIngredientRowHtml(recipe, input, recipeOpts, count = 1) {
   // MakingComponentUI.as 60-62: the plural name when the count is not 1 ("30 Potatoes").
   const lab = need !== 1 && one === itemName(input.classTsid) ? itemName(input.classTsid, need) : one;
   const hv = haveLine(have, need);
+  const larder = features.query('makingLarderLine', input.classTsid, need, engine);
   const skip = [...makeStack.map((e) => e.key), makeSelected];
   const offer = itemMakeOffer(input.classTsid, { skip, check: (r) => canCraft(inv, r, recipeOpts(r)) });
   let side = '';
@@ -38479,7 +38537,7 @@ function makeIngredientRowHtml(recipe, input, recipeOpts, count = 1) {
   return `<div class="make-ingredient${hv.short ? ' is-short' : ''}" data-make-ingredient="${escapeHtml(input.classTsid)}">
     ${makeRowIconHtml(input.classTsid)}
     <span class="make-ing-text"><button type="button" class="make-ing-name" data-item-info-open="${escapeHtml(input.classTsid)}" title="${escapeHtml(ITEM_INFO_TEXT.infoTip)}"><strong data-make-need="${need}">${escapeHtml(`${need} ${lab}`)}</strong><img src="${ITEM_INFO_ART.making_info}" alt="" width="13" height="13"/></button>
-    <span class="make-ing-have" data-make-have-count="${Math.max(0, Math.floor(have) || 0)}">${escapeHtml(hv.text)}</span></span>
+    <span class="make-ing-have" data-make-have-count="${Math.max(0, Math.floor(have) || 0)}">${larder ? `${escapeHtml(larder.here)}<b class="make-ing-larder">${escapeHtml(larder.there)}</b>` : escapeHtml(hv.text)}</span></span>
     ${side}
     ${note ? `<p class="make-ing-near" data-make-ingredient-near role="status">${escapeHtml(note)}</p>` : ''}
   </div>`;
@@ -38494,7 +38552,10 @@ function makeFindIngredient(recipeKey, btn) {
   const cls = btn?.dataset?.makeIngredientFind || '';
   const kinds = String(btn?.dataset?.findKinds || '').split(' ').filter(Boolean);
   if (!cls || !kinds.length) return;
-  const res = features.query('vendorFinderFind', kinds, engine);
+  // I407: the route says what for ("Buy 5 Oats, Groceries Vendor"): the ones you are short of.
+  const row0 = btn.closest('[data-make-ingredient]');
+  const short = Math.max(1, (Number(row0?.querySelector('[data-make-need]')?.dataset.makeNeed) || 1) - (Number(row0?.querySelector('[data-make-have-count]')?.dataset.makeHaveCount) || 0));
+  const res = features.query('vendorFinderFind', kinds, engine, { item: cls, count: short, name: itemName(cls, short) });
   const line = res?.line || '';
   makeFindNote = line ? { recipe: recipeKey, cls, line } : null;
   const row = btn.closest('[data-make-ingredient]');
@@ -39220,8 +39281,11 @@ function findNearestShrine(giant) {
   const streets = shrineStreetsFor(row.id, undefined, streetShrineGiant);
   const here = String(currentStreetTsid || '');
   const alias = (t) => [t, t.replace(/^G/, 'L'), t.replace(/^L/, 'G')];
+  // I355: on the last street the route's arrow goes on to the Shrine (map-errand.js).
+  const goalAt = () => ({ findNote: shrine, goal: { kind: 'shrine', keys: [row.id], label: shrine } });
   if (here && streets.some((t) => alias(t).includes(here))) {
     toast(`The nearest ${shrine} is right here in your location!`, 3200);
+    engine.query('mapRoute', 'here', { goalAt }, engine);
     setCanvasData('favorShrine', `${row.id}@here`);
     return { ok: true, here: true };
   }
@@ -39229,7 +39293,7 @@ function findNearestShrine(giant) {
     toast(`Can’t find any ${shrine}s where you are now.`, 3200);
     return { ok: false };
   }
-  const res = engine.query('mapRoute', 'set', { to: streets, source: 'player' }, engine);
+  const res = engine.query('mapRoute', 'set', { to: streets, source: 'player', goalAt }, engine);
   if (!res || res.ok === false) {
     toast(res?.error || `Can’t find any ${shrine}s where you are now.`, 4000);
     setCanvasData('favorShrine', `${row.id}:${res?.error || 'none'}`);
@@ -39242,6 +39306,13 @@ function findNearestShrine(giant) {
   pushActivity(line);
   setCanvasData('favorShrine', `${row.id}@${to}`);
   return res;
+}
+
+/** I344: this Giant's emblem ready for the favor display, and the line for a pack with no room for it (grantShrineEmblem's rule). */
+function favorReadyNow(giantId) {
+  if (!canClaimEmblem(shrineState, giantId)) return null;
+  const full = features.query('packRoom', `emblem_${giantId}`, 1, engine) === 0;
+  return { ready: true, waiting: full ? emblemWaitingLine(giantId) : '' };
 }
 
 function favorGiantHere() {
@@ -43354,6 +43425,8 @@ async function main() {
       closeSkillsPanel();
       closeBuffsPanel();
       closeProjectsPanel();
+      // I602: a side sheet a feature added to the shell (People, Choose music), with the focus in the world.
+      panelShell?.escapeOpen();
       closeMakePanel();
       closeGardenPanel();
       askCloseAvatarPanel();
@@ -44452,7 +44525,7 @@ async function main() {
   document.getElementById('avatar-random')?.addEventListener('click', () => {
     // A random look from the wardrobe (once the catalog is in).
     if (!avatarCatalog) return;
-    playerAppearance = normalizeAppearance({ ...playerAppearance, vector: randomVectorFields(avatarCatalog, Math.random, { glasses: true }) });
+    playerAppearance = normalizeAppearance({ ...playerAppearance, vector: randomVectorFields(avatarCatalog, Math.random, { glasses: true, bracelet: true }) });
     renderAvatarBuilder();
     paintAvatarPreview();
   });

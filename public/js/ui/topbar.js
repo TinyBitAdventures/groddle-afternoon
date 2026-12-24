@@ -337,6 +337,9 @@ export function levelRing(info) {
   };
 }
 
+/** I344: the favor panel's mark on a Giant whose emblem waits, and the display's own. */
+export const EMBLEM_READY = 'Emblem ready';
+
 /** The favor display's mark where no Giant's shrine stands: Tiny Speck's favor star (glitch-client graphics/slug_favor_pos.png). */
 export const FAVOR_NEUTRAL_ICON = 'assets/classic/slug_favor_pos.webp';
 
@@ -347,6 +350,9 @@ export const FAVOR_NEUTRAL_ICON = 'assets/classic/slug_favor_pos.webp';
  * or with no Giant to read (no name: js/shrines.js favorDisplayGiant, a place with no shrine)
  * the favor star alone, with no number (`neutral`).
  * With no favor anywhere it hides (it would only say 0, and the panel would be all zeros).
+ * I344: once the street's Giant has an emblem ready (`favor.ready`, js/shrines.js canClaimEmblem) the
+ * display says so and stays lit until you have it, as Glitch's favor meter read "Emblem Earned" at the top
+ * (FavorProgressUI.as 141-164); `favor.waiting` is the line for a pack with no room (emblemWaitingLine).
  */
 export function favorChip(favor) {
   if (!favor) return null;
@@ -363,6 +369,10 @@ export function favorChip(favor) {
     };
   }
   const target = whole(favor.target);
+  if (favor.ready) {
+    const sub = favor.waiting || `Walk past a Shrine to ${favor.name} and the emblem is yours`;
+    return { num: EMBLEM_READY, neutral: false, ready: true, tip: `Favor with ${favor.name}: ${EMBLEM_READY}`, sub, label: `Favor with ${favor.name}: ${EMBLEM_READY}. ${sub}` };
+  }
   return {
     num: fmt(points),
     neutral: false,
@@ -479,17 +489,21 @@ export function renderTopBar(doc, state = {}) {
   if (chip && 'favor' in state) {
     const f = favorChip(state.favor);
     chip.hidden = !f;
+    if (!f && chip.hasAttribute?.('data-ready')) chip.removeAttribute('data-ready');
     if (f) {
       // #372: shortened on a phone, as the iMG and currants beside it (over 9,999, or from 1,000
       // when the bar is tight: #595).
       const short = !f.neutral && doc.documentElement?.classList?.contains('touch-phone');
-      drawHudCount(doc, doc.getElementById('stat-favor'), state.favor.points, short, f.num);
+      drawHudCount(doc, doc.getElementById('stat-favor'), state.favor.points, short, f.ready && short ? fmt(state.favor.points) : f.num);
       setAttr(chip, 'data-tip', f.tip);
       setAttr(chip, 'data-sub', f.sub);
       setAttr(chip, 'aria-label', f.label);
       // No Giant on this street: the favor star alone, no number (G631).
       if (f.neutral) setAttr(chip, 'data-neutral', '');
       else if (chip.hasAttribute?.('data-neutral')) chip.removeAttribute('data-neutral');
+      // I344: the gold light. A phone keeps the number (its caption has no room for the words).
+      if (f.ready) setAttr(chip, 'data-ready', '');
+      else if (chip.hasAttribute?.('data-ready')) chip.removeAttribute('data-ready');
       const img = chip.querySelector('img');
       const icon = f.neutral ? FAVOR_NEUTRAL_ICON : state.favor.icon;
       if (img && icon && img.getAttribute('src') !== icon) img.setAttribute('src', icon);
@@ -585,8 +599,8 @@ export function favorRowText(row) {
   const count = `${fmt(row.points)} / ${fmt(row.target)}`;
   return {
     count,
-    mark: row.ready ? 'Emblem ready' : '',
-    label: `${row.name}: ${fmt(row.points)} of ${fmt(row.target)} favor${row.ready ? '. Emblem ready' : ''}${row.here ? '. The Giant of this street' : ''}`,
+    mark: row.ready ? EMBLEM_READY : '',
+    label: `${row.name}: ${fmt(row.points)} of ${fmt(row.target)} favor${row.ready ? `. ${EMBLEM_READY}` : ''}${row.here ? '. The Giant of this street' : ''}`,
   };
 }
 

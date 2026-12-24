@@ -12,11 +12,16 @@
  * #894 (I329, ours): the Make window's Find button asks query('vendorFinderSellers', classTsid,
  * engine) for the kinds whose store sells an ingredient, and passes them all to vendorFinderFind
  * (an array of keys): the route goes to the nearest street with any of them.
+ * I407, I355 (ours, map-errand.js): the route carries the vendor it is for, so its card says so ("Buy 5 Oats,
+ * Groceries Vendor" from the Make window, which passes `opts` { item, count, name }), and on the last
+ * street its arrow goes on to the vendor. A vendor already on your street is led to the same way.
  * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`; several keys
  * joined with `+`).
  */
 import { getStreetEcologyCatalog } from '../street-ecology.js?v=8af230e9';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
+import { ERRAND_TEXT } from '../map-errand.js?v=a7e31c04';
+import { storeIconItem } from '../store-icons.js?v=94487095';
 import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=0120c35c';
 
 export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
@@ -56,8 +61,11 @@ export const vendorFinderFeature = {
     return kindsSelling(kinds(), classTsid);
   },
 
-  /** `key`: one kind, or (#894, the Make window's Find) several: the nearest of any of them. */
-  vendorFinderFind(key, engine) {
+  /**
+   * `key`: one kind, or (#894, the Make window's Find) several: the nearest of any of them.
+   * `opts` (I407): what you want there, { item: its class, count, name: its name for that many }.
+   */
+  vendorFinderFind(key, engine, opts = {}) {
     const wanted = (Array.isArray(key) ? key : [key]).map((k) => kinds().find((x) => x.key === k)).filter(Boolean);
     if (!wanted.length || !engine) return null;
     const tag = wanted.map((k) => k.key).join('+');
@@ -66,14 +74,28 @@ export const vendorFinderFeature = {
       return line;
     };
     const kindAt = (t) => wanted.find((k) => k.streets.some((s) => sameStreet(s, t)));
+    // I407 / I355: what the route is for, once it has its street: the kind of these that stands there.
+    const goalAt = (street) => {
+      const kind = kindAt(street) || wanted[0];
+      return {
+        findNote: opts?.item && opts.name ? ERRAND_TEXT.buy(Math.max(1, Math.floor(Number(opts.count) || 1)), opts.name, kind.label) : kind.label,
+        goal: {
+          kind: 'vendor',
+          keys: wanted.filter((k) => k.streets.some((s) => sameStreet(s, street))).map((k) => k.key),
+          label: kind.label,
+          item: opts?.item || storeIconItem(kind.key),
+        },
+      };
+    };
     const here = kindAt(engine.streetTsid);
     if (here) {
+      engine.query?.('mapRoute', 'here', { goalAt }, engine);
       say(VENDOR_FINDER_TEXT.hereLine(here), 3200);
       engine.setData?.('vendorFinder', `${tag}@here`);
       return { ok: true, here: true, key: here.key, line: VENDOR_FINDER_TEXT.hereLine(here) };
     }
     const streets = [...new Set(wanted.flatMap((k) => k.streets))].sort();
-    const res = engine.query?.('mapRoute', 'set', { to: streets, source: 'player' }, engine);
+    const res = engine.query?.('mapRoute', 'set', { to: streets, source: 'player', goalAt }, engine);
     if (!res || res.ok === false) {
       const line = say(res?.error || (wanted.length === 1 ? VENDOR_FINDER_TEXT.none(wanted[0]) : VENDOR_FINDER_TEXT.noneOf()));
       engine.setData?.('vendorFinder', `${tag}:${res?.error || 'none'}`);
