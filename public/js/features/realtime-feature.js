@@ -73,7 +73,7 @@ import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob } from '../group-hall-social.js?v=d813a1e3';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
-import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c358554c';
 import { playOverlay } from '../overlays.js?v=7c8cc032';
 import { sharedStreet } from '../shared-street.js?v=576f48a9';
 import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
@@ -439,9 +439,9 @@ function createSession(engine) {
   const away = el('button', { type: 'button', 'data-afk-toggle': '', title: 'Doze off, or wake up again (key 4)' }, 'Away');
   away.addEventListener('click', () => engine.toggleAfk?.());
   emoteRow.append(away);
-  // A phone has no key 5: Hi sits beside the emotes and does what the key does (hi-signs-feature.js
+  // A phone and a tablet (#1786) have no key 5: Hi sits beside the emotes and does what the key does (hi-signs-feature.js
   // listens for [data-say-hi]).
-  if (isPhoneDevice()) emoteRow.append(el('button', { type: 'button', 'data-say-hi': '', title: 'Say hi (key 5)' }, 'Hi'));
+  if (isPhoneDevice() || isTabletDevice()) emoteRow.append(el('button', { type: 'button', 'data-say-hi': '', title: 'Say hi (key 5)' }, 'Hi'));
   const social = engine.social || null;
   if (social) {
     // The drawer's Local tab is the chat log: the pill and Play here go in its head, the emotes over Local.

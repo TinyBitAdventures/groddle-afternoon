@@ -66,7 +66,7 @@
  * Canvas data: hiMpLast, hiBoard (sign:count,...), hiBoardOpen, hiYesterday.
  */
 
-import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c358554c';
 import { butlerApi } from './butler-feature.js?v=6fab5cba';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
@@ -559,11 +559,11 @@ function butlerSayHi(engine) {
 }
 
 /**
- * G823 follow-up: what this screen has for saying hi (js/hi-signs.js hiWay): a phone online has the
+ * G823 follow-up: what this screen has for saying hi (js/hi-signs.js hiWay): a phone or a tablet (#1786) online has the
  * Hi button (realtime-feature.js), in the Social drawer's Local tab (Modern) or above local chat.
  */
 function hiWayHere(engine) {
-  return { phone: isPhoneDevice(), online: engine?.mode === 'multiplayer', drawer: Boolean(engine?.social) };
+  return { phone: isPhoneDevice() || isTabletDevice(), online: engine?.mode === 'multiplayer', drawer: Boolean(engine?.social) };
 }
 
 /** sayHiHint: wait out a conversation; tell someone who never said hi about the 5 key. */
@@ -1048,12 +1048,14 @@ function inTextField(target) {
 }
 
 function onKey(e) {
-  if (!eng?.started || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (inTextField(e.target)) return;
+  if (!eng?.started || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return false;
+  if (inTextField(e.target)) return false;
   // LocationInputHandler: NUMBER_5 and NUMPAD_5 (H is the remake's Feat key). At a post with
   // five arms, 5 takes the fifth (Austin 2026-11-01, game.js signpostArmKey) and says nothing.
-  if (eng.signpostTakesKey?.(e.key)) return;
-  if (e.key === '5' || e.code === 'Digit5' || e.code === 'Numpad5') sayHi(eng);
+  if (eng.signpostTakesKey?.(e.key)) return false;
+  if (e.key !== '5' && e.code !== 'Digit5' && e.code !== 'Numpad5') return false;
+  sayHi(eng);
+  return true;
 }
 
 /** The leaderboard's line on how to say hi, in the words for this screen (hiWay). */
@@ -1280,12 +1282,14 @@ export const hiSignsFeature = {
       },
     });
     if (typeof window !== 'undefined') {
-      window.addEventListener('keydown', onKey);
       // Capture, so the line is read before the chat form clears it.
       document.addEventListener('submit', onSubmit, true);
       document.addEventListener('click', onHiButton);
     }
   },
+
+  /** #1794: key 5. game.js asks once every menu and window has had the key (LocationInputHandler.as 115-163: an open menu takes focus, and 1 to 5 stop). Never a listener of its own. */
+  hiKey: (e) => onKey(e),
 
   save() {
     return JSON.parse(JSON.stringify(p));

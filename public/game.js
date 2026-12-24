@@ -43697,6 +43697,11 @@ async function main() {
       playEmoteKey(emoteKey);
       return;
     }
+    if (features.query('hiKey', e)) {
+      e.preventDefault();
+      keys.delete(e.key);
+      return;
+    }
     if (e.key === 'g' || e.key === 'G' || isPlainKey(e, 'm')) {
       // G254: M is the client's map key (TSMainView.as 641, mKeyHandler 733-741); G stays.
       // No map while the tutorial keeps it back (#925 windowLocked; the client's mKeyHandler returns
