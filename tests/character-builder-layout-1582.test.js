@@ -47,7 +47,7 @@ describe('#1582 the builder lays out in one view (static)', () => {
 
   it('clothes always get the colour row (Only one colour holds its place); face parts do not', () => {
     const fn = between(game, 'function renderStyleChips(', '// —— Builder preview ——');
-    assert.match(game, /const COLOURWAY_TYPES = Object\.freeze\(\['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes'\]\);/);
+    assert.match(game, /const COLOURWAY_TYPES = Object\.freeze\(\['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes'\]\);/);
     assert.match(fn, /const clothes = COLOURWAY_TYPES\.includes\(type\);/);
     assert.match(fn, /colours\.className = 'avatar-colourways';/);
     assert.match(fn, /item \? 'Only one colour' : 'Nothing worn'/);

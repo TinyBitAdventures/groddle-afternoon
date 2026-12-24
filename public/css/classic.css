@@ -3239,19 +3239,21 @@
   color: var(--c-classic-text);
   font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body);
 }
-/* The page stood alone: the tutorial's pill waits behind it. */
-:root[data-ui="classic"]:has(#avatar-panel:not([hidden])) #newxp-pill { visibility: hidden; }
+/* The page stood alone: the tutorial's pill and the pack wait behind it (the pack drew over the page's foot). */
+:root[data-ui="classic"]:has(#avatar-panel:not([hidden])) :is(#newxp-pill, #pack-bar) { visibility: hidden; }
 :root[data-ui="classic"] #avatar-panel .avatar-card {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(196 * var(--cu)) calc(236 * var(--cu));
-  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  /* The sliders' row is never less than the sliders: Saved outfits came later, as a sixth row, and squeezed it to nothing. */
+  grid-template-rows: auto auto auto auto minmax(min-content, 1fr) auto;
   grid-template-areas:
     "head     head    head"
     "tabs     emotes  looks"
     "swatches mirror  looks"
     "swatches actions looks"
-    "dims     presets looks";
+    "dims     presets looks"
+    "sets     sets    looks";
   gap: calc(6 * var(--cu)) calc(14 * var(--cu));
   box-sizing: border-box;
   width: min(calc(960 * var(--cu)), 100%);
@@ -3475,6 +3477,7 @@
   cursor: pointer;
 }
 :root[data-ui="classic"] #avatar-panel .avatar-dims-name { color: var(--c-classic-link); font: 800 var(--fs-classic-body)/1 var(--font-classic-title); letter-spacing: 0; text-transform: none; }
+:root[data-ui="classic"] #avatar-panel .clothing-sets { grid-area: sets; margin: 0; }
 /* Your looks down the right, in the parts pane's colour, the pictures two across. */
 :root[data-ui="classic"] #avatar-panel .your-looks {
   grid-area: looks;

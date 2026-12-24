@@ -157,16 +157,17 @@ describe('Classic vanity layout (css/classic.css)', () => {
   const end = classic.indexOf('/* === end Classic vanity === */');
   const block = classic.slice(start, end);
 
-  it('one block, its rules only for the builder (and the tutorial pill behind it)', () => {
+  it('one block, its rules only for the builder (and what waits behind it)', () => {
     assert.ok(start > 0 && end > start, 'the block');
     assert.equal(classic.indexOf('/* === Classic vanity (lane) === */', start + 1), -1, 'once');
     assert.equal(classic.match(/#avatar-panel/g).length, block.match(/#avatar-panel/g).length, 'no builder rule outside it');
     const selectors = block.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g).map((s) => s.trim());
-    for (const sel of selectors) for (const part of sel.split(/,\s*(?![^()]*\))/)) assert.match(part.trim(), /^:root\[data-ui="classic"\][^ ]*\s+#(avatar-panel|newxp-pill)\b/, part);
+    for (const sel of selectors) for (const part of sel.split(/,\s*(?![^()]*\))/)) assert.match(part.trim(), /^:root\[data-ui="classic"\][^ ]*\s+(#avatar-panel\b|:is\(#newxp-pill, #pack-bar\))/, part);
   });
 
   it("Vanity's columns: parts left, the mirror with its tests, Reset and Save in the middle, Your looks right, sliders below", () => {
-    assert.match(block, /grid-template-areas:\s*"head\s+head\s+head"\s*"tabs\s+emotes\s+looks"\s*"swatches mirror\s+looks"\s*"swatches actions looks"\s*"dims\s+presets looks";/);
+    assert.match(block, /grid-template-areas:\s*"head\s+head\s+head"\s*"tabs\s+emotes\s+looks"\s*"swatches mirror\s+looks"\s*"swatches actions looks"\s*"dims\s+presets looks"\s*"sets\s+sets\s+looks";/);
+    assert.match(block, /grid-template-rows: auto auto auto auto minmax\(min-content, 1fr\) auto;/, 'the sliders keep their height over Saved outfits');
     assert.match(block, /:is\(\.avatar-builder-layout, \.avatar-preview-col, \.avatar-controls-col\) \{ display: contents; \}/);
     for (const [sel, area] of [['\\.avatar-tabs', 'tabs'], ['#avatar-preview', 'mirror'], ['\\.avatar-emotes', 'emotes'], ['\\.avatar-actions', 'actions'], ['\\.avatar-presets', 'presets'], ['\\.avatar-dims', 'dims'], ['\\.your-looks', 'looks']]) {
       assert.match(block, new RegExp(`#avatar-panel ${sel} \\{[^}]*grid-area: ${area};`), area);
