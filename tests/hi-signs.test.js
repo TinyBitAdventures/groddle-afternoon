@@ -289,23 +289,25 @@ describe('evasion (doHiEmoteMissileHit, maybe_set_evasion_record, the tracker)',
     assert.deepEqual(evasionBadges(400), ['hi_flyer', 'hi_speed_chase', 'hi_as_a_kite', 'hi_velocity']);
   });
 
-  it('sets, then breaks or ties the records, the daily message winning', () => {
+  it('sets, then breaks or ties the records, an all-time one saying so (I316)', () => {
     const slot = normalizeEvasionRecords({});
     const first = maybeSetEvasionRecord(slot, { secs: 12, label: 'you', now: T });
-    assert.equal(first.status, 'set_daily');
+    assert.equal(first.status, 'set_alltime');
     assert.equal(first.alltime, true);
-    assert.equal(first.msg, "12 seconds set today's hi sign evasion record for this location!");
+    assert.equal(first.msg, "12 seconds set the <b>ALL TIME</b> hi sign evasion record for this location!");
     assert.equal(slot.alltime.secs, 12);
     const tie = maybeSetEvasionRecord(slot, { secs: 12, label: 'you', now: T + 1000 });
-    assert.equal(tie.status, 'tied_daily');
+    assert.equal(tie.status, 'tied_alltime');
     assert.equal(maybeSetEvasionRecord(slot, { secs: 11, now: T + 2000 }).status, 'fail');
     // The next day: no daily record yet, so it is set even below the all-time one.
     const next = maybeSetEvasionRecord(slot, { secs: 10, label: 'you', now: NEXT });
     assert.equal(next.status, 'set_daily');
     assert.equal(next.alltime, false);
     assert.equal(slot.alltime.secs, 12);
+    const daily = maybeSetEvasionRecord(slot, { secs: 11, label: 'you', now: NEXT + 500 });
+    assert.equal(daily.msg, "11 seconds broke today's hi sign evasion record of 10 seconds for this location, set by you!");
     const broke = maybeSetEvasionRecord(slot, { secs: 20, label: 'you', now: NEXT + 1000 });
-    assert.equal(broke.msg, "20 seconds broke today's hi sign evasion record of 10 seconds for this location, set by you!");
+    assert.equal(broke.msg, "20 seconds broke the previous <b>ALL TIME</b> hi sign evasion record of 12 seconds for this location, set by you!");
     assert.equal(slot.alltime.secs, 20);
     assert.equal(maybeSetEvasionRecord(slot, { secs: 30, version: 9 }).status, 'fail');
   });

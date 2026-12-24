@@ -58,7 +58,8 @@
  * evasion records. "5" sends hi_say and draws what hi_said answers; every
  * hi on the street is drawn from hi_emoted (the sign over that player and
  * its missile to the one it flies at); a missile chasing you reports its
- * seconds when it lands (hi_hit) and hi_evaded grants the badges; the
+ * seconds when it lands (hi_hit) and hi_evaded grants the badges (The
+ * Speedhermit too, for beating someone else's all-time record, I316); the
  * bonus (hi_bonus) draws the 2x sign and bolts between you and them. Your
  * Butler at home works as in solo, with the server's signs. Click the clock
  * for the Hi sign leaderboard (HiLeaderboard.as in the clock's dialog).

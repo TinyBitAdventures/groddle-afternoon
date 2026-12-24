@@ -46,15 +46,14 @@ export const DYNAMIC_FEEDS = Object.freeze([
   { key: 'powders:sneezeorama', file: 'server:hi.go', mark: '"powders:sneezeorama"' },
   { key: 'powders:sparkle_buddy', file: 'server:hi.go', mark: '"powders:sparkle_buddy"' },
   { key: 'feats:top_26', file: 'server:feats.go', mark: '"feats:top_26"' },
+  // I316: The Speedhermit is granted outright by the server (Glitch's counting line, players/inc_emotes.js 498, is commented out).
+  { key: 'alltime_evasion_record:set', file: 'server:hi.go', mark: '"highest_of_the_hi_skippers"' },
   // G1375: the Glitchmas Tree's lit helpers (TREE_BADGE_COUNTER, built from TREE_BADGE_GROUP in js/glitchmas-tree.js).
   { key: 'glitchmas_tree:lit', file: 'public/js/features/glitchmas-tree-feature.js', mark: 'engine.achievement?.(TREE_BADGE_COUNTER, 1)' },
 ]);
 
 /** Counters nothing in the game feeds, and why. */
 export const UNFED = Object.freeze({
-  // players/inc_emotes.js 498: `//this.achievements_increment('alltime_evasion_record_made', 'set', 1);`
-  // (and a different group): Glitch itself never counted it, so The Speedhermit was never granted.
-  'alltime_evasion_record:set': 'uncounted in Tiny Speck\'s own server: players/inc_emotes.js 498 is commented out',
 });
 
 /** The counter one condition watches. */

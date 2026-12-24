@@ -74,6 +74,6 @@ describe('#1460: Donate whole assembled artifacts to the Archaeological Museum',
     assert.equal(engine.inv.artifact_platinumium_spork, 1);
     assert.equal(refreshed, 1);
     assert.equal(saved, 1);
-    assert.ok(notes.some((m) => /Archaeological Museum/.test(m)));
+    assert.ok(notes.some((m) => /museum/i.test(m)));
   });
 });

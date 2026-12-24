@@ -100,5 +100,26 @@
       ]
     ]
   },
-  "pictures": []
+  "pictures": [
+    {
+      "file": "research/wayback/raw/snaps-2026-11-22/c6-2012/PUV4N87P8GG2EB6_156245-31b5c10a41_tt.jpg",
+      "street": "GHH12E1QP611OPA",
+      "scale": 0.0889,
+      "offset": [
+        0,
+        2270
+      ],
+      "note": "The Drop, a glitch.com snap (only its 120 px thumbnail is archived), placed by eye: too small to measure, but the column's lower quoins stand exactly where shellos's full-street snap has them (pairs at y 2323, 2510 and 2730, singles at 2420, 2609, 2832 and 3043)."
+    },
+    {
+      "file": "research/wayback/raw/snaps-2026-11-22/c6-2012/PHVV1S1HBL42VB5_76509-146bb60628_t.jpg",
+      "street": "GHH12E1QP611OPA",
+      "scale": 0.2133,
+      "offset": [
+        0,
+        938
+      ],
+      "note": "The Drop, a glitch.com snap captioned \"Mega shards!\" (288 px), placed by eye: too small to measure; players taking the column together, its quoins at y 1377, 1457, 1566, 1664 and 1753."
+    }
+  ]
 }

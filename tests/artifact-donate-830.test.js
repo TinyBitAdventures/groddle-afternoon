@@ -111,7 +111,8 @@ describe('#830: the pack verb', () => {
     assert.equal(engine.inv[P2], 1);
     assert.deepEqual(engine.pc, { currants: 50, imagination: 100, xp: 300 }, 'no currants, iMG or XP');
     assert.deepEqual(log.counters, [], 'no badge counter');
-    assert.deepEqual(log.activity, ['You donated 2 pieces to the Archaeological Museum.']);
+    assert.equal(log.activity.length, 1);
+    assert.match(log.activity[0], /2 pieces of the Chicken-Shaped Brick/);
     assert.equal(artifactsFeature.runPackVerb(P1, 'donate:1', engine), true);
     assert.equal(engine.inv[P1], 1, 'the last one stays');
     assert.equal(log.activity.length, 2);
@@ -124,7 +125,8 @@ describe('#830: the pack verb', () => {
     assert.equal(donateVerb(engine, P1, 1).enabled, true);
     artifactsFeature.runPackVerb(P1, 'donate:1', engine);
     assert.equal(engine.inv[P1] || 0, 0);
-    assert.deepEqual(log.activity, ['You donated 1 piece to the Archaeological Museum.']);
+    assert.equal(log.activity.length, 1);
+    assert.match(log.activity[0], /piece of the Chicken-Shaped Brick/);
   });
 
   it('the set still assembles after spares are donated', () => {

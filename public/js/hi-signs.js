@@ -581,8 +581,9 @@ export function normalizeEvasionRecords(seed = {}) {
 /**
  * maybe_set_evasion_record + make_and_store_evasion_record for one location
  * (the slot mutates). Returns { status, msg } (status 'fail' when nothing was
- * set, tied or broken). The daily check runs after the all-time one and its
- * message wins, as in the source.
+ * set, tied or broken). An all-time record says so (ours, I316): in the source
+ * the daily check ran after the all-time one and its message always won, so
+ * the all-time words were never seen. The same rule as hi.go record.
  */
 export function maybeSetEvasionRecord(slot, { secs, label = '', now = Date.now(), version = MISSILE.ALGO_VERSION } = {}) {
   const day = hiDay(now);
@@ -615,7 +616,9 @@ export function maybeSetEvasionRecord(slot, { secs, label = '', now = Date.now()
     alltimeChanged = true;
     ret = { status: 'tied_alltime', msg: `${secs} seconds tied the previous <b>ALL TIME</b> hi sign evasion record for this location, set by ${alltime.label}!` };
   }
-  if (!daily) {
+  if (alltimeChanged) {
+    // Its words stay.
+  } else if (!daily) {
     ret = { status: 'set_daily', msg: `${secs} seconds set today's hi sign evasion record for this location!` };
   } else if (secs > daily.secs) {
     ret = { status: 'broke_daily', msg: `${secs} seconds broke today's hi sign evasion record of ${daily.secs} seconds for this location, set by ${daily.label}!` };

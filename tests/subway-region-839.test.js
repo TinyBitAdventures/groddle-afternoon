@@ -81,7 +81,7 @@ describe('#839 (a) a station is named with its region', () => {
 
 describe('#839 (b) the GPS pill on the train has no empty arrow column', () => {
   it('a no-arrow class takes the arrow out and the grid down to two columns', () => {
-    assert.match(routes, /\.route-gps\.no-arrow\{grid-template-columns:1fr auto\}/);
+    assert.match(routes, /\.route-gps\.no-arrow\{grid-template-columns:1fr auto auto\}/, 'the words, the hops and the close button');
     assert.match(routes, /\.route-gps\.no-arrow \.route-gps-arrow\{display:none\}/);
     assert.match(routes, /g\.el\.classList\.toggle\('no-arrow', Boolean\(text\.offPath \|\| text\.noArrow\)\)/);
     assert.doesNotMatch(routes, /arrow\.style\.visibility/, 'no hidden arrow holding its 30 px column');

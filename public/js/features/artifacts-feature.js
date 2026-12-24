@@ -16,8 +16,8 @@
  *    One guard the source lacks: a set that stopped being whole during the
  *    1 s wait is skipped (the source would still have made the artifact).
  *  - #830: a piece has Donate to Archaeological Museum (museumVerbs), which
- *    takes spare pieces only and gives nothing back (js/artifacts.js
- *    spareArtifactPieces).
+ *    takes spare pieces only and gives nothing back but a thank-you
+ *    (js/artifacts.js spareArtifactPieces, MUSEUM_THANKS).
  *
  * Rocks come from Feat rewards: solo Feats award Small Petrified Rocks (weekly
  * repeatable), and shared daily multiplayer Feats award Large (places 1-13),
@@ -35,7 +35,7 @@
  *     artifactdemo=necklace&artifactbead=<amazonite|rhyolite|onyx|redtigereye|imperial>
  *     holds one bead short; &artifactautoplay=1 adds the last bead.
  *     artifactdemo=museum (#830) holds 3 of a Chicken-Shaped Brick piece and 1
- *     of another, for Donate to Archaeological Museum.
+ *     of another, for Donate to Archaeological Museum, and one whole Mirror.
  *     Canvas: artifactLast, artifactCrack, artifactCracked, artifactMade,
  *     artifactPending, artifactOverlay, artifactProgress, artifactAutoplay.
  */
@@ -58,6 +58,7 @@ import {
   CRACK_SOUND,
   EXTRA_ITEMS,
   MUSEUM_COPY,
+  MUSEUM_THANKS,
   OVERLAY_MS,
   ROCK_IDS,
   assemblyCounter,
@@ -72,7 +73,9 @@ import {
   isWholeArtifact,
   isArtifactPiece,
   isPetrifiedRock,
+  museumThanks,
   normalizeArtifactState,
+  pickMuseumThanks,
   rollCrack,
   spareArtifactPieces,
   stackMaxFor,
@@ -84,6 +87,8 @@ const WATCHED = ALL_ARTIFACT_CLASSES.filter(isArtifactPiece);
 
 let state = createArtifactState();
 let last = '';
+/** I760: the thank-you shown last for each kind (this visit only, not saved). */
+let lastThanks = { piece: -1, relic: -1 };
 let seen = null;
 let watchAt = 0;
 /** Sets waiting their 1 s: key -> { plan, at }. */
@@ -150,6 +155,15 @@ function say(engine, msg, ok = true) {
   last = msg;
   engine.pushActivity?.(msg);
   engine.toast?.(msg, ok ? 3600 : 2600);
+}
+
+/** I760: the museum's thank-you, never the same line twice in a row (pieces and whole relics apart). */
+function thankFromMuseum(engine, kind, n, artifactId) {
+  const i = pickMuseumThanks(MUSEUM_THANKS[kind].length, lastThanks[kind], rng);
+  lastThanks[kind] = i;
+  const plural = ITEM_CATALOG[artifactId]?.namePlural || metaFor(artifactId)?.plural;
+  // It stays up about 10 s (the old receipt 6): the notifier gives a line its reading time (js/read-time.js).
+  say(engine, museumThanks(kind, i, { n, label: labelOf(artifactId), plural }));
 }
 
 /* ---------------------------------------------------------------- overlay */
@@ -394,7 +408,7 @@ function donateWholeArtifactToMuseum(engine, classTsid, asked) {
   const have = Math.max(0, Math.floor(Number(engine?.inv?.[classTsid]) || 0));
   const n = Math.min(have, Math.max(1, Math.floor(Number(asked)) || 1));
   if (n < 1 || !removeItem(engine.inv, classTsid, n)) return true;
-  say(engine, MUSEUM_COPY.donatedArtifact(n, labelOf(classTsid)));
+  thankFromMuseum(engine, 'relic', n, classTsid);
   engine.refreshPack?.();
   engine.save?.();
   publish(engine);
@@ -409,7 +423,7 @@ function donateToMuseum(engine, classTsid, asked) {
     return true;
   }
   if (!removeItem(engine.inv, classTsid, n)) return true;
-  say(engine, MUSEUM_COPY.donated(n));
+  thankFromMuseum(engine, 'piece', n, ARTIFACT_MAP[findArtifactForPiece(classTsid)].artifact);
   engine.refreshPack?.();
   engine.save?.();
   publish(engine);
@@ -440,6 +454,8 @@ function demoSetup(engine) {
     // #830: three of one Chicken-Shaped Brick piece (two spare) and one of another (none spare).
     inv.artifact_chicken_brick_piece1 = 3;
     inv.artifact_chicken_brick_piece2 = 1;
+    // I760: and one whole relic.
+    inv.artifact_mirror_with_scribbles = 1;
   } else if (mode === 'necklace') {
     const bead = BEAD_IDS.find((id) => id.split('_')[2] === engine.param('artifactbead')) || BEAD_IDS[2];
     inv[bead] = ARTIFACT_NECKLACES[bead].required - 1;
@@ -538,6 +554,7 @@ export const artifactsFeature = {
   _reset() {
     state = createArtifactState();
     last = '';
+    lastThanks = { piece: -1, relic: -1 };
     seen = null;
     watchAt = 0;
     pending.clear();

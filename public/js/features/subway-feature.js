@@ -99,6 +99,9 @@ import {
   stepRide,
   ticketOffer,
 } from '../subway.js?v=132d381e';
+import { hangAdverts } from '../subway-adverts.js?v=a1363b01';
+import { gameNow } from '../game-day.js?v=016ec791';
+import { parseSeasonDate } from '../seasons.js?v=f56d18d5';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 
@@ -1292,7 +1295,12 @@ export const subwayFeature = {
    * Each entrance also carries its station's name (`subwayStation`): the street map shows it (#463,
    * js/ui/street-minimap.js stationMarks).
    */
-  prepareStreet(street) {
+  prepareStreet(street, engine) {
+    // I363: the day's own adverts among the car's (js/subway-adverts.js), by the shared clock.
+    if (isCarTsid(street?.tsid)) {
+      const ids = hangAdverts(street, parseSeasonDate(engine?.param?.('seasondate')) ?? gameNow(), { override: engine?.param?.('season') || '' });
+      engine?.setData?.('subwayAdverts', ids.join(' '));
+    }
     let linked = 0;
     for (const door of street?.doors || []) {
       const station = door?.connect ? stationByTsid(door.connect.tsid) : null;

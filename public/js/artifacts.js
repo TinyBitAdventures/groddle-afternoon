@@ -187,9 +187,44 @@ export const MUSEUM_COPY = Object.freeze({
   tooltip: 'Give spare pieces to the museum. You get nothing back.',
   tooltipArtifact: 'Give this artifact to the museum. You get nothing back.',
   keep: (artifactLabel) => `Keep this one: it goes into the ${artifactLabel}.`,
-  donated: (n) => `You donated ${n} ${n === 1 ? 'piece' : 'pieces'} to the Archaeological Museum.`,
-  donatedArtifact: (n, label) => (n === 1 ? `You donated ${label} to the Archaeological Museum.` : `You donated ${n} ${label} to the Archaeological Museum.`),
 });
+
+/**
+ * I760, ours: the museum's thank-yous, in the voice of Glitch's own artifact descriptions (its "expert
+ * artifactologists" are items/artifact_torn_corner_map.js). Glitch had no museum to give to. They give
+ * nothing: words only. Each takes { n, name (without a leading "A"), names (plural) }.
+ */
+const many = (n, one, more) => (n === 1 ? one : more);
+const thePieces = ({ n, name }) => `${many(n, 'piece', `${n} pieces`)} of the ${name}`;
+const theRelic = ({ n, name, names }) => many(n, `the ${name}`, `the ${n} ${names}`);
+export const MUSEUM_THANKS = Object.freeze({
+  piece: Object.freeze([
+    (d) => `The museum thanks you for your ${thePieces(d)}. ${many(d.n, 'It has', 'They have')} gone in a drawer marked Bits.`,
+    (d) => `An expert artifactologist has studied your ${thePieces(d)}, and confirms that ${many(d.n, 'it is a piece', 'they are pieces')} of the ${d.name}. The museum thanks you.`,
+    (d) => `The museum thanks you for your ${thePieces(d)}. It already had ${many(d.n, 'one', 'some')}, but was too polite to say.`,
+    (d) => `The museum has glued on your ${thePieces(d)}. Upside down, but with real feeling. Thank you.`,
+  ]),
+  relic: Object.freeze([
+    (d) => `The museum thanks you for ${theRelic(d)}. ${many(d.n, 'It', 'They')} will look lovely in a back room, gathering dust with ${many(d.n, 'its', 'their')} friends.`,
+    (d) => `The museum has put ${theRelic(d)} behind glass, where nobody can enjoy ${many(d.n, 'it', 'them')} properly. Thank you.`,
+    (d) => `Thank you for ${theRelic(d)}. The curator wept a little, then asked if you had kept the receipt.`,
+    (d) => `The museum thanks you for ${theRelic(d)}. There was talk of a plaque with your name on it, but then it was lunchtime.`,
+    (d) => `The museum thanks you for ${theRelic(d)}. Visitors will be told not to touch ${many(d.n, 'it', 'them')}, and then they will touch ${many(d.n, 'it', 'them')}.`,
+  ]),
+});
+
+/** Which thank-you to show: any but `last`, the one shown before it (-1 for none). */
+export function pickMuseumThanks(count, last = -1, rng = Math.random) {
+  const from = last >= 0 && last < count ? count - 1 : count;
+  const i = Math.min(from - 1, Math.floor(rng() * from));
+  return from < count && i >= last ? i + 1 : i;
+}
+
+/** The thank-you itself. `label` as the item is called ("A Mirror with Scribbles On It" loses its "A"). */
+export function museumThanks(kind, i, { n = 1, label = '', plural = '' } = {}) {
+  const name = String(label).replace(/^An? /, '');
+  return MUSEUM_THANKS[kind][i]({ n, name, names: plural || `${name}s` });
+}
 
 const WHOLE_ARTIFACTS = new Set(Object.values(ARTIFACT_MAP).map((d) => d.artifact));
 
