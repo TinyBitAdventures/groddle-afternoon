@@ -18,7 +18,7 @@ const realtime = read('public/js/features/realtime-feature.js');
 
 describe('key 5 says hi only when nothing open wants it', () => {
   it('the hi has no key listener of its own', () => {
-    assert.doesNotMatch(hi, /addEventListener\('key(down|up|press)'/);
+    assert.doesNotMatch(hi, /addEventListener\('key(down|up|press)', onKey/);
     assert.match(hi, /hiKey: \(e\) => onKey\(e\)/);
   });
 

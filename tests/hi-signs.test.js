@@ -388,7 +388,7 @@ describe('hi-signs feature', () => {
     const index = readFileSync(join(PUBLIC, 'js/features/index.js'), 'utf8');
     assert.match(index, /import \{ hiSignsFeature \} from '\.\/hi-signs-feature\.js\?v=[0-9a-f]{8}'; FEATURES\.push\(hiSignsFeature\);/);
     const src = readFileSync(join(PUBLIC, 'js/features/hi-signs-feature.js'), 'utf8');
-    assert.match(src, /e\.code === 'Digit5' \|\| e\.code === 'Numpad5'/);
+    assert.match(src, /e\.code !== 'Digit5' && e\.code !== 'Numpad5'/);
     assert.match(src, /butler-feature\.js\?v=[0-9a-f]{8}/);
   });
 });
@@ -411,10 +411,10 @@ describe('a chat line that is just "hi" (RightSideManager.as 232-235, Emotes.as 
     assert.match(feature, /String\(input\?\.value \|\| ''\)\.toLowerCase\(\) === 'hi'\) sayHi\(eng\)/, 'the hi itself still goes');
   });
 
-  it('a phone has a Hi button beside the Local tab emotes that does what key 5 does', () => {
+  it('a phone or a tablet has a Hi button beside the Local tab emotes that does what key 5 does', () => {
     const realtime = readFileSync(join(PUBLIC, 'js/features/realtime-feature.js'), 'utf8');
-    assert.match(realtime, /import \{ isPhoneDevice \} from '\.\.\/touch-controls\.js\?v=[0-9a-f]{8}';/);
-    assert.match(realtime, /if \(isPhoneDevice\(\)\) emoteRow\.append\(el\('button', \{ type: 'button', 'data-say-hi': ''[^}]*\}, 'Hi'\)\);/, 'phones only, in the emote row');
+    assert.match(realtime, /import \{ isPhoneDevice, isTabletDevice \} from '\.\.\/touch-controls\.js\?v=[0-9a-f]{8}';/);
+    assert.match(realtime, /if \(isPhoneDevice\(\) \|\| isTabletDevice\(\)\) emoteRow\.append\(el\('button', \{ type: 'button', 'data-say-hi': ''[^}]*\}, 'Hi'\)\);/, 'phones and tablets, in the emote row');
     const feature = readFileSync(join(PUBLIC, 'js/features/hi-signs-feature.js'), 'utf8');
     assert.match(feature, /document\.addEventListener\('click', onHiButton\)/);
     const handler = feature.slice(feature.indexOf('function onHiButton('), feature.indexOf('function onSubmit('));
