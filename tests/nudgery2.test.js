@@ -51,10 +51,10 @@ import {
   swapFurniture,
   swapTargetAt,
   toggleGrid,
-} from '../public/js/home-arrange.js?v=8d6bfea2';
+} from '../public/js/home-arrange.js?v=18430976';
 import { INTERIOR, createHomeDecorState, flipFurniture, moveFurniture, placeFurniture, placedItem, placementRoom, restackFurniture } from '../public/js/home-decor.js?v=31af6a7f';
-import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=b4aed990';
-import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=59b1d40d';
+import { HALL_ARRANGE_TEXT, createHallArrange, hallDiff, hallSnapshot, nudgeHallTarget } from '../public/js/hall-arrange.js?v=72e7ebe9';
+import { HALL_FIXTURE_GAP, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, moveHallFixture } from '../public/js/group-hall-social.js?v=d813a1e3';
 import { createCultivationState, footprint, nearestFreeRx, nudgeCultivation, placementCheck } from '../public/js/home-cultivation.js?v=653a8fb4';
 
 const root = join(import.meta.dirname, '..');

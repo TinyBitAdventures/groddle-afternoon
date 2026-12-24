@@ -142,12 +142,12 @@ const {
   enterWeirdRoom,
   leaveTesterLab,
   testerLabFeature,
-} = await import('../public/js/features/tester-lab-feature.js?v=9d725a87');
-const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=8c94db01');
+} = await import('../public/js/features/tester-lab-feature.js?v=d9679860');
+const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=ea8e627c');
 const { SLASH_TEXT, slashPlan } = await import('../public/js/slash-commands.js?v=0d34fd8e');
-const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=f6374083');
+const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=7a931797');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=59b1d40d');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=d813a1e3');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
 const { libraryTsid } = await import('../public/js/group-hall-library.js?v=170a4761');
 const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=69600f67');
@@ -156,12 +156,12 @@ const {
   groupHallSocialFeature,
   hallSocialState,
   resetHallSocial,
-} = await import('../public/js/features/group-hall-social-feature.js?v=b56eabc3');
+} = await import('../public/js/features/group-hall-social-feature.js?v=b7b2cfdd');
 const {
   enterHall,
   groupHallStreetFeature,
   resetGroupHallStreet,
-} = await import('../public/js/features/group-hall-street-feature.js?v=e00fa90d');
+} = await import('../public/js/features/group-hall-street-feature.js?v=02b07178');
 
 const ORIGIN = { tsid: 'GLI2V0UN7RD1T2J', label: 'Groddle Meadow', hubName: 'Groddle Forest', x: 420, y: 710 };
 const WEIRD_TSID = TESTER_LAB_WEIRD_ROOMS[0].tsid;

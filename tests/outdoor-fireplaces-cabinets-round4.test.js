@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=59b1d40d';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=9c93153d';
+} from '../public/js/group-hall-social.js?v=d813a1e3';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=ac8eb6b2';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

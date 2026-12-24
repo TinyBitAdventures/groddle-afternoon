@@ -70,9 +70,9 @@ globalThis.PIXI ??= new Proxy(
 globalThis.Image ??= class { set src(_) {} };
 
 const { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } = await import('../public/js/tester-lab.js?v=24e6b2ea');
-const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=9d725a87');
+const { enterTesterLab, enterWeirdRoom, leaveTesterLab, returnFromWeirdRoom, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=d9679860');
 const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=22ed396c');
-const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=59b1d40d');
+const { hallRoomTsid } = await import('../public/js/group-hall-social.js?v=d813a1e3');
 const { libraryTsid } = await import('../public/js/group-hall-library.js?v=170a4761');
 const { hallRoomTsid: machineRoomTsid } = await import('../public/js/group-hall-room.js?v=bd836a40');
 const { HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID } = await import('../public/js/homes.js?v=cc06a6aa');

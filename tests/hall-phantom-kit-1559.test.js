@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import { LIBRARY_ROOM_SEED, hallSavedStorage, libraryRoomDecor } from '../public/js/group-hall-library.js?v=170a4761';
-import { HALL_ROOM_SEED, decorForSite, decorWinFit, decorWinSide, hallRoomDecor } from '../public/js/group-hall-social.js?v=59b1d40d';
+import { HALL_ROOM_SEED, decorForSite, decorWinFit, decorWinSide, hallRoomDecor } from '../public/js/group-hall-social.js?v=d813a1e3';
 import { moveFurniture, normalizeHomeDecorState, pickUpFurniture } from '../public/js/home-decor.js?v=31af6a7f';
 
 const copy = (o) => JSON.parse(JSON.stringify(o));

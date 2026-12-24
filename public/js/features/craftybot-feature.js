@@ -60,8 +60,8 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=485be1b4';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=cb476086';
 import { listDroppedStacks } from '../world-items.js?v=79bac825';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=d588f952';
-import { towerApi } from './home-tower-feature.js?v=8da0064d';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=a071a3fd';
+import { towerApi } from './home-tower-feature.js?v=795b6428';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=e347572d';
 import {
   CRAFTYBOT,
@@ -115,7 +115,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=5c718022';
 import { acceptOffer } from '../quest-offers.js?v=ad66a66e';

@@ -20,11 +20,11 @@ import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b5d787b4';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=457393b9';
+import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=03c70646';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { buildDoorSprite } from './door-view.js?v=1beebc9d';
+import { buildDoorSprite } from './door-view.js?v=5ba76e9e';
 import { visibleDoors } from './doors.js?v=c68aff30';
 import { machineRoomLayout } from './machine-rooms.js?v=fd3a2cda';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';

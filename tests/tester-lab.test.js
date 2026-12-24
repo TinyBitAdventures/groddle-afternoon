@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=9d725a87';
+} from '../public/js/features/tester-lab-feature.js?v=d9679860';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -81,7 +81,7 @@ import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView }
 import { codeAllowed } from '../public/js/code-mode.js?v=c2e8322c';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=361e6fc8';
 import { bootDataFrom } from '../public/js/online-boot.js?v=21d73826';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=9ab4649a';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=d5d27809';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
 

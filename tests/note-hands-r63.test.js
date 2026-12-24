@@ -18,7 +18,7 @@ import { COPY_TAG_RULES, noteArrivedWords, setCopyTagSelf } from '../public/js/c
 import { copyNote, copyPicks, copyWire } from '../public/js/copy-picks.js?v=c7d6404b';
 import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=c872a8fe';
 import { NOTE_LIMITS, NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=a6402d5c';
-import { carriedNoteList, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=ef04894c';
+import { carriedNoteList, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=a40942f8';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';

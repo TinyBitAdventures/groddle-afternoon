@@ -456,7 +456,7 @@ describe('Projects panel wiring', () => {
     assert.ok(SIDE_SHEET_IDS.includes('projects-panel'));
     assert.match(game, /'projects-panel': \(\) => closeProjectsPanel\(\),/);
     assert.match(game, /isBuffsOpen\(\) \|\|\n\s+isProjectsOpen\(\) \|\|/);
-    assert.match(game, /closeBuffsPanel\(\);\n\s+closeProjectsPanel\(\);\n\s+closeMakePanel\(\);/);
+    assert.match(game, /closeBuffsPanel\(\);\n\s+closeProjectsPanel\(\);\n\s+\/\/ I602[^\n]*\n\s+panelShell\?\.escapeOpen\(\);\n\s+closeMakePanel\(\);/);
     assert.match(game, /function closeContentPanels\(\) \{\n\s+closeProjectsPanel\(\);/);
     assert.match(game, /openMap: \(hubId, opts\) => openMap\(hubId, opts\)/);
     assert.match(feature, /engine\.panelShell\?\.add\?\.\(\{ id: PROJECTS_PANEL_ID, close: \(\) => closeProjects\(engine\) \}\)/);

@@ -14,10 +14,10 @@ import { describe, it } from 'node:test';
 
 globalThis.window ||= { addEventListener() {}, removeEventListener() {} };
 
-const { FEATURES } = await import('../public/js/features/index.js?v=e8cfb4eb');
+const { FEATURES } = await import('../public/js/features/index.js?v=6c2d78a8');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
-const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=710871fa');
-const { enterEventRoom } = await import('../public/js/features/host-event-feature.js?v=f3dfd0dc');
+const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=3259c3fc');
+const { enterEventRoom } = await import('../public/js/features/host-event-feature.js?v=bb91ebff');
 const { EVENT_VENUES } = await import('../public/js/host-event.js?v=0e2881d8');
 
 const STAYED = 'GIFTESTERSLAB01';

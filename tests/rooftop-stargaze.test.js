@@ -10,7 +10,7 @@ import { STARGAZE, easeLook, stargazeGap, stargazeLookFor, stargazeStep } from '
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
 import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=df44663b';
 import { meteorShowerFeature, meteorRun, resetMeteorRun } from '../public/js/features/meteor-shower-feature.js?v=ad96a1bb';
-import { FEATURES } from '../public/js/features/index.js?v=e8cfb4eb';
+import { FEATURES } from '../public/js/features/index.js?v=6c2d78a8';
 
 const G = 870;
 const NIGHT = { stars: 1, day: false };

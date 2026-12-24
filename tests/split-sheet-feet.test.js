@@ -39,7 +39,7 @@ async function setup() {
   globalThis.createImageBitmap = async () => ({ close() {} });
   const textures = await import('../public/js/textures.js?v=70e1b100');
   const hires = await import('../public/js/sprite-hires.js?v=3d11e1e4');
-  const feet = await import('../public/js/sprite-feet.js?v=457393b9');
+  const feet = await import('../public/js/sprite-feet.js?v=03c70646');
   // A 1352 px wide window at 2 device pixels draws the 3x sheets.
   hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });
   return { textures, hires, feet };
@@ -95,7 +95,7 @@ test('the Spinning Wheel stands on one base line through appear, spin and prize 
 
 test('every split 3x sheet keeps its frames on their measured 1x foot', async () => {
   const { textures, hires, feet } = await setup();
-  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=e6193d24');
+  const { SPRITE_FEET } = await import('../public/js/sprite-feet-data.js?v=47dfa175');
   const cut = cutter(textures);
   const trims = new Map(['white', 'green', 'red'].map((c) => [`${WHEEL}${c}-spin.webp`, WHEEL_TRIM]));
   const moved = [];

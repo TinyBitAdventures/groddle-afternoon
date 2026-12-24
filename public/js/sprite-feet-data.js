@@ -760,6 +760,8 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/furniture/upgrades/furniture_walldeco/649@3x.webp": [263,287,131.5,282],
   "assets/sprites/furniture/upgrades/furniture_walldeco/687@3x.webp": [160,49,80,40],
   "assets/sprites/furniture/upgrades/furniture_walldeco/688@3x.webp": [134,115,67,102.5],
+  "assets/sprites/furniture/upgrades/furniture_walldeco/9601@3x.webp": [94,127,47,122],
+  "assets/sprites/furniture/upgrades/furniture_walldeco/9602@3x.webp": [94,127,47,122],
   "assets/sprites/furniture/upgrades/furniture_walllamp/125@3x.webp": [78,62,39,54],
   "assets/sprites/furniture/upgrades/furniture_walllamp/142@3x.webp": [59,65,29.5,57.5],
   "assets/sprites/furniture/upgrades/furniture_walllamp/145-lit@3x.webp": [100,143,50,63.5],

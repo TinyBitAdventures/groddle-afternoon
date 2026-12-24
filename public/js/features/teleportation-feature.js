@@ -510,7 +510,7 @@ const CARD_CSS = `
 .tp-map-card ol[hidden]{display:none}
 .tp-map-card .tp-note{flex:1 1 100%;display:flex;align-items:center;gap:var(--sp-3);min-width:0;padding:var(--sp-1) var(--sp-3);border:1px solid var(--c-violet-75);border-radius:var(--radius-md);background:var(--surface-bright)}
 .tp-map-card .tp-note[hidden],.tp-map-card .tp-note-form[hidden]{display:none}
-.tp-map-card .tp-note-words{flex:1 1 auto;min-width:0;font-size:var(--fs-sm);font-style:italic;color:var(--c-violet-39);overflow-wrap:anywhere}
+.tp-map-card .tp-note-words{flex:1 1 auto;min-width:0;font-size:var(--fs-sm);font-style:italic;color:var(--c-violet-39);overflow-wrap:break-word}
 .tp-map-card .tp-note-edit{flex:none;padding:var(--sp-1) var(--sp-2);border:0;border-radius:var(--radius-sm);background:none;color:var(--c-violet-44);font:var(--fw-bold) var(--fs-sm)/var(--lh-snug) var(--font-ui);cursor:pointer}
 .tp-map-card .tp-note-edit:hover{text-decoration:underline}
 .tp-map-card .tp-actions .tp-note-edit{padding:5px var(--sp-2)}

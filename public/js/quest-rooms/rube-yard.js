@@ -25,7 +25,7 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { YARD_FRONT, YARD_H, YARD_W, buildRubeYardBackground, yardDeco } from '../rube-yard-scene.js?v=b598cbe4';
-import { standOnFeet } from '../sprite-feet.js?v=457393b9';
+import { standOnFeet } from '../sprite-feet.js?v=03c70646';
 
 const W = YARD_W;
 const H = YARD_H;

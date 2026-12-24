@@ -28,7 +28,7 @@ import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f63cd83e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=8710416f';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=bb708351';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=502daaa4';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
@@ -76,9 +76,9 @@ before(async () => {
 });
 
 describe('which quests wait for a road on a fresh world', () => {
-  it('a fresh world reaches 251 streets: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks', () => {
+  it('a fresh world reaches 252 streets: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and Torpan Cleft\'s to the Model Home (I441)', () => {
     const w = world(freshJobs());
-    assert.equal(w.reach.size, 251);
+    assert.equal(w.reach.size, 252);
     // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
     // with Fairgower Lane, a street project's street that stays closed on a fresh world.
     assert.equal(w.reach.has('GTRPP1100BLOCK1') && w.reach.has('GTRTS1100BLOCK1'), true);

@@ -26,7 +26,7 @@ import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture
 import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=653a8fb4';
 import { isYardPiece } from './home-campfire.js?v=b862b70d';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=50f81283';
-import { hallClearPiece } from './group-hall-social.js?v=59b1d40d';
+import { hallClearPiece } from './group-hall-social.js?v=d813a1e3';
 
 /** How many moves undo remembers. */
 export const ARRANGE_HISTORY_LIMIT = 20;

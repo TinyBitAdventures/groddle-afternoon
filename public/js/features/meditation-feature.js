@@ -98,7 +98,7 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=4dfacb91';
-import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
+import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
 import { readVisitScene } from '../neighbours-mp.js?v=264f6add';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */

@@ -49,7 +49,7 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
+import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=70e1b100';
@@ -64,8 +64,8 @@ import { HOME_APARTMENT_TSID } from '../homes.js?v=cc06a6aa';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
 import { dressDeco, dressHouse } from '../home-front.js?v=df84738e';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d588f952';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=ef03e18d';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=a071a3fd';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=d7359767';
 import { homeStreetLayout } from '../home-cultivation.js?v=653a8fb4';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
@@ -143,7 +143,7 @@ import {
 } from '../abode-deed-quests.js?v=868c8370';
 import { acceptOffer } from '../quest-offers.js?v=ad66a66e';
 import { parseQuestConversation } from '../quests.js?v=29544bb0';
-import { towerApi } from './home-tower-feature.js?v=8da0064d';
+import { towerApi } from './home-tower-feature.js?v=795b6428';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=a9eae7d3';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { homeSaleDialog } from '../home-sale.js?v=09b0f37a';

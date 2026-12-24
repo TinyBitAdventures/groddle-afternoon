@@ -415,7 +415,7 @@ ${card('map-feature-card', 'Street projects here', 'Build Twickenrill Grotto (op
     assert.match(read('public/game.js'), /\n  fitMapExtras\(card\);\n  fitMapPlaces\(card\);\n  if \(!mapFitObserver\)/, 'a resize packs and caps it again');
     const tp = read('public/js/features/teleportation-feature.js');
     assert.match(tp, /\.tp-map-card li\{display:flex;flex-wrap:wrap;/);
-    assert.match(tp, /actions\.append\(set, go\);\n    row\.append\(info, actions\);/);
+    assert.match(tp, /actions\.append\(set, go\);\n    row\.append\(info\);\n    if \(target\) noteRow\([^\n]*\n    row\.append\(actions\);/);
     assert.doesNotMatch(tp, /overflow-wrap:anywhere/);
   });
 });

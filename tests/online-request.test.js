@@ -192,6 +192,8 @@ const NOT_YET_MOVED = Object.freeze([
 
 /** Waits with the same kind of name that are not a request to the realtime server. */
 const NOT_A_REQUEST = Object.freeze([
+  // I197: how long sending a Snap waits to see its own IM line come back; an IM has no answer to ask for.
+  'public/js/snap-send.js SEND_WAIT_MS',
   'public/js/load-retry.js LOAD_TIMEOUT_MS', // #768: an HTTP picture or data load's stall limit, not a realtime request
   // snapchat: chat Snap cards asked within this many ms go to the site in one HTTP call; a batching window, no realtime request.
   'public/js/snap-links.js SNAP_BATCH_WAIT_MS',

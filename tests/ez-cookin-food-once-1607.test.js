@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EZ_FOOD, EZ_KNIFE_AND_BOARD } from '../public/js/practice-streets.js?v=35465121';
-import { TAKEN_KEY, leftOf, room } from '../public/js/quest-rooms/ez-cookin.js?v=d8bacf19';
+import { TAKEN_KEY, leftOf, room } from '../public/js/quest-rooms/ez-cookin.js?v=5ab349da';
 
 const ROWS = [EZ_KNIFE_AND_BOARD, ...EZ_FOOD];
 const ALL = ROWS.reduce((n, r) => n + r.count, 0);

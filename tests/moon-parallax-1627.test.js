@@ -22,7 +22,7 @@ import {
 import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=2e000b7e';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=3059a358';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=0cca2355';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=cbc93964';
 import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=a0fcede4';
 
 const SUNSET_STRIP = 'forest_sunset_ext_1_high';

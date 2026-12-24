@@ -201,7 +201,7 @@ import {
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { hasTouchControls, isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=c358554c';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';

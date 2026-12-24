@@ -61,7 +61,7 @@ import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=f1fce
 import { ENTRY, FLOOR, H, W, buildFront, buildLab, labPlatforms, sx, sy } from './firefly-whistle-scene.js?v=bfbd6693';
 import { onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { goToFallingLevel, withFallingRoom } from './falling-room.js?v=47536653';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
 
 export const QUEST = 'firefly_whistle';
 export const TEMPLATE = Object.freeze({ prod: 'LM113UBSS8P18ET', dev: 'LHH11C4QUBP1DQD' });

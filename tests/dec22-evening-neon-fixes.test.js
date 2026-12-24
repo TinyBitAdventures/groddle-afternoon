@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=1c9bc280';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=c252c498';
 import { crabCanPlayTune, crabVerbs, ignoreToday, playToday } from '../public/js/crabs.js?v=792ff824';
 import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=b0d20c64';
 import { requestCapMax, requestCapPercent } from '../public/js/hall-goals.js?v=79466f48';

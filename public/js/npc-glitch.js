@@ -20,7 +20,7 @@ import { ANIMS, ANIM_FPS, EMOTIONS, EMOTION_MS, FALL_LOOP, IDLES_TO_RANDOM, RAND
 import { NPC_GLITCH_HIRES, NPC_GLITCH_SHEETS } from './npc-glitch-sheets.js?v=3efdb3d0';
 import { mulberry32, nameSeed, npcIdFor, npcIdleTiming } from './npc-glitch-looks.js?v=735e0b55';
 import { frameTexture, holdSource, onLoaded, releaseTexture } from './textures.js?v=70e1b100';
-import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
+import { anchorBottomCentre } from './sprite-feet.js?v=03c70646';
 
 /** Sheets loaded with the Glitch (walk/stand and the idle4 stand loop). */
 export const NPC_CORE_SHEETS = Object.freeze(['base', 'idle4']);

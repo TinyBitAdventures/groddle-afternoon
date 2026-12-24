@@ -20,7 +20,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=825b5a68';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=8756d44f';
 import { stepAvatar, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
 
 const SPIKE = process.env.GRODDLE_SPIKE || join(import.meta.dirname, '..');

@@ -2405,8 +2405,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1159,
-  "sharp": 1156
+  "items": 1160,
+  "sharp": 1157
  },
  "imagination": {
   "total": 275,
@@ -2867,13 +2867,98 @@
   ]
  },
  "release": {
-  "game": "0.122.0",
-  "deployed": "2026-12-23"
+  "game": "0.123.0",
+  "deployed": "2026-12-24"
  },
  "git": {
-  "commits": 7499,
+  "commits": 7521,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Style tokens, calibration, colours and page data after the idea builds"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "The Large Alakol Model Home is open again (I441)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Small things stand on furniture, a switch by the door, one Built-in things list, two posters (I450, I644, I581, I536)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Eight map and travel ideas (I407, I355, I403, I476, I352, I344, I343, I421)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "A Garden Gnome by your apartment door, and a whole building in one picture (I704, I705)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Tiny Speck's fuzzy bracelet, in a Bracelet tab of its own (I325)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "The Big Toolbox and its quest, Every Tool in the Box (I699)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Crafty Bot works in the Tower, cooking reaches into the Refrigerator, break compounds down (I755, I574, I465)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Buddies and groups open at the side, and a group can change who may join (I602, I461)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Rook attacks come in three waves and can be lost; hugs and kisses keep it stunned (I720, I317)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "A hall shop box can give things away, and every hall has a guestbook (I447, I414)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Chimneys smoke while the owner is signed in, windows glow at night, the Dark Uralia moon shines (I766, I417, I604)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Tell me when it opens, and what the next stage needs, in Projects (I469)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "The Speedhermit, museum thank you lines, new subway adverts, The Drop's quoins from pictures (I316, I760, I363, I379)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Hall furniture works in both rooms, every hall gets a Ceiling Lamp, banners take a cloth colour (I660, I703, I406)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Snaps page consent, Send to on a snap, and a reader count for a Book's writers (I471, I197, I588)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Release gate fixes for v0.123.0 (editor fetch cache, Decorate stack grip, test sync)"
+   },
    {
     "date": "2026-12-24",
     "kind": "new",
@@ -2908,94 +2993,9 @@
     "date": "2026-12-23",
     "kind": "new",
     "text": "Map maker: a creature can swoop at you or at a bystander, and rows can ask what you are wearing (W98)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "The Tower shortcut goes straight to your Tower, without a flash of your home street (#1782)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Shim Shiri as in Glitch: a fart when you drop out of a monster, beams that name their town, one light shaft each (W96)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Community maps: a shy animal lets you walk up when you chose something to do with it (W89)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Map maker: a recipe may take up to seven things, as Glitch's own do (W93)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Map maker: a verb can pay currants, for a tip or a wage (W93)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Dark side panels, darker Bog nights with clearer dimmer steps, and the Greeter Badge on the Key Ring (#1772, #1755, #1771)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Loading screen: What's New is up with the title, before any code loads"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Decorate picks by the picture, reaches the piece behind, nudges dropped items and flips Icons (#1777, #1780, #1726)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Loading screen: three even seconds of growing, the sun and moon always up (W92)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Encode 3x word-progress atlas lossless and harden GPU drop-shadow/clip compositing (#1779)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "Pad SWF stage bounds for Shim Shiri giant monster animated tails so swinging tips never clip (#1778)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Race cubimals in the player's facing direction (#1775)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Loading screen: the tree grows evenly through a slow load (W92)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Loading screen: Watch it grow, by day or by night (W92)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Map maker: buffs of a map's own, and verbs that sit you down or nap (W91)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "improve",
-    "text": "Community maps: you walk right up to an animal before you pet or feed it (W89)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "fix",
-    "text": "No empty box under a menu whose rows have nothing to add (W88)"
    }
   ]
  },
- "tests": 2835,
+ "tests": 2875,
  "generatedAt": "2026-12-24"
 }

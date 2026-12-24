@@ -14,9 +14,9 @@
  *   sets    fed, no longer hungry, map bell rung               →  ["fed", "-hungry", "map:bell_rung"]
  */
 import { SWOOP_RANGES, SWOOP_SAYS } from '../map-swoop.js?v=ef22f8d8';
-import { CREATURE_LIMITS } from '../map-creatures.js?v=a20d60b9';
+import { CREATURE_LIMITS } from '../map-creatures.js?v=82bfb9f4';
 import { CONDITION, CREATURE_SOUNDS, OPENS, ROUTINE_LIMITS, ROUTINE_RANGES, SETTING, aftersOf, givesOf, isRef, takesOf, thingsOf } from '../map-routines.js?v=6804c889';
-import { asWritten, itemRows } from './editor-items.js?v=fe1a8463';
+import { asWritten, itemRows } from './editor-items.js?v=3f861b59';
 
 const plain = (flag) => flag.replace(/_/g, ' ');
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));

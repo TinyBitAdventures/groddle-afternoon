@@ -79,9 +79,11 @@ print(json.dumps({c: (db.execute("select status from entities where id = ? and k
       .split('\n').filter((f) => /\.(js|json)$/.test(f) && !tables.test('/' + f));
     const words = MAIL_UNOBTAINABLE.filter((c) => c !== 'padding'); // also a CSS word
     const named = new Set();
+    // I699: the Big Toolbox quest names the Classic Axe only to say it never counts (big-toolbox.js NOT_COUNTED).
+    const leftOut = new Set(['classic_axe (public/js/big-toolbox.js)']);
     const re = new RegExp(`\\b(${words.join('|')})\\b`, 'g');
     // An icon's file (assets/sprites/icons/<class>.webp) is art, not the class: the group shrine's rows use invoking_shrine's picture.
     for (const f of files) for (const m of readFileSync(join(root, f), 'utf8').replace(/sprites\/icons\/[a-z0-9_]+\.webp/g, '').matchAll(re)) named.add(`${m[1]} (${f})`);
-    assert.deepEqual([...named], []);
+    assert.deepEqual([...named].filter((n) => !leftOut.has(n)), []);
   });
 });

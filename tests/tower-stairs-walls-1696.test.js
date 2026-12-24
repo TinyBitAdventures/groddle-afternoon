@@ -16,7 +16,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { stepAvatar, WALK_MAX } from '../public/js/avatar-step.js?v=91deacc2';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=825b5a68';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=8756d44f';
 import { doorAt } from '../public/js/doors.js?v=c68aff30';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
