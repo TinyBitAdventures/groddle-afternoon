@@ -277,7 +277,9 @@ export function createMinnAccount(opts = {}) {
      * { street, lots: [{ lot, owner: { id, name }, house, style }] }. Claims go through the
      * realtime server (quarter.go), which asks the site.
      */
-    async quarter(street) {
+    // I704: `report` { lot, why } reports the Garden Gnome by that apartment's door instead (src/DoorGnomes.php); no new method, so the count test stands.
+    async quarter(street, report = null) {
+      if (report) return buddyCall('Reporting that Garden Gnome', 'quarter/gnome/report', { method: 'POST', body: { street: String(street || ''), lot: Number(report.lot) || 0, why: String(report.why || '') } });
       return buddyCall('Loading the Quarter', `quarter/${encodeURIComponent(String(street || ''))}`);
     },
 

@@ -35,11 +35,13 @@ export const HOME_SHOT_COPY = Object.freeze({
   treehouse: 'Snap the whole treehouse',
   apartment: 'Snap the whole apartment',
   street: 'Snap the whole street',
+  building: 'Snap the whole building',
   keyHint: 'Shift+Enter',
   refusedAway: 'You can only snap the whole house in your own home.',
   refusedVisit: 'You can only snap the whole house in your own home, not on a visit.',
   refusedBusy: 'Finish what you are doing first, then snap the whole house.',
   failed: 'The whole house could not be drawn. Try again in a moment.',
+  buildingFailed: 'The whole building could not be drawn. Try again in a moment.',
 });
 
 /**
@@ -67,6 +69,21 @@ export function homeShotState({ ctx = null, tower = false, visiting = false, pla
   if (ctx.room !== 'interior') return null;
   const kind = tower ? 'tower' : place === 'tower' || place === 'treehouse' || place === 'apartment' ? place : 'house';
   return { kind, label: HOME_SHOT_COPY[kind] };
+}
+
+/**
+ * PURE, ours (I705): the hallway of a single-room apartment building (js/bog-apartments.js: every floor and
+ * door on one street, `quarter.single`) as one picture: the street's own frame, drawn live with whoever is
+ * there. Those buildings only: no tower floor, no other street, and not a room inside one (`inHome`,
+ * `visiting`: homeShotState answers there). Returns { kind, label, frame, failed } or null.
+ */
+export function buildingShotState(street, { inHome = false, visiting = false } = {}) {
+  if (inHome || visiting || street?.quarter?.style !== 'apartment' || street.quarter.single !== true) return null;
+  const b = street.bounds || {};
+  const w = Number(b.r) - Number(b.l);
+  const h = Number(b.b) - Number(b.t);
+  if (!(w > 0) || !(h > 0)) return null;
+  return { kind: 'building', label: HOME_SHOT_COPY.building, frame: { x: 0, y: 0, w, h }, failed: HOME_SHOT_COPY.buildingFailed };
 }
 
 /**

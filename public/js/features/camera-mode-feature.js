@@ -52,6 +52,7 @@
  * whole house" button (Tower, street) under the label, pressed by a click, a tap or Shift+Enter: it
  * asks snaps-feature `cameraWholeLabel` (engine) for the button and `cameraWholeSnap` (engine,
  * { end }) to take it. A remake addition: Glitch's camera only ever snapped the view.
+ * I705: the hallway of a single-room apartment building has the same button, "Snap the whole building".
  *
  * G1314 (Austin 2026-11-25: "phone players can't snap"; Enter was the only way): on a phone with the
  * Snapshottery card (snaps-feature `cameraSnapReady`), a round Snap button stands in the lower right,

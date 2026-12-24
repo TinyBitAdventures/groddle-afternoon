@@ -55,6 +55,8 @@ import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { hallDoorsOf } from '../door-gnome.js?v=1704a001';
+import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8091e0db';
 import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
@@ -116,6 +118,7 @@ import {
   lotOf,
   lotArrival,
   lotsKey,
+  myLotsOnBlock,
   normalizeHeld,
   normalizeLots,
   normalizeQuarterSlice,
@@ -250,6 +253,8 @@ const noHolding = () => ({ street: '', lot: 0, paid: 0 });
  * { street, lot, paid } (lot 0: none; paid 0 for one claimed while homes were free).
  */
 let held = { lot: noHolding(), apartment: noHolding() };
+/** I704: online, the site has said what you hold (until then an empty list means nothing). */
+let heldKnown = false;
 /** I502: full list of all abodes owned across all kinds ({ street, lot, kind, paid, showName, name, homeHouse, treeStyle }). */
 let holdings = [];
 /** I502: server-authoritative slot summary ({ base, counts, totalHeld, totalCapacity, bonusUnlocked, bonusUsed, bonusRemaining, canClaim, tiers }). */
@@ -880,6 +885,8 @@ async function refresh(engine, { force = false } = {}) {
       lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
       // I417: the site's one word on a lot's rooms: a lamp is on (src/Quarter.php).
       for (const r of answer?.lots || []) if (r?.lampOn === true && lots.has(Number(r.lot))) lots.get(Number(r.lot)).lampOn = true;
+      // I704: the Garden Gnome by an apartment's door (src/DoorGnomes.php); features/garden-gnome-feature.js draws it.
+      for (const r of answer?.lots || []) if (r?.gnome && lots.has(Number(r.lot))) lots.get(Number(r.lot)).gnome = r.gnome;
       // #854: a site that keeps an apartment's own show_name says so (src/Quarter.php SIGN_KINDS).
       aptSignOk = Array.isArray(answer?.signKinds) && answer.signKinds.includes('apartment');
       movesOk = answer?.moves === true;
@@ -1019,6 +1026,43 @@ function ensureOnline(engine) {
   });
   if (typeof stopLook === 'function') off.push(stopLook);
   return online;
+}
+
+/* ------------------------------------------------------------------ */
+/* I704: Garden Gnomes by apartment doors (features/garden-gnome-feature.js) */
+/* ------------------------------------------------------------------ */
+
+/** The hallway you stand in: { street, mine: your lots (null: owners not known yet), others: [{ lot, owner, name, gnome }] }, or null. */
+function hallGnomes(engine) {
+  const street = engine?.street;
+  if (!isApartmentStreet(street?.tsid) || !hallDoorsOf(street).length) return null;
+  if (ownersPending(engine)) return { street, mine: null, others: [] };
+  const me = myId(engine);
+  const others = [...lots].filter(([, row]) => row.gnome && row.owner.id !== me)
+    .map(([lot, row]) => ({ lot, owner: row.owner.id, name: shownOwner(engine, row), gnome: row.gnome }));
+  return { street, mine: myLotsOnBlock(lots, me), others };
+}
+
+/** The apartments you hold ({ street, lot }), or null while the site has not said. */
+function apartmentsHeld(engine) {
+  if (multiplayer(engine) && !heldKnown) {
+    askHeld(engine);
+    return null;
+  }
+  return holdingsOfKind(engine, 'apartment').map((h) => ({ street: h.street, lot: h.lot }));
+}
+
+/** Your gnome by a door here changed: once the site has the save, everyone in the hallway reads its doors again. */
+const GNOME_TELL_MS = 1200;
+let gnomeTold = null;
+function tellHall(engine) {
+  if (!multiplayer(engine) || gnomeTold) return;
+  gnomeTold = setTimeout(async () => {
+    gnomeTold = null;
+    // engine.gnomeSaveStore: a test's store, never set by the game.
+    const ok = await savedThrough(engine.gnomeSaveStore || saveStore).catch(() => false);
+    if (ok && onBlock(engine)) online?.client?.emote?.(QUARTER_LOT_WORD);
+  }, GNOME_TELL_MS);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1693,6 +1737,7 @@ function heldRowFrom(r) {
 /** The site's `held`, `holdings`, and `slots` into module state; true when shortcuts need refresh. */
 function takeHeld(answer, engine = null) {
   if (!answer?.held || typeof answer.held !== 'object') return false;
+  heldKnown = true;
   const before = `${held.apartment.street}:${held.apartment.lot}|${holdings.map((h) => `${h.kind}:${h.street}:${h.lot}:${h.room || 0}`).join(',')}|${slots.bonusUnlocked}`;
   held = { lot: heldRowFrom(answer.held.lot), apartment: heldRowFrom(answer.held.apartment) };
   if (Array.isArray(answer.holdings)) {
@@ -2203,6 +2248,21 @@ export const quarterFeature = {
     return setLotHouseShown(engine, show);
   },
 
+  /** I704 (features/garden-gnome-feature.js): this hallway's doors, the apartments you hold, a change to tell, a report. */
+  hallGnomes(engine) {
+    return hallGnomes(engine);
+  },
+  apartmentsHeld(engine) {
+    return apartmentsHeld(engine);
+  },
+  hallGnomeChanged(engine) {
+    tellHall(engine);
+    return true;
+  },
+  hallGnomeReport(street, lot, why) {
+    return online?.account?.quarter(street, { lot, why }) || null;
+  },
+
   /** I502: all abodes owned by the player across all kinds (ready for home-picker UI). */
   abodeHoldings(engine) {
     return getAbodeHoldings(engine);
@@ -2527,6 +2587,9 @@ export function _resetQuarter() {
   held = { lot: noHolding(), apartment: noHolding() };
   holdings = [];
   slots = abodeSlotSummary([], 0);
+  heldKnown = false;
+  clearTimeout(gnomeTold);
+  gnomeTold = null;
   heldAt = 0;
   heldAsking = null;
   heldFails = 0;

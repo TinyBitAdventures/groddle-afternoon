@@ -3,7 +3,7 @@
  *
  * - Place: in your own home only (pols_is_pol and pols_is_owner, 102-144): the home street, the
  *   house and a Tower floor. The source's other case, 300 px from the door of your house on a public
- *   street (houses_get_entrances), has no counterpart: the remake's homes have no such door.
+ *   street (houses_get_entrances), is your apartment door in its hallway: js/door-gnome.js (I704).
  * - Teach: three phrases at most (343-414), each up to 150 characters (520-576), chat-filtered when
  *   said (talk_onRun 611-619). Flip faces it the other way (221-265). Pick up puts it back (292-319).
  * - A bump: one player's first in 60 s turns it towards them and hops; a later one has a 25% chance

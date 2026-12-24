@@ -18,12 +18,20 @@
  * for anyone but its owner (Teach, Flip and Pick up are hidden: 354-364, 232-243, 303-312), so
  * "Cheater..." (onConversation 521) still has nobody to answer. A visited gnome is never saved here.
  *
+ * I704: by your apartment door too (js/door-gnome.js has the rules). It stays in this slice, its place
+ * `door:<street>:<lot>`. Everyone in the hallway sees the gnomes by its doors (the site's block answer, through
+ * quarter-feature hallGnomes); ours: only the one nearest you hops and talks, a new line hushes the last, and
+ * anyone else's can be reported. When you no longer hold its door the gnome goes from `placed` to your pack in
+ * one save, so it is never in both nor in neither (gnomesHome).
+ *
+ * QA: ?gnomedemo=hall with &homeapt=bog and &streetdemo=GQF0100000001 (303 Froughtful Villa Apartments is yours):
+ * one in the pack, and two neighbours' gnomes in the hallway.
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&homedemo=home&gnomedemo=1 puts one in the pack.
  * window.groddleGnome: state(), place(), bump(id), verbs(id), run(id, verb), menu(id), answer(value),
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=bcb72a71';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=bcb72a71';
 import { readVisitScene } from '../neighbours-mp.js?v=abf66e49';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
@@ -53,12 +61,26 @@ import {
   teachMenu,
   tickGnome,
 } from '../garden-gnome.js?v=0ee84b0e';
+import {
+  DOOR_GNOME_TEXT as D,
+  doorGnomeSpot,
+  doorPlace,
+  doorPlaceState,
+  gnomesComingHome,
+  hallDoorsOf,
+  inDoorway,
+  nearestGnome,
+  readDoorPlace,
+} from '../door-gnome.js?v=1704a001';
+import { openReportView } from '../note-view.js?v=309ed2ae';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
 /** #1074: how far over your feet Place lets a gnome down in a room (the Giant Icons' PLACE_HAND_UP). */
 const GNOME_HAND_UP = 60;
 /** #1074: the gnome's body for a press or a drag (its sheet cell is 83x152, mostly air round it). */
 const GNOME_GRAB = Object.freeze({ w: 60, h: 96 });
+/** I704: its body for a click in a hallway, so its sheet cell's air never covers the door beside it. */
+const HALL_HIT = Object.freeze({ w: 58, h: 126 });
 const NAME = 'Garden Gnome';
 
 let slice = normalizeGnomeSlice();
@@ -69,6 +91,10 @@ const drawn = new Map();
 let drawnPlace = null;
 /** #1074: where a visit's gnomes stood when drawn, '' otherwise. */
 let drawnVisitPrint = '';
+/** I704: told once that a gnome waits for room in the pack. */
+let homeWaiting = false;
+/** I704: the doors of the hallway on show. */
+let hallDoors = [];
 let lastPollAt = 0;
 let lastAction = '';
 let modal = null;
@@ -82,6 +108,108 @@ function placeHere(engine) {
   if (scene?.room === 'interior' && tsid !== HOME_INTERIOR_TSID) return null;
   const visiting = engine.mode === 'multiplayer' && Boolean(readVisitScene(tsid));
   return gnomePlaceFor(scene, { inHome: engine.homeContext?.()?.inHome === true, visiting });
+}
+
+/** I704: the apartment hallway you stand in (quarter-feature hallGnomes), or null; a home is never one. */
+function hallHere(engine) {
+  if (placeHere(engine)) return null;
+  const hall = engine.query?.('hallGnomes', engine) || null;
+  if (hall && engine.param?.('gnomedemo') === 'hall') {
+    const demo = [[302, 'Zz Ada', ['Mind the step.']], [304, '', ['Welcome to the third floor!']]];
+    return { ...hall, others: demo.map(([lot, name, phrases], i) => ({ lot, owner: -10 - i, name, gnome: { ...(doorGnomeSpot(hall.street, lot, 0) || {}), facingLeft: i === 0, phrases } })) };
+  }
+  return hall;
+}
+
+/**
+ * What stands in a hallway: your gnomes by the doors you hold (the saved rows themselves, so Teach and Flip
+ * change them) and your neighbours'. Each on a clear spot by its door, even if the street has changed since.
+ */
+function hallShown(engine, hall) {
+  const list = [];
+  for (const lot of hall.mine || []) {
+    const g = slice.placed.find((x) => x.place === doorPlace(hall.street.tsid, lot));
+    const at = g ? doorGnomeSpot(hall.street, lot, g.x) : null;
+    if (at) list.push({ g: Object.assign(g, at), own: true });
+  }
+  for (const o of hall.others) {
+    const at = doorGnomeSpot(hall.street, o.lot, o.gnome.x);
+    if (!at) continue;
+    const g = normalizeGnome(o.gnome);
+    // A player you block says nothing to you here either (the site already sends no words).
+    if (engine.query?.('realtimeHidden', o.owner) === true) g.phrases = [];
+    list.push({ g: { ...g, ...at, id: `door-${o.lot}`, place: doorPlace(hall.street.tsid, o.lot) }, own: false, name: o.name || D.neighbor });
+  }
+  return { key: `hall:${hall.street.tsid}`, hall: true, doors: hallDoorsOf(hall.street), list };
+}
+
+/** Whether a gnome set down where you stand goes by your door here: { enabled, reason, lot }. */
+function hallPlace(engine, hall) {
+  const taken = slice.placed.map((g) => readDoorPlace(g.place)).filter((d) => d && doorPlace(hall.street.tsid, d.lot) === doorPlace(d.street, d.lot)).map((d) => d.lot);
+  return doorPlaceState(hall.street, { mine: hall.mine, taken, x: engine.player?.x ?? 0, y: engine.player?.y ?? 0 });
+}
+
+/** The gnomes by doors here follow the list: gone ones leave, new or changed ones are drawn, the rest carry on. */
+function syncHall(engine, here) {
+  hallDoors = here.doors;
+  const print = (it) => JSON.stringify([it.own, it.g.x, it.g.y, ...(it.own ? [] : [it.name, it.g.facingLeft, it.g.phrases])]);
+  const want = new Map(here.list.map((it) => [it.g.id, it]));
+  let changed = false;
+  for (const [id, e] of drawn) {
+    const it = want.get(id);
+    if (it && e.print === print(it)) continue;
+    engine.unregister?.(e.target);
+    if (!e.holder.destroyed) e.holder.destroy({ children: true });
+    drawn.delete(id);
+    changed = true;
+  }
+  for (const it of here.list) {
+    if (drawn.has(it.g.id)) continue;
+    drawOne(engine, it.g, { ...it, hall: true });
+    const e = drawn.get(it.g.id);
+    if (e) e.print = print(it);
+    changed = true;
+  }
+  if (changed) publish(engine);
+}
+
+/** Your gnome by a door here changed: the hallway is told once it is saved. */
+function hallChanged(engine, g) {
+  if (readDoorPlace(g?.place)) engine.query?.('hallGnomeChanged', engine);
+}
+
+/**
+ * The gnomes by a door you no longer hold (sold, moved from, or the site says it is not yours) come back to the
+ * pack: out of `placed` and into the pack in the same save. With no room it waits where it is, and says so once.
+ */
+function gnomesHome(engine) {
+  if (!slice.placed.some((g) => readDoorPlace(g.place))) return;
+  const back = gnomesComingHome(slice.placed, engine.query?.('apartmentsHeld', engine) || null);
+  if (!back.length) {
+    homeWaiting = false;
+    return;
+  }
+  let came = 0;
+  for (const g of back) {
+    if (packPickupRoom(engine, GNOME_CLASS) < 1) {
+      if (!homeWaiting) {
+        engine.toast?.(D.waiting, 5000);
+        engine.pushActivity?.(D.waiting);
+      }
+      homeWaiting = true;
+      break;
+    }
+    slice.placed = slice.placed.filter((x) => x !== g);
+    slice.packed.push(normalizeGnome(g));
+    addItem(engine.inv, GNOME_CLASS, 1);
+    came += 1;
+  }
+  if (!came) return;
+  engine.toast?.(D.home, 4000);
+  engine.pushActivity?.(D.home);
+  engine.refreshPack?.();
+  engine.save?.();
+  act(engine, `home:${came}`);
 }
 
 /** One texture per sheet cell, cut once (1x units; js/textures.js swaps the 3x file in on first draw). */
@@ -129,11 +257,13 @@ function shownHere(engine) {
   const ownPlace = placeHere(engine);
   const multiplayer = engine.mode === 'multiplayer';
   const scene = !ownPlace && multiplayer ? readVisitScene(engine.streetTsid) : null;
+  const hall = !ownPlace && !scene ? hallHere(engine) : null;
+  if (hall) return hallShown(engine, hall);
   const visit = scene ? engine.query?.('homeVisitGnomes', engine) : null;
   return gnomesHere({ ownPlace, placed: slice.placed, multiplayer, scene, visit });
 }
 
-function drawOne(engine, g, { own = true, name = '' } = {}) {
+function drawOne(engine, g, { own = true, name = '', hall = false } = {}) {
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
   const textures = gnomeTextures(PIXI);
@@ -148,6 +278,7 @@ function drawOne(engine, g, { own = true, name = '' } = {}) {
   engine.entityLayer.addChild(holder);
   // #1588: set on a piece, it draws in that piece's holder with the stacks set there (LocationRenderer.as 1477-1497).
   if (g.on != null) engine.query?.('homeHangOnPiece', holder, g.on, own ? setAt[g.id] || 0 : 0, engine);
+  if (hall) Object.assign(holder, { _worldHitW: HALL_HIT.w, _worldHitH: HALL_HIT.h });
   const rt = createGnomeRuntime(g);
   holder.scale.x = gnomeScaleX(rt.dir);
   const target = engine.register?.({
@@ -159,13 +290,14 @@ function drawOne(engine, g, { own = true, name = '' } = {}) {
     // Someone else's gnome has no verbs for a visitor (InteractionMenu.as: no choices, a growl).
     ...(own ? {} : { subtitle: T.theirs(name), emptyMenuGrowl: T.theirs(name) }),
   });
-  drawn.set(g.id, { g, rt, holder, target, body, own, hungOn: g.on ?? null, vis: gnomeVisual(null, rt.state, Date.now(), GNOME_ART), cell: GNOME_ART.frames[0] });
+  drawn.set(g.id, { g, rt, holder, target, body, own, hall, hungOn: g.on ?? null, vis: gnomeVisual(null, rt.state, Date.now(), GNOME_ART), cell: GNOME_ART.frames[0] });
 }
 
 function redraw(engine, here) {
   clearDrawn(engine);
   drawnPlace = here?.key || null;
-  if (here) for (const g of here.list) drawOne(engine, g, here);
+  if (here?.hall) syncHall(engine, here);
+  else if (here) for (const g of here.list) drawOne(engine, g, here);
   publish(engine);
 }
 
@@ -185,13 +317,16 @@ function trimPacked(engine) {
 }
 
 function placeFromPack(engine) {
-  const place = placeHere(engine);
+  const hall = hallHere(engine);
+  const door = hall ? hallPlace(engine, hall) : null;
+  const doorRest = door?.enabled && engine.player ? doorGnomeSpot(hall.street, door.lot, engine.player.x) : null;
+  const place = doorRest ? doorPlace(hall.street.tsid, door.lot) : placeHere(engine);
   if (!place || countItem(engine.inv, GNOME_CLASS) < 1 || !engine.player) return false;
   trimPacked(engine);
   if (!removeItem(engine.inv, GNOME_CLASS, 1)) return false;
   const kept = normalizeGnome(slice.packed.pop() || {});
   // #1074: in a room it rests where a stack let down from your hands would, a table top under it included.
-  const rest = engine.query?.('homeRestSpot', engine.player.x, engine.player.y - GNOME_HAND_UP, engine);
+  const rest = doorRest || engine.query?.('homeRestSpot', engine.player.x, engine.player.y - GNOME_HAND_UP, engine);
   const g = {
     ...kept,
     id: `g${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`,
@@ -202,10 +337,12 @@ function placeFromPack(engine) {
   };
   slice.placed.push(g);
   if (g.on != null) setAt[g.id] = Date.now();
-  if (place === drawnPlace) drawOne(engine, g);
+  if (doorRest) syncHall(engine, hallShown(engine, hall));
+  else if (place === drawnPlace) drawOne(engine, g);
   engine.playSound?.('ITEM_DROP', { volume: 0.6 });
   engine.refreshPack?.();
   engine.save?.();
+  hallChanged(engine, g);
   act(engine, `placed:${g.id}`);
   return true;
 }
@@ -223,6 +360,7 @@ function pickUp(engine, e) {
   addItem(engine.inv, GNOME_CLASS, 1);
   engine.refreshPack?.();
   engine.save?.();
+  hallChanged(engine, e.g);
   act(engine, `pickup:${e.g.id}`);
   return true;
 }
@@ -264,6 +402,7 @@ function answerMenu(engine, e, value) {
   if (m && forgetPhrase(e.g, Number(m[1]))) {
     say(engine, e, T.forgot, 2500);
     engine.save?.();
+    hallChanged(engine, e.g);
     act(engine, `forgot:${e.g.id}`);
   }
   return true;
@@ -296,6 +435,7 @@ function teachPhrase(engine, e, value) {
   if (!phrase) return false;
   say(engine, e, T.boom(phrase), GNOME_TIMES.boomMs);
   engine.save?.();
+  hallChanged(engine, e.g);
   act(engine, `learned:${e.g.id}:${e.g.phrases.length}`);
   return true;
 }
@@ -337,7 +477,7 @@ function openTeachInput(engine, e) {
 }
 
 function setupDemo(engine) {
-  if (demoDone || engine.param?.('gnomedemo') !== '1') return;
+  if (demoDone || !['1', 'hall'].includes(engine.param?.('gnomedemo'))) return;
   demoDone = true;
   addItem(engine.inv, GNOME_CLASS, Math.max(1, Number(engine.param?.('gnomecount')) || 1));
   engine.refreshPack?.();
@@ -361,6 +501,32 @@ function bump(engine, e, playerX) {
   return res;
 }
 
+/** Report on a neighbour's gnome, in the game's own report card (js/note-view.js), as a framed Snap's. */
+function openReport(engine, e) {
+  const door = readDoorPlace(e.g.place);
+  if (!door) return false;
+  openReportView({
+    kicker: D.reportKicker,
+    title: D.reportTitle,
+    label: D.reportLabel,
+    hint: D.reportHint,
+    send: D.reportSend,
+    onSend: async (why) => {
+      try {
+        const sent = engine.query?.('hallGnomeReport', door.street, door.lot, String(why || '').slice(0, 500));
+        if (!sent) return { ok: false, text: D.reportFailed };
+        await sent;
+        engine.toast?.(D.reportSent, 2600);
+        return { ok: true, text: D.reportSent };
+      } catch (err) {
+        return { ok: false, text: String(err?.message || D.reportFailed) };
+      }
+    },
+  });
+  act(engine, `report:${e.g.id}`);
+  return true;
+}
+
 export const gardenGnomeFeature = {
   id: GARDEN_GNOME_ID,
 
@@ -372,26 +538,33 @@ export const gardenGnomeFeature = {
     if (t - lastPollAt >= 250) {
       lastPollAt = t;
       trimPacked(engine);
+      gnomesHome(engine);
       const here = shownHere(engine);
       // #1074: on a visit, the owner moving a gnome (a home refresh brings the new list) draws it again.
-      const seen = here && !here.own ? here.list.map((g) => `${g.id}@${g.x},${g.y}`).join(';') : '';
+      const seen = here && !here.own && !here.hall ? here.list.map((g) => `${g.id}@${g.x},${g.y}`).join(';') : '';
       if ((here?.key || null) !== drawnPlace || seen !== drawnVisitPrint) {
         drawnVisitPrint = seen;
         redraw(engine, here);
-      }
+      } else if (here?.hall) syncHall(engine, here);
     }
     const p = engine.player;
     let changed = false;
     let artChanged = false;
+    const inHall = Boolean(drawnPlace?.startsWith('hall:'));
+    const nearest = inHall && p ? nearestGnome(drawn.values(), p.x, (g) => inGnomeBox(g, p.x, p.y)) : null;
+    // Standing at a door, Enter is the door's alone: a gnome beside it takes a click there, and Enter a step away.
+    const atDoor = inHall && p ? inDoorway(hallDoors, p.x, p.y) : false;
     for (const e of drawn.values()) {
+      if (inHall && e.target) e.target.clickOnly = atDoor;
       if (p) {
-        const inside = inGnomeBox(e.g, p.x, p.y);
+        const inside = inHall ? e === nearest : inGnomeBox(e.g, p.x, p.y);
         if (inside && !e.rt.inside) bump(engine, e, p.x);
         e.rt.inside = inside;
       }
       const before = e.rt.state;
       const out = tickGnome(e.g, e.rt, t);
-      if (out?.say) say(engine, e, out.say, out.ms);
+      if (out?.say && inHall && e === nearest) for (const o of drawn.values()) if (o !== e && o.target) engine.closeSay?.(o.target, { now: true });
+      if (out?.say && (!inHall || e === nearest)) say(engine, e, out.say, out.ms);
       if (before !== e.rt.state) changed = true;
       e.holder.scale.x = gnomeScaleX(e.rt.dir);
       const label = e.vis.label;
@@ -416,6 +589,8 @@ export const gardenGnomeFeature = {
     const e = drawn.get(target?.gnomeId);
     if (!e) return null;
     // Its owner's alone: Teach, Flip and Pick up are hidden from anyone else (state null in the source).
+    // I704, ours: a neighbour's by its door can be reported for what it says (online; the site has the words).
+    if (!e.own && e.hall && e.g.phrases.length && (engine || engineRef)?.mode === 'multiplayer') return [{ id: 'report', label: D.report, enabled: true, tooltip: D.reportTip }];
     if (!e.own) return [];
     return [
       { id: 'teach', label: 'Teach', enabled: true, tooltip: T.teachTip },
@@ -426,6 +601,7 @@ export const gardenGnomeFeature = {
 
   runVerb(target, verbId, engine) {
     const e = drawn.get(target?.gnomeId);
+    if (e && !e.own && verbId === 'report' && e.hall) return openReport(engine, e);
     if (!e || !e.own) return false;
     if (verbId === 'teach') return openTeachMenu(engine, e);
     if (verbId === 'pickup') return pickUp(engine, e);
@@ -434,6 +610,7 @@ export const gardenGnomeFeature = {
       resetDirection(e.g, e.rt, Date.now());
       engine.pushActivity?.(`You flipped a ${NAME}.`); // buildVerbMessage(1, 'flip', 'flipped', ...)
       engine.save?.();
+      hallChanged(engine, e.g);
       act(engine, `flip:${e.g.id}`);
       return true;
     }
@@ -442,7 +619,9 @@ export const gardenGnomeFeature = {
 
   packVerbs(classTsid, engine) {
     if (classTsid !== GNOME_CLASS) return null;
-    const state = placeState(placeHere(engine));
+    const hall = hallHere(engine);
+    let state = hall ? hallPlace(engine, hall) : placeState(placeHere(engine));
+    if (!hall && !state.enabled && engine.query?.('apartmentsHeld', engine)?.length) state = { ...state, reason: D.placeOnly };
     return [{ id: 'gnome_place', label: 'Place', tooltip: T.placeTip, enabled: state.enabled, reason: state.reason, primary: true }];
   },
 
@@ -530,6 +709,7 @@ export const gardenGnomeFeature = {
     drawn.clear();
     drawnPlace = null;
     drawnVisitPrint = '';
+    homeWaiting = false;
     lastPollAt = 0;
     lastAction = '';
     modal = null;

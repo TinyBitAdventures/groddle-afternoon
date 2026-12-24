@@ -89,8 +89,8 @@ import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=e2f994a3';
-import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
-import { renderHomeLocation } from '../home-shot-render.js?v=e86423f5';
+import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=05e1d7f1';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=e86423f5';
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=5e197a01';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=8ead6553';
 
@@ -922,6 +922,8 @@ function snapNow(engine, s, ctx) {
  */
 function wholeState(engine) {
   const visiting = Boolean(engine.query?.('neighboursVisiting', engine));
+  const building = buildingShotState(engine.street, { inHome: engine.homeContext?.()?.inHome === true, visiting });
+  if (building) return building;
   const source = visiting ? null : engine.query?.('homeShotSource', engine, null);
   return homeShotState({ ctx: engine.homeContext?.() || null, place: source?.kind || null, visiting });
 }
@@ -953,7 +955,8 @@ async function snapWhole(engine, s, ctx) {
   let picture = null;
   let shot = null;
   try {
-    shot = await renderHomeLocation(engine, { kind: st.kind, resolution: engine.renderer?.resolution || globalThis.devicePixelRatio || 1, maxW: WHOLE_SNAP.maxW, maxH: WHOLE_SNAP.maxH });
+    const fit = { resolution: engine.renderer?.resolution || globalThis.devicePixelRatio || 1, maxW: WHOLE_SNAP.maxW, maxH: WHOLE_SNAP.maxH };
+    shot = await (st.frame ? renderHomeShot(engine, st, fit) : renderHomeLocation(engine, { kind: st.kind, ...fit }));
     picture = shot?.canvas ? encodeSnap(shot.canvas, WHOLE_SNAP) : null;
   } catch (err) {
     console.warn('[snaps] whole house', err?.message || err);
@@ -965,7 +968,7 @@ async function snapWhole(engine, s, ctx) {
     }
   }
   if (!picture) {
-    engine.toast?.(HOME_SHOT_COPY.failed, 3000);
+    engine.toast?.(st.failed || HOME_SHOT_COPY.failed, 3000);
     note(engine, s, 'whole-failed');
     return true;
   }
