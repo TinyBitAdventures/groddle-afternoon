@@ -29,6 +29,7 @@
  * hut's door (public/js/group-hall-room.js, GHALLROOM<job>).
  * Also the Apt Tree (public/js/apt-tree.js, report #1203): Apt Tree Lobby behind Abbasid Walkway's
  * door_1353965313742, and Floor 1, Floor 2 and the Basement, reached by the trunks' posts.
+ * Also the Large Alakol Model Home (tools/model-home, I441) and its arm on Torpan Cleft's east post.
  * Each door's own connect x/y is kept and snapped to the rebuilt floor. Safe to
  * re-run; run it again after a street re-import or a build-street-navigation.mjs
  * pass.
@@ -40,6 +41,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MODEL_HOME_TSID } from '../public/js/model-home.js?v=5f1c0a7f';
+import { buildModelHome } from './model-home/build.mjs';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import {
   ABBASID_JAIL_DOOR,
@@ -496,6 +499,13 @@ for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
   indexRow(hall.tsid, groupHallIndexEntry(hall));
   put(`${room.tsid}.json`, `${JSON.stringify(room)}\n`);
   indexRow(room.tsid, hallRoomIndexEntry(room));
+}
+
+// The Large Alakol Model Home (tools/model-home/build.mjs, which also runs on its own).
+{
+  const { row, files } = buildModelHome();
+  for (const [file, text] of Object.entries(files)) if (file !== 'index.json') put(file, text);
+  indexRow(MODEL_HOME_TSID, row);
 }
 
 // The template halls' layouts (js/group-hall-template-layouts.js; js/group-hall-street.js reads them).

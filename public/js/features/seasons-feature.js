@@ -179,6 +179,7 @@ import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
+import { modelHomeSnow } from '../model-home.js?v=5f1c0a7f';
 import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=cc9c07bf';
 
 export const SEASONS_FEATURE_ID = 'seasons';
@@ -346,6 +347,8 @@ export function snowFalls(engine) {
  */
 export function snowOutdoorClip(engine) {
   if (!engine?.street) return null;
+  const house = modelHomeSnow(engine.street); // I441: a public street with rooms in it
+  if (house) return house;
   if (typeof engine.outdoorSnowClip === 'function') return engine.outdoorSnowClip();
   return null;
 }
@@ -720,7 +723,7 @@ function snowSlotAnchor(world, entityLayer, slot) {
 function syncSnowMask(engine, clip = snowOutdoorClip(engine)) {
   if (!snow) return;
   const world = engine?.entityLayer?.parent;
-  const key = clip && world ? `${clip.edge}|${clip.roofY ?? ''}|${clip.left}|${clip.right}|${clip.top}|${clip.bottom}` : '';
+  const key = clip && world ? clip.rects ? clip.rects.join('|') : `${clip.edge}|${clip.roofY ?? ''}|${clip.left}|${clip.right}|${clip.top}|${clip.bottom}` : '';
   if (!key) {
     if (snow.mask) {
       for (const b of snow.bands) b.root.mask = null;
@@ -745,6 +748,7 @@ function syncSnowMask(engine, clip = snowOutdoorClip(engine)) {
   const g = new PIXI.Graphics();
   g.label = 'glitchmas-snow-outdoor-mask';
   g.eventMode = 'none';
+  for (const r of clip.rects || []) g.rect(...r).fill(0xffffff);
   if (clip.edge > clip.left) g.rect(clip.left, clip.top, clip.edge - clip.left, clip.bottom - clip.top).fill(0xffffff);
   if (Number.isFinite(clip.roofY) && clip.roofY > clip.top && clip.right > clip.edge) {
     g.rect(clip.edge, clip.top, clip.right - clip.edge, clip.roofY - clip.top).fill(0xffffff);

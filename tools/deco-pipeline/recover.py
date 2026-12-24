@@ -252,6 +252,35 @@ SCENE_DECOS.update({
     'treehouse_interior_01':'the treehouse room: the round log room, its deck and the shelf under it (js/treehouse.js)',
     'door_asset_treehouse_interior': 'the treehouse room\'s door out (js/treehouse.js)',
 })
+# The Large Alakol Model Home (I441, LHV38BSD7G32CMQ): its location file is lost, but every piece the saved full-street
+# pictures show is in source/homes_alakol (sofa, chair, table and ottoman too). js/model-home.js lays them where the
+# pictures do.
+SCENE_DECOS.update({
+    'alakol_house_base_large_1': 'the main floor of the Large Alakol Model Home: floor, big window and roof slab (js/model-home.js)',
+    'alakol_house_base_small_1': 'the same for its top floor (js/model-home.js)',
+    'alakol_house_balcony': 'its balcony (js/model-home.js)',
+    'alakol_house_garden_bed': 'its roof garden: two beds and the paving between (js/model-home.js)',
+    'alakol_house_walls_large': 'the main floor\'s inside walls (js/model-home.js)',
+    'alakol_house_walls_small': 'the top floor\'s inside walls (js/model-home.js)',
+    'alakol_house_walls_bottom': 'the ground floor under the house (js/model-home.js)',
+    'alakol_house_beam': 'a steel beam from the cliff to the main floor (js/model-home.js)',
+    'alakol_house_stepping_stones': 'the stones at the ground floor door (js/model-home.js)',
+    'alakol_house_animal_pen': 'the animal pen\'s back rail and ground (js/model-home.js)',
+    'alakol_house_animal_pen_middleplus': 'the animal pen\'s front rail (js/model-home.js)',
+    'pillar_back': 'a stone pillar, the far one (js/model-home.js)',
+    'pillar_front_for_large': 'a stone pillar, the near one (js/model-home.js)',
+    'door_asset_alakol_stairs_down_1': 'a stairs door, going down (js/model-home.js)',
+    'door_asset_alakol_stairs_up_1': 'a stairs door, going up (js/model-home.js)',
+    'door_asset_main_entrance': 'the glass front doors in the cliff (js/model-home.js)',
+    'placeholder_storage': 'the storage doors on the ground floor (js/model-home.js)',
+    'placeholder_trophycase': 'the shelf over the cubes (js/model-home.js)',
+    'deco_alakol_sofa': 'the model home\'s sofa (js/model-home.js)',
+    'deco_ottoman_1': 'its ottoman (js/model-home.js)',
+    'deco_cubes_case': 'its four white cubes (js/model-home.js)',
+    'deco_lawn_chair_1': 'the roof garden\'s chair (js/model-home.js)',
+    'deco_lawn_table_1': 'the roof garden\'s table (js/model-home.js)',
+})
+
 # Shimla Mirch Bottletree Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments
 # (built from Tiny Speck's archived SM Apartment 01 template GCR18H2DTFS17FB) uses Tiny Speck's
 # bottletree apartment door (source/firebog/door_asset_bottletree_apartment.swf, with its stitched For

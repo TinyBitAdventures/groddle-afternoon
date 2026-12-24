@@ -13793,6 +13793,15 @@
       "platforms": 12,
       "decos": 365,
       "reconstructed": true
+    },
+    "GHV38BSD7G32CMQ": {
+      "label": "Large Alakol Model Home",
+      "file": "assets/streets/GHV38BSD7G32CMQ.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 19,
+      "decos": 286,
+      "reconstructed": true
     }
   }
 }

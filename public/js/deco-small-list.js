@@ -7,6 +7,7 @@
 export const SMALL_GPU_MAX_SIDE = 4096;
 
 export const SMALL_GPU_DECOS = new Map([
+  ["alakol_house_base_large_1", [0.757, 5408]],
   ["alakol_house_big_shadow", [0.946, 4314]],
   ["apartment_xsection_bottom_1", [0.873, 4662]],
   ["apartment_xsection_top_1", [0.872, 4656]],

@@ -20,6 +20,7 @@
 
 import { HUB_MAP_STREETS } from './hub-maps-data.js?v=ffe222f1';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
+import { isModelHome } from './model-home.js?v=5f1c0a7f';
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
 
 // js/hell.js noteNarakaVisit already counts Naraka's streets (its index rows
@@ -76,7 +77,7 @@ const G = (tsid) => String(tsid || '').replace(/^L/, 'G');
  * machine room, a start (greeting) street, or a secret hidden floor (#1724). Every visit still
  * counts as a location (locations_visited, or hidden_locations_visited for a machine room).
  */
-export const isNonCountingStreet = (tsid) => isMachineRoom(tsid) || GREETING_LOCATIONS.has(G(tsid)) || TRANSIT_STATIONS.has(G(tsid)) || HIDDEN_FLOOR_STREETS.has(G(tsid));
+export const isNonCountingStreet = (tsid) => isMachineRoom(tsid) || GREETING_LOCATIONS.has(G(tsid)) || TRANSIT_STATIONS.has(G(tsid)) || HIDDEN_FLOOR_STREETS.has(G(tsid)) || isModelHome(tsid); // I441: a model home stood on no map, so no Completist counted it
 
 /**
  * Streets nothing in the remake leads to (no signpost, door, teleporter, quest room entry, subway or

@@ -5,6 +5,23 @@
   "size_error": 0.25
  },
  "decos": {
+  "alakol_house_base_large_1": {
+   "size2": [
+    5408,
+    1469
+   ],
+   "src_sha": "6c4b9424e9ea77a1",
+   "res": 0.757,
+   "size": [
+    4094,
+    1112
+   ],
+   "size_error": 0.1902,
+   "bytes": 74068,
+   "lossless": false,
+   "err": 0.56,
+   "sha": "efafdb492beda623"
+  },
   "alakol_house_big_shadow": {
    "size2": [
     4314,

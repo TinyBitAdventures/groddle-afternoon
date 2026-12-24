@@ -1,6 +1,226 @@
 {
  "about": "G431: decos recovered by tools/deco-pipeline/recover.py",
  "decos": {
+  "alakol_house_animal_pen": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_animal_pen",
+   "swf_sha": "3d1f6428d106d117",
+   "stage": [
+    1451.6,
+    294.8
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the animal pen's back rail and ground (js/model-home.js)",
+   "png": [
+    2904,
+    590
+   ],
+   "png_sha": "fca1e6b6f78e3376"
+  },
+  "alakol_house_animal_pen_middleplus": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_animal_pen_middleplus",
+   "swf_sha": "33000eb88e7644d0",
+   "stage": [
+    1503.8,
+    221.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the animal pen's front rail (js/model-home.js)",
+   "png": [
+    3008,
+    444
+   ],
+   "png_sha": "5826d0775455ff98"
+  },
+  "alakol_house_balcony": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_balcony",
+   "swf_sha": "a097028e61c5fa1b",
+   "stage": [
+    547.05,
+    333.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "its balcony (js/model-home.js)",
+   "png": [
+    1095,
+    667
+   ],
+   "png_sha": "fa44ad594be680aa"
+  },
+  "alakol_house_base_large_1": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_base_large_1",
+   "swf_sha": "c2d1ff2cdd6f27eb",
+   "stage": [
+    2703.9,
+    734.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the main floor of the Large Alakol Model Home: floor, big window and roof slab (js/model-home.js)",
+   "png": [
+    5408,
+    1469
+   ],
+   "png_sha": "cad637b78d2a5aae"
+  },
+  "alakol_house_base_small_1": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_base_small_1",
+   "swf_sha": "6fd7babdf55cb4ee",
+   "stage": [
+    1438.2,
+    556.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the same for its top floor (js/model-home.js)",
+   "png": [
+    2877,
+    1114
+   ],
+   "png_sha": "1dc7fa885722ef19"
+  },
+  "alakol_house_beam": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_beam",
+   "swf_sha": "41e376f3f91eb96d",
+   "stage": [
+    225.35,
+    195.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "a steel beam from the cliff to the main floor (js/model-home.js)",
+   "png": [
+    451,
+    392
+   ],
+   "png_sha": "b80fb3261011920f"
+  },
+  "alakol_house_garden_bed": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_garden_bed",
+   "swf_sha": "88e3e2399f81a619",
+   "stage": [
+    1336.95,
+    160.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "its roof garden: two beds and the paving between (js/model-home.js)",
+   "png": [
+    2674,
+    321
+   ],
+   "png_sha": "5dc6afde0faf3f92"
+  },
+  "alakol_house_stepping_stones": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_stepping_stones",
+   "swf_sha": "d0c57b31a4c7781a",
+   "stage": [
+    173.45,
+    71.65
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the stones at the ground floor door (js/model-home.js)",
+   "png": [
+    347,
+    144
+   ],
+   "png_sha": "2563d3f6d3c863a6"
+  },
+  "alakol_house_walls_bottom": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_walls_bottom",
+   "swf_sha": "687625d422d6e921",
+   "stage": [
+    773.05,
+    346.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the ground floor under the house (js/model-home.js)",
+   "png": [
+    1547,
+    693
+   ],
+   "png_sha": "4d895a71bddf7eea"
+  },
+  "alakol_house_walls_large": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_walls_large",
+   "swf_sha": "68a4f6ee410e21e6",
+   "stage": [
+    1013.5,
+    408.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the main floor's inside walls (js/model-home.js)",
+   "png": [
+    2027,
+    818
+   ],
+   "png_sha": "243a8664d7dde681"
+  },
+  "alakol_house_walls_small": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_walls_small",
+   "swf_sha": "d5f70f6eade05579",
+   "stage": [
+    501.25,
+    349.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the top floor's inside walls (js/model-home.js)",
+   "png": [
+    1003,
+    699
+   ],
+   "png_sha": "1566ccde61933c1e"
+  },
   "apartment_exterior": {
    "swf": "bundle:bldg_ext_apt.swf#apartment_exterior",
    "swf_sha": "3d5116f3bfb27bac",
@@ -1443,6 +1663,106 @@
    ],
    "png_sha": "752f4a107361b47d"
   },
+  "deco_alakol_sofa": {
+   "swf": "bundle:pol_int_alakol.swf#deco_alakol_sofa",
+   "swf_sha": "026980cbaeffee46",
+   "stage": [
+    421.0,
+    146.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the model home's sofa (js/model-home.js)",
+   "png": [
+    842,
+    294
+   ],
+   "png_sha": "956f67411ea32e72"
+  },
+  "deco_cubes_case": {
+   "swf": "bundle:pol_int_alakol.swf#deco_cubes_case",
+   "swf_sha": "80a246d0f6fc470b",
+   "stage": [
+    279.75,
+    170.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "its four white cubes (js/model-home.js)",
+   "png": [
+    560,
+    340
+   ],
+   "png_sha": "f20e30dc48db6fdd"
+  },
+  "deco_lawn_chair_1": {
+   "swf": "bundle:pol_int_alakol.swf#deco_lawn_chair_1",
+   "swf_sha": "92f92fa0e8d94fa8",
+   "stage": [
+    154.4,
+    116.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the roof garden's chair (js/model-home.js)",
+   "png": [
+    309,
+    233
+   ],
+   "png_sha": "b9c1c4f1a5e127e4"
+  },
+  "deco_lawn_table_1": {
+   "swf": "bundle:pol_int_alakol.swf#deco_lawn_table_1",
+   "swf_sha": "61f13beb8c0386d4",
+   "stage": [
+    88.0,
+    42.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the roof garden's table (js/model-home.js)",
+   "png": [
+    176,
+    85
+   ],
+   "png_sha": "6b89012f2b2b8ead"
+  },
+  "deco_ottoman_1": {
+   "swf": "bundle:pol_int_alakol.swf#deco_ottoman_1",
+   "swf_sha": "5deff5ad09e833ed",
+   "stage": [
+    163.95,
+    141.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "its ottoman (js/model-home.js)",
+   "png": [
+    328,
+    283
+   ],
+   "png_sha": "2a42e8b3bfae0dc0"
+  },
   "door_asset_alakol_1": {
    "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_1",
    "swf_sha": "5572908e15d20c1d",
@@ -1543,6 +1863,46 @@
    ],
    "png_sha": "9d19b39377ee43d0"
   },
+  "door_asset_alakol_stairs_down_1": {
+   "swf": "bundle:pol_int_alakol.swf#door_asset_alakol_stairs_down_1",
+   "swf_sha": "2d409e20eda1a735",
+   "stage": [
+    131.5,
+    208.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "a stairs door, going down (js/model-home.js)",
+   "png": [
+    263,
+    417
+   ],
+   "png_sha": "efb30f173627df64"
+  },
+  "door_asset_alakol_stairs_up_1": {
+   "swf": "bundle:pol_int_alakol.swf#door_asset_alakol_stairs_up_1",
+   "swf_sha": "cb7539075ed9a033",
+   "stage": [
+    131.55,
+    208.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "a stairs door, going up (js/model-home.js)",
+   "png": [
+    264,
+    417
+   ],
+   "png_sha": "ba1ca3b1b6ac89ac"
+  },
   "door_asset_apartment_exterior": {
    "swf": "bundle:bldg_int_apt.swf#door_asset_apartment_exterior",
    "swf_sha": "a48336458cf02145",
@@ -1640,6 +2000,26 @@
     322
    ],
    "png_sha": "e5e8501f9465b22c"
+  },
+  "door_asset_main_entrance": {
+   "swf": "bundle:pol_int_alakol.swf#door_asset_main_entrance",
+   "swf_sha": "f724d43734b40c73",
+   "stage": [
+    85.5,
+    260.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the glass front doors in the cliff (js/model-home.js)",
+   "png": [
+    171,
+    520
+   ],
+   "png_sha": "f3857295931cfa7e"
   },
   "door_asset_maroon": {
    "swf": "bundle:meomi2.swf#door_asset_maroon",
@@ -4910,6 +5290,86 @@
     659
    ],
    "png_sha": "dbb43c3fe93846c3"
+  },
+  "pillar_back": {
+   "swf": "bundle:pol_int_alakol.swf#pillar_back",
+   "swf_sha": "d58f360e681805d8",
+   "stage": [
+    109.0,
+    234.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "a stone pillar, the far one (js/model-home.js)",
+   "png": [
+    218,
+    468
+   ],
+   "png_sha": "afe959d096f45242"
+  },
+  "pillar_front_for_large": {
+   "swf": "bundle:pol_int_alakol.swf#pillar_front_for_large",
+   "swf_sha": "a8f0a170798b0065",
+   "stage": [
+    130.45,
+    411.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "a stone pillar, the near one (js/model-home.js)",
+   "png": [
+    261,
+    823
+   ],
+   "png_sha": "f48144edf1f0218b"
+  },
+  "placeholder_storage": {
+   "swf": "bundle:pol_int_alakol.swf#placeholder_storage",
+   "swf_sha": "3b75932f8c5f5843",
+   "stage": [
+    210.3,
+    251.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the storage doors on the ground floor (js/model-home.js)",
+   "png": [
+    421,
+    503
+   ],
+   "png_sha": "a8b5b2faf81db9d7"
+  },
+  "placeholder_trophycase": {
+   "swf": "bundle:pol_int_alakol.swf#placeholder_trophycase",
+   "swf_sha": "96abe3110f452c45",
+   "stage": [
+    281.7,
+    41.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the shelf over the cubes (js/model-home.js)",
+   "png": [
+    564,
+    83
+   ],
+   "png_sha": "9aa66c5b4469c358"
   },
   "plat_tile_cap_0_sidewalk": {
    "swf": "bundle:meomi2.swf#plat_tile_cap_0_sidewalk",

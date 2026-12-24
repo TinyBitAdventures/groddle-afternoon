@@ -109,6 +109,8 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=1e38496f'; FEATU
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=4503d162'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=895885ca'; FEATURES.push(rebuiltRoomsFeature);
+// I441: the Large Alakol Model Home, a rebuilt place on Alakol (js/model-home.js).
+import { modelHomeFeature } from './model-home-feature.js?v=4410a001'; FEATURES.push(modelHomeFeature);
 import { quarterFeature } from './quarter-feature.js?v=5c4ef3d2'; FEATURES.push(quarterFeature);
 // #1536: Housing Style Showroom sandbox (inert outside ?showroom= practice copy; before treehouse-feature for treehouseHeld).
 import { housingShowroomFeature } from './housing-showroom-feature.js?v=1e3b143d'; FEATURES.push(housingShowroomFeature);
@@ -331,8 +333,9 @@ import { rareStockFeature } from './rare-stock-feature.js?v=7b162916'; FEATURES.
 import { climbLabFeature } from './climb-lab-feature.js?v=e421491f'; FEATURES.push(climbLabFeature);
 // I699 (ours): the Big Toolbox and its quest, Every Tool in the Box (js/big-toolbox.js).
 import { bigToolboxFeature } from './big-toolbox-feature.js?v=6990b001'; FEATURES.push(bigToolboxFeature);
+// I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
+import { makingBreakdownFeature } from './making-breakdown-feature.js?v=465b0002'; FEATURES.push(makingBreakdownFeature);
+import { makingLarderFeature } from './making-larder-feature.js?v=574b0002'; FEATURES.push(makingLarderFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=a40e3185'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=08c60c18'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=938b761b'; FEATURES.push(accountBackupFeature);
-import { makingBreakdownFeature } from './making-breakdown-feature.js?v=465b0002'; FEATURES.push(makingBreakdownFeature);
-import { makingLarderFeature } from './making-larder-feature.js?v=574b0002'; FEATURES.push(makingLarderFeature);
