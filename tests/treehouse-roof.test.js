@@ -47,8 +47,8 @@ after(() => {
   else globalThis.document = docBefore;
 });
 
-const { TREEHOUSE, TREEHOUSE_BLOCKS, treehouseRoof } = await import('../public/js/treehouse.js?v=a9eae7d3');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=a071a3fd');
+const { TREEHOUSE, TREEHOUSE_BLOCKS, treehouseRoof } = await import('../public/js/treehouse.js?v=16600f17');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=7917c327');
 const { stageFor } = await import('../public/js/location-view.js?v=2e0633aa');
 const { cameraTargetY } = await import('../public/js/movement.js?v=e06f4800');
 

@@ -48,9 +48,9 @@ import {
 import { HELL_SPRITES } from '../hell.js?v=2dc2024b';
 import { sharedStreet } from '../shared-street.js?v=576f48a9';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
-import { standOnFeet } from '../sprite-feet.js?v=03c70646';
-import { hellFeature } from './hell-feature.js?v=d908510b';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=728755d6';
+import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
+import { hellFeature } from './hell-feature.js?v=9c2e7481';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=62dba3c4';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

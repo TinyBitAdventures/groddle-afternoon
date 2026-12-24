@@ -22,7 +22,7 @@ import {
 } from '../public/js/potion-bottles.js?v=17925871';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedDurationMs, packedFrameAt } from '../public/js/packed-sheets.js?v=0e8c6d22';
-import { KEEP_SHEETS, itemOverlayPlacement, pcOverlayPoint } from '../public/js/item-overlay.js?v=b5746a0c';
+import { KEEP_SHEETS, itemOverlayPlacement, pcOverlayPoint } from '../public/js/item-overlay.js?v=aaadf800';
 import { POTIONS } from '../public/js/potions.js?v=67a0c80a';
 import { GARDEN_POTIONS } from '../public/js/master-garden.js?v=4521f4bf';
 import { TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=2c7f6e30';

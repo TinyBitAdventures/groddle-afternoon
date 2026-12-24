@@ -51,10 +51,10 @@ import {
   teleportersOn,
 } from '../public/js/hidden-floors.js?v=f63cd83e';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=50696a9a';
-import { FEATURES } from '../public/js/features/index.js?v=6c2d78a8';
+import { FEATURES } from '../public/js/features/index.js?v=811dab32';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=e06f4800';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=91deacc2';
-import { buffPhysics } from '../public/js/buffs.js?v=8ca55cca';
+import { buffPhysics } from '../public/js/buffs.js?v=e7374609';
 
 /** Spinach's High Jumper buff, running (buffs.js buffPhysics). */
 const SPINACH_ON = { active: { high_jumper: { classTsid: 'high_jumper', appliedAt: 0, expiresAt: 7000 } } };

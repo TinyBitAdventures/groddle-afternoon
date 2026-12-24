@@ -16,7 +16,7 @@ import {
   FLOAT_STICK_STORAGE_KEY,
   createFloatStick,
   parseFloatStick,
-} from '../public/js/touch-controls.js?v=c358554c';
+} from '../public/js/touch-controls.js?v=bcf52d30';
 import { fakeControls, fakeEl } from './touch-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

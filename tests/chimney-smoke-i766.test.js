@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=3511533f';
 import { dressDeco, dressHouse, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=df84738e';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { composeTower } from '../public/js/home-tower.js?v=e1dddc57';
+import { composeTower } from '../public/js/home-tower.js?v=3a49d1a9';
 import { composeHouse } from '../public/js/home-house.js?v=62a06dcb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

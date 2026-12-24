@@ -30,11 +30,11 @@
  * where the avatar stands in a split home scene; the weather preview's weatherPlace asks with the same.
  */
 
-import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=ba41bb20';
-import { apartmentQuarterAt } from './quarter.js?v=5d4ea2ab';
+import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=1cff67cf';
+import { apartmentQuarterAt } from './quarter.js?v=b53308d9';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=132d381e';
-import { UNDERGROUND_STREETS } from './underground-streets.js?v=403e352a';
+import { UNDERGROUND_STREETS } from './underground-streets.js?v=cc1ea1de';
 
 /** The tsid of your own home street (js/homes.js HOME_STREET_TSID; kept here so this module stays light). */
 const HOME_STREET = 'RH_HOME_EXT';

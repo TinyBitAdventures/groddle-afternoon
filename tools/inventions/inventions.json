@@ -18016,6 +18016,151 @@
    "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []
+  },
+  {
+   "id": "kfc-any-capitals",
+   "title": "KFC scares chickens in any capitals",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/chicken-scare.js",
+     "symbol": "KFC"
+    }
+   ],
+   "why": "Glitch heard only KFC in capitals; players typed it small and nothing happened.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-bugs-for-later).",
+   "rows": []
+  },
+  {
+   "id": "days-work-steps",
+   "title": "A Day's Work: its step lines, counting and offer",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/days-work-quest.js",
+     "symbol": "offer"
+    }
+   ],
+   "why": "Tiny Speck's quest file has the title, words and rewards but no counting or offer.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-bugs-for-later).",
+   "rows": []
+  },
+  {
+   "id": "door-access-row",
+   "title": "Who can come in, from your own door",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/door-access.js",
+     "symbol": "DOOR_ACCESS_VERB"
+    }
+   ],
+   "why": "Glitch had no lock toggle; players asked to set the door at the door (#1804).",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-check-calls).",
+   "rows": []
+  },
+  {
+   "id": "home-keys-each",
+   "title": "A key for each home, named by its address",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-keys.js",
+     "symbol": "homeShown"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "visitKeyPlaces"
+    }
+   ],
+   "why": "Glitch had one house a player; here a player may hold several homes.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-check-calls, 8B).",
+   "rows": []
+  },
+  {
+   "id": "stored-furniture-offers",
+   "title": "Furniture traded or given to a shrine straight from home storage",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "storedGoods"
+    }
+   ],
+   "why": "Home storage is ours; a piece had to be placed and picked up first.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-bugs-for-later).",
+   "rows": []
+  },
+  {
+   "id": "pen-places",
+   "title": "Where penned animals stand, and a wall they could not come back through",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-ecology.js",
+     "symbol": "item-walls"
+    },
+    {
+     "file": "public/js/item-walls.js",
+     "symbol": "Infinity"
+    }
+   ],
+   "why": "The archive has the pens' walls and no animal places.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-bugs-for-later).",
+   "rows": [
+    "G1383"
+   ]
+  },
+  {
+   "id": "rooks-woods-edge-trees",
+   "title": "Trees past the edges of Rooks' Woods",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/rook-woods.js",
+     "symbol": "Ours: the trees"
+    }
+   ],
+   "why": "A wide window showed bare sky past the room's drawn edge.",
+   "noCompare": "The original room ends at its edge; Glitch's window was never that wide.",
+   "rows": []
+  },
+  {
+   "id": "closed-road-first-build",
+   "title": "A closed street names the first build you can reach",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/street-jobs.js",
+     "symbol": "closedRoadText"
+    }
+   ],
+   "why": "Glitch had no such message; the old one named a board nobody could reach.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-bugs-for-later).",
+   "rows": []
+  },
+  {
+   "id": "map-walk-stall",
+   "title": "A minimap walk ends after a quarter second without headway",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/user-path.js",
+     "symbol": "stall"
+    }
+   ],
+   "why": "Glitch stopped on a wall hit; the remake's walls stop the feet without one, so a walk could go on forever.",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-check-calls).",
+   "rows": []
   }
  ]
 }

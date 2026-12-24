@@ -34,7 +34,7 @@ import { SOUND_GROUPS } from './sounds.mjs';
 import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
-import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=12be9cf7';
+import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=952459e0';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';

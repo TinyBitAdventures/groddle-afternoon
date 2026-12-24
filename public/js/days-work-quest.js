@@ -24,7 +24,7 @@
  * is). `had` marks a day whose quoin limit was reached before the count began: when the quest was taken, or by
  * yesterday's quoins until the game turns the day.
  */
-import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=12be9cf7';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=952459e0';
 
 export const DAYS_WORK_QUEST = 'daily_mechanics';
 

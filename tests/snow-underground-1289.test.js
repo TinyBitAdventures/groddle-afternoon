@@ -14,12 +14,12 @@ import { after, describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { indoorReason } from '../public/js/indoors.js?v=8d5922cc';
-import { CAVE_NAME, ownSkyReason, skyFollowsClock } from '../public/js/sky-clock.js?v=ba41bb20';
-import { weatherPlace } from '../public/js/weather.js?v=c2d3bfbb';
+import { indoorReason } from '../public/js/indoors.js?v=0d0092d8';
+import { CAVE_NAME, ownSkyReason, skyFollowsClock } from '../public/js/sky-clock.js?v=1cff67cf';
+import { weatherPlace } from '../public/js/weather.js?v=5d8d4383';
 import { snowSpellAt } from '../public/js/snow-spells.js?v=e1d9363f';
-import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=c5e5cb41';
-import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=403e352a';
+import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=daf78c7f';
+import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=cc1ea1de';
 import {
   BOG_CAVE,
   CEILING,

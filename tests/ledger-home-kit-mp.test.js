@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { arrangeStarterRoom, createHomeDecorState, grantStarterKit } from '../public/js/home-decor.js?v=31af6a7f';
+import { arrangeStarterRoom, createHomeDecorState, grantStarterKit } from '../public/js/home-decor.js?v=61fa3d1f';
 import { takeFromHouse } from '../public/js/ledger-house.js?v=b34f5c89';
 import { applyCorrection } from '../public/js/features/ledger-feature.js?v=f8edd88e';
 import { HAS_PHP, PHP } from './php.js';

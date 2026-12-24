@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=98d823d0';
+import { getVerbsFor, runVerb } from '../public/content.js?v=dca502ad';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=da1c444f';
 import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=97f04419';

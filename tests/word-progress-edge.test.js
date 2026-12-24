@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createWordProgressView } from '../public/js/word-progress.js?v=c7aef78c';
-import { WORD_PROGRESS_ART as ART } from '../public/js/word-progress-art.js?v=9c8ff9a8';
+import { createWordProgressView } from '../public/js/word-progress.js?v=2f5a0bea';
+import { WORD_PROGRESS_ART as ART } from '../public/js/word-progress-art.js?v=9e9506c6';
 import { cellEdgeClear, edgedLayers, softEdge, EDGE } from '../tools/word-progress/build.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');

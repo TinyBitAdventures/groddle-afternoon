@@ -8,7 +8,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { HOUSE_FROM_HOME_STYLE, defaultHouseConfig } from '../public/js/home-house.js?v=62a06dcb';
-import { createHomeState, imagineHome, normalizeHomeState } from '../public/js/homes.js?v=cc06a6aa';
+import { createHomeState, imagineHome, normalizeHomeState } from '../public/js/homes.js?v=f24a4bd2';
 
 describe('saves move onto the original houses (migration)', () => {
   it('a home from before G796 takes the original its style\'s door-deco house moves to, facing left', () => {
@@ -29,7 +29,7 @@ describe('saves move onto the original houses (migration)', () => {
     assert.equal(home.house.config.skull, 3);
     assert.equal(home.house.facingRight, true);
     // A stored save is normalized on load (player-save normalizeSystemsSnapshot), so it moves there.
-    const { normalizeSystemsSnapshot } = await import('../public/js/player-save.js?v=361e6fc8');
+    const { normalizeSystemsSnapshot } = await import('../public/js/player-save.js?v=aa5e3c5c');
     assert.equal(normalizeSystemsSnapshot({ home: { owned: true, style: 'uralia' } }).home.house.chassis, 'hominid');
     assert.equal(normalizeSystemsSnapshot({ home: seed }).home.house.chassis, 'bone');
   });

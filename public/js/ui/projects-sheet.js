@@ -38,9 +38,9 @@
  * #projects-ahead-list, cards [data-project] with [data-step].
  */
 
-import { PROJECTS_TEXT as T, shareLine, statusLine, waitLine } from '../projects-tracker.js?v=c248cb6d';
-import { bellRow, nextNeeds } from './project-bell.js?v=edf852df';
-import { featuredTag } from './featured-project.js?v=158d94e4';
+import { PROJECTS_TEXT as T, shareLine, statusLine, waitLine } from '../projects-tracker.js?v=37e76546';
+import { bellRow, nextNeeds } from './project-bell.js?v=04081003';
+import { featuredTag } from './featured-project.js?v=6e72175a';
 import { markOff } from './why-off.js?v=98613a13';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';

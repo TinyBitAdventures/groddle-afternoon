@@ -44,7 +44,7 @@ import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
 import { highestAnimalKinshipRank } from '../animal-kinship.js?v=e53cd6ae';
 import { brokenToolIcon } from '../tools.js?v=485be1b4';
 import { needBubblesOn } from '../need-bubbles.js?v=e593a487';
-import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { isPhoneDevice } from '../touch-controls.js?v=bcf52d30';
 import {
   LIVING_TRANTS,
   TEND_STATUS_CLASSES,
@@ -58,7 +58,7 @@ import {
   tendBubbleTextX,
   tendBubbleWidth,
 } from '../tend-status.js?v=2c8dbc38';
-import { homesFeature } from './homes-feature.js?v=a071a3fd';
+import { homesFeature } from './homes-feature.js?v=7917c327';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 

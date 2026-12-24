@@ -13,12 +13,12 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { homePlaceAt } from '../public/js/sky-clock.js?v=ba41bb20';
-import { indoorReason } from '../public/js/indoors.js?v=8d5922cc';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=c5e5cb41';
+import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
+import { indoorReason } from '../public/js/indoors.js?v=0d0092d8';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=daf78c7f';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { INTERIOR } from '../public/js/home-decor.js?v=31af6a7f';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=a9eae7d3';
+import { INTERIOR } from '../public/js/home-decor.js?v=61fa3d1f';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=16600f17';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

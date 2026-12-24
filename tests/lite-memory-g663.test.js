@@ -16,7 +16,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lazySheet, liteMemory } from '../public/js/lite-memory.js?v=6519a96d';
+import { lazySheet, liteMemory } from '../public/js/lite-memory.js?v=5d26e8bc';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

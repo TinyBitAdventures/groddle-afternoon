@@ -8,7 +8,7 @@ import {
   bogApartmentFloorLines,
   bogStyleSpec,
   bogUpperEarthMaskPoints,
-} from '../public/js/bog-apartment.js?v=5289e32d';
+} from '../public/js/bog-apartment.js?v=ca0c13b6';
 import {
   listTransformVerbs,
   runTransform,
@@ -17,8 +17,8 @@ import {
 } from '../public/js/item-transforms.js?v=70f9f909';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { advanceCubimalRacer, cubimalRacePlanks, ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
-import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=0ad35baa';
-import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=e58e8c7b';
+import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=a2f8015d';
+import { cubimalBattleFeature } from '../public/js/features/cubimal-battle-feature.js?v=48d17866';
 
 ensureCubimalItems();
 

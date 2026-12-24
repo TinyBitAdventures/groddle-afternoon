@@ -62,7 +62,7 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=9c21645d';
+} from './js/animals.js?v=78573c8d';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
@@ -77,7 +77,7 @@ import {
   harvestWoodTree,
   woodTreeStatusLabel,
 } from './js/woodcutting.js?v=8c6d7b04';
-import { findWorkingRookTool } from './js/rook-woods.js?v=43f638b0';
+import { findWorkingRookTool } from './js/rook-woods.js?v=14d48ca6';
 import {
   HERDKEEPING,
   INCUBATION,
@@ -87,7 +87,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=1f5dcd79';
+} from './js/animal-husbandry.js?v=6e8ade81';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';

@@ -27,7 +27,7 @@
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, sourceFromUrl } from '../textures.js?v=70e1b100';
-import { standOnFeet } from '../sprite-feet.js?v=03c70646';
+import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 
 export const STREET = 'GNV1T7PCUM53T25';
 const BOUNDS = { l: -1500, t: -600 };

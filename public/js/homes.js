@@ -21,7 +21,7 @@
 import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=62a06dcb';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
-import { blockOf, lotHouseOf } from './quarter.js?v=5d4ea2ab';
+import { blockOf, lotHouseOf } from './quarter.js?v=b53308d9';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=7b78d503';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';

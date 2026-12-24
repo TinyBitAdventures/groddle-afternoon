@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { readImage } from '../tools/builder/art-image.mjs';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=31af6a7f';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=61fa3d1f';
 import { isStorageClass } from '../public/js/home-storage.js?v=e347572d';
 import { worldArtFor } from '../public/js/world-art.js?v=a3d1452a';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';

@@ -9,7 +9,7 @@
  * art at the screen's real density instead.
  */
 
-import { MAX_RENDER_RESOLUTION, PHONE_RENDER_RESOLUTION, rulesFor } from './device-rules.js?v=1c5e7a90';
+import { MAX_RENDER_RESOLUTION, PHONE_RENDER_RESOLUTION, rulesFor } from './device-rules.js?v=825712a6';
 
 /**
  * The numbers live with the rest of each device's rules (js/device-rules.js).

@@ -37,10 +37,10 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=87309c85';
-import { ANIMAL_PATROL } from '../street-ecology.js?v=78355c55';
+import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=30eb9cca';
+import { ANIMAL_PATROL } from '../street-ecology.js?v=7fb8fe74';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=c3dd1215';
+import { animalCrowdSad } from './animal-mood-feature.js?v=26d47d19';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,
@@ -58,7 +58,7 @@ import {
   kickChicken,
   landedRange,
   stepFlight,
-} from '../chicken-scare.js?v=c627105a';
+} from '../chicken-scare.js?v=892df30c';
 
 export const CHICKEN_SCARE_FEATURE_ID = 'chicken-scare';
 

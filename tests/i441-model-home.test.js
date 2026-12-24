@@ -18,7 +18,7 @@ import { assertStreetGeometry, barriersScreen, platformsScreen } from '../public
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
-import { populationForStreet } from '../public/js/street-ecology.js?v=78355c55';
+import { populationForStreet } from '../public/js/street-ecology.js?v=7fb8fe74';
 import { MODEL_HOME_TEXT, MODEL_HOME_TSID, WAY_TSID, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=008ba9cc';
 import { buildModelHome } from '../tools/model-home/build.mjs';
 import { BOUNDS, DOORS, FLOORS, WAY_POST, floorAt } from '../tools/model-home/street.mjs';

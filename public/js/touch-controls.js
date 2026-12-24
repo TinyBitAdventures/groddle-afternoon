@@ -26,7 +26,7 @@
  *   tap anywhere else does (the thing under it, or a walk to that spot). No stick rests in the corner
  *   while it is on: the ring shows where the thumb lands and goes on release (style.css, not .is-held).
  */
-import { deviceKind } from './device-rules.js?v=1c5e7a90';
+import { deviceKind } from './device-rules.js?v=825712a6';
 
 /** How far (CSS px) the knob travels from where the thumb landed. */
 export const STICK_RADIUS = 46;

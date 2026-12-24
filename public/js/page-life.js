@@ -14,7 +14,7 @@
  *   running, so the new page asks (BroadcastChannel) and the running one answers: nothing was lost.
  * - No storage (a private window), no line about the page before.
  */
-import { deviceKind } from './device-rules.js?v=1c5e7a90';
+import { deviceKind } from './device-rules.js?v=825712a6';
 
 export const PAGE_LIFE_KEY = 'groddle.pageLife';
 export const PAGE_LIFE_CHANNEL = 'groddle.pageLife';

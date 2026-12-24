@@ -2871,9 +2871,84 @@
   "deployed": "2026-12-24"
  },
  "git": {
-  "commits": 7521,
+  "commits": 7538,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Your own door sets who can come in; things land where you point at home"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Stored furniture can be traded or given to a shrine; a shrine says when a full pack holds an emblem back (#1801)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "Each home has its own keys, and the Key Ring calls it by its address (I771, I772)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "improve",
+    "text": "The builder's Look and Outfit tabs in two clean rows; the mail icon sits straight with a parcel"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "new",
+    "text": "A Day's Work, a quest from January 11, 2027"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "improve",
+    "text": "Tablets follow the phone's memory rules, and answer a touch as a phone does (#1805)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Map walks stop at a ledge, closed streets name where to start, Spinach can be eaten"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "A piece just picked up is placed in a hall after one save"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Drop the live shadow filters under the action words (#1799)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "improve",
+    "text": "Bring, Post note and Start vote look like the hall board's other buttons"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Garden animals stay in their pens; kfc in any capitals; no snow in the bog's caves"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "The big action words draw their soft edge in the art, not with a live filter (#1799)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Classic's character builder keeps its sliders and looks clear of Saved outfits"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Key 5 says hi only when no menu wants it; tablets have the Hi button (#1794, #1786)"
+   },
+   {
+    "date": "2026-12-24",
+    "kind": "fix",
+    "text": "Sell and Buy show their words whole when there is only one (#1766)"
+   },
    {
     "date": "2026-12-24",
     "kind": "fix",
@@ -2918,84 +2993,9 @@
     "date": "2026-12-24",
     "kind": "new",
     "text": "Buddies and groups open at the side, and a group can change who may join (I602, I461)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Rook attacks come in three waves and can be lost; hugs and kisses keep it stunned (I720, I317)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "A hall shop box can give things away, and every hall has a guestbook (I447, I414)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Chimneys smoke while the owner is signed in, windows glow at night, the Dark Uralia moon shines (I766, I417, I604)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Tell me when it opens, and what the next stage needs, in Projects (I469)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "The Speedhermit, museum thank you lines, new subway adverts, The Drop's quoins from pictures (I316, I760, I363, I379)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Hall furniture works in both rooms, every hall gets a Ceiling Lamp, banners take a cloth colour (I660, I703, I406)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Snaps page consent, Send to on a snap, and a reader count for a Book's writers (I471, I197, I588)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Release gate fixes for v0.123.0 (editor fetch cache, Decorate stack grip, test sync)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Map maker: a creature with a long body that follows its head, can be climbed, and can be ridden (W99)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "The Butler stops suggesting Storage Display Boxes once one stands in any of your homes (I769)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "On-screen controls on tablets, and a Water all button by a dry bed (#1786, #1789)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "A phone's yard stands clear of the stick, Act, the pack and Cultivate's tray (#1790)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "improve",
-    "text": "Show card resurrection banner instead of grape-squish text for Get Out of Hell Free Card (#1785)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Reject truncated/null HTTP 200 save loads instead of booting Level 1 tutorial (#1792)"
-   },
-   {
-    "date": "2026-12-23",
-    "kind": "new",
-    "text": "Map maker: a creature can swoop at you or at a bystander, and rows can ask what you are wearing (W98)"
    }
   ]
  },
- "tests": 2875,
+ "tests": 2893,
  "generatedAt": "2026-12-24"
 }

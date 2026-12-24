@@ -22,8 +22,8 @@ import {
   landedRange,
   scareChance,
   stepFlight,
-} from '../public/js/chicken-scare.js?v=c627105a';
-import { FLYING_HIDDEN_VERBS, chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=fb72fa8c';
+} from '../public/js/chicken-scare.js?v=892df30c';
+import { FLYING_HIDDEN_VERBS, chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=dfa1393d';
 import { bubbleMs } from '../public/js/read-time.js?v=3151fb1a';
 import { imageSize } from '../tools/image-size.mjs';
 

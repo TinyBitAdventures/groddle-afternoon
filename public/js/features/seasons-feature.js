@@ -70,8 +70,8 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=0e132518';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=48eeea44';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
+import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -108,15 +108,15 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { isStandable } from '../street-model.js?v=4ded635c';
-import { indoorReason } from '../indoors.js?v=8d5922cc';
+import { indoorReason } from '../indoors.js?v=0d0092d8';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=e1d9363f';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=865d7350';
+import { emblemCostFor } from '../shrines.js?v=1c5dcb47';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=7ca0c99e';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=1d503539';
+import { payDrop } from './drops-feature.js?v=a720744e';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=5057bb8d';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

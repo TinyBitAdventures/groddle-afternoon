@@ -81,7 +81,7 @@ import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { setToolRemaining, toolCopies } from '../tools.js?v=485be1b4';
 import { isItemFloor, platformYAt } from '../street-model.js?v=4ded635c';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=3d11e1e4';
-import { rollResourceNodeDrop } from './drops-feature.js?v=7ca0c99e';
+import { rollResourceNodeDrop } from './drops-feature.js?v=a720744e';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=a6c50890';
@@ -127,17 +127,17 @@ import {
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=5d408a97';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=ad66a66e';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=e216de28';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=b5d26d9a';
-import { playItemOverlay } from '../item-overlay.js?v=b5746a0c';
+import { playItemOverlay } from '../item-overlay.js?v=aaadf800';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=f1fceb7c';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { salmonSwimAt } from '../street-creatures.js?v=a22b8a1b';
+import { salmonSwimAt } from '../street-creatures.js?v=ec17f444';
 import { GAME_EPOCH_MS } from '../game-day.js?v=016ec791';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';

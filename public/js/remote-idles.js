@@ -24,7 +24,7 @@
  * come from engine.glitchIdleSheet / engine.dropGlitchIdleSheet.
  */
 
-import { DEVICE_RULES, rulesFor } from './device-rules.js?v=1c5e7a90';
+import { DEVICE_RULES, rulesFor } from './device-rules.js?v=825712a6';
 import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=88190182';
 
 /** Other looks that get idle sheets at once (each holds idle4, about 19 MB at 3x). */

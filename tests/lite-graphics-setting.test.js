@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as lite from '../public/js/lite-memory.js?v=6519a96d';
+import * as lite from '../public/js/lite-memory.js?v=5d26e8bc';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

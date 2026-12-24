@@ -19,7 +19,7 @@ import {
   fallPlatforms, numberAt, numberMarks, sx, sy, tonguePoint,
 } from '../public/js/quest-rooms/falling-room-scene.js?v=24d0d825';
 import { FALLING_ROOM_FILES } from '../public/js/quest-rooms/falling-room-art.js?v=6d588773';
-import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=6674a589';
+import { room as fireflyRoom } from '../public/js/quest-rooms/firefly-whistle.js?v=43242dd8';
 import * as kit from '../public/js/quest-rooms/kit.js?v=b56b3f15';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

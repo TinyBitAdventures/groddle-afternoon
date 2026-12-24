@@ -10,12 +10,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEVICE_RULES, MAX_RENDER_RESOLUTION, TABLET_RENDER_RESOLUTION, deviceKind, rulesFor } from '../public/js/device-rules.js?v=1c5e7a90';
-import { resolutionCap } from '../public/js/render-density.js?v=397356cb';
-import { liteGraphicsHints, liteMemory } from '../public/js/lite-memory.js?v=6519a96d';
-import { remoteIdleCap } from '../public/js/remote-idles.js?v=6b5266f2';
-import { isTouchDevice } from '../public/js/touch-controls.js?v=c358554c';
-import { PAGE_LIFE_KEY, endedUnclosed, lifeSpan, pageLifeLine, startPageLife } from '../public/js/page-life.js?v=5d20b7e4';
+import { DEVICE_RULES, MAX_RENDER_RESOLUTION, TABLET_RENDER_RESOLUTION, deviceKind, rulesFor } from '../public/js/device-rules.js?v=825712a6';
+import { resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
+import { liteGraphicsHints, liteMemory } from '../public/js/lite-memory.js?v=5d26e8bc';
+import { remoteIdleCap } from '../public/js/remote-idles.js?v=85d0365f';
+import { isTouchDevice } from '../public/js/touch-controls.js?v=bcf52d30';
+import { PAGE_LIFE_KEY, endedUnclosed, lifeSpan, pageLifeLine, startPageLife } from '../public/js/page-life.js?v=628cc44f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

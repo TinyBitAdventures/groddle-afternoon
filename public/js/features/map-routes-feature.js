@@ -85,15 +85,15 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { isTouchDevice } from '../touch-controls.js?v=c358554c';
+import { isTouchDevice } from '../touch-controls.js?v=bcf52d30';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=8e4182cf';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=8ae8a413';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=d908510b';
+import { hellFeature } from './hell-feature.js?v=9c2e7481';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=a80a430d';
+import { offMapStreet } from '../map-graph.js?v=87333d2a';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -143,7 +143,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=a25b5d7a';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=c5c2dc50';
-import { getQuestCatalog } from '../content-catalogs.js?v=bbd80ba1';
+import { getQuestCatalog } from '../content-catalogs.js?v=c3bb4858';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 

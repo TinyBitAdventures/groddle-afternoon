@@ -23,7 +23,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../public/js/vendor-walk.js?v=d1726ee0';
+} from '../public/js/vendor-walk.js?v=2a539ef6';
 import {
   VENDOR_NPC_ART,
   VENDOR_NPC_CLASSES,
@@ -33,7 +33,7 @@ import {
   vendorStates,
   vendorStrip,
 } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { walkerSpan } from '../public/js/street-creatures.js?v=a22b8a1b';
+import { walkerSpan } from '../public/js/street-creatures.js?v=ec17f444';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -315,7 +315,7 @@ describe('the walk strips at 3x (lane vendors3x)', () => {
   });
 
   it('a sharp desktop swaps vendor strips to 3x on first draw; a phone (render cap 1) keeps the 1x strips', async () => {
-    const { resolutionCap } = await import('../public/js/render-density.js?v=397356cb');
+    const { resolutionCap } = await import('../public/js/render-density.js?v=4f1e6e0a');
     const { installHiresSprites, installHiresFirstDraw, hiresSpriteUrl } = await import('../public/js/sprite-hires.js?v=3d11e1e4');
     const textures = { addUrlRoute() {} };
     const renderer = () => ({ texture: { _initSource() { return {}; } } });

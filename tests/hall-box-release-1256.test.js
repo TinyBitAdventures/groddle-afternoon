@@ -7,8 +7,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { HALL_TEXT, shopBoxVerbs } from '../public/js/group-hall-social.js?v=d813a1e3';
-import { hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=def1175f';
+import { HALL_TEXT, shopBoxVerbs } from '../public/js/group-hall-social.js?v=f7e61033';
+import { hallDemoSite, setHallDemo } from '../public/js/hall-demo.js?v=bd30e0a5';
 
 afterEach(() => setHallDemo(null));
 const theirs = { uid: 1, class: 'cherry', stock: 4, price: 2, stocker: { id: 7, name: 'Bo' }, mine: false };

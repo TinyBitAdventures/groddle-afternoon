@@ -73,7 +73,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c358554c';
+import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=bcf52d30';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=14ed1bd9';
 import {
   CARD_RETURN_TEXT,
@@ -101,7 +101,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { partySpaceForStreet } from '../party-spaces.js?v=53d849e2';
-import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 

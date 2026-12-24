@@ -23,8 +23,8 @@ import {
   wordTimeline,
   isDismissible,
   heldActionDelta,
-} from '../public/js/word-progress.js?v=c7aef78c';
-import { WORD_PROGRESS_ART } from '../public/js/word-progress-art.js?v=9c8ff9a8';
+} from '../public/js/word-progress.js?v=2f5a0bea';
+import { WORD_PROGRESS_ART } from '../public/js/word-progress-art.js?v=9e9506c6';
 import { imageSize } from '../tools/word-progress/build.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

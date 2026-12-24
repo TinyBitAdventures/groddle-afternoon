@@ -10,7 +10,7 @@
  * Pure: no DOM (js/ui/project-bell.js draws it, features/street-jobs-feature.js wires it).
  */
 
-import { jobDef, jobStatus } from './street-jobs.js?v=8e4182cf';
+import { jobDef, jobStatus } from './street-jobs.js?v=8ae8a413';
 
 /** project_bells.go projectBellMax. */
 export const BELLS_MAX = 20;

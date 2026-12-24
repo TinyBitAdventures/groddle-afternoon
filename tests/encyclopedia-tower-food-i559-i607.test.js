@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TOWER_CONFIG, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, projectRequirements } from '../public/js/home-tower.js?v=e1dddc57';
+import { TOWER_CONFIG, TOWER_IMG_COST, TOWER_JOBS, TOWER_MIN_LEVEL, projectRequirements } from '../public/js/home-tower.js?v=3a49d1a9';
 import { sumTowerRange } from '../public/encyclopedia/tower-calc.js?v=70127b46';
 import { ENERGY_TIERS, FOODS_PATH } from '../tools/encyclopedia/foods.mjs';
 

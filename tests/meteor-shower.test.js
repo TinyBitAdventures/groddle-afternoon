@@ -26,10 +26,10 @@ import {
   meteorStreaksAt,
   meteorStrength,
   streakShape,
-} from '../public/js/meteor-shower.js?v=22bcf011';
-import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=ad96a1bb';
-import { buildStreetView } from '../public/js/street-render.js?v=d7359767';
-import { ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=ba41bb20';
+} from '../public/js/meteor-shower.js?v=8c9dadb2';
+import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=41c233c0';
+import { buildStreetView } from '../public/js/street-render.js?v=beb8f95b';
+import { ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=1cff67cf';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

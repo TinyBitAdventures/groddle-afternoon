@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { phoneChipShift } from '../public/js/touch-controls.js?v=c358554c';
+import { phoneChipShift } from '../public/js/touch-controls.js?v=bcf52d30';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
 // The player's own screen, in css px from under the status bar.

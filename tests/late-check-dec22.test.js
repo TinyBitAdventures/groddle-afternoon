@@ -2,10 +2,10 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=ed22a6b2';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=b98ff264';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=8cc109ac';
-import { formatBuffRemaining } from '../public/js/buffs.js?v=8ca55cca';
+import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=40349258';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=66202b8e';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=4efdb270';
+import { formatBuffRemaining } from '../public/js/buffs.js?v=e7374609';
 import { glassesArticle, GLASSES } from '../tools/glasses/build.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

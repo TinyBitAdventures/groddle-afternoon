@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { FakeEl, FakeText } from './social-fake-dom.js';
 import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=6b72c65a';
 import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=8987f429';
-import { donationValueFor } from '../public/js/shrines.js?v=865d7350';
+import { donationValueFor } from '../public/js/shrines.js?v=1c5dcb47';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 

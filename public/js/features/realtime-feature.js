@@ -59,7 +59,7 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=5c0cf06e';
-import { createMinnAccount } from '../minn-account.js?v=48eeea44';
+import { createMinnAccount } from '../minn-account.js?v=f0828277';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=fd0f7a47';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=88190182';
 import { redrawFrame } from '../avatar-pack.js?v=71c595b7';
@@ -68,20 +68,20 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=7b513f32';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=cc06a6aa';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=f24a4bd2';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=d813a1e3';
+import { hallRoomJob } from '../group-hall-social.js?v=f7e61033';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
-import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c358554c';
+import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=bcf52d30';
 import { playOverlay } from '../overlays.js?v=7c8cc032';
 import { sharedStreet } from '../shared-street.js?v=576f48a9';
-import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=965e337a';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=6b5266f2';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=85d0365f';
 import { remotePatchHoodie } from '../patch-hoodie.js?v=e7d132ae';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */

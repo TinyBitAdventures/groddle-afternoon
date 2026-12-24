@@ -10,8 +10,8 @@
  *
  * No DOM; Pixi only through the Graphics handed in.
  */
-import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=224e368b';
-import { floorLine, normaliseGadget } from '../map-gadgets.js?v=a677fece';
+import { geoShape, permName, dashes, wallSides, shapeBounds } from './geometry-handles.js?v=c3b8b936';
+import { floorLine, normaliseGadget } from '../map-gadgets.js?v=939ae584';
 import { normaliseEmitter } from '../street-effects.js?v=5ba6d2af';
 
 export const OVERLAY_COLOURS = Object.freeze({

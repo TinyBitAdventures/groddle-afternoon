@@ -39,7 +39,7 @@ import {
   recordCrusherHit,
   rookEggStateForProgress,
   rookWoodsGroundY,
-} from '../public/js/rook-woods.js?v=43f638b0';
+} from '../public/js/rook-woods.js?v=14d48ca6';
 import {
   createToolConditionState,
   setToolRemaining,

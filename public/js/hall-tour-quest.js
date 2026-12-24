@@ -28,7 +28,7 @@
  * (acceptOffer refuses a done one; completeQuest pays only an active one). No currants or items, so the
  * site's economy table needs no row.
  */
-import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=12be9cf7';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=952459e0';
 
 export const HALL_TOUR_QUEST = 'group_hall_tour';
 

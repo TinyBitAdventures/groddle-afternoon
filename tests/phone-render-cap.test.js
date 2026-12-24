@@ -18,7 +18,7 @@ import {
   PHONE_RENDER_RESOLUTION,
   renderResolution,
   resolutionCap,
-} from '../public/js/render-density.js?v=397356cb';
+} from '../public/js/render-density.js?v=4f1e6e0a';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');

@@ -52,12 +52,12 @@ import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f7
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { getGameDayKey } from '../game-day.js?v=016ec791';
-import { cleanQuestMarkup } from '../quests.js?v=29544bb0';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=ad66a66e';
+import { cleanQuestMarkup } from '../quests.js?v=24aee4df';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=e216de28';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=a22b8a1b';
+import { followPath } from '../street-creatures.js?v=ec17f444';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=87309c85';
+import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=30eb9cca';
 import { isStandable } from '../street-model.js?v=4ded635c';
 import {
   CRAB_CLASS,
@@ -92,7 +92,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=792ff824';
-import { standOnFeet } from '../sprite-feet.js?v=03c70646';
+import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 

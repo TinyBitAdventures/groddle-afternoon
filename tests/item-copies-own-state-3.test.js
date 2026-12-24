@@ -30,7 +30,7 @@ import {
   toolCopies,
 } from '../public/js/tools.js?v=485be1b4';
 import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=0824b483';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=c872a8fe';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=14748d39';
 import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=a1f833de';
 import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=5b1c4a2c';
 import { normalizeListing } from '../public/js/auctions.js?v=341dc92a';

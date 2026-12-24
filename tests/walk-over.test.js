@@ -20,7 +20,7 @@ import { besideStandX,
 } from '../public/js/walk-over.js?v=b560d9bb';
 import { VERB_RANGES } from '../public/js/verb-ranges-data.js?v=4d0a4515';
 import { OUT_OF_REACH_LINE, avatarHitBox, behindFloor } from '../public/js/reach.js?v=1cb48301';
-import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=219fb4e1';
+import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=80f3aeff';
 import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
 import { avatarHeadReach, groundBeneath, platformsScreen, barriersScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 

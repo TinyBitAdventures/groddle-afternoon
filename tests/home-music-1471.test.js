@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMusicVoice } from '../public/js/music-voice.js?v=b8b3070e';
 import { fadeGain } from '../public/js/audio-buses.js?v=cc39ab34';
-import { HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=cc06a6aa';
+import { HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=f24a4bd2';
 import { SAME_AS_STREET } from '../public/js/house-radio.js?v=4c6863fa';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=c8c948df';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=14609542';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=ed4cee1f';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=e8f0dc2e';
 import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=cb476086';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 

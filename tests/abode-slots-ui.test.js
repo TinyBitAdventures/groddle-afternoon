@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=ff6f7bf5';
 import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
-import { abodeSlotSummary } from '../public/js/quarter.js?v=5d4ea2ab';
+import { abodeSlotSummary } from '../public/js/quarter.js?v=b53308d9';
 import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=09b0f37a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=6db47606';
-import { CRAFTY_QUESTS, CRAFTY_QUEST_TWO } from '../public/js/crafty-bot-quests.js?v=5c718022';
+import { CRAFTY_QUESTS, CRAFTY_QUEST_TWO } from '../public/js/crafty-bot-quests.js?v=4a2d44ea';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const json = (p) => JSON.parse(readFileSync(join(PUBLIC, p), 'utf8'));

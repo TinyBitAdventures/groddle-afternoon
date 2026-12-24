@@ -10,7 +10,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HALL_TEXT } from '../public/js/group-hall-social.js?v=d813a1e3';
+import { HALL_TEXT } from '../public/js/group-hall-social.js?v=f7e61033';
 
 const f = readFileSync(join(import.meta.dirname, '../public/js/features/group-hall-social-feature.js'), 'utf8');
 

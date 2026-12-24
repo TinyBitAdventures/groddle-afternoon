@@ -3,7 +3,7 @@
 // Ranger (preserveLayout), so in every preserve it ran 240 px out. Austin: end the run at the Ranger.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createFox, stepFox, foxDestination, preserveLayout } from '../public/js/foxes.js?v=d0f9a43a';
+import { createFox, stepFox, foxDestination, preserveLayout } from '../public/js/foxes.js?v=5e109f0d';
 
 function runOut(lay, worldW) {
   const inside = lay.facing === 'left' ? 1 : -1;

@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { FLOAT_STICK_LABEL, createFloatStick, keepFloatStickSwitch } from '../public/js/touch-controls.js?v=c358554c';
+import { FLOAT_STICK_LABEL, createFloatStick, keepFloatStickSwitch } from '../public/js/touch-controls.js?v=bcf52d30';
 
 /** A small tree: ids, data-menu-group, children, remove, and a MutationObserver fired by hand. */
 function fakePage() {

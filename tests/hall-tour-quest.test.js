@@ -21,13 +21,13 @@ import {
   stepOpen,
   tourPlace,
   withHallTourQuest,
-} from '../public/js/hall-tour-quest.js?v=56c50265';
-import { hallTourFeature, resetHallTour } from '../public/js/features/hall-tour-feature.js?v=0579da81';
+} from '../public/js/hall-tour-quest.js?v=090a4f31';
+import { hallTourFeature, resetHallTour } from '../public/js/features/hall-tour-feature.js?v=8bb1fc8e';
 // The hashed URLs the quest modules share their catalog through (as tests/crafty-bot-polish-dec19.test.js).
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bbd80ba1';
-import { createQuestState } from '../public/js/quests.js?v=29544bb0';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=ad66a66e';
-import { questOpensAt } from '../public/js/quest-schedule.js?v=12be9cf7';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c3bb4858';
+import { createQuestState } from '../public/js/quests.js?v=24aee4df';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=e216de28';
+import { questOpensAt } from '../public/js/quest-schedule.js?v=952459e0';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

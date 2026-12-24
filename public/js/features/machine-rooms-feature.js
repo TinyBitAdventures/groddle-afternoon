@@ -93,7 +93,7 @@ import {
 } from '../machine-rooms.js?v=fd3a2cda';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=c0dafcba';
 import { setToolRemaining } from '../tools.js?v=485be1b4';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=b2c958b0';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=be7f518c';
 import { RECIPE_CATALOG } from '../making.js?v=cb476086';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=7b513f32';
@@ -102,7 +102,7 @@ import { characterOf } from '../character-guard.js?v=510034a7';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=bbd80ba1';
+import { getSkillCatalog } from '../content-catalogs.js?v=c3bb4858';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
@@ -118,9 +118,9 @@ import {
   roomMachineState,
 } from '../machine-art.js?v=074bc9de';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=03c70646';
+import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { hallRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { markStreetEntity } from '../street-render.js?v=d7359767';
+import { markStreetEntity } from '../street-render.js?v=beb8f95b';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bbd80ba1';
-import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=29544bb0';
-import { acceptOffer, normalizeQuestOfferState, pendingQuestOffers, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=ad66a66e';
-import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen } from '../public/js/quest-schedule.js?v=12be9cf7';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c3bb4858';
+import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=24aee4df';
+import { acceptOffer, normalizeQuestOfferState, pendingQuestOffers, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=e216de28';
+import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen } from '../public/js/quest-schedule.js?v=952459e0';
 import { GAME_DAY_MS, getGameDayKey } from '../public/js/game-day.js?v=016ec791';
 import { collectQuoin, createQuoinState, resetQuoinDay } from '../public/js/quoins.js?v=14ed1bd9';
 import { applyQuoinRow, collectEveryKind, quoinIgnored } from '../public/js/quoin-focus.js?v=06372879';
@@ -33,8 +33,8 @@ import {
   stepsDone,
   takenToday,
   withDaysWorkQuest,
-} from '../public/js/days-work-quest.js?v=da150a01';
-import { daysWorkFeature as feature, resetDaysWork } from '../public/js/features/days-work-feature.js?v=da150a02';
+} from '../public/js/days-work-quest.js?v=8fec36ef';
+import { daysWorkFeature as feature, resetDaysWork } from '../public/js/features/days-work-feature.js?v=9f16571e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(ROOT, 'public/assets/content');

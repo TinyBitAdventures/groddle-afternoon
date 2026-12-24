@@ -6,7 +6,7 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=4ded635c';
 import { behindFloor } from './reach.js?v=1cb48301';
-import { animalStretch, itemWalls } from './item-walls.js?v=87309c85';
+import { animalStretch, itemWalls } from './item-walls.js?v=30eb9cca';
 import { followFloorY, walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=a6402d5c';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';

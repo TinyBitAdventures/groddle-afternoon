@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { farLayerTint, gradientColourAt, mixColour, skyLook } from '../public/js/sky-clock.js?v=ba41bb20';
+import { farLayerTint, gradientColourAt, mixColour, skyLook } from '../public/js/sky-clock.js?v=1cff67cf';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');
@@ -23,7 +23,7 @@ const NIGHT_LIGHT = { opacity: 0.3, color: [18, 28, 68] };
 const DUSK_LIGHT = { opacity: 0.17, color: [139, 66, 112] };
 
 // The module is new with this change: before it, every assertion below fails on the import.
-const mod = await import('../public/js/loading-sky.js?v=e06c8f6c').catch(() => ({}));
+const mod = await import('../public/js/loading-sky.js?v=3388f964').catch(() => ({}));
 const { composeStripPixels, loadingCardSky, stripDaySkyCss, stripDaySkyStops, upscaleFar } = mod;
 
 describe('#749 on the loading card: the look is the street\'s own on arrival', () => {

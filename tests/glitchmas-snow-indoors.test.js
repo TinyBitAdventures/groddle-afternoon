@@ -16,12 +16,12 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { indoorReason, isIndoors } from '../public/js/indoors.js?v=8d5922cc';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=c5e5cb41';
-import { weatherPlace } from '../public/js/weather.js?v=c2d3bfbb';
-import { homePlaceAt } from '../public/js/sky-clock.js?v=ba41bb20';
+import { indoorReason, isIndoors } from '../public/js/indoors.js?v=0d0092d8';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=daf78c7f';
+import { weatherPlace } from '../public/js/weather.js?v=5d8d4383';
+import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 import { ENCHANTED_FORESTS } from '../public/js/enchanted-forests.js?v=f280df86';
-import { QUARTERS } from '../public/js/quarter.js?v=5d4ea2ab';
+import { QUARTERS } from '../public/js/quarter.js?v=b53308d9';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 import { APT_TREE_TSIDS } from '../public/js/apt-tree.js?v=0f176329';
 import { SNOWED_IN_TSID, ETHEREAL_TSID, MARTLEBY_TSID, GROWING_STUFF_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
@@ -32,8 +32,8 @@ import { FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=
 import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=132d381e';
 import { applyIndexHub } from '../public/js/street-loader.js?v=d488b374';
-import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=78355c55';
-import { FEATURES } from '../public/js/features/index.js?v=6c2d78a8';
+import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe74';
+import { FEATURES } from '../public/js/features/index.js?v=811dab32';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');

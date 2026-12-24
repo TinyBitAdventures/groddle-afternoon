@@ -20,7 +20,7 @@
  *     are drawn without parallax (no far layer to ride), so they offer none.
  * game.js applySkyClock does the rest (the look once a game minute, the world tint, meteors).
  */
-import { gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=ba41bb20';
+import { gradientColourAt, starField, starFieldOffsetX, starFieldWidth } from './sky-clock.js?v=1cff67cf';
 import { ORB_DEPTH, ORB_SKY_H, homeOrbDepth } from './sky-orb.js?v=e576c424';
 
 /** Static offset (world px) above a home landscape's fieldTop (`horizonY`) where the distant hills' horizon sits. */

@@ -40,9 +40,9 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=7478b2fb';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=0672f2cb';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=6fd93c9a';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=a464882e';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=485be1b4';
 import { noteArrivedWords } from '../copy-tags.js?v=0824b483';
@@ -129,19 +129,19 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=cbc93964';
-import { homeMusicFile } from '../homes.js?v=cc06a6aa';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=17f7f1d1';
+import { homeMusicFile } from '../homes.js?v=f24a4bd2';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=309ed2ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=31cc7d63';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=f60f8069';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { butlerApi } from './butler-feature.js?v=6fab5cba';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=d8dc49b0';
+import { butlerApi } from './butler-feature.js?v=329eedd9';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=52ff1bcf';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
-import { markStreetEntity } from '../street-render.js?v=d7359767';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
+import { markStreetEntity } from '../street-render.js?v=beb8f95b';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

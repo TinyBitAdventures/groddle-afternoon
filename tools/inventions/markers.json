@@ -493,6 +493,8 @@
   "public/js/chicken-scare.js": {
     "not-source: * Not in the source (Tiny Speck's engine is not": "chicken-hop-online",
     "not-source: /** px/s2, from footage (see the header): not in the source.": "chicken-hop-online",
+    "ours: the Chickens: it starts with KFC once trimmed. Ours: in any capitals (Glitch heard only KFC).": "kfc-any-capitals",
+    "ours: trimmed line, after the cone-of-silence check. Ours: kfc and Kfc work too, where": "kfc-any-capitals",
     "remake-own: * The remake's own stand-in, not the source's": "chicken-hop-online",
     "stand-in: * The remake's own stand-in, not the source's": "chicken-hop-online"
   },
@@ -636,6 +638,9 @@
   "public/js/daily-limits.js": {
     "ours: // Ours: the top is gone (see above), so the row says so": "daily-limits-meditation-no-limit"
   },
+  "public/js/days-work-quest.js": {
+    "ours: * Ours: the four steps' own lines, the counting, and": "days-work-steps"
+  },
   "public/js/de-embiggenify.js": {
     "ours: * items. Ours, source x, y: on the floor just right of the": "ours-de-embiggenify",
     "ours: * shows it, with a glint, while you search. Ours: on the tabletop inside the archived": "ours-de-embiggenify"
@@ -651,6 +656,10 @@
   },
   "public/js/deco-sign.js": {
     "invented: the game already prints recovered signs at (inventions.json": "deco-sign-styles"
+  },
+  "public/js/door-access.js": {
+    "glitch-had-none: * Ours: Glitch had no lock toggle. A house was entered with a key or": "door-access-row",
+    "ours: * Ours: Glitch had no lock toggle. A house was entered": "door-access-row"
   },
   "public/js/door-drink.js": {
     "ours: // #845 (ours, Austin 2026-11-30): the line after Glitch's": "door-drink-link-hint",
@@ -1094,6 +1103,8 @@
     "ours: // Make It Yours QA (ours, 2026-12-19): a free style saved on it, as the": "make-it-yours-quest",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration leans a": "nudgery-3-steward",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
+    "ours: // Ours (js/door-access.js): who may come in, from the": "door-access-row",
+    "ours: // Ours (js/door-access.js): who may come into the": "door-access-row",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
     "ours: // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never": "group-hall-interior-art",
@@ -1224,8 +1235,9 @@
     "ours: /** Place doors (ours): my places' door settings from the site": "place-doors",
     "ours: // Ours: a gift from before that the site could not take": "ours-neighbours",
     "ours: // Place doors (ours): an open house's inside came with the visit;": "place-doors",
-    "ours: // one who holds an apartment (ours: Glitch's keyring gave the one location's": "apartment-keys",
-    "reimagined: * give_bag_butler (reimagined: GSJS never counts": "ours-neighbours"
+    "ours: // one home (ours: Glitch's keyring gave the one location's": "home-keys-each",
+    "reimagined: * give_bag_butler (reimagined: GSJS never counts": "ours-neighbours",
+    "stand-in: // a hidden door is asked for by its stand-in; the knock is at its": "home-keys-each"
   },
   "public/js/features/new-ur-feature.js": {
     "invented: * Ours, beyond Glitch's two seconds of sparkles: inventions register": "new-ur-countdown",
@@ -1305,6 +1317,7 @@
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature), and the apartment": "home-quarter-arm",
     "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
+    "ours: // Ours (js/door-access.js): who may come into this": "door-access-row",
     "ours: a lot says while its owners are not known yet (ours).": "quarter-owners-pending",
     "remake-own: lots (register G1186; rules, sources and the remake's choices": "shared-quarter-lots"
   },
@@ -1506,12 +1519,16 @@
   "public/js/features/tester-lab-feature.js": {
     "ours: * The Testers' Lab (ours): permanent gated dark-room hangout for testers": "tester-lab"
   },
+  "public/js/features/trade-feature.js": {
+    "ours: * - Furniture in home storage (ours): plain pieces are offered under the pack, by": "stored-furniture-offers"
+  },
   "public/js/features/tree-death-feature.js": {
     "stand-in: pours by itself: the drawn drops were its stand-in.": "not-an-invention"
   },
   "public/js/features/treehouse-feature.js": {
     "invented: * Lane treestyle (ours, inventions treehouse-change-style): your treehouse drawn as": "treehouse-change-style",
-    "ours: * Lane treestyle (ours, inventions treehouse-change-style): your": "treehouse-change-style"
+    "ours: * Lane treestyle (ours, inventions treehouse-change-style): your": "treehouse-change-style",
+    "ours: // Ours (js/door-access.js): who may come into this": "door-access-row"
   },
   "public/js/features/vendor-finder-feature.js": {
     "ours: * #894 (I329, ours): the Make window's Find button asks": "make-find-vendor",
@@ -1876,6 +1893,7 @@
     "ours: Explainer dec-19-evening-check call 11 A, ours): the built-in lights of one": "bog-den-and-pod-styles",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
+    "ours: js/shrines.js quoteShrineDonation). Ours: offering straight from": "stored-furniture-offers",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
   },
   "public/js/home-fireplace.js": {
@@ -1898,6 +1916,9 @@
     "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free",
     "ours: * `flames` (idea I440, ours, Austin 2026-12-11: glow and embers): a Firebog": "firebog-house-flames",
     "ours: * lot alike; ours: Glitch's homes never showed a POL house): {": "quarter-lot-home-house"
+  },
+  "public/js/home-keys.js": {
+    "ours: * A key to one home (I772, Austin 2026-12-24, ours) and what each home is called (#1797): its": "home-keys-each"
   },
   "public/js/home-layout.js": {
     "not-source: New art (gz_ decos, made animals) is not Tiny Speck's: it never goes on a profile.": "ours-home-layout"
@@ -2083,6 +2104,9 @@
   },
   "public/js/item-verbs.js": {
     "remake-own: * Winter Haven memories, picto_pattern). The remake's own room ids for those": "ours-item-verbs"
+  },
+  "public/js/item-walls.js": {
+    "ours: * -Infinity and Infinity where there is none. Ours: a wall it could go through but not come": "pen-places"
   },
   "public/js/job-indicator.js": {
     "glitch-had-none: * `featured` (G656, ours: Glitch had no featured project) puts a small star on the": "featured-project",
@@ -2831,6 +2855,7 @@
   },
   "public/js/rook-woods.js": {
     "ours: * (spawnRookEgg); the size is ours.": "ours-rook-woods",
+    "ours: * Ours: the trees past the room's edges, so a wide": "rooks-woods-edge-trees",
     "ours: route, the Crusher spots and the nest's spot are ours.": "ours-rook-woods",
     "stand-in: * G892 (stand-ins audit A10): the birds over the wood are rooks,": "ours-rook-woods"
   },
@@ -3090,6 +3115,7 @@
     "invented: with no row gets nothing (Austin 2026-10-30): no invented": "guessed-street-animals",
     "no-source: * - INTERIOR_STREETS: the few interiors no source field marks, each with": "ours-street-ecology",
     "no-source: the street drop that drew a block here is gone (no source); the planner keeps the": "ours-street-ecology",
+    "ours: * floor (Ours: the archive has no places for them), clear of": "pen-places",
     "ours: // in front of a signpost of ours steps off it first (streetMailboxes, Austin": "treehouse-quarter-street",
     "remake-own: #394: Hechey Track's five starter rocks are the remake's own (its archived row names": "starter-street-extras",
     "remake-own: // The starter's onboarding trees are the remake's own: they are": "starter-street-extras",
@@ -3151,6 +3177,8 @@
     "glitch-had-none: * exactly as it is). Glitch had no solo form: every project was sized for a whole": "ours-street-jobs"
   },
   "public/js/street-jobs.js": {
+    "glitch-had-none: * names no place at all. Ours: Glitch had no such": "closed-road-first-build",
+    "ours: * names no place at all. Ours: Glitch had no such": "closed-road-first-build",
     "ours: the one before it (js/group-hall-upgrades.js, ours): not offered until": "group-hall-upgrades"
   },
   "public/js/street-model.js": {
@@ -3461,6 +3489,9 @@
     "invented: * Zilloween runs only in October (inventions": "real-world-calendar",
     "invented: default is the real calendar (js/calendar.js, inventions real-world-calendar).": "real-world-calendar",
     "ours: * #1457 (ours, inventions ur-calendar-dates): the tab also": "ur-calendar-dates"
+  },
+  "public/js/user-path.js": {
+    "ours: * Ours: the remake's walls stop the feet without a hit": "map-walk-stall"
   },
   "public/js/vendor-finder.js": {
     "remake-own: * #894 (idea I329, Austin 2026-12-02; the remake's own: Glitch's Make window had no Find):": "make-find-vendor",

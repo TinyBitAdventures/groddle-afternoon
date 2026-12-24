@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { watchPhoneKeyboard } from '../public/js/touch-controls.js?v=c358554c';
+import { watchPhoneKeyboard } from '../public/js/touch-controls.js?v=bcf52d30';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

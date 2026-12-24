@@ -34,7 +34,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PLAYER_HUB_ID, PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=05ead113';
-import { validateZone } from '../../public/js/builder/validate.js?v=87a29722';
+import { validateZone } from '../../public/js/builder/validate.js?v=06ec6690';
 import { longPictures } from '../../public/js/map-long.js?v=dbdf1f02';
 import { thingsOf } from '../../public/js/map-routines.js?v=6804c889';
 import { PLAYER_ART_LICENCE, PLAYER_ART_ORIGIN, isPlayerArtName } from '../../public/js/builder/player-art.js?v=51affbe7';

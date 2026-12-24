@@ -28,7 +28,7 @@
  * at most once a game minute (applySkyClock).
  */
 
-import { UNDERGROUND_STREETS } from './underground-streets.js?v=403e352a';
+import { UNDERGROUND_STREETS } from './underground-streets.js?v=cc1ea1de';
 
 /** Hubs that are not open sky, whatever their streets' gradients say (hub ids, inc_data_maps_prod.js). */
 export const NO_SKY_HUBS = Object.freeze({

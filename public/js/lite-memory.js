@@ -12,7 +12,7 @@
  * A computer keeps the old behaviour (nothing pops in when first drawn, a street walked back to
  * draws from memory). The 2012 client ran in Flash on a computer, with no such limit.
  */
-import { deviceKind } from './device-rules.js?v=1c5e7a90';
+import { deviceKind } from './device-rules.js?v=825712a6';
 
 /**
  * LITE GRAPHICS (2026-12-06, Austin's call on #1000): the same lite mode as a setting on any device, for a computer

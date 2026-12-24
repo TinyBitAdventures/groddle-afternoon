@@ -25,8 +25,8 @@
  * quest is not repeatable (acceptOffer refuses a done one, turnInQuest pays only an active one). Rewards are
  * iMG, mood and energy only: the site's ledger credits currants and items only for its own table.
  */
-import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=12be9cf7';
-import { finderThingFromEvent } from './finder.js?v=627ea4a5';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=952459e0';
+import { finderThingFromEvent } from './finder.js?v=7f780219';
 
 export const FINDING_YOUR_WAY_QUEST = 'finding_your_way';
 
