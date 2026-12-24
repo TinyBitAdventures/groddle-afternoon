@@ -19,6 +19,12 @@
  * fill_mc is drawn at its full in-game width (the word's width). The game stacks
  * base, fill (clipped on the right by the progress) and top.
  *
+ * The base (and, for what filling adds, the fill) also carries the soft dark edge Austin asked for on 2026-10-28, so a light
+ * word reads on a light rock or sky (softEdge below). It was two CSS drop-shadow filters
+ * over the three layers, redone on every frame of the fill; some graphics drivers drew
+ * those as a coloured ghost of the word. Drawn into the picture, nothing is filtered live.
+ * Every cell has EDGE px of room around the word, so the shadow ends inside its own cell.
+ *
  * Writes public/assets/sprites/word-progress/:
  *   words.webp       1x atlas, lossless (zoom 1: 1 SWF px = 1 world px, WordProgressBar SCALE 1)
  *   words@3x.webp    the same atlas drawn at zoom 3
@@ -56,7 +62,15 @@ const OUT_JS = join(spike, 'public/js/word-progress-art.js');
 const URL_DIR = 'assets/sprites/word-progress';
 const LAYERS = ['base', 'fill', 'top'];
 const PAD = 2; // 1x px between cells (6 at 3x), so a cell never samples its neighbour
-const WEBP_QUALITY = 92;
+export const EDGE = 8; // 1x px of room around the word inside each cell; the shadow is clear by then (checked in build)
+const SHELF_W = 1190; // 1x atlas width the words are packed into, so the 3x atlas stays under 4096 px each way
+const SHADE_STEPS = 48; // darkness levels in the soft edge
+const stepped = (v) => Math.round(v * SHADE_STEPS) / SHADE_STEPS;
+/** The two shadows of the soft edge, each cast by the word and the shadows before it. sigma and dy in 1x px. */
+export const SOFT_EDGE = Object.freeze([
+  Object.freeze({ sigma: 1, dy: 0, alpha: 0.55 }),
+  Object.freeze({ sigma: 1.5, dy: 1, alpha: 0.3 }),
+]);
 
 const sha = (buf, alg = 'sha256') => createHash(alg).update(buf).digest('hex');
 
@@ -179,6 +193,113 @@ function variantXml(xml, plans, keep) {
   });
 }
 
+// ---------------------------------------------------------------- the soft edge
+
+/** A normalised Gaussian kernel (out to 4 sigma). */
+function gaussian(sigma) {
+  const r = Math.ceil(sigma * 4);
+  const k = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma)));
+  const sum = k.reduce((a, b) => a + b, 0);
+  return { r, k: k.map((v) => v / sum) };
+}
+
+/** Coverage (0..1, w x h) blurred by sigma and moved down by dy px (whole px). */
+function blurred(cover, w, h, sigma, dy) {
+  const { r, k } = gaussian(sigma);
+  const across = new Float64Array(w * h);
+  const out = new Float64Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let i = Math.max(-r, -x); i <= Math.min(r, w - 1 - x); i++) v += k[i + r] * cover[y * w + x + i];
+      across[y * w + x] = v;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const from = y - dy;
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let i = Math.max(-r, -from); i <= Math.min(r, h - 1 - from); i++) v += k[i + r] * across[(from + i) * w + x];
+      out[y * w + x] = v;
+    }
+  }
+  return out;
+}
+
+/**
+ * PURE: the darkness (0..1 black, w x h) the two shadows put behind a word whose coverage is
+ * `cover` (0..1), as CSS `filter: drop-shadow(0 0 1px 55% black) drop-shadow(0 1px 1.5px 30% black)`
+ * did. zoom is device px per 1x px. In steps of 1 / SHADE_STEPS, too fine to see, for a smaller file.
+ */
+export function softEdge(cover, w, h, zoom) {
+  const shape = Float64Array.from(cover); // the word and the shadows so far
+  const shade = new Float64Array(w * h); // the shadows alone
+  for (const { sigma, dy, alpha } of SOFT_EDGE) {
+    const next = blurred(shape, w, h, sigma * zoom, dy * zoom);
+    for (let i = 0; i < next.length; i++) {
+      const s = next[i] * alpha;
+      shade[i] += s * (1 - shade[i]);
+      shape[i] += s * (1 - shape[i]);
+    }
+  }
+  return shade.map(stepped);
+}
+
+/** RGBA bytes from premultiplied colour (0..1) at(i) => [r, g, b, a]; a fully clear pixel is 0,0,0,0. */
+function toRgba(n, at) {
+  const out = Buffer.alloc(n * 4);
+  for (let i = 0; i < n; i++) {
+    const px = at(i);
+    const a8 = Math.round(px[3] * 255);
+    if (!a8) continue;
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.min(255, Math.round((px[c] / px[3]) * 255));
+    out[i * 4 + 3] = a8;
+  }
+  return out;
+}
+
+/**
+ * PURE: the base and fill cells with the soft edge in them. The empty letters let the street show
+ * through (alpha .45) and the fill is solid, so a filled letter casts a darker edge than an empty
+ * one. The base carries the empty word's edge; the fill carries only what filling adds, coloured so
+ * that fill over base is exactly the word over the full word's edge:
+ *   base' = base over E          (E, F: the empty and the full word's shade)
+ *   fill' = fill over (base x, x), x = 1 - (1 - F) / (1 - E)   (premultiplied)
+ */
+export function edgedLayers({ base, fill, top }, w, h, zoom) {
+  const n = w * h;
+  const alpha = (layer, i) => (layer ? layer[i * 4 + 3] / 255 : 0);
+  const premultiplied = (layer, i, c) => (layer[i * 4 + c] / 255) * alpha(layer, i);
+  const clearEmpty = (i) => (1 - alpha(base, i)) * (1 - alpha(top, i));
+  const empty = softEdge(Float64Array.from({ length: n }, (_, i) => 1 - clearEmpty(i)), w, h, zoom);
+  const full = softEdge(Float64Array.from({ length: n }, (_, i) => 1 - clearEmpty(i) * (1 - alpha(fill, i))), w, h, zoom);
+  return {
+    base: toRgba(n, (i) => {
+      const a = alpha(base, i);
+      return [...[0, 1, 2].map((c) => premultiplied(base, i, c)), a + empty[i] * (1 - a)];
+    }),
+    fill: toRgba(n, (i) => {
+      const a = alpha(fill, i);
+      const x = a === 1 ? 0 : stepped(Math.max(0, 1 - (1 - full[i]) / (1 - empty[i])));
+      return [...[0, 1, 2].map((c) => premultiplied(fill, i, c) + premultiplied(base, i, c) * x * (1 - a)), a + x * (1 - a)];
+    }),
+    top,
+  };
+}
+
+/** True when the outermost ring of the w x h cell at (x, y) of an RGBA picture is fully clear. */
+export function cellEdgeClear(rgba, sheetW, x, y, w, h) {
+  const alpha = (px, py) => rgba[(py * sheetW + px) * 4 + 3];
+  for (let i = 0; i < w; i++) if (alpha(x + i, y) || alpha(x + i, y + h - 1)) return false;
+  for (let i = 0; i < h; i++) if (alpha(x, y + i) || alpha(x + w - 1, y + i)) return false;
+  return true;
+}
+
+/** A picture as RGBA bytes, drawn at (pad, pad) on a clear w x h canvas. */
+function rgbaOn(file, w, h, pad) {
+  return execFileSync('magick', ['-size', `${w}x${h}`, 'xc:none', file, '-geometry', `+${pad}+${pad}`, '-composite', '-depth', '8', 'rgba:-'], { maxBuffer: 1 << 28 });
+}
+
 // ---------------------------------------------------------------- build
 
 function ffdec(args) {
@@ -233,53 +354,69 @@ function build(work) {
     if (px > 40) throw new Error(`${p.word}: the three layers differ from the whole word in ${px} px`);
   }
 
-  // Atlas: one row per word, cells base | fill | top.
+  // Atlas: each word is a strip of three equal cells, base | fill | top, every cell the word's size
+  // plus EDGE all round. The strips stand on shelves, tallest first.
   const cells = {};
-  let y = PAD;
-  let atlasW = 0;
-  for (const p of plans) {
+  const strips = plans.map((p) => {
     const [w1, h1] = imageSize(readFileSync(renders[`base@1:${p.word}`]));
     const [w3, h3] = imageSize(readFileSync(renders[`base@3:${p.word}`]));
     const w = Math.max(w1, Math.ceil(w3 / 3));
     const h = Math.max(h1, Math.ceil(h3 / 3));
-    const row = {};
-    LAYERS.forEach((layer, i) => {
-      row[layer] = [PAD + i * (w + PAD), y];
-    });
-    // Where the fill starts and how far it grows, in cell px (1x). FFDec crops the render to the
-    // word's bounds; the fill's left edge is fill_mc's own x (0 in every word).
+    return { p, w1, w, h, cw: w + 2 * EDGE, ch: h + 2 * EDGE, sw: 3 * (w + 2 * EDGE + PAD) };
+  });
+  const shelves = [];
+  for (const s of [...strips].sort((a, b) => b.ch - a.ch || b.sw - a.sw || a.p.word.localeCompare(b.p.word))) {
+    let shelf = shelves.find((v) => PAD + v.w + s.sw <= SHELF_W);
+    if (!shelf) shelves.push((shelf = { w: 0, h: s.ch, strips: [] }));
+    s.x = PAD + shelf.w;
+    shelf.w += s.sw;
+    shelf.strips.push(s);
+  }
+  let y = PAD;
+  for (const shelf of shelves) {
+    for (const s of shelf.strips) s.y = y;
+    y += shelf.h + PAD;
+  }
+  const atlasW = PAD + Math.max(...shelves.map((v) => v.w));
+  const atlasH = y;
+  if (atlasW * 3 > 4096 || atlasH * 3 > 4096) throw new Error(`atlas ${atlasW}x${atlasH}: over 4096 px at 3x`);
+  for (const { p, w1, w, h, cw, x, y: top } of strips) {
+    const cell = (i) => [x + i * (cw + PAD), top];
+    // Where the fill starts and how far it grows, in the word's own px (1x, EDGE not counted). FFDec crops
+    // the render to the word's bounds; the fill's left edge is fill_mc's own x (0 in every word).
     const scaleX = w1 / ((p.render[2] - p.render[0]) / 20);
     cells[p.word] = {
       id: p.id,
       w,
       h,
-      ...row,
-      fill: row.fill,
+      base: cell(0),
+      fill: cell(1),
+      top: p.roles.includes('top') ? cell(2) : null,
       fillBox: [
         Math.round(((p.fillLeft - p.render[0]) / 20) * scaleX * 100) / 100,
         Math.round((p.width / 20) * scaleX * 100) / 100,
       ],
-      top: p.roles.includes('top') ? row.top : null,
       bounds: p.render.map((v) => Math.round(v * 5) / 100),
     };
-    atlasW = Math.max(atlasW, PAD + 3 * (w + PAD));
-    y += h + PAD;
   }
-  const atlasH = y;
   mkdirSync(OUT, { recursive: true });
   for (const zoom of [1, 3]) {
-    const args = ['-size', `${atlasW * zoom}x${atlasH * zoom}`, 'xc:none'];
-    for (const p of plans) {
-      for (const layer of LAYERS) {
-        if (layer === 'top' && !cells[p.word].top) continue;
-        const [cx, cy] = cells[p.word][layer];
-        args.push(renders[`${layer}@${zoom}:${p.word}`], '-geometry', `+${cx * zoom}+${cy * zoom}`, '-composite');
+    const sheetW = atlasW * zoom;
+    const sheet = Buffer.alloc(sheetW * atlasH * zoom * 4);
+    for (const { p, cw, ch } of strips) {
+      const [w, h, pad] = [cw * zoom, ch * zoom, EDGE * zoom];
+      const drawn = LAYERS.map((l) => [l, cells[p.word][l] && rgbaOn(renders[`${l}@${zoom}:${p.word}`], w, h, pad)]);
+      for (const [layer, px] of Object.entries(edgedLayers(Object.fromEntries(drawn), w, h, zoom))) {
+        if (!px) continue;
+        if (!cellEdgeClear(px, w, 0, 0, w, h)) throw new Error(`${p.word}@${zoom}: ${layer} touches its cell's edge (raise EDGE)`);
+        const [cx, cy] = cells[p.word][layer].map((v) => v * zoom);
+        for (let row = 0; row < h; row++) px.copy(sheet, ((cy + row) * sheetW + cx) * 4, row * w * 4, (row + 1) * w * 4);
       }
     }
     // #1779: encode both 1x and 3x atlases as lossless VP8L (zero transparent-pixel RGB garbage
     // and no lossy VP8 + ALPH split chunks that trigger GPU filter artifacts on fractional DPR).
     const png = join(OUT, `words-${zoom}x.tmp.png`);
-    execFileSync('magick', [...args, '-strip', `PNG32:${png}`]);
+    execFileSync('magick', ['-size', `${sheetW}x${atlasH * zoom}`, '-depth', '8', 'rgba:-', '-strip', `PNG32:${png}`], { input: sheet });
     replacePngWithWebp(png, join(OUT, zoom === 1 ? 'words.webp' : 'words@3x.webp'));
   }
   for (const [key, src] of Object.entries(CANCEL)) encodeLosslessWebp(src, join(OUT, `${key}.webp`));
@@ -297,7 +434,7 @@ function writeModule({ cells, atlasW, atlasH }) {
   const art = {
     source: 'tinyspeck/glitch-client TSEngineAssets/src/assets/swfs/word_progress_bar.swf (CC0)',
     swfSha1: sha(readFileSync(SWF), 'sha1'),
-    atlas: { w: atlasW, h: atlasH, x1: fileRow('words.webp'), x3: fileRow('words@3x.webp') },
+    atlas: { w: atlasW, h: atlasH, edge: EDGE, x1: fileRow('words.webp'), x3: fileRow('words@3x.webp') },
     cancel: {
       source: 'tinyspeck/glitch-client TSEngineAssets/src/assets/graphics/word_dismisser_cancel(_hover).png (CC0)',
       normal: fileRow('cancel.webp'),
@@ -308,8 +445,9 @@ function writeModule({ cells, atlasW, atlasH }) {
   writeFileSync(OUT_JS, `/**
  * The word progress bar's art (generated by tools/word-progress/build.mjs from the
  * CC0 tinyspeck/glitch-client word_progress_bar.swf). Do not edit by hand.
- * words.<word>: the cell size (1x px), each layer's cell in the atlas (base, fill, top;
- * top is null when the word has no highlight), fillBox [x, w] where the fill starts and
+ * words.<word>: the word's size (1x px), each layer's cell in the atlas (base, fill, top;
+ * top is null when the word has no highlight; a cell is the word's size plus atlas.edge px
+ * on every side, room for the soft dark edge drawn into the base), fillBox [x, w] where the fill starts and
  * how wide it grows, and the SWF bounds (px) the render covers.
  */
 export const WORD_PROGRESS_ART = Object.freeze(${JSON.stringify(art, null, 1)});
@@ -339,6 +477,7 @@ async function check() {
   for (const [key, src] of Object.entries(CANCEL)) {
     if (existsSync(src) && sha(pngBufferToWebp(readFileSync(src))) !== art.cancel[key === 'cancel' ? 'normal' : 'hover'].sha256) problems.push(`${key}.webp is not the client's picture`);
   }
+  if (art.atlas.edge !== EDGE) problems.push('the room around each word');
   if (Object.keys(art.words).length !== 26) problems.push('26 words');
   if (problems.length) {
     console.error(problems.join('\n'));

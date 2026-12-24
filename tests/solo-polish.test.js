@@ -244,8 +244,9 @@ describe('Qurazy banner and the solo start card', () => {
 describe('style.css: word outline and solid dimmed upgrade cards', () => {
   const css = resolveTokens(read('public/style.css'));
 
-  it('the running word gets a soft CSS outline, not new pixels', () => {
-    assert.match(css, /\.word-progress-word \{[^}]*filter: drop-shadow\(0 0 1px rgba\(0, 0, 0, 0\.55\)\) drop-shadow\(0 1px 1\.5px rgba\(0, 0, 0, 0\.3\)\);/);
+  it('the running word has no live CSS outline: its soft edge is in the art (tests/word-progress-edge.test.js)', () => {
+    assert.match(css, /\.word-progress-word \{/);
+    assert.doesNotMatch(css, /\.word-progress-word \{[^}]*filter:/);
   });
 
   it('a tutorial card you cannot buy stays opaque; only its suit, art, title and cost fade', () => {

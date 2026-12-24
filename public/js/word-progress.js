@@ -258,14 +258,18 @@ export function createWordProgressView(el, { onCancel } = {}) {
     el.dataset.word = word;
     wordEl.style.width = `${art.w}px`;
     wordEl.style.height = `${art.h}px`;
+    // A cell is the word plus `edge` px all round: the base's soft dark edge is drawn there (build.mjs softEdge).
+    const edge = WORD_PROGRESS_ART.atlas.edge;
     for (const name of ['base', 'fill', 'top']) {
       const layer = layers[name];
       if (!layer) continue;
       const cell = art[name];
       layer.hidden = !cell;
       if (!cell) continue;
-      layer.style.width = `${art.w}px`;
-      layer.style.height = `${art.h}px`;
+      layer.style.left = `${-edge}px`;
+      layer.style.top = `${-edge}px`;
+      layer.style.width = `${art.w + 2 * edge}px`;
+      layer.style.height = `${art.h + 2 * edge}px`;
       layer.style.backgroundPosition = `${-cell[0]}px ${-cell[1]}px`;
     }
     if (cancel) {
@@ -288,9 +292,9 @@ export function createWordProgressView(el, { onCancel } = {}) {
       const reducedMotion = prefersReducedMotion() || ACTION_HOLD > 0;
       const { fill, alpha } = wordTimeline(action.elapsedMs, action.durationMs, { reducedMotion });
       if (layers.fill) {
-        // #1779: clip-path reveals the fill without mutating layout width inside the drop-shadow filter every frame.
+        // A plain rectangle cut; nothing on the word is filtered, masked or blended (it is redrawn every frame).
         const fillPx = art.fillBox[0] + art.fillBox[1] * fill;
-        layers.fill.style.clipPath = `inset(0 ${Math.max(0, art.w - fillPx).toFixed(2)}px 0 0)`;
+        layers.fill.style.clipPath = `inset(0 ${(WORD_PROGRESS_ART.atlas.edge + Math.max(0, art.w - fillPx)).toFixed(2)}px 0 0)`;
       }
       const dismissible = isDismissible(action.durationMs);
       if (cancel) cancel.hidden = !dismissible;

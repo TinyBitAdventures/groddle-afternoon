@@ -3817,5 +3817,5 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/wood_tree_maturity_6_variant_x6_1_1_png_1354833444.webp": [558,138,279,135],
   "assets/sprites/word-progress/cancel.webp": [20,21,10,19],
   "assets/sprites/word-progress/cancel_hover.webp": [20,21,10,19],
-  "assets/sprites/word-progress/words.webp": [791,1106,395.5,1099],
+  "assets/sprites/word-progress/words.webp": [1184,720,592,709],
 });
