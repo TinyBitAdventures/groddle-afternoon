@@ -46,6 +46,8 @@ export const OUTFIT_SLOTS = Object.freeze({
   hat: { label: 'Hat', clears: [], parts: { hat: { p: 'sideHat' }, 'hat-back': { p: 'backHat', from: 'hat', mirror: true } } },
   // Ours (#1741): over the eyes and nose, under the hair, the near ear and the hat (avatar-rig.js GLASSES_ROWS).
   glasses: { label: 'Glasses', clears: [], parts: { glasses: { p: 'sideGlasses' }, 'glasses-back': { p: 'backGlasses' } } },
+  // I325: on the wrist nearest the viewer, which is the right one from behind. A sleeve that reaches it hides it (avatar-rig.js).
+  bracelet: { label: 'Bracelet', clears: [], parts: { band: { p: 'braceletClose' }, 'band-back': { p: 'backBraceletRight', from: 'band', mirror: true } } },
   shirt: { label: 'Shirt', clears: ['dress'], parts: { torso: { p: 'shirtTorso' }, 'torso-back': { p: 'backShirtTorso', from: 'torso', mirror: true }, ...sleeves('sleeve') } },
   coat: {
     label: 'Coat',
@@ -102,6 +104,7 @@ const LIMB = Object.freeze({
   'arm-upper': ['sideArmUpperClose', 'sideArmUpperOffside', 'backArmUpperLeft', 'backArmUpperRight'],
   'arm-lower': ['sideArmLowerClose', 'sideArmLowerOffside', 'backArmLowerLeft', 'backArmLowerRight'],
   cuff: ['sideArmLowerClose', 'sideArmLowerOffside', 'backArmLowerLeft', 'backArmLowerRight'],
+  band: ['sideArmLowerClose', 'sideArmLowerClose', 'backArmLowerRight', 'backArmLowerRight'],
   glove: ['sideHandClose', 'sideHandOffside', 'backHandLeft', 'backHandRight'],
   'leg-upper': ['sideLegUpperClose', 'sideLegUpperOffside', 'backLegUpperLeft', 'backLegUpperRight'],
   'leg-lower': ['sideLegLowerClose', 'sideLegLowerOffside', 'backLegLowerLeft', 'backLegLowerRight'],

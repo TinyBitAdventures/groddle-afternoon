@@ -23,7 +23,7 @@
  * last picture until the new one is ready.
  */
 import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=149ba93f';
-import { drawListBounds } from './avatar-rig.js?v=7a71faa8';
+import { drawListBounds, sleeveHidesBracelet } from './avatar-rig.js?v=7a71faa8';
 import { lookKey, resolveLook } from './avatar-looks.js?v=4d581d65';
 
 /** Tiles on a page (six across, two down in Classic; six across, two down in a wide Modern panel, four across and three down on a phone; #1582). */
@@ -39,15 +39,15 @@ export const TILE_FRAME = 801;
  * every clothing slot be empty (GSJS config_base.js clothing_slots, inc_avatar.js
  * avatar_set_clothing sets a slot to 0), so tops, trousers and shoes come off too.
  */
-export const NONE_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears']);
+export const NONE_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears']);
 /** Face parts and hair are drawn bare-headed, a top without its coat. */
 const HATLESS = new Set(['hair', 'glasses', 'eyes', 'mouth', 'nose', 'ears']);
-const COATLESS = new Set(['shirt', 'dress', 'pants', 'skirt']);
+const COATLESS = new Set(['shirt', 'dress', 'pants', 'skirt', 'bracelet']);
 /**
  * The smallest square (rig units; a Glitch stands about 120 tall) each part is
  * framed in, so a small part shows with a little of the face round it.
  */
-export const TILE_MIN_SPAN = Object.freeze({ eyes: 30, mouth: 30, nose: 28, ears: 36, hair: 48, hat: 44, shoes: 30 });
+export const TILE_MIN_SPAN = Object.freeze({ eyes: 30, mouth: 30, nose: 28, ears: 36, hair: 48, hat: 44, shoes: 30, bracelet: 22 });
 
 /**
  * Wear `name` as the look's `type`, dropping what it cannot be worn with
@@ -73,7 +73,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v || {}));
 /**
  * The saved fields a tile draws: the player's look wearing `name`, the worn
  * one in its chosen colours, without a hat over a face part or hair and
- * without a coat over a top or trousers.
+ * without a coat over a top or trousers, and a bracelet on a bare arm.
  */
 export function tileFields(vector, type, name, worn) {
   const v = clone(vector);
@@ -81,6 +81,8 @@ export function tileFields(vector, type, name, worn) {
   v.outfit = v.outfit || {};
   if (HATLESS.has(type)) v.outfit.hat = 'none';
   if (COATLESS.has(type)) v.outfit.coat = 'none';
+  // A bracelet on a bare arm: a long sleeve would hide it (avatar-rig.js sleeveHidesBracelet).
+  if (type === 'bracelet') { v.outfit.shirt = 'none'; v.outfit.dress = 'none'; }
   return v;
 }
 
@@ -356,6 +358,24 @@ function el(tag, cls, text) {
   if (cls) node.className = cls;
   if (text != null) node.textContent = text;
   return node;
+}
+
+/**
+ * I325: the builder's line under the bracelets (game.js renderStyleChips), as the hats have one for hair: said
+ * while the look's sleeves cover the bracelet it wears. Its room is kept while hidden, so nothing jumps.
+ */
+export const SLEEVES_COVER = 'Your sleeves cover your bracelet.';
+export function braceletNote(box, vector, catalog, prepare = prepareLook) {
+  const note = el('p', 'avatar-note avatar-hat-note', SLEEVES_COVER);
+  note.dataset.off = '1';
+  note.setAttribute('aria-hidden', 'true');
+  box.appendChild(note);
+  return Promise.resolve(prepare(resolveLook(vector, catalog))).then((prep) => {
+    if (!sleeveHidesBracelet(prep.look)) return false;
+    delete note.dataset.off;
+    note.removeAttribute('aria-hidden');
+    return true;
+  }).catch(() => false);
 }
 
 function button(cls, text) {

@@ -4,7 +4,7 @@
  * animated Glitch avatar articles for js/avatar-compositor.js.
  *
  * Pure JS (no DOM, no network):
- *  - Empirically measured Glitch rig slot bounds for dress, shirt, skirt, coat, hat, shoes, and our glasses (#1758)
+ *  - Empirically measured Glitch rig slot bounds for dress, shirt, skirt, coat, hat, shoes, bracelet (I325), and our glasses (#1758)
  *  - Copy-paste BYO-AI prompts (image-gen PNG or zero-file SVG paste)
  *  - Edge flood-fill background remover + transparent-margin auto-trimmer
  *  - Live affine-rigged custom article builder ({ data, source }) for prepareLook()
@@ -158,6 +158,26 @@ export const SANDBOX_SLOTS = Object.freeze([
     backAngle: 'Only what shows on the back of the head, such as a strap or the two ends of the arms, with nothing between them. Most glasses need no back picture.',
     extra: 'Lenses: if they are clear, fill them with exactly the same colour as the background, so they cut out and the eyes show through. Tinted or dark lenses are fine as they are.',
     extraSvg: 'Lenses: if they are clear, fill them with white at 0.25 opacity, so the eyes show through. Tinted or dark lenses are fine as they are.',
+  }),
+  // I325: Glitch's own bracelet container, measured on its fuzzy bracelet. The forearm of the back view is turned
+  // on its bone, so a picture made for the side is turned to match (`rotDeg`).
+  Object.freeze({
+    id: 'bracelet',
+    label: 'Bracelet',
+    shortLabel: 'Bracelet',
+    recommendedSize: '640 x 400 px',
+    guideViewBox: Object.freeze([-7.6, 7.3, 4.6, 15]),
+    sideParts: Object.freeze([
+      Object.freeze({ part: 'braceletClose', bounds: Object.freeze([-7.6, 7.3, 4.6, 15]) }),
+    ]),
+    backParts: Object.freeze([
+      Object.freeze({ part: 'backBraceletRight', bounds: Object.freeze([-1.8, -9.85, 10.4, -2.15]), rotDeg: -150 }),
+    ]),
+    clearsSlots: Object.freeze([]),
+    promptHint: 'One chunky bracelet worn around a wrist, seen from the side.',
+    example: 'fuzzy_bracelet',
+    sideAngle: 'One bracelet only, as it looks around a wrist that hangs straight down: a band that runs across the picture from left to right, curving a little downward in the middle like a smile. Only its near half shows, because the arm hides the rest. Do not draw a ring with a hole in it. Thick and simple reads best, because the game shows it very small.',
+    backAngle: 'The same band seen from the other side of the wrist, running across the picture.',
   }),
   Object.freeze({
     id: 'shoes',
@@ -530,6 +550,17 @@ export function partBitmapShape({ imgW, imgH, bounds, fit, bitmapId }) {
   };
 }
 
+/** A fit on a part whose bone is turned `deg` from the side view's: its moves and its angle turn with it. */
+function turnedFit(fit, deg) {
+  const r = (deg * Math.PI) / 180;
+  return {
+    ...fit,
+    dx: Math.cos(r) * fit.dx - Math.sin(r) * fit.dy,
+    dy: Math.sin(r) * fit.dx + Math.cos(r) * fit.dy,
+    rotDeg: ((((fit.rotDeg + deg + 180) % 360) + 360) % 360) - 180,
+  };
+}
+
 /**
  * Build a custom compositor article ({ name, type, data, source, outfitEntry })
  * ready to pass to avatar-compositor.js prepareLook(look, dir, { customArticles }).
@@ -588,7 +619,7 @@ export function buildCustomArticle({
       imgW: backSource.width,
       imgH: backSource.height,
       bounds: spec.bounds,
-      fit: backFit,
+      fit: spec.rotDeg ? turnedFit(backFit, spec.rotDeg) : backFit,
       bitmapId: backBitmapId,
     });
     parts[spec.part] = {

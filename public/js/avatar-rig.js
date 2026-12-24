@@ -18,8 +18,9 @@
  * The rig (assets/avatar/base.json) is Avatar.swf's avatarContainer plus the
  * coat sleeve, shoulder, hair lock, headdress and tail containers recovered
  * from Avatar2011.fla (tools/avatar-compositor/xfl.mjs). The client's
- * sideBraceletCloseContainer_mc is in neither file, and addSocks is never
- * called, so the side bracelet and socks stay unwearable.
+ * sideBraceletCloseContainer_mc is placed in neither file, so its row is
+ * worked out here (BRACELET_ROW). addSocks is never called, so socks stay
+ * unwearable.
  */
 
 // ---------------------------------------------------------------------------
@@ -213,6 +214,25 @@ export const GLASSES_ROWS = Object.freeze({
   sideNoseContainer_mc: Object.freeze({ slot: 'sideGlassesContainer_mc', at: Object.freeze([1, 0, 0, 1, -18.15, 11.5]) }),
   backEarsContainer_mc: Object.freeze({ slot: 'backGlassesContainer_mc', at: Object.freeze([1, 0, 0, 1, 0, 0]) }),
 });
+/**
+ * I325: where the side bracelet hangs. Glitch's client puts one in sideBraceletCloseContainer_mc (AvatarSwf.as
+ * addBracelet 1820), which none of its files place. The container's own guide layer (Avatar2011.fla) outlines the
+ * same forearm as the lower sleeves', and from behind Avatar.swf gives backBraceletRightContainer_mc exactly the
+ * lower sleeve's matrix, over the sleeves (research/wardrobe/README.md). So it takes the near lower sleeve's
+ * place in every frame, right over the shirt and dress sleeves. One bracelet, on the arm nearest the viewer: from
+ * behind that is the right one.
+ */
+export const BRACELET_ROW = Object.freeze({ after: 'sideDressSleeveLowerCloseContainer_mc', slot: 'sideBraceletCloseContainer_mc' });
+const BRACELET_SLOTS = Object.freeze(['sideBraceletCloseContainer_mc', 'backBraceletRightContainer_mc']);
+/** The near arm's lower sleeves, each a container and the part it holds. */
+const NEAR_CUFFS = Object.freeze(['sideShirtSleeveLowerCloseContainer_mc', 'sideDressSleeveLowerCloseContainer_mc', 'sideCoatSleeveLowerCloseContainer_mc']);
+/**
+ * How far down the forearm (rig units from the elbow; the hand starts at 11) a sleeve reaches before it hides a
+ * bracelet, which starts at 7.3: long sleeves and coats do, one that stops above it does not. Ours: Glitch never
+ * had both to draw. Its fur is wider than a sleeve, so half under a cuff it would stick out at the sides.
+ */
+export const SLEEVE_HIDES_BRACELET = 8;
+
 /** The middle between the eyes and how far each is from it, on the head: the Eyes sliders move glasses by it. */
 const EYES_MID = 15.75;
 const EYES_HALF = 10.95;
@@ -224,6 +244,29 @@ export function rowsWithGlasses(rows, assign) {
     const g = r.slot && GLASSES_ROWS[r.slot];
     return g && assign.map.has(g.slot) ? [r, { slot: g.slot, m: mulM(r.m, g.at), a: r.a }] : [r];
   });
+}
+
+/** A frame's rows with the side bracelet's own after the near lower sleeve (the same rows when none is worn). */
+export function rowsWithBracelet(rows, assign) {
+  if (!assign?.map?.has(BRACELET_ROW.slot)) return rows;
+  return rows.flatMap((r) => (r.slot === BRACELET_ROW.after ? [r, { slot: BRACELET_ROW.slot, m: r.m, a: r.a }] : [r]));
+}
+
+const cuffItems = (ops) => ops.map((o) => (o.clip ? { clip: o.clip, items: cuffItems(o.ops) } : o.bm ? { bm: o.bm, a: o.a, items: cuffItems(o.ops) } : o));
+const braceletHidden = new WeakMap(); // slotAssignments -> whether its sleeves cover the wrist
+
+/** Whether a worn sleeve reaches over the bracelet, from the side and from behind alike (so it never comes and goes on a ladder). */
+export function sleeveHidesBracelet({ assign, articles }) {
+  if (!BRACELET_SLOTS.some((c) => assign.map.has(c))) return false;
+  if (braceletHidden.has(assign)) return braceletHidden.get(assign);
+  const hides = NEAR_CUFFS.some((c) => !assign.hidden.has(c) && (assign.map.get(c) || []).some((e) => {
+    const data = articles.get(e.article.name);
+    const ops = data?.parts?.[e.part]?.variants?.[0];
+    const b = ops?.length ? drawListBounds(cuffItems(ops), (_src, id) => data.shapes[id]) : null;
+    return Boolean(b) && b[3] >= SLEEVE_HIDES_BRACELET;
+  }));
+  braceletHidden.set(assign, hides);
+  return hides;
 }
 
 /**
@@ -398,7 +441,7 @@ const shapeItems = (items) => items.flatMap((it) => (it.bm ? shapeItems(it.items
 export function frameDrawList(rig, look, frameIndex, opts = null) {
   // opts (js/avatar-poses.js, a posed frame): its own rows and containers, the eyes from another
   // frame (eyeIndex), and long garments drawn in bands (bands: container -> [{ rect, M }]).
-  const rows = rowsWithGlasses(opts?.rows || rig.table[frameIndex], look.assign);
+  const rows = rowsWithBracelet(rowsWithGlasses(opts?.rows || rig.table[frameIndex], look.assign), look.assign);
   const conts = opts?.containers || rig.containers?.[frameIndex];
   const eyeIndex = opts?.eyeIndex ?? frameIndex;
   const bands = opts?.bands || null;
@@ -406,6 +449,7 @@ export function frameDrawList(rig, look, frameIndex, opts = null) {
   const { assign, articles, matrices } = look;
   const face = faceOf(look.face);
   const skin = matrices.skin;
+  const noBracelet = sleeveHidesBracelet(look);
   // Positions of mask sources this frame.
   let skull = null;
   const containerM = new Map();
@@ -485,7 +529,7 @@ export function frameDrawList(rig, look, frameIndex, opts = null) {
       continue;
     }
     if (row.s !== undefined) { out.push({ src: 'base', s: row.s, m: row.m, a: row.a ?? 1, cm: null }); continue; }
-    if (!row.slot || assign.hidden.has(row.slot)) continue;
+    if (!row.slot || assign.hidden.has(row.slot) || (noBracelet && BRACELET_SLOTS.includes(row.slot))) continue;
     const entries = assign.map.get(row.slot);
     if (!entries) continue;
     const band = bands?.[row.slot];

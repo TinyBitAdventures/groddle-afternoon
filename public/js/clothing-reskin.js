@@ -23,6 +23,7 @@ export const RESKIN_SLOTS = Object.freeze([
   Object.freeze({ id: 'shoes', label: 'Shoes', clears: Object.freeze([]) }),
   Object.freeze({ id: 'hat', label: 'Hat', clears: Object.freeze([]) }),
   Object.freeze({ id: 'glasses', label: 'Glasses', clears: Object.freeze([]) }), // ours, not Glitch's (#1741, #1758)
+  Object.freeze({ id: 'bracelet', label: 'Bracelet', clears: Object.freeze([]) }), // Glitch drew it and never let anyone wear it (I325)
 ]);
 const SLOT_BY_ID = Object.fromEntries(RESKIN_SLOTS.map((s) => [s.id, s]));
 export const reskinSlot = (id) => SLOT_BY_ID[id] || null;

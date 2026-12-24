@@ -10,7 +10,7 @@
  * figures, bare, with each part's place named). node tools/clothing/build-guide.mjs [--check]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { drawListBounds, expandRig, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=7a71faa8';
+import { drawListBounds, expandRig, BRACELET_ROW, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=7a71faa8';
 
 const root = new URL('../../', import.meta.url);
 const rig = expandRig(JSON.parse(readFileSync(new URL('public/assets/avatar/base.json', root))));
@@ -52,7 +52,7 @@ function backPose() {
     const out = s === 'Left' ? 1 : -1;
     const T = climb.n.get(`backArmUpper${s}_mc`);
     limb(`backArmUpper${s}_mc`, `backArmLower${s}_mc`, `backHand${s}_mc`,
-      ['Glove', '', 'Dress', 'Coat'].map((k) => `back${k}SleeveUpper${s}Container_mc`), ['Glove', '', 'Dress', 'Coat'].map((k) => `back${k}SleeveLower${s}Container_mc`), [`backGlove${s}Container_mc`],
+      ['Glove', '', 'Dress', 'Coat'].map((k) => `back${k}SleeveUpper${s}Container_mc`), ['Glove', '', 'Dress', 'Coat'].map((k) => `back${k}SleeveLower${s}Container_mc`).concat(`backBracelet${s}Container_mc`), [`backGlove${s}Container_mc`],
       [s === 'Left' ? -6.4 : 9.4, T[5] + 0.9], out * 0.16);
     limb(`backLegUpper${s}_mc`, `backLegLower${s}_mc`, `backFoot${s}_mc`, [`backPantsUpper${s}Container_mc`], [`backPantsLower${s}Container_mc`, `backBootUpper${s}Container_mc`, `backShoeUpper${s}Container_mc`],
       [`backShoe${s}Container_mc`, `backPantsFoot${s}Container_mc`, `backBootFoot${s}Container_mc`], [s === 'Left' ? -3.6 : 7, 26.4], 0);
@@ -65,12 +65,14 @@ for (const [on, g] of Object.entries(GLASSES_ROWS)) {
   const c = back.has(on) ? back : stand.c;
   c.set(g.slot, mulM(c.get(on), g.at));
 }
+// The bracelet hangs where the near lower sleeve does (avatar-rig.js BRACELET_ROW).
+stand.c.set(BRACELET_ROW.slot, stand.c.get(BRACELET_ROW.after));
 
 const round = (m) => m.map((v, i) => Number(v.toFixed(i < 4 ? 5 : 3)));
 const canvas = (view, m) => round(mulM([SCALE, 0, 0, SCALE, ...ORIGIN[view]], m));
 const PARTS = {};
 for (const [slot, list] of Object.entries(SLOT_PARTS)) {
-  if (['eyes', 'mouth', 'nose', 'ears', 'hair', 'ring', 'bracelet'].includes(slot)) continue;
+  if (['eyes', 'mouth', 'nose', 'ears', 'hair', 'ring'].includes(slot)) continue;
   PARTS[slot] = {};
   for (const [part, container] of list) {
     const view = part.startsWith('back') ? 'back' : 'side';

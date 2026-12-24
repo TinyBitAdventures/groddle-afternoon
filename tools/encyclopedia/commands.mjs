@@ -195,11 +195,11 @@ export const COMMAND_MORE = Object.freeze({
   '/clothing': {
     p: [
       'Type /clothing on its own to list your saved outfits, /clothing <number> (or a saved name) to change into one, or /clothing save [name] to save what you are wearing. /outfit works the same way.',
-      'Only your clothes change (hat, glasses, coat, shirt, dress, skirt, pants, and shoes). Your current face, hair, and skin stay as they are. Manage your saved outfits anytime in the Character builder (L).',
+      'Only your clothes change (hat, glasses, bracelet, coat, shirt, dress, skirt, pants, and shoes). Your current face, hair, and skin stay as they are. Manage your saved outfits anytime in the Character builder (L).',
     ],
     facts: [
       { say: '/outfit works the same way', ok: () => plan('/outfit', {})?.clothing === true && says('js/clothing-sets.js', 'clothing|outfit') },
-      { say: 'Only your clothes change', ok: () => says('js/clothing-sets.js', "['hat', 'glasses', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']") },
+      { say: 'Only your clothes change', ok: () => says('js/clothing-sets.js', "['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']") },
     ],
   },
 });

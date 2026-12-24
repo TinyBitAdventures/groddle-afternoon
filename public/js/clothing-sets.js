@@ -15,9 +15,11 @@
  */
 import { normalizeVectorFields } from './avatar-looks.js?v=4d581d65';
 
-/** Glitch's 7 clothing slots (glitch-GameServerJS config_base.js clothing_slots), and glasses (ours, #1741). */
-export const CLOTHING_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']);
+/** Glitch's 7 clothing slots (glitch-GameServerJS config_base.js clothing_slots), glasses (ours, #1741) and the bracelet it never gave one (I325). */
+export const CLOTHING_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']);
 const CLOTHING_SET = new Set(CLOTHING_TYPES);
+/** Slots the default look leaves empty: one taken off is the same as one never worn, so an outfit saved before the slot existed still matches. */
+const EMPTY_BY_DEFAULT = new Set(['glasses', 'bracelet']);
 
 /** Exact 5 face, hair & makeup article slots (complement of CLOTHING_TYPES in LOOK_TYPES). */
 export const FACE_LOOK_TYPES = Object.freeze(['hair', 'eyes', 'mouth', 'nose', 'ears']);
@@ -33,14 +35,14 @@ export const CLOTHING_SETS_VERSION = 1;
 
 export const CLOTHING_SETS_TEXT = Object.freeze({
   title: 'Saved outfits',
-  subtitle: 'Your clothes (hat, glasses, coat, top, bottom, shoes), each shown with the look picked below. Click one to wear it. Type /clothing 1 in chat to switch anytime.',
+  subtitle: 'Your clothes (hat, glasses, bracelet, coat, top, bottom, shoes), each shown with the look picked below. Click one to wear it. Type /clothing 1 in chat to switch anytime.',
   count: (n, max = CLOTHING_SETS_MAX) => `${n} / ${max}`,
   empty: 'No saved outfits yet. Put together an outfit and click Save outfit at the top, or type /clothing save in chat.',
   namePlaceholder: 'Outfit name (optional)',
   saveButton: 'Save outfit',
   // I736: one button for all of it (asked during the Nekkid Feat).
   takeOffButton: 'Take everything off',
-  takeOffTip: 'Take off your hat, coat, top, bottom and shoes. Your face and hair stay. Click Wear to keep it',
+  takeOffTip: 'Take off your hat, glasses, bracelet, coat, top, bottom and shoes. Your face and hair stay. Click Wear to keep it',
   takeOffNothing: 'You have nothing on',
   wearingBadge: 'Wearing',
   wearTip: (label, num) => `Wear ${label} (/clothing ${num})`,
@@ -136,7 +138,7 @@ export function sanitizeOutfitName(raw) {
   return cleaned.slice(0, CLOTHING_SET_NAME_MAX).trim();
 }
 
-/** PURE: extract only the 7 clothing slots (+ their colourways & tints) from a vector look. */
+/** PURE: extract only the clothing slots (+ their colourways & tints) from a vector look. */
 export function extractClothing(vector) {
   const norm = normalizeVectorFields(vector && typeof vector === 'object' ? vector : {});
   const outfit = {};
@@ -155,11 +157,13 @@ export function extractClothing(vector) {
 
 /** PURE: stable canonical key for comparing two clothing sets. */
 export function clothingKey(clothes) {
-  return JSON.stringify(extractClothing(clothes));
+  const c = extractClothing(clothes);
+  for (const type of EMPTY_BY_DEFAULT) if (c.outfit[type] === 'none') delete c.outfit[type];
+  return JSON.stringify(c);
 }
 
 /**
- * PURE: merge a saved clothing set onto `baseVector`, replacing ONLY the 7
+ * PURE: merge a saved clothing set onto `baseVector`, replacing ONLY the
  * clothing slots (+ their variants & tints) and preserving every face, hair,
  * skin, and facial-dimension field untouched.
  */
@@ -238,7 +242,7 @@ export function outfitDisplayName(set, index) {
 /**
  * PURE (#1383): extract only facial, hair, skin, and makeup properties from a
  * vector look (eyes, mouth, nose, ears, hair + their colourways/tints, skin &
- * hair colours/tints, and facial proportions), leaving all 7 clothing slots out.
+ * hair colours/tints, and facial proportions), leaving every clothing slot out.
  */
 export function extractFaceLook(vector) {
   const norm = normalizeVectorFields(vector && typeof vector === 'object' ? vector : {});
@@ -268,7 +272,7 @@ export function faceLookKey(look) {
 
 /**
  * PURE (#1383): merge a saved face/hair/makeup look onto `baseVector`, replacing
- * ONLY facial/hair/makeup fields and preserving all 7 clothing slots (+ their
+ * ONLY facial/hair/makeup fields and preserving every clothing slot (+ their
  * variants and tints) untouched.
  */
 export function applyFaceLook(baseVector, look) {

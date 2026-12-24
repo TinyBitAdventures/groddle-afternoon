@@ -1821,13 +1821,13 @@
     "register": "G359"
   },
   "wardrobe:bracelet/bracelet_B010": {
-    "status": "unbuilt_original",
-    "reason": "the client can wear a bracelet (AvatarSwf.as:1820-1824 addBracelet) but GSJS has no bracelet slot or article and no avatar package lists one; Avatar.swf and Avatar2011.fla never place sideBraceletCloseContainer_mc",
+    "status": "source",
+    "reason": "wearable since I325 as bracelet/fuzzy_bracelet, its first colour: tools/bracelets/build.mjs tints the greyscale twin to this SWF's own pink (253,152,154). GSJS never gave the client's addBracelet (AvatarSwf.as:1820-1824) an article, and no file places the side container, so js/avatar-rig.js hangs it on the near lower sleeve's row",
     "register": "G360"
   },
   "wardrobe:bracelet/bracelet_B010_grey": {
-    "status": "unbuilt_original",
-    "reason": "greyscale (color_1) twin of bracelet_B010; same as it: no GSJS bracelet slot, side container never placed",
+    "status": "source",
+    "reason": "wearable since I325 as bracelet/fuzzy_bracelet: tools/bracelets/build.mjs builds the article from this greyscale (color_1) twin, in Tiny Speck's pink and five colours of ours borrowed from Glitch's clothes",
     "register": "G360"
   },
   "npc:npc_yoga_frog": {

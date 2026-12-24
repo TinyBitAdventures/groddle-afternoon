@@ -45,6 +45,7 @@ You must draw the parts in **bold** that a piece needs. Leave the others out and
 |---|---|---|
 | `hat` | **`hat`** | **`hat-back`** |
 | `glasses` | **`glasses`** (both lenses, the bridge and the near arm) | `glasses-back` (only if a strap or the arms' ends show from behind) |
+| `bracelet` | **`band`** (on the near wrist) | `band-back` (on the **right** wrist) |
 | `shirt` | **`torso`**, `arm-upper`, `arm-lower`, `arm-upper-far`, `arm-lower-far` | **`torso-back`**, `arm-upper-back`, `arm-lower-back` |
 | `coat` | **`body`**, `body-far` (inside, behind the figure), `shoulder`, `arm-upper`, `arm-lower` and their `-far` | **`body-back`**, `arm-upper-back`, `arm-lower-back` |
 | `dress` | **`dress`**, `dress-far`, `arm-upper`, `arm-lower` and their `-far` | **`dress-back`**, `arm-upper-back`, `arm-lower-back` |
@@ -54,13 +55,13 @@ You must draw the parts in **bold** that a piece needs. Leave the others out and
 | `gloves` | **`glove`**, `cuff`, `glove-far`, `cuff-far` | `glove-back`, `cuff-back` |
 | `necklace` | **`neck`** (worn under a shirt: draw scarves and bandanas on the shirt or coat instead) | `neck-back` |
 
-Behind the figure, draw the **left** arm and leg; the right ones are mirrored from them (the checker calls those `-back-right`).
+Behind the figure, draw the **left** arm and leg; the right ones are mirrored from them (the checker calls those `-back-right`). A bracelet is the exception: it is only on the right arm.
 
 - `cuff` is a long glove's sleeve: it covers the lower arm. Anything above the elbow belongs on the sleeve.
 - `shoulder` is an epaulette or cape edge that stays on the shoulder, over the arm.
 - A `skirt` or `dress` is one stiff shape: it swings with the hips and not with each leg, so give it room.
 
-What goes over what is fixed, from the bottom: far arm and leg, trousers, shoes, skirt, neckwear, shirt, dress, coat, head, hat, near arm. On an arm, the glove and its `cuff` go under the sleeves, and a lower sleeve goes under an upper one. The order in your file does not change it.
+What goes over what is fixed, from the bottom: far arm and leg, trousers, shoes, skirt, neckwear, shirt, dress, coat, head, hat, near arm. On an arm, the glove and its `cuff` go under the sleeves, a lower sleeve goes under an upper one, and a bracelet goes over a short sleeve. The order in your file does not change it.
 
 ## Where things are
 
@@ -99,6 +100,13 @@ Boxes are left, top, right, bottom. Draw a little past the body, so no skin show
 - The near eye is at about 458, 580 and the far one at 676, 560. The near lens is the wide one (about 190 across). The far one is seen at a turn, so make it narrower (about 130), and let it reach just past the edge of the face.
 - Fill clear lenses with white at about 0.3 opacity, so the eyes show, and add one slanted glint. Frames about 20 thick read well at the size of the game.
 - They move with the face, and up and down with the Eyes sliders.
+
+## Bracelets
+
+- One bracelet, on the wrist nearest the viewer. The band crosses the lower arm at about 1025 to 1100, between 280 and 400 across. It needs to reach a little past the arm on both sides. Only its near half shows, so draw a band, not a ring.
+- From behind, that is the arm on the **right**. Leave `band-back` out and it is made from `band`.
+- A sleeve that reaches the wrist hides a bracelet, in the game too. Give an outfit with a bracelet short sleeves.
+- It is tiny on screen: one thick band, or a few big beads.
 
 ## Making it look right
 

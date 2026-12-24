@@ -116,7 +116,7 @@ describe('Glasses (#1741)', () => {
 
   it('have a tab in the character builder', () => {
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
-    assert.match(game, /\['hat', 'Hat'\], \['glasses', 'Glasses'\]\]/);
+    assert.match(game, /\['hat', 'Hat'\], \['glasses', 'Glasses'\]/);
     assert.match(game, /glasses: \[\['glasses', 'Glasses'\]\]/);
   });
 });

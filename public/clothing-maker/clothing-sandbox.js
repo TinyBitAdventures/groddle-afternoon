@@ -11,7 +11,7 @@ import { createClaudePanel } from './claude-panel.js?v=c793a434';
 import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d54912a6';
 import { createReskinPanel } from './reskin-panel.js?v=22a230e9';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=4d581d65';
-import { drawListBounds } from '../js/avatar-rig.js?v=7a71faa8';
+import { drawListBounds, sleeveHidesBracelet } from '../js/avatar-rig.js?v=7a71faa8';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=f02cf547';
 import {
   DEFAULT_CLEAN,
@@ -315,7 +315,7 @@ async function rebuildAvatar() {
     if (seq !== state.prepSeq) return;
     state.activePrep = prep;
     renderWornPills(wornEntries);
-    setStageStatus(wornEntries.length ? `Wearing ${wornEntries.length} custom` : 'Base Glitchen');
+    setStageStatus(sleeveHidesBracelet(prep.look) ? 'Your sleeves cover the bracelet' : wornEntries.length ? `Wearing ${wornEntries.length} custom` : 'Base Glitchen');
     drawCurrentFrame();
   } catch (err) {
     if (seq !== state.prepSeq) return;
@@ -388,9 +388,10 @@ function drawAvatarToCanvas(canvas, prep, swfFrame, { zoom = 1.0, flip = false, 
     const slot = sandboxSlot(showGuideSlot);
     const [gx0, gy0, gx1, gy1] = slot.guideViewBox;
     // Approximate anchor offset for hat/torso/shoes in standing pose 801
-    const yShift = slot.id === 'hat' ? -68 : slot.id === 'shoes' ? -6 : -26;
-    const x0 = tx + (flip ? -gx1 : gx0) * s;
-    const x1 = tx + (flip ? -gx0 : gx1) * s;
+    const yShift = slot.id === 'hat' ? -68 : slot.id === 'shoes' ? -6 : slot.id === 'bracelet' ? 10 : -26;
+    const xShift = slot.id === 'bracelet' ? -12 : 0;
+    const x0 = tx + (flip ? -gx1 - xShift : gx0 + xShift) * s;
+    const x1 = tx + (flip ? -gx0 - xShift : gx1 + xShift) * s;
     const y0 = ty + (gy0 + yShift) * s;
     const y1 = ty + (gy1 + yShift) * s;
     ctx.save();
@@ -491,6 +492,7 @@ async function downloadSilhouetteGuidePng() {
   const fields = { ...state.activeFields, outfit: { ...(state.activeFields.outfit || {}), [slot.id]: example } };
   if (slot.id === 'dress') Object.assign(fields.outfit, { shirt: 'none', pants: 'none', skirt: 'none' });
   if (slot.id === 'skirt') fields.outfit.dress = 'none';
+  if (slot.id === 'bracelet') Object.assign(fields.outfit, { coat: 'none', shirt: 'classic_undershirt', dress: 'none' }); // no sleeve over it
   const look = resolveLook(fields, state.catalog);
   const prep = await prepareLook(look, AVATAR_DIR);
   await prepareIdle(prep);
@@ -953,7 +955,7 @@ function wireEvents() {
 
   $('#btn-randomize-glitchen').addEventListener('click', () => {
     if (!state.catalog) return;
-    state.activeFields = randomVectorFields(state.catalog, Math.random, { glasses: true });
+    state.activeFields = randomVectorFields(state.catalog, Math.random, { glasses: true, bracelet: true });
     rebuildAvatar();
   });
 

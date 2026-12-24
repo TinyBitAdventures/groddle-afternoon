@@ -25,9 +25,9 @@ import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=24e6b2ea';
 const ROOT = join(import.meta.dirname, '..');
 
 describe('clothing-sandbox pure engine (I598 / #1683)', () => {
-  it('defines all seven garment slots with valid empirical rig bounds', () => {
+  it('defines every garment slot with valid empirical rig bounds', () => {
     const ids = SANDBOX_SLOTS.map((s) => s.id);
-    assert.deepEqual(ids, ['dress', 'shirt', 'skirt', 'coat', 'hat', 'glasses', 'shoes']);
+    assert.deepEqual(ids, ['dress', 'shirt', 'skirt', 'coat', 'hat', 'glasses', 'bracelet', 'shoes']);
     for (const slot of SANDBOX_SLOTS) {
       assert.ok(slot.sideParts.length >= 1, slot.id);
       assert.ok(slot.backParts.length >= 1, slot.id);

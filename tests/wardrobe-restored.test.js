@@ -3,7 +3,7 @@
  * catalog. Four ship (two caterpillar coats in their own colours, two
  * greyscale masters with a sibling's colourways); the others are judged in
  * tools/inventory/overrides.json (copies of shipped articles, work copies,
- * and the never-wired bracelets, row G360).
+ * and the bracelets, wearable since I325, row G360).
  * Run: node --test tests/wardrobe-restored.test.js
  */
 import { describe, it } from 'node:test';
@@ -74,7 +74,7 @@ describe('restored wardrobe articles (G359)', () => {
     const judged = {
       'coat/chaulkywhite_coatshirtvest': 'source', 'skirt/RideBurgerCar': 'source', 'skirt/RidePig': 'source', 'skirt/Women_Plain_Dress': 'source',
       'dress/female_steampunk_skirt': 'excluded', 'shirt/female_steampunk_skirt': 'excluded', 'skirt/glitchfashionShirt': 'reimagined',
-      'bracelet/bracelet_B010': 'unbuilt_original', 'bracelet/bracelet_B010_grey': 'unbuilt_original',
+      'bracelet/bracelet_B010': 'source', 'bracelet/bracelet_B010_grey': 'source',
     };
     for (const [key, status] of Object.entries(judged)) {
       const o = overrides[`wardrobe:${key}`];

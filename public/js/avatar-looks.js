@@ -5,7 +5,7 @@
  * compositor draws (js/avatar-compositor.js).
  *
  * Saved shape (all optional; missing parts fall back to the catalog default):
- *   outfit:  { eyes, mouth, nose, ears, hair, hat, glasses, shirt, coat, dress, pants, skirt, shoes } -> article name | 'none'
+ *   outfit:  { eyes, mouth, nose, ears, hair, hat, glasses, bracelet, shirt, coat, dress, pants, skirt, shoes } -> article name | 'none'
  *   variant: { [type]: index into the article's GSJS colourways }
  *   tint:    { [type]: 'rrggbb' }  custom color_1 (overrides the colourway's)
  *   skinColor / hairColor: GSJS data_avatar_colors id, or skinTint / hairTint 'rrggbb'
@@ -15,9 +15,9 @@
 import { applyCM, colorMatrixFor } from './avatar-rig.js?v=7a71faa8';
 
 /** Article types the builder offers, in tab order. */
-export const LOOK_TYPES = Object.freeze(['hair', 'hat', 'glasses', 'eyes', 'mouth', 'nose', 'ears', 'shirt', 'coat', 'dress', 'pants', 'skirt', 'shoes']);
+export const LOOK_TYPES = Object.freeze(['hair', 'hat', 'glasses', 'bracelet', 'eyes', 'mouth', 'nose', 'ears', 'shirt', 'coat', 'dress', 'pants', 'skirt', 'shoes']);
 /** Types a look may leave empty. */
-export const OPTIONAL_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'dress', 'skirt', 'hair', 'shirt', 'pants', 'shoes', 'nose', 'ears']);
+export const OPTIONAL_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'dress', 'skirt', 'hair', 'shirt', 'pants', 'shoes', 'nose', 'ears']);
 
 /**
  * The face sliders: Vanity's groups and order (glitch-client DimsPane.as 35-48), their labels
@@ -510,9 +510,9 @@ export function chipBands(chip) {
  * a coat one time in four, a bottom, shoes, real colourways and palette
  * colours. Draws from the GSJS wardrobe only: SWF-only articles (swfOnly)
  * stay out, so adding one never reshuffles seeded looks (js/npc-glitch-looks.js).
- * `glasses`: one time in six a pair too (the Random buttons; #1741, ours), drawn last.
+ * `glasses` and `bracelet`: one time in six one too (the Random buttons; #1741 and I325, ours), drawn last.
  */
-export function randomVectorFields(catalog, rng = Math.random, { glasses = false } = {}) {
+export function randomVectorFields(catalog, rng = Math.random, { glasses = false, bracelet = false } = {}) {
   const pick = (list) => list[Math.floor(rng() * list.length) % list.length];
   const items = (type) => (catalog?.types?.[type] || []).filter((i) => !i.swfOnly);
   const outfit = {};
@@ -541,11 +541,12 @@ export function randomVectorFields(catalog, rng = Math.random, { glasses = false
   const hair = catalog?.palettes?.hair || [];
   const skinColor = skin.length ? pick(skin).id : undefined;
   const hairColor = hair.length ? pick(hair).id : undefined;
-  const pairs = catalog?.types?.glasses || [];
-  if (glasses && pairs.length && rng() < 1 / 6) {
-    const g = pick(pairs);
-    outfit.glasses = g.name;
-    variant.glasses = Math.floor(rng() * g.variants.length) % g.variants.length;
+  for (const [type, on] of [['glasses', glasses], ['bracelet', bracelet]]) {
+    const list = catalog?.types?.[type] || [];
+    if (!on || !list.length || !(rng() < 1 / 6)) continue;
+    const item = pick(list);
+    outfit[type] = item.name;
+    variant[type] = Math.floor(rng() * item.variants.length) % item.variants.length;
   }
   return normalizeVectorFields({ outfit, variant, skinColor, hairColor }, catalog);
 }

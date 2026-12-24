@@ -89,7 +89,7 @@ describe('what a tile wears', () => {
     assert.equal(v.outfit.hat, 'none');
     assert.equal(v.variant.hat, undefined);
     assert.equal(v.tint.hat, undefined);
-    assert.deepEqual(NONE_TYPES, ['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears']);
+    assert.deepEqual(NONE_TYPES, ['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears']);
   });
 
   it('every clothing slot can be left empty, as Glitch let it (#527)', () => {

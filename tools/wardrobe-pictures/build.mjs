@@ -48,23 +48,25 @@ export const COLS = 8;
 export const DRAWING = 1;
 
 /** The builder's slots in the Encyclopedia's order: the Wardrobe's, then the Vanity's. */
-export const WARDROBE_TYPES = Object.freeze(['hat', 'glasses', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
+export const WARDROBE_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes']);
 export const VANITY_TYPES = Object.freeze(['hair', 'eyes', 'nose', 'mouth', 'ears']);
 const CLOTHES = WARDROBE_TYPES;
 
 /**
  * The square of the rig each slot's pictures show ([x0, y0, side], rig units; the standing Glitch of
  * frame 801 spans about x -46..27, y -75..58 with its feet at 58). The whole Glitch for clothes; the
+ * arm for a bracelet; the
  * head, a little bigger than the Vanity's own tiles, for hats, hair and the face. One square per slot,
  * so every article of a slot is drawn at the same size and they compare.
  */
 export const VIEWS = Object.freeze({
   body: Object.freeze([-85, -92, 156]),
   head: Object.freeze([-66, -102, 114]),
+  arm: Object.freeze([-37, -9, 60]),
 });
 export const VIEW_OF = Object.freeze({
   hat: 'head', glasses: 'head', hair: 'head', eyes: 'head', nose: 'head', mouth: 'head', ears: 'head',
-  coat: 'body', shirt: 'body', dress: 'body', pants: 'body', skirt: 'body', shoes: 'body',
+  bracelet: 'arm', coat: 'body', shirt: 'body', dress: 'body', pants: 'body', skirt: 'body', shoes: 'body',
 });
 
 /**
@@ -75,8 +77,8 @@ export const VIEW_OF = Object.freeze({
  */
 export function plainFields(type, name, variant = 0) {
   const f = starterFields();
-  // The starter look has no glasses: unsaid, so no other article's sheet reads as stale (sourceKey).
-  for (const t of CLOTHES) if (t !== 'glasses') f.outfit[t] = 'none';
+  // The starter look has no glasses and no bracelet: unsaid, so no other article's sheet reads as stale (sourceKey).
+  for (const t of CLOTHES) if (t !== 'glasses' && t !== 'bracelet') f.outfit[t] = 'none';
   f.outfit[type] = name;
   f.variant = { [type]: variant };
   f.tint = {};

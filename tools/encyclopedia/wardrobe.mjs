@@ -43,6 +43,7 @@ export const BLOG_MARK = 'Tiny Speck\'s own names from its blog';
 export const SLOT_WORDS = Object.freeze({
   hat: { group: 'Hats', one: 'Hat' },
   glasses: { group: 'Glasses', one: 'Glasses' },
+  bracelet: { group: 'Bracelets', one: 'Bracelet' },
   coat: { group: 'Coats', one: 'Coat' },
   shirt: { group: 'Tops', one: 'Top' },
   dress: { group: 'Dresses', one: 'Dress' },
@@ -168,7 +169,7 @@ export function wardrobeArticles() {
         origin, cls: g?.cls || null, asset: g ? g.asset : `${vanity ? 'vanity' : 'wardrobe'}/${m.asset || `${type}/${a.name}.swf`}`,
         ids, colourways, cells: cellCount(a), blog: posts[0] || null, posts,
         reimagined: Boolean(a.reimagined), designed: Boolean(a.designedColours), borrowed: a.borrowedColours ? { key: a.borrowedColours, label: a.borrowedLabel } : null,
-        swfOnly: Boolean(a.swfOnly), made: Boolean(a.ours), aliases: [...(SEARCH_ALIASES[a.name] || [])],
+        swfOnly: Boolean(a.swfOnly), ownFirst: Boolean(a.firstAsDrawn), made: Boolean(a.ours), aliases: [...(SEARCH_ALIASES[a.name] || [])],
       });
     }
   }
@@ -186,7 +187,7 @@ function add({ add: addEntry, picture }) {
     const nameWords = x.origin === 'blog' ? 'Tiny Speck’s blog name' : x.made || x.origin === 'ours' ? 'a name of ours' : 'a name from Tiny Speck’s files';
     addEntry('wardrobe', x.id, {
       name: x.pageName, status: x.reimagined || x.made ? 'reimagined' : 'source', register: '', group: SLOT_WORDS[x.type].group, icon,
-      desc: `${x.label}: ${x.made ? `made for Groddle, in the ${partOf(x.type)}` : `${SLOT_WORDS[x.type].one.toLowerCase()} in Glitch’s ${partOf(x.type)}`}, ${x.cells > 1 ? `${x.cells} colourways` : 'one look'}, ${nameWords}.`,
+      desc: `${x.label}: ${x.made ? `made for Groddle, in the ${partOf(x.type)}` : x.ownFirst ? `Tiny Speck’s drawing, which Glitch never let anyone wear, in the ${partOf(x.type)}` : `${SLOT_WORDS[x.type].one.toLowerCase()} in Glitch’s ${partOf(x.type)}`}, ${x.cells > 1 ? `${x.cells} colourways` : 'one look'}, ${nameWords}.`,
       // The builder's own search words for it (avatar-tiles.js SEARCH_ALIASES) and its class name find it too.
       searchWords: [partOf(x.type), SLOT_WORDS[x.type].one, x.cls || x.name, ...x.aliases].join(' '),
       wd: x,
@@ -208,6 +209,7 @@ function nameSource(x) {
 /** Where its colours come from. */
 function colourSource(x, P) {
   if (x.made) return 'Ours: Glitch had no glasses, so these were drawn for Groddle in Tiny Speck’s style.';
+  if (x.ownFirst) return 'Tiny Speck drew it in pink, but Glitch had no place to wear a bracelet, so nobody could. Its other colours come from Glitch’s own clothes, and putting them on it is our choice.';
   if (x.reimagined && x.designed) return 'Tiny Speck’s game never listed it: its art is a grey master in Tiny Speck’s avatar files, coloured for the remake with colourways of our own.';
   if (x.reimagined && x.borrowed) {
     const [t, n] = x.borrowed.key.split('/');
