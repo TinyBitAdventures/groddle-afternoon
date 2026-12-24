@@ -157,7 +157,7 @@ describe('hallrules: the site mails back once and frees a hall with no members (
   });
 
   it('the last member leaving marks the hall (its row) with no members and tells the realtime server', () => {
-    assert.deepEqual(r.checkBefore, { status: 'settled', orphan: 0 });
+    assert.deepEqual({ ...r.checkBefore, group: { ...r.checkBefore.group, id: 0 } }, { status: 'settled', orphan: 0, group: { id: 0, name: 'Sunday Club', private: false } }, 'and the group as it is now');
     assert.deepEqual(r.releaseWithMembers, { status: 409, body: { status: 'refused', why: 'members' } });
     assert.equal(r.leaveBea, 200);
     assert.equal(r.rowAfterBea.orphan_at, null, 'not while a member is left');
@@ -168,6 +168,7 @@ describe('hallrules: the site mails back once and frees a hall with no members (
     assert.equal(r.orphanCalls.length, 1);
     assert.deepEqual({ ...r.orphanCalls[0].body, at: 0 }, { job: '692', claim: 'job-g-sun-1', at: 0 });
     assert.equal(r.checkAfter.orphan, r.orphanCalls[0].body.at);
+    assert.equal(r.checkAfter.group.name, '', 'a group that ended has no name to give, and the server keeps the one it has');
     assert.equal(r.hallOfGone, null);
     assert.equal(r.hallOfReused, null, 'a group made later with the same id never takes it back');
     assert.equal(r.edGroupHall, null);

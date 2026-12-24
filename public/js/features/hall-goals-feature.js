@@ -849,8 +849,9 @@ const CSS = `
 .note-view .hall-goal-cap.is-full { color: var(--c-umber-45); font-weight: 700; }
 .note-view .hall-goal-card h3 { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--fs-base); color: var(--c-gold-63); letter-spacing: 0.04em; text-transform: uppercase; }
 .note-view .hall-goal-card ul { margin: 0; padding-left: 1.1rem; }
-.note-view .hall-goal-give { display: flex; gap: var(--sp-3); align-items: center; margin-top: var(--sp-4); }
-.note-view .hall-goal-give input { width: 6rem; }
+.note-view .hall-goal-give { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-4); }
+.note-view .hall-goal-give label { flex: none; }
+.note-view .hall-goal-give input { flex: 1 1 4rem; width: 4rem; max-width: 6rem; }
 .note-view .hall-board-divider { border: 0; border-top: 1px solid var(--c-cream-91); margin: var(--sp-5) 0 var(--sp-3); }
 .note-view .hall-board-notes { list-style: none; padding: 0; margin: var(--sp-2) 0 var(--sp-4); display: grid; gap: var(--sp-3); }
 .note-view .hall-board-note { border: 1px solid var(--c-gold-87b); border-radius: var(--radius-sm); background: var(--surface-bright); padding: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-2); }
@@ -890,6 +891,12 @@ const CSS = `
 .note-view .hall-motion-opt-row input { flex: 1; }
 .note-view .hall-motion-opt-row button { font: inherit; font-size: var(--fs-xs, 12px); border: 1px solid var(--c-gold-83); border-radius: var(--radius-sm); background: transparent; color: var(--c-sand-44b); padding: 4px 8px; cursor: pointer; }
 .note-view .hall-motion-form-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-1); }
+/* The card's own Bring, Post and Start buttons wear the note card's button (js/note-view.js .note-actions button), as
+   Close at its foot does: they stood outside a .note-actions row, so the browser drew its plain one. */
+.note-view .hall-goal-card :is(.hall-goal-give, .hall-board-form-row, .hall-motion-form-foot) > button { flex: none; font: inherit; font-size: var(--fs-base); border: 1px solid var(--c-gold-83); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-7); background: var(--surface-bright); color: var(--c-sand-33); cursor: pointer; }
+.note-view .hall-goal-card :is(.hall-goal-give, .hall-board-form-row, .hall-motion-form-foot) > button.is-primary { background: var(--surface-moss); border-color: var(--c-lime-77b); font-weight: 700; }
+.note-view .hall-goal-card :is(button, input):is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
+.note-view .hall-goal-card :is(button, input, textarea, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 `;
 
 function ensureStyle() {
