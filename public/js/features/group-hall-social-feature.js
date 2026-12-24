@@ -41,6 +41,7 @@
  */
 
 import { HALL_LAMP } from '../group-hall-furniture.js?v=efc6c979';
+import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
@@ -2401,7 +2402,15 @@ async function decorEdit(engine, fn, { placed = '', lifted = '', lightOnly = fal
   const job = room.job;
   let saved = false;
   try {
-    const a = await siteApi().decor(room.group, { op, rev: room.rev, decor: send, ...(lib ? { room: 'library' } : {}), ...(take ? { take, otherRev: room.other?.rev || 0 } : {}) });
+    const { group } = room;
+    const body = { op, rev: room.rev, decor: send, ...(lib ? { room: 'library' } : {}), ...(take ? { take, otherRev: room.other?.rev || 0 } : {}) };
+    // The site looks for the piece in the stored save: one you just got may not be in it yet, so save and ask once more.
+    const a = await siteApi().decor(group, body).catch(async (err) => {
+      if (err?.data?.why !== 'short') throw err;
+      engine.save?.();
+      if (!(await savedThrough(saveStore))) throw err;
+      return siteApi().decor(group, body);
+    });
     applyReceipt(engine, op, a?.gave, a?.got);
     saved = true;
     if (!room || room.job !== job || Boolean(room.lib) !== lib) return true;

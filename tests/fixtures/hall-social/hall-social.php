@@ -86,7 +86,7 @@ try {
 
     // == Players, their saves (the ledger seeds from them) ==
     $packs = [
-        ADA => [['furniture_chair' => 2, 'apple' => 20, 'pick' => 1, 'cherry' => 5], 50],
+        ADA => [['furniture_chair' => 2, 'apple' => 20, 'pick' => 1, 'cherry' => 5, 'furniture_painting' => 1, 'bag_trophycase_ok' => 1, 'trophy_fruit' => 1], 50],
         BEA => [['apple' => 12], 100],
         CY => [['plum' => 4], 0],
         DI => [[], 1000],
@@ -219,7 +219,7 @@ try {
     $out['viewAfterDecor'] = $view(BEA, $sun)['body'];
     // Classes the ledger does not carry (furniture_painting, a trophy case and its trophy): the trade row only.
     $painting = ['id' => 5, 'classTsid' => 'furniture_painting', 'x' => 200, 'y' => 300];
-    $case = ['id' => 6, 'classTsid' => 'bag_trophycase_base', 'x' => 800, 'y' => 500, 'trophies' => ['trophy_fruit']];
+    $case = ['id' => 6, 'classTsid' => 'bag_trophycase_ok', 'x' => 800, 'y' => 500, 'trophies' => ['trophy_fruit']];
     $untracked = $op('hd');
     $out['decorUntracked'] = $decor(ADA, ['op' => $untracked, 'rev' => 2, 'decor' => ['placed' => [$chair(2, 520), $painting, $case], 'wall' => 'creamy_stripes', 'storage' => ['furniture_chair' => 1]]]);
     $out['decorUntrackedTrade'] = $trades($untracked);
@@ -287,7 +287,7 @@ try {
     $out['stewardWall2'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => array_merge($cur, ['wall' => 'woodpanel'])]);
     $lifted = $cur;
     array_pop($lifted['placed']);
-    $lifted['storage'] = ['furniture_painting' => 1, 'bag_trophycase_base' => 1];
+    $lifted['storage'] = ['furniture_painting' => 1, 'bag_trophycase_ok' => 1];
     $out['stewardPickUp'] = $decor(FAY, ['op' => $op('hd'), 'rev' => $rev, 'decor' => $lifted]);
     $added = $cur;
     $added['placed'][] = $chair(9, 640);

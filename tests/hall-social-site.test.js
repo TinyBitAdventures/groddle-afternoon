@@ -166,7 +166,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
 
   it('classes the ledger does not carry (furniture, trophies) move in the trade row only, applied once by the save', () => {
     assert.equal(r.decorUntracked.body.status, 'settled');
-    assert.deepEqual(r.decorUntracked.body.gave, { bag_trophycase_base: 1, furniture_painting: 1, trophy_fruit: 1 });
+    assert.deepEqual(r.decorUntracked.body.gave, { bag_trophycase_ok: 1, furniture_painting: 1, trophy_fruit: 1 });
     assert.equal(r.decorUntrackedTrade.length, 1);
     assert.equal(r.decorUntrackedTrade[0].a_id, ADA);
     assert.match(r.decorUntrackedTrade[0].a_gave, /furniture_painting/);

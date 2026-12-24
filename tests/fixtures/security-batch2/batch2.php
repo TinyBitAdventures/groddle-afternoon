@@ -103,6 +103,8 @@ try {
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $info['name'], strtolower($info['name']), $at($now - 86400)]);
         $db->execute('INSERT INTO ' . $db->table(Ledger::TABLE) . " (user_id, currants, budget, budget_at, seeded, updated_at) VALUES (?, 5000, 0, ?, 'migrated', ?)", [$id, $now, $at($now)]);
     }
+    // Ada's save holds the Glitchmas Tree she sets up in the hall.
+    $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [ADA, json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode(['inventory' => ['glitchmas_tree' => 1]])]]), $at($now)]);
     // Give Ada 2 books; Bea 0 books; Di 0 books
     $db->execute('INSERT INTO ' . $db->table(Ledger::ITEMS) . " (user_id, class_tsid, count) VALUES (?, 'book', 2)", [ADA]);
 

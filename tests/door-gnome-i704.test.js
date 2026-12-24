@@ -583,7 +583,8 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
     assert.deepEqual([g.gnome.x, g.gnome.y, g.gnome.facingLeft, g.gnome.phrases[0]], [965, 369, false, 'Shoes off, stories on. Welcome!']);
     assert.equal(g.gnome.phrases.length, 2);
     assert.doesNotMatch(JSON.stringify(g), /shit|Zz Ada|a second one/);
-    assert.deepEqual(g.owner, { id: 7, name: null, hidden: true });
+    assert.deepEqual({ ...g.owner, id: 0 }, { id: 0, name: null, hidden: true });
+    assert.notEqual(g.owner.id, 7, 'nor which player it is: the lot\'s stand-in number (Quarter::standIn)');
     assert.deepEqual(out.asBo[304].gnome.phrases, []);
     assert.equal(out.asBo[301].gnome, undefined);
     assert.equal(out.asBo[302], undefined, 'a gnome by a door its owner does not hold is nobody\'s to see');
