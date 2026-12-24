@@ -9,11 +9,11 @@ import { fileURLToPath } from 'node:url';
 import {
   YOUR_LOOKS_KEEP_MS, YOUR_LOOKS_MAX, YOUR_LOOKS_TEXT, cleanLook, createYourLooks, findLook, lookId,
   normalizeYourLooks, noteWear, pastLooks, recordLook, removeLook, totalLine, wearLook,
-} from '../public/js/your-looks.js?v=944ed5a8';
+} from '../public/js/your-looks.js?v=0a4659f0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=4665adde';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=1b432163';
-import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=8ce33a08';
+import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=7eb5e230';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=361e6fc8';
+import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=ea91fc86';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');

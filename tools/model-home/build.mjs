@@ -9,8 +9,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arrivalInTarget } from '../../public/js/location-navigation.js';
-import { MODEL_HOME_TSID, WAY_TSID } from '../../public/js/model-home.js';
+import { arrivalInTarget } from '../../public/js/location-navigation.js?v=e9221d85';
+import { MODEL_HOME_TSID, WAY_TSID } from '../../public/js/model-home.js?v=008ba9cc';
 import { WAY_POST, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

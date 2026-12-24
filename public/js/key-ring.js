@@ -11,7 +11,7 @@
  * Pure rules and words, and the choice the pack and the window both read. No DOM.
  */
 import { testerLabAllowed } from './tester-lab.js?v=24e6b2ea';
-import { RING_BAGS } from './pack-slots.js?v=855d00e2';
+import { RING_BAGS } from './pack-slots.js?v=e6d9c845';
 import { DOOR_KEYS, doorKeyClass } from './doors.js?v=c68aff30';
 import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';
 import { doorKeyIdOf } from './door-key-opens.js?v=96829f78';

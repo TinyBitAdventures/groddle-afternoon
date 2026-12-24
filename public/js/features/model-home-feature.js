@@ -5,7 +5,7 @@
  * - The Map: a card in Alakol's Shortcuts with the way there (ours; the region map never drew it).
  * - QA data while in it: modelHome ('1', '' elsewhere). QA: ?streetdemo=GHV38BSD7G32CMQ&timedemo=day.
  */
-import { MODEL_HOME_TEXT, MODEL_HOME_TSID, WAY_TSID, isModelHome, modelHomeCard, modelHomeEcology } from '../model-home.js?v=5f1c0a7f';
+import { MODEL_HOME_TEXT, MODEL_HOME_TSID, WAY_TSID, isModelHome, modelHomeCard, modelHomeEcology } from '../model-home.js?v=008ba9cc';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';
 

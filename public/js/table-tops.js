@@ -8,7 +8,7 @@
  * its front foot part of the way forward and its rearmost foot still on the face. One whose feet are deeper than a
  * narrow top (three jars on a thin cabinet) does not stand there.
  */
-import { DECO_BASES, TOP_FACES } from './table-tops-data.js?v=78893afa';
+import { DECO_BASES, TOP_FACES } from './table-tops-data.js?v=ff7d1b5a';
 
 /** How far forward a thing stands in the depth it has to spare: 0 at the back edge, 1 at the front. */
 export const FORWARD = 0.6;

@@ -45,7 +45,7 @@ import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=c0ad0a82';
 import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=80989f10';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
-import { WALL_POSTER_UPGRADES } from './wall-posters.js?v=c4e1a536';
+import { WALL_POSTER_UPGRADES } from './wall-posters.js?v=e8b5644c';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
 import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=24e6b2ea';
 

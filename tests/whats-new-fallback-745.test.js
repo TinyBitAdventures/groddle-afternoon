@@ -18,7 +18,7 @@ import {
   offerWhatsNewFallback, startWhatsNew, whatsNewLinkHtml, whatsNewShownMs,
 } from '../public/js/whats-new.js?v=170a8712';
 import { installWhatsNewWindow } from '../public/js/ui/whats-new-window.js?v=12fc145e';
-import { isTopWindow } from '../public/js/window-stack.js?v=f9167166';
+import { isTopWindow } from '../public/js/window-stack.js?v=27f4d8ca';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

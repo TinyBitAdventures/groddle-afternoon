@@ -26,12 +26,12 @@ import {
   quoinRespawnMs,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=db9236c8';
+} from '../public/js/quoins.js?v=14ed1bd9';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
-import { PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=e7a976fa';
+import { PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=f4f2b454';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=8af230e9';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=78355c55';
 
 const root = join(import.meta.dirname, '..');
 const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));

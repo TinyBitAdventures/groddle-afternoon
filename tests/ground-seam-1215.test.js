@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GROUND_BELOW_LIFT, groundBelowSpan } from '../public/js/street-render.js?v=46446b5e';
+import { GROUND_BELOW_LIFT, groundBelowSpan } from '../public/js/street-render.js?v=ef03e18d';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 

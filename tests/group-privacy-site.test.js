@@ -40,7 +40,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
-import { privacyLine, publicAsk, PRIVACY_TEXT } from '../public/js/group-privacy.js?v=1a461000';
+import { privacyLine, publicAsk, PRIVACY_TEXT } from '../public/js/group-privacy.js?v=fadaf5ec';
 
 const SECRET = 'A Private Group';
 

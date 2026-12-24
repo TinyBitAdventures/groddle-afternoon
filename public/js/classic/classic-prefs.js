@@ -26,9 +26,9 @@
  * focus goes back where it was. Its modern look is the <style> below; Classic
  * restyles it in public/css/classic.css.
  */
-import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=e02de64a';
-import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=adac0357';
-import { installClassicChrome } from './classic-chrome.js?v=5d2e19b7';
+import { CLASSIC, MODERN, onUiModeChange, setUiMode, setUiSize, uiState } from './ui-mode.js?v=0f1c2712';
+import { CLASSIC_MIN_W, CLASSIC_MIN_H } from './classic-layout.js?v=eb22ba1a';
+import { installClassicChrome } from './classic-chrome.js?v=09ad4d54';
 import { ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, onZoomChange, onZoomKeysChange, setWorldZoom, setZoomKeys, worldZoom, zoomKeysHint, zoomKeysOn, zoomLabel, zoomValueText } from '../world-zoom.js?v=34036a34';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingChange, setBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
@@ -60,7 +60,7 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
-import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=703e6044';
+import { FOCUS_FOLLOWS_MOUSE_HINT, FOCUS_FOLLOWS_MOUSE_LABEL, focusFollowsMouseOn, onFocusFollowsMouseChange, setFocusFollowsMouse } from '../ui/social-drawer.js?v=35e7581c';
 
 export const PREFS_TITLE = 'Preferences';
 

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CULT_REMOVE_TABLES, removeDropTable } from '../public/js/home-cultivation.js?v=ccb320f7';
+import { CULT_REMOVE_TABLES, removeDropTable } from '../public/js/home-cultivation.js?v=653a8fb4';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { DROP_TABLES, rollDropTable } from '../public/js/drop-tables.js?v=174f3013';
 

@@ -12,7 +12,7 @@
  * Floors: where feet and dropped things stand in 21 players' Snaps (reference only), FLOORS below.
  * PURE: no files, no clock.
  */
-import { MODEL_HOME_HUB, MODEL_HOME_LABEL, MODEL_HOME_SOURCE_TSID, MODEL_HOME_TSID, WAY_LABEL, WAY_TSID } from '../../public/js/model-home.js';
+import { MODEL_HOME_HUB, MODEL_HOME_LABEL, MODEL_HOME_SOURCE_TSID, MODEL_HOME_TSID, WAY_LABEL, WAY_TSID } from '../../public/js/model-home.js?v=008ba9cc';
 
 export const BOUNDS = Object.freeze({ l: -2250, r: 2250, t: -1400, b: 0 });
 const W = BOUNDS.r - BOUNDS.l;

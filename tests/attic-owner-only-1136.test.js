@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=attic1136';
-import * as dropsMp from '../public/js/drops-mp.js?v=9111fd16';
+import * as dropsMp from '../public/js/drops-mp.js?v=5b1c4a2c';
 import { homeStackMark } from '../public/js/home-stack-marks.js?v=34aa6132';
-import { likeStackAt } from '../public/js/world-items.js?v=3f625b2d';
+import { likeStackAt } from '../public/js/world-items.js?v=79bac825';
 
 const SPIKE = join(import.meta.dirname, '..');
 const { DROP_TEXT, isHouseAtticStack, atticPickupRule } = dropsMp;

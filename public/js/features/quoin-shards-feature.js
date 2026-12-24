@@ -38,7 +38,7 @@
  * Canvas: data-quoin-got-fx = "<words>@<x>,<y>" (where the words sit).
  */
 
-import { QUOIN_TYPES, creditQuoinStat, quoinClassAmount } from '../quoins.js?v=db9236c8';
+import { QUOIN_TYPES, creditQuoinStat, quoinClassAmount } from '../quoins.js?v=14ed1bd9';
 import { FLOAT_TEXT_Z } from '../fx-z.js?v=913488da';
 import {
   COMPANION_QUOIN_RULES,

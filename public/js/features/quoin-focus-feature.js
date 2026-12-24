@@ -12,13 +12,13 @@
  *
  * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey).
  */
-import { flashColorMatrixFilter } from '../street-render.js?v=46446b5e';
-import { QUOIN_TOUCH } from '../quoins.js?v=db9236c8';
+import { flashColorMatrixFilter } from '../street-render.js?v=ef03e18d';
+import { QUOIN_TOUCH } from '../quoins.js?v=14ed1bd9';
 import { isPartyStreet } from '../party-spaces.js?v=53d849e2';
 import {
   GREY_ALPHA, GREY_MATRIX, QUOIN_FOCUS_CARD, QUOIN_FOCUS_TEXT, TOUCH_PAD, applyQuoinRow, collectEveryKind, focusOn, focusWorksHere, kindLabel, normalizeQuoinFocus, quoinIgnored, quoinMenuRows, setIgnored,
-} from '../quoin-focus.js?v=3f33d807';
-import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=3c0c92bd';
+} from '../quoin-focus.js?v=06372879';
+import { createQuoinFocusWindow } from '../ui/quoin-focus-window.js?v=75d92f1a';
 
 export const QUOIN_FOCUS_FEATURE_ID = 'quoin-focus';
 export const QUOIN_FOCUS_MENU_ID = 'quoin-focus-btn';

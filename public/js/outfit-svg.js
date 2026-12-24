@@ -17,7 +17,7 @@
  *
  * Pure, no DOM: the sandbox, tools and tests, and clothing-maker/check.mjs in Node all run it.
  */
-import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from './outfit-guide-data.js?v=edd12750';
+import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from './outfit-guide-data.js?v=6ece1f48';
 
 export const OUTFIT_FORMAT = 1;
 export const OUTFIT_MAX_BYTES = 400_000;

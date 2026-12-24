@@ -4,16 +4,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
   applyCM, BRACELET_ROW, colorMatrixFor, expandRig, frameDrawList, lookMatrices, mergeIdleRig, rowsWithBracelet, sleeveHidesBracelet, slotAssignments, transformBounds,
-} from '../public/js/avatar-rig.js?v=7a71faa8';
-import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=4d581d65';
-import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=f767d142';
-import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=071fa3e3';
-import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=80798a5e';
-import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js';
-import { cleanLook } from '../public/js/your-looks.js';
-import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=4b616c1a';
-import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=022b42d0';
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d54912a6';
+} from '../public/js/avatar-rig.js?v=e0a74256';
+import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
+import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=2e44cc99';
+import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=58d83a5d';
+import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=fb7e4b62';
+import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=ea91fc86';
+import { cleanLook } from '../public/js/your-looks.js?v=0a4659f0';
+import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a0254305';
+import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=15817f24';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=e56e86aa';
 import { withBracelets } from '../tools/bracelets/build.mjs';
 
 const text = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');

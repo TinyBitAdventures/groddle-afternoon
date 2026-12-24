@@ -32,12 +32,12 @@
  * (re-checks:repaints); recheck() asks again now.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { isSnapUrl } from '../snaps.js?v=b581ad49';
-import { furnitureDef, furnitureSize } from '../home-decor.js?v=6992a32a';
+import { isSnapUrl } from '../snaps.js?v=6b6ed85c';
+import { furnitureDef, furnitureSize } from '../home-decor.js?v=31af6a7f';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { homesFeature } from './homes-feature.js?v=c79fccca';
+import { homesFeature } from './homes-feature.js?v=bf075642';
 import {
   SNAP_FRAME_CLASS,
   SNAP_FRAME_TEXT as T,

@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { wayBackLine } from '../public/js/map-way-back.js?v=e09b47d2';
+import { wayBackLine } from '../public/js/map-way-back.js?v=bc6f31d0';
 
 const src = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 const fn = (name) => { const at = src.search(new RegExp(`(async )?function ${name}\\(`)); return src.slice(at, src.indexOf('\n}\n', at)); };

@@ -40,7 +40,7 @@ const VECTOR_OVERLAYS = Object.freeze({
 
 /** CSS px per world px at Original zoom on a 2560 x 1440 monitor (the audit's 2.52). */
 async function stageScale() {
-  const { stageFor } = await import('../public/js/location-view.js?v=9876e1bd');
+  const { stageFor } = await import('../public/js/location-view.js?v=2e0633aa');
   const stage = stageFor({ width: 2560, height: 1360, sceneWidth: 4000, sceneHeight: 1000, zoom: 1 }).scale;
   assert.ok(stage > 2 && stage < 3, `stage ${stage}`);
   return stage;
@@ -75,8 +75,8 @@ function sheets() {
 }
 
 test('the Rook, its halo and every hi sign keep their frames, cells and timings', async () => {
-  const { ROOK_SHEETS, ROOKED_HALO } = await import('../public/js/features/rook-attack-feature.js?v=aad913b4');
-  const { HI_ART, HI_ART_CELLS, HI_VARIANTS, hiArtSheet } = await import('../public/js/hi-signs.js?v=1954243b');
+  const { ROOK_SHEETS, ROOKED_HALO } = await import('../public/js/features/rook-attack-feature.js?v=faecaeb0');
+  const { HI_ART, HI_ART_CELLS, HI_VARIANTS, hiArtSheet } = await import('../public/js/hi-signs.js?v=06fa7e85');
   const rows = new Map(sheets().map((s) => [s.path, s]));
   assert.equal(rows.size, 2 + 3 * HI_VARIANTS.length);
   assert.equal(HI_VARIANTS.length, 11);
@@ -156,7 +156,7 @@ test('each has a 3x render of its vector SWF, matched to the 1x frame for frame,
 test('the 3x covers the Rook, its halo and the hi signs where they are drawn; the swoop is the one draw it cannot', async () => {
   const { HIRES_SPRITES, SPLIT_SPRITES } = await import('../public/js/sprite-hires.js?v=3d11e1e4');
   const { moduleConsts } = await import('./sheet-sources.js');
-  const { ROOK_SHEETS, ROOKED_HALO } = await import('../public/js/features/rook-attack-feature.js?v=aad913b4');
+  const { ROOK_SHEETS, ROOKED_HALO } = await import('../public/js/features/rook-attack-feature.js?v=faecaeb0');
   const stage = await stageScale();
   const density = (path) => (HIRES_SPRITES.has(path) || SPLIT_SPRITES.has(path) ? 3 : 1);
   const home = moduleConsts('js/features/rook-attack-feature.js').get('ROOK_HOME');
@@ -173,7 +173,7 @@ test('the 3x covers the Rook, its halo and the hi signs where they are drawn; th
   assert.ok(haloAt <= 1, `the halo draws ${haloAt.toFixed(2)}`);
   // The hi signs are drawn at 1 in the street (no scale anywhere in the feature).
   assert.doesNotMatch(read('js/features/hi-signs-feature.js'), /\.scale\.set\(|\.scale\s*=[^=]/);
-  const { HI_VARIANTS, hiArtSheet } = await import('../public/js/hi-signs.js?v=1954243b');
+  const { HI_VARIANTS, hiArtSheet } = await import('../public/js/hi-signs.js?v=06fa7e85');
   for (const v of HI_VARIANTS) {
     for (const kind of ['still', 'hi', 'bonus']) {
       const at = stage / density(hiArtSheet(v, kind).url);

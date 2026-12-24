@@ -7,9 +7,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { clockWhen, opensWhen, waitShort } from '../public/js/opens-when.js?v=be99d655';
-import { needEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=7440f1aa';
-import { needsSummary } from '../public/js/ui/projects-sheet.js?v=565a10bf';
-import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=711737fc';
+import { needEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=c248cb6d';
+import { needsSummary } from '../public/js/ui/projects-sheet.js?v=d0cf130d';
+import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=f4a8c518';
 
 const now = new Date(2026, 11, 23, 10, 40).getTime();
 const H = 3600_000;

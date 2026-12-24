@@ -8,19 +8,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=071fa3e3';
+import { POSE_FRAMES, isPoseFrame, solvePose, posedDrawList } from '../public/js/avatar-poses.js?v=58d83a5d';
 import { ANIMS, DEMAND_SHEETS, POSE_SHEETS, POSE_STATES, SHEET_FRAMES, animForState, idleSheetFor, poseSheetFor } from '../public/js/avatar-anims.js?v=88190182';
 import { VECTOR_AVATAR } from '../public/js/avatar-vector-sheets.js?v=79e10294';
 import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=7a71faa8';
+import { expandRig, mergeIdleRig, mergeIdleArticle, slotAssignments, lookMatrices } from '../public/js/avatar-rig.js?v=e0a74256';
 import { CORE_FRAMES, IDLE_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=4d581d65';
-import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=149ba93f';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
+import { poseAnchor, sheetLayout } from '../public/js/avatar-compositor.js?v=ce07d837';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   LIE_LENGTH, NAP_DAY_CAP, NAP_EVERY_MS, SEAT_CLASSES, hasSeat, lineYAt, lyingPose, napStep, normalizeNapState, poseFor,
   NO_PILLOW_BEDS, pillowFor, seatFor, seatLines, seatMoved, seatRun, seatVerbs,
-} from '../public/js/sit-lie.js?v=542f3c1a';
+} from '../public/js/sit-lie.js?v=9dc10ad3';
 import { DECO_SEATS, MAP_SEATS } from '../public/js/deco-seats.js?v=8cb8a581';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -247,7 +247,7 @@ describe('getting up (game.js)', () => {
 });
 
 describe('the seats feature (features/seats-feature.js)', async () => {
-  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=bbedb322');
+  const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=e1cafff2');
   const index = src('public/js/features/index.js');
 
   function fakeEngine() {

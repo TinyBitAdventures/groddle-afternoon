@@ -57,14 +57,14 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=dcd92e9e';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=462473ca';
-import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=485be1b4';
+import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
-import { createItemPicker } from '../ui/item-picker.js?v=332f48b8';
+import { createItemPicker } from '../ui/item-picker.js?v=cb8ac9db';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=c5922073';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=c7d6404b';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -94,13 +94,13 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=dc5ed64a';
+} from '../auctions.js?v=341dc92a';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=f60f8069';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=d14b36ce';
-import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
-import { copyIcon } from '../books.js?v=7a9fa99d';
+import { readNoteWords } from './street-furniture-feature.js?v=7af622e4';
+import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
+import { copyIcon } from '../books.js?v=86e602b5';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
 

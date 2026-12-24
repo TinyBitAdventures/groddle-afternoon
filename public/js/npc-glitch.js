@@ -18,7 +18,7 @@
  */
 import { ANIMS, ANIM_FPS, EMOTIONS, EMOTION_MS, FALL_LOOP, IDLES_TO_RANDOM, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, SHEET_FRAMES, STAND_ANIM, frameRef } from './avatar-anims.js?v=88190182';
 import { NPC_GLITCH_HIRES, NPC_GLITCH_SHEETS } from './npc-glitch-sheets.js?v=3efdb3d0';
-import { mulberry32, nameSeed, npcIdFor, npcIdleTiming } from './npc-glitch-looks.js?v=e924e136';
+import { mulberry32, nameSeed, npcIdFor, npcIdleTiming } from './npc-glitch-looks.js?v=735e0b55';
 import { frameTexture, holdSource, onLoaded, releaseTexture } from './textures.js?v=70e1b100';
 import { anchorBottomCentre } from './sprite-feet.js?v=457393b9';
 

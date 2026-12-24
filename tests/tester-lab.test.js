@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=837cb18c';
+} from '../public/js/features/tester-lab-feature.js?v=9d725a87';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -65,7 +65,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=db2d63a0';
+} from '../public/js/furniture-upgrades.js?v=1deb2b4f';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -73,15 +73,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=6992a32a';
+} from '../public/js/home-decor.js?v=31af6a7f';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=cc06a6aa';
 import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=a3615e46';
-import { codeAllowed } from '../public/js/code-mode.js?v=6d22b316';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=1b432163';
+import { codeAllowed } from '../public/js/code-mode.js?v=c2e8322c';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=361e6fc8';
 import { bootDataFrom } from '../public/js/online-boot.js?v=21d73826';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=4028dbd7';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=9ab4649a';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
 

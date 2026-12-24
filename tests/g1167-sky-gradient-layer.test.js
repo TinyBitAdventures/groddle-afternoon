@@ -24,8 +24,8 @@ import {
   groundBelowSpan,
   GROUND_BELOW_LIFT,
   skirtFadeColour,
-} from '../public/js/street-render.js?v=46446b5e';
-import { PHONE_HOME_MIN_VIEW_W, PHONE_PORTRAIT_MIN_VIEW_W, SHORT_SCENE_BAND, STAGE_EDGE_GAP_MS, STAGE_EDGE_MOVE, STAGE_EDGE_SETTLE_MS, STAGE_SKY_FADE, phoneStage, shortSceneBand, stageBandColour, stageEdgeColour, stageEdgeSampler, stageFor } from '../public/js/location-view.js?v=9876e1bd';
+} from '../public/js/street-render.js?v=ef03e18d';
+import { PHONE_HOME_MIN_VIEW_W, PHONE_PORTRAIT_MIN_VIEW_W, SHORT_SCENE_BAND, STAGE_EDGE_GAP_MS, STAGE_EDGE_MOVE, STAGE_EDGE_SETTLE_MS, STAGE_SKY_FADE, phoneStage, shortSceneBand, stageBandColour, stageEdgeColour, stageEdgeSampler, stageFor } from '../public/js/location-view.js?v=2e0633aa';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

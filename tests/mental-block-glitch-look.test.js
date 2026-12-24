@@ -20,7 +20,7 @@ import {
   groundRuns,
   levelGeometry,
   staticPlatforms,
-} from '../public/js/quest-rooms/mental-block.js?v=3b61ad7c';
+} from '../public/js/quest-rooms/mental-block.js?v=68638d8a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(join(root, 'public/js/quest-rooms/mental-block.js'), 'utf8');

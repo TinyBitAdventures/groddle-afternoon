@@ -11,13 +11,13 @@
  *  - query('keyRingTarget', cls, engine): the ring's button for a pick-up to fly to, or null.
  */
 import { itemIcon } from '../inventory.js?v=f2b875a0';
-import { hiresIconUrl } from '../icon-hires.js?v=ecef7569';
+import { hiresIconUrl } from '../icon-hires.js?v=f658ae16';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, ringTotal, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=04ff37fe';
-import { placeDoorControl } from '../neighbours-mp.js?v=abf66e49';
+} from '../key-ring.js?v=c13a0552';
+import { placeDoorControl } from '../neighbours-mp.js?v=264f6add';
 import { readPlaceName } from '../home-rooms.js?v=ad14001e';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

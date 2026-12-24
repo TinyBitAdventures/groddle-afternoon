@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { GAME_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { AUCTION_REFUSED } from '../public/js/auction-refused-data.js?v=e1fa3ee9';
+import { AUCTION_REFUSED } from '../public/js/auction-refused-data.js?v=e8a99e57';
 
 const trade = JSON.parse(readFileSync(join(GAME_DIR, 'public/assets/content/trade-items.json'), 'utf8'));
 

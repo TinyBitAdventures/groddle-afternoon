@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { SNAP_COPY, snapEmptyCopy } from '../public/js/snaps.js?v=b581ad49';
+import { SNAP_COPY, snapEmptyCopy } from '../public/js/snaps.js?v=6b6ed85c';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=mobile-cam-verb';
 import {
   CAMERA_MENU_ID,
@@ -15,7 +15,7 @@ import {
   CAMERA_REFUSED,
   CAMERA_SNAP_COPY,
   isTouchCameraDevice,
-} from '../public/js/features/camera-mode-feature.js?v=372174e8';
+} from '../public/js/features/camera-mode-feature.js?v=1152158c';
 
 class FakeEl {
   constructor(tag) {

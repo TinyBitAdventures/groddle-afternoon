@@ -25,10 +25,10 @@ import {
   strayLetterCommand,
 } from '../public/js/slash-commands.js?v=0d34fd8e';
 import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=6a8aa06f';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=3f7823da';
-import { FEATURES } from '../public/js/features/index.js?v=ac5e2d9e';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=f199abb3';
+import { FEATURES } from '../public/js/features/index.js?v=fee6f060';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=6ddec40a';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=05fe7a7b';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

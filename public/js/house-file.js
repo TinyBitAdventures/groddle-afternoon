@@ -76,7 +76,7 @@
 
 import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
 import { HOUSE_RADIO_CLASS } from './house-radio.js?v=4c6863fa';
-import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=ccb320f7';
+import { cultivationDef, listCultivationClasses } from './home-cultivation.js?v=653a8fb4';
 import {
   INTERIOR,
   furnitureDef,
@@ -89,11 +89,11 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=6992a32a';
-import { cleanUpgradeId } from './furniture-upgrades.js?v=db2d63a0';
-import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=197fe0e4';
-import { MACHINE_LABELS } from './machine-rooms.js?v=d8c292c2';
-import { stackMaxOf } from './pack-slots.js?v=855d00e2';
+} from './home-decor.js?v=31af6a7f';
+import { cleanUpgradeId } from './furniture-upgrades.js?v=1deb2b4f';
+import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=e347572d';
+import { MACHINE_LABELS } from './machine-rooms.js?v=fd3a2cda';
+import { stackMaxOf } from './pack-slots.js?v=e6d9c845';
 import { caseCapRefusal } from './trophy-case-styles.js?v=e411193a';
 
 export const HOUSE_FILE_FORMAT = 'groddle-house';

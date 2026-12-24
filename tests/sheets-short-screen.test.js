@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packRowClearance } from '../public/js/ui/pack-row.js?v=3503e6b5';
+import { packRowClearance } from '../public/js/ui/pack-row.js?v=9b6b2ef9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

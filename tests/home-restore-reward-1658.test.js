@@ -15,11 +15,11 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=4f4b6b4f';
-import { restoreWireId } from '../public/js/home-street-mp.js?v=11717007';
-import { towerFloorProject, towerFloorWire } from '../public/js/home-tower.js?v=0b16d089';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d436fb08';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=db997201';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=4a3f6182';
+import { restoreWireId } from '../public/js/home-street-mp.js?v=17f66985';
+import { towerFloorProject, towerFloorWire } from '../public/js/home-tower.js?v=e1dddc57';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bbd80ba1';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress } from '../public/js/achievements.js?v=080a823a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

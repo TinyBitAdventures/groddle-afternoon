@@ -17,7 +17,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=1b6c6182';
+} from './js/trant-care.js?v=5e14a968';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -40,8 +40,8 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=68b56577';
-import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=462473ca';
+} from './js/garden.js?v=97f04419';
+import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=485be1b4';
 import { miningGemHint } from './js/gem-hints.js?v=01a8d317';
 import {
   ROCK_CATALOG,
@@ -55,20 +55,20 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=00476de8';
+} from './js/mining.js?v=da1c444f';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=b49f6608';
+} from './js/animals.js?v=9c21645d';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=c7194784';
+} from './js/animal-kinship.js?v=e53cd6ae';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=3717552d';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -76,8 +76,8 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=3d3788f6';
-import { findWorkingRookTool } from './js/rook-woods.js?v=4f0f0a46';
+} from './js/woodcutting.js?v=8c6d7b04';
+import { findWorkingRookTool } from './js/rook-woods.js?v=43f638b0';
 import {
   HERDKEEPING,
   INCUBATION,
@@ -87,14 +87,14 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=44e58fd0';
+} from './js/animal-husbandry.js?v=1f5dcd79';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=016ec791';
-import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=855d00e2';
-import { hasPouch } from './js/elemental-pouch.js?v=12e58c61';
+import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=e6d9c845';
+import { hasPouch } from './js/elemental-pouch.js?v=7634f49a';
 import { ITEM_CATALOG, countItem } from './js/inventory.js?v=f2b875a0';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
 import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=a6c50890';

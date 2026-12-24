@@ -176,18 +176,18 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=4a07d507';
+} from '../street-objects.js?v=15d00208';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=00476de8';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=da1c444f';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=3d3788f6';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=1b6c6182';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=b49f6608';
-import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=c7194784';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=8c6d7b04';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=5e14a968';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=9c21645d';
+import { applyKinshipUses, highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=e53cd6ae';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
-import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=8af230e9';
-import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=44e58fd0';
+import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=78355c55';
+import { INCUBATION, PIGGY_FEED, incubationLostNotice, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=1f5dcd79';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import {
   applyCreatureState,
@@ -214,7 +214,7 @@ import {
   dragonWalkAt,
   kittyWalkAt,
   walkerSpan,
-} from '../street-creatures.js?v=218b7680';
+} from '../street-creatures.js?v=a22b8a1b';
 
 export const STREET_OBJECTS_FEATURE_ID = 'street-objects';
 const RECONCILE_MS = 250;

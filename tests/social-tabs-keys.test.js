@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=703e6044';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=35e7581c';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { memoryStore, page } from './social-fake-dom.js';
 

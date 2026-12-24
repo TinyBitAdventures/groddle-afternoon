@@ -20,7 +20,7 @@
  * finderQuery, finderRows (the storage rows), finderActive, finderHome ("open:3", "closed:3", or '').
  */
 
-import { packSearchMarks } from './pack-row.js?v=3503e6b5';
+import { packSearchMarks } from './pack-row.js?v=9b6b2ef9';
 import { focusBack } from './focus-return.js?v=da190597';
 import { FINDER_MIN_CHARS, FINDER_TEXT as T, finderHitName, finderHomeItems, finderItems, finderPlaces, finderSub, finderWhere, finderZones } from '../item-finder.js?v=1f1e64d4';
 

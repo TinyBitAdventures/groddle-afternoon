@@ -34,7 +34,7 @@ import {
 } from '../public/js/musicblocks.js?v=3717552d';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c696dc0a';
-import { SOIL_DROP_TABLES } from '../public/js/patches.js?v=b9d173ab';
+import { SOIL_DROP_TABLES } from '../public/js/patches.js?v=c7c28a63';
 import { SPINNING_WHEEL_DROP_TABLE } from '../public/js/spinning-wheel.js?v=01f8f200';
 import { ISLAND_MUSICBLOCKS } from '../public/js/newxp.js?v=9a7156c8';
 import { AWARD_ITEM } from '../public/js/funpickle.js?v=95796317';
@@ -44,7 +44,7 @@ import {
   countItem,
   createInventory,
 } from '../public/js/inventory.js?v=f2b875a0';
-import { getVerbsFor } from '../public/content.js?v=cf76b8f4';
+import { getVerbsFor } from '../public/content.js?v=98d823d0';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

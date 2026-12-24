@@ -22,8 +22,8 @@ import {
   HIDDEN_LOCATION,
   SNAP_COPY,
   snapLocationLabel,
-} from '../public/js/snaps.js?v=b581ad49';
-import { darkroomChange } from '../public/js/snap-darkroom.js?v=e2f994a3';
+} from '../public/js/snaps.js?v=6b6ed85c';
+import { darkroomChange } from '../public/js/snap-darkroom.js?v=abdb36eb';
 import { snapFrameChoices } from '../public/js/snap-frame.js?v=c0ad0a82';
 import { fillSnapCard, snapCardElement } from '../public/js/snap-links.js?v=413ce5e8';
 import { chatSnapMeta } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';

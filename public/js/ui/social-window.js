@@ -29,7 +29,7 @@
  * Built with createElement only, so the features' tests run it on their small fake DOMs.
  */
 
-import { sheetKeyToWorld } from './panel-shell.js?v=f97ccdcb';
+import { sheetKeyToWorld } from './panel-shell.js?v=a44aa122';
 
 export const SW_TEXT = Object.freeze({
   close: 'Close',

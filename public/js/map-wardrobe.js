@@ -8,8 +8,8 @@
  * js/builder/draft-play.js hands the map's wardrobe over; features/map-creatures-feature.js answers the verb;
  * game.js draws the player with outfitLook() (its own look only) and paints again on onOutfitChange.
  */
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=d54912a6';
-import { registerCustomArticle } from './avatar-compositor.js?v=149ba93f';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=e56e86aa';
+import { registerCustomArticle } from './avatar-compositor.js?v=ce07d837';
 import { OUTFIT_ID, outfitRefusal, WARDROBE_LIMITS } from './outfit-rules.js?v=4cd223b2';
 
 const outfits = new Map();

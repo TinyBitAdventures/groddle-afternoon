@@ -31,8 +31,8 @@ import {
 import {
   createShrineState,
   donateToShrine,
-} from '../public/js/shrines.js?v=2dbd487e';
-import { getVerbsFor } from '../public/content.js?v=cf76b8f4';
+} from '../public/js/shrines.js?v=865d7350';
+import { getVerbsFor } from '../public/content.js?v=98d823d0';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -381,7 +381,7 @@ print(json.dumps(out))`;
   });
 
   test('the 3x covers the wheel\'s draw scale on a 2x laptop at Original zoom, and loads before it plays', async () => {
-    const { stageFor } = await import('../public/js/location-view.js?v=9876e1bd');
+    const { stageFor } = await import('../public/js/location-view.js?v=2e0633aa');
     const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
     const scale = Number(/new PIXI\.AnimatedSprite\(textures\.wheelAppear\.frames\);\n\s+standOnFeet\(sprite\);\n\s+sprite\.scale\.set\(([\d.]+)\);/.exec(game)?.[1]);
     assert.equal(scale, 0.72);

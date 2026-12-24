@@ -6,10 +6,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { alsoHereLine, alsoHerePlaces } from '../public/js/map-also-here.js?v=5c1e90d7';
-import { HALL_DOORS, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=4fa8089a';
+import { alsoHereLine, alsoHerePlaces } from '../public/js/map-also-here.js?v=bd8ecb66';
+import { HALL_DOORS, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=33e09c29';
 import { SUBWAY_LINE } from '../public/js/subway-line.js?v=d74b3ee0';
-import { DINO_DOOR_STREETS } from '../public/js/map-graph.js?v=5d5fc4db';
+import { DINO_DOOR_STREETS } from '../public/js/map-graph.js?v=a80a430d';
 
 const halls = Object.values(HALL_DOORS);
 const STREETS = JSON.parse(readFileSync(new URL('../public/assets/streets/index.json', import.meta.url), 'utf8')).streets;

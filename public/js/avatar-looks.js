@@ -12,7 +12,7 @@
  *   face:    { eye_scale, eye_dist, eye_height, ... } (AvatarConfig numbers)
  */
 
-import { applyCM, colorMatrixFor } from './avatar-rig.js?v=7a71faa8';
+import { applyCM, colorMatrixFor } from './avatar-rig.js?v=e0a74256';
 
 /** Article types the builder offers, in tab order. */
 export const LOOK_TYPES = Object.freeze(['hair', 'hat', 'glasses', 'bracelet', 'eyes', 'mouth', 'nose', 'ears', 'shirt', 'coat', 'dress', 'pants', 'skirt', 'shoes']);

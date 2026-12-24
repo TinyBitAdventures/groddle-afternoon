@@ -71,7 +71,7 @@ import {
   TOWER_PLACEMENT_WARNING,
   TOWER_PROTO,
   TOWER_WIDTH,
-} from './home-tower.js?v=0b16d089';
+} from './home-tower.js?v=e1dddc57';
 import {
   DISPATCHER_AWAY_KEY,
   DISPATCHER_HALF,
@@ -92,7 +92,7 @@ import {
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
 import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=a9eae7d3';
-import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=939a5c34';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=5289e32d';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */

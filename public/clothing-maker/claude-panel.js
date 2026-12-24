@@ -5,9 +5,9 @@
  * ClothingInbox, asked every few seconds while this page is showing); any other Claude's answer is pasted or
  * dropped here. A drawing is read by outfit-svg.js, never put on the page as markup.
  */
-import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=dc4e350e';
+import { DRAWINGS_KEY, keptDrawings } from '../js/builder/editor-wardrobe.js?v=3f5101c2';
 import { createBuilderApi } from '../js/builder/api.js?v=d3f93eb4';
-import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=d54912a6';
+import { OUTFIT_SLOTS, drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=e56e86aa';
 
 const API = '../wp-json/groddle/v1/clothing/inbox';
 /** Who may post, in words (the site's CommunityClothes::NOT_ALLOWED says the same to a request). */

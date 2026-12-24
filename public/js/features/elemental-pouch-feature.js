@@ -30,8 +30,8 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=016ec791';
-import { acceptOffer, ensureQuestOfferState } from '../quest-offers.js?v=55e4920c';
-import { VENDOR_PROFILES } from '../vendor.js?v=8d1a2b90';
+import { acceptOffer, ensureQuestOfferState } from '../quest-offers.js?v=ad66a66e';
+import { VENDOR_PROFILES } from '../vendor.js?v=5cafa2a3';
 import {
   ELEMENT_STACKMAX,
   POUCH_CLASS,
@@ -45,7 +45,7 @@ import {
   pouchPickupCheck,
   shakeCheck,
   shakePouch,
-} from '../elemental-pouch.js?v=12e58c61';
+} from '../elemental-pouch.js?v=7634f49a';
 
 export const POUCH_FEATURE_ID = 'elemental-pouch';
 const POUCH_QUEST = 'elementhandling_buy_elemental_pouch';

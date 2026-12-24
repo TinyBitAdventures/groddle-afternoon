@@ -30,12 +30,12 @@ import { dirname, join } from 'node:path';
 import { SITE_DIR } from '../tools/repos.mjs';
 import { fileURLToPath } from 'node:url';
 
-import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=05e1d7f1';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=e86423f5';
+import { HOME_SHOT_COPY, homeShotBands, homeShotRows, homeShotScale, homeShotSize, homeShotState } from '../public/js/home-shot.js?v=06e8d0a9';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=1d63e860';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=6992a32a';
+import { createHomeDecorState, INTERIOR } from '../public/js/home-decor.js?v=31af6a7f';
 import { HOME_STALE_DELAY_MS, RETRY_MS, staleRefreshDue } from '../public/js/profiles.js?v=de7bfb6f';
-import { snapSteps, SNAP_MAX_H, SNAP_MAX_W, WHOLE_SNAP } from '../public/js/snaps.js?v=b581ad49';
+import { snapSteps, SNAP_MAX_H, SNAP_MAX_W, WHOLE_SNAP } from '../public/js/snaps.js?v=6b6ed85c';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=g1284';
 import { profilesFeature } from '../public/js/features/profiles-feature.js?fresh=g1284';
 import { HAS_PHP, PHP } from './php.js';

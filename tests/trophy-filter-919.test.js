@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { TROPHY_DECOR } from '../public/js/home-trophies.js?v=32b2753f';
-import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=de9ad356';
+import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=51e69495';
 
 it('every trophy the house can show sits under the trophy filter', () => {
   for (const cls of Object.keys(TROPHY_DECOR)) assert.equal(furniturePane(cls), 'trophies', cls);

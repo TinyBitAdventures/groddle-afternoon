@@ -16,11 +16,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=8af230e9';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=78355c55';
 import { BOARD_ART, MAILBOX_HALF, QUARTER_BOARD_RIGHT, STONE_ART, boardSpotRow, furnitureFor, stoneSpotRow, streetFurnitureSpots } from '../public/js/street-furniture.js?v=a6402d5c';
 import { QUARTERS } from '../public/js/quarter.js?v=5d4ea2ab';
 import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=a9eae7d3';
-import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=46446b5e';
+import { QUARTER_ARM_MIN_W } from '../public/js/street-render.js?v=ef03e18d';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

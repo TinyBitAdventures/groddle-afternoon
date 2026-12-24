@@ -12,9 +12,9 @@ import { before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests } from '../public/js/features/item-discovery-feature.js?v=9e8768c9';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=c79fccca';
-import { ensureMakingItems, setRecipeCatalog } from '../public/js/making.js?v=ede9a12c';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests } from '../public/js/features/item-discovery-feature.js?v=989a7dc0';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=bf075642';
+import { ensureMakingItems, setRecipeCatalog } from '../public/js/making.js?v=cb476086';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 

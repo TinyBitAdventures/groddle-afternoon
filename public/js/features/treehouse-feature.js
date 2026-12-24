@@ -35,10 +35,10 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=46446b5e';
+import { loadDecoManifest } from '../street-render.js?v=ef03e18d';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=1beebc9d';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=e3791388';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
@@ -68,10 +68,10 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=a9eae7d3';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
-import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=5c1d07a4';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=df84738e';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=742f32b1';
 import { homeSaleDialog } from '../home-sale.js?v=09b0f37a';
-import { buybackLine } from '../home-buyback.js?v=254448ef';
+import { buybackLine } from '../home-buyback.js?v=ef580bb6';
 import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=b51c088c';
 import { GAZETTE_TEXT } from '../gazette.js?v=c407880e';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=303e68f2';

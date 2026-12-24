@@ -10,7 +10,7 @@
  * figures, bare, with each part's place named). node tools/clothing/build-guide.mjs [--check]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { drawListBounds, expandRig, BRACELET_ROW, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=7a71faa8';
+import { drawListBounds, expandRig, BRACELET_ROW, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=e0a74256';
 
 const root = new URL('../../', import.meta.url);
 const rig = expandRig(JSON.parse(readFileSync(new URL('public/assets/avatar/base.json', root))));

@@ -10,14 +10,14 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { LIGHT_TEXT, lightPickerRows, onlyThisLight, onlyThisWouldChange, pieceLightLevel } from '../public/js/home-lights.js?v=3a93a8d7';
-import { FURNITURE_FIELDS } from '../public/js/home-arrange.js?v=a14bd663';
+import { FURNITURE_FIELDS } from '../public/js/home-arrange.js?v=8d6bfea2';
 import {
   LIGHT_SWITCH_ART, LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ON_PATH, LIGHT_SWITCH_PLATES, LIGHT_SWITCH_TEXT, setSwitchPlate, switchPlateOf, MAX_WIRES,
   canWire, cleanWires, flipSwitch, isLightSwitch, switchIsOn, switchesReady, toggleWire, wiredLights,
-} from '../public/js/home-light-switch.js?v=73a34b72';
-import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=6992a32a';
+} from '../public/js/home-light-switch.js?v=6d2f9747';
+import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=31af6a7f';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8d4b8b64';
-import { canSellClass } from '../public/js/home-street-mp.js?v=11717007';
+import { canSellClass } from '../public/js/home-street-mp.js?v=17f66985';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

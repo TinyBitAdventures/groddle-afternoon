@@ -42,7 +42,7 @@ import {
 } from '../public/js/feats-mp.js?v=ba7074c4';
 import { FEAT_BY_ID, WIRED_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=1358e554';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=016ec791';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=f1141859';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=4d8244f1';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

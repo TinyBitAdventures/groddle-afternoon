@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { isBoot, slotAssignments } from '../public/js/avatar-rig.js?v=7a71faa8';
+import { isBoot, slotAssignments } from '../public/js/avatar-rig.js?v=e0a74256';
 import {
   SANDBOX_PACK_FORMAT,
   SANDBOX_PACK_KIND,
@@ -19,7 +19,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../public/js/clothing-sandbox.js?v=4b616c1a';
+} from '../public/js/clothing-sandbox.js?v=a0254305';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=24e6b2ea';
 
 const ROOT = join(import.meta.dirname, '..');

@@ -19,7 +19,7 @@ import {
   ensureItem,
   registerItemUse,
 } from './inventory.js?v=f2b875a0';
-import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=462473ca';
+import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, toolCopyInUse, useToolCondition } from './tools.js?v=485be1b4';
 import { getSkillPackageOverride, highestSkillLevel, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import {
   adjustedTaskLimit,

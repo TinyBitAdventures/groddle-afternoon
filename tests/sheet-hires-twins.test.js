@@ -26,7 +26,7 @@ import { collectSheets, gameSheetTable } from './sheet-sources.js';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=3d11e1e4';
 import { DENSE_SPRITES } from '../public/js/sprite-dense.js?v=67101472';
 import { ONSCREEN_SPRITES } from '../public/js/sprite-onscreen.js?v=cdeffc77';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=ecef7569';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
 import { NPC_GLITCH_SHEETS } from '../public/js/npc-glitch-sheets.js?v=3efdb3d0';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
 import { PORTAL_SHEET } from '../public/js/door-drink.js?v=3e487ea2';

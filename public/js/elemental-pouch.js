@@ -33,7 +33,7 @@
  * cards (imagination-remake.js) and stay out.
  */
 
-import { cleanBagName } from './bag-names.js?v=06defa9c';
+import { cleanBagName } from './bag-names.js?v=7b298e6d';
 
 export const POUCH_CLASS = 'bag_elemental_pouch';
 export const POUCH_SKILL = 'elementhandling_1';

@@ -23,11 +23,11 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=9111fd16';
+import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=5b1c4a2c';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=housedrops';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=039f0e5f';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=2c7bc8d6';
-import { OWNER_STACK_TEXT, isOwnerStackId, normalizeHomeView, normalizeOwnerStacks, ownerStackLock, ownerStacksFor, sharedHomeStreet } from '../public/js/neighbours-mp.js?v=abf66e49';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=da56bcab';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=ee64c21b';
+import { OWNER_STACK_TEXT, isOwnerStackId, normalizeHomeView, normalizeOwnerStacks, ownerStackLock, ownerStacksFor, sharedHomeStreet } from '../public/js/neighbours-mp.js?v=264f6add';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

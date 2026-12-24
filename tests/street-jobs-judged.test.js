@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
 import { judgeJobs } from '../tools/inventory/detectors.mjs';
-import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6ee47fb4';
+import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=8e4182cf';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const overrides = JSON.parse(readFileSync(join(spike, 'tools/inventory/overrides.json'), 'utf8'));

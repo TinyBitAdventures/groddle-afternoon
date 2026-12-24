@@ -54,7 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=bcb72a71';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   BAGS_NEEDED,
@@ -155,13 +155,13 @@ import {
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=a4ba8d6a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=db9236c8';
+import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=14ed1bd9';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=93356d06';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=55e4920c';
+import { assignQuest, completeQuest } from '../quests.js?v=29544bb0';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=ad66a66e';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -173,15 +173,15 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=001eaf9c';
-import { getQuestCatalog } from '../content-catalogs.js?v=d436fb08';
+import { getQuestCatalog } from '../content-catalogs.js?v=bbd80ba1';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import * as kit from '../quest-rooms/kit.js?v=657db2d0';
+import * as kit from '../quest-rooms/kit.js?v=b56b3f15';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=70e1b100';
 import { upgradeSource } from '../sprite-hires.js?v=3d11e1e4';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b5d26d9a';
 import { HOME_MACHINE } from '../home-ticket.js?v=49675c9e';
-import { createAnimalState } from '../animals.js?v=b49f6608';
+import { createAnimalState } from '../animals.js?v=9c21645d';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

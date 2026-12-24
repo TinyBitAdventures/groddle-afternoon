@@ -34,13 +34,13 @@
  * The parts added here are hidden unless Classic is on (hidden attributes, kept in step with the
  * interface), and the rules for them are in css/classic.css's "Classic skills" block.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=e02de64a';
-import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=3452795d';
-import { formatStudyTime } from '../skills.js?v=947a8fe8';
-import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=2212c55c';
+import { uiState, onUiModeChange } from './ui-mode.js?v=0f1c2712';
+import { brainCapacityLine, focusSkillInPanel, openOnlySkillInPanel, skillPanelUiState } from '../skills-panel.js?v=dc90157d';
+import { formatStudyTime } from '../skills.js?v=8606cc3f';
+import { SKILL_CATEGORIES, SKILL_CATEGORY_ORDER } from '../skill-tree.js?v=0156600c';
 import { skillArtFor } from '../familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../imagination-data.js?v=97e742bd';
-import { WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
+import { WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 
 /** The Skills cloud's icons: five at most, three to a row (ImgMenuSkills.as 120-136). */

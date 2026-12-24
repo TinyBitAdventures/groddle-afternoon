@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=ba41bb20';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=c79fccca';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=bf075642';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const here = dirname(fileURLToPath(import.meta.url));

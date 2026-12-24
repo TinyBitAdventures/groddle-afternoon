@@ -40,7 +40,7 @@
  * towerRoomItems, towerRoomGarden, towerRoomLast.
  */
 
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=bcb72a71';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
 import { addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=016ec791';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=c68aff30';

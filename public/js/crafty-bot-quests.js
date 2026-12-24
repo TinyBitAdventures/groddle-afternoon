@@ -23,7 +23,7 @@
  * Glitch's first-tool quests (get_first_tool: 100 iMG, 20 mood). No currants or items: those the site's
  * ledger credits only for the quests in its economy table, and these need no change there.
  */
-import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=8fa28f65';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=12be9cf7';
 
 export const CRAFTY_QUEST_ONE = 'craftybot_beginnings';
 export const CRAFTY_QUEST_TWO = 'craftybot_pockets_and_pebbles';

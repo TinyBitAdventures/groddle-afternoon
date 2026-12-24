@@ -69,7 +69,7 @@ import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inv
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=b8570511';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { donationValueFor } from '../shrines.js?v=2dbd487e';
+import { donationValueFor } from '../shrines.js?v=865d7350';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -111,7 +111,7 @@ import {
   strikeBeamFor,
   strikeDamageFor,
   useBalmPoint,
-} from '../rook-attack.js?v=7cc71548';
+} from '../rook-attack.js?v=6b72c65a';
 import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -135,13 +135,13 @@ import {
   syncKeys,
   syncObjs,
   serverKey,
-} from '../rook-mp.js?v=a03f220d';
-import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextWave, rookCard, waveChance } from '../rook-waves.js?v=1720a317';
-import { createRookWavesView } from '../rook-waves-view.js?v=1720a318';
+} from '../rook-mp.js?v=8987f429';
+import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextWave, rookCard, waveChance } from '../rook-waves.js?v=6e0424ee';
+import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9035b43a';
-import { migrateClassValue } from '../tools.js?v=462473ca';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=b5f55e58';
+import { migrateClassValue } from '../tools.js?v=485be1b4';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=0de74b2e';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

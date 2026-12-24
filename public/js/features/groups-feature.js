@@ -71,8 +71,8 @@
 
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=1a461000';
-import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fadaf5ec';
+import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { saveStore } from '../save-store.js?v=7b513f32';
 import {
   CHANNELS,
@@ -113,7 +113,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=6ddec40a';
+} from '../groups.js?v=05fe7a7b';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -136,7 +136,7 @@ function hallGuideLink() {
   p.append(a);
   return p;
 }
-import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
+import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
 
 export const GROUPS_FEATURE_ID = 'groups';
 

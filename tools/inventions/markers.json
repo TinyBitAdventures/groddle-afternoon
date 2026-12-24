@@ -44,6 +44,7 @@
     "ours: == What's new (#745, js/ui/whats-new-window.js; ours: the 2012 client had none) in the same dialog": "whats-new-loading-card",
     "ours: ARRANGE (ours): the readout in the client's small face, the": "nudgery-2-fine-touch",
     "ours: G1246 (ours): a sorted bag's strip shows its sort's icon at": "ours-bag-sort-badge",
+    "ours: I699 (ours): the Big Toolbox's 32 slots. A bag of up to 16": "big-toolbox",
     "ours: Snap cards in chat lines (js/snap-links.js, ours): the chat column's panel and rule, its link": "chat-snap-cards",
     "ours: link (js/whats-new.js offerWhatsNewFallback, ours): the": "whats-new-fast-boot-link",
     "ours: only and no way on foot gets there (#1190, ours).": "route-pref-setting",
@@ -167,7 +168,8 @@
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): a bad word is kept": "word-filter"
   },
   "public/js/apartment-fixtures.js": {
-    "ours: * ours: Glitch's apartments had no Decorate): the way": "bog-builtins"
+    "ours: * ours: Glitch's apartments had no Decorate): the way": "bog-builtins",
+    "ours: one list of the built-in things to show or hide (ours: Glitch's apartments had no": "bog-built-in-things"
   },
   "public/js/apartment-name-plate.js": {
     "invented: apartment doors (#854, Austin 2026-12-01; ours, inventions": "apartment-door-name-plate",
@@ -205,7 +207,9 @@
     "ours: begins <in|on> <place>\", by Groddle time. Ours": "arrival-line-follows-clock"
   },
   "public/js/artifacts.js": {
-    "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate"
+    "glitch-had-none: are items/artifact_torn_corner_map.js). Glitch had no museum to give to. They": "museum-thanks",
+    "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate",
+    "ours: * I760, ours: the museum's thank-yous, in the voice of": "museum-thanks"
   },
   "public/js/auctions.js": {
     "invented: * Ours (inventions: auction-note-report): Report on a note listed": "auction-note-report",
@@ -229,7 +233,7 @@
     "ours: * Ours: the pose sheets (sitting, lying down, napping;": "sit-lie-pose-sheets"
   },
   "public/js/avatar-looks.js": {
-    "ours: in six a pair too (the Random buttons; #1741, ours), drawn": "avatar-glasses"
+    "ours: six one too (the Random buttons; #1741 and I325, ours), drawn": "bracelet-slot"
   },
   "public/js/avatar-pack.js": {
     "stand-in: * nothing is ever missing. The stand-ins are the original client's, which loaded an": "not-an-invention",
@@ -270,8 +274,10 @@
   },
   "public/js/avatar-rig.js": {
     "glitch-had-none: // Ours (#1741, I738): Glitch had no eyewear, so its rig has no containers for it": "avatar-glasses",
+    "glitch-had-none: do, one that stops above it does not. Ours: Glitch never": "bracelet-slot",
     "ours: * Where glasses hang (#1741, I738, ours): right after a container the rig has in every": "avatar-glasses",
-    "ours: // Ours (#1741, I738): Glitch had no eyewear, so its rig": "avatar-glasses"
+    "ours: // Ours (#1741, I738): Glitch had no eyewear, so its rig": "avatar-glasses",
+    "ours: and coats do, one that stops above it does not. Ours: Glitch": "bracelet-slot"
   },
   "public/js/avatar-step.js": {
     "remake-own: * The remake's own movement before 2026-11-03 (gravity 0.42, launch": "old-movement-for-rooms"
@@ -293,6 +299,7 @@
     "ours: \"another player dropped it\" case never comes up. Ours: an answer of only spaces counts as empty": "ours-bag-names",
     "ours: (an empty one keeps the old name). Ours departs here": "ours-bag-names",
     "ours: The Name Me! box's hint line under the input (ours; the source's box had none).": "ours-bag-names",
+    "ours: can carry as a bag here (all of BAG_DEFS), and ours: the Big Toolbox (I699), as every toolbox.": "big-toolbox",
     "ours: the player's name (the source kept the old name; ours": "ours-bag-names",
     "remake-own: * the word filter (the remake's own addition, js/word-filter.js), so a": "word-filter"
   },
@@ -311,6 +318,12 @@
   },
   "public/js/better-learning.js": {
     "reimagined: * Reimagined (nothing survives, or Austin's": "ours-better-learning"
+  },
+  "public/js/big-bag-save.js": {
+    "ours: lying on the ground, as the save keeps it (I699, ours: the Big Toolbox holds": "big-toolbox"
+  },
+  "public/js/big-toolbox.js": {
+    "ours: the quest that earns it, Every Tool in the Box (ours, I699; Austin 2026-12-24:": "big-toolbox"
   },
   "public/js/birthday-party.js": {
     "glitch-had-none: 'One slice for every guest (a Pumpkin Pie: Glitch had no cake to": "birthday-party-cake",
@@ -335,6 +348,9 @@
   "public/js/bog-apartments.js": {
     "ours: * (sm_apartment_02..04) is lost. Ours: Tiny Speck's own `wood_steps_1` (CC0, used on": "villa-steps-201",
     "ours: the board by a building's door on street `tsid` (ours: the art's face is bare): { text, x, y, w, h }": "bottletree-buildings"
+  },
+  "public/js/book-readers.js": {
+    "ours: * groddle-afternoon-site src/BookReaders.php). Ours: Glitch's notes counted no": "book-readers"
   },
   "public/js/bookcase-styles.js": {
     "invented: * Ours (inventions bookcase-styles; the art in made-sprites): five": "bookcase-styles",
@@ -480,6 +496,9 @@
     "remake-own: * The remake's own stand-in, not the source's": "chicken-hop-online",
     "stand-in: * The remake's own stand-in, not the source's": "chicken-hop-online"
   },
+  "public/js/chimney-smoke.js": {
+    "ours: * Chimney smoke (idea I766, #1791, ours; Austin 2026-12-24, the mockup in": "chimney-smoke"
+  },
   "public/js/classic/classic-prefs.js": {
     "ours: // The sun and moon (ours): the same switch as Settings'": "sky-orb",
     "ours: 2012 client had none), Sun and moon in the sky (ours,": "sky-orb",
@@ -517,7 +536,7 @@
     "ours: // Ours (#1758, I750): the glasses slot of #1741,": "avatar-glasses"
   },
   "public/js/clothing-sets.js": {
-    "ours: config_base.js clothing_slots), and glasses (ours, #1741).": "avatar-glasses"
+    "ours: config_base.js clothing_slots), glasses (ours, #1741) and the bracelet it never gave one": "bracelet-slot"
   },
   "public/js/code-mode.js": {
     "glitch-had-none: happening\"; ours, inventions code-command). Glitch had no such command and no laptop. PURE: who": "code-command",
@@ -538,6 +557,10 @@
     "stand-in: 3 West', 1, 'wired', 'js/cave-pit.js: our own stand-in, each end of the pit back up (G527)',": "teleporter-stand-ins",
     "stand-in: row('GM4115NJ46G8M', 'Groddle Ladder', 2, 'stand-in', 'js/ladder-top-signposts.js: the spine": "teleporter-stand-ins",
     "stand-in: row('GUV174V0QUB3JT4', 'Ambu Jal', 1, 'stand-in', 'the buried Indri Slope post (y 75,": "teleporter-stand-ins"
+  },
+  "public/js/compound-breakdown.js": {
+    "glitch-had-none: * Ours: Glitch had no way back from a compound (items/humbabol.js and": "compound-breakdown",
+    "ours: * Ours: Glitch had no way back from a compound": "compound-breakdown"
   },
   "public/js/content-catalogs.js": {
     "ours: * The quest catalog also gets our own quests (G1245: Tunes for Crabs, the": "ours-vine-radio",
@@ -581,6 +604,8 @@
     "ours: // #753 (ours, Austin 2026-11-27): Glitch never said when the": "craftybot-queue-done-line",
     "ours: // #753 (ours, Austin 2026-11-28): the job panel says where": "craftybot-looks-where-line",
     "ours: // Call 2 (ours): a job that cannot go on says what it waits for": "crafty-bot-polish-dec19",
+    "ours: // I755 (ours): and inside your Tower, on a finished": "craftybot-tower",
+    "ours: // I755 (ours): the Tower is a place of its own, as the house": "craftybot-tower",
     "ours: // Ours (Austin 2026-12-19, Explainer": "crafty-bot-polish-dec19",
     "ours: // Ours (Austin 2026-12-19, Explainer #2": "crafty-bot-polish-dec19",
     "ours: // Ours (G1316 re-review): its steps are planned from": "craftybot-passes-finished-jobs",
@@ -595,6 +620,7 @@
     "ours: Ours (call 1): \"Left over: 19 Red, 3 Blue, 1 Green.": "crafty-bot-polish-dec19",
     "ours: Ours (call 5): the footer's crystal line while the": "crafty-bot-polish-dec19",
     "ours: Plum, through new stacks, Kicks and Collect). Ours: it passes such a job": "craftybot-passes-finished-jobs",
+    "ours: can stand in: the house ('interior') and, I755 (ours), the Tower.": "craftybot-tower",
     "ours: crushed into elements (the Crafty Bot quests, ours;": "crafty-bot-polish-dec19",
     "ours: the last job of the queue just finished (#753, ours;": "craftybot-queue-done-line"
   },
@@ -629,6 +655,9 @@
   "public/js/door-drink.js": {
     "ours: // #845 (ours, Austin 2026-11-30): the line after Glitch's": "door-drink-link-hint",
     "ours: // I273 (ours, Austin 2026-12-07): the line after it for a": "door-drink-unbuilt-hint"
+  },
+  "public/js/door-gnome.js": {
+    "ours: * Ours: one gnome a door, clear of every door, ladder": "door-gnome"
   },
   "public/js/door-key-opens.js": {
     "ours: * \"a hidden door\". Ours: Glitch's key descriptions never said which": "key-opens-hint"
@@ -732,6 +761,11 @@
     "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off",
     "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): since": "treehouse-back-ledge"
   },
+  "public/js/features/big-toolbox-feature.js": {
+    "ours: * done. Ours (I699, Austin 2026-12-24). The item, the quest": "big-toolbox",
+    "ours: Tool or Hardware Vendor's stock on this street, ours to add to when the quest ends beside its": "big-toolbox",
+    "ours: under a quest's steps, [] for none (null: not ours to say).": "big-toolbox"
+  },
   "public/js/features/birthday-party-feature.js": {
     "ours: * The birthday party (ours, Austin 2026-12-07; rules, words and the room in": "birthday-party-event",
     "ours: dropped markup characters); the size is ours.": "birthday-party-room",
@@ -748,6 +782,7 @@
   },
   "public/js/features/bureaucratic-halls-feature.js": {
     "ours: * is ours (the halls' geometry is lost): in the desk room": "ours-bureaucratic-halls",
+    "ours: /** I343 (ours): the arrival card's \"Also here:\" line for a": "map-also-here",
     "ours: Ours: in the desk room, between the desk (x 254-548)": "ours-bureaucratic-halls",
     "ours: opening, its left end at the helpers' limit (ours):": "ours-bureaucratic-halls"
   },
@@ -790,12 +825,13 @@
     "glitch-had-none: Explainer dec-19-crafty-bot-polish call 3 (ours: Glitch had no quest for the": "crafty-bot-polish-dec19",
     "ours: * #1628 (ours, Austin 2026-12-20, Explainer dec-20 call 198": "craftybot-house-and-pack",
     "ours: * - #753 (ours, Austin 2026-11-27): when the last job of the": "craftybot-queue-done-line",
+    "ours: * I755 (ours): the Tower is one place in the same way, every": "craftybot-tower",
     "ours: // #753 (ours): the queue's last job finished; one short line": "craftybot-queue-done-line",
     "ours: // #753 (ours): where the bot looks, over the queue and a": "craftybot-looks-where-line",
     "ours: // Call 1 (ours): \"Crush 1 Beryl (makes 20 Red, 4 Blue, 2": "crafty-bot-polish-dec19",
     "ours: // Call 2 (ours): what it waits for and where it looks": "crafty-bot-polish-dec19",
     "ours: // Call 3 (ours): Crafty Beginnings counts a job the bot can": "crafty-bot-polish-dec19",
-    "ours: // Call 3 (ours): Crafty Beginnings' first": "crafty-bot-polish-dec19",
+    "ours: // Call 3 (ours): Crafty Beginnings' first step, in the": "craftybot-tower",
     "ours: // Call 3 (ours): Crafty Beginnings' last": "crafty-bot-polish-dec19",
     "ours: // Call 3 (ours): Pockets and Pebbles counts a make while the": "crafty-bot-polish-dec19",
     "ours: // Call 3 (ours): Pockets and Pebbles counts a rock crushed into": "crafty-bot-polish-dec19",
@@ -803,7 +839,9 @@
     "ours: // I606 (ours): what is finished, handed over from the menu in": "craftybot-can-make",
     "ours: Call 1 (ours): what the crushing leaves over, and where it": "crafty-bot-polish-dec19",
     "ours: Explainer dec-19-crafty-bot-polish call 3 (ours: Glitch had no quest for the": "crafty-bot-polish-dec19",
-    "ours: The Crafty Bot's quests (ours, call 3)": "crafty-bot-polish-dec19"
+    "ours: The Crafty Bot's quests (ours, call 3)": "crafty-bot-polish-dec19",
+    "ours: a Tower floor is not the house, but (I755, ours)": "craftybot-tower",
+    "ours: canDrop: only inside the owner's house; I755 (ours): or on a finished floor of their Tower.": "craftybot-tower"
   },
   "public/js/features/crowns-feature.js": {
     "no-source: // The remake's own crown-time line (no source) goes to the activity log, not the": "ours-crowns",
@@ -848,6 +886,10 @@
   },
   "public/js/features/fireplace-feature.js": {
     "ours: the fire on a Fireplace in your own home (#1173, ours: Austin 2026-12-10;": "fireplace-light"
+  },
+  "public/js/features/garden-gnome-feature.js": {
+    "ours: * quarter-feature hallGnomes); ours: only the one nearest you hops and talks, a new": "door-gnome",
+    "ours: // I704, ours: a neighbour's by its door can be reported for": "door-gnome"
   },
   "public/js/features/gazette-feature.js": {
     "invented: (ours; rules, spots and words in js/gazette.js; inventions:": "treehouse-gazette",
@@ -923,6 +965,7 @@
   },
   "public/js/features/hall-extras-feature.js": {
     "invented: * The vault (ours, inventions group-hall-bank: Grok Bot's job 14 B, CC0 1.0,": "group-hall-bank",
+    "ours: * I406 (ours): the banner's cloth in the colour the group": "hall-shared-furniture-lamp-cloth",
     "ours: * The vault (ours, inventions group-hall-bank: Grok Bot's job 14": "group-hall-bank"
   },
   "public/js/features/hall-goals-feature.js": {
@@ -933,6 +976,9 @@
     "ours: // Hall Monitor (ours, Austin 2026-12-19, Explainer": "hall-tour-quest",
     "ours: goals, stage 2B (lane hallgoals, 2026-12-08; ours, inventions hall-giants-request": "hall-giants-request",
     "stand-in: A realtime client stand-in for the hall demo: the goals of its group, as": "hall-giants-request"
+  },
+  "public/js/features/hall-guestbook-feature.js": {
+    "ours: * I414 (ours): a Group Hall's guestbook. Its words and place": "hall-guestbook"
   },
   "public/js/features/hall-library-feature.js": {
     "invented: Library (lane library408, idea I408; ours, inventions hall-library-art). The rules and": "hall-library",
@@ -1030,6 +1076,7 @@
     "ours: * Tower through the rock is ours (G231, inventions": "rock-build-a-tower-offer",
     "ours: --- #1538 (ours, report #1538): the things set down in your room": "nudgery-3-steward",
     "ours: --- #1777 (ours, report: \"their containers are much larger than": "decorate-click-through",
+    "ours: --- I581 (ours: Glitch's apartments had no Decorate): one list": "bog-built-in-things",
     "ours: --- light switches (#1152, ours: js/home-lights.js; I412 dimmer and off, I419": "home-light-switches",
     "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
     "ours: // #1081 (ours, inventions house-roof-walk): a one-floor": "house-roof-walk",
@@ -1080,6 +1127,9 @@
     "ours: #1710 (ours, idea I722): the Quoin Focus upgrade card:": "quoin-focus",
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
+    "ours: I414 (ours): the hall's guestbook on its stand in the Hall": "hall-guestbook",
+    "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
+    "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
@@ -1129,6 +1179,12 @@
   "public/js/features/make-it-yours-feature.js": {
     "ours: * house, and its accept. Ours: Austin 2026-12-19, Explainer": "make-it-yours-quest"
   },
+  "public/js/features/making-breakdown-feature.js": {
+    "ours: * Ours, not Glitch's. It gives no iMG and counts for no": "compound-breakdown"
+  },
+  "public/js/features/making-larder-feature.js": {
+    "ours: * I574 (ours): cook from your own Refrigerator on the floor": "cook-from-refrigerator"
+  },
   "public/js/features/map-gate-feature.js": {
     "glitch-had-none: * rules and the words; ours, Glitch had no player": "map-entrance-in-ur",
     "ours: * rules and the words; ours, Glitch had no player": "map-entrance-in-ur"
@@ -1136,6 +1192,8 @@
   "public/js/features/map-routes-feature.js": {
     "ours: * #1190 (ours, Austin 2026-12-11): Routes in Settings": "route-pref-setting",
     "ours: * - #1190 (ours, Austin 2026-12-11; Glitch offered no choice):": "route-pref-setting",
+    "ours: * - I355 (ours): a route set for a vendor or a Shrine": "map-route-errand",
+    "ours: * - I407 (ours; map-errand.js): the card says what the route is": "map-route-errand",
     "ours: I584 (ours): the thin line between two stops that puts a": "route-stop-between",
     "ours: x (clamped to the street), to know it is still ours.": "map-route-line",
     "remake-own: * - The remake's own (Austin 2026-12-11; GpsUI.as had only To and": "route-card-hops",
@@ -1144,6 +1202,9 @@
   "public/js/features/meteor-shower-feature.js": {
     "invented: * the drawing are js/meteor-shower.js, inventions register": "meteor-shower",
     "ours: and lone shooting stars in the night sky (ours, Austin 2026-11-27; the rules": "meteor-shower"
+  },
+  "public/js/features/model-home-feature.js": {
+    "ours: a card in Alakol's Shortcuts with the way there (ours; the region map never drew": "model-home-way"
   },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
@@ -1341,6 +1402,7 @@
     "ours: * #722 (ours, Austin 2026-11-26): the Map's home card": "map-home-shortcuts",
     "ours: * - #722 (ours): the Map's home card has Home, House and Tower": "map-home-shortcuts",
     "ours: * - /sit, /lie, /nap, /stand (ours, Austin 2026-12-10): sit, lie down or nap on the": "sit-lie-nap-on-furniture",
+    "ours: * I403 (ours; Glitch's group hall ferry never left its test": "map-hall-button",
     "ours: // Ours: /sit, /lie, /nap, /stand": "sit-lie-nap-on-furniture",
     "remake-own: * - /stuck (the remake's own; js/slash-commands.js STUCK_TEXT,": "stuck-command"
   },
@@ -1438,6 +1500,7 @@
   },
   "public/js/features/teleportation-feature.js": {
     "glitch-had-none: * arrival, which Glitch never": "ours-teleportation",
+    "ours: * free-text note is not collected. I476 (ours): a saved point has a note of its own on the": "teleport-point-notes",
     "ours: // Ours: a script is handed to others, and RH_HOME_EXT": "ours-teleportation"
   },
   "public/js/features/tester-lab-feature.js": {
@@ -1451,7 +1514,8 @@
     "ours: * Lane treestyle (ours, inventions treehouse-change-style): your": "treehouse-change-style"
   },
   "public/js/features/vendor-finder-feature.js": {
-    "ours: * #894 (I329, ours): the Make window's Find button asks": "make-find-vendor"
+    "ours: * #894 (I329, ours): the Make window's Find button asks": "make-find-vendor",
+    "ours: * I407, I355 (ours, map-errand.js): the route carries the vendor it": "map-route-errand"
   },
   "public/js/features/vine-radio-feature.js": {
     "glitch-had-none: * Ours: Glitch had no radio a player could": "ours-vine-radio",
@@ -1486,7 +1550,8 @@
   },
   "public/js/furniture-upgrades.js": {
     "ours: * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's": "bookcase-styles",
-    "ours: * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), and": "snap-frame-sizes",
+    "ours: * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), the": "street-poster-frames",
+    "ours: * Decoration's two posters (I536, ours: js/wall-posters.js), and": "street-poster-frames",
     "ours: upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and": "trophy-case-styles",
     "reimagined: * reimagined: the source sold credits for money and never": "ours-furniture-upgrades"
   },
@@ -1572,6 +1637,7 @@
     "invented: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces drawn for": "group-hall-interior-art",
     "invented: own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's": "hall-library",
     "no-source: its seat line (sit-lie.js; the made art has no source plats), the top board's middle, ends in from its": "sit-lie-nap-on-furniture",
+    "ours: * I703 (ours; a new Glitch house came with one,": "hall-shared-furniture-lamp-cloth",
     "ours: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces": "group-hall-interior-art",
     "ours: own furniture (lane library408, idea I408; ours, inventions hall-library-art: Grok Bot's": "hall-library"
   },
@@ -1613,6 +1679,7 @@
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: (Administrator, Member); Officer is ours.": "group-hall-social",
     "ours: * (hallFixtureDefaults). Ours: Glitch's halls had no vault or shared": "group-hall-fixtures",
+    "ours: * I660 (ours): the hall's other room as its Decorate window": "hall-shared-furniture-lamp-cloth",
     "ours: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: * The grand opening (ours, Austin 2026-12-09): the halls finished before": "group-hall-grand-opening",
     "ours: // Decorating (ours).": "group-hall-social",
@@ -1665,6 +1732,10 @@
     "ours: grows with the group (Austin 2026-12-02, ours)": "group-hall-buildings",
     "ours: said (reference for the shape; all of this is ours: inventions": "group-hall-upgrades"
   },
+  "public/js/group-privacy.js": {
+    "ours: * which say the same words). Ours: Glitch asked once, when the group was made": "group-privacy-change",
+    "ours: Ours: these": "group-privacy-change"
+  },
   "public/js/groups.js": {
     "ours: Member (group.js:46-50) and an Officer between (ours, lane": "group-hall-social",
     "remake-own: (features/groups-feature.js channel_joined), the remake's own": "remake-copy",
@@ -1688,8 +1759,12 @@
     "invented: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
     "ours: * - The crest and the ID card are ours (a player's idea). Their art is Grok Bot's job": "group-crest",
     "ours: * - The hopper is ours (Friendly's idea): Glitch's machines made for": "group-hall-bank",
+    "ours: * I406 (ours): the Hall Banner's cloth, white (every group's": "hall-shared-furniture-lamp-cloth",
     "ours: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
     "ours: member reads and the shop paying into it are ours.": "group-hall-bank"
+  },
+  "public/js/hall-free-box.js": {
+    "ours: * I447 (ours): a hall shop box can give its things away.": "hall-free-box"
   },
   "public/js/hall-goals.js": {
     "invented: * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The": "hall-giants-request",
@@ -1697,6 +1772,13 @@
     "ours: * first 12 hours (ours, as street projects cap a phase: hall_goals.go": "hall-giants-request",
     "ours: * the floor; the feature finds the walk line). Ours: the board beside the charter wall, the seed": "hall-giants-request",
     "ours: things a group does together at its hall. Ours, all of it: Glitch's groups had no": "hall-giants-request"
+  },
+  "public/js/hall-guestbook-demo.js": {
+    "made-up: HallGuestbook does. The visitors are the demo's made-up": "hall-guestbook"
+  },
+  "public/js/hall-guestbook.js": {
+    "glitch-had-none: * Glitch had no guestbook. The site keeps it and settles who may": "hall-guestbook",
+    "ours: * I414 (ours): a Group Hall's guestbook: its words, its place": "hall-guestbook"
   },
   "public/js/hall-shrine-demo.js": {
     "stand-in: The stand-in for the site's routes and the server's messages.": "hall-shrine",
@@ -1733,6 +1815,9 @@
   },
   "public/js/hi-signs-mp.js": {
     "ours: /** Ours, when the server asks for a little patience.": "ours-hi-signs"
+  },
+  "public/js/hi-signs.js": {
+    "ours: tied or broken). An all-time record says so (ours, I316): in the": "speedhermit-record"
   },
   "public/js/hidden-floors.js": {
     "not-source: * Inferred, not in source: every teleporter's box and landing point": "ours-hidden-floors"
@@ -1771,6 +1856,7 @@
     "ours: * #1625 (ours, inventions hidden-rest-lines): the piece that": "hidden-rest-lines",
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
+    "ours: * I644 (ours): the side walls a Light Switch may hang on: [{": "switch-on-side-wall",
     "ours: * Nudgery III, Steward (ours, js/home-steward.js): a small decoration's tilt": "nudgery-3-steward",
     "ours: * Ours (#1095, Austin 2026-12-08, \"Yes, on all five\"):": "hearth-ledge-surface",
     "ours: * Ours (#1185, #1155, idea I348; Austin 2026-12-11):": "shelf-lines",
@@ -1804,6 +1890,9 @@
     "ours: // Ours (the client's ghost simply would not drop": "ours-home-floors",
     "ours: cannot be added while building) are short and ours.": "ours-home-floors"
   },
+  "public/js/home-front.js": {
+    "ours: of a home, alive (ideas I766 and I417, both ours; Austin 2026-12-24): its chimney smokes while": "chimney-smoke"
+  },
   "public/js/home-house.js": {
     "invented: * (inventions:": "house-save-migration",
     "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free",
@@ -1815,6 +1904,7 @@
   },
   "public/js/home-light-switch.js": {
     "invented: * Ours (inventions": "light-switch",
+    "ours: * I644 (ours): where a switch may hang on a room's side wall,": "switch-on-side-wall",
     "ours: * Ours (inventions": "light-switch",
     "ours: * The Light Switch (ours, report #1539: \"I often want to turn out all of": "light-switch"
   },
@@ -1859,6 +1949,7 @@
   },
   "public/js/home-shot.js": {
     "invented: * The camera option is a remake addition (inventions: camera-whole-house): Glitch's camera": "camera-whole-house",
+    "ours: * PURE, ours (I705): the hallway of a single-room apartment": "whole-building-snap",
     "remake-own: * The camera option is a remake addition (inventions: camera-whole-house): Glitch's": "camera-whole-house",
     "remake-own: The words the option and its refusals use (the remake's own: Glitch's camera had no such option).": "camera-whole-house"
   },
@@ -1940,6 +2031,9 @@
   "public/js/house-flames.js": {
     "ours: * The Firebog House's flames, alive (idea I440, ours, Austin 2026-12-11: \"Glow and embers\"). In": "firebog-house-flames"
   },
+  "public/js/house-lamps.js": {
+    "ours: * Is a lamp on inside (idea I417, ours; Austin 2026-12-24: passers-by see it)? What": "windows-glow"
+  },
   "public/js/house-plaque-art.js": {
     "ours: The home street house's plaque (ours: the placement; the art is `from`'s own plate,": "staff-house-plaque"
   },
@@ -1951,6 +2045,9 @@
   "public/js/house-roof-top.js": {
     "invented: * #1081 (ours, inventions house-roof-walk): the roof top a one-floor": "house-roof-walk",
     "ours: * #1081 (ours, inventions house-roof-walk): the roof top a": "house-roof-walk"
+  },
+  "public/js/house-windows.js": {
+    "ours: at night while a lamp is on inside (idea I417, ours; Austin 2026-12-24). Glitch's houses had": "windows-glow"
   },
   "public/js/housing-showroom.js": {
     "invented: * Look inside (I733, #1734, #1737; ours, inventions: home-look-inside; Austin 2026-12-22: \"Look": "home-look-inside",
@@ -2085,7 +2182,12 @@
     "ours: * groups are ours. They follow what the tools make, close to the": "make-window",
     "remake-own: * The Make window is the remake's own (Glitch made things from each tool's own menu),": "make-window"
   },
+  "public/js/making-larder.js": {
+    "ours: * I574 (ours): cooking from your own Refrigerator on the": "cook-from-refrigerator",
+    "remake-own: * remake's own (js/refrigerator.js, I489). The pack is used": "cook-from-refrigerator"
+  },
   "public/js/making.js": {
+    "ours: * I574 (ours): food within reach besides the pack: `fn(inv,": "cook-from-refrigerator",
     "ours: * go. Ours: Glitch took them in bag order (inc_making": "making-spends-emptiest-jars",
     "ours: Pi's line is inc_making.js's; Pot Luck Day's is ours (G982).": "pot-luck-stuffing",
     "stand-in: * grand_ol_grinder.js 530); else the first owned stand-in that can take `wear`": "not-an-invention",
@@ -2093,13 +2195,21 @@
     "stand-in: The recipe tool whose recipes a stand-in makes (grand_ol_grinder -> ore_grinder).": "not-an-invention",
     "stand-in: class a recipe actually wears: the first owned stand-in that": "not-an-invention"
   },
+  "public/js/map-also-here.js": {
+    "ours: * I343 (ours): \"Also here:\" on the arrival card's Home to:": "map-also-here"
+  },
+  "public/js/map-errand.js": {
+    "ours: * Ours: Glitch's route card named the destination and": "map-route-errand"
+  },
   "public/js/map-gates.js": {
     "glitch-had-none: enter the zoo through the entrance\"). Ours: Glitch had no player": "map-entrance-in-ur",
     "ours: would enter the zoo through the entrance\"). Ours: Glitch had no player": "map-entrance-in-ur"
   },
   "public/js/map-graph.js": {
     "made-up: map, drawn from its surviving grey (no made-up": "made-up-map-hills",
+    "ours: * I352 (ours): the six streets whose Dino door leads into": "map-dino-doors",
     "ours: // A street under construction is ours (ticket 66): a solid blue road on a dark edge": "map-building-no-dots",
+    "ours: // I352 (ours): the Dino door's own picture (the minimap's,": "map-dino-doors",
     "ours: // RIGHTCLICK: a street has a menu of ours (game.js openMapStreetMenu), never the": "right-click-menus"
   },
   "public/js/map-places.js": {
@@ -2129,6 +2239,9 @@
     "glitch-had-none: * ever sees it. Glitch had no such panel (it had no weather at all, and one": "map-view-799",
     "ours: * TIME AND WEATHER on a community map (#799, ours; Austin 2026-11-30: \"Maybe anyone playing on": "map-view-799"
   },
+  "public/js/map-way-back.js": {
+    "ours: * I421 (ours): where a one-off trip brings you back to, said": "ticket-way-back"
+  },
   "public/js/map-zoom.js": {
     "remake-own: MAP_W / MAP_ACTUAL_W): this is the remake's own.": "map-zoom"
   },
@@ -2143,6 +2256,13 @@
   },
   "public/js/mining.js": {
     "ours: it at 1.8 s x that, v0.41.0 gave it Glitch's). Ours": "remake-pace"
+  },
+  "public/js/model-home.js": {
+    "ours: * - Ours: the way in is an arm on Torpan Cleft's east": "model-home-way",
+    "ours: The card on Alakol's Map (ours: Glitch's map never named the place).": "model-home-way"
+  },
+  "public/js/moon-wallpaper.js": {
+    "ours: Dark Uralia Wallpaper glows at night (idea I604, ours, a player's ask; Austin 2026-12-24:": "moon-wallpaper-glow"
   },
   "public/js/movement.js": {
     "glitch-had-none: allowance are local control-feel comforts. Glitch had no": "jump-buffer-coyote"
@@ -2317,9 +2437,11 @@
     "ours: * Ours: Glitch dropped what a give could not fit on the": "pack-overflow-magic-rock",
     "ours: // #1527 (ours, Austin's pick A 2026-12-18; Glitch's toolbox": "toolbox-sortitude",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
+    "ours: // Ours (I699; Glitch's three toolboxes all held 16):": "big-toolbox",
     "ours: // Ours (I728; Glitch had none): what the kitchen tools'": "bag-sort-ingredients",
     "ours: button says it (\"fills 10 slots\"; the words are ours,": "vendor-buy-fills-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
+    "ours: is its own itemstack (items/bag*.js stackmax 1); ours has no GSJS file to say": "big-toolbox",
     "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): dropped on a slot holding": "bag-packing-setting",
     "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): the empty slots go to the end of the": "bag-packing-setting",
     "remake-own: * The remake's own (Austin 2026-11-28): a bag that arrives in a": "pack-slot-swap",
@@ -2450,6 +2572,9 @@
     "ours: * Ours: the Hoe and Shovel's spots (they were street": "ours-practice",
     "ours: Ours: the tools' spots (street items; no snap shows": "ours-practice",
     "stand-in: * They replace the stand-ins store_counter and k04_table_01 (the": "ours-practice"
+  },
+  "public/js/project-bells.js": {
+    "ours: when it opens\" on a street project's card (I469, ours, 2026-12-24). Glitch told only the players": "project-bells"
   },
   "public/js/projects-tracker.js": {
     "remake-own: * open, so the remake's own: the regions none of whose streets the roads as": "roads-to-region"
@@ -2701,6 +2826,9 @@
     "ours: (2050-2055), so every tear fell on one diagonal; ours uses the": "rook-scratch-timing",
     "ours: * next street too. They are ours (tools/inventions/inventions.json": "rook-scratch-timing"
   },
+  "public/js/rook-waves.js": {
+    "ours: * Ours: the second wave at three quarters and the third": "rook-three-waves"
+  },
   "public/js/rook-woods.js": {
     "ours: * (spawnRookEgg); the size is ours.": "ours-rook-woods",
     "ours: route, the Crusher spots and the nest's spot are ours.": "ours-rook-woods",
@@ -2870,6 +2998,9 @@
   },
   "public/js/snap-links.js": {
     "ours: * Snap cards in chat (ours, Austin 2026-12-13: the Social drawer's Global": "chat-snap-cards"
+  },
+  "public/js/snap-send.js": {
+    "ours: * Ours: Glitch had the photo's page and a short link to": "snaps-page"
   },
   "public/js/snap-subjects.js": {
     "ours: // The carry rule is ours: omg_bacon.js's requirements were empty and": "omg-bacon-carry-counts"
@@ -3051,6 +3182,11 @@
   "public/js/strip-prefetch.js": {
     "ours: STREETS' LOADING PICTURES (lane cardimg1203, ours; Austin 2026-12-03: the first visit": "loading-picture-prefetch"
   },
+  "public/js/subway-adverts.js": {
+    "ours: * Ours: the eight pictures": "subway-adverts",
+    "ours: * crabs?\") now holds one of ours for something in the game a newer player may": "subway-adverts",
+    "ours: own. So at most two panels of the row are ours, and the holiday's": "subway-adverts"
+  },
   "public/js/subway-mp.js": {
     "ours: * Ours: a lone rider (nobody else on the platform)": "ours-subway"
   },
@@ -3083,6 +3219,12 @@
     "stand-in: * return null: a synthesized stand-in for a song or a person would": "synth-stand-in-sounds",
     "stand-in: // The stand-in until Heartbeat.mp3 has loaded (#1022): a": "ours-synth-sfx",
     "stand-in: Each recipe here is a short, soft, whimsical stand-in": "ours-synth-sfx"
+  },
+  "public/js/table-tops.js": {
+    "ours: a shelf, a desk, a table, a mantel or a cabinet. Ours: in Glitch": "small-things-on-furniture"
+  },
+  "public/js/teleportation.js": {
+    "ours: * I476 (ours): the most a note on a saved point holds. Glitch": "teleport-point-notes"
   },
   "public/js/tend-status.js": {
     "ours: * I730, ours (Glitch drew nothing: wantsWater needs a working": "broken-tool-at-the-tree"
@@ -3233,6 +3375,9 @@
   "public/js/ui/name-prompt.js": {
     "ours: * optional small line under the input (ours; the bag Rename's blank rule,": "ours-name-prompt"
   },
+  "public/js/ui/pack-row.js": {
+    "ours: * I699 (ours): a bag of more than 16 slots keeps eight": "big-toolbox"
+  },
   "public/js/ui/phone-hi.js": {
     "glitch-had-none: * A new mobile control (Glitch had no touch interface); registered as": "phone-hi-fan"
   },
@@ -3243,6 +3388,9 @@
     "glitch-had-none: * mark the problem on a report's picture. Glitch had nothing like it: its bug form": "report-picture-rings",
     "invented: * registered in tools/inventions/inventions.json": "report-picture-rings",
     "remake-own: details, with no picture at all. So this is the remake's own,": "report-picture-rings"
+  },
+  "public/js/ui/project-bell.js": {
+    "ours: Next stage needs list on a Projects card (I469, ours). js/ui/projects-sheet.js projectCard": "project-bells"
   },
   "public/js/ui/quest-sheet.js": {
     "ours: // RIGHTCLICK: the card has a menu of ours (js/ui/context-guard.js stops the browser's over": "right-click-menus"
@@ -3264,6 +3412,9 @@
   },
   "public/js/ui/social-drawer.js": {
     "ours: * Ours: Glitch's chat had no threads (the register's": "thread-reply-send-global"
+  },
+  "public/js/ui/social-window.js": {
+    "ours: window over the bright street, not modal either. Ours: Glitch's": "people-side-window"
   },
   "public/js/ui/storage-windows.js": {
     "glitch-had-none: ({ label, value, max, help?, note?(n) }; ours: Glitch had no keep-back): a Keep": "sdb-keep-back",
@@ -3334,6 +3485,9 @@
     "ours: tune (no end NPC: quest-offers-feature finish). Our own words, in": "ours-vine-radio",
     "stand-in: * \"lively stand-in\" set is left": "ours-vine-radio",
     "stand-in: * attack picks ROOK_ATTACK, the party's lively stand-in is left out: Austin 2026-11-24;": "ours-vine-radio"
+  },
+  "public/js/wall-posters.js": {
+    "ours: * I536 (ours): two framed posters for the Wall Decoration,": "street-poster-frames"
   },
   "public/js/water-cooler.js": {
     "ours: * lost, so where the cooler stands inside is ours.": "ours-water-cooler"
@@ -3428,9 +3582,12 @@
     "ours: ARRANGE (ours, Austin 2026-12-12, simplified Nudgery plan):": "nudgery-2-fine-touch",
     "ours: G1245 Vine Radio (#661, ours; js/features/vine-radio-feature.js): Choose": "ours-vine-radio",
     "ours: G1246 (ours, Austin 2026-11-24): a sorted bag's badge, its": "ours-bag-sort-badge",
+    "ours: I414 (ours): a Group Hall's guestbook": "hall-guestbook",
+    "ours: I447 (ours): the price window's \"Sell it | Give it away\"": "hall-guestbook",
     "ours: Place doors (ours, Austin 2026-12-13): each of your own places'": "place-doors",
     "ours: SNAP CARDS (js/snap-links.js, ours): a Snap of this site linked in a chat line,": "chat-snap-cards",
     "ours: may hold a second line (Glitch's tip, then ours under it).": "party-try-again-hint",
+    "ours: the players who wrote in it (js/book-readers.js; ours).": "hall-guestbook",
     "reimagined: .avatar-reimagined-tag": "ours-style-css",
     "reimagined: .avatar-reimagined-tag #2": "ours-style-css",
     "reimagined: .badge-reimagined": "ours-style-css",
@@ -3482,6 +3639,9 @@
     "reimagined: Reimagined achievement badge art for catalog rows with no": "badge-art-reimagined",
     "reimagined: console.log(`generated: ${targets.length} reimagined badges (official kept:": "badge-art-reimagined"
   },
+  "tools/bracelets/build.mjs": {
+    "ours: * ours to put here, each a colour filter from Glitch's": "bracelet-slot"
+  },
   "tools/build-economy.mjs": {
     "ours: * CAPPED_ROLLS a day (ours) times the most one roll of any table": "ours-tools-build-economy",
     "ours: * takes FALLBACK_VALUE (ours): rare, and never free to": "ours-tools-build-economy",
@@ -3489,6 +3649,8 @@
     "ours: // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a": "hall-books",
     "ours: // Bog Sac Powder (ours, I554): craft-only Beaker": "bog-sac-powder",
     "ours: // Books (ours, js/books.js): Bind makes one from written notes": "hall-books",
+    "ours: // I699 (ours): the vendors sell the Big Toolbox to whoever": "big-toolbox",
+    "ours: // The Big Toolbox (ours, I699): the Tool and Hardware Vendors, once its": "big-toolbox",
     "ours: A Book's base cost to the ledger (ours): a Note's (items/note.js base_cost), the least": "hall-books",
     "ours: Ours (G905): the least unit value of a rare find that": "ours-tools-build-economy",
     "ours: Ours: the rolls a day a capped class's cap allows": "ours-tools-build-economy",
@@ -3555,7 +3717,8 @@
     "ours: // (ours, js/books.js) trades, drops, mails and auctions": "hall-books",
     "ours: // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake;": "new-ur-party",
     "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing",
-    "ours: // I554 (ours): Bog Sac Powder trades like any stackable": "bog-sac-powder"
+    "ours: // I554 (ours): Bog Sac Powder trades like any stackable": "bog-sac-powder",
+    "ours: // I699 (ours): the Big Toolbox trades like Glitch's three": "big-toolbox"
   },
   "tools/build-rebuilt-rooms.mjs": {
     "ours: Community Machine Room (js/group-hall-room.js, ours): in by the hut's door, out by the": "group-hall-machine-room",
@@ -3770,11 +3933,23 @@
   "tools/streetmusic/build-data.mjs": {
     "stand-in: * theme that is no place (the Musicblocks set, a stand-in, a single": "ours-tools-streetmusic"
   },
+  "tools/subway-adverts/build.mjs": {
+    "ours: * I363: the subway car's new adverts (ours; js/subway-adverts.js hangs them). Glitch drew": "subway-adverts",
+    "ours: * layouts, the backgrounds and the jokes are ours.": "subway-adverts"
+  },
   "tools/swf-bitmaps/bitmaps.py": {
     "invented: the JPEG blocks. No art is invented: the picture is Tiny Speck's own pixels,": "not-an-invention"
   },
+  "tools/table-tops/build.mjs": {
+    "ours: I450 (ours): where small decorations stand on furniture,": "small-things-on-furniture",
+    "ours: on shelves, desks, tables and cabinet tops. Ours: in Glitch": "small-things-on-furniture"
+  },
+  "tools/wall-posters/build.mjs": {
+    "ours: large; the black frame, its glass and shadow are ours, after the frame of Glitch's Uralia Starry": "street-poster-frames"
+  },
   "tools/world-art/render.py": {
-    "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia"
+    "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia",
+    "ours: Ours: drawn by their own script (tools/made-art) from": "big-toolbox"
   },
   "tools/world-map/build.mjs": {
     "ours: * Ours: where the regions the painted chart never drew": "world-routes-viewer",

@@ -43,12 +43,12 @@ import { loadGsjsAvatarData, loadHatHairMap } from './gsjs.mjs';
 import { ARTICLE_LABELS } from './labels.mjs';
 import { addGlasses } from '../glasses/build.mjs';
 import { addBracelets } from '../bracelets/build.mjs';
-import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=7a71faa8';
+import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=e0a74256';
 import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=88190182';
 
 /** The pose sheets (ours) have no Glitch reference sheet to score against. */
 const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';
-import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=4d581d65';
+import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=6dbb14ca';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');

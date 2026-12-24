@@ -5,10 +5,10 @@
  */
 import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARTIFACT_MAP, MUSEUM_THANKS, museumThanks, pickMuseumThanks } from '../public/js/artifacts.js?v=5f83eaa3';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=8fd886ae';
+import { ARTIFACT_MAP, MUSEUM_THANKS, museumThanks, pickMuseumThanks } from '../public/js/artifacts.js?v=d42f7c62';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=421f731f';
 import { holdMs } from '../public/js/read-time.js?v=3151fb1a';
-import { DROP_ITEMS } from '../public/js/drop-tables-data.js?v=';
+import { DROP_ITEMS } from '../public/js/drop-tables-data.js?v=c696dc0a';
 
 const PIECE = 'artifact_chicken_brick_piece1';
 const MIRROR = 'artifact_mirror_with_scribbles';

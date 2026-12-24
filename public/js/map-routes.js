@@ -61,7 +61,7 @@
 
 import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, roadsInto, roadsOut, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=f8e1e050';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=c68aff30';
-import { normalizeGoal } from './map-errand.js?v=a7e31c04';
+import { normalizeGoal } from './map-errand.js?v=c5c2dc50';
 
 /**
  * R11 (G969): the graph and its walks live in js/street-graph.js, closed roads included; these

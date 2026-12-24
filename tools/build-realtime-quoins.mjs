@@ -40,7 +40,7 @@ import {
   gardenPlacementRequest,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=8af230e9';
+} from '../public/js/street-ecology.js?v=78355c55';
 import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,
@@ -53,7 +53,7 @@ import {
   planStreetQuoins,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=db9236c8';
+} from '../public/js/quoins.js?v=14ed1bd9';
 import { isPartyStreet, partyEcologyEntry, partySpaceForStreet } from '../public/js/party-spaces.js?v=53d849e2';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 

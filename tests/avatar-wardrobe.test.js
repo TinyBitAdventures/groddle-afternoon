@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { articleColors, expandCatalog, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=4d581d65';
+import { articleColors, expandCatalog, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
 import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 import { MORPH_ID_BASE, morphOfShapeId, morphShapeId } from '../tools/avatar-compositor/rig.mjs';
 import { morphShapeAt, parseMorphSvg } from '../tools/avatar-compositor/shapes.mjs';

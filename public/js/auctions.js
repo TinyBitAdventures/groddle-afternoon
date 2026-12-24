@@ -28,12 +28,12 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { formatStack } from './gifts.js?v=07b4456f';
-import { cleanCopyTag } from './tools.js?v=462473ca';
+import { formatStack } from './gifts.js?v=a1f833de';
+import { cleanCopyTag } from './tools.js?v=485be1b4';
 import { noteArrivedWords } from './copy-tags.js?v=0824b483';
 import { groundNoteReportable } from './ground-notes.js?v=f60f8069';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
-import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';
+import { AUCTION_REFUSED } from './auction-refused-data.js?v=e8a99e57';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 
 export const AUCTION_SENDER = 'Auction Fulfillment and Logistics Corporation';

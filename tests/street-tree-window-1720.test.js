@@ -5,13 +5,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TRANT_TEND_MINUTES, openTrantTend, performTrantCare, quoteTrantCare, tendAgainLine, trantTendMs } from '../public/js/trant-care.js?v=1b6c6182';
+import { TRANT_TEND_MINUTES, openTrantTend, performTrantCare, quoteTrantCare, tendAgainLine, trantTendMs } from '../public/js/trant-care.js?v=5e14a968';
 import { createTrantState, resetTrantDay, trantStatusLabel } from '../public/js/trants.js?v=b9577da7';
-import { applyTreeState } from '../public/js/street-objects.js?v=4a07d507';
+import { applyTreeState } from '../public/js/street-objects.js?v=15d00208';
 import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=2c8dbc38';
-import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=462473ca';
+import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=485be1b4';
 import { verbRowInner } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
-import { getVerbsFor } from '../public/content.js?v=cf76b8f4';
+import { getVerbsFor } from '../public/content.js?v=98d823d0';
 
 const T0 = 1_700_000_000_000;
 const tree = (over = {}) => ({ ...createTrantState('trant_fruit', { maturity: 10, health: 7 }), ...over });

@@ -1556,7 +1556,8 @@
     "bag_escrow",
     "light_switch_front_off",
     "light_switch_front_on",
-    "bog_sac_powder"
+    "bog_sac_powder",
+    "hall_guestbook"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -17486,6 +17487,534 @@
    "why": "Glitch had no night indoors. A player asked for a room that is dark with the lights off, and for dimmer steps that can be told apart. Its lamps light the whole room a little as well as their own pool.",
    "ruling": "Austin 2026-12-23 (Explainer dec-23-afternoon-calls, #1755, A).",
    "noCompare": "Glitch had no night indoors.",
+   "rows": []
+  },
+  {
+   "id": "chimney-smoke",
+   "title": "Chimneys smoke while the player who lives there is signed in",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/chimney-smoke.js",
+     "symbol": "smoke"
+    }
+   ],
+   "why": "A player asked whether a house could show that someone is home. Appear offline, a block and signed out look the same.",
+   "ruling": "Austin 2026-12-24 (#1791: soft puffs, a wisp, tied to being signed in).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "windows-glow",
+   "title": "House windows glow at night while a lamp is on inside",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/house-windows.js",
+     "symbol": "window glass"
+    }
+   ],
+   "why": "Glitch had no night outside a house. Passers-by are told only that a lamp is on.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "moon-wallpaper-glow",
+   "title": "The moon on the Dark Uralia Wallpaper glows at night",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/moon-wallpaper.js",
+     "symbol": "moon"
+    }
+   ],
+   "why": "A player asked for it; dimmer than a lamp.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "small-things-on-furniture",
+   "title": "Small plants and decorations stand on shelves, desks and tables",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/table-tops.js",
+     "symbol": "table tops"
+    }
+   ],
+   "why": "Glitch's decorations stood on the floor. Each top is measured from its art so nothing floats.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "switch-on-side-wall",
+   "title": "A Light Switch hangs on the side wall by the door, with the slanted plate",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-light-switch.js",
+     "symbol": "side walls"
+    }
+   ],
+   "why": "A switch belongs beside the door you come in by.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "bog-built-in-things",
+   "title": "One list shows or hides what a Bog apartment came with",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/apartment-fixtures.js",
+     "symbol": "built-in things"
+    }
+   ],
+   "why": "A row of Hide buttons had grown one by one. A shelf with something on it is not hidden.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "street-poster-frames",
+   "title": "Two framed posters for the Wall Decoration, HOE and Sloth Knockers",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/wall-posters.js",
+     "symbol": "posters"
+    }
+   ],
+   "why": "Tiny Speck's posters stood only on streets, torn. 15,000 currants, as most paid Wall Decoration looks.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "door-gnome",
+   "title": "A Garden Gnome by an apartment door",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/door-gnome.js",
+     "symbol": "door gnomes"
+    }
+   ],
+   "why": "Glitch let one stand near an entrance to its owner's house; an apartment door is that here. One a door, only the nearest talks, and its greeting can be reported.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "whole-building-snap",
+   "title": "Camera Mode takes a whole single-room apartment building in one picture",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-shot.js",
+     "symbol": "buildingShotState"
+    }
+   ],
+   "why": "As the whole-home picture, for the building's floors and doors.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "bracelet-slot",
+   "title": "A Bracelet kind in the Wardrobe, with Tiny Speck's fuzzy bracelet in six colours",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/avatar-looks.js",
+     "symbol": "bracelet"
+    }
+   ],
+   "why": "Tiny Speck drew the bracelet but no slot could wear it. Five of its colours are ours, and long sleeves hide it.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "hall-free-box",
+   "title": "A hall shop box gives its things away, 1 to 5 a day for each player",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/hall-free-box.js",
+     "symbol": "free boxes"
+    }
+   ],
+   "why": "Glitch's boxes only sold. The site counts each player's takes by box and day.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "hall-guestbook",
+   "title": "A guestbook in every Group Hall, a line a day",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/hall-guestbook.js",
+     "symbol": "guestbook"
+    }
+   ],
+   "why": "Halls had visitors and no trace of them. Level 3 and up, word-filtered, with Report; a private group's book stays private.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "hall-shared-furniture-lamp-cloth",
+   "title": "The Hall Room and Library share stored furniture, every hall has a Ceiling Lamp, and the banner takes a colour",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "I660, I703, I406"
+    }
+   ],
+   "why": "Glitch's halls had no Library or banner of ours to furnish. The shrine's own pennants stay white.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "group-privacy-change",
+   "title": "A group's administrator changes it between public and private",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/group-privacy.js",
+     "symbol": "group privacy"
+    }
+   ],
+   "why": "Glitch asked once, when the group was made. Going public asks first, because new members can read recent chat.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "people-side-window",
+   "title": "Buddies and groups open as a window at the side",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/social-window.js",
+     "symbol": "People window"
+    }
+   ],
+   "why": "So the street stays in view and walkable, as beside the Quest log.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "compound-breakdown",
+   "title": "A compound breaks down into what made it, less a tenth",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/compound-breakdown.js",
+     "symbol": "break down"
+    }
+   ],
+   "why": "Glitch had no way back from a compound. A tenth lost, no iMG, so nothing is gained by going round.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "cook-from-refrigerator",
+   "title": "Cooking uses what is in your Refrigerator on that floor",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/making-larder.js",
+     "symbol": "the larder"
+    }
+   ],
+   "why": "The Refrigerator is ours (I489). The pack is used first, and the Make window says what comes from where.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "craftybot-tower",
+   "title": "Crafty Bot works inside your Tower",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/craftybot.js",
+     "symbol": "the Tower"
+    }
+   ],
+   "why": "Towers here have rooms to craft in. It uses the Tower and your pack, not the house.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "map-route-errand",
+   "title": "A route says what it is for and leads to the vendor or Shrine itself",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-errand.js",
+     "symbol": "errand, goalAt"
+    }
+   ],
+   "why": "Glitch's card named only the destination and the next street.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "map-hall-button",
+   "title": "A Hall button among the Map's shortcuts",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/slash-commands-feature.js",
+     "symbol": "I403"
+    }
+   ],
+   "why": "With several halls it asks which one.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "teleport-point-notes",
+   "title": "A private note on a saved teleport point",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/teleportation.js",
+     "symbol": "point notes"
+    }
+   ],
+   "why": "Glitch had a note on a Teleportation Script only. Up to 60 characters, seen by its writer.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "map-dino-doors",
+   "title": "The six Dino doors are marked on their region's map",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-graph.js",
+     "symbol": "Dino doors"
+    }
+   ],
+   "why": "Glitch's map did not show them. The picture is the door's own.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "map-also-here",
+   "title": "The arrival card says if a street has a Subway station, a hall or apartments",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-also-here.js",
+     "symbol": "alsoHereLine"
+    }
+   ],
+   "why": "A line under Home to; closed places are left out.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "ticket-way-back",
+   "title": "A ticket says where you will come back to",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-way-back.js",
+     "symbol": "way back"
+    }
+   ],
+   "why": "Said before you go, for Tickets to Paradise and Race Tickets.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "favor-emblem-ready",
+   "title": "The favor icon glows when this street's Giant has an emblem ready",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/topbar.js",
+     "symbol": "emblem ready"
+    }
+   ],
+   "why": "Glitch's meter said it only at the Shrine.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "project-bells",
+   "title": "Tell me when it opens, and the next stage's needs, on a street project's card",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/project-bells.js",
+     "symbol": "project bells"
+    }
+   ],
+   "why": "Glitch told only the players on the street. Off until switched on.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "snaps-page",
+   "title": "The site's page of public Snaps, and sending a Snap to a buddy",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/snap-send.js",
+     "symbol": "Snaps page, Send to"
+    }
+   ],
+   "why": "Glitch had each photo's page and a link to paste. Only Snaps made public under the new words are listed.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "book-readers",
+   "title": "A Book shows how many have read it",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/book-readers.js",
+     "symbol": "readers"
+    }
+   ],
+   "why": "For the players who wrote in it, from five readers up.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "museum-thanks",
+   "title": "The Anthropology Museum thanks you for a relic",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/artifacts.js",
+     "symbol": "thank-yous"
+    }
+   ],
+   "why": "Glitch had no museum to give to. In the voice of its own artifact words.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "subway-adverts",
+   "title": "Eight adverts of ours in the subway cars",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/subway-adverts.js",
+     "symbol": "adverts"
+    }
+   ],
+   "why": "Glitch's frame and art, our jokes, each for something already in the game.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "speedhermit-record",
+   "title": "The Speedhermit badge is for beating another player's all-time hi record",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/hi-signs.js",
+     "symbol": "Speedhermit"
+    }
+   ],
+   "why": "The badge's own rule was never written in the source. A tie or your own record does not count.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "rook-three-waves",
+   "title": "A Rook attack comes in three waves and can be lost",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rook-waves.js",
+     "symbol": "waves"
+    }
+   ],
+   "why": "Glitch's Rook hit half the street and left. Three quarters, then everything; level 5 to be knocked down, friends help you up, never on your own, and no tree dies of it. Hugs and kisses add 5 seconds each, 3 a player, 30 in all.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "model-home-way",
+   "title": "The way into the Large Alakol Model Home, and its card on the Map",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/model-home.js",
+     "symbol": "WAY_TSID"
+    }
+   ],
+   "why": "Its location file is lost. Torpan Cleft has the Subway, so its sign is open to everyone.",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []
   }
  ]

@@ -26,7 +26,7 @@
  * (systems.features['your-looks'], features/your-looks-feature.js), in solo
  * and online alike: 37 looks are a few kilobytes.
  */
-import { normalizeVectorFields } from './avatar-looks.js?v=4d581d65';
+import { normalizeVectorFields } from './avatar-looks.js?v=6dbb14ca';
 
 /** MAX_OUTFITS (ImaginationYourLooksUI.as 54): looks on file, the current one counted. */
 export const YOUR_LOOKS_MAX = 37;

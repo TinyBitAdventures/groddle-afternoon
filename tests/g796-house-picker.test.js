@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultHouseConfig } from '../public/js/home-house.js?v=62a06dcb';
 import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=cc06a6aa';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=c79fccca';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=bf075642';
 import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=a8b6ae56';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,7 +60,7 @@ describe('the Customize window on a phone (G1178)', () => {
   });
 
   it('the street fits the room the sheet leaves, the whole house in it, for every house', async () => {
-    const { stageFor, stageRoomBeside } = await import('../public/js/location-view.js?v=9876e1bd');
+    const { stageFor, stageRoomBeside } = await import('../public/js/location-view.js?v=2e0633aa');
     const { HOUSE_HEADROOM, HOUSE_STYLE_IDS, houseFitViewH, houseLot } = await import('../public/js/home-house.js?v=62a06dcb');
     assert.deepEqual(stageRoomBeside(402, 812, null), { width: 402, height: 812, left: 0 });
     assert.deepEqual(stageRoomBeside(402, 812, { side: 'bottom', css: 357 }), { width: 402, height: 455, left: 0 });

@@ -22,7 +22,7 @@
  * picture as taken ([x, y, w, h], 0 to 1), so they fit the picture at any size.
  */
 
-import { SNAPSHOTTERY, SNAP_MIN_H, SNAP_MIN_W, canSnap, isSnapUrl } from './snaps.js?v=b581ad49';
+import { SNAPSHOTTERY, SNAP_MIN_H, SNAP_MIN_W, canSnap, isSnapUrl } from './snaps.js?v=6b6ed85c';
 import { SNAP_FRAME } from './snap-frame.js?v=c0ad0a82';
 import { FILTERS, filtersFor } from './snap-filters.js?v=5723b041';
 

@@ -29,10 +29,10 @@
  * accepted | declined | quiet), room23Last, room23RepeatPaid, room23ExitIn.
  */
 
-import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=55e4920c';
+import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=ad66a66e';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import * as kit from '../quest-rooms/kit.js?v=657db2d0';
+import * as kit from '../quest-rooms/kit.js?v=b56b3f15';
 import { GREETERBOT } from '../tower-mid-rooms.js?v=64a7b8cb';
 import { ROOM_23_FILES } from '../gwendolyn-room-23-art.js?v=1de55db7';
 import {

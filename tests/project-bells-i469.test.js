@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BELLS_MAX, BELL_TEXT, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../public/js/project-bells.js?v=4c1e9a07';
-import { TRACKED_KINDS, contributedJobs, projectEntry, projectList, shareLine } from '../public/js/projects-tracker.js?v=7440f1aa';
-import { bellRow, nextNeeds } from '../public/js/ui/project-bell.js?v=7d20b6e5';
-import { needRow, projectCard } from '../public/js/ui/projects-sheet.js?v=565a10bf';
-import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=6ee47fb4';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=5c8cf18d';
+import { BELLS_MAX, BELL_TEXT, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../public/js/project-bells.js?v=61b93bd4';
+import { TRACKED_KINDS, contributedJobs, projectEntry, projectList, shareLine } from '../public/js/projects-tracker.js?v=c248cb6d';
+import { bellRow, nextNeeds } from '../public/js/ui/project-bell.js?v=edf852df';
+import { needRow, projectCard } from '../public/js/ui/projects-sheet.js?v=d0cf130d';
+import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=8e4182cf';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=939a217d';
 import { UPKEEP_IDS, mergeUpkeep } from '../public/js/upkeep.js?v=3b531a5b';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
@@ -173,7 +173,7 @@ describe('I469: online, the server keeps the switches', () => {
       try { return { ok: true, status: 200, json: async () => JSON.parse(read(join('public', String(url).split('?')[0]))) }; } catch { return { ok: false, status: 404, json: async () => null }; }
     };
     try {
-      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=4f4b6b4f');
+      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=4a3f6182');
       const on = {};
       const owed = {};
       const client = {

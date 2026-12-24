@@ -15,19 +15,19 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=04ff37fe';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=c13a0552';
 import { addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=5d5fc4db';
+import { offMapStreet } from '../map-graph.js?v=a80a430d';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=457393b9';
-import { sceneAnim } from '../deco-anim.js?v=083e06ce';
+import { sceneAnim } from '../deco-anim.js?v=0731c7a2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=db2d63a0';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=1deb2b4f';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
@@ -35,11 +35,11 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
 import { ownStaffPlaque } from '../staff-plaque.js?v=a3615e46';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=818ef0ba';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=9dd5cf88';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=f3dfd0dc';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=2427d7d8';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=ff0849c6';
-import { libraryJob } from '../group-hall-library.js?v=3d049733';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=59b1d40d';
+import { libraryJob } from '../group-hall-library.js?v=170a4761';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

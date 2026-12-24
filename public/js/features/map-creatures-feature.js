@@ -20,18 +20,18 @@
  * Canvas data: mapCreatures (all,ready,shown), mapGuide (met/all), mapCreatureLast (id:verb), mapHands
  * (the thing you hold), mapFriends, mapHearts (all of them).
  */
-import { SCREEN_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
+import { SCREEN_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 import { SWOOP_REACH, swoopAim } from '../map-swoop.js?v=ef22f8d8';
 import { tossPath } from '../map-gadgets.js?v=5989e501';
-import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=02a7c734';
+import { mapOutfit, wearOutfit, wornOutfit } from '../map-wardrobe.js?v=8be3999a';
 import { clipReach, createMapCreatures, creatureVerbs, creatureAnswer, HELLO_VERB } from '../map-creatures.js?v=a20d60b9';
-import { groundSeat, groundSitBlock } from '../sit-lie.js?v=542f3c1a';
+import { groundSeat, groundSitBlock } from '../sit-lie.js?v=9dc10ad3';
 import { createFieldGuide, GUIDE_COPY, heartsOf } from '../map-field-guide.js?v=882a5eec';
 import { mapGuide, mapStory } from '../community-map.js?v=d452f4a4';
 import { forgetVisit, keepVisit, openVisit, remembers } from '../map-memory.js?v=7f66c4d5';
 import { wayFrom } from '../map-real.js?v=554b3551';
 import { createMapBook } from '../map-journal.js?v=461f38ba';
-import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=e0208cba';
+import { layItems, offerMapQuest, openMapShop, openStation, pay, peck, pinMapQuest, realRows, setQuestDone, teach } from './map-real-feature.js?v=061979aa';
 import { ROUTINE_COPY } from '../map-routines.js?v=6804c889';
 import { pictureOf, showHands, thingSprite } from '../map-hands.js?v=ece7aa94';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';

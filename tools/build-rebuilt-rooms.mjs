@@ -41,7 +41,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODEL_HOME_TSID } from '../public/js/model-home.js?v=5f1c0a7f';
+import { MODEL_HOME_TSID } from '../public/js/model-home.js?v=008ba9cc';
 import { buildModelHome } from './model-home/build.mjs';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import {

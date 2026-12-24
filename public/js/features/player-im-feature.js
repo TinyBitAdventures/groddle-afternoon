@@ -48,10 +48,10 @@ import {
   refusalText,
 } from '../player-im.js?v=03d21285';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { EARLIER_TEXT } from '../groups.js?v=6ddec40a';
+import { EARLIER_TEXT } from '../groups.js?v=05fe7a7b';
 import { imKey } from '../chat-reactions.js?v=e2534d9c';
 import { EDIT_TEXT, applyLineEdit, editableIm, imLineIdOf, mayEdit } from '../chat-edit.js?v=53c272d3';
-import { createMinnAccount } from '../minn-account.js?v=3769746b';
+import { createMinnAccount } from '../minn-account.js?v=48eeea44';
 import { openReportView } from '../note-view.js?v=309ed2ae';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
 

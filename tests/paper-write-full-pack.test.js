@@ -8,10 +8,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { ITEM_CATALOG, addItem, countItem, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=462473ca';
-import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=855d00e2';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=485be1b4';
+import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=e6d9c845';
 import { NOTE_TEXT, paperWriteVerb, writePaperNote } from '../public/js/street-furniture.js?v=a6402d5c';
-import { streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=d14b36ce';
+import { streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=7af622e4';
 
 const PEN = { learned: ['penmanship_1'], quillWorking: true, playerId: 'player' };
 // With the Quill and the Paper, 14 more stacks fill a 16-slot pack.

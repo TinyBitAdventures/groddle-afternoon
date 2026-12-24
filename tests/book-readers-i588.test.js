@@ -9,8 +9,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { before, beforeEach, describe, it } from 'node:test';
 
-import { _resetTold, bookLeafShown, readersNote, tellRead } from '../public/js/book-readers.js';
-import { BOOK_TEXT, bookReaders, readersLine } from '../public/js/books.js';
+import { _resetTold, bookLeafShown, readersNote, tellRead } from '../public/js/book-readers.js?v=9effdbb4';
+import { BOOK_TEXT, bookReaders, readersLine } from '../public/js/books.js?v=86e602b5';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

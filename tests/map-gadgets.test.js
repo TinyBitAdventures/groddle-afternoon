@@ -10,7 +10,7 @@ import { GADGET_KINDS, GADGET_RANGES, POOL_LOOKS, TOSS_WORDS, gadgetReach, inPoo
 import { nearest } from '../public/js/features/map-gadgets-feature.js?v=19afbb23';
 import { applyOps } from '../public/js/builder/ops.js?v=ef422565';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=825b5a68';
-import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=e99e8b87';
+import { COMMUNITY_LIMITS } from '../public/js/builder/validate.js?v=16aa5cf7';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=05ead113';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { dragHandle, geoHandles, moveBy } from '../public/js/builder/geometry-handles.js?v=4a42c3bf';

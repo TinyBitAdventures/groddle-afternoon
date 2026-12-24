@@ -15,11 +15,11 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=aa908a91';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=40d20cef';
+import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=74f76b00';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=16296628';
 import { groundStacks } from '../public/js/ground-stacks.js?v=22792362';
 import { bemoanSnoCone } from '../public/js/sno-cones.js?v=926481c9';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d436fb08';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bbd80ba1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREET = 'GQRMM1200BLOCK1';

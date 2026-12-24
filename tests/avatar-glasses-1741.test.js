@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ARTICLE_CONTAINERS, expandRig, frameDrawList, GLASSES_ROWS, lookMatrices, mergeIdleRig, rowsWithGlasses, slotAssignments,
-} from '../public/js/avatar-rig.js?v=7a71faa8';
-import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=4d581d65';
-import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=f767d142';
-import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=071fa3e3';
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d54912a6';
+} from '../public/js/avatar-rig.js?v=e0a74256';
+import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
+import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=2e44cc99';
+import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=58d83a5d';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=e56e86aa';
 import { GLASSES, glassesArticle } from '../tools/glasses/build.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../public/assets/avatar/${p}`, import.meta.url), 'utf8'));

@@ -14,11 +14,11 @@ import {
   moodXpMultiplierFor,
   setMoodXpEnv,
 } from '../public/js/mood-xp.js?v=ef83f02b';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=db9236c8';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=14ed1bd9';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=d3094071';
 import { applyDropResult } from '../public/js/drop-tables.js?v=174f3013';
-import { quoteShrineDonation } from '../public/js/shrines.js?v=2dbd487e';
-import { applyRewards } from '../public/js/quests.js?v=93356d06';
+import { quoteShrineDonation } from '../public/js/shrines.js?v=865d7350';
+import { applyRewards } from '../public/js/quests.js?v=29544bb0';
 import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=926481c9';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS');

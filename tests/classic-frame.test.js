@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { viewFromCanvas } from '../public/js/classic/classic-frame.js?v=53424afb';
-import { railFor, chromeWidth } from '../public/js/classic/classic-layout.js?v=adac0357';
+import { viewFromCanvas } from '../public/js/classic/classic-frame.js?v=0b76d6c5';
+import { railFor, chromeWidth } from '../public/js/classic/classic-layout.js?v=eb22ba1a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

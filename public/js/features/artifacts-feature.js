@@ -44,7 +44,7 @@ import { itemName } from '../item-names.js?v=02574403';
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=f2b875a0';
 import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=174f3013';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
-import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=462473ca';
+import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=485be1b4';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
 import {
   ALL_ARTIFACT_CLASSES,
@@ -79,7 +79,7 @@ import {
   rollCrack,
   spareArtifactPieces,
   stackMaxFor,
-} from '../artifacts.js?v=5f83eaa3';
+} from '../artifacts.js?v=d42f7c62';
 
 export const ARTIFACTS_FEATURE_ID = 'artifacts';
 const WATCH_MS = 250;

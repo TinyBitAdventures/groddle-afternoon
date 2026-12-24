@@ -2,7 +2,7 @@
 // The QA date works on solo pages only; online the schedule reads the server's clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { questScheduleNow, onlineQuestPage, parseQuestDate, questScheduledOpen } from '../public/js/quest-schedule.js?v=8fa28f65';
+import { questScheduleNow, onlineQuestPage, parseQuestDate, questScheduledOpen } from '../public/js/quest-schedule.js?v=12be9cf7';
 
 const future = '2099-01-01';
 

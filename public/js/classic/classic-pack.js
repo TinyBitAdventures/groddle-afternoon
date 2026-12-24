@@ -8,7 +8,7 @@
  * (Austin 2026-10-30), so the pack is reached as any button is (Tab, or a click) and the arrows take
  * over from there. Keys used here stay here, so the avatar does not walk.
  */
-import { uiState } from './ui-mode.js?v=e02de64a';
+import { uiState } from './ui-mode.js?v=0f1c2712';
 
 /** PURE: the next index along a row of n (wrapping), or -1 for an empty row. */
 export function stepIndex(i, n, dir) {

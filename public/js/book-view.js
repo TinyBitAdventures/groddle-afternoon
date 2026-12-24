@@ -8,8 +8,8 @@
 
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=309ed2ae';
 import { markOff } from './ui/why-off.js?v=98613a13';
-import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=7a9fa99d';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=af31cb96';
+import { BOOK_COVERS, BOOK_COVER_DEFAULT, BOOK_COVER_LABELS, BOOK_LIMITS, BOOK_TEXT, bookIcon } from './books.js?v=86e602b5';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=f91e741a';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 

@@ -5,8 +5,8 @@
  * QA hooks: [data-quoin-focus-window], [data-quoin-kind], [data-quoin-only], [data-quoin-all].
  */
 import { focusBack } from './focus-return.js?v=da190597';
-import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=db9236c8';
-import { FOCUS_KINDS, QUOIN_FOCUS_TEXT as T, isFocusedOn, isIgnored, kindLabel, kindWord } from '../quoin-focus.js?v=3f33d807';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=14ed1bd9';
+import { FOCUS_KINDS, QUOIN_FOCUS_TEXT as T, isFocusedOn, isIgnored, kindLabel, kindWord } from '../quoin-focus.js?v=06372879';
 
 const STYLE = `
 .qf-shade { position: fixed; inset: 0; z-index: calc(var(--z-dialog) + 4); background: color-mix(in srgb, var(--c-mauve-23) 28%, transparent); display: flex; align-items: center; justify-content: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) var(--sp-8) calc(var(--sp-8) + var(--safe-b, 0px)); pointer-events: auto; }

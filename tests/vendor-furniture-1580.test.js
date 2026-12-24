@@ -7,9 +7,9 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createVendorSellQuote, listSellOffers, storeHides, vendorSell } from '../public/js/vendor.js?v=8d1a2b90';
+import { createVendorSellQuote, listSellOffers, storeHides, vendorSell } from '../public/js/vendor.js?v=5cafa2a3';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=855d00e2';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=e6d9c845';
 import { sellValue } from '../tools/build-economy.mjs';
 
 ensureItem(REFRIGERATOR_CLASS, { ...REFRIGERATOR_ITEM, tags: [...REFRIGERATOR_ITEM.tags], donatable: false });

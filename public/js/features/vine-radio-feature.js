@@ -51,9 +51,9 @@ import { musicblocksInPack } from '../crabs.js?v=792ff824';
 import { standOnFeet } from '../sprite-feet.js?v=457393b9';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=abf66e49';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=c79fccca';
+import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=a44aa122';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=264f6add';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=bf075642';
 import {
   PREVIEW_MS,
   RADIO_ART,

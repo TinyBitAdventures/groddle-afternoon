@@ -19,11 +19,11 @@ import {
   requestCapMax,
   requestCapPercent,
   requestTarget,
-} from '../public/js/hall-goals.js?v=9f11e4aa';
+} from '../public/js/hall-goals.js?v=79466f48';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallGoalsFeature as feature, demoGoalsClient, openBoard } from '../public/js/features/hall-goals-feature.js?v=91c057f1';
-import { setHallDemo } from '../public/js/hall-demo.js?v=37c052d0';
+import { hallGoalsFeature as feature, demoGoalsClient, openBoard } from '../public/js/features/hall-goals-feature.js?v=b0b4a2ca';
+import { setHallDemo } from '../public/js/hall-demo.js?v=8fed3ce1';
 import { fakePixi } from './fake-scene.js';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

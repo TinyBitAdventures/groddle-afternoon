@@ -9,9 +9,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=5c8cf18d';
-import { jobDivisor, normalizeStreetJobState, phaseClass } from '../public/js/street-jobs.js?v=6ee47fb4';
-import { loadingCardDetails } from '../public/js/exploration.js?v=3f271117';
+import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=939a217d';
+import { jobDivisor, normalizeStreetJobState, phaseClass } from '../public/js/street-jobs.js?v=8e4182cf';
+import { loadingCardDetails } from '../public/js/exploration.js?v=a3d4c57f';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

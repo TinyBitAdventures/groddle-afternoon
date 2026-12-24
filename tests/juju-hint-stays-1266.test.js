@@ -9,10 +9,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import * as mod from '../public/js/quest-rooms/juju-camp.js?v=b82dca12';
+import * as mod from '../public/js/quest-rooms/juju-camp.js?v=73d84e2f';
 import { normalizeInstanceSave } from '../public/js/quest-instance.js?v=f074548e';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=462473ca';
+import { bindToolInventory, copyTags, createToolConditionState, normalizeToolConditionState, setCopyTag } from '../public/js/tools.js?v=485be1b4';
 
 /** A pack with one hint (and its words, when given), bound as game.js binds it. */
 function pack(words = null) {

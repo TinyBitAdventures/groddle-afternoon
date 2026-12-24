@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SUBWAY_BOARD_STREETS, findRoute, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=b8a4a767';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=6ee47fb4';
+import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=a25b5d7a';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=8e4182cf';
 import { SUBWAY_LINE as L } from '../public/js/subway-line.js?v=d74b3ee0';
 
 const PUB = join(import.meta.dirname, '..', 'public');

@@ -22,9 +22,9 @@ import { join, relative } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamPreview, withPatchHoodie } from '../public/js/patch-hoodie.js?v=e7d132ae';
-import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=4d581d65';
-import { articleBase } from '../public/js/avatar-compositor.js?v=149ba93f';
-import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=8ce33a08';
+import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
+import { articleBase } from '../public/js/avatar-compositor.js?v=ce07d837';
+import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=ea91fc86';
 import { bootDataFrom } from '../public/js/online-boot.js?v=21d73826';
 import { PRINT, buildArticle, pngSize } from '../tools/patch-hoodie/build.mjs';
 

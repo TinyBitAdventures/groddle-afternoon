@@ -48,7 +48,7 @@
  *   (js/key-repeat.js drops them, so a held Enter cannot race through the pages), and a card that just
  *   opened waits ENTER_ARM_MS, so the key that opened it is never its answer.
  */
-import { WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WHATS_NEW_SELECTOR, REPORT_WINDOW_SELECTOR, NOT_WINDOW_SELECTOR } from '../window-stack.js?v=f9167166';
+import { WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WHATS_NEW_SELECTOR, REPORT_WINDOW_SELECTOR, NOT_WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 
 export const ENTER_PRIMARY = 'data-enter-primary';
 /** Another choice of the card the highlight can move to (the way out, the other answers). */

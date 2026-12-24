@@ -18,14 +18,14 @@ import {
   verbResponse,
 } from '../public/js/verb-responses.js?v=a6c50890';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=53e93b4b';
-import { runVerb } from '../public/content.js?v=cf76b8f4';
+import { runVerb } from '../public/content.js?v=98d823d0';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=b9577da7';
 import { setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=b5507890';
-import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=47b168af';
-import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=69eba325';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=5d408a97';
+import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=5b1d0a2c';
+import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=917ece2e';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
-import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
+import { createToolConditionState } from '../public/js/tools.js?v=485be1b4';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=db2d63a0';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades.js?v=1deb2b4f';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAP_FRAME_UPGRADES } from '../public/js/snap-frame.js?v=c0ad0a82';
 import { REFRIGERATOR_UPGRADES } from '../public/js/refrigerator.js?v=80989f10';

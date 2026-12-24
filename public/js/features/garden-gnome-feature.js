@@ -31,13 +31,13 @@
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=bcb72a71';
-import { readVisitScene } from '../neighbours-mp.js?v=abf66e49';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
+import { readVisitScene } from '../neighbours-mp.js?v=264f6add';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=cc06a6aa';
-import { homesFeature } from './homes-feature.js?v=c79fccca';
+import { homesFeature } from './homes-feature.js?v=bf075642';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -60,7 +60,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=0ee84b0e';
+} from '../garden-gnome.js?v=d3ad5382';
 import {
   DOOR_GNOME_TEXT as D,
   doorGnomeSpot,
@@ -71,7 +71,7 @@ import {
   inDoorway,
   nearestGnome,
   readDoorPlace,
-} from '../door-gnome.js?v=1704a001';
+} from '../door-gnome.js?v=4bfe9961';
 import { openReportView } from '../note-view.js?v=309ed2ae';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';

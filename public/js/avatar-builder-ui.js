@@ -16,7 +16,7 @@ import {
   starterChoicesOf,
   starterFields,
 } from './avatar-starter.js?v=2ba02b11';
-import { FACE_DIMS } from './avatar-looks.js?v=4d581d65';
+import { FACE_DIMS } from './avatar-looks.js?v=6dbb14ca';
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);

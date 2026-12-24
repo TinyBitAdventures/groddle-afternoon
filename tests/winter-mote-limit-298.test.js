@@ -16,7 +16,7 @@ import {
   winterMoteLimitNotice,
 } from '../public/js/winter-walk.js?v=2d2b2bac';
 import { QUEST_PLATE_CARDS, compactCount } from '../public/js/quest-plate.js?v=aeb85bfc';
-import { quoinLimitPrompt } from '../public/js/quoins.js?v=db9236c8';
+import { quoinLimitPrompt } from '../public/js/quoins.js?v=14ed1bd9';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

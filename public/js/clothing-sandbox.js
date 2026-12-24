@@ -13,8 +13,8 @@
  */
 
 import { CORE_FRAMES, IDLE_FRAMES } from './avatar-anims.js?v=88190182';
-import { normalizeDrawnRecord } from './outfit-svg.js?v=d54912a6';
-import { normalizeReskinRecord } from './clothing-reskin.js?v=022b42d0';
+import { normalizeDrawnRecord } from './outfit-svg.js?v=e56e86aa';
+import { normalizeReskinRecord } from './clothing-reskin.js?v=15817f24';
 
 export const SANDBOX_PACK_KIND = 'groddle-clothing-sandbox-pack';
 export const SANDBOX_PACK_FORMAT = 1;

@@ -22,7 +22,7 @@ import {
   qurazyIsChance,
   rollQurazy,
 } from '../public/js/qurazy.js?v=60d34bea';
-import { planStreetQuoins } from '../public/js/quoins.js?v=db9236c8';
+import { planStreetQuoins } from '../public/js/quoins.js?v=14ed1bd9';
 import {
   QURAZY_ZONE,
   QURAZY_OVERLAY,

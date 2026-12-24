@@ -7,9 +7,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, nextWave, rookCard, waveChance } from '../public/js/rook-waves.js?v=1720a317';
-import { ROOK_SOLO, createRookAttack, normalizeRookSave, rollWingBeat, rookTrantState, stepRookAttack } from '../public/js/rook-attack.js?v=7cc71548';
-import { attackFromServer } from '../public/js/rook-mp.js?v=a03f220d';
+import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, nextWave, rookCard, waveChance } from '../public/js/rook-waves.js?v=6e0424ee';
+import { ROOK_SOLO, createRookAttack, normalizeRookSave, rollWingBeat, rookTrantState, stepRookAttack } from '../public/js/rook-attack.js?v=6b72c65a';
+import { attackFromServer } from '../public/js/rook-mp.js?v=8987f429';
 import { rig } from './fixtures/rook-waves-rig.mjs';
 
 const T0 = 1_700_000_000_000;

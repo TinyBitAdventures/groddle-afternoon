@@ -73,7 +73,7 @@ describe('#743 the Decoration Mode tray keeps its width beside a sheet that ends
   });
 
   it('the reach rule on a tray: a store ending above the tray leaves it whole, one reaching past its top moves it', async () => {
-    const { mountPackClearance } = await import('../public/js/ui/pack-row.js?v=3503e6b5');
+    const { mountPackClearance } = await import('../public/js/ui/pack-row.js?v=9b6b2ef9');
     const props = {};
     const style = { setProperty: (k, v) => { props[k] = v; }, getPropertyValue: (k) => props[k] || '' };
     let sheetBottom = 338;
@@ -193,7 +193,7 @@ describe('#743 prices read the number then Glitch\'s ₡ (Austin\'s ruling 2026-
   });
 
   it('the storage store\'s Buy button and its price-changed note end in ₡ (StoreBuyUI.as 250, 580)', async () => {
-    const { STORAGE_TEXT: STORE_BUY_TEXT } = await import('../public/js/home-storage.js?v=197fe0e4');
+    const { STORAGE_TEXT: STORE_BUY_TEXT } = await import('../public/js/home-storage.js?v=e347572d');
     assert.equal(STORE_BUY_TEXT.buyButton(1, 1234), 'Buy: 1 for 1,234₡');
     assert.equal(STORE_BUY_TEXT.priceChanged(400, 450), 'The price for this item has just now changed, from 400₡ to 450₡. I thought you would like to know.');
   });

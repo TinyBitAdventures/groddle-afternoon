@@ -60,7 +60,7 @@
  *   their first load (applyDailyRule).
  */
 import { countStart } from './ui/count-chooser.js?v=b8570511';
-import { ROOK_WAVES, dropLove, normalizeLove, planLove } from './rook-waves.js?v=1720a317';
+import { ROOK_WAVES, dropLove, normalizeLove, planLove } from './rook-waves.js?v=6e0424ee';
 
 export const ROOK_SOURCE = Object.freeze({
   maxStun: 1000,

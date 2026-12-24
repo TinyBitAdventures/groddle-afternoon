@@ -6,9 +6,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ROOK_WAVES, giveLove, loveWindow, planLove, rookCard } from '../public/js/rook-waves.js?v=1720a317';
-import { applyStrike, createRookAttack, normalizeRookSave, resolveStun, rookClockS, stepRookAttack } from '../public/js/rook-attack.js?v=7cc71548';
-import { serverKey } from '../public/js/rook-mp.js?v=a03f220d';
+import { ROOK_WAVES, giveLove, loveWindow, planLove, rookCard } from '../public/js/rook-waves.js?v=6e0424ee';
+import { applyStrike, createRookAttack, normalizeRookSave, resolveStun, rookClockS, stepRookAttack } from '../public/js/rook-attack.js?v=6b72c65a';
+import { serverKey } from '../public/js/rook-mp.js?v=8987f429';
 import { rig } from './fixtures/rook-waves-rig.mjs';
 
 const T0 = 1_700_000_000_000;

@@ -5,7 +5,7 @@
  * window and a little light on the ground under the lowest. Made once per house, faded by js/home-front.js.
  */
 
-import { HOUSE_WINDOWS, HOUSE_WINDOWS_LIKE } from './house-windows-data.js?v=5c1d07a3';
+import { HOUSE_WINDOWS, HOUSE_WINDOWS_LIKE } from './house-windows-data.js?v=9cc1f3ba';
 
 /** The light: the glass, its brighter middle, and the halo. */
 export const WINDOW_LIGHT = Object.freeze({ glass: 0xffbe55, heart: 0xffe9a8, halo: 0xff9a3c, haloAlpha: 0.5, groundAlpha: 0.24 });

@@ -24,7 +24,7 @@
  * every path and compares.
  */
 
-import { cleanBagName } from './bag-names.js?v=06defa9c';
+import { cleanBagName } from './bag-names.js?v=7b298e6d';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=0824b483';
 
 /** The fields a stack is (the rest is where it lies). */

@@ -13,10 +13,10 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadDecoManifest } from '../public/js/street-render.js?v=46446b5e';
-import { NEW_DECOS } from '../public/js/deco-hires.js?v=fc68b987';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=4f4b6b4f';
-import { createToolConditionState } from '../public/js/tools.js?v=462473ca';
+import { loadDecoManifest } from '../public/js/street-render.js?v=ef03e18d';
+import { NEW_DECOS } from '../public/js/deco-hires.js?v=5c84b8c7';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=4a3f6182';
+import { createToolConditionState } from '../public/js/tools.js?v=485be1b4';
 import { STREET_GRAPH_URL } from '../public/js/street-graph.js?v=f8e1e050';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

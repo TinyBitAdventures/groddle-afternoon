@@ -16,18 +16,18 @@ import {
   applyUpgrade,
   listUpgrades,
   pieceOwns,
-} from '../public/js/furniture-upgrades.js?v=db2d63a0';
+} from '../public/js/furniture-upgrades.js?v=1deb2b4f';
 import {
   closeUpgradePicker,
   openUpgradePicker,
-} from '../public/js/furniture-upgrade-picker.js?v=13c4e834';
+} from '../public/js/furniture-upgrade-picker.js?v=f797950c';
 import { stylesSection } from '../tools/catalog/styles.mjs';
 import { GUIDES } from '../tools/encyclopedia/guides.mjs';
 
 import { TESTER_LAB_KEEPSAKE_META } from '../public/js/tester-lab.js?v=24e6b2ea';
-import '../public/js/features/tester-lab-feature.js?v=837cb18c';
+import '../public/js/features/tester-lab-feature.js?v=9d725a87';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { itemInfoCard } from '../public/js/item-info.js?v=279fba81';
+import { itemInfoCard } from '../public/js/item-info.js?v=a569aeff';
 
 import {
   HAIR_AGE_ROWS,
@@ -41,11 +41,11 @@ import {
   randomVectorFields,
   resolveLook,
   slotColour,
-} from '../public/js/avatar-looks.js?v=4d581d65';
-import { lookMatrices } from '../public/js/avatar-rig.js?v=7a71faa8';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=8ce33a08';
-import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=f767d142';
-import { tileJob } from '../public/js/avatar-tiles.js?v=80798a5e';
+} from '../public/js/avatar-looks.js?v=6dbb14ca';
+import { lookMatrices } from '../public/js/avatar-rig.js?v=e0a74256';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=ea91fc86';
+import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=2e44cc99';
+import { tileJob } from '../public/js/avatar-tiles.js?v=fb7e4b62';
 
 import {
   EVENT_HALL_TSID,
@@ -59,7 +59,7 @@ import {
   normalizeEventDecor,
   validateEventPlan,
 } from '../public/js/host-event.js?v=0e2881d8';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=818ef0ba';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=f3dfd0dc';
 import { page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

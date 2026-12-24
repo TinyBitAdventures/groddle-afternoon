@@ -3,9 +3,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildAiDesignPrompt, buildCustomArticle, cleanImagePixels, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=4b616c1a';
-import { RESKIN_SLOTS, buildReskinArticle } from '../public/js/clothing-reskin.js?v=022b42d0';
-import { slotAssignments } from '../public/js/avatar-rig.js?v=7a71faa8';
+import { buildAiDesignPrompt, buildCustomArticle, cleanImagePixels, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a0254305';
+import { RESKIN_SLOTS, buildReskinArticle } from '../public/js/clothing-reskin.js?v=15817f24';
+import { slotAssignments } from '../public/js/avatar-rig.js?v=e0a74256';
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 

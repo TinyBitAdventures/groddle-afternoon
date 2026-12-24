@@ -26,7 +26,7 @@ import {
 } from '../public/js/climb-lab.js?v=412b97ee';
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=c8e955ea';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=e43f569f';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=e421491f';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=faff714f';
 import { pointInHitBox, spriteWorldHitBox } from '../public/js/pick.js?v=03bf7c7d';
 import { fakePixi } from './fake-scene.js';
 

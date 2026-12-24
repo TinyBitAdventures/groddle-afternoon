@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { WALL_POSTER_SIZE as SIZE, WALL_POSTERS } from '../../public/js/wall-posters.js';
+import { WALL_POSTER_SIZE as SIZE, WALL_POSTERS } from '../../public/js/wall-posters.js?v=e8b5644c';
 
 const POSTERS = JSON.parse(readFileSync(new URL('./posters.json', import.meta.url), 'utf8'));
 const SCALE = 3;

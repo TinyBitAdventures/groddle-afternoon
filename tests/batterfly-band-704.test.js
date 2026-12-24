@@ -17,10 +17,10 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { flierAt, flierPlan, flierSeed, flightFloor, flightFloorAt, flightFloorFor, floorUnder } from '../public/js/street-creatures.js?v=218b7680';
+import { flierAt, flierPlan, flierSeed, flightFloor, flightFloorAt, flightFloorFor, floorUnder } from '../public/js/street-creatures.js?v=a22b8a1b';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
-import * as ecologyModule from '../public/js/street-ecology.js?v=8af230e9';
+import * as ecologyModule from '../public/js/street-ecology.js?v=78355c55';
 import { platformsScreen, streetWidth, isItemSolid } from '../public/js/street-model.js?v=4ded635c';
 import { stackRestY, landingY } from '../public/js/walk-surface.js?v=a5f17b4c';
 

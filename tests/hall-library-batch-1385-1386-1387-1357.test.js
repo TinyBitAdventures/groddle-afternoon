@@ -14,20 +14,20 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=b729949d';
+import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import {
   LIBRARY_EXIT,
   LIBRARY_ROOM,
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=3d049733';
+} from '../public/js/group-hall-library.js?v=170a4761';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=ff0849c6';
+} from '../public/js/group-hall-social.js?v=59b1d40d';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,8 +41,8 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=6992a32a';
-import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=2f09e44c';
+} from '../public/js/home-decor.js?v=31af6a7f';
+import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=8e323414';
 import {
   HALL_BOARD_NOTES_MAX,
   HALL_BOARD_NOTE_MAX_CHARS,
@@ -51,10 +51,10 @@ import {
   cleanHallBoardNote,
   normalizeHallBoardNotes,
   setHallGoals,
-} from '../public/js/hall-goals.js?v=9f11e4aa';
+} from '../public/js/hall-goals.js?v=79466f48';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=91c057f1';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=b0b4a2ca';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -67,11 +67,11 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=9dd5cf88';
-import { libraryRows } from '../public/js/group-hall-books.js?v=af31cb96';
+} from '../public/js/library-card-catalog.js?v=2427d7d8';
+import { libraryRows } from '../public/js/group-hall-books.js?v=f91e741a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=24e6b2ea';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=c08049c5';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=5d1e0691';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=aa149ac2';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=4043bf3d';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 

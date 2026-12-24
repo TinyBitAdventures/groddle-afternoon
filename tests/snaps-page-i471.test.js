@@ -9,7 +9,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 
-import { SNAP_COPY, snapStanding, viewerActions } from '../public/js/snaps.js';
+import { SNAP_COPY, snapStanding, viewerActions } from '../public/js/snaps.js?v=6b6ed85c';
 import { addSnapsLink } from '../tools/site-nav/add-snaps-link.mjs';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

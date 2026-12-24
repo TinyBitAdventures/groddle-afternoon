@@ -7,12 +7,12 @@
  * coupling it to Pixi or DOM state.
  */
 import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=f2b875a0';
-import { canRenameBag, cleanBagName } from './bag-names.js?v=06defa9c';
-import { BIGGEST_BAG, bagKeep, stackMaxOf } from './pack-slots.js?v=855d00e2';
-import { joinBigBags, splitBigBags } from './big-bag-save.js?v=6990c001';
+import { canRenameBag, cleanBagName } from './bag-names.js?v=7b298e6d';
+import { BIGGEST_BAG, bagKeep, stackMaxOf } from './pack-slots.js?v=e6d9c845';
+import { joinBigBags, splitBigBags } from './big-bag-save.js?v=eafc848f';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=462473ca';
-import { isWholeBag, wholeStack } from './whole-stack.js?v=cbb8aa3f';
+import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=485be1b4';
+import { isWholeBag, wholeStack } from './whole-stack.js?v=34b0f50b';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=0824b483';
 
 export const WORLD_ITEM_STATE_VERSION = 1;

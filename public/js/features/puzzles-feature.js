@@ -74,7 +74,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=c358554c';
-import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=db9236c8';
+import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=14ed1bd9';
 import {
   CARD_RETURN_TEXT,
   COLOUR_LEVEL_STREETS,

@@ -21,7 +21,7 @@ const listeners = {};
 globalThis.window ||= { addEventListener: (t, fn) => { (listeners[t] ||= []).push(fn); }, removeEventListener() {} };
 const { cameraModeFeature: F } = await import('../public/js/features/camera-mode-feature.js?fresh=1121');
 const { holdKeepsBusy } = await import('../public/js/instance-holds.js?v=42271e32');
-const { snapStreet } = await import('../public/js/snaps.js?v=b581ad49');
+const { snapStreet } = await import('../public/js/snaps.js?v=6b6ed85c');
 
 const data = {};
 const toasts = [];

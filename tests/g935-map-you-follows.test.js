@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STREET_ROTATION_BUFFER, hubYouPoints, renderHubMapSvg, youOnStreet } from '../public/js/map-graph.js?v=5d5fc4db';
+import { STREET_ROTATION_BUFFER, hubYouPoints, renderHubMapSvg, youOnStreet } from '../public/js/map-graph.js?v=a80a430d';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

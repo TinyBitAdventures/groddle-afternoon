@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { FEATURE_ADVERTS, HOLIDAY_ADVERTS, advertSeason, advertsFor, hangAdverts } from '../public/js/subway-adverts.js?v=a1363b01';
+import { FEATURE_ADVERTS, HOLIDAY_ADVERTS, advertSeason, advertsFor, hangAdverts } from '../public/js/subway-adverts.js?v=29f1fe7f';
 import { SEASON_IDS, parseSeasonDate } from '../public/js/seasons.js?v=f56d18d5';
 import { CAR_TSID, carStreet } from '../public/js/subway.js?v=132d381e';
 

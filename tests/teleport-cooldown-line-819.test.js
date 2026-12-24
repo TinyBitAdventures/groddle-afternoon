@@ -11,11 +11,11 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=8d5b6858';
-import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=4fd89c27';
-import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=dcd92e9e';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d436fb08';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=b383b411';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=54494dba';
+import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=acd76a8f';
+import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=284857ac';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=bbd80ba1';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=8ca55cca';
 
 const FLOOR = 'GDOBRLULU2V24DS';
 const MARYLPOLE = { tsid: 'GLI32HBOUTD1GQV', label: 'Marylpole Mount', hubId: '58', hubName: 'Groddle Meadow' };

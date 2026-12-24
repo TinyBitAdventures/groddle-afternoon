@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as tools from '../public/js/tools.js?v=462473ca';
+import * as tools from '../public/js/tools.js?v=485be1b4';
 import * as dd from '../public/js/door-drink.js?v=3e487ea2';
 import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=3ea30728';
 

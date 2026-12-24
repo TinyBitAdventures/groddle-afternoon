@@ -9,12 +9,12 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=0120c35c';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=230bdbf1';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=8af230e9';
+import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=0198f03e';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=dbd194df';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=78355c55';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=7234f03b';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=ede9a12c';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=cb476086';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

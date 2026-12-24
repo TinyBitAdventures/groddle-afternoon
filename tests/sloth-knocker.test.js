@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SLOTH_KNOCKER, verbsForTarget, slothGeometry } from '../public/js/features/resource-nodes-feature.js?v=47b168af';
-import { createResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=b5507890';
+import { SLOTH_KNOCKER, verbsForTarget, slothGeometry } from '../public/js/features/resource-nodes-feature.js?v=5b1d0a2c';
+import { createResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=5d408a97';
 import { verbMenuKey } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
 import { SLOTH_SPOTS } from '../public/js/sloth-spots-data.js?v=0fb481e0';
 import { slothSpotFromRow } from '../public/js/sloth-trees.js?v=775bef07';

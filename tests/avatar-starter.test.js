@@ -20,8 +20,8 @@ import {
   starterFields,
   starterRowFields,
 } from '../public/js/avatar-starter.js?v=2ba02b11';
-import { APPEARANCE_PRESETS, PRESET_GROUPS } from '../public/js/character-builder.js?v=8ce33a08';
-import { expandCatalog, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=4d581d65';
+import { APPEARANCE_PRESETS, PRESET_GROUPS } from '../public/js/character-builder.js?v=ea91fc86';
+import { expandCatalog, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = expandCatalog(JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8')));

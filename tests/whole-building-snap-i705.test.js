@@ -11,10 +11,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { HOME_SHOT_COPY, buildingShotState } from '../public/js/home-shot.js?v=05e1d7f1';
-import { renderHomeShot } from '../public/js/home-shot-render.js?v=e86423f5';
+import { HOME_SHOT_COPY, buildingShotState } from '../public/js/home-shot.js?v=06e8d0a9';
+import { renderHomeShot } from '../public/js/home-shot-render.js?v=1d63e860';
 import { isBogApartmentStreet } from '../public/js/bog-apartments.js?v=6451e660';
-import { WHOLE_SNAP } from '../public/js/snaps.js?v=b581ad49';
+import { WHOLE_SNAP } from '../public/js/snaps.js?v=6b6ed85c';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = join(here, '../public/assets/streets');

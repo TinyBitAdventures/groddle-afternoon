@@ -5,12 +5,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=3769746b';
+import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=48eeea44';
 import { bootDataFrom } from '../public/js/online-boot.js?v=21d73826';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=7b513f32';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=6b0ea779';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=0d8fa8ca';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=8466a771';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

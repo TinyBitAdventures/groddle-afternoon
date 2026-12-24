@@ -18,7 +18,7 @@
  *
  * Pure maths (no DOM): the offline build, the browser bake and the tests share it.
  */
-import { frameDrawList, mulM } from './avatar-rig.js?v=7a71faa8';
+import { frameDrawList, mulM } from './avatar-rig.js?v=e0a74256';
 
 const D2R = Math.PI / 180;
 const rotM = (deg, px = 0, py = 0) => {

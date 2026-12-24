@@ -4,7 +4,7 @@
  * Clothing Sandbox in this browser, pasted, or a file. A creature or prop offers one (its inspector's "Lends").
  * A drawing is read by js/outfit-svg.js; its picture here is an <img>, so nothing in it can run.
  */
-import { readOutfit } from '../outfit-svg.js?v=d54912a6';
+import { readOutfit } from '../outfit-svg.js?v=e56e86aa';
 import { outfitId, outfitRefusal, WARDROBE_LIMITS } from '../outfit-rules.js?v=4cd223b2';
 
 /** Where the Clothing Sandbox keeps the drawings made in this browser (clothing-maker/claude-panel.js). */

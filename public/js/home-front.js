@@ -20,12 +20,12 @@
  * signs, number plates and buttons.
  */
 
-import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=5c1d07a1';
+import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=3511533f';
 import { furnitureAnimAllowed } from './furniture-anim-core.js?v=45e692ad';
 import { daylightState } from './game-day.js?v=016ec791';
 import { composeHouse } from './home-house.js?v=62a06dcb';
 import { homeNightLevel } from './home-night.js?v=445ee7c4';
-import { groundLight, windowLight } from './house-windows.js?v=5c1d07a2';
+import { groundLight, windowLight } from './house-windows.js?v=aa89cddf';
 import { nightTintOn } from './night-tint.js?v=f9f7e5f2';
 
 /** How often (ms) a front looks again at whether it is on screen, whose it is and whether its lamp is on. */

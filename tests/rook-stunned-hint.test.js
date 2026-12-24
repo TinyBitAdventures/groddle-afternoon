@@ -6,8 +6,8 @@
 import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=aad913b4';
-import { ROOK_TEXT, rookBadgeHint } from '../public/js/rook-attack.js?v=7cc71548';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=faecaeb0';
+import { ROOK_TEXT, rookBadgeHint } from '../public/js/rook-attack.js?v=6b72c65a';
 
 const TSID = 'LIF12PMQ5121D68';
 const attack = (phase, clock, extra = {}) => ({ phase, health: 200, maxHealth: 200, stun: phase === 'stunned' ? 125 : 0, maxStun: 125, crowd: 2, clock, orbs: [], ...extra });

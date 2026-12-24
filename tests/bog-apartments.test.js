@@ -30,10 +30,10 @@ import {
 } from '../public/js/bog-apartments.js?v=6451e660';
 import { apartmentQuarterField, blockOf, isApartmentStreet, lotLabel, quarterOfStreet } from '../public/js/quarter.js?v=5d4ea2ab';
 import { APARTMENT_TOWER_LOOKS, towerLook } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
-import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=5d5fc4db';
+import { blockMapStreet, offMapStreet } from '../public/js/map-graph.js?v=a80a430d';
 import { DOOR_PLATES, doorPlateDigits } from '../public/js/door-plate-art.js?v=65132bed';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
-import { furnishingsFor } from '../public/js/old-house-storage.js?v=59c1d39a';
+import { furnishingsFor } from '../public/js/old-house-storage.js?v=40132fad';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { quoinTouches } from '../public/js/quoins.js?v=db9236c8';
-import { PARADISE_COURSES, PARADISE_STAR_COURSES, paradisePickupTouches, paradiseQuoinScale } from '../public/js/paradise-flight.js?v=9be19024';
-import { touchesQuoin } from '../public/js/quest-rooms/kit.js?v=657db2d0';
+import { quoinTouches } from '../public/js/quoins.js?v=14ed1bd9';
+import { PARADISE_COURSES, PARADISE_STAR_COURSES, paradisePickupTouches, paradiseQuoinScale } from '../public/js/paradise-flight.js?v=19fa025f';
+import { touchesQuoin } from '../public/js/quest-rooms/kit.js?v=b56b3f15';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

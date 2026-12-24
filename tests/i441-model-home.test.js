@@ -18,8 +18,8 @@ import { assertStreetGeometry, barriersScreen, platformsScreen } from '../public
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
-import { populationForStreet } from '../public/js/street-ecology.js';
-import { MODEL_HOME_TEXT, MODEL_HOME_TSID, WAY_TSID, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=5f1c0a7f';
+import { populationForStreet } from '../public/js/street-ecology.js?v=78355c55';
+import { MODEL_HOME_TEXT, MODEL_HOME_TSID, WAY_TSID, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=008ba9cc';
 import { buildModelHome } from '../tools/model-home/build.mjs';
 import { BOUNDS, DOORS, FLOORS, WAY_POST, floorAt } from '../tools/model-home/street.mjs';
 
@@ -220,7 +220,7 @@ describe('I441: the card on the Map', () => {
 
 describe('Glitchmas snow stays out of the rooms', () => {
   it('falls on the yard, the house front and the roof garden, never under a roof', async () => {
-    const { modelHomeSnow, MODEL_HOME_TSID } = await import('../public/js/model-home.js');
+    const { modelHomeSnow, MODEL_HOME_TSID } = await import('../public/js/model-home.js?v=008ba9cc');
     assert.equal(modelHomeSnow({ tsid: 'GCR241CP4Q129I1' }), null);
     const { rects } = modelHomeSnow({ tsid: MODEL_HOME_TSID });
     const wet = (x, y) => rects.some(([l, t, w, h]) => x + 2250 >= l && x + 2250 < l + w && y + 1400 >= t && y + 1400 < t + h);

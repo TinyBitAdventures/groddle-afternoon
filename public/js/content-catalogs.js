@@ -20,14 +20,14 @@ import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=001eaf9c';
 import { withRefrigeratorQuest } from './refrigerator.js?v=80989f10';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
-import { withCraftyBotQuests } from './crafty-bot-quests.js?v=a19b0212';
+import { withCraftyBotQuests } from './crafty-bot-quests.js?v=5c718022';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features calls 2 and 3): the Magic Rock's
 // Group Hall tour and Make It Yours.
-import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=1f8151d1';
-import { withHallTourQuest } from './hall-tour-quest.js?v=fadfafae';
+import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=a71884d8';
+import { withHallTourQuest } from './hall-tour-quest.js?v=56c50265';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withEveryToolQuest } from './big-toolbox.js?v=6990a001';
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=281278df';
+import { withEveryToolQuest } from './big-toolbox.js?v=ff8baf5a';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=5027e2ad';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
 import { withAbodeDeedQuests } from './abode-deed-quests.js?v=868c8370';
 
