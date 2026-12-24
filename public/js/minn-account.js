@@ -121,11 +121,13 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Making a group', 'groups', { method: 'POST', body: { name: String(name ?? ''), description: String(description ?? ''), mode: String(mode) } });
     },
 
-    /** The administrator changes a group (group.js:494-499 admin_edit: its name and description): only the fields given are sent. */
-    async editGroup(id, { name, description } = {}) {
+    /** The administrator changes a group (group.js:494-499 admin_edit: its name and description; I461: who can join, `confirm` the yes to going public): only the fields given are sent. */
+    async editGroup(id, { name, description, mode, confirm } = {}) {
       const body = {};
       if (name !== undefined) body.name = String(name ?? '');
       if (description !== undefined) body.description = String(description ?? '');
+      if (mode !== undefined) body.mode = mode === 'private' ? 'private' : 'public';
+      if (confirm === true) body.confirm = true;
       return buddyCall('Saving the group', `groups/${Number(id)}`, { method: 'PUT', body });
     },
 

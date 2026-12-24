@@ -267,7 +267,7 @@ describe('the People window and the Auctions window (js/ui/social-window.js)', (
     assert.ok(one(bean, '[data-group-invite="7"]').classList.contains('is-quiet'));
     for (const hook of ['data-group-leave', 'data-group-members', 'data-group-edit']) assert.equal(one(bean, `[${hook}]`), null, `${hook} is not on the row`);
     const items = menuOf(one(bean, '[data-group-more="7"]'));
-    assert.deepEqual(items.map((i) => (i === '-' ? '-' : i.label)), ['Members', 'Edit description', 'Manage on the website', '-', 'Leave group']);
+    assert.deepEqual(items.map((i) => (i === '-' ? '-' : i.label)), ['Invite', 'Members', 'Edit group', 'Manage on the website', '-', 'Leave group']);
     assert.equal(items.at(-1).danger, true);
     events.length = 0;
     items.at(-1).el.click();
@@ -275,7 +275,7 @@ describe('the People window and the Auctions window (js/ui/social-window.js)', (
     // A plain member has no Edit.
     closeMenus();
     const moon = $('[data-groups-panel] [data-groups-mine] [data-group="12"]');
-    assert.deepEqual(menuOf(one(moon, '[data-group-more="12"]')).map((i) => (i === '-' ? '-' : i.label)), ['Members', 'Manage on the website', '-', 'Leave group']);
+    assert.deepEqual(menuOf(one(moon, '[data-group-more="12"]')).map((i) => (i === '-' ? '-' : i.label)), ['Invite', 'Members', 'Manage on the website', '-', 'Leave group']);
     closeMenus();
     // Invitations: Join filled, Decline quiet. Public groups: Join, or Chat when you are in it.
     const inv = $('[data-groups-invites] [data-group="9"]');

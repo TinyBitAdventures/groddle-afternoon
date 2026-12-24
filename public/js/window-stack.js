@@ -39,6 +39,8 @@ export const WINDOW_SELECTOR = [
   // Dialogs too, though not modal: one opened from another window (the Groups window's Vote, z 34 under its 74)
   // lands on top of it, and alone it keeps its own z.
   '.hst-win',
+  // I602: the People side window is not modal; it stacks with the rest, so a window it opens lands over it.
+  '.sw-shade.is-side',
   '[role="dialog"][aria-modal="true"]',
 ].join(', ');
 /** Full-screen views (BaseScreenView): over every dialog, as changeDialogsZ puts them. */

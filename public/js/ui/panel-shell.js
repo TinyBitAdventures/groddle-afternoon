@@ -11,7 +11,8 @@
  *   Social drawer sets --inset-r, so the pack and the notices centre in the width that is left;
  *   the root has data-sheet="<id>" (the pinned quest tracker steps right, beside the sheet);
  * - a sheet that opens takes focus on its title, and gives it back on close: to what opened it
- *   after a keyboard open and close, to the world after a mouse or touch one (focusBack);
+ *   after a keyboard open and close, to the world after a mouse or touch one (focusBack); a sheet
+ *   that places its own focus (ownFocus: People, I602) says what opened it with opener();
  * - tabs (role=tab in a role=tablist) move with the arrow keys, Home and End.
  *
  * QA: canvas data uiSheet (the open side sheet's id, or ""), uiSheetInset (its --inset-l px).
@@ -19,7 +20,7 @@
 import { focusBack } from './focus-return.js?v=da190597';
 
 /**
- * @param {{ root: HTMLElement, sheets: { id: string, kind?: 'side'|'center', close?: () => void }[],
+ * @param {{ root: HTMLElement, sheets: { id: string, kind?: 'side'|'center', close?: () => void, escape?: () => void, opener?: () => HTMLElement|null, ownFocus?: boolean }[],
  *   setData?: (key: string, value: string) => void, onChange?: (open: string) => void, gap?: number }} opts
  */
 export function mountPanelShell({ root, sheets, setData = () => {}, onChange = () => {}, gap = 8 } = {}) {
@@ -63,7 +64,8 @@ export function mountPanelShell({ root, sheets, setData = () => {}, onChange = (
     const s = byId.get(id);
     if (!s) return;
     const active = doc.activeElement;
-    if (active && active !== doc.body && !el(id)?.contains(active)) openers.set(id, active);
+    const from = s.opener ? s.opener() : active;
+    if (from && from !== doc.body && !el(id)?.contains(from)) openers.set(id, from);
     if (s.kind === 'side') {
       // One side sheet at a time: the one already open closes.
       for (const other of list) {
@@ -71,6 +73,7 @@ export function mountPanelShell({ root, sheets, setData = () => {}, onChange = (
       }
       openSide = id;
     }
+    if (s.ownFocus) return;
     // After the panel has drawn (its open function fills it after showing it).
     globalThis.requestAnimationFrame?.(() => {
       if (shown(id)) focusTitle(id);
@@ -131,6 +134,12 @@ export function mountPanelShell({ root, sheets, setData = () => {}, onChange = (
     closeOpen() {
       const s = byId.get(openSide);
       if (s && shown(s.id)) s.close?.();
+      sync();
+    },
+    /** Escape with the focus in the world: the open side sheet's own first step (People's ... menu closes first), else it closes. */
+    escapeOpen() {
+      const s = byId.get(openSide);
+      if (s && shown(s.id)) (s.escape || s.close)?.();
       sync();
     },
     /** The width the open side sheet takes on the left, with its gap (0 when none is open, and in a

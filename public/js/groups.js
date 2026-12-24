@@ -159,7 +159,7 @@ export const GROUP_TEXT = Object.freeze({
   inYourChats: 'In your chats',
   youAreIn: 'You are in it',
   members: 'Members',
-  editVerb: 'Edit description',
+  editVerb: 'Edit group',
   leaveVerb: 'Leave group',
   inviteSub: 'Buddies and players near you',
   inviteWho: 'Who to invite',

@@ -180,7 +180,7 @@ function createSession(engine, client) {
   const style = el('style', { id: 'buddies-css' });
   style.textContent = STYLE;
   document.head.append(style);
-  const people = peopleWindow({ setData: (k, v) => engine.setData?.(k, v) });
+  const people = peopleWindow({ setData: (k, v) => engine.setData?.(k, v), shell: () => engine.panelShell });
   const panel = people.panels.buddies.el;
   const tools = people.panels.buddies.tools;
   const listBox = people.panels.buddies.body;

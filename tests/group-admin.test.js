@@ -108,6 +108,7 @@ describe('groupadmin: the administrator is stored, handed over, and managed from
       ['GET', '/chat/groups/{id:\\d+}'],
       ['GET', '/chat/groups/{id:\\d+}/'],
       ['POST', '/chat/groups/{id:\\d+}/edit/'],
+      ['POST', '/chat/groups/{id:\\d+}/mode/'],
       ['POST', '/chat/groups/{id:\\d+}/members/{uid:\\d+}/'],
       ['POST', '/chat/groups/{id:\\d+}/leave/'],
     ]);

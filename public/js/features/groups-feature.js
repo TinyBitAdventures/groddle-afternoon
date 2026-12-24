@@ -71,6 +71,7 @@
 
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
+import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=1a461000';
 import { createMinnAccount } from '../minn-account.js?v=3769746b';
 import { saveStore } from '../save-store.js?v=7b513f32';
 import {
@@ -135,7 +136,7 @@ function hallGuideLink() {
   p.append(a);
   return p;
 }
-import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection } from '../ui/social-window.js?v=2e92b059';
+import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const GROUPS_FEATURE_ID = 'groups';
 
@@ -161,7 +162,12 @@ const STYLE = `
 .grp-lines li { margin: var(--sp-1) 0; overflow-wrap: anywhere; }
 .grp-lines li b { color: var(--c-violet-50); }
 .grp-lines li.is-note { color: var(--text-muted); font-style: italic; }
+/* A member's chip with its buttons (Make officer, Make administrator) wraps in a narrow window (I602) or on a phone. */
+.grp-panel .grp-people span.sw-pchip { box-sizing: border-box; max-width: 100%; height: auto; min-height: 28px; flex-wrap: wrap; padding-block: var(--sp-1); border-radius: var(--radius-lg); }
+:root:not([data-ui="classic"]) .grp-panel .grp-people .sw-pchip .sw-btn { height: 28px; min-height: 0; padding: 0 var(--sp-4); background: var(--surface-bright); }
 .grp-panel .grp-edit { display: grid; gap: var(--sp-2); }
+.grp-panel .grp-edit :is(.sw-field, .grp-who-line) { margin: var(--sp-1) 0; }
+.grp-panel .grp-who .sw-seg button { padding: 0 var(--sp-3); }
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
 .grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
 .grp-panel .grp-hall-req { grid-column: 1 / -1; display: grid; gap: 2px; margin: var(--sp-2) 0 0; padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--accent); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 10%, var(--surface-bright)); color: var(--text); font-size: var(--fs-sm); line-height: var(--lh-snug); overflow-wrap: anywhere; }
@@ -480,11 +486,13 @@ function createSession(engine, client) {
   closeBtn.addEventListener('click', () => closeChat(tab));
 
   // —— The panel: the People window's Groups tab (SOCIALUI, js/ui/social-window.js) ——
-  const pw = peopleWindow({ setData: (k, v) => engine.setData?.(k, v) });
+  const pw = peopleWindow({ setData: (k, v) => engine.setData?.(k, v), shell: () => engine.panelShell });
   const tools = pw.panels.groups.tools;
   const body = pw.panels.groups.body;
   /** The Make a group card at the top of the tab is open. */
   let making = false;
+  /** What is typed in it, kept through a redraw. */
+  let draft = { name: '', description: '', mode: 'public' };
   const folded = new Set();
   // The tool bar: Find Groups as the tab's search box, then Make a group.
   const findForm = el('form', { class: 'sw-find', 'data-groups-find': '' });
@@ -537,6 +545,7 @@ function createSession(engine, client) {
 
   function toggleMake(on = !making) {
     making = on;
+    if (!on) draft = { name: '', description: '', mode: 'public' };
     render();
     if (making) {
       body.scrollTop = 0;
@@ -1098,8 +1107,35 @@ function createSession(engine, client) {
     return changed;
   }
 
-  /** The administrator saves the edit form (groddle/v1/groups/{id}): its name and description; the row takes the site's answer. */
-  async function edit(group, { name, description }) {
+  /** I461: who can join a group, in every list this game holds; true when one changed. */
+  function modeChanged(id, mode) {
+    let changed = false;
+    const patch = (g) => {
+      if (g.id !== id || g.mode === mode) return g;
+      changed = true;
+      return { ...g, mode };
+    };
+    if (list) list = { ...list, groups: list.groups.map(patch), invites: list.invites.map(patch) };
+    search.groups = foundAfter(search.groups, id, mode);
+    return changed;
+  }
+
+  /** The edit form's Save: a private group going public asks first (I461), since new members read the chat's recent lines. */
+  function saveEdit(group, fields) {
+    if (group.mode !== 'private' || fields.mode !== 'public') return edit(group, fields);
+    engine.setData?.('groupsPublicAsked', String(group.id));
+    if (!engine.prompt) return Promise.resolve(false);
+    engine.prompt({
+      modal: true,
+      text: publicAsk(group.name),
+      choices: [{ label: PRIVACY_TEXT.yes, value: true }, { label: PRIVACY_TEXT.no, value: false }],
+      onChoice: (v) => { if (v === true) edit(group, fields); },
+    });
+    return Promise.resolve(false);
+  }
+
+  /** The administrator saves the edit form (groddle/v1/groups/{id}): its name, description and who can join; the row takes the site's answer. */
+  async function edit(group, { name, description, mode }) {
     if (busy) return false;
     // A name is sent only when it changed, so an old name the rules have since tightened on never blocks a description.
     const newName = name === undefined ? '' : name.replace(/\s+/g, ' ').trim();
@@ -1116,14 +1152,27 @@ function createSession(engine, client) {
     try {
       const fields = { description };
       if (rename) fields.name = newName;
+      const wantMode = mode !== undefined && mode !== group.mode ? mode : '';
+      if (wantMode) {
+        fields.mode = wantMode;
+        // The site asks for the yes too (Groups::edit), so an older page can never open a group by accident.
+        if (wantMode === 'public') fields.confirm = true;
+      }
       const changed = normalizeGroup(await account.editGroup(group.id, fields));
       const wasName = group.name;
       renamed(changed.id, changed.name);
       const patch = (g) => (g.id === changed.id ? { ...g, description: changed.description } : g);
       if (list) list = { ...list, groups: list.groups.map(patch) };
       if (search.groups) search.groups = search.groups.map(patch);
+      modeChanged(changed.id, changed.mode);
+      // A site that does not know this yet answers with the mode unchanged.
+      if (wantMode && changed.mode !== wantMode) throw new Error(PRIVACY_TEXT.failed);
       editing = null;
-      const said = changed.name !== wasName ? GROUP_TEXT.renamed(changed.name) : GROUP_TEXT.edited(changed.name);
+      if (wantMode === 'public') find(search.q || '');
+      const said = [
+        changed.name !== wasName ? GROUP_TEXT.renamed(changed.name) : '',
+        wantMode ? PRIVACY_TEXT.now(changed.name, changed.mode) : '',
+      ].filter(Boolean).join(' ') || GROUP_TEXT.edited(changed.name);
       say0(said);
       engine.toast?.(said, 3000);
       return true;
@@ -1138,7 +1187,7 @@ function createSession(engine, client) {
     }
   }
 
-  /** The edit form under a group's row: the Make a group form's Name and Description, filled with what they are now. */
+  /** The edit form under a group's row: the Make a group form's Name, Description and Who can join (I461), filled with what they are now. */
   function editForm(g) {
     const f = el('form', { class: 'grp-edit sw-expand', 'data-group-edit-form': String(g.id) });
     const nameIn = el('input', { type: 'text', maxlength: '32', autocomplete: 'off', 'data-group-edit-name': String(g.id) });
@@ -1151,14 +1200,33 @@ function createSession(engine, client) {
     descIn.addEventListener('input', () => { if (editing?.id === g.id) editing.description = String(descIn.value || ''); });
     const descLabel = el('label', { class: 'sw-field' }, 'Description');
     descLabel.append(descIn);
+    const whoBox = el('div', { class: 'sw-field grp-who' }, PRIVACY_TEXT.who);
+    const line = el('p', { class: 'grp-who-line', role: 'status', 'data-group-edit-mode-line': String(g.id) });
+    const say = () => {
+      line.textContent = editing.mode === g.mode ? '' : privacyLine(g, editing.mode);
+      line.hidden = !line.textContent;
+    };
+    const seg = swSeg(GROUP_MODES.map((m) => ({ ...m, on: m.id === editing.mode })), {
+      role: 'toggle', label: PRIVACY_TEXT.who, attr: 'data-group-edit-mode',
+      pick: (mode) => {
+        if (editing?.id !== g.id) return;
+        editing.mode = mode;
+        seg.select(mode);
+        say();
+        // The whole form, Save with it; never the page's own edge.
+        f.scrollIntoView?.({ block: 'nearest' });
+      },
+    });
+    say();
+    whoBox.append(seg.el);
     const row = el('div', { class: 'sw-inl is-end' });
     const go = el('button', { type: 'submit', class: 'sw-btn is-primary grp-go', 'data-group-edit-save': String(g.id) }, 'Save');
     go.disabled = busy;
     row.append(button('Cancel', { 'data-group-edit-cancel': String(g.id) }, () => { editing = null; render(); }), go);
-    f.append(nameLabel, descLabel, row);
+    f.append(nameLabel, descLabel, whoBox, line, row);
     f.addEventListener('submit', (e) => {
       e.preventDefault?.();
-      edit(g, { name: String(nameIn.value || ''), description: String(descIn.value || '') });
+      saveEdit(g, { name: String(nameIn.value || ''), description: String(descIn.value || ''), mode: editing?.id === g.id ? editing.mode : g.mode });
     });
     return f;
   }
@@ -1326,6 +1394,10 @@ function createSession(engine, client) {
     const make = el('form', { class: 'sw-card', 'data-groups-make': '', hidden: !making });
     const nameIn = el('input', { type: 'text', maxlength: '32', autocomplete: 'off', placeholder: '2 to 32 letters', 'data-groups-name': '' });
     const descIn = el('textarea', { maxlength: String(DESCRIPTION_MAX), placeholder: `What is it for? (up to ${DESCRIPTION_MAX} letters)`, 'data-groups-description': '' });
+    for (const [node, key] of [[nameIn, 'name'], [descIn, 'description']]) {
+      node.value = draft[key];
+      node.addEventListener('input', () => { draft[key] = String(node.value || ''); });
+    }
     const nameLabel = el('label', { class: 'sw-field' }, 'Name');
     nameLabel.append(nameIn);
     const descLabel = el('label', { class: 'sw-field' }, 'Description');
@@ -1335,7 +1407,8 @@ function createSession(engine, client) {
     for (const [mode, label] of [['public', 'Public: anyone can join'], ['private', 'Private: by invitation']]) {
       const l = el('label', {});
       const r = el('input', { type: 'radio', name: 'grp-mode', value: mode, 'data-groups-mode': mode });
-      if (mode === 'public') r.checked = true;
+      if (mode === draft.mode) r.checked = true;
+      r.addEventListener('change', () => { if (r.checked) draft.mode = mode; });
       radios[mode] = r;
       l.append(r, document.createTextNode(label));
       modes.append(l);
@@ -1373,7 +1446,11 @@ function createSession(engine, client) {
         if (p.role === 'admin') c.append(swChip(GROUP_TEXT.admin, 'acc'));
         // Lane hallsocial1203: an officer, who decorates the hall, and what you may change about them.
         const extra = engine.query?.('groupPersonExtras', { group: g, person: p, me: userId(), changed: (answer) => peopleChanged(g.id, answer) }, engine);
-        if (Array.isArray(extra)) c.append(...extra);
+        if (Array.isArray(extra)) {
+          // Its buttons (Make officer, Let decorate) come plain: here they take this window's own look.
+          for (const x of extra) if (x?.tagName === 'BUTTON') x.setAttribute('class', 'sw-btn is-quiet grp-act');
+          c.append(...extra);
+        }
         // groupadmin: the administrator hands the role to another member, asked first.
         if (g.role === 'admin' && p.role !== 'admin' && p.id !== userId()) c.append(button(GROUP_TEXT.makeAdmin, { 'data-group-handover': `${g.id}:${p.id}` }, () => confirmHandOver(g, p)));
         chips.append(c);
@@ -1424,8 +1501,13 @@ function createSession(engine, client) {
   }
 
   function toggleEdit(g) {
-    editing = editing?.id === g.id ? null : { id: g.id, name: g.name, description: g.description };
+    editing = editing?.id === g.id ? null : { id: g.id, name: g.name, description: g.description, mode: g.mode };
     render();
+    if (!editing) return;
+    // The form opens under the row, often below the window's fold (I602: the side window is narrow and tall).
+    const form = body.querySelector?.(`[data-group-edit-form="${g.id}"]`);
+    form?.scrollIntoView?.({ block: 'nearest' });
+    form?.querySelector?.('[data-group-edit-name]')?.focus?.({ preventScroll: true });
   }
 
   function myGroupRow(g) {
@@ -1453,12 +1535,39 @@ function createSession(engine, client) {
     return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [request, editing?.id === g.id ? editForm(g) : null, extras, expandFor(g)] });
   }
 
+  /** What has the focus in the tab, by its data hook: a function that gives it back after a redraw, or null. */
+  function focusMark() {
+    const on = document.activeElement;
+    if (!on || on === body || !body.contains?.(on)) return null;
+    const hooks = [...(on.attributes || [])].filter((a) => a.name.startsWith('data-') && a.name !== 'data-sw-more');
+    if (!hooks.length) return null;
+    // The hook with a value names one row. Another script may have put a data- of its own on the old one, so each is tried.
+    hooks.sort((a, z) => Boolean(z.value) - Boolean(a.value));
+    const caret = on.matches('input, textarea') ? [on.selectionStart, on.selectionEnd] : null;
+    return () => {
+      let now = null;
+      for (const hook of hooks) {
+        const found = body.querySelector(`${on.tagName.toLowerCase()}[${hook.name}="${globalThis.CSS?.escape ? CSS.escape(hook.value) : hook.value}"]`);
+        if (found) {
+          now = found;
+          break;
+        }
+      }
+      now?.focus({ preventScroll: true });
+      if (now && caret && caret[0] != null) now.setSelectionRange?.(caret[0], caret[1]);
+    };
+  }
+
   function render() {
     publish();
     if (!shown()) return;
     const keep = body.scrollTop;
+    // I602: the window stays open while you play, so a redraw (someone joins, an answer comes) keeps the field
+    // or button the player was on, and the caret where it was.
+    const focused = focusMark();
     body.replaceChildren(...panelNodes());
     body.scrollTop = keep;
+    focused?.();
     if (revealInvite) showInvitePicker();
     if (revealGroup && people.has(revealGroup)) showGroup();
     pw.say('groups', note, noteTone);
@@ -1706,6 +1815,15 @@ function createSession(engine, client) {
     if (!(id > 0) || !name || !renamed(id, name)) return;
     engine.setData?.('groupsRenamed', `${id}:${name}`);
     renderTabs();
+    if (shown()) render();
+  });
+  // I461: one of your groups went public or private (its administrator, group_mode.go): its chip and Find Groups follow now.
+  client.on('msg:group_mode', (msg) => {
+    const id = Math.floor(Number(msg.group));
+    if (!(id > 0) || typeof msg.private !== 'boolean') return;
+    const mode = msg.private ? 'private' : 'public';
+    if (!modeChanged(id, mode)) return;
+    engine.setData?.('groupsMode', `${id}:${mode}`);
     if (shown()) render();
   });
   // Austin 2026-12-02: a member invited you (the site told the server, group_invite.go): the list now, a toast,

@@ -17,12 +17,19 @@
  *   "Offline contacts (12)" and "Groups (2)" toggles (ContactList.as).
  * - On a phone (html.touch-phone) the window is a full-screen sheet; a row's quiet second button
  *   (.is-sec) moves into its ... menu (the caller adds it there with phone: true).
+ * - People is a side window (I602, side: true): at the left like Quests and Projects, one open at a time
+ *   (js/ui/panel-shell.js), the street bright and playable beside it. At that width its rows are the phone's,
+ *   the second button in the ... menu, and its forms one column. Auctions stays centred. A phone keeps the
+ *   full screen, and Classic its own window over the bright street, not modal either. Ours: Glitch's contact
+ *   list sat in the chat column at the right (ContactList.as).
  *
  * Classic restyles the same elements in public/css/classic.css (the dialog frame and red close X,
  * grey tab buttons, contact rows with the #97be00 dot, the dark and minor buttons, the verb menu's rows).
  *
  * Built with createElement only, so the features' tests run it on their small fake DOMs.
  */
+
+import { sheetKeyToWorld } from './panel-shell.js?v=f97ccdcb';
 
 export const SW_TEXT = Object.freeze({
   close: 'Close',
@@ -183,6 +190,24 @@ button.sw-pchip:hover { background: var(--accent-soft); color: var(--accent); }
 :root.touch-phone .sw-more { width: 36px; height: 36px; }
 :root.touch-phone .sw-seg button { height: 34px; }
 :root.touch-phone .sw-row .is-sec, :root.touch-phone .sw-row .sw-note-ok { display: none; }
+/* I602: the side window (People), in the place of the side sheets (style.css, the panel shell). */
+[data-ui="modern"] .sw-shade.is-side { position: absolute; inset: calc(var(--hud-h) + 6px + var(--safe-t, 0px)) auto auto var(--hud-inset); z-index: var(--z-panel); display: block; box-sizing: border-box;
+  width: var(--sheet-w); max-width: calc(100% - 2 * var(--hud-inset)); height: min(660px, calc(100% - var(--hud-h) - 6px - var(--pack-live-height, 72px) - 8px - var(--safe-t, 0px))); padding: 0; background: none; }
+[data-ui="modern"] .sw-shade.is-side[hidden] { display: none; }
+@media (max-height: 500px) { [data-ui="modern"] .sw-shade.is-side { height: calc(100% - var(--hud-h) - 6px - 8px - var(--safe-t, 0px)); } }
+[data-ui="modern"] .is-side .sw-win { width: 100%; height: 100%; border-radius: var(--radius-l); animation: ui-sheet-in var(--motion-med) var(--ease-out); }
+[data-ui="modern"] .is-side .sw-row .is-sec, [data-ui="modern"] .is-side .sw-row .sw-note-ok { display: none; }
+[data-ui="modern"] .is-side .sw-head { padding: var(--sp-5) var(--sp-4) var(--sp-4) var(--sp-6); }
+[data-ui="modern"] .is-side .sw-tabs { margin: 0 var(--sp-6) var(--sp-4); }
+[data-ui="modern"] .is-side :is(.sw-tools, .sw-fchips) { padding: 0 var(--sp-6) var(--sp-4); }
+[data-ui="modern"] .is-side .sw-foot { padding: var(--sp-4) var(--sp-6); }
+[data-ui="modern"] .is-side .sw-radios { display: grid; }
+[data-ui="modern"] .is-side .sw-expand { grid-column: 1 / -1; }
+[data-ui="modern"] .is-side .sw-nm { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: var(--lh-snug); }
+[data-ui="modern"] .is-side [data-groups-invites] .sw-acts { grid-column: 2 / -1; justify-content: flex-start; }
+@media (prefers-reduced-motion: reduce) { [data-ui="modern"] .is-side .sw-win { animation: none; } }
+/* The Hall Room's bar hides under the centred windows; beside a side window there is room for it. */
+[data-ui="modern"] body:has(.sw-shade.is-side:not([hidden])):not(:has(.hst-win, .hall-deco, .sw-shade:not(.is-side):not([hidden]))) .hall-bar:not([hidden]) { visibility: visible; }
 `;
 
 export function swEl(tag, attrs = {}, text = '') {
@@ -369,16 +394,25 @@ const phone = () => {
   }
 };
 
+/** I602: a narrow side window's rows are the phone's (Classic's stays 600 wide). */
+const narrow = (side) => phone() || (side && globalThis.document?.documentElement?.dataset?.ui !== 'classic');
+
+/** The keys of a text field stay in it. */
+const isField = (el) => Boolean(el?.matches?.('input, textarea, select'));
+
 /**
  * The window shell. tabs: [{ id, label, attrs }] (none: a window without a strip).
  * Each tab gets a panel { el, tools, chips, body }; status lines are kept per tab (say), with a hint each
  * (hint) shown when there is no status. onTab(id) runs when a tab is shown; onClose when it closes.
+ * side (I602): beside the world at the left, not modal; shell() is the game's panel shell, which keeps one
+ * side window open at a time and shifts the pack over. Never on a phone.
  */
-export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {}, winAttrs = {}, closeAttrs = {}, titleId = '', panelAttrs = {}, tabAttr = 'data-sw-tab', onTab = null, onClose = null } = {}) {
+export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {}, winAttrs = {}, closeAttrs = {}, titleId = '', panelAttrs = {}, tabAttr = 'data-sw-tab', onTab = null, onClose = null, side: wantSide = false, shell = null } = {}) {
   const doc = globalThis.document;
+  const side = Boolean(wantSide) && !phone();
   ensureStyle(doc);
-  const shade = swEl('div', { class: 'sw-shade', hidden: true, ...shadeAttrs });
-  const win = swEl('section', { class: 'sw-win', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId || false, 'aria-label': titleId ? false : title, ...winAttrs });
+  const shade = swEl('div', { hidden: true, ...shadeAttrs, class: `${shadeAttrs.class || 'sw-shade'}${side ? ' is-side' : ''}` });
+  const win = swEl('section', { class: 'sw-win', role: side ? 'region' : 'dialog', 'aria-modal': side ? false : 'true', 'aria-labelledby': titleId || false, 'aria-label': titleId ? false : title, ...winAttrs });
   const head = swEl('div', { class: 'sw-head' });
   if (icon) head.append(swEl('img', { class: 'sw-icon', src: icon, alt: '' }));
   const h2 = swEl('h2', { id: titleId || false, tabindex: '-1' }, title);
@@ -413,8 +447,11 @@ export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {
   // The ... menu: one for the window, placed by the button that opened it.
   const pop = swEl('div', { class: 'sw-pop', role: 'menu', hidden: true, 'data-sw-menu': '' });
   shade.append(win, pop);
-  doc.body?.append?.(shade);
+  ((side && doc.getElementById?.('game-root')) || doc.body)?.append?.(shade);
   let popFor = null;
+  /** A side window: what had the focus as it opened (the shell gives it back), and the shell once it watches. */
+  let opener = null;
+  let watched = false;
 
   function paintStatus() {
     const s = status[current];
@@ -459,7 +496,7 @@ export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {
 
   /**
    * The ... menu for a button: items [{ label, sub, danger, run, attrs, disabled, sep, phone }] (phone: only
-   * on a phone, where the row's quiet second button moved here). Destructive items last, in red.
+   * on a phone or in a side window, where the row's quiet second button moved here). Destructive items last, in red.
    */
   function openMenu(button, menuTitle, items) {
     if (popFor === button) {
@@ -467,8 +504,8 @@ export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {
       return;
     }
     closeMenu();
-    const onPhone = phone();
-    const list = (items || []).filter((it) => it && (!it.phone || onPhone));
+    const small = narrow(side);
+    const list = (items || []).filter((it) => it && (!it.phone || small));
     // No line at the top or two in a row.
     const shown = list.filter((it, i) => !it.sep || (i > 0 && !list[i - 1].sep && i < list.length - 1));
     if (!shown.length) return;
@@ -504,16 +541,32 @@ export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {
     onClose?.();
   }
 
+  /** Escape: the ... menu first, then the window. */
+  function escape() {
+    if (popFor) closeMenu({ focus: true });
+    else close();
+  }
+
   x.addEventListener('click', () => close());
   shade.addEventListener('pointerdown', (e) => {
     if (e.target === shade) close();
     else if (popFor && !pop.contains?.(e.target) && !e.target?.closest?.('[data-sw-more]')) closeMenu();
   });
+  if (side) {
+    // The world is beside it: a press there closes an open ... menu.
+    doc.addEventListener?.('pointerdown', (e) => { if (popFor && !shade.contains?.(e.target)) closeMenu(); }, true);
+  }
+  /** I602: which keys go on to the game while focus is in the side window: walking, jumping, the panels' letters. */
+  function keyGoesOn(e) {
+    if (!side || popFor || e.key === 'Escape' || isField(e.target)) return false;
+    const onControl = Boolean(e.target?.closest?.('button, a, [role="button"], [role="tab"]'));
+    if (sheetKeyToWorld(e, { focusInSheet: true, focusOnControl: onControl })) return true;
+    return !(e.key === ' ' || e.key === 'Enter' || /^[0-9]$/.test(e.key) || String(e.key).toLowerCase() === 'e');
+  }
   shade.addEventListener('keydown', (e) => {
+    if (keyGoesOn(e)) return;
     e.stopPropagation?.();
-    if (e.key !== 'Escape') return;
-    if (popFor) closeMenu({ focus: true });
-    else close();
+    if (e.key === 'Escape') escape();
   });
   pop.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -540,6 +593,11 @@ export function createSocialWindow({ title, icon = '', tabs = [], shadeAttrs = {
     get tab() { return current; },
     open(id) {
       const was = open;
+      if (side && !was) {
+        const active = doc.activeElement;
+        opener = active && active !== doc.body && !shade.contains?.(active) ? active : null;
+        watched ||= Boolean(shade.id && shell?.()?.add?.({ id: shade.id, close, escape, opener: () => opener, ownFocus: true }));
+      }
       open = true;
       shade.hidden = false;
       if (id && panels[id] && id !== current) show(id);
@@ -594,19 +652,23 @@ export const PEOPLE_TEXT = Object.freeze({
  * The People window (Buddies and Groups as tabs, as Glitch's contact list held both, ContactList.as):
  * one per page, shared by buddies-feature and groups-feature. Each feature fills its own tab's panel
  * and hears when it is shown (onShow) or the window closes (onHide). setData names the QA data:
- * peopleTab (buddies|groups|closed).
+ * peopleTab (buddies|groups|closed). shell() is the game's panel shell (engine.panelShell): I602, People is
+ * one of its side windows.
  */
-export function peopleWindow({ setData = null } = {}) {
+export function peopleWindow({ setData = null, shell = null } = {}) {
   const doc = globalThis.document;
   let p = PEOPLE.get(doc);
   if (p) {
     if (setData && !p.setData) p.setData = setData;
+    if (shell && !p.shell) p.shell = shell;
     return p;
   }
   const shows = [];
   const hides = [];
   const w = createSocialWindow({
     title: PEOPLE_TEXT.title,
+    side: true,
+    shell: () => p.shell?.() || null,
     icon: PEOPLE_TEXT.icon,
     titleId: 'people-title',
     tabs: [{ id: 'buddies', label: PEOPLE_TEXT.buddies }, { id: 'groups', label: PEOPLE_TEXT.groups }],
@@ -626,6 +688,7 @@ export function peopleWindow({ setData = null } = {}) {
   });
   p = Object.assign(w, {
     setData,
+    shell,
     /** fn(tab) runs whenever a tab is shown (the window opening on it too). */
     onShow(fn) { shows.push(fn); },
     onHide(fn) { hides.push(fn); },
