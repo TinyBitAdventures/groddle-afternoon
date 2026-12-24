@@ -333,6 +333,8 @@ import { rareStockFeature } from './rare-stock-feature.js?v=7b162916'; FEATURES.
 import { climbLabFeature } from './climb-lab-feature.js?v=faff714f'; FEATURES.push(climbLabFeature);
 // I699 (ours): the Big Toolbox and its quest, Every Tool in the Box (js/big-toolbox.js).
 import { bigToolboxFeature } from './big-toolbox-feature.js?v=206a5832'; FEATURES.push(bigToolboxFeature);
+// A Day's Work: Tiny Speck's unfinished quest of four things in one game day (js/days-work-quest.js).
+import { daysWorkFeature } from './days-work-feature.js?v=da150a02'; FEATURES.push(daysWorkFeature);
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
 import { makingBreakdownFeature } from './making-breakdown-feature.js?v=89cbcd73'; FEATURES.push(makingBreakdownFeature);
 import { makingLarderFeature } from './making-larder-feature.js?v=a53beb67'; FEATURES.push(makingLarderFeature);

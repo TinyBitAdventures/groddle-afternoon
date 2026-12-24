@@ -102,6 +102,11 @@ export const FEEDERS = Object.freeze({
   'finding_your_way findingyourway_go': { file: 'js/finding-your-way-quest.js', proof: /route: Object\.freeze\(\['go'\]\),\s*teleport: Object\.freeze\(\['go'\]\)/ },
   'finding_your_way findingyourway_arrive': { file: 'js/finding-your-way-quest.js', proof: /return \{ steps: stepReady\(questState, 'arrive'\) \? \['arrive'\] : \[\], track: next \};/ },
   'finding_your_way findingyourway_gather': { file: 'js/finding-your-way-quest.js', proof: /return stepReady\(questState, 'gather'\) \? \['gather'\] : \[\];/ },
+  // A Day's Work sends each of its four through count() by its key (js/features/days-work-feature.js).
+  'daily_mechanics dayswork_rock': { file: 'js/features/homes-feature.js', proof: /daysWorkDid', 'rock', engine/ },
+  'daily_mechanics dayswork_redeal': { file: 'js/features/imagination-feature.js', proof: /daysWorkDid', 'redeal', engine/ },
+  'daily_mechanics dayswork_icon': { file: 'js/features/giant-icons-feature.js', proof: /daysWorkDid', 'icon', engine/ },
+  'daily_mechanics dayswork_quoins': { file: 'js/features/days-work-feature.js', proof: /quoinLimitReached\([^;]*\) count\(engine, 'quoins'\)/ },
   // I699: every kind of tool used in the game day sends it once (js/features/big-toolbox-feature.js count).
   'every_tool_in_the_box every_tool_kinds_used': { file: 'js/features/big-toolbox-feature.js', proof: /engine\.achievement\?\.\(EVERY_TOOL_EVENT, 1\)/ },
   'transcendentalradiation_radiate_to_five_people transcendence_5players': { file: 'js/features/meditation-feature.js', proof: /if \(flag !== 'transcendence_5players'\) continue;\s*engine\.questFlag\?\.\(flag\);/ },

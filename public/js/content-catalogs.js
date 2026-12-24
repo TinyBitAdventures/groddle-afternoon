@@ -28,6 +28,8 @@ import { withHallTourQuest } from './hall-tour-quest.js?v=56c50265';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
 import { withEveryToolQuest } from './big-toolbox.js?v=ff8baf5a';
 import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=5027e2ad';
+// Tiny Speck's A Day's Work with the steps they never wrote (Austin 2026-12-24, Explainer dec-24-bugs-for-later call 6, A).
+import { withDaysWorkQuest } from './days-work-quest.js?v=da150a01';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
 import { withAbodeDeedQuests } from './abode-deed-quests.js?v=868c8370';
 
@@ -64,7 +66,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
       load('buffs'),
       load('meta').catch(() => null),
     ]);
-    CACHE.quests = withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)))))))));
+    CACHE.quests = withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(withDaysWorkQuest(quests))))))))));
     CACHE.achievements = achievements;
     CACHE.skills = withBetterLearning(withNudgery(skills));
     CACHE.buffs = buffs;
@@ -89,7 +91,7 @@ export async function loadContentCatalogs(fetchImpl = globalThis.fetch && fetchR
 export async function loadContentCatalogsFromDir(dir) {
   const { readFile } = await import('node:fs/promises');
   const { join } = await import('node:path');
-  CACHE.quests = withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8')))))))))));
+  CACHE.quests = withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(withDaysWorkQuest(JSON.parse(await readFile(join(dir, 'quests.json'), 'utf8'))))))))))));
   CACHE.achievements = JSON.parse(await readFile(join(dir, 'achievements.json'), 'utf8'));
   CACHE.skills = withBetterLearning(withNudgery(JSON.parse(await readFile(join(dir, 'skills.json'), 'utf8'))));
   CACHE.buffs = JSON.parse(await readFile(join(dir, 'buffs.json'), 'utf8'));

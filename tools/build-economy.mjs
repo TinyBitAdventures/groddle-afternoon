@@ -102,6 +102,7 @@ import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=80989f10';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=00600956';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM, EVERY_TOOL_QUEST, withEveryToolQuest } from '../public/js/big-toolbox.js?v=ff8baf5a';
+import { withDaysWorkQuest } from '../public/js/days-work-quest.js?v=da150a01';
 import { ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=e6d9c845';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
@@ -347,7 +348,7 @@ export function economyCredits(tradeable) {
   };
   const quests = {};
   const onlineQuests = new Set(creditedMultiplayerQuests());
-  const questDefs = withEveryToolQuest(withRefrigeratorQuest(content('quests.json')));
+  const questDefs = withEveryToolQuest(withRefrigeratorQuest(withDaysWorkQuest(content('quests.json'))));
   for (const id of Object.keys(questDefs).sort()) {
     const def = questDefs[id];
     // js/quest-offers.js questOfferIndex: street jobs (paid by the Job Board, and in multiplayer

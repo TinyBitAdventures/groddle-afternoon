@@ -20,9 +20,13 @@ export const QUEST_SCHEDULE = Object.freeze({
   make_it_yours: '2026-12-28',
   // Call 2 (A): the Magic Rock's Group Hall tour, Hall Monitor (js/hall-tour-quest.js).
   group_hall_tour: '2027-01-04',
-  // Call 6 (A): two quests Tiny Speck started and never finished (quests/daily_mechanics.js, animal_friend.js).
+  // Call 6 (A): A Day's Work, which Tiny Speck started and never finished (quests/daily_mechanics.js;
+  // js/days-work-quest.js).
   daily_mechanics: '2027-01-11',
-  animal_friend: '2027-01-18',
+  // Animal Friend (quests/animal_friend.js, "Pet an animal in every hub of the world") had January 18, 2027 and
+  // now has no date, so nothing offers or announces it: in Glitch only Piggies could be petted, and some regions
+  // have none on an open street, so it needs a rule first (Austin 2026-12-24, Explainer dec-24-bugs-for-later
+  // call 6, A). It stays on the Idea List.
   // Call 1 (A): the Magic Rock's Finding Your Way, held until the Resource Finder left the Testers' Lab
   // (Explainer dec-19-evening-check call 15, A; js/finding-your-way-quest.js).
   finding_your_way: '2027-01-25',

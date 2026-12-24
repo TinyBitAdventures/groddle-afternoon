@@ -60,9 +60,9 @@ describe('quests Tiny Speck never shipped', () => {
       if (u.ask) assert.match(html, /<a [^>]*href="(\.\.\/){3}chat\/ideas\/"[^>]*>[\s\S]*?Tell us on the Ideas board/, `${id}: Ideas board link`);
       else assert.ok(!html.includes('chat/ideas/'), `${id}: no ask link`);
     }
-    // 12 never finished (11 without steps, and Mendel's Apprentice, whose count nothing
-    // ever adds to); 4 retired; 1 staff only (Tickle Me Emo); 8 built (A Holiday Thing + 7 camera quests).
-    assert.deepEqual(counts, { unbuilt_original: 12, retired_original: 4, staff_only: 1, source: 8 });
+    // 11 never finished (10 without steps, and Mendel's Apprentice, whose count nothing
+    // ever adds to); 4 retired; 1 staff only (Tickle Me Emo); 9 built (A Holiday Thing, 7 camera quests, A Day's Work).
+    assert.deepEqual(counts, { unbuilt_original: 11, retired_original: 4, staff_only: 1, source: 9 });
     assert.equal(CAMERA_LINE.length, 7);
   });
 

@@ -45,6 +45,7 @@ import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=56c50265
 import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=5027e2ad';
 import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=ff8baf5a';
 import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=868c8370';
+import { withDaysWorkQuest } from '../../public/js/days-work-quest.js?v=da150a01';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 
@@ -63,7 +64,11 @@ export const UNSHIPPED_QUESTS = Object.freeze({
   ...Object.fromEntries(CAMERA_LINE.map((id) => [id, CAMERA])),
 
   animal_friend: { status: 'unbuilt_original', gave: MAGIC_ROCK, half: NO_STEPS, remake: NOT_YET, ask: true },
-  daily_mechanics: { status: 'unbuilt_original', gave: MAGIC_ROCK, half: NO_STEPS, remake: NOT_YET, ask: true },
+  daily_mechanics: {
+    status: 'source',
+    gave: 'Your Magic Rock offers it on the streets of Ur once you are level 5 and have a home. Playing alone, it waits until you have an Icon of your own.',
+    remake: 'You can do this quest in the remake. Tiny Speck wrote its words and its rewards but never its steps, and Groddle finished them.',
+  },
   homelier_sweet_home: { status: 'unbuilt_original', gave: 'Nothing in Tiny Speck’s code hands it out.', half: NO_STEPS, remake: NOT_YET, ask: true },
   slice_of_pie: { status: 'unbuilt_original', gave: 'Written for a Ranger to give, with a Bureaucrat at the end. Nothing in Tiny Speck’s code hands it out.', half: NO_STEPS, remake: NOT_YET, ask: true },
   pied_pepper: { status: 'unbuilt_original', gave: 'Written for Zilloween. Nothing in Tiny Speck’s code ever offered it.', remake: NOT_YET, ask: true },
@@ -165,7 +170,7 @@ export const REMAKE_QUESTS = Object.freeze({
 });
 
 /** quests.json with our own quests added, in the order js/content-catalogs.js adds them for the game. */
-export const withRemakeQuests = (quests) => withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)))))))));
+export const withRemakeQuests = (quests) => withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(withDaysWorkQuest(quests))))))))));
 
 /** A quest's status: this list's, else a remake quest's, else the inventory's. */
 export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || REMAKE_QUESTS[id]?.status || inventoryStatus;

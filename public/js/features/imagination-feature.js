@@ -303,6 +303,7 @@ function freeRedeal(engine = engineRef) {
     return result;
   }
   afterRedeal(engine, 'Your upgrade cards have been re-dealt.');
+  engine.query?.('daysWorkDid', 'redeal', engine); // A Day's Work (days-work-feature)
   return result;
 }
 

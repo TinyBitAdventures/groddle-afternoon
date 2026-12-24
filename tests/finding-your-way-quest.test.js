@@ -95,10 +95,10 @@ describe('the quest', () => {
     assert.equal(withFindingYourWayQuest(once), once);
   });
 
-  it('opens on 2027-01-25 at 20:00 UTC, a week after Animal friend', () => {
+  it('opens on 2027-01-25 at 20:00 UTC, two weeks after A Day\'s Work', () => {
     assert.equal(QUEST_SCHEDULE[Q], '2027-01-25');
     assert.equal(questOpensAt(Q), Date.UTC(2027, 0, 25, 20, 0, 0));
-    assert.equal(questOpensAt(Q) - questOpensAt('animal_friend'), 7 * 86_400_000);
+    assert.equal(questOpensAt(Q) - questOpensAt('daily_mechanics'), 14 * 86_400_000);
   });
 });
 

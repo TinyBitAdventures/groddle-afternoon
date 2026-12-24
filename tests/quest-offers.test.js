@@ -136,8 +136,8 @@ describe('classifyQuests', () => {
     // G1245: our own Tunes for Crabs, Back to Gentle Island, and Keep It Fresh (EZ Cooking II Refrigerator quest).
     const ours = ['vine_radio_crab_tunes', 'newxp_back_to_gentle_island', 'ezcooking_refrigerator'].length;
     assert.equal(c.solo.length, 129 + built + featureQuests - judgedOut + ours);
-    assert.equal(c.custom.length, 29); // + Every Tool in the Box (big-toolbox.js); + 2 Extra Abode Deed quests (abode-deed-quests.js); + Finding Your Way (finding-your-way-quest.js); + Make It Yours and Hall Monitor (make-it-yours-quest.js, hall-tour-quest.js); + 2 Crafty Bot quests (crafty-bot-quests.js); + 4 Gentle Island tutorial quests (newxp-feature.js); ezcooking_1 is a room now
-    assert.equal(c.excluded.length, 294 - (built - wasCustom) - featureQuests + judgedOut);
+    assert.equal(c.custom.length, 30); // + A Day's Work (days-work-quest.js), excluded before; + Every Tool in the Box (big-toolbox.js); + 2 Extra Abode Deed quests (abode-deed-quests.js); + Finding Your Way (finding-your-way-quest.js); + Make It Yours and Hall Monitor (make-it-yours-quest.js, hall-tour-quest.js); + 2 Crafty Bot quests (crafty-bot-quests.js); + 4 Gentle Island tutorial quests (newxp-feature.js); ezcooking_1 is a room now
+    assert.equal(c.excluded.length, 294 - (built - wasCustom) - featureQuests + judgedOut - 1); // - A Day's Work (days-work-quest.js)
     assert.equal(c.byReason.job.length, 200);
     assert.equal(c.byReason.multiplayer.length, 11);
     // Gwendolyn's Task and Smuggle the Smuggler were feature_unbuilt, not among the 32.

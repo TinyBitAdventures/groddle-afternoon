@@ -509,6 +509,7 @@ function runIconVerb(giant, verbId, engine, ref = { giant }) {
   if (ICON_VERBS[verbId]) {
     const res = adoreIcon(state, ref, verbId, ref.pol ? { ...ctx, pol: true } : ctx);
     if (!res.ok) return say(engine, res.msg, false), true;
+    if (verbId === 'reflect') engine.query?.('daysWorkDid', 'icon', engine); // A Day's Work (days-work-feature)
     const actual = grant(engine, res.stat, res.amount);
     say(engine, res.msg, true, { [res.stat]: actual });
     engine.save?.();
@@ -715,6 +716,7 @@ async function sharedVerb(engine, v, verbId) {
   if (!res) return;
   if (!res.ok) return say(engine, res.code === 'tithe_due' ? adoreCheck(state, adoreRef(v), verbId, ctx).msg || res.text : res.text, false);
   const out = adoreShared(state, v.row.giant, verbId, ctx, res.tither === true);
+  if (verbId === 'reflect') engine.query?.('daysWorkDid', 'icon', engine); // A Day's Work (days-work-feature)
   const actual = grant(engine, out.stat, out.amount);
   say(engine, out.msg, true, { [out.stat]: actual });
   engine.save?.();
@@ -1028,6 +1030,9 @@ export const giantIconsFeature = {
     if (verbId === 'place') return confirmPlace(icon, engine);
     return runIconVerb(icon, verbId, engine);
   },
+
+  /** days-work-feature: an Icon of yours stands in your own home, where Reflect works on it (null: none). */
+  ownIconAtHome: () => Object.entries(state.placed).some(([key, rows]) => isHomePlaceKey(key) && rows.length > 0) || null,
 
   /**
    * #867 (icon.js canDrop 14-16 {ok: 0}): no Icon goes down by Drop, a drag to the floor or Decoration

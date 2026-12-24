@@ -2809,6 +2809,7 @@ function handOverImg(engine, img) {
   engine.setData?.('homeRockLast', `img:${img}`);
   rockSays(engine, [{ text: imgRewardLine(img), response: 'OK' }]);
   publish(engine);
+  engine.query?.('daysWorkDid', 'rock', engine); // A Day's Work (days-work-feature)
   return true;
 }
 
