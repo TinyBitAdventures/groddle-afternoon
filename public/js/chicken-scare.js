@@ -92,7 +92,8 @@ export const CHICKEN_HOP = Object.freeze({ ms: 800, px: 60 });
 /**
  * "KFC" said in Local chat: every Chicken near the speaker takes off (report #777).
  * main.js doLocalChat 1718-1720: `if (txt.substr(0,3) == 'KFC') pc.location.scareChickens(pc)`,
- * on the trimmed line, case as typed, after the cone-of-silence check. locations/location.js
+ * on the trimmed line, after the cone-of-silence check. Ours: kfc and Kfc work too, where Glitch
+ * matched the capitals only. locations/location.js
  * scareChickens 4261-4267: each npc_chicken within config.verb_radius (800, config_prod.js 37) of
  * the speaker (item.js distanceFromPlayer 5-14: straight-line, feet to feet) gets
  * apiSetTimer('fly', randInt(1,10)*100). fly() itself decides then (rooked, sad or waiting: it
@@ -100,9 +101,9 @@ export const CHICKEN_HOP = Object.freeze({ ms: 800, px: 60 });
  */
 export const KFC_SCARE = Object.freeze({ prefix: 'KFC', radius: 800, stepMs: 100, stepsMin: 1, stepsMax: 10 });
 
-/** Whether a Local line scares the Chickens: it starts with KFC, in capitals, once trimmed. */
+/** Whether a Local line scares the Chickens: it starts with KFC once trimmed. Ours: in any capitals (Glitch heard only KFC). */
 export function isKfcLine(text) {
-  return String(text ?? '').trim().slice(0, KFC_SCARE.prefix.length) === KFC_SCARE.prefix;
+  return String(text ?? '').trim().slice(0, KFC_SCARE.prefix.length).toUpperCase() === KFC_SCARE.prefix;
 }
 
 /** Whether a Chicken at (x, y) is near enough to the speaker at (x, y) to hear it. */

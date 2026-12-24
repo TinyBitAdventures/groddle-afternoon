@@ -17,9 +17,9 @@ const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
 const BIRD_SCALE = 0.702; // game.js ENTITY_SCALE.chicken
 
 describe('the KFC rules', () => {
-  it('a line that starts with KFC, in capitals, once trimmed (txt.substr(0,3) == "KFC")', () => {
-    for (const yes of ['KFC', 'KFC!', 'KFCs are near', '  KFC ', 'KFC is coming for you']) assert.equal(isKfcLine(yes), true, yes);
-    for (const no of ['kfc', 'Kfc', 'I love KFC', 'K F C', 'KF', '', null, undefined]) assert.equal(isKfcLine(no), false, String(no));
+  it('a line that starts with KFC once trimmed (txt.substr(0,3) == "KFC"), in any capitals (ours)', () => {
+    for (const yes of ['KFC', 'KFC!', 'KFCs are near', '  KFC ', 'KFC is coming for you', 'kfc', 'Kfc', ' kFc!', 'kfcs are near']) assert.equal(isKfcLine(yes), true, yes);
+    for (const no of ['I love KFC', 'i love kfc', 'kf c', 'K F C', 'KF', '', null, undefined]) assert.equal(isKfcLine(no), false, String(no));
   });
 
   it('800 px from the speaker, straight line, feet to feet (config verb_radius, distanceFromPlayer)', () => {
@@ -97,9 +97,19 @@ describe('the feature', () => {
     assert.deepEqual([w.said, w.counted], [[], []], 'no Squawk, no counter');
   });
 
-  it('lowercase, or KFC later in the line, does nothing', () => {
+  it('kfc in small letters scares them as KFC does, yours and another player\'s', () => {
     const w = world();
     chickenScareFeature.localChatSaid('kfc', w.engine);
+    assert.equal(chickenScareFeature.debug().kfcPending, 2);
+    w.wait(1200);
+    assert.deepEqual(w.up(), [true, true, false]);
+    const v = world({ remotes: { 7: { x: 1700, y: 700 } } });
+    chickenScareFeature.localChatHeard('Kfc!', { speaker: 'Someone', playerId: 7 }, v.engine);
+    assert.ok(chickenScareFeature.debug().kfcPending > 0);
+  });
+
+  it('KFC later in the line does nothing', () => {
+    const w = world();
     chickenScareFeature.localChatSaid('I want KFC', w.engine);
     w.wait(1200);
     assert.deepEqual(w.up(), [false, false, false]);

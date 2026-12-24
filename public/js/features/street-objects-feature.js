@@ -134,6 +134,7 @@
  * t1730000000000 chicken:0@2986,868#512,640).
  */
 
+import { animalStretch, itemWalls } from '../item-walls.js?v=87309c85';
 import { dressVerbCostume } from '../pot-luck.js?v=e704c060';
 import { OBJECT_NAME_MAX, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -604,7 +605,9 @@ function setPath(engine, obj) {
     if (!Array.isArray(spot) || !spot.every((n) => Number.isFinite(Number(n)))) return;
     const [sx, sy] = spot.map(Number);
     const span = walkerSpan(engine.platforms, sx, sy, { worldW: Number(engine.worldW) || 0, ...WALKER_REACH[obj.kind] });
-    const home = { l: span.l, r: span.r, x0: sx, y0: sy, dir: obj.index % 2 ? 1 : -1 };
+    // Turned at a wall that stops animals too (js/item-walls.js).
+    const { lo, hi } = animalStretch(engine.platforms, itemWalls(engine.street), sx, sy);
+    const home = { l: Math.max(span.l, lo), r: Math.min(span.r, hi), x0: sx, y0: sy, dir: obj.index % 2 ? 1 : -1 };
     const seed = chickenSeed(obj.index, sx);
     const walkAt = obj.kind === 'kitty' ? kittyWalkAt : obj.kind === 'dragon' ? dragonWalkAt : crabWalkAt;
     pointAt = () => ({

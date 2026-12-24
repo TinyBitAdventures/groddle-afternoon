@@ -8,7 +8,9 @@
  *             index key or null), x, y (source arrival, target world),
  *             arrive (target screen, on its platform) } or `destinations`.
  *   ladders   world space like platforms/walls (x centre, y bottom, h up).
- *   barriers  the XML <walls>: world space vertical colliders with pc_perm.
+ *   barriers  the XML <walls>: world space vertical colliders with pc_perm, and
+ *             item_perm where it is not the same (what stops an animal and not
+ *             a player: the pens' one-way walls, js/item-walls.js).
  *   boxes     screen space named hitboxes (e.g. Corridor One's key_drop).
  *   signposts each connect gains `hidden` and `arrive` (target screen).
  *
@@ -19,6 +21,7 @@
  * Run from spike root:
  *   node build-street-navigation.mjs
  *   node build-street-navigation.mjs --only=GM4109NI2R640,GTJ1KOM8N2O1EFS   (just those streets)
+ *   node build-street-navigation.mjs --walls   (only item_perm, on the barriers each street already has)
  * A full run also rewrites streets later builders touched (e.g. the subway
  * station doors js/features/subway-feature.js retargets at load); use --only
  * after an importer change that only affects some streets.
@@ -41,6 +44,7 @@ import {
   buildStreetNavigation,
   streetAliases,
 } from './public/js/location-navigation.js';
+import { childValue, findChild, parseLocationXmlTree } from './public/js/location-xml.js';
 import { applyZoneEdits, files as checkoutFiles, listZones } from './tools/builder/zones.mjs';
 import { DEAD_DOOR_EXCEPTIONS, deadDoors, staleExceptions } from './tools/dead-doors.mjs';
 
@@ -62,6 +66,8 @@ async function readable(path) {
 const onlyArg = process.argv.find((a) => a.startsWith('--only='));
 const only = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',').filter(Boolean)) : null;
 
+const wallsOnly = process.argv.includes('--walls');
+
 const index = JSON.parse(await readFile(join(streetsDir, 'index.json'), 'utf8'));
 const files = (await readdir(streetsDir)).filter((f) => /^[GL][A-Z0-9]+\.json$/.test(f));
 const streets = new Map();
@@ -75,6 +81,35 @@ function resolve(tsid) {
     if (index.streets[alias]) return { key: alias, street: streets.get(alias)?.street || null };
   }
   return null;
+}
+
+const PERMS = [-1, 0, 1];
+const objectsOf = (node) => (node?.children || []).filter((c) => c.tag === 'object');
+
+/** Each source wall's item_perm by its id (null: solid to items both ways, Wall.as 35-41). */
+function wallItemPerms(xmlText) {
+  const game = parseLocationXmlTree(xmlText).children.find((c) => c.tag === 'game_object');
+  const out = new Map();
+  for (const layer of objectsOf(findChild(findChild(game, 'object', 'dynamic'), 'object', 'layers'))) {
+    for (const wall of objectsOf(findChild(layer, 'object', 'walls'))) {
+      const perm = childValue(wall, 'item_perm', null);
+      out.set(wall.id, PERMS.includes(perm) ? perm : null);
+    }
+  }
+  return out;
+}
+
+/** item_perm on a street's barriers, only where it differs from pc_perm. Returns how many carry one. */
+function addItemPerms(barriers, perms) {
+  let n = 0;
+  for (const barrier of barriers || []) {
+    if (!perms.has(barrier.id)) continue;
+    delete barrier.item_perm;
+    if (perms.get(barrier.id) === (barrier.pc_perm ?? null)) continue;
+    barrier.item_perm = perms.get(barrier.id);
+    n += 1;
+  }
+  return n;
 }
 
 const totals = {
@@ -92,6 +127,7 @@ const totals = {
   ladderStreets: 0,
   barriers: 0,
   barrierStreets: 0,
+  itemWalls: 0,
   boxes: 0,
   hiddenConnects: 0,
   hiddenSignposts: 0,
@@ -112,12 +148,21 @@ for (const [tsid, { file, street }] of streets) {
     }
   }
   if (!xmlPath) continue;
-  const nav = buildStreetNavigation(street, extractLocationNavigation(await readFile(xmlPath, 'utf8')), resolve);
+  const xmlText = await readFile(xmlPath, 'utf8');
+  if (wallsOnly) {
+    if (!street.barriers?.length) continue;
+    const before = JSON.stringify(street.barriers);
+    totals.itemWalls += addItemPerms(street.barriers, wallItemPerms(xmlText));
+    if (JSON.stringify(street.barriers) !== before) toWrite.push([file, street]);
+    continue;
+  }
+  const nav = buildStreetNavigation(street, extractLocationNavigation(xmlText), resolve);
   totals.streets += 1;
 
   street.doors = nav.doors;
   street.ladders = nav.ladders;
   street.barriers = nav.barriers;
+  totals.itemWalls += addItemPerms(street.barriers, wallItemPerms(xmlText));
   street.boxes = nav.boxes;
   street.signposts = nav.signposts;
   for (const key of ['doors', 'ladders', 'barriers', 'boxes']) if (!street[key].length) delete street[key];
@@ -168,6 +213,10 @@ if (dead.length || stale.length) {
   process.exit(1);
 }
 for (const [file, street] of toWrite) await writeFile(join(streetsDir, file), `${JSON.stringify(street)}\n`);
+if (wallsOnly) {
+  console.log(`item_perm on ${totals.itemWalls} walls; ${toWrite.length} streets written`);
+  process.exit(0);
+}
 
 const zoneFiles = checkoutFiles(root);
 const zoneEdits = applyZoneEdits(zoneFiles, listZones(zoneFiles).map((z) => z.zone));

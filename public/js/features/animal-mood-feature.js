@@ -165,6 +165,7 @@ import {
 } from '../animal-mood.js?v=c8cc8797';
 import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { wallBetween } from '../yard-wander.js?v=4a499ca7';
+import { animalStretch, insideStretch, itemWalls, onStretch } from '../item-walls.js?v=87309c85';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
 const YARD_TSID = 'RH_HOME_EXT';
@@ -475,7 +476,7 @@ function stepHome(engine, r, dtMs) {
  * first spot no other Piggy has taken (a body further out each time; the far side when its own
  * side is full).
  */
-function stopFor(r, food) {
+function stopFor(r, food, stretch = null) {
   const spr = r.target.sprite;
   const fx = food.x;
   const near = spr.x < fx ? -1 : spr.x > fx ? 1 : (Number(r.target.classIndex) % 2 ? 1 : -1);
@@ -483,14 +484,15 @@ function stopFor(r, food) {
   const taken = [...records.values()]
     .filter((o) => o !== r && o.target?.sprite && !o.target.sprite.destroyed && (o.mode === 'seek' || o.mode === 'eat'))
     .map((o) => (Number.isFinite(o.stopX) ? o.stopX : o.target.sprite.x));
-  const free = (x) => taken.every((t) => Math.abs(t - x) >= PIG_BODY);
+  const held = (x) => insideStretch(stretch, x, PIG_BODY / 2);
+  const free = (x) => held(x) === x && taken.every((t) => Math.abs(t - x) >= PIG_BODY);
   for (const side of [near, -near]) {
     for (let k = 0; k < 4; k += 1) {
       const x = fx + side * (first + k * STOP_GAP_PX);
       if (free(x)) return x;
     }
   }
-  return fx + near * (first + 4 * STOP_GAP_PX);
+  return held(fx + near * (first + 4 * STOP_GAP_PX));
 }
 
 function face(r, dir) {
@@ -607,10 +609,18 @@ function fruitingTrants(engine) {
 /**
  * G1225 (#647): in the house a Piggy in the back yard never reaches the house's floor: the wall at
  * the house's left end is solid to animals coming from the yard (homes-feature homeAnimalWall,
- * js/yard-wander.js wallBetween).
+ * js/yard-wander.js wallBetween). Nor past a street's wall that stops animals (js/item-walls.js: a
+ * Piggy in its pen, or one outside a cave mouth).
  */
 function behindWall(engine, spr, x) {
-  return wallBetween(spr.x, x, engine.query?.('homeAnimalWall', engine) ?? null);
+  const home = engine.query?.('homeAnimalWall', engine) ?? null;
+  if (home != null) return wallBetween(spr.x, x, home);
+  return !onStretch(stretchOf(engine, spr), x);
+}
+
+/** The x's this Piggy keeps between here (js/item-walls.js; -Infinity and Infinity on most streets). */
+function stretchOf(engine, spr) {
+  return animalStretch(engine.platforms, itemWalls(engine.street), spr.x, spr.y);
 }
 
 function reachable(spr, x, y, engine = null) {
@@ -748,7 +758,7 @@ function startSeek(engine, r, food) {
   r.mode = 'seek';
   r.food = food;
   r.stopX = null;
-  r.stopX = stopFor(r, food);
+  r.stopX = stopFor(r, food, stretchOf(engine, r.target.sprite));
   r.speed = piggyWalkSpeed(r.target.state.hunger);
   lastEvent = `seek:${food.kind}:${food.kind === 'stack' ? food.id : food.target?.classId}`;
   return true;

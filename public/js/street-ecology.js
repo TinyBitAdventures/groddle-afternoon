@@ -6,6 +6,8 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=4ded635c';
 import { behindFloor } from './reach.js?v=1cb48301';
+import { animalStretch, itemWalls } from './item-walls.js?v=87309c85';
+import { followFloorY, walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=a6402d5c';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=f4f2b454';
@@ -1771,6 +1773,8 @@ export function streetReservedSpots(street) {
   out.push(...frontDecoCovers(street));
   out.push(...branchArtCovers(street));
   out.push(...penArtCovers(street));
+  // The walls only animals stop at (item-walls.js): they keep nothing clear, seatPennedAnimals reads them.
+  for (const wall of itemWalls(street)) out.push({ key: `animal-wall:${wall.x}`, animalWall: wall });
   return out;
 }
 
@@ -2641,7 +2645,7 @@ function scaledDistance(a, b, verticalScale = 1.75) {
 export function planStreetPlacements(
   platforms,
   requests,
-  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true, shrineGround = true, nodesClear = true, hubId = STREET_INDEX.streets?.[tsid]?.hubId ?? null } = {}
+  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true, shrineGround = true, nodesClear = true, penAnimals = true, hubId = STREET_INDEX.streets?.[tsid]?.hubId ?? null } = {}
 ) {
   const candidates = buildPlatformCandidates(platforms, { worldW, seed, unreached, plainUnreached });
   // Front decos (frontDecoCovers) keep nothing clear; they only rank the spots they hide.
@@ -2728,7 +2732,7 @@ export function planStreetPlacements(
       const end = (requests || []).findIndex((r) => r?.key === REACH_LOOKAHEAD_END);
       // #1220: an `aside` request's spots are seen by no other group, so the lookahead plans without them.
       const base = end > requestIndex
-        ? planStreetPlacements(platforms, requests.slice(0, end + 1).filter((r) => r?.aside !== true), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false, shrineGround: false, nodesClear: false, hubId })
+        ? planStreetPlacements(platforms, requests.slice(0, end + 1).filter((r) => r?.aside !== true), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false, shrineGround: false, nodesClear: false, penAnimals: false, hubId })
         : null;
       lookahead = { base, end };
     }
@@ -3361,8 +3365,126 @@ export function planStreetPlacements(
   }
 
   dropAsides();
+  // The animals behind their pens' walls, last: nothing else on the street is planned any differently.
+  const penned = penAnimals ? seatPennedAnimals({ groups, requests, platforms, reserved, worldW }) : [];
   const seated = seatOnFloor(groups, (requests || []).filter((r) => r?.aside !== true), platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, nodeDropped, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, nodeDropped, seated, penned };
+}
+
+/** The walking animals a one-way wall holds (item-walls.js), in the order they take a pen's places. */
+export const PENNED_GROUPS = Object.freeze(['piggies', 'chickens']);
+/** A pen's place is looked for every this many px, and two animals stand at least a Chicken apart. */
+const PEN_STEP = 10;
+
+/**
+ * PURE: a street's animal pens, { lo, hi, y } in screen space: the floor from a one-way wall (item-walls.js)
+ * inside the street's middleground pen art (PEN_ART) to the end of that floor, on the side the wall
+ * holds. Seven streets have one: the three Herb Gardens, Community Gardens, Middle Arbor, Kipacre
+ * Greens and Veldt Balm. The Great Hog Haul's pen is the game's goal (its own layer), not a home.
+ */
+export function animalPens(platforms, reserved, worldW) {
+  const walls = (reserved || []).filter((p) => p?.animalWall).map((p) => p.animalWall);
+  const art = (reserved || []).filter((p) => p?.pen && p.block);
+  const pens = [];
+  for (const wall of walls) {
+    if (wall.fromLeft === wall.fromRight) continue;
+    if (!art.some(({ block: b }) => wall.x > b.l && wall.x < b.r && wall.yBot > b.t && wall.yTop < b.b)) continue;
+    const sign = wall.fromRight ? 1 : -1;
+    const start = walkSurfaceY(platforms, wall.x + sign * PEN_STEP, wall.yBot, { up: 40, down: 40 });
+    if (start == null) continue;
+    const stretch = animalStretch(platforms, walls, wall.x + sign * PEN_STEP, start);
+    let end = wall.x + sign * PEN_STEP;
+    let y = start;
+    for (;;) {
+      const nx = end + sign * PEN_STEP;
+      if (nx < 0 || nx > worldW || nx < stretch.lo || nx > stretch.hi) break;
+      const ny = walkSurfaceY(platforms, nx, y, { up: 40, down: 40 });
+      if (ny == null) break;
+      end = nx;
+      y = ny;
+    }
+    pens.push({ lo: Math.min(wall.x, end), hi: Math.max(wall.x, end), y: start });
+  }
+  return pens;
+}
+
+/**
+ * Glitch's animals were set in their pens by hand and the pen's one-way wall kept them there (Wall.as
+ * 35-41); the planner knew no pen and set 18 of these streets' 19 Piggies outside. Once everything is
+ * planned, a street with a pen (animalPens) has its Piggies and Chickens in it, spread along its
+ * floor (Ours: the archive has no places for them), clear of what else stands there. On the other
+ * streets with such walls (cave mouths, pits) an animal whose walk would cross one stands just far
+ * enough from it, on its own side; every other animal stays where it was. Each point's `room` is what
+ * the walls leave it, so animalPatrolRange turns it before one. Returns [{ key, index, from, pen }].
+ */
+export function seatPennedAnimals({ groups, requests, platforms, reserved, worldW }) {
+  const walls = (reserved || []).filter((p) => p?.animalWall).map((p) => p.animalWall);
+  if (!walls.length) return [];
+  const animals = PENNED_GROUPS.flatMap((key) => (groups[key] || []).map((point, index) => ({ key, index, point })))
+    .filter((a) => a.point && !a.point.fixed && Number.isFinite(a.point.x) && Number.isFinite(a.point.y));
+  if (!animals.length) return [];
+  // What stands there already and was planned before them (so a page and the server agree): the scenery and the street's own fixtures.
+  const before = (requests || []).findIndex((r) => r?.key === PENNED_GROUPS[0]);
+  const scenery = [
+    ...(requests || []).slice(0, Math.max(0, before)).flatMap((r) => (r.key === 'player' ? [] : groups[r.key] || [])),
+    ...(reserved || []).filter((p) => p?.scenery && p.block),
+  ].filter(Boolean);
+  const fixtures = (reserved || []).filter((p) => p?.block && !p.front && !p.branch && !p.pen && Number.isFinite(p.x));
+  const moved = [];
+  const taken = [];
+  const seat = (a, { lo, hi }, want, y, pen) => {
+    const body = ANIMAL_BODY[a.key];
+    const pad = body / 2 + Math.min(ANIMAL_PATROL[a.key], Math.max(0, (hi - lo - body) / 2));
+    const from = { x: a.point.x, y: a.point.y };
+    const roomAtX = (x) => 2 * Math.min(x - lo, hi - x);
+    let best = null;
+    for (let x = Math.ceil(Math.max(lo + pad, 34)); x <= Math.min(hi - pad, worldW - 34) + 0.01; x += PEN_STEP) {
+      const floor = pen ? walkSurfaceY(platforms, x, y, { up: 60, down: 60 }) : floorFrom(platforms, from, x);
+      if (floor == null) continue;
+      const spot = { x, y: floor, room: Math.min(roomAtX(x), pen ? Infinity : a.point.room || Infinity) };
+      const inScenery = walkInScenery(spot, a.key, scenery);
+      const covers = fixtures.some(({ block: b }) => x + body / 2 > b.l && x - body / 2 < b.r && floor > b.t && floor - 40 < b.b);
+      const crowded = taken.some((t) => Math.abs(t.y - floor) < WALK_FLOOR_DY && Math.abs(t.x - x) < ANIMAL_BODY.chickens);
+      const rank = (inScenery === 2 ? 8000 : 0) + (covers ? 4000 : 0) + (crowded ? 2000 : 0) + (inScenery === 1 ? 500 : 0) + Math.abs(x - want);
+      if (!best || rank < best.rank) best = { ...spot, rank };
+    }
+    if (!best) return;
+    a.point.x = best.x;
+    a.point.y = best.y;
+    a.point.room = best.room;
+    moved.push({ key: a.key, index: a.index, from, pen });
+  };
+  const pen = animalPens(platforms, reserved, worldW)[0];
+  if (pen) {
+    // Turn about: a Piggy, a Chicken, a Piggy, along the pen from its wall's end to the other.
+    const queues = PENNED_GROUPS.map((key) => animals.filter((a) => a.key === key));
+    const order = [];
+    while (queues.some((q) => q.length)) for (const q of queues) if (q.length) order.push(q.shift());
+    order.forEach((a, k) => {
+      const pad = ANIMAL_BODY[a.key] / 2 + ANIMAL_PATROL[a.key];
+      const lo = pen.lo + pad;
+      const hi = pen.hi - pad;
+      seat(a, pen, order.length > 1 ? lo + ((hi - lo) * k) / (order.length - 1) : (lo + hi) / 2, pen.y, true);
+      taken.push(a.point);
+    });
+    return moved;
+  }
+  for (const a of animals) {
+    const stretch = animalStretch(platforms, walls, a.point.x, a.point.y);
+    const reach = animalPatrolRange(a.key, a.point.room) + ANIMAL_BODY[a.key] / 2;
+    if (a.point.x - reach < stretch.lo || a.point.x + reach > stretch.hi) {
+      const lo = Math.max(stretch.lo, a.point.x - 600);
+      const hi = Math.min(stretch.hi, a.point.x + 600);
+      seat(a, { lo, hi }, a.point.x, a.point.y, false);
+    }
+    taken.push(a.point);
+  }
+  return moved;
+}
+
+/** The floor at x followed from where an animal stands, or null where its floor breaks off first. */
+function floorFrom(platforms, from, x) {
+  return followFloorY(platforms, from.x, from.y, x, { up: 24, down: 24 });
 }
 
 /**

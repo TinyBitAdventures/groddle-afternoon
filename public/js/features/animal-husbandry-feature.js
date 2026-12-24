@@ -146,6 +146,7 @@ import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } fr
 import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=c3dd1215';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
+import { animalStretch, itemWalls } from '../item-walls.js?v=87309c85';
 import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=4a499ca7';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
@@ -809,6 +810,12 @@ function animalBoundsFor(engine) {
   return fallback.wall != null ? fallback : null;
 }
 
+/** The x's an animal at (x, y) keeps between: a street's walls that stop animals (js/item-walls.js; a home has its own). */
+function sideOfWalls(engine, x, y) {
+  if (engine.query?.('homeAnimalWall', engine) != null) return null;
+  return animalStretch(engine.platforms, itemWalls(engine.street), x, y);
+}
+
 function addExtraAnimal(engine, classId, x, seedState = {}, tsid) {
   const s = tsid ? slot(engine, tsid) : slot(engine);
   s.seq += 1;
@@ -821,8 +828,10 @@ function addExtraAnimal(engine, classId, x, seedState = {}, tsid) {
   const resolved = shown
     ? resolveAnimalBounds({ x, homeX: x, homeY: engine.player?.y }, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft })
     : { worldLeft: 0, wall: null, yardSide: false, spawnRefY: undefined };
-  const min = resolved.worldLeft + 60;
-  let max = Math.max(min, (engine.worldW || Infinity) - 60);
+  // Set free in a pen, or before a wall that stops animals: on the side it was set free on.
+  const stretch = shown && classId !== 'npc_butterfly' ? sideOfWalls(engine, x, engine.player?.y) : null;
+  const min = Math.max(resolved.worldLeft, stretch?.lo ?? -Infinity) + 60;
+  let max = Math.max(min, Math.min(engine.worldW || Infinity, stretch?.hi ?? Infinity) - 60);
   if (resolved.yardSide && resolved.wall != null) {
     max = Math.max(min, Math.min(max, resolved.wall - YARD_WALL_GAP));
   }
@@ -933,14 +942,16 @@ function stickFor(engine, classId) {
 function extraWalk(engine, entity) {
   const { row } = entity;
   const stick = stickFor(engine, row.classId);
+  // A street's walls that stop animals (js/item-walls.js) end its walk as the street's ends do; a Butterfly flies over.
+  const side = row.classId === 'npc_butterfly' ? null : (entity.side ??= sideOfWalls(engine, Number(row.homeX ?? row.x), Number(row.homeY ?? entity.sprite.y)));
   const resolved = resolveAnimalBounds(row, { bounds: animalBoundsFor(engine), worldLeft: engine.worldLeft, stick });
   return {
     id: row.id,
     classId: row.classId,
     homeX: Number.isFinite(Number(row.homeX)) ? Number(row.homeX) : row.x,
     stick,
-    worldLeft: resolved.worldLeft,
-    worldW: engine.worldW,
+    worldLeft: Math.max(resolved.worldLeft, side?.lo ?? -Infinity),
+    worldW: Math.min(engine.worldW, side?.hi ?? Infinity),
     // G1225 (#647) / #1321: yard/balcony animals keep to their side of the wall (homes-feature homeAnimalBounds / homeAnimalWall).
     wall: resolved.wall,
   };

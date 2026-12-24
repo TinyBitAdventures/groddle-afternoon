@@ -37,6 +37,7 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=87309c85';
 import { ANIMAL_PATROL } from '../street-ecology.js?v=78355c55';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
 import { animalCrowdSad } from './animal-mood-feature.js?v=c3dd1215';
@@ -176,7 +177,8 @@ function startFlight(engine, target) {
   const old = flights.get(target);
   const limited = engine.query?.('chickenStickBound', target, engine) === true;
   const flight = kickChicken({ x: spr.x, y: spr.y, limited });
-  const rec = old || { startX: spr.x, startY: spr.y, frames: null };
+  // It comes down on its own side of the walls that stop animals (js/item-walls.js): in its pen.
+  const rec = old || { startX: spr.x, startY: spr.y, frames: null, stretch: animalStretch(engine.platforms, itemWalls(engine.street), spr.x, spr.y) };
   rec.flight = flight;
   flights.set(target, rec);
   spr._scareFlight = true;
@@ -217,7 +219,7 @@ function endFlight(engine, target, rec, { settle = true } = {}) {
   const sad = animalCrowdSad(target);
   spr.baseX = spr.x;
   if (sad) return;
-  const surface = (x, y) => walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 });
+  const surface = (x, y) => (onStretch(rec.stretch, x) ? walkSurfaceY(engine.platforms, x, y, { up: 24, down: 24 }) : null);
   const range = landedRange(spr.x, spr.y, surface, ANIMAL_PATROL.chickens);
   delete spr._pause;
   delete spr._nextPauseMs;
@@ -257,8 +259,9 @@ function stepFlights(engine, dtMs) {
     }
     const events = stepFlight(f, dtMs, {
       landY: (x, y) => landingY(engine.platforms, x, y),
-      minX,
-      maxX,
+      // Nor past a wall that stops animals, on the side it took off from.
+      minX: Math.max(minX, rec.stretch.lo + EDGE_INSET),
+      maxX: Math.min(maxX, rec.stretch.hi - EDGE_INSET),
     });
     if (f.phase === 'air' && f.y > rec.startY + LOST_DROP) {
       // No floor under it at all: back where it took off.

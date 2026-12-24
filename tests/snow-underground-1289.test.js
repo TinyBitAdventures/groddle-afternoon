@@ -21,6 +21,7 @@ import { snowSpellAt } from '../public/js/snow-spells.js?v=e1d9363f';
 import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=c5e5cb41';
 import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=403e352a';
 import {
+  BOG_CAVE,
   CEILING,
   DARK,
   DARK_ART,
@@ -78,6 +79,15 @@ const NEWLY_INDOORS = Object.freeze([
   'GIFC768I7UG2F88', 'GIFJBNJ589E2BNK', 'GIFK06CR2JC2K51',
   // no hub
   'GDOU5PQU0FD21PF', 'GHFIV4V8J6J2I7U', 'GHVJQH26ERF3VMJ',
+]);
+
+/** The bog's underground streets (2026-12-24, 16): their back wall is the bog's own cave art (back_cave_texture). */
+const BOG_CAVES = Object.freeze([
+  // Shimla Mirch (Humus Hollow, the thirteenth, was a cave by its name already)
+  'GLI57FTH2HI17PN', 'GLI57G8I2HI1CSO', 'GTJ1013E97K17P1', 'GTJ101FB0SO17JK', 'GTJ1024R2DQ1B5S', 'GTJ102C4FFQ1Q6O',
+  'GTJ102LVLDQ1NGH', 'GTJ105NEFDQ1H97', 'GTJ108JAODQ11KH', 'GTJ10B0UHQQ172V', 'GTJ12E6VSFQ1V4E', 'GTJLTCN21IQ1URB',
+  // Kalavana
+  'GA91161VALA21D4', 'GA911I05ILA2CQ5', 'GA911J5DKLA20MS', 'GA9CO2B02OA2BG0',
 ]);
 
 class StubContainer {
@@ -149,7 +159,7 @@ describe('#1289 caves have no open sky', () => {
       const street = JSON.parse(readFileSync(join(streetsDir, f), 'utf8'));
       if (indoorReason({ street, interior: eco[street.tsid]?.interior === true }) === 'a cave (its art)') changed.push(street.tsid);
     }
-    assert.deepEqual(changed.sort(), [...NEWLY_INDOORS].sort());
+    assert.deepEqual(changed.sort(), [...NEWLY_INDOORS, ...BOG_CAVES].sort());
     for (const t of changed) assert.ok(UNDERGROUND_STREETS[t], t);
   });
 
@@ -161,10 +171,34 @@ describe('#1289 caves have no open sky', () => {
     }
   });
 
+  it('a bog cave has no snow or rain; the open bog, a cave mouth and the dark Chakra Phool streets keep theirs', () => {
+    for (const t of BOG_CAVES) {
+      const street = readStreet(t);
+      assert.equal(UNDERGROUND_STREETS[t], 'bog cave', street.label);
+      assert.equal(snowFalls(engineOn(street)), false, street.label);
+      assert.equal(weatherPlace(street, { preset: 'rain' }).ok, false, street.label);
+    }
+    let open = 0;
+    let dark = 0;
+    for (const f of readdirSync(streetsDir)) {
+      if (!f.endsWith('.json') || f === 'index.json') continue;
+      const street = JSON.parse(readFileSync(join(streetsDir, f), 'utf8'));
+      const hub = String(street.hubName || '');
+      if (!/^(Shimla Mirch|Kalavana|Chakra Phool)$/.test(hub) || BOG_CAVES.includes(street.tsid)) continue;
+      if (indoorReason({ street, interior: eco[street.tsid]?.interior === true }) !== null) continue;
+      if (hub === 'Chakra Phool') dark += 1;
+      else open += 1;
+    }
+    assert.equal(indoorReason({ street: readStreet('GA94KO5CFQA2V4Q'), interior: false }), null, 'Seela Latta, a mouth');
+    assert.ok(open >= 40, `open bog streets with weather: ${open}`);
+    assert.ok(dark >= 19, `Chakra Phool streets with weather: ${dark}`);
+  });
+
   it('the thresholds sit in measured gaps: the open streets nearest each rule stay well under it', () => {
     let ceiling = 0;
     let rockSky = 0;
     let darkArt = 0;
+    let bogCave = 0;
     for (const f of readdirSync(streetsDir)) {
       if (!f.endsWith('.json') || f === 'index.json') continue;
       const street = JSON.parse(readFileSync(join(streetsDir, f), 'utf8'));
@@ -173,11 +207,14 @@ describe('#1289 caves have no open sky', () => {
       const m = undergroundMeasures(street);
       ceiling = Math.max(ceiling, m.ceiling);
       rockSky = Math.max(rockSky, m.rockSky);
+      bogCave = Math.max(bogCave, m.bogCave);
       if (m.sky !== null && m.sky < DARK) darkArt = Math.max(darkArt, m.caveArt);
     }
     // Kohanger Hang (Callopee, a forest under a rock overhang) 0.364; the nearest cave, Nowaa Holler, 0.628.
     assert.ok(ceiling <= CEILING - 0.1, `open street ceiling ${ceiling}`);
     assert.ok(rockSky <= ROCK_SKY - 0.3, `open street rock sky ${rockSky}`);
+    // Seela Latta (Kalavana, a cave mouth) 0.464; the nearest bog cave, Gooliv Naven, 0.96.
+    assert.ok(bogCave <= BOG_CAVE - 0.4, `open street bog cave wall ${bogCave}`);
     // Toxic Moon (black sky, a moon) 0.021; the nearest dark cave, Minichii Chia (Pollokoo), 0.09.
     assert.ok(darkArt <= DARK_ART / 2, `open dark street cave art ${darkArt}`);
   });

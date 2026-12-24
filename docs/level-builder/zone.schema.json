@@ -155,7 +155,8 @@
         "x": { "type": "number" },
         "y": { "type": "number" },
         "h": { "type": "number" },
-        "pc_perm": { "$ref": "#/$defs/perm" }
+        "pc_perm": { "$ref": "#/$defs/perm" },
+        "item_perm": { "$ref": "#/$defs/perm" }
       }
     },
     "legacyWall": {

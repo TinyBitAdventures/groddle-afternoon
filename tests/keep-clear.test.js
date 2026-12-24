@@ -298,7 +298,9 @@ describe('ticket 89: nothing is planted behind a deco drawn in front of the stre
       const fr = rs.filter((r) => r.front);
       if (!fr.length) continue;
       // Rocks the snaps show (`fixed`) were drawn there in 2012, so they show (the front deco check is the planner's guess).
-      for (const key of ['trees', 'rocks', 'piggies']) for (const p of pl.groups[key] || []) if (!p.fixed && hiddenBehindFront(p, key, fr)) hidden.push(`${tsid} ${key} ${Math.round(p.x)},${Math.round(p.y)}`);
+      // An animal in its pen shows through the pen's own front fence (street-ecology.js seatPennedAnimals).
+      const penned = new Set((pl.penned || []).filter((a) => a.pen).map((a) => pl.groups[a.key][a.index]));
+      for (const key of ['trees', 'rocks', 'piggies']) for (const p of pl.groups[key] || []) if (!p.fixed && !penned.has(p) && hiddenBehindFront(p, key, fr)) hidden.push(`${tsid} ${key} ${Math.round(p.x)},${Math.round(p.y)}`);
     }
     // Census of the server's data (2026-11-04): before, 229 trees, rocks and Piggies mostly behind a front deco; after, none.
     assert.deepEqual(hidden, []);

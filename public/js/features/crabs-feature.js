@@ -57,6 +57,7 @@ import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=ad66a66e';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
 import { followPath } from '../street-creatures.js?v=a22b8a1b';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
+import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=87309c85';
 import { isStandable } from '../street-model.js?v=4ded635c';
 import {
   CRAB_CLASS,
@@ -216,6 +217,8 @@ function spawn(engine, key, point) {
     target: null,
     mode: 'idle',
     goDir: 'left', // parent_onCreate
+    // Its own side of the walls that stop animals (js/item-walls.js).
+    side: animalStretch(engine.platforms, itemWalls(engine.street), point.x, point.y),
     speed: crabWalkSpeed(),
     destX: point.x,
     waitUntil: now() + 1500,
@@ -263,7 +266,7 @@ function walk(engine, crab, dtMs) {
   const feet = spr.y - FEET_PAD * CRAB_SCALE;
   // npc_can_climb / jump / fall are false: a gap or a wall ends the walk.
   const y = walkSurfaceY(engine.platforms, nx, feet, { up: 24, down: 40 });
-  if (y == null) return onStuck(crab);
+  if (y == null || !onStretch(crab.side, nx)) return onStuck(crab);
   spr.x = nx;
   spr.y = y + FEET_PAD * CRAB_SCALE;
   if (Math.abs(crab.destX - spr.x) < 0.5) {
