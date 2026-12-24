@@ -1161,7 +1161,8 @@ export const hallExtrasFeature = {
     if (target?.classId !== CLASS_BOX || !extrasOn(engine)) return null;
     const row = engine.query?.('hallShopBox', target.state?.uid);
     const b = row?.box;
-    if (!b?.mine || !b.stocker) return null;
+    // I447: a box given away takes no currants.
+    if (!b?.mine || !b.stocker || b.free) return null;
     const bank = b.pays === 'bank';
     return [{ id: 'hx_pays', label: bank ? T.paysStocker : T.paysBank, enabled: online(engine), tooltip: `${T.pays}: ${bank ? T.paysBank : T.paysStocker}`, durationMs: 0 }];
   },

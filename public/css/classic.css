@@ -5246,3 +5246,15 @@
   margin-left: calc(4 * var(--cu)); padding: 0 calc(6 * var(--cu)); border: 1px solid var(--c-classic-panel); border-radius: 3px;
   background: transparent; color: inherit; font: inherit;
 }
+
+/* I447: the client's grey buttons side by side, the one picked pressed in (as .sw-seg). */
+:root[data-ui="classic"] .hfb-seg { gap: calc(4 * var(--cu)); padding: 0; border-radius: 0; background: none; }
+:root[data-ui="classic"] .hfb-seg button { border-radius: var(--radius-xs); background: var(--c-classic-btn); box-shadow: inset -1px -1px 0 var(--c-classic-btn-shade); color: var(--c-classic-title); font: 800 var(--fs-classic-button)/var(--lh-none) var(--font-classic-title); }
+:root[data-ui="classic"] .hfb-seg button:hover { background: var(--c-classic-well); color: var(--c-classic-link); }
+:root[data-ui="classic"] .hfb-seg button[aria-pressed="true"] { background: var(--c-classic-panel); box-shadow: inset 0 0 0 1px var(--c-classic-btn-shade); color: var(--c-classic-link); }
+/* I414: the guestbook's line in the client's input, its small words in the box's own text colour. */
+:root[data-ui="classic"] .hgb-sign input { border: 1px solid var(--c-classic-input-border); border-radius: var(--radius-xs); background: var(--c-classic-input); color: var(--c-classic-text); }
+:root[data-ui="classic"] .hgb-win :is(.hgb-hint, .hgb-by time, .hst-note, .hgb-empty, .hgb-why),
+:root[data-ui="classic"] .hgb-win .hgb-acts button { color: var(--c-classic-dialog-text); }
+:root[data-ui="classic"] .hgb-win .hgb-acts button:hover { color: var(--c-white); }
+:root[data-ui="classic"] .hgb-list li { border-top-color: color-mix(in srgb, var(--c-classic-dialog-text) 25%, transparent); }

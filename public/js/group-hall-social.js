@@ -43,6 +43,7 @@ import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDraw
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=db2d63a0';
 import { footOf } from './sprite-feet.js?v=457393b9';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
+import { freeOf, freeVerb } from './hall-free-box.js?v=4a1b0447';
 import { isTrophyDecor } from './home-trophies.js?v=32b2753f';
 
 /** The hall's room: its realtime street id and its job. */
@@ -1011,11 +1012,11 @@ export function normalizeBox(b) {
   const id = Math.floor(Number(b?.stocker?.id) || 0);
   const stocker = id > 0 ? { id, name: String(b?.stocker?.name || '').slice(0, 40) } : null;
   // Stage 3 (js/hall-extras.js): where the box's takings go, its stocker's choice.
-  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker' };
+  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker', ...freeOf({ cls, stock, price, free: b?.free, today: b?.today }) };
 }
 
 /**
- * The verbs a shop box offers: Buy to anyone while it sells. A member who may stock (the decorators
+ * The verbs a shop box offers: Buy to anyone while it sells (Take while it gives, I447). A member who may stock (the decorators
  * the founder and officers choose) stocks an empty box, and to any other member its Stock is locked
  * with who can (#1223); a box once stocked is its stocker's, who adds
  * more, prices, takes back and collects the currants of its sales (stage 1, Austin 2026-12-07).
@@ -1028,6 +1029,9 @@ export function shopBoxVerbs(box, { decorate = false, member = false, online = t
   const verbs = [];
   const off = (v) => ({ ...v, enabled: online, reason: online ? '' : HALL_TEXT.offline });
   if (b.selling) verbs.push({ ...off({ id: 'hall_buy', label: HALL_TEXT.buy }), tooltip: HALL_TEXT.buyTip(b.price) });
+  // I447: a box that gives its things away (js/hall-free-box.js).
+  const take = freeVerb(b, { online, offline: HALL_TEXT.offline });
+  if (take) verbs.push(take);
   const free = !b.stocker && !b.cls;
   if (decorate && (free || b.mine)) verbs.push({ ...off({ id: 'hall_stock', label: HALL_TEXT.stock }), tooltip: b.cls ? HALL_TEXT.stockMoreTip : HALL_TEXT.stockTip });
   // #1223: a member who may not decorate sees Stock locked on an empty box, and who can stock it.
@@ -1075,13 +1079,13 @@ export function shopBoxLine(box) {
   }
   if (!b.stocker) return '';
   const by = HALL_TEXT.stockedBy(b.mine ? HALL_TEXT.you : b.stocker.name);
-  return b.stock > 0 && !b.price ? `${by}, ${HALL_TEXT.shopNotPriced}` : by;
+  return b.stock > 0 && !b.price && !b.free ? `${by}, ${HALL_TEXT.shopNotPriced}` : by;
 }
 
 /** #1256: why a box offers nothing to do (the reason on its disabled "Nothing for sale yet"). */
 export function shopBoxIdle(box) {
   const b = normalizeBox(box);
-  if (b.cls && b.stocker && b.stock > 0 && !b.price) return HALL_TEXT.shopNotPricedBy(b.mine ? '' : b.stocker.name);
+  if (b.cls && b.stocker && b.stock > 0 && !b.price && !b.free) return HALL_TEXT.shopNotPricedBy(b.mine ? '' : b.stocker.name);
   return b.stocker && !b.cls ? shopBoxLine(b) : HALL_TEXT.shopEmpty;
 }
 

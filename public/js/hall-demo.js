@@ -33,6 +33,8 @@
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
 import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=ff0849c6';
 import { HALL_LAMP, LIBRARY_KIT } from './group-hall-furniture.js?v=b729949d';
+import { freeOf } from './hall-free-box.js?v=4a1b0447';
+import { demoGuestCall, demoGuestCard } from './hall-guestbook-demo.js?v=4a1b0415';
 import { arrangeOnlyChange } from './home-steward.js?v=7085459e';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=5ad1b429';
@@ -213,7 +215,7 @@ export function hallDemoOpen() {
 
 function boxJson(b) {
   const mine = b.stocker?.id === ME.id;
-  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}), ...(config?.extras ? { pays: b.pays === 'bank' ? 'bank' : 'stocker' } : {}) };
+  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}), ...freeOf({ cls: b.class, stock: b.stock, price: b.price, free: b.free, today: (b.free || 0) - (b.had || 0) }), ...(config?.extras ? { pays: b.pays === 'bank' ? 'bank' : 'stocker' } : {}) };
 }
 
 function hallAnswer() {
@@ -233,6 +235,8 @@ function hallAnswer() {
     library: config?.visitor ? null : { rev: w.library.rev, decor: w.library.decor ? clone(w.library.decor) : { placed: [], storage: { ...LIBRARY_KIT }, fresh: true } },
     cabinet: clone(w.cabinet),
     boxes: w.boxes.map(boxJson),
+    gives: 5,
+    guestbook: demoGuestCard(!config?.visitor),
     open: w.openUntil > Date.now() ? { until: w.openUntil } : null,
   };
 }
@@ -318,10 +322,12 @@ export function hallDemoSite() {
       W().openUntil = 0;
       return { open: null };
     },
-    async price(_gid, uid, price) {
+    guestbook: (_gid, path, opts) => demoGuestCall(path, opts, { group: { ...HALL_DEMO_GROUP }, member: !config?.visitor, lead: !config?.visitor && lead() }),
+    async price(_gid, uid, price, free = 0) {
       const b = W().boxes.find((x) => x.uid === Number(uid));
       if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
       b.price = Number(price) || 0;
+      b.free = b.price ? 0 : Number(free) || 0;
       return { box: boxJson(b) };
     },
     async stock(_gid, uid, { class: cls, n }) {
@@ -446,9 +452,10 @@ export function hallDemoClient() {
         const n = Math.max(1, Math.floor(Number(body.count) || 0));
         if (!b || !b.class || b.stock < n) return later('msg:hall_sdb_bought', { op: body.op, status: 'refused', why: 'stock', text: 'That box is empty.' });
         b.stock -= n;
+        if (body.free) b.had = (b.had || 0) + n;
         if (b.pays === 'bank' && config?.extras && takings) takings(b, n * b.price, `${n} ${b.class}`);
         else b.income += n * b.price;
-        const sold = { op: body.op, status: 'settled', uid: b.uid, class: b.class, n, total: n * b.price, stock: b.stock };
+        const sold = { op: body.op, status: 'settled', uid: b.uid, class: b.class, n, total: n * b.price, stock: b.stock, ...(body.free ? { free: true, today: Math.max(0, (b.free || 0) - b.had) } : {}) };
         // "soldout" (Austin 2026-12-13), as the site's HallSocial buy: the last one bought pays its stocker the
         // takings at once (the demo keeps no other purse) and the box is free.
         if (!b.stock) Object.assign(b, { class: '', price: 0, income: 0, stocker: null, pays: 'stocker' });

@@ -18830,3 +18830,43 @@ body:has(#map-panel:not([hidden])) :is(#draft-banner, #map-view) { visibility: h
 }
 .notify-card .pj-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 html.touch-phone .notify-card .pj-open { min-height: 36px; }
+
+/* I447 (ours): the price window's "Sell it | Give it away" (js/hall-free-box.js). */
+.hfb-seg { display: flex; gap: 2px; margin: 0 0 var(--sp-5); padding: 3px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.hfb-seg button { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 var(--sp-5); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: inherit; font-weight: 800; cursor: pointer; }
+.hfb-seg button:hover { color: var(--text); }
+.hfb-seg button[aria-pressed="true"] { background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-1); }
+.hfb-seg button:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
+.hst-dialog .hst-price-row[hidden], .hst-dialog .hst-sub[hidden] { display: none; }
+.hst-dialog .hst-price-row.hfb-row input { flex: 0 0 4rem; width: 4rem; min-width: 0; text-align: center; }
+/* I414 (ours): a Group Hall's guestbook (js/features/hall-guestbook-feature.js). */
+.hgb-win header .hgb-icon { width: 30px; height: 24px; object-fit: contain; }
+.hgb-win header h2 { flex: 0 1 auto; }
+.hgb-win header small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hst-dialog.hgb-win .hst-body { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); min-height: 0; overflow: hidden; }
+.hgb-win .hst-note { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; }
+.hgb-win .hst-note.is-bad { color: var(--text-danger); }
+.hgb-win .hst-note:empty { display: none; }
+.hgb-win .hgb-why { margin: 0; }
+.hgb-sign { display: grid; gap: var(--sp-3); flex: none; }
+.hgb-sign input { box-sizing: border-box; width: 100%; font: inherit; font-weight: 700; padding: 8px 10px; border-radius: var(--radius-md); border: 2px solid var(--c-sand-86); background: var(--surface-bright); color: var(--text); }
+.hgb-sign input:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
+.hgb-sign-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.hgb-hint { color: var(--text-muted); font-size: var(--fs-sm); font-weight: 700; }
+.hgb-list { list-style: none; margin: 0; padding: 0; flex: 0 1 auto; min-height: 5rem; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
+.hgb-list:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; }
+.hgb-list li { padding: var(--sp-3) var(--sp-2); border-top: 1px solid color-mix(in srgb, var(--c-umber-41) 18%, transparent); }
+.hgb-by { display: flex; align-items: baseline; gap: var(--sp-3); }
+.hgb-by b { min-width: 0; font-weight: 900; overflow-wrap: anywhere; }
+.hgb-by time { margin-left: auto; flex: none; color: var(--text-muted); font-size: var(--fs-sm); }
+.hgb-new { flex: none; padding: 0 6px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-xs); font-weight: 800; }
+.hgb-text { margin: 2px 0 0; overflow-wrap: anywhere; }
+.hgb-acts { display: flex; gap: var(--sp-4); }
+.hgb-acts button { min-height: 24px; padding: 0 2px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-sm); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.hgb-acts button:hover { color: var(--text); }
+.hgb-acts button:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
+.hgb-empty { color: var(--text-muted); }
+@media (pointer: coarse) {
+  .hgb-acts button { min-height: 40px; padding: 0 var(--sp-3); }
+  .hfb-seg button { min-height: 42px; }
+}

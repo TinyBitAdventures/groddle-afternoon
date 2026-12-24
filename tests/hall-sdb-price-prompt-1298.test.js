@@ -20,6 +20,20 @@ class DomEl extends FakeEl {
   get className() { return this.attrs.class || ''; }
   set className(v) { this.attrs.class = String(v); }
   appendChild(k) { this.append(k); return k; }
+  // I447's "Give it away" is added to the open price window (js/hall-free-box.js).
+  get ownerDocument() { return globalThis.document; }
+  prepend(...kids) {
+    const had = this.children;
+    this.children = [];
+    this.append(...kids, ...had);
+  }
+  after(...kids) {
+    const up = this.parentElement || this.parentNode || this.parent;
+    const had = up.children;
+    const at = had.indexOf(this) + 1;
+    up.children = [];
+    up.append(...had.slice(0, at), ...kids, ...had.slice(at));
+  }
   replaceChildren(...kids) {
     this.children = [];
     this.append(...kids);

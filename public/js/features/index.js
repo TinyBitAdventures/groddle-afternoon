@@ -268,6 +268,8 @@ import { hallGoalsFeature } from './hall-goals-feature.js?v=91c057f1'; FEATURES.
 import { hallTourFeature } from './hall-tour-feature.js?v=6eaf41de'; FEATURES.push(hallGatedFeature(hallTourFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
 import { hallExtrasFeature } from './hall-extras-feature.js?v=67330b03'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+// I414 (ours): the hall's guestbook on its stand in the Hall Room, and at the hall's front.
+import { hallGuestbookFeature } from './hall-guestbook-feature.js?v=4a1b0414'; FEATURES.push(hallGatedFeature(hallGuestbookFeature));
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
 import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=cd4e9a2b'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.

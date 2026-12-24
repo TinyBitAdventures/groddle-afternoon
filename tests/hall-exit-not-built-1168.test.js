@@ -17,6 +17,7 @@ import { groupHallStreetFeature, enterHall } from '../public/js/features/group-h
 import { groupHallSocialFeature } from '../public/js/features/group-hall-social-feature.js?v=81683c83';
 import { hallBooksFeature } from '../public/js/features/hall-books-feature.js?v=5d1e0691';
 import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=c08049c5';
+import { hallGuestbookFeature } from '../public/js/features/hall-guestbook-feature.js?v=4a1b0414';
 import { hallTourFeature } from '../public/js/features/hall-tour-feature.js?v=6eaf41de';
 import { hallGoalsFeature } from '../public/js/features/hall-goals-feature.js?v=91c057f1';
 import { hallExtrasFeature } from '../public/js/features/hall-extras-feature.js?v=67330b03';
@@ -125,7 +126,7 @@ describe('#1168: out of a group hall machine room after a reload in the hall roo
 });
 
 describe('R83: the hall gate hides verbs and UI, never boot rules and saved state', () => {
-  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, groupHallShrineFeature, hallTourFeature };
+  const GATED = { groupHallSocialFeature, hallBooksFeature, hallLibraryFeature, hallGoalsFeature, hallExtrasFeature, hallGuestbookFeature, groupHallShrineFeature, hallTourFeature };
 
   it('this test covers every hall-gated feature in features/index.js', () => {
     const src = readFileSync(join(root, 'public/js/features/index.js'), 'utf8');

@@ -20,7 +20,8 @@
  *   stand in the room, the site moves the things: hall_cabinet_move), and the group's chat reads who
  *   moved what.
  * - The members' shop: four Storage Display Boxes in front of the hall's lot on its public street.
- *   Anyone buys (hall_sdb_buy, the box's price and stock the site's); a decorator stocks an empty box,
+ *   Anyone buys (hall_sdb_buy, the box's price and stock the site's), or takes when its stocker gives
+ *   it away (I447, js/hall-free-box.js); a decorator stocks an empty box,
  *   and the box is then theirs: they price it, take back and collect its currants (the site's routes).
  * - The open house: the administrator or an officer opens the hall to everyone for an hour (the bar
  *   on the hall's street and in its room); Global chat is told at most every three hours, every
@@ -52,6 +53,7 @@ import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { pickFront } from '../pick.js?v=03bf7c7d';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=462473ca';
+import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=4a1b0447';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=197fe0e4';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=59c1d39a';
 import { stackMaxOf } from '../pack-slots.js?v=855d00e2';
@@ -299,13 +301,14 @@ function createSite() {
     decor: (gid, body) => call(`${g(gid)}/decor`, { method: 'PUT', body }),
     open: (gid) => call(`${g(gid)}/open`, { method: 'POST', body: {} }),
     close: (gid) => call(`${g(gid)}/open`, { method: 'DELETE' }),
-    price: (gid, uid, price) => call(`${g(gid)}/boxes/${Number(uid)}`, { method: 'PUT', body: { price } }),
+    price: (gid, uid, price, free = 0) => call(`${g(gid)}/boxes/${Number(uid)}`, { method: 'PUT', body: { price, ...(free ? { free } : {}) } }),
     stock: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/stock`, { method: 'POST', body }),
     take: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/take`, { method: 'POST', body }),
     collect: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/collect`, { method: 'POST', body }),
     release: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/release`, { method: 'POST', body }),
     role: (gid, uid, body) => call(`groups/${Number(gid)}/members/${Number(uid)}`, { method: 'PUT', body }),
     upgrade: (gid, key) => call(`${g(gid)}/upgrade`, { method: 'POST', body: { key } }),
+    guestbook: (gid, path = '', opts = {}) => call(`${g(gid)}/guestbook${path}`, opts),
   };
 }
 let site = null;
@@ -2788,7 +2791,7 @@ async function loadShop(engine, job) {
     if (b.uid >= 1 && b.uid <= SHOP_BOXES) boxes.set(b.uid, b);
   }
   for (let uid = 1; uid <= SHOP_BOXES; uid++) if (!boxes.has(uid)) boxes.set(uid, normalizeBox({ uid }));
-  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, lead: a?.lead === true && a?.member === true, boxes, views: [], spot };
+  shop = { job, group: owner.id, name: String(a?.group?.name || owner.name), decorate: a?.decorate === true && a?.member === true, member: a?.member === true, lead: a?.lead === true && a?.member === true, gives: Number(a?.gives) > 0, boxes, views: [], spot };
   drawShop(engine);
   last = `shop:${job}`;
   publish(engine);
@@ -2843,7 +2846,7 @@ function drawShop(engine) {
     box._worldHitH = art.h || 80;
     engine.entityLayer.addChild(box);
     const whose = shopBoxLine(b);
-    const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : whose;
+    const subtitle = b.free ? `${labelOf(b.cls)} · ${FREE_TEXT.line(b.free)}${whose ? ` · ${whose}` : ''}` : b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : whose;
     // #1665 (The Catface): one heading, the shop's own name ("Zebra Club's shop", not "Hall Shop" over it), and
     // an empty box's card says who stocks the boxes (#1223's words, moved here off the sign over the row).
     const card = subtitle && b.cls ? subtitle : [HALL_TEXT.shopSignSub, subtitle].filter(Boolean).join(' · ');
@@ -2894,6 +2897,23 @@ function buyFrom(engine, uid) {
   return true;
 }
 
+/** I447: take from a box that gives its things away: one at once, or how many when the day leaves you more. */
+function takeFree(engine, uid) {
+  const b = shopBox(uid);
+  const c = clientOf(engine);
+  const most = Math.min(b?.today || 0, b?.stock || 0);
+  if (!b?.free || !c || most < 1) return false;
+  const go = (n) => {
+    const op = newOpId('hsdb');
+    waiting.set(op, (text) => { if (text) say(engine, text); });
+    c.send('hall_sdb_buy', { group: shop.group, uid: b.uid, op, count: n, price: 0, free: true });
+    setTimeout(() => { if (waiting.has(op)) { waiting.delete(op); say(engine, HALL_TEXT.offline); } }, 15000);
+  };
+  if (most === 1) go(1);
+  else openCountDialog({ title: `How many ${pluralOf(b.cls)}?`, icon: iconOf(b.cls), label: labelOf(b.cls), max: most, kind: 'storageRemove', verb: FREE_TEXT.verb, onOk: go });
+  return true;
+}
+
 /** hallux: the members' shop window open on a box ({ uid, handle }), or null. */
 let storeWin = null;
 
@@ -2913,11 +2933,16 @@ function sdbBought(engine, msg) {
   const n = Math.max(0, Math.floor(Number(msg.n) || 0));
   const total = Math.max(0, Math.floor(Number(msg.total) || 0));
   if (cls && n) applyReceipt(engine, op, {}, { [cls]: n }, -total);
-  say(engine, HALL_TEXT.bought(n, n === 1 ? labelOf(cls) : pluralOf(cls), total), 4200);
+  const what = n === 1 ? labelOf(cls) : pluralOf(cls);
+  say(engine, msg.free === true ? FREE_TEXT.took(n, what) : HALL_TEXT.bought(n, what, total), 4200);
   const b = shopBox(msg.uid);
   if (b) {
     b.stock = Math.max(0, Number(msg.stock) || 0);
     b.selling = Boolean(b.stock && b.price);
+    if (msg.free === true) {
+      if (b.stock) b.today = Math.max(0, Number(msg.today) || 0);
+      else Object.assign(b, { free: 0, today: 0 });
+    }
     drawShop(engine);
     if (storeWin && storeWin.uid === b.uid) storeWin.handle?.update?.({ count: b.stock });
   }
@@ -2965,6 +2990,7 @@ async function shopAct(engine, uid, verb) {
     if (lotStreetJob(engine.streetTsid) === job) await loadShop(engine, job);
   };
   if (verb === 'hall_buy') return buyFrom(engine, uid);
+  if (verb === 'hall_free') return takeFree(engine, uid);
   if (verb === 'hall_stock') {
     const items = Object.entries(engine.inv || {})
       .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !isTool(cls) && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls))
@@ -3002,18 +3028,22 @@ async function shopAct(engine, uid, verb) {
     return true;
   }
   if (verb === 'hall_price') {
-    openPriceDialog({
+    // I447: "Give it away" beside the price, when the site takes it.
+    let choice = null;
+    const dialog = openPriceDialog({
       title: HALL_TEXT.priceVerb,
       single: HALL_TEXT.pricePer(labelOf(b.cls)),
       qty: `${labelOf(b.cls)} × ${b.stock}`,
       value: b.price || 1,
       help: HALL_TEXT.priceHelp,
       onSet: async (text) => {
-        const price = parseHallPrice(text);
+        const free = choice?.giving() ? choice.limit() : 0;
+        if (free === null) return FREE_TEXT.range;
+        const price = free ? 0 : parseHallPrice(text);
         if (price === null) return 'Name a price of 0 to 9999999 currants.';
         try {
-          await siteApi().price(gid, uid, price);
-          last = `price:${uid}:${price}`;
+          await siteApi().price(gid, uid, price, free);
+          last = free ? `free:${uid}:${free}` : `price:${uid}:${price}`;
         } catch (err) {
           return err?.message || HALL_TEXT.offline;
         }
@@ -3021,6 +3051,7 @@ async function shopAct(engine, uid, verb) {
         return '';
       },
     });
+    if (shop.gives) choice = dressPriceDialog(dialog, { box: b, label: labelOf(b.cls) });
     return true;
   }
   if (verb === 'hall_take') {
@@ -3748,6 +3779,28 @@ export const groupHallSocialFeature = {
     };
   },
 
+  /**
+   * I414 (features/hall-guestbook-feature.js): the hall you are in the room of or at the front of, when you may
+   * read its guestbook ({ gid, job, name, new }), or null.
+   */
+  hallGuestbookHere() {
+    const at = room && !room.lib ? room : shop;
+    const book = at ? answers.get(Number(at.group))?.guestbook : null;
+    return book?.read === true ? { gid: Number(at.group), job: String(at.job), name: at.name, new: Math.max(0, Math.floor(Number(book.new) || 0)) } : null;
+  },
+
+  /** I414: a call to the site's guestbook routes, a promise. */
+  hallGuestbookCall({ gid, path = '', opts = {} } = {}) {
+    return siteApi().guestbook(gid, path, opts);
+  },
+
+  /** I414: a member has looked at the book. */
+  hallGuestbookSeen(gid) {
+    const book = answers.get(Number(gid))?.guestbook;
+    if (book) book.new = 0;
+    return true;
+  },
+
   /** Menu > Groups: an officer's chip, who decorates, and what you may change about them (features/groups-feature.js). */
   /** Stage 3 (features/hall-extras-feature.js): the lot's shop box `uid` and its group, or null. */
   hallShopBox(uid) {
@@ -3873,7 +3926,7 @@ function hallDemoQA(engine) {
   };
   return {
     where(label) {
-      const target = (engine.interactables || []).find((t) => t?.door?.id === label || t?.classId === label || t?.state?.uid === label);
+      const target = (engine.interactables || []).find((t) => !t?.sprite?.destroyed && (t?.door?.id === label || t?.classId === label || t?.state?.uid === label));
       const node = (target?.sprite && !target.sprite.destroyed ? target.sprite : null) || find(engine.entityLayer, label) || find(engine.fxLayer, label);
       if (!node) return null;
       const b = node.getBounds();
@@ -3885,7 +3938,7 @@ function hallDemoQA(engine) {
     },
     /** Stand the avatar `dx` px beside a thing found as where() finds it (its world spot). */
     near(label, dx = -170) {
-      const t = (engine.interactables || []).find((x) => x?.door?.id === label || x?.classId === label || x?.state?.uid === label);
+      const t = (engine.interactables || []).find((x) => !x?.sprite?.destroyed && (x?.door?.id === label || x?.classId === label || x?.state?.uid === label));
       const s = t?.sprite;
       if (!s || !globalThis.groddleQA?.placeAvatar) return false;
       return globalThis.groddleQA.placeAvatar(s.x + dx, s.y - 40);
