@@ -13411,6 +13411,9 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 /* Report #261: under the pills the name (or the quest pill, its Leave last) keeps clear of the Social rail
    (--inset-r, js/ui/social-drawer.js) on both sides, so it stays centred; never under 12rem. */
 [data-ui="modern"] .street-nameplate.is-placed.is-under { top: calc(var(--hud-h) + var(--space-2) + var(--safe-t)); left: 50%; transform: translateX(-50%); width: max-content; max-width: max(12rem, calc(100% - 2 * max(var(--hud-inset), var(--inset-r, 0px)))); }
+/* #1812: keep Decorate / Cultivate / Change Style clear of the safe-area top inset and of a nameplate dropped under the top bar (e.g. iPad standalone with a skill-study pill). */
+[data-ui="modern"] #game-root .homes-modes { top: calc(92px + var(--safe-t)); }
+[data-ui="modern"] #game-root:has(.street-nameplate.is-placed.is-under) .homes-modes { top: calc(2 * var(--hud-h) + var(--space-2) + var(--space-3) + var(--safe-t)); }
 [data-ui="modern"] .street-nameplate #street-name { flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; }
 [data-ui="modern"] .street-nameplate .street-name-street { font-weight: var(--fw-heavy); }
 [data-ui="modern"] .street-nameplate .street-time-divider { flex: none; margin: 0; color: var(--text-muted); }
@@ -13452,6 +13455,7 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   [data-ui="modern"] #buff-strip { top: calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t)); }
   /* The street map steps down under the nameplate too, or it covers the street's name. */
   [data-ui="modern"] .street-minimap { top: calc(2 * var(--hud-h) + var(--space-4) + var(--safe-t)); }
+  [data-ui="modern"] #game-root .homes-modes { top: calc(2 * var(--hud-h) + var(--space-2) + var(--space-3) + var(--safe-t)); }
 }
 /* Mail, Imagination and (under 560 px) the currants live in the Menu then (js/ui/topbar.js
    installNarrowRows): a currants line at the top of Me, Mail with its unread count, and a dot on the
