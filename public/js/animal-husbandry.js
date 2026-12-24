@@ -46,16 +46,16 @@ import {
   sanitizeObjectName,
 } from './object-names.js?v=7bf96d88';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { musicblockItemMeta } from './musicblocks.js?v=3717552d';
+import { musicblockItemMeta } from './musicblocks.js?v=25c2eb2b';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
 import { isMissingFloorTsid } from './hidden-floors.js?v=f63cd83e';
 import { stationByTsid } from './subway.js?v=132d381e';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
-import { isCrowdSad } from './animal-crowding.js?v=68d4eb5a';
+import { isCrowdSad } from './animal-crowding.js?v=4c820389';
 import { ecologyForStreet } from './street-ecology.js?v=7fb8fe74';
 import { filterText } from './word-filter.js?v=bbb92ee0';
-import { getGameDayKey } from './game-day.js?v=016ec791';
+import { getGameDayKey } from './game-day.js?v=6b6d7d80';
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;

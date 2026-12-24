@@ -78,8 +78,8 @@
  * street per Feat (MP_ACTS).
  */
 
-import { FEAT_BY_ID, QUICK_MS, REWARD_ITEM, SOLO_FEATS, WIRED_FEATS, vogTextFor } from './solo-feats.js?v=1358e554';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=016ec791';
+import { FEAT_BY_ID, QUICK_MS, REWARD_ITEM, SOLO_FEATS, WIRED_FEATS, vogTextFor } from './solo-feats.js?v=38097ebd';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=6b6d7d80';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 

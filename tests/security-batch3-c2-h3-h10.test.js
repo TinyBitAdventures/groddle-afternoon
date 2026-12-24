@@ -43,8 +43,8 @@ import {
   getLastNewDayKey,
   getLastNewDayTs,
   resetGameDayClock,
-} from '../public/js/game-day.js?v=016ec791';
-import { createMultiplayerSaveStore, createSaveSync } from '../public/js/save-store.js?v=7b513f32';
+} from '../public/js/game-day.js?v=6b6d7d80';
+import { createMultiplayerSaveStore, createSaveSync } from '../public/js/save-store.js?v=e1f2ae91';
 import { bootDataFrom } from '../public/js/online-boot.js?v=21d73826';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

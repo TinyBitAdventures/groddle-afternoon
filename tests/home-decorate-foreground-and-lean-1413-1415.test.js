@@ -55,8 +55,8 @@ import {
   stackRotationLabel,
 } from '../public/js/world-items.js?v=79bac825';
 import { changedHomeKinds, homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=ad73d0e9';
-import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=cb7b0f21';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=dc7cd418';
+import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=2207a52e';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=d6b33cd4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=lean1413';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

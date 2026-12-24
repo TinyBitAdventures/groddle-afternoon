@@ -26,8 +26,8 @@ import { withCraftyBotQuests } from './crafty-bot-quests.js?v=4a2d44ea';
 import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=286b4675';
 import { withHallTourQuest } from './hall-tour-quest.js?v=090a4f31';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withEveryToolQuest } from './big-toolbox.js?v=4b579e05';
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=b27acff8';
+import { withEveryToolQuest } from './big-toolbox.js?v=9019fe88';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=0ce533f9';
 // Tiny Speck's A Day's Work with the steps they never wrote (Austin 2026-12-24, Explainer dec-24-bugs-for-later call 6, A).
 import { withDaysWorkQuest } from './days-work-quest.js?v=8fec36ef';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).

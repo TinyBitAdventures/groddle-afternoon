@@ -40,8 +40,8 @@ import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsSho
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=7fb8fe74';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=cb476086';
-import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=1c5dcb47';
+import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=0d9ba54b';
+import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=de87e00d';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=485be1b4';
 import { placementRequests } from './build-realtime-objects.mjs';

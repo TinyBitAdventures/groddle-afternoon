@@ -14,7 +14,7 @@ import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe74';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=7234f03b';
-import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=cb476086';
+import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=0d9ba54b';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

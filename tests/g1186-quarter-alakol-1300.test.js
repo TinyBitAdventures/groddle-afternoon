@@ -40,7 +40,7 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=47e24943';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f63cd83e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=005e3798';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=8f150ce5';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

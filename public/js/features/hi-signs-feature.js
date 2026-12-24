@@ -67,7 +67,7 @@
  */
 
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=bcf52d30';
-import { butlerApi } from './butler-feature.js?v=7b1a8ac6';
+import { butlerApi } from './butler-feature.js?v=45db8fdb';
 import { gainMetabolic, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
@@ -105,7 +105,7 @@ import {
   setButlerHiVariant,
   setPlayerHiVariant,
   stepMissile,
-} from '../hi-signs.js?v=06fa7e85';
+} from '../hi-signs.js?v=0d682b9a';
 import {
   BOARD_POLL_MS,
   BOARD_TEXT,
@@ -120,12 +120,12 @@ import {
   recordLine,
   yesterdayLine,
   yourSignLine,
-} from '../hi-signs-mp.js?v=b9b0a960';
+} from '../hi-signs-mp.js?v=0220a365';
 // The Butler's "Oh, thank you <label>." (butler_emotes.js respondToHi pc.getLabel()): your name online.
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { dailyLimitRowsFor, mountDailyLimits } from '../daily-limits.js?v=257665b5';
-import { gameNow } from '../game-day.js?v=016ec791';
-import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=ad20331a';
+import { gameNow } from '../game-day.js?v=6b6d7d80';
+import { UR_CALENDAR_TEXT, urDateLine } from '../ur-calendar.js?v=1a2708ba';
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl); as it is in Node and on a page without the map. */
 const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);

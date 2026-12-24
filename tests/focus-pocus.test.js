@@ -17,9 +17,9 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c3bb4858';
-import { createQuestState } from '../public/js/quests.js?v=24aee4df';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e216de28';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=86521b97';
+import { createQuestState } from '../public/js/quests.js?v=285e30b1';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=8c1e73c7';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=485be1b4';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
@@ -30,7 +30,7 @@ import {
   bestFocusGain,
   focusPocusHint,
 } from '../public/js/meditation.js?v=424ebee6';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=6bbc1eac';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=ccfb8749';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(here, '../public/assets/content');

@@ -43,7 +43,7 @@ import {
   slotColour,
 } from '../public/js/avatar-looks.js?v=6dbb14ca';
 import { lookMatrices } from '../public/js/avatar-rig.js?v=e0a74256';
-import { normalizeAppearance } from '../public/js/character-builder.js?v=ea91fc86';
+import { normalizeAppearance } from '../public/js/character-builder.js?v=e8536c7f';
 import { applyFaceLook, extractFaceLook } from '../public/js/clothing-sets.js?v=2e44cc99';
 import { tileJob } from '../public/js/avatar-tiles.js?v=fb7e4b62';
 

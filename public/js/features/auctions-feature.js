@@ -60,7 +60,7 @@ import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem }
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=485be1b4';
 import { createMinnAccount } from '../minn-account.js?v=f0828277';
-import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
+import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
 import { createItemPicker } from '../ui/item-picker.js?v=cb8ac9db';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -98,7 +98,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=f60f8069';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=3299737d';
+import { readNoteWords } from './street-furniture-feature.js?v=d776084a';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
 import { copyIcon } from '../books.js?v=86e602b5';
 

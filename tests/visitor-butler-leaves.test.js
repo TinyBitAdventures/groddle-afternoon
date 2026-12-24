@@ -23,9 +23,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=59a2045d';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=7b3301eb';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=b970334f';
-import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=249bf0f9';
+import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=8a65fd74';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

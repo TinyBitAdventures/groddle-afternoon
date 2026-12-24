@@ -14,7 +14,7 @@ import {
   homeRefreshFrames,
   visitSceneKey,
 } from '../public/js/home-live.js?v=ad73d0e9';
-import { createHomeLive } from '../public/js/features/home-live-feature.js?v=cbca8fa2';
+import { createHomeLive } from '../public/js/features/home-live-feature.js?v=e9d97177';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 

@@ -45,10 +45,10 @@ import {
   setButlerHiVariant,
   setPlayerHiVariant,
   stepMissile,
-} from '../public/js/hi-signs.js?v=06fa7e85';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=016ec791';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=9046b517';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c3bb4858';
+} from '../public/js/hi-signs.js?v=0d682b9a';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=6b6d7d80';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=448c73c0';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

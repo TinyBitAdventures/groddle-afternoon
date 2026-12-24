@@ -11,7 +11,7 @@ import {
   resetSaveErrorDedupe,
   saveErrorsUrlFrom,
 } from '../public/js/save-error-report.js?v=0e45040e';
-import { createSaveSync } from '../public/js/save-store.js?v=7b513f32';
+import { createSaveSync, gzipJsonBody } from '../public/js/save-store.js?v=e1f2ae91';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -87,6 +87,77 @@ describe('SaveErrors client diagnostics (save-error-report.js + save-store.js)',
     assert.ok(errors[0].saveBytes > 20);
     assert.equal(errors[0].detail.network, true);
   });
+
+  it('gzipJsonBody compresses large saves >5x, falls back cleanly on groddle_save_gzip, and classifies 520 after earlier timeout as write_failed', async () => {
+    const bigWorld = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`GA5STREET${String(i).padStart(4, '0')}`, { visited: true, items: { apple: i + 1, cherry: 3 }, notes: 'groddle save data sample' }]));
+    const bigState = JSON.stringify({ player: { level: 35, xp: 90000 }, world: bigWorld });
+    const gz = await gzipJsonBody(bigState);
+    assert.ok(gz instanceof Uint8Array && gz.byteLength < bigState.length / 5, `expected >5x compression, got ${gz?.byteLength} vs ${bigState.length}`);
+
+    // Fallback when server rejects gzip with 400 groddle_save_gzip, then normal 520 after a timeout is NOT labeled write_timeout.
+    const seen = [];
+    const errors = [];
+    let step = 0;
+    let fakeTimerCb = null;
+    const sync = createSaveSync({
+      url: 'https://groddle.localhost/wp-json/groddle/v1/save',
+      nonce: 'abc12345',
+      version: 100,
+      writer: 'aaaa1111bbbb2222',
+      payload: () => ({ kind: 'groddle-multiplayer', format: 1, entries: { playerState: bigState } }),
+      fetch: async (_url, init) => {
+        seen.push({ enc: init.headers['X-Groddle-Encoding'] || null, ct: init.headers['Content-Type'], len: typeof init.body === 'string' ? init.body.length : init.body.byteLength });
+        step += 1;
+        if (step === 1) {
+          return { ok: false, status: 400, headers: new Headers(), json: async () => ({ code: 'groddle_save_gzip', message: 'unsupported' }) };
+        }
+        if (step === 2) {
+          return { ok: true, status: 200, headers: new Headers(), json: async () => ({ version: 101, updatedAt: '2026-12-24T17:00:00Z' }) };
+        }
+        if (step === 3) {
+          // Simulate a timeout firing on step 3.
+          return new Promise(() => {
+            if (fakeTimerCb) {
+              const cb = fakeTimerCb;
+              fakeTimerCb = null;
+              queueMicrotask(cb);
+            }
+          });
+        }
+        // Step 4: a Cloudflare 520 on a later write after step 3 timed out.
+        return { ok: false, status: 520, headers: new Headers(), json: async () => ({}) };
+      },
+      timers: {
+        setTimeout: (cb, ms) => { if (ms === 20_000) fakeTimerCb = cb; return 1; },
+        clearTimeout: () => {},
+      },
+      onError: (ev) => errors.push(ev),
+    });
+
+    sync.changed();
+    await sync.flush();
+    assert.equal(seen.length, 2, 'retries immediately uncompressed on groddle_save_gzip');
+    assert.equal(seen[0].enc, 'gzip');
+    assert.equal(seen[0].ct, 'application/octet-stream');
+    assert.ok(seen[0].len < seen[1].len / 5, 'gzipped wire body much smaller than fallback JSON');
+    assert.equal(seen[1].enc, null);
+    assert.equal(seen[1].ct, 'application/json');
+
+    // Trigger timeout on step 3
+    sync.changed();
+    await sync.flush();
+    assert.equal(errors[0].kind, 'write_timeout');
+
+    // Trigger 520 on step 4 (different write after prior timeout in session)
+    sync.changed();
+    await sync.flush();
+    // failures is now 2, wait for step 5 (failures=3) to emit error with kind=write_failed (NOT write_timeout!)
+    sync.changed();
+    await sync.flush();
+    const err520 = errors.find((e) => e.status === 520);
+    assert.ok(err520, '520 error reported');
+    assert.equal(err520.kind, 'write_failed', '520 after earlier session timeout must not be mislabeled as write_timeout');
+  });
 });
 
 describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: skipWithoutSite || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found') }, () => {
@@ -97,7 +168,18 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
       require ${JSON.stringify(join(engineDir, 'src/Minn/Autoloader.php'))};
       Minn\\Autoloader::register();
       require ${JSON.stringify(join(SITE_DIR, 'src/SaveErrors.php'))};
+      require ${JSON.stringify(join(SITE_DIR, 'src/MultiplayerSave.php'))};
+      use Groddle\\Minn\\MultiplayerSave;
       use Groddle\\Minn\\SaveErrors;
+      use Minn\\Http\\Method;
+      use Minn\\Http\\Request;
+
+      $payload = ['version' => 79417, 'writer' => 'abc12345', 'seq' => 9, 'data' => ['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => '{"player":{"level":35}}']]];
+      $gzRaw = gzencode(json_encode($payload));
+      $gzReq = new Request(Method::Put, '/groddle/v1/save', [], ['x-groddle-encoding' => 'gzip', 'content-type' => 'application/octet-stream'], [], $gzRaw, true, 'groddleafternoon.com');
+      $badReq = new Request(Method::Put, '/groddle/v1/save', [], ['x-groddle-encoding' => 'gzip'], [], 'not-gzip', true, 'groddleafternoon.com');
+      $badCode = '';
+      try { MultiplayerSave::decodeBody($badReq); } catch (\\Minn\\RestError $e) { $badCode = $e->errorCode; }
 
       echo json_encode([
         'sevCorrupt' => SaveErrors::severityFor('corrupt_read'),
@@ -106,6 +188,16 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
         'sevLoad' => SaveErrors::severityFor('boot_load_failed'),
         'sevConflict' => SaveErrors::severityFor('write_conflict'),
         'badKind' => SaveErrors::sanitizeClientPayload(['kind' => 'evil_kind']),
+        'transient520' => SaveErrors::sanitizeClientPayload([
+          'kind' => 'write_failed', 'status' => 520, 'code' => 'http_5xx', 'message' => 'Server error',
+          'detail' => ['failures' => 1, 'network' => false],
+        ]),
+        'persistent520' => SaveErrors::sanitizeClientPayload([
+          'kind' => 'write_failed', 'status' => 520, 'code' => 'http_5xx', 'message' => 'Server error',
+          'detail' => ['failures' => 3, 'network' => false],
+        ]),
+        'gzDecoded' => MultiplayerSave::decodeBody($gzReq),
+        'gzBadCode' => $badCode,
         'good' => SaveErrors::sanitizeClientPayload([
           'kind' => 'boot_load_failed',
           'status' => 502,
@@ -132,6 +224,11 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
     assert.equal(out.good.browser, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1)');
     assert.equal(JSON.parse(out.good.detail).device, 'phone');
     assert.equal(JSON.parse(out.good.detail)['bad key!'], undefined);
+    assert.equal(out.transient520.severity, 'warn', 'single transient 520 retry should be warn');
+    assert.equal(out.persistent520.severity, 'error', 'persistent 520 (failures >= 2) stays error');
+    assert.equal(out.gzDecoded.version, 79417);
+    assert.equal(out.gzDecoded.data.entries.playerState, '{"player":{"level":35}}');
+    assert.equal(out.gzBadCode, 'groddle_save_gzip');
   });
 
   it('PHP syntax is clean on SaveErrors, MultiplayerSave, Extension, AdminConsolePage, and server.js wires admin/save-errors', () => {

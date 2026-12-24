@@ -17,12 +17,12 @@ import { homedir } from 'node:os';
 
 import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=f0828277';
 import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=21d73826';
-import { SAVE_STOPPED } from '../public/js/save-store.js?v=7b513f32';
+import { SAVE_STOPPED } from '../public/js/save-store.js?v=e1f2ae91';
 import { FORM_COPY, SETTINGS_COPY, resetLinkFrom } from '../public/js/account-forms.js?v=9c510949';
-import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=fa8491d9';
-import { FEATURES } from '../public/js/features/index.js?v=02f50530';
+import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=cfb4a0be';
+import { FEATURES } from '../public/js/features/index.js?v=d79a6c62';
 import { multiplayerEntryUrl } from '../public/js/game-mode.js?v=1ecf2899';
-import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=7b513f32';
+import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=e1f2ae91';
 import { HAS_SITE, SITE_DIR, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

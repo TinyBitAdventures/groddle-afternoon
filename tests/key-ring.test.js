@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=e6d9c845';
-import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=19fa025f';
+import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=ca7442db';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=05a2b5d1';
 

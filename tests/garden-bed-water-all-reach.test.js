@@ -14,7 +14,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGarden } from '../public/js/garden.js?v=97f04419';
-import { getVerbsFor } from '../public/content.js?v=dca502ad';
+import { getVerbsFor } from '../public/content.js?v=19cae9ed';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=03bf7c7d';

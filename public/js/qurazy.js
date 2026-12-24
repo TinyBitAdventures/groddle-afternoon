@@ -26,7 +26,7 @@
  * The state here is per player, saved by features/qurazy-feature.js.
  */
 
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=016ec791';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=6b6d7d80';
 
 /** location.js 255: no more than this many found a game day (first visits aside). */
 export const QURAZY_DAILY_MAX = 5;

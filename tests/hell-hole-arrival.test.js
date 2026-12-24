@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { HELL_LOCATION } from '../public/js/hell.js?v=2dc2024b';
+import { HELL_LOCATION } from '../public/js/hell.js?v=13b699dd';
 import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=4ded635c';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

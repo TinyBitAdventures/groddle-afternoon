@@ -16,7 +16,7 @@
  * (quest-rooms/penalty.js RARE_STORE); the Smuggle the Smuggler quests stay the cell's, one time each.
  */
 
-import { daylightState } from './game-day.js?v=016ec791';
+import { daylightState } from './game-day.js?v=6b6d7d80';
 import { STOOT_DOLL_ID, STOOT_DOLL_LABEL } from './stoot-doll.js?v=caf76200';
 
 /** Haqiq Cedony (Folivoria), the street in the photo. */

@@ -89,6 +89,46 @@ export const SAVE_CHOICE_EVENT = 'groddle:save-choice';
 
 /** keepalive requests may carry about 64 KB; bigger writes go as ordinary requests. */
 const KEEPALIVE_LIMIT = 60_000;
+/** Compress ordinary PUT /groddle/v1/save bodies at or above this byte size using gzip (~7x smaller over the wire). */
+const GZIP_MIN_BYTES = 8_192;
+
+/**
+ * Compress a UTF-8 JSON string into a gzip Uint8Array using the browser's CompressionStream,
+ * or return null if unsupported or compression does not shrink the payload.
+ */
+export async function gzipJsonBody(text) {
+  if (typeof text !== 'string' || text.length < GZIP_MIN_BYTES) return null;
+  if (typeof globalThis.CompressionStream !== 'function' || typeof globalThis.TextEncoder !== 'function') return null;
+  try {
+    const raw = new globalThis.TextEncoder().encode(text);
+    if (raw.byteLength < GZIP_MIN_BYTES) return null;
+    const cs = new globalThis.CompressionStream('gzip');
+    const writer = cs.writable.getWriter();
+    const writePromise = writer.write(raw).then(() => writer.close());
+    const reader = cs.readable.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength) {
+        chunks.push(value);
+        total += value.byteLength;
+      }
+    }
+    await writePromise;
+    if (!total || total >= raw.byteLength) return null;
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * #906 (R26): a save write that has not answered after this long is given up (aborted) and sent
@@ -246,6 +286,7 @@ export function createSaveSync({
   onLag = () => {},
   onVersion = () => {},
   onError = () => {},
+  compress = true,
   writeTimeoutMs = SAVE_WRITE_TIMEOUT_MS,
   slowAfterMs = SAVE_SLOW_AFTER_MS,
   stuckAfterMs = SAVE_STUCK_AFTER_MS,
@@ -257,6 +298,8 @@ export function createSaveSync({
   let inFlight = null;
   let failures = 0;
   let nonceRetried = false;
+  let gzipAllowed = Boolean(compress);
+  let lastWireBytes = 0;
   let seq = 0;
   let started = 0; // writes begun (flush; not the keepalive copies beside one)
   let landed = 0; // the newest of them the site accepted
@@ -330,15 +373,25 @@ export function createSaveSync({
     if (keepalive && !skipFinal) {
       try { onFinal(text); } catch { /* the page is going */ }
     }
-    return fetchFn(url, {
-      method: 'PUT',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      keepalive: Boolean(keepalive) && text.length <= KEEPALIVE_LIMIT,
-      headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': current.nonce, ...characterHeaders(playing) },
-      body: text,
-      ...(signal ? { signal } : {}),
-    });
+    const headers = { 'Content-Type': 'application/json', 'X-WP-Nonce': current.nonce, ...characterHeaders(playing) };
+    const send = (wireBody, extraHeaders = null) => {
+      lastWireBytes = typeof wireBody === 'string' ? wireBody.length : wireBody.byteLength;
+      return fetchFn(url, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        keepalive: Boolean(keepalive) && text.length <= KEEPALIVE_LIMIT,
+        headers: extraHeaders ? { ...headers, ...extraHeaders } : headers,
+        body: wireBody,
+        ...(signal ? { signal } : {}),
+      });
+    };
+    if (!keepalive && gzipAllowed && text.length >= GZIP_MIN_BYTES) {
+      return gzipJsonBody(text).then((gz) => (gz
+        ? send(gz, { 'Content-Type': 'application/octet-stream', 'X-Groddle-Encoding': 'gzip' })
+        : send(text)));
+    }
+    return send(text);
   }
   /**
    * #906: runs one write (the request and reading its answer) for at most writeTimeoutMs. A write
@@ -456,6 +509,10 @@ export function createSaveSync({
     ) {
       nonceRetried = true;
       return (await refreshNonce()) ? 'retry' : 'signed-out';
+    }
+    if (res.status === 400 && data?.code === 'groddle_save_gzip' && gzipAllowed) {
+      gzipAllowed = false;
+      return 'retry';
     }
     if (res.status === 401 || res.status === 403) return 'signed-out';
     if (res.status >= 400 && res.status < 500) return 'error';
@@ -579,17 +636,18 @@ export function createSaveSync({
       } else if (outcome === 'offline') {
         dirty = true;
         failures += 1;
+        const isTimeout = catchErr?.why === 'timeout';
         setState('offline', { failures, network, ...(timedOut ? { timedOut } : {}), ...(said?.network !== network ? { force: true } : {}) });
-        if (failures === 1 || failures === 3 || timedOut > 0) {
+        if (failures === 1 || failures === 3 || (isTimeout && failures % 3 === 0)) {
           try {
             onError({
-              kind: timedOut > 0 ? 'write_timeout' : 'write_failed',
+              kind: isTimeout ? 'write_timeout' : 'write_failed',
               status: Number(lastError?.status) || 0,
               code: String(lastError?.code || catchErr?.why || catchErr?.name || (network ? 'network' : 'http_5xx')),
-              message: String(lastError?.message || catchErr?.message || (timedOut > 0 ? 'Save write timed out' : network ? 'Network error while saving' : 'Server error while saving')),
+              message: String(lastError?.message || catchErr?.message || (isTimeout ? 'Save write timed out' : network ? 'Network error while saving' : 'Server error while saving')),
               saveBytes: text.length,
               version: current.version,
-              detail: { failures, network, timedOut, seq },
+              detail: { failures, network, timedOut, seq, wireBytes: lastWireBytes },
             });
           } catch { /* best-effort diagnostic */ }
         }

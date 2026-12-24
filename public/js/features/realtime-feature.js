@@ -65,7 +65,7 @@ import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '.
 import { redrawFrame } from '../avatar-pack.js?v=71c595b7';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=814c99d9';
-import { savedThrough, saveStore } from '../save-store.js?v=7b513f32';
+import { savedThrough, saveStore } from '../save-store.js?v=e1f2ae91';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=f24a4bd2';

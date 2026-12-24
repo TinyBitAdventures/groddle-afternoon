@@ -13,12 +13,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { CRAB_STREETS } from '../../public/js/crabs.js?v=792ff824';
+import { CRAB_STREETS } from '../../public/js/crabs.js?v=cb9223f2';
 import { SMUGGLER, SMUGGLER_STREETS, DEIMAGINATOR } from '../../public/js/smuggling.js?v=0c9a3870';
-import { HALL_DOORS } from '../../public/js/features/bureaucratic-halls-feature.js?v=21d08714';
+import { HALL_DOORS } from '../../public/js/features/bureaucratic-halls-feature.js?v=aa640ede';
 import { SAVANNA_HUBS } from '../../public/js/juju-bandits.js?v=c350ebba';
 import { RUBE_BANNED_HUBS } from '../../public/js/rube.js?v=a09bd964';
-import { SPINNING_WHEEL_LIFETIME_MS } from '../../public/js/spinning-wheel.js?v=01f8f200';
+import { SPINNING_WHEEL_LIFETIME_MS } from '../../public/js/spinning-wheel.js?v=8c201132';
 import { andList } from './parts.mjs';
 
 /** Our sentences for people the room scan cannot place (or places too loosely). */

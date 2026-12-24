@@ -30,7 +30,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { getGameDayKey } from '../game-day.js?v=016ec791';
+import { getGameDayKey } from '../game-day.js?v=6b6d7d80';
 import { askedUrl, frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=70e1b100';
 import {
   COSTUME_CELL,

@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { MEET_MORE, checkMeetMore } from '../tools/encyclopedia/where-to-meet.mjs';
-import { CRAB_STREETS } from '../public/js/crabs.js?v=792ff824';
+import { CRAB_STREETS } from '../public/js/crabs.js?v=cb9223f2';
 import { SMUGGLER_STREETS } from '../public/js/smuggling.js?v=0c9a3870';
 
 const enc = join(import.meta.dirname, '..', 'public', 'encyclopedia');

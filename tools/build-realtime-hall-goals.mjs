@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { requireServer, serverPath } from './repos.mjs';
-import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from '../public/js/game-day.js?v=016ec791';
+import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from '../public/js/game-day.js?v=6b6d7d80';
 import {
   ACTIVE_MS,
   REQUEST_ACTS,
@@ -27,7 +27,7 @@ import {
   SEED_SHARE,
   SEED_STAGE_MS,
   SEED_TEND_IDS,
-} from '../public/js/hall-goals.js?v=a7f17b72';
+} from '../public/js/hall-goals.js?v=cabb10f9';
 
 /** The pace window: an act's `pace` counts per this many ms (10 minutes). */
 export const PACE_MS = 10 * 60 * 1000;

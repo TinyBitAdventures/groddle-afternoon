@@ -43,7 +43,7 @@
 
 import { screenWake } from '../screen-wake.js?v=3fc6397e';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
-import { getGameDayKey } from '../game-day.js?v=016ec791';
+import { getGameDayKey } from '../game-day.js?v=6b6d7d80';
 import { legacyStationPending } from '../meditation-station.js?v=0fa61e10';
 import {
   FOCUS_POCUS_FLAG,
@@ -99,7 +99,7 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=4dfacb91';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
-import { readVisitScene } from '../neighbours-mp.js?v=cb7b0f21';
+import { readVisitScene } from '../neighbours-mp.js?v=2207a52e';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

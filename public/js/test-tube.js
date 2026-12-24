@@ -31,7 +31,7 @@
  * save: a save that existed before the stamp keeps all sixteen; a new character starts with none.
  */
 import { addItem, countItem, ITEM_CATALOG, removeItem } from './inventory.js?v=f2b875a0';
-import { makingRequiredSkill, pluralizeItem, RECIPE_CATALOG } from './making.js?v=cb476086';
+import { makingRequiredSkill, pluralizeItem, RECIPE_CATALOG } from './making.js?v=0d9ba54b';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 

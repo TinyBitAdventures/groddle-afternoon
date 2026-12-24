@@ -66,7 +66,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437d
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { TOWER_RESTORES, TOWER_RESTORE_CLASSES, towerRestoreJob, towerRestoreUpgrade } from '../public/js/apartment-tower-restore.js?v=f0ef2589';
 import { UPKEEP_CLASSES, UPKEEP_IDS, UPKEEP_JOBS, upkeepJob, upkeepOffer } from '../public/js/upkeep.js?v=3b531a5b';
-import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=d9c598b1';
+import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=82405fac';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOG = join(root, 'public/assets/content/street-jobs.json');

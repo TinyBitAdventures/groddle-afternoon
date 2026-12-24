@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUTLER, ROOK_ALERTS_KEPT, createButlerState, normalizeButlerState, rookAlert, rookAlertLine } from '../public/js/butler.js?v=ce496ed6';
+import { BUTLER, ROOK_ALERTS_KEPT, createButlerState, normalizeButlerState, rookAlert, rookAlertLine } from '../public/js/butler.js?v=bb95201a';
 import { attacksFromServer } from '../public/js/rook-mp.js?v=8987f429';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=ea5f0ed3';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=a93ca0a1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as S from '../public/js/shrines.js?v=1c5dcb47';
+import * as S from '../public/js/shrines.js?v=de87e00d';
 
 const gsjs = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');
 const waiting = (favor = 1000, emblems = {}) => S.createShrineState({ favor: { alph: favor }, emblems });

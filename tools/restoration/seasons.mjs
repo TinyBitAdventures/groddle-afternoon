@@ -37,7 +37,7 @@ import {
 } from '../../public/js/seasons.js?v=f56d18d5';
 import { SEASON_DATA } from '../../public/js/seasons-data.js?v=b5174bc9';
 import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=97f04419';
-import { SEASONAL_RECIPES } from '../../public/js/making.js?v=cb476086';
+import { SEASONAL_RECIPES } from '../../public/js/making.js?v=0d9ba54b';
 import { SKILL_PACKAGES } from '../../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { TRANT_META } from '../../public/js/trants.js?v=b9577da7';
 import { KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_TEXT, STRING_CLASS, STRING_ICON, STRING_TEXT } from '../../public/js/glitchmas-keepsake.js?v=d540a171';

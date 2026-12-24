@@ -58,16 +58,16 @@ import {
   skillPackageDetails,
 } from '../skill-packages.js?v=bfb87281';
 import { smeltEnergyEach } from '../imagination-effects.js?v=97efb054';
-import { husbandryPack } from '../animal-husbandry.js?v=6e8ade81';
+import { husbandryPack } from '../animal-husbandry.js?v=67d295d6';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=6bbc1eac';
-import { teleportationFeature } from './teleportation-feature.js?v=8736b311';
-import { rookAttackFeature } from './rook-attack-feature.js?v=ea5f0ed3';
-import { rubeFeature } from './rube-feature.js?v=503e7c50';
-import { smugglingFeature } from './smuggling-feature.js?v=d2051752';
-import { hellFeature } from './hell-feature.js?v=9c2e7481';
-import { isPooped } from '../hell.js?v=2dc2024b';
+import { meditationFeature } from './meditation-feature.js?v=ccfb8749';
+import { teleportationFeature } from './teleportation-feature.js?v=61a86736';
+import { rookAttackFeature } from './rook-attack-feature.js?v=a93ca0a1';
+import { rubeFeature } from './rube-feature.js?v=e731392a';
+import { smugglingFeature } from './smuggling-feature.js?v=b652d115';
+import { hellFeature } from './hell-feature.js?v=944df0ea';
+import { isPooped } from '../hell.js?v=13b699dd';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 
 export const BUFF_TRIGGERS_FEATURE_ID = 'buff-triggers';

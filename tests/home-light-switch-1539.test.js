@@ -17,7 +17,7 @@ import {
 } from '../public/js/home-light-switch.js?v=6d2f9747';
 import { furnitureDef, listPlaceable, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=61fa3d1f';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8d4b8b64';
-import { canSellClass } from '../public/js/home-street-mp.js?v=b094f6db';
+import { canSellClass } from '../public/js/home-street-mp.js?v=d063f6b9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

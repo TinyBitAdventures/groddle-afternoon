@@ -58,10 +58,10 @@ import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=485be1b4';
-import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=cb476086';
+import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=0d9ba54b';
 import { listDroppedStacks } from '../world-items.js?v=79bac825';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=dc7cd418';
-import { towerApi } from './home-tower-feature.js?v=48117743';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=d6b33cd4';
+import { towerApi } from './home-tower-feature.js?v=b605ea88';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=e347572d';
 import {
   CRAFTYBOT,
@@ -118,11 +118,11 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { CRAFTY_QUESTS, CRAFTY_QUEST_EVENTS, craftyQuestToOffer } from '../crafty-bot-quests.js?v=4a2d44ea';
-import { acceptOffer } from '../quest-offers.js?v=e216de28';
-import { parseQuestConversation } from '../quests.js?v=24aee4df';
+import { acceptOffer } from '../quest-offers.js?v=8c1e73c7';
+import { parseQuestConversation } from '../quests.js?v=285e30b1';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=a569aeff';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
-import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
+import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';
 const HOME_STREET_TSID = 'RH_HOME_EXT';

@@ -43,7 +43,7 @@ import { OPEN_HALL_STREETS, hallGatedFeature, setHallFeatures } from '../public/
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallStreetAt } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { setHallDemo } from '../public/js/hall-demo.js?v=bd30e0a5';
-import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=6323d7a5';
+import { groupHallSocialFeature as F, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=7eebfe23';
 import { groupHallStreetFeature } from '../public/js/features/group-hall-street-feature.js?v=a4c69a28';
 import { sceneLocationRecord } from '../public/js/scene-reload.js?v=0ee7081b';
 

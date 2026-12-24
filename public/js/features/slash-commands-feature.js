@@ -76,22 +76,22 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=ce496ed6';
-import { butlerApi } from './butler-feature.js?v=7b1a8ac6';
-import { hellFeature } from './hell-feature.js?v=9c2e7481';
+import { BUTLER_STRINGS } from '../butler.js?v=bb95201a';
+import { butlerApi } from './butler-feature.js?v=45db8fdb';
+import { hellFeature } from './hell-feature.js?v=944df0ea';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { towerApi } from './home-tower-feature.js?v=48117743';
+import { towerApi } from './home-tower-feature.js?v=b605ea88';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=0d34fd8e';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { codeAllowed } from '../code-mode.js?v=02c5c8bb';
 import { minnUrls } from '../minn-account.js?v=f0828277';
-import { readVisitScene } from '../neighbours-mp.js?v=cb7b0f21';
-import { saveStore } from '../save-store.js?v=7b513f32';
+import { readVisitScene } from '../neighbours-mp.js?v=2207a52e';
+import { saveStore } from '../save-store.js?v=e1f2ae91';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { hasTouchControls } from '../touch-controls.js?v=bcf52d30';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=249bf0f9';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=8a65fd74';
 import { createReportsApi } from '../reports.js?v=2bd6d60b';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { openPickDialog } from '../ui/storage-windows.js?v=c77791d2';

@@ -28,7 +28,7 @@ import {
   shareLine,
   statusLine,
 } from '../public/js/projects-tracker.js?v=37e76546';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=86d3843f';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=41f9ed7a';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=8e406857';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a44aa122';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=6a8aa06f';

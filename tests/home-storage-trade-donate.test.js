@@ -12,8 +12,8 @@ import { HAS_PHP, PHP } from './php.js';
 import { storedGoods, takeStored } from '../public/js/home-decor.js?v=61fa3d1f';
 import { normalizeSlice, splitFromHome, TRADE_TEXT } from '../public/js/trade.js?v=14748d39';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=dc7cd418';
-import * as S from '../public/js/shrines.js?v=1c5dcb47';
+import { ensureFurnitureItems } from '../public/js/features/homes-feature.js?v=d6b33cd4';
+import * as S from '../public/js/shrines.js?v=de87e00d';
 
 const table = JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/content/trade-items.json'), 'utf8'));
 const DOOR = 'furniture_door';

@@ -34,7 +34,7 @@ import { itemName } from './item-names.js?v=02574403';
 import { CONSUME_FLAVOUR_LINES, ITEM_CATALOG, countItem, getItemUseInfo, removeItem, useItem } from './inventory.js?v=f2b875a0';
 import { metabolicGain, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { quoteFoodVarietyBonus, foodFullness } from './food.js?v=b3dbd3ab';
+import { quoteFoodVarietyBonus, foodFullness } from './food.js?v=2df4bb51';
 
 /**
  * Eat and drink verbs marked "is_single": 1 in GSJS items/*.js (verbs.eat:

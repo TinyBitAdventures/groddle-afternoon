@@ -21,11 +21,11 @@ import {
   spendMetabolic,
   topUpMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=2dc2024b';
+import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=13b699dd';
 import { applyDropResult } from '../public/js/drop-tables.js?v=174f3013';
 import { performEmotionalBearAction, normalizeEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import { createInventory, useItem } from '../public/js/inventory.js?v=f2b875a0';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c3bb4858';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
 import { creditQuoinStat } from '../public/js/quoins.js?v=14ed1bd9';

@@ -18,7 +18,7 @@
  */
 
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { LEDGER_CORRECTED_EVENT } from '../save-store.js?v=7b513f32';
+import { LEDGER_CORRECTED_EVENT } from '../save-store.js?v=e1f2ae91';
 
 export const LEDGER_FEATURE_ID = 'ledger';
 

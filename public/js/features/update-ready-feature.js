@@ -41,7 +41,7 @@
  */
 
 import { UPDATE_TEXT, blockingDetail, buildUrl, createHiddenNudge, createReachReminder, createStreetChangeReload, createUpdateCheck, ownBuild, ownBuildAt, saveThenReload, typingHeld, updateLine } from '../update-check.js?v=64b2f702';
-import { saveStore } from '../save-store.js?v=7b513f32';
+import { saveStore } from '../save-store.js?v=e1f2ae91';
 
 export const UPDATE_READY_FEATURE_ID = 'update-ready';
 /** How often the pill looks for blocking UI while an update waits. */

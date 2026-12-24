@@ -6,7 +6,7 @@
  * one game hour is 10 real minutes, and one game day is four real hours.
  */
 
-import { saveStore } from './save-store.js?v=7b513f32';
+import { saveStore } from './save-store.js?v=e1f2ae91';
 import { energyMax, forceMetabolic, moodMax } from './metabolics.js?v=48f784bf';
 import { serverClockNow } from './server-clock.js?v=168162dd';
 

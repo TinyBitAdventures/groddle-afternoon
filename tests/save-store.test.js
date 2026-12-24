@@ -31,25 +31,25 @@ import {
   savedAtOf,
   savedThrough,
   soloSaveSnapshot,
-} from '../public/js/save-store.js?v=7b513f32';
+} from '../public/js/save-store.js?v=e1f2ae91';
 import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff } from '../public/js/save-claim.js?v=079df520';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
-import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=762d2d89';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=8a27abd1';
-import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=51b6c6c3';
-import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=514184dc';
-import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=a18c0642';
-import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=ff3c1212';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=5dfb93ca';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=6c8eca83';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=3046e3e6';
-import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=3e50e8a9';
+import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=e7f265e5';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=ad09792f';
+import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=fab1ca7f';
+import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=75de0c05';
+import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=50d960a2';
+import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=bd67e84f';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=f927f41c';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=6a010f12';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=84280447';
+import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=057fd3b6';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
-import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=ea91fc86';
-import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=016ec791';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=aa5e3c5c';
+import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=e8536c7f';
+import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=6b6d7d80';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=b559c0af';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -647,6 +647,7 @@ describe('one window never conflicts with itself (ticket 21)', () => {
     const storeBig = createMultiplayerSaveStore({ boot: BOOT, scope: scopeBig, fetch: fetchFn, timers: timersBig, now: timersBig.now, debounceMs: 2000, writeTimeoutMs: 5000 });
     storeBig.set('playerState', 'x'.repeat(70_000));
     await timersBig.tick(2000);
+    for (let i = 0; i < 40 && calls.length === 0; i += 1) await new Promise((r) => setTimeout(r, 5));
     assert.equal(calls.length, 1);
     storeBig.set('location', 'D');
     scopeBig.document.visibilityState = 'hidden';

@@ -17,8 +17,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MUSICBLOCK_CATALOG, MUSICBLOCK_SERIES, MUSICBLOCK_MONTH_MS, MUSICBLOCK_REPLAY_MS, createMusicblockState, playMusicblock } from '../../public/js/musicblocks.js?v=3717552d';
-import { GAME_DAY_MS } from '../../public/js/game-day.js?v=016ec791';
+import { MUSICBLOCK_CATALOG, MUSICBLOCK_SERIES, MUSICBLOCK_MONTH_MS, MUSICBLOCK_REPLAY_MS, createMusicblockState, playMusicblock } from '../../public/js/musicblocks.js?v=25c2eb2b';
+import { GAME_DAY_MS } from '../../public/js/game-day.js?v=6b6d7d80';
 import { ITEM_BASE_COSTS } from '../../public/js/store-catalog.js?v=0f856000';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

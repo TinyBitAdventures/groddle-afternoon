@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=198e1c31';
-import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=b9b0a960';
-import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=06fa7e85';
+import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=0220a365';
+import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=0d682b9a';
 import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=40fa94b4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

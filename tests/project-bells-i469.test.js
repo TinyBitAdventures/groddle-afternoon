@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { BELLS_MAX, BELL_TEXT, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../public/js/project-bells.js?v=e46ecfed';
 import { TRACKED_KINDS, contributedJobs, projectEntry, projectList, shareLine } from '../public/js/projects-tracker.js?v=37e76546';
 import { bellRow, nextNeeds } from '../public/js/ui/project-bell.js?v=04081003';
-import { needRow, projectCard } from '../public/js/ui/projects-sheet.js?v=86d3843f';
+import { needRow, projectCard } from '../public/js/ui/projects-sheet.js?v=41f9ed7a';
 import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=8ae8a413';
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=89d02e94';
 import { UPKEEP_IDS, mergeUpkeep } from '../public/js/upkeep.js?v=3b531a5b';
@@ -173,7 +173,7 @@ describe('I469: online, the server keeps the switches', () => {
       try { return { ok: true, status: 200, json: async () => JSON.parse(read(join('public', String(url).split('?')[0]))) }; } catch { return { ok: false, status: 404, json: async () => null }; }
     };
     try {
-      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=766d7f44');
+      const { projectApi, streetJobsFeature } = await import('../public/js/features/street-jobs-feature.js?v=8beb5087');
       const on = {};
       const owed = {};
       const client = {

@@ -18,7 +18,7 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=fd3a2cda';
 import { makeFuelView } from '../public/js/home-machines.js?v=be7f518c';
-import { RECIPE_CATALOG, toolRunsLeft } from '../public/js/making.js?v=cb476086';
+import { RECIPE_CATALOG, toolRunsLeft } from '../public/js/making.js?v=0d9ba54b';
 import { setToolRemaining } from '../public/js/tools.js?v=485be1b4';
 
 const root = join(import.meta.dirname, '..');

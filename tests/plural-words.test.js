@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords, pluralize, withArticle } from '../public/js/words.js?v=274023af';
-import { YARD_TEXT } from '../public/js/yard-verbs-mp.js?v=bc76d541';
-import { pluralize as butlerPluralize } from '../public/js/butler.js?v=ce496ed6';
-import { ensureMakingItems } from '../public/js/making.js?v=cb476086';
+import { YARD_TEXT } from '../public/js/yard-verbs-mp.js?v=915dfa96';
+import { pluralize as butlerPluralize } from '../public/js/butler.js?v=bb95201a';
+import { ensureMakingItems } from '../public/js/making.js?v=0d9ba54b';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

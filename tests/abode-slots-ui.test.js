@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=ff6f7bf5';
 import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
 import { abodeSlotSummary } from '../public/js/quarter.js?v=b53308d9';
-import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=09b0f37a';
+import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=6b1a85b3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
