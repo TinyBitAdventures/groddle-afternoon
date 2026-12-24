@@ -1,0 +1,192 @@
+/**
+ * I574 (ours): cook from your own Refrigerator on the floor you stand on (rules: js/making-larder.js).
+ *
+ * The Make window counts the pack and the Refrigerator together (js/making.js setMakingLarder). When Make is
+ * pressed, what the pack is short of comes out of the Refrigerator into the pack first, for the whole batch, and
+ * the making then runs from the pack as it always has. So food is only ever in one place, and a make that stops
+ * early leaves what is left in the pack.
+ *
+ * Online each stack comes out through the site's own take (homes/crafty/take, the owner's storage take the Crafty
+ * Bot uses): it locks the stored save, so food a key-holder took a moment ago is not there to take, and it puts the
+ * food in the stored pack in the same write, so a reload in between finds it there. The same request twice settles
+ * once (its op id). When the site can't be reached nothing moves and Make says so.
+ *
+ * Your own house's floors and your own Tower's, not a home you visit, not the apartment or the treehouse.
+ * Canvas: larderLast ("moved:<n>" | "refused:<why>").
+ */
+import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
+import { itemCount } from '../item-names.js?v=02574403';
+import { cabinetTake } from '../home-storage.js?v=197fe0e4';
+import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
+import { setMakingLarder } from '../making.js?v=ede9a12c';
+import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=574b0001';
+import { homesFeature } from './homes-feature.js?v=c79fccca';
+import { takeStoredOnline } from './craftybot-feature.js?v=22ae55cb';
+
+export const MAKING_LARDER_FEATURE_ID = 'making-larder';
+
+export const LARDER_TEXT = Object.freeze({
+  took: (list) => `You took ${list} out of the Refrigerator.`,
+  noRoom: 'Your pack needs room for what comes out of the Refrigerator.',
+  changed: 'The Refrigerator changed while you were cooking. Have another look.',
+  offline: "The Refrigerator can't be reached right now. Try again in a moment.",
+  taking: 'Taking food out of the Refrigerator.',
+});
+
+let engineRef = null;
+let pulling = false;
+let cache = { at: 0, counts: null };
+/** The site call and the wait for the save; tests put their own here. */
+let siteTake = takeStoredOnline;
+const saveStored = () => savedThrough(saveStore);
+let stored = saveStored;
+
+const listed = (parts) => (parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
+
+function decorOf(at) {
+  const st = homesFeature._state?.();
+  if (!at) return null;
+  if (at.place === 'tower') return st?.towerDecor?.[at.floor] || null;
+  return at.floor > 0 ? st?.floors?.upper?.[at.floor - 1] || null : st?.houseDecor || null;
+}
+
+/** The floor of your own house or Tower you stand on: { place, floor }, or null anywhere else. */
+export function larderPlace(engine) {
+  if (!engine?.homeContext?.()?.inHome) return null;
+  const st = homesFeature._state?.();
+  const scene = st?.scene;
+  if (scene?.room !== 'interior' || scene.construction || scene.apartment || scene.treehouse) return null;
+  const at = scene.tower != null ? { place: 'tower', floor: Number(scene.tower) } : { place: 'house', floor: Math.max(0, Math.floor(Number(scene.houseFloor) || 0)) };
+  // The room on show is that floor's own (never a visit's, an apartment's or a treehouse's).
+  const decor = decorOf(at);
+  return decor && decor === st.decor ? at : null;
+}
+
+function countsNow(engine) {
+  const t = Date.now();
+  if (cache.counts && t - cache.at < 60 && t >= cache.at) return cache.counts;
+  cache = { at: t, counts: larderCounts(decorOf(larderPlace(engine))) };
+  return cache.counts;
+}
+const forget = () => { cache = { at: 0, counts: null }; };
+
+/** How many of a class the Refrigerator here holds, for the player's own pack only. */
+function larderFor(inv, classTsid) {
+  return engineRef && inv === engineRef.inv ? countsNow(engineRef)[classTsid] || 0 : 0;
+}
+
+/** Whether the pack can carry all of it, each class after the one before. */
+function packHolds(engine, short) {
+  const trial = { ...engine.inv };
+  for (const [cls, n] of Object.entries(short)) {
+    const room = engine.query?.('packRoom', cls, n, { inv: trial });
+    if (room != null && Math.floor(Number(room)) < n) return false;
+    trial[cls] = (Number(trial[cls]) || 0) + n;
+  }
+  return true;
+}
+
+function say(engine, text, how) {
+  engine.setData?.('larderLast', how);
+  engine.toast?.(text, 3000);
+}
+
+/**
+ * One slot's food out of the game's own Refrigerator and into the pack; how many. Only what the slot really held
+ * moves: when it was taken out by hand while the site was asked, it is in the pack already and must not come twice.
+ */
+function moveHere(engine, at, step, n) {
+  const piece = decorOf(at)?.placed?.find((p) => String(p.id) === String(step.pid));
+  const got = piece?.contents ? cabinetTake(piece.contents, step.cls, n, { slot: step.slot }).taken : 0;
+  ensureItem(step.cls);
+  if (got > 0) addItem(engine.inv, step.cls, got);
+  return got;
+}
+
+function finish(engine, moved) {
+  forget();
+  const parts = Object.entries(moved).filter(([, n]) => n > 0).map(([cls, n]) => itemCount(cls, n));
+  if (!parts.length) return;
+  engine.pushActivity?.(LARDER_TEXT.took(listed(parts)));
+  engine.setData?.('larderLast', `moved:${Object.values(moved).reduce((a, b) => a + b, 0)}`);
+  engine.playSound?.('ITEM_PICKUP', { volume: 0.4 });
+  engine.refreshPack?.();
+  engine.updateHud?.();
+  engine.save?.();
+}
+
+async function pullOnline(engine, at, plan, again) {
+  const moved = {};
+  let why = '';
+  try {
+    // What was just put in the Refrigerator has to be in the stored save the site takes from.
+    engine.save?.();
+    if (!(await stored())) why = 'offline';
+    for (const step of why ? [] : plan) {
+      const res = await siteTake({ kind: 'cab', place: at.place, floor: at.floor, pid: step.pid, slot: step.slot, cls: step.cls, n: step.n, expectedCount: step.count });
+      if (!res.ok) {
+        why = res.why === 'offline' ? 'offline' : 'changed';
+        break;
+      }
+      moved[step.cls] = (moved[step.cls] || 0) + moveHere(engine, at, step, res.taken);
+    }
+  } catch {
+    why ||= 'offline';
+  } finally {
+    pulling = false;
+  }
+  finish(engine, moved);
+  if (why) say(engine, LARDER_TEXT[why], `refused:${why}`);
+  else again();
+}
+
+export const makingLarderFeature = {
+  id: MAKING_LARDER_FEATURE_ID,
+
+  init(engine) {
+    engineRef = engine;
+    setMakingLarder(larderFor);
+  },
+
+  onStreetEnter: forget,
+  onSceneEnter: forget,
+
+  /**
+   * Make was pressed for `qty` of a recipe. null: the pack has it all now, go on. true: not now (the food is on
+   * its way and `again` runs when it is in the pack, or it was refused and the player was told).
+   */
+  makingLarderPull(recipe, qty, again, engine) {
+    if (pulling) return true;
+    const at = larderPlace(engine);
+    if (!at) return null;
+    const short = larderShort(recipe, qty, (cls) => countItem(engine.inv, cls));
+    if (!Object.keys(short).length) return null;
+    const plan = larderPlan(decorOf(at), short);
+    if (!plan) return null; // short of it anyway: the make's own refusal says of what
+    if (!packHolds(engine, short)) {
+      say(engine, LARDER_TEXT.noRoom, 'refused:room');
+      return true;
+    }
+    if (engine.mode === 'multiplayer') {
+      pulling = true;
+      engine.toast?.(LARDER_TEXT.taking, 1500);
+      pullOnline(engine, at, plan, again);
+      return true;
+    }
+    const moved = {};
+    for (const step of plan) {
+      moved[step.cls] = (moved[step.cls] || 0) + moveHere(engine, at, step, step.n);
+    }
+    finish(engine, moved);
+    return null;
+  },
+
+  /** An ingredient row's line when the Refrigerator here holds some: { here, there, short }, else null. */
+  makingLarderLine(classTsid, need, engine) {
+    return larderLine(countItem(engine.inv, classTsid), larderFor(engine.inv, classTsid), need);
+  },
+
+  _setSiteTake(fn, saved) { siteTake = fn || takeStoredOnline; stored = saved || saveStored; },
+  _place: larderPlace,
+  _reset() { pulling = false; forget(); },
+};

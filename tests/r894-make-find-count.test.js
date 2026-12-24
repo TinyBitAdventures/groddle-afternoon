@@ -75,7 +75,8 @@ describe('#894 I329: Find routes to the nearest of several kinds (features/vendo
     const set = e.asked.filter(([, a]) => a === 'set');
     assert.equal(set.length, 1, 'one route, not three');
     const want = [...new Set([...byKey.produce.streets, ...byKey.gardening_tools.streets, ...byKey.emporium.streets])].sort();
-    assert.deepEqual(set[0][2], { to: want, source: 'player' });
+    const { goalAt, ...asked } = set[0][2]; // I355: the route goes on to the vendor (route-goal-i355.test.js)
+    assert.deepEqual(asked, { to: want, source: 'player' });
     assert.equal(res.key, 'emporium');
     // lane polish1202: a street named after the vendor isn't said twice.
     assert.match(res.line, /Uncle Friendly's Emporium (is in .+\. It )?is set as your destination\./);
@@ -90,7 +91,7 @@ describe('#894 I329: Find routes to the nearest of several kinds (features/vendo
     const res = vendorFinderFeature.vendorFinderFind(['produce', 'gardening_tools'], e);
     assert.equal(res.here, true);
     assert.equal(res.key, 'gardening_tools');
-    assert.equal(e.asked.length, 0);
+    assert.deepEqual(e.asked.map(([, a]) => a), ['here'], 'I355: only the way to it on this street');
   });
 
   it('no road to any of them: the Map\'s refusal, else the plain line', () => {
@@ -163,7 +164,7 @@ describe('#894: the Make window (game.js)', () => {
   it('a short ingredient a vendor sells has Find, which asks the vendor finder for all its sellers', () => {
     assert.match(game, /const sellers = hv\.short \? features\.query\('vendorFinderSellers', input\.classTsid, engine\) \|\| \[\] : \[\];/);
     assert.match(game, /data-make-ingredient-find=/);
-    assert.match(game, /features\.query\('vendorFinderFind', kinds, engine\)/);
+    assert.match(game, /features\.query\('vendorFinderFind', kinds, engine, /);
   });
   it('Classic styles Find as its other row buttons', () => {
     assert.match(read('css/classic.css'), /\[data-make-ingredient-make\], \[data-make-ingredient-find\]/);

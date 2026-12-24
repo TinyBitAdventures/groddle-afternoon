@@ -68,7 +68,7 @@ describe('#753 the Crafty Bot says where it looks', () => {
   it('the job panel shows the line over the queue and a job\'s Missing lines, from where the bot is now', () => {
     assert.match(FEATURE, /<p class="cb-where" data-cb-where hidden><\/p>/);
     const render = FEATURE.slice(FEATURE.indexOf('function renderPanel('), FEATURE.indexOf('function jobRow('));
-    assert.match(render, /craftybotSourceLine\(bot\.where, currentRoom\(engine\) === 'interior'\)/);
+    assert.match(render, /craftybotSourceLine\(bot\.where, currentRoom\(engine\) === 'interior', currentRoom\(engine\) === 'tower'\)/);
     assert.match(render, /panelState\.view === 'jobs' \|\| panelState\.view === 'details'/);
     // Picking the bot up or setting it down redraws the panel (the line is part of what it shows).
     assert.match(FEATURE, /function panelKey[\s\S]*?bot\.where\]\);/);

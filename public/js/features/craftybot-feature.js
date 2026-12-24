@@ -60,12 +60,14 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=462473ca';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=ede9a12c';
 import { listDroppedStacks } from '../world-items.js?v=3f625b2d';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=c79fccca';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=c79fccca';
+import { towerApi } from './home-tower-feature.js?v=7aeed077';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=197fe0e4';
 import {
   CRAFTYBOT,
   CRAFTYBOT_BOX,
   CRAFTYBOT_COPY,
+  CRAFTYBOT_ROOMS,
   activeLine,
   advanceCraftybot,
   autoRefuel,
@@ -77,6 +79,7 @@ import {
   crushText,
   craftybotSourceLine,
   craftybotSpec,
+  clampBotFloor,
   craftybotView,
   createBot,
   createCraftybotState,
@@ -183,12 +186,14 @@ const sharedSkip = new Map();
 const SHARED_SKIP_MS = 10000;
 /** I572 (G1338): online whole-house storage snapshot from the site (other house floors + selling SDBs). */
 const REMOTE_SYNC_MS = 10000;
-let remoteHouse = { loaded: false, loading: false, loadedAt: 0, floors: 0, items: [], lastFloor: -1 };
+/** I755: one building's, the one the bot reads (`room`: 'interior' the house, 'tower' the Tower). */
+const freshRemote = (room = 'interior') => ({ room, loaded: false, loading: false, loadedAt: 0, floors: 0, items: [], lastFloor: -1 });
+let remoteHouse = freshRemote();
 let remoteNonce = '';
 const remoteTaking = new Set();
 
 function resetRemoteHouse() {
-  remoteHouse = { loaded: false, loading: false, loadedAt: 0, floors: 0, items: [], lastFloor: -1 };
+  remoteHouse = freshRemote();
   remoteNonce = '';
   remoteTaking.clear();
   sharedSkip.clear();
@@ -246,25 +251,49 @@ async function craftySiteCall(path, { method = 'GET', body } = {}) {
   return { ok: false, status: 0, data: null };
 }
 
+/** I755: the building's name at the site ('house' or 'tower', the site's CraftyStorage place). */
+const sitePlace = (room) => (room === 'tower' ? 'tower' : 'house');
+
+/**
+ * I574: one stack out of storage on a floor of your own house or Tower, through the site's owner take (the one the
+ * bot uses), into the stored pack. { ok, taken } or { ok: false, why }: 'offline' when there was no answer.
+ */
+export async function takeStoredOnline({ kind = 'cab', place = 'house', floor = 0, pid, slot, cls, n, expectedCount }) {
+  const room = place === 'tower' ? 'tower' : 'interior';
+  const res = await craftySiteCall('homes/crafty/take', {
+    method: 'POST',
+    body: { op: newCraftyOp(), kind, id: `${kind}:${pid}:${slot}${floorTag(floor, room)}`, cls, n, floor, expectedCount, pid, slot, ...(room === 'tower' ? { place } : {}) },
+  });
+  const taken = Math.floor(Number(res.data?.taken) || 0);
+  if (res.ok && res.data?.status === 'settled' && taken > 0) return { ok: true, taken };
+  return { ok: false, why: res.status ? String(res.data?.why || 'refused') : 'offline' };
+}
+
 /**
  * I572 (G1338): fetch the owner's authoritative whole-house storage (every house floor's shared drops,
  * cabinets and SDBs) from the site while online. Falls back cleanly to local storage when offline/solo.
  */
 async function syncHouseStorage(engine, { force = false } = {}) {
   if (engine?.mode !== 'multiplayer' || typeof document === 'undefined') return false;
+  // I755: the house's list says nothing of the Tower's: another building starts afresh.
+  const room = readsRoom(engine) || 'interior';
+  if (remoteHouse.room !== room) remoteHouse = freshRemote(room);
+  const mine = remoteHouse;
   if (remoteHouse.loading) return false;
   const nowMs = Date.now();
   if (!force && remoteHouse.loaded && nowMs - remoteHouse.loadedAt < REMOTE_SYNC_MS) return true;
   remoteHouse.loading = true;
   try {
-    const res = await craftySiteCall('homes/crafty/storage');
+    const res = await craftySiteCall(`homes/crafty/storage${room === 'tower' ? '?place=tower' : ''}`);
     if (!res.ok || !Array.isArray(res.data?.items) || !Number.isInteger(res.data?.floors)) return false;
+    // The bot (or its player) went to the other building meanwhile, or a site that knows only the house answered.
+    if (remoteHouse !== mine || (res.data.place || 'house') !== sitePlace(room)) return false;
     remoteHouse.items = res.data.items
       .filter((it) => it && typeof it.id === 'string' && typeof it.cls === 'string' && Number(it.count) > 0)
       .map((it) => ({
         kind: String(it.kind || ''),
         id: String(it.id),
-        floor: Math.max(0, Math.min(2, Math.floor(Number(it.floor) || 0))),
+        floor: clampBotFloor(room, it.floor),
         ...(it.street ? { street: String(it.street) } : {}),
         ...(Number.isInteger(it.pid) ? { pid: it.pid } : {}),
         ...(Number.isInteger(it.slot) ? { slot: it.slot } : {}),
@@ -277,7 +306,7 @@ async function syncHouseStorage(engine, { force = false } = {}) {
         ...(it.sdb === true ? { sdb: true } : {}),
         ...(it.selling === true ? { selling: true } : {}),
       }));
-    remoteHouse.floors = Math.max(0, Math.min(3, res.data.floors));
+    remoteHouse.floors = Math.max(0, Math.min(room === 'tower' ? 9 : 3, res.data.floors));
     remoteHouse.loaded = true;
     remoteHouse.loadedAt = Date.now();
     if (bot.owned && specsReady) {
@@ -293,7 +322,7 @@ async function syncHouseStorage(engine, { force = false } = {}) {
     }
     return true;
   } finally {
-    remoteHouse.loading = false;
+    mine.loading = false;
   }
 }
 
@@ -363,9 +392,15 @@ export function shiftBotX(state, room, dx) {
 /** homes-feature HOUSE_FLOOR_DROP_PREFIX: an upper house floor's own dropped stacks (G153). */
 const HOUSE_FLOOR_DROPS = 'RH_HOME_FLOOR_';
 
-/** The house's floor the bot stands on (0 the ground floor). */
+/** The floor of the house (or, I755, the Tower) the bot stands on (0 the ground floor). */
 function botFloor() {
-  return bot.where === 'interior' ? Math.max(0, Math.floor(Number(bot.floor) || 0)) : 0;
+  return clampBotFloor(bot.where, bot.floor);
+}
+
+/** The home building the bot reads: where it stands, or carried, the one the player stands in; null for none. */
+function readsRoom(engine) {
+  const room = bot.where === 'pack' ? currentRoom(engine) : bot.where;
+  return CRAFTYBOT_ROOMS.includes(room) ? room : null;
 }
 
 /** The house's floors there are now (homes-feature floors: the ground floor and its upper ones). */
@@ -373,18 +408,28 @@ function houseFloorCount() {
   return 1 + Math.min(2, homesFeature._state?.()?.floors?.upper?.length || 0);
 }
 
-/** Where a house floor keeps its dropped stacks (homes-feature dropTsid). */
-function floorTsid(floor) {
+/** I755: the finished floors of your Tower (home-tower-feature), 0 without one. */
+function towerFloorCount() {
+  const t = towerApi.state?.();
+  return t?.built ? Math.max(0, Math.min(9, Math.floor(Number(t.floors) || 0))) : 0;
+}
+
+const floorCountOf = (room) => (room === 'tower' ? towerFloorCount() : houseFloorCount());
+
+/** Where a house (or Tower) floor keeps its dropped stacks (homes-feature dropTsid). */
+function floorTsid(floor, room = 'interior') {
+  if (room === 'tower') return towerDropTsid(floor);
   return floor > 0 ? `${HOUSE_FLOOR_DROPS}${floor}` : HOME_INTERIOR_TSID;
 }
 
 function homeTsid(where, floor = 0) {
-  return where === 'interior' ? floorTsid(floor) : HOME_STREET_TSID;
+  return CRAFTYBOT_ROOMS.includes(where) ? floorTsid(floor, where) : HOME_STREET_TSID;
 }
 
-/** A house floor's decor: the ground floor's, or an upper floor's (homes-feature floors.upper). */
-function floorDecorOf(floor) {
+/** A house floor's decor: the ground floor's, or an upper floor's (homes-feature floors.upper); or a Tower floor's (towerDecor). */
+function floorDecorOf(floor, room = 'interior') {
   const st = homesFeature._state?.();
+  if (room === 'tower') return st?.towerDecor?.[floor] || null;
   return floor > 0 ? st?.floors?.upper?.[floor - 1] || null : st?.houseDecor || null;
 }
 
@@ -392,13 +437,16 @@ function interiorDecor() {
   return floorDecorOf(0);
 }
 
-/** Where a floor's room x 0 is in that floor's world x: the ground floor past the back yard (G226), an upper floor at 0. */
-function floorX0(floor) {
+/** Where a floor's room x 0 is in that floor's world x: the ground floor past the back yard (G226), an upper floor (and every Tower floor) at 0. */
+function floorX0(floor, room = bot.where) {
+  if (room === 'tower') return 0;
   return floor > 0 ? 0 : homesFeature.roomWorldX?.() || 0;
 }
 
-/** "sdb:7", "cab:9:2" on the ground floor; "sdb:7@1", "cab:9:2@1" on an upper floor. */
-const floorTag = (floor) => (floor > 0 ? `@${floor}` : '');
+/** "sdb:7", "cab:9:2" on the ground floor; "sdb:7@1", "cab:9:2@1" on an upper floor; "sdb:7@t0" on the Tower's. */
+const floorTag = (floor, room = 'interior') => (room === 'tower' ? `@t${floor}` : floor > 0 ? `@${floor}` : '');
+/** A tag read back: the decor it names. */
+const taggedDecor = (tag) => (tag?.[0] === 't' ? floorDecorOf(Number(tag.slice(1)), 'tower') : floorDecorOf(Number(tag || 0)));
 
 /**
  * G1249 (#669): what the bot reaches in the house, from whichever floor it stands on. Glitch's
@@ -407,9 +455,11 @@ const floorTag = (floor) => (floor > 0 ? `@${floor}` : '');
  * container.find_items_including_bags(find_item, find_args), Storage Display Boxes first), then
  * walked to the item's x at its own y (moveToTarget 2206-2214: apiFindPath(container.x, this.y)).
  * So here every floor's stacks, boxes and cabinets are the bot's, each at its x on the bot's floor.
+ * I755 (ours): the Tower is one place in the same way, every finished floor of it, and never the house's too
+ * (Glitch's was a location of its own, locations/tower.js, and its bot could not be put down there).
  */
 function locationRows(engine, where) {
-  if (where !== 'interior') {
+  if (!CRAFTYBOT_ROOMS.includes(where)) {
     const rows = [];
     for (const st of listDroppedStacks(ownGroundState(engine), HOME_STREET_TSID)) groundRows(rows, st, HOME_STREET_TSID, st.x);
     rows.push(...sharedRows(engine, HOME_STREET_TSID, 0, 0));
@@ -422,9 +472,9 @@ function locationRows(engine, where) {
   }
   const rows = [];
   const here = floorX0(botFloor());
-  const useRemote = engine?.mode === 'multiplayer' && remoteHouse.loaded;
-  const curFloor = currentRoom(engine) === 'interior' ? currentFloor(engine) : -1;
-  const totalFloors = Math.max(houseFloorCount(), useRemote ? remoteHouse.floors : 0);
+  const useRemote = engine?.mode === 'multiplayer' && remoteHouse.loaded && remoteHouse.room === where;
+  const curFloor = currentRoom(engine) === where ? currentFloor(engine) : -1;
+  const totalFloors = Math.max(floorCountOf(where), useRemote ? remoteHouse.floors : 0);
   const nowMs = Date.now();
   const isSkipped = (id) => {
     const until = sharedSkip.get(id);
@@ -433,9 +483,9 @@ function locationRows(engine, where) {
     return false;
   };
   for (let floor = 0; floor < totalFloors; floor += 1) {
-    const tsid = floorTsid(floor);
+    const tsid = floorTsid(floor, where);
     // G226: furniture sits in room x; the bot and the dropped stacks in world x.
-    const x0 = floorX0(floor);
+    const x0 = floorX0(floor, where);
     for (const st of listDroppedStacks(ownGroundState(engine), tsid)) groundRows(rows, st, tsid, st.x - x0 + here);
     const liveShared = sharedRows(engine, tsid, x0, here);
     rows.push(...liveShared);
@@ -456,15 +506,16 @@ function locationRows(engine, where) {
           remoteHouse: true,
           remoteKind: 'drop',
           floor,
+          room: where,
         });
       }
     }
     // #1143: assembled home machines standing on this floor (or in the back yard on floor 0).
-    const place = floor > 0 ? `house:${floor}` : 'house';
+    const place = where === 'tower' ? `tower:${floor}` : floor > 0 ? `house:${floor}` : 'house';
     for (const m of engine.query?.('craftybotHomeMachines', place) || []) {
       rows.push({ id: m.id, cls: m.cls, count: 1, x: here + m.rx, sdb: false, machine: true });
     }
-    const tag = floorTag(floor);
+    const tag = floorTag(floor, where);
     // I572 (G1338): online, cabinets and SDBs on OTHER house floors come from the server-reconciled
     // whole-house storage snapshot and deduct atomically via POST /homes/crafty/take.
     if (useRemote && floor !== curFloor) {
@@ -480,6 +531,7 @@ function locationRows(engine, where) {
           remoteHouse: true,
           remoteKind: it.kind,
           floor,
+          room: where,
           pid: it.pid,
           ...(it.slot != null ? { slot: it.slot } : {}),
           ...(it.bagIndex != null ? { bagIndex: it.bagIndex } : {}),
@@ -488,7 +540,7 @@ function locationRows(engine, where) {
       }
       continue;
     }
-    for (const p of floorDecorOf(floor)?.placed || []) {
+    for (const p of floorDecorOf(floor, where)?.placed || []) {
       if (p.classTsid === 'bag_furniture_sdb' && p.display?.count > 0) {
         const remoteSdb = useRemote
           ? remoteHouse.items.find((it) => it.kind === 'sdb' && it.floor === floor && it.pid === p.id)
@@ -505,6 +557,7 @@ function locationRows(engine, where) {
               remoteHouse: true,
               remoteKind: 'sdb',
               floor,
+              room: where,
               pid: p.id,
               selling: remoteSdb.selling === true,
             });
@@ -521,7 +574,7 @@ function locationRows(engine, where) {
           // #979: a bag in a slot: what it holds (bag.js findItemClass), not the bag itself.
           if (slot.contents?.length) {
             slot.contents.forEach((held, j) => {
-              if (held?.classTsid && held.count > 0) rows.push({ id: `cabbag:${p.id}:${i}:${j}${tag}`, cls: held.classTsid, count: held.count, x: here + p.x, sdb: false, points: held.points || null, bag: { kind: 'cab', floor, pid: p.id, i, j } });
+              if (held?.classTsid && held.count > 0) rows.push({ id: `cabbag:${p.id}:${i}:${j}${tag}`, cls: held.classTsid, count: held.count, x: here + p.x, sdb: false, points: held.points || null, bag: { kind: 'cab', floor, room: where, pid: p.id, i, j } });
             });
             return;
           }
@@ -557,7 +610,7 @@ function bagEntry(engine, b) {
   if (!b) return null;
   const owner = b.kind === 'ground'
     ? ownGroundRows(engine, b.tsid).find((st) => st.id === b.stackId)
-    : floorDecorOf(b.floor)?.placed?.find((p) => String(p.id) === String(b.pid))?.contents?.[b.i];
+    : floorDecorOf(b.floor, b.room)?.placed?.find((p) => String(p.id) === String(b.pid))?.contents?.[b.i];
   const entry = owner?.contents?.[b.j];
   return entry ? { owner, entry } : null;
 }
@@ -601,11 +654,11 @@ function sharedRows(engine, tsid, x0, here) {
   return rows;
 }
 
-/** A display box row's piece: "sdb:<id>" or "sdb:<id>@<floor>". */
+/** A display box row's piece: "sdb:<id>" or "sdb:<id>@<floor>" ("@t<floor>" in the Tower). */
 function sdbRow(id) {
-  const m = /^sdb:(\d+)(?:@([12]))?$/.exec(String(id));
+  const m = /^sdb:(\d+)(?:@([12]|t[0-8]))?$/.exec(String(id));
   if (!m) return null;
-  return floorDecorOf(Number(m[2] || 0))?.placed?.find((p) => String(p.id) === m[1]) || null;
+  return taggedDecor(m[2])?.placed?.find((p) => String(p.id) === m[1]) || null;
 }
 
 /**
@@ -627,9 +680,9 @@ function cabinetToolCount(row, wear) {
 }
 
 function cabinetSlot(id) {
-  const m = /^cab:(\d+):(\d+)(?:@([12]))?$/.exec(String(id));
+  const m = /^cab:(\d+):(\d+)(?:@([12]|t[0-8]))?$/.exec(String(id));
   if (!m) return null;
-  const row = floorDecorOf(Number(m[3] || 0))?.placed?.find((p) => String(p.id) === m[1]);
+  const row = taggedDecor(m[3])?.placed?.find((p) => String(p.id) === m[1]);
   const i = Number(m[2]);
   return row && Array.isArray(row.contents) && row.contents[i] ? { row, i, slot: row.contents[i] } : null;
 }
@@ -718,7 +771,8 @@ function makeWorld(engine) {
    * The house comes first and the pack last (find), each unit taken from one place in the step that holds it
    * (take). A pack stack's id is its class (a house row's never is: cab:, sdb:, bag:, world-item-, drop-).
    */
-  const houseAt = inLocation ? where : currentRoom(engine) === 'interior' ? 'interior' : null;
+  // I755: and in the Tower the same, its floors and the pack.
+  const houseAt = inLocation ? where : readsRoom(engine);
   let dirty = false;
   const tsid = homeTsid(houseAt || where, botFloor());
   const rows = () => (houseAt ? locationRows(engine, houseAt) : []);
@@ -762,7 +816,7 @@ function makeWorld(engine) {
   const world = {
     inLocation,
     // #1628: where the job panel's lines say it looks ('house or pack', or 'pack' carried outside the house).
-    places: houseAt ? 'house or pack' : 'pack',
+    places: houseAt === 'tower' ? 'Tower or pack' : houseAt ? 'house or pack' : 'pack',
     count(cls, { toolWear, full } = {}) {
       let n = 0;
       for (const c of String(cls).split('|')) {
@@ -824,7 +878,7 @@ function makeWorld(engine) {
       const sharedRow = rows().find((r) => r.id === id && r.shared);
       if (sharedRow) return takeShared(engine, sharedRow, cls, n);
       // In the house a stack may lie on any floor (G1249: the house is one location).
-      const from = houseAt === 'interior' ? (rows().find((r) => r.id === id)?.tsid || tsid) : tsid;
+      const from = CRAFTYBOT_ROOMS.includes(houseAt) ? (rows().find((r) => r.id === id)?.tsid || tsid) : tsid;
       const list = ownGroundRows(engine, from);
       const i = list.findIndex((r) => r.id === id);
       if (i < 0) return 0;
@@ -1037,7 +1091,7 @@ function makeWorld(engine) {
       if (!dirty) return;
       if (dirty === 'sdb') {
         engine.save?.();
-        if (view?.room === 'interior') engine.refreshHomeScene?.();
+        if (CRAFTYBOT_ROOMS.includes(view?.room)) engine.refreshHomeScene?.();
       } else if (view?.room === (houseAt || where)) engine.droppedItemsChanged?.();
       else engine.save?.();
       dirty = false;
@@ -1073,7 +1127,7 @@ function takeShared(engine, row, cls, n) {
  */
 function mirrorLocalStoredTake(row, taken) {
   if (!taken || row.remoteKind === 'drop') return;
-  const piece = floorDecorOf(row.floor)?.placed?.find((p) => String(p.id) === String(row.pid));
+  const piece = floorDecorOf(row.floor, row.room)?.placed?.find((p) => String(p.id) === String(row.pid));
   if (!piece) return;
   if (row.remoteKind === 'sdb' && piece.display?.classTsid === row.cls) {
     piece.display.count = Math.max(0, (Number(piece.display.count) || 0) - taken);
@@ -1114,6 +1168,7 @@ function takeRemoteHouse(engine, row, cls, n) {
     cls: row.cls,
     n,
     floor: row.floor,
+    ...(row.room === 'tower' ? { place: 'tower' } : {}),
     expectedCount: row.count,
     ...(row.pid != null ? { pid: row.pid } : {}),
     ...(row.slot != null ? { slot: row.slot } : {}),
@@ -1148,7 +1203,7 @@ function takeRemoteHouse(engine, row, cls, n) {
         }
         world.flush();
         engine.save?.();
-        if (view?.room === 'interior') engine.refreshHomeScene?.();
+        if (CRAFTYBOT_ROOMS.includes(view?.room)) engine.refreshHomeScene?.();
         renderPanel(engine);
         publish(engine);
         return;
@@ -1203,7 +1258,7 @@ function wearRemoteHouse(engine, row, cls, n) {
     broke = pts[i] <= n;
     pts[i] = broke ? 0 : pts[i] - n;
     // Mirror onto local floorDecor if present so next save matches.
-    const piece = floorDecorOf(row.floor)?.placed?.find((p) => String(p.id) === String(row.pid));
+    const piece = floorDecorOf(row.floor, row.room)?.placed?.find((p) => String(p.id) === String(row.pid));
     const localSlot = row.remoteKind === 'cabbag' ? piece?.contents?.[row.slot]?.contents?.[row.bagIndex] : piece?.contents?.[row.slot];
     if (localSlot?.classTsid === cls) localSlot.points = [...pts];
   }
@@ -1213,6 +1268,7 @@ function wearRemoteHouse(engine, row, cls, n) {
     cls,
     wear: Math.max(1, Math.floor(Number(n) || 1)),
     floor: row.floor,
+    ...(row.room === 'tower' ? { place: 'tower' } : {}),
     ...(row.pid != null ? { pid: row.pid } : {}),
     ...(row.slot != null ? { slot: row.slot } : {}),
     ...(row.bagIndex != null ? { bagIndex: row.bagIndex } : {}),
@@ -1227,7 +1283,7 @@ function wearRemoteHouse(engine, row, cls, n) {
 
 /** I572 (G1338): empty full jar(s) in a cabinet on another floor online. */
 function emptyRemoteHouse(engine, row, cls, full, n) {
-  const piece = floorDecorOf(row.floor)?.placed?.find((p) => String(p.id) === String(row.pid));
+  const piece = floorDecorOf(row.floor, row.room)?.placed?.find((p) => String(p.id) === String(row.pid));
   const localSlot = row.remoteKind === 'cabbag' ? piece?.contents?.[row.slot]?.contents?.[row.bagIndex] : piece?.contents?.[row.slot];
   const item = remoteHouse.items.find((it) => it.id === row.id);
   if (localSlot?.classTsid === cls && Array.isArray(item?.points)) localSlot.points = [...item.points];
@@ -1241,6 +1297,7 @@ function emptyRemoteHouse(engine, row, cls, full, n) {
       full,
       n,
       floor: row.floor,
+      ...(row.room === 'tower' ? { place: 'tower' } : {}),
       pid: row.pid,
       slot: row.slot,
       ...(row.bagIndex != null ? { bagIndex: row.bagIndex } : {}),
@@ -1255,7 +1312,7 @@ function emptyRemoteHouse(engine, row, cls, full, n) {
 function sourceCounts(engine) {
   const out = {};
   for (const [k, v] of Object.entries(engine.inv || {})) if (v > 0 && k !== BOT) out[k] = v;
-  const houseAt = bot.where !== 'pack' ? bot.where : currentRoom(engine) === 'interior' ? 'interior' : null;
+  const houseAt = bot.where !== 'pack' ? bot.where : readsRoom(engine);
   if (houseAt) for (const r of locationRows(engine, houseAt)) out[r.cls] = (out[r.cls] || 0) + r.count;
   return out;
 }
@@ -1337,21 +1394,25 @@ function currentRoom(engine) {
   if (!ctx?.inHome) return null;
   if (engine.streetTsid === HOME_STREET_TSID) return 'street';
   // Any floor of the house (G1249, #669: Glitch's house was one location, canDrop 729-735 asks only
-  // houses_get_interior_street() == pc.getLocation()); a Tower floor is not the house.
+  // houses_get_interior_street() == pc.getLocation()); a Tower floor is not the house, but (I755, ours)
+  // a finished one is a place of its own the bot may stand in.
   const scene = homesFeature._state?.()?.scene;
   if (engine.streetTsid === HOME_INTERIOR_TSID && scene?.tower == null) return 'interior';
+  if (engine.streetTsid === HOME_INTERIOR_TSID && !scene.construction && Number(scene.tower) < towerFloorCount()) return 'tower';
   return null;
 }
 
-/** The house's floor shown now (0 the ground floor). */
+/** The house's (or the Tower's) floor shown now (0 the ground floor). */
 function currentFloor(engine) {
-  if (currentRoom(engine) !== 'interior') return 0;
+  const room = currentRoom(engine);
+  if (room === 'tower') return clampBotFloor(room, homesFeature._state().scene.tower);
+  if (room !== 'interior') return 0;
   return Math.max(0, Math.floor(Number(homesFeature._state?.()?.scene?.houseFloor) || 0));
 }
 
 /** Whether the bot stands in the room (and on the house floor) shown now. */
 function botInView() {
-  return Boolean(view) && view.room === bot.where && (bot.where !== 'interior' || view.floor === botFloor());
+  return Boolean(view) && view.room === bot.where && (!CRAFTYBOT_ROOMS.includes(bot.where) || view.floor === botFloor());
 }
 
 /** The house's left end in interior world x (the back yard is left of it). */
@@ -1597,6 +1658,13 @@ function clearView() {
   view = null;
 }
 
+/** Takes the drawn bot off the scene still showing; the next tick draws what the room has now. */
+function dropView(engine) {
+  if (view?.bot?.target) engine.unregister?.(view.bot.target);
+  if (view?.bot?.container && !view.bot.container.destroyed) view.bot.container.destroy({ children: true });
+  clearView();
+}
+
 function spawnView(engine, room) {
   clearView();
   view = { room, floor: currentFloor(engine), box: null, bot: null };
@@ -1688,9 +1756,9 @@ function pickUp(engine) {
   });
 }
 
-/** canDrop: only inside the owner's house. */
+/** canDrop: only inside the owner's house; I755 (ours): or on a finished floor of their Tower. */
 function canDropHere(engine) {
-  return currentRoom(engine) === 'interior';
+  return CRAFTYBOT_ROOMS.includes(currentRoom(engine));
 }
 
 /**
@@ -1699,7 +1767,9 @@ function canDropHere(engine) {
  * one location, every floor of it).
  */
 function dropRefusal(engine) {
-  return canDropHere(engine) ? '' : CRAFTYBOT_COPY.dropOutside;
+  if (canDropHere(engine)) return '';
+  const unfinished = engine.homeContext?.()?.inHome && homesFeature._state?.()?.scene?.construction === true;
+  return unfinished ? CRAFTYBOT_COPY.dropUnfinished : CRAFTYBOT_COPY.dropOutside;
 }
 
 /** Put the bot down at world x (the player's feet when none is given). Returns whether it went down. */
@@ -1708,7 +1778,7 @@ function dropBot(engine, atX = null) {
   const x = Number.isFinite(atX) ? atX : engine.player?.x || 600;
   act(engine, () => {
     removeItem(engine.inv, BOT, 1);
-    bot.where = 'interior';
+    bot.where = currentRoom(engine);
     bot.floor = currentFloor(engine);
     bot.x = Math.round(x);
     bot.move = null;
@@ -1722,8 +1792,30 @@ function dropBot(engine, atX = null) {
       view.target = view.bot.target;
     }
   });
-  // Call 3 (ours): Crafty Beginnings' first step.
-  craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.setDownHome);
+  // Call 3 (ours): Crafty Beginnings' first step, in the house.
+  if (bot.where === 'interior') craftyQuests.event(engine, CRAFTY_QUEST_EVENTS.setDownHome);
+  return true;
+}
+
+/**
+ * I755: the Tower floor it stood on is not there (a built Tower stays, so only a save that lost its Tower says so):
+ * the bot goes back to the house's ground floor by the open end, its queue and all it holds with it.
+ */
+function homeFromTower(engine) {
+  if (bot.where !== 'tower' || botFloor() < towerFloorCount()) return false;
+  act(engine, () => {
+    bot.where = 'interior';
+    bot.floor = 0;
+    bot.x = Math.round(houseLeftX() + 300);
+    bot.move = null;
+    const moved = makeWorld(engine);
+    onMoved(bot, moved);
+    moved.flush();
+    lastSig = null;
+  });
+  engine.pushActivity?.(CRAFTYBOT_COPY.towerGone);
+  // Drawn afresh where it is now.
+  dropView(engine);
   return true;
 }
 
@@ -2082,7 +2174,7 @@ function renderPanel(engine, force = false) {
   // #753 (ours): where the bot looks, over the queue and a job's lines (their Missing counts read from there).
   const whereLine = q('[data-cb-where]');
   // #1628: carried in the house, it reads the house too.
-  const looks = craftybotSourceLine(bot.where, currentRoom(engine) === 'interior');
+  const looks = craftybotSourceLine(bot.where, currentRoom(engine) === 'interior', currentRoom(engine) === 'tower');
   whereLine.textContent = looks.text;
   whereLine.title = looks.title;
   whereLine.hidden = Boolean(panelState.confirm) || !(panelState.view === 'jobs' || panelState.view === 'details');
@@ -2765,7 +2857,7 @@ function publish(engine) {
   const v = specsReady ? craftybotView(bot, labelFor) : null;
   engine.setData('craftybotState', bot.owned ? (bot.where === 'pack' ? 'pack' : 'bot') : view?.box ? 'box' : 'none');
   engine.setData('craftybotWhere', bot.owned ? bot.where : '');
-  engine.setData('craftybotFloor', bot.owned && bot.where === 'interior' ? String(botFloor()) : '');
+  engine.setData('craftybotFloor', bot.owned && CRAFTYBOT_ROOMS.includes(bot.where) ? String(botFloor()) : '');
   engine.setData('craftybotX', Math.round(bot.move ? moveX(bot, simNow || Date.now()) : bot.x));
   engine.setData('craftybotAnim', bot.anim);
   engine.setData('craftybotCraftState', bot.craftState);
@@ -2993,8 +3085,8 @@ export const craftybotFeature = {
    * finished one's last: folded asleep, sleepMode), at its x, on `groundY`, facing as it does.
    * Returns 1 when drawn, 0 when it stands elsewhere.
    */
-  drawHomeShotBot(floor, layer, groundY, engine) {
-    if (!bot.owned || bot.where !== 'interior' || botFloor() !== floor || !layer || !engine?.PIXI) return 0;
+  drawHomeShotBot(floor, layer, groundY, engine, room = 'interior') {
+    if (!bot.owned || bot.where !== room || botFloor() !== floor || !layer || !engine?.PIXI) return 0;
     const clip = bot.anim === 'craft' ? 'craftStart' : ANIM_CLIP[bot.anim] || (CLIPS[bot.anim] ? bot.anim : 'idle0');
     const frames = clipFrames(engine, clip);
     const spr = new engine.PIXI.Sprite(frames[CLIPS[clip].loop ? 0 : frames.length - 1]);
@@ -3039,11 +3131,7 @@ export const craftybotFeature = {
     if (!engine.started) return;
     const room = currentRoom(engine);
     // A Door between floors keeps the street (RH_HOME_INT): a new floor draws its own view.
-    if (room && view && view.room === room && view.floor !== currentFloor(engine)) {
-      if (view.bot?.target) engine.unregister?.(view.bot.target);
-      if (view.bot?.container && !view.bot.container.destroyed) view.bot.container.destroy({ children: true });
-      clearView();
-    }
+    if (room && view && view.room === room && view.floor !== currentFloor(engine)) dropView(engine);
     if (room && !view) {
       demoSetup(engine);
       spawnView(engine, room);
@@ -3051,8 +3139,8 @@ export const craftybotFeature = {
     }
     if (pendingOpenAt && performance.now() >= pendingOpenAt) finishOpen(engine);
     if (bot.owned && specsReady) {
-      if (engine.mode === 'multiplayer' && (bot.where === 'interior' || room === 'interior')) {
-        const cf = room === 'interior' ? currentFloor(engine) : -1;
+      if (engine.mode === 'multiplayer' && readsRoom(engine)) {
+        const cf = room === readsRoom(engine) ? currentFloor(engine) : -1;
         const floorChanged = cf !== remoteHouse.lastFloor;
         remoteHouse.lastFloor = cf;
         syncHouseStorage(engine, { force: floorChanged });
@@ -3060,6 +3148,7 @@ export const craftybotFeature = {
       const clock = now(engine);
       if (performance.now() - lastSigAt > 1000) {
         lastSigAt = performance.now();
+        homeFromTower(engine);
         checkSource(engine);
       }
       step(engine, clock);
@@ -3148,6 +3237,7 @@ export const craftybotFeature = {
   _menu(engine) {
     return menuRecipes(engine);
   },
+  _homeFromTower: (engine) => homeFromTower(engine),
   _syncHouseStorage(engine, opts) {
     return syncHouseStorage(engine, opts);
   },

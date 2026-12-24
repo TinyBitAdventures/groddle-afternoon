@@ -1259,15 +1259,30 @@ export function makePanelIcon(tool, inv, toolState = null, atStation = false) {
 }
 
 /**
+ * I574 (ours): food within reach besides the pack: `fn(inv, classTsid)` gives how many (0 for any other
+ * inventory than the player's pack, so a machine's own hold never counts it). null: the pack alone.
+ */
+let larder = null;
+export function setMakingLarder(fn) {
+  larder = typeof fn === 'function' ? fn : null;
+}
+function larderHave(inv, classTsid) {
+  return larder ? Math.max(0, Math.floor(Number(larder(inv, classTsid)) || 0)) : 0;
+}
+
+/**
  * #219: an input the recipe fills from rather than uses up, `full` (a Firefly Jar holding 7
  * Fireflies, kept and emptied): crystallizer.js crystalmalize 285-294 needs one full jar and 7
  * Barnacle Talc, onCrystalizeComplete 393-401 sets that jar's num_flies to 0 and keeps it.
  * How many of an input the pack can give: full copies for such an input (their contents are the
  * tools' points, js/tools.js firefly_jar), else the count.
+ * I574: and what your own Refrigerator beside you holds (the larder), unless `packOnly`: a unit is always made
+ * from the pack, which the food comes out into first (features/making-larder-feature.js).
  */
-export function recipeInputHave(inv, input, toolState = null) {
+export function recipeInputHave(inv, input, toolState = null, { packOnly = false } = {}) {
   const have = countItem(inv, input?.classTsid);
-  if (!(input?.full > 0) || !toolState) return have;
+  if (!(input?.full > 0)) return packOnly ? have : have + larderHave(inv, input?.classTsid);
+  if (!toolState) return have;
   return Math.min(have, toolCopies(toolState, input.classTsid).filter((c) => c.remaining >= input.full).length);
 }
 
@@ -1383,7 +1398,7 @@ export function canCraft(inv, recipe, opts = {}) {
   }
 
   for (const inp of recipe.inputs || []) {
-    const have = recipeInputHave(inv, inp, opts.toolState);
+    const have = recipeInputHave(inv, inp, opts.toolState, { packOnly: opts.packOnly === true });
     if (have < inp.qty) {
       return {
         ok: false,
@@ -1413,7 +1428,8 @@ export function craftRecipe(inv, pc, recipeKey, opts = {}) {
   }
 
   // #1192: the check prices a Blockmaker's fuel with the same cards the unit is charged with.
-  const check = canCraft(inv, recipe, Array.isArray(opts.upgrades) || !pc?.imaginationUpgrades ? opts : { ...opts, upgrades: pc.imaginationUpgrades });
+  // I574: a unit is made from the pack alone.
+  const check = canCraft(inv, recipe, { ...opts, packOnly: true, ...(Array.isArray(opts.upgrades) || !pc?.imaginationUpgrades ? {} : { upgrades: pc.imaginationUpgrades }) });
   if (!check.ok) {
     if (check.reason === 'tool') {
       return {

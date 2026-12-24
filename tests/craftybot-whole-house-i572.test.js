@@ -418,6 +418,63 @@ namespace {
             'wCab' => $wCab, 'wDrop' => $wDrop, 'wForeign' => $wForeign,
             'dropToolPoints' => $db->drops['drop-00000000000000f2']['points'],
         ]);
+    } elseif ($scenario === 'tower') {
+        // I755: the same tests on the floors of the owner's Tower, and nothing of it before it is built.
+        $piece = static fn (int $id, string $cls, array $more): array => ['id' => $id, 'classTsid' => $cls, 'x' => 100 * $id, 'y' => 560] + $more;
+        $towered = static function (array $tower) use ($makeSave, $piece): string {
+            return $makeSave([
+                'inventory' => ['apple' => 0],
+                'systems' => ['home' => ['owned' => true], 'features' => ['home-tower' => $tower, 'homes' => [
+                    'decor' => ['starterKit' => true, 'placed' => [$piece(1, 'bag_furniture_cabinet', ['contents' => [['classTsid' => 'plank', 'count' => 9]]])]],
+                    'towerDecor' => [
+                        ['placed' => [
+                            $piece(1, 'bag_furniture_cabinet', ['contents' => [['classTsid' => 'cherry', 'count' => 6], ['classTsid' => 'ore_grinder', 'count' => 1, 'points' => [25]]]]),
+                            $piece(2, 'bag_furniture_sdb', ['display' => ['classTsid' => 'lemon', 'count' => 5]]),
+                            $piece(3, 'bag_furniture_sdb', ['display' => ['classTsid' => 'grain', 'count' => 4]]),
+                        ]],
+                        ['placed' => [$piece(1, 'bag_furniture_cabinet', ['contents' => [['classTsid' => 'grain', 'count' => 2]]])]],
+                        ['placed' => [$piece(1, 'bag_furniture_cabinet', ['contents' => [['classTsid' => 'plank', 'count' => 3]]])]],
+                    ],
+                ]]],
+            ]);
+        };
+        $take = static fn (array $b): ?array => ($req = CraftyStorage::parseTake($b + ['n' => 1], 7)) === null ? null : CraftyStorage::take($db, $ledger, 7, $req, $now);
+        // Two finished floors; a third is still going up.
+        $db->saves[7]['data'] = $towered(['built' => false, 'floors' => 2]);
+        $unbuilt = [CraftyStorage::listStorage($db, 7, 'tower'), $take(['op' => 'cb-0000000000000100', 'place' => 'tower', 'kind' => 'cab', 'id' => 'cab:1:0@t0', 'cls' => 'cherry', 'floor' => 0, 'pid' => 1, 'slot' => 0])];
+        $db->saves[7]['data'] = $towered(['built' => true, 'floors' => 2, 'expanding' => true]);
+        $db->ledgerItems[7] = ['cherry' => 6, 'lemon' => 5, 'grain' => 6, 'plank' => 12, 'ore_grinder' => 1];
+        // A visitor has bought 3 of the 5 Lemons on floor 0 (its uid there: 1000002); the box beside it is up for sale as furniture.
+        $db->boxes = [['owner_id' => 7, 'uid' => 1000002, 'class_tsid' => 'lemon', 'price' => 10, 'selling' => 1, 'income' => 0, 'keep_back' => 0]];
+        $db->boxOps[] = ['op' => 'sdb-00000000000000b1', 'owner_id' => 7, 'uid' => 1000002, 'kind' => 'buy', 'class_tsid' => 'lemon', 'n' => 3, 'slot' => -1, 'tags' => null];
+        $db->trades['sdb-00000000000000b1-o'] = ['trade_id' => 'sdb-00000000000000b1-o', 'status' => 'settled', 'a_applied_at' => null];
+        $db->furniture = [['owner_id' => 7, 'uid' => 1000003, 'status' => 'listed']];
+        $list = CraftyStorage::listStorage($db, 7, 'tower');
+        $house = CraftyStorage::listStorage($db, 7);
+        $cab = ['place' => 'tower', 'kind' => 'cab', 'id' => 'cab:1:0@t0', 'cls' => 'cherry', 'n' => 4, 'floor' => 0, 'pid' => 1, 'slot' => 0, 'expectedCount' => 6];
+        $box = ['place' => 'tower', 'kind' => 'sdb', 'id' => 'sdb:2@t0', 'cls' => 'lemon', 'n' => 2, 'floor' => 0, 'pid' => 2];
+        $out = [
+            'unbuilt' => $unbuilt, 'list' => $list, 'house' => $house,
+            'badPlace' => CraftyStorage::parseTake(['op' => 'cb-0000000000000101', 'place' => 'apartment', 'n' => 1] + $cab, 7),
+            'wrongTag' => CraftyStorage::parseTake(['op' => 'cb-0000000000000101', 'id' => 'cab:1:0'] + $cab, 7),
+            'houseWithTowerTag' => CraftyStorage::parseTake(['op' => 'cb-0000000000000101', 'place' => 'house'] + $cab, 7),
+            'cab' => $take(['op' => 'cb-0000000000000102'] + $cab),
+            'cabAgain' => $take(['op' => 'cb-0000000000000102'] + $cab),
+            'cabStale' => $take(['op' => 'cb-0000000000000103'] + $cab),
+            'boxStale' => $take(['op' => 'cb-0000000000000104', 'expectedCount' => 5] + $box),
+            'box' => $take(['op' => 'cb-0000000000000105', 'expectedCount' => 2] + $box),
+            'listed' => $take(['op' => 'cb-0000000000000106', 'place' => 'tower', 'kind' => 'sdb', 'id' => 'sdb:3@t0', 'cls' => 'grain', 'floor' => 0, 'pid' => 3]),
+            'unfinished' => $take(['op' => 'cb-0000000000000107', 'place' => 'tower', 'kind' => 'cab', 'id' => 'cab:1:0@t2', 'cls' => 'plank', 'floor' => 2, 'pid' => 1, 'slot' => 0]),
+            'drop' => $take(['op' => 'cb-0000000000000108', 'place' => 'tower', 'kind' => 'drop', 'id' => 'drop-00000000000000e0', 'cls' => 'cherry', 'n' => 2, 'floor' => 0, 'expectedCount' => 7]),
+            'houseDrop' => $take(['op' => 'cb-0000000000000109', 'place' => 'tower', 'kind' => 'drop', 'id' => 'drop-00000000000000f1', 'cls' => 'cherry', 'floor' => 1]),
+            'wear' => CraftyStorage::wear($db, $ledger, 7, CraftyStorage::parseWear(['place' => 'tower', 'kind' => 'cab', 'id' => 'cab:1:1@t0', 'cls' => 'ore_grinder', 'wear' => 10, 'floor' => 0, 'pid' => 1, 'slot' => 1], 7), $now),
+        ];
+        $saved = json_decode(SaveShape::decode($db->saves[7]['data'])->entries->playerState, true);
+        $out['pack'] = $saved['inventory'];
+        $out['floor0'] = $saved['systems']['features']['homes']['towerDecor'][0]['placed'];
+        $out['ground'] = $saved['systems']['features']['homes']['decor']['placed'][0]['contents'][0];
+        $out['selling'] = $db->boxes[0]['selling'];
+        echo json_encode($out);
     } elseif ($scenario === 'redteam_v01180_anti_exploit') {
         // 1. Key-holder pending cabinet deposit (+3 on rawCount 10 -> effective 13): must refuse as stale (never clamp to 0 & dupe on catchUp).
         $db->boxOps[] = ['op' => 'cab-kh-put-1', 'owner_id' => 7, 'uid' => 21, 'kind' => 'put', 'slot' => 0, 'class_tsid' => 'plank', 'n' => 3, 'points' => null, 'tag' => null, 'created_at' => '2026-12-20 12:00:00'];
@@ -547,6 +604,35 @@ describe('I572 server: CraftyStorage auth, whole-house listing, and atomic anti-
     assert.equal(r.dropToolPoints, 0);
     assert.equal(r.wForeign.status, 'refused');
     assert.equal(r.wForeign.why, 'place');
+  });
+
+  it('I755: the Tower by the same tests: built and finished floors only, sales, listings, stale counts, one settle an op', (t) => {
+    if (!HAS_SITE || !HAS_PHP) return t.skip('no site checkout or php');
+    const r = runPhpHarness('tower');
+    assert.deepEqual([r.unbuilt[0].floors, r.unbuilt[0].items, r.unbuilt[1].why], [0, [], 'place'], 'no Tower, nothing to take');
+    assert.equal(r.list.place, 'tower');
+    assert.equal(r.list.floors, 2, 'the floor going up is not one of them');
+    const byId = Object.fromEntries(r.list.items.map((it) => [it.id, it]));
+    assert.deepEqual(Object.keys(byId).sort(), ['cab:1:0@t0', 'cab:1:0@t1', 'cab:1:1@t0', 'drop-00000000000000e0', 'sdb:2@t0'], 'no house rows, no unfinished floor, no listed box');
+    assert.deepEqual([byId['sdb:2@t0'].count, byId['sdb:2@t0'].selling], [2, true], 'less what a visitor bought');
+    assert.equal(r.house.place, 'house');
+    assert.ok(r.house.items.every((it) => !it.id.includes('@t') && it.id !== 'drop-00000000000000e0'), 'and the house never lists the Tower');
+    assert.deepEqual([r.badPlace, r.wrongTag, r.houseWithTowerTag], [null, null, null], 'a request names one building and means it');
+    assert.deepEqual([r.cab.status, r.cab.taken, r.cab.remaining], ['settled', 4, 2]);
+    assert.equal(r.cabAgain.again, true);
+    assert.deepEqual([r.cabStale.why, r.cabStale.available], ['stale', 2]);
+    assert.deepEqual([r.boxStale.why, r.boxStale.available], ['stale', 2]);
+    assert.deepEqual([r.box.status, r.box.taken, r.box.remaining], ['settled', 2, 0]);
+    assert.equal(r.selling, 0, 'sold out: it stops selling');
+    assert.equal(r.listed.why, 'for_sale');
+    assert.equal(r.unfinished.why, 'place');
+    assert.deepEqual([r.drop.status, r.drop.taken, r.drop.remaining], ['settled', 2, 5]);
+    assert.equal(r.houseDrop.why, 'place', 'a house floor is not the Tower');
+    assert.deepEqual([r.wear.status, r.wear.r], ['settled', 15]);
+    // Nothing made, nothing lost: what left the boxes is in the stored pack, and only once.
+    assert.deepEqual([r.pack.cherry, r.pack.lemon, r.pack.grain, r.pack.plank], [4, 2, undefined, undefined]);
+    assert.deepEqual(r.floor0.map((p) => p.display?.count ?? p.contents[0].count), [2, 3, 4], 'the visitor\'s 3 Lemons wait for the catch-up');
+    assert.equal(r.ground.count, 9);
   });
 
   it('red-team v0.118.0: refuses pending key-holder cabinet put clamp-to-zero dupes and preserves worn tool points on take', (t) => {

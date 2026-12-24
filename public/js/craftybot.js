@@ -29,7 +29,7 @@
  *
  * The world adapter (`world`) answers for the source:
  *   inLocation                      boolean: set down (it walks; machines and auto refuel work)
- *   places                          'house or pack' | 'pack': where it reads (#1628, for the waiting lines)
+ *   places                          'house or pack' | 'Tower or pack' | 'pack': where it reads (#1628, for the waiting lines)
  *   count(cls, { toolWear })        items available (tools: working, with toolWear points left)
  *   find(cls, { toolWear })         { id, x } of the nearest usable stack, SDBs first, the house before
  *                                   the pack (#1628), or null
@@ -107,20 +107,26 @@ export const CRAFTYBOT_COPY = Object.freeze({
   idleStatus: 'Just hanging out',
   defaultStatus: 'Confabulating thingies',
   // Ours: Glitch gave no words where the bot could not be dropped (canDrop 729-735 hid the verb).
-  dropOutside: 'You can only put your Crafty Bot down inside your house.',
+  // I755 (ours): and inside your Tower, on a finished floor.
+  dropOutside: 'You can only put your Crafty Bot down inside your house or your Tower.',
+  dropUnfinished: 'This floor is still being built. Put your Crafty Bot down on a finished one.',
+  towerGone: 'Your Tower floor is gone, so your Crafty Bot went back to your house with everything it had.',
   // #753 (ours, Austin 2026-11-28): the job panel says where the bot looks, so its Missing lines make sense.
   // #1628 (ours, Austin 2026-12-20, call 198 B): set down, or carried in your house, it reads the house and the
   // pack together, the house first. Glitch's read one place (npc_crafty_bot.js getIngredientSource 1947-1953).
   looksInHouse: 'Looking in your house and pack',
+  // I755 (ours): the Tower is a place of its own, as the house is.
+  looksInTower: 'Looking in your Tower and pack',
   looksInPack: 'Looking in your pack',
   looksInHouseTip: 'It uses what is in your house first (the floor, cabinets and display boxes), then what is in your pack.',
+  looksInTowerTip: 'It uses what is in your Tower first (the floors, cabinets and display boxes), then what is in your pack.',
   looksInPackTip: 'It uses what is in your pack. Carry it into your house and it looks there too.',
   // #1566 (ours, Austin 2026-12-19): Glitch put the overflow down without a word (inc_items.js createItem).
   overflowFeet: (n, label) => `${n} ${label} didn't fit in your pack, so ${n === 1 ? 'it' : 'they'} went on the ground at your feet.`,
   // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 1): Glitch listed a crush as "Craft 20 Red
   // Elements, 4 Blue ..." with the grinder's icon and never said a whole rock goes, or what is left over.
   crushLine: (rocks, rockName, makes) => `Crush ${fuelNum(rocks)} ${rockName} (makes ${makes})`,
-  leftOver: (list, pack) => `Left over: ${list}. ${pack ? 'They go back in your pack.' : 'In your house I turn them into iMG.'}`,
+  leftOver: (list, pack, home = 'house') => `Left over: ${list}. ${pack ? 'They go back in your pack.' : `In your ${home} I turn them into iMG.`}`,
   // Ours (call 2): what a job that cannot start waits for, and where the bot looks for it (#964: "doesn't
   // give any other information as to what it needs"). Glitch's status read "Waiting" or nothing.
   waitTool: (what, place) => `Waiting: needs ${what} in your ${place}`,
@@ -206,6 +212,27 @@ export function createCraftybotState(seed = {}) {
   return normalizeCraftybotState(seed);
 }
 
+/** The home's two buildings it can stand in: the house ('interior') and, I755 (ours), the Tower. */
+export const CRAFTYBOT_ROOMS = Object.freeze(['interior', 'tower']);
+
+/** The highest floor of a building: G1249, the house's 0 to 2 (home_limits MAX_FLOORS 3); the Tower's 0 to 8 (tower.js MAX_FLOORS 9). */
+export function clampBotFloor(where, floor) {
+  return CRAFTYBOT_ROOMS.includes(where) ? Math.max(0, Math.min(where === 'tower' ? 8 : 2, int(floor))) : 0;
+}
+
+/**
+ * { where, floor } from a save. I755: a bot in the Tower is saved as standing on the house's ground floor with
+ * `tower` beside it, its floor there. A game from before the Tower knows only the house: it finds the bot in the
+ * house with all it holds, and the save it writes has it there. Read any other way it would stand on the street.
+ */
+function standsAt(s) {
+  if ((s.where === 'interior' && Number.isInteger(s.tower) && s.tower >= 0) || s.where === 'tower') {
+    return { where: 'tower', floor: clampBotFloor('tower', s.where === 'tower' ? s.floor : s.tower) };
+  }
+  const where = ['street', 'interior', 'pack'].includes(s.where) ? s.where : 'street';
+  return { where, floor: clampBotFloor(where, s.floor) };
+}
+
 /** The persistent bot (npc_crafty_bot instance props + the queue DC). */
 export function normalizeCraftybotState(seed = {}) {
   const s = seed && typeof seed === 'object' ? seed : {};
@@ -213,9 +240,7 @@ export function normalizeCraftybotState(seed = {}) {
     version: 1,
     owned: s.owned === true,
     boxRead: s.boxRead === true,
-    where: ['street', 'interior', 'pack'].includes(s.where) ? s.where : 'street',
-    // G1249: the house's floor it stands on (0 the ground floor, 1 and 2 the upper ones; home_limits MAX_FLOORS 3).
-    floor: s.where === 'interior' ? Math.max(0, Math.min(2, int(s.floor))) : 0,
+    ...standsAt(s),
     x: Number.isFinite(Number(s.x)) ? Number(s.x) : 0,
     dir: s.dir === 'right' ? 'right' : 'left',
     fuel: Math.max(0, Math.min(CRAFTYBOT.MAX_FUEL, Number.isFinite(Number(s.fuel)) ? Number(s.fuel) : CRAFTYBOT.START_FUEL)),
@@ -320,7 +345,10 @@ function unstall(bot) {
 }
 
 export function serializeCraftybotState(bot) {
-  return JSON.parse(JSON.stringify(bot));
+  const out = JSON.parse(JSON.stringify(bot));
+  // I755: in the Tower (standsAt): an older game reads it as standing in the house.
+  if (out.where === 'tower') Object.assign(out, { where: 'interior', floor: 0, tower: clampBotFloor('tower', bot.floor) });
+  return out;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1935,7 +1963,7 @@ export function peek(bot, world) {
 export function createBot(bot, x, where, now, floor = 0) {
   bot.owned = true;
   bot.where = where;
-  bot.floor = where === 'interior' ? Math.max(0, Math.min(2, int(floor))) : 0;
+  bot.floor = clampBotFloor(where, floor);
   bot.x = x;
   bot.clock = now;
   bot.fuel = CRAFTYBOT.START_FUEL;
@@ -1972,8 +2000,10 @@ function queueIndexStatus(bot, qi) {
 /**
  * #753 (ours): the job panel's line saying where the bot looks for what a job needs. #1628: set down, or
  * carried while the player stands in their house (`inHouse`), the house and the pack; carried elsewhere the pack.
+ * I755: the Tower and the pack, set down there or carried there (`inTower`).
  */
-export function craftybotSourceLine(where, inHouse = false) {
+export function craftybotSourceLine(where, inHouse = false, inTower = false) {
+  if (where === 'tower' || (where === 'pack' && inTower)) return { text: CRAFTYBOT_COPY.looksInTower, title: CRAFTYBOT_COPY.looksInTowerTip };
   const pack = where === 'pack' && !inHouse;
   return {
     text: pack ? CRAFTYBOT_COPY.looksInPack : CRAFTYBOT_COPY.looksInHouse,
@@ -2013,7 +2043,7 @@ export function crushText(crush, labelFor = (cls) => cls) {
 export function leftOverText(left, where, labelFor = (cls) => cls) {
   // The crush line's order (shiny, red, blue, green), so the two lines read alike.
   const rows = ['element_shiny', 'element_red', 'element_blue', 'element_green'].filter((el) => Number(left?.[el]) > 0).map((el) => `${fuelNum(left[el])} ${elementShort(labelFor, el)}`);
-  return rows.length ? CRAFTYBOT_COPY.leftOver(rows.join(', '), where === 'pack') : '';
+  return rows.length ? CRAFTYBOT_COPY.leftOver(rows.join(', '), where === 'pack', where === 'tower' ? 'Tower' : 'house') : '';
 }
 
 /**
@@ -2035,7 +2065,8 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null, words
   }
   if (row.paused) return CRAFTYBOT_COPY.waitPaused;
   const seq = row.seq || [];
-  const place = world?.places || (bot.where === 'pack' ? 'pack' : 'house or pack');
+  const home = bot.where === 'tower' ? 'Tower' : 'house';
+  const place = world?.places || (bot.where === 'pack' ? 'pack' : `${home} or pack`);
   const an = (cls, adj = '') => {
     const m = metaOf(labelFor, String(cls).split('|')[0]);
     if (!adj) return missingText(cls, 1, (c, n) => metaOf(labelFor, c, n));
@@ -2062,8 +2093,8 @@ export function jobWaiting(bot, qi, labelFor = (cls) => cls, world = null, words
     const cls = alts.join('|');
     const worn = st.type === 'fetch_tool' && st.data.tool_wear > 0 && world
       && cls.split('|').some((t) => world.count(t) > 0);
-    // A machine works where it stands: only the house holds one.
-    return words.waitTool(worn ? an(cls, 'working') : an(cls), st.type === 'fetch_machine' ? 'house' : place);
+    // A machine works where it stands: only the house (or the Tower it stands in) holds one.
+    return words.waitTool(worn ? an(cls, 'working') : an(cls), st.type === 'fetch_machine' ? home : place);
   }
   for (const [cls, n] of Object.entries(row.missing_ingredients || {})) {
     if (!(n > 0)) continue;
