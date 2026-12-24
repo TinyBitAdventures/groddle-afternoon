@@ -289,6 +289,17 @@ describe('CHOOSER1201 in the browser: the Fuelmaker\'s Refuel How many and the o
       const max = await at();
       if (shots) await tab.locator('#vendor-detail').screenshot({ path: join(shots, 'sell-max.png') });
       if (one.join() !== max.join()) faults.push(`the buttons moved: ${one.join(' | ')} then ${max.join(' | ')}`);
+      faults.push(...(await tab.evaluate(layoutFaults, { sel: '#vendor-detail' })));
+      // #1766 again: one in the pack, so there is no count and no Just One. Sell keeps the row, its words whole.
+      await tab.evaluate(() => window.groddlePack.grant('hatchet', 1));
+      await tab.evaluate(() => { document.querySelector('.vendor-tab[data-tab="buy"]').click(); document.querySelector('.vendor-tab[data-tab="sell"]').click(); });
+      await tab.waitForTimeout(400);
+      await tab.locator('#vendor-list [data-vendor-item="hatchet"]').first().click();
+      await tab.waitForTimeout(400);
+      if (shots) await tab.locator('#vendor-detail').screenshot({ path: join(shots, 'sell-single.png') });
+      const single = await tab.evaluate(() => { const go = document.querySelector('#vendor-detail [data-v-go]'); return { single: Boolean(go.closest('[data-count-single]')), need: go.scrollWidth, has: go.clientWidth }; });
+      if (!single.single) faults.push('the Hatchet should have no count');
+      if (single.need > single.has) faults.push(`Sell's words are cut off: ${single.need} in ${single.has}`);
       return [...faults, ...(await tab.evaluate(layoutFaults, { sel: '#vendor-detail' }))];
     });
     // The pack's Drop how many (the stack's own card), 30 Butterfly Milks in the pack.
