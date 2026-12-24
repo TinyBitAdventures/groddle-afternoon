@@ -4281,6 +4281,8 @@ button.play-context-head:focus-visible {
 [data-ui="modern"] .avatar-tab[data-slot="fresh"].active { box-shadow: inset 0 0 0 2px var(--accent); }
 [data-ui="modern"] .avatar-swatches { border-radius: var(--radius-l); }
 :root.touch-phone[data-ui="modern"] .avatar-tab { min-height: 38px; padding: 0 var(--space-2); }
+/* The seven Outfit tabs as two even rows, not one left over. */
+:root.touch-phone[data-ui="modern"] .avatar-tab-group[data-tab-group="outfit"] .avatar-tab-set { flex: 1; display: grid; grid-template-columns: repeat(4, auto); }
 .avatar-tab.active {
   background: var(--surface-card);
   border-bottom-color: var(--c-cream-99);
@@ -10134,7 +10136,8 @@ header.top-bar + .sub { display: none; }
 }
 
 /* HOMES2: a parcel waits at a mailbox (game.js updateHomeChrome sets data-parcel on the mail button), and the reader's note. */
-#mail-btn[data-parcel]::before {
+/* ::after: Modern draws the envelope itself with ::before (--bar-icon). */
+#mail-btn[data-parcel]::after {
   content: "";
   position: absolute;
   left: 1px;

@@ -65,7 +65,7 @@ describe('phone message words', () => {
     assert.equal(hiWay({ phone: true, online: true }), 'button');
     // The button itself: on a phone, with the Local tab's emotes (realtime-feature.js).
     const rt = read('public/js/features/realtime-feature.js');
-    assert.match(rt, /if \(isPhoneDevice\(\)\) emoteRow\.append\(el\('button', \{ type: 'button', 'data-say-hi': ''/);
+    assert.match(rt, /if \(isPhoneDevice\(\) \|\| isTabletDevice\(\)\) emoteRow\.append\(el\('button', \{ type: 'button', 'data-say-hi': ''/);
     assert.match(rt, /social\.channel\('local', \{ header: emoteRow \}\)/);
   });
 

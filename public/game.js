@@ -16128,7 +16128,7 @@ function renderAvatarBuilder() {
     let into = tabsEl;
     for (const [slot, label] of tabs) {
       if (VECTOR_TAB_GROUPS[slot]) {
-        // The group's tabs together, its name over them (no wider than the tabs were).
+        // The group's name, then its tabs together (Modern: one pill; Classic: a plain row, no name).
         const group = document.createElement('span');
         group.className = 'avatar-tab-group';
         group.dataset.tabGroup = VECTOR_TAB_GROUPS[slot].toLowerCase();
@@ -16136,9 +16136,11 @@ function renderAvatarBuilder() {
         name.className = 'avatar-tab-group-name';
         name.setAttribute('aria-hidden', 'true');
         name.textContent = VECTOR_TAB_GROUPS[slot];
-        group.appendChild(name);
+        const set = document.createElement('span');
+        set.className = 'avatar-tab-set';
+        group.append(name, set);
         tabsEl.appendChild(group);
-        into = group;
+        into = set;
       }
       const tab = document.createElement('button');
       tab.type = 'button';
@@ -18519,10 +18521,10 @@ const engine = {
   },
   /** G844 (#393): the boot render-texture probe as one line for a report's context ('' before boot). */
   renderProbeLine: () => renderProbeLine(renderProbe, { resolution: app?.renderer?.resolution, ...contextLossCounts(), motion: motionPreference() }),
-  /** #1209: the key line a report and a stuck press carry (js/key-trail.js; bug-report-feature reportContext). */
-  keyLine: () => keyTrail.line({ held: keys, focused: document.activeElement, blocked: signpostStillHeld() ? 'signpost' : inputBlockReason() }),
   /** How long this page has been open and how the one before it ended, for a report's context (js/page-life.js). */
   pageLine: () => pageLife.line({ lite: LITE_MEMORY, choice: liteGraphicsChoice() }),
+  /** #1209: the key line a report and a stuck press carry (js/key-trail.js; bug-report-feature reportContext). */
+  keyLine: () => keyTrail.line({ held: keys, focused: document.activeElement, blocked: signpostStillHeld() ? 'signpost' : inputBlockReason() }),
   /** G844: the boot probe's result (js/render-probe.js probeRenderTexture), or null. */
   get renderProbe() {
     return renderProbe;

@@ -89,6 +89,13 @@ describe('#1582 the builder lays out in one view (static)', () => {
     assert.match(classic, /:root\[data-ui="classic"\] #avatar-panel \.avatar-colourways-label \{/);
   });
 
+  it('Look and Outfit are rows with their names in front, not on lines over the tabs (Austin 2026-12-24)', () => {
+    assert.match(css, /\[data-ui="modern"\] \.avatar-tab-group \{[^}]*display: flex; align-items: center;/);
+    assert.doesNotMatch(css.match(/\.avatar-tab-group-name \{[^}]*\}/)[0], /border|absolute/);
+    assert.match(game, /set\.className = 'avatar-tab-set';\s*group\.append\(name, set\);/);
+    assert.match(classic, /:is\(\.avatar-tab-group, \.avatar-tab-set\) \{ display: contents; \}/);
+  });
+
   it('player words carry no long dashes', () => {
     for (const s of ['Only one colour', 'Nothing worn', 'Saved with this character on your account.', 'This hat hides your hair.']) {
       assert.ok(game.includes(s), s);

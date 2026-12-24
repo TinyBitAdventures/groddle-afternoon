@@ -3329,7 +3329,7 @@
   cursor: pointer;
 }
 :root[data-ui="classic"] #avatar-panel .avatar-tab:hover { color: var(--c-classic-contact-hover); }
-:root[data-ui="classic"] #avatar-panel .avatar-tab-group { display: contents; }
+:root[data-ui="classic"] #avatar-panel :is(.avatar-tab-group, .avatar-tab-set) { display: contents; }
 :root[data-ui="classic"] #avatar-panel .avatar-tab-group-name { display: none; }
 :root[data-ui="classic"] #avatar-panel .avatar-tab.active { background: var(--c-classic-page); color: var(--c-classic-title); }
 :root[data-ui="classic"] #avatar-panel .avatar-swatches,
