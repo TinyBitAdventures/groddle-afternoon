@@ -155,7 +155,10 @@ describe('The area picker is an autocomplete (Austin 2026-12-22)', { skip: skipW
   it('the select stays in the form, so the page works without the script', () => {
     const page = src('src/IdeaListPages.php');
     assert.match(page, /<select name="area" aria-label="Area" data-idea-area="">/);
-    assert.match(page, /ASSETS \. 'area-combo\.js\?v=' \. CommunityPages::ASSET_KEY/);
+    // A script tag in the page never runs when chat-nav.js swaps the view in, so community.js wires it once a view.
+    assert.doesNotMatch(page, /<script/);
+    const wire = src('community/community.js').split('function wirePage()')[1];
+    assert.match(wire, /select\[data-idea-area\][\s\S]{0,200}area-combo\.js\$\{v\}[\s\S]{0,120}wireAreaCombos\(document\)/);
     const js = src('community/area-combo.js');
     assert.doesNotMatch(js, /innerHTML/);
     assert.doesNotMatch(js, /name:/, 'the typed words are never sent');
