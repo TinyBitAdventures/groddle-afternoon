@@ -72,8 +72,8 @@ import { isItemSolid } from '../street-model.js?v=4ded635c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=016ec791';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=9c21645d';
-import { standOnFeet } from '../sprite-feet.js?v=03c70646';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=78573c8d';
+import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
   BABY_ANIMALS,
@@ -137,17 +137,17 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=1f5dcd79';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=a22b8a1b';
-import { flightGroundFor } from '../street-ecology.js?v=78355c55';
+} from '../animal-husbandry.js?v=6e8ade81';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=ec17f444';
+import { flightGroundFor } from '../street-ecology.js?v=7fb8fe74';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=c3dd1215';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=26d47d19';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { animalStretch, itemWalls } from '../item-walls.js?v=87309c85';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=4a499ca7';
+import { animalStretch, itemWalls } from '../item-walls.js?v=30eb9cca';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=b0ba3337';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -2989,6 +2989,16 @@ export const animalHusbandryFeature = {
     const atX = at?.pointer && Number.isFinite(at?.x) ? at.x : null;
     if (!placeHere(engine, classTsid, atX)) return { ok: false, reason: 'blocked', msg: '' };
     return { ok: true, classTsid, count: 1, own: true };
+  },
+
+  /** A stick, collector or feeder as it will stand, its feet at 0, 0: the preview while it is dragged in at home (homes-feature drawPackMarker). */
+  stoodPicture(classTsid, engine) {
+    if (!engine?.PIXI || (!MAGIC_STICKS[classTsid] && !REMOTE_MACHINES[classTsid])) return null;
+    const spr = new engine.PIXI.Sprite(textureFromUrl(ART[classTsid]));
+    spr.anchor.set(0.5, 1);
+    spr.scale.set(MAGIC_STICKS[classTsid] ? STICK_SCALE : 1);
+    spr.y = 2; // buildPlaced
+    return spr;
   },
 
   save() {

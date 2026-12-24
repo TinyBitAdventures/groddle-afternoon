@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floorshare';
-import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=da2faf54';
+import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=191b4d43';
 import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=79bac825';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { layoutPack } from '../public/js/pack-slots.js?v=e6d9c845';
@@ -133,7 +133,7 @@ describe('Decoration Mode at your own house online: the floor is shared, furnitu
     assert.match(homes, /function packDropOpts\(engine, was, target\) \{[\s\S]{0,400}floor: target\?\.on == null && !target\?\.attic(?: && !target\?\.builtInShelf)?,/);
     const game = readFileSync(join(GAME_DIR, 'public/game.js'), 'utf8');
     const at = game.slice(game.indexOf('  dropPackStackAt(classTsid, count, x, y,'), game.indexOf('  takeDroppedStack(id) {'));
-    assert.ok(at.indexOf('packToSharedFloor(features, engine, { classTsid, count: n, x, y, floor, into, merge })') > 0, 'game.js asks first');
+    assert.ok(at.indexOf('packToSharedFloor(features, engine, { classTsid, count: n, x, y, floor, into, merge, copy })') > 0, 'game.js asks first');
     assert.ok(at.indexOf('packToSharedFloor(') < at.indexOf('beforeRemove?.(n);'), 'before the pack changes');
   });
 

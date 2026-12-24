@@ -46,15 +46,15 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=361e6fc8');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=265d3bf5');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=31af6a7f');
-const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=653a8fb4');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=c252c498');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=a071a3fd');
-const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=795b6428');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=aa5e3c5c');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=9acdc1e8');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=61fa3d1f');
+const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=c54846a0');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=662e58a0');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=7917c327');
+const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=48117743');
 const { createGarden } = await import('../public/js/garden.js?v=97f04419');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=253d1384');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=12fdbd17');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -402,7 +402,7 @@ describe('online: the same door with the site\'s answer for a paid-0 apartment',
   });
 
   it('the door reads the site\'s holding: theirs, free, Give up', () => {
-    assert.deepEqual(r.doorVerbs, ['Enter your apartment', 'Give up this apartment']);
+    assert.deepEqual(r.doorVerbs, ['Enter your apartment', 'Who can come in', 'Give up this apartment']);
   });
 
   it('in: a new empty apartment with its balcony\'s garden; home: everything deep-equal; no furniture gained or lost', () => {

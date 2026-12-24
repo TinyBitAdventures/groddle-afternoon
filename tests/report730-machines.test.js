@@ -21,7 +21,7 @@ import { after, before, describe, it } from 'node:test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_MACHINE_TEXT } from '../public/js/home-machines.js?v=b2c958b0';
+import { HOME_MACHINE_TEXT } from '../public/js/home-machines.js?v=be7f518c';
 import { STAND_MARK_SIZE, drawStandMark, standMarkStyle } from '../public/js/home-stack-marks.js?v=34aa6132';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -219,7 +219,7 @@ describe('#730 in Chrome (1372x802): the third floor, machines 220 px apart', { 
     await t.decorate(false);
   });
 
-  it('3. sibling: a machine dragged from the pack outside Decoration Mode is set down at your feet or refused, never a loose stack', { timeout: 30_000 }, async () => {
+  it('3. sibling: a machine dragged from the pack outside Decoration Mode is set down where it is let go or refused, never a loose stack', { timeout: 30_000 }, async () => {
     await t.decorate(false);
     const loose = async () => Number((await t.data()).droppedStacks || 0);
     const before0 = await loose();
@@ -230,13 +230,15 @@ describe('#730 in Chrome (1372x802): the third floor, machines 220 px apart', { 
     assert.equal((await t.machines()).some(([c]) => c === 'metalmaker'), false);
     assert.equal(await h.page.evaluate(() => window.groddleHomeMachines.pack('metalmaker').n), 1, 'kept');
     assert.match((await t.toasts()).join(' | '), /Stand further from the other machines/);
-    // Standing clear of every machine (the second floor has none): set down at your feet, not where it was let go.
+    // Standing clear of every machine (the second floor has none): set down where it was let go, the marker's own spot.
     await h.page.keyboard.press('Escape'); // the stack's menu the drag opened (game.js dropDraggedAtFeet)
     await t.floor(1, 500);
     const looseHere = await loose();
-    await t.dragFromPack('metalmaker', 300, 560);
+    let mark = null;
+    await t.dragFromPack('metalmaker', 300, 560, { during: async () => { mark = Number((await t.data()).homePackMark.split(',')[0]) - await h.page.evaluate(() => window.groddleHomeMachines.home.x0); } });
     assert.equal(await loose(), looseHere, 'still no loose stack');
-    assert.deepEqual((await t.machines()).find(([c]) => c === 'metalmaker'), ['metalmaker', 500], `at your feet: ${JSON.stringify(await t.toasts())}`);
+    assert.ok(Math.abs(mark - 300) < 40, `the marker is under the pointer: ${mark}`);
+    assert.deepEqual((await t.machines()).find(([c]) => c === 'metalmaker'), ['metalmaker', Math.round(mark)], `at the marker: ${JSON.stringify(await t.toasts())}`);
   });
 });
 

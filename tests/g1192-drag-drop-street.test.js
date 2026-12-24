@@ -91,8 +91,8 @@ describe('at your feet: the dragged stack\'s own Drop', () => {
 describe('in your own house, outside Decorate', () => {
   const t = homes.slice(homes.indexOf('const placeTarget = (engine) => ({'), homes.indexOf('/** The home\'s drop targets'));
 
-  it('a stack (including bags, #1140; not furniture or a tool) goes on the shelf, table or floor under the pointer, whole', () => {
-    assert.match(t, /st\.from === 'pack' && st\.cls && !st\.tool && !FURNITURE_CATALOG\[st\.cls\] && boxDropHere\(engine\)/);
+  it('a stack (including bags, #1140, and tools; not furniture) goes on the shelf, table or floor under the pointer, whole', () => {
+    assert.match(t, /st\.from === 'pack' && st\.cls && !FURNITURE_CATALOG\[st\.cls\] && boxDropHere\(engine\)/);
     assert.match(t, /const target = packDropTarget\(engine, \{ clientX: at\.x, clientY: at\.y \}\);/);
     assert.match(t, /engine\.dropPackStackAt\?\.\(was\.classTsid, count, target\.x \+ roomX0\(\), target\.y, packDropOpts\(engine, was, target\)\)/);
     assert.match(homes, /registerDropTarget\(placeTarget\(engine\)\);/);

@@ -114,7 +114,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=b2c958b0';
+} from '../home-machines.js?v=be7f518c';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=fd3a2cda';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=074bc9de';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=c0dafcba';
@@ -122,19 +122,19 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=485be1b4';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=c7d6404b';
 import { RECIPE_CATALOG } from '../making.js?v=cb476086';
-import { getSkillCatalog } from '../content-catalogs.js?v=bbd80ba1';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=653a8fb4';
-import { lookOf, poseOf } from './realtime-feature.js?v=9fecebca';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=264f6add';
+import { getSkillCatalog } from '../content-catalogs.js?v=c3bb4858';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=c54846a0';
+import { lookOf, poseOf } from './realtime-feature.js?v=5dbc614e';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=cb7b0f21';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=7b513f32';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { createSheetLoader } from '../sprite-sheets.js?v=1a21bab1';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=a071a3fd';
-import { payAltarBonus } from './machine-rooms-feature.js?v=14609542';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=7917c327';
+import { payAltarBonus } from './machine-rooms-feature.js?v=e8f0dc2e';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { standOnFeet } from '../sprite-feet.js?v=03c70646';
+import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { DRAG_DIST } from '../ui/home-builder.js?v=51e69495';
 import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=fb451d9b';
@@ -1929,6 +1929,14 @@ export const homeMachinesFeature = {
     const copy = Number.isInteger(at?.copy) ? at.copy : null;
     if (!s.placeFromPack(classTsid, copy, pointer ? at.x : null)) return { ok: false, reason: 'blocked', msg: '' };
     return { ok: true, classTsid, count: 1, own: true };
+  },
+
+  /** A machine as it will stand, its feet at 0, 0: the preview while it is dragged in at home (homes-feature drawPackMarker). */
+  stoodPicture(classTsid, engine) {
+    if (!engine?.PIXI || !isPlaceableClass(classTsid)) return null;
+    const sprite = homeShotMachineSprite(engine.PIXI, { classTsid, rx: 0 });
+    sprite.y = 0;
+    return sprite;
   },
 
   /**

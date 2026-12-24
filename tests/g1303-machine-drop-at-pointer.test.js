@@ -19,8 +19,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
-import { MACHINE_SPACING, placeCheck, roomFixedXs, roomMachineSpan, roomSpan } from '../public/js/home-machines.js?v=b2c958b0';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=8c20f62a';
+import { MACHINE_SPACING, placeCheck, roomFixedXs, roomMachineSpan, roomSpan } from '../public/js/home-machines.js?v=be7f518c';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=117be4f4';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
@@ -204,7 +204,7 @@ describe('the feature: a drag let go at the pointer sets the machine down there'
 describe('the wiring', () => {
   it('Decoration Mode takes a machine (a pack tool) and sends its pointer x and copy', () => {
     const homes = read('public/js/features/homes-feature.js');
-    assert.match(homes, /if \(st\.from !== 'pack' \|\| \(st\.tool && !machine\)/);
+    assert.match(homes, /if \(st\.from !== 'pack' \|\| mode !== 'decorate'/);
     assert.match(homes, /if \(what\?\.machine\) return \{ x: p\.x, y: INTERIOR\.floorY, on: null \};/);
     assert.match(homes, /dropPackStackAt\?\.\(was\.classTsid, 1, target\.x \+ roomX0\(\), target\.y, \{ pointer: true, copy: was\.copy \}\)/);
     const game = read('public/game.js');

@@ -38,7 +38,7 @@ import {
   placeFurniture,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=31af6a7f';
+} from '../public/js/home-decor.js?v=61fa3d1f';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 
 const root = join(import.meta.dirname, '..');
@@ -235,7 +235,7 @@ describe('pack items on shelves and tables (the dropped-stack model)', () => {
     assert.match(homes, /engine\.dropPackStackAt\?\.\(was\.classTsid, count, target\.x \+ roomX0\(\), target\.y, packDropOpts\(engine, was, target\)\)/);
     // R9 (G967): the pack's drag reaches Decoration Mode's drop through the drop registry (js/drop-targets.js).
     // #1140: a bag drags in too (HandOfDecorator.as 1639-1654 refused only furniture) and goes down whole as itself.
-    assert.match(homes, /id: 'home-decorate',[\s\S]{0,700}if \(st\.from !== 'pack' \|\| \(st\.tool && !machine\) \|\| mode !== 'decorate'/);
+    assert.match(homes, /id: 'home-decorate',[\s\S]{0,700}if \(st\.from !== 'pack' \|\| mode !== 'decorate'/);
     assert.match(homes, /\.\.\.\(st\.bag \? \{ bag: st\.bag \} : \{\}\)/);
   });
 });
