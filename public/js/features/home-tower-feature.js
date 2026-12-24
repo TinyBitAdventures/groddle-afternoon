@@ -135,6 +135,7 @@ import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=457393b9';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
+import { dressTower } from '../home-front.js?v=5c1d07a4';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {
@@ -266,6 +267,7 @@ function chassisContainer(PIXI, style, extra, config, facingRight = true) {
     spr.y = op.y;
     box.addChild(spr);
   }
+  dressTower(PIXI, box, composeTower(style, extra, config, facingRight));
   return box;
 }
 

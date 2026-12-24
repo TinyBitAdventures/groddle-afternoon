@@ -61,6 +61,7 @@ import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=cc06a6aa';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
+import { dressDeco, dressHouse } from '../home-front.js?v=5c1d07a4';
 import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=c79fccca';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=46446b5e';
 import { homeStreetLayout } from '../home-cultivation.js?v=ccb320f7';
@@ -589,6 +590,13 @@ function lotView(engine, at, pre = null) {
   art.y = spot.y;
   art.zIndex = HOUSE_Z;
   engine.entityLayer.addChild(art);
+  // I766, I417 (js/home-front.js): a held lot's chimney smokes while its owner is signed in, its windows glow while a
+  // lamp is on inside. A lot for sale has neither.
+  if (row) {
+    const who = row.owner.id === myId(engine) ? { own: true } : { street: engine.street?.tsid, lot: spot.lot, lamp: row.lampOn === true };
+    if (own.house) dressHouse(PIXI, art, own.house, who);
+    else dressDeco(PIXI, art, { name: spot.sprite, w: spot.w, h: spot.h, mirror: lotMirrored(row) }, who);
+  }
   const plate = plateText(PIXI, spot.lot);
   plate.x = plateX;
   plate.y = plateY;
@@ -870,6 +878,8 @@ async function refresh(engine, { force = false } = {}) {
       lotsFor = tsid;
       retries = 0;
       lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
+      // I417: the site's one word on a lot's rooms: a lamp is on (src/Quarter.php).
+      for (const r of answer?.lots || []) if (r?.lampOn === true && lots.has(Number(r.lot))) lots.get(Number(r.lot)).lampOn = true;
       // #854: a site that keeps an apartment's own show_name says so (src/Quarter.php SIGN_KINDS).
       aptSignOk = Array.isArray(answer?.signKinds) && answer.signKinds.includes('apartment');
       movesOk = answer?.moves === true;

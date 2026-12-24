@@ -68,6 +68,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=a9eae7d3';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=5c1d07a4';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=742f32b1';
 import { homeSaleDialog } from '../home-sale.js?v=09b0f37a';
 import { buybackLine } from '../home-buyback.js?v=254448ef';
@@ -390,7 +391,7 @@ function takeAnswer(engine, answer, tsid) {
       const lot = Number(row?.lot);
       const id = Number(row?.owner?.id);
       if (!Number.isInteger(lot) || !(id > 0)) continue;
-      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '', banner: plankBanner(row.banner), room: cleanRoomNo(row.room) });
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '', banner: plankBanner(row.banner), room: cleanRoomNo(row.room), lampOn: row.lampOn === true });
     }
     ownersFor = body(tsid);
   }
@@ -547,6 +548,8 @@ async function drawLots(street, engine) {
     sprite.zIndex = DOOR_Z;
     sprite.label = owned ? 'treehouse-door' : sale ? 'treehouse-door-sale' : 'treehouse-door-shut';
     engine.entityLayer.addChild(sprite);
+    // I766, I417: a held treehouse's chimney and windows (js/home-front.js).
+    if (who) dressDeco(engine.PIXI, sprite, { name: s.sprite, w: s.w, h: s.h }, owned ? { own: true, lamp: () => ownTreehouseLamp((treeAtDoor(engine, l.lot) || slice.held)?.room) } : { street: street.tsid, lot: l.lot, lamp: who.lampOn });
     const name = other ? (who.hidden || !who.name ? '' : who.name) : '';
     // #1060: the owner's name on a plank under the porch's end while they show it, and in the door's hint.
     // 2026-12-07: an occasion banner the site sends for a held lot (LotBanners) takes the plank in place of any name.

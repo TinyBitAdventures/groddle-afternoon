@@ -418,6 +418,9 @@ import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors,
 import { attachFireplaceFire } from '../fireplace-view.js?v=91e61ae8';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=0cce095a';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
+import { dressHouse, homeFrontsState, setHomeStreetOwner, setOwnLamps, tickHomeFronts } from '../home-front.js?v=5c1d07a4';
+import { anyLampOn } from '../house-lamps.js?v=5c1d07a5';
+import { lightMoon } from '../moon-wallpaper.js?v=5c1d07a6';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=46446b5e';
@@ -928,6 +931,9 @@ let treeLive = false;
 function homeRooms() {
   return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : []), ...(treeDecor ? [treeDecor] : []), ...otherRoomDecors()];
 }
+
+// I417: whether a lamp is on in your house, and in a treehouse of yours, for the windows seen from outside.
+setOwnLamps({ house: () => anyLampOn([houseDecor, ...(floors.upper || [])]), tree: (room) => anyLampOn([homeRoomParts('treehouse', room)?.decor]) });
 
 /**
  * R99 (#1746, #1747, Austin 2026-12-23: "Give every home its own room"): aptDecor, aptCult and bogCult (treeDecor
@@ -1931,7 +1937,10 @@ function drawRoomShell(engine, container, opts = {}) {
   for (const row of room.pieces) {
     // Keep greenhouse glass bright and luminous rather than dimmed by opaque corner ceiling shadows.
     if (ghTiles.length && row.piece === 'ceiling_shadow_left') continue;
-    piecesHost.addChild(pieceSprite(engine, row, hires));
+    const piece = pieceSprite(engine, row, hires);
+    piecesHost.addChild(piece);
+    // I604: the moon painted on the Dark Uralia Wallpaper glows at night.
+    lightMoon(PIXI, piece, row.piece);
   }
   if (room.clip) {
     const clip = new PIXI.Graphics().rect(room.clip.x, top, room.clip.w, bottom - top).fill(0xffffff);
@@ -3856,7 +3865,7 @@ export function houseContainer(PIXI, house, { staff = false, architect = false }
   return box;
 }
 
-function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = false, architect = false } = {}) {
+function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = false, architect = false, owner = 0, lamp } = {}) {
   const { PIXI } = engine;
   const style = streetLook(styleKey);
   const seed = style.seed || styleKey;
@@ -3888,6 +3897,9 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = fa
   // The profile's diorama names it (a Quarter lot's house by its kind: home-house.js houseLayoutStyle).
   house.homeLayout = { k: 'house', s: houseLayoutStyle(h) };
   root.addChild(house);
+  // I766, I417 (js/home-front.js): its chimney smokes while its owner is signed in, its windows glow while a lamp is on.
+  setHomeStreetOwner(owner);
+  dressHouse(PIXI, house, h, owner === 0 ? { own: true } : { owner, lamp: lamp === true });
   // A planted border along the front of the house, from its left corner, clear of the doorway
   // (PORCH) and of the cultivations (YARDBUSH).
   const trim = new PIXI.Container();
@@ -15016,6 +15028,9 @@ export function visitorHomeState(view = {}, opts = {}) {
     house: shownHouse(view?.home?.house, view?.home?.lotHouse, style),
     // The Staff plaque: the site marks an administrator owner (Neighbours visit `owner.staff`, js/staff-plaque.js).
     staff: view?.owner?.staff === true,
+    // I766, I417: whose house it is, and the site's word that a lamp is on inside (Neighbours visit `homes.lampOn`).
+    owner: Math.floor(Number(view?.owner?.id) || 0),
+    lampOn: slice.lampOn === true,
     tower,
     towerDecor: (Array.isArray(slice.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
@@ -15632,7 +15647,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
   }
   return withOwnersHome(v, () => {
     // The Staff plaque: the site marked the owner (Neighbours visit `owner.staff`, js/staff-plaque.js).
-    const background = streetBackground(shim, shownStreetStyle(shim), v.house, { staff: v.staff === true });
+    const background = streetBackground(shim, shownStreetStyle(shim), v.house, { staff: v.staff === true, owner: v.owner || null, lamp: v.lampOn });
     const layout = homeStreetLayout(v.cult);
     const st = v.cult;
     return {
@@ -19390,6 +19405,9 @@ export const homesFeature = {
     // I440: the Firebog House's flames on the same clock (reduced motion and lite graphics keep them still).
     tickHouseFlames(now, { screen: engine.renderer?.screen || null });
     globalThis.groddleHouseFlames ||= houseFlamesState;
+    // I766, I417: chimney smoke and lit windows, on every street with homes.
+    tickHomeFronts(now, engine);
+    globalThis.groddleHomeFronts ||= homeFrontsState;
     if (!scene) return;
     syncModesAir(engine, now);
     rockImgBubble(engine);
