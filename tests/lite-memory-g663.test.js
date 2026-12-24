@@ -177,8 +177,8 @@ describe('G663: game.js and street-render.js wiring', () => {
   const render = read('public/js/street-render.js');
   it('lite mode from the phone gate, lazy sheets and their wake', () => {
     // LITE GRAPHICS (2026-12-06) + #1000 SAFE GRAPHICS: the setting and safe mode join the phone gate.
-    assert.match(game, /let LITE_MEMORY = liteMemory\(\{ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice\(\), safe: SAFE_GRAPHICS(?: \|\| CANVAS_CHOSEN)? \}\);\nsetLazySheets\(LITE_MEMORY\);/);
-    assert.match(game, /onLiteGraphicsChange\(\(pref\) => \{\n\s*LITE_MEMORY = liteMemory\(\{ phone: TOUCH_PHONE, param: liteParam, pref, safe: SAFE_GRAPHICS(?: \|\| CANVAS_CHOSEN)? \}\);\n\s*setLazySheets\(LITE_MEMORY\);\n\s*if \(LITE_MEMORY && app\?\.renderer\) textureUrls\.installLazyWake\(app\.renderer\);/);
+    assert.match(game, /let LITE_MEMORY = liteMemory\(\{ phone: DEVICE\.lite, param: liteParam, pref: liteGraphicsChoice\(\), safe: SAFE_GRAPHICS(?: \|\| CANVAS_CHOSEN)? \}\);\nsetLazySheets\(LITE_MEMORY\);/);
+    assert.match(game, /onLiteGraphicsChange\(\(pref\) => \{\n\s*LITE_MEMORY = liteMemory\(\{ phone: DEVICE\.lite, param: liteParam, pref, safe: SAFE_GRAPHICS(?: \|\| CANVAS_CHOSEN)? \}\);\n\s*setLazySheets\(LITE_MEMORY\);\n\s*if \(LITE_MEMORY && app\?\.renderer\) textureUrls\.installLazyWake\(app\.renderer\);/);
     assert.match(game, /if \(LITE_MEMORY\) textureUrls\.installLazyWake\(app\.renderer\);/);
     assert.match(game, /LITE_MEMORY && lazySheet\(def\.url\) \? Promise\.resolve\(textureFromUrl\(def\.url, \{ lazy: true \}\)\) : loadTexture\(def\.url\)/);
   });

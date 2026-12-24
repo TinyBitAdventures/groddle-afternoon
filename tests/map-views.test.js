@@ -500,9 +500,9 @@ describe('World charts on phones (G663)', () => {
   it('a phone does not fetch the Retina charts on every Map open, only when the World view draws them', async () => {
     const { readFileSync } = await import('node:fs');
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
-    const calls = game.match(/^\s*(if \(!TOUCH_PHONE\) )?warmWorldCharts\(\);/gm) || [];
+    const calls = game.match(/^\s*(if \(DEVICE\.warmMaps\) )?warmWorldCharts\(\);/gm) || [];
     assert.equal(calls.length, 2);
-    for (const c of calls) assert.match(c, /if \(!TOUCH_PHONE\) warmWorldCharts\(\);/);
+    for (const c of calls) assert.match(c, /if \(DEVICE\.warmMaps\) warmWorldCharts\(\);/);
   });
 });
 

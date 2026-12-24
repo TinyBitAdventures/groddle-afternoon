@@ -10,7 +10,7 @@
  * sheet it was asked for):
  * - Looks drawn from your own idle sheets (yours, or the default look's files when you wear it)
  *   cost nothing more and always idle.
- * - Up to `cap` other looks (REMOTE_IDLE_LOOKS, REMOTE_IDLE_LOOKS_PHONE on a phone or a device
+ * - Up to `cap` other looks (REMOTE_IDLE_LOOKS, REMOTE_IDLE_LOOKS_PHONE on a phone, a tablet or a device
  *   that reports little memory) get idle sheets, in the order their players arrived; the rest
  *   stand still as before until a slot frees.
  * - idle4 loads after a player has stood REMOTE_IDLE_STAND_MS (as your own does), the doze
@@ -24,12 +24,13 @@
  * come from engine.glitchIdleSheet / engine.dropGlitchIdleSheet.
  */
 
+import { DEVICE_RULES, rulesFor } from './device-rules.js?v=1c5e7a90';
 import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=88190182';
 
 /** Other looks that get idle sheets at once (each holds idle4, about 19 MB at 3x). */
-export const REMOTE_IDLE_LOOKS = 3;
-/** The same on a phone, or a device that reports under 4 GB (navigator.deviceMemory). */
-export const REMOTE_IDLE_LOOKS_PHONE = 1;
+export const REMOTE_IDLE_LOOKS = DEVICE_RULES.computer.remoteIdles;
+/** The same on a phone or a tablet (js/device-rules.js), or a device that reports under 4 GB (navigator.deviceMemory). */
+export const REMOTE_IDLE_LOOKS_PHONE = DEVICE_RULES.phone.remoteIdles;
 /** A player stands this long before their idle4 loads (game.js IDLE_TIMING.standPreloadMs). */
 export const REMOTE_IDLE_STAND_MS = 2000;
 /** The sheets a look gives back as soon as no one in it plays them. */
@@ -37,10 +38,10 @@ export const REMOTE_IDLE_STAND_MS = 2000;
 const PASSING_SHEETS = Object.freeze(['idle1', 'idle2', 'idle3', 'idleSleepy', ...POSE_SHEETS]);
 const RANDOM_SHEETS = Object.freeze(['idle1', 'idle2', 'idle3']);
 
-/** PURE: how many other looks idle on this device. */
-export function remoteIdleCap({ phone = false, deviceMemory = null } = {}) {
-  if (phone || (deviceMemory != null && Number(deviceMemory) < 4)) return REMOTE_IDLE_LOOKS_PHONE;
-  return REMOTE_IDLE_LOOKS;
+/** PURE: how many other looks idle on this device (`device`: window.GRODDLE_DEVICE). */
+export function remoteIdleCap({ device = 'computer', deviceMemory = null } = {}) {
+  if (deviceMemory != null && Number(deviceMemory) < 4) return REMOTE_IDLE_LOOKS_PHONE;
+  return rulesFor(device).remoteIdles;
 }
 
 /**

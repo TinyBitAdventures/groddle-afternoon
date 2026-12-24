@@ -9,15 +9,16 @@
  * art at the screen's real density instead.
  */
 
-/** 3840 backing pixels across: 4K at the 960px view, plenty for any laptop. */
-export const MAX_RENDER_RESOLUTION = 4;
+import { MAX_RENDER_RESOLUTION, PHONE_RENDER_RESOLUTION, rulesFor } from './device-rules.js?v=1c5e7a90';
 
 /**
+ * The numbers live with the rest of each device's rules (js/device-rules.js).
  * A phone draws at 1 backing px per view px. At 3 (an iPhone's DPR) the first street took
  * 2.27 GB in WebKit, past where iOS closes a tab; at 1 it took 1.0 GB, because every texture
  * scales with the resolution and the 3x character sheets stay unloaded (js/sprite-hires.js).
+ * A tablet draws at TABLET_RENDER_RESOLUTION for the same reason (Austin 2026-12-24).
  */
-export const PHONE_RENDER_RESOLUTION = 1;
+export { MAX_RENDER_RESOLUTION, PHONE_RENDER_RESOLUTION };
 
 /** Ignore changes smaller than this so window drags don't thrash the renderer. */
 export const RESOLUTION_STEP = 0.05;
@@ -26,18 +27,22 @@ export const RESOLUTION_STEP = 0.05;
  * The highest render resolution this device gets.
  * `device` is window.GRODDLE_DEVICE, set by the phone gate on /play/ and /play/online/
  * ("phone", "tablet" or "computer", the same signals that send a phone to the companion), so a
- * phone that took Load the full game anyway draws at PHONE_RENDER_RESOLUTION. `density` is the
+ * phone that took Load the full game anyway draws at PHONE_RENDER_RESOLUTION. `lite` is the player's
+ * Lite graphics choice (js/lite-memory.js): Off on a tablet asks for the picture over the memory, so it
+ * draws at the screen's density, as tablets did before 2026-12-24; a phone stays at 1. `density` is the
  * QA override `?density=`: a number caps there (`?density=4` lifts the phone cap, `?density=1`
  * tries the phone cap on a computer); "auto" or nothing keeps the device's own cap.
  * `safe` (#1000 safe graphics mode) caps resolution at 1 just like a phone unless `?density=` overrides it.
- * @param {{ device?: string|null, density?: string|null, safe?: boolean }} [env]
+ * @param {{ device?: string|null, density?: string|null, safe?: boolean, lite?: string|null }} [env]
  * @returns {number}
  */
-export function resolutionCap({ device = null, density = null, safe = false } = {}) {
+export function resolutionCap({ device = null, density = null, safe = false, lite = null } = {}) {
   const asked = String(density ?? '').trim().toLowerCase();
   const n = Number(asked);
   if (asked && asked !== 'auto' && Number.isFinite(n) && n > 0) return Math.min(MAX_RENDER_RESOLUTION, Math.max(1, n));
-  return safe || device === 'phone' ? PHONE_RENDER_RESOLUTION : MAX_RENDER_RESOLUTION;
+  if (safe) return PHONE_RENDER_RESOLUTION;
+  if (device === 'tablet' && lite === 'off') return MAX_RENDER_RESOLUTION;
+  return rulesFor(device).resolution;
 }
 
 /**

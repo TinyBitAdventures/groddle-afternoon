@@ -354,7 +354,10 @@ export function reportContext(engine, errors = [], env = globalThis, bait = null
     else if (v) visitLine = `visit:${v.kind}:${v.map} (as ${v.name})`;
   } catch { visitLine = ''; }
   if (visitLine) panels = [visitLine, panels].filter(Boolean).join(', ');
-  panels = [rt, upd, panels].filter(Boolean).join(', ').slice(0, 300);
+  // The device, how long the page has been open and how the one before it ended (js/page-life.js), in `panels` too.
+  let life = '';
+  try { life = String(engine?.pageLine?.() || '').slice(0, 140); } catch { life = ''; }
+  panels = [life, rt, upd, panels].filter(Boolean).join(', ').slice(0, 300);
   // G844 (#393): the boot render-texture probe, the GPU's name and limits (js/render-probe.js).
   let gpu = '';
   try { gpu = String(engine?.renderProbeLine?.() || '').slice(0, 200); } catch { gpu = ''; }

@@ -21,7 +21,7 @@
  *   lets the browser pinch and pan (touch-action manipulation), iOS's gesture events go through and a
  *   second finger starts no world zoom, so the player can pinch the page back out. A one-finger tap
  *   still acts. Back at scale 1 the canvas takes every touch again.
- * Computers and tablets never install it.
+ * On a tablet the fingers move the computer's zoom (js/world-zoom.js worldZoom). Computers never install it.
  */
 import { guardPageZoom } from './page-zoom-guard.js?v=6456fdc2';
 

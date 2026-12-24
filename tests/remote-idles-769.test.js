@@ -158,9 +158,9 @@ describe('#769: a busy street does not stall or fill memory', () => {
 
   it('a phone or a device short of memory idles one other look; a computer three', () => {
     const { remoteIdleCap } = need();
-    assert.equal(remoteIdleCap({ phone: true }), 1);
-    assert.equal(remoteIdleCap({ phone: false, deviceMemory: 2 }), 1);
-    assert.equal(remoteIdleCap({ phone: false, deviceMemory: 8 }), 3);
+    for (const device of ['phone', 'tablet']) assert.equal(remoteIdleCap({ device, deviceMemory: 8 }), 1);
+    assert.equal(remoteIdleCap({ device: 'computer', deviceMemory: 2 }), 1);
+    assert.equal(remoteIdleCap({ device: 'computer', deviceMemory: 8 }), 3);
     assert.equal(remoteIdleCap({}), 3);
   });
 });
@@ -173,7 +173,7 @@ describe('#769: the realtime feature draws them with it', () => {
     assert.doesNotMatch(src, /animForState\(st, \{ idles: false \}\)/);
     assert.match(src, /const idles = idleSheets\.idles\(r\);[\s\S]{0,200}animForState\(st, \{ idles \}\)/);
     assert.match(src, /idleSheets\.step\(remotes\.values\(\), t\)/);
-    assert.match(src, /cap: remoteIdleCap\(\{ phone: isPhoneDevice\(\)/);
+    assert.match(src, /cap: remoteIdleCap\(\{ device: globalThis\.GRODDLE_DEVICE,/);
   });
 
   it('game.js loads and gives back their sheets as it does yours, never one your own Glitch uses', () => {

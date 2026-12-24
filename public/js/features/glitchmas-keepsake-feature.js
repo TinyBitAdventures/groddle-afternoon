@@ -39,7 +39,7 @@ import { isYardPiece } from '../home-campfire.js?v=b862b70d';
 import { markHomeLight } from '../home-night.js?v=445ee7c4';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { saveStore } from '../save-store.js?v=7b513f32';
-import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { isTouchDevice } from '../touch-controls.js?v=c358554c';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_GLOW, KEEPSAKE_ITEM, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=d540a171';
 import { TREE_BADGE, TREE_BADGE_COUNTER, TREE_SEASON } from '../glitchmas-tree.js?v=d9c598b1';
 import { activeSeasons, parseSeasonDate } from '../seasons.js?v=f56d18d5';
@@ -460,7 +460,7 @@ function packStringVerb(engine) {
         ? STRING_TEXT.packDecorating
         : plan.why === 'strung'
           ? STRING_TEXT.packAllStrung
-          : STRING_TEXT.packNoTree(isPhoneDevice());
+          : STRING_TEXT.packNoTree(isTouchDevice());
   return { id: VERB_PACK_STRING, label: STRING_TEXT.packVerb, tooltip: plan.tree ? STRING_TEXT.packTip : reason, enabled: Boolean(plan.tree), reason, primary: true, first: true };
 }
 

@@ -409,7 +409,7 @@ function createSession(engine) {
     ensure: (pack, name) => engine.glitchIdleSheet?.(pack, name) ?? false,
     drop: (pack, name) => engine.dropGlitchIdleSheet?.(pack, name) === true,
     own: () => engine.player?.pack || null,
-    cap: remoteIdleCap({ phone: isPhoneDevice(), deviceMemory: globalThis.navigator?.deviceMemory ?? null }),
+    cap: remoteIdleCap({ device: globalThis.GRODDLE_DEVICE, deviceMemory: globalThis.navigator?.deviceMemory ?? null }),
     // The sheet is in: each Glitch drawn from it starts its animation again from the real frames.
     onReady: (pack) => {
       for (const r of remotes.values()) if (r.pack.anims === pack.anims && !r.body.destroyed) r.st = null;

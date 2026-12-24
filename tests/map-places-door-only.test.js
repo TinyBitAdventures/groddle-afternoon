@@ -122,7 +122,7 @@ describe('Places: the streets behind a door', () => {
 
   it('game.js: the count and the door rows (destination to the door\'s street)', () => {
     const game = readFileSync(join(PUB, 'game.js'), 'utf8');
-    assert.match(game, /hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, count: streetCount \}\)/);
+    assert.match(game, /hubMapSubtitle\(view, \{ touch: TOUCH_PHONE \|\| isTabletDevice\(window\), count: streetCount \}\)/);
     assert.match(game, /const streetCount = hubStreetTotal\(view, targetHub, STREET_INDEX\.streets\);/);
     assert.match(game, /opt\.textContent = `\$\{h\.hubName\} \(\$\{mapPlacesData\?\.streets\?\.\[h\.hubId\] \?\? h\.streetCount\}\)`;/);
     assert.match(game, /onPick: \(row\) => \(row\.door \? pickDoorPlace\(row, hubId\) : openMap\(hubId, \{ find: row\.tsid \}\)\)/);

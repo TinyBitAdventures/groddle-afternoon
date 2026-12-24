@@ -1185,6 +1185,8 @@ describe('every save read and write goes through the store', () => {
     'js/map-memory.js',
     // js/screen-wake.js keeps Settings' Keep the screen on choice (groddle.keepAwake) for this device, never a save.
     'js/screen-wake.js',
+    // js/page-life.js notes in this tab's sessionStorage (groddle.pageLife) when the page opened and whether it closed, for a report, never a save.
+    'js/page-life.js',
     // js/builder/editor-wardrobe.js reads the drawings the Clothing Sandbox kept in this browser, to lend from a map.
     'js/builder/editor-wardrobe.js']);
 

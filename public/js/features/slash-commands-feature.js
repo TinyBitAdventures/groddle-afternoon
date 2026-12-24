@@ -89,7 +89,7 @@ import { minnUrls } from '../minn-account.js?v=48eeea44';
 import { readVisitScene } from '../neighbours-mp.js?v=264f6add';
 import { saveStore } from '../save-store.js?v=7b513f32';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { hasTouchControls } from '../touch-controls.js?v=c358554c';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
 import { capturePicture, reportContext } from './bug-report-feature.js?v=feea1ce6';
 import { createReportsApi } from '../reports.js?v=2bd6d60b';
@@ -266,8 +266,8 @@ function loadPockets() {
 }
 
 /** PURE: the ladder pocket hint's words, for the keys or a phone's stick and Jump button. */
-export function ladderPocketText(phone = isPhoneDevice()) {
-  return phone ? STUCK_TEXT.ladderJumpTouch : STUCK_TEXT.ladderJump;
+export function ladderPocketText(touch = hasTouchControls()) {
+  return touch ? STUCK_TEXT.ladderJumpTouch : STUCK_TEXT.ladderJump;
 }
 
 /** G1086: how out of a ladder pocket, once a visit, after a few seconds standing in it. */

@@ -73,7 +73,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=c358554c';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=14ed1bd9';
 import {
   CARD_RETURN_TEXT,
@@ -651,8 +651,8 @@ function bindGravityFlip(engine) {
 }
 
 /** A puzzle street's toast names Space; a phone's key for it is its Jump button. */
-export function puzzleToast(text, phone = isPhoneDevice()) {
-  return phone ? String(text || '').replace(/\bpress Space\b/g, 'tap Jump').replace(/\bSpace\b/g, 'Jump') : text;
+export function puzzleToast(text, touch = hasTouchControls()) {
+  return touch ? String(text || '').replace(/\bpress Space\b/g, 'tap Jump').replace(/\bSpace\b/g, 'Jump') : text;
 }
 
 /**

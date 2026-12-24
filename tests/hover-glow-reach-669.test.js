@@ -30,7 +30,7 @@ describe('#669: on a computer the mouse-over glow shows only in reach', () => {
     const game = read('public/game.js');
     assert.match(game, /const hit = pickInteractableAt\(wx, wy\);\s*if \(hit\) setHoverTarget\(hit, \{ pointer: true \}\);/);
     assert.match(game, /spr\.on\('pointerover', \(\) => \{[\s\S]{0,300}setHoverTarget\(target, \{ pointer: true \}\);/);
-    assert.match(game, /hoverRimShown\(\{ pointer: hoverByPointer, phone: TOUCH_PHONE, inReach: inGlowReach\(hoverTarget\) \}\)/);
+    assert.match(game, /hoverRimShown\(\{ pointer: hoverByPointer, phone: hasTouchControls\(window\), inReach: inGlowReach\(hoverTarget\) \}\)/);
     // The same rule as the in-reach glow: within 100 of interactReach, one per garden, off on a ladder.
     const rule = game.slice(game.indexOf('function inGlowReach('), game.indexOf('function inGlowReach(') + 400);
     assert.match(rule, /reachGlowOff\(\) \|\| climb\.active/);

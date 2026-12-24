@@ -80,7 +80,8 @@ describe('resolutionCap', () => {
   it('holds a phone at 1 and leaves everything else at the top', () => {
     assert.equal(PHONE_RENDER_RESOLUTION, 1);
     assert.equal(resolutionCap({ device: 'phone' }), 1);
-    for (const device of ['tablet', 'computer', undefined, null, '']) assert.equal(resolutionCap({ device }), MAX_RENDER_RESOLUTION);
+    assert.equal(resolutionCap({ device: 'tablet' }), 1, 'a tablet too (Austin 2026-12-24)');
+    for (const device of ['computer', undefined, null, '']) assert.equal(resolutionCap({ device }), MAX_RENDER_RESOLUTION);
     assert.equal(resolutionCap(), MAX_RENDER_RESOLUTION);
   });
 
@@ -107,7 +108,7 @@ describe('game.js', () => {
   const game = read('game.js');
 
   it('builds the cap from the gate and ?density=', () => {
-    assert.match(game, /const RENDER_CAP = resolutionCap\(\{ device: window\.GRODDLE_DEVICE, density: new URLSearchParams\(location\.search\)\.get\('density'\), safe: SAFE_GRAPHICS \|\| CANVAS_CHOSEN \}\);/);
+    assert.match(game, /const RENDER_CAP = resolutionCap\(\{ device: DEVICE\.kind, lite: liteGraphicsChoice\(\), density: new URLSearchParams\(location\.search\)\.get\('density'\), safe: SAFE_GRAPHICS \|\| CANVAS_CHOSEN \}\);/);
   });
 
   it('passes it to every renderResolution call', () => {

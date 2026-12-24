@@ -122,7 +122,7 @@ describe('Report a bug (G353)', () => {
     assert.deepEqual(asked.find(([k]) => k === 'updateState'), ['updateState', 1]);
     assert.equal(reportContext({ query: () => null }, [], env).panels, '', 'an unstamped page says nothing');
     const src = readFileSync(join(root, 'public/js/features/bug-report-feature.js'), 'utf8');
-    assert.match(src, /panels = \[rt, upd, panels\]\.filter\(Boolean\)\.join\(', '\)\.slice\(0, 300\);/);
+    assert.match(src, /panels = \[life, rt, upd, panels\]\.filter\(Boolean\)\.join\(', '\)\.slice\(0, 300\);/);
   });
 
   it('sends the report to groddle/v1/feedback with the session nonce', async () => {

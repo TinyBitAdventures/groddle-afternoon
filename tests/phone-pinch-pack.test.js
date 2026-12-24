@@ -103,7 +103,7 @@ describe('a pinch zooms, a tap acts on lift, neither does the other', () => {
   });
   it('the canvas defers a real touch to the lift and keeps the old press for everything else', () => {
     assert.match(game, /if \(worldPinch\?\.defer\(e\)\) return;\n\s*worldPress\(e\);/);
-    assert.match(game, /const worldPinch = TOUCH_PHONE \? installPinchZoom\(/);
+    assert.match(game, /const worldPinch = TOUCH_PHONE \|\| isTabletDevice\(window\) \? installPinchZoom\(/);
     const pinch = read('public/js/touch-pinch.js');
     assert.match(pinch, /canvas\.style\.touchAction = 'none';/);
     assert.match(pinch, /e\.isTrusted === true/);

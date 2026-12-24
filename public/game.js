@@ -954,7 +954,9 @@ import {
   MIN_GROUND_CLEARANCE,
 } from './js/movement.js?v=e06f4800';
 import { easeCameraAxis, createCameraAverager } from './js/camera-feel.js?v=b4da5b89';
-import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=397356cb';
+import { deviceRules } from './js/device-rules.js?v=1c5e7a90';
+import { startPageLife } from './js/page-life.js?v=5d20b7e4';
+import { phoneZoomResolution, renderResolution, resolutionCap, RESOLUTION_STEP } from './js/render-density.js?v=397356cb';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
 // g458: low energy and mood turn amber and red, and a click offers something from the pack.
 import { makingNeeds, vitalMenuEmpty, vitalMenuHeading, vitalSnacks } from './js/vitals.js?v=5efac5f3';
@@ -1455,7 +1457,7 @@ function warmWorldCharts() {
  * card shows the moment the pointer comes to its region instead of only when its file beat the pointer
  * out. When the World view opens or its button is hovered or focused; a phone keeps each card it taps.
  */
-function warmWorldCards(files = worldCardFiles()) {
+function warmWorldCards(files = DEVICE.warmMaps ? worldCardFiles() : []) {
   return files.map((f) => mapBgLoader.warm(f, { keep: true }));
 }
 /** A World view region's card is up: its painting fetched after a moment (at once on a tap), its card kept. */
@@ -2700,7 +2702,11 @@ const SAFE_GRAPHICS = SAFE_BOOT.active;
 // card). Canvas 2D draws on the CPU, so it keeps safe graphics' resolution cap (1) too.
 const RENDERER_CHOICE = rendererChoice({ param: new URLSearchParams(location.search).get('renderer'), simple: simpleGraphicsOn() });
 const CANVAS_CHOSEN = RENDERER_CHOICE.preference === 'canvas';
-const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new URLSearchParams(location.search).get('density'), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
+/** What this device gets (js/device-rules.js): a tablet keeps the computer's screen on a phone's memory. */
+const DEVICE = deviceRules(window);
+/** How long this page has been open and how the one before it ended, for a report (js/page-life.js). */
+const pageLife = startPageLife({ win: window });
+const RENDER_CAP = resolutionCap({ device: DEVICE.kind, lite: liteGraphicsChoice(), density: new URLSearchParams(location.search).get('density'), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
 /**
  * G663 LITE MODE (#767): a phone keeps only what the street in front of it draws. Sheets load when
  * first drawn (js/textures.js lazy, js/sprite-sheets.js setLazySheets), and a street trip lets go
@@ -2710,10 +2716,10 @@ const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new U
 // LITE GRAPHICS (2026-12-06): the same mode as a setting on any device, Off / On / Auto (Auto: the phone gate).
 // It applies at once: sheets loaded from then on, and every street trip after it (the wake goes in on first use).
 const liteParam = new URLSearchParams(location.search).get('lite');
-let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice(), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
+let LITE_MEMORY = liteMemory({ phone: DEVICE.lite, param: liteParam, pref: liteGraphicsChoice(), safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
 setLazySheets(LITE_MEMORY);
 onLiteGraphicsChange((pref) => {
-  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref, safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
+  LITE_MEMORY = liteMemory({ phone: DEVICE.lite, param: liteParam, pref, safe: SAFE_GRAPHICS || CANVAS_CHOSEN });
   setLazySheets(LITE_MEMORY);
   if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
   if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
@@ -11141,7 +11147,7 @@ function syncHoverRims() {
   const target = hoverTarget;
   if (!target?.sprite || target.sprite.destroyed) return;
   // Ours (features/seats-feature.js glowHeld): no seat glows while you sit, lie or nap.
-  const want = hoverRimShown({ pointer: hoverByPointer, phone: TOUCH_PHONE, inReach: inGlowReach(hoverTarget) }) && !glowHeld(target);
+  const want = hoverRimShown({ pointer: hoverByPointer, phone: hasTouchControls(window), inReach: inGlowReach(hoverTarget) }) && !glowHeld(target);
   const has = Boolean(target._hoverRimOn);
   if (want && (!has || rimsStale(target._hoverGlow, target))) {
     dropRims(target._hoverGlow);
@@ -18515,6 +18521,8 @@ const engine = {
   renderProbeLine: () => renderProbeLine(renderProbe, { resolution: app?.renderer?.resolution, ...contextLossCounts(), motion: motionPreference() }),
   /** #1209: the key line a report and a stuck press carry (js/key-trail.js; bug-report-feature reportContext). */
   keyLine: () => keyTrail.line({ held: keys, focused: document.activeElement, blocked: signpostStillHeld() ? 'signpost' : inputBlockReason() }),
+  /** How long this page has been open and how the one before it ended, for a report's context (js/page-life.js). */
+  pageLine: () => pageLife.line({ lite: LITE_MEMORY, choice: liteGraphicsChoice() }),
   /** G844: the boot probe's result (js/render-probe.js probeRenderTexture), or null. */
   get renderProbe() {
     return renderProbe;
@@ -34783,7 +34791,7 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   setCanvasData('mapOffMap', streetCount.offMap.join(','));
   if (sub) {
     // The painted-or-geometry note is for QA only (js/panel-copy.js), not the player's subtitle.
-    sub.textContent = hubMapSubtitle(view, { touch: TOUCH_PHONE, count: streetCount });
+    sub.textContent = hubMapSubtitle(view, { touch: TOUCH_PHONE || isTabletDevice(window), count: streetCount });
     sub.dataset.mapArt = hubMapArtNote(view);
     // Modern folds it onto the one quiet line under the map, where a narrow window cuts it short.
     sub.title = sub.textContent;
@@ -34916,8 +34924,8 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   if (find) showFoundStreet(canvas, find, view);
   else if (focus) focusMapOn(canvas, focus);
   warmSubwayPaper();
-  // G663: a phone fetches the World charts' 1.5 MB-a-piece Retina pair only when the World view opens, not on every Map.
-  if (!TOUCH_PHONE) warmWorldCharts();
+  // G663: a phone or tablet fetches the World charts' 1.5 MB-a-piece Retina pair only when the World view opens, not on every Map.
+  if (DEVICE.warmMaps) warmWorldCharts();
 }
 
 /** The cards above the map (a quest's teleport, your home, the features' cards), before arrangeMapCards. */
@@ -35024,8 +35032,8 @@ function showMapView(which, { panel, canvas, title, sub, spot, mapIndex }) {
   // MAPLOAD: your own region's painting, ready for the click back into it (after the fit, which picks its size).
   if (which === 'world') mapBgLoader.preload(spot.hubId);
   warmSubwayPaper();
-  // G663: a phone fetches the World charts' 1.5 MB-a-piece Retina pair only when the World view opens, not on every Map.
-  if (!TOUCH_PHONE) warmWorldCharts();
+  // G663: a phone or tablet fetches the World charts' 1.5 MB-a-piece Retina pair only when the World view opens, not on every Map.
+  if (DEVICE.warmMaps) warmWorldCharts();
 }
 
 /**
@@ -41748,7 +41756,7 @@ async function main() {
   // (G1166) its edge mirrors and ground skirt drawn again (street-render.js dropBakes).
   // QA: &uploadguard=1 turns it on anywhere, &uploadguard=0 turns it off.
   const uploadGuardParam = qaParam('uploadguard');
-  uploadGuard = textureUrls.shouldGuardImageUploads({ phone: TOUCH_PHONE, param: uploadGuardParam, userAgent: navigator?.userAgent, renderer: app.renderer })
+  uploadGuard = textureUrls.shouldGuardImageUploads({ phone: DEVICE.guardUploads, param: uploadGuardParam, userAgent: navigator?.userAgent, renderer: app.renderer })
     ? textureUrls.guardImageUploads(app.renderer)
     : null;
   // G663: a lazy sheet loads the first time the renderer draws it.
@@ -44104,12 +44112,14 @@ async function main() {
 
   // PINCH (js/touch-pinch.js): on a phone a touch on the street acts when it lifts as a tap, so two
   // fingers zoom (the phone zoom) and never open a menu or walk; synthetic presses act at once.
-  const worldPinch = TOUCH_PHONE ? installPinchZoom({
+  // R60: a tablet's fingers move the computer's own zoom, the Zoom slider's (Wide to Original).
+  const pinchZoom = TOUCH_PHONE ? phoneZoom : { get: worldZoom, set: setWorldZoom };
+  const worldPinch = TOUCH_PHONE || isTabletDevice(window) ? installPinchZoom({
     canvas: app.canvas,
     tap: (e) => worldPress(e),
-    getLevel: () => phoneZoom.get(),
-    setLevel: (z) => { if (modernUi()) phoneZoom.set(z); },
-    span: () => phoneZoomSpanHere(),
+    getLevel: () => pinchZoom.get(),
+    setLevel: (z) => { if (modernUi()) pinchZoom.set(z); },
+    span: () => (TOUCH_PHONE ? phoneZoomSpanHere() : stageFor({ ...stageArgs(), zoom: 1 }).scale / stageFor({ ...stageArgs(), zoom: 0 }).scale),
     // PINCH PREVIEW: no renderer resize while the fingers move, one when they lift.
     begin: () => beginPinchPreview(),
     end: () => endPinchPreview(),
@@ -44393,7 +44403,7 @@ async function main() {
     // (js/edge-review-qa.js): nor on the edge review, whose view stays clear from its first frame.
     if (features.query('arrivalQuiet', engine) !== true && !new URLSearchParams(location.search).has('edgereview')) {
       // A phone has no keyboard: its toast names the street only (PHONEKEYS, style.css).
-      toast(`${currentStreet?.label || 'Hechey Track'} loaded.${TOUCH_PHONE ? '' : ' Press L for look · G for map.'}`);
+      toast(`${currentStreet?.label || 'Hechey Track'} loaded.${hasTouchControls(window) ? '' : ' Press L for look · G for map.'}`);
       // #1005: by the clock, "in" a house, Tower floor, apartment or interior and "on" a street (js/arrival-line.js).
       pushActivity(arrivalLine(currentStreet?.label, {
         now: dametimeDisplayNow(),

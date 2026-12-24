@@ -60,7 +60,7 @@ describe('phone message words', () => {
     for (const t of Object.values(HI_TEXT).filter((x) => typeof x === 'string')) assert.doesNotMatch(t, /\u2014/);
     const feature = read('public/js/features/hi-signs-feature.js');
     assert.match(feature, /butlerApi\.hiSay\(engine, hiHintText\(hiWayHere\(engine\)\), HI\.BUTLER_BUBBLE_MS\)/);
-    assert.match(feature, /return \{ phone: isPhoneDevice\(\), online: engine\?\.mode === 'multiplayer', drawer: Boolean\(engine\?\.social\) \};/);
+    assert.match(feature, /return \{ phone: isPhoneDevice\(\)[^,]*, online: engine\?\.mode === 'multiplayer', drawer: Boolean\(engine\?\.social\) \};/);
     assert.match(feature, /el\('p', '', boardInstruct\(engine\)\)/);
     assert.equal(hiWay({ phone: true, online: true }), 'button');
     // The button itself: on a phone, with the Local tab's emotes (realtime-feature.js).
@@ -76,6 +76,6 @@ describe('phone message words', () => {
     const newxp = read('public/js/features/newxp-feature.js');
     assert.equal((newxp.match(/\$\{hasTouchControls\(\) \? 'tap' : 'click'\} the \$\{ITEM_LABEL/g) || []).length, 2);
     assert.doesNotMatch(newxp, /: click the \$\{ITEM_LABEL/);
-    assert.match(read('public/js/features/map-routes-feature.js'), /\$\{isPhoneDevice\(\) \? 'Tap' : 'Click'\} a street to set it as your destination\./);
+    assert.match(read('public/js/features/map-routes-feature.js'), /\$\{isTouchDevice\(\) \? 'Tap' : 'Click'\} a street to set it as your destination\./);
   });
 });

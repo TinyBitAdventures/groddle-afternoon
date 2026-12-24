@@ -162,7 +162,7 @@ describe('Map subtitle', () => {
     assert.equal(hubMapArtNote(view), 'geometry only');
     assert.equal(hubMapArtNote({ ...view, bgLocal: true }), 'painted bg');
     const game = read('public/game.js');
-    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, count: streetCount \}\);\n\s+sub\.dataset\.mapArt = hubMapArtNote\(view\);/);
+    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE \|\| isTabletDevice\(window\), count: streetCount \}\);\n\s+sub\.dataset\.mapArt = hubMapArtNote\(view\);/);
     assert.doesNotMatch(game, /'geometry only'/);
     assert.match(game, /from '\.\/js\/panel-copy\.js\?v=[0-9a-f]{8}';/);
   });

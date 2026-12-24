@@ -2,7 +2,8 @@
  * TOUCH: the controls of a phone that took the full game (window.GRODDLE_DEVICE === 'phone', the
  * phone gate on /play/; Austin 2026-11-12 on his iPhone: "Can't move yet."). Computers never see them.
  * - TABLETS (#1786, Austin 2026-12-24): a tablet keeps the computer's screen and gets the same controls
- *   over it (html.touch-tablet, never touch-phone, which is the phone's layout, camera and memory).
+ *   over it (html.touch-tablet, never touch-phone, which is the phone's layout and camera).
+ *   Its memory is a phone's (js/device-rules.js).
  *   "On-screen controls" in the Menu's Settings turns them off, and a walking key on a real keyboard puts
  *   them away by itself unless the player asked for them (createTabletControls).
  *
@@ -25,6 +26,7 @@
  *   tap anywhere else does (the thing under it, or a walk to that spot). No stick rests in the corner
  *   while it is on: the ring shows where the thumb lands and goes on release (style.css, not .is-held).
  */
+import { deviceKind } from './device-rules.js?v=1c5e7a90';
 
 /** How far (CSS px) the knob travels from where the thumb landed. */
 export const STICK_RADIUS = 46;
@@ -39,14 +41,19 @@ export const STICK_AXIS_LOCK = 1.7;
  */
 export const TOUCH_JUMP_EVENT = 'groddle:touch-jump';
 
-/** The phone gate's device (play/index.html): only a phone gets the touch controls. */
+/** The phone gate's device (play/index.html, js/device-rules.js): a phone. */
 export function isPhoneDevice(win = globalThis) {
-  return win?.GRODDLE_DEVICE === 'phone';
+  return deviceKind(win) === 'phone';
 }
 
 /** The phone gate's device: a tablet (an iPad, an Android tablet). */
 export function isTabletDevice(win = globalThis) {
-  return win?.GRODDLE_DEVICE === 'tablet';
+  return deviceKind(win) === 'tablet';
+}
+
+/** A phone or a tablet: a finger is the pointer, so lines say Tap, not Click (R60). */
+export function isTouchDevice(win = globalThis) {
+  return isPhoneDevice(win) || isTabletDevice(win);
 }
 
 /** #1786: the class on <html> while a tablet's on-screen controls show (style.css TOUCH). */
@@ -455,7 +462,7 @@ export function phoneChipShift(chip, controls = [], notices = [], { gap = 6, rea
  * PURE: an advance or prompt line in a phone's words: "Click anywhere" (the VOG lines, the tutorial's
  * overlays, the Hall of Rejected Concepts) is a tap there. `touch` false returns the text as given.
  */
-export function touchWords(text, touch = isPhoneDevice() || isTabletDevice()) {
+export function touchWords(text, touch = isTouchDevice()) {
   const s = String(text ?? '');
   return touch ? s.replace(/\bClick anywhere/g, 'Tap anywhere').replace(/\bclick anywhere/g, 'tap anywhere') : s;
 }

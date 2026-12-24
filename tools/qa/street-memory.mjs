@@ -10,7 +10,7 @@
  *
  *   node tools/qa/street-memory.mjs [--base=http://127.0.0.1:8799/play/] [--dwell=25] [--out=file.json]
  *     [--route=hell|normal|<tsid,tsid,...>] [--width=1440 --height=810] [--dpr=2] [--engine=webkit]
- *     [--phone] [--closeup=1] [--query=density=4] [--route=station767]
+ *     [--phone] [--tablet] [--closeup=1] [--query=density=4] [--route=station767]
  *
  * #767 / G663 (lite mode): --engine=webkit --phone --width=375 --height=629 --dpr=3 --route=station767
  * --dwell=12 is an iPhone 13 mini leaving Eastern Approach Subway Station and making four more trips; the
@@ -37,6 +37,11 @@
  * 1 is the closest, where js/render-density.js phoneZoomResolution raises the resolution). --query
  * appends to the page's query (density=4 lifts that cap).
  *
+ * --tablet dresses it as an iPad at 1080x810, pixel ratio 2 (js/device-rules.js: a tablet keeps a phone's
+ * memory), on the route "tablet": out of your house, two streets, home and out again, a third street, home and
+ * out again. It carries its own budgets (TABLET_BUDGET), and the summary line comes in Chrome too, where the
+ * GPU textures are Pixi's own count, the same from run to run. A step "/home" or "/leave" is that chat command.
+ *
  * The default route starts on Hechey Track, walks three Groddle streets, the six Naraka streets
  * from Hell One, then three Groddle streets again. Takes the one-browser lock.
  */
@@ -57,13 +62,23 @@ const HELL = ['GA5PPFP86NF2FOS', 'GA524M0OMOE2OGT', 'GA5S44RM9OE2416', 'GA5RPAFK
 const NORMAL_B = ['GUV2LJJO5UC30B2', 'GM4115NJ46G8M', 'GLI2V0UN7RD1T2J', 'GLI32J0SVTD114U'];
 // #767: out of Eastern Approach Subway Station (the iPhone that got stuck), then four more trips.
 const STATION_767 = ['GHV1U3M48M22D54', 'GIF2IUQJQ571TFL', 'GLI1D5DO1671QPA', 'GIF2IUQJQ571TFL', 'GIF102FDNU11314', 'GIF12PMQ5121D68'];
+/** From your house (a first step "/home" starts there) over streets and back home twice. */
+const TABLET = ['/home', 'GLI32J0SVTD114U', '/home', '/leave', 'GLI2VDR4JRD1AEG', 'GIF12PMQ5121D68', '/home', '/leave'];
 const routes = {
+  tablet: TABLET,
   station767: STATION_767,
   hell: [...NORMAL_A, ...HELL, ...NORMAL_B],
   normal: [...NORMAL_A, ...NORMAL_B, ...NORMAL_A],
 };
-const route = routes[flags.route || 'hell'] || String(flags.route).split(',');
+const route = routes[flags.route || (flags.tablet ? 'tablet' : 'hell')] || String(flags.route).split(',');
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1';
+/** An iPad names itself a Mac; only its touch points tell (play/index.html). */
+const IPAD_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Safari/605.1.15';
+/**
+ * MB over the tablet route: the most GPU textures at any moment, and the most decoded images at a stop. On
+ * 2026-12-24 a tablet took 565 and 1142 drawn as a computer, 203 and 290 with a phone's memory.
+ */
+const TABLET_BUDGET = { gpu: 260, held: 360 };
 const EXTRA_QUERY = flags.query ? `&${flags.query}` : '';
 
 /** Resident memory (MB) of this Chrome's renderer and GPU processes. */
@@ -149,10 +164,12 @@ if (isWebkit) {
 const rows = [];
 try {
   const ctx = await browser.newContext({
-    viewport: { width: Number(flags.width || 1440), height: Number(flags.height || 810) },
+    viewport: { width: Number(flags.width || (flags.tablet ? 1080 : 1440)), height: Number(flags.height || 810) },
     deviceScaleFactor: Number(flags.dpr || 2),
     ...(flags.phone ? { userAgent: IPHONE_UA, hasTouch: true, isMobile: true } : {}),
+    ...(flags.tablet ? { userAgent: IPAD_UA, hasTouch: true, screen: { width: 810, height: 1080 } } : {}),
   });
+  if (flags.tablet) await ctx.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }); localStorage.setItem('groddle-play-device', 'full'); } catch {} });
   if (flags.phone) await ctx.addInitScript((closeup) => { try { localStorage.setItem('groddle-play-device', 'qa-game'); if (closeup !== null) localStorage.setItem('groddle.zoom.phone', closeup); } catch {} }, flags.closeup === undefined ? null : String(flags.closeup));
   // --init=<js> (QA): run before the page's own scripts.
   if (typeof flags.init === 'string') await ctx.addInitScript(flags.init);
@@ -172,7 +189,7 @@ try {
     runPeak = Math.max(runPeak, mb);
     if (!booted) bootPeak = Math.max(bootPeak, mb);
   }, 400) : null;
-  await page.goto(`${BASE}?autostart=1&questoffer=off&fresh=1&resetgame=1&memqa=1&streetdemo=${route[0]}${EXTRA_QUERY}`, { waitUntil: 'load' });
+  await page.goto(`${BASE}?autostart=1&questoffer=off&fresh=1&resetgame=1&memqa=1&${route[0] === '/home' ? 'homedemo=interior' : `streetdemo=${route[0]}`}${EXTRA_QUERY}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.groddleQA?.travel && !document.body.classList.contains('is-booting'), null, { timeout: 60000 });
   booted = true;
   let procWarn = null;
@@ -182,16 +199,14 @@ try {
     if (count(WEB_RE) !== 1 || (!LINUX && count(GPU_RE) !== 1)) procWarn = { webContent: count(WEB_RE), gpu: count(GPU_RE) };
   }
   console.log(JSON.stringify(await page.evaluate(() => ({ device: window.GRODDLE_DEVICE ?? null, touch: navigator.maxTouchPoints, screen: [screen.width, screen.height] }))));
-  /** WebKit: the dwell's highest footprint, sampled about every half second. */
+  /** The dwell's highest GPU textures and, in WebKit, footprint, sampled about every half second (null in Chrome). */
   const dwell = async (ms) => {
-    if (!isWebkit) {
-      await page.waitForTimeout(ms);
-      return null;
-    }
     let peak = 0;
     for (let n = 0, end = Date.now() + ms; Date.now() < end; n += 1) {
-      const f = webkitFootprint();
-      peak = Math.max(peak, (f.rendererMB || 0) + (f.gpuMB || 0));
+      if (isWebkit) {
+        const f = webkitFootprint();
+        peak = Math.max(peak, (f.rendererMB || 0) + (f.gpuMB || 0));
+      }
       // G663: the GPU textures Pixi holds, sampled too (what iOS weighs in full); a trip's peak is brief.
       if (n % 2 === 0) {
         const gpu = await page.evaluate(() => window.groddleQA?.renderStats?.().gpuTextureMB).catch(() => null);
@@ -199,7 +214,7 @@ try {
       }
       await page.waitForTimeout(400);
     }
-    return peak;
+    return isWebkit ? peak : null;
   };
   let dwellGpuPeak = 0;
   let runGpuPeak = 0;
@@ -216,32 +231,35 @@ try {
     rows.push(row);
     console.log(JSON.stringify(row));
   };
+  const go = (step) => page.evaluate((t) => {
+    if (!t.startsWith('/')) return window.groddleQA.travel(t);
+    document.getElementById('local-chat-input').value = t;
+    return document.getElementById('local-chat-form').requestSubmit();
+  }, step);
   for (let i = 0; i < route.length; i += 1) {
-    // WebKit: the trip runs while the dwell samples, so its peak is caught.
-    const trip = i > 0 ? page.evaluate((t) => window.groddleQA.travel(t), route[i]) : null;
-    if (!isWebkit) await trip;
+    // The trip runs while the dwell samples, so its peak is caught.
+    const trip = i > 0 ? go(route[i]) : null;
     const peakMB = await dwell(DWELL);
     await trip;
     await sample(route[i], i, peakMB);
   }
-  if (sampler) {
-    clearInterval(sampler);
-    const heldPeakMB = Math.max(0, ...rows.map((r) => r.decodedMB || 0));
-    const summary = { summary: true, route: route.length, runPeakMB: runPeak, bootPeakMB: bootPeak, runGpuPeakMB: +runGpuPeak.toFixed(1), heldPeakMB, lastMB: rows.at(-1) ? (rows.at(-1).rendererMB || 0) + (rows.at(-1).gpuMB || 0) : null };
-    // G663 budgets (lite mode): --budget=<MB> the run's peak footprint, --budget-gpu=<MB> its peak GPU
-    // textures (what iOS weighs in full), --budget-held=<MB> the decoded images the game holds at a
-    // stop. A run over any of them exits 1.
-    const over = [];
-    if (flags.budget && runPeak > Number(flags.budget)) over.push(`peak ${runPeak} MB > ${flags.budget}`);
-    if (flags['budget-gpu'] && runGpuPeak > Number(flags['budget-gpu'])) over.push(`GPU ${runGpuPeak.toFixed(1)} MB > ${flags['budget-gpu']}`);
-    if (flags['budget-held'] && heldPeakMB > Number(flags['budget-held'])) over.push(`held ${heldPeakMB} MB > ${flags['budget-held']}`);
-    if (flags.budget || flags['budget-gpu'] || flags['budget-held']) {
-      summary.budget = over.length ? `over: ${over.join('; ')}` : 'within';
-      if (over.length) process.exitCode = 1;
-    }
-    rows.push(summary);
-    console.log(JSON.stringify(summary));
+  if (sampler) clearInterval(sampler);
+  const heldPeakMB = Math.max(0, ...rows.map((r) => r.decodedMB || 0));
+  const summary = { summary: true, route: route.length, ...(isWebkit ? { runPeakMB: runPeak, bootPeakMB: bootPeak } : {}), runGpuPeakMB: +runGpuPeak.toFixed(1), heldPeakMB, lastMB: rows.at(-1) ? (rows.at(-1).rendererMB || 0) + (rows.at(-1).gpuMB || 0) : null };
+  // G663 budgets (lite mode): --budget=<MB> the run's peak footprint, --budget-gpu=<MB> its peak GPU
+  // textures (what iOS weighs in full), --budget-held=<MB> the decoded images the game holds at a
+  // stop. A run over any of them exits 1. --tablet brings its own GPU and held budgets.
+  const budgets = { peak: Number(flags.budget) || 0, gpu: Number(flags['budget-gpu']) || (flags.tablet ? TABLET_BUDGET.gpu : 0), held: Number(flags['budget-held']) || (flags.tablet ? TABLET_BUDGET.held : 0) };
+  const over = [];
+  if (budgets.peak && runPeak > budgets.peak) over.push(`peak ${runPeak} MB > ${budgets.peak}`);
+  if (budgets.gpu && runGpuPeak > budgets.gpu) over.push(`GPU ${runGpuPeak.toFixed(1)} MB > ${budgets.gpu}`);
+  if (budgets.held && heldPeakMB > budgets.held) over.push(`held ${heldPeakMB} MB > ${budgets.held}`);
+  if (budgets.peak || budgets.gpu || budgets.held) {
+    summary.budget = over.length ? `over: ${over.join('; ')}` : 'within';
+    if (over.length) process.exitCode = 1;
   }
+  rows.push(summary);
+  console.log(JSON.stringify(summary));
 } finally {
   if (flags.out) writeFileSync(String(flags.out), JSON.stringify(rows, null, 1));
   await close();

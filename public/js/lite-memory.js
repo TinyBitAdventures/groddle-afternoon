@@ -2,8 +2,8 @@
  * G663 LITE MODE (#767, an iPhone killed leaving Eastern Approach Subway Station): iOS kills a
  * Safari tab near 1.5 to 2 GB, and a phone tab carried everything a computer keeps for speed: every
  * sheet the game might draw, decoded at boot, and the street it left behind for 30 s after a trip.
- * In lite mode (phones; game.js LITE_MEMORY) a phone keeps only what the street in front of it
- * draws:
+ * In lite mode (phones, and tablets since 2026-12-24, js/device-rules.js; game.js LITE_MEMORY) the game
+ * keeps only what the street in front of it draws:
  * - sheets few streets draw (a quest's cast, the Spinning Wheel) load on their first draw
  *   (lazySheet; js/textures.js lazy sources, installLazyWake); the features' sheet loaders do the
  *   same for theirs (js/sprite-sheets.js setLazySheets);
@@ -12,14 +12,16 @@
  * A computer keeps the old behaviour (nothing pops in when first drawn, a street walked back to
  * draws from memory). The 2012 client ran in Flash on a computer, with no such limit.
  */
+import { deviceKind } from './device-rules.js?v=1c5e7a90';
 
 /**
  * LITE GRAPHICS (2026-12-06, Austin's call on #1000): the same lite mode as a setting on any device, for a computer
- * short of memory or with a weak graphics card. One switch, Off / On / Auto (Auto: on for a phone, off for a
- * computer, as before), in Modern's Settings (Display) and Classic's Preferences. It changes what the game keeps in
+ * short of memory or with a weak graphics card. One switch, Off / On / Auto (Auto: on for a phone or a
+ * tablet, off for a computer), in Modern's Settings (Display) and Classic's Preferences. It changes what the game keeps in
  * memory, never what happens in it. Kept in localStorage['groddle.liteGraphics'] on this device only ('auto', 'on'
  * or 'off', read and written in try/catch: private windows), never in a save and never sent to the server.
- * A change applies at once: sheets loaded from then on, and every street trip after it.
+ * A change applies at once: sheets loaded from then on, and every street trip after it. On a tablet Off
+ * also draws the street at the screen's own density, from the next load (js/render-density.js resolutionCap).
  */
 export const LITE_GRAPHICS_STORAGE_KEY = 'groddle.liteGraphics';
 export const LITE_GRAPHICS_EVENT = 'groddle:lite-graphics';
@@ -31,10 +33,20 @@ export const LITE_GRAPHICS_CHOICES = Object.freeze([
   Object.freeze({ value: 'on', label: 'On' }),
   Object.freeze({ value: 'auto', label: 'Auto' }),
 ]);
-/** What it does, in plain words (Classic's Preferences, and the start of Modern's one-line hint). */
-export const LITE_GRAPHICS_HINT = 'Uses less memory: rare pictures load when first needed and the street you leave is let go. Play is the same. Auto: on for phones.';
-/** Modern's Settings line (one short hint per control, #822). */
-export const LITE_GRAPHICS_SHORT_HINT = 'Uses less memory; play is the same. Auto: on for phones.';
+/**
+ * PURE: what it does, in plain words, for a device: `long` for Classic's Preferences, `short` for Modern's
+ * Settings line (one short hint per control, #822). Only a tablet's Off changes how sharp the street is.
+ */
+export function liteGraphicsHints(kind = 'computer') {
+  const tablet = kind === 'tablet';
+  return {
+    long: `Uses less memory: rare pictures load when first needed and the street you leave is let go. Play is the same. Auto: on for phones and tablets.${tablet ? ' On a tablet, Off also draws the street sharper once you reload.' : ''}`,
+    short: tablet ? 'Less memory. Auto is on. Off is sharper once you reload.' : 'Less memory, same play. Auto: on for phones and tablets.',
+  };
+}
+const HINTS = liteGraphicsHints(deviceKind());
+export const LITE_GRAPHICS_HINT = HINTS.long;
+export const LITE_GRAPHICS_SHORT_HINT = HINTS.short;
 
 /** PURE: the stored words as 'auto', 'on' or 'off'; anything else is the default. */
 export function parseLiteGraphics(v) {
@@ -42,7 +54,8 @@ export function parseLiteGraphics(v) {
 }
 
 /**
- * PURE: lite mode is on for a phone unless `?lite=0`, and anywhere with `?lite=1` (QA); `safe` (#1000
+ * PURE: lite mode is on for a phone or a tablet unless `?lite=0`, and anywhere with `?lite=1` (QA); `phone`
+ * is whether the device keeps a phone's memory (js/device-rules.js `lite`); `safe` (#1000
  * safe graphics mode) also keeps lite mode on; otherwise the setting (`pref`) turns it on or off on
  * any device, and 'auto' leaves it to the phone gate.
  */

@@ -44,7 +44,7 @@ describe('PHONEKEYS: no key letters on a phone', () => {
     assert.match(game, /<p class="count-pop-esc mp-modern-only"><span class="count-pop-key">[^\n]{0,160}<span class="kcap">Esc<\/span> back · <\/span>\$\{isBuy/);
   });
   it('the street toast names no keys on a phone', () => {
-    assert.match(game, /toast\(`\$\{currentStreet\?\.label \|\| 'Hechey Track'\} loaded\.\$\{TOUCH_PHONE \? '' : ' Press L for look · G for map\.'\}`\);/);
+    assert.match(game, /toast\(`\$\{currentStreet\?\.label \|\| 'Hechey Track'\} loaded\.\$\{hasTouchControls\(window\) \? '' : ' Press L for look · G for map\.'\}`\);/);
   });
 });
 
@@ -60,7 +60,7 @@ describe('PHONEKEYS: the Map on a phone', () => {
     const view = { streets: [{ loaded: true }, { loaded: false }] };
     assert.equal(hubMapSubtitle(view, { touch: true }), '2 streets · 1 playable here · tap a street to set a destination or teleport · red star = you');
     assert.match(hubMapSubtitle(view), / click a street /);
-    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE, count: streetCount \}\);/);
+    assert.match(game, /sub\.textContent = hubMapSubtitle\(view, \{ touch: TOUCH_PHONE \|\| isTabletDevice\(window\), count: streetCount \}\);/);
   });
   it('a sheet title shares its row with the close button', () => {
     assert.match(rules, /:root\.touch-phone\[data-ui="modern"\] #game-root :is\(\.ui-sheet-head, #achieve-panel \.side-head, #skills-panel \.side-head, #buffs-panel \.side-head\) > h2 \{ flex: 1 1 0; \}/);

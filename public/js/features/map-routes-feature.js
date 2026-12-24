@@ -85,7 +85,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { isPhoneDevice } from '../touch-controls.js?v=c358554c';
+import { isTouchDevice } from '../touch-controls.js?v=c358554c';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=8e4182cf';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=132d381e';
@@ -2029,7 +2029,7 @@ function renderGps(engine, step) {
     setLegsOpen(engine, legsOpen);
   }
   renderErrand(g, errandLine, state.route?.goal?.item);
-  g.goal.textContent = goalOn ? (isPhoneDevice() ? ERRAND_TEXT.walkTap : ERRAND_TEXT.walk) : '';
+  g.goal.textContent = goalOn ? (isTouchDevice() ? ERRAND_TEXT.walkTap : ERRAND_TEXT.walk) : '';
   g.goal.hidden = !goalOn;
   if (goalOn) g.body.title = ERRAND_TEXT.walkTip(goalName);
   g.note.textContent = noteText;
@@ -2782,7 +2782,7 @@ function mapCard(engine) {
     if (pickMode === 'add') {
       // I584: while you pick, the row is what to do and Cancel, so neither is cut off.
       head = '';
-      lines[lines.length - 1] = pickStopLine(queuedStops, pickAt, label, isPhoneDevice());
+      lines[lines.length - 1] = pickStopLine(queuedStops, pickAt, label, isTouchDevice());
     }
     if (quest && !shared) lines.push(`${quest.title}. ${quest.text}`);
   } else if (quest) {
@@ -2790,8 +2790,8 @@ function mapCard(engine) {
     lines.push(quest.text);
   } else {
     lines.push(pickMode === 'add'
-      ? `${isPhoneDevice() ? 'Tap' : 'Click'} a street to add it as stop 1 of ${ROUTE_MAX_STOPS}.`
-      : pickMode ? `${isPhoneDevice() ? 'Tap' : 'Click'} a street to set it as your destination.` : 'No destination set.');
+      ? `${isTouchDevice() ? 'Tap' : 'Click'} a street to add it as stop 1 of ${ROUTE_MAX_STOPS}.`
+      : pickMode ? `${isTouchDevice() ? 'Tap' : 'Click'} a street to set it as your destination.` : 'No destination set.');
   }
   if (noRoadPick && !pickMode) lines.push(`No open road leads to ${label(noRoadPick)} yet.`);
   const nowhere = !r && !quest && !pickMode && !noRoadPick;
