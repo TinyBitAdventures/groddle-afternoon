@@ -18815,3 +18815,18 @@ body:has(#map-panel:not([hidden])) :is(#draft-banner, #map-view) { visibility: h
 .note-view .book-readers { display: grid; gap: 2px; margin-top: var(--sp-4); }
 .note-view .book-readers strong { color: var(--status-good); font-size: var(--fs-base); }
 .note-view .book-readers span { color: var(--c-sand-44b); font-size: var(--fs-sm); }
+
+/* I469: "Tell me when it opens" on a project's card (js/ui/project-bell.js), and the button in its message. */
+[data-ui="modern"] #projects-list .pj-bell { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; margin: var(--space-1) 0 0; font-size: var(--fs-s); cursor: pointer; }
+[data-ui="modern"] #projects-list .pj-bell-switch { flex: none; }
+[data-ui="modern"] #projects-list .pj-bell-switch:checked { background: var(--good); }
+[data-ui="modern"] #projects-list .pj-bell-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-ui="modern"] #projects-list .pj-bell-words { display: flex; flex-direction: column; min-width: 0; line-height: var(--lh-tight); }
+[data-ui="modern"] #projects-list .pj-bell-words b { color: var(--text); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #projects-list .pj-bell-note { color: var(--text-muted); }
+.notify-card .pj-open {
+  margin-left: var(--sp-2); padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface-card); color: inherit; font: inherit; font-weight: var(--fw-bold); cursor: pointer;
+}
+.notify-card .pj-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+html.touch-phone .notify-card .pj-open { min-height: 36px; }

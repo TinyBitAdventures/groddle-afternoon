@@ -39,6 +39,7 @@
  */
 
 import { PROJECTS_TEXT as T, shareLine, statusLine, waitLine } from '../projects-tracker.js?v=7440f1aa';
+import { bellRow, nextNeeds } from './project-bell.js?v=7d20b6e5';
 import { featuredTag } from './featured-project.js?v=e425f151';
 import { markOff } from './why-off.js?v=98613a13';
 
@@ -365,6 +366,8 @@ export function projectCard(doc, e, o = {}) {
   }
   const share = shareLine(e);
   if (share) card.append(el(doc, 'p', { class: 'pj-share' }, share));
+  const bell = bellRow(doc, e, o.bell?.(e), o.onBell);
+  if (bell) card.append(bell);
   if (!e.finished) {
     if (!e.known) card.append(el(doc, 'p', { class: 'pj-note' }, e.unknownText || T.unknown));
     else if (e.needs.length) {
@@ -381,6 +384,8 @@ export function projectCard(doc, e, o = {}) {
       needs.append(ul);
       card.append(needs);
     } else if (e.status === 'active' || e.status === 'open') card.append(el(doc, 'p', { class: 'pj-note' }, T.nothingLeft));
+    const next = nextNeeds(doc, e, needRow, o.openNeeds);
+    if (next) card.append(next);
   }
   const acts = el(doc, 'div', { class: 'pj-acts' });
   const button = (act, label, { disabled = false, tip = '' } = {}) => {

@@ -144,6 +144,8 @@ export function normalizeStreetJobState(seed = {}) {
   const streetDone = {};
   for (const [tsid, at] of Object.entries(src.streetDone || {})) if (clean(tsid)) streetDone[clean(tsid)] = whole(at);
   const list = (value) => [...new Set((Array.isArray(value) ? value : []).map(clean).filter(Boolean))];
+  // I469: solo, the projects to tell you of when they open (js/project-bells.js); a save without any has no such key.
+  const bells = Object.entries(src.bells && typeof src.bells === 'object' ? src.bells : {}).filter(([id, b]) => clean(id) && b && typeof b === 'object').slice(0, 20);
   return {
     v: 1,
     initialized: src.initialized === true,
@@ -155,6 +157,7 @@ export function normalizeStreetJobState(seed = {}) {
     trophiesGranted: list(src.trophiesGranted),
     // Ticket 81: when the Projects panel was last open (ms); null until a save has one (the feature sets it).
     trackerSeen: src.trackerSeen == null ? null : whole(src.trackerSeen),
+    ...(bells.length ? { bells: Object.fromEntries(bells.map(([id, b]) => [clean(id), { phase: whole(b.phase), shut: b.shut === true }])) } : {}),
   };
 }
 

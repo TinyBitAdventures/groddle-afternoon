@@ -23,8 +23,8 @@ import { reqCapInfo } from './street-jobs-mp.js?v=5c8cf18d';
 import { keptOpen } from './open-roads.js?v=47e24943';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=60465b24';
 
-/** The projects the panel follows: a street's build or upgrade, and online a group hall. Homes' restorations stay their home's. */
-export const TRACKED_KINDS = Object.freeze(['street', 'upgrade', 'hall']);
+/** The projects the panel follows: a street's build or upgrade, a cleanup, and online a group hall. Homes' restorations stay their home's. */
+export const TRACKED_KINDS = Object.freeze(['street', 'upgrade', 'hall', 'upkeep']);
 
 export const PROJECTS_TEXT = Object.freeze({
   title: 'Projects',
@@ -106,7 +106,8 @@ export function mineTotal(row) {
  * The jobs this player has put something into: a row with any of their base cost in it, or a
  * phase the save remembers contributing to (state.phasesContributed, js/street-jobs.js record and
  * js/street-jobs-mp.js markContributed: "<job>-<phase class>"), which online is all a fresh page
- * knows before the server's list comes.
+ * knows before the server's list comes. A cleanup counts by its row alone (I469): the same one runs
+ * again weeks later, a fresh project (upkeep.go), and the save's memory is of the last time.
  * @param {object} state the board's state (js/street-jobs.js normalizeStreetJobState)
  * @param {object} catalog street-jobs.json
  * @param {Record<string, object>} rows job id -> row
@@ -118,7 +119,7 @@ export function contributedJobs(state, catalog, rows = {}) {
   const keys = new Set(state?.phasesContributed || []);
   if (keys.size) {
     for (const [id, job] of Object.entries(catalog?.jobs || {})) {
-      if (out.has(id) || !TRACKED_KINDS.includes(job.kind)) continue;
+      if (out.has(id) || !TRACKED_KINDS.includes(job.kind) || job.kind === 'upkeep') continue;
       if ((job.phases || []).some((p) => keys.has(clean(`${id}-${p.classTsid}`)))) out.add(id);
     }
   }
@@ -214,6 +215,9 @@ export function needEntry(r, labels = {}, ctx = null, { waiting = false, cap = n
  * @param {object|null} row the project's row, or null when not known yet (online, before the list)
  * @param {{ now?: number, opts?: object, seenAt?: number, closed?: string[], labels?: object, known?: boolean, ctx?: object }} o
  *   labels: { item(cls, n), skill(id), icon(cls) }; ctx: what you carry and know (needCan), or none
+ * I469: `later`, something is still to open (this phase, or one after it: the card's switch, js/project-bells.js);
+ * `next`, while a phase runs, what the one after it needs. Every phase's amounts are set before the project starts
+ * (the source's class over the project's divisor, as the server's data/projects.json has them), so they are the real ones.
  */
 export function projectEntry(state, catalog, jobId, row, o = {}) {
   const job = jobDef(catalog, jobId);
@@ -241,6 +245,8 @@ export function projectEntry(state, catalog, jobId, row, o = {}) {
   });
   const waiting = (st.status === 'delayed' || st.status === 'cooldown') && whole(st.until) > now;
   const place = projectPlace(catalog, jobId, { done: finished, closed: o.closed });
+  const later = known && !finished && (waiting || index < job.phases.length - 1);
+  const next = later && !waiting ? phaseRequirements(view, catalog, jobId, index + 1) : [];
   const boards = boardStreets(catalog).get(jobId) || [];
   return {
     jobId,
@@ -263,6 +269,8 @@ export function projectEntry(state, catalog, jobId, row, o = {}) {
     progress: finished ? 1 : need ? got / need : 0,
     shares,
     needs: reqs.filter((r) => !r.done).map((r) => needEntry(r, labels, o.ctx || null, { waiting, cap: reqCapInfo(row, r.id, now) })),
+    later,
+    next: next.map((r) => needEntry(r, labels, o.ctx || null, { waiting: true })),
     doneAt,
     isNew: finished && doneAt > 0 && doneAt > whole(o.seenAt),
     // G1075: still being built for the world, but its road is open for you (the Map shows it open).
@@ -278,11 +286,14 @@ const ACTIVE_RANK = { active: 0, open: 1, delayed: 2, cooldown: 3 };
  * @param {object} state
  * @param {object} catalog
  * @param {Record<string, object>} rows job id -> row (solo: state.jobs; online: the server's)
- * @param {object} o projectEntry's options
+ * @param {object} o projectEntry's options, and `also`: unfinished projects shown though you put nothing in (I469: your
+ *   switch is on, or a message named it); `asked` on their entries
  */
 export function projectList(state, catalog, rows = {}, o = {}) {
   const ids = contributedJobs(state, catalog, rows);
-  const entries = [...ids].map((id) => projectEntry(state, catalog, id, rows?.[id] || null, o)).filter(Boolean);
+  const also = new Set([...(o.also || [])].filter((id) => !ids.has(id) && TRACKED_KINDS.includes(jobDef(catalog, id)?.kind)));
+  const entries = [...ids, ...also].map((id) => projectEntry(state, catalog, id, rows?.[id] || null, o)).filter((e) => e && !(e.finished && also.has(e.jobId)));
+  for (const e of entries) if (also.has(e.jobId)) e.asked = true;
   const active = entries
     .filter((e) => !e.finished)
     .sort((a, b) => (ACTIVE_RANK[a.status] ?? 9) - (ACTIVE_RANK[b.status] ?? 9) || b.progress - a.progress || a.title.localeCompare(b.title));
@@ -392,7 +403,7 @@ export function waitLine(e, now = Date.now()) {
 
 /** "Your part: 40% of phase 1, 12% of phase 2 so far" (the completion card's per-phase share, contributionsText). */
 export function shareLine(e) {
-  if (!e.shares.length) return e.known ? '' : 'You put something in.';
+  if (!e.shares.length) return e.known || e.asked ? '' : 'You put something in.';
   const pct = (s) => `${Math.max(1, Math.round(s.share * 100))}%`;
   if (e.phaseCount === 1) return `Your part: ${pct(e.shares[0])}${e.shares[0].current ? ' so far' : ''}`;
   return `Your part: ${e.shares.map((s) => `${pct(s)} of phase ${s.index + 1}${s.current ? ' so far' : ''}`).join(', ')}`;

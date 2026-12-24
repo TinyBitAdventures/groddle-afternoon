@@ -188,6 +188,7 @@ import { SIGN_ARMS } from '../map-routes.js?v=b8a4a767';
 import { TELEPORTERS } from '../hidden-floors.js?v=f63cd83e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList, waitLine } from '../projects-tracker.js?v=7440f1aa';
+import { BELL_TEXT, BELLS_MAX, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../project-bells.js?v=4c1e9a07';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=565a10bf';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
@@ -3245,6 +3246,7 @@ function createMp(engine, client) {
     if ((mergeHalls(catalog) || towersChanged || upkeepChanged) && worldKnown && !arrivalOwed) arrivalOwed = generation;
     applyWorld(state, catalog, msg, offset);
     worldKnown = true;
+    takeBells(engine, msg);
     // #520: the street entered before the server's answer arrives now.
     if (arrivalOwed && arrivalOwed === generation) arrive(engine, arrivalOwed);
     drawBarricades(engine);
@@ -3270,13 +3272,24 @@ function createMp(engine, client) {
     }
     if (changed || jobId) s.sync();
   });
+  // I469: which switches are on (project_bells.go), and what opened (owed: said once, however often it comes).
+  client.on('msg:project_bells', (msg) => {
+    takeBells(engine, msg);
+    const why = bellRefusal(msg.why, bells.max);
+    if (why) engine.toast(why, 3200);
+    projectsChanged(engine);
+  });
+  client.owed?.('project_open', (msg) => {
+    tellOpened(engine, (Array.isArray(msg.jobs) ? msg.jobs : []).map((r) => ({ job: localOf(r?.job), phase: n0(r?.phase), phases: n0(r?.phases) })), { away: msg.away === true });
+  });
   // Ticket 81: the answer to project_sync with mine: every project of yours, anywhere (the whole list).
   client.on('msg:project_mine', (msg) => {
     clock(msg);
     mineRows.clear();
     for (const [wire, row] of Object.entries(msg.jobs || {})) {
       const jobId = localOf(wire);
-      if (isSharedJob(catalog, jobId)) mineRows.set(jobId, rowFromServer(row, offset));
+      // I469: a cleanup you helped with stays under Done after the next one takes its board (trackerCatalog).
+      if (isSharedJob(catalog, jobId) || (isUpkeepJob(jobId) && n0(row?.done) > 0)) mineRows.set(jobId, rowFromServer(row, offset));
     }
     pj.answered = true;
     projectsChanged(engine);
@@ -4080,6 +4093,23 @@ function trackerRows() {
   return rows;
 }
 
+/**
+ * I469: the catalog the panel reads: the board's, and every finished cleanup of yours. The board's holds only the
+ * cleanup running now (js/upkeep.js mergeUpkeep), so yesterday's left the panel as soon as today's began.
+ */
+let pastCache = { key: '', of: null, catalog: null };
+function trackerCatalog(rows) {
+  const past = Object.keys(rows).filter((id) => rows[id]?.doneAt && !catalog.jobs[id] && isUpkeepJob(id));
+  if (!past.length) return catalog;
+  const key = `${past.join(',')}|${catalog._boardsVersion || 0}`;
+  if (pastCache.key !== key || pastCache.of !== catalog) {
+    const jobs = { ...catalog.jobs };
+    for (const id of past) jobs[id] = upkeepJob(id, { online: mpMode });
+    pastCache = { key, of: catalog, catalog: { ...catalog, jobs, classes: { ...UPKEEP_CLASSES, ...catalog.classes } } };
+  }
+  return pastCache.catalog;
+}
+
 /** A street's name, region and map hub (assets/streets/index.json). */
 const streetMeta = (tsid) => {
   const g = String(tsid || '').replace(/^L/, 'G');
@@ -4100,7 +4130,8 @@ function trackerList(engine, seenAt) {
   const known = {};
   // Only rows the board would read: a world-only row (doneAt, no share) still lists a job you joined.
   for (const [id, row] of Object.entries(rows)) known[id] = row?.partial && !row.doneAt ? null : row;
-  const list = projectList(state, catalog, known, {
+  const list = projectList(state, trackerCatalog(rows), known, {
+    also: [...bellsHere(), ...bells.named],
     now: Date.now(),
     opts: opts(),
     seenAt,
@@ -4112,6 +4143,7 @@ function trackerList(engine, seenAt) {
   list.featured = featuredEntry(engine, seenAt);
   for (const e of [...list.active, ...list.done, ...(list.featured ? [list.featured] : [])]) {
     if (known[e.jobId]?.partial) e.known = false;
+    if (e.asked && !e.known) e.unknownText = PROJECTS_TEXT.aheadUnknown;
     const where = streetMeta(e.place);
     e.placeLabel = where.label;
     e.placeTip = e.finished ? `A guided path to ${where.label}` : `A guided path to ${giverNoun(e.place, e.jobId) || 'the project board'} on ${where.label}`;
@@ -4155,7 +4187,8 @@ function drawFeatured(engine) {
   if (featuredWaitTold) {
     const said = featuredOpenedToast(featuredWaitTold, f, now);
     if (said || f?.jobId !== featuredWaitTold.jobId) featuredWaitTold = null;
-    if (said) {
+    // I469: with its switch on, that message says it (tellOpened).
+    if (said && !bells.on?.has(f.jobId)) {
       engine?.toast?.(said, 4200);
       engine?.pushActivity?.(said);
     }
@@ -4196,6 +4229,8 @@ function openFeatured(engine) {
  * it: the first street upgrades, 2 under way and the rest finished an hour apart (upgrades only, so
  * no road opens), then the panel opens. Kept in the save like any contribution.
  * &projectsdemo=wait (#1776): the same, the first one's next phase 5 hours 48 min off.
+ * &projectsdemo=stages (I469): instead, street projects of several phases: one in its first phase, one whose next
+ * phase opens in 15 seconds, one whose next opens in 6 hours, and the running cleanup (&upkeepdemo) if there is one.
  * &projectsdemo=featured (G805): instead, the featured project's line in the street name bubble as
  * online, for a street project at 40%, and nothing seeded or opened.
  * &projectsdemo=featuredback (#1195): that project featured again after a stand-in, its phase 2 still
@@ -4227,6 +4262,17 @@ function qaProjectsDemo(engine) {
     return;
   }
   const now = Date.now();
+  if (demo === 'stages') {
+    const long = Object.keys(catalog.jobs).filter((id) => catalog.jobs[id].kind === 'street' && catalog.jobs[id].phases.length > 2 && jobStatus(state, catalog, id, now, opts()).status === 'open').slice(0, 3);
+    for (const [i, id] of [...long, ...(upkeepRunning() ? [upkeepRunning()] : [])].entries()) {
+      const row = (state.jobs[id] = normalizeStreetJobState({ jobs: { [id]: {} } }).jobs[id]);
+      row.mine[catalog.jobs[id].phases[0].classTsid] = 20 + i;
+      row.startedAt = now - 3_600_000;
+      if (i === 1 || i === 2) Object.assign(row, { phase: 1, readyAt: now + (i === 1 ? 15_000 : 6 * 3_600_000) });
+    }
+    openProjects(engine);
+    return;
+  }
   const ups = Object.keys(catalog.jobs).filter((id) => catalog.jobs[id].kind === 'upgrade').slice(0, 16);
   ups.forEach((id, i) => {
     const job = catalog.jobs[id];
@@ -4254,7 +4300,7 @@ function freshCount() {
   const seen = Number(state.trackerSeen) || 0;
   const rows = trackerRows();
   let n = 0;
-  for (const id of contributedJobs(state, catalog, rows)) {
+  for (const id of contributedJobs(state, trackerCatalog(rows), rows)) {
     const at = Number(rows[id]?.doneAt || state.jobs[id]?.doneAt) || 0;
     if (at > seen) n += 1;
   }
@@ -4268,6 +4314,11 @@ function mountProjects(engine) {
   pj.panel = buildProjectsPanel(document, root);
   pj.panel.querySelector('#projects-close')?.addEventListener('click', () => closeProjects(engine));
   engine.panelShell?.add?.({ id: PROJECTS_PANEL_ID, close: () => closeProjects(engine) });
+  // I469: the button in a "phase 2 is open now" notice (js/project-bells.js openedHtml).
+  document.addEventListener?.('click', (ev) => {
+    const ids = ev.target?.closest?.('[data-pj-open]')?.dataset.pjOpen;
+    if (ids) openNamed(engine, ids.split(',').filter((id) => jobDef(catalog, id)));
+  });
   // Classic has no panel shell: one 2012 window at a time, as opening Quests closes the rest there.
   if (typeof MutationObserver === 'function') {
     const watch = new MutationObserver(() => {
@@ -4423,11 +4474,11 @@ function renderProjectsPanel(engine) {
   const sig = JSON.stringify([
     meta,
     list.featured ? `f:${list.featured.jobId}` : '',
-    ...[...(list.featured ? [list.featured] : []), ...list.active, ...list.done].map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.isNew, e.doneAt ? agoMinute(e.doneAt) : 0, waitLine(e)?.text || '', e.needs.map((n) => `${n.id}:${n.left}:${n.open}:${n.can}:${n.mark}`).join(','), e.shares.map((s) => Math.round(s.share * 100)).join(','), JSON.stringify(teleport(e)), e.place, e.keptForYou ? 1 : 0]),
+    ...[...(list.featured ? [list.featured] : []), ...list.active, ...list.done].map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.isNew, e.doneAt ? agoMinute(e.doneAt) : 0, waitLine(e)?.text || '', bellSig(e), e.needs.map((n) => `${n.id}:${n.left}:${n.open}:${n.can}:${n.mark}`).join(','), e.shares.map((s) => Math.round(s.share * 100)).join(','), JSON.stringify(teleport(e)), e.place, e.keptForYou ? 1 : 0]),
   ]);
   if (sig !== pj.sig) {
     pj.sig = sig;
-    renderProjects(document, list, { meta, teleport, onAction: (act, e) => projectAction(engine, act, e), openNeeds: pj.openNeeds });
+    keepBellFocus(() => renderProjects(document, list, { meta, teleport, onAction: (act, e) => projectAction(engine, act, e), openNeeds: pj.openNeeds, bell: bellView, onBell: (on, e) => switchBell(engine, e, on) }));
   }
   renderProjectsAhead(engine, { teleport });
   engine.setData?.('projectsOpen', '1');
@@ -4539,7 +4590,7 @@ function renderProjectsAhead(engine, { teleport, force = false } = {}) {
   const view = aheadView(engine);
   const tp = teleport || ((e) => projectTeleport(engine, e));
   const sig = JSON.stringify([view.status, view.hub || '', (view.regions || []).map((x) => `${x.id}:${x.count}`).join(','),
-    ...(view.entries || []).map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.place, JSON.stringify(tp(e)), e.needs.map((n) => `${n.id}:${n.left}:${n.can}`).join(',')])]);
+    ...(view.entries || []).map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.place, bellSig(e), JSON.stringify(tp(e)), e.needs.map((n) => `${n.id}:${n.left}:${n.can}`).join(',')])]);
   // The roads still loading (or, online, the world's first word): look again in a second while the box is open.
   if (view.status === 'loading' && !pj.aheadRetry) {
     pj.aheadRetry = setTimeout(() => {
@@ -4551,7 +4602,9 @@ function renderProjectsAhead(engine, { teleport, force = false } = {}) {
   engine.setData?.('projectsAheadSteps', (view.entries || []).map((e) => e.jobId).join(','));
   if (!force && sig === pj.aheadSig) return;
   pj.aheadSig = sig;
-  renderAhead(document, view, {
+  keepBellFocus(() => renderAhead(document, view, {
+    bell: bellView,
+    onBell: (on, e) => switchBell(engine, e, on),
     teleport: tp,
     onAction: (act, e) => projectAction(engine, act, e),
     openNeeds: pj.openNeeds,
@@ -4564,7 +4617,7 @@ function renderProjectsAhead(engine, { teleport, force = false } = {}) {
       pj.aheadTo = to;
       renderProjectsAhead(engine);
     },
-  });
+  }));
 }
 
 /**
@@ -4608,6 +4661,110 @@ function projectsChanged(engine) {
   if (!engine || !catalog) return;
   syncProjectsBadge(engine);
   if (pj.open) renderProjectsPanel(engine);
+}
+
+/* I469: "Tell me when it opens" (js/project-bells.js; the server's project_bells.go online, the save solo). */
+
+/** on: online, the server's word (null: a server without them, so no switch); named: what a message this session named. */
+const bells = { on: null, max: BELLS_MAX, named: new Set(), at: 0, away: true, held: [] };
+
+const bellsHere = () => (mpMode ? [...(bells.on || [])] : Object.keys(state.bells || {}));
+
+/** The bells as project_world or project_bells carries them; a project_world without them is an older server's. */
+function takeBells(engine, msg) {
+  bells.on = Array.isArray(msg?.bells) ? new Set(msg.bells.map(localOf)) : null;
+  bells.max = n0(msg?.bellMax) || BELLS_MAX;
+  engine.setData?.('projectBells', bellsHere().join(','));
+}
+
+/** The card's switch: null when nothing opens later (or the server keeps none), unless it is on. */
+function bellView(e) {
+  if (e.finished || (mpMode && !bells.on)) return null;
+  const on = mpMode ? bells.on.has(e.jobId) : Boolean(state.bells?.[e.jobId]);
+  return on || e.later ? { on, note: mpMode ? BELL_TEXT.online : BELL_TEXT.solo } : null;
+}
+const bellSig = (e) => `${bellView(e)?.on ?? ''}:${e.next.map((n) => `${n.id}:${n.can}:${n.mark}`).join(',')}`;
+
+/** A redraw puts the keyboard back on the switch it was on. */
+function keepBellFocus(draw) {
+  const id = document.activeElement?.dataset?.pjBell || '';
+  draw();
+  if (id) pj.panel?.querySelector?.(`[data-pj-bell="${id}"]`)?.focus?.({ preventScroll: true });
+}
+
+function switchBell(engine, e, on) {
+  if (mpMode) {
+    if (!bells.on || !mp?.client?.send('project_bell', { job: wireOf(e.jobId), on })) engine.toast(BELL_TEXT.offline, 3200);
+    // Shown at once; the server's project_bells has the last word.
+    else if (on) bells.on.add(e.jobId);
+    else bells.on.delete(e.jobId);
+  } else {
+    const res = setBell(state, catalog, e.jobId, on, Date.now(), opts());
+    if (!res.ok) engine.toast(bellRefusal(res.why), 3200);
+    else engine.save?.();
+  }
+  engine.setData?.('projectBells', bellsHere().join(','));
+  pj.sig = '';
+  pj.aheadSig = '';
+  renderProjectsPanel(engine);
+}
+
+/** A project in a sentence: its title has its street's name; a group hall's has not. */
+function bellName(jobId) {
+  const job = jobDef(catalog, jobId);
+  if (job?.kind !== 'hall') return job?.title || job?.label || 'A project';
+  return `The group hall on ${streetMeta(offersOf(jobId)[0] || job.connecting?.[0]).label}`;
+}
+
+/** What opened, as the game's own notice with a button to the project, and its line in the Activity log. */
+function tellOpened(engine, rows, { away = false } = {}) {
+  const list = rows.filter((r) => jobDef(catalog, r.job) && !state.jobs[r.job]?.doneAt);
+  const line = openedLine(list, { away, name: bellName });
+  if (!line) return;
+  const ids = list.map((r) => r.job);
+  for (const id of ids) bells.named.add(id);
+  // The featured project's own "open now" line (#1195) would say the same thing twice.
+  if (ids.includes(featuredWaitTold?.jobId)) featuredWaitTold = null;
+  if (engine.notify?.notice) {
+    engine.notify.log(line, { kind: 'info' });
+    bells.held.push([line, ids]);
+    showOpened(engine);
+  } else engine.toast(line, 6000);
+  engine.setData?.('projectOpened', ids.join(','));
+  projectsChanged(engine);
+}
+
+/** The notice waits for a loading card, an award or the new day's screen: signing in is when those are up. */
+function showOpened(engine) {
+  if (!bells.held.length || engine.streetCardUp?.() || engine.screenFxScreenUp?.()) return;
+  for (const [line, ids] of bells.held.splice(0)) engine.notify.notice(line, { ms: 9000, html: openedHtml(line, ids), log: false });
+}
+
+/** The notice's button: the Projects panel on that project (its needs open), or on the first of several. */
+function openNamed(engine, ids) {
+  if (ids.length === 1) pj.openNeeds.add(ids[0]);
+  pj.sig = '';
+  if (!pj.open) openProjects(engine);
+  else renderProjectsPanel(engine);
+  const card = () => ids.map((id) => pj.panel?.querySelector?.(`[data-project="${id}"]`)).find(Boolean);
+  // Done is the chip that was picked last: an open project is not in it.
+  if (!card()) pj.panel?.querySelector?.('[data-pj-filter="open"]')?.click?.();
+  card()?.scrollIntoView?.({ block: 'start' });
+  card()?.querySelector?.('[data-pj-bell], [data-pj-act]')?.focus?.({ preventScroll: true });
+}
+
+/** Solo: the save's own bells, looked at once a second; the first look after a load is what opened while you were away. */
+function tickBells(engine, now) {
+  if (mpMode || now - bells.at < 1000) return;
+  bells.at = now;
+  const away = bells.away;
+  bells.away = false;
+  if (!state.bells) return;
+  const { changed, opened } = ringBells(state, catalog, Date.now(), opts());
+  if (!changed) return;
+  engine.save?.();
+  engine.setData?.('projectBells', bellsHere().join(','));
+  if (opened.length) tellOpened(engine, opened, { away });
 }
 
 /* ------------------------------------------------------------------ */
@@ -4658,6 +4815,10 @@ export const streetJobsFeature = {
     piecesOwned = null;
     pj.answered = false;
     pj.badge = -1;
+    bells.on = null;
+    bells.named.clear();
+    bells.away = true;
+    bells.held = [];
     if (engine) mpMode = engine.mode === 'multiplayer';
     // #520: a save loaded holds no shared rows; the next project_world tells them.
     worldKnown = false;
@@ -4803,6 +4964,8 @@ export const streetJobsFeature = {
     }
     tickWork(engine, now);
     tickProjectsPack(engine, now);
+    tickBells(engine, now);
+    showOpened(engine);
     if (panel && !panel.hidden && panelDelayUntil) {
       const rowReady = state.jobs[panelJobId]?.readyAt;
       const until = rowReady != null ? Math.min(panelDelayUntil, Number(rowReady) || 0) : panelDelayUntil;

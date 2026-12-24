@@ -5233,3 +5233,16 @@
 /* #1123: Sell sits last, set apart and red (style.css has the rest). */
 :root[data-ui="classic"] #verb-menu .verb-choice.vm-danger:not([aria-disabled="true"]) { color: var(--c-classic-quest-badge); }
 :root[data-ui="classic"] .quest-dialogue[data-danger]:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-actions { justify-content: space-between; }
+
+/* I469: "Tell me when it opens" on a project's card (js/ui/project-bell.js). */
+:root[data-ui="classic"] #game-root #projects-list .pj-bell { display: flex; align-items: center; gap: calc(10 * var(--cu)); margin: calc(6 * var(--cu)) 0 0; cursor: pointer; }
+:root[data-ui="classic"] #game-root #projects-list .pj-bell-switch { flex: none; }
+:root[data-ui="classic"] #game-root #projects-list .pj-bell-switch:checked { background: var(--c-classic-wear); }
+:root[data-ui="classic"] #game-root #projects-list .pj-bell-switch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+:root[data-ui="classic"] #game-root #projects-list .pj-bell-words { display: flex; flex-direction: column; min-width: 0; }
+:root[data-ui="classic"] #game-root #projects-list .pj-bell-words b { color: var(--c-classic-title); font-weight: 700; }
+:root[data-ui="classic"] #game-root #projects-list .pj-bell-note { color: var(--c-classic-offline); }
+:root[data-ui="classic"] #game-root .classic-growl .pj-open {
+  margin-left: calc(4 * var(--cu)); padding: 0 calc(6 * var(--cu)); border: 1px solid var(--c-classic-panel); border-radius: 3px;
+  background: transparent; color: inherit; font: inherit;
+}
