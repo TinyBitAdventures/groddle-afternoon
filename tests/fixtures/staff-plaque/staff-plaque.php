@@ -97,7 +97,7 @@ try {
     // —— What an answer carries: the mark, kept with a hidden name ——
     $front = Quarter::front(1205, ADMIN, 'Zz Admin', null, 'meadow', true, false, '');
     $out['front'] = StaffPlaque::mark($front['owner'], true);
-    $out['hiddenFront'] = StaffPlaque::mark(Quarter::withoutName($front)['owner'], true);
+    $out['hiddenFront'] = StaffPlaque::mark(Quarter::withoutName($front, 'GQRMM1200BLOCK1')['owner'], true);
     $out['playerFront'] = StaffPlaque::mark(Quarter::front(1215, PLAYER, 'Zz Player', null, 'meadow')['owner'], false);
 
     // —— The route's policy, as the engine's gate judges it (Engine::frontGate) ——

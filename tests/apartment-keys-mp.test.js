@@ -29,12 +29,12 @@ const body = new FakeEl('body');
 const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=264f6add');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=d8dc49b0');
+const nmp = await import('../public/js/neighbours-mp.js?v=cb7b0f21');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=52ff1bcf');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=e347572d');
-const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=2be2efda');
+const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=beb6bcb7');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
-const { QUARTERS } = await import('../public/js/quarter.js?v=5d4ea2ab');
+const { QUARTERS } = await import('../public/js/quarter.js?v=b53308d9');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -199,14 +199,14 @@ describe('apartment keys online (features/neighbours-mp-feature.js)', () => {
     await new Promise((r) => setTimeout(r, 10));
     const shade = body.children.find((c) => c.attrs?.['data-keys-shade'] !== undefined);
     assert.ok(find(shade, 'data-keys-place'), 'with an apartment: the choice of place');
-    assert.deepEqual(['house', 'apartment'].map((id) => find(shade, 'data-keys-place-pick', id)?.children?.[0]?.text ?? find(shade, 'data-keys-place-pick', id)?.textContent), ['Your house', 'Your apartment']);
+    assert.deepEqual(['house', 'apartment'].map((id) => find(shade, 'data-keys-place-pick', id)?.children?.[0]?.text ?? find(shade, 'data-keys-place-pick', id)?.textContent), ['Your house', 'Apartment']);
     find(shade, 'data-keys-place-pick', 'apartment').fire('click');
     find(shade, 'data-keys-giveout').fire('click');
     assert.match(text(shade), /Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet\./);
     assert.doesNotMatch(text(shade), /everything in your house/);
     find(shade, 'data-key-give', 11).fire('click');
     await new Promise((r) => setTimeout(r, 10));
-    assert.ok(posted.includes('POST keys {"id":11,"at":"apartment"}'), posted.join('\n'));
+    assert.ok(posted.includes('POST keys {"id":11,"at":"apartment","one":true}'), posted.join('\n'));
     assert.deepEqual(take('home_key_tell'), [{ t: 'home_key_tell', token: 'key.sig' }]);
     assert.match(text(shade), /Cy has a key to your apartment\./);
     // The house's list stays empty: keys are per place.
@@ -217,7 +217,7 @@ describe('apartment keys online (features/neighbours-mp-feature.js)', () => {
     assert.equal(prompts.at(-1).text, "Are you sure you want to revoke Cy's access to your apartment? If they're currently in your apartment, they'll be kicked out.");
     prompts.at(-1).onChoice(true);
     await new Promise((r) => setTimeout(r, 10));
-    assert.ok(posted.includes('DELETE keys/11?at=apartment'), posted.join('\n'));
+    assert.ok(posted.includes('DELETE keys/11?at=apartment&one=1'), posted.join('\n'));
     // Received: the apartment's key says so and has no Visit (its door is in the hall).
     session.openKeys('received');
     assert.match(text(shade), /A key to their apartment/);
@@ -257,6 +257,45 @@ describe('apartment keys online (features/neighbours-mp-feature.js)', () => {
     neighboursMpFeature.visitApartment(8, 'Eve', engine, { door: '250 Gregarious Towers' });
     await new Promise((r) => setTimeout(r, 10));
     assert.equal(toasts.at(-1), 'Eve is blocking you.');
+  });
+
+  it('I772: with several homes the keyring picks one by its address, and gives and takes back that one alone', async () => {
+    const GT = 'GDOBRNDMU2V2Q34';
+    const DW = 'GTRDW1200BLOCK1';
+    keys = {
+      given: [], received: [], hasHouse: true, hasApartment: true,
+      homes: [{ place: 'house' }, { place: 'apartment:1', street: GT, lot: 240 }, { place: 'treehouse', street: DW, lot: 1215 }, { place: 'treehouse:1', street: DW, lot: 1225 }],
+      homeKeys: { given: [{ id: 11, name: 'Cy', at: '', place: 'treehouse:1' }, { id: 11, name: 'Cy', at: '', place: 'apartment:1' }], received: [{ id: 7, name: 'Ada', at: '', place: 'treehouse:1', street: DW, lot: 1235 }, { id: 8, name: 'Eve', at: '', place: 'apartment', hidden: true }] },
+    };
+    const session = globalThis.groddleNeighbours;
+    session.openKeys('house');
+    await new Promise((r) => setTimeout(r, 10));
+    const shade = body.children.find((c) => c.attrs?.['data-keys-shade'] !== undefined);
+    const picks = all(shade).filter((n) => 'data-keys-place-pick' in n.attrs);
+    assert.deepEqual(picks.map((n) => [n.attrs['data-keys-place-pick'], n.children?.[0]?.text ?? n.textContent]), [
+      ['house', 'Your house'], ['apartment:1', '240 Gregarious Towers'], ['treehouse', '1215 Doon Way Treehouses'], ['treehouse:1', '1225 Doon Way Treehouses'],
+    ]);
+    find(shade, 'data-keys-place-pick', 'treehouse').fire('click');
+    assert.equal(find(shade, 'data-key-revoke', 11), undefined, 'the key to the other treehouse is not listed here');
+    find(shade, 'data-keys-giveout').fire('click');
+    assert.match(text(shade), /everything in your treehouse/);
+    find(shade, 'data-key-give', 11).fire('click');
+    await new Promise((r) => setTimeout(r, 10));
+    assert.ok(posted.includes('POST keys {"id":11,"at":"treehouse","one":true}'), posted.at(-1));
+    assert.match(text(shade), /Cy has a key to your treehouse at 1215 Doon Way Treehouses\./);
+    find(shade, 'data-keys-place-pick', 'treehouse:1').fire('click');
+    find(shade, 'data-key-revoke', 11).fire('click');
+    assert.equal(prompts.at(-1).text, "Are you sure you want to revoke Cy's access to your treehouse at 1225 Doon Way Treehouses? If they're currently in your treehouse, they'll be kicked out.");
+    prompts.at(-1).onChoice(true);
+    await new Promise((r) => setTimeout(r, 10));
+    assert.ok(posted.includes('DELETE keys/11?at=treehouse%3A1&one=1'), posted.at(-1));
+    session.openKeys('received');
+    assert.match(text(shade), /A key to their treehouse, 1235 Doon Way Treehouses\./);
+    assert.match(text(shade), /A key to their apartment\. They keep its address private\./);
+    assert.deepEqual(neighboursMpFeature.treehouseDoorVerbs({ id: 7, name: 'Ada', room: 1 }, engine).map((v) => v.label), ['Go inside']);
+    assert.deepEqual(neighboursMpFeature.treehouseDoorVerbs({ id: 7, name: 'Ada', room: 0 }, engine).map((v) => v.label), ['Knock on the door']);
+    assert.deepEqual(neighboursMpFeature.apartmentDoorVerbs(8, 'Eve', engine, 0).map((v) => v.label), ['Go inside']);
+    assert.deepEqual(neighboursMpFeature.apartmentDoorVerbs(8, 'Eve', engine, 1).map((v) => v.label), ['Knock on the door']);
   });
 });
 

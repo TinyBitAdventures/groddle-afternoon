@@ -61,7 +61,7 @@ describe('apartment keys at the site (Neighbours, LedgerBoxes, HomeTending)', { 
     assert.deepEqual(r.grant, { apt: false, house: false, aptAgain: true });
     assert.equal(r.noApartment, "groddle_key_no_apartment: You can't give out keys because you don't have an apartment!");
     assert.match(r.badPlace, /^groddle_key_place/);
-    assert.deepEqual(r.places, ['house', 'house', 'apartment']);
+    assert.deepEqual(r.places, ['house', 'house', 'apartment', 'treehouse:2']);
     assert.deepEqual(r.keyIn, { aptHolderApt: true, aptHolderHouse: false, houseHolderHouse: true, houseHolderApt: false });
     assert.deepEqual(r.ownerRows.given.map((k) => [k.name, k.place]), [['Cy', 'house'], ['Bo', 'apartment']], 'newest first, each naming its place');
     assert.deepEqual(r.ownerRows.received, []);
@@ -114,8 +114,9 @@ describe('apartment keys across the repos', { skip: skipWithoutSite }, () => {
     assert.deepEqual(manifest.tables.groddle_apartment_keys, manifest.tables.groddle_house_keys, 'the same shape as the house keys');
     const php = readFileSync(sitePath('src/Neighbours.php'), 'utf8');
     assert.match(php, /'house_key', 'sub' => \$owner, 'to' => \$holder, 'on' => \$on \? 1 : 0, 'at' => \$place/);
-    assert.match(php, /'aptKey' => \$aptKey \? 1 : 0/);
+    assert.match(php, /'at' => \$place, 'one' => \$one \? 1 : 0/, 'one home, or an older game\'s kind (I772, tests/home-keys-i772.test.js)');
+    assert.match(php, /'aptKey' => self::keysAll\(\$keys, \$held, self::PLACE_APARTMENT\) \? 1 : 0, 'keys' => \$keys/);
     assert.match(php, /\$apartment = PlaceAccess::opens\(\$access\[self::PLACE_APARTMENT\], \$aptKey, \$letIn === self::PLACE_APARTMENT\);/, 'an apartment key sees inside the apartment (place doors: or an open one, tests/place-doors.test.js)');
-    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /if \(\$mineKind === self::KIND_APARTMENT && !\$stillHasKind\) \{\s*Neighbours::dropApartmentKeys\(\$db, \$id\);/);
+    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /Neighbours::dropHomeKeys\(\$db, \$id, \$mineKind, \(int\) \$mine\['room'\]\);/);
   });
 });

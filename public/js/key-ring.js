@@ -44,23 +44,21 @@ export const KEY_RING_TEXT = Object.freeze({
   noPlaces: 'You have no home yet. Once you do, set its door and hand out keys here.',
   noFriendKeys: 'No friend has given you a key yet.',
   friendKeys: "A friend's key never runs out. It works until they take it back.",
-  treeKeys: 'House keys open it too.',
   loading: 'Looking for your keys...',
   giveKey: 'Give a key',
-  chooseFriend: (place) => `Who gets a key to your ${place}?`,
+  chooseFriend: (home) => `Who gets a key to ${home}?`,
   noFriendsLeft: 'Every buddy of yours has one, or you have no buddies yet.',
   back: 'Back',
   takeBack: (name) => `Take back the key from ${name}`,
   gave: (name) => `${name} has a key now.`,
   visit: 'Visit',
-  apartmentVisit: 'Opens their apartment door',
-  place: Object.freeze({ house: 'House', apartment: 'Apartment', treehouse: 'Treehouse' }),
-  papersNote: "Papers stay here for good. They can't be dropped, sold or lost.",
+  papersNote: 'These are your records, so they stay here for good. A spare paper in your pack is separate: you can drop it or put it in a display box.',
   badge: 'Greeter Badge',
   badgeOn: "It hangs here, so it takes no pack slot. What you top up goes in your pack.",
   badgePack: 'It is in your pack. Hang it here and it takes no slot.',
   badgeOut: 'Put in your pack',
   badgeFull: 'Take everything out of your Greeter Badge first.',
+  eatOne: 'Eat one',
   noTickets: 'No tickets right now. When you get one, it hangs here.',
   ticketNote: Object.freeze({ drink_ticket: "Hell's Bartender takes one for a Wine of the Dead." }),
   putAway: 'Put on the Key Ring',
@@ -112,9 +110,12 @@ export function keyRingEnabled(engine) {
 /** The twelve door keys, in Glitch's order. */
 export const RING_KEYS = Object.freeze(Object.keys(DOOR_KEYS).map(Number).sort((a, b) => a - b).map(doorKeyClass));
 
-const TICKET = /^(?:drink_ticket|gameshow_ticket|race_ticket(?:_(?!dispenser$)[a-z_]+)?)$/;
+const TICKET = /^(?:drink_ticket|gameshow_ticket|race_ticket(?:_(?!dispenser$)[a-z_]+)?|paradise_ticket(?:_[a-z_]+)?)$/;
 
-/** A ticket the ring holds. Housing permits and papers still in the pack are used from there, so they stay. */
+/**
+ * A ticket the ring holds; the Tickets to Paradise since I771. Housing permits and papers still in the pack are used
+ * from there, so they stay, and so does the Home Street ticket: a new player's, spent at its machine and never from here.
+ */
 export const isRingTicket = (cls) => TICKET.test(String(cls || ''));
 
 export const isRingClass = (cls) => RING_KEYS.includes(String(cls || '')) || isRingTicket(cls) || RING_BAGS.includes(String(cls || ''));

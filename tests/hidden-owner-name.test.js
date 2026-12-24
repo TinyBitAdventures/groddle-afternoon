@@ -41,10 +41,10 @@ const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
 const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-look.js?v=1563b278');
-const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=264f6add');
-const { normalizeLots } = await import('../public/js/quarter.js?v=5d4ea2ab');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=c252c498');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=d8dc49b0');
+const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=cb7b0f21');
+const { normalizeLots } = await import('../public/js/quarter.js?v=b53308d9');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=662e58a0');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=52ff1bcf');
 
 after(() => {
   for (const [k, v] of Object.entries(saved)) {
@@ -227,6 +227,8 @@ describe('the knock and the visit through a hidden-name door never name the owne
   };
   const take = (kind) => sent.splice(0).filter((m) => m.t === kind);
   let letIn = false;
+  const HAL_DOOR = 135775531310230;
+  const IVY_DOOR = 114987441181105;
   const asks = [];
   const view = (owner, name, extra) => ({ owner: { id: owner, name }, home: { owned: true, style: 'meadow' }, homes: { decor: { placed: [] }, cult: { items: [] }, apartment: { placed: [] } }, key: false, inside: false, pass: { token: 'pass.sig', expiresIn: 1800 }, ...extra });
   const engine = new Proxy({
@@ -276,6 +278,9 @@ describe('the knock and the visit through a hidden-name door never name the owne
       // Hal (13) and Ivy (14) hide their names: asked by the door (`via`), the site keeps them back.
       const named = (id, name) => (via ? { owner: { id, name: null, hidden: true } } : {});
       if (path === 'homes/13') return ok(view(13, 'Hal', { ...(letIn ? { insideApartment: true } : {}), ...named(13) }));
+      // The hidden doors as the block's rows name them: the lot's stand-in number, which the site finds the owner by.
+      if (path === `homes/${HAL_DOOR}`) return ok(view(13, 'Hal', { owner: { id: 13, name: null, hidden: true } }));
+      if (path === `homes/${IVY_DOOR}`) return ok(view(14, 'Ivy', { owner: { id: 14, name: null, hidden: true } }));
       if (path === 'homes/14') return ok(view(14, 'Ivy', named(14)));
       if (path === 'homes/8') return { status: 403, ok: false, headers: { get: () => null }, json: async () => ({ code: 'groddle_home_blocked', message: 'You are blocked by that player.' }) };
       if (path === 'homes/visitors') return ok({ allow: false, can: { ok: true } });
@@ -319,6 +324,26 @@ describe('the knock and the visit through a hidden-name door never name the owne
     assert.equal(toasts.at(-1), 'The owner gave up their apartment, so you are outside again.');
     assert.doesNotMatch(allWords([toasts, prompts.map((p) => p.text), scenes.map((s) => s.label), storage.map((s) => s?.name)]), /Hal/);
     assert.ok(asks.filter((a) => a.startsWith('homes/13')).every((a) => a.includes('via=apartment')), `every ask by the door: ${asks.join(' ')}`);
+  });
+
+  it('a door known only by its lot: the site finds the owner, the knock is at theirs, and their answer opens it', async () => {
+    engine.streetTsid = GT2;
+    letIn = false;
+    sent.splice(0);
+    neighboursMpFeature.visitApartment(HAL_DOOR, '', engine, { door: '230 Gregarious Towers', lot: 230 });
+    await settle(10);
+    assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 13, lot: 230 }]);
+    neighboursMpFeature.visitApartment(HAL_DOOR, '', engine, { door: '230 Gregarious Towers', lot: 230 });
+    await settle(10);
+    assert.equal(toasts.at(-1), "You've already asked the owner if you can enter - be patient!");
+    client.msg({ t: 'home_answered', owner: 13, allow: false });
+    assert.equal(toasts.at(-1), "The owner didn't answer the door.");
+    sent.splice(0);
+    neighboursMpFeature.visitTreehouse({ owner: { id: IVY_DOOR, name: '' }, lot: 1105 }, engine);
+    await settle(10);
+    assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 14, lot: 1105 }]);
+    client.msg({ t: 'home_refused', owner: 14, why: 'away', text: 'Ivy is out' });
+    assert.equal(toasts.at(-1), 'The owner of this location is not at home right now');
   });
 
   it('a blocked visitor at a hidden-name door hears "The owner is blocking you."', async () => {
@@ -373,6 +398,8 @@ describe('the site sends a hidden name to the owner, a key-holder and a buddy on
   });
   const hidden = { id: 7, name: null, hidden: true };
   const ada = { id: 7, name: 'Zz Ada' };
+  /** A hidden lot's row: the lot's stand-in number (Quarter::standIn), never the player's. */
+  const lotOnly = (id) => ({ id, name: null, hidden: true });
 
   it('ran on its own database and dropped it', () => {
     assert.equal(r.error, undefined, r.error);
@@ -381,10 +408,10 @@ describe('the site sends a hidden name to the owner, a key-holder and a buddy on
 
   it('the block answer: Ada\'s hidden name to herself, her house key\'s holder (the lot only) and her buddy; never to a stranger', () => {
     assert.deepEqual(r.block[7].lot['1205'], ada, 'the owner');
-    assert.deepEqual(r.block[8].lot['1205'], hidden, 'a stranger (on whose buddy list he is not, though she has him on hers)');
-    assert.deepEqual(r.block[8].apartment['260'], hidden);
+    assert.deepEqual(r.block[8].lot['1205'], lotOnly(r.standIn.lot), 'a stranger (on whose buddy list he is not, though she has him on hers)');
+    assert.deepEqual(r.block[8].apartment['260'], lotOnly(r.standIn.flat));
     assert.deepEqual(r.block[9].lot['1205'], ada, 'her house key: the lot leads to the house');
-    assert.deepEqual(r.block[9].apartment['260'], hidden, 'no key to the apartment');
+    assert.deepEqual(r.block[9].apartment['260'], lotOnly(r.standIn.flat), 'no key to the apartment');
     assert.deepEqual(r.block[10].lot['1205'], ada, 'Ada on her buddy list');
     assert.deepEqual(r.block[10].apartment['260'], ada);
     for (const as of [7, 8, 9, 10]) assert.deepEqual(r.block[as].lot['1215'], { id: 11, name: 'Zz Eve' }, 'a shown name to everyone');
@@ -399,6 +426,31 @@ describe('the site sends a hidden name to the owner, a key-holder and a buddy on
     assert.deepEqual(r.home[9].apartment, hidden);
     assert.deepEqual(r.home[10].apartment, ada);
     assert.deepEqual(r.home[7].apartment, ada);
+  });
+
+  it('a visit asked by the hidden lot\'s own number finds its owner and never names them, whatever the ask says', () => {
+    for (const ask of ['lot', 'bare', 'wrong', 'flat']) assert.deepEqual(r.by[8][ask], { owner: hidden, named: false }, ask);
+    assert.deepEqual(r.by[9].bare, { owner: ada, named: true }, 'her house key names her at the lot');
+    assert.deepEqual(r.by[9].flat, { owner: hidden, named: false }, 'and not at the apartment');
+    assert.deepEqual(r.by[10].flat.owner, ada);
+    assert.deepEqual(r.byShown.owner, { id: 11, name: 'Zz Eve' });
+    assert.deepEqual(r.bySold.owner, { id: 11, name: 'Zz Eve' }, 'the number is the lot\'s, so it means whoever holds it now');
+  });
+
+  it('a lot nobody holds, a street that is not one, and a made-up number: that player was not found, never an error', () => {
+    for (const x of [r.byEmpty, r.byOther, r.byHuge]) assert.deepEqual([x.http, x.code], [404, 'groddle_home_player']);
+    assert.deepEqual([r.byBlocked.http, r.byBlocked.code], [403, 'groddle_home_blocked']);
+    assert.doesNotMatch(r.byBlocked.text, /Ada/);
+  });
+
+  it('the game reads the number exactly, and builds a scene name the realtime server takes', () => {
+    for (const id of Object.values(r.standIn)) {
+      assert.ok(Number.isSafeInteger(id));
+      assert.match(`MPH_${id}`, /^MPH_[1-9]\d{0,17}$/);
+      assert.ok(`HOUSE_${id}_12`.length <= 32);
+    }
+    const lots = normalizeLots([{ lot: 1205, owner: r.block[8].lot['1205'] }], [1205]);
+    assert.deepEqual(lots.get(1205).owner, { id: r.standIn.lot, name: '', hidden: true }, 'an older game keeps the lot as held');
   });
 
   it('the realtime server\'s lots table (told to everyone on the block) has no hidden name', () => {

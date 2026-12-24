@@ -2,8 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=e6d9c845';
+import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=19fa025f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=c13a0552';
+import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=05a2b5d1';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });
@@ -180,7 +181,7 @@ test('opt-in: off for everyone, on only for a tester who turned it on, or solo Q
 });
 
 test('what hangs on it, and the words beside each', () => {
-  for (const cls of ['door_key_1', 'door_key_12', 'drink_ticket', 'gameshow_ticket', 'race_ticket', 'race_ticket_it_game']) assert.ok(isRingClass(cls), cls);
+  for (const cls of ['door_key_1', 'door_key_12', 'drink_ticket', 'gameshow_ticket', 'race_ticket', 'race_ticket_it_game', 'paradise_ticket_cloud_rings', 'paradise_ticket_beam_me_down']) assert.ok(isRingClass(cls), cls);
   for (const cls of ['race_ticket_dispenser', 'homestreet_ticket', 'your_papers', 'card_carrying_qualification', 'general_building_permit', 'door_key_13', 'apple']) assert.ok(!isRingClass(cls), cls);
   assert.equal(doorKeyRows({}).length, 12);
   assert.deepEqual(keyDoorRows('door_key_1').at(-1), { hidden: true });
@@ -191,6 +192,29 @@ test('what hangs on it, and the words beside each', () => {
   assert.equal(ringDoorLine({}, {}, {}), '');
   assert.deepEqual(ticketRows({ race_ticket: 2, apple: 4 }, { race_ticket: 1 }), [{ cls: 'race_ticket', name: '', n: 1, pack: 1 }]);
   assert.deepEqual(paperRows(['you_have_papers'], { card_carrying_qualification: 1 }).map((r) => r.state), ['In your pack', 'In order', 'Not yet']);
+});
+
+test('I771: every Ticket to Paradise hangs up, by itself or by hand, and opting out gives them all back', () => {
+  const mine = Object.values(PARADISE_COURSES).map((c) => c.ticketId).filter(Boolean);
+  assert.ok(mine.length > 5 && mine.every(isRingClass));
+  const [a, b] = mine;
+  const inv = { [a]: 3, [b]: 1, apple: 1 };
+  const base = layoutPack(inv, null, O());
+  let l = layoutPack(inv, base.prefs, ON());
+  assert.deepEqual([l.ring, l.used], [{}, 3], 'those in the pack stay until hung up');
+  const hung = ringPutOn(inv, l.prefs, a, null, ON());
+  l = layoutPack({ ...inv, [b]: 2 }, hung.prefs, ON());
+  assert.deepEqual([l.ring[a], l.ring[b], l.slotted[b]], [3, 1, 1], 'a new one goes on the ring');
+  const ate = layoutPack({ ...inv, [a]: 2, [b]: 2 }, l.prefs, ON());
+  assert.deepEqual([ate.ring[a], total(ate, a)], [2, 2], 'one eaten is one gone');
+  const out = layoutPack({ ...inv, [a]: 2, [b]: 2 }, ate.prefs, O());
+  assert.deepEqual([out.ring, out.slotted[a], out.slotted[b]], [{}, 2, 2]);
+});
+
+test('#1798: the Papers note says what stays and that a spare paper is yours to drop', () => {
+  assert.match(KEY_RING_TEXT.papersNote, /your records/);
+  assert.match(KEY_RING_TEXT.papersNote, /spare paper in your pack.*you can drop it.*display box/);
+  assert.doesNotMatch(KEY_RING_TEXT.papersNote, /[\u2013\u2014]/);
 });
 
 let chromium = null;
@@ -224,6 +248,11 @@ test('#1771 in Chrome: the badge hangs up from its Papers card, frees its slot, 
     await card.getByRole('button', { name: 'Put in your pack' }).click();
     await page.waitForSelector('[data-badge="pack"]');
     assert.deepEqual(await layout(), { ring: 0, used: before.used, held: 1 });
+    // On a phone a long tab scrolls inside the window, so its end can be reached (#1797: several homes).
+    await page.setViewportSize({ width: 390, height: 560 });
+    await page.locator('#key-ring-tab-door').click();
+    const fit = await page.evaluate(() => { const b = document.querySelector('.kring-body'); return { end: document.querySelector('.kring').getBoundingClientRect().bottom, more: b.scrollHeight > b.clientHeight }; });
+    assert.ok(fit.end <= 561 && fit.more, JSON.stringify(fit));
     assert.deepEqual(errors, []);
   } finally {
     await chrome.close();

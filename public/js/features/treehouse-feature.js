@@ -35,18 +35,19 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=d7359767';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=5ba76e9e';
+import { loadDecoManifest } from '../street-render.js?v=beb8f95b';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=a8d9551d';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=48eeea44';
+import { createMinnAccount } from '../minn-account.js?v=f0828277';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=e3791388';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
-import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8091e0db';
-import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
-import { HOME_TREEHOUSE_TSID } from '../homes.js?v=cc06a6aa';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8f762cdc';
+import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=ad14001e';
+import { doorAccessVerb } from '../door-access.js?v=2dc02f14';
+import { HOME_TREEHOUSE_TSID } from '../homes.js?v=f24a4bd2';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=ae7661c8';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=8030201e';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -66,15 +67,15 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=a9eae7d3';
+} from '../treehouse.js?v=16600f17';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=df84738e';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=742f32b1';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=e286c944';
 import { homeSaleDialog } from '../home-sale.js?v=09b0f37a';
-import { buybackLine } from '../home-buyback.js?v=ef580bb6';
-import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=b51c088c';
-import { GAZETTE_TEXT } from '../gazette.js?v=c407880e';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=303e68f2';
+import { buybackLine } from '../home-buyback.js?v=c6eeb2d1';
+import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=f9257f04';
+import { GAZETTE_TEXT } from '../gazette.js?v=975fa392';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=6bfae890';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -1119,13 +1120,15 @@ export const treehouseFeature = {
         v('treehouse_enter', TREEHOUSE_TEXT.enterVerb, TREEHOUSE_TEXT.enterTip, true),
         v('treehouse_name', shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName, shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName),
         v('treehouse_style', TREEHOUSE_TEXT.styleVerb, TREEHOUSE_TEXT.styleTip),
+        // Ours (js/door-access.js): who may come into this treehouse; each has its own setting.
+        ...[doorAccessVerb(engine, placeName('treehouse', mine?.room), target)].filter(Boolean),
         // #1123: last, red and set apart (danger), never next to Enter.
         { ...v('treehouse_sell', TREEHOUSE_TEXT.sellVerb, TREEHOUSE_TEXT.sellTip(mine?.paid || 0)), danger: true },
       ];
     }
     if (s.other && multiplayer(engine)) {
-      // A visit (neighbours-mp-feature visitTreehouse): Go inside with a key to their house, else knock.
-      const verbs = engine.query?.('treehouseDoorVerbs', s.owner, engine);
+      // A visit (neighbours-mp-feature visitTreehouse): Go inside with a key to this treehouse, else knock.
+      const verbs = engine.query?.('treehouseDoorVerbs', { ...s.owner, room: owners.get(s.lot)?.room }, engine);
       if (Array.isArray(verbs) && verbs.length) return verbs;
       return [v('treehouse_knock', TREEHOUSE_TEXT.knockVerb, TREEHOUSE_TEXT.visitTip(s.owner?.name || 'Someone'), true)];
     }

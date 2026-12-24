@@ -68,15 +68,15 @@ describe('place names and doors (Neighbours.php, PlaceAccess.php)', { skip: skip
     for (const s of t) assert.doesNotMatch(s, /[\d:\u2013\u2014]/);
   });
 
-  it('roomsFor: a key opens every room of its kind; a let-in only the one place it names; open and locked per door', () => {
+  it('roomsFor: a key opens its own room (I772); a let-in only the one place it names; open and locked per door', () => {
     const held = [{ at: 'apartment:1', kind: 'apartment', room: 1, street: 'GA', lot: 1, showName: true }, { at: 'apartment:2', kind: 'apartment', room: 2, street: 'GA', lot: 2, showName: false }, { at: 'treehouse:1', kind: 'treehouse', room: 1, street: 'GT', lot: 3, style: 'gf02', showName: true }];
-    const at = (access, apt, key, letIn) => run(`echo json_encode(array_column(Neighbours::roomsFor(${php(held)}, ${php(access)}, ${apt}, ${key}, ${letIn}), 'at'));`);
-    assert.deepEqual(at({}, 'false', 'false', 'null'), []);
-    assert.deepEqual(at({}, 'true', 'false', 'null'), ['apartment:1', 'apartment:2']);
-    assert.deepEqual(at({}, 'false', 'true', 'null'), ['treehouse:1']);
-    assert.deepEqual(at({}, 'false', 'false', "'apartment:2'"), ['apartment:2']);
-    assert.deepEqual(at({}, 'false', 'false', "'apartment'"), [], 'a let-in at the first apartment is none at another');
-    assert.deepEqual(at({ 'apartment:1': 'open', 'apartment:2': 'locked' }, 'false', 'false', "'apartment:2'"), ['apartment:1']);
+    const at = (access, keys, letIn) => run(`echo json_encode(array_column(Neighbours::roomsFor(${php(held)}, ${php(access)}, ${php(keys)}, ${letIn}), 'at'));`);
+    assert.deepEqual(at({}, [], 'null'), []);
+    assert.deepEqual(at({}, ['apartment', 'apartment:2'], 'null'), ['apartment:2']);
+    assert.deepEqual(at({}, ['house', 'treehouse:1'], 'null'), ['treehouse:1']);
+    assert.deepEqual(at({}, [], "'apartment:2'"), ['apartment:2']);
+    assert.deepEqual(at({}, [], "'apartment'"), [], 'a let-in at the first apartment is none at another');
+    assert.deepEqual(at({ 'apartment:1': 'open', 'apartment:2': 'locked' }, [], "'apartment:2'"), ['apartment:1']);
     const shown = run(`echo json_encode(Neighbours::accessShown(${php({ house: 'knock', apartment: 'knock', treehouse: 'knock', 'apartment:1': 'locked', 'apartment:2': 'locked', 'treehouse:1': 'knock' })}, ${php(held)}, []));`);
     assert.deepEqual(Object.keys(shown), ['house', 'apartment', 'treehouse', 'apartment:1', 'treehouse:1'], 'a hidden home\'s door is not told');
   });
@@ -105,7 +105,7 @@ describe('cabinet uids and the census (LedgerBoxes.php, LedgerMath.php, Apartmen
     assert.deepEqual(r[1][1], { tower: null, apartment: true, id: 5, room: 1 });
     assert.deepEqual(r[0][3], { tower: null, apartment: false, treehouse: true, id: 999999 });
     assert.deepEqual(r[3][3], { tower: null, apartment: false, treehouse: true, id: 999999, room: 99 });
-    for (const x of r) assert.deepEqual(x.slice(4), ['apartment', 'house']);
+    assert.deepEqual(r.map((x) => x.slice(4)), [['apartment', 'treehouse'], ['apartment:1', 'treehouse:1'], ['apartment:7', 'treehouse:7'], ['apartment:99', 'treehouse:99']]);
   });
 
   it('a uid finds its own room\'s cabinet', () => {
@@ -373,6 +373,9 @@ try {
     // Visits.
     Neighbours::grantKey($db, 7, 9, Neighbours::PLACE_HOUSE, true, $at($now));
     Neighbours::grantKey($db, 7, 10, Neighbours::PLACE_APARTMENT, true, $at($now));
+    foreach ([[9, 'treehouse'], [9, 'treehouse:1'], [10, 'apartment:1']] as [$to, $place]) {
+        Neighbours::grantKey($db, 7, $to, $place, true, $at($now)); // I772: each home its own
+    }
     $proof = static fn (int $me, string $place): string => RealtimeTicket::sign(['k' => 'house_in', 'sub' => $me, 'o' => 7, 'at' => $place, 'iat' => time(), 'exp' => time() + 300], GRODDLE_REALTIME_SECRET);
     $visit = static function (int $as, array $q = [], int $owner = 7) use ($get, $seams): array {
         $h = $get('/groddle/v1/homes/' . $owner, $q);
@@ -564,20 +567,20 @@ describe('the routes with several homes (a throwaway database)', { skip: skipDb 
     assert.equal('apartment:1' in r.afterRelease.doors, false);
     assert.equal(r.afterRelease.doors.apartment, 'locked');
     assert.equal(r.afterRelease.aptKeyStays, true);
-    assert.deepEqual(r.afterRelease.aptKeySees, ['apartment:2']);
+    assert.deepEqual(r.afterRelease.aptKeySees, [], 'the third apartment, bought since, has keys of its own');
     assert.notEqual(r.afterRelease.cabinet, 200, 'a room no longer held is not opened, though its furniture is still in the save');
     assert.equal(r.reclaimed.room, 1);
   });
 
-  it('with the first given up, its room is nowhere in a visit; the others and the keys stay', () => {
+  it('with the first given up, its room is nowhere in a visit, and its keys went with it', () => {
     assert.equal(r.releaseFirst.room, 0);
     const v = r.noFirst.aptKey;
-    assert.deepEqual(v.rooms.map((x) => x.at), ['apartment:1', 'apartment:2']);
+    assert.equal(v.rooms, undefined);
     assert.equal(v.homes.apartment, undefined);
     assert.equal(v.apartment ?? null, null);
     assert.equal(v.insideApartment, false);
     assert.deepEqual(r.noFirst.server.lots.filter((l) => l.owner === 7).map((l) => [l.lot, l.room]).sort(), [[110, 1], [1105, 1], [1115, 0], [130, 2]].sort());
-    assert.deepEqual([r.keyWithOneLeft, r.keyWithNone], [true, false]);
+    assert.deepEqual([r.keyWithOneLeft, r.keyWithNone], [false, false]);
   });
 
   it('an older tab\'s save keeps the stored rooms; the new game\'s {} empties them', () => {

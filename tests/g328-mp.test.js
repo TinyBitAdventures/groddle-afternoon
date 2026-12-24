@@ -33,12 +33,12 @@ import {
   receivedLine,
   sharedHomeStreet,
   visitSceneTsid,
-} from '../public/js/neighbours-mp.js?v=264f6add';
-import { createMinnAccount } from '../public/js/minn-account.js?v=48eeea44';
-import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=a071a3fd';
-import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=d8dc49b0';
-import { FEATURES } from '../public/js/features/index.js?v=6c2d78a8';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=235c88d1';
+} from '../public/js/neighbours-mp.js?v=cb7b0f21';
+import { createMinnAccount } from '../public/js/minn-account.js?v=f0828277';
+import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=7917c327';
+import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=52ff1bcf';
+import { FEATURES } from '../public/js/features/index.js?v=811dab32';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ede4fd05';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=9a7156c8';
 import { YARD_STYLE_BY_KEY, streetLook, yardLook, yardStyleFor } from '../public/js/home-styles.js?v=7a8a172f';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -179,7 +179,7 @@ describe('minn-account home calls', () => {
     await a.houseKeys();
     await a.giveKey(9);
     await a.revokeKey(9);
-    assert.deepEqual(calls, ['GET homes/7', 'POST homes/random', 'GET homes/visitors', 'POST homes/visitors', 'DELETE homes/visitors', 'GET keys', 'POST keys {"id":9}', 'DELETE keys/9']);
+    assert.deepEqual(calls, ['GET homes/7', 'POST homes/random', 'GET homes/visitors', 'POST homes/visitors', 'DELETE homes/visitors', 'GET keys', 'POST keys {"id":9,"at":"house","one":true}', 'DELETE keys/9?at=house&one=1']);
   });
 
   it('throws the site\'s refusal with its words', async () => {
@@ -275,7 +275,7 @@ describe('neighbours feature (js/features/neighbours-mp-feature.js)', () => {
         out = { ...keys, given: keys.given, told: 'key.sig' };
       }
       if (method === 'DELETE' && path.startsWith('keys/')) {
-        keys = { ...keys, given: keys.given.filter((k) => `keys/${k.id}` !== path) };
+        keys = { ...keys, given: keys.given.filter((k) => `keys/${k.id}` !== path.split('?')[0]) };
         out = { ...keys, told: 'off.sig' };
       }
       return { status: 200, ok: true, headers: { get: () => null }, json: async () => out };

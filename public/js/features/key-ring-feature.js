@@ -16,9 +16,10 @@ import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, ringTotal, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=c13a0552';
-import { placeDoorControl } from '../neighbours-mp.js?v=264f6add';
-import { readPlaceName } from '../home-rooms.js?v=ad14001e';
+} from '../key-ring.js?v=05a2b5d1';
+import { placeDoorControl } from '../neighbours-mp.js?v=cb7b0f21';
+import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=57ef3ec4';
+import { PARADISE_TICKET_EAT } from '../paradise-flight.js?v=19fa025f';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 /** How often the button's count and an open window look at the pack again. */
@@ -37,7 +38,7 @@ const STYLE = `
 .kring-btn b { position: absolute; top: -3px; right: -3px; box-sizing: border-box; min-width: 19px; height: 19px; padding: 0 var(--sp-2); border-radius: var(--radius-pill); background: var(--accent); color: var(--text-inverse); font: 800 var(--fs-xs)/19px var(--font-ui); text-align: center; font-variant-numeric: tabular-nums; }
 [data-ui="classic"] .kring-btn { margin-right: var(--sp-3); }
 .kring-btn b[hidden] { display: none; }
-.kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
+.kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
 .kring-shade[hidden] { display: none; }
 .kring { box-sizing: border-box; width: min(852px, 100%); height: min(640px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
 .kring button { font: inherit; color: inherit; cursor: pointer; }
@@ -90,6 +91,7 @@ const STYLE = `
 .kring-homes h3 { font-size: var(--fs-md); font-weight: 800; }
 .kring-place { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface-raised); }
 .kring-place > div:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kring-place strong small { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); }
 .kring-seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); background: var(--surface-sunken); }
 .kring-seg button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; font-weight: 800; }
 .kring-seg button[aria-pressed="true"] { background: var(--accent); color: var(--text-inverse); }
@@ -239,28 +241,23 @@ function doorTab(engine) {
     el('div', { class: 'kring-acts' }, moveButtons(engine, cur))));
 }
 
-const placeLabel = (place) => {
-  const room = readPlaceName(place);
-  const kind = T.place[room?.kind || place] || place;
-  return room?.room ? `${kind} ${room.room + 1}` : kind;
-};
-
 function placeCard(engine, d, place) {
   const control = placeDoorControl(place, d.access);
   if (!control) return null;
-  const name = placeLabel(place);
+  // #1797: the home's address, as the Your places window names it (js/home-keys.js).
+  const name = homeName(d.keys, place);
   const now = control.options.find((o) => o.on);
-  const kind = readPlaceName(place)?.kind || place;
   const seg = el('div', { class: 'kring-seg', role: 'group', 'aria-label': control.label }, control.options.map((o) => el('button', {
     type: 'button', 'data-kr': `access:${place}:${o.value}`, 'aria-pressed': String(o.on), title: o.tip,
     click: async () => { if (o.on) return; await d.setAccess(place, o.value); refresh(engine); },
   }, o.label)));
-  const card = el('div', { class: 'kring-place', 'data-place': place, 'aria-busy': d.busy ? 'true' : null }, el('div', {}, el('strong', {}, name), seg),
-    el('p', { class: 'kring-muted' }, `${now?.tip || ''}${kind === 'treehouse' ? ` ${T.treeKeys}` : ''}`.trim()));
-  if (place !== 'house' && place !== 'apartment') return card;
+  const card = el('div', { class: 'kring-place', 'data-place': place, role: 'group', 'aria-label': name.label, 'aria-busy': d.busy ? 'true' : null }, el('div', {}, el('strong', {}, name.label, name.sub && el('small', {}, name.sub)), seg),
+    el('p', { class: 'kring-muted' }, now?.tip || ''));
+  // I772: each home has keys of its own. (A site from before that lists only the house and the apartment.)
+  if (!holdsHome(d.keys, place)) return card;
   if (giving === place) {
     const friends = d.candidates(place);
-    card.append(el('p', {}, friends.length ? T.chooseFriend(name.toLowerCase()) : T.noFriendsLeft), el('div', { class: 'kring-chips' },
+    card.append(el('p', {}, friends.length ? T.chooseFriend(yourHome(d.keys, place)) : T.noFriendsLeft), el('div', { class: 'kring-chips' },
       friends.map((f) => act(`to:${f.id}`, f.name, async () => { giving = ''; if (await d.give(f, place)) say(T.gave(f.name)); refresh(engine); })),
       act('give-back', T.back, () => { giving = ''; render(engine); })));
     return card;
@@ -274,15 +271,15 @@ function placeCard(engine, d, place) {
 function houseTab(engine) {
   const d = desk(engine);
   if (!d?.keys || !d.access) return el('p', { class: 'kring-muted' }, T.loading);
-  const places = Object.keys(d.access.places).filter((p) => d.access.places[p]);
-  const cards = ['house', 'apartment', 'treehouse', ...places.filter((p) => p.includes(':')).sort()].map((p) => placeCard(engine, d, p)).filter(Boolean);
+  const cards = Object.keys(d.access.places).filter((p) => d.access.places[p]).sort(byHome).map((p) => placeCard(engine, d, p)).filter(Boolean);
   const friends = d.keys.received.map((k) => {
-    const apartment = k.place === 'apartment';
+    const kind = homeKind(k.place);
+    const opens = receivedName(k);
     const visit = act(`visit:${k.id}`, T.visit, () => { close(engine); d.visit(k); });
-    if (!apartment && d.visiting === k.id) markOff(visit, d.alreadyHere);
-    return el('div', { class: 'kring-friend kring-peg' }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }),
-      el('i', { class: 'kring-art is-up', 'aria-hidden': 'true' }, el('img', { src: `${KEY_ART}${apartment ? 'apartment' : 'house'}-${friendKeyLook(k.id)}.webp`, alt: '', draggable: 'false' })),
-      el('strong', {}, k.name), el('small', {}, apartment ? T.apartmentVisit : T.place.house), !apartment && visit);
+    if (d.visiting === k.id) markOff(visit, d.alreadyHere);
+    return el('div', { class: 'kring-friend kring-peg', 'data-friend-key': `${k.id}:${keyPlace(k.place)}` }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }),
+      el('i', { class: 'kring-art is-up', 'aria-hidden': 'true' }, el('img', { src: `${KEY_ART}${kind === 'apartment' ? 'apartment' : 'house'}-${friendKeyLook(k.id)}.webp`, alt: '', draggable: 'false' })),
+      el('strong', {}, k.name), el('small', {}, opens.label), opens.sub && el('small', {}, opens.sub), kind === 'house' && visit);
   });
   return el('div', { class: 'kring-homes' },
     el('section', {}, el('h3', {}, T.yourPlaces), cards.length ? cards : el('p', { class: 'kring-muted' }, T.noPlaces)),
@@ -310,12 +307,21 @@ function badgeCard(engine) {
 }
 const badgeUses = (engine, cls) => (engine.packVerbsFor?.(cls) || []).filter((v) => String(v.id).startsWith('greeter_badge_'));
 
-/** What a ticket does from here: its own verb (Activate, Buy wine) or the pack's Use; the rest stay on its pack card. */
+/**
+ * What a ticket does from here: its own verb (Activate, Buy wine) or the pack's Use; the rest stay on its pack card.
+ * A Ticket to Paradise (I771) has both its verbs (paradise_ticket.js activate, eat), Activate off with its reason.
+ */
 const TICKET_VERBS = new Set(['activate', 'buy_wine']);
 function ticketUses(engine, cls) {
   const out = (engine.packVerbsFor?.(cls) || []).filter((v) => TICKET_VERBS.has(v.id))
     .map((v) => ({ id: v.id, label: v.label, off: v.enabled === false ? v.reason || v.tooltip || T.noneHere : '', tip: v.tooltip, run: () => engine.runPackVerb(cls, v.id, v.featureId) }));
   const use = engine.packUseInfo?.(cls);
+  if (use?.paradise) {
+    return [
+      { id: 'use', label: use.verb, off: use.usable ? '' : use.reason || T.noneHere, tip: use.message, run: () => engine.usePackItem(cls) },
+      engine.eatPackTicket && { id: 'eat', label: T.eatOne, off: '', tip: PARADISE_TICKET_EAT.tooltip, plain: true, run: () => engine.eatPackTicket(cls) },
+    ].filter(Boolean);
+  }
   if (!out.length && use?.usable && use.verb) out.push({ id: 'use', label: use.verb, off: '', tip: use.message, run: () => engine.usePackItem(cls) });
   return out;
 }
@@ -328,7 +334,7 @@ function ticketTab(engine) {
     el('div', {}, el('h3', {}, r.name), el('p', { class: 'kring-muted' }, [T.ticketNote[r.cls] || firstSentence(engine.itemDesc?.(r.cls)), r.n > 0 && r.pack > 0 ? T.inPack(r.pack) : r.pack > 0 ? T.onlyPack(r.pack) : ''].filter(Boolean).join(' '))),
     el('strong', { 'aria-label': `${r.n + r.pack}` }, `× ${r.n + r.pack}`),
     el('div', { class: 'kring-acts' }, ticketUses(engine, r.cls).map((u) => {
-      const b = act(`use:${r.cls}:${u.id}`, u.label, () => { close(engine); u.run(); }, { title: u.tip || null, class: 'kring-pill is-main' });
+      const b = act(`use:${r.cls}:${u.id}`, u.label, () => { close(engine); u.run(); }, { title: u.tip || null, class: `kring-pill${u.plain ? '' : ' is-main'}` });
       return u.off ? markOff(b, u.off) : b;
     }), moveButtons(engine, r)))));
 }

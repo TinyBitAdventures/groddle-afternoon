@@ -158,14 +158,14 @@ describe('who sees the treehouse on a visit (Neighbours.php)', { skip: skipSite 
 describe('a cabinet in the treehouse is keyed past the apartment\'s, behind the house\'s key (LedgerBoxes.php)', { skip: skipSite }, () => {
   const boxes = (body) => php(['Neighbours', 'LedgerFurniture', 'LedgerBoxes'], `use Groddle\\Minn\\LedgerBoxes as B; ${body}`);
 
-  it('place / keyPlace: treehouse uids from 200,000,000, opened by the house\'s key; the others as before', () => {
+  it('place / keyPlace: treehouse uids from 200,000,000, opened by its own key; the others as before', () => {
     const r = boxes('echo json_encode([B::TREEHOUSE_UID_BASE, B::treehouseUid(5), B::place(200000005), B::place(100000005), B::place(5), B::keyPlace(200000005), B::keyPlace(100000005), B::keyPlace(5)]);');
     assert.equal(r[0], 200000000);
     assert.equal(r[1], 200000005);
     assert.deepEqual(r[2], { tower: null, apartment: false, treehouse: true, id: 5 });
     assert.deepEqual(r[3], { tower: null, apartment: true, id: 5 });
     assert.deepEqual(r[4], { tower: null, apartment: false, id: 5 });
-    assert.deepEqual(r.slice(5), ['house', 'apartment', 'house']);
+    assert.deepEqual(r.slice(5), ['treehouse', 'apartment', 'house']);
   });
 
   it('cabinetRow finds the piece in homes.treehouse; a treehouse uid is never a display box', () => {
@@ -361,6 +361,7 @@ try {
 
     Neighbours::grantKey($db, 7, 9, Neighbours::PLACE_HOUSE, true, $at($now));
     Neighbours::grantKey($db, 7, 10, Neighbours::PLACE_APARTMENT, true, $at($now));
+    Neighbours::grantKey($db, 7, 9, Neighbours::PLACE_TREEHOUSE, true, $at($now)); // I772: the treehouse has keys of its own
     $proof = static fn (int $me, string $place): string => RealtimeTicket::sign(['k' => 'house_in', 'sub' => $me, 'o' => 7, 'at' => $place, 'iat' => time(), 'exp' => time() + 300], GRODDLE_REALTIME_SECRET);
     $visit = static function (int $as, array $q = []) use ($get, $seams): array {
         $h = $get('/groddle/v1/homes/7', $q);
@@ -639,14 +640,14 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.match(r.pageShown.admin, /5 treehouses left/);
   });
 
-  it('giving the treehouse up: 80% back, no key taken, and no room left to visit', () => {
+  it('giving the treehouse up: 80% back, its own keys gone and no other, and no room left to visit', () => {
     assert.deepEqual(r.releaseTreehouse, { http: 200, status: 'settled', street: TREE_BLOCK, lot: 1105, currants: 1600, room: 0 });
     assert.equal(r.purseAfter, r.purse + 1600);
     assert.deepEqual(r.keysAfter, [true, true], 'the house key and the apartment key stay');
     assert.deepEqual(r.releaseNone, { http: 409, status: 'refused', why: 'none', text: TEXT.none });
     assert.equal(r.ownerAfter.where, null);
     assert.equal(r.ownerAfter.room, null, 'the save\'s old treehouse furniture is no room');
-    assert.equal(r.houseKeyAfter.where, null);
+    assert.equal(r.houseKeyAfter.where, 'absent', 'its key went with it');
   });
 
   it('lane treestyle: the owner picks one of the six hanging styles; it is kept with the lot and told to everyone on the block', () => {

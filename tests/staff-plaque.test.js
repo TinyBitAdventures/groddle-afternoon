@@ -29,13 +29,13 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
 import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=a3615e46';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=e9af4677';
-import { normalizeLots } from '../public/js/quarter.js?v=5d4ea2ab';
+import { normalizeLots } from '../public/js/quarter.js?v=b53308d9';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=66fbf56a';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=264f6add';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=cb7b0f21';
 import { bootDataFrom } from '../public/js/online-boot.js?v=21d73826';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=62a06dcb';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=a071a3fd';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c252c498';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=7917c327';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=662e58a0';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)
@@ -426,7 +426,7 @@ describe('the site decides (src/StaffPlaque.php), on a throwaway database', { sk
 
   it('the mark rides on the owner, a hidden name too, and never on a player', () => {
     assert.deepEqual(r.front, { id: 7, name: 'Zz Admin', staff: true });
-    assert.deepEqual(r.hiddenFront, { id: 7, name: null, hidden: true, staff: true });
+    assert.deepEqual({ ...r.hiddenFront, id: r.hiddenFront.id !== 7 }, { id: true, name: null, hidden: true, staff: true }, 'the lot\'s stand-in number, never whose it is');
     assert.deepEqual(r.playerFront, { id: 9, name: 'Zz Player' });
   });
 });

@@ -203,7 +203,7 @@ export function createMinnAccount(opts = {}) {
      * comes back as { id, name: null, hidden: true } (Austin 2026-12-01).
      */
     async home(id, inside = '', via = '') {
-      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', via === 'lot' || via === 'apartment' || via === 'treehouse' ? `via=${via}` : ''].filter(Boolean).join('&');
+      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', /^(?:lot|(?:apartment|treehouse)(?::[1-9]\d?)?)$/.test(via) ? `via=${via}` : ''].filter(Boolean).join('&');
       return askHome(id, (owner) => buddyCall('Finding their home', `homes/${owner}${q ? `?${q}` : ''}`));
     },
 
@@ -263,13 +263,13 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Loading your keys', 'keys');
     },
 
-    /** A key to your house, or (at 'apartment') your apartment (the site's Neighbours: keys are per place). */
+    /** A key to one of your homes, by its place name ('house', 'apartment:1'); `one`: that home alone (I772, the site's Neighbours). */
     async giveKey(id, at = 'house') {
-      return buddyCall('Giving a key', 'keys', { method: 'POST', body: at === 'apartment' ? { id: Number(id), at: 'apartment' } : { id: Number(id) } });
+      return buddyCall('Giving a key', 'keys', { method: 'POST', body: { id: Number(id), at, one: true } });
     },
 
     async revokeKey(id, at = 'house') {
-      return buddyCall('Revoking the key', `keys/${Number(id)}${at === 'apartment' ? '?at=apartment' : ''}`, { method: 'DELETE' });
+      return buddyCall('Revoking the key', `keys/${Number(id)}?at=${encodeURIComponent(at)}&one=1`, { method: 'DELETE' });
     },
 
     /**

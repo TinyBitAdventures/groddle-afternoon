@@ -813,8 +813,9 @@ export function normalizeSlots(raw, holdings = []) {
 }
 
 /** Owners per lot, for telling whether two tables differ ("1105:7,1115:9"). */
-export function lotsKey(lots) {
-  return [...(lots || new Map())].sort((a, b) => a[0] - b[0]).map(([lot, r]) => `${lot}:${r.owner.id}`).join(',');
+export function lotsKey(lots, told = false) {
+  // `told`: as the realtime server tells the block, which numbers no hidden owner, even for one who may know them.
+  return [...(lots || new Map())].sort((a, b) => a[0] - b[0]).map(([lot, r]) => `${lot}:${told && (r.owner.hidden || r.showName === false) ? 'hidden' : r.owner.id}`).join(',');
 }
 
 const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1);

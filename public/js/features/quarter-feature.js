@@ -49,29 +49,30 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=03c70646';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=48eeea44';
+import { createMinnAccount } from '../minn-account.js?v=f0828277';
 import { hallDoorsOf } from '../door-gnome.js?v=4bfe9961';
 import { saveStore, savedThrough } from '../save-store.js?v=7b513f32';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8091e0db';
-import { cleanRoomNo, freeRoomNo } from '../home-rooms.js?v=ad14001e';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=cc06a6aa';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8f762cdc';
+import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=ad14001e';
+import { doorAccessVerb } from '../door-access.js?v=2dc02f14';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=f24a4bd2';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
 import { dressDeco, dressHouse } from '../home-front.js?v=df84738e';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=a071a3fd';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=d7359767';
-import { homeStreetLayout } from '../home-cultivation.js?v=653a8fb4';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=7917c327';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=beb8f95b';
+import { homeStreetLayout } from '../home-cultivation.js?v=c54846a0';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=40132fad';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=265d3bf5';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=9acdc1e8';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
 import { wantsHiresDecos } from '../deco-hires.js?v=5c84b8c7';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
@@ -132,7 +133,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=5d4ea2ab';
+} from '../quarter.js?v=b53308d9';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -141,14 +142,14 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=ad66a66e';
-import { parseQuestConversation } from '../quests.js?v=29544bb0';
-import { towerApi } from './home-tower-feature.js?v=795b6428';
-import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=a9eae7d3';
+import { acceptOffer } from '../quest-offers.js?v=e216de28';
+import { parseQuestConversation } from '../quests.js?v=24aee4df';
+import { towerApi } from './home-tower-feature.js?v=48117743';
+import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=16600f17';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { homeSaleDialog } from '../home-sale.js?v=09b0f37a';
-import { buybackLine } from '../home-buyback.js?v=ef580bb6';
-import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=b51c088c';
+import { buybackLine } from '../home-buyback.js?v=c6eeb2d1';
+import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=f9257f04';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -938,7 +939,7 @@ function ensureOnline(engine) {
   listen('quarter_lots', (msg) => {
     if (!onBlock(engine) || !isQuarterTsid(msg?.street) || msg.street.slice(1) !== engine.street.tsid.slice(1)) return;
     const next = normalizeLots(msg.lots);
-    if (lotsKey(next) !== lotsKey(lots)) refresh(engine, { force: true });
+    if (lotsKey(next, true) !== lotsKey(lots, true)) refresh(engine, { force: true });
   });
   const answered = (msg) => {
     // On a treehouse block a claim or sale is the treehouse's (features/treehouse-feature.js), answered on the
@@ -2500,6 +2501,8 @@ export const quarterFeature = {
         { id: 'quarter_apt_enter', label: APARTMENT_ROOM_TEXT.enterVerb, tooltip: APARTMENT_ROOM_TEXT.enterTip(lotName(lot, engine.street?.tsid)), enabled: true, primary: true, durationMs: 0 },
         // #854: the name plaque on the door, shown or hidden (online once the site keeps it per apartment).
         ...(!multiplayer(engine) || aptSignOk ? [apartmentPlateVerb(row, { enabled: !pending })] : []),
+        // Ours (js/door-access.js): who may come into this apartment; each has its own setting.
+        ...[doorAccessVerb(engine, placeName('apartment', roomAt(engine, engine.street?.tsid, lot)), target)].filter(Boolean),
         // Sell (a paid apartment) or Give up (a free one), behind askSell's confirmation, as a lot's.
         // #1123: last, red and set apart (danger), never next to Enter.
         { id: 'quarter_release', label: myPaid(engine, lot) > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(myPaid(engine, lot)), enabled: !pending, danger: true, durationMs: 0 },
@@ -2507,7 +2510,7 @@ export const quarterFeature = {
     }
     if (apartment) {
       // Someone else's apartment: the house door's verbs (Go inside with a key, else Knock on the door).
-      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, shownOwner(engine, row), engine);
+      const door = engine.query?.('apartmentDoorVerbs', row.owner.id, shownOwner(engine, row), engine, row.room);
       if (!Array.isArray(door) || !door.length) return [{ id: 'quarter_apt_knock', label: 'Knock on the door', tooltip: QUARTER_TEXT.off, enabled: false, reason: QUARTER_TEXT.off, durationMs: 0 }];
       return door.map((v) => ({ ...v, id: v.id === 'enter' ? 'quarter_apt_in' : 'quarter_apt_knock', primary: true, durationMs: 0 }));
     }

@@ -111,6 +111,34 @@ try {
             $out['home'][$as][$k === '' ? 'plain' : $k] = $v['owner'];
         }
     }
+    // Asked by the hidden lot's stand-in number, as the game (an older one too) does from the block's row.
+    $visit = static function (int $as, int $id, array $q = []) use ($seams, $get): array {
+        $h = $get('/groddle/v1/homes/' . $id, $q);
+        try {
+            $body = (new Neighbours($seams($as, $h)))->home($h, (string) $id)->body;
+            return ['owner' => json_decode($body, true)['owner'], 'named' => str_contains($body, 'Zz Ada')];
+        } catch (Minn\RestError $e) {
+            return ['http' => $e->status, 'code' => $e->errorCode, 'text' => $e->getMessage()];
+        }
+    };
+    $lot = Quarter::standIn(BLOCK, 1205);
+    $flat = Quarter::standIn(FLOOR, 260);
+    $out['standIn'] = ['lot' => $lot, 'flat' => $flat];
+    foreach ([7, 8, 9, 10] as $as) {
+        $out['by'][$as] = ['lot' => $visit($as, $lot, ['via' => 'lot']), 'bare' => $visit($as, $lot), 'wrong' => $visit($as, $lot, ['via' => 'nonsense']), 'flat' => $visit($as, $flat, ['via' => 'apartment'])];
+    }
+    $out['byShown'] = $visit(8, Quarter::standIn(BLOCK, 1215), ['via' => 'lot']);
+    $out['byEmpty'] = $visit(8, Quarter::standIn(BLOCK, 1225), ['via' => 'lot']);
+    $out['byOther'] = $visit(8, Quarter::standIn('GQRMM9900BLOCK1', 1205), ['via' => 'lot']);
+    $out['byHuge'] = $visit(8, PHP_INT_MAX);
+    // Blocks still hold: Ada blocks Bo, and Bo asks at her hidden lot.
+    $db->execute('INSERT INTO ' . $db->table(Buddies::IGNORES) . ' (user_id, ignored_id, added_at) VALUES (7, 8, ?)', [$at($now)]);
+    $out['byBlocked'] = $visit(8, $lot, ['via' => 'lot']);
+    $db->execute('DELETE FROM ' . $db->table(Buddies::IGNORES));
+    // Sold to Eve, who shows her name: the same number now means her.
+    $db->execute("UPDATE {$t} SET user_id = 11, show_name = 1, kind = 'lot' WHERE street = ? AND lot = ?", [BLOCK, 1205]);
+    $out['bySold'] = $visit(8, $lot, ['via' => 'lot']);
+    $db->execute("UPDATE {$t} SET user_id = 7, show_name = 0 WHERE street = ? AND lot = ?", [BLOCK, 1205]);
     // The realtime server's table (it tells every player on the block).
     $sig = ServiceCall::sign('POST', Quarter::LOTS, time(), bin2hex(random_bytes(8)), '{}', GRODDLE_REALTIME_SECRET);
     $r = new Request(Method::Post, Quarter::LOTS, [], [ServiceCall::HEADER => $sig], [], '{}', true, 'groddle.test');

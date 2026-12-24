@@ -1,7 +1,7 @@
 <?php
 /**
  * Runs the site repo's apartment keys (groddle-afternoon-site src/Neighbours.php
- * grantKey, revokeKey, keyRows, keyIn, dropApartmentKeys; src/LedgerBoxes.php a
+ * grantKey, revokeKey, keyRows, keyIn, dropHomeKeys; src/LedgerBoxes.php a
  * key-holder at a cabinet in the apartment; src/HomeTending.php the balcony's
  * gardens) against a throwaway MariaDB database and prints what happened as JSON
  * (tests/apartment-keys.test.js). The database is made here
@@ -54,7 +54,7 @@ $out = ['db' => $name];
 try {
     $conn = connect($host, $user, $pass, $name);
     $manifest = json_decode((string) file_get_contents($extension . '/minn.json'), true);
-    foreach (['groddle_ledger', 'groddle_ledger_items', 'groddle_trades', 'groddle_ledger_log', 'groddle_mp_saves', 'groddle_ignores', 'groddle_house_keys', 'groddle_apartment_keys', 'groddle_quarter_lots', 'groddle_players', 'groddle_furniture_sales', 'groddle_home_boxes', 'groddle_home_box_ops', 'groddle_ledger_credited', 'groddle_ledger_outcomes'] as $t) {
+    foreach (['groddle_ledger', 'groddle_ledger_items', 'groddle_trades', 'groddle_ledger_log', 'groddle_mp_saves', 'groddle_ignores', 'groddle_house_keys', 'groddle_apartment_keys', 'groddle_home_keys', 'groddle_quarter_lots', 'groddle_players', 'groddle_furniture_sales', 'groddle_home_boxes', 'groddle_home_box_ops', 'groddle_ledger_credited', 'groddle_ledger_outcomes'] as $t) {
         $conn->query('CREATE TABLE ' . PREFIX . $t . ' (' . implode(', ', $manifest['tables'][$t]) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
     }
     $conn->query('CREATE TABLE ' . PREFIX . 'users (ID bigint(20) unsigned NOT NULL, user_login varchar(60) NOT NULL, display_name varchar(250) NOT NULL, PRIMARY KEY (ID))');
@@ -99,7 +99,7 @@ try {
     ];
     $out['noApartment'] = $refusal(fn () => N::grantKey($db, APTHOLDER, OWNER, N::PLACE_APARTMENT, N::hasApartment($db, APTHOLDER), $stamp(0)));
     $out['badPlace'] = $refusal(fn () => N::keyPlace('attic'));
-    $out['places'] = [N::keyPlace(null), N::keyPlace('house'), N::keyPlace('apartment')];
+    $out['places'] = [N::keyPlace(null), N::keyPlace('house'), N::keyPlace('apartment'), N::keyPlace('treehouse:2')];
     $out['keyIn'] = [
         'aptHolderApt' => N::keyIn($db, OWNER, APTHOLDER, N::PLACE_APARTMENT),
         'aptHolderHouse' => N::keyIn($db, OWNER, APTHOLDER, N::PLACE_HOUSE),
@@ -184,7 +184,7 @@ try {
     $out['balconyWatered'] = $over->apartment->balcony->gardens->g1->plots->{'1-1'}->wet ?? null;
 
     // —— Giving the apartment up clears its keys, the house's stay ——
-    $out['dropped'] = N::dropApartmentKeys($db, OWNER);
+    $out['dropped'] = N::dropHomeKeys($db, OWNER, N::PLACE_APARTMENT, 0);
     $out['afterGiveUp'] = N::keyRows($db, OWNER);
 
     // —— A revoke is per place ——

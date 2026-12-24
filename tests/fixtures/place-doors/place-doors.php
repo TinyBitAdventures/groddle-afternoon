@@ -94,6 +94,7 @@ try {
     $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES ('GDOBRNDMU2V2Q34', 260, 7, ?, 1, 'apartment')", [$at($now)]);
     $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES ('GTRDW1200BLOCK1', 1215, 7, ?, 1, 'treehouse')", [$at($now)]);
     Neighbours::grantKey($db, 7, 9, Neighbours::PLACE_HOUSE, true, $at($now));
+    Neighbours::grantKey($db, 7, 9, Neighbours::PLACE_TREEHOUSE, true, $at($now)); // I772: the treehouse has keys of its own
     $db->execute('INSERT INTO ' . $db->table(Buddies::IGNORES) . ' (user_id, ignored_id, added_at) VALUES (?, ?, ?)', [7, 10, $at($now)]);
 
     $caps = Capabilities::fromDb($db);

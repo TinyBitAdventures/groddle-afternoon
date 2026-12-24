@@ -26,16 +26,19 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=97f04419';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=ce496ed6';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=d3ad5382';
-import { normalizeVisitIcons } from './giant-icons.js?v=56ebe30f';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=66d788f6';
+import { normalizeVisitIcons } from './giant-icons.js?v=7aeb8414';
 import { GIFT_WRAPPED } from './gifts.js?v=a1f833de';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=5b1c4a2c';
-import { housePlace, isHousePlace } from './home-floors.js?v=89434996';
+import { housePlace, isHousePlace } from './home-floors.js?v=4a5c5097';
 import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=265d3bf5';
-import { blockOf, lotHouseOf } from './quarter.js?v=5d4ea2ab';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=9acdc1e8';
+import { blockOf, lotHouseOf } from './quarter.js?v=b53308d9';
 import { isLotHouseSprite } from './lot-houses.js?v=e9af4677';
 import { cleanCopyTag } from './tools.js?v=485be1b4';
+import { cleanHome, homeKind, keyPlace } from './home-keys.js?v=57ef3ec4';
+
+export { keyPlace };
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
@@ -88,16 +91,15 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   // Apartment keys (Austin 2026-11-30): the client has one roommate line (ACLCreateKeyUI.as 81-82), so for an
   // apartment key its "house" says "apartment". The place choice and its labels are ours (one keyring, two places).
   roommateApartment: 'Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet.',
-  yourApartment: 'Your apartment',
+  roommateTreehouse: 'Roommate alert! Your friend will have access to everything in your treehouse, including your crops and cabinet.',
   keyPlaceLabel: 'Which key?',
-  keyToApartment: 'A key to their apartment',
-  noApartment: "You can't give out keys because you don't have an apartment!",
   success: 'Success!',
   // ACLKeyGivenElementUI.as 34, 48-49, 64-65; ACLKeyReceivedElementUI.as 40, 69, 78.
   revoke: 'Revoke key',
   yes: 'Yes',
   no: 'No',
-  revokeConfirm: (name, place = 'house') => `Are you sure you want to revoke ${possessive(name)} access to your ${place === 'apartment' ? 'apartment' : 'house'}? If they're currently in your ${place === 'apartment' ? 'apartment' : 'house'}, they'll be kicked out.`,
+  // `where`: which of your homes (home-keys.js yourHome), as you may have several.
+  revokeConfirm: (name, place = 'house', where = `your ${homeKind(place)}`) => `Are you sure you want to revoke ${possessive(name)} access to ${where}? If they're currently in your ${homeKind(place)}, they'll be kicked out.`,
   visit: 'Visit',
   alreadyHere: 'You are already here!',
   // Ours: no friends to give a key to, nothing received.
@@ -120,12 +122,12 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   /** Ours (place doors, 2026-12-13): an apartment's own locked line (homes.go homeTextLockedApt). */
   aptLocked: 'That apartment is locked.',
   veryWell: 'Very well',
-  keyGiven: (name, place = 'house') => `${name} sent you a key to their ${place === 'apartment' ? 'apartment' : 'house'}! (Keys can be found at your Magic Rock.)`,
+  keyGiven: (name, place = 'house') => `${name} sent you a key to their ${homeKind(place)}! (Keys can be found at your Magic Rock.)`,
   /** Ours: let in at a treehouse door (the realtime server's words come first). */
   letYouInTree: (name) => `${name || 'The owner'} has let you into their treehouse.`,
   treeLocked: 'That treehouse is locked.',
   // Ours: the source sent the keyring's update alone.
-  keyTaken: (name, place = 'house') => `${name} took back the key to their ${place === 'apartment' ? 'apartment' : 'house'}.`,
+  keyTaken: (name, place = 'house') => `${name} took back the key to their ${homeKind(place)}.`,
   /** inc_houses.js 452-457: a blocked visitor at the door. */
   blocking: (name) => `${name || 'The owner'} is blocking you.`,
   // Ours, plain words: the door, the way back, being walked out.
@@ -135,7 +137,7 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   noAnswer: (name) => `${name || 'The owner'} didn't answer the door.`,
   // inc_houses.js:462.
   asked: (name) => `You've already asked ${name || 'the owner'} if you can enter - be patient!`,
-  outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${place === 'apartment' ? 'apartment' : 'house'} was taken back, so you are outside again.`,
+  outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${homeKind(place)} was taken back, so you are outside again.`,
   // Ours: the owner gave the apartment up (inc_pols.js 178-191 walked everyone out to the door).
   outGone: (name) => `${name || 'The owner'} gave up their apartment, so you are outside again.`,
   // Ours (place doors): the owner locked the place you were in.
@@ -158,9 +160,10 @@ export const NEIGHBOURS_TEXT = Object.freeze({
  */
 export function mayTendYard(yard, key, aptKey = false) {
   // The apartment balcony's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
-  // R99: 'balcony:1' and 'tree:1' are a second apartment's and treehouse's: the same keys.
+  // R99: 'balcony:1' and 'tree:1' are a second apartment's and treehouse's. `key` and `aptKey` are of the home
+  // the visit is at (visitKeyPlaces), as each has keys of its own (I772).
   if (/^balcony(:|$)/.test(yard)) return aptKey === true;
-  // Lane treeyard: the treehouse yard's (yard "tree"): the house's key, as the treehouse's own door and cabinets.
+  // Lane treeyard: the treehouse yard's (yard "tree"): the treehouse's key, as its own door and cabinets.
   if (/^tree(:|$)/.test(yard)) return key === true;
   return key === true || yard === 'street';
 }
@@ -349,7 +352,7 @@ export function sharedHomeStreet({ visit = null, me = 0, inHome = false, away = 
   if (!inHome || away || !positiveId(me)) return '';
   // Your own apartment (js/apartment.js): APT_<id>, shared with those you let in.
   if (apartment) return homeStreetFor(me, 'apartment', roomNo);
-  // Your own treehouse (js/treehouse.js): TREE_<id>, shared with those you let in and your house's key-holders.
+  // Your own treehouse (js/treehouse.js): TREE_<id>, shared with those you let in and its key-holders.
   if (treehouse) return homeStreetFor(me, 'treehouse', roomNo);
   if (Number.isInteger(ownTowerFloor) && ownTowerFloor >= 0) return homeStreetFor(me, 'tower', ownTowerFloor);
   // G1249: an upper house floor is a street of its own, shared as the ground floor is (R5, G1313).
@@ -661,9 +664,9 @@ export function normalizeHomeView(raw, place = '') {
     // owner's region style moved to. Glitch drew the owner's own chassis config (inc_homes.js 2478-2501).
     home: { owned: true, style, house: visitHouse(answer.home.house), lotHouse: visitLotHouse(answer.home.lotHouse) },
     homes: answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {},
-    key: answer.key === true,
-    // Apartment keys (2026-11-30): a key to the owner's apartment (Neighbours::visit aptKey), never the house's.
-    aptKey: answer.aptKey === true,
+    // I772: a key opens one home: `key` is one to the place the visit is at when that is a treehouse, else to the
+    // house, and `aptKey` one to its apartment (Neighbours::visit keys; a site from before says key and aptKey).
+    ...keysHere(answer, readPlaceName(place)),
     // G1018: whether this answer shows the house and back yard (Neighbours::forVisitor): the owner, a
     // key-holder, or someone let in. A site from before it sends no `inside` and shows everything.
     inside: answer.inside !== false,
@@ -802,14 +805,22 @@ export function ownerStacksFor(view, room, { floor = 0, roomX = 0, tsid = '' } =
   }));
 }
 
-/** The keyring answer, checked. */
+/**
+ * The keyring answer, checked. `exact` (I772): the site lists each key by its home (`homeKeys`) and your homes with
+ * their addresses (`homes`), so `given`, `received` and `homes` name each home; from a site before that a key is
+ * its kind's.
+ */
 export function normalizeKeys(answer) {
   const rows = (list) => (Array.isArray(list) ? list : [])
-    .map((r) => ({ id: positiveId(r?.id), name: String(r?.name || '').slice(0, 40), at: typeof r?.at === 'string' ? r.at : '', place: keyPlace(r?.place) }))
+    .map((r) => ({ id: positiveId(r?.id), name: String(r?.name || '').slice(0, 40), at: typeof r?.at === 'string' ? r.at : '', ...cleanHome(r) }))
     .filter((r) => r.id && r.name);
+  const exact = Boolean(answer?.homeKeys && typeof answer.homeKeys === 'object' && Array.isArray(answer.homes));
+  const from = exact ? answer.homeKeys : answer;
   return {
-    given: rows(answer?.given),
-    received: rows(answer?.received),
+    exact,
+    homes: exact ? answer.homes.filter((h) => h && typeof h === 'object' && (h.place === 'house' || readPlaceName(h.place))).map(cleanHome) : [],
+    given: rows(from?.given),
+    received: rows(from?.received),
     houseLimit: positiveId(answer?.houseLimit) || 100,
     playerLimit: positiveId(answer?.playerLimit) || 100,
     hasHouse: answer?.hasHouse === true,
@@ -818,18 +829,44 @@ export function normalizeKeys(answer) {
   };
 }
 
-/** A key's place: 'apartment', else the house's (a site from before apartment keys names none). */
-export function keyPlace(place) {
-  return place === 'apartment' ? 'apartment' : 'house';
-}
+/** What a key's place is called where the site or server knows kinds only: the house's key opened every treehouse. */
+const oldKeyPlace = (place) => (homeKind(place) === 'apartment' ? 'apartment' : 'house');
 
-/** Whether the keyring says I hold a key to owner's house (or, with place 'apartment', apartment). */
+/** Whether the keyring says I hold a key to that home of owner's ('house', 'apartment:1'). */
 export function holdsKeyFrom(keys, ownerId, place = 'house') {
-  const want = keyPlace(place);
+  const want = keys?.exact ? keyPlace(place) : oldKeyPlace(place);
   return Boolean(keys?.received?.some((r) => r.id === positiveId(ownerId) && keyPlace(r.place) === want));
 }
 
-/** The keys I gave to one place, newest first. */
+/** The homes whose keys a visit's `key` and `aptKey` are: a treehouse's at a treehouse, else the house's; its apartment's. */
+export function visitKeyPlaces(visit) {
+  const { room = '', roomNo = 0 } = visit || {};
+  return { key: room === 'treehouse' ? placeName('treehouse', roomNo) : 'house', aptKey: placeName('apartment', room === 'apartment' ? roomNo : 0) };
+}
+
+/** `key` and `aptKey` for the place `at` ({ kind, room } or null) out of an answer: its `keys` (home by home, I772), else its own two. */
+function keysHere(answer, at) {
+  if (!Array.isArray(answer?.keys)) return { key: answer?.key === true, aptKey: answer?.aptKey === true };
+  const want = visitKeyPlaces({ room: at?.kind, roomNo: at?.room });
+  return { key: answer.keys.includes(want.key), aptKey: answer.keys.includes(want.aptKey) };
+}
+
+/** What the realtime server's home_pass_ok says of the keys to where `visit` is: { key, aptKey }. */
+export const passKeys = (msg, visit) => keysHere(msg, { kind: visit?.room, room: visit?.roomNo });
+
+/** A key given to me or taken back (msg:home_key): which of the visit's two flags it is ('key', 'aptKey'), '' for another home's. */
+export function visitKeyFlag(msg, visit) {
+  const want = visitKeyPlaces(visit);
+  // A server from before each home had keys names the kind only.
+  const place = typeof msg?.place === 'string' ? msg.place : '';
+  if (!place) return msg?.at === 'apartment' ? 'aptKey' : 'key';
+  return Object.keys(want).find((k) => want[k] === place) || '';
+}
+
+/** Glitch's roommate warning under a give, by the kind of home. */
+export const roommateText = (place) => ({ apartment: NEIGHBOURS_TEXT.roommateApartment, treehouse: NEIGHBOURS_TEXT.roommateTreehouse }[homeKind(place)] || NEIGHBOURS_TEXT.roommate);
+
+/** The keys I gave to one home, newest first. */
 export function keysGivenTo(keys, place = 'house') {
   const want = keyPlace(place);
   return (keys?.given || []).filter((r) => keyPlace(r.place) === want);
@@ -1183,7 +1220,7 @@ export function normalizeTendActs(list, from = null) {
     // The realtime server's home_tended names who tended once for all its acts (homes_help.go).
     from: { id: positiveId(a?.from?.id ?? from?.id), name: String(a?.from?.name || from?.name || 'Someone').slice(0, 40) },
     // The apartment balcony's gardens too (yard "balcony": apartment keys).
-    // And the treehouse yard's (yard "tree": the house's keys, as the treehouse's door).
+    // And the treehouse yard's (yard "tree": its own keys, as the treehouse's door).
     yard: a?.yard === 'back' || /^(balcony|tree)(:[1-9]\d?)?$/.test(String(a?.yard || '')) ? a.yard : 'street',
     garden: String(a?.garden || a?.g || ''),
     plot: String(a?.plot || a?.p || ''),
@@ -1390,6 +1427,7 @@ export const PLACE_ACCESS_STATES = Object.freeze(['open', 'knock', 'locked']);
 export const PLACE_ACCESS_PLACES = Object.freeze(['house', 'apartment', 'treehouse']);
 
 export const PLACE_ACCESS_TEXT = Object.freeze({
+  heading: 'Who can come in',
   group: (place) => `Who can come into your ${place}`,
   open: 'Open',
   knock: 'Knock',
@@ -1457,5 +1495,5 @@ export function placeDoorMarkup(place, state) {
   const c = placeDoorControl(place, state);
   if (!c) return '';
   const opts = c.options.map((o) => `<button type="button" class="home-door-opt${o.on ? ' is-on' : ''}" role="radio" aria-checked="${o.on}" data-door-value="${o.value}" title="${escapeAttr(o.tip)}">${escapeAttr(o.label)}</button>`).join('');
-  return `<div class="home-place-door" role="radiogroup" aria-label="${escapeAttr(c.label)}" data-place-door="${c.place}">${opts}</div>`;
+  return `<div class="home-place-door" role="radiogroup" aria-label="${escapeAttr(c.label)}" data-place-door="${c.place}"><span class="home-door-head" aria-hidden="true">${PLACE_ACCESS_TEXT.heading}</span>${opts}</div>`;
 }
