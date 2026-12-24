@@ -69,6 +69,8 @@ import {
   GIFT_WRAPPED,
   RECYCLE_PAPER,
   bagGiveReason,
+  GIFT_HOLDS,
+  GIFT_HOLDS_VERB,
   boxReason,
   findBox,
   formatStack,
@@ -413,9 +415,9 @@ function createSession(engine, client) {
   }
 
   /** #1586: why this bag can't be given for what it holds, or '' (gifts.js bagGiveReason, and anything inside a feature still holds). */
-  function bagReason(contents) {
+  function bagReason(contents, cls) {
     if (!table) return '';
-    const why = bagGiveReason(contents, table, (c) => ITEM_CATALOG[c]?.tags || [], engine.questState);
+    const why = bagGiveReason(contents, table, (c) => ITEM_CATALOG[c]?.tags || [], engine.questState, cls);
     if (why) return why;
     for (const it of contents) {
       const busy = engine.query?.('packBagContentBlockReason', it.c, engine);
@@ -434,7 +436,7 @@ function createSession(engine, client) {
       const inside = bagWire(found.layout, box);
       const k = inside.length;
       const note = k ? `${k} ${k === 1 ? 'stack' : 'stacks'} inside` : 'empty';
-      out.push({ kind: 'bag', c, n: 1, max: 1, bagKey: box.key, label: box.label || itemLabel(c, 1), note, have: 1, reason: bagReason(inside) });
+      out.push({ kind: 'bag', c, n: 1, max: 1, bagKey: box.key, label: box.label || itemLabel(c, 1), note, have: 1, reason: bagReason(inside, c) });
     }
     // A bag of the class with no slot of its own (the magic rock holds it) goes by its count, as before.
     const loose = have - found.bags.length;
@@ -641,7 +643,7 @@ function createSession(engine, client) {
       const box = found?.bags.find((b) => b.key === p.bagKey);
       if (!box) return say(GIFT_TEXT.bagGone, 'error');
       const inside = bagWire(found.layout, box);
-      const why = bagReason(inside);
+      const why = bagReason(inside, p.c);
       if (why) return say(why, 'error');
       frame = { to: to.id, ref, item: { c: p.c, n: 1 }, ...(inside.length ? { bag: inside, bagKey: box.key } : {}) };
       bagSend = { bagKey: box.key, emptyBag: !inside.length };
@@ -883,8 +885,11 @@ function createSession(engine, client) {
   });
 
   client.on('state', ({ state } = {}) => {
-    if (state === 'online') sync();
-    else if (sending.size) {
+    if (state === 'online') {
+      // I699: the server learns this game reads a 32-slot bag (gifts.go gift_holds); again on every reconnect.
+      sayHolds();
+      sync();
+    } else if (sending.size) {
       // The answer to a give under way is lost with the socket; the site's list brings a settled one back.
       sending.clear();
       if (give) give.waiting = false;
@@ -893,6 +898,10 @@ function createSession(engine, client) {
   });
 
   client.on('roster', () => { if (give) render(); });
+
+  function sayHolds() {
+    client.send(GIFT_HOLDS_VERB, { slots: GIFT_HOLDS });
+  }
 
   /** The site's gives this save has not applied (a gift_given or gift_got that never arrived). */
   async function sync() {
@@ -913,6 +922,7 @@ function createSession(engine, client) {
       syncing = false;
     }
   }
+  if (client.state === 'online') sayHolds();
   sync();
 
   // —— Gift Boxes ——

@@ -42,6 +42,7 @@ import { noteArrivedWords } from './copy-tags.js?v=0824b483';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { keepsakeReason } from './keepsakes.js?v=71c1b6d2';
+import { BIGGEST_BAG, bagCapacity } from './pack-slots.js?v=855d00e2';
 
 export const GIFT_BOX = 'bag_gift_box';
 export const GIFT_WRAPPED = 'bag_gift_box_wrapped';
@@ -106,8 +107,12 @@ export const GIFT_TEXT = Object.freeze({
   bagGone: 'That bag is gone.', // ours
 });
 
-/** #1586: the most slots a given bag holds (pack-slots.js BAG_DEFS: the bigger bags and toolboxes, 16). */
-export const BAG_GIVE_SLOTS = 16;
+/**
+ * I699: the slots of a given bag this game reads, which it tells the realtime server once online (gifts.go
+ * gift_holds): a game that never said reads 16, and is not sent a bag holding more.
+ */
+export const GIFT_HOLDS = BIGGEST_BAG;
+export const GIFT_HOLDS_VERB = 'gift_holds';
 
 /** #1586: what never goes inside a given bag: a bag (PackDisplayManager.as:675), furniture, a Gift Box. */
 const NO_BAG = /^(bag_|furniture_)|^npc_crafty_bot$/;
@@ -165,11 +170,12 @@ export function boxReason(classTsid, table, tags = []) {
  * refuses a bag with anything soulbound in it, with its own words. Ours: anything else inside that the
  * ledger can't carry (no_trade, a kept quest item, the Gazette) refuses it too, as a give of it alone
  * would; a written note goes only on its own (its writing is no stack); a bag never holds a bag.
- * contents: [{ c }]; tagsOf(c): the class's catalog tags.
+ * contents: [{ c }]; tagsOf(c): the class's catalog tags; cls: the bag's class (its own slots, pack-slots.js
+ * BAG_DEFS; none named: the biggest bag's).
  */
-export function bagGiveReason(contents, table, tagsOf = () => [], questState = null) {
+export function bagGiveReason(contents, table, tagsOf = () => [], questState = null, cls = '') {
   const list = Array.isArray(contents) ? contents : [];
-  if (list.length > BAG_GIVE_SLOTS) return GIFT_TEXT.bagCant;
+  if (list.length > (bagCapacity(cls) || BIGGEST_BAG)) return GIFT_TEXT.bagCant;
   let why = '';
   for (const it of list) {
     const c = String(it?.c ?? it?.cls ?? '');
@@ -267,12 +273,12 @@ export function unwrapPack(box) {
 }
 
 /**
- * #1586: a given bag's slots, cleaned ([{ c, n, r?, t? }], at most BAG_GIVE_SLOTS), or null when
+ * #1586: a given bag's slots, cleaned ([{ c, n, r?, t? }], at most the bag class's own), or null when
  * `raw` lists none. The same class may fill more than one slot.
  */
-export function cleanBagContents(raw) {
+export function cleanBagContents(raw, cls = '') {
   if (!Array.isArray(raw)) return null;
-  const out = raw.slice(0, BAG_GIVE_SLOTS).map(cleanItem).filter(Boolean);
+  const out = raw.slice(0, bagCapacity(cls) || BIGGEST_BAG).map(cleanItem).filter(Boolean);
   return out.length ? out : null;
 }
 
@@ -289,7 +295,7 @@ export function normalizeGift(raw, side = null) {
   else if (raw?.item) {
     item = cleanItem(raw.item);
     // #1586: a bag given whole (gifts.go "bag": its slots).
-    bag = cleanBagContents(raw.bag);
+    bag = cleanBagContents(raw.bag, item?.c);
   } else if (Array.isArray(raw?.items)) {
     // The site lists the goods as the ledger moved them: a box is the bag_gift_box then what was inside,
     // a bag (#1586, "bag": true) the bag then each slot it held.
@@ -297,7 +303,7 @@ export function normalizeGift(raw, side = null) {
     if (raw.box === true) box = items.filter((it, i) => !(i === 0 && it.c === GIFT_BOX)).slice(0, BOX_SLOTS);
     else {
       item = items[0] || null;
-      if (raw.bag === true) bag = cleanBagContents(items.slice(1));
+      if (raw.bag === true) bag = cleanBagContents(items.slice(1), item?.c);
     }
   }
   if (!item && !box) return null;

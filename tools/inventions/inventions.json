@@ -17413,6 +17413,50 @@
    "rows": []
   },
   {
+   "id": "big-toolbox",
+   "title": "The Big Toolbox: 32 slots for tools, and Every Tool in the Box, the Magic Rock's quest that earns it",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/big-toolbox.js",
+     "symbol": "BIG_TOOLBOX_ITEM, BIG_TOOLBOX_STORES, EVERY_TOOL_DEF, EASY_TOOLS, NOT_COUNTED"
+    },
+    {
+     "file": "public/js/features/big-toolbox-feature.js",
+     "symbol": "bigToolboxFeature"
+    },
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "BAG_DEFS.bag_toolbox_big"
+    },
+    {
+     "file": "public/js/big-bag-save.js",
+     "symbol": "splitBigBags, joinBigBags"
+    },
+    {
+     "file": "tools/made-art/big-toolbox.py"
+    }
+   ],
+   "why": "Glitch's three toolboxes held 16 tools for 2,500 currants; a player with every tool carried two or three. Ours holds 32, tools only. The Magic Rock's quest asks for 20 kinds of tool used in one game day (Tinkering's quests counted kinds, A Day's Work counted a day); 22 kinds a vendor sells need no skill or one learned by level 5. Then the Tool Vendor sells it for 7,875 and the Hardware Vendor for 8,400: three toolboxes' price for the room of two, for the pack slot it saves. The box is Tiny Speck's Red Toolbox tinted blue.",
+   "ruling": "Austin 2026-12-24 (idea I699): \"This should be unlocked through a broad crafting quest. Maybe something that requires using 20+ unique tools in a single day.\"",
+   "noCompare": "Its nearest original is the Red Toolbox, the same art in another colour.",
+   "rows": [],
+   "items": [
+    {
+     "id": "bag_toolbox_big",
+     "def": "public/js/big-toolbox.js#BIG_TOOLBOX_ITEM",
+     "quest": "public/js/big-toolbox.js#EVERY_TOOL_DEF",
+     "how": "Once you have finished the quest, the Tool Vendor sells it for 7,875 currants and the Hardware Vendor for 8,400.",
+     "basedOn": "bag_toolbox_red",
+     "use": [
+      "Holds 32 tools in one pack slot. It takes tools only, like the other toolboxes."
+     ],
+     "search": "large toolbox bigger toolbox bag tools storage"
+    }
+   ]
+  },
+  {
    "id": "dark-side-panels",
    "title": "Settings: Dark side panels, one plain dark beside a street narrower than the window",
    "kind": "UI",

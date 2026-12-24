@@ -61,8 +61,8 @@ export const SOURCE_RENAMABLE_BAGS = Object.freeze([
   'bag_toolbox_chrome', 'bag_toolbox_green', 'bag_toolbox_red',
 ]);
 
-/** The ones a player can carry as a bag here (all of BAG_DEFS). */
-export const RENAMABLE_BAGS = Object.freeze(SOURCE_RENAMABLE_BAGS.filter((c) => !['bag_gift_box', 'bag_gift_box_wrapped', 'bag_test_item'].includes(c)));
+/** The ones a player can carry as a bag here (all of BAG_DEFS), and ours: the Big Toolbox (I699), as every toolbox. */
+export const RENAMABLE_BAGS = Object.freeze([...SOURCE_RENAMABLE_BAGS.filter((c) => !['bag_gift_box', 'bag_gift_box_wrapped', 'bag_test_item'].includes(c)), 'bag_toolbox_big']);
 const RENAMABLE = new Set(RENAMABLE_BAGS);
 
 /** verbs.rename handler 509: input_max_chars. */

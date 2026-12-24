@@ -584,7 +584,8 @@ async function readRemake(names, questOffered = () => false) {
   }
   // Quests the game offers: what you are handed on taking one (giveItems) and its item rewards.
   const { withRefrigeratorQuest } = await import(js('refrigerator.js'));
-  const quests = withRefrigeratorQuest(content('quests.json'));
+  const { withEveryToolQuest } = await import(js('big-toolbox.js'));
+  const quests = withEveryToolQuest(withRefrigeratorQuest(content('quests.json')));
   for (const [id, q] of Object.entries(quests)) {
     if (!questOffered(id)) continue;
     const title = `“${String(q.title || id).trim()}”`;
@@ -880,7 +881,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   // #912: items made for Groddle, from the inventions register's kept entries (tools/encyclopedia/new-items.mjs).
   const newItems = await loadNewItems(root, { isGsjsItem: (id) => existsSync(join(GSJS, 'items', `${id}.js`)) });
   const { withRefrigeratorQuest } = await import(js('refrigerator.js'));
-  const quests = withRefrigeratorQuest(content('quests.json'));
+  const { withEveryToolQuest } = await import(js('big-toolbox.js'));
+  const quests = withEveryToolQuest(withRefrigeratorQuest(content('quests.json')));
   const gsjsName = (id) => names.get(id)?.name || (existsSync(join(GSJS, 'items', `${id}.js`)) ? readGsjsItem(id).name : '');
   const { byItem: handouts, problems } = await loadHandouts({ nameOf: gsjsName, quests, offered: questOffered, skillName: remake.skillName });
   problems.push(...problems0);

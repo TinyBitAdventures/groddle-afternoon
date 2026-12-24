@@ -283,7 +283,7 @@ function questsFor(engine, classTsid) {
 function openShop(engine, classTsid, npc = null) {
   const profile = vendorNpcStoreProfile(classTsid, VENDOR_PROFILES);
   if (!profile) return false;
-  engine.openShop(profile);
+  engine.openShop(engine.query?.('bigToolboxStock', profile, engine) || profile); // I699
   shopOpened = true;
   shopNpc = npc || npcs.find((n) => n.classTsid === classTsid) || null;
   last = `shop:${profile.key}`;

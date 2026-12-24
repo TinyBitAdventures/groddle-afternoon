@@ -18892,3 +18892,7 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
 .rook-waves-note { padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text); font-weight: 800; box-shadow: var(--shadow-2); }
 .rook-waves-bear { position: absolute; left: 0; top: 0; z-index: var(--z-world); height: auto; pointer-events: none; }
 @media (pointer: coarse) { .rook-waves-do { min-height: 44px; } }
+
+/* I574: the Make window's ingredient row, the part that is in the Refrigerator. */
+.make-ing-larder { font-weight: 700; color: var(--good); }
+.make-ingredient.is-short .make-ing-larder { color: inherit; }

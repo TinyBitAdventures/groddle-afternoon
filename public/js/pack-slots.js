@@ -190,6 +190,8 @@ export const BAG_DEFS = Object.freeze({
   bag_toolbox_red: bag(16, 'tool', false, 'bag_toolbox_red.js:588-590 (bag_toolbox_base), onCreate 608-611'),
   bag_toolbox_green: bag(16, 'tool', false, 'bag_toolbox_green.js (bag_toolbox_base), onCreate 608-611'),
   bag_toolbox_chrome: bag(16, 'tool', false, 'bag_toolbox_chrome.js (bag_toolbox_base), onCreate 618-621'),
+  // Ours (I699; Glitch's three toolboxes all held 16): js/big-toolbox.js, a quest's reward, then sold to whoever finished it.
+  bag_toolbox_big: bag(32, 'tool', false, 'ours (I699): js/big-toolbox.js'),
   bag_spicerack: bag(16, 'spice', true, 'bag_spicerack.js:588-591, onCreate 597-601'),
   bag_alchemistry_kit: bag(16, 'compound', true, 'bag_alchemistry_kit.js:588-591, onCreate 597-601'),
   bag_cubimal_case: bag(16, 'cubimal', true, 'bag_cubimal_case.js:588-591, onCreate 597-605'),
@@ -198,6 +200,13 @@ export const BAG_DEFS = Object.freeze({
   // canContain 374-376: not a bag, an element or a no_bag item; no onCreate, so bag.js:1's 16 (Greeters, 2026-11-28).
   bag_greeter_badge: bag(16, 'any', false, 'bag_greeter_badge.js canContain 374-376 (bag.js:1 capacity)'),
 });
+
+/** A bag class's own slots, 0 for anything that is not a bag here. The game's one table: BAG_DEFS. */
+export function bagCapacity(cls) {
+  return Object.prototype.hasOwnProperty.call(BAG_DEFS, cls) ? BAG_DEFS[cls].capacity : 0;
+}
+/** The most slots any bag has (32: the Big Toolbox). */
+export const BIGGEST_BAG = Math.max(...Object.values(BAG_DEFS).map((d) => d.capacity));
 
 /** can_specialize 'true' (bag_generic.js and bag_bigger.js classProps, line 23 in each colour's file). */
 export const SPECIALIZABLE_BAGS = Object.freeze(['bag_generic', 'bag_generic_blue', 'bag_generic_gray', 'bag_generic_green', 'bag_generic_pink', 'bag_bigger', 'bag_bigger_blue', 'bag_bigger_gray', 'bag_bigger_green', 'bag_bigger_pink']);
@@ -441,6 +450,8 @@ export function stackMaxOf(cls, catalog = null) {
   if (known) return known;
   // #1312 (I321/G683): items/furniture_painting.js sets stackmax = 1 without include/takeable.js.
   if (cls === 'furniture_painting') return 1;
+  // Every bag is its own itemstack (items/bag*.js stackmax 1); ours has no GSJS file to say so.
+  if (isBagClass(cls)) return 1;
   const meta = Number(catalog?.[cls]?.stackMax);
   return Number.isFinite(meta) && meta >= 1 ? Math.floor(meta) : Infinity;
 }

@@ -107,6 +107,10 @@ def swf_index():
     return idx
 
 
+# Ours: drawn by their own script (tools/made-art) from the art of the item their `of` in art.json names, not rendered here.
+HAND_MADE = {'bag_toolbox_big'}
+
+
 def droppable(key):
     """The class has a drop verb (items/include/takeable.js verbs.drop), so it can lie in a place as a stack."""
     path = os.path.join(GSJS, f'{key}.js')
@@ -115,7 +119,7 @@ def droppable(key):
 
 def prune(art):
     """Drop ids that can't be put down, and any render folder art.json doesn't list."""
-    for key in [k for k in art if not droppable(k) and k not in MADE]:
+    for key in [k for k in art if not droppable(k) and k not in MADE and k not in HAND_MADE]:
         art.pop(key)
     if os.path.isdir(OUT):
         for name in os.listdir(OUT):

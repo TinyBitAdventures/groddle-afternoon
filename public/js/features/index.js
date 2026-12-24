@@ -329,6 +329,10 @@ import { rareVendorFeature } from './rare-vendor-feature.js?v=03a69212'; FEATURE
 import { rareStockFeature } from './rare-stock-feature.js?v=7b162916'; FEATURES.push(rareStockFeature);
 // Lane climblab (ours): the climb lab's wall, rope and panel, only on the lab street (?climblab=).
 import { climbLabFeature } from './climb-lab-feature.js?v=e421491f'; FEATURES.push(climbLabFeature);
+// I699 (ours): the Big Toolbox and its quest, Every Tool in the Box (js/big-toolbox.js).
+import { bigToolboxFeature } from './big-toolbox-feature.js?v=6990b001'; FEATURES.push(bigToolboxFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=a40e3185'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=08c60c18'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=938b761b'; FEATURES.push(accountBackupFeature);
+import { makingBreakdownFeature } from './making-breakdown-feature.js?v=465b0002'; FEATURES.push(makingBreakdownFeature);
+import { makingLarderFeature } from './making-larder-feature.js?v=574b0002'; FEATURES.push(makingLarderFeature);

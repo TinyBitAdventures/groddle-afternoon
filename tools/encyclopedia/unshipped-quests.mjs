@@ -43,6 +43,7 @@ import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=a19b
 import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=1f8151d1';
 import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=fadfafae';
 import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=281278df';
+import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=6990a001';
 import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=868c8370';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
@@ -158,12 +159,13 @@ export const REMAKE_QUESTS = Object.freeze({
   make_it_yours: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} in your own house.' }),
   group_hall_tour: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} once you belong to a group with a Group Hall (online).' }),
   finding_your_way: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} on the streets of Ur, once the tutorial is over.' }),
+  every_tool_in_the_box: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} on the streets of Ur, once you are level 5 and carry a toolbox.' }),
   real_estate_deed_1: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} once you own an abode.' }),
   real_estate_deed_2: Object.freeze({ status: 'new_remake', gave: 'Offered by the {people:magic_rock} once you have finished {quests:real_estate_deed_1}.' }),
 });
 
 /** quests.json with our own quests added, in the order js/content-catalogs.js adds them for the game. */
-export const withRemakeQuests = (quests) => withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests))))))));
+export const withRemakeQuests = (quests) => withEveryToolQuest(withAbodeDeedQuests(withFindingYourWayQuest(withHallTourQuest(withMakeItYoursQuest(withCraftyBotQuests(withRefrigeratorQuest(withReplayQuest(withOursQuests(quests)))))))));
 
 /** A quest's status: this list's, else a remake quest's, else the inventory's. */
 export const questStatusOf = (id, inventoryStatus) => UNSHIPPED_QUESTS[id]?.status || REMAKE_QUESTS[id]?.status || inventoryStatus;

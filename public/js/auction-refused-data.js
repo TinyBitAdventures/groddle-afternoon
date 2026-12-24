@@ -20,6 +20,7 @@ export const AUCTION_REFUSED = Object.freeze({
   "bag_generic_pink": "bag",
   "bag_gift_box": "bag",
   "bag_spicerack": "bag",
+  "bag_toolbox_big": "bag",
   "bag_toolbox_chrome": "bag",
   "bag_toolbox_green": "bag",
   "bag_toolbox_red": "bag",

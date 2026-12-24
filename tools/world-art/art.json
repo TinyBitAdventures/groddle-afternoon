@@ -1127,6 +1127,19 @@
    }
   }
  },
+ "bag_toolbox_big": {
+  "sha": "9c218c96eb8e7efe",
+  "swf": "misc/bag_toolbox_base/bag_toolbox_red/bag_toolbox_red.swf",
+  "states": {
+   "1": {
+    "w": 78,
+    "h": 38,
+    "dx": 0,
+    "lift": 0
+   }
+  },
+  "of": "bag_toolbox_red"
+ },
  "bag_toolbox_chrome": {
   "sha": "5f46a8b1b1b7abfe",
   "swf": "misc/bag_toolbox_base/bag_toolbox_chrome/bag_toolbox_chrome.swf",

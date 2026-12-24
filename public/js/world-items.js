@@ -8,7 +8,8 @@
  */
 import { addItem, ITEM_CATALOG, removeItem } from './inventory.js?v=f2b875a0';
 import { canRenameBag, cleanBagName } from './bag-names.js?v=06defa9c';
-import { bagKeep, stackMaxOf } from './pack-slots.js?v=855d00e2';
+import { BIGGEST_BAG, bagKeep, stackMaxOf } from './pack-slots.js?v=855d00e2';
+import { joinBigBags, splitBigBags } from './big-bag-save.js?v=6990c001';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 import { TOOL_CONDITION_CATALOG, copyTagKind, keepsOwnStack } from './tools.js?v=462473ca';
 import { isWholeBag, wholeStack } from './whole-stack.js?v=cbb8aa3f';
@@ -135,8 +136,8 @@ export function pileMaxOf(classTsid) {
   return TOOL_CONDITION_CATALOG[classTsid] || copyTagKind(classTsid) || keepsOwnStack(classTsid) ? 1 : FLOOR_PILE_MAX;
 }
 
-/** The most stacks a bag holds (js/pack-slots.js BAG_DEFS: 16). */
-export const BAG_CONTENTS_MAX = 16;
+/** The most stacks a bag holds (js/pack-slots.js BAG_DEFS: 32, the Big Toolbox; js/big-bag-save.js for older games). */
+export const BAG_CONTENTS_MAX = BIGGEST_BAG;
 
 /**
  * What a dropped bag holds ([{ classTsid, count, points?, tags? }]), or null: in the
@@ -236,14 +237,14 @@ export function createDroppedItemState(seed = {}) {
 export function parseDroppedItemState(raw) {
   if (!raw) return createDroppedItemState();
   try {
-    return normalizeDroppedItemState(typeof raw === 'string' ? JSON.parse(raw) : raw);
+    return normalizeDroppedItemState(joinBigBags(typeof raw === 'string' ? JSON.parse(raw) : raw));
   } catch {
     return createDroppedItemState();
   }
 }
 
 export function serializeDroppedItemState(state) {
-  return JSON.stringify(normalizeDroppedItemState(state));
+  return JSON.stringify(splitBigBags(normalizeDroppedItemState(state)));
 }
 
 /** Return defensive copies for rendering. */

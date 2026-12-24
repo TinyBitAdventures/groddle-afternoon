@@ -46,6 +46,7 @@ const ALLOWED = Object.freeze({
   'b meditative_arts_with_friends r438': 'Online: one meditation with 10 others (the count is ours, quests-mp.js MEDITATE_TOGETHER_HINT)',
   'b animal_qrazy r_snap_animal_qrazy': 'One snap containing exactly 2 Chickens, 3 Piggies, and 2 Butterflies in a single frame (#1351)',
   'd ezcooking_refrigerator': 'Remake-native reward item bag_furniture_refrigerator (js/refrigerator.js, #1329 / I489), not from Tiny Speck\'s GSJS item archive',
+  'd every_tool_in_the_box': 'Big Toolbox (I699): a New in Groddle item with its own page, not in the GSJS item catalog',
 });
 
 /** Quests held back until a road opens (tests/quest-reach.test.js names the same six). */
@@ -68,7 +69,7 @@ before(async () => {
 
 describe('the quest audit', () => {
   it('checks every quest a player can be offered or given', () => {
-    assert.equal(result.total, 455, 'quests.json, our Tunes for Crabs, Back to Gentle Island, Keep It Fresh, the two Crafty Bot quests, Make It Yours, Hall Monitor, Finding Your Way, A Second Key and Master of Many Doors');
+    assert.equal(result.total, 456, 'Every Tool in the Box, quests.json, our Tunes for Crabs, Back to Gentle Island, Keep It Fresh, the two Crafty Bot quests, Make It Yours, Hall Monitor, Finding Your Way, A Second Key and Master of Many Doors');
     assert.ok(result.checked.length >= 200, `${result.checked.length} checked`);
     assert.deepEqual(Object.keys(result.heldBack).sort(), HELD_BACK);
   });

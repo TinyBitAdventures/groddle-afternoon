@@ -78,7 +78,7 @@ describe('rebuilt quest catalog', () => {
     // G1245: plus our own quests (Tunes for Crabs, js/vine-radio.js withOursQuests; Back to Gentle
     // Island, js/newxp-replay.js withReplayQuest; Keep It Fresh, js/refrigerator.js withRefrigeratorQuest), not in quests.json.
     // + the two Crafty Bot quests, Make It Yours, Hall Monitor, Finding Your Way (js/finding-your-way-quest.js), and the two Extra Abode Deed quests (js/abode-deed-quests.js).
-    assert.equal(Object.keys(cat).length, getContentMeta().counts.quests.output + 10);
+    assert.equal(Object.keys(cat).length, getContentMeta().counts.quests.output + 11); // + Every Tool in the Box (js/big-toolbox.js)
     assert.equal(getContentMeta().counts.quests.output, 445);
     assert.equal(cat.vine_radio_crab_tunes?.ours, true);
     assert.equal(cat.newxp_back_to_gentle_island?.ours, true);
@@ -136,7 +136,7 @@ describe('classifyQuests', () => {
     // G1245: our own Tunes for Crabs, Back to Gentle Island, and Keep It Fresh (EZ Cooking II Refrigerator quest).
     const ours = ['vine_radio_crab_tunes', 'newxp_back_to_gentle_island', 'ezcooking_refrigerator'].length;
     assert.equal(c.solo.length, 129 + built + featureQuests - judgedOut + ours);
-    assert.equal(c.custom.length, 28); // + 2 Extra Abode Deed quests (abode-deed-quests.js); + Finding Your Way (finding-your-way-quest.js); + Make It Yours and Hall Monitor (make-it-yours-quest.js, hall-tour-quest.js); + 2 Crafty Bot quests (crafty-bot-quests.js); + 4 Gentle Island tutorial quests (newxp-feature.js); ezcooking_1 is a room now
+    assert.equal(c.custom.length, 29); // + Every Tool in the Box (big-toolbox.js); + 2 Extra Abode Deed quests (abode-deed-quests.js); + Finding Your Way (finding-your-way-quest.js); + Make It Yours and Hall Monitor (make-it-yours-quest.js, hall-tour-quest.js); + 2 Crafty Bot quests (crafty-bot-quests.js); + 4 Gentle Island tutorial quests (newxp-feature.js); ezcooking_1 is a room now
     assert.equal(c.excluded.length, 294 - (built - wasCustom) - featureQuests + judgedOut);
     assert.equal(c.byReason.job.length, 200);
     assert.equal(c.byReason.multiplayer.length, 11);

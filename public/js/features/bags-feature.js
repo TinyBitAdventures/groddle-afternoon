@@ -412,7 +412,7 @@ export function starterMint(got) {
   const out = [];
   for (const row of Array.isArray(got?.items) ? got.items : []) {
     const c = String(row?.c || '');
-    const n = Math.max(0, Math.min(16, Math.floor(Number(row?.n) || 0)));
+    const n = Math.max(0, Math.min(PACK_CAPACITY, Math.floor(Number(row?.n) || 0)));
     if (!isBag(c)) continue;
     for (let i = 0; i < n; i += 1) out.push(c);
   }

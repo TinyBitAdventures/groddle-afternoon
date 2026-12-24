@@ -92,6 +92,7 @@ export const WORLD_ART = Object.freeze({
   "bag_gift_box_wrapped": { "1": [52, 49] },
   "bag_moving_box": { "1": [78, 84] },
   "bag_spicerack": { "1": [64, 28] },
+  "bag_toolbox_big": { "1": [78, 38] },
   "bag_toolbox_chrome": { "1": [65, 33] },
   "bag_toolbox_green": { "1": [65, 33] },
   "bag_toolbox_red": { "1": [65, 32] },

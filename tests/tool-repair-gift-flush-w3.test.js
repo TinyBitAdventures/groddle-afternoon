@@ -76,6 +76,7 @@ describe('W3: tool repair and tracked-tool gift_give flush saveStore', () => {
       on(ev, fn) { (handlers[ev] ||= []).push(fn); return () => {}; },
       off() {},
       send(type, frame) {
+        if (type === 'gift_holds') return true; // said once online (I699), no give
         order.push(`send:${type}`);
         sent.push({ type, frame });
         return true;

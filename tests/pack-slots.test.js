@@ -45,6 +45,7 @@ describe('source constants', () => {
   it('every bag capacity is its file\'s own onCreate', (t) => {
     if (!existsSync(join(GSJS, 'items'))) return t.skip('no glitch-GameServerJS');
     for (const [cls, def] of Object.entries(BAG_DEFS)) {
+      if (cls === 'bag_toolbox_big') continue; // ours (I699, js/big-toolbox.js): no GSJS file
       const src = readFileSync(join(GSJS, 'items', `${cls}.js`), 'utf8');
       const own = /function onCreate\(\)\{[^}]*?this\.capacity = (\d+);/.exec(src);
       // The Greeter Badge has no onCreate: bag.js:1's capacity 16 stands.

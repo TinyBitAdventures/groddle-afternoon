@@ -209,7 +209,7 @@ describe('#1586: what a bag holds decides whether it can go', () => {
     assert.equal(bagGiveReason([{ c: 'note' }], TABLE), GIFT_TEXT.bagNote);
     assert.equal(bagGiveReason([{ c: 'cherry' }], TABLE, () => ['quest-item']), GIFT_TEXT.bagCant);
     assert.equal(bagGiveReason([{ c: 'cherry' }, { c: 'pick' }, { c: 'element_red' }], TABLE), '');
-    assert.equal(bagGiveReason(Array.from({ length: 17 }, () => ({ c: 'cherry' })), TABLE), GIFT_TEXT.bagCant);
+    assert.equal(bagGiveReason(Array.from({ length: 17 }, () => ({ c: 'cherry' })), TABLE, () => [], null, GREEN), GIFT_TEXT.bagCant);
   });
 
   it('opens on a locked bag saying why, and sends nothing', () => {

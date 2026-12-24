@@ -101,6 +101,7 @@ import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM, withRefrigeratorQuest } from '../public/js/refrigerator.js?v=80989f10';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=f82551f3';
+import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM, EVERY_TOOL_QUEST, withEveryToolQuest } from '../public/js/big-toolbox.js?v=6990a001';
 import { ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=855d00e2';
 import { STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
@@ -209,7 +210,7 @@ export function unitValue(classTsid) {
   // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a vendor never buys it (sellable false) and
   // nothing sells one. The ledger counts it as one Note, the least it is bound from (BOOK_BASE), so a gain
   // of one is cheap to the budget and never the fallback's 1,000 a Book read from Bookcase or pack.
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === BIG_TOOLBOX ? BIG_TOOLBOX_ITEM.baseCost : classTsid === BOOK_CLASS ? BOOK_BASE : 0)) || 0;
   return base > 0 ? Math.max(1, Math.round(base * BEST_HAGGLE)) : FALLBACK_VALUE;
 }
 
@@ -218,7 +219,7 @@ export function sellValue(classTsid) {
   if (NO_VENDOR_ITEMS.has(classTsid) || classTsid === BOOK_CLASS) return 0;
   // #1580: furniture and trophies never sell to a vendor (js/vendor.js storeHides), so their loss pays nothing.
   if (takesNoSlot(classTsid)) return 0;
-  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : 0)) || 0;
+  const base = Number(ITEM_BASE_COSTS[classTsid] ?? POT_LUCK_ITEMS[classTsid]?.baseCost ?? (classTsid === STUFFING ? STUFFING_ITEM.baseCost : classTsid === MADE_CASE ? MADE_CASE_ITEM.baseCost : classTsid === REFRIGERATOR_CLASS ? REFRIGERATOR_ITEM.baseCost : classTsid === BOG_SAC_POWDER ? BOG_SAC_ITEM.baseCost : classTsid === BIG_TOOLBOX ? BIG_TOOLBOX_ITEM.baseCost : 0)) || 0;
   if (base <= 0) return 0;
   return Math.min(unitValue(classTsid), Math.max(1, Math.round(Math.round(base * 0.75) * 1.1)));
 }
@@ -346,7 +347,7 @@ export function economyCredits(tradeable) {
   };
   const quests = {};
   const onlineQuests = new Set(creditedMultiplayerQuests());
-  const questDefs = withRefrigeratorQuest(content('quests.json'));
+  const questDefs = withEveryToolQuest(withRefrigeratorQuest(content('quests.json')));
   for (const id of Object.keys(questDefs).sort()) {
     const def = questDefs[id];
     // js/quest-offers.js questOfferIndex: street jobs (paid by the Job Board, and in multiplayer
@@ -430,10 +431,15 @@ export async function economyTable() {
   ordinary.add(GIFT_BOX_OFFER.classTsid);
   // Bog Sac Powder (ours, I554): craft-only Beaker powder.
   ordinary.add(BOG_SAC_POWDER);
+  // The Big Toolbox (ours, I699): the Tool and Hardware Vendors, once its quest is done (js/big-toolbox.js).
+  ordinary.add(BIG_TOOLBOX);
   const drops = dropCounts();
   const items = {};
   for (const [c, row] of Object.entries(trade.items)) {
     const out = { v: unitValue(c), sv: sellValue(c), n: row.name, p: row.plural };
+    // I699 (ours): the vendors sell the Big Toolbox to whoever finished its quest, so a save buys one only then
+    // (Economy::needsQuest; LedgerMath::reconcile).
+    if (c === BIG_TOOLBOX) out.q = EVERY_TOOL_QUEST;
     if (row.pts) out.pts = row.pts;
     if (row.tag) out.tag = row.tag;
     if (Object.hasOwn(KEPT_OWN, c)) out.own = KEPT_OWN[c];

@@ -155,6 +155,19 @@ export function trayColumns(count, opts = null) {
   return Math.max(1, Math.min(base, fit));
 }
 
+/**
+ * I699 (ours): a bag of more than 16 slots keeps eight columns, so the Big Toolbox is four rows of eight on a
+ * phone too: its slots draw smaller to fit, down to BIG_TRAY_SLOT_MIN. Returns the slot's px, or 0 to leave the
+ * slots their own size (a smaller bag, enough room, or a view too narrow even for the smallest: then the grid
+ * takes fewer columns, as every tray does).
+ */
+export const BIG_TRAY_SLOT_MIN = 34;
+export function bigTraySlot(count, { roomW = 0, slot = 44, gap = 2, chrome = TRAY_CHROME } = {}) {
+  if (!(Number(count) > 16) || !(roomW > 0) || trayColumns(count, { roomW, slot, gap, chrome }) >= 8) return 0;
+  const fit = Math.floor((roomW - chrome + gap) / 8 - gap);
+  return fit >= BIG_TRAY_SLOT_MIN ? Math.min(fit, slot) : 0;
+}
+
 /** True when a stack's shown name matches the search (case and spacing ignored). */
 export function packSearchMatch(label, query) {
   const q = String(query || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -437,10 +450,15 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
   function fitTrayColumns(tray, band) {
     const slots = tray.querySelector('.pack-bag-slots');
     if (!slots) return;
+    const cells = Number(slots.dataset.cells) || 0;
+    if (cells > 16) slots.style.removeProperty('--pack-slot'); // its own size again before it is measured
     const cs = globalThis.getComputedStyle?.(slots);
-    const slot = parseFloat(cs?.getPropertyValue('--pack-slot')) || 44;
+    // Classic's slot is a calc(), which the property alone does not resolve: a big tray measures one.
+    const own = (cells > 16 && slots.firstElementChild?.offsetWidth) || parseFloat(cs?.getPropertyValue('--pack-slot')) || 44;
     const gap = parseFloat(cs?.columnGap) || 2;
-    const cols = String(trayColumns(Number(slots.dataset.cells) || 0, { roomW: trayRoomWidth(band), slot, gap }));
+    const small = bigTraySlot(cells, { roomW: trayRoomWidth(band), slot: own, gap });
+    if (small) slots.style.setProperty('--pack-slot', `${small}px`);
+    const cols = String(trayColumns(cells, { roomW: trayRoomWidth(band), slot: small || own, gap }));
     if (slots.style.getPropertyValue('--pack-tray-cols') !== cols) slots.style.setProperty('--pack-tray-cols', cols);
   }
 
@@ -490,6 +508,8 @@ export function createPackRow({ document: doc = globalThis.document, setData = (
     row.dataset.packSig = bag.sig;
     row.hidden = false;
     row.dataset.packBag = bag.key;
+    if (Number(bag.cells) > 16) row.dataset.packBig = '1'; // Classic: over the band (css/classic.css)
+    else delete row.dataset.packBig;
     row.dataset.packContainer = bag.key;
     row.setAttribute('aria-label', `${bag.label}${bag.sort?.words ? `, sorted for ${bag.sort.words}` : ''}, ${bag.used} of ${bag.capacity} slots used`);
     row.textContent = '';

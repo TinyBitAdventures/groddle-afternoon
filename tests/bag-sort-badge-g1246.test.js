@@ -107,7 +107,7 @@ describe('which bags carry one (the layout\'s box.sort)', () => {
   });
 
   it('the one-kind bags never carry one, even with a sort in an old save', () => {
-    assert.deepEqual(ONE_KIND.sort(), ['bag_alchemistry_kit', 'bag_cubimal_case', 'bag_elemental_pouch', 'bag_greeter_badge', 'bag_spicerack', 'bag_toolbox_chrome', 'bag_toolbox_green', 'bag_toolbox_red']);
+    assert.deepEqual(ONE_KIND.sort(), ['bag_alchemistry_kit', 'bag_cubimal_case', 'bag_elemental_pouch', 'bag_greeter_badge', 'bag_spicerack', 'bag_toolbox_big', 'bag_toolbox_chrome', 'bag_toolbox_green', 'bag_toolbox_red']);
     for (const cls of ONE_KIND) {
       const layout = layoutPack({ [cls]: 1 }, { bags: [{ key: 'b1', cls, sort: 'sort_keys' }], place: { pack: ['@b1'] } }, OPTS);
       assert.equal(bagSortIcon(layout.bags.b1.sort), '', cls);

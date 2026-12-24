@@ -26,6 +26,8 @@ export const QUEST_SCHEDULE = Object.freeze({
   // Call 1 (A): the Magic Rock's Finding Your Way, held until the Resource Finder left the Testers' Lab
   // (Explainer dec-19-evening-check call 15, A; js/finding-your-way-quest.js).
   finding_your_way: '2027-01-25',
+  // I699: the Magic Rock's Every Tool in the Box, for a Big Toolbox (js/big-toolbox.js).
+  every_tool_in_the_box: '2027-02-01',
 });
 
 /** The moment a quest opens, in ms, or 0 when it is not scheduled. PURE. */

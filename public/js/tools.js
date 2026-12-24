@@ -594,6 +594,12 @@ export function canUseTool(state, classTsid, wear = 1, opts = {}) {
  * Spend condition only after the associated gameplay mutation is known to succeed.
  * Only the copy in use wears (tool_base use(): its own points_remaining).
  */
+/** I699: who is told, after the wear, that a tool of `state` was used (one listener: js/features/big-toolbox-feature.js). */
+let toolWorn = null;
+export function listenForTools(fn) {
+  toolWorn = typeof fn === 'function' ? fn : null;
+}
+
 export function useToolCondition(state, classTsid, wear = 1, opts = {}) {
   const check = canUseTool(state, classTsid, wear, opts);
   if (!check.ok || !check.condition.tracked || check.condition.contents) return check;
@@ -609,6 +615,7 @@ export function useToolCondition(state, classTsid, wear = 1, opts = {}) {
   settleRow(row, def);
   const broke = !wasBroken && nowBroken;
   if (broke) state.totalBreaks = (state.totalBreaks || 0) + 1;
+  toolWorn?.(state, classTsid);
   return {
     ok: true,
     classTsid,

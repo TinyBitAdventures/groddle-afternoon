@@ -5267,3 +5267,32 @@
 :root[data-ui="classic"] .rook-waves-time { color: var(--c-classic-quest-title); }
 :root[data-ui="classic"] .rook-waves-track { background: color-mix(in srgb, var(--c-classic-panel) 25%, transparent); }
 :root[data-ui="classic"] .rook-waves-do { border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--c-classic-panel) 60%, transparent); color: var(--c-classic-btn-dark-label); background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom)); }
+
+/* I699 (ours): the Big Toolbox's 32 slots. A bag of up to 16 opens as one row inside the band (I380, above); 32
+   in one row would run far past any view, so this one opens over the band as four rows of eight, as Modern does,
+   and the band keeps its height. js/ui/pack-row.js marks the tray (data-pack-big) and fits its slots. */
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]):has(> .pack-bag-row[data-pack-big]:not([hidden])) { padding-top: calc(10 * var(--cu)); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row[data-pack-big]:not([hidden]) {
+  top: auto;
+  bottom: calc(100% + 8px);
+  display: block;
+  width: auto;
+  padding: var(--sp-4);
+}
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row[data-pack-big] .pack-slots.pack-bag-slots {
+  grid-template-columns: repeat(var(--pack-tray-cols, 8), var(--pack-slot));
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+:root[data-ui="classic"] #game-root .pack-bag-row[data-pack-big] .pack-slots .pack-slot { width: var(--pack-slot); height: var(--pack-slot); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row[data-pack-big] .pack-bag-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 0 var(--sp-3) var(--sp-2);
+}
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row[data-pack-big] .pack-bag-head > :is(img, .pack-bag-head-pic) { display: inline-grid; }

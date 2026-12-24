@@ -136,7 +136,8 @@ describe('which bags have Rename (grep -ln "verbs.rename" items/bag*.js)', () =>
     // The Greeter Badge is a bag the pack opens with no Rename (bag_greeter_badge.js has no verbs.rename).
     const opens = Object.keys(BAG_DEFS).filter((cls) => cls !== 'bag_greeter_badge');
     for (const cls of opens) {
-      assert.ok(SOURCE_RENAMABLE_BAGS.includes(cls), cls);
+      // The Big Toolbox is ours (I699), named like Glitch's toolboxes.
+      assert.ok(cls === 'bag_toolbox_big' || SOURCE_RENAMABLE_BAGS.includes(cls), cls);
       assert.equal(canRenameBag(cls), true, cls);
     }
     assert.equal(canRenameBag('bag_greeter_badge'), false);
