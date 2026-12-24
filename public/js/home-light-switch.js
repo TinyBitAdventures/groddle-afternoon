@@ -63,6 +63,8 @@ export const LIGHT_SWITCH_TEXT = Object.freeze({
   wiring: (n) => (n === 1 ? 'Wired to 1 light.' : `Wired to ${n} lights.`) + ' Click lamps to wire or unwire them. Press Esc or click Done to finish.',
   done: 'Done',
   plate: (label) => `Look: ${label}`,
+  sidePlate: 'Look: Slanted',
+  sideTip: 'A switch on a side wall always wears the slanted plate. Its own look comes back on the flat wall.',
   plateTip: 'Change how this switch looks: straight, the apartment switch, or the wooden one from Fen apartments',
   notALamp: 'Only lamps can be wired to a switch.',
   tooMany: `A switch can work ${MAX_WIRES} lights at most.`,
@@ -110,7 +112,30 @@ export function isLightSwitch(row) {
   return Boolean(row) && row.classTsid === LIGHT_SWITCH_CLASS;
 }
 
-/** PURE (#1755): a switch row's plate (LIGHT_SWITCH_PLATES); the front plate for anything else. */
+/**
+ * I644 (ours): where a switch may hang on a room's side wall, the narrow slanted wall between the corner and the
+ * room's end. `SIDE_WALL_KEEP`: px its middle keeps from the corner and from what ends the wall on the other side
+ * (the yard doorway's post, the front door, the end frame): half its 20 px plate and a little over.
+ * `SIDE_WALL_SLOPE`: how far the side wall's foot falls for each px out from the corner (measured on the wallpapers).
+ * The slanted plate is the apartment's, drawn for a right-hand side wall, so on the left one it is turned round.
+ */
+export const SIDE_WALL_KEEP = 12;
+export const SIDE_WALL_SLOPE = 0.75;
+
+/** PURE (I644): the plate a switch shows: on a side wall the slanted one, else the one picked for it (switchPlateOf). */
+export function shownPlateOf(row) {
+  return row?.side ? LIGHT_SWITCH_PLATES.find((p) => p.id === 'apartment') : switchPlateOf(row);
+}
+
+/** PURE (I644): is a switch drawn facing right (as its art is)? On a side wall, by the wall. */
+export function switchFacesRight(row) {
+  return row?.side ? row.side === 'right' : row?.facingRight !== false;
+}
+
+/**
+ * PURE (#1755): a switch row's plate (LIGHT_SWITCH_PLATES); the front plate for anything else. On a side wall it
+ * keeps the one picked, for when it is back on the flat wall.
+ */
 export function switchPlateOf(row) {
   return LIGHT_SWITCH_PLATES.find((p) => p.id === row?.plate) || LIGHT_SWITCH_PLATES[0];
 }

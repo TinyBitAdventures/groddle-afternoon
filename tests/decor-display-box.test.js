@@ -99,7 +99,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
 
   it('#473: a stack set down in the room dragged onto a box goes in whole from the floor, never through the pack (bag_furniture_sdb.js 718-741)', () => {
     const end = homes.slice(homes.indexOf('function endStackDrag('));
-    assert.match(end.slice(0, 1200), /if \(hit\) return stackIntoBox\(engine, was\.id, hit\);[\s\S]{0,160}return moveStack\(engine, was\.id, p\);/);
+    assert.match(end.slice(0, 1200), /if \(hit\) return stackIntoBox\(engine, was\.id, hit\);[\s\S]{0,160}(?:return|const res =) moveStack\(engine, was\.id, p\);/);
     const fn = homes.slice(homes.indexOf('function stackIntoBox('), homes.indexOf('let stackCount = null;'));
     // The player's own plain stack: taken from the floor and deposited, the pack untouched.
     assert.match(fn, /if \(!row\.shared && !row\.contents\?\.length && !row\.name && engine\.takeDroppedStack\) \{\s+const taken = engine\.takeDroppedStack\(id\);/);

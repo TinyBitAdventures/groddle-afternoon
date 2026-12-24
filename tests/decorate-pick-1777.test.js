@@ -158,12 +158,14 @@ describe('in Chrome (#1777, #1780)', { skip: !chromium && 'no Playwright' }, () 
   });
 
   it("hides a ladder's Exit sign and brings it back", { timeout: 90_000 }, async () => {
-    const { ctx, page, errors } = await open('&homeapt=bog4', () => Boolean(document.querySelector('[data-bog-fixture="sign"]')));
+    const { ctx, page, errors } = await open('&homeapt=bog4', () => Boolean(document.querySelector('[data-bog-list]')));
+    // I581: the sign's switch is in the Built-in things list.
+    await page.locator('[data-bog-list]:visible').first().click();
     const btn = page.locator('[data-bog-fixture="sign"]:visible').first();
-    assert.equal((await btn.textContent()).trim(), 'Hide Exit sign');
+    assert.deepEqual([(await btn.textContent()).trim(), await btn.getAttribute('aria-checked')], ['Exit sign', 'true']);
     await btn.click();
     await page.waitForTimeout(300);
-    assert.equal((await page.locator('[data-bog-fixture="sign"]:visible').first().textContent()).trim(), 'Show Exit sign');
+    assert.equal(await page.locator('[data-bog-fixture="sign"]:visible').first().getAttribute('aria-checked'), 'false');
     if (process.env.SHOT_1780) await page.screenshot({ path: process.env.SHOT_1780 });
     assert.deepEqual(errors, []);
     await ctx.close();

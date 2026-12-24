@@ -84,6 +84,7 @@ import {
   isFurniture,
   normalizeHomeDecorState,
   placeFurniture,
+  smallDecoBase,
   standingSets,
   surfaceHeight,
   textureConfig,
@@ -335,7 +336,7 @@ export function validateHouseFile(raw, { isItem = () => true } = {}) {
         }
       }
       if (p.on != null) {
-        if (def.tabletop) piece.on = String(p.on).slice(0, 64);
+        if (def.tabletop || smallDecoBase(cls, piece.upgradeId)) piece.on = String(p.on).slice(0, 64);
         else problems.push({ level: 'warn', where: at, msg: `${cls} doesn't stand on other pieces: "on" ignored.` });
       }
       if (p.door != null) {

@@ -300,7 +300,7 @@ describe('Decoration Mode moves and takes back what is set down', () => {
     const end = homes.slice(homes.indexOf('function endStackDrag('));
     assert.match(end.slice(0, 1200), /if \(overPack\(e\.clientX, e\.clientY\)\) return pickUpStack\(engine, was\.id\);/);
     // DECOPOLISH: onto a Storage Display Box it goes in the box (tests/decor-display-box.test.js), else it moves.
-    assert.match(end.slice(0, 1200), /const p = toRoom\([\s\S]{0,120}rawP[\s\S]{0,120}\);[\s\S]{0,120}return moveStack\(engine, was\.id, p\);/);
+    assert.match(end.slice(0, 1200), /const p = toRoom\([\s\S]{0,120}rawP[\s\S]{0,120}\);[\s\S]{0,120}(?:return|const res =) moveStack\(engine, was\.id, p\);/);
     const move = homes.slice(homes.indexOf('function moveStack('));
     assert.match(move.slice(0, 600), /const target = stackSpotAt\(/); // tests/yard-drag-place.test.js: the back yard's ground first
   });

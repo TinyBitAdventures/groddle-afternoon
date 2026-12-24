@@ -46,6 +46,21 @@ export const FIXTURE_TEXT = Object.freeze({
   noRoom: 'It does not fit there.',
   tooTall: (label) => `The ${label} on it would not fit under the ceiling there. Try lower.`,
   noDoorRoom: 'There is no clear spot for a door. Move some furniture off the floor line first.',
+  // I581: Decorate's one list of the built-in things to show or hide (ours: Glitch's apartments had no Decorate).
+  list: 'Built-in things',
+  listTip: 'Show or hide the lights, rugs, shelves and other things your apartment came with (free).',
+  listSub: 'Show in this apartment (free)',
+  shelfHolds: 'Something is standing on a wall shelf. Take it off first, then hide the shelves.',
+  shows: Object.freeze({ lights: 'Lights', roomLights: 'Lights in this room', rugs: 'Rugs', shelves: 'Wall shelves', charms: 'Hanging charms', logs: 'Cellar logs', sign: 'Exit sign' }),
+  showTips: Object.freeze({
+    lights: 'The pod lanterns and their wall switch.',
+    roomLights: 'The lantern in the room you are standing in.',
+    rugs: 'The rugs inside your Bottletree pods.',
+    shelves: 'The shelves on the walls. Take your things off them before you hide them.',
+    charms: 'The charms hanging by the windows.',
+    logs: 'The tree-root logs in your root cellar.',
+    sign: 'The Exit sign by the ladder out. The ladder still takes you out.',
+  }),
 });
 
 /** The ladder's half width, and how far under the hatch its top rung is (Open Loft's). */
@@ -365,13 +380,13 @@ export const lampPod = (l) => l.podId || l.id;
  * The built-in things to take hold of: [{ key: 'door' | 'switch' | 'light:<id>' | 'shelf:<id>', x, y, w, h }] (world boxes),
  * the front one first. The ladder and a lantern that is only a glow stay where they are.
  */
-export function fixtureBoxes(spec, { hiddenLights = [], noSwitch = false } = {}) {
+export function fixtureBoxes(spec, { hiddenLights = [], noSwitch = false, noShelves = false } = {}) {
   const out = [];
   if (!noSwitch) out.push({ key: 'switch', x: spec.wallSwitch.x - PLATE.x, y: spec.wallSwitch.y - PLATE.y, w: PLATE.x * 2, h: PLATE.y * 2 });
   for (const l of spec.lanterns) if (l.sprite && !hiddenLights.includes(l.id)) out.push({ key: `light:${l.id}`, x: l.x - l.w / 2, y: l.y - l.h / 2, w: l.w, h: l.h });
   const D = spec.door;
   if (!D.ceilingExit) out.push({ key: 'door', x: D.x - D.w / 2, y: D.y - D.h, w: D.w, h: D.h });
-  for (const { d } of shelvesOf(spec)) out.push({ key: `shelf:${d.label}`, x: d.x - d.w / 2, y: d.y - d.h, w: d.w, h: d.h });
+  if (!noShelves) for (const { d } of shelvesOf(spec)) out.push({ key: `shelf:${d.label}`, x: d.x - d.w / 2, y: d.y - d.h, w: d.w, h: d.h });
   return out;
 }
 

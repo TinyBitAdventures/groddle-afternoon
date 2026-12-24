@@ -38,17 +38,19 @@ describe('#1572 hide one room\'s stock lights through Decorate', { skip: !chromi
     await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&questoffer=off&hstip=0&fresh=1&resetgame=1&awardautoclose=1&timedemo=night&homedemo=decorate&homeapt=bog4`);
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.homePlace === 'apartment', null, { timeout: 40_000 });
     const data = () => page.evaluate(() => ({ ...document.querySelector('canvas')?.dataset }));
+    // I581: the switch is in the Built-in things list.
+    await page.locator('[data-bog-list]:visible').first().click();
     const btn = page.locator('[data-bog-fixture="room-lights"]:visible').first();
     await btn.waitFor({ state: 'attached', timeout: 20_000 });
     const pod = await btn.getAttribute('data-bog-pod');
     assert.equal(pod, 'right', 'you arrive in the right pod');
-    assert.equal((await btn.textContent()).trim(), 'Hide lights in this room');
+    assert.deepEqual([(await btn.textContent()).trim(), await btn.getAttribute('aria-checked')], ['Lights in this room', 'true']);
     assert.equal((await data()).homeBogLightsHidden, '');
     await btn.click();
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.homeBogLightsHidden === 'right', null, { timeout: 5000 });
     const after1 = await data();
     assert.equal(after1.homeAptBulb, 'on', 'the left pod\'s lantern still lights, its switch kept');
-    assert.equal((await page.locator('[data-bog-fixture="room-lights"]:visible').first().textContent()).trim(), 'Show lights in this room');
+    assert.equal(await page.locator('[data-bog-fixture="room-lights"]:visible').first().getAttribute('aria-checked'), 'false');
     // The room's switch (Turn all lights in this room off) takes the shown lanterns too.
     await page.evaluate(() => globalThis.groddleHomePieces.roomLights(false));
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.homeAptBulb === 'off', null, { timeout: 5000 });

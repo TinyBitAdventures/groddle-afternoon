@@ -48,7 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=73a34b72';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=73a34b72';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=b729949d';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -77,6 +77,7 @@ import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=9792288a';
 import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=939a5c34';
+import { decoBase, spotNearest, spotUnder, standOn, topFaces, wallShelfFace } from './table-tops.js?v=4d50a001';
 
 export const SEGMENT_W = 150;
 /** Room geometry version stored with the house (2 = source 150 px segments). */
@@ -1153,9 +1154,16 @@ export const BOG_STOCK_FIXTURES = Object.freeze({
   lights: 'bogHideLights',
   logs: 'bogHideLogs',
   sign: 'bogHideSign', // #1780: the Exit sign on a ladder way out; the ladder stays
+  shelves: 'bogHideShelves', // I581: the wall shelves (none may be holding anything)
+  charms: 'bogHideCharms', // I581: the hanging charms
 });
 
-/** Free toggle to hide or show stock Bog Apartment fixtures (rugs, lights, cellar logs). PURE. */
+/** I581: the built-in wall shelves of `layout` a thing may stand on in this apartment: none while they are hidden. PURE. */
+export function bogShelvesShown(state, layout) {
+  return state?.bogHideShelves === true ? [] : bogBuiltInShelves(layout, state?.bogFixtures);
+}
+
+/** Free toggle to hide or show stock Bog Apartment fixtures (BOG_STOCK_FIXTURES). I581: the shelves only with nothing of yours on them. PURE but for `state`. */
 export function toggleBogStockFixture(state, kind, hidden = null) {
   if (!state || state.place !== 'apartment') {
     return { ok: false, reason: 'not_apartment', msg: 'Stock fixture toggles apply to apartments.' };
@@ -1166,6 +1174,9 @@ export function toggleBogStockFixture(state, kind, hidden = null) {
     return { ok: false, reason: 'unknown', msg: 'Unknown Bottletree apartment fixture.' };
   }
   const next = hidden == null ? state[key] !== true : Boolean(hidden);
+  if (next && cleanKind === 'shelves' && (state.placed || []).some((row) => row.builtInShelf === true)) {
+    return { ok: false, reason: 'holding', msg: FIXTURE_TEXT.shelfHolds };
+  }
   if (next) state[key] = true;
   else delete state[key];
   // #1572: the all-at-once lights toggle covers every pod, so no pod keeps its own any more.
@@ -1531,8 +1542,20 @@ export function fitBogApartmentFurniture(state, style = state?.bogLayout) {
       row.y = Math.round(restY(row.classTsid, 'rug', row.upgradeId) + floorDelta);
     } else if (row.slot === 'floor') {
       if (row.builtInShelf === true) {
-        const shelf = shelfNearest(bogBuiltInShelves(resolved, state.bogFixtures).filter((s) => s.podId === pod.podId), row);
-        if (shelf) {
+        const shelf = shelfNearest(bogShelvesShown(state, resolved).filter((s) => s.podId === pod.podId), row);
+        // I450: a small decoration on it stands on its measured top (one that no longer fits there goes to the floor).
+        const deco = smallDecoBase(row.classTsid, row.upgradeId);
+        const spot = shelf && deco ? shelfSpot(shelf, deco, row.facingRight === false) : null;
+        if (spot) {
+          row.x = Math.max(spot.x1, Math.min(spot.x2, Math.round(finite(row.x, spot.x1))));
+          row.y = spot.y;
+          delete row.plat;
+          delete row.sink;
+          moved.set(row.id, { dx: row.x - before.x, dy: row.y - before.y });
+          if (row.x !== before.x || row.y !== before.y) count += 1;
+          continue;
+        }
+        if (shelf && !deco) {
           row.x = Math.round(Math.max(shelf.left, Math.min(shelf.right, finite(row.x, (shelf.left + shelf.right) / 2))));
           row.y = shelf.top;
           delete row.plat;
@@ -1894,6 +1917,8 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
       }
       if (seed?.bogHideLogs === true) out.bogHideLogs = true;
       if (seed?.bogHideSign === true) out.bogHideSign = true;
+      if (seed?.bogHideShelves === true) out.bogHideShelves = true;
+      if (seed?.bogHideCharms === true) out.bogHideCharms = true;
       // #1715: the way out and the built-in things as set (js/apartment-fixtures.js); none kept while all are the layout's own.
       const fixtures = cleanBogFixtures(seed?.bogFixtures);
       if (fixtures) out.bogFixtures = fixtures;
@@ -1929,6 +1954,8 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   } else {
     fitPlacements(out, Number(seed?.geo) === DECOR_GEO ? null : seed);
   }
+  // I450: a small decoration on a piece stands on its top as measured now.
+  reseatRiders(out);
   return out;
 }
 
@@ -1969,6 +1996,15 @@ function fitPlacements(state, legacy) {
     if (row.slot === 'floor' && row.on && !byId.has(row.on)) row.on = null;
     if (row.slot === 'floor' && set) row.plat = set;
     else delete row.plat;
+    // I644: a Light Switch saved on a side wall stays there while the room still has that wall.
+    if (row.classTsid === LIGHT_SWITCH_CLASS) {
+      const snap = snapPlacement(state, row.classTsid, { x: mapX(row.x), y: row.y }, row.id);
+      row.x = snap.x;
+      row.y = snap.y;
+      if (snap.side) row.side = snap.side;
+      moved.set(row.id, { dx: row.x - before.x, dy: row.y - before.y });
+      continue;
+    }
     row.x = horizontalClamp(state, row.classTsid, mapX(row.x), row.upgradeId, set);
     if (row.slot === 'ceiling') row.y = INTERIOR.ceilingY;
     else if (fgFront) row.y = foregroundFrontY(row.classTsid, row.upgradeId);
@@ -2075,7 +2111,7 @@ export function placedItem(state, id) {
 export function clearBogApartmentFields(state) {
   if (!state || typeof state !== 'object') return false;
   let removed = false;
-  for (const key of ['bogLayout', 'bogFixtures', 'bogPodStyles', 'bogHideRugs', 'bogHideLights', 'bogHideLightPods', 'bogHideLogs', 'bogHideSign']) {
+  for (const key of ['bogLayout', 'bogFixtures', 'bogPodStyles', 'bogHideRugs', 'bogHideLights', 'bogHideLightPods', 'bogHideLogs', 'bogHideSign', 'bogHideShelves', 'bogHideCharms']) {
     if (key in state) {
       delete state[key];
       removed = true;
@@ -2125,6 +2161,73 @@ export function placementSpan(state, classTsid, set = null, bogStyle = null, at 
     right: Math.max(...sets.map((set) => room.end - PLACEMENT_INSET[set])),
   };
 }
+
+/** I644: px in from a room's end where the yard doorway's post and the house's front door stop on their side walls (their art), and the end frame's side on a wall with neither. */
+const SIDE_WALL_OUTER = Object.freeze({ yardDoor: 97, frontDoor: 119, closed: INTERIOR.endCapW });
+
+/**
+ * I644 (ours): the side walls a Light Switch may hang on: [{ side, corner, x1, x2 }], x1..x2 for its middle, clear
+ * of the corner and of the doorway. Both ends of a house's floor (the ground floor has the yard's doorway on the
+ * left and the front door on the right), the right end of a Tower floor (its elevator fills the left). None in an
+ * apartment, whose own switch hangs there, in a Bog Apartment's round rooms, in a hall, or where a hall's
+ * wallpaper draws a steeper, narrower side wall.
+ */
+export function switchSideWalls(state) {
+  if (!state || state.place) return [];
+  const walls = Array.isArray(state.walls) && state.walls.length ? state.walls : [state.wall];
+  const steep = (key) => isHallTexture('wall', key) || isLibraryTexture('wall', key) || isAptTexture('wall', key);
+  const width = interiorWidth(state);
+  const k = SIDE_WALL_KEEP;
+  if (state.layout === 'tower') {
+    const corner = placementRoom(state).end;
+    // Its ground floor has the way out on that wall, where the house has its front door: every floor keeps clear of it.
+    return steep(walls[walls.length - 1]) ? [] : [{ side: 'right', corner, x1: corner + k, x2: corner + SEGMENT_W - SIDE_WALL_OUTER.frontDoor - k }];
+  }
+  const ground = hasYardDoor(state);
+  const out = [];
+  if (!steep(walls[0])) out.push({ side: 'left', corner: SEGMENT_W, x1: (ground ? SIDE_WALL_OUTER.yardDoor : SIDE_WALL_OUTER.closed) + k, x2: SEGMENT_W - k });
+  if (!steep(walls[walls.length - 1])) out.push({ side: 'right', corner: width - SEGMENT_W, x1: width - SEGMENT_W + k, x2: width - (ground ? SIDE_WALL_OUTER.frontDoor : SIDE_WALL_OUTER.closed) - k });
+  return out;
+}
+
+/** I644: the side wall a Light Switch at x hangs on, its x kept on it, or null on the flat wall (up to the corner). */
+function switchSideAt(state, x) {
+  const px = Number(x);
+  if (!Number.isFinite(px)) return null;
+  const wall = switchSideWalls(state).find((w) => (w.side === 'left' ? px < w.corner : px > w.corner));
+  return wall ? { ...wall, x: Math.round(Math.max(wall.x1, Math.min(wall.x2, px))) } : null;
+}
+
+/** I644: each Light Switch's `side` set from where it stands now (an undo or a saved layout puts back x and y only). */
+export function syncSwitchSides(state) {
+  for (const row of state?.placed || []) {
+    if (!isLightSwitch(row)) continue;
+    const wall = switchSideAt(state, row.x);
+    if (wall) row.side = wall.side;
+    else delete row.side;
+  }
+}
+
+/**
+ * I644: where an arrow key takes a Light Switch that stands at the end of its wall: round the corner onto the side
+ * wall, or back onto the flat one, `dir` -1 or 1. Null when there is no wall that way.
+ */
+export function switchRoundCorner(state, row, dir) {
+  if (!isLightSwitch(row) || !dir) return null;
+  const half = Math.ceil(furnitureSize(row.classTsid).w / 2);
+  for (const w of switchSideWalls(state)) {
+    const out = w.side === 'left' ? -1 : 1;
+    const flat = w.corner - out * (PLACEMENT_INSET.wall + half);
+    const near = w.side === 'left' ? w.x2 : w.x1;
+    if (row.side === w.side) {
+      if (dir === -out && row.x === near) return flat;
+    } else if (!row.side && dir === out && row.x === flat) return near;
+  }
+  return null;
+}
+
+/** I644: how low a switch may hang on a side wall: its art's bottom over the wall's foot there. */
+const sideWallBottom = (wall, x) => Math.round(INTERIOR.floorY + PLAT_DEPTH.bookshelf + SIDE_WALL_SLOPE * (Math.abs(x - wall.corner) - 10));
 
 function horizontalClamp(state, classTsid, x, upgradeId = '', set = null, opts = null) {
   const { left, right } = opts?.pod
@@ -2213,7 +2316,7 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   }
   // #1411: Built-in Bog Apartment `wall_shelf1` ledges hold items and tabletop decor (`on` stays null).
   if (bog && pod && wallPieces !== false) {
-    for (const line of bogBuiltInShelves(bog, state?.bogFixtures)) {
+    for (const line of bogShelvesShown(state, bog)) {
       if (line.podId !== pod.podId) continue;
       if (px < line.left || px > line.right) continue;
       if (line.top < py - give) continue;
@@ -2370,7 +2473,7 @@ export function settleStacks(state, rows, x0 = 0, y0 = 0) {
   let moved = 0;
   let rank = null; // #1625: renderRank, made the first time a stack on a piece is checked
   const bog = bogStyleFor(state);
-  const builtIn = bog ? bogBuiltInShelves(bog, state.bogFixtures) : [];
+  const builtIn = bog ? bogShelvesShown(state, bog) : [];
   const lines = new Map();
   for (const row of state.placed || []) {
     const got = restLines(row);
@@ -2524,6 +2627,12 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   const { w, h } = furnitureSize(classTsid, upgradeId, sizeOpts);
   const half = Math.ceil(w / 2);
   if (def.slot === 'wall') {
+    // I644: past the corner a Light Switch goes on the narrow side wall (`side`), clear of the doorway.
+    const sideWall = classTsid === LIGHT_SWITCH_CLASS && !bogPod ? switchSideAt(state, at.x) : null;
+    if (sideWall) {
+      const low = Math.min(INTERIOR.floorY - INTERIOR.wallMarginBottom, sideWallBottom(sideWall, sideWall.x));
+      return { x: sideWall.x, y: Math.round(Math.max(wallTopY(h), Math.min(low, finite(at.y, (wallTopY(h) + low) / 2)))), slot: 'wall', on: null, side: sideWall.side };
+    }
     const bottom = (bogPod ? bogPod.floorY : INTERIOR.floorY) - INTERIOR.wallMarginBottom;
     const top = bogPod
       ? Math.min(bottom, Math.max(bogPod.floorY - WALL_PLAT.rise - WALL_PLAT.planeHeight + h, bogPod.ceilingY + h + 6))
@@ -2587,6 +2696,12 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
       return { x, y: host.y - surfaceHeight(host.classTsid, host.upgradeId), slot: 'floor', on: host.id };
     }
   }
+  // I450: a small plant, jar or mushroom held over a table, shelf or cabinet top stands on it (one that names its
+  // floor line, `at.plat`, keeps it).
+  if (!sets.includes(at.plat) && at.y != null && Number.isFinite(Number(at.y))) {
+    const top = decoTopUnder(state, classTsid, at, excludeId, upgradeId, { bog, bogPod, x, h, floorY: restY(classTsid, set, upgradeId) + floorDelta });
+    if (top) return top;
+  }
   if (wantFg) {
     set = 'front';
     const y = foregroundFrontY(classTsid, upgradeId, bogPod);
@@ -2602,6 +2717,106 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   }
   if (!set) return { x, y, slot: 'floor', on: null };
   return { x, y, slot: 'floor', on: null, plat: set };
+}
+
+/** I450: a Room Decoration's measured base when it is small enough to stand on furniture (js/table-tops.js), else null. */
+export function smallDecoBase(classTsid, upgradeId = '') {
+  return furnitureDef(classTsid)?.slot === 'floor' ? decoBase(pieceArt(classTsid, upgradeId)) : null;
+}
+
+/** I450: where a decoration's `base` may stand on the tops of `row`, in room px: [{ x1, x2, l, r, y, on, row }]. */
+function topSpots(row, base, flipDeco) {
+  return topFaces(pieceArt(row.classTsid, row.upgradeId)).flatMap((face) => {
+    const s = standOn(face, base, { flip: row.facingRight === false, flipDeco });
+    return s ? [{ x1: row.x + s.x1, x2: row.x + s.x2, l: row.x + s.l, r: row.x + s.r, y: row.y - s.h, on: row.id, row }] : [];
+  });
+}
+
+/** I450: whether small decorations can stand on this piece: one let go before it stands on the floor there, and never swaps places with it. */
+export function holdsSmallDeco(row) {
+  return Boolean(row) && topFaces(pieceArt(row.classTsid, row.upgradeId)).length > 0;
+}
+
+/** I450: the same on a Bog Apartment's built-in wall shelf (bogBuiltInShelves row), or null. */
+function shelfSpot(shelf, base, flipDeco) {
+  const s = standOn(wallShelfFace(shelf.w, shelf.h), base, { flipDeco });
+  return s ? { x1: Math.round(shelf.x + s.x1), x2: Math.round(shelf.x + s.x2), l: shelf.x + s.l, r: shelf.x + s.r, y: Math.round(shelf.foot - s.h), on: null, shelf } : null;
+}
+
+/**
+ * I450: the top a small decoration let go at `at` stands on, as snapPlacement's result, or null for the floor.
+ * `x`: at.x kept inside the room; `floorY`: where it would stand on the floor. Seats, hearths and the shelves
+ * inside a Bookcase take none (they have no measured top), nor does a piece out in the yard, a top another piece
+ * hides there (stackHiddenBy) or one so high the decoration would go through the ceiling.
+ */
+function decoTopUnder(state, classTsid, at, excludeId, upgradeId, { bog, bogPod, x, h, floorY }) {
+  const base = smallDecoBase(classTsid, upgradeId);
+  if (!base) return null;
+  const mine = excludeId != null ? itemById(state, excludeId) : null;
+  const flipDeco = (at.facingRight ?? mine?.facingRight) === false;
+  const skip = new Set(mine ? [mine.id, ...riders(state, mine.id).map((row) => row.id)] : []);
+  const pieces = state.placed.filter((row) => !skip.has(row.id) && !(bogPod && (row.y < bogPod.ceilingY - 20 || row.y > bogPod.floorY + 40)));
+  const ceilingY = bogPod ? bogPod.ceilingY : INTERIOR.ceilingY;
+  const spots = pieces.filter((row) => !isYardPiece(row)).flatMap((row) => topSpots(row, base, flipDeco));
+  if (bog && bogPod) {
+    for (const shelf of bogShelvesShown(state, bog)) {
+      const s = shelf.podId === bogPod.podId ? shelfSpot(shelf, base, flipDeco) : null;
+      if (s) spots.push(s);
+    }
+  }
+  const rank = spots.length ? renderRank(state) : null;
+  const clamp = (s) => Math.max(s.x1, Math.min(s.x2, x));
+  const open = spots
+    .filter((s) => s.y - h >= ceilingY && !(s.row && stackHiddenBy(state, s.row, s.y - base.pad, clamp(s), { rank, pieces })))
+    .map((s) => ({ ...s, z: s.row ? rank.get(s.row.id) : -1 }));
+  const hit = spotUnder(open, finite(at.x, x), Number(at.y), floorY);
+  if (!hit) return null;
+  return { x: clamp(hit), y: hit.y, slot: 'floor', on: hit.on, ...(hit.shelf ? { builtInShelf: true } : {}) };
+}
+
+/**
+ * I450: what stands on `hostId` (every piece, without it) set on that piece's top as it is now: after a new style
+ * or a turn, and as a save loads (a top measured again). A small decoration goes to the top nearest where it
+ * stood, and to the floor when none holds it any more; after a new style (`all`) the Tabletop Decorations and
+ * other pieces on it go to its new top line too. What rests on those goes along. Returns how many moved.
+ */
+export function reseatRiders(state, hostId = null, { all = false } = {}) {
+  let count = 0;
+  for (const row of [...(state?.placed || [])]) {
+    if (row.on == null || (hostId != null && row.on !== Number(hostId))) continue;
+    const host = itemById(state, row.on);
+    if (!host) continue;
+    const base = smallDecoBase(row.classTsid, row.upgradeId);
+    const was = { x: row.x, y: row.y };
+    if (base) {
+      const spot = spotNearest(topSpots(host, base, row.facingRight === false), row.x, row.y);
+      if (spot) {
+        row.x = Math.max(spot.x1, Math.min(spot.x2, row.x));
+        row.y = spot.y;
+      } else {
+        row.on = null;
+        const down = snapPlacement(state, row.classTsid, { x: row.x, y: row.y, plat: standingSets(row.classTsid)[0] }, row.id, row.upgradeId);
+        row.x = down.x;
+        row.y = down.y;
+        if (down.plat) row.plat = down.plat;
+      }
+    } else if (all) {
+      const lines = restLines(host).filter((l) => !l.clip);
+      if (!lines.length) continue;
+      const line = nearestLine(lines, row.x, row.y);
+      row.x = Math.round(Math.max(line.left, Math.min(line.right, row.x)));
+      row.y = line.top;
+    } else continue;
+    const dx = row.x - was.x;
+    const dy = row.y - was.y;
+    if (!dx && !dy) continue;
+    count += 1;
+    for (const rider of riders(state, row.id)) {
+      rider.x += dx;
+      rider.y += dy;
+    }
+  }
+  return count;
 }
 
 /** #1189: where a piece out in the yard stands: its stage YARD_PIECE_DEPTH behind the yard's walk line, its art's bottom its foot under that. */
@@ -2699,6 +2914,7 @@ export function placeFurniture(state, inv, classTsid, at = {}, opts = {}) {
   };
   if (snapped.plat) item.plat = snapped.plat;
   if (snapped.builtInShelf) item.builtInShelf = true;
+  if (snapped.side) item.side = snapped.side;
   if (style) copyStyle(style, item);
   // #1189: out in the yard it wears its yard style (a Fireplace its Camp Fire Pit), keeping its own for indoors.
   if (snapped.yard) wearYardStyle(item, snapped.upgradeId);
@@ -2732,6 +2948,8 @@ export function moveFurniture(state, id, at = {}) {
     if (item.plat) target.plat = item.plat;
     if (item.slot === 'wall' && Number.isFinite(item.y)) target.y = item.y;
   }
+  // I450: a decoration on a table keeps to that top on an x-only move.
+  if (target.y == null && target.plat == null && item.on != null && smallDecoBase(item.classTsid, item.upgradeId)) target.y = item.y;
   if (bog && target.y == null && Number.isFinite(item.y)) target.y = item.y;
   // #1189: snapped in its own style (one out in the yard wears its yard style: indoorStyleOf).
   const snapped = snapPlacement(state, item.classTsid, target, item.id, indoorStyleOf(item));
@@ -2750,6 +2968,9 @@ export function moveFurniture(state, id, at = {}) {
   else delete item.plat;
   if (snapped.builtInShelf) item.builtInShelf = true;
   else delete item.builtInShelf;
+  // I644: which side wall a Light Switch hangs on, for its plate.
+  if (snapped.side) item.side = snapped.side;
+  else delete item.side;
   // #1189: out there it wears its yard style; brought in, its own again (nothing bought twice, nothing lost).
   if (snapped.yard) wearYardStyle(item, snapped.upgradeId);
   else if (isYardPiece(item) || typeof item.indoorStyle === 'string') wearIndoorStyle(item);
@@ -2762,9 +2983,9 @@ export function moveFurniture(state, id, at = {}) {
   return { ok: true, item };
 }
 
-/** PURE: may this placed piece turn round? Its class's say, but a Light Switch by the plate it wears (#1755). */
+/** PURE: may this placed piece turn round? Its class's say, but a Light Switch by the plate it wears (#1755), and never on a side wall (I644). */
 export function canFlipPiece(item) {
-  return isLightSwitch(item) ? switchPlateOf(item).flips : furnitureDef(item?.classTsid)?.canFlip === true;
+  return isLightSwitch(item) ? !item.side && switchPlateOf(item).flips : furnitureDef(item?.classTsid)?.canFlip === true;
 }
 
 export function flipFurniture(state, id) {
@@ -2774,6 +2995,9 @@ export function flipFurniture(state, id) {
     return { ok: false, reason: 'cannot_flip', msg: `A ${furnitureDef(item.classTsid).label} only faces one way.` };
   }
   item.facingRight = !item.facingRight;
+  // I450: a top that isn't the same both ways (the Shelf of leaves, the Cat table) keeps its decorations on it.
+  reseatRiders(state, item.id);
+  if (item.on != null && smallDecoBase(item.classTsid, item.upgradeId)) reseatRiders(state, item.on);
   return { ok: true, item };
 }
 

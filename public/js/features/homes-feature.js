@@ -186,13 +186,18 @@ import {
   screenAngleLabel,
   SEGMENT_W,
   restackFurniture,
+  reseatRiders,
   riders,
   setHomeTexture,
   setBogPodTexture,
   setBogTextureEverywhere,
   setQuietDecor,
+  holdsSmallDeco,
+  smallDecoBase,
   snapPlacement,
   settleStacks,
+  switchRoundCorner,
+  syncSwitchSides,
   shelfClipAt,
   stackSurfaceAt,
   dropSurfaceAt,
@@ -412,7 +417,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, verify
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=70912ba1';
 import { markHomeLight } from '../home-night.js?v=445ee7c4';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=3a93a8d7';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=73a34b72';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, shownPlateOf, switchFacesRight, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=73a34b72';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
 import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
 import { attachFireplaceFire } from '../fireplace-view.js?v=91e61ae8';
@@ -517,6 +522,7 @@ import {
   bogApartmentScene,
   bogApartmentShotFrame,
   bogApartmentSwitchSprite,
+  bogBuiltInShelves,
   bogFurnitureBounds,
   bogFixturePicture,
   bogHiddenLightPods,
@@ -4943,14 +4949,14 @@ function furnitureView(PIXI, item) {
     box.frameOrientation = 'portrait';
   } else {
     // #1539: a Light Switch shows its lever up while any light it works is on, on the plate it wears (#1755).
-    const plate = isLightSwitch(item) ? switchPlateOf(item) : null;
+    const plate = isLightSwitch(item) ? shownPlateOf(item) : null;
     const path = plate ? (switchIsOn(item, decor?.placed, switchBuiltIn(item, decor?.placed)) ? plate.on : plate.off) : art.path;
     const tex = textureFromUrl(path);
     // #1553: heal a WebKit-shrunk @3x furniture texture against its known logical art size.
     if (path === art.path && art.w > 0 && art.h > 0) verifyTextureSize(tex, art.w, art.h);
     spr = new PIXI.Sprite(tex);
     spr.anchor.set(0.5, item.slot === 'ceiling' ? 0 : 1);
-    const dir = item.facingRight ? 1 : -1;
+    const dir = (plate ? switchFacesRight(item) : item.facingRight) ? 1 : -1;
     if (screenAngle !== 0) {
       // #1380 (I507): 2.5D foreshortening + subtle vertical perspective skew, preserving Flip.
       spr.scale.set(dir * s * SCREEN_ANGLE_SCALE_X, s);
@@ -5007,7 +5013,7 @@ function furnitureView(PIXI, item) {
         silhouette.rect(-w / 2 + 4, -h + 6, w, h).fill({ color: 0x000000, alpha: 0.16 });
         box.addChildAt(silhouette, 0);
       } else {
-        const silhouette = new PIXI.Sprite(textureFromUrl(isLightSwitch(item) ? switchPlateOf(item).off : art.path));
+        const silhouette = new PIXI.Sprite(textureFromUrl(isLightSwitch(item) ? shownPlateOf(item).off : art.path));
         anchorBottomCentre(silhouette, 'held');
         silhouette.scale.copyFrom(spr.scale);
         silhouette.tint = 0x000000;
@@ -5194,6 +5200,7 @@ function renderFurniture(engine) {
   // #1189: a piece out in the yard stands on the ground of the yard shown now, clear of what stands there.
   yardEngine = engine;
   fitYardPieces(decor, furnitureYard());
+  syncSwitchSides(decor);
   // The yard's fixed things (a Craftybot's delivery box) may be drawn just after the room: fitted again once, soon.
   if (scene.yardRefit !== true && decor.placed.some(isYardPiece)) {
     scene.yardRefit = true;
@@ -7014,61 +7021,15 @@ function decorateBannerActions(engine) {
       onClick: () => toggleApartmentBareBulbFor(engine),
     }];
   }
+  // I581: everything your Bog apartment came with, in one list to show or hide (builtinsPop).
   if (inBogApartment()) {
-    const hideRugs = decor?.bogHideRugs === true;
-    const hideLights = decor?.bogHideLights === true;
-    const hideLogs = decor?.bogHideLogs === true;
-    const hideSign = decor?.bogHideSign === true;
-    // #1572: the lights of the room you stand in, when it has a stock lantern.
-    const podHere = bogLightPodHere(engine);
-    const podHidden = Boolean(podHere) && !bogLightsShownIn(podHere);
-    const roomLights = podHere ? [{
-      label: podHidden ? BOG_APARTMENT_TEXT.showRoomLights : BOG_APARTMENT_TEXT.hideRoomLights,
-      pressed: podHidden,
-      title: podHidden ? BOG_APARTMENT_TEXT.showRoomLightsTip : BOG_APARTMENT_TEXT.hideRoomLightsTip,
-      attrs: { 'data-bog-fixture': 'room-lights', 'data-bog-pod': podHere },
-      onClick: () => toggleBogPodLightsFor(engine, podHere),
-    }] : [];
-    return [
-      {
-        label: hideRugs ? 'Show stock rugs' : 'Hide stock rugs',
-        pressed: hideRugs,
-        title: hideRugs
-          ? 'Show the stock rugs inside your Bottletree pods (free).'
-          : 'Hide the stock rugs inside your Bottletree pods (free).',
-        attrs: { 'data-bog-fixture': 'rugs' },
-        onClick: () => toggleBogStockFixtureFor(engine, 'rugs'),
-      },
-      {
-        label: hideLights ? 'Show stock lights' : 'Hide stock lights',
-        pressed: hideLights,
-        title: hideLights
-          ? 'Show the stock pod lanterns and wall switch (free).'
-          : 'Hide the stock pod lanterns and wall switch (free).',
-        attrs: { 'data-bog-fixture': 'lights' },
-        onClick: () => toggleBogStockFixtureFor(engine, 'lights'),
-      },
-      ...roomLights,
-      {
-        label: hideLogs ? 'Show cellar logs' : 'Hide cellar logs',
-        pressed: hideLogs,
-        title: hideLogs
-          ? 'Show the stock tree-root logs in your root cellar (free).'
-          : 'Hide the stock tree-root logs in your root cellar (free).',
-        attrs: { 'data-bog-fixture': 'logs' },
-        onClick: () => toggleBogStockFixtureFor(engine, 'logs'),
-      },
-      // #1780: only with a ladder out (a door has no sign).
-      ...(bogStyleSpec(bogLayoutHere(), decor?.bogFixtures).door?.ceilingExit ? [{
-        label: hideSign ? 'Show Exit sign' : 'Hide Exit sign',
-        pressed: hideSign,
-        title: hideSign
-          ? 'Show the Exit sign by the ladder out (free).'
-          : 'Hide the Exit sign by the ladder out (free). The ladder still takes you out.',
-        attrs: { 'data-bog-fixture': 'sign' },
-        onClick: () => toggleBogStockFixtureFor(engine, 'sign'),
-      }] : []),
-    ];
+    return [{
+      label: FIXTURE_TEXT.list,
+      pressed: builtinsOpen,
+      title: FIXTURE_TEXT.listTip,
+      attrs: { 'data-bog-list': '1', 'aria-expanded': String(builtinsOpen) },
+      onClick: (e) => toggleBuiltinsList(engine, e?.detail === 0),
+    }];
   }
   // Your treehouse: no Expand (its size is its art's), no floors.
   if (inApartment() || inTreehouse()) return [];
@@ -7256,7 +7217,7 @@ function bogLayoutTray(engine) {
 function builtinBoxes() {
   if (!scene || !decor || !inBogApartment()) return [];
   const layout = bogLayoutHere();
-  return fixtureBoxes(bogStyleSpec(layout, decor.bogFixtures), { hiddenLights: bogHiddenLightPods(decor, layout), noSwitch: bogAllLightsHidden(decor, layout) });
+  return fixtureBoxes(bogStyleSpec(layout, decor.bogFixtures), { hiddenLights: bogHiddenLightPods(decor, layout), noSwitch: bogAllLightsHidden(decor, layout), noShelves: decor.bogHideShelves === true });
 }
 
 const builtinBox = (key) => builtinBoxes().find((b) => b.key === key) || null;
@@ -7724,7 +7685,7 @@ function furniturePop(engine) {
     // #1572: and its Bog pod's stock lanterns.
     const builtIn = switchBuiltIn(item, decor.placed);
     const works = switchWorks(item, decor.placed, builtIn);
-    key += `:p${switchPlateOf(item).id}:w${wiring?.id === item.id ? 1 : 0}:${n}:${works}:${switchIsOn(item, decor.placed, builtIn) ? 1 : 0}`;
+    key += `:p${switchPlateOf(item).id}${item.side || ''}:w${wiring?.id === item.id ? 1 : 0}:${n}:${works}:${switchIsOn(item, decor.placed, builtIn) ? 1 : 0}`;
     const sub = wiring?.id === item.id ? LIGHT_SWITCH_TEXT.wiring(n) : works ? LIGHT_SWITCH_TEXT.pressTip(works) : LIGHT_SWITCH_TEXT.unwired;
     return { key, title: pieceLabel(item, def.label), sub, actions, extra };
   }
@@ -7938,6 +7899,8 @@ function saveFurnitureUpgrade(engine, id, upgradeId) {
   // Tabletop decor follows the new top (the source nudges what stood on the old plats); yard pieces stay outdoors on the yard ground.
   const yard = out ? furnitureYard() : null;
   moveFurniture(decor, item.id, yard ? { x: item.x, y: yard.y, yard } : { x: item.x, y: item.y, plat: item.plat });
+  // I450: what stands on it goes to the new style's top, which may be higher, lower or narrower.
+  reseatRiders(decor, item.id, { all: true });
   engine.playSound?.('ITEM_DROP', { volume: 0.4 });
   renderFurniture(engine);
   renderBar(engine);
@@ -8310,6 +8273,7 @@ function setMode(engine, next) {
   engine.setData?.('homeWiring', '');
   pickBox = null;
   layoutsOpen = false;
+  builtinsOpen = false;
   const endsCultivation = mode === 'cultivate' && next !== 'cultivate';
   // G1284: leaving Decoration or Cultivation Mode, as saveHomeImg after HandOfDecorator.as 952 / CultManager.as 201.
   const endsEditing = (mode === 'decorate' || mode === 'cultivate') && next !== mode ? mode : '';
@@ -9371,6 +9335,12 @@ function updateGhost(engine) {
         previewOutdoors: preview != null && outdoorStyle(placing.classTsid, preview),
       }));
     }
+    // I644: a carried Light Switch wears the plate it would wear there, slanted over a side wall.
+    if (placing.classTsid === LIGHT_SWITCH_CLASS && g.spr && !g.spr.destroyed) {
+      const row = { classTsid: LIGHT_SWITCH_CLASS, plate: moved?.plate, facingRight: moved?.facingRight, side: snap.side };
+      g.spr.texture = textureFromUrl(shownPlateOf(row).off);
+      g.spr.scale.x = Math.abs(g.spr.scale.x) * (switchFacesRight(row) ? 1 : -1);
+    }
     if (snap.yardRefused) g.alpha = 0.4;
     engine.setData?.('homeGhostWear', String(g.wear ?? placing.upgradeId ?? ''));
     yardGhost = snap.yardRefused ? yardRefusalText(snap.yardRefused) : '';
@@ -9986,8 +9956,10 @@ function switchButtons(engine, item) {
       onClick: () => flipSwitchFor(engine, item.id),
     },
     {
-      label: LIGHT_SWITCH_TEXT.plate(switchPlateOf(item).label),
-      title: LIGHT_SWITCH_TEXT.plateTip,
+      // I644: on a side wall it wears the slanted plate, whatever was picked.
+      label: item.side ? LIGHT_SWITCH_TEXT.sidePlate : LIGHT_SWITCH_TEXT.plate(switchPlateOf(item).label),
+      title: item.side ? LIGHT_SWITCH_TEXT.sideTip : LIGHT_SWITCH_TEXT.plateTip,
+      disabled: Boolean(item.side),
       attrs: { 'data-home-action': 'plate', 'data-switch-plate': switchPlateOf(item).id },
       onClick: () => runFurnitureAction(engine, 'plate'),
     },
@@ -10240,19 +10212,22 @@ function setBogBuiltInLights(on) {
   return 1;
 }
 
-/** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures (rugs, lights, cellar logs). */
+/** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures (BOG_STOCK_FIXTURES). */
 function toggleBogStockFixtureFor(engine, kind, hidden = null) {
   if (!inBogApartment()) {
     return { ok: false, reason: 'not_bog', msg: 'Stock fixture toggles apply to Bottletree apartments.' };
   }
   const d = apartmentDecor();
-  const res = toggleBogStockFixture(d, kind, hidden);
+  // I581: what stands on a wall shelf comes off first (toggleBogStockFixture asks it of the furniture).
+  const holds = kind === 'shelves' && (hidden ?? d.bogHideShelves !== true) && builtInShelfHolds(engine);
+  const res = holds ? { ok: false, reason: 'holding', msg: FIXTURE_TEXT.shelfHolds } : toggleBogStockFixture(d, kind, hidden);
   if (!res.ok) {
+    engine?.playSound?.('CLICK_FAILURE', { volume: 0.4 });
     if (res.msg) engine?.toast?.(res.msg, 2800);
     return res;
   }
   engine?.playSound?.('UI_TOGGLE', { volume: 0.45 });
-  const names = { rugs: 'stock rugs', lights: 'stock lights', logs: 'cellar logs', sign: 'Exit sign' };
+  const names = { rugs: 'stock rugs', lights: 'stock lights', logs: 'cellar logs', sign: 'Exit sign', shelves: 'wall shelves', charms: 'hanging charms' };
   const what = names[res.kind] || 'stock fixtures';
   engine?.pushActivity?.(res.hidden ? `You hid your Bottletree apartment ${what}.` : `You showed your Bottletree apartment ${what}.`);
   scene?.background?.redraw?.();
@@ -10260,6 +10235,13 @@ function toggleBogStockFixtureFor(engine, kind, hidden = null) {
   if (res.kind === 'lights') {
     syncBogSwitchTarget(engine);
     renderFurniture(engine);
+  }
+  if (res.kind === 'shelves') {
+    // The room is built again: nothing rests on a hidden shelf. A move from before can't go back onto one either.
+    if (res.hidden) arrangeHistory.clear();
+    if (selected?.kind === 'builtin') selected = null;
+    const back = builtinsRows.find((r) => r.kind === 'shelves' && r.node === document.activeElement)?.node;
+    return { ...res, drawn: builtinsChanged(engine).then(() => back?.focus({ preventScroll: true })) };
   }
   renderBar(engine);
   publish(engine);
@@ -10481,6 +10463,8 @@ function applyArrange(engine, entry, side) {
       return { ok: false, reason: 'blocked', msg: ARRANGE_TEXT.blocked };
     }
   }
+  // I450: a decoration put back on a table that has moved since stands on it where it is now.
+  reseatRiders(decor);
   if (builtins && selected?.kind === 'builtin') selected = null;
   carryOnShelves(engine, shelves);
   if (applySnapshot(roomStackRows(engine), entry.parts.stacks?.[side] || {}, STACK_FIELDS)) engine.droppedItemsChanged?.();
@@ -10645,7 +10629,14 @@ function arrangeFurnitureSpot(engine, spot) {
   if (moved) {
     const p = pointerRoom();
     const boxes = renderOrder(decor).reverse().filter((row) => row.id !== moved.id && !isYardPiece(row)).map((row) => ({ row, box: pieceBox(row) }));
-    const target = p ? swapTargetAt(moved, p, boxes) : null;
+    let target = p ? swapTargetAt(moved, p, boxes) : null;
+    // I450: a small plant let go over a table stands on it, and before it stands on the floor; it swaps only with another on the same top. And
+    // nothing but another small decoration swaps with one that stands on a piece.
+    const small = smallDecoBase(moved.classTsid, moved.upgradeId);
+    const top = target && small ? snapPlacement(decor, moved.classTsid, spot, moved.id, moved.upgradeId || '') : null;
+    if ((top?.on != null && target.on !== top.on) || (top?.builtInShelf && !target.builtInShelf)) target = null;
+    if (small && target?.on == null && holdsSmallDeco(target)) target = null;
+    if (target?.on != null && !small && smallDecoBase(target.classTsid, target.upgradeId)) target = null;
     if (target && !furnitureSwapRefusal(moved, target, { doorClass: DOOR_CLASS })) {
       out.swap = target;
       return out;
@@ -10844,7 +10835,11 @@ function nudgeSelected(engine, dir, fast = false) {
       const bogOpt = inBogApartment()
     ? { bogStyle: scene?.bogStyle || activeBogStyleNow() }
     : (inApartment() ? { bogStyle: false } : null);
-      res = nudgeFurniture(decor, row.id, dir, dist, bogOpt);
+      // I644: at the corner a Light Switch goes round it, onto the side wall or back.
+      const round = dir[1] ? null : switchRoundCorner(decor, row, Math.sign(dir[0]));
+      const was = { x: row.x, y: row.y };
+      res = round == null ? nudgeFurniture(decor, row.id, dir, dist, bogOpt) : moveFurniture(decor, row.id, { x: round, y: row.y });
+      if (round != null) res = { ...res, dx: row.x - was.x, dy: row.y - was.y };
       if (res.ok) {
         carryRiders(engine, row.id, res.dx, res.dy);
         commitArrange(engine, start, { key: `nudge:f:${row.id}` });
@@ -11371,6 +11366,7 @@ function toggleLayouts(engine) {
   if (mode !== 'decorate' || !decor) return false;
   layoutsOpen = !layoutsOpen;
   if (layoutsOpen) {
+    builtinsOpen = false;
     if (placing || drag) cancelCarry(engine);
     clearPicked();
     selected = null;
@@ -11428,8 +11424,106 @@ function layoutsPop(engine) {
   return { key: `layouts:${list.map((x) => x?.name || '').join('|')}`, title: STEWARD_TOOLS_TEXT.layouts, sub: STEWARD_TOOLS_TEXT.layoutsTip, actions, extra: [] };
 }
 
-/** Under the Layouts button on the bar. */
+// --- I581 (ours: Glitch's apartments had no Decorate): one list of what a Bog apartment came with, each shown or
+// hidden by its own switch. It stands under its button, as the layouts' actions do.
+let builtinsOpen = false;
+/** The list's rows as drawn: { kind, node }. They are kept while the list is open, so the keyboard stays on a switch. */
+let builtinsRows = [];
+
+function toggleBuiltinsList(engine, keys = false) {
+  if (mode !== 'decorate' || !inBogApartment()) return false;
+  builtinsOpen = !builtinsOpen;
+  if (builtinsOpen) {
+    layoutsOpen = false;
+    if (placing || drag) cancelCarry(engine);
+    clearPicked();
+    selected = null;
+    drawStackSelection(engine);
+    renderFurniture(engine);
+  }
+  engine.playSound?.('UI_TOGGLE', { volume: 0.4 });
+  renderBar(engine);
+  publish(engine);
+  // By the keyboard: on to the first switch, and back to the button when it closes.
+  if (keys) (builtinsOpen ? builtinsRows[0]?.node : builtinsButton())?.focus({ preventScroll: true });
+  return builtinsOpen;
+}
+
+/** The list's rows now: [{ kind, shown }] ("Lights in this room" only in a pod with a lantern, the Exit sign only with a ladder out). */
+function builtinsListed(engine) {
+  const spec = bogStyleSpec(bogLayoutHere(), decor?.bogFixtures);
+  const room = bogLightPodHere(engine);
+  return [
+    { kind: 'lights', shown: !bogAllLightsHidden(decor, bogLayoutHere()) },
+    ...(room ? [{ kind: 'roomLights', shown: bogLightsShownIn(room), pod: room }] : []),
+    { kind: 'rugs', shown: decor?.bogHideRugs !== true },
+    { kind: 'shelves', shown: decor?.bogHideShelves !== true },
+    { kind: 'charms', shown: decor?.bogHideCharms !== true },
+    { kind: 'logs', shown: decor?.bogHideLogs !== true },
+    ...(spec.door?.ceilingExit ? [{ kind: 'sign', shown: decor?.bogHideSign !== true }] : []),
+  ];
+}
+
+function builtinsPop(engine) {
+  const rows = builtinsListed(engine);
+  const key = `builtins:${rows.map((r) => r.kind).join()}`;
+  if (builtinsRows.key !== key && typeof document !== 'undefined') {
+    builtinsRows = rows.map(({ kind }) => {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'hb-builtin';
+      node.setAttribute('role', 'switch');
+      node.dataset.bogFixture = kind === 'roomLights' ? 'room-lights' : kind;
+      node.title = FIXTURE_TEXT.showTips[kind];
+      const name = document.createElement('span');
+      name.textContent = FIXTURE_TEXT.shows[kind];
+      const track = document.createElement('span');
+      track.className = 'hb-switch';
+      track.setAttribute('aria-hidden', 'true');
+      node.append(name, track);
+      node.addEventListener('click', () => {
+        const now = builtinsListed(engine).find((r) => r.kind === kind);
+        if (!now) return;
+        if (kind === 'roomLights') toggleBogPodLightsFor(engine, now.pod, now.shown);
+        else toggleBogStockFixtureFor(engine, kind, now.shown);
+      });
+      return { kind, node };
+    });
+    builtinsRows.key = key;
+  }
+  for (const { kind, node } of builtinsRows) {
+    const now = rows.find((r) => r.kind === kind);
+    node.setAttribute('aria-checked', String(now?.shown === true));
+    if (now?.pod) node.dataset.bogPod = now.pod;
+  }
+  return { key, title: FIXTURE_TEXT.list, sub: FIXTURE_TEXT.listSub, actions: [], extra: builtinsRows.map((r) => r.node) };
+}
+
+/** I581: whether anything is set down on a built-in wall shelf: your furniture, a stack, or a thing like an Icon. */
+function builtInShelfHolds(engine) {
+  if ((decor?.placed || []).some((row) => row.builtInShelf === true)) return true;
+  const shelves = bogBuiltInShelves(bogLayoutHere(), decor?.bogFixtures);
+  const x0 = roomX0();
+  const y0 = roomY0();
+  const on = (row) => row.on == null && shelves.some((s) => Math.abs(Number(row.y) - y0 - s.top) <= 2 && Number(row.x) - x0 >= s.left - 2 && Number(row.x) - x0 <= s.right + 2);
+  return roomStackRows(engine).some(on) || placedThings(engine).some((t) => on(t.row));
+}
+
+/** The list's button that shows: the banner's, or its twin in the tray's footer (a small Classic window). */
+const builtinsButton = () => (typeof document === 'undefined' ? null : [...document.querySelectorAll('[data-bog-list]')].find((n) => n.getClientRects().length) || null);
+
+/** The list goes by its button, at the banner's right end, where notices do not cover it. */
+function builtinsAnchor() {
+  const b = builtinsButton();
+  const r = b?.getBoundingClientRect();
+  if (!r) return null;
+  const end = b.closest('.hb-banner')?.getBoundingClientRect().right;
+  return { x: end ? end - (ui?.builder?.pop?.offsetWidth || 0) / 2 : r.left + r.width / 2, y: r.top, bottom: r.bottom };
+}
+
+/** Under the Layouts button on the bar, or (I581) the Built-in things one. */
 function layoutsAnchor() {
+  if (builtinsOpen) return builtinsAnchor();
   const b = typeof document !== 'undefined' ? document.querySelector('[data-home-arrange="layouts"]') : null;
   const r = b?.getBoundingClientRect?.();
   return r ? { x: r.left + r.width / 2, y: r.top, bottom: r.bottom } : null;
@@ -13200,8 +13294,11 @@ function reserveBannerZone(engine, force = false) {
   const b = banner?.getBoundingClientRect?.();
   // The banner's note hangs under it (report #182): notices keep clear of both.
   const n = b?.height ? banner.querySelector?.('.hb-banner-note')?.getBoundingClientRect?.() : null;
-  const r = n?.height ? { left: Math.min(b.left, n.left), top: b.top, right: Math.max(b.right, n.right), bottom: Math.max(b.bottom, n.bottom), height: b.height } : b;
+  const r = b?.height ? { left: Math.min(b.left, n?.height ? n.left : b.left), top: b.top, right: Math.max(b.right, n?.height ? n.right : b.right), bottom: Math.max(b.bottom, n?.height ? n.bottom : b.bottom), height: b.height } : null;
   const host = ui?.root?.getBoundingClientRect?.();
+  // I581: on a phone the built-in things' list fills the middle: notices go under it.
+  const list = builtinsOpen && r?.height && host && !ui.builder.pop?.hidden ? ui.builder.pop.getBoundingClientRect() : null;
+  if (list && list.top < host.top + host.height / 2 && list.left < host.left + host.width / 2) r.bottom = Math.max(r.bottom, list.bottom);
   const rect = r?.height && host ? { left: r.left - host.left, top: r.top - host.top, right: r.right - host.left, bottom: r.bottom - host.top } : null;
   const key = rect ? `${Math.round(rect.left)},${Math.round(rect.top)},${Math.round(rect.right)},${Math.round(rect.bottom)}` : '';
   if (key === bannerZoneKey) return;
@@ -13222,9 +13319,14 @@ function syncFloating(engine, force = false) {
   }
   if (selected?.kind !== 'stack' || selected.id !== stackCount?.id) closeStackCount(engine);
   if (layoutsOpen && (mode !== 'decorate' || selected || placing)) layoutsOpen = false;
-  if (force) popModel = layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : selected?.kind === 'thing' ? thingPop(engine) : selected?.kind === 'builtin' ? builtinPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
+  if (builtinsOpen && (mode !== 'decorate' || selected || placing || !inBogApartment())) {
+    builtinsOpen = false;
+    renderBar(engine);
+    return;
+  }
+  if (force) popModel = builtinsOpen ? builtinsPop(engine) : layoutsOpen ? layoutsPop(engine) : mode === 'decorate' ? (selected?.kind === 'stack' ? stackPop(engine) : selected?.kind === 'thing' ? thingPop(engine) : selected?.kind === 'builtin' ? builtinPop(engine) : furniturePop(engine)) : selected?.kind === 'fixture' ? fixturePop(engine) : cultivationPop(engine);
   // Ticket 52: the style column stands in for the piece's actions while it is open.
-  if (popModel && !drag && !groupDrag && !thingGroupDrag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, layoutsOpen ? layoutsAnchor() : popAnchor(engine));
+  if (popModel && !drag && !groupDrag && !thingGroupDrag && !placing && !stackCarry && !upgradePickerOpen()) b.setPop(popModel, layoutsOpen || builtinsOpen ? layoutsAnchor() : popAnchor(engine));
   else b.setPop(null);
   // ARRANGE: the readout's words follow the piece (the actions are not rebuilt for a nudge).
   syncReadout();
@@ -13824,6 +13926,9 @@ function bindPointer(engine) {
         if (mode === 'decorate') renderFurniture(engine);
         else drawCultivationMarkers(engine);
         renderBar(engine);
+      } else if (builtinsOpen) {
+        // I581: Escape closes the list and goes back to its button.
+        toggleBuiltinsList(engine, true);
       } else {
         setMode(engine, null);
       }
@@ -18513,6 +18618,7 @@ function floorShotContainer(engine, { floorDecor, x0 = 0, yard = false, construc
     const place = towerFloor != null ? towerPlace(towerFloor) : houseFloor != null ? housePlace(houseFloor) : '';
     if (place) engine.query?.('drawHomeShotMachines', place, root, x0, engine);
     if (houseFloor != null) engine.query?.('drawHomeShotBot', houseFloor, root, INTERIOR.floorY, engine);
+    else if (towerFloor != null) engine.query?.('drawHomeShotBot', towerFloor, root, INTERIOR.floorY, engine, 'tower');
     return root;
   } finally {
     decor = keep;
@@ -19297,7 +19403,7 @@ export const homesFeature = {
     return toggleApartmentBareBulbFor(engine, hidden);
   },
 
-  /** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures ('rugs' | 'lights' | 'logs'). */
+  /** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures ('rugs' | 'lights' | 'logs' | 'sign' | 'shelves' | 'charms'). */
   toggleBogStockFixture(kind, engine, hidden = null) {
     return toggleBogStockFixtureFor(engine, kind, hidden);
   },
@@ -19998,7 +20104,13 @@ export const homesFeature = {
     // QA only (a developer's machine): set a piece of `cls` down at room (x, y) in Decorate, from nowhere.
     if (action === 'place' && qaHandlesAllowed() && mode === 'decorate' && decor && furnitureDef(args[0])) {
       decor.storage[args[0]] = (decor.storage[args[0]] || 0) + 1;
-      const res = placeFurniture(decor, engine.inv, args[0], { x: Number(args[1]) || 400, ...(args[2] != null ? { y: Number(args[2]) } : {}) }, { from: 'storage' });
+      const at = { x: Number(args[1]) || 400, ...(args[2] != null ? { y: Number(args[2]) } : {}) };
+      const res = placeFurniture(decor, engine.inv, args[0], at, { from: 'storage' });
+      // I450: in style `args[3]`.
+      if (res.ok && args[3] != null && upgradeRow(args[0], args[3])) {
+        res.item.upgradeId = String(args[3]);
+        moveFurniture(decor, res.item.id, at);
+      }
       renderFurniture(engine);
       engine.save();
       publish(engine);

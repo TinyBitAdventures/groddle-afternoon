@@ -45,6 +45,7 @@ import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=c0ad0a82';
 import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=80989f10';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';
+import { WALL_POSTER_UPGRADES } from './wall-posters.js?v=c4e1a536';
 import { TESTER_LAB_EXTRA_FURNITURE_LIST } from './tester-lab-furniture-data.js?v=7bfddbb8';
 import { hiddenCatalogUpgradeTier } from './tester-lab.js?v=24e6b2ea';
 
@@ -86,7 +87,8 @@ function mergeLabFurnitureUpgrades(base) {
 /**
  * The catalog's upgrades, the trophy cases' styles (#960, ours: js/trophy-case-styles.js) and the
  * Bookcase's made styles (I410, ours: js/bookcase-styles.js, beside the catalog's Warped Wooden
- * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), and The
+ * Bookcase), the Snap Frame's sizes (I342, ours: js/snap-frame.js SNAP_FRAME_UPGRADES), the Wall
+ * Decoration's two posters (I536, ours: js/wall-posters.js), and The
  * Testers' Lab Tiers 3 & 4 extracted CC0 styles (9301-9325), so each changes its style through
  * the same picker, prices and history as any furniture.
  */
@@ -97,6 +99,10 @@ export const FURNITURE_UPGRADES = mergeLabFurnitureUpgrades({
   ...SNAP_FRAME_UPGRADES,
   ...REFRIGERATOR_UPGRADES,
   ...CABINET_STYLES_UPGRADES,
+  furniture_walldeco: Object.freeze({
+    ...CATALOG_UPGRADES.furniture_walldeco,
+    upgrades: Object.freeze({ ...CATALOG_UPGRADES.furniture_walldeco.upgrades, ...WALL_POSTER_UPGRADES }),
+  }),
 });
 
 export const UPGRADE_TEXT = Object.freeze({

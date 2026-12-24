@@ -312,7 +312,7 @@ describe('Part B (#1411): Built-in wall_shelf1 is a real placeable shelf surface
 
 describe('Part C: Free Decorate Hide/Show Toggles for Bog Stock Fixtures (rugs, lights, logs)', () => {
   it('toggleBogStockFixture and normalizeHomeDecorState persist bogHideRugs, bogHideLights, and bogHideLogs cleanly', () => {
-    assert.deepEqual(BOG_STOCK_FIXTURES, { rugs: 'bogHideRugs', lights: 'bogHideLights', logs: 'bogHideLogs', sign: 'bogHideSign' });
+    assert.deepEqual(BOG_STOCK_FIXTURES, { rugs: 'bogHideRugs', lights: 'bogHideLights', logs: 'bogHideLogs', sign: 'bogHideSign', shelves: 'bogHideShelves', charms: 'bogHideCharms' });
 
     const house = normalizeHomeDecorState({ layout: 'house' });
     assert.equal(toggleBogStockFixture(house, 'rugs').ok, false, 'refuses non-apartment room');
@@ -419,20 +419,10 @@ describe('Part C: Free Decorate Hide/Show Toggles for Bog Stock Fixtures (rugs, 
     assert.equal(eng.data.homeAptBulb, 'on');
     assert.equal(eng.registered.some((t) => t.classId === 'apartment_switch'), true, 'apartment_switch re-registered');
 
-    // Verify Decorate banner action labels in source have zero em-dashes or en-dashes.
+    // I581: one button in the banner; its list has a switch for each (tests/bog-builtins-list-i581.test.js).
     const src = readFileSync(join(ROOT, 'public/js/features/homes-feature.js'), 'utf8');
-    const bannerBlock = src.slice(src.indexOf('if (inBogApartment()) {'), src.indexOf('// Your treehouse: no Expand'));
-    assert.match(bannerBlock, /Hide stock rugs/);
-    assert.match(bannerBlock, /Show stock rugs/);
-    assert.match(bannerBlock, /Hide stock lights/);
-    assert.match(bannerBlock, /Show stock lights/);
-    assert.match(bannerBlock, /Hide cellar logs/);
-    assert.match(bannerBlock, /Show cellar logs/);
-    assert.match(bannerBlock, /'data-bog-fixture': 'rugs'/);
-    assert.match(bannerBlock, /'data-bog-fixture': 'lights'/);
-    assert.match(bannerBlock, /'data-bog-fixture': 'logs'/);
-    // #1780: the ladder's Exit sign, only where there is a ladder out.
-    assert.match(bannerBlock, /ceilingExit \? \[\{\s+label: hideSign \? 'Show Exit sign' : 'Hide Exit sign'/);
+    const bannerBlock = src.slice(src.indexOf('  if (inBogApartment()) {\n    return [{'), src.indexOf('// Your treehouse: no Expand'));
+    assert.match(bannerBlock, /label: FIXTURE_TEXT\.list,/);
     assert.equal(/[—–]/.test(bannerBlock), false, 'no em/en dashes in Bog fixture banner copy');
   });
 });

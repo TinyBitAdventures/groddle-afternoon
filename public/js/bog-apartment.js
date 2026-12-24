@@ -1482,6 +1482,11 @@ export function bogBuiltInShelves(style = activeBogStyle, fixtures = null) {
         top: worldTop - spec.y0,
         left: worldLeft - spec.x0,
         right: worldRight - spec.x0,
+        // I450: as drawn, for where a small decoration stands on it (js/table-tops.js wallShelfFace).
+        x: d.x - spec.x0,
+        foot: d.y - spec.y0,
+        w: d.w,
+        h: d.h,
       });
     }
   }
@@ -1558,11 +1563,7 @@ export const BOG_APARTMENT_TEXT = Object.freeze({
   switchLabel: 'Pod Lantern Switch',
   switchOffTip: 'Switch the pod lanterns off',
   switchOnTip: 'Switch the pod lanterns on',
-  // #1572: Decorate's per-room stock lights.
-  hideRoomLights: 'Hide lights in this room',
-  showRoomLights: 'Show lights in this room',
-  hideRoomLightsTip: 'Hide the stock lantern in the room you are standing in (free).',
-  showRoomLightsTip: 'Show the stock lantern in the room you are standing in (free).',
+  // #1572: Decorate's per-room stock lights (the list's words: js/apartment-fixtures.js FIXTURE_TEXT).
   hidRoomLights: 'You hid the stock lights in one room of your apartment.',
   showedRoomLights: 'You showed the stock lights in one room of your apartment.',
   decorateNote: 'Set out your furniture inside your Bottletree pods, switch pod layouts in the Layout tab, or restyle the walls and floor. Drag the door, light switch, lanterns and wall shelves to move them.',
@@ -2397,6 +2398,8 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     );
   }
 
+  const shelfNodes = [];
+  const charmNodes = [];
   const rugNodes = [];
   const lanternNodes = [];
   const logNodes = [];
@@ -2613,6 +2616,8 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
         podsFront.addChild(clip);
       }
       if (d.fixtureKind === 'rug') rugNodes.push(spr);
+      if (d.sprite === 'wall_shelf1') shelfNodes.push(spr);
+      if (d.sprite === 'window_charm') charmNodes.push(spr);
       podsFront.addChild(spr);
     }
   }
@@ -2696,6 +2701,9 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     for (const n of rugNodes) if (n && !n.destroyed) n.visible = !hideRugs;
     for (const n of lanternNodes) if (n && !n.destroyed) n.visible = !hiddenPods.includes(n.bogPodId);
     for (const n of logNodes) if (n && !n.destroyed) n.visible = !hideLogs;
+    // I581: the wall shelves (their lines below go with them) and the hanging charms.
+    for (const n of shelfNodes) if (n && !n.destroyed) n.visible = st?.bogHideShelves !== true;
+    for (const n of charmNodes) if (n && !n.destroyed) n.visible = st?.bogHideCharms !== true;
   };
   syncBogFixtures(state);
 
@@ -2704,7 +2712,7 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
 
   const shiftLines = (lines) => (spec.y0 ? lines.map((l) => ({ ...l, y1: l.y1 + spec.y0, y2: l.y2 + spec.y0 })) : lines);
   const shiftBarriers = (bars) => (spec.y0 ? bars.map((b) => ({ ...b, y: b.y + spec.y0 })) : bars);
-  const builtInShelfPlats = bogBuiltInShelves(resolved, state?.bogFixtures).map((s, i) => ({
+  const builtInShelfPlats = (state?.bogHideShelves === true ? [] : bogBuiltInShelves(resolved, state?.bogFixtures)).map((s, i) => ({
     id: `bog-shelf-${i}`,
     x1: s.worldLeft,
     y1: s.worldTop,
