@@ -5258,3 +5258,12 @@
 :root[data-ui="classic"] .hgb-win .hgb-acts button { color: var(--c-classic-dialog-text); }
 :root[data-ui="classic"] .hgb-win .hgb-acts button:hover { color: var(--c-white); }
 :root[data-ui="classic"] .hgb-list li { border-top-color: color-mix(in srgb, var(--c-classic-dialog-text) 25%, transparent); }
+
+/* I720, I317: the Rook's waves card in the 2012 client's own dark box (its conversations and growls). */
+:root[data-ui="classic"] .rook-waves { color: var(--c-classic-dialog-text); font-family: var(--font-classic-body); }
+:root[data-ui="classic"] .rook-waves :is(.rook-waves-card, .rook-waves-note) { border-radius: var(--radius-md); background: color-mix(in srgb, var(--c-classic-dark) 92%, transparent); color: var(--c-classic-panel); }
+:root[data-ui="classic"] .rook-waves-pill { border-radius: var(--radius-md); }
+:root[data-ui="classic"] .rook-waves-hint { color: var(--c-classic-dialog-text); }
+:root[data-ui="classic"] .rook-waves-time { color: var(--c-classic-quest-title); }
+:root[data-ui="classic"] .rook-waves-track { background: color-mix(in srgb, var(--c-classic-panel) 25%, transparent); }
+:root[data-ui="classic"] .rook-waves-do { border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--c-classic-panel) 60%, transparent); color: var(--c-classic-btn-dark-label); background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom)); }

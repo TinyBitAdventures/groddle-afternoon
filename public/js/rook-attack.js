@@ -45,7 +45,8 @@
  * - One player may give all three revive doses.
  * - After three wing beats the Rook leaves on its own; recovery from a stun
  *   re-arms the 10-minute wing beat so an abandoned fight still ends.
- * - A tree at health 1 stays at 1 instead of dying.
+ * - A tree at health 1 stays at 1 instead of dying (online too since I720).
+ * - The waves (I720) and the hug and kiss windows of a stun (I317): js/rook-waves.js.
  * - A 30 s herald (the Forehorseman plus the 2011 "Der Rook iz Coming!"
  *   warning fades, compressed from their ~45 s cadence) precedes the attack.
  * - Once a day (Austin 2026-11-04, the same rule as online, the server's
@@ -59,6 +60,7 @@
  *   their first load (applyDailyRule).
  */
 import { countStart } from './ui/count-chooser.js?v=b8570511';
+import { ROOK_WAVES, dropLove, normalizeLove, planLove } from './rook-waves.js?v=1720a317';
 
 export const ROOK_SOURCE = Object.freeze({
   maxStun: 1000,
@@ -429,7 +431,7 @@ export function streetIsRookable({ hasShrine = false, instance = false, home = f
 // ---------------------------------------------------------------------------
 
 const PHASES = new Set(['herald', 'build_up', 'angry', 'stunned', 'dead', 'departed']);
-const TIMER_KEYS = ['heraldWarnAt', 'attackAt', 'angry2At', 'angry3At', 'wingBeatAt', 'recoveryAt', 'clearAt'];
+const TIMER_KEYS = ['heraldWarnAt', 'attackAt', 'angry2At', 'angry3At', 'wingBeatAt', 'loveAt', 'loveEndAt', 'recoveryAt', 'clearAt'];
 
 function normalizeAttack(a) {
   const out = {
@@ -450,7 +452,7 @@ function normalizeAttack(a) {
     firstAttemptAt: num(a.firstAttemptAt),
   };
   for (const key of TIMER_KEYS) out[key] = a[key] == null ? null : num(a[key], null);
-  return out;
+  return Object.assign(out, normalizeLove(a));
 }
 
 export function createRookAttack({ tsid, now, health = ROOK_SOURCE.defaultHealth, heraldMs = ROOK_SOLO.heraldMs } = {}) {
@@ -491,7 +493,7 @@ function doAngry(a, at) {
   a.angry3At = null;
 }
 
-function doStunned(a, at) {
+function doStunned(a, at, love) {
   a.phase = 'stunned';
   a.stun = a.maxStun;
   a.angryState = '';
@@ -499,6 +501,7 @@ function doStunned(a, at) {
   a.angry2At = null;
   a.angry3At = null;
   a.recoveryAt = at + ROOK_SOURCE.stunRecoveryS * 1000;
+  planLove(a, at, love);
 }
 
 /** Can a stun attack start now (locations/inc_rook.js canStun)? */
@@ -529,7 +532,7 @@ export function rookPresent(a) {
 /**
  * Advance every due timer in time order; returns the events that fired.
  * Events: herald_warning, attack_start, angry2, angry3, wing_beat, depart,
- * stun_recovery, clear.
+ * window (kind: hug or kiss), window_end, stun_recovery, clear.
  */
 export function stepRookAttack(a, now) {
   const events = [];
@@ -581,8 +584,16 @@ export function stepRookAttack(a, now) {
       } else {
         a.wingBeatAt = at + ROOK_SOURCE.wingBeatS * 1000;
       }
+    } else if (key === 'loveAt') {
+      if (a.phase !== 'stunned' || !a.loveKind) continue;
+      a.loveEndAt = at + ROOK_WAVES.loveMs;
+      events.push({ type: 'window', at, kind: a.loveKind });
+    } else if (key === 'loveEndAt') {
+      if (a.phase !== 'stunned') continue;
+      events.push({ type: 'window_end', at });
     } else if (key === 'recoveryAt') {
       if (a.phase !== 'stunned') continue;
+      dropLove(a);
       a.phase = 'build_up';
       a.stun = 0;
       a.wingBeatAt = at + ROOK_SOURCE.wingBeatS * 1000;
@@ -600,8 +611,9 @@ export function stepRookAttack(a, now) {
 /**
  * Resolve one Focusing Orb release with `joiners` helpers (doOrbAttack +
  * completeStun). Mutates the attack; returns what to show and pay.
+ * `love`: { rng, canKiss } for the stun's hug or kiss window (js/rook-waves.js planLove).
  */
-export function resolveStun(a, joiners, now, label = 'Ur') {
+export function resolveStun(a, joiners, now, label = 'Ur', love = {}) {
   if (!canStun(a)) return { ok: false, reason: ROOK_TEXT.stunWait };
   const firstAttempt = a.phase === 'build_up';
   const table = stunTableFor(joiners);
@@ -614,7 +626,7 @@ export function resolveStun(a, joiners, now, label = 'Ur') {
   let stunned = false;
   if (a.stun >= a.maxStun) {
     damage -= a.stun - a.maxStun;
-    doStunned(a, now);
+    doStunned(a, now, love);
     stunned = true;
   } else if (a.phase !== 'angry') {
     doAngry(a, now);
@@ -677,6 +689,7 @@ export function applyStrike(a, damage, now, label = 'Ur') {
     a.health = 0;
     a.phase = 'dead';
     a.recoveryAt = null;
+    dropLove(a);
     a.clearAt = now + ROOK_SOURCE.clearAfterDeathS * 1000;
   }
   return { ok: true, damage: dealt, dead, text: damageFeedText(label, dealt, a.health) };
@@ -732,7 +745,7 @@ export function normalizeRookedSlot(slot = {}) {
   return out;
 }
 
-/** One wing beat over the street: each un-rooked target has the source 50% chance. */
+/** One wing beat over the street: each un-rooked target has the wave's chance (js/rook-waves.js waveChance; the source's was always 50%). */
 export function rollWingBeat(slot, targets, now, rng = Math.random, chance = ROOK_SOURCE.rookChance) {
   const hit = [];
   for (const t of targets) {

@@ -23,9 +23,14 @@
  *    angry clock; 1000 stun = STUNNED!
  * 4. Wing beat (10 min idle, 2 min once angry): the Rook swoops at the
  *    camera, the screen shakes, everyone loses energy and mood, and each
- *    critter or tree has a 50% chance to be rooked.
+ *    critter or tree is rooked with the wave's chance: half, three quarters,
+ *    then all, and the third loses the fight (I720, js/rook-waves.js). You
+ *    may be dizzy (slow) after it; online, who fought can be knocked down
+ *    for up to 10 s until a friend helps them up.
  * 5. Stunned (2 min): Prime the shrine (10 s) and Strike the Rook with
  *    offerings; a shrine beam hits for 10% of base cost x10 (at least 100).
+ *    Once in each stun hugs or kisses from an Emotional Bear hold it longer
+ *    (I317).
  * 6. THE ROOK IS DEFEATED! (teal): the Rook flees, a rainbow, damage*2+50
  *    iMG, Rook Ranger if Rook Armor (Essence of Rookswort) is active.
  * 7. Aftermath: rooked critters and trees keep their state per street
@@ -44,7 +49,7 @@
  * QA: ?autostart=1&fresh=1&rookdemo=herald|attack|aftermath
  *   &rookautoplay=1 drives each route (attack: full fight to defeat;
  *   =stunned stops at STUNNED!, =wingbeat forces a wing beat, =stun lands one
- *   stun; aftermath: revives one target with three doses and balms another).
+ *   stun, =love opens the hug window; aftermath: revives one target with three doses and balms another).
  *   &rookfx=hold keeps the current overlay up for screenshots; =swoop holds
  *   a wing-beat swoop at its closest point. QA starts neither check nor move
  *   the once-a-day clock (save nextAttackAt / lastHeraldAt).
@@ -53,6 +58,7 @@
  *   rook moves the save's nextAttackAt to now and uses it); the day still holds.
  * Canvas data: rookPhase, rookHealth, rookStun, rookClock, rookAngry,
  *   rookWingBeats, rookRooked, rookRookedKeys, rookOrb, rookLast, rookFeed,
+ *   rookWave ("Wave 2 of 3"), rookCard (kind:button), rookDown (id:helper), rookHeld (ms),
  *   rookNextAttack (s to the day being up), rookArm (wait | off | dwell:<s> |
  *   armed:<s> | busy | start | active | qa), rookArmor, rookBalmPoints, rookDemo, rookArt, rookStats.
  */
@@ -128,7 +134,11 @@ import {
   strikeDamage as mpStrikeDamage,
   syncKeys,
   syncObjs,
+  serverKey,
 } from '../rook-mp.js?v=a03f220d';
+import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextWave, rookCard, waveChance } from '../rook-waves.js?v=1720a317';
+import { createRookWavesView } from '../rook-waves-view.js?v=1720a318';
+import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=9035b43a';
 import { migrateClassValue } from '../tools.js?v=462473ca';
@@ -507,8 +517,7 @@ function placeHalo(row) {
   row.halo.y = top + ROOKED_HALO.overlap;
 }
 
-function addHalo(engine, row) {
-  if (!loader || row.halo || !loader.clip(ROOK_SHEETS.halo).length) return;
+function makeHalo(engine) {
   const { PIXI } = engine;
   const halo = new PIXI.AnimatedSprite(loader.frames(ROOK_SHEETS.halo));
   anchorBottomCentre(halo, 'held');
@@ -516,10 +525,15 @@ function addHalo(engine, row) {
   halo.loop = true;
   halo.play();
   halo.scale.set(ROOKED_HALO.width / ROOK_SHEETS.halo.fw);
-  halo.alpha = 0;
   halo.eventMode = 'none';
   engine.fxLayer.addChild(halo);
-  row.halo = halo;
+  return halo;
+}
+
+function addHalo(engine, row) {
+  if (!loader || row.halo || !loader.clip(ROOK_SHEETS.halo).length) return;
+  row.halo = makeHalo(engine);
+  row.halo.alpha = 0;
   row.haloAt = now();
 }
 
@@ -611,13 +625,13 @@ function updateRookedVisuals(engine) {
   }
 }
 
-/** Apply one wing beat to the loaded street: roll the 50% chance per target. */
-function rookStreet(engine, rng = Math.random, force = false) {
+/** Apply one wing beat to the loaded street: roll the wave's chance per target (js/rook-waves.js). */
+function rookStreet(engine, rng = Math.random, force = false, chance = ROOK_SOURCE.rookChance) {
   const entries = rookableTargets(engine);
   const s = slot(engine);
   const hit = force
     ? entries.filter((e, i) => i % 2 === 0 && forceRook(s, e, now())).map((e) => e.key)
-    : rollWingBeat(s, entries, now(), rng);
+    : rollWingBeat(s, entries, now(), rng, chance);
   for (const key of hit) {
     const entry = entries.find((e) => e.key === key);
     if (entry && TRANT_META[entry.classId] && entry.target.state) rookTrantState(entry.target.state);
@@ -1452,6 +1466,13 @@ function onAttackStart(engine) {
   lastAction = 'attack_start';
 }
 
+/** A wave's two lines. The last one leaves nothing to rook, and no next one to warn of. */
+function waveLines(engine, n, a, effects = null) {
+  const base = `The Rook attacks!${n ? ` ${n} ${n === 1 ? 'thing was' : 'things were'} rooked.` : ''}`;
+  engine.pushActivity(effects ? { base, effects } : base);
+  setFeed(`The Rook swooped!${n ? ` ${n} rooked.` : ''}${a && a.phase !== 'departed' && (Number(a.wingBeats) || 0) < ROOK_WAVES.chances.length ? ' Stun it before it strikes again.' : ''}`);
+}
+
 function onWingBeat(engine, a) {
   swoop = { at: now(), ms: 1700 };
   shakeUntil = now() + 1100;
@@ -1460,9 +1481,10 @@ function onWingBeat(engine, a) {
   const mood = soloCost(ROOK_SOURCE.wingBeatMood, { armor, armorRule: 'none' });
   grant(engine, { energy: -energy, mood: -mood });
   engine.floatText(engine.player.x, engine.player.y - 130, `-${energy} energy${mood ? ` -${mood} mood` : ''}`, 0xff8a8a);
-  const hit = rookStreet(engine);
-  engine.pushActivity({ base: `The Rook attacks! ${hit.length} ${hit.length === 1 ? 'thing was' : 'things were'} rooked.`, effects: { energy: -energy, mood: -mood } });
-  setFeed(`The Rook swooped! ${hit.length} rooked. ${a.phase === 'departed' ? '' : 'Stun it before it strikes again.'}`);
+  const chance = waveChance(a.wingBeats);
+  const hit = rookStreet(engine, Math.random, false, chance);
+  if (Math.random() < chance) makeDizzy(engine);
+  waveLines(engine, hit.length, a, { energy: -energy, mood: -mood });
   engine.playSound('ROOK_CAW', { volume: 0.5, rate: 0.8, allowMultiple: true });
   lastAction = `wing_beat:${hit.length}`;
 }
@@ -1483,8 +1505,12 @@ function onDefeat(engine, a) {
   lastAction = `defeated:${xp}`;
 }
 
-function onDepart(engine) {
+function onDepart(engine, lost = true) {
   showOverlay(engine, { ...ROOK_TEXT.departed, color: ROOK_COLORS.herald, holdS: 2.5 });
+  if (lost) {
+    engine.pushActivity(ROOK_WAVE_TEXT.lost);
+    setFeed(ROOK_WAVE_TEXT.lost, 8000);
+  }
   const r = ui?.rook;
   if (r && !r.destroyed) departing = { at: now(), ms: 3000, x: r.x, y: r.y, scale: r.scale.x };
   save.stats.departures += 1;
@@ -1517,6 +1543,8 @@ function handleEvents(engine, a, events) {
       onWingBeat(engine, a);
     } else if (ev.type === 'depart') {
       onDepart(engine);
+    } else if (ev.type === 'window') {
+      if (loveWindow(a, now())) onLoveWindow(engine, ev.kind);
     } else if (ev.type === 'stun_recovery') {
       setFeed('The Rook shakes off the stun. Stun it again!');
       endPrime(engine, true);
@@ -1722,7 +1750,7 @@ function releaseOrb(engine) {
   cancelOrb(engine);
   const a = here(engine);
   if (!a) return;
-  const r = resolveStun(a, joiners, now(), PLAYER_LABEL);
+  const r = resolveStun(a, joiners, now(), PLAYER_LABEL, { canKiss: loveKit(engine, 'kiss').can });
   if (!r.ok) {
     engine.toast(r.reason, 2000);
     return;
@@ -2509,6 +2537,298 @@ function shrineVerbs(engine, target, a) {
 }
 
 // ---------------------------------------------------------------------------
+// The waves' share of the player, and hugs and kisses (I720, I317: js/rook-waves.js), solo and online.
+// Nothing here is ever saved: a reload, a new street, a lost connection and the attack's end all drop it.
+// ---------------------------------------------------------------------------
+
+/** The seat id a knocked down Glitch lies on the ground with (engine.seatPlayer; the street sees the pose). */
+const DOWN_SEAT = 'rook';
+/** Px over the feet a lying Glitch's halo sits. */
+const DOWN_HALO_UP = 74;
+/** A little under the server's own reach, as places lag. */
+const HELP_REACH = ROOK_WAVES.reach - 20;
+const BEAR_FX = Object.freeze({ ms: 2600, wide: 150 });
+const PLACE_MS = 500;
+const WAVES_ZONE = 'rook-waves';
+
+const waves = { down: [], felled: false, dizzyUntil: 0, used: new Set(), given: 0, halos: new Map(), view: null, placedAt: 0, zone: '', fx: null, shown: { wave: '', card: '' } };
+
+function iAmDown() {
+  const me = mpMyId();
+  return waves.down.some((d) => d.id === me && d.until > now());
+}
+
+function makeDizzy(engine) {
+  waves.dizzyUntil = now() + ROOK_WAVES.dizzyMs;
+  engine.pushActivity(ROOK_WAVE_TEXT.dizzyLine);
+}
+
+function mpUp(engine, ev, me) {
+  if (ev.id === me) {
+    engine.pushActivity(ev.by ? ROOK_WAVE_TEXT.upBy(String(ev.byName || '')) : ROOK_WAVE_TEXT.up);
+    waves.dizzyUntil = now() + ROOK_WAVES.dizzyMs; // Rook Recovery follows Rooked (include/rook.js 24-28)
+  } else if (ev.by === me && me != null) engine.pushActivity(ROOK_WAVE_TEXT.upThem(String(ev.name || '')));
+  lastAction = `up:${ev.id}:${ev.by}`;
+}
+
+/** Down on the ground where you are (a Glitch in the air or on a ladder comes down to the floor under it). */
+function fall(engine) {
+  waves.felled = true;
+  const p = engine.player;
+  if (!p || engine.playerSeat?.()) return; // sitting somewhere already: you stay on it
+  if (String(engine.currentAction?.verbId || '').startsWith('rook_')) engine.cancelCurrentAction?.({ quiet: true });
+  const y = p.onGround ? p.y : groundUnder(engine, p.x, p.y);
+  if (!Number.isFinite(y)) return;
+  const facing = p.facing === 'left' ? -1 : 1;
+  engine.seatPlayer?.({ pose: 'lie_sofa', id: DOWN_SEAT, x: p.x, y, facing, side: facing, standX: p.x, standY: y, jumpY: y - 1 });
+}
+
+function getUp(engine) {
+  waves.felled = false;
+  if (engine.playerSeat?.()?.id === DOWN_SEAT) engine.standPlayer?.('walk');
+}
+
+function dropWaves(engine) {
+  waves.down = [];
+  waves.dizzyUntil = 0;
+  if (waves.felled) getUp(engine);
+  for (const id of [...waves.halos.keys()]) dropDownHalo(id);
+  waves.used.clear();
+  waves.given = 0;
+  dropBearFx();
+  hideWaves(engine);
+  waves.view?.drop();
+  waves.view = null;
+}
+
+function dropDownHalo(id) {
+  const halo = waves.halos.get(id);
+  waves.halos.delete(id);
+  if (halo && !halo.destroyed) halo.destroy();
+}
+
+/** The rooked halo over every Glitch on the ground (addHalo's own, as on the animals). */
+function drawDownHalos(engine) {
+  const live = new Set(waves.down.map((d) => d.id));
+  for (const id of [...waves.halos.keys()]) if (!live.has(id)) dropDownHalo(id);
+  if (!live.size || !loader?.clip(ROOK_SHEETS.halo).length) return;
+  for (const id of live) {
+    const at = mpPosOf(engine, id);
+    if (!at) continue;
+    let halo = waves.halos.get(id);
+    if (!halo || halo.destroyed) {
+      halo = makeHalo(engine);
+      waves.halos.set(id, halo);
+    }
+    halo.x = at.x;
+    halo.y = at.y - DOWN_HALO_UP;
+  }
+}
+
+function keyLabel(key) {
+  const classId = String(key || '').split(':')[0];
+  return classId ? rookSingle({ classId, label: ITEM_CATALOG[classId]?.label }) : '';
+}
+
+/** The player's bear for a hug or a kiss (a kiss needs its Lips, emotional_bear.js 61). */
+function loveKit(engine, kind) {
+  const bear = countItem(engine.inv, EMOTIONAL_BEAR_ITEM_ID) > 0;
+  return { bear, can: bear && (kind !== 'kiss' || Boolean(engine.emotionalBearUpgrades?.()?.includes('kiss'))) };
+}
+
+/** A thing's key when a hug on it can count: a rookable thing, not rooked, one the server knows online. */
+function loveKey(engine, target) {
+  const key = keyOf.get(target);
+  if (!key || slot(engine).rooked[key] || (mp && !serverKey(key))) return '';
+  return key;
+}
+
+function loveRefusal(engine, kind, target) {
+  const T = ROOK_WAVE_TEXT;
+  const a = here(engine);
+  if (loveWindow(a, now())?.kind !== kind) return T.closed;
+  if (iAmDown()) return T.onGround;
+  const key = loveKey(engine, target);
+  if (!key || waves.used.has(key)) return T.used;
+  if (waves.given >= ROOK_WAVES.loveEach) return T.enough;
+  if ((a.heldMs ?? a.loveHeldMs ?? 0) >= ROOK_WAVES.loveMaxMs) return T.full;
+  if (Math.abs(target.sprite.x - engine.player.x) > ROOK_WAVES.reach || Math.abs(target.sprite.y - engine.player.y) > ROOK_WAVES.reach) return T.nobodyNear;
+  if ((engine.pc.energy || 0) <= costOf(ROOK_WAVES.loveEnergy[kind])) return T.tired[kind](rookSingle(target));
+  return '';
+}
+
+/** The nearest thing in reach a hug or kiss still counts on. */
+function lovePick(engine, kind) {
+  const p = engine.player;
+  let best = null;
+  for (const e of rookableTargets(engine)) {
+    const d = Math.hypot(e.x - p.x, e.y - p.y);
+    if (d > ROOK_WAVES.reach || (best && d >= best.d) || waves.used.has(e.key) || !loveKey(engine, e.target)) continue;
+    best = { key: e.key, target: e.target, label: rookSingle(e.target), d };
+  }
+  return best;
+}
+
+function giveLoveTo(engine, target) {
+  const a = here(engine);
+  const kind = loveWindow(a, now())?.kind;
+  if (!kind || !target?.sprite || target.sprite.destroyed) return false;
+  const why = loveRefusal(engine, kind, target);
+  if (why) {
+    engine.toast(why, 2200);
+    return false;
+  }
+  const key = loveKey(engine, target);
+  if (mp) return Boolean(mp.client.send('rook_hug', { kind, key }));
+  const r = giveLove(a, { kind, key, now: now() });
+  if (!r.ok) {
+    engine.toast(r.reason, 2200);
+    return false;
+  }
+  const energy = costOf(ROOK_WAVES.loveEnergy[kind]);
+  grant(engine, { energy: -energy });
+  engine.pushActivity({ base: ROOK_WAVE_TEXT.gave[kind]('You', rookSingle(target)), effects: { energy: -energy } });
+  onLoveGiven(engine, { kind, key, add: r.addMs }, true);
+  engine.save();
+  return true;
+}
+
+function onLoveWindow(engine, kind) {
+  ensureUi(engine);
+  waves.used.clear();
+  waves.given = 0;
+  const line = `${ROOK_WAVE_TEXT.window[kind]}.`; // the card says it, so the log only
+  if (engine.notify?.moment) engine.notify.moment(line);
+  else engine.pushActivity(line);
+  lastAction = `window:${kind}`;
+}
+
+/** Someone's hug or kiss landed: the bear over it, and how much longer the Rook stays stunned. */
+function onLoveGiven(engine, ev, mine) {
+  const kind = ev.kind === 'kiss' ? 'kiss' : 'hug';
+  const key = String(ev.key || '');
+  waves.used.add(key);
+  if (mine) waves.given += 1;
+  else if (mp) setFeed(`${ROOK_WAVE_TEXT.gave[kind](String(ev.name || 'Someone'), keyLabel(key))} ${ROOK_WAVE_TEXT.longer(Math.round((Number(ev.add) || 0) / 1000))}.`, 4000);
+  const at = rookableTargets(engine).find((e) => e.key === key);
+  if (at && (mine || !waves.fx)) showBearFx(kind, at.target);
+  if (mine) engine.playSound(kind === 'kiss' ? 'KISS_SEND' : 'EMO_BEAR_HUG', { volume: 0.5 });
+  wavesView(engine)?.note(ROOK_WAVE_TEXT.longer(Math.round((Number(ev.add) || 0) / 1000)));
+  lastAction = `${kind}:${key}`;
+}
+
+/** emotional_bear.js's own hug and kiss, over the animal or plant (none with reduced motion: the note says it). */
+function showBearFx(kind, target) {
+  dropBearFx();
+  if (typeof document === 'undefined' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  const root = document.getElementById('game-root');
+  if (!root) return;
+  const img = document.createElement('img');
+  img.className = 'rook-waves-bear';
+  img.alt = '';
+  img.width = BEAR_FX.wide;
+  img.src = `${emotionalBearAnimationUrl(kind, { drawnCssPx: BEAR_FX.wide, dpr: globalThis.devicePixelRatio })}?play=${now()}`;
+  root.append(img);
+  waves.fx = { img, target, until: now() + BEAR_FX.ms };
+  placeBearFx();
+}
+
+function placeBearFx() {
+  const { img, target, until } = waves.fx || {};
+  if (!img) return;
+  const spr = target?.sprite;
+  if (now() > until || !spr || spr.destroyed || !badgePlace) {
+    dropBearFx();
+    return;
+  }
+  const g = spr.getGlobalPosition();
+  img.style.transform = `translate(${Math.round(badgePlace.origin.x + g.x * badgePlace.scale - BEAR_FX.wide / 2)}px, ${Math.round(badgePlace.origin.y + (g.y - 40) * badgePlace.scale)}px) translateY(-100%)`;
+}
+
+function dropBearFx() {
+  waves.fx?.img?.remove();
+  waves.fx = null;
+}
+
+function wavesView(engine) {
+  if (waves.view?.root.isConnected) return waves.view;
+  const host = typeof document === 'undefined' ? null : document.getElementById?.('game-root');
+  if (!host) return null;
+  waves.view = createRookWavesView(host, { onAct: (act) => waveAct(engineRef || engine, act) });
+  waves.placedAt = 0;
+  return waves.view;
+}
+
+function waveAct(engine, act) {
+  if (act.act === 'help') return mp?.client.send('rook_help', { id: act.id });
+  const entry = rookableTargets(engine).find((e) => e.key === act.key);
+  return entry ? giveLoveTo(engine, entry.target) : false;
+}
+
+/** Under whatever hangs from the top bar on the left (Classic's energy dial, the nameplate, the route GPS, the minimap). */
+function placeWaves(engine) {
+  const root = document.getElementById('game-root');
+  if (!root || !waves.view) return;
+  const rr = root.getBoundingClientRect();
+  const own = rootRect(waves.view.root, rr);
+  const right = own ? own.right : rr.width / 2;
+  let top = 0;
+  for (const el of [document.querySelector('.top-bar'), ...document.querySelectorAll('.top-bar .meta-pill, .top-bar .classic-energy-text'), document.getElementById('street-nameplate'), document.querySelector('.route-gps'), document.getElementById('street-minimap')]) {
+    const r = rootRect(el, rr);
+    if (r && r.left < right && r.top < rr.height * 0.4) top = Math.max(top, r.bottom);
+  }
+  waves.view.place(top + 8);
+  // The notices keep off the card and its button (engine.reserveZone, js/notify-view.js), as off the badge.
+  const box = rootRect(waves.view.root, rr);
+  const key = box ? [box.left, box.top, box.right, box.bottom].map(Math.round).join(',') : '';
+  if (key === waves.zone) return;
+  waves.zone = key;
+  engine?.reserveZone?.(WAVES_ZONE, box);
+}
+
+function hideWaves(engine) {
+  waves.view?.show();
+  waves.shown = { wave: '', card: '' };
+  if (waves.zone) engine?.reserveZone?.(WAVES_ZONE, null);
+  waves.zone = '';
+}
+
+function updateWaves(engine, a) {
+  const t = now();
+  if (waves.down.length) waves.down = waves.down.filter((d) => d.until > t);
+  const down = iAmDown();
+  if (down && !waves.felled) fall(engine);
+  else if (!down && waves.felled) getUp(engine);
+  drawDownHalos(engine);
+  if (waves.fx) placeBearFx();
+  const wave = nextWave(a);
+  const love = loveWindow(a, t);
+  if (!wave && !love && !waves.down.length && waves.dizzyUntil <= t) {
+    if (waves.shown.wave || waves.shown.card) hideWaves(engine);
+    return;
+  }
+  const view = wavesView(engine);
+  const p = engine.player;
+  const kit = love ? loveKit(engine, love.kind) : null;
+  const near = waves.down.filter((d) => {
+    const at = mpPosOf(engine, d.id);
+    return at && Math.hypot(at.x - p.x, at.y - p.y) <= HELP_REACH;
+  }).map((d) => d.id);
+  const card = rookCard({
+    now: t, me: mpMyId(), down: waves.down, near, love, kit, given: waves.given, held: a?.heldMs ?? a?.loveHeldMs ?? 0,
+    pick: kit?.can ? lovePick(engine, love.kind) : null, dizzyUntil: waves.dizzyUntil,
+  });
+  const was = `${waves.shown.wave}|${waves.shown.card}`;
+  waves.shown = { wave: wave ? ROOK_WAVE_TEXT.wave(wave) : '', card: card ? `${card.kind}:${card.button?.act || ''}` : '' };
+  if (!view) return;
+  view.show({ wave: wave ? { text: waves.shown.wave, hint: ROOK_WAVE_TEXT.waveHint[wave - 1] } : null, card });
+  if (t - waves.placedAt > PLACE_MS || was !== `${waves.shown.wave}|${waves.shown.card}`) {
+    waves.placedAt = t;
+    placeWaves(engine);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Multiplayer (phase 4): one shared attack per street, owned by the realtime
 // server (groddle-afternoon-server/rook.go; the pure half is js/rook-mp.js). Everyone on the
 // street sees the same herald, Rook, health, stun, orbs, primed shrine and
@@ -2564,6 +2884,7 @@ function mpBind(engine) {
     mp.synced = '';
     mp.snapped = '';
     mp.reasked = false;
+    waves.down = []; // the server forgot it with the socket
   });
   if (client.state === 'online') client.send('rook_attacks', {});
   client.on('roster', ({ street }) => {
@@ -2584,6 +2905,7 @@ function mpPosOf(engine, id) {
 }
 
 function mpLeaveStreet(engine) {
+  dropWaves(engine);
   for (const by of [...mp.arts.keys()]) mpDropArt(by);
   mpDropGlows();
   if (mp.attack) stopMusic();
@@ -2611,11 +2933,11 @@ function mpTick(engine, t) {
   // Ask once the server has us on this street and our rookable keys are known.
   if (!mp.synced && mp.client.state === 'online' && mp.client.street === street && t >= mp.syncAt) {
     const entries = rookableTargets(engine);
-    if (mp.client.send('rook_sync', { keys: syncKeys(entries), objs: syncObjs(entries) })) mp.synced = street;
+    if (mp.client.send('rook_sync', { keys: syncKeys(entries), objs: syncObjs(entries), w: 1 })) mp.synced = street;
   } else if (mp.synced === street && mp.client.state === 'online' && resyncDue(mp.attack, { now: now(), askedAt: mp.askedAt })) {
     // R71: a server clock this page counts down ran out and its message never came: ask again.
     const entries = rookableTargets(engine);
-    if (mp.client.send('rook_sync', { keys: syncKeys(entries), objs: syncObjs(entries) })) {
+    if (mp.client.send('rook_sync', { keys: syncKeys(entries), objs: syncObjs(entries), w: 1 })) {
       mp.askedAt = now();
       mp.reasked = true;
     }
@@ -2651,6 +2973,7 @@ function mpOnRook(engine, msg) {
   const before = mp.attack;
   mp.attack = attackFromServer(msg.attack, msg.street, t);
   mp.slot.rooked = rookedFromServer(msg.rooked);
+  waves.down = downFromServer(msg.down, t);
   const a = mp.attack;
   if (msg.snap && mp.reasked) {
     // R71: the answer to a re-ask is not an arrival; say once what the missed messages would have.
@@ -2695,9 +3018,19 @@ function mpEvent(engine, a, ev) {
       break;
     case 'wing_beat':
       mpWingBeatFx(engine, a, Array.isArray(ev.hit) ? ev.hit.map(String) : []);
+      if (Array.isArray(ev.dizzy) && ev.dizzy.includes(me)) makeDizzy(engine);
       break;
     case 'depart':
-      onDepart(engine);
+      onDepart(engine, ev.lost === true);
+      break;
+    case 'window':
+      onLoveWindow(engine, ev.kind === 'kiss' ? 'kiss' : 'hug');
+      break;
+    case 'hug':
+      onLoveGiven(engine, ev, mine);
+      break;
+    case 'up':
+      mpUp(engine, ev, me);
       break;
     case 'stun_recovery':
       setFeed('The Rook shakes off the stun. Stun it again!');
@@ -2768,8 +3101,7 @@ function mpWingBeatFx(engine, a, hit) {
     const line = rookResponse(first.classId, 'rooked');
     if (line) engine.say(first.target, line, 3500);
   }
-  engine.pushActivity(`The Rook attacks! ${hit.length} ${hit.length === 1 ? 'thing was' : 'things were'} rooked.`);
-  setFeed(`The Rook swooped! ${hit.length} rooked. ${a?.phase === 'departed' ? '' : 'Stun it before it strikes again.'}`);
+  waveLines(engine, hit.length, a);
   engine.playSound('ROOK_CAW', { volume: 0.5, rate: 0.8, allowMultiple: true });
   lastAction = `wing_beat:${hit.length}`;
 }
@@ -2898,6 +3230,7 @@ function mpOnYou(engine, msg) {
       : `You helped revive a ${label} (${msg.doses}/${ROOK_SOURCE.reviveHealers})`;
   }
   if (why === 'stun_lead') save.stats.stuns += 1;
+  if (why === 'hug') line = ROOK_WAVE_TEXT.gave[msg.kind === 'kiss' ? 'kiss' : 'hug']('You', keyLabel(msg.key));
   if (why === 'defeat_help' || why === 'defeat_witness') {
     save.stats.defeats += 1;
     // inc_rook.js 193-195: Rook Ranger with Rook Armor on.
@@ -3204,6 +3537,10 @@ function mpRevive(engine, target, { balm = false, copy = null } = {}) {
 function seedDemoKit(engine) {
   ensureItem(ORB_CLASS);
   if (countItem(engine.inv, ORB_CLASS) <= 0) addItem(engine.inv, ORB_CLASS, 1);
+  if (autoplay === 'love' && countItem(engine.inv, EMOTIONAL_BEAR_ITEM_ID) <= 0) {
+    ensureItem(EMOTIONAL_BEAR_ITEM_ID);
+    addItem(engine.inv, EMOTIONAL_BEAR_ITEM_ID, 1);
+  }
   forceMetabolic(engine.pc, 'energy', 100);
   topUpMetabolic(engine.pc, 'mood', 80);
   engine.refreshPack();
@@ -3281,6 +3618,10 @@ function stepAutoplay(engine) {
   if (orb) return;
   if (a.phase === 'stunned') {
     if (autoplay === 'stunned') return;
+    if (autoplay === 'love') {
+      if (a.loveAt != null) a.loveAt = now();
+      return;
+    }
     const shrine = shrineTarget(engine);
     if (!shrine) return;
     if (!primed) {
@@ -3322,6 +3663,10 @@ function publish(engine, force = false) {
   engine.setData('rookRookedKeys', rookedKeys.slice(0, 16).join(','));
   engine.setData('rookOrb', orb ? `${orb.joiners}/${orb.order.length}:${orbLookFor(orb.joiners).state}` : '');
   engine.setData('rookLast', lastAction);
+  engine.setData('rookWave', waves.shown.wave);
+  engine.setData('rookCard', waves.shown.card);
+  engine.setData('rookDown', waves.down.map((d) => `${d.id}:${d.by}`).join(','));
+  engine.setData('rookHeld', String(mine ? (mine.heldMs ?? mine.loveHeldMs ?? 0) : 0));
   engine.setData('rookFeed', feedText);
   engine.setData('rookNextAttack', save.nextAttackAt ? String(Math.max(0, Math.round((save.nextAttackAt - t) / 1000))) : '');
   engine.setData('rookArm', armState === 'dwell' ? `dwell:${Math.max(0, Math.ceil((arm.since + armDwellMs(engine) - t) / 1000))}`
@@ -3441,6 +3786,7 @@ export const rookAttackFeature = {
     stopMusic();
     releaseBadgeZone(engine);
     badgeDirty = true;
+    dropWaves(engine);
     if (ui) {
       ui.textLayer.removeChildren();
       ui.tint.clear();
@@ -3490,7 +3836,9 @@ export const rookAttackFeature = {
         const s = slot(engine);
         const beats = s.pendingBeats;
         s.pendingBeats = 0;
-        for (let i = 0; i < beats; i += 1) rookStreet(engine);
+        // Away for them: the last waves of the fight so far, or of one already over.
+        const last = here(engine)?.wingBeats || ROOK_SOLO.maxWingBeats;
+        for (let i = beats - 1; i >= 0; i -= 1) rookStreet(engine, Math.random, false, waveChance(last - i));
       }
       syncRookedVisuals(engine, entries);
     }
@@ -3515,6 +3863,7 @@ export const rookAttackFeature = {
     updatePrimePrompt(engine);
     updateDonatePrompt(engine);
     updateOfferPanel(engine);
+    updateWaves(engine, mine);
     if (t < shakeUntil) {
       const k = (shakeUntil - t) / 1100;
       engine.nudgeCamera?.((Math.random() - 0.5) * 14 * k, (Math.random() - 0.5) * 10 * k);
@@ -3579,6 +3928,26 @@ export const rookAttackFeature = {
     return undefined;
   },
 
+  /** Rook Recovery's walk and jump (js/rook-waves.js), after a wave. */
+  physics() {
+    return waves.dizzyUntil > now() ? { speed: ROOK_WAVES.dizzySpeed, jump: ROOK_WAVES.dizzyJump } : null;
+  },
+
+  /** game.js handleInput: knocked down, the keys and the stick do not get you up. */
+  avatarHeld(engine) {
+    return waves.felled && iAmDown() && engine.playerSeat?.()?.id === DOWN_SEAT ? true : null;
+  },
+
+  /** I317: while the window is open, the bear's Hug or Kiss first on the animals and plants (trants.js 1001-1015). */
+  decorateVerbs(target, verbs, engine) {
+    if (!target || !isRookableClass(target.classId)) return null;
+    const open = loveWindow(here(engine), now());
+    if (!open || !loveKit(engine, open.kind).can || !loveKey(engine, target)) return null;
+    const why = loveRefusal(engine, open.kind, target);
+    const cost = costOf(ROOK_WAVES.loveEnergy[open.kind]);
+    return [{ id: 'rook_love', label: ROOK_WAVE_TEXT.verb[open.kind], enabled: !why, reason: why, tooltip: ROOK_WAVE_TEXT.verbTip[open.kind](cost), energy: cost, durationMs: 0 }, ...verbs];
+  },
+
   verbOverride(target, engine) {
     if (!target || target.featureId === ROOK_FEATURE_ID) return null;
     if (isRookableClass(target.classId)) {
@@ -3630,7 +3999,8 @@ export const rookAttackFeature = {
 
   runVerbOverride(target, verbId, engine) {
     if (!String(verbId || '').startsWith('rook_')) return null;
-    if (verbId === 'rook_revive') revive(engine, target);
+    if (verbId === 'rook_love') giveLoveTo(engine, target);
+    else if (verbId === 'rook_revive') revive(engine, target);
     else if (verbId === 'rook_apply_balm') revive(engine, target, { balm: true });
     else if (verbId === 'rook_prime') prime(engine, target);
     else if (verbId === 'rook_strike') openOfferPanel(engine, target);

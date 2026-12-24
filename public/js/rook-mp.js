@@ -88,6 +88,11 @@ export function syncObjs(entries) {
   return out;
 }
 
+/** Whether the server can know a rookable thing by this key (not your own animals, js/rook-attack.js rookKeyFor). */
+export function serverKey(key) {
+  return KEY_RE.test(String(key || '')) || PATCH_KEY_RE.test(String(key || ''));
+}
+
 export function syncKeys(entries) {
   const out = [];
   for (const e of entries || []) {
@@ -120,6 +125,9 @@ export function attackFromServer(raw, tsid, nowMs) {
     stun: Math.max(0, Math.floor(num(raw.stun))),
     maxStun: Math.max(1, Math.floor(num(raw.maxStun, ROOK_SOURCE.maxStun))),
     crowd: Math.max(1, Math.floor(num(raw.crowd, 1))),
+    // I317: the hug or kiss window now open, and the stun time given so far (an older server sends neither).
+    love: raw.window && (raw.window.kind === 'hug' || raw.window.kind === 'kiss') && num(raw.window.in) > 0 ? { kind: raw.window.kind, until: nowMs + num(raw.window.in) } : null,
+    heldMs: Math.max(0, num(raw.held)),
     wingBeats: Math.max(0, Math.floor(num(raw.wingBeats))),
     // js/rook-attack.js rookClockS reads these.
     attackAt: phase === 'herald' ? at : null,

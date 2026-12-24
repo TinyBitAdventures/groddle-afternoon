@@ -172,7 +172,7 @@ describe('rook attack phases', () => {
     for (let i = 0; i < 5; i += 1) resolveStun(a, 8, T0);
     assert.equal(a.phase, 'stunned');
     const ev = stepRookAttack(a, T0 + 120_000);
-    assert.deepEqual(ev.map((e) => e.type), ['stun_recovery']);
+    assert.deepEqual(ev.map((e) => e.type), ['window', 'window_end', 'stun_recovery']); // I317: the stun's hug or kiss window
     assert.equal(a.phase, 'build_up');
     assert.equal(a.wingBeatAt, T0 + 120_000 + 600_000);
   });

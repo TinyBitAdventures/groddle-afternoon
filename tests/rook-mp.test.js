@@ -156,7 +156,7 @@ describe('rook-mp: shared trees', () => {
   });
 
   it('rook_sync carries the pairs, and the server takes them', { skip: skipWithoutServer }, () => {
-    assert.match(read('public/js/features/rook-attack-feature.js'), /client\.send\('rook_sync', \{ keys: syncKeys\(entries\), objs: syncObjs\(entries\) \}\)/);
+    assert.match(read('public/js/features/rook-attack-feature.js'), /client\.send\('rook_sync', \{ keys: syncKeys\(entries\), objs: syncObjs\(entries\), w: 1 \}\)/);
     const go = fs.readFileSync(serverPath('rook.go'), 'utf8');
     assert.match(go, /Objs map\[string\]string `json:"objs"`/);
     assert.match(go, /ProvidedLocked\("objects\.rookTree"\)/);

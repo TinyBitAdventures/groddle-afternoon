@@ -18870,3 +18870,25 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
   .hgb-acts button { min-height: 40px; padding: 0 var(--sp-3); }
   .hfb-seg button { min-height: 42px; }
 }
+
+/* I720, I317: the Rook's waves (js/rook-waves-view.js): which wave comes next, the one card under it
+   (knocked down, a friend to help, the hug or kiss window, dizzy) and the short note over the pack. */
+.rook-waves { position: absolute; z-index: var(--z-hud); left: calc(var(--inset-l, 0px) + var(--safe-l, 0px) + var(--hud-inset, 12px)); top: 72px;
+  display: grid; justify-items: start; gap: var(--sp-3); width: min(290px, calc(100% - 2 * var(--hud-inset, 12px))); pointer-events: none; color: var(--text); font-size: var(--fs-md); line-height: var(--lh-snug); }
+.rook-waves[hidden], .rook-waves [hidden] { display: none; }
+.rook-waves-pill { padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-pill); background: #b0132f; color: #fff; font-weight: 800; box-shadow: var(--shadow-2); pointer-events: auto; }
+.rook-waves-card { display: flex; align-items: flex-start; gap: var(--sp-4); box-sizing: border-box; width: 100%; padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-xl); background: var(--surface-card); color: var(--text); font-weight: 600; box-shadow: var(--shadow-2); }
+.rook-waves-card > img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.rook-waves-body { flex: 1; align-self: center; min-width: 0; display: grid; justify-items: start; gap: var(--sp-3); overflow-wrap: anywhere; }
+.rook-waves-hint { font-weight: 500; color: var(--text-muted); }
+.rook-waves-time { flex: none; font-size: var(--fs-2xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rook-waves-bar { display: grid; gap: var(--sp-2); width: 100%; font-weight: 700; }
+.rook-waves-track { display: block; height: 8px; border-radius: var(--radius-pill); overflow: hidden; background: var(--track); }
+.rook-waves-track i { display: block; height: 100%; border-radius: inherit; background: var(--c-lime-51b); }
+.rook-waves-do { pointer-events: auto; min-height: 36px; padding: var(--sp-2) var(--sp-6); border: 0; border-radius: var(--radius-pill); font: inherit; font-weight: 800; cursor: pointer; color: var(--text-inverse); background: var(--c-violet-54); }
+.rook-waves-do:hover { filter: brightness(1.08); }
+.rook-waves-do:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rook-waves-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rook-waves-note { padding: var(--sp-2) var(--sp-5); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--text); font-weight: 800; box-shadow: var(--shadow-2); }
+.rook-waves-bear { position: absolute; left: 0; top: 0; z-index: var(--z-world); height: auto; pointer-events: none; }
+@media (pointer: coarse) { .rook-waves-do { min-height: 44px; } }
