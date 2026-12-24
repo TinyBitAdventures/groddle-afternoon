@@ -34,7 +34,8 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy, canUseTool, useToolCondition } from '../tools.js?v=462473ca';
 import { NOTE_CLASS, noteContent, PAPER_CLASS, PENMANSHIP_SKILL, QUILL_CLASS } from '../street-furniture.js?v=a6402d5c';
 import { carriedNoteList, takeCarriedNote, giveCarriedNote } from './street-furniture-feature.js?v=d14b36ce';
-import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../books.js?v=7a9fa99d';
+import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload, BOOK_COVER_LABELS, bookCover, bookIcon, copyBook, copyBookVerb, notesFromBook, unbindBookVerb, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb, bookReaders } from '../books.js?v=7a9fa99d';
+import { bookLeafShown } from '../book-readers.js?v=5b588001';
 import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=af31cb96';
 import { bookReaderAt, closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView, openCoverView } from '../book-view.js?v=faff252c';
 import { createMinnAccount } from '../minn-account.js?v=3769746b';
@@ -402,13 +403,14 @@ export function readBook(engine, words, { at = 0, onClose, held = null, record =
   const book = cleanBookWords(words);
   if (!book) return false;
   const acc = siteAccount(engine);
-  const view = { book, held, onClose, lock: record ? bookLock(record, myId(engine)) : null };
+  const view = { book, held, onClose, lock: record ? bookLock(record, myId(engine)) : null, readers: bookReaders(record) };
   renderReader(engine, view, at);
   if (!record && book.key && acc?.book) {
     Promise.resolve(acc.book(book.key)).then((r) => {
       const lock = bookLock(r, myId(engine));
       if (!lock || view.book.key !== book.key) return;
       view.lock = lock;
+      view.readers = bookReaders(r);
       const open = bookReaderAt(book.key);
       if (open >= 0) renderReader(engine, view, open);
     }, () => {});
@@ -417,6 +419,9 @@ export function readBook(engine, words, { at = 0, onClose, held = null, record =
   publish(engine);
   return true;
 }
+
+/** I588: the leaf shown: the first page tells the site it is read, the cover shows its writers how many have (js/book-readers.js). */
+const leafShown = (engine, view) => (at, el) => bookLeafShown({ at, view: el, book: view.book, readers: view.readers, acc: siteAccount(engine) });
 
 /** Edit's check for one page of the Book read (js/books.js pageEditVerb). */
 function editCtx(engine, view) {
@@ -447,6 +452,7 @@ function renderReader(engine, view, at = 0) {
     key: book.key || '',
     report,
     onClose: view.onClose,
+    onLeaf: leafShown(engine, view),
     lock: lockMarkText(view.lock),
     lockAction: toggle ? { label: toggle.label, tooltip: toggle.tooltip, onClick: () => setLock(engine, view, toggle.locked) } : null,
     onEdit: view.held ? (n, title, body) => savePage(engine, view, n - 1, title, body) : null,

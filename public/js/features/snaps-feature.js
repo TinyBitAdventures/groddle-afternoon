@@ -91,6 +91,7 @@ import {
 } from '../snap-darkroom.js?v=e2f994a3';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=05e1d7f1';
 import { renderHomeLocation } from '../home-shot-render.js?v=e86423f5';
+import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=5e197a01';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=8ead6553';
 
 export const SNAPS_FEATURE_ID = 'snaps';
@@ -190,6 +191,8 @@ const STYLE = `
 .snap-viewer-msg { min-height: 1.3em; margin: 0; font-size: var(--fs-sm); }
 .snap-viewer-msg input { width: min(420px, 90vw); margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--radius-sm); font: inherit; color: var(--text); background: var(--surface-bright); }
 .snap-saved-links { display: flex; flex-wrap: wrap; gap: var(--sp-5); justify-content: center; margin-top: var(--sp-4); }
+.snap-saved-where { max-width: 34em; margin: var(--sp-3) auto 0; font: 400 var(--fs-sm)/var(--lh-snug) var(--font-system); opacity: 0.85; }
+.snap-saved-where[hidden] { display: none; }
 .snap-saved-links a { color: var(--c-violet-50); font: 600 var(--fs-md)/var(--lh-tight) var(--font-system); padding: 0.2rem; }
 .snap-note { color: var(--text-subtle); margin: var(--sp-3) 0; }
 .snap-filters { display: flex; gap: var(--sp-4); justify-content: center; flex-wrap: wrap; margin: var(--sp-4) 0 0; }
@@ -230,7 +233,7 @@ const STYLE = `
 .snap-darkroom h2[tabindex="-1"]:focus { outline: none; } /* the title takes focus to be read out, not to be used */
 .snap-viewer-bar { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: center; align-items: center; margin-top: var(--sp-2); }
 .snap-viewer-bar .snap-viewer-actions { margin-top: 0; }
-`;
+${SNAP_SEND_STYLE}`;
 
 function el(tag, attrs = {}, text = '') {
   const node = document.createElement(tag);
@@ -1147,10 +1150,12 @@ function showSaved(engine, s, picture, id) {
   row.append(done);
   const links = el('div', { class: 'snap-saved-links' });
   const msg = el('p', { class: 'snap-saved-msg', role: 'status', 'aria-live': 'polite' });
+  const where = el('p', { class: 'snap-saved-where', 'data-snap-saved-where': '' }, T.savedNote);
   const snapNow = () => s.album?.snaps.find((x) => x.id === id) || null;
   const drawLinks = () => {
     links.replaceChildren();
     const snap = snapNow();
+    where.hidden = !savedActions(snap).includes('public');
     for (const action of savedActions(snap)) {
       if (action === 'view') {
         const b = el('button', { type: 'button', class: 'snap-link', 'data-snap-saved': 'view' }, T.view);
@@ -1171,7 +1176,8 @@ function showSaved(engine, s, picture, id) {
         b.addEventListener('click', async () => {
           b.disabled = true;
           try {
-            setAlbum(s, await s.account.setSnapPublic(id, true));
+            // I471: the words under the button say it goes on the website's Snaps page too.
+            setAlbum(s, await s.account.setSnapPublic(id, true, true));
             note(engine, s, `public:${id}`);
             msg.textContent = T.madePublic;
             drawLinks();
@@ -1187,7 +1193,7 @@ function showSaved(engine, s, picture, id) {
   };
   drawLinks();
   const img = el('img', { alt: '', src: picture.url });
-  card.replaceChildren(el('h2', {}, T.saved), img, el('p', {}, T.savedBody), links, msg, row);
+  card.replaceChildren(el('h2', {}, T.saved), img, el('p', {}, T.savedBody), links, where, msg, row);
   done.focus();
 }
 
@@ -1370,7 +1376,44 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     redrawAlbum(s);
     note(engine, s, line);
   };
-  const draw = (focusAction = '') => {
+  // I197: Send to… (js/snap-send.js), a panel over the buttons for the Snap shown.
+  const canSend = () => Boolean(engine.query?.('imReady', engine));
+  let send = null;
+  const closeSend = (focus = false) => {
+    if (!send) return;
+    send.stop();
+    send = null;
+    const b = actions.querySelector('[data-snap-action="send"]');
+    b?.setAttribute('aria-expanded', 'false');
+    if (focus) b?.focus?.();
+  };
+  const openSend = () => {
+    if (v.busy) return;
+    if (send) { closeSend(true); return; }
+    msg.textContent = '';
+    send = createSendPanel({
+      el,
+      snap: current,
+      linkOf: (snap) => (snap?.public === true ? snapShareUrl(snap.page, document.baseURI) : ''),
+      buddies: () => globalThis.groddleBuddies?.drawerView?.()?.rows || [],
+      client: () => engine.query?.('realtimeClient'),
+      findPlayer: (name) => s.account.findPlayer(name),
+      blocked: (id) => engine.query?.('realtimeHidden', id) === true,
+      makePublic: async () => {
+        const id = current().id;
+        changed(await s.account.setSnapPublic(id, true, true), `public:${id}`);
+        const at = list().findIndex((y) => y.id === id);
+        v.index = Math.max(0, at);
+        draw('', true);
+      },
+      onClose: () => closeSend(true),
+    });
+    bar.append(send.el);
+    actions.querySelector('[data-snap-action="send"]')?.setAttribute('aria-expanded', 'true');
+    send.start();
+  };
+  const draw = (focusAction = '', keepSend = false) => {
+    if (!keepSend) closeSend();
     const snap = current();
     if (!snap) {
       closeViewer(engine, s);
@@ -1394,8 +1437,10 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     edit.hidden = !darkroomState(snap, upgrades(engine)).ok;
     actions.replaceChildren();
     off.clear();
-    for (const action of viewerActions(snap)) {
-      if (action === 'download') {
+    for (const action of viewerActions(snap, { send: canSend() })) {
+      if (action === 'send') {
+        button('send', SNAP_SEND_TEXT.action, openSend, { 'aria-expanded': String(Boolean(send)) });
+      } else if (action === 'download') {
         actions.append(el('a', { class: 'snap-viewer-btn', href: snap.download, download: '', 'data-snap-action': 'download' }, T.download));
       } else if (action === 'copy') {
         button('copy', T.copyLink, () => copyLink(current(), msg));
@@ -1405,11 +1450,26 @@ function openViewer(engine, s, index = 0, returnTo = null) {
           setBusy(true);
           const on = action === 'public';
           try {
-            changed(await s.account.setSnapPublic(snap.id, on), `${on ? 'public' : 'private'}:${snap.id}`);
+            changed(await s.account.setSnapPublic(snap.id, on, on), `${on ? 'public' : 'private'}:${snap.id}`);
             v.index = Math.max(0, list().findIndex((y) => y.id === snap.id));
             setBusy(false);
             draw(on ? 'copy' : 'public');
             msg.textContent = on ? T.madePublic : T.madePrivate;
+          } catch (err) {
+            setBusy(false);
+            msg.textContent = err?.message || T.failed;
+          }
+        });
+      } else if (action === 'page') {
+        button('page', T.addToPage, async () => {
+          if (v.busy) return;
+          setBusy(true);
+          try {
+            changed(await s.account.setSnapPublic(snap.id, true, true), `page:${snap.id}`);
+            v.index = Math.max(0, list().findIndex((y) => y.id === snap.id));
+            setBusy(false);
+            draw('private');
+            msg.textContent = T.addedToPage;
           } catch (err) {
             setBusy(false);
             msg.textContent = err?.message || T.failed;
@@ -1424,6 +1484,7 @@ function openViewer(engine, s, index = 0, returnTo = null) {
   };
   // Delete asks first, in place of the actions.
   const askDelete = (snap) => {
+    closeSend();
     actions.hidden = true;
     edit.hidden = true;
     confirm.hidden = false;
@@ -1479,7 +1540,9 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     e.stopPropagation();
     if (e.key === 'Escape') {
       e.preventDefault?.();
-      closeViewer(engine, s);
+      // I197: the Send panel closes first.
+      if (send) closeSend(true);
+      else closeViewer(engine, s);
     } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target?.tagName !== 'INPUT') {
       e.preventDefault?.();
       step(e.key === 'ArrowLeft' ? -1 : 1);

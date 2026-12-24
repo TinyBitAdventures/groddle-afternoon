@@ -289,6 +289,7 @@ export function openBookReader(opts = {}) {
     }
     if (opts.lock) all.find((n) => n.tagName?.toLowerCase?.() === 'h2')?.appendChild(lockMark(opts.lock));
     reader = { view, key: String(opts.key || ''), at };
+    opts.onLeaf?.(at, view); // I588: the leaf on screen (js/book-readers.js)
   }
   return view;
 }

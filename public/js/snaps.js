@@ -176,7 +176,13 @@ export const SNAP_COPY = Object.freeze({
   makePrivate: 'Make private',
   publicBadge: 'Public',
   publicNote: 'Public: on your profile page, and other players\' Cameras may show it.',
-  privateNote: 'Private: only you can see it.',
+  // I471: Make public also puts it on the website's Snaps page, so the words beside the button say where it goes.
+  privateNote: 'Private: only you can see it. Make public shows it on your profile, on the website\'s Snaps page for signed-in players, and on other players\' Cameras.',
+  savedNote: 'Make public shows it on your profile, on the website\'s Snaps page for signed-in players, and on other players\' Cameras.',
+  onPageNote: 'Public: on your profile page and the website\'s Snaps page, and other players\' Cameras may show it.',
+  offPageNote: 'Public: on your profile page, and other players\' Cameras may show it. It is not on the website\'s Snaps page.',
+  addToPage: 'Add to Snaps page',
+  addedToPage: 'This snap is on the Snaps page now.',
   // Hidden by moderators (ours, inventions snap-report-hide; the site's SnapModeration): only its owner sees it.
   hiddenBadge: 'Hidden',
   hiddenNote: 'Hidden by moderators: only you can see it. It no longer shows on your profile, in Snap Frames or on other players\' Cameras.',
@@ -298,11 +304,12 @@ export function isSnapPage(url) {
 
 /**
  * A card's badge and the viewer's line for one of your Snaps: hidden by moderators (the site's
- * SnapModeration) first, then public, else private (no badge).
+ * SnapModeration) first, then public (and whether it is on the website's Snaps page, I471, when the
+ * site says), else private (no badge).
  */
 export function snapStanding(snap) {
   if (snap?.hidden === true) return { badge: SNAP_COPY.hiddenBadge, kind: 'hidden', note: SNAP_COPY.hiddenNote };
-  if (snap?.public === true) return { badge: SNAP_COPY.publicBadge, kind: 'public', note: SNAP_COPY.publicNote };
+  if (snap?.public === true) return { badge: SNAP_COPY.publicBadge, kind: 'public', note: snap.snapsPage === true ? SNAP_COPY.onPageNote : snap.snapsPage === false ? SNAP_COPY.offPageNote : SNAP_COPY.publicNote };
   return { badge: '', kind: 'private', note: SNAP_COPY.privateNote };
 }
 
@@ -322,16 +329,19 @@ export function viewerStep(count, index, dir) {
 
 /**
  * The viewer's actions for one of your Snaps, in order: Download, Copy link
- * (only when public: a private Snap has no page to share), Make public or
- * Make private, Delete.
+ * (only when public: a private Snap has no page to share), Add to Snaps page
+ * (I471: a Snap made public before there was one goes there only when its
+ * owner says so), Make public or Make private, Delete. With `send` (IMs are on,
+ * I197) Send to… comes first; a private Snap has it too, and it asks to make it public.
  */
-export function viewerActions(snap) {
+export function viewerActions(snap, { send = false } = {}) {
   if (!snap) return [];
-  const out = [];
+  const out = send && snap.hidden !== true ? ['send'] : [];
   if (isSnapDownload(snap.download)) out.push('download');
   const pub = snap.public === true;
   // A Snap moderators hid has no page to share (the site sends none).
   if (pub && snap.hidden !== true && isSnapPage(snap.page)) out.push('copy');
+  if (pub && snap.hidden !== true && snap.snapsPage === false) out.push('page');
   out.push(pub ? 'private' : 'public');
   out.push('delete');
   return out;

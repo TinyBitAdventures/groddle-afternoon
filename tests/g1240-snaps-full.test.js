@@ -330,7 +330,7 @@ describe('the album and the full-size viewer (fake page)', () => {
     globalThis.groddleSnaps.openViewer(1);
     viewer().querySelector('[data-snap-action="public"]').click();
     await flush();
-    assert.deepEqual(calls.at(-1), { url: 'https://groddle.localhost/wp-json/groddle/v1/snaps/2/public', method: 'POST', body: { public: true } });
+    assert.deepEqual(calls.at(-1), { url: 'https://groddle.localhost/wp-json/groddle/v1/snaps/2/public', method: 'POST', body: { public: true, page: true } });
     assert.deepEqual(actions(), ['download', 'copy', 'private', 'delete']);
     assert.equal(viewer().querySelector('[data-snap-viewer-msg]').textContent, 'This snap is public now.');
     viewer().querySelector('[data-snap-action="private"]').click();

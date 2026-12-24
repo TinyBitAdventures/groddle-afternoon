@@ -652,8 +652,9 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Readying that book', 'books', { method: 'POST', body: { op, book } });
     },
 
-    async book(key) {
-      return buddyCall('Opening that book', `books/${encodeURIComponent(String(key))}`);
+    // I588: read true tells the site you turned to its first page (js/book-readers.js); it counts you once.
+    async book(key, read = false) {
+      return buddyCall('Opening that book', `books/${encodeURIComponent(String(key))}${read ? '/read' : ''}`, read ? { method: 'POST', body: {} } : undefined);
     },
 
     /** #1545: lock or unlock a Book I bound (the site refuses anyone else). */
@@ -781,8 +782,9 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Deleting the snap', `snaps/${Number(id)}`, { method: 'DELETE' });
     },
 
-    async setSnapPublic(id, on) {
-      return buddyCall(on ? 'Making the snap public' : 'Making the snap private', `snaps/${Number(id)}/public`, { method: 'POST', body: { public: Boolean(on) } });
+    // I471: page true also puts it on the website's Snaps page (only from a button whose words say so).
+    async setSnapPublic(id, on, page = false) {
+      return buddyCall(on ? 'Making the snap public' : 'Making the snap private', `snaps/${Number(id)}/public`, { method: 'POST', body: { public: Boolean(on), ...(on && page === true ? { page: true } : {}) } });
     },
 
     /**

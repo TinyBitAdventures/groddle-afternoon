@@ -18810,3 +18810,8 @@ body.is-booting .touch-controls { display: none; }
 body:has(#map-panel:not([hidden])) :is(#draft-banner, #map-view) { visibility: hidden; }
 /* The admin's Minn button stood on a phone's energy and mood (Austin's iPhone, 2026-12-22); the site's own pages keep it. */
 :root.touch-phone #minn-cornerbar { display: none; }
+
+/* I588: how many have read a Book, on its cover, for the players who wrote in it (js/book-readers.js; ours). */
+.note-view .book-readers { display: grid; gap: 2px; margin-top: var(--sp-4); }
+.note-view .book-readers strong { color: var(--status-good); font-size: var(--fs-base); }
+.note-view .book-readers span { color: var(--c-sand-44b); font-size: var(--fs-sm); }

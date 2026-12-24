@@ -82,6 +82,10 @@ export const BOOK_TEXT = Object.freeze({
   bindKicker: 'Your written notes',
   bindHint: (max) => `Pick the notes in the order of their pages, up to ${max}.`,
   snapEmbedHint: 'Paste a Groddle Snap link in a note to embed it inline on that page.',
+  // I588: how many have read it, on the cover, for the players who wrote in it.
+  readBy: (n) => `Read by ${n.toLocaleString('en-US')} players`,
+  fewReaders: 'Not many readers yet.',
+  readersNote: 'Only the writers of this book see this.',
   titleLabel: 'Title',
   bindButton: 'Bind',
   pickOne: 'Pick at least one note.',
@@ -460,6 +464,22 @@ export function bookLock(record, me = 0) {
 export function lockMarkText(lock) {
   if (!lock?.locked) return '';
   return lock.mine ? BOOK_TEXT.lockedMine : BOOK_TEXT.lockedBy(lock.by?.name || '');
+}
+
+/**
+ * I588: the site's word on a Book's readers (BookReaders): { count } with count null while there are only a
+ * few, or null when it said nothing: you did not write in it, or an older site. The site decides who is told.
+ */
+export function bookReaders(record) {
+  if (!record || typeof record !== 'object' || !('readers' in record)) return null;
+  const n = Number(record.readers);
+  return { count: record.readers !== null && Number.isFinite(n) && n > 0 ? Math.floor(n) : null };
+}
+
+/** The cover's line about its readers, '' for anyone the site told nothing. */
+export function readersLine(readers) {
+  if (!readers) return '';
+  return readers.count ? BOOK_TEXT.readBy(readers.count) : BOOK_TEXT.fewReaders;
 }
 
 /** Lock or Unlock, for the Book's binder only (null for anyone else, and while the site has not said). */
