@@ -162,8 +162,8 @@ function buildChrome(engine) {
 function spawnPig(engine, point) {
   const { PIXI } = engine;
   const sprite = new PIXI.Sprite(textureFromUrl(PIG_ART));
+  // The @3x picture is already 1x to Pixi: scaled by a third again it stood a third of a Piggy's size.
   standOnFeet(sprite);
-  sprite.scale.set(1 / 3);
   sprite.x = point.x;
   sprite.y = point.y;
   sprite.zIndex = 19;

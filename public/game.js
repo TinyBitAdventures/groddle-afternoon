@@ -257,6 +257,11 @@ import {
   ROOK_FOREST_LIMBS,
   ROOK_NEST,
   ROOK_WOODS_BIRDS,
+  ROOK_WOODS_EARTH,
+  ROOK_WOODS_HILLS,
+  ROOK_WOODS_PAST,
+  ROOK_WOODS_PATH,
+  ROOK_WOODS_SKY,
   ROOK_QUEST_ID,
   ROOK_WOODS_EXIT_PROMPT_MS,
   ROOK_WOODS_PLATFORMS,
@@ -548,6 +553,7 @@ import {
   activateBuffItem,
   buffItemRefusal,
   getBuffItemInfo,
+  packOwnBuff,
   listBuffItemsInPack,
   tickBuffs,
   resumeBuffsAfterAway,
@@ -4466,11 +4472,11 @@ function touchTapStreet(x, y) {
 }
 
 /** handleInput: -1 / 1 while the walk steers left / right, 0 once it is over (it faces then). */
-function avatarWalkSteer(userMoving) {
+function avatarWalkSteer(userMoving, dt = 1) {
   const w = avatarWalk;
   if (!w || !player) return 0;
   if (w.user) {
-    const step = stepUserPath(w, { x: player.x, moving: userMoving, jump: hasQueuedJump(jumpState, movementNow()), tsid: currentStreetTsid });
+    const step = stepUserPath(w, { x: player.x, moving: userMoving, jump: hasQueuedJump(jumpState, movementNow()), tsid: currentStreetTsid, dt });
     if (step.end) endUserWalk(step.end);
     return step.dir;
   }
@@ -6828,8 +6834,8 @@ function getPackUseInfo(classTsid) {
       reason,
     };
   }
-  const buff = getBuffItemInfo(classTsid);
-  if (buff?.def) {
+  const buff = packOwnBuff(classTsid);
+  if (buff) {
     // Yellow Crumb: only while studying and below maximum acceleration.
     // A feature's packUseGate refuses first (no Essence of Hairball, Hairball Flower or Spinach in a game).
     const useGate = features.query('packUseGate', classTsid, engine);
@@ -9464,7 +9470,7 @@ function updateHud() {
  * cut to what the energy or mood still needs, with one toast and one
  * activity row.
  */
-function usePackItem(classTsid, count = 1, stock = null) {
+function usePackItem(classTsid, count = 1, stock = null, verbId = '') {
   if (!state.started) return false;
   // G1009: eat from a one-item stock that never was in the pack (eatFromStock); else the pack.
   const from = stock || inv;
@@ -9505,12 +9511,12 @@ function usePackItem(classTsid, count = 1, stock = null) {
     return;
   }
   // A feature may refuse an eat/use (seasonal candy's daily toothache limit).
-  const useGate = features.query('packUseGate', classTsid, engine);
+  const useGate = features.query('packUseGate', classTsid, engine, verbId);
   if (useGate && useGate.ok === false) {
     toast(useGate.msg || 'Not right now.');
     return;
   }
-  const buffInfo = getBuffItemInfo(classTsid);
+  const buffInfo = packOwnBuff(classTsid, verbId);
   const ordinaryInfo = buffInfo?.def ? null : getItemUseInfo(classTsid);
   // How many go in: one, or the chosen count cut to the stack and the source caps.
   let eatCount = 1;
@@ -18195,7 +18201,7 @@ const engine = {
   // I736: what is worn, not what the character builder is trying (Nekkid! came on before Wear).
   wornArticle: (type) => vectorPartName(type, wornAppearance),
   /** The pack's Eat / Drink / Use, as if clicked (QA autoplay). */
-  usePackItem: (classTsid) => usePackItem(classTsid),
+  usePackItem: (classTsid, verbId = '') => usePackItem(classTsid, 1, null, verbId),
   /** The Key Ring's tickets (features/key-ring-feature.js): an item's use, its features' verbs, running one, and its words. */
   packUseInfo: (classTsid) => getPackUseInfo(classTsid),
   packVerbsFor: (classTsid) => features.packVerbs(classTsid, engine),
@@ -22543,7 +22549,7 @@ function handleInput(dt = 1) {
   ladderUp.held = up;
   if ((left || right) && (recentInteractionTarget || hoverTarget)) forgetInteractionFocus();
   if (avatarWalk && !climb.active) {
-    const steer = avatarWalkSteer(left || right || up || down);
+    const steer = avatarWalkSteer(left || right || up || down, dt);
     if (steer < 0) left = true;
     else if (steer > 0) right = true;
   }
@@ -23286,12 +23292,12 @@ function openEatPicker() {
   const choices = eatChoices(slots, {
     info: getItemUseInfo,
     meta: (cls) => ITEM_CATALOG[cls],
-    buff: (cls) => Boolean(getBuffItemInfo(cls)?.def),
+    buff: (cls) => Boolean(packOwnBuff(cls)),
     energy: blocked ? energyCap() : pc.energy,
     energyMax: energyCap(),
   });
   if (!choices.length) {
-    const anyFood = eatChoices(slots, { info: getItemUseInfo, meta: (cls) => ITEM_CATALOG[cls], buff: (cls) => Boolean(getBuffItemInfo(cls)?.def), energy: 0, energyMax: energyCap() }).length > 0;
+    const anyFood = eatChoices(slots, { info: getItemUseInfo, meta: (cls) => ITEM_CATALOG[cls], buff: (cls) => Boolean(packOwnBuff(cls)), energy: 0, energyMax: energyCap() }).length > 0;
     toast(anyFood ? (!dead.ok ? dead.msg : gate.reason) : EAT_PICK_TEXT.nothing, 2600);
     if (app?.canvas) app.canvas.dataset.eatPicker = anyFood ? 'refused' : 'nothing';
     return false;
@@ -27593,25 +27599,23 @@ function drawRookWoodsBackground() {
   root.worldH = 900;
 
   const sky = new PIXI.Graphics();
-  sky.rect(0, 0, root.worldW, root.worldH).fill(0x262a24);
-  sky.rect(0, 245, root.worldW, 350).fill({ color: 0x394038, alpha: 0.76 });
-  sky.rect(0, 595, root.worldW, 305).fill({ color: 0x1b211d, alpha: 0.88 });
+  // The sky, hills, path and ground run on past the room's edges (js/rook-woods.js ROOK_WOODS_PAST).
+  for (const [top, bottom, color, alpha] of ROOK_WOODS_SKY) {
+    sky.rect(-ROOK_WOODS_PAST, top, root.worldW + ROOK_WOODS_PAST * 2, bottom - top).fill({ color, alpha });
+  }
   sky.zIndex = -1000;
   root.addChild(sky);
 
   const hills = new PIXI.Graphics();
   hills.zIndex = -900;
-  hills.poly([
-    0, 650, 210, 505, 420, 620, 660, 470, 890, 625, 1120, 485,
-    1360, 610, 1580, 450, 1820, 615, 2050, 490, 2300, 625, 2300, 900, 0, 900,
-  ]);
+  hills.poly([...ROOK_WOODS_HILLS]);
   hills.fill({ color: 0x212923, alpha: 0.7 });
   root.addChild(hills);
 
   const mist = new PIXI.Graphics();
   mist.zIndex = -880;
-  for (let i = 0; i < 14; i += 1) {
-    mist.ellipse(100 + i * 175, 510 + (i % 4) * 34, 230, 58).fill({ color: 0x8b9184, alpha: 0.035 + (i % 3) * 0.012 });
+  for (let i = -5; i < 19; i += 1) {
+    mist.ellipse(100 + i * 175, 510 + (Math.abs(i) % 4) * 34, 230, 58).fill({ color: 0x8b9184, alpha: 0.035 + (Math.abs(i) % 3) * 0.012 });
   }
   root.addChild(mist);
 
@@ -27661,7 +27665,7 @@ function drawRookWoodsBackground() {
 
   const path = new PIXI.Graphics();
   path.zIndex = -80;
-  for (const platform of platforms) {
+  for (const platform of ROOK_WOODS_PATH) {
     path.moveTo(platform.x1, platform.y1 + 16);
     path.lineTo(platform.x2, platform.y2 + 16);
     path.stroke({ width: 62, color: 0x0b0e0c, alpha: 1 });
@@ -27676,11 +27680,7 @@ function drawRookWoodsBackground() {
 
   const foreground = new PIXI.Graphics();
   foreground.zIndex = -40;
-  foreground.poly([
-    0, 797, 310, 790, 455, 805, 610, 790, 760, 705, 1010, 706,
-    1208, 578, 1438, 578, 1610, 798, 1790, 792, 1940, 804, 2300, 792,
-    2300, 900, 0, 900,
-  ]);
+  foreground.poly([...ROOK_WOODS_EARTH]);
   foreground.fill(0x080b09);
   root.addChild(foreground);
 
@@ -44431,7 +44431,7 @@ async function main() {
       }
     }
     if (buffDemoItems.length && bootParams.get('buffactivate') === '1') {
-      for (const id of buffDemoItems) usePackItem(id);
+      for (const id of buffDemoItems) usePackItem(id, 1, null, getBuffItemInfo(id)?.sideVerb || '');
     }
     const cubimalAutoplay = bootParams.get('cubimalautoplay');
     if (cubimalDemoPackage && (cubimalAutoplay === 'open' || cubimalAutoplay === 'free')) {

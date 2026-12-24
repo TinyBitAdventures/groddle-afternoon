@@ -224,7 +224,7 @@ describe('the pack card chooser', () => {
   });
 
   it('eats the chosen count through the pack Eat, cut to the source caps', () => {
-    assert.match(game, /function usePackItem\(classTsid, count = 1, stock = null\)/); // G1009: or a feast bite's one-item stock
+    assert.match(game, /function usePackItem\(classTsid, count = 1, stock = null(?:, verbId = '')?\)/); // G1009: or a feast bite's one-item stock
     assert.match(game, /if \(eatMany\.ticket\) eatPackedParadiseTicket\(classTsid, n\);\s*else usePackItem\(classTsid, n\);/);
     assert.match(game, /consumeCountCap\(ordinaryInfo, pc, countItem\(from, classTsid\), \{ energyMax: energyCap\(\) \}\)/);
     assert.match(game, /eatCount > 1\s*\? useItemMany\(from, pc, classTsid, eatCount\)/);
@@ -387,6 +387,6 @@ describe('seasonal candy and pumpkin pie take a count (Austin 2026-10-29)', () =
     assert.match(use, /const capLine = eaten > 1 \? features\.query\('packEatLine', classTsid, engine\) : null;/);
     assert.match(use, /\$\{capLine \? ` \$\{capLine\}` : ''\}`/);
     // The gate still refuses the eat that would pass the limit.
-    assert.ok(use.indexOf("features.query('packUseGate', classTsid, engine)") < use.indexOf("features.query('packEatLimit', classTsid, engine)"));
+    assert.ok(use.indexOf("features.query('packUseGate', classTsid, engine") < use.indexOf("features.query('packEatLimit', classTsid, engine)"));
   });
 });

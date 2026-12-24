@@ -19,8 +19,9 @@
  *   AvatarController.onGameLoop 494-520), any arrow or WASD key or Space (onRightOrLeftKey,
  *   onUpKey, onDownKey, onSpaceKey: endPath), a wall (APH 720-722 hasHitWall:
  *   cancelAllAvatarPaths), the street's ends (APH 474-476), a new street (NetController 1458).
- *   No timer: the remake's walls stop the feet without a hit flag, so a few frames with no
- *   headway stand in for hasHitWall.
+ *   Ours: the remake's walls stop the feet without a hit flag, and a held key still flips x back
+ *   and forth by a frame's push (0.58 px) against one. So a quarter of a second that goes nowhere
+ *   stands in for hasHitWall.
  * - On arrival at another player you are beside, the client opened their menu
  *   (AvatarController.endPath 156-165: startInteractionWith the PCView).
  */
@@ -29,10 +30,13 @@
 export const PATH_END_ALLOWANCE = 20;
 /** beginPath's max_offset for a player or an item. */
 export const PATH_MAX_OFFSET = 70;
-/** Frames in a row with no headway that count as walking into a wall (or the street's end). */
-export const PATH_STALL_FRAMES = 6;
-/** Less than this much x in a frame is no headway. */
-export const PATH_STALL_PX = 0.25;
+/** This many 60 fps frames without headway count as walking into a wall (or the street's end). */
+export const PATH_STALL_FRAMES = 15;
+/**
+ * Headway is this far (px of x) from where the count began, however many steps it takes. A walk at
+ * a twentieth of the normal speed still makes it in time; a wall's flip never does.
+ */
+export const PATH_STALL_PX = 2;
 
 /**
  * PURE: the x a walk heads for (beginPath 248-263). `goal` is { kind: 'sign'|'player'|'item'|
@@ -48,7 +52,8 @@ export function pathGoalX(goal, fromX) {
 }
 
 /**
- * A walk you start: { x, kind, id, y, tsid, lastX, stall }. The goal stays on the scene, between
+ * A walk you start: { x, kind, id, y, tsid, lastX (where the last headway was), stall (60 fps
+ * frames since) }. The goal stays on the scene, between
  * `worldL` (its left edge: below 0 where a scene reaches left of 0, the treehouse's yard, #1169)
  * and `worldW`.
  */
@@ -72,18 +77,21 @@ export function createUserPath(goal, { fromX, tsid = '', worldW = Infinity, worl
  * PURE (but for the path's own stall count): one frame of a walk you started. Returns
  * { dir: -1|0|1, end: null|'arrived'|'key'|'jump'|'wall'|'street' }.
  * @param {object} path createUserPath's
- * @param {{ x: number, moving?: boolean, jump?: boolean, tsid?: string }} now
+ * @param {{ x: number, moving?: boolean, jump?: boolean, tsid?: string, dt?: number }} now `dt`:
+ *   how many 60 fps frames this step stands for (js/avatar-step.js frameSteps), so a wall ends the
+ *   walk after the same time at any frame rate.
  */
-export function stepUserPath(path, { x, moving = false, jump = false, tsid = '' } = {}) {
+export function stepUserPath(path, { x, moving = false, jump = false, tsid = '', dt = 1 } = {}) {
   if (!path) return { dir: 0, end: 'gone' };
   if (path.tsid !== tsid) return { dir: 0, end: 'street' };
   if (moving) return { dir: 0, end: 'key' };
   if (jump) return { dir: 0, end: 'jump' };
   const dx = path.x - x;
   if (Math.abs(dx) < PATH_END_ALLOWANCE) return { dir: 0, end: 'arrived' };
-  if (Math.abs(x - path.lastX) < PATH_STALL_PX) path.stall += 1;
-  else path.stall = 0;
-  path.lastX = x;
+  if (Math.abs(x - path.lastX) >= PATH_STALL_PX) {
+    path.stall = 0;
+    path.lastX = x;
+  } else path.stall += dt;
   if (path.stall >= PATH_STALL_FRAMES) return { dir: 0, end: 'wall' };
   return { dir: dx < 0 ? -1 : 1, end: null };
 }

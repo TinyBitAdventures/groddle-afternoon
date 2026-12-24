@@ -177,7 +177,7 @@ describe('the solo Harvest Table counts each kind laid this season', () => {
 describe('game.js eats a feast bite from a one-item stock, never the pack', () => {
   const game = read('game.js');
   it('the pack Eat takes a stock and eats from it', () => {
-    assert.match(game, /function usePackItem\(classTsid, count = 1, stock = null\) \{\n  if \(!state\.started\) return false;\n[^\n]*\n  const from = stock \|\| inv;/);
+    assert.match(game, /function usePackItem\(classTsid, count = 1, stock = null(?:, verbId = '')?\) \{\n  if \(!state\.started\) return false;\n[^\n]*\n  const from = stock \|\| inv;/);
     assert.match(game, /: useItem\(from, pc, classTsid\);/);
     // #748: a feature's own verb (a Sno Cone's Eat) runs on its own stock; the rest is the pack's on one.
     assert.match(game, /function eatFromStock\(classTsid\) \{\n  const verb = stockVerb\(classTsid\);\n  if \(!verb\) return false;\n  if \(verb\.kind === 'feature'\) return features\.query\('runStockVerb', classTsid, verb\.id, engine\) === true;\n  return usePackItem\(classTsid, 1, \{ \[classTsid\]: 1 \}\) === true;/);

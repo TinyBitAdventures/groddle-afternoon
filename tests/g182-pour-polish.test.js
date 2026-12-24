@@ -80,7 +80,7 @@ describe('the walk and the overlay', () => {
   it('game.js walks the avatar for a feature (player.js moveAvatar)', () => {
     const game = read('game.js');
     assert.match(game, /moveAvatar: \(x, face\) => startAvatarWalk\(x, face\),/);
-    assert.match(game, /const steer = avatarWalkSteer\(left \|\| right \|\| up \|\| down\);/);
+    assert.match(game, /const steer = avatarWalkSteer\(left \|\| right \|\| up \|\| down(?:, dt)?\);/);
   });
 
   it('homes-feature walks, pours, takes the drop and says no wear-out line for a pour', () => {

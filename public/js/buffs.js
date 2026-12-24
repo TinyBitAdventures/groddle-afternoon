@@ -26,6 +26,8 @@ export const BUFF_ITEM_CATALOG = Object.freeze({
   spinach: {
     buffId: 'high_jumper',
     verb: 'Activate',
+    // spinach.js: eat is the default verb (sort_on 55), activate the second (56).
+    sideVerb: 'activate',
     message: 'You can jump so hiiiiiiiiiigh ...',
     effectHint: 'Higher jumps and faster movement for 7 seconds',
   },
@@ -222,6 +224,15 @@ export function getBuffItemInfo(classTsid) {
 }
 
 /**
+ * The buff the pack's own use of an item starts, or null. An item with a `sideVerb` (Spinach) is eaten
+ * by its own use and starts its buff only when asked for by that verb.
+ */
+export function packOwnBuff(classTsid, verbId = '') {
+  const info = getBuffItemInfo(classTsid);
+  return info?.def && (!info.sideVerb || info.sideVerb === verbId) ? info : null;
+}
+
+/**
  * #948: every pack item that starts a buff, in ONE list made from the tables that apply them, so the
  * Buffs window's "From your pack" can't drift from what the game does: BUFF_ITEM_CATALOG (Spinach,
  * the herbs, the Essences: activate, munch, imbibe), buff-triggers.js CONSUME_BUFFS (the drinks and
@@ -232,7 +243,7 @@ export function getBuffItemInfo(classTsid) {
  * @type {ReadonlyArray<{ classTsid: string, buffId: string, verb: string, use: 'pack'|'verb', verbId?: string, refusedWhileActive: boolean, effectHint?: string }>}
  */
 export const PACK_BUFF_ITEMS = Object.freeze([
-  ...Object.entries(BUFF_ITEM_CATALOG).map(([classTsid, item]) => Object.freeze({ classTsid, buffId: item.buffId, verb: item.verb, use: 'pack', refusedWhileActive: true, effectHint: item.effectHint })),
+  ...Object.entries(BUFF_ITEM_CATALOG).map(([classTsid, item]) => Object.freeze({ classTsid, buffId: item.buffId, verb: item.verb, ...(item.sideVerb ? { use: 'verb', verbId: item.sideVerb } : { use: 'pack' }), refusedWhileActive: true, effectHint: item.effectHint })),
   // gandlevery.js verbs.munch (herb_base): refused while the buff runs. #1569: the pack's own use
   // (buff-triggers-feature packUseInfo / runPackUse), as Shift-click; by verb id it went to
   // supply-feature's herb Shuck handler first, which answered "You cannot do that."

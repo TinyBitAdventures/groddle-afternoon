@@ -96,6 +96,7 @@ import {
   chooseOption,
   roadClosure,
   closedRoadText,
+  firstBuilds,
   noteArrival,
   openRoadsWanted,
   openWayHome,
@@ -402,6 +403,24 @@ function openForEveryone() {
     everyoneCache = { key, reach: openWorld(waysReady.roads, { closed, starter: streetIndex.default, free }) };
   }
   return everyoneCache.reach;
+}
+
+/**
+ * What to build first for each closed street (js/street-jobs.js firstBuilds): on foot from the
+ * starter street or here, with your keys and, once you have papers, the subway. Null while the roads load.
+ */
+let firstCache = { key: '', next: null };
+function firstBuildsNow(engine) {
+  const r = questReach(engine);
+  if (!r) return null;
+  const keys = doorKeysHeld(engine?.inv);
+  const papers = gateTerms(engine).hasPapers;
+  const key = `${r.key}|${keys.join(',')}|${papers ? 1 : 0}|${openRoads() ? 1 : 0}`;
+  if (firstCache.key !== key) {
+    const { free } = wayHomeTerms({ starter: streetIndex.default, free: waysReady.free, rails: waysReady.rails, papers });
+    firstCache = { key, next: firstBuilds(state, catalog, waysReady.roads, { starts: [streetIndex.default, engine?.streetTsid].filter(Boolean), free, keys, opts: opts() }) };
+  }
+  return firstCache.next;
 }
 
 /** Each project street's board streets (street-jobs.json connecting), G tsids. */
@@ -5022,7 +5041,7 @@ export const streetJobsFeature = {
     const closed = roadClosure(state, catalog, tsid, via === 'signpost' ? signpostTsids(engine.street) : [tsid], opts());
     if (!closed) return null;
     const says = via === 'follow' ? 'signpost' : via === 'snap' || via === 'summoned' ? 'teleport' : via;
-    return { ok: false, msg: closedRoadText(state, catalog, closed, { here: engine.streetTsid, via: says, label: streetLabel, giver: (t) => giverNoun(t, closed.jobId), opts: opts() }) };
+    return { ok: false, msg: closedRoadText(state, catalog, closed, { here: engine.streetTsid, via: says, label: streetLabel, giver: giverNoun, next: firstBuildsNow(engine), opts: opts() }) };
   },
 
   /**
@@ -5078,7 +5097,8 @@ export const streetJobsFeature = {
     if (!catalog || !tsid) return null;
     const closed = roadClosure(state, catalog, tsid, [tsid], opts());
     if (!closed) return null;
-    const text = (via) => closedRoadText(state, catalog, closed, { here: engine?.streetTsid, via, label: streetLabel, giver: (t) => giverNoun(t, closed.jobId), opts: opts() });
+    const next = firstBuildsNow(engine);
+    const text = (via) => closedRoadText(state, catalog, closed, { here: engine?.streetTsid, via, label: streetLabel, giver: giverNoun, next, opts: opts() });
     return { tsid: closed.job.street, label: closed.job.label || streetLabel(closed.job.street), note: text('map'), road: text('signpost'), help: text('route') };
   },
 

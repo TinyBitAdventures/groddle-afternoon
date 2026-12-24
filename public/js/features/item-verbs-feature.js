@@ -254,9 +254,11 @@ export const itemVerbsFeature = {
    * essence_of_hairball / hairball_flower / spinach: no cheating in a game; Spinach not in the
    * Rook's trial, the Outer Mind or the challenge rooms either, nor while Pooped (spinachBlock).
    */
-  packUseGate(classTsid, engine) {
+  packUseGate(classTsid, engine, verbId = '') {
     const inGame = inGameLocation(engine?.streetTsid);
     if (classTsid !== 'spinach') return gameCheatBlock(classTsid, inGame);
+    // Only Activate has these; Spinach is eaten like any food.
+    if (verbId !== 'activate') return null;
     const tsid = engine?.streetTsid || '';
     return spinachBlock({
       tsid,
@@ -271,10 +273,18 @@ export const itemVerbsFeature = {
   packVerbs(classTsid, engine) {
     if (countItem(engine.inv, classTsid) < 1) return [];
     if (classTsid === 'ice') return [iceCrunchButton(ctxFor(engine))];
+    if (classTsid === 'spinach') {
+      const block = this.packUseGate(classTsid, engine, 'activate');
+      return [{ id: 'activate', label: 'Activate', enabled: !block, reason: block?.msg || '', tooltip: 'Useful for reaching hard to get to places' }];
+    }
     return itemVerbsFor(classTsid).map((def) => itemVerbButton(def, ctxFor(engine))).filter(Boolean);
   },
 
   runPackVerb(classTsid, verbId, engine) {
+    if (classTsid === 'spinach' && verbId === 'activate') {
+      engine.usePackItem(classTsid, verbId);
+      return true;
+    }
     if (classTsid === 'ice' && verbId === 'crunch') {
       runItemVerbFor(engine, classTsid, verbId);
       return true;

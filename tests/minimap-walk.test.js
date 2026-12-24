@@ -14,12 +14,15 @@ import {
   PATH_END_ALLOWANCE,
   PATH_MAX_OFFSET,
   PATH_STALL_FRAMES,
+  PATH_STALL_PX,
   createUserPath,
   pathGoalX,
   stepUserPath,
   walkInterrupts,
 } from '../public/js/user-path.js?fresh=minimap-walk';
 import { DEST_MARK, destPoint, mapGeometry, mapToWorld, toMap } from '../public/js/ui/street-minimap.js?fresh=minimap-walk';
+import { NORMAL_BUFF, avatarGround, frameSteps, steerBody, stepAvatar } from '../public/js/avatar-step.js?fresh=minimap-walk';
+import { barriersScreen, platformsScreen } from '../public/js/street-model.js?fresh=minimap-walk';
 import { walkFromMap } from '../public/js/features/street-minimap-feature.js?fresh=minimap-walk';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,17 +76,87 @@ describe('map walk: each frame (onGameLoop, updateAvatarVelocities, endPath)', (
     assert.equal(stepUserPath(walk(), { x: 100, tsid: 'L2' }).end, 'street');
   });
 
-  it('a wall (no headway for a few frames) ends it; walking on resets the count', () => {
-    assert.equal(PATH_STALL_FRAMES, 6);
+  it('a wall (15 frames without 2 px of headway) ends it; walking on starts the count again', () => {
+    assert.deepEqual([PATH_STALL_FRAMES, PATH_STALL_PX], [15, 2]);
     const p = walk(1000, 100);
     let x = 100;
-    for (let i = 0; i < 4; i++) assert.equal(stepUserPath(p, { x, tsid: 'L1' }).end, null);
+    for (let i = 0; i < 14; i++) assert.equal(stepUserPath(p, { x, tsid: 'L1' }).end, null);
     x += 3;
     assert.equal(stepUserPath(p, { x, tsid: 'L1' }).end, null);
     assert.equal(p.stall, 0);
-    let end = null;
-    for (let i = 0; i < PATH_STALL_FRAMES && !end; i++) end = stepUserPath(p, { x, tsid: 'L1' }).end;
-    assert.equal(end, 'wall');
+    // Against a wall a held key flips x by 0.58 px every frame: that is no headway.
+    const ends = [];
+    for (let i = 0; i < 15; i++) ends.push(stepUserPath(p, { x: x + (i % 2 ? 0 : 0.58), tsid: 'L1' }).end);
+    assert.deepEqual(ends.slice(-2), [null, 'wall']);
+  });
+
+  it('the count is time, not frames: 15 at 60 a second is 60 at 240 a second', () => {
+    for (const [hz, frames] of [[30, 8], [60, 15], [120, 30], [240, 60]]) {
+      const p = walk(1000, 100);
+      let n = 0;
+      let end = null;
+      while (!end && n < 500) {
+        n += 1;
+        end = stepUserPath(p, { x: 100, tsid: 'L1', dt: 60 / hz }).end;
+      }
+      assert.deepEqual([end, n], ['wall', frames], `${hz} Hz`);
+    }
+  });
+});
+
+describe('map walk: against the game\'s own walls (Nandak Intention)', () => {
+  const street = JSON.parse(read('public/assets/streets/GA9DNT3I2U22RS7.json'));
+  const platforms = platformsScreen(street);
+  const barriers = barriersScreen(street);
+  const worldW = street.bounds.r - street.bounds.l;
+  const worldH = street.bounds.b - street.bounds.t;
+  const RATES = [30, 60, 120, 240];
+
+  /** Walk from (x, y) to `goal` with game.js's own steps (js/avatar-step.js); 40 s at most. */
+  function play(x, y, goal, { hz = 60, buff = {} } = {}) {
+    const b = { ...NORMAL_BUFF, ...buff };
+    const body = { x, y, vx: 0, vy: 0, onGround: true, accelPerc: 0 };
+    const step = (dt) => stepAvatar(body, { dt, buff: b, platforms, barriers, worldW, worldH, ground: (px, py) => avatarGround(platforms, px, py, body.vy, { street, fallback: 0 }) });
+    for (let i = 0; i < 400; i++) step(1);
+    body.accelPerc = 0;
+    const path = createUserPath({ kind: 'point', ...goal }, { fromX: x, tsid: 'L1', worldW });
+    for (let f = 0; f < 40 * hz; f++) {
+      for (const dt of frameSteps(60 / hz)) {
+        const at = stepUserPath(path, { x: body.x, tsid: 'L1', dt });
+        if (at.end) return { end: at.end, x: body.x, secs: f / hz };
+        steerBody(body, at.dir, b, dt);
+        step(dt);
+      }
+    }
+    return { end: 'never', x: body.x, secs: 40 };
+  }
+
+  // The two ledges players walked against forever.
+  const LEDGES = [
+    { x: 2207, y: 648, goal: { x: 1500, y: 1090 } },
+    { x: 1625, y: 628, goal: { x: 1710, y: 1090 } },
+  ];
+
+  it('the walk stops at the ledge, and at the same place at 30, 60, 120 and 240 Hz', () => {
+    for (const { x, y, goal } of LEDGES) {
+      const runs = RATES.map((hz) => play(x, y, goal, { hz }));
+      for (const [i, run] of runs.entries()) {
+        assert.equal(run.end, 'wall', `${x} at ${RATES[i]} Hz`);
+        assert.ok(Math.abs(run.x - runs[1].x) < 3, `${x} at ${RATES[i]} Hz stopped at ${run.x}, not ${runs[1].x}`);
+      }
+      assert.ok(runs[1].secs < 5, `${x}: ${runs[1].secs} s`);
+    }
+  });
+
+  it('an open walk still arrives at every rate, however slow you are', () => {
+    // Slow buffs, the low energy waddle and icy ground are slow, honest walks.
+    const buffs = [{}, { speed: 0.25 }, { speed: 0.5, accel: 0.05 }, { friction: 0.2 }, { speed: 1.6 }, { speed: 3 }];
+    for (const hz of RATES) {
+      for (const buff of buffs) {
+        const run = play(LEDGES[0].x, LEDGES[0].y, { x: LEDGES[0].x + 400 }, { hz, buff });
+        assert.equal(run.end, 'arrived', `${hz} Hz ${JSON.stringify(buff)}: ${run.end} at ${run.x}`);
+      }
+    }
   });
 });
 
@@ -172,7 +245,8 @@ describe('map walk: game.js (startUserInitiatedPath)', () => {
   });
 
   it('steers through the shared walk, ends on a jump, a hold or the game\'s walk', () => {
-    assert.match(game, /const step = stepUserPath\(w, \{ x: player\.x, moving: userMoving, jump: hasQueuedJump\(jumpState, movementNow\(\)\), tsid: currentStreetTsid \}\);/);
+    assert.match(game, /const step = stepUserPath\(w, \{ x: player\.x, moving: userMoving, jump: hasQueuedJump\(jumpState, movementNow\(\)\), tsid: currentStreetTsid, dt \}\);/);
+    assert.match(game, /function avatarWalkSteer\(userMoving, dt = 1\)/);
     // #398: only a window that stops the avatar ends it; under a card (the Map, the pack) it keeps steering.
     assert.match(game, /function handleInput\(dt = 1\) \{\n(?:  [^\n]*\n){0,4}  if \(gameplayInputBlocked\(\)\) \{\n(?:    \/\/[^\n]*\n){1,4}    const walkUnderCard = Boolean\(avatarWalk\?\.user && !avatarWalk\.verbWalk\) && !climb\.active && !walkStoppedByWindow\(\);\n    if \(!walkUnderCard\) endUserWalk\('held'\);/);
     assert.match(game, /followUnderCard = walkUnderCard \|\| \(/);

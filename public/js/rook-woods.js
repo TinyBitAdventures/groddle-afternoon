@@ -71,6 +71,37 @@ export const ROOK_WOODS_PLATFORMS = Object.freeze([
   Object.freeze({ id: 'rook-ground-nest', x1: 1610, y1: 780, x2: 2300, y2: 780 }),
 ]);
 
+/**
+ * How far the forest is drawn past the room's edges (0 to 2300 across, 0 to 900 down), px, so a view
+ * wider or taller than the room, or slid aside by the open side panel, shows more forest and never
+ * the bare sky. Art only: the walking line and the room's ends stay where they are.
+ */
+export const ROOK_WOODS_PAST = 800;
+const PAST_L = -ROOK_WOODS_PAST;
+const PAST_R = 2300 + ROOK_WOODS_PAST;
+const PAST_B = 900 + ROOK_WOODS_PAST;
+/** The bands behind the trees: [top, bottom, color, alpha]. The first and the last run on past the room. */
+export const ROOK_WOODS_SKY = Object.freeze([
+  Object.freeze([-ROOK_WOODS_PAST, PAST_B, 0x262a24, 1]),
+  Object.freeze([245, 595, 0x394038, 0.76]),
+  Object.freeze([595, PAST_B, 0x1b211d, 0.88]),
+]);
+/** The far hills and the dark ground under the path, as polygons. */
+export const ROOK_WOODS_HILLS = Object.freeze([
+  PAST_L, 640, -640, 480, -420, 610, -215, 495, 0, 650, 210, 505, 420, 620, 660, 470, 890, 625, 1120, 485,
+  1360, 610, 1580, 450, 1820, 615, 2050, 490, 2300, 625, 2510, 480, 2740, 615, 2930, 500, PAST_R, 630,
+  PAST_R, PAST_B, PAST_L, PAST_B,
+]);
+export const ROOK_WOODS_EARTH = Object.freeze([
+  PAST_L, 794, -420, 804, -180, 791, 0, 797, 310, 790, 455, 805, 610, 790, 760, 705, 1010, 706,
+  1208, 578, 1438, 578, 1610, 798, 1790, 792, 1940, 804, 2300, 792, 2520, 803, 2790, 791, PAST_R, 797,
+  PAST_R, PAST_B, PAST_L, PAST_B,
+]);
+/** The path as drawn: the walking line, its first and last piece carried on past the room. */
+export const ROOK_WOODS_PATH = Object.freeze(ROOK_WOODS_PLATFORMS.map((p) => Object.freeze({
+  ...p, x1: p.x1 === 0 ? PAST_L : p.x1, x2: p.x2 === 2300 ? PAST_R : p.x2,
+})));
+
 /** The walking line's height at x (the route has no overhangs). */
 export function rookWoodsGroundY(x) {
   const px = finite(x);
@@ -247,6 +278,7 @@ function forestDeco(layer, asset, x, y, scale, extras = {}) {
  * defining silhouette: thin distant trunks, crooked middle trees, a low
  * overhanging canopy, and roots that visually bind the authored walkable path.
  * These are recovered CC0 decos, never pixels extracted from the recording.
+ * Ours: the trees past the room's edges, so a wide window never runs out of forest.
  */
 export const ROOK_FOREST_DECOS = Object.freeze([
   forestDeco('distant', 'heights_tree_bare_1.png', 80, 810, 0.25),
@@ -303,6 +335,22 @@ export const ROOK_FOREST_DECOS = Object.freeze([
     rotation: -0.06,
   }),
 
+  // Past the room's edges (ROOK_WOODS_PAST), the same trees again.
+  forestDeco('distant', 'heights_tree_bare_2.png', -170, 808, 0.4),
+  forestDeco('distant', 'heights_tree_bare_3.png', -430, 808, 0.44, { flip: true }),
+  forestDeco('distant', 'tree_bare_thin_1.png', -680, 812, 0.34),
+  forestDeco('distant', 'tree_bare_thin_1.png', 2500, 812, 0.34),
+  forestDeco('distant', 'heights_tree_bare_3.png', 2740, 808, 0.45),
+  forestDeco('distant', 'heights_tree_bare_1.png', 2990, 810, 0.26, { flip: true }),
+  forestDeco('midground', 'tree_bare_tall_1.png', -90, 816, 0.33),
+  forestDeco('midground', 'tree_bare_bunch_1.png', -360, 824, 0.47, { flip: true }),
+  forestDeco('midground', 'heights_tree_bare_4.png', -640, 808, 0.35),
+  forestDeco('midground', 'heights_tree_bare_4.png', 2560, 808, 0.35, { flip: true }),
+  forestDeco('midground', 'tree_bare_tall_1.png', 2800, 816, 0.32),
+  forestDeco('midground', 'tree_bare_bunch_1.png', 3040, 824, 0.46, { flip: true }),
+  forestDeco('canopy', 'hang_branch1.png', -330, -8, 0.78, { anchorY: 0, flip: true, rotation: 0.08 }),
+  forestDeco('canopy', 'hang_branch3.png', 2640, 8, 0.84, { anchorY: 0, rotation: -0.06 }),
+
   forestDeco('roots', 'tree_base_root_1.png', 535, 811, 0.6),
   forestDeco('roots', 'tree_base_root_3.png', 1038, 716, 0.52, {
     rotation: -0.12,
@@ -338,10 +386,10 @@ function forestLimb(points, width, alpha = 1) {
 }
 
 export const ROOK_FOREST_LIMBS = Object.freeze([
-  forestLimb([0, 350, 95, 285, 158, 185, 288, 116, 460, 132], 44, 0.96),
+  forestLimb([-310, 860, -235, 600, -130, 430, 0, 350, 95, 285, 158, 185, 288, 116, 460, 132], 44, 0.96),
   forestLimb([505, 0, 520, 92, 600, 151, 720, 172, 870, 124], 35, 0.9),
   forestLimb([1065, 0, 1085, 85, 1175, 130, 1325, 118, 1450, 170], 42, 0.94),
-  forestLimb([2300, 320, 2200, 275, 2110, 180, 1945, 125, 1780, 145], 48, 0.98),
+  forestLimb([2620, 860, 2535, 590, 2430, 410, 2300, 320, 2200, 275, 2110, 180, 1945, 125, 1780, 145], 48, 0.98),
   forestLimb([1510, 0, 1538, 74, 1625, 112, 1725, 96, 1830, 48], 30, 0.86),
 ]);
 

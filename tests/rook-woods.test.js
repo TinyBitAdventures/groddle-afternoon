@@ -15,12 +15,17 @@ import {
   ROOK_FOREST_DECOS,
   ROOK_FOREST_DEPTH_LAYERS,
   ROOK_FOREST_LIMBS,
+  ROOK_WOODS_EARTH,
+  ROOK_WOODS_HILLS,
+  ROOK_WOODS_PAST,
+  ROOK_WOODS_PATH,
+  ROOK_WOODS_PLATFORMS,
+  ROOK_WOODS_SKY,
   ROOK_NEST,
   ROOK_QUEST_ID,
   ROOK_REWARD,
   ROOK_TOOL_PROFILES,
   ROOK_WOODS_EXIT_PROMPT_MS,
-  ROOK_WOODS_PLATFORMS,
   ROOK_WOODS_STREET_ID,
   beginRookWoods,
   completeRookEggSmash,
@@ -166,7 +171,8 @@ test('Rooks’ Woods uses a deterministic clean-asset forest with readable depth
     ROOK_FOREST_DEPTH_LAYERS.map((layer) => layer.id),
     ['distant', 'midground', 'canopy', 'roots']
   );
-  assert.equal(ROOK_FOREST_DECOS.length, 31);
+  const inRoom = ROOK_FOREST_DECOS.filter((d) => d.x >= -35 && d.x <= 2300);
+  assert.equal(inRoom.length, 31);
   assert.equal(ROOK_FOREST_LIMBS.length, 5);
   assert.ok(ROOK_FOREST_DECOS.every((deco) => (
     ROOK_FOREST_DEPTH_LAYERS.some((layer) => layer.id === deco.layer)
@@ -186,6 +192,31 @@ test('Rooks’ Woods uses a deterministic clean-asset forest with readable depth
   assert.match(game, /rookForestArt/);
   assert.match(game, /ROOK_FOREST_DEPTH_LAYERS/);
   assert.match(game, /rook-woods\.js\?v=[\w-]+'/);
+});
+
+test('the forest runs on past the edges, so a wide or tall window never shows bare sky', () => {
+  // The widest reach past an end: a 1920 px window with the side panel open shows under 350 px of it.
+  assert.ok(ROOK_WOODS_PAST >= 600);
+  const [first] = ROOK_WOODS_SKY;
+  assert.deepEqual([first[0], first[1] - 900, first[3]], [-ROOK_WOODS_PAST, ROOK_WOODS_PAST, 1], 'solid above and below');
+  assert.equal(ROOK_WOODS_SKY.at(-1)[1], 900 + ROOK_WOODS_PAST);
+  for (const poly of [ROOK_WOODS_HILLS, ROOK_WOODS_EARTH]) {
+    const xs = poly.filter((_, i) => i % 2 === 0);
+    const ys = poly.filter((_, i) => i % 2 === 1);
+    assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.max(...ys)], [-ROOK_WOODS_PAST, 2300 + ROOK_WOODS_PAST, 900 + ROOK_WOODS_PAST]);
+  }
+  assert.deepEqual([ROOK_WOODS_PATH[0].x1, ROOK_WOODS_PATH.at(-1).x2], [-ROOK_WOODS_PAST, 2300 + ROOK_WOODS_PAST]);
+  // The walking line itself still ends at the room's ends.
+  assert.deepEqual([ROOK_WOODS_PLATFORMS[0].x1, ROOK_WOODS_PLATFORMS.at(-1).x2], [0, 2300]);
+  for (const [from, to] of [[-ROOK_WOODS_PAST, 0], [2300, 2300 + ROOK_WOODS_PAST]]) {
+    for (const layer of ['distant', 'midground']) {
+      const xs = ROOK_FOREST_DECOS.filter((d) => d.layer === layer && d.x > from && d.x < to).map((d) => d.x).sort((a, b) => a - b);
+      assert.ok([from, ...xs, to].every((x, i, all) => !i || x - all[i - 1] < 320), `${layer} trees from ${from} to ${to}`);
+    }
+  }
+  const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
+  const draw = game.slice(game.indexOf('function drawRookWoodsBackground()'), game.indexOf('function drawRookCrusher('));
+  for (const name of ['ROOK_WOODS_SKY', 'ROOK_WOODS_HILLS', 'ROOK_WOODS_PATH', 'ROOK_WOODS_EARTH']) assert.ok(draw.includes(name), name);
 });
 
 test('the Crushers are crusher.swf and the Egg sits in the rook_nest deco', () => {

@@ -64,7 +64,7 @@ import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=47
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { soloSkill } from './street-jobs-solo.js?v=60465b24';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
-import { fewestClosures, streetGraph } from './street-graph.js?v=f8e1e050';
+import { doorKeyOf, fewestClosures, openRoads, streetGraph } from './street-graph.js?v=f8e1e050';
 import { collectionDropGroup, pickWeightedCollectionPiece, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 /** items/include/jobs.js startJobWork unit_duration. */
 export const WORK_UNIT_MS = 1500;
@@ -1043,6 +1043,76 @@ export function roadClosure(state, catalog, toTsid, signpostTsids = [], opts = {
 }
 
 /**
+ * Which project comes first for every street still being built, by the roads as they stand for you:
+ * a Map of G tsid -> { street, board }, the street to build now and the street its board stands on.
+ * It is the street itself when you can walk to one of its boards, else the first project on the way
+ * with the fewest to build. A street is left out when nothing you can build leads to its boards.
+ *
+ * The walk goes out from `starts` over the open roads and the `free` ways, never through a locked
+ * door without its key (`keys`). A street being built joins it once the walk has reached one of its
+ * boards and a road into it (they are not always the same street), so what is named can be done now.
+ * @param {object} roads  the street graph (js/street-graph.js); its own closures are not read
+ * @param {{ starts?: string[], free?: Record<string, string[]>, keys?: Iterable<number>, opts?: object }} [o]
+ */
+export function firstBuilds(state, catalog, roads, { starts = [], free = {}, keys = [], opts = {} } = {}) {
+  const shut = new Set(closedStreets(state, catalog, opts));
+  const every = streetGraph(roads, { closed: [] });
+  const held = new Set([...keys].map(Number));
+  const boards = new Map([...shut].map((t) => [t, []]));
+  for (const job of Object.values(catalog?.jobs || {})) if (job.kind === 'street' && shut.has(job.street)) boards.get(job.street).push(...(job.connecting || []).map(gTsid));
+  const boardFor = new Map();
+  for (const [street, list] of boards) for (const t of list) boardFor.set(t, [...(boardFor.get(t) || []), street]);
+  /** Reached street -> the projects to build on the way to it, in an order that works. */
+  const need = new Map();
+  /** Closed street -> the reached streets a road leads into it from. */
+  const roadsIn = new Map([...shut].map((t) => [t, []]));
+  const reachedBoards = (street) => boards.get(street).filter((t) => need.has(t));
+  /** Streets to step onto next, by how many projects that takes. */
+  const next = [starts.map((t) => [gTsid(t), []]).filter(([t]) => t)];
+  const enter = (street, froms, ats) => {
+    if (need.has(street)) return;
+    for (const from of froms) {
+      for (const at of ats) {
+        const list = [...new Set([...need.get(at), ...need.get(from), street])];
+        (next[list.length] ||= []).push([street, list]);
+      }
+    }
+  };
+  for (let n = 0; n < next.length; n += 1) {
+    const queue = next[n] || [];
+    for (let i = 0; i < queue.length; i += 1) {
+      const [at, list] = queue[i];
+      if (need.has(at)) continue;
+      need.set(at, list);
+      for (const to of openRoads(every, at)) {
+        const key = doorKeyOf(every, at, to);
+        if (key && !held.has(key)) continue;
+        if (!shut.has(to)) queue.push([to, list]);
+        else {
+          roadsIn.get(to).push(at);
+          enter(to, [at], reachedBoards(to));
+        }
+      }
+      for (const to of free[at] || []) queue.push([gTsid(to), list]);
+      for (const street of boardFor.get(at) || []) enter(street, roadsIn.get(street), [at]);
+    }
+  }
+  const out = new Map();
+  /** The first thing to build so that `street` can be: itself, or the first of the shortest list. */
+  const first = (street) => {
+    const at = reachedBoards(street).sort((a, b) => need.get(a).length - need.get(b).length)[0];
+    if (!at) return null;
+    const before = need.get(at);
+    return before.length ? first(before[0]) : { street, board: at };
+  };
+  for (const street of shut) {
+    const project = first(street);
+    if (project) out.set(street, project);
+  }
+  return out;
+}
+
+/**
  * What a closed road says (ticket 37 follow-up, 2026-11-02). It used to end "or use
  * the Map", but nothing reaches a street still being built: Glitch hid its signpost arms and locked
  * its doors (locations/inc_jobs.js jobs_modify_connections 578-603), refused a teleport there ("Your
@@ -1051,40 +1121,53 @@ export function roadClosure(state, catalog, toTsid, signpostTsids = [], opts = {
  * Set as Destination and Teleport Here, InteractionMenuController.as 151-153 and 206-208). So it
  * names the project board to build it at: the one here when you stand on a street that offers it,
  * else the first offering street whose own road is open.
+ * Often every one of those is still being built too. With `next` (firstBuilds, the roads as they
+ * stand for you) it then says which street to start with and where, in the On hold note's words
+ * (js/quest-reach.js holdNote); with nothing to start on, or before the roads have loaded, it
+ * names no place at all. Ours: Glitch had no such message.
  * @param {{ jobId: string, job: object }} closed roadClosure's answer
  * Gap 3 (research/street-projects-audit-2026-11-11.md): `giver(tsid)` names who gives it on that
  * street ("the Street Spirit"); empty means the project board.
- * @param {{ here?: string, via?: 'signpost'|'door'|'teleport'|'map'|'route', label?: (tsid: string) => string, giver?: (tsid: string) => string, opts?: object }} [o]
+ * @param {{ here?: string, via?: 'signpost'|'door'|'teleport'|'map'|'route', label?: (tsid: string) => string, giver?: (tsid: string, jobId: string) => string, next?: Map<string, { street: string, board: string }>|null, opts?: object }} [o]
  */
-export function closedRoadText(state, catalog, closed, { here = '', via = 'signpost', label = (t) => t, giver = () => '', opts = {}, now = Date.now() } = {}) {
+export function closedRoadText(state, catalog, closed, { here = '', via = 'signpost', label = (t) => t, giver = () => '', next = null, opts = {}, now = Date.now() } = {}) {
   if (!closed?.job) return '';
-  const name = closed.job.label || label(closed.job.street);
+  const target = gTsid(closed.job.street);
+  const name = closed.job.label || label(target);
   const connecting = (closed.job.connecting || []).map(gTsid);
   const at = gTsid(here);
   const shut = new Set(closedStreets(state, catalog, opts));
-  const board = connecting.includes(at) ? at : connecting.find((t) => !shut.has(t)) || connecting[0] || '';
-  const who = board ? giver(board) || 'the project board' : '';
-  const where = !board ? 'at its project board' : board === at ? `at ${who} here on ${label(board)}` : `at ${who} on ${label(board)}`;
+  // The project to help with now: this street's own at the board here, else the first on the way.
+  const step = connecting.includes(at) ? { street: target, board: at }
+    : next ? next.get(target) || null
+      : { street: target, board: connecting.find((t) => !shut.has(t)) || '' };
+  const { street = target, board = '' } = step || {};
+  const own = street === target;
+  const jobId = own ? closed.jobId : Object.keys(catalog.jobs).find((id) => catalog.jobs[id].kind === 'street' && catalog.jobs[id].street === street) || '';
+  const building = own ? name : catalog.jobs[jobId]?.label || label(street);
+  const who = board ? giver(board, jobId) || 'the project board' : '';
+  const where = board === at ? `at ${who} here on ${label(board)}` : `at ${who} on ${label(board)}`;
   // #339 (G761): resting (30 minutes after the street's last project, inc_jobs.js jobs_get_available
   // 457-461; or between phases) nobody can help yet, so the sign says when it starts, not to help now.
-  const rest = closed.jobId && board ? jobStatus(state, catalog, closed.jobId, now, { ...opts, street: board }) : null;
+  const rest = jobId && board ? jobStatus(state, catalog, jobId, now, { ...opts, street: board }) : null;
+  let help = '';
   if (rest && (rest.status === 'cooldown' || rest.status === 'delayed') && rest.until > now) {
     const mins = Math.max(1, Math.ceil((rest.until - now) / 60_000));
     const wait = `${mins} minute${mins === 1 ? '' : 's'}`;
-    const why = rest.status === 'cooldown'
-      ? `${label(board)} just finished a project, so this one opens for help in about ${wait}.`
-      : `Its project is resting between steps and opens for help again in about ${wait}.`;
-    if (via === 'teleport') return `${name} is still under construction, so you can't teleport there yet. ${why}`;
-    if (via === 'map') return `Still under construction. ${why}`;
-    if (via === 'route') return why;
-    return `The road to ${name} is still under construction. ${why} The road opens when the project is done.`;
-  }
-  if (via === 'teleport') return `${name} is still under construction, so you can't teleport there yet. Help build it ${where}.`;
-  if (via === 'map') return `Still under construction. Help build it ${where}.`;
+    if (rest.status === 'cooldown') help = `${label(board)} just finished a project, so ${own ? 'this one' : `the one for ${building}`} opens for help in about ${wait}.`;
+    else help = `${own ? 'Its project' : `The project for ${building}, which comes first,`} is resting between steps and opens for help again in about ${wait}.`;
+    if (own && (via === 'signpost' || via === 'door')) help += ' The road opens when the project is done.';
+  } else if (!board) help = next ? "You can't reach its project board yet." : '';
+  else if (!own) help = `Start with ${building}, ${where}.`;
+  else if (via === 'signpost' || via === 'door') help = `Help build it ${where}, and the road opens when the project is done.`;
+  else help = `Help build it ${where}.`;
   // #566: after "the way runs through <street>, which is still under construction." (the Map's, the
   // Projects tab's and the buddy list's routes): what to do about it, without saying it twice.
-  if (via === 'route') return `Help build it ${where}.`;
-  return `The road to ${name} is still under construction. Help build it ${where}, and the road opens when the project is done.`;
+  if (via === 'route') return help;
+  const shutNow = via === 'teleport' ? `${name} is still under construction, so you can't teleport there yet.`
+    : via === 'map' ? 'Still under construction.'
+      : `The road to ${name} is still under construction.`;
+  return help ? `${shutNow} ${help}` : shutNow;
 }
 
 /** Every street whose road is closed right now (for QA attributes). */
