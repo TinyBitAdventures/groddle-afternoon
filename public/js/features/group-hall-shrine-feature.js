@@ -34,9 +34,9 @@
  * hallShrinePlinth (on:<x>:<y>, the plinth's foot in street px, or ''), hallShrineNotice (the vote key shown, or '').
  */
 
-import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=5ad1b429';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=3df19bd8';
-import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=def1175f';
+import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, cleanVoteNoticeOff, daisPlacement, emblemIcon, giantName, hasPerk, plinthVerbs, shrineRows, shrineSub, shrineView, voteNoticeDue, voteNoticeKey, voteNoticeOff } from '../group-hall-shrine.js?v=67b64d35';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=9e5ed710';
+import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=bd30e0a5';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=69600f67';
@@ -353,8 +353,8 @@ function dressDais(engine) {
   layer.addChild(dais);
   shrine._hallDais = dais;
   shrine._hallDaisAt = at;
-  // #1494 (Austin's decision): lifting the shrine onto the dais intentionally keeps it above walk-by
-  // auto-claim (`inEmblemHitbox` at floorY), giving members the manual "Claim Emblem" vs "Learn Faster?"
+  // #1494 (Austin's decision): a shrine on its dais (`_hallDais`) never auto-claims on a walk past
+  // (js/shrines.js `inEmblemHitbox`), giving members the manual "Claim Emblem" vs "Learn Faster?"
   // choice as a Group Hall Shrine perk.
   shrine.y = at.shrineY;
   shrine._hallDaisCrest = askCrest(engine, job, dais, at);

@@ -18,7 +18,7 @@ import {
   shrineFavorLabelText,
   shrineFavorNeeded,
   shrinePanelMode,
-} from '../public/js/shrines.js?v=865d7350';
+} from '../public/js/shrines.js?v=1c5dcb47';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');
@@ -92,14 +92,14 @@ describe('#1525 shrine remaining favor display and Check favor vs Donate modes',
     assert.match(open, /shrineMode = shrinePanelMode\(\{ via, item \}\);/);
     assert.match(render, /const checkMode = shrineMode === 'check_favor';/);
     assert.match(render, /panel\.dataset\.mode = shrineMode;/);
-    assert.match(render, /if \(favorLabel\) favorLabel\.textContent = shrineFavorLabelText\(shrineState, giantId\);/);
-    assert.match(render, /favorSummary\.textContent = checkMode \? shrineCheckFavorSummary\(shrineState, giantId\) : '';/);
+    assert.match(render, /if \(favorLabel\) favorLabel\.textContent = shrineFavorLabelText\(shrineState, giantId, \{ held \}\);/);
+    assert.match(render, /favorSummary\.textContent = checkMode \? shrineCheckFavorSummary\(shrineState, giantId, \{ held \}\) : '';/);
     assert.match(render, /switchDonate\.onclick = \(\) => \{\s*shrineMode = 'donate';\s*shrineLearnOpen = false;\s*renderShrinePanel\(\);\s*\};/);
     assert.match(render, /if \(donateHeading\) donateHeading\.hidden = checkMode;/);
     assert.match(render, /if \(list\) list\.hidden = checkMode;/);
     assert.match(render, /if \(tip\) tip\.hidden = checkMode;/);
     // Claim button stays rendered before the checkMode early return so ready emblems can be claimed from Check favor.
-    assert.ok(render.indexOf('claim.hidden = !ready;') < render.indexOf('if (checkMode) {'), 'claim renders in both modes');
+    assert.ok(render.indexOf('claim.hidden = !ready || held;') < render.indexOf('if (checkMode) {'), 'claim renders in both modes');
 
     for (const page of ['play/index.html', 'play/online/index.html']) {
       const html = readFileSync(join(pub, page), 'utf8');

@@ -18939,3 +18939,35 @@ html.touch-phone .notify-card .pj-open { min-height: 36px; }
   50% { box-shadow: 0 0 0 1px var(--c-gold-57), 0 0 13px 4px color-mix(in srgb, var(--c-gold-88b) 85%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { [data-ui="modern"] #favor-stat[data-ready]:not([hidden]) { animation: none; } }
+
+/* Furniture from your own home storage in the shrine's donate list. */
+.shrine-tile-home {
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-tight);
+}
+.shrine-home-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+.shrine-tile > span { flex: none; }
+
+/* Who can come in: the heading over a place's three door buttons in the Home window. */
+.home-door-head {
+  grid-column: 1 / -1;
+  padding: var(--sp-1) var(--sp-2);
+  border-bottom: 1px solid var(--c-gold-83);
+  color: var(--c-mauve-53);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+
+.home-door-head + .home-door-opt {
+  border-left: 0;
+}
+
+[data-ui="modern"] #home-panel .home-door-head { border-bottom-color: var(--border-strong); color: var(--text-muted); font-size: var(--fs-s); }

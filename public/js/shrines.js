@@ -26,9 +26,9 @@ import {
 } from './spinning-wheel.js?v=01f8f200';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { getSkillCatalog } from './content-catalogs.js?v=bbd80ba1';
-import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=8606cc3f';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=0156600c';
+import { getSkillCatalog } from './content-catalogs.js?v=c3bb4858';
+import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=b1790ce0';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=427e3655';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };
@@ -222,28 +222,45 @@ export function emblemCostFor(state, giantId) {
   return EMBLEM_FAVOR_COST + whole(state?.emblems?.[giantId], 0, 9999) * EMBLEM_FAVOR_INCREMENT;
 }
 
+/** npc_shrine_*.js onPlayerCollision 597: the shrine's bubble (3 s) when the pack has no room for a waiting emblem. */
+export const EMBLEM_PACK_FULL_LINE = 'I have an Emblem for you, but your pack is full. Free up some space to get it!';
+export const EMBLEM_PACK_FULL_MS = 3000;
+/** npc_shrine_*.js donate_to conditions 347: why donating is greyed while an emblem waits. */
+export const EMBLEM_FIRST_REASON = 'Pick up your emblem first.';
+
+/**
+ * A shrine's menu while its Giant's emblem waits for pack room (`held`): donate greyed with Glitch's reason,
+ * from the menu and for a stack dragged onto it (js/world-drop.js reads the same verb). An emblem that fits
+ * is given first instead (game.js openShrinePanel), so nothing is greyed then.
+ */
+export function shrineMenuVerbs(target, verbs, held = false) {
+  if (!held || !Array.isArray(verbs) || !String(target?.classId || '').startsWith('npc_shrine_')) return verbs;
+  return verbs.map((v) => (v?.id === 'donate_to' ? { ...v, enabled: false, reason: EMBLEM_FIRST_REASON } : v));
+}
+
 /** #1525: how much more favor this Giant needs for the next emblem. */
 export function shrineFavorNeeded(state, giantId) {
   return Math.max(0, emblemCostFor(state, giantId) - whole(state?.favor?.[giantId]));
 }
 
 /** #1525: favor header text showing current / target plus exact remaining favor (or ready). */
-export function shrineFavorLabelText(state, giantId) {
+export function shrineFavorLabelText(state, giantId, { held = false } = {}) {
   const favor = whole(state?.favor?.[giantId]);
   const cost = emblemCostFor(state, giantId);
   const needed = Math.max(0, cost - favor);
   const base = `Favor ${favor.toLocaleString('en-US')} / ${cost.toLocaleString('en-US')}`;
   return needed > 0
     ? `${base} · ${needed.toLocaleString('en-US')} more for an emblem`
-    : `${base} · Ready to claim an emblem!`;
+    : held ? `${base} · Your emblem is waiting` : `${base} · Ready to claim an emblem!`;
 }
 
-/** #1525: OG Glitch-style favor summary shown in Check favor mode (ShrineDialog.as). */
-export function shrineCheckFavorSummary(state, giantId) {
+/** #1525: OG Glitch-style favor summary shown in Check favor mode (ShrineDialog.as); `held`: no pack room for the emblem. */
+export function shrineCheckFavorSummary(state, giantId, { held = false } = {}) {
   const giant = GIANTS[giantId];
   const name = giant?.name || String(giantId || '');
   const needed = shrineFavorNeeded(state, giantId);
   if (needed <= 0) {
+    if (held) return EMBLEM_PACK_FULL_LINE;
     return `You have enough favor with ${name} to claim an Emblem of ${name}!`;
   }
   const unit = needed === 1 ? 'point' : 'points';
@@ -406,7 +423,23 @@ export function shrineFillQty(state, giantId, inv, classTsid, opts = {}) {
   return Math.max(1, Math.min(amount, Math.max(1, have)));
 }
 
+/**
+ * What there is to give: the pack, and the plain furniture in the player's own home storage beside it
+ * (`home`, js/home-decor.js storedGoods; null where there is none). What a
+ * shrine takes is asked of each class as for the pack (quoteShrineDonation).
+ */
+export function shrineStock(inv = {}, home = null) {
+  if (!home) return inv;
+  const out = { ...inv };
+  for (const [cls, row] of Object.entries(home)) {
+    const plain = whole(row?.plain);
+    if (plain) out[cls] = whole(out[cls]) + plain;
+  }
+  return out;
+}
+
 export function listShrineDonationOptions(state, giantId, inv = {}, opts = {}) {
+  const atHome = (row) => Number(Boolean(opts.pack) && !(whole(opts.pack[row.classTsid]) > 0));
   return Object.keys(inv)
     .filter((classTsid) =>
       whole(inv[classTsid]) > 0 &&
@@ -416,8 +449,9 @@ export function listShrineDonationOptions(state, giantId, inv = {}, opts = {}) {
     )
     .map((classTsid) => quoteShrineDonation(state, giantId, inv, classTsid, 1, opts))
     .filter((row) => row.ok)
-    // Tools after goods, so the panel's first pick is never a tool the player is using.
-    .sort((a, b) => Number(a.tool) - Number(b.tool) || b.baseCost - a.baseCost || a.label.localeCompare(b.label));
+    // Tools after goods, so the panel's first pick is never a tool the player is using; with `opts.pack`, what
+    // is only in home storage goes after what the pack holds.
+    .sort((a, b) => Number(a.tool) - Number(b.tool) || atHome(a) - atHome(b) || b.baseCost - a.baseCost || a.label.localeCompare(b.label));
 }
 
 /**
@@ -507,11 +541,18 @@ export const DONATION_WARNING_YES = 'Yes, donate anyway.';
 export const DONATION_WARNING_NO = 'No thanks.';
 
 export function donateToShrine(state, giantId, inv, pc, classTsid, count = 1, opts = {}) {
-  const quote = quoteShrineDonation(state, giantId, inv, classTsid, count, { xp: pc?.xp, powderBonus: opts.powderBonus, noNo: opts.noNo, moodMultiplier: opts.moodMultiplier, toolBaseCost: opts.toolBaseCost });
+  // npc_shrine_*.js 346-348: no gift while an emblem waits (it would earn 0 favor).
+  if (GIANTS[giantId] && canClaimEmblem(state, giantId)) return { ok: false, reason: 'emblem_first', text: EMBLEM_FIRST_REASON };
+  const stock = opts.home ? shrineStock(inv, opts.home.goods) : inv;
+  const quote = quoteShrineDonation(state, giantId, stock, classTsid, count, { xp: pc?.xp, powderBonus: opts.powderBonus, noNo: opts.noNo, moodMultiplier: opts.moodMultiplier, toolBaseCost: opts.toolBaseCost });
   if (!quote.ok) return quote;
   // The caller's last step before the stack shrinks (a tool's copy moves last: tools.js takeToolCopy).
   if (typeof opts.beforeRemove === 'function') opts.beforeRemove();
-  if (!removeItem(inv, classTsid, quote.qty)) return { ok: false, reason: 'missing' };
+  // The pack's own go first; the rest comes out of home storage, all of it or nothing is given.
+  const fromPack = Math.min(quote.qty, whole(inv?.[classTsid]));
+  const fromHome = quote.qty - fromPack;
+  if (fromHome > 0 && !(opts.home?.take?.(classTsid, fromHome) === true)) return { ok: false, reason: 'missing' };
+  if (fromPack > 0 && !removeItem(inv, classTsid, fromPack)) return { ok: false, reason: 'missing' };
 
   // The lucky bonus is added before the daily cap (items/include/shrines.js:460-478).
   let xp = quote.rawXp;
@@ -580,10 +621,48 @@ export function donateToShrine(state, giantId, inv, pc, classTsid, count = 1, op
  * shrine and rising from its feet; `x`/`y` are the player's feet.
  */
 export const EMBLEM_HITBOX = Object.freeze({ w: 400, h: 400 });
+/** players/player.js 63-64: the body that meets it (js/quoins.js QUOIN_TOUCH has the same). */
+export const EMBLEM_BODY = Object.freeze({ w: 59, h: 112 });
 
+/**
+ * Whether the player's body overlaps the shrine's emblem box (the server's Player.isHit 801-814: both rise from
+ * their feet), so a shrine standing above or below the path still reaches whoever walks past it. Never a Group
+ * Hall's on its dais (features/group-hall-shrine-feature.js): claiming there is the member's own choice.
+ */
 export function inEmblemHitbox(shrine, x, y) {
-  if (!shrine) return false;
-  return Math.abs(x - shrine.x) <= EMBLEM_HITBOX.w / 2 && y <= shrine.y + 12 && y >= shrine.y - EMBLEM_HITBOX.h;
+  if (!shrine || shrine._hallDais) return false;
+  const dx = Math.abs(x - shrine.x);
+  const dy = Math.abs((y - EMBLEM_BODY.h / 2) - (shrine.y - EMBLEM_HITBOX.h / 2));
+  return dx < (EMBLEM_HITBOX.w + EMBLEM_BODY.w) / 2 && dy < (EMBLEM_HITBOX.h + EMBLEM_BODY.h) / 2;
+}
+
+/** How often a player standing by a shrine with an emblem waiting is checked for pack room. */
+const EMBLEM_ROOM_EVERY_MS = 250;
+
+/**
+ * One frame of walking past (or standing by) a shrine: 'give' the waiting emblem, 'say' the pack is full, or null.
+ * `walk` is kept between frames ({} at first); `key` names the shrine you are in reach of ('' for none);
+ * `ready()` and `room()` are asked only when needed. Glitch's collision ran on every move, its bubble replacing
+ * itself; here it is said once a visit, and after a donation filled the favor only when that answer's bubble has gone.
+ */
+export function emblemWalkStep(walk, { key = '', ready, room, blocked, now = 0 }) {
+  if (!key || walk.key !== key) Object.assign(walk, { key, told: false, sayAt: now, checkAt: 0, was: Boolean(key) });
+  if (!key) return null;
+  if (!ready()) {
+    walk.was = false;
+    walk.told = false;
+    return null;
+  }
+  if (!walk.was) {
+    walk.was = true;
+    walk.sayAt = now + EMBLEM_PACK_FULL_MS;
+  }
+  if (now < walk.checkAt || blocked()) return null;
+  walk.checkAt = now + EMBLEM_ROOM_EVERY_MS;
+  if (room()) return 'give';
+  if (walk.told || now < walk.sayAt) return null;
+  walk.told = true;
+  return 'say';
 }
 
 export function canClaimEmblem(state, giantId) {
@@ -682,9 +761,11 @@ export const EMBLEM_XP = 50;
 
 /**
  * give_emblem (include/shrines.js 78-166). `opts.fits` false (the pack has no room for the emblem)
- * keeps the favor for later, as createItemFromOffset's remainder did (93-99); a Giant's first
- * emblem comes from its First Emblem badge in the source (the familiar brings it), so it is never held back.
- * @param {{ fits?: boolean }} [opts]
+ * keeps the favor for later, as createItemFromOffset's remainder did (93-99). A Giant's first emblem waits
+ * for room on a walk past too (npc_shrine_*.js 593-599 asks isBagFull before give_emblem, first or not); only
+ * the donation that fills the favor (`donated`) hands it over whatever the pack holds, since it comes from the
+ * First Emblem badge then (first_<giant>_emblem.js onComplete, the familiar brings it).
+ * @param {{ fits?: boolean, donated?: boolean }} [opts]
  */
 export function claimShrineEmblem(state, giantId, inv = {}, pc = null, opts = {}) {
   const giant = GIANTS[giantId];
@@ -694,7 +775,7 @@ export function claimShrineEmblem(state, giantId, inv = {}, pc = null, opts = {}
     return { ok: false, reason: 'favor', have: whole(state?.favor?.[giantId]), cost };
   }
   const first = whole(state.emblems[giantId]) === 0;
-  if (!first && opts.fits === false) return { ok: false, reason: 'pack_full', giant, cost };
+  if (opts.fits === false && !(first && opts.donated)) return { ok: false, reason: 'pack_full', giant, cost };
   state.favor[giantId] = whole(state.favor[giantId]) - cost;
   state.emblems[giantId] = whole(state.emblems[giantId]) + 1;
   // shrines.js 111: stats_add_xp(50, false) takes the mood bonus.

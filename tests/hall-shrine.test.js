@@ -22,13 +22,13 @@ import { join } from 'node:path';
 import {
   HALL_SHRINE_BLESSING, HALL_SHRINE_DAIS, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_SPOTS,
   daisPlacement, emblemIcon, giantName, groupFavorFrom, hasPerk, nextPerk, perksAt, shrineRows, shrineSub, shrineView, voteWinner,
-} from '../public/js/group-hall-shrine.js?v=5ad1b429';
-import { GIANTS, inEmblemHitbox } from '../public/js/shrines.js?v=865d7350';
+} from '../public/js/group-hall-shrine.js?v=67b64d35';
+import { GIANTS, inEmblemHitbox } from '../public/js/shrines.js?v=1c5dcb47';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=f91e741a';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=f0c1ee16';
-import { FEATURES } from '../public/js/features/index.js?v=6c2d78a8';
+import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=747f9f52';
+import { FEATURES } from '../public/js/features/index.js?v=811dab32';
 import { fakePixi } from './fake-scene.js';
 import { GAME_DIR, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 
@@ -334,12 +334,12 @@ describe('#1494 Group Hall Shrine manual Claim Emblem perk (dais lift)', () => {
     const floorY = 955;
     // Normal street shrine standing at floorY triggers walk-by emblem auto-claim.
     assert.equal(inEmblemHitbox({ x, y: floorY }, x, floorY), true);
-    // Group Hall shrine lifted onto its dais (game.js spawnShrine scale 0.78) sits above floorY + 12,
+    // A Group Hall shrine on its dais (features/group-hall-shrine-feature.js dressDais) never reaches,
     // keeping walk-by auto-claim off so members get the manual Claim Emblem vs Learn Faster? choice.
     const at = daisPlacement(x, floorY, 0.78);
     assert.ok(at.shrineY < floorY - 50, `dais lifts shrineY (${at.shrineY}) well above floorY (${floorY})`);
-    assert.equal(inEmblemHitbox({ x, y: at.shrineY }, x, floorY), false);
-    assert.equal(inEmblemHitbox({ x, y: at.shrineY }, x - 80, floorY), false);
-    assert.equal(inEmblemHitbox({ x, y: at.shrineY }, x + 80, floorY), false);
+    assert.equal(inEmblemHitbox({ x, y: at.shrineY, _hallDais: {} }, x, floorY), false);
+    assert.equal(inEmblemHitbox({ x, y: at.shrineY, _hallDais: {} }, x - 80, floorY), false);
+    assert.equal(inEmblemHitbox({ x, y: at.shrineY, _hallDais: {} }, x + 80, floorY), false);
   });
 });

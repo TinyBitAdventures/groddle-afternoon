@@ -31,8 +31,8 @@ import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=2a2dfbd9';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=0198f03e';
-import { createSettingsWindow } from './settings-window.js?v=56536bea';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=ee143bd0';
+import { createSettingsWindow } from './settings-window.js?v=4432ebc5';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([
@@ -356,7 +356,8 @@ export const FAVOR_NEUTRAL_ICON = 'assets/classic/slug_favor_pos.webp';
  */
 export function favorChip(favor) {
   if (!favor) return null;
-  const points = favor.name ? whole(favor.points) : 0;
+  // Never rounded up: 1,199.65 favor is not 1,200 yet.
+  const points = favor.name ? whole(Math.floor(Number(favor.points) || 0)) : 0;
   const any = 'any' in favor ? Boolean(favor.any) : points > 0;
   if (!any && points <= 0) return null;
   if (!favor.name) {

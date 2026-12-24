@@ -18,7 +18,7 @@ import {
   quoteShrineDonation,
   resetShrineDay,
   shrineFillQty,
-} from '../public/js/shrines.js?v=865d7350';
+} from '../public/js/shrines.js?v=1c5dcb47';
 import { GIANT_NAMES, giantDisplayName } from '../public/js/giant-names.js?v=0e295891';
 import { setMakingItemMeta } from '../public/js/making.js?v=cb476086';
 
@@ -157,7 +157,7 @@ describe('shrine official art and client wiring', () => {
   });
 
   it('follows the source donation rules: level cap, capped bonus, favor accounting, emblem iMG', async () => {
-    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=865d7350');
+    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=1c5dcb47');
     const { XP_FOR_LEVEL } = await import('../public/js/progression.js?v=05ff0260');
     // stats_donation_xp_limit: 250 to level 5, 500 to 10, then a share of the level's interval.
     assert.equal(donationXpLimit(0), 250);
@@ -190,17 +190,21 @@ describe('emblem hitbox (2012-09-22: a waiting emblem is given as you walk past)
     assert.equal(inEmblemHitbox(shrine, 1000, 500), true);
     assert.equal(inEmblemHitbox(shrine, 1200, 500), true);
     assert.equal(inEmblemHitbox(shrine, 801, 500), true);
-    assert.equal(inEmblemHitbox(shrine, 1201, 500), false);
-    assert.equal(inEmblemHitbox(shrine, 1000, 100), true);
-    assert.equal(inEmblemHitbox(shrine, 1000, 99), false);
-    assert.equal(inEmblemHitbox(shrine, 1000, 540), false);
+    // The player's 59 x 112 body overlaps it (Player.isHit), feet up to 112 below and 400 above.
+    assert.equal(inEmblemHitbox(shrine, 1229, 500), true);
+    assert.equal(inEmblemHitbox(shrine, 1230, 500), false);
+    assert.equal(inEmblemHitbox(shrine, 1000, 101), true);
+    assert.equal(inEmblemHitbox(shrine, 1000, 100), false);
+    assert.equal(inEmblemHitbox(shrine, 1000, 576), true);
+    assert.equal(inEmblemHitbox(shrine, 1000, 612), false);
     assert.equal(inEmblemHitbox(null, 1000, 500), false);
   });
 
   it('game.js grants on entering the hitbox through the same claim path as the panel', () => {
     const src = readFileSync(join(publicRoot, 'game.js'), 'utf8');
     assert.match(src, /function updateShrineWalkBy\(\)/);
-    assert.match(src, /entered && !isScreenFxBlocking\(\) && canClaimEmblem\(shrineState, target\.state\?\.giantId\)/);
+    assert.match(src, /const step = emblemWalkStep\(shrineWalk, \{/);
+    assert.match(src, /if \(step === 'give'\) grantShrineEmblem\(target\);/);
     // The movement runs in sub-steps (js/avatar-step.js frameSteps); the walk-by check after them.
     // R30: each a guarded stage of the frame, right after the movement steps.
     assert.match(src, /run\('physics', \(\) => physics\(step\)\);\n\s+\}\n\s+run\('avatar afk', tickAvatarAfk\);\n\s+run\('shrine walk by', updateShrineWalkBy\);/);
@@ -236,7 +240,7 @@ describe('Giant names players read (report #102)', () => {
     const { capitalizeGiant } = await import('../public/js/secret-spots.js?v=59a37384');
     const { dieOutcome } = await import('../public/js/item-verbs-more.js?v=4c29489a');
     const { graveRecognitionText } = await import('../public/js/hell.js?v=2dc2024b');
-    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=56ebe30f');
+    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=7aeb8414');
     assert.equal(capitalizeGiant('ti'), 'Tii');
     assert.equal(dieOutcome({ mood: 100, energy: 100 }, 'ti').line, 'rolled "Tii"');
     assert.match(graveRecognitionText('mourn', 'Someone', 'ti', 5), /favor with Tii, who is pleased/);
@@ -294,7 +298,7 @@ describe('the donation window opens with the count filled in (G630, report #168)
     const open = game.slice(game.indexOf('function openShrinePanel('), game.indexOf('function renderShrinePanel('));
     assert.match(open, /shrineQty = null;/);
     const draw = game.slice(game.indexOf('function renderShrinePanel('), game.indexOf('function performShrineDonation('));
-    assert.match(draw, /if \(shrineQty == null\) \{\n\s+shrineQty = shrineSelected \? shrineFillQty\(shrineState, giantId, inv, shrineSelected, \{ \.\.\.shrinePowderOpts\(\), \.\.\.shrineToolOpts\(\) \}\) : 1;/);
+    assert.match(draw, /if \(shrineQty == null\) \{\n\s+shrineQty = shrineSelected \? shrineFillQty\(shrineState, giantId, goods, shrineSelected, \{ \.\.\.shrinePowderOpts\(\), \.\.\.shrineToolOpts\(\) \}\) : 1;/);
     assert.equal(draw.match(/shrineQty = null;/g).length, 2, 'the first stack, and a stack clicked');
     // QuantityPicker.as 114-122, 150-152: the original's Max button set all you hold too.
     assert.match(draw, /\[data-shrine-max\]'\)\?\.addEventListener\('click', \(\) => setQty\(quote\.maxQty\)\);/);

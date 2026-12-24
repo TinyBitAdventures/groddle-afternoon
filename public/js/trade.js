@@ -70,6 +70,8 @@ export const TRADE_TEXT = Object.freeze({
   add: 'Add', // TradeDialog.as:1057
   // Ours.
   yourPack: 'Your pack',
+  yourStorage: 'Furniture in your home storage',
+  styled: 'This one has a style of its own. A trade would lose the style, so it stays home.',
   full: 'The trade window is full.',
   offline: 'You are offline, so you cannot trade right now.',
   saveFailed: 'Your game could not save, so the trade was cancelled.',
@@ -221,6 +223,18 @@ export function holdFor(offers) {
   return { items, currants };
 }
 
+/**
+ * How the next units of a class into the hold split between the pack and home furniture storage: those picked from
+ * storage first, then the pack, then storage again when the pack runs short. Null when both together can't cover it.
+ */
+export function splitFromHome(more, { pack = 0, home = 0, picked = 0 } = {}) {
+  const need = n0(more);
+  if (need > n0(pack) + n0(home)) return null;
+  const first = Math.min(need, n0(home), n0(picked));
+  const fromPack = Math.min(need - first, n0(pack));
+  return { pack: fromPack, home: need - fromPack };
+}
+
 /** The moves from a hold to a wanted hold: take from the pack (positive) or give back (negative). */
 export function holdDelta(have, want) {
   const items = {};
@@ -356,6 +370,10 @@ export function normalizeSlice(slice) {
       if (clean.some((t) => t != null)) tags[c] = clean;
     }
     if (Object.keys(tags).length) h.tags = tags;
+    // How many of each came out of home furniture storage, so they go back there (an older game puts them in the pack).
+    const home = {};
+    for (const [c, n] of Object.entries(hold.home || {})) if (items[c] && n0(n)) home[c] = Math.min(n0(n), items[c]);
+    if (Object.keys(home).length) h.home = home;
   }
   const applied = (Array.isArray(slice?.applied) ? slice.applied : []).filter((t) => typeof t === 'string' && t.length <= 40).slice(-APPLIED_KEEP);
   return { hold: h, applied };

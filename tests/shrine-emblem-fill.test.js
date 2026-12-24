@@ -19,7 +19,7 @@ import {
   isNoDonate,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=865d7350';
+} from '../public/js/shrines.js?v=1c5dcb47';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public', 'game.js'), 'utf8');
 
@@ -34,7 +34,7 @@ describe('shrine emblem on the filling donation', () => {
     assert.match(game, /announceAchievementUpdates\(applyAchievementProgress\(achieveState, `emblems_acquired:\$\{giantId\}`, 1, pc\)\)/);
   });
 
-  it('a full pack keeps the favor for a later emblem, a first emblem is never held', () => {
+  it('a full pack keeps the favor for a later emblem, a first emblem only when a donation did not bring it', () => {
     const state = createShrineState();
     state.emblems.alph = 1;
     state.favor.alph = emblemCostFor(state, 'alph');
@@ -45,14 +45,16 @@ describe('shrine emblem on the filling donation', () => {
     assert.equal(state.favor.alph, 0);
     const fresh = createShrineState();
     fresh.favor.mab = 1000;
-    assert.equal(claimShrineEmblem(fresh, 'mab', {}, null, { fits: false }).ok, true);
+    // npc_shrine_*.js 593-599: isBagFull is asked first on a walk past; the donation's comes by the badge.
+    assert.equal(claimShrineEmblem(fresh, 'mab', {}, null, { fits: false }).reason, 'pack_full');
+    assert.equal(claimShrineEmblem(fresh, 'mab', {}, null, { fits: false, donated: true }).ok, true);
   });
 
   it('#293: Claim with a full pack says the pack is the reason, as the panel does, not more favor', () => {
     assert.equal(emblemWaitingLine('pot'), 'Pot is ready to grant an emblem once your pack has room for it.');
-    const claim = game.slice(game.indexOf('function claimActiveShrineEmblem('), game.indexOf('let shrineEmblemInside'));
+    const claim = game.slice(game.indexOf('function claimActiveShrineEmblem('), game.indexOf('const shrineWalk = {}'));
     assert.match(claim, /toast\(canClaimEmblem\(shrineState, giantId\) \? emblemWaitingLine\(giantId\) : 'More favor is needed/);
-    assert.match(game, /=== 0 \? emblemWaitingLine\(giantId\)/, 'the panel note is the same line');
+    assert.match(game, /held \? EMBLEM_FIRST_REASON : quote\.atFavorCap/, 'the panel greys Donate with the reason');
     // The held emblem comes once there is room: the same claim, now fitting.
     const state = createShrineState();
     state.emblems.pot = 15;

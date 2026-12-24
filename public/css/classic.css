@@ -5316,3 +5316,6 @@
 :root[data-ui="classic"] #game-root .route-gps-errand-form input { border-color: var(--c-classic-rule); border-radius: calc(4 * var(--cu)); background: var(--c-classic-panel); color: var(--c-classic-text); font-family: var(--font-classic-body); }
 :root[data-ui="classic"] #game-root .route-gps-errand-form button { border: 1px solid var(--c-classic-rule); border-radius: calc(4 * var(--cu)); background: var(--c-classic-well); color: var(--c-classic-link); font: 700 calc(var(--fs-classic-button) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
 :root[data-ui="classic"] #game-root .route-gps-goal { border-radius: calc(4 * var(--cu)); background: var(--c-classic-route-walk-bg); color: var(--c-classic-route-walk); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-classic-route-walk) 30%, transparent); font: 700 calc(var(--fs-classic-body) * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-body); }
+
+/* At home the Cultivate and Change Style pills go under an open verb menu: a house door's menu reaches up to them. */
+:root[data-ui="classic"] #game-root:has(#verb-menu:not([hidden])) #homes-modes { z-index: calc(var(--z-world) + 4); }

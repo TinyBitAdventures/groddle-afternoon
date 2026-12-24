@@ -76,7 +76,7 @@ import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=b862b70d';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=5289e32d';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=ca0c13b6';
 import { decoBase, spotNearest, spotUnder, standOn, topFaces, wallShelfFace } from './table-tops.js?v=1d6e704d';
 
 export const SEGMENT_W = 150;
@@ -1829,6 +1829,36 @@ export function storedStyles(state, classTsid) {
   if (list.length) state.styles[classTsid] = list;
   else delete state.styles[classTsid];
   return list;
+}
+
+/** Kept in furniture storage but never offered from it: the Light Switch is always ready (it comes with the home). */
+const NEVER_OFFERED = Object.freeze(new Set([LIGHT_SWITCH_CLASS, HOUSE_RADIO_CLASS, KEEPSAKE_CLASS]));
+
+/**
+ * What furniture storage could hand to a trade or a shrine beside the pack: { [class]: { plain, styled } }.
+ * Only `plain` pieces leave: a pack piece is a class and a count (nothing in the pack, a trade or the
+ * site's ledger carries a style), so an upgraded piece would lose what was paid for it. `styled` is there
+ * for the window to say so. Whether a class may go at all is the taker's own pack rule (js/trade.js
+ * untradeableReason, js/shrines.js quoteShrineDonation). Ours: offering straight from storage.
+ */
+export function storedGoods(state) {
+  const out = {};
+  for (const [cls, n] of Object.entries(state?.storage || {})) {
+    const count = Math.max(0, Math.floor(finite(n, 0)));
+    if (!count || NEVER_OFFERED.has(cls) || !(FURNITURE_CATALOG[cls] || cls === REFRIGERATOR_CLASS)) continue;
+    const styled = storedStyles(state, cls).length;
+    out[cls] = { plain: count - styled, styled };
+  }
+  return out;
+}
+
+/** Take `n` plain pieces of a class out of storage: all of them or none. True when taken. */
+export function takeStored(state, classTsid, n = 1) {
+  const count = Math.floor(finite(n, 0));
+  if (count < 1 || !((storedGoods(state)[classTsid]?.plain || 0) >= count)) return false;
+  state.storage[classTsid] -= count;
+  if (state.storage[classTsid] <= 0) delete state.storage[classTsid];
+  return true;
 }
 
 function normalizeStyles(seed, storage) {

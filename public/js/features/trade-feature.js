@@ -24,6 +24,11 @@
  *   with whatever the trade did not take. On trade_done the hold minus what
  *   you gave comes back, what you got goes in, the save is written and only
  *   then the server hears trade_ack.
+ * - Furniture in home storage (ours): plain pieces are offered under the pack, by the pack's own rules.
+ *   One offered leaves storage for the hold in the same save, so it can't be placed, donated or offered
+ *   again meanwhile; hold.home counts them, and a cancel or a void puts them back in storage. The site's
+ *   ledger counts storage, the pack and the hold alike (LedgerMath::holdings), so the trade settles as
+ *   any other. A styled piece stays home: no trade carries a style.
  * - Settling (G335): once both accept, the server asks the site's ledger to
  *   move both sides; until it answers the window shows "settling" (Edit and
  *   the x are off). A refusal arrives as a cancel plus the source's words.
@@ -69,10 +74,11 @@ import {
   setSlot,
   settleDone,
   slotMax,
+  splitFromHome,
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=c872a8fe';
+} from '../trade.js?v=14748d39';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=39ccec1c';
@@ -172,6 +178,7 @@ const STYLE = `
 .trade-lock[hidden] { display: none; }
 .trade-pack { padding: 0.55rem var(--sp-7) 0; }
 .trade-pack h4 { margin: 0 0 0.3rem; font: 700 var(--fs-sm)/var(--lh-snug) var(--font-system); color: var(--c-sand-42); }
+.trade-pack-list + h4 { margin-top: var(--sp-4); }
 .trade-pack-list { display: flex; flex-wrap: wrap; gap: 0.3rem; max-height: 7.4rem; overflow-y: auto; }
 .trade-pack-list button { display: inline-flex; align-items: center; gap: var(--sp-2); font: 600 var(--fs-xs)/var(--lh-tight) var(--font-system); border: 0; border-radius: var(--radius-pill); padding: var(--sp-1) var(--sp-4) var(--sp-1) 0.2rem; cursor: pointer; color: var(--text-heading); background: var(--surface-lilac); box-shadow: inset 0 0 0 1px var(--c-mauve-85); }
 .trade-pack-list button img { width: 22px; height: 22px; object-fit: contain; }
@@ -263,7 +270,9 @@ function createSession(engine, client) {
   cols.append(mineCol, theirsCol);
   const packBox = el('div', { class: 'trade-pack' });
   const packList = el('div', { class: 'trade-pack-list', 'data-trade-pack': '' });
-  packBox.append(el('h4', {}, TRADE_TEXT.yourPack), packList);
+  const homeHead = el('h4', { hidden: true }, TRADE_TEXT.yourStorage);
+  const homeList = el('div', { class: 'trade-pack-list', hidden: true, 'data-trade-storage': '' });
+  packBox.append(el('h4', {}, TRADE_TEXT.yourPack), packList, homeHead, homeList);
   const logList = el('ol', { class: 'trade-log', 'aria-live': 'polite', 'data-trade-log': '' });
   const foot = el('div', { class: 'trade-foot' });
   const waitText = el('span', { class: 'trade-wait', hidden: true });
@@ -393,7 +402,35 @@ function createSession(engine, client) {
 
   function available(c) {
     if (!open) return 0;
-    return countItem(engine.inv, c) + n0(saved.hold?.items?.[c]) - (countsOf(open.draft)[c] || 0);
+    return countItem(engine.inv, c) + homePlain(c) + n0(saved.hold?.items?.[c]) - (countsOf(open.draft)[c] || 0);
+  }
+
+  // —— Furniture in home storage (homes-feature homeStoredFurniture; nothing without a home) ——
+  /** Per class, how many of the offer were picked from home storage (chosen there, not in the pack). */
+  const homePick = new Map();
+  const homeGoods = () => engine.query?.('homeStoredFurniture', engine) || {};
+  const homePlain = (c) => n0(homeGoods()[c]?.plain);
+
+  /** What each side of a class still has to offer: { pack, home }, the units already chosen taken off where they came from. */
+  function leftOf(c) {
+    const held = open && saved.hold?.trade === open.id ? n0(saved.hold.items[c]) : 0;
+    const pack = countItem(engine.inv, c);
+    const home = homePlain(c);
+    const waiting = (countsOf(open.draft)[c] || 0) - held;
+    if (waiting < 0) {
+      // Taken out of the offer and still held until the server answers: home's own go back home first (giveBack).
+      const back = Math.min(-waiting, n0(saved.hold.home?.[c]));
+      return { pack: pack - waiting - back, home: home + back };
+    }
+    const take = splitFromHome(waiting, { pack, home, picked: homePick.get(c) }) || { pack, home };
+    return { pack: pack - take.pack, home: home - take.home };
+  }
+
+  /** `n` of a class come back from the hold: `fromHome` of them to furniture storage, the rest to the pack. */
+  function giveBack(c, n, fromHome) {
+    const home = Math.min(n0(n), n0(fromHome));
+    const stored = home > 0 ? Math.min(home, n0(engine.query?.('homeStoreFurniture', { [c]: home }, engine))) : 0;
+    if (n - stored > 0) addItem(engine.inv, c, n - stored);
   }
 
   function renderPack() {
@@ -406,7 +443,7 @@ function createSession(engine, client) {
     const rows = listPackSlots(engine.inv || {});
     const buttons = [];
     for (const row of rows) {
-      const left = available(row.classTsid);
+      const left = leftOf(row.classTsid).pack;
       if (left <= 0) continue;
       const reason = table ? untradeableReason(row.classTsid, table) : '';
       // Each Teleportation Script goes by its street, and you offer the one you choose.
@@ -445,6 +482,34 @@ function createSession(engine, client) {
       buttons.push(b);
     }
     packList.replaceChildren(...(buttons.length ? buttons : [el('span', { class: 'trade-none' }, 'Nothing in your pack to trade.')]));
+    renderHome(editable);
+  }
+
+  /** The storage list: plain pieces to add, a styled one greyed with the reason. */
+  function renderHome(editable) {
+    const goods = homeGoods();
+    // A class whose last piece is in the hold and just taken out of the offer still shows.
+    const classes = [...new Set([...Object.keys(goods), ...Object.keys(saved.hold?.home || {})])].sort((a, b) => itemLabel(a).localeCompare(itemLabel(b)));
+    const buttons = [];
+    for (const c of classes) {
+      const reason = table ? untradeableReason(c, table) : '';
+      const chip = (n, why) => {
+        const b = el('button', { type: 'button', 'aria-disabled': String(Boolean(why) || !editable), title: why || `${TRADE_TEXT.add} ${itemLabel(c, n)}`, 'data-trade-storage-item': c });
+        const img = el('img', { src: iconFor(c), alt: '' });
+        img.addEventListener('error', () => { img.style.visibility = 'hidden'; }, { once: true });
+        b.append(img, document.createTextNode(`${n.toLocaleString('en-US')} ${itemLabel(c, n)}`));
+        b.addEventListener('click', () => {
+          if (why) line(why, 'error');
+          else addFromPack(c, undefined, { home: true });
+        });
+        buttons.push(b);
+      };
+      const left = leftOf(c).home;
+      if (left > 0) chip(left, reason);
+      if (n0(goods[c]?.styled) > 0 && !reason) chip(n0(goods[c].styled), TRADE_TEXT.styled);
+    }
+    homeHead.hidden = homeList.hidden = !buttons.length;
+    homeList.replaceChildren(...buttons);
   }
 
   function render() {
@@ -580,16 +645,28 @@ function createSession(engine, client) {
     const want = holdFor([{ items: Object.entries(heldCounts().items).map(([c, n]) => ({ c, n })), currants: heldCounts().currants }, goods]);
     const have = heldCounts();
     const pc = engine.pc;
+    const splits = {};
     for (const [c, n] of Object.entries(want.items)) {
       const more = n - (have.items[c] || 0);
-      if (more > 0 && countItem(engine.inv, c) < more) return false;
+      if (more <= 0) continue;
+      const split = splitFromHome(more, { pack: countItem(engine.inv, c), home: homePlain(c), picked: homePick.get(c) });
+      if (!split) return false;
       // #544: a bag leaves only empty; asked last, the empty ones are lined up to be the ones that go.
-      if (more > 0 && bagsHold(c, more)) return false;
+      if (bagsHold(c, split.pack)) return false;
+      splits[c] = split;
     }
     if (want.currants - have.currants > n0(pc?.currants)) return false;
     if (!saved.hold) saved.hold = { trade: open.id, with: { ...open.with }, items: {}, currants: 0 };
     for (const [c, n] of Object.entries(want.items)) {
-      const more = n - (have.items[c] || 0);
+      const fromHome = splits[c]?.home || 0;
+      if (fromHome > 0) {
+        // Storage's own leave it here (all or none), and the hold remembers where they go back to.
+        if (engine.query?.('homeTakeFurniture', c, fromHome, engine) !== true) return false;
+        saved.hold.items[c] = (saved.hold.items[c] || 0) + fromHome;
+        (saved.hold.home ||= {})[c] = (saved.hold.home[c] || 0) + fromHome;
+        homePick.delete(c);
+      }
+      const more = splits[c]?.pack || 0;
       if (more > 0) {
         chosenScriptsLast(c, goods);
         // #515: the stack dragged in gives them (its slot, its copy's wear and words).
@@ -622,7 +699,13 @@ function createSession(engine, client) {
     for (const [c, n] of Object.entries(saved.hold.items)) {
       const extra = n - (want.items[c] || 0);
       if (extra > 0) {
-        addItem(engine.inv, c, extra);
+        const fromHome = Math.min(extra, n0(saved.hold.home?.[c]));
+        giveBack(c, extra, fromHome);
+        if (fromHome) {
+          saved.hold.home[c] -= fromHome;
+          if (!saved.hold.home[c]) delete saved.hold.home[c];
+          if (!Object.keys(saved.hold.home).length) delete saved.hold.home;
+        }
         const held = saved.hold.points?.[c];
         if (held?.length) toolPointsIn(c, held.splice(held.length - Math.min(extra, held.length)));
         const words = saved.hold.tags?.[c];
@@ -651,7 +734,7 @@ function createSession(engine, client) {
     saved.hold = null;
     for (const [c, n] of Object.entries(hold.items)) {
       if (n <= 0) continue;
-      addItem(engine.inv, c, n);
+      giveBack(c, n, hold.home?.[c]);
       toolPointsIn(c, (hold.points?.[c] || []).slice(0, n));
       toolTagsIn(c, (hold.tags?.[c] || []).slice(0, n));
     }
@@ -677,13 +760,21 @@ function createSession(engine, client) {
 
   function editDraft(goods) {
     if (!open || open.sealed || open.mine.accepted) return;
-    const why = backedBy(goods, engine.inv, engine.pc?.currants, saved.hold?.trade === open.id ? saved.hold : null);
+    // Home storage's plain pieces back an offer beside the pack.
+    const stock = { ...(engine.inv || {}) };
+    for (const c of Object.keys(countsOf(goods))) if (homePlain(c)) stock[c] = n0(stock[c]) + homePlain(c);
+    const why = backedBy(goods, stock, engine.pc?.currants, saved.hold?.trade === open.id ? saved.hold : null);
     if (why) {
       line(why, 'error');
       render();
       return;
     }
     open.draft = normalizeGoods(goods);
+    // A piece picked from home storage and taken out again before it was sent is no longer picked.
+    for (const [c, n] of [...homePick]) {
+      const waiting = Math.max(0, (countsOf(open.draft)[c] || 0) - (saved.hold?.trade === open.id ? n0(saved.hold.items[c]) : 0));
+      if (n > waiting) homePick.set(c, waiting);
+    }
     render();
     if (sendTimer) clearTimeout(sendTimer);
     sendTimer = setTimeout(() => {
@@ -692,7 +783,7 @@ function createSession(engine, client) {
     }, SEND_DEBOUNCE_MS);
   }
 
-  function addFromPack(c, tag = undefined, { ds = null } = {}) {
+  function addFromPack(c, tag = undefined, { ds = null, home = false } = {}) {
     if (!open || open.sealed || open.mine.accepted) return;
     if (!table) {
       loadTable();
@@ -703,14 +794,15 @@ function createSession(engine, client) {
       line(reason, 'error');
       return;
     }
-    const left = available(c);
+    // Added from the storage list, or from the pack: each gives its own (home storage's plain pieces only).
+    const left = home ? leftOf(c).home : leftOf(c).pack;
     if (left <= 0) {
       line(TRADE_TEXT.notEnough, 'error');
       return;
     }
     const n = Math.min(left, slotMax(c, table), ds ? draggedCount(engine, ds) : Infinity);
     // #544: only empty bags go (inc_trading.js 465-469), the bags offered and not yet held counted too.
-    if (bagsHold(c, (countsOf(open.draft)[c] || 0) - n0(saved.hold?.items?.[c]) + n)) {
+    if (!home && bagsHold(c, (countsOf(open.draft)[c] || 0) - n0(saved.hold?.items?.[c]) - n0(homePick.get(c)) + n)) {
       line(TRADE_TEXT.bagHolds, 'error');
       return;
     }
@@ -728,6 +820,7 @@ function createSession(engine, client) {
     if (tag != null) goods.items[goods.items.length - 1].t = tag;
     if (ds) dragFrom.set(c, ds);
     else dragFrom.delete(c);
+    if (home) homePick.set(c, n0(homePick.get(c)) + added);
     editDraft(goods);
   }
 
@@ -823,6 +916,7 @@ function createSession(engine, client) {
     if (sendTimer) clearTimeout(sendTimer);
     sendTimer = null;
     dragFrom.clear();
+    homePick.clear();
     tradingBubble?.stop();
     tradingBubble = null;
     open = null;
@@ -1076,9 +1170,23 @@ function createSession(engine, client) {
     if (!hold && Object.keys(countsOf(normalizeGoods(msg.gave))).length) console.warn('[trade] done without its hold', id);
     const s = settleDone(hold, msg);
     const inv = engine.inv;
+    // What the trade left of a piece from home storage goes back there, not into the pack.
+    const gaveCounts = countsOf(normalizeGoods(msg.gave));
+    for (const [c, n] of Object.entries(hold?.home || {})) {
+      const back = Math.min(n, n0(hold.items[c]) - (gaveCounts[c] || 0));
+      if (!(back > 0)) continue;
+      s.pack[c] = (s.pack[c] || 0) - back;
+      giveBack(c, back, back);
+    }
     for (const [c, n] of Object.entries(s.pack)) {
       if (n > 0) addItem(inv, c, n);
-      else removeItem(inv, c, Math.min(countItem(inv, c), -n));
+      else if (n < 0) {
+        const pack = Math.min(countItem(inv, c), -n);
+        removeItem(inv, c, pack);
+        // A save from before the hold may still show the piece in home storage.
+        const rest = Math.min(-n - pack, homePlain(c));
+        if (rest > 0) engine.query?.('homeTakeFurniture', c, rest, engine);
+      }
     }
     // Held tools the trade did not take come back with their own wear: the given ones were the most
     // worn (the offer carried that wear: leavingToolWear), the rest return (the newest copies, before what came).
@@ -1160,7 +1268,7 @@ function createSession(engine, client) {
     tick() {
       // The pack can change under an open window (a pickup, a meal): redraw the strip now and then.
       if (!open || open.sealed || win.hidden) return;
-      const key = JSON.stringify(engine.inv);
+      const key = JSON.stringify([engine.inv, homeGoods()]);
       if (key !== open.packKey) {
         open.packKey = key;
         renderPack();

@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as S from '../public/js/shrines.js?v=865d7350';
+import * as S from '../public/js/shrines.js?v=1c5dcb47';
 
 const pc = { xp: 500000, imagination: 0, mood: 100, maxMood: 1000 };
 
@@ -21,13 +21,13 @@ function zille(favor, daily = 0) {
 const quote = (state, inv, n) => S.quoteShrineDonation(state, 'zille', inv, 'sparkly', n, { xp: pc.xp });
 
 describe('#1552 donation into a waiting emblem', () => {
-  it('as built (and in GSJS): 1,000 Sparkly give 0 favor, use 800 of the day, and the emblem leaves 0 / 1,600', () => {
+  it('no gift is taken while the emblem waits; claimed, it leaves 0 / 1,600', () => {
     const { state, inv } = zille(1500);
     const r = S.donateToShrine(state, 'zille', inv, { ...pc }, 'sparkly', 1000, { rng: () => 0.5, ticketRoll: 1 });
-    assert.equal(r.ok, true);
-    assert.equal(r.rawFavor, 800);
-    assert.equal(r.favor, 0);
-    assert.equal(state.dailyFavor.zille, 800);
+    assert.equal(r.ok, false);
+    assert.equal(r.reason, 'emblem_first');
+    assert.equal(inv.sparkly, 1000);
+    assert.equal(state.dailyFavor.zille, 0);
     const c = S.claimShrineEmblem(state, 'zille', inv, { ...pc }, { fits: true });
     assert.equal(c.ok, true);
     assert.equal(state.favor.zille, 0);

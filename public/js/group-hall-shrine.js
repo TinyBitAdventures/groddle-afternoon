@@ -63,8 +63,8 @@ export const HALL_SHRINE_DAIS_ART = Object.freeze({
  * the shrine's new y and the medallion's middle.
  *
  * #1494 (Austin's decision): lifting the shrine onto the dais raises `shrineY` by `(A.h - A.stand.y) * s`
- * (~57.7 px at shrine scale 0.78), placing it above walk-by `inEmblemHitbox` (`shrine.y + 12 < floorY`).
- * This is intentionally preserved as a Group Hall Shrine perk so members are not auto-claimed on walk-by
+ * (~57.7 px at shrine scale 0.78). A shrine on its dais never gives on a walk past (`inEmblemHitbox`):
+ * this is intentionally preserved as a Group Hall Shrine perk so members are not auto-claimed on walk-by
  * and can manually choose between "Claim Emblem" and "Learn Faster?" at the shrine.
  */
 export function daisPlacement(x, floorY, k = 1) {
