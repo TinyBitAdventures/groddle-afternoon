@@ -12,7 +12,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=dca502ad';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=811dab32';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=02f50530';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1343,7 +1343,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=11b80af6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a569aeff';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=4ad58d00';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=a316a184';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=9ed47c6f';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1383,7 +1383,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=f4e2cd82';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7597d640';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=066acc57';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -39532,8 +39532,7 @@ function renderShrinePanel() {
     };
   }
   if (switchDonate) {
-    switchDonate.disabled = held;
-    switchDonate.title = held ? EMBLEM_FIRST_REASON : '';
+    markOff(switchDonate, held ? EMBLEM_FIRST_REASON : '');
   }
   const donateHeading = document.getElementById('shrine-donate-heading');
   const list = document.getElementById('shrine-list');
@@ -39638,7 +39637,7 @@ function renderShrinePanel() {
           <button type="button" class="count-pop-inc" data-shrine-inc aria-label="Donate one more"${oneOnly}>+</button>
           <button type="button" class="btn-max count-pop-max" data-shrine-max${oneOnly}>Max</button>
         </div>
-        <button type="button" class="btn-glitch-primary count-pop-go" data-shrine-donate${held ? ` disabled title="${EMBLEM_FIRST_REASON}"` : ''}>Donate ${quote.qty}</button>
+        <button type="button" class="btn-glitch-primary count-pop-go" data-shrine-donate>Donate ${quote.qty}</button>
       </div>
     </div>`;
   showShrineOverflow(detail, quote);
@@ -39673,7 +39672,9 @@ function renderShrinePanel() {
     if (String(event.target.value).trim() === String(shrineQty)) return;
     setQty(event.target.value);
   });
-  detail.querySelector('[data-shrine-donate]')?.addEventListener('click', performShrineDonation);
+  const donateBtn = detail.querySelector('[data-shrine-donate]');
+  markOff(donateBtn, held ? EMBLEM_FIRST_REASON : '');
+  donateBtn?.addEventListener('click', performShrineDonation);
   if (tip) tip.textContent = `Official shrine value: ${Math.round(quote.baseCost * 100) / 100} · more valuable offerings earn more favor.`;
 }
 

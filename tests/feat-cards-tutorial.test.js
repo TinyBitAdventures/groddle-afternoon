@@ -17,7 +17,7 @@ import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ede4fd05';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=9a7156c8';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=811dab32';
+import { FEATURES } from '../public/js/features/index.js?v=02f50530';
 
 const ROOT = join(import.meta.dirname, '..');
 const host = createFeatureHost(FEATURES);

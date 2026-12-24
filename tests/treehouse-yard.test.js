@@ -61,7 +61,7 @@ const {
   quoteYardExpansion,
   treeYardGarden,
 } = await import('../public/js/home-cultivation.js?v=c54846a0');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7917c327');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=dc7cd418');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=b25c587d');
 const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=cb7b0f21');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=ad73d0e9');

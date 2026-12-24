@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { page } from './social-fake-dom.js';
 import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=a1f833de';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=f490ceae';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=bd47ae5f';
 import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=61fa3d1f';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { isBagClass } from '../public/js/pack-slots.js?v=e6d9c845';

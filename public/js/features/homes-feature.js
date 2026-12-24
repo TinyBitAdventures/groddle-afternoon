@@ -9169,7 +9169,7 @@ function makeGhost(engine) {
     const wear = moved ? shownStyle(moved) : String(placing.upgradeId || '');
     if (door) {
       const spr = new PIXI.Sprite(textureFromUrl(doorArtUrl(door)));
-      spr.anchor.set(0.5, 1);
+      anchorBottomCentre(spr, 'deco');
       const art = pieceArt(DOOR_CLASS, doorUpgradeId(door));
       spr.width = art.w;
       spr.height = art.h;

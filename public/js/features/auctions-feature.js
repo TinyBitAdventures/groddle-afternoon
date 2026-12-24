@@ -98,7 +98,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=f60f8069';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=9bffb248';
+import { readNoteWords } from './street-furniture-feature.js?v=3299737d';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
 import { copyIcon } from '../books.js?v=86e602b5';
 

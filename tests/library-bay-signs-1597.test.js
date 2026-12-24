@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Display, fakePixi } from './fake-scene.js';
 import { LIBRARY_BAY_LABEL, LIBRARY_BAY_NUMBER, LIBRARY_ROOM, LIBRARY_TEXT, libraryBayPlaque, libraryBaySign, libraryBays } from '../public/js/group-hall-library.js?v=8a2009c9';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=c1214225';
-import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=cd0bba52';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=f537e7e3';
+import { BAY_LABEL_Z, hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=10cebdb3';
 
 globalThis.PIXI = fakePixi;
 const wait = (ms = 10) => new Promise((r) => setTimeout(r, ms));

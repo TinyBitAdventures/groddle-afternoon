@@ -9,7 +9,7 @@ import {
   incubationLeavePromptText,
   incubationLostNotice,
 } from '../public/js/animal-husbandry.js?v=6e8ade81';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=ae9f294f';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=cd721d3b';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

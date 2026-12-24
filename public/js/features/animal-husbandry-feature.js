@@ -73,7 +73,7 @@ import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overla
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=016ec791';
 import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=78573c8d';
-import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
   BABY_ANIMALS,
@@ -2995,7 +2995,7 @@ export const animalHusbandryFeature = {
   stoodPicture(classTsid, engine) {
     if (!engine?.PIXI || (!MAGIC_STICKS[classTsid] && !REMOTE_MACHINES[classTsid])) return null;
     const spr = new engine.PIXI.Sprite(textureFromUrl(ART[classTsid]));
-    spr.anchor.set(0.5, 1);
+    anchorBottomCentre(spr, 'stage'); // as buildPlaced's makeSprite stands it
     spr.scale.set(MAGIC_STICKS[classTsid] ? STICK_SCALE : 1);
     spr.y = 2; // buildPlaced
     return spr;

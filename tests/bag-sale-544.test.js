@@ -102,8 +102,8 @@ describe('#544 a letter and a trade take only empty bags, the empty ones first',
   });
   it('the trade asks it when a bag is offered and again before the hold takes it', () => {
     assert.match(trade, /const empty = engine\.query\?\.\('packSaleBags', c, engine\);/);
-    assert.match(trade, /if \(bagsHold\(c, \(countsOf\(open\.draft\)\[c\] \|\| 0\) - n0\(saved\.hold\?\.items\?\.\[c\]\) \+ n\)\) \{\n\s+line\(TRADE_TEXT\.bagHolds, 'error'\);/);
-    assert.match(trade, /if \(more > 0 && bagsHold\(c, more\)\) return false;/);
+    assert.match(trade, /if \(!home && bagsHold\(c, \(countsOf\(open\.draft\)\[c\] \|\| 0\) - n0\(saved\.hold\?\.items\?\.\[c\]\) - n0\(homePick\.get\(c\)\) \+ n\)\) \{\n\s+line\(TRADE_TEXT\.bagHolds, 'error'\);/);
+    assert.match(trade, /if \(bagsHold\(c, split\.pack\)\) return false;/);
   });
   it("the trade's refusal is the source's", () => {
     const src = readFileSync(join(root, '..', 'glitch-GameServerJS', 'players', 'inc_trading.js'), 'utf8');

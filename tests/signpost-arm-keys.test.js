@@ -119,7 +119,7 @@ describe('signpost arm keys: the keys', () => {
   it('a number with no arm keeps its own use: 5 says hi unless a fifth arm takes it', () => {
     assert.match(game, /signpostTakesKey: \(key\) => Boolean\(signpostArmFor\(key\)\),/);
     const hi = read('js/features/hi-signs-feature.js');
-    assert.match(hi, /if \(eng\.signpostTakesKey\?\.\(e\.key\)\) return;\n\s*if \(e\.key === '5'/);
+    assert.match(hi, /if \(eng\.signpostTakesKey\?\.\(e\.key\)\) return false;/);
   });
 });
 

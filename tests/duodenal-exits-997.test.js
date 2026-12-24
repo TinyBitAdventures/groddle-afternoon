@@ -290,7 +290,8 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
     await w.to(420, 543);
     await w.to(200, 530);
     assert.equal(w.engine.left, undefined, 'not into a street still being built');
-    assert.deepEqual(w.toasts.filter((t) => /Tambra/.test(t)), [post.msg]);
+    // The roads may load between the two: the mouth says what the post says by now.
+    assert.deepEqual(w.toasts.filter((t) => /Tambra/.test(t)), [gate(TAMBRA, { via: 'signpost' }).msg]);
     assert.equal(api.gravity(), 1, 'on its feet at the mouth');
     assert.equal(api.flag('from_top'), true, 'now a traveller from the mouth: the bends turn them over on the way back');
     assert.deepEqual(puzzles.save().startedAt, { tsid: DUO, flags: ['from_top'] });

@@ -59,7 +59,7 @@ describe('the verb menu greys what a feature would refuse (game.js playHereVerbs
   });
 
   it('menuVerbsFor ends in it', () => {
-    assert.match(game, /return playHereVerbs\(target, verbs\);\n\}/);
+    assert.match(game, /return playHereVerbs\(target, shrineMenuVerbs\(target, verbs, shrineEmblemHeld\(target\)\)\);\n\}/);
   });
 });
 

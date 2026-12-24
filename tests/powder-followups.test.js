@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REVIVED_TRANT, createPlot, reviveDeadTree, tickPlot } from '../public/js/patches.js?v=c7c28a63';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=4efdb270';
-import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=a11db53e';
+import { HEADSPACE_SCENE, itemVerbsFeature, inGameLocation } from '../public/js/features/item-verbs-feature.js?v=67f5dce8';
 import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=14d48ca6';
 import { INSTANCES as GWENDOLYN_INSTANCES, ROOM_ID as GWENDOLYN_ROOM } from '../public/js/quest-rooms/gwendolyn.js?v=157f470b';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=f074548e';
@@ -123,7 +123,7 @@ describe('no cheating in games (location.is_game)', () => {
 
   it('packUseGate refuses the three items only in a game', () => {
     assert.deepEqual(itemVerbsFeature.packUseGate('essence_of_hairball', { streetTsid: CROWNS_STREET }), { ok: false, msg: "You're playing a game. No cheating!" });
-    assert.equal(itemVerbsFeature.packUseGate('spinach', { streetTsid: HOG_HAUL_STREET_ID }).msg, 'Nice try, cheater!');
+    assert.equal(itemVerbsFeature.packUseGate('spinach', { streetTsid: HOG_HAUL_STREET_ID }, 'activate').msg, 'Nice try, cheater!');
     assert.equal(itemVerbsFeature.packUseGate('hairball_flower', { streetTsid: raceSceneTsid('time_warp') }).msg, 'That would be cheating!');
     assert.equal(itemVerbsFeature.packUseGate('essence_of_hairball', { streetTsid: 'GLI32G3NUTD100I' }), null);
     assert.equal(gameCheatBlock('apple', true), null);
@@ -145,7 +145,7 @@ describe('Juju Shoo-Shoo Powder', () => {
 });
 
 describe('ticket 90: Spinach refuses the challenge rooms, as spinach.js activate did', () => {
-  const gate = (streetTsid, extra = {}) => itemVerbsFeature.packUseGate('spinach', { streetTsid, hasBuff: () => false, transientInstance: () => true, ...extra });
+  const gate = (streetTsid, extra = {}) => itemVerbsFeature.packUseGate('spinach', { streetTsid, hasBuff: () => false, transientInstance: () => true, ...extra }, 'activate');
   const unfair = "I'd say, doing that would give you an unfair advantage.";
 
   it('Mental Block (all its scenes), Light Perspective, Radiant Glare, Color Unblocking and Picto Pattern refuse it', () => {
@@ -172,7 +172,7 @@ describe('ticket 90: Spinach refuses the challenge rooms, as spinach.js activate
 });
 
 describe("Spinach refuses the Rook's trial and Gwendolyn's Outer Mind, as spinach.js activate did", () => {
-  const gate = (streetTsid, extra = {}) => itemVerbsFeature.packUseGate('spinach', { streetTsid, hasBuff: () => false, transientInstance: () => true, ...extra });
+  const gate = (streetTsid, extra = {}) => itemVerbsFeature.packUseGate('spinach', { streetTsid, hasBuff: () => false, transientInstance: () => true, ...extra }, 'activate');
   const rook = 'The effects of the Rook hamper the power of the Spinach.';
   const headspace = "It's already crazy enough in here, don't you think?";
 
