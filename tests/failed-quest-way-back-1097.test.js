@@ -26,8 +26,8 @@ import {
   releaseFailedQuest,
   releaseStuckFailedQuests,
   acceptOffer,
-} from '../public/js/quest-offers.js?v=8c1e73c7';
-import { listQuestLog } from '../public/js/quests.js?v=285e30b1';
+} from '../public/js/quest-offers.js?v=e2ee9eef';
+import { listQuestLog } from '../public/js/quests.js?v=ea324825';
 
 const root = join(import.meta.dirname, '..');
 await loadContentCatalogsFromDir(join(root, 'public/assets/content'));

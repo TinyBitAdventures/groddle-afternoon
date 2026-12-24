@@ -6,6 +6,7 @@
  * - items/include/shrines.js
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { itemName } from './item-names.js?v=02574403';
 import { addItem, ensureItem, removeItem } from './inventory.js?v=f2b875a0';
 import { musicblockItemMeta } from './musicblocks.js?v=25c2eb2b';
@@ -352,6 +353,7 @@ export function applySpinningWheelReward(state, inv, pc) {
   const reward = state.reward;
   if (reward.kind === 'currants') {
     pc.currants = (Number(pc.currants) || 0) + reward.amount;
+    noteCurrants(pc, reward.amount, 'game', { l: 'Spinning wheel' });
   } else if (reward.kind === 'item') {
     ensureSpinningWheelItems();
     addItem(inv, reward.classTsid, reward.amount);

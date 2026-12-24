@@ -24,7 +24,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from '../public/js/mailbox.js?v=1c26fa54';
+} from '../public/js/mailbox.js?v=4d01dc78';
 
 describe('source-backed home ownership', () => {
   it('imagines one of the three homestreet ticket styles once, free (inc_houses.js houses_go_to_new_house)', () => {

@@ -107,7 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=05a2b5d1';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=4e16f787';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -151,7 +151,7 @@ import {
   ringTakeOut,
 } from '../pack-slots.js?v=e6d9c845';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=485be1b4';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';

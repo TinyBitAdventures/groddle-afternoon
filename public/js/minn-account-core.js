@@ -436,6 +436,11 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return buddyCall('Checking how you show', 'account/presence');
     },
 
+    /** The site's own record of currants moved in the last 14 days (CurrantsHistory.php): { rows: [{ at, k, a, c, n, l }] }. */
+    async currantsHistory() {
+      return buddyCall('Reading your currants', 'currants/history');
+    },
+
     /** Switches "Appear offline": { off, live } (live: the realtime server took it at once). */
     async setPresence(off) {
       return buddyCall('Changing how you show', 'account/presence', { method: 'PUT', body: { off: Boolean(off) } });

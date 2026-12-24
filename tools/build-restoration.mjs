@@ -30,7 +30,7 @@ import { playFor, playHref } from './restoration/play-links.mjs';
 import { DESIGNERS, DESIGNER_LEVELS, TEXT_LEVELS } from './restoration/designer-levels.mjs';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
 import { ROOM_NOTES } from './restoration/rooms.mjs';
-import { parseQuestConversation } from '../public/js/quests.js?v=285e30b1';
+import { parseQuestConversation } from '../public/js/quests.js?v=ea324825';
 import { seasonsData } from './restoration/seasons.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from './repos.mjs';
 import { loadPlayerNames, scrubChange } from './restoration/player-names.mjs';

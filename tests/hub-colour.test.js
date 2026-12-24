@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hubColour, withHubColours } from '../public/js/hub-colour.js?v=51e3ad0e';
-import { cssColor, loadingCardBackgrounds } from '../public/js/screen-fx.js?v=689e98ea';
+import { cssColor, loadingCardBackgrounds } from '../public/js/screen-fx.js?v=341792d9';
 import { buildHubMapView, goColour } from '../public/js/map-graph.js?v=87333d2a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

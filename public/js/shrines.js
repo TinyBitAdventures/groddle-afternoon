@@ -12,7 +12,7 @@
  */
 
 import { itemName } from './item-names.js?v=02574403';
-import { levelInfoForXp } from './progression.js?v=05ff0260';
+import { levelInfoForXp } from './progression.js?v=03407362';
 import {
   ITEM_CATALOG,
   addItem,
@@ -23,7 +23,7 @@ import {
 import {
   GAMESHOW_TICKET_ID,
   gameshowTicketChance,
-} from './spinning-wheel.js?v=8c201132';
+} from './spinning-wheel.js?v=541b19f6';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { getSkillCatalog } from './content-catalogs.js?v=86521b97';

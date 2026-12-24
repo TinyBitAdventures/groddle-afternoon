@@ -26,7 +26,7 @@ import {
   quoinRespawnMs,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=14ed1bd9';
+} from '../public/js/quoins.js?v=b62bc1e6';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=f4f2b454';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

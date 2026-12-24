@@ -50,9 +50,10 @@
  * flat, as the snaps show them.
  */
 
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=02390796';
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=b13bc1d6';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { deco } from './kit.js?v=b56b3f15';
+import { deco } from './kit.js?v=745668da';
 import { isPhoneDevice } from '../touch-controls.js?v=bcf52d30';
 
 const ROOM_ID = 'mental_block';
@@ -1545,7 +1546,10 @@ function showEvaluation(ctx, i) {
     board.pay.text = `+${EVAL_CURRANTS} currants`;
   }
   const pc = ctx.engine.pc;
-  if (pc) pc.currants = (Number(pc.currants) || 0) + EVAL_CURRANTS;
+  if (pc) {
+    pc.currants = (Number(pc.currants) || 0) + EVAL_CURRANTS;
+    noteCurrants(pc, EVAL_CURRANTS, 'quest', { l: 'Mental Block' });
+  }
   ctx.engine.updateHud?.();
   ctx.floatText(s.cliff.x + 170, s.cliff.top - 140, `+${EVAL_CURRANTS} currants`, '#ffe680');
   ctx.sound('QUOIN_CURRANTS', { volume: 0.45 });

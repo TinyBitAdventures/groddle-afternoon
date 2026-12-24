@@ -36,16 +36,17 @@
  *     smugDeim, smugLast, smugCounts, smugAutoplay.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool } from '../tools.js?v=485be1b4';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=8c1e73c7';
-import { parseQuestConversation } from '../quests.js?v=285e30b1';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=e2ee9eef';
+import { parseQuestConversation } from '../quests.js?v=ea324825';
 import { getQuestCatalog } from '../content-catalogs.js?v=86521b97';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=d488b374';
 import { isStandable, worldToScreen } from '../street-model.js?v=4ded635c';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hellFeature } from './hell-feature.js?v=944df0ea';
-import { questRoomConverse } from './quest-instances-feature.js?v=0b34f2f8';
+import { questRoomConverse } from './quest-instances-feature.js?v=9c286191';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,
@@ -423,6 +424,7 @@ function giveRewards(engine, from = null) {
   // npc_smuggler.js 515: stats_add_xp(100, false) takes the mood bonus.
   const xp = grantMoodXp(pc, RECEIVE_REWARDS.xp);
   pc.currants = (pc.currants || 0) + RECEIVE_REWARDS.currants;
+  noteCurrants(pc, RECEIVE_REWARDS.currants, 'quest', { l: 'From the Smuggler' });
   addItem(engine.inv, RECEIVE_REWARDS.item, RECEIVE_REWARDS.count);
   engine.refreshPack?.();
   // #498: the item flies from the Smuggler into the pack (npc_smuggler.js 518 pc.createItemFromSource);

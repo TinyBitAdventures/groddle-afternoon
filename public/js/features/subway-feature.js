@@ -39,14 +39,15 @@
  *   subwayDemo, subwayWindows, subwayLinked.
  */
 
-import { KEY_RING_TEXT } from '../key-ring.js?v=05a2b5d1';
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
+import { KEY_RING_TEXT } from '../key-ring.js?v=4e16f787';
 import { countItem } from '../inventory.js?v=f2b875a0';
 import { isEditableTarget } from '../held-keys.js?v=737aa80a';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
-import { doorsFeature } from './doors-feature.js?v=3b572699';
+import { doorsFeature } from './doors-feature.js?v=8bee1c51';
 import { createMapZoom } from '../map-zoom.js?v=6c8f6b2f';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=f79a9580';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=b700ec58';
 import { frameTexture, textureFromUrl } from '../textures.js?v=70e1b100';
 import {
   CAR_FLOOR,
@@ -98,8 +99,9 @@ import {
   stationSpots,
   stepRide,
   ticketOffer,
-} from '../subway.js?v=132d381e';
-import { hangAdverts } from '../subway-adverts.js?v=29f1fe7f';
+  SUBWAY_RIDE,
+} from '../subway.js?v=43d1ddd7';
+import { hangAdverts } from '../subway-adverts.js?v=01bbb3a6';
 import { gameNow } from '../game-day.js?v=6b6d7d80';
 import { parseSeasonDate } from '../seasons.js?v=f56d18d5';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
@@ -941,6 +943,7 @@ async function enterCar(engine) {
   if (ok === false && pendingBoard && !inCar(engine)) {
     pendingBoard = null;
     engine.pc.currants = (Number(engine.pc.currants) || 0) + FARE;
+    noteCurrants(engine.pc, FARE, 'travel', { ...SUBWAY_RIDE, back: true });
     engine.updateHud();
     engine.setData('subwayLast', 'board-failed');
   }
@@ -964,6 +967,7 @@ function mpClient(engine) {
     // Ours: no seat (the platform changed under the ticket): transit_refund_fare gives the fare back.
     pendingBoard = null;
     engine.pc.currants = (Number(engine.pc.currants) || 0) + FARE;
+    noteCurrants(engine.pc, FARE, 'travel', { ...SUBWAY_RIDE, back: true });
     engine.updateHud();
     engine.setData('subwayLast', 'refused:server');
     openDialog(engine, { id: 'refused-server', kicker: TEXT.gateLabel, paras: [SUBWAY_MP_TEXT.refused], choices: [{ label: TEXT.ok, value: 'ok', primary: true }] });

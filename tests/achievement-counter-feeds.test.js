@@ -28,13 +28,13 @@ import {
   timePlayedCounter,
   toolRepairAchievementCounters,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=74e298af';
+} from '../public/js/achievements.js?v=d8d01c98';
 import {
   createCultivationState,
   cultivate,
   depleteCultivation,
   restoreCultivation,
-} from '../public/js/home-cultivation.js?v=c54846a0';
+} from '../public/js/home-cultivation.js?v=371c4eaa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (state, rows, pc = { level: 10 }) => rows.flatMap((r) => applyAchievementProgress(state, r.counter, r.amount, pc));

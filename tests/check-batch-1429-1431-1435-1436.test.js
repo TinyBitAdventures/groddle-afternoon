@@ -17,7 +17,7 @@ import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=35e7581c';
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=c62e79d3';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
-import { polCardTitle } from '../public/js/screen-fx.js?v=689e98ea';
+import { polCardTitle } from '../public/js/screen-fx.js?v=341792d9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -63,7 +63,7 @@ describe('#1429: harvest wear hits only the exact harvested garden', () => {
         return { ok: false, status: 404, json: async () => null, text: async () => '' };
       }
     };
-    ({ homesFeature, gardenItemFor } = await import('../public/js/features/homes-feature.js?v=d6b33cd4'));
+    ({ homesFeature, gardenItemFor } = await import('../public/js/features/homes-feature.js?v=1ec55292'));
     ({ createGarden } = await import('../public/js/garden.js?v=97f04419'));
   });
 

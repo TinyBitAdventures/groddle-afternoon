@@ -94,6 +94,7 @@
  * owed lists (qurazyOwed, questOwed) of older saves are read into it once.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { communityMap } from '../community-map.js?v=d452f4a4';
 import { addItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
@@ -147,7 +148,7 @@ import {
 } from '../feat-owed.js?v=cfd6aa67';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GIANTS } from '../shrines.js?v=de87e00d';
+import { GIANTS } from '../shrines.js?v=e7740966';
 import {
   MP_DONATIONS,
   MP_TEXT,
@@ -1034,7 +1035,10 @@ function payout(engine, r) {
   const pc = engine.pc;
   if (!pc) return r;
   const xp = r.xp ? grantMoodXp(pc, r.xp) : 0;
-  if (r.currants) pc.currants = (Number(pc.currants) || 0) + r.currants;
+  if (r.currants) {
+    pc.currants = (Number(pc.currants) || 0) + r.currants;
+    noteCurrants(pc, r.currants, 'quest', { l: 'Feat reward' });
+  }
   const mood = r.mood > 0 ? gainMetabolic(pc, 'mood', r.mood) : 0;
   const energy = r.energy > 0 ? gainMetabolic(pc, 'energy', r.energy) : 0;
   const ledger = pc.giantFavor;

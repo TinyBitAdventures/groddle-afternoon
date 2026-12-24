@@ -24,7 +24,7 @@ import {
 } from '../public/js/penumbra.js?v=e1992949';
 import { autoplaySteps, normalizePuzzleData, quoinsInReach, stepTriggers } from '../public/js/puzzle-triggers.js?v=7a6034de';
 import { createEventRuntime, dueEventTimers, runLocationEvent } from '../public/js/location-events.js?v=dda5848f';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=14ed1bd9';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=b62bc1e6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(readFileSync(join(root, rel), 'utf8'));

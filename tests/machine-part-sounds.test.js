@@ -26,7 +26,7 @@ import {
 } from '../public/js/machines.js?v=c0dafcba';
 import { resolveSound } from '../public/js/sound-board.js?v=43549623';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=c3343901';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=216e0d74';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS', 'items');

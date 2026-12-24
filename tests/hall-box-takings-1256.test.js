@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { HALL_TEXT, shopBoxIdle, shopBoxLine, shopBoxVerbs } from '../public/js/group-hall-social.js?v=f7e61033';
+import { HALL_TEXT, shopBoxIdle, shopBoxLine, shopBoxVerbs } from '../public/js/group-hall-social.js?v=b59e8c33';
 
 // As HallSocial::boxes sends it to a member who is not the stocker (income only goes to the stocker).
 const box = { uid: 1, class: '', stock: 0, price: 5, selling: false, stocker: { id: 500, name: 'Stocker' }, mine: false };

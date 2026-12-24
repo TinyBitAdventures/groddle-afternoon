@@ -48,7 +48,7 @@ import {
   weatherPlace,
   weatherPreset,
   WEATHER_REGIONS,
-} from './weather.js?v=e3a3dc19';
+} from './weather.js?v=1f6b406d';
 import { createWeatherSound, WEATHER_CRACKLE } from './weather-beds.js?v=299379fb';
 import { cameraStep, shiftAgainstCamera, wrapSpan, WEATHER_DEPTH } from './world-particles.js?v=fe800e0e';
 

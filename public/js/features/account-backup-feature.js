@@ -35,15 +35,15 @@
  * QA: /play/ on groddle.localhost, Menu, Account; /play/online/, Menu, Sign out.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { mountAccountForms, mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=9c510949';
 import { createBrowserSaveStore, freezeSoloSaves, restoreSoloSave, saveStore, savedAtOf, soloSaveSnapshot, thawSoloSaves } from '../save-store.js?v=e1f2ae91';
 import { formatGameDayLabel } from '../game-day.js?v=6b6d7d80';
 import { multiplayerEntryUrl } from '../game-mode.js?v=1ecf2899';
-import { markContinued, quietSession } from '../online-boot.js?v=21d73826';
+import { markContinued, quietSession } from '../online-boot.js?v=a81dfbe8';
 import { showGrownTree } from '../boot-scene.js?v=ab8a0d88';
-import { installCharacterSwitcher } from '../character-switcher.js?v=463e5c8b';
-import { mountChangeName } from '../change-name.js?v=6ef014e6';
+import { installCharacterSwitcher } from '../character-switcher.js?v=3593aa75';
+import { mountChangeName } from '../change-name.js?v=76d5d800';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */
 export function slotForNewBackup(backups, slots) {

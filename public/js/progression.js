@@ -5,6 +5,7 @@
  * point balance; gameplay rewards normally increase both values together.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { energyMax, gainMetabolic, metabolicGain, moodMax } from './metabolics.js?v=48f784bf';
 
 /** Cumulative XP thresholds for levels 2 through 60. */
@@ -129,6 +130,7 @@ export function reconcilePlayerProgression(pc) {
   if (alive && beforeEnergy < energyTop) gainMetabolic(pc, 'energy', energyTop - beforeEnergy);
   if (alive && beforeMood < moodTop) gainMetabolic(pc, 'mood', moodTop - beforeMood);
   pc.currants = (Number(pc.currants) || 0) + currants;
+  noteCurrants(pc, currants, 'quest', { l: `Level ${toLevel} reached` });
 
   return {
     leveledUp: true,

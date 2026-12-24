@@ -11,6 +11,7 @@
  *   are claimed independently from reading.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
@@ -366,6 +367,8 @@ export function sendMail(
   }
 
   player.currants = finiteInt(player.currants) - cost;
+  noteCurrants(player, -enclosed, 'mail', { l: 'Sent in letters' });
+  noteCurrants(player, enclosed - cost, 'mail', { l: 'Postage' });
   if (item && typeof beforeTake === 'function') beforeTake(item);
   if (item) inventory[item.classTsid] = finiteInt(inventory[item.classTsid]) - item.count;
   const id = nextMessageId(state);
@@ -458,6 +461,7 @@ export function receiveMailAttachments(state, inventory, player, id, now = Date.
       finiteInt(inventory?.[message.attachment.classTsid]) + message.attachment.count;
   }
   player.currants = finiteInt(player?.currants) + finiteInt(message.currants);
+  noteCurrants(player, finiteInt(message.currants), 'mail', { l: 'Came in a letter' });
   message.attachmentsClaimed = true;
   // Collected at the mailbox: the frog has nothing left to bring.
   if (message.express) message.inMailbox = true;

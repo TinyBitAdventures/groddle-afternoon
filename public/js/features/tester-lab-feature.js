@@ -15,31 +15,32 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=05a2b5d1';
-import { addItem, ensureItem } from '../inventory.js?v=f2b875a0';
+import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=03a74d9a';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=4e16f787';
+import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=87333d2a';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { sceneAnim } from '../deco-anim.js?v=0731c7a2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=1deb2b4f';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=f6e822f2';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=a3615e46';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=ad243281';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=0ccaefa3';
+import { ownStaffPlaque } from '../staff-plaque.js?v=2e41ed54';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=99263fff';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=845c9378';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=f7e61033';
-import { libraryJob } from '../group-hall-library.js?v=8a2009c9';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=b59e8c33';
+import { libraryJob } from '../group-hall-library.js?v=e93defbd';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -48,6 +49,7 @@ import {
   TESTER_LAB_CEILING_STYLE,
   TESTER_LAB_DOOR,
   TESTER_LAB_FLOOR_Y,
+  TESTER_LAB_FLAGS,
   TESTER_LAB_FRAME_STYLES,
   TESTER_LAB_GUIDE,
   TESTER_LAB_HIDDEN_GROUPS,
@@ -72,6 +74,7 @@ import {
   isTesterLabTsid,
   isWeirdRoomTsid,
   labWallJumpStep,
+  newLabFlags,
   normalizeTesterLabState,
   testerLabAllowed,
   testerLabEcology,
@@ -81,7 +84,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=24e6b2ea';
+} from '../tester-lab.js?v=d11ea843';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -147,6 +150,8 @@ let flickerUntil = 0;
 let serverFlickerUntil = 0;
 let lowGravityUntil = 0;
 let animClock = 0;
+let askAt = 0;
+const ASK_AFTER_MS = 1200;
 
 let hud = null; // { bar, title, tierBadge, gravBadge, clearanceBtn, leaveBtn }
 let modalHost = null;
@@ -176,6 +181,7 @@ function syncEngineState(engine) {
     keepsakes: [...labState.keepsakes],
     wallJumpLab: labState.wallJumpLab,
     ...(labState.architectPlaque ? { architectPlaque: true } : {}),
+    ...(labState.flagsSeen ? { flagsSeen: [...labState.flagsSeen] } : {}),
   };
   if (engine.testerLabState && typeof engine.testerLabState === 'object') {
     for (const k of Object.keys(engine.testerLabState)) delete engine.testerLabState[k];
@@ -194,6 +200,7 @@ function readEngineState(engine) {
     keepsakes: [...labState.keepsakes, ...(st.keepsakes || [])],
     wallJumpLab: labState.wallJumpLab || st.wallJumpLab === true,
     architectPlaque: labState.architectPlaque || st.architectPlaque === true,
+    flagsSeen: [...(labState.flagsSeen || []), ...(Array.isArray(st.flagsSeen) ? st.flagsSeen : [])],
   });
   labState = merged;
   syncEngineState(engine);
@@ -253,6 +260,24 @@ const STYLE = `
 }
 .tlab-hud button.is-ghost:hover { background: color-mix(in srgb, var(--c-blue-81) 28%, transparent); }
 .tlab-hud button:hover { background: var(--c-blue-87); }
+.tlab-hud .tlab-new { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--c-gold-90); color: var(--c-navy-20b); }
+.tlab-hud .tlab-new[hidden], .tlab-how[hidden] { display: none; }
+
+.tlab-card.tlab-feature { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; }
+.tlab-feature > img { width: 44px; height: 44px; object-fit: contain; }
+.tlab-feature > div { display: flex; flex-direction: column; gap: 6px; }
+.tlab-card p.tlab-how { color: var(--c-green-87); font-weight: 700; }
+.tlab-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--c-slate-96); font: inherit; font-weight: 800; cursor: pointer; }
+.tlab-switch-word { min-width: 26px; text-align: right; }
+.tlab-switch i { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--c-navy-37); box-shadow: inset 0 0 0 2px var(--c-slate-76); transition: background 0.15s; }
+.tlab-switch i::after { content: ''; position: absolute; left: 5px; top: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--c-slate-96); transition: transform 0.15s; }
+.tlab-switch[aria-checked="true"] i { background: var(--c-green-62); box-shadow: inset 0 0 0 2px var(--c-green-87); }
+.tlab-switch[aria-checked="true"] i::after { transform: translateX(20px); }
+.tlab-switch:focus-visible { outline: 3px solid var(--c-blue-81); outline-offset: 3px; border-radius: 10px; }
+.tlab-actions.is-stuck { position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 10px 18px 14px; background: var(--c-navy-23); }
+@media (max-width: 560px) { .tlab-hud { top: calc(var(--safe-t, 0px) + 84px); } .tlab-actions .tlab-btn { min-height: 44px; } }
+@media (max-width: 520px) { .tlab-card.tlab-feature { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px; } .tlab-feature > img { width: 36px; height: 36px; } .tlab-feature > div { display: contents; } .tlab-feature .tlab-card-row { align-self: center; } .tlab-feature .tlab-switch { grid-column: 3; grid-row: 1; } .tlab-feature p { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .tlab-switch i, .tlab-switch i::after { transition: none; } }
 
 .tlab-backdrop {
   position: fixed; inset: 0; z-index: calc(var(--z-modal) + 12);
@@ -413,12 +438,21 @@ function buildHud(engine) {
   hostEvBtn.textContent = 'Host an Event';
   hostEvBtn.title = 'Open Host an Event (Lab Beta)';
   hostEvBtn.addEventListener('click', () => openHostEventPlan(engine));
+  const featBtn = document.createElement('button');
+  featBtn.type = 'button';
+  featBtn.className = 'is-ghost';
+  featBtn.dataset.tlabFeatures = '1';
+  featBtn.title = TESTER_LAB_TEXT.featuresTip;
+  const featNew = document.createElement('b');
+  featNew.className = 'tlab-new';
+  featBtn.append(TESTER_LAB_TEXT.features, featNew);
+  featBtn.addEventListener('click', () => openFeaturesModal(engine));
   const protoBtn = document.createElement('button');
   protoBtn.type = 'button';
   protoBtn.className = 'is-ghost';
   protoBtn.dataset.tlabPrototypes = '1';
   protoBtn.textContent = 'Prototypes';
-  protoBtn.title = 'Open Prototype Teleporter & Lab Feature Flags';
+  protoBtn.title = 'Open the Prototype Teleporter';
   protoBtn.addEventListener('click', () => openTeleporterModal(engine));
   const clearanceBtn = document.createElement('button');
   clearanceBtn.type = 'button';
@@ -442,9 +476,9 @@ function buildHud(engine) {
     if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
     else leaveTesterLab(engine);
   });
-  bar.append(dot, img, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn);
+  bar.append(dot, img, title, tierBadge, gravBadge, featBtn, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn);
   host.appendChild(bar);
-  hud = { bar, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn };
+  hud = { bar, title, tierBadge, gravBadge, featBtn, featNew, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn };
 }
 
 function setTextIfChanged(node, text) {
@@ -473,6 +507,7 @@ function renderHud(engine, now = Date.now()) {
     setHiddenIfChanged(hud.tierBadge, true);
     setHiddenIfChanged(hud.gravBadge, true);
     setHiddenIfChanged(hud.hostEvBtn, true);
+    setHiddenIfChanged(hud.featBtn, true);
     setHiddenIfChanged(hud.protoBtn, true);
     setHiddenIfChanged(hud.clearanceBtn, true);
     setHiddenIfChanged(hud.guideBtn, true);
@@ -484,6 +519,10 @@ function renderHud(engine, now = Date.now()) {
   const tier = testerLabTier(engine);
   const info = testerLabTierInfo(tier);
   setHiddenIfChanged(hud.hostEvBtn, false);
+  setHiddenIfChanged(hud.featBtn, false);
+  const fresh = newLabFlags(labState.flagsSeen, labFlagOn).length;
+  setHiddenIfChanged(hud.featNew, !fresh);
+  setTextIfChanged(hud.featNew, `${fresh} new`);
   setHiddenIfChanged(hud.protoBtn, false);
   setHiddenIfChanged(hud.clearanceBtn, false);
   setHiddenIfChanged(hud.guideBtn, false);
@@ -618,7 +657,7 @@ export function openTeleporterModal(engine) {
   const tier = testerLabTier(engine);
   const weirdUnlocked = tier >= 4;
   const isOnline = engine?.mode === 'multiplayer';
-  const protoCards = TESTER_LAB_PROTOTYPES.map((p) => {
+  const protoCards = TESTER_LAB_PROTOTYPES.filter((p) => !p.flag).map((p) => {
     let actions;
     if (p.action === 'housing-showroom') {
       const links = Array.isArray(p.extraLinks) ? p.extraLinks : [];
@@ -659,39 +698,6 @@ export function openTeleporterModal(engine) {
               onclick: () => { closeModal(); openHostEventPlan(engine); },
             }),
           ];
-    } else if (p.action === 'library-card-catalog') {
-      const on = cardCatalogFlagOn();
-      actions = [
-        el('button', {
-          type: 'button',
-          class: `tlab-btn${on ? '' : ' primary'}`,
-          'data-tlab-card-catalog-toggle': '1',
-          text: on ? CARD_CATALOG_TEXT.flagOnLabel : CARD_CATALOG_TEXT.flagOffLabel,
-          onclick: () => {
-            const next = !cardCatalogFlagOn();
-            setCardCatalogFlag(next);
-            engine.query?.('cardCatalogToggle', next, engine);
-            engine.toast?.(next ? CARD_CATALOG_TEXT.enabledToast : CARD_CATALOG_TEXT.disabledToast, 3400);
-            openTeleporterModal(engine);
-          },
-        }),
-      ];
-    } else if (p.action === 'key-ring') {
-      const on = keyRingChoice().on;
-      actions = [
-        el('button', {
-          type: 'button',
-          class: `tlab-btn${on ? '' : ' primary'}`,
-          'data-tlab-key-ring-toggle': '1',
-          text: on ? KEY_RING_TEXT.flagOnLabel : KEY_RING_TEXT.flagOffLabel,
-          onclick: () => {
-            const next = !keyRingChoice().on;
-            engine.query?.('keyRingFlag', next, engine);
-            engine.toast?.(next ? KEY_RING_TEXT.enabledToast : KEY_RING_TEXT.disabledToast, 3400);
-            openTeleporterModal(engine);
-          },
-        }),
-      ];
     } else if (Array.isArray(p.extraLinks) && p.extraLinks.length) {
       actions = p.extraLinks.map((lnk, i) => el('a', {
         class: `tlab-btn${i === 0 ? ' primary' : ''}`,
@@ -822,6 +828,12 @@ export function openTeleporterModal(engine) {
     ]),
     el('section', { class: 'tlab-group' }, [
       el('div', { class: 'tlab-group-head' }, [
+        el('h4', { text: TESTER_LAB_TEXT.featuresTitle }),
+        el('button', { type: 'button', class: 'tlab-btn', 'data-tlab-features-open': '1', text: TESTER_LAB_TEXT.featuresAll, onclick: () => openFeaturesModal(engine) }),
+      ]),
+    ]),
+    el('section', { class: 'tlab-group' }, [
+      el('div', { class: 'tlab-group-head' }, [
         el('h4', { text: "What's On (Lab Events)" }),
         el('small', { text: 'Live events hosted from The Testers\' Lab.' }),
       ]),
@@ -843,6 +855,90 @@ export function openTeleporterModal(engine) {
     ]),
   ]);
   note(engine, 'modal:teleporter');
+}
+
+/** Each Lab feature's own switch, by its id in TESTER_LAB_FLAGS. */
+const LAB_FLAGS = {
+  'library-card-catalog': {
+    on: () => cardCatalogFlagOn(),
+    set: (next, engine) => { setCardCatalogFlag(next); engine.query?.('cardCatalogToggle', next, engine); },
+    text: CARD_CATALOG_TEXT,
+  },
+  'key-ring': { on: () => keyRingChoice().on, set: (next, engine) => engine.query?.('keyRingFlag', next, engine), text: KEY_RING_TEXT },
+  'currants-ledger': { on: () => currantsLedgerChoice().on, set: (next, engine) => engine.query?.('currantsLedgerFlag', next, engine), text: LEDGER_TEXT },
+};
+const labFlagOn = (id) => LAB_FLAGS[id]?.on() === true;
+
+function featureCard(engine, f, fresh) {
+  const how = el('p', { class: 'tlab-how', hidden: !labFlagOn(f.id), text: f.how });
+  const toggle = el('button', {
+    type: 'button',
+    class: 'tlab-switch',
+    role: 'switch',
+    'aria-checked': String(labFlagOn(f.id)),
+    'aria-labelledby': `tlab-flag-${f.id}`,
+    'data-tlab-flag': f.id,
+    onclick: () => {
+      const next = !labFlagOn(f.id);
+      LAB_FLAGS[f.id].set(next, engine);
+      const on = labFlagOn(f.id);
+      toggle.setAttribute('aria-checked', String(on));
+      word.textContent = on ? 'On' : 'Off';
+      how.hidden = !on;
+      engine.playSound?.('UI_TOGGLE', { volume: 0.45 });
+      engine.toast?.(on ? LAB_FLAGS[f.id].text.enabledToast : LAB_FLAGS[f.id].text.disabledToast, 3400);
+    },
+  });
+  const word = el('span', { class: 'tlab-switch-word', 'aria-hidden': 'true', text: labFlagOn(f.id) ? 'On' : 'Off' });
+  toggle.append(word, el('i', { 'aria-hidden': 'true' }));
+  return el('div', { class: 'tlab-card tlab-feature', 'data-proto-id': f.id }, [
+    el('img', { src: itemIcon(f.icon), alt: '' }),
+    el('div', {}, [
+      el('div', { class: 'tlab-card-row' }, [
+        el('h3', { id: `tlab-flag-${f.id}`, text: f.name }),
+        fresh ? el('span', { class: 'tlab-tag is-gold', text: 'New' }) : null,
+      ]),
+      el('p', { text: f.desc }),
+      how,
+    ]),
+    toggle,
+  ]);
+}
+
+/** The Lab's features with their switches; only: the new ones alone, as a visit asks about them. */
+export function openFeaturesModal(engine, { only = null } = {}) {
+  const fresh = newLabFlags(labState.flagsSeen, labFlagOn).map((f) => f.id);
+  const list = only ? TESTER_LAB_FLAGS.filter((f) => only.includes(f.id)) : TESTER_LAB_FLAGS;
+  openDialog('features', engine, {
+    title: only ? TESTER_LAB_TEXT.featuresNewTitle : TESTER_LAB_TEXT.featuresTitle,
+    icon: 'assets/sprites/furniture/upgrades/furniture_tabledeco/139@3x.webp',
+    narrow: true,
+  }, [
+    el('p', { class: 'tlab-lead', text: only ? TESTER_LAB_TEXT.featuresNewLead : TESTER_LAB_TEXT.featuresLead }),
+    el('div', { class: 'tlab-card-list' }, list.map((f) => featureCard(engine, f, fresh.includes(f.id)))),
+    only ? el('p', { class: 'tlab-lead', text: TESTER_LAB_TEXT.featuresFoot }) : null,
+    el('div', { class: 'tlab-actions is-stuck' }, [
+      el('button', { type: 'button', class: 'tlab-btn primary', 'data-tlab-features-done': '1', text: TESTER_LAB_TEXT.featuresDone, onclick: () => closeModal() }),
+      list.length < TESTER_LAB_FLAGS.length ? el('button', { type: 'button', class: 'tlab-btn', text: TESTER_LAB_TEXT.featuresAll, onclick: () => openFeaturesModal(engine) }) : null,
+    ]),
+  ]);
+  if (fresh.length) {
+    labState = normalizeTesterLabState({ ...labState, flagsSeen: [...(labState.flagsSeen || []), ...list.map((f) => f.id)] });
+    syncEngineState(engine);
+    engine.save?.();
+  }
+  note(engine, 'modal:features');
+}
+
+/** A visit asks once about the features new to this player, a moment after they arrive (solo QA: only with &labnew=1). */
+function askNewFeatures(engine, now) {
+  if (!askAt || now < askAt) return;
+  if (!here(engine) || !engine.started) { askAt = 0; return; }
+  if (activeModal) return;
+  askAt = 0;
+  if (testerLabPreview(engine) && String(engine.param?.('labnew') || '') !== '1') return;
+  const fresh = newLabFlags(labState.flagsSeen, labFlagOn).map((f) => f.id);
+  if (fresh.length) openFeaturesModal(engine, { only: fresh });
 }
 
 export function openGuideModal(engine) {
@@ -2332,6 +2428,7 @@ export const testerLabFeature = {
       keepsakes: [...labState.keepsakes],
       wallJumpLab: labState.wallJumpLab,
       ...(labState.architectPlaque ? { architectPlaque: true } : {}),
+      ...(labState.flagsSeen ? { flagsSeen: [...labState.flagsSeen] } : {}),
       ...(returnTo ? { returnTo } : {}),
     };
   },
@@ -2343,6 +2440,7 @@ export const testerLabFeature = {
       keepsakes: [...(slice?.keepsakes || []), ...(engine?.testerLabState?.keepsakes || [])],
       wallJumpLab: slice?.wallJumpLab === true || engine?.testerLabState?.wallJumpLab === true,
       architectPlaque: slice?.architectPlaque === true || engine?.testerLabState?.architectPlaque === true,
+      flagsSeen: [slice?.flagsSeen, engine?.testerLabState?.flagsSeen].flatMap((x) => (Array.isArray(x) ? x : [])),
     });
     const back = slice?.returnTo;
     returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid) && !isOldGroddleVaultTsid(back.tsid)
@@ -2397,6 +2495,7 @@ export const testerLabFeature = {
       }
       engine.pushActivity?.(TESTER_LAB_TEXT.arrived);
       engine.toast?.(TESTER_LAB_TEXT.arrived, 3600);
+      askAt = Date.now() + ASK_AFTER_MS;
       note(engine, 'inside');
     } else {
       closeModal();
@@ -2451,6 +2550,7 @@ export const testerLabFeature = {
   },
 
   onTick(dtMs, now, engine) {
+    askNewFeatures(engine, Date.now());
     if (isMp(engine) && engine.started) ensureMp(engine);
     startQa(engine);
     const t = Number.isFinite(Number(now)) ? Number(now) : Date.now();

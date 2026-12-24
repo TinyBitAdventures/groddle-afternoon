@@ -22,6 +22,7 @@
  * hogMpLast; window.groddleQA-free: hogHaulMpFeature._state().
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import {
   HOG_MP_TEXT,
   atPen,
@@ -340,6 +341,7 @@ function onEnd(engine, msg) {
     } else if (won) {
       // games_end_hogtie_piggy 2131-2137: +50 iMG (stats_add_xp, false: the mood bonus), +100 currants, won.
       engine.pc.currants = (engine.pc.currants || 0) + WIN.currants;
+      noteCurrants(engine.pc, WIN.currants, 'game', { l: `Won ${HOG_MP_TEXT.title}` });
       const xp = grantMoodXp(engine.pc, WIN.xp);
       engine.achievement?.('hogtie_piggy:won', 1);
       engine.questFlag?.('multiplayer_quest_win');

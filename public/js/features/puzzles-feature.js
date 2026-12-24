@@ -71,10 +71,11 @@
  * card offers the way back here).
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=bcf52d30';
-import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=14ed1bd9';
+import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=b62bc1e6';
 import {
   CARD_RETURN_TEXT,
   COLOUR_LEVEL_STREETS,
@@ -100,7 +101,7 @@ import {
 } from '../puzzle-triggers.js?v=7a6034de';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { partySpaceForStreet } from '../party-spaces.js?v=53d849e2';
+import { partySpaceForStreet } from '../party-spaces.js?v=0973232f';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
@@ -799,7 +800,10 @@ function payout(engine, r) {
     pc.xp = (pc.xp || 0) + r.xp;
     pc.imagination = (pc.imagination || 0) + r.xp;
   }
-  if (r.currants) pc.currants = (pc.currants || 0) + r.currants;
+  if (r.currants) {
+    pc.currants = (pc.currants || 0) + r.currants;
+    noteCurrants(pc, r.currants, 'quest', { l: 'Puzzle solved' });
+  }
   const ledger = pc.giantFavor;
   for (const f of r.favor || []) {
     // stats_add_favor_points: capped at the emblem target (pc.addGiantFavor, inc_stats.js 975-976).

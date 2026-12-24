@@ -53,9 +53,9 @@
  */
 
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=8c1e73c7';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e2ee9eef';
 import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
-import { sheetFrames } from '../quest-rooms/kit.js?v=b56b3f15';
+import { sheetFrames } from '../quest-rooms/kit.js?v=745668da';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import {
   JUJU_BANDIT,

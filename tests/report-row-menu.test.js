@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPORT_MENU_TEXT, reportLink, reportMenuRows } from '../public/js/ui/report-row-menu.js?v=3dad10e6';
-import { createReportsApi, reportFromHash } from '../public/js/reports.js?v=2bd6d60b';
+import { createReportsApi, reportFromHash } from '../public/js/reports.js?v=2be3d517';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

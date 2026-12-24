@@ -45,6 +45,7 @@
  * endRequest, acceptRequest).
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
@@ -87,6 +88,8 @@ import { copyIcon } from '../books.js?v=86e602b5';
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';
 const SEND_DEBOUNCE_MS = 220;
+/** The currants ledger's words for what an open trade holds (js/currants-ledger.js). */
+const TRADE_HELD = 'Held in a trade';
 const LOG_LINES = 40;
 const TABLE_URL = 'assets/content/trade-items.json';
 
@@ -685,6 +688,7 @@ function createSession(engine, client) {
     const moreCur = want.currants - have.currants;
     if (moreCur > 0) {
       pc.currants -= moreCur;
+      noteCurrants(pc, -moreCur, 'trade', { l: TRADE_HELD });
       saved.hold.currants = want.currants;
     }
     engine.updateHud?.();
@@ -718,6 +722,7 @@ function createSession(engine, client) {
     const extraCur = saved.hold.currants - want.currants;
     if (extraCur > 0) {
       engine.pc.currants += extraCur;
+      noteCurrants(engine.pc, extraCur, 'trade', { l: TRADE_HELD, back: true });
       saved.hold.currants = want.currants;
       moved = true;
     }
@@ -738,7 +743,10 @@ function createSession(engine, client) {
       toolPointsIn(c, (hold.points?.[c] || []).slice(0, n));
       toolTagsIn(c, (hold.tags?.[c] || []).slice(0, n));
     }
-    if (hold.currants > 0) engine.pc.currants += hold.currants;
+    if (hold.currants > 0) {
+      engine.pc.currants += hold.currants;
+      noteCurrants(engine.pc, hold.currants, 'trade', { l: TRADE_HELD, back: true });
+    }
     engine.updateHud?.();
     engine.save?.();
     const text = returnedLine(hold.items, table, itemLabel);
@@ -1209,6 +1217,10 @@ function createSession(engine, client) {
       back.forEach((t, k) => setCopyTag(engine.toolState, c, n - got - back.length + k, t ?? null));
     }
     engine.pc.currants = Math.max(0, n0(engine.pc.currants) + s.currants);
+    // The held currants come off the ledger's line; what the trade really moved is written in its place.
+    noteCurrants(engine.pc, n0(hold?.currants), 'trade', { l: TRADE_HELD, back: true });
+    noteCurrants(engine.pc, -normalizeGoods(msg.gave).currants, 'trade', { l: `Trade with ${withP.name}` });
+    noteCurrants(engine.pc, normalizeGoods(msg.got).currants, 'trade', { l: `Trade with ${withP.name}` });
     // A traded tool keeps its wear (the source carried tool_state): the ones that came take the
     // sender's points; the ones you had keep their own (js/tools.js copies).
     const gotCounts = countsOf(normalizeGoods(msg.got));

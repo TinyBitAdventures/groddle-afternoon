@@ -54,6 +54,7 @@
  * skips them); &newxpcard=<id> picks that card from an island hand.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
 import { itemName } from '../item-names.js?v=02574403';
 import {
@@ -155,13 +156,13 @@ import {
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=a4ba8d6a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=14ed1bd9';
+import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=b62bc1e6';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=285e30b1';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=8c1e73c7';
+import { assignQuest, completeQuest } from '../quests.js?v=ea324825';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=e2ee9eef';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -175,13 +176,13 @@ import {
 } from '../newxp-replay.js?v=001eaf9c';
 import { getQuestCatalog } from '../content-catalogs.js?v=86521b97';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import * as kit from '../quest-rooms/kit.js?v=b56b3f15';
+import * as kit from '../quest-rooms/kit.js?v=745668da';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=70e1b100';
 import { upgradeSource } from '../sprite-hires.js?v=3d11e1e4';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b5d26d9a';
 import { HOME_MACHINE } from '../home-ticket.js?v=f12da419';
-import { createAnimalState } from '../animals.js?v=e945abf0';
+import { createAnimalState } from '../animals.js?v=ed2718a5';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -2979,6 +2980,7 @@ async function islandRockScript(engine, t, rock) {
     if (!hasFlag('island_currants')) {
       engine.pc.currants = (Number(engine.pc.currants) || 0) + ISLAND_CURRANTS;
       setFlag('island_currants');
+      noteCurrants(engine.pc, ISLAND_CURRANTS, 'gift', { l: 'Your first currants' });
       engine.floatText(P().x, P().y - 90, `+${ISLAND_CURRANTS} currants`, '#ffe28a');
       engine.playSound('QUOIN_CURRANTS', { volume: 0.4 });
       engine.updateHud();
@@ -3062,6 +3064,7 @@ async function autoBags(engine, t) {
     if ((pc.currants || 0) < CHEAP_BAG_PRICE * BAGS_NEEDED) pc.currants = CHEAP_BAG_PRICE * BAGS_NEEDED;
     for (let i = 0; i < BAGS_NEEDED; i++) {
       pc.currants -= CHEAP_BAG_PRICE;
+      noteCurrants(pc, -CHEAP_BAG_PRICE, 'vendor', { c: 'bag_generic', n: 1 });
       addItem(engine.inv, 'bag_generic', 1);
       engine.refreshPack();
       // The vendor's own event, so the managed quest advances the normal way.

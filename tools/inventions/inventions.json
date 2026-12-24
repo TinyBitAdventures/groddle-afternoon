@@ -17262,6 +17262,46 @@
    "rows": []
   },
   {
+   "id": "currants-ledger",
+   "title": "The Currants Ledger: what a character spent and earned in the last 14 days, by kind (Testers' Lab, off unless a tester turns it on)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/currants-ledger.js",
+     "symbol": "noteCurrants"
+    },
+    {
+     "file": "public/js/features/currants-ledger-feature.js",
+     "symbol": "currantsLedgerToggle"
+    }
+   ],
+   "why": "Glitch's server kept a reason when currants were removed (inc_stats.js stats_remove_currants context), for its own logs only; players had no list. Player ideas I773 and I774 (report #1807) asked where their currants went. Ours: a line beside every change to the purse, kept 14 days in the character's own save for everyone, and the window testers open from the currants on the top bar. No amount, price or reward changes.",
+   "ruling": "Austin 2026-12-24: \"Let's add tracking now. Add the UI now but for the testing lab only.\"",
+   "noCompare": "A window of ours.",
+   "rows": []
+  },
+  {
+   "id": "tester-lab-features",
+   "title": "The Testers' Lab's Features window: one switch for each opt-in feature, and a visit asks once about new ones",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/tester-lab.js",
+     "symbol": "newLabFlags"
+    },
+    {
+     "file": "public/js/features/tester-lab-feature.js",
+     "symbol": "openFeaturesModal"
+    }
+   ],
+   "why": "The Testers' Lab itself is ours. The features still being tested sat among the Prototype Teleporter's cards, where testers could miss them.",
+   "ruling": "Austin 2026-12-24: \"Maybe a visitor the testing lab should prompt folks with new features to turn on?\"",
+   "noCompare": "A window of ours.",
+   "rows": []
+  },
+  {
    "id": "achievement-sort",
    "title": "Sort in the Achievements window: unlocked first, closest to done, fewest left, A to Z, with a bar and \"3 to go\" on badges begun",
    "kind": "UI",

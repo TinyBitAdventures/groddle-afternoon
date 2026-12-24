@@ -28,6 +28,7 @@
  * screen's buttons [data-mayhem-end-again] and [data-mayhem-end-leave].
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { CROWNS_START_POINTS, CROWNS_STREET } from '../game-of-crowns.js?v=44ed32e6';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import {
@@ -613,6 +614,7 @@ async function applyReward(engine, msg) {
   let currants = 0;
   if (r.currants > 0 && engine.query?.('ledgerReceipt', r.id, engine) !== false) {
     pc.currants = (pc.currants || 0) + r.currants;
+    noteCurrants(pc, r.currants, 'game', { l: 'Won Math Mayhem' });
     currants = r.currants;
   }
   applied = [...applied, r.id].slice(-APPLIED_KEEP);

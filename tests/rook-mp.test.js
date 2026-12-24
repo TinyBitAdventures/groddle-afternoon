@@ -20,7 +20,7 @@ import {
   syncObjs,
 } from '../public/js/rook-mp.js?v=8987f429';
 import { rookClockS, canStrike, canStun, rookPresent } from '../public/js/rook-attack.js?v=6b72c65a';
-import { orbGlowIds } from '../public/js/features/rook-attack-feature.js?v=a93ca0a1';
+import { orbGlowIds } from '../public/js/features/rook-attack-feature.js?v=4aa989ce';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

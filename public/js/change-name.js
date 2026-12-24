@@ -20,6 +20,7 @@
  *
  * The site's refusals come back in its words (the wait says the date).
  */
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { characterNameProblem } from './account-forms.js?v=9c510949';
 
 /** Austin 2026-11-23 (the site's CharacterName::COST and DAYS). */
@@ -77,7 +78,10 @@ export function applyRename(engine, r, { scope = globalThis } = {}) {
   const op = String(r?.receipt?.op || '');
   const cost = Math.max(0, Math.floor(Number(r?.receipt?.gave?.currants) || 0));
   const applied = Boolean(op) && engine?.query?.('ledgerReceipt', op, engine) === true;
-  if (applied && engine?.pc) engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) - cost);
+  if (applied && engine?.pc) {
+    engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) - cost);
+    noteCurrants(engine.pc, -cost, 'papers', { l: 'New character name' });
+  }
   const line = CHANGE_NAME_COPY.done(name, cost || RENAME_COST);
   engine?.pushActivity?.(line);
   engine?.toast?.(line, 4200);

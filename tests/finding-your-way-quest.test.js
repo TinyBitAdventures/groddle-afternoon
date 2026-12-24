@@ -28,12 +28,12 @@ import {
   findingYourWayFeature as feature,
   findingYourWayTrack,
   resetFindingYourWay,
-} from '../public/js/features/finding-your-way-feature.js?v=de701419';
+} from '../public/js/features/finding-your-way-feature.js?v=6466ccbe';
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=952459e0';
 // The hashed URL quest-offers.js reads its catalog through (as tests/make-it-yours-quest.test.js).
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
-import { createQuestState } from '../public/js/quests.js?v=285e30b1';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=8c1e73c7';
+import { createQuestState } from '../public/js/quests.js?v=ea324825';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=e2ee9eef';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

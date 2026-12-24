@@ -40,9 +40,10 @@
  *     artifactPending, artifactOverlay, artifactProgress, artifactAutoplay.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=f2b875a0';
-import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=174f3013';
+import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=485be1b4';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
@@ -332,7 +333,10 @@ export function finishCrack(engine, rock, opts = {}) {
     if (meta && !ITEM_CATALOG[id]) ensureItem(id, { label: meta.label, namePlural: meta.plural, desc: meta.desc || undefined, baseCost: meta.baseCost });
     addItem(engine.inv, id, n);
   }
-  if (out.currants && engine.pc) engine.pc.currants = (Number(engine.pc.currants) || 0) + out.currants;
+  if (out.currants && engine.pc) {
+    engine.pc.currants = (Number(engine.pc.currants) || 0) + out.currants;
+    noteCurrants(engine.pc, out.currants, 'find', { l: 'Cracked open' });
+  }
   state.cracked[rock] = (state.cracked[rock] || 0) + 1;
   // items/item.js notifyVerb on success.
   engine.achievement?.(`${rock}:crack`, 1);

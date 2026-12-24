@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=ad73d0e9';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=d6b33cd4';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=1ec55292';
 import { PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

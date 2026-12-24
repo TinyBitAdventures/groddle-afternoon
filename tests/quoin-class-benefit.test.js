@@ -20,9 +20,9 @@ import {
   quoinClassType,
   resetStreetQuoinsForNewDay,
   streetQuoinClass,
-} from '../public/js/quoins.js?v=14ed1bd9';
+} from '../public/js/quoins.js?v=b62bc1e6';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { applyDropResult, createDropResult } from '../public/js/drop-tables.js?v=174f3013';
+import { applyDropResult, createDropResult } from '../public/js/drop-tables.js?v=e2bd83de';
 import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=c62e79d3';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
 import { applyVerbReward } from '../public/js/verb-rewards.js?v=d3094071';

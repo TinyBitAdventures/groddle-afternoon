@@ -11,7 +11,7 @@ import {
   currantRewardForLevel,
   reconcilePlayerProgression,
   formatLevelProgress,
-} from '../public/js/progression.js?v=05ff0260';
+} from '../public/js/progression.js?v=03407362';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const game = readFileSync(join(here, '../public/game.js'), 'utf8');

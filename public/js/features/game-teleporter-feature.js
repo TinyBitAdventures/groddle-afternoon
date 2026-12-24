@@ -31,8 +31,9 @@
  *   gameTeleporterLast.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7c8cc032';
-import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=bd67e84f';
+import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=7f3b7f97';
 
 export const GAME_TELEPORTER_FEATURE_ID = 'game-teleporter';
 export const GAME_TELEPORTER_CLASS = 'game_teleporter';
@@ -68,6 +69,7 @@ export function payForCrowns(pc) {
   const have = Math.floor(Number(pc?.currants) || 0);
   if (have < GAME_TELEPORTER_PRICE) return { ok: false, currants: have };
   pc.currants = have - GAME_TELEPORTER_PRICE;
+  noteCurrants(pc, -GAME_TELEPORTER_PRICE, 'game', { l: 'Crown Game Teleporter' });
   return { ok: true, currants: pc.currants };
 }
 

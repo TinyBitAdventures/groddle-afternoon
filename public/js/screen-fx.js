@@ -13,8 +13,8 @@ import { artDensity, bodyFade, bodyFit, isModernSkin, momentArt, momentArtCap, m
 import { decodeEntities, htmlToText } from './html-text.js?v=6bbf4d1f';
 import { READ_PER_WORD_MS, wordCount } from './read-time.js?v=3151fb1a';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
-import { LEVEL_SIXTY_SCREEN } from './level-up-screen.js?v=998c40df';
-import { mountLevelSixty } from './ui/level-sixty.js?v=48d2e8a8';
+import { LEVEL_SIXTY_SCREEN } from './level-up-screen.js?v=0e4ec42c';
+import { mountLevelSixty } from './ui/level-sixty.js?v=cde355bc';
 
 /**
  * Street-load timings (seconds), Glitch's own (#478): the card fades in over 0.2 s

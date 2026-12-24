@@ -43,6 +43,7 @@
  * one subway template per station), each with its own name sign.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
 import { SUBWAY_ART } from './subway-art.js?v=7b1cfb49';
 import { MIN_GROUND_CLEARANCE } from './movement.js?v=e06f4800';
@@ -245,10 +246,14 @@ export function papersHint({ hasCardBadge = false, hasPapersItem = false, hasCar
   return null;
 }
 
+/** How the currants ledger writes a fare (js/currants-ledger.js). */
+export const SUBWAY_RIDE = Object.freeze({ l: 'Subway rides', n: 1 });
+
 /** Pay the fare from a pc ({ currants }); false when it can't be afforded (stats_try_remove_currants). */
 export function payFare(pc) {
   if (!pc || (Number(pc.currants) || 0) < FARE) return false;
   pc.currants -= FARE;
+  noteCurrants(pc, -FARE, 'travel', SUBWAY_RIDE);
   return true;
 }
 

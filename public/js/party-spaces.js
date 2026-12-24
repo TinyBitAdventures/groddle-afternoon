@@ -40,6 +40,7 @@
  *   so each space's one signpost is the way back to where you came from.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { applyPhysicsAdjustments, physicsMultipliers } from './location-events.js?v=dda5848f';
 
 export const PARTY_FULL_SECONDS = 60 * 60;
@@ -550,6 +551,7 @@ export function extendParty(party, minutes, pc, { now = Date.now(), name = 'You'
   if (!option) return { ok: false, reply: '' };
   if (!pc || (Number(pc.currants) || 0) < option.cost) return { ok: false, reply: PARTY_TEXT.atmBroke };
   pc.currants -= option.cost;
+  noteCurrants(pc, -option.cost, 'game', { l: 'More party time' });
   party.expiresAt = Number(party.expiresAt) + option.minutes * 60 * 1000;
   party.extensions = (party.extensions || 0) + 1;
   if (partyRemainingMs(party, now) > PARTY_WARNING_SECONDS * 1000) party.warned = false;

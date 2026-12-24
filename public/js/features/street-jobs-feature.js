@@ -49,6 +49,7 @@
  * 'restore', job type 5) and finishes the restore in its `onDone` hook.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ensureStreetIndex } from '../street-loader.js?v=d488b374';
@@ -63,10 +64,10 @@ import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { signArmWidth } from '../street-render.js?v=beb8f95b';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=86521b97';
-import { listRecipesProducing } from '../making.js?v=0d9ba54b';
-import { GIANTS } from '../shrines.js?v=de87e00d';
+import { listRecipesProducing } from '../making.js?v=eca8e5bf';
+import { GIANTS } from '../shrines.js?v=e7740966';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=61a86736';
+import { teleportationFeature } from './teleportation-feature.js?v=9d7dbb3f';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -127,11 +128,11 @@ import {
   stepCountsText,
   jobRewardsText,
   streetOpenWords,
-} from '../street-jobs.js?v=8ae8a413';
-import { gateTerms } from '../subway.js?v=132d381e';
+} from '../street-jobs.js?v=3b80f664';
+import { gateTerms } from '../subway.js?v=43d1ddd7';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=1a7dcd46';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=a76415d3';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
@@ -169,18 +170,18 @@ import {
   topLine,
   leaderboard,
   upgradeLeadersOf,
-} from '../street-jobs-mp.js?v=89d02e94';
+} from '../street-jobs-mp.js?v=afa4c4b8';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { normalizeGroups } from '../groups.js?v=05fe7a7b';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=2d111efb';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=7a3b7929';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_OWNER_PLATE, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_SIGNPOST, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, walkFloorAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotSignpostDestinations, lotSignpostHitArm, lotSignpostKey, lotSignpostLayout, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { HALL_ART_BUILDINGS, HALL_LIBRARY, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun, hallUpgradeId } from '../group-hall-upgrades.js?v=39c307d6';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=bd30e0a5';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=9b2a68c0';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
-import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=a380edf6';
-import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=a4c69a28';
+import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=23422589';
+import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=5531a79b';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=5c84b8c7';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=3264eec0';
@@ -188,13 +189,13 @@ import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 import { SIGN_ARMS } from '../map-routes.js?v=a25b5d7a';
 import { TELEPORTERS } from '../hidden-floors.js?v=f63cd83e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList, waitLine } from '../projects-tracker.js?v=37e76546';
-import { BELL_TEXT, BELLS_MAX, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../project-bells.js?v=e46ecfed';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=41f9ed7a';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList, waitLine } from '../projects-tracker.js?v=5abbdbf5';
+import { BELL_TEXT, BELLS_MAX, bellRefusal, openedHtml, openedLine, ringBells, setBell } from '../project-bells.js?v=53c09a03';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=39d11533';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=a44aa122';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=879f4670';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=ef5116da';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredOpenedToast, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=58b92d25';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=a4174254';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=01a8d317';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phaseDelayNotice, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=f57a918e';
@@ -204,8 +205,8 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=3b531a5b';
-import { readWireId } from '../home-street-mp.js?v=d063f6b9';
-import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=3a49d1a9';
+import { readWireId } from '../home-street-mp.js?v=ffe5642f';
+import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=18a7e37b';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';
 const BOARD_CLASS = 'street_job_board';
@@ -1561,7 +1562,10 @@ function payout(engine, rewards = {}) {
   const { xp = 0, currants = 0, mood = 0, energy = 0, favor = [] } = rewards || {};
   const pc = engine.pc;
   const landed = xp ? grantMoodXp(pc, xp) : 0;
-  if (currants) pc.currants = (pc.currants || 0) + currants;
+  if (currants) {
+    pc.currants = (pc.currants || 0) + currants;
+    noteCurrants(pc, currants, 'project', { l: 'Project rewards' });
+  }
   // G289: job_complete pays mood and energy through metabolics_add_mood /
   // metabolics_add_energy, refused while dead (and energy while Super Pooped),
   // capped at the tank (inc_metabolics.js 40-53, 79-86; quests/job_cw_test.js
@@ -3469,7 +3473,10 @@ function createMp(engine, client) {
       if (k > 0) removeItem(engine.inv, c, k);
     }
     const cur = Math.min(n0(msg.currants), n0(engine.pc.currants));
-    if (cur > 0) engine.pc.currants = n0(engine.pc.currants) - cur;
+    if (cur > 0) {
+      engine.pc.currants = n0(engine.pc.currants) - cur;
+      noteCurrants(engine.pc, -cur, 'project', { l: msg.claim === true ? 'Group hall claimed' : 'Given to projects' });
+    }
     remember(mpLists.applied, id);
     const [c, n] = items[0] || [];
     if (msg.claim === true) {
@@ -3508,7 +3515,10 @@ function createMp(engine, client) {
     const items = Object.entries(msg.items && typeof msg.items === 'object' ? msg.items : {}).filter(([c, n]) => /^[a-z0-9_]{1,64}$/.test(c) && n0(n) > 0);
     for (const [c, n] of items) addItem(engine.inv, c, n0(n));
     const cur = n0(msg.currants);
-    if (cur > 0) engine.pc.currants = n0(engine.pc.currants) + cur;
+    if (cur > 0) {
+      engine.pc.currants = n0(engine.pc.currants) + cur;
+      noteCurrants(engine.pc, cur, 'project', { l: 'Given to projects', back: true });
+    }
     remember(mpLists.applied, id);
     const parts = items.map(([c, n]) => `${n0(n).toLocaleString()} ${itemLabel(c, n0(n))}`);
     if (cur > 0) parts.push(`${cur.toLocaleString()} currants`);

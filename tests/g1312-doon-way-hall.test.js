@@ -21,9 +21,9 @@ import { join } from 'node:path';
 
 import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=22ed396c';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=89d02e94';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=8beb5087';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=a4c69a28';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=87c1be3c';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=5531a79b';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=4ded635c';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

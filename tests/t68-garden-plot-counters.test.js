@@ -12,10 +12,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=86521b97';
-import { createQuestState } from '../public/js/quests.js?v=285e30b1';
-import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=8c1e73c7';
+import { createQuestState } from '../public/js/quests.js?v=ea324825';
+import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=e2ee9eef';
 import { createGarden, listPlotKeys } from '../public/js/garden.js?v=97f04419';
-import { runVerb } from '../public/content.js?v=19cae9ed';
+import { runVerb } from '../public/content.js?v=dfc5a2ca';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');

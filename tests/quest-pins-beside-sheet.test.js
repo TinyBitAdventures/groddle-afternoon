@@ -21,8 +21,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
-import { getQuestProgress } from '../public/js/quests.js?v=285e30b1';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=8c1e73c7';
+import { getQuestProgress } from '../public/js/quests.js?v=ea324825';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e2ee9eef';
 import { questStep } from '../public/js/ui/quest-sheet.js?v=75479c2d';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

@@ -25,8 +25,8 @@ import {
 } from '../public/js/tools.js?v=485be1b4';
 import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=c7d6404b';
 import { scriptTag } from '../public/js/teleportation.js?v=284857ac';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=0e847344';
-import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=1c26fa54';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=fcd79a45';
+import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=4d01dc78';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

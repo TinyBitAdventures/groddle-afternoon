@@ -635,6 +635,9 @@
   "public/js/cubimals.js": {
     "remake-own: const name = filterText(cleaned.name); // the remake's own word filter": "word-filter"
   },
+  "public/js/currants-ledger.js": {
+    "ours: ledger (I774, report #1807, Austin 2026-12-24, ours): where a character's currants went": "currants-ledger"
+  },
   "public/js/daily-limits.js": {
     "ours: // Ours: the top is gone (see above), so the row says so": "daily-limits-meditation-no-limit"
   },
@@ -859,6 +862,9 @@
   },
   "public/js/features/cubimal-race-feature.js": {
     "no-source: or a reload keeps it. Not here: sloth taunts (no source:": "ours-cubimal-race"
+  },
+  "public/js/features/currants-ledger-feature.js": {
+    "ours: window (I774, report #1807, Austin 2026-12-24, ours; a Testers' Lab opt-in) and its": "currants-ledger"
   },
   "public/js/features/door-drink-feature.js": {
     "ours: * #1053 (ours, Austin's pattern for shared acts): Glitch": "door-drink-shared-online"
@@ -1141,6 +1147,7 @@
     "ours: I414 (ours): the hall's guestbook on its stand in the Hall": "hall-guestbook",
     "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
     "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
+    "ours: I774 (ours, Austin 2026-12-24): where currants went and": "currants-ledger",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",

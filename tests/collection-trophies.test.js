@@ -9,11 +9,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=86521b97';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, resetAchievementCounter, unlockAchievement } from '../public/js/achievements.js?v=74e298af';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, resetAchievementCounter, unlockAchievement } from '../public/js/achievements.js?v=d8d01c98';
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, collectionClasses, heldChanges, planCollectionTrophies } from '../public/js/collection-trophies.js?v=a67c4657';
 import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=32b2753f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { vendorSellValue } from '../public/js/vendor.js?v=5cafa2a3';
+import { vendorSellValue } from '../public/js/vendor.js?v=7efe9444';
 import { collectionTrophiesFeature as feature } from '../public/js/features/collection-trophies-feature.js?v=ff7db8e9';
 
 const here = dirname(fileURLToPath(import.meta.url));

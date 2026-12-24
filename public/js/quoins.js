@@ -1,5 +1,6 @@
 /** Official Glitch quoin types and their persistent daily economy. */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { energyMax, gainMetabolic, metabolicGain, moodMax } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
@@ -347,6 +348,7 @@ export function creditQuoinStat(pc, typeId, rawAmount, { gated = false } = {}) {
   }
   if (typeId === 'currants') {
     pc.currants = Math.max(0, Math.floor(finite(pc.currants, 0))) + amount;
+    noteCurrants(pc, amount, 'quoin');
     return amount;
   }
   return 0;

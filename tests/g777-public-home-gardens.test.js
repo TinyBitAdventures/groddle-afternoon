@@ -20,7 +20,7 @@ import {
   homePlotHeld,
   mayTendYard,
   normalizeTendActs,
-} from '../public/js/neighbours-mp.js?v=2207a52e';
+} from '../public/js/neighbours-mp.js?v=957455b7';
 import { LOCK_LINE } from '../public/js/shared-gardens.js?v=df1563ef';
 import { GARDEN_WATER_MS, createGarden, harvestPlot, plotStageMs, sowPlot, tickGarden, waterAllPlots, wetPlot } from '../public/js/garden.js?v=97f04419';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

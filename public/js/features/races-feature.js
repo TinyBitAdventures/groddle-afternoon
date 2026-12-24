@@ -30,6 +30,7 @@
  *                                          ways (G216); canvas quoinShardLast / quoinShardYou
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { crowdScaleX } from '../avatar-anims.js?v=88190182';
 import { playCountdownArt } from '../overlays.js?v=7c8cc032';
 import {
@@ -85,15 +86,15 @@ import {
   renderRaceCourse,
 } from '../race-render.js?v=c536c5ad';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { runStreetTransition } from '../screen-fx.js?v=689e98ea';
+import { runStreetTransition } from '../screen-fx.js?v=341792d9';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=cc7a1c02';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=16d44590';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=bd67e84f';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=6130bb3f';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=7f3b7f97';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=d4dd17f9';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=14ed1bd9';
+import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=b62bc1e6';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { quoinShardGrabberSound, quoinShardSoundKey } from '../quoin-shards.js?v=121156a0';
@@ -442,6 +443,7 @@ function buyTicket(classTsid, engine) {
     return false;
   }
   engine.pc.currants -= RACE_TICKET_PRICE;
+  noteCurrants(engine.pc, -RACE_TICKET_PRICE, 'travel', { c: classTsid, n: 1 });
   addItem(engine.inv, classTsid, 1);
   engine.playSound('PURCHASE_ITEM', { volume: 0.55 });
   engine.pushActivity(`You bought a ${ITEM_LABEL(classTsid)} for ${RACE_TICKET_PRICE} currants.`);
@@ -1096,7 +1098,10 @@ function showResult(engine, { stay = false } = {}) {
   // inc_race.js 368, 400 / inc_games.js 1373, 1573: stats_add_xp(n, false)
   // takes the mood bonus, and the splash names what landed.
   const reward = { ...settled.reward, xp: settled.reward.xp ? grantMoodXp(pc, settled.reward.xp) : 0 };
-  if (reward.currants) pc.currants = (pc.currants || 0) + reward.currants;
+  if (reward.currants) {
+    pc.currants = (pc.currants || 0) + reward.currants;
+    noteCurrants(pc, reward.currants, 'game', { l: 'Races' });
+  }
   const race = RACES[run.raceId];
   // Desk RAINBOW (Austin 2026-10-26, G305): no winner rainbow and no happy or
   // angry emotes. Those are the quest races' race_finish (locations/inc_race.js

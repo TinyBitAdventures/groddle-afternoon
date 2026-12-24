@@ -306,18 +306,35 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
   Object.freeze({
     id: 'library-card-catalog',
     name: 'Group Library Card Catalog',
-    desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, page headings, text, or bay, and jump straight to reading it. Behind a Lab-only feature flag.',
+    desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, page headings, text, or bay, and jump straight to reading it.',
     href: '/play/online/',
     action: 'library-card-catalog',
-    tag: 'Lab Feature Flag',
+    flag: true,
+    icon: 'book',
+    how: 'Click the Card Catalog in any Group Library.',
+    tag: 'Lab Beta',
   }),
   Object.freeze({
     id: 'key-ring',
     name: 'Key Ring',
-    desc: 'One place for your door keys, house keys, papers and tickets. Keys and tickets hang on it and take no pack slots. Open it with Shift K or the ring beside your pack. Turn it off any time and everything goes back in your pack.',
+    desc: 'One place for your door keys, house keys, papers and tickets. Keys and tickets hang on it and take no pack slots. Turn it off any time and everything goes back in your pack.',
     href: '/play/online/',
     action: 'key-ring',
-    tag: 'Lab Feature Flag',
+    flag: true,
+    icon: 'door_key_1',
+    how: 'Press Shift K, or the ring beside your pack.',
+    tag: 'Lab Beta',
+  }),
+  Object.freeze({
+    id: 'currants-ledger',
+    name: 'Currants Ledger',
+    desc: 'See where your currants went and came from over the last 14 days: vendors, auctions, trades, quests, quoins and more. Only you can see it.',
+    href: '/play/online/',
+    action: 'currants-ledger',
+    flag: true,
+    icon: 'pile_of_currants',
+    how: 'Press your currants on the top bar.',
+    tag: 'Lab Beta',
   }),
   Object.freeze({
     id: 'climb-lab',
@@ -339,6 +356,17 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Testers',
   }),
 ]);
+
+/**
+ * The prototypes a tester turns on and off for the whole game (Austin 2026-12-24): the Lab's Features window lists
+ * them with switches, and a visit asks once about each one that is new to this player.
+ */
+export const TESTER_LAB_FLAGS = Object.freeze(TESTER_LAB_PROTOTYPES.filter((p) => p.flag));
+
+/** PURE: the features to ask about: not shown to this player before, and not on already. */
+export function newLabFlags(seen, isOn) {
+  return TESTER_LAB_FLAGS.filter((f) => !(seen || []).includes(f.id) && !isOn(f.id));
+}
 
 /** Witty Glitch-flavoured dev gags when pressing the red DO NOT PRESS button (plain prose, no em/en dashes). */
 export const TESTER_LAB_BUTTON_GAGS = Object.freeze([
@@ -488,6 +516,15 @@ export const TESTER_LAB_TEXT = Object.freeze({
   doorSub: 'Return to Ur',
   leave: 'Leave lab',
   leaveTip: 'Return to where you came from',
+  features: 'Features',
+  featuresTip: 'Turn Lab features on or off',
+  featuresTitle: 'Lab features',
+  featuresLead: 'Features still being tested. Turn on the ones you want: they work everywhere in the game, not just in the Lab.',
+  featuresNewTitle: 'New features to try',
+  featuresNewLead: 'New in the Lab for testers. Turn on any you want to try: they work everywhere in the game, not just in the Lab.',
+  featuresFoot: 'Change these any time with Features at the top of the Lab.',
+  featuresAll: 'See all Lab features',
+  featuresDone: 'Done',
   guide: 'Lab Guide',
   guideTip: "Quick guide to how The Testers' Lab works",
   returnToLab: 'Return to Lab',
@@ -537,7 +574,12 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'prototype-teleporter',
       heading: 'Prototype Teleporter',
-      body: 'Use the Prototype Teleporter to try upcoming features (Key Ring, Climb Lab, Host an Event, Group Library Card Catalog) and report bugs directly from your online character.',
+      body: 'Use the Prototype Teleporter to try upcoming experiments (Climb Lab, Host an Event, Housing Style Showroom) and report bugs directly from your online character.',
+    }),
+    Object.freeze({
+      id: 'lab-features',
+      heading: 'Lab Features',
+      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Group Library Card Catalog) on or off. They work everywhere in the game.',
     }),
     Object.freeze({
       id: 'keepsakes-buttons',
@@ -660,6 +702,8 @@ export function normalizeTesterLabState(raw) {
   const wallJumpLab = raw?.wallJumpLab === true;
   const out = { unlockedTier, stylesUnlocked, keepsakes, wallJumpLab };
   if (raw?.architectPlaque === true) out.architectPlaque = true;
+  const flagsSeen = Array.isArray(raw?.flagsSeen) ? TESTER_LAB_FLAGS.map((f) => f.id).filter((id) => raw.flagsSeen.includes(id)) : [];
+  if (flagsSeen.length) out.flagsSeen = flagsSeen;
   return out;
 }
 

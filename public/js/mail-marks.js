@@ -9,7 +9,7 @@
  * marks in js/phone/companion-data.js mergePlayerMail).
  */
 
-import { parcelWaits } from './player-mail.js?v=dcd3d3a8';
+import { parcelWaits } from './player-mail.js?v=9e4a020d';
 
 /**
  * What the site's answer (GET groddle/v1/mail) says: the letters it lists to you, those read, and those

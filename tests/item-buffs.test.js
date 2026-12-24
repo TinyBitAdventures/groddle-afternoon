@@ -27,8 +27,8 @@ import {
   studyBuffBlockReason,
 } from '../public/js/buffs.js?v=c62e79d3';
 import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=e4437e33';
-import { applyRewards } from '../public/js/quests.js?v=285e30b1';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=b559c0af';
+import { applyRewards } from '../public/js/quests.js?v=ea324825';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=479b59fe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

@@ -31,10 +31,10 @@ import {
   stealChanceForSeconds,
   withinReach,
 } from '../public/js/juju-bandits.js?v=c350ebba';
-import { DROP_TABLES } from '../public/js/drop-tables.js?v=174f3013';
-import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=8c1e73c7';
+import { DROP_TABLES } from '../public/js/drop-tables.js?v=e2bd83de';
+import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=e2ee9eef';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEATURES } from '../public/js/features/index.js?v=d79a6c62';
+import { FEATURES } from '../public/js/features/index.js?v=7da055f1';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

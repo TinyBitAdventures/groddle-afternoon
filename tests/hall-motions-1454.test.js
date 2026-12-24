@@ -35,11 +35,11 @@ import {
   hallMotionResultSummary,
   normalizeHallMotions,
   setHallGoals,
-} from '../public/js/hall-goals.js?v=cabb10f9';
+} from '../public/js/hall-goals.js?v=e33a292f';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=bd30e0a5';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=adf3fbc7';
+import { setHallDemo } from '../public/js/hall-demo.js?v=9b2a68c0';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=e712b4a4';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

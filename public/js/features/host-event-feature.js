@@ -6,14 +6,15 @@
  * Wired into The Testers' Lab (never exposed in public main menu or What's New during beta).
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from '../party-spaces.js?v=53d849e2';
+import { PARTY_SPACES } from '../party-spaces.js?v=0973232f';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=24e6b2ea';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=d11ea843';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 import {
   EVENT_ATM_OPTIONS,
@@ -62,7 +63,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=0e2881d8';
+} from '../host-event.js?v=00122777';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -930,6 +931,7 @@ function normalizeRemoteEvent(raw) {
 function startSoloPractice(engine, plan) {
   if (engine?.pc && plan.cost > 0) {
     engine.pc.currants = Math.max(0, Number(engine.pc.currants || 0) - plan.cost);
+    noteCurrants(engine.pc, -plan.cost, 'game', { l: 'Hosted an event' });
   }
   const now = Date.now();
   activeEv = normalizeRemoteEvent({
@@ -1726,7 +1728,10 @@ async function triggerCancelEvent(engine) {
   if (!activeEv) return;
   const refundAmt = activeEv.cost || 0;
   if (activeEv.solo) {
-    if (engine?.pc && refundAmt > 0) engine.pc.currants = Number(engine.pc.currants || 0) + refundAmt;
+    if (engine?.pc && refundAmt > 0) {
+      engine.pc.currants = Number(engine.pc.currants || 0) + refundAmt;
+      noteCurrants(engine.pc, refundAmt, 'game', { l: 'Hosted an event', back: true });
+    }
     activeEv = null;
     engine.toast?.(refundAmt > 0 ? `Event cancelled. Your ${refundAmt.toLocaleString('en-US')} currants are back.` : 'Event cancelled.', 3600);
     leaveEventRoom(engine, 'cancelled');
@@ -1950,7 +1955,10 @@ function openAtmModal(engine) {
       onclick: () => {
         if (activeEv.solo) {
           if (engine?.pc && balance < cost) { engine.toast?.("You don't have enough currants to do that.", 3000); return; }
-          if (engine?.pc) engine.pc.currants = balance - cost;
+          if (engine?.pc) {
+            engine.pc.currants = balance - cost;
+            noteCurrants(engine.pc, -cost, 'game', { l: 'More event time' });
+          }
           activeEv.addedSeconds = (activeEv.addedSeconds || 0) + mins * 60;
           activeEv.endsAt = (activeEv.endsAt || Date.now()) + mins * 60 * 1000;
           engine.toast?.(HOST_EVENT_TEXT.atmOk, 2600);

@@ -78,7 +78,7 @@ import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { rainbowSound, showRainbow } from '../overlays.js?v=7c8cc032';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=bcf52d30';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { getSkillPackageOverride } from '../skill-packages.js?v=bfb87281';
 import {
   RADIANCE_TEXT,
@@ -99,7 +99,7 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=4dfacb91';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
-import { readVisitScene } from '../neighbours-mp.js?v=2207a52e';
+import { readVisitScene } from '../neighbours-mp.js?v=957455b7';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

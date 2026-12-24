@@ -48,16 +48,17 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { playOverlay } from '../overlays.js?v=7c8cc032';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=485be1b4';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=8c1e73c7';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=e2ee9eef';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=86521b97';
-import { listRecipesProducing } from '../making.js?v=0d9ba54b';
+import { listRecipesProducing } from '../making.js?v=eca8e5bf';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
-import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
+import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import {
   BUILD_A_TOWER,
   ELEVATOR_MARK,
@@ -121,9 +122,9 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=3a49d1a9';
+} from '../home-tower.js?v=18a7e37b';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=248d3d4b';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=0837f4c8';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=060cf920';
@@ -1915,6 +1916,7 @@ function tickSecrets(engine) {
     const bonus = TOWER_SECRET_CURRANTS[box.id] || 0;
     if (bonus && count !== 11) {
       engine.pc.currants = (engine.pc.currants || 0) + bonus;
+      noteCurrants(engine.pc, bonus, 'find', { l: 'Tower secret' });
       engine.updateHud();
     }
     const text = towerSecretText(count);

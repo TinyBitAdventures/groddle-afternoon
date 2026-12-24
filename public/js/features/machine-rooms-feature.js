@@ -93,13 +93,13 @@ import {
 } from '../machine-rooms.js?v=fd3a2cda';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=c0dafcba';
 import { setToolRemaining } from '../tools.js?v=485be1b4';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=be7f518c';
-import { RECIPE_CATALOG } from '../making.js?v=0d9ba54b';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=757cd357';
+import { RECIPE_CATALOG } from '../making.js?v=eca8e5bf';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=e1f2ae91';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { characterOf } from '../character-guard.js?v=510034a7';
-import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=174f3013';
+import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { getSkillCatalog } from '../content-catalogs.js?v=86521b97';

@@ -10,6 +10,7 @@
  *   questRewardSummary(rewards, { multiplier }) award-screen lines without applying anything
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { getQuestCatalog } from './content-catalogs.js?v=86521b97';
 import { questRewardModifier } from './imagination-effects.js?v=97efb054';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
@@ -230,7 +231,7 @@ export function completeQuest(state, classTsid, pc = null, now = Date.now()) {
   const rewards = { ...(def.rewards || {}) };
   // Fit for a King I-V: +2% to +10% on top of any reward buff (inc_quests.js:844).
   const paid = {};
-  applyRewards(pc, rewards, { bonus: questRewardModifier(pc?.imaginationUpgrades), paid });
+  applyRewards(pc, rewards, { bonus: questRewardModifier(pc?.imaginationUpgrades), paid, why: def.title ? `Quest: ${def.title}` : '' });
   return { ok: true, reason: 'completed', rewards, paid, def };
 }
 
@@ -304,7 +305,10 @@ export function applyRewards(pc, rewards, opts = {}) {
     pc.imagination = (pc.imagination || 0) + xp;
     pc.xp = (pc.xp || 0) + xp;
   }
-  if (currants) pc.currants = (pc.currants || 0) + currants;
+  if (currants) {
+    pc.currants = (pc.currants || 0) + currants;
+    noteCurrants(pc, currants, 'quest', { l: opts.why || 'Quest reward' });
+  }
   const favor = pc.giantFavor || pc.favor;
   if (favor && typeof favor === 'object') {
     for (const entry of favorRewards) {

@@ -739,6 +739,14 @@ function installCurrants(doc, finder) {
       + `<span class="vf-name">${esc(r.label)}</span><span class="vf-where">${esc(r.where || '')}</span></li>`
     )).join('')}</ul>`;
   };
+  // I774: with the currants ledger on (a Lab opt-in, features/currants-ledger-feature.js) the press opens it, and
+  // its Find a vendor button sends 'find-vendor' here. Before popover(), so its own press never runs as well.
+  chip.addEventListener('click', (e) => {
+    if (finder.ledger?.() !== true) return;
+    e.stopImmediatePropagation();
+    p.close();
+  }, true);
+  chip.addEventListener('find-vendor', () => p.open());
   const p = popover(doc, chip, pop, { onOpen: draw, clear: true });
   const findFrom = (e) => {
     const li = e.target?.closest?.('.vf-row[data-store]');
@@ -1934,7 +1942,7 @@ function installBagPacking(doc, setting) {
  *   zoomKeys: { get(), set(bool), onChange(fn) } the Zoom keys switch (js/world-zoom.js)
  *   bagPacking: { get(), set('fixed'|'tight'), onChange(fn) } (js/bag-packing.js)
  *   favor: { rows() } the favor panel's eleven Giants (js/shrines.js favorPanelRows)
- *   currants: { rows(), find(key) } the vendor finder (G774, features/vendor-finder-feature.js)
+ *   currants: { rows(), find(key), ledger() } the vendor finder (G774, features/vendor-finder-feature.js); ledger opens the currants ledger while it is on (I774)
  *   onImagination(), onMail(), onPlayerCard(): what those controls open.
  */
 export function installTopBar(doc, opts = {}) {

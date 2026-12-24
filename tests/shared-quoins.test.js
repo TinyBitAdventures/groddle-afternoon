@@ -24,7 +24,7 @@ import {
   shardFor,
   statusOf,
 } from '../public/js/shared-quoins.js?v=393445d8';
-import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=9583873f';
+import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=7c991e3f';
 import {
   QUOIN_SHARD_FLOOR,
   QUOIN_SHARD_NEAR,
@@ -34,7 +34,7 @@ import {
 } from '../public/js/quoin-shards.js?v=121156a0';
 import { placementRequests, streetQuoinLayout, classTable, mysteryTable } from '../tools/build-realtime-quoins.mjs';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe74';
-import { QUOIN_CLASSES } from '../public/js/quoins.js?v=14ed1bd9';
+import { QUOIN_CLASSES } from '../public/js/quoins.js?v=b62bc1e6';
 import { HAS_SERVER, serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

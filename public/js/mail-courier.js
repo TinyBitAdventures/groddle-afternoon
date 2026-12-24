@@ -62,7 +62,8 @@
  * style), and a letter's sender stands in for getPlayer(sender).label.
  */
 
-import { mailSender } from './mailbox.js?v=1c26fa54';
+import { noteCurrants } from './currants-note.js?v=413baa0a';
+import { mailSender } from './mailbox.js?v=4d01dc78';
 
 export const COURIER = Object.freeze({
   /** inc_mail.js 936-938. */
@@ -298,6 +299,7 @@ export function handOver(message, inventory, player, { room = null } = {}) {
   if (currants && player) {
     player.currants = Math.max(0, int(player.currants)) + currants;
     message.currants = 0;
+    noteCurrants(player, currants, 'mail', { l: 'Came in a letter' });
   }
   const item = message.attachmentsClaimed ? null : message.attachment || null;
   if (item && room != null && int(room) < int(item.count)) {

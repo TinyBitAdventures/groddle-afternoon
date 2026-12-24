@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { _useStreetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import * as finder from '../public/js/finder.js?v=69e7ecb6';
 import { finderFeature, finderTeleportCheck } from '../public/js/features/finder-feature.js?v=7b01844e';
-import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=24e6b2ea';
+import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=d11ea843';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -87,7 +87,7 @@ describe('Resource Finder is for everyone', () => {
     assert.equal(TESTER_LAB_PROTOTYPES.some((p) => p.id === 'resource-finder' || /Resource Finder/.test(p.name)), false);
     const guide = TESTER_LAB_GUIDE.sections.map((s) => s.body).join('\n');
     assert.doesNotMatch(guide, /Resource Finder/);
-    assert.match(guide, /Climb Lab, Host an Event, Group Library Card Catalog/);
+    assert.match(guide, /Climb Lab, Host an Event, Housing Style Showroom/);
     const labSrc = readFileSync(join(pub, 'js/features/tester-lab-feature.js'), 'utf8');
     assert.doesNotMatch(labSrc, /data-tlab-finder-toggle|data-tlab-launch-finder|finderToggle|finder\.js/);
   });

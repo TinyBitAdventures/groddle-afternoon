@@ -15534,6 +15534,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 #game-root #tester-lab-hud,
 [data-ui="modern"] #game-root[data-sheet] #tester-lab-hud {
   left: calc(50% + (var(--inset-l, 0px) - var(--inset-r, 0px)) / 2);
+  width: max-content;
   max-width: calc(100% - var(--inset-l, 0px) - var(--inset-r, 0px) - 24px);
   flex-wrap: wrap;
   justify-content: center;

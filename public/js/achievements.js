@@ -2,8 +2,9 @@
  * Achievement (badge) runner over mined GSJS catalog.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { getAchievementCatalog } from './content-catalogs.js?v=86521b97';
-import { applyRewards } from './quests.js?v=285e30b1';
+import { applyRewards } from './quests.js?v=ea324825';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=97efb054';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=cb387b3b';
 import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=6e8eb164';
@@ -705,7 +706,7 @@ export function unlockAchievement(state, classTsid, pc = null) {
   // Every generated onComplete: /completist/i badges pay x level/4 past level 4.
   const level = Number(pc?.level) || 0;
   const factor = /completist/i.test(String(def.name || def.title || '')) && level > 4 ? level / 4 : 1;
-  applyRewards(pc, { ...(def.rewards || {}) }, { bonus, factor });
+  applyRewards(pc, { ...(def.rewards || {}) }, { bonus, factor, why: def.name || def.title ? `Badge: ${def.name || def.title}` : 'Badge' });
   const rewards = scaleRewards({ ...(def.rewards || {}) }, bonus, factor);
   return { ok: true, reason: 'unlocked', rewards, def };
 }

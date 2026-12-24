@@ -41,7 +41,7 @@ import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATAL
 import { gameNow, getGameDayKey } from '../game-day.js?v=6b6d7d80';
 import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=97f04419';
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=97f04419';
-import { setSeasonalRecipeCheck } from '../making.js?v=0d9ba54b';
+import { setSeasonalRecipeCheck } from '../making.js?v=eca8e5bf';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=485be1b4';
 import { cardAwaitsWords } from '../copy-tags.js?v=0824b483';
 import {
@@ -70,7 +70,7 @@ import {
   signedByMe,
 } from '../glitchmas-cards.js?v=0e132518';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 
 /*
@@ -108,15 +108,15 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { isStandable } from '../street-model.js?v=4ded635c';
-import { indoorReason } from '../indoors.js?v=0d0092d8';
+import { indoorReason } from '../indoors.js?v=132935a3';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=5689bca8';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { emblemCostFor } from '../shrines.js?v=de87e00d';
-import { createDropResult, rollDropTable } from '../drop-tables.js?v=174f3013';
+import { emblemCostFor } from '../shrines.js?v=e7740966';
+import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=69c045b5';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=6b5d9662';
+import { payDrop } from './drops-feature.js?v=050bf056';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=00e6a740';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -176,7 +176,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { playOverlay } from '../overlays.js?v=7c8cc032';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=1c26fa54';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=4d01dc78';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
 import { modelHomeSnow } from '../model-home.js?v=008ba9cc';

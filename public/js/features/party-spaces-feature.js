@@ -52,6 +52,7 @@
  * Solo is untouched.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
 import { itemName } from '../item-names.js?v=02574403';
 import { priceText } from '../price.js?v=35cd2331';
@@ -87,13 +88,13 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../party-spaces.js?v=53d849e2';
+} from '../party-spaces.js?v=0973232f';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { readVisitScene } from '../neighbours-mp.js?v=2207a52e';
+import { readVisitScene } from '../neighbours-mp.js?v=957455b7';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=6ee97347';
+import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=8d6b9370';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -1210,6 +1211,7 @@ function spaceExtended(engine, msg) {
   const cost = Math.max(0, Math.floor(Number(msg.cost) || 0));
   if (receipt !== false) {
     engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) - cost);
+    noteCurrants(engine.pc, -cost, 'game', { l: 'More party time' });
     record.extensions += 1;
     const p = party();
     if (p) engine.achievement(`party_space_extended:${p.template}`, Number(msg.minutes) || 0);
@@ -1245,7 +1247,10 @@ function spaceRefunded(engine, msg) {
       if (/^party_pack_[a-z_]{1,48}$/.test(c) && n) addItem(engine.inv, c, n);
     }
     const currants = Math.max(0, Math.floor(Number(goods.currants) || 0));
-    if (currants) engine.pc.currants = (Number(engine.pc.currants) || 0) + currants;
+    if (currants) {
+      engine.pc.currants = (Number(engine.pc.currants) || 0) + currants;
+      noteCurrants(engine.pc, currants, 'game', { l: 'More party time', back: true });
+    }
     const text = String(msg.text || '');
     if (text) {
       engine.toast(text, 4200);

@@ -48,11 +48,12 @@
  * window.groddlePlayerVerbs in multiplayer.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=8c1e73c7';
+import { ensureQuestOfferState } from '../quest-offers.js?v=e2ee9eef';
 import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=25c2eb2b';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
 import { GAME_DAY_MS } from '../game-day.js?v=6b6d7d80';
@@ -540,6 +541,7 @@ function createSession(engine, client) {
     const xp = grantMoodXp(player, Number(m?.xp) || 0);
     const currants = Math.max(0, Math.floor(Number(m?.currants) || 0));
     player.currants = (player.currants || 0) + currants;
+    noteCurrants(player, currants, 'game', { l: 'Guessed at Charades' });
     rainbow();
     say(String(m?.text || `You guessed correctly! +${xp} iMG, +${currants} currants`), 4200);
     others.delete(Number(m?.from?.id) || 0);

@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HUB_MAP_BACKGROUNDS } from '../public/js/hub-map-backgrounds.js?v=43529795';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
-import { bindWorldMap, worldCardFile, worldCardFiles } from '../public/js/map-views.js?v=f79a9580';
+import { bindWorldMap, worldCardFile, worldCardFiles } from '../public/js/map-views.js?v=b700ec58';
 import { MAP_THUMB_SOFT, buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=87333d2a';
 import {
   MAP_BG_FADE_MS,
@@ -30,7 +30,7 @@ import {
   subwayPaperFile,
   watchMapBg,
   worldChartFiles,
-} from '../public/js/map-bg-preload.js?v=e305158e';
+} from '../public/js/map-bg-preload.js?v=c715eb22';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

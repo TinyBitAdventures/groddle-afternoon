@@ -29,10 +29,11 @@
  * accepted | declined | quiet), room23Last, room23RepeatPaid, room23ExitIn.
  */
 
-import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=8c1e73c7';
-import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
+import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=e2ee9eef';
+import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import * as kit from '../quest-rooms/kit.js?v=b56b3f15';
+import * as kit from '../quest-rooms/kit.js?v=745668da';
 import { GREETERBOT } from '../tower-mid-rooms.js?v=64a7b8cb';
 import { ROOM_23_FILES } from '../gwendolyn-room-23-art.js?v=1de55db7';
 import {
@@ -243,6 +244,7 @@ function drawArrow(engine) {
 
 function giveCurrants(engine, amount) {
   engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) + amount);
+  noteCurrants(engine.pc, amount, 'game', { l: 'Room 23' });
   const p = engine.player;
   if (p) engine.floatText(p.x, p.y - 100, `${amount > 0 ? '+' : ''}${amount} currants`, amount > 0 ? '#ffe08a' : '#ffffff');
   engine.updateHud?.();

@@ -17,8 +17,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createMinnAccount } from '../public/js/minn-account.js?v=f0828277';
-import { REPORT_PICTURE } from '../public/js/reports.js?v=2bd6d60b';
+import { createMinnAccount } from '../public/js/minn-account.js?v=4ec643e2';
+import { REPORT_PICTURE } from '../public/js/reports.js?v=2be3d517';
 import {
   DEVICE_KEY,
   PHONE_TEXT,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=40fa94b4';
+} from '../public/js/phone/companion-data.js?v=cf67f496';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -255,7 +255,7 @@ describe('play/phone/ (the companion page)', () => {
   it('loads the account\'s core only, and every call its pages make is in the core', async () => {
     assert.ok(graph.includes('js/minn-account-core.js'), graph.join(' '));
     assert.ok(!graph.includes('js/minn-account.js'), 'the game-only calls stay out of the phone');
-    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=f02cf547');
+    const { createMinnAccountCore } = await import('../public/js/minn-account-core.js?v=461eba9c');
     const core = createMinnAccountCore({ baseUri: 'https://groddle.localhost/', fetch: async () => ({}) });
     const used = new Set();
     // #636: the Account tab's module and the Change name form it mounts call the core too.

@@ -24,7 +24,7 @@ import {
 } from '../public/js/ur-birthday.js?v=b36ef15c';
 import { BUTLER_HINTS, butlerBirthday, createButlerState, normalizeButlerState, pickHint } from '../public/js/butler.js?v=bb95201a';
 import { normalizeList } from '../public/js/buddies.js?v=cb26ad03';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=b559c0af';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=479b59fe';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -108,7 +108,7 @@ describe('the Butler on an Ur-day', () => {
   });
 
   it('knows when its owner was made: the site online, the save solo', async () => {
-    const { ownerImagined } = await import('../public/js/features/butler-feature.js?v=45db8fdb');
+    const { ownerImagined } = await import('../public/js/features/butler-feature.js?v=cb2d7357');
     const saved = globalThis.GRODDLE_MP_BOOT;
     try {
       globalThis.GRODDLE_MP_BOOT = { player: { id: 7, name: 'Ada', imagined: '2026-11-29T18:00:00Z' } };

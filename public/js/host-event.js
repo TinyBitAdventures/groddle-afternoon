@@ -8,7 +8,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from './party-spaces.js?v=53d849e2';
+import { PARTY_SPACES } from './party-spaces.js?v=0973232f';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 
 export const HOST_EVENT_FEATURE_ID = 'host-event';

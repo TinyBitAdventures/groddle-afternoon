@@ -59,6 +59,7 @@
  */
 
 export const SOLO_DIVISOR = 50;
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=47e24943';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
@@ -688,6 +689,7 @@ export function contributeCurrants(state, catalog, jobId, amount, pc, now = Date
   const pay = Math.min(whole(amount), whole(pc?.currants), req.need - req.got);
   if (pay <= 0) return { ok: false, msg: 'You do not have any currants to give.' };
   pc.currants = whole(pc.currants) - pay;
+  noteCurrants(pc, -pay, 'project', { l: 'Given to projects' });
   const row = rowFor(state, jobId);
   row.got[req.id] = req.got + pay;
   const classTsid = jobDef(catalog, jobId).phases[row.phase].classTsid;
@@ -858,6 +860,7 @@ export function hireWork(state, catalog, jobId, rid, ctx = {}, now = Date.now())
   const quote = hireQuote(state, catalog, jobId, rid);
   if (whole(ctx.pc?.currants) < quote.cost) return { ok: false, msg: `Hiring a hand costs ${quote.cost} currants.` };
   ctx.pc.currants = whole(ctx.pc.currants) - quote.cost;
+  noteCurrants(ctx.pc, -quote.cost, 'project', { l: 'Hired a hand' });
   const row = rowFor(state, jobId);
   row.got[rid] = check.req.need;
   const classTsid = jobDef(catalog, jobId).phases[row.phase].classTsid;

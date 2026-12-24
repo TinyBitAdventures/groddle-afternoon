@@ -30,7 +30,7 @@ import {
   bogSacDustOutcome,
   bogSacMultiplierFor,
 } from '../public/js/powders.js?v=00600956';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=4d433fa4';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=ef2b8726';
 import { powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=4a7625b9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';

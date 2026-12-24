@@ -164,7 +164,7 @@ class StubGraphics extends StubContainer {
 const labelled = (label) => Object.assign(new StubContainer(), { label });
 
 describe('the Glitchmas snow in the world (seasons-feature)', async () => {
-  const { snowForTests, snowState } = await import('../public/js/features/seasons-feature.js?v=2e3a3b94');
+  const { snowForTests, snowState } = await import('../public/js/features/seasons-feature.js?v=a7b6c408');
   const make = () => {
     const world = new StubContainer();
     const bg = labelled('bg');

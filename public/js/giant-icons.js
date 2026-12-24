@@ -44,8 +44,9 @@
  * the house as the Garden Gnome's does (shiftHomeIcons).
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { isHousePlace } from './home-floors.js?v=4a5c5097';
+import { isHousePlace } from './home-floors.js?v=69f44d77';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 // The Icon conversations' one copy, with every other teller's (G214); the key every importer uses.
 import { TELLERS } from './conversations-data.js?v=f11b7e02';
@@ -401,6 +402,7 @@ export function titheIcon(state, ref, pc, ctx = {}) {
   const { found, cost } = check;
   const def = GIANT_ICON_DATA[found.giant];
   pc.currants = Math.max(0, (pc.currants || 0) - cost);
+  noteCurrants(pc, -cost, 'giant', { l: 'Tithes to Icons' });
   const extra = [];
   const added = found.row.actions <= TITHE_THRESHOLD;
   if (added) setActions(found, found.row.actions + TITHE_ACTIONS);

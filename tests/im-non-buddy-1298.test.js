@@ -30,7 +30,7 @@ import {
   imCommand,
   refusalText,
 } from '../public/js/player-im.js?v=03d21285';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=24f99f57';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=4cefc72b';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=35e7581c';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { memoryStore, page } from './social-fake-dom.js';

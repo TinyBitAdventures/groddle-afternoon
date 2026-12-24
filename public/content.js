@@ -55,14 +55,14 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=da1c444f';
+} from './js/mining.js?v=818910e0';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=e945abf0';
+} from './js/animals.js?v=ed2718a5';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
@@ -87,11 +87,11 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=67d295d6';
+} from './js/animal-husbandry.js?v=b69213f5';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=00eec4db';
-import { levelInfoForXp } from './js/progression.js?v=05ff0260';
+import { levelInfoForXp } from './js/progression.js?v=03407362';
 import { getGameDayKey } from './js/game-day.js?v=6b6d7d80';
 import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=e6d9c845';
 import { hasPouch } from './js/elemental-pouch.js?v=7634f49a';

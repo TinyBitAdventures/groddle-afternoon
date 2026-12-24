@@ -14,7 +14,7 @@ import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe
 import { findRoute } from '../public/js/map-routes.js?v=a25b5d7a';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
-import { selectVendorProfile } from '../public/js/vendor.js?v=5cafa2a3';
+import { selectVendorProfile } from '../public/js/vendor.js?v=7efe9444';
 import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=87333d2a';
 import { isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 
@@ -203,7 +203,7 @@ describe('G774: wiring', () => {
   const style = read('style.css');
   const classic = read('css/classic.css');
   it('game.js hands the top bar the finder', () => {
-    assert.match(game, /currants: \{ rows: \(\) => features\.query\('vendorFinderRows', engine\) \|\| \[\], find: \(key\) => features\.query\('vendorFinderFind', key, engine\) \}/);
+    assert.match(game, /currants: \{ rows: \(\) => features\.query\('vendorFinderRows', engine\) \|\| \[\], find: \(key\) => features\.query\('vendorFinderFind', key, engine\), ledger: \(\) => features\.query\('currantsLedgerToggle', engine\) === true \}/);
     assert.match(index, /FEATURES\.push\(vendorFinderFeature\)/);
   });
   it('the currants become the panel\'s button, Enter and Space too', () => {

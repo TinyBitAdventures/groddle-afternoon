@@ -21,13 +21,14 @@
  * Canvas data: mapPack (id:n of the map's items carried), mapQuests (id:done/steps, id:done or id:later), mapBadges,
  * mapBuffs (ids).
  */
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemName, registerItemUse, removeItem, setItemIcon } from '../inventory.js?v=f2b875a0';
 import { getAchievementCatalog, getBuffCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=86521b97';
-import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=0d9ba54b';
-import { assignQuest } from '../quests.js?v=285e30b1';
-import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=8c1e73c7';
-import { acceptCard } from './quest-offers-feature.js?v=f48c0475';
+import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=eca8e5bf';
+import { assignQuest } from '../quests.js?v=ea324825';
+import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=e2ee9eef';
+import { acceptCard } from './quest-offers-feature.js?v=391e4f92';
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1';
 import { withQuestMarkup } from '../quest-text.js?v=92213536';
 import { daylightState, getGameDayKey, msUntilNewDay } from '../game-day.js?v=6b6d7d80';
@@ -37,7 +38,7 @@ import { dropInventoryStack } from '../world-items.js?v=79bac825';
 import { holdTexture, isLoaded, onLoaded, releaseTexture } from '../textures.js?v=70e1b100';
 import { badgeClass, badgeDef, buffClass, buffDefOf, classOf, isGameItem, itemClass, ownId, questClass, questDef, recipeDef, loopOf, recipeKey, recipeName, safeWords, shopProfile, stationClass, stepCounter, ANY, GIANTS, REAL_WORDS } from '../map-real.js?v=04f59ecc';
 import { setVisitWorld, visitNow } from '../map-memory.js?v=7f66c4d5';
-import { levelInfoForXp } from '../progression.js?v=05ff0260';
+import { levelInfoForXp } from '../progression.js?v=03407362';
 import { mapVisit } from '../map-visit.js?v=c8a44332';
 import { mapStory } from '../community-map.js?v=d452f4a4';
 import { wornOutfit } from '../map-wardrobe.js?v=8be3999a';
@@ -396,7 +397,11 @@ export function pay(engine, did, { base = '', from = null } = {}) {
   if (did.energy < 0) { const lost = loseEnergy(engine.pc, -did.energy); if (lost) effects.energy = -lost; } else if (did.energy) effects.energy = shiftMetabolic(engine.pc, 'energy', did.energy);
   if (did.mood) effects.mood = shiftMetabolic(engine.pc, 'mood', did.mood);
   if (did.img) effects.xp = grantMoodXp(engine.pc, did.img);
-  if (did.currants > 0) { engine.pc.currants = (Number(engine.pc.currants) || 0) + did.currants; effects.currants = did.currants; }
+  if (did.currants > 0) {
+    engine.pc.currants = (Number(engine.pc.currants) || 0) + did.currants;
+    noteCurrants(engine.pc, did.currants, 'find', { l: 'On a community map' });
+    effects.currants = did.currants;
+  }
   for (const g of did.spent || []) items[cls(g.id)] = -g.n;
   for (const g of did.gains || []) items[cls(g.id)] = (items[cls(g.id)] || 0) + g.n;
   if (Object.keys(items).length) effects.items = items;

@@ -33,6 +33,7 @@
  *    trants.js die() / wood_tree.js onDie for a tree grown in a plot.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
 import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=8c6d7b04';
 import { canUseTool, useToolCondition } from './tools.js?v=485be1b4';
@@ -971,7 +972,10 @@ function applyCosts(pc, costs) {
   // inc_skill_packages.js 532, patch_seedling.js 210: stats_add_xp(n, false)
   // takes the mood bonus; costs.xp becomes what landed.
   if (costs.xp) costs.xp = grantMoodXp(pc, costs.xp);
-  if (costs.currants) pc.currants = (Number(pc.currants) || 0) + costs.currants;
+  if (costs.currants) {
+    pc.currants = (Number(pc.currants) || 0) + costs.currants;
+    noteCurrants(pc, costs.currants, 'find', { l: 'Dug up in patches' });
+  }
 }
 
 function addInv(inv, classTsid, qty) {

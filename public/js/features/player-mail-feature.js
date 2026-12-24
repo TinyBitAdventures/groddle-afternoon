@@ -47,10 +47,11 @@
  * sent); window.groddlePlayerMail in multiplayer.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=485be1b4';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=c7d6404b';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=0f856000';
 import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
@@ -67,8 +68,8 @@ import {
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../player-mail.js?v=dcd3d3a8';
-import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=295e4959';
+} from '../player-mail.js?v=9e4a020d';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=5f01b81c';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;
@@ -144,7 +145,10 @@ function createSession(engine) {
         removeItem(inv, c, Math.min(countItem(inv, c), -d));
       }
     }
-    if (fx.currants) engine.pc.currants = Math.max(0, Math.floor(Number(engine.pc.currants) || 0) + fx.currants);
+    if (fx.currants) {
+      engine.pc.currants = Math.max(0, Math.floor(Number(engine.pc.currants) || 0) + fx.currants);
+      noteCurrants(engine.pc, fx.currants, 'mail', { l: fx.currants < 0 ? 'Letters sent, with postage' : 'Came in a letter' });
+    }
     if (receipt.kind === 'c') {
       for (const m of engine.mailMessages?.() || []) {
         if (m.ledger === receipt.op) {

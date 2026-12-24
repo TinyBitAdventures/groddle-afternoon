@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { QUARTERS } from '../public/js/quarter.js?v=b53308d9';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=e9af4677';
 import { houseLines, lotHouse as homeLotHouse } from '../public/js/home-house.js?v=62a06dcb';
-import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=8f150ce5';
+import { lotHouse, lotHouseLines } from '../public/js/features/quarter-feature.js?v=28a7bb2c';
 import { isSolidFromBelow, isStandable, isSteepSide, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=91deacc2';
 import { jumpChain, lineYAt, strandedRuns, sweepJumps, walk } from './jump-sweep.js';

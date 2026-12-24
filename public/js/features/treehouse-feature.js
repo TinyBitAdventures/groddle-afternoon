@@ -35,16 +35,17 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { loadDecoManifest } from '../street-render.js?v=beb8f95b';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=a8d9551d';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=e3791388';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8f762cdc';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=ad14001e';
-import { doorAccessVerb } from '../door-access.js?v=c1b13d2f';
+import { doorAccessVerb } from '../door-access.js?v=f8018a99';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=f24a4bd2';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=8030201e';
@@ -72,7 +73,7 @@ import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=9a5b7d52';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=e286c944';
 import { homeSaleDialog } from '../home-sale.js?v=6b1a85b3';
-import { buybackLine } from '../home-buyback.js?v=7842fb8e';
+import { buybackLine } from '../home-buyback.js?v=ca6f7b28';
 import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=f9257f04';
 import { GAZETTE_TEXT } from '../gazette.js?v=975fa392';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=6bfae890';
@@ -330,6 +331,7 @@ function applyReceipt(engine, msg, sign, seen = {}) {
   if (engine.query?.('ledgerReceipt', String(msg?.op || ''), engine) !== true) return currants;
   seen.fresh = true;
   engine.pc.currants = Math.max(0, purse(engine) + sign * currants);
+  noteCurrants(engine.pc, sign * currants, 'home', { l: sign < 0 ? 'Treehouse bought or moved' : 'Treehouse sold' });
   engine.updateHud?.();
   engine.refreshPack?.();
   engine.save?.();
@@ -655,6 +657,7 @@ function buy(engine, lot) {
   if (!multiplayer(engine)) {
     // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
     engine.pc.currants = purse(engine) - price;
+    noteCurrants(engine.pc, -price, 'home', { l: 'Treehouse bought or moved' });
     engine.updateHud?.();
     holdNow(engine, { street: b.tsid, lot, paid: price, day: listingDay() });
     engine.query?.('treehouseFurnish', { place: false }, engine);
@@ -706,6 +709,7 @@ function move(engine, m) {
     const now = movesTo(engine, m.to.lot)[0];
     if (!now || now.why) return tell(engine, now ? moveRefusal(engine, now) : TREEHOUSE_TEXT.none);
     engine.pc.currants = purse(engine) - m.cost;
+    noteCurrants(engine.pc, -m.cost, 'home', { l: 'Treehouse bought or moved' });
     engine.updateHud?.();
     engine.query?.('gazetteUseForPurchase', engine);
     settleMove(engine, m.from, m.to, m.cost);
@@ -753,6 +757,7 @@ function sell(engine, targetLot = 0) {
     const back = Math.floor(((h.paid || 0) * 4) / 5); // pols_sellHouse: floor(cost * 0.8)
     if (back > 0 && engine.pc) {
       engine.pc.currants = purse(engine) + back;
+      noteCurrants(engine.pc, back, 'home', { l: 'Treehouse sold' });
       engine.updateHud?.();
     }
     engine.query?.('treehouseGiveBack', engine, buybackKeep(h));

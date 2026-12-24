@@ -83,14 +83,14 @@
  */
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=2bd6d60b';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=46941698';
-import { PICTURE_TEXT } from '../report-pictures.js?v=4b017dca';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=2be3d517';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=290c27f5';
+import { PICTURE_TEXT } from '../report-pictures.js?v=47e65446';
 import { canvasTransparent } from '../render-probe.js?v=b5d787b4';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=70e1b100';
 import { mapVisit } from '../map-visit.js?v=c8a44332';
-import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=24e6b2ea';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=d11ea843';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 

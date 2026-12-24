@@ -22,6 +22,7 @@
  * such as job_street_ph4_02c ask for Card-Carrying Qualifications.
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { addItem, countItem, removeItem } from './inventory.js?v=f2b875a0';
 
 export const BUREAUCRACY_STORE_ID = 17;
@@ -82,6 +83,7 @@ export function buyDocument(pc, inv, classTsid, learned = [], achievements = [])
   if (!offer.ok) return { ok: false, reason: 'gate', msg: offer.reason };
   if ((pc.currants || 0) < offer.cost) return { ok: false, reason: 'broke', msg: `That will be ${offer.cost} currants (you have ${pc.currants || 0}).` };
   pc.currants -= offer.cost;
+  noteCurrants(pc, -offer.cost, 'papers', { c: classTsid, n: 1, p: 'Bureaucratic Hall' });
   addItem(inv, classTsid, 1);
   return { ok: true, cost: offer.cost, msg: `You bought ${offer.label} for ${offer.cost} currants.` };
 }

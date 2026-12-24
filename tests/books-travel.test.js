@@ -29,12 +29,12 @@ import { leavingWire, receiveWire } from '../public/js/copy-picks.js?v=c7d6404b'
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
 import { BOOK_WAIT, keptLine } from '../public/js/kept-with-you.js?v=62cbfd95';
 import { bookNeedsKey, bookOp, findCopy, nextBookTask, publishBody, wordsFromRecord } from '../public/js/book-travel.js?v=57a97e2f';
-import { hallBooksFeature as feature } from '../public/js/features/hall-books-feature.js?v=a21b0e0a';
-import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=2207a52e';
+import { hallBooksFeature as feature } from '../public/js/features/hall-books-feature.js?v=f03b15be';
+import { normalizeOwnerStacks, ownerStacksFor } from '../public/js/neighbours-mp.js?v=957455b7';
 import { normalizeGroundStack, shareReason } from '../public/js/drops-mp.js?v=5b1c4a2c';
 import { giveReason } from '../public/js/gifts.js?v=a1f833de';
 import { untradeableReason } from '../public/js/trade.js?v=14748d39';
-import { mailAttachSlots } from '../public/js/mailbox.js?v=1c26fa54';
+import { mailAttachSlots } from '../public/js/mailbox.js?v=4d01dc78';
 import { auctionable } from '../public/js/auctions.js?v=341dc92a';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

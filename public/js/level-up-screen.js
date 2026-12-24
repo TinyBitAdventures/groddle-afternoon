@@ -14,7 +14,7 @@
  *
  * PURE: no DOM, no game state.
  */
-import { currantRewardForLevel, favorRewardForLevel, XP_FOR_LEVEL } from './progression.js?v=05ff0260';
+import { currantRewardForLevel, favorRewardForLevel, XP_FOR_LEVEL } from './progression.js?v=03407362';
 
 /** The level whose level-up shows the rebuilt LevelUpView. */
 export const LEVEL_UP_REBUILT_LEVEL = 60;

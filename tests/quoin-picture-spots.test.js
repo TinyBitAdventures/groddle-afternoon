@@ -25,7 +25,7 @@ import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../
 import { streetHeight, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe74';
 import { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=91deacc2';
-import { QUOIN_TOUCH, QUOIN_TYPES, measuredStreetQuoins } from '../public/js/quoins.js?v=14ed1bd9';
+import { QUOIN_TOUCH, QUOIN_TYPES, measuredStreetQuoins } from '../public/js/quoins.js?v=b62bc1e6';
 import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from '../public/js/quoin-picture-spots-data.js?v=f4f2b454';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

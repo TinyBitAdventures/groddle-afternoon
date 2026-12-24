@@ -28,8 +28,8 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=6b6d7d80';
-import { quoinDailyLimitFor } from '../quoins.js?v=14ed1bd9';
-import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
+import { quoinDailyLimitFor } from '../quoins.js?v=b62bc1e6';
+import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import {
   CARD_ART_LAYERS,
   HAND_SIZE,

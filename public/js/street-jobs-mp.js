@@ -11,7 +11,7 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=8ae8a413';
+import { phaseBaseCost } from './street-jobs.js?v=3b80f664';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
 import { hallUpgradeJobs } from './group-hall-upgrades.js?v=39c307d6';

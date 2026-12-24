@@ -21,6 +21,7 @@
  *   energyMax).
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { addItem } from './inventory.js?v=f2b875a0';
 import { energyMax, forceMetabolic, moodMax } from './metabolics.js?v=48f784bf';
 
@@ -94,7 +95,10 @@ export function applyAdminGive(engine, msg) {
   if (!g) return false;
   if (engine.query?.('ledgerReceipt', g.op, engine) !== true) return false;
   for (const { c, n } of g.items) addItem(engine.inv, c, n);
-  if (g.currants) engine.pc.currants = (Number(engine.pc.currants) || 0) + g.currants;
+  if (g.currants) {
+    engine.pc.currants = (Number(engine.pc.currants) || 0) + g.currants;
+    noteCurrants(engine.pc, g.currants, 'gift', { l: 'From the Groddle Afternoon team' });
+  }
   engine.pushActivity?.(g.text);
   engine.toast?.(g.text, 4200);
   engine.playSound?.('ITEM_GIVEN_TO_YOU', { volume: 0.6 });

@@ -20,7 +20,7 @@
  * Reduced motion: nothing drops, bounces, turns or pops; four words stand still.
  */
 import { CLASSIC_ART } from '../classic/classic-art.js?v=37201593';
-import { levelSixtyChips } from '../level-up-screen.js?v=998c40df';
+import { levelSixtyChips } from '../level-up-screen.js?v=0e4ec42c';
 import { LEVEL_UP_ART } from './level-up-art.js?v=481b1b02';
 
 /** The shelf picture's size (shelf_level.png), the frame every point below is measured in. */

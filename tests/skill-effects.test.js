@@ -20,7 +20,7 @@ import {
   mineRock,
   createMineRock,
   crushOre,
-} from '../public/js/mining.js?v=da1c444f';
+} from '../public/js/mining.js?v=818910e0';
 import {
   createGarden,
   gardenActionProfile,
@@ -44,7 +44,7 @@ import {
   craftRecipeBatch,
   craftUnitDurations,
   MACHINE_EXTRA_WAIT_MS,
-} from '../public/js/making.js?v=0d9ba54b';
+} from '../public/js/making.js?v=eca8e5bf';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=485be1b4';
 

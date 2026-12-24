@@ -46,6 +46,7 @@
  * - Glitch furniture never rotated; it faces left or right (`facing_right`).
  */
 
+import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=6d2f9747';
@@ -58,7 +59,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=1deb2b4f';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=f6e822f2';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -954,7 +955,10 @@ export function buyApartmentElectricalWork(state, pc) {
   if (purse < APT_ELECTRICAL_WORK_COST) {
     return { ok: false, reason: 'currants', cost: APT_ELECTRICAL_WORK_COST, msg: `You need ${APT_ELECTRICAL_WORK_COST} currants for Conceal Bare Bulb (Electrical Work).` };
   }
-  if (pc && typeof pc === 'object') pc.currants = Math.max(0, purse - APT_ELECTRICAL_WORK_COST);
+  if (pc && typeof pc === 'object') {
+    pc.currants = Math.max(0, purse - APT_ELECTRICAL_WORK_COST);
+    noteCurrants(pc, -APT_ELECTRICAL_WORK_COST, 'home', { l: 'Electrical work' });
+  }
   state.electricalWorkOwned = true;
   state.bareBulbHidden = true;
   return { ok: true, cost: APT_ELECTRICAL_WORK_COST, electricalWorkOwned: true, bareBulbHidden: true };

@@ -12,9 +12,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DROP_TABLES, DROP_ITEMS } from '../public/js/drop-tables-data.js?v=c696dc0a';
-import { rollDropTable } from '../public/js/drop-tables.js?v=174f3013';
+import { rollDropTable } from '../public/js/drop-tables.js?v=e2bd83de';
 import { CRACKER } from '../public/js/seasons.js?v=f56d18d5';
-import { PARTY_PACKS, PARTY_SPACES, isPartyPack, partyPackDurationSeconds } from '../public/js/party-spaces.js?v=53d849e2';
+import { PARTY_PACKS, PARTY_SPACES, isPartyPack, partyPackDurationSeconds } from '../public/js/party-spaces.js?v=0973232f';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');

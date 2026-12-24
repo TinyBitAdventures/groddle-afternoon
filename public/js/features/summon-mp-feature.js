@@ -60,9 +60,9 @@ import {
   summonVerb,
 } from '../summon-mp.js?v=7f607935';
 import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=2207a52e';
+import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=957455b7';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 
 export const SUMMON_MP_FEATURE_ID = 'summon-mp';
 

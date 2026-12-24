@@ -24,6 +24,7 @@
  *     &crownrival=<seconds>                  pre-fill the first rival's clock; it starts as It (G304 loss splash)
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pluralize } from '../words.js?v=274023af';
 import { crowdScaleX } from '../avatar-anims.js?v=88190182';
 import { OVERLAY_USES, playCountdownArt, playWindowOverlay } from '../overlays.js?v=7c8cc032';
@@ -60,7 +61,7 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=50d960a2';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=a46e9301';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -517,6 +518,7 @@ function finish(engine) {
   const xp = res.won ? grantMoodXp(pc, res.reward.xp) : 0;
   if (res.won) {
     pc.currants = (pc.currants || 0) + res.reward.currants;
+    noteCurrants(pc, res.reward.currants, 'game', { l: 'Won the Game of Crowns' });
     record.wins += 1;
     engine.achievement('it_game:won', 1);
     engine.pushActivity(`You won the Game of Crowns! +${xp} iMG · +${res.reward.currants} currants.`);
@@ -876,7 +878,10 @@ async function mpTeleportPaid(engine, msg) {
   const c = mpClient;
   if (!p || !c) return;
   const receipt = engine.query?.('ledgerReceipt', p.spend, engine);
-  if (receipt === true) engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) - p.cost);
+  if (receipt === true) {
+    engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) - p.cost);
+    noteCurrants(engine.pc, -p.cost, 'game', { l: 'Crown Game Teleporter' });
+  }
   const cb = mpTeleport;
   mpTeleport = null;
   if (cb && receipt !== false) cb.onPaid?.(p, p.text);
@@ -900,6 +905,7 @@ async function mpTeleportPaidBack(engine, msg) {
   const fresh = engine.query?.('ledgerReceipt', b.refund, engine) === true;
   if (fresh && hadSpend && b.currants) {
     engine.pc.currants = (Number(engine.pc.currants) || 0) + b.currants;
+    noteCurrants(engine.pc, b.currants, 'game', { l: 'Crown Game Teleporter', back: true });
     if (b.text) {
       engine.toast(b.text, 4200);
       engine.pushActivity(b.text);
@@ -1485,6 +1491,7 @@ async function mpApplyReward(engine, msg) {
     const receipt = engine.query?.('ledgerReceipt', r.id, engine);
     if (receipt !== false) {
       pc.currants = (pc.currants || 0) + r.currants;
+      noteCurrants(pc, r.currants, 'game', { l: 'Won the Game of Crowns' });
       currants = r.currants;
     }
   }

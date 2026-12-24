@@ -17,6 +17,7 @@
  * window.groddleLedger.corrections.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { LEDGER_CORRECTED_EVENT } from '../save-store.js?v=e1f2ae91';
 
@@ -54,6 +55,7 @@ export function applyCorrection(inv, pc, corrected, elsewhere = null) {
   const cur = Math.min(n0(corrected?.currants), n0(pc?.currants));
   if (cur > 0) {
     pc.currants = n0(pc.currants) - cur;
+    noteCurrants(pc, -cur, 'other', { l: 'Set right by the game' });
     taken.currants = cur;
   }
   return taken;

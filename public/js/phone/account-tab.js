@@ -14,7 +14,7 @@
  * on this page.
  */
 import { mountAccountSettings, mountPresenceSetting } from '../account-forms.js?v=9c510949';
-import { mountChangeName } from '../change-name.js?v=6ef014e6';
+import { mountChangeName } from '../change-name.js?v=76d5d800';
 import { PROFILE_COPY, aboutCounter } from '../profiles.js?v=de7bfb6f';
 
 export const PHONE_ACCOUNT_TEXT = Object.freeze({

@@ -14,9 +14,9 @@ import vm from 'node:vm';
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, rareStockLine, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../public/js/rare-stock.js?v=e33d3e71';
 import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=99dacfcc';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
-import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=71876540';
+import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=514f9789';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=e94e39cc';
-import { vendorBuy } from '../public/js/vendor.js?v=5cafa2a3';
+import { vendorBuy } from '../public/js/vendor.js?v=7efe9444';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const YETI = 'limited_edition_imitation_grichmas_yeti';
@@ -192,7 +192,7 @@ describe('the store asks the count before it sells a counted row (game.js)', () 
   it('takes first, buys what was given, gives a refused buy back; shows the left line and "all out!"', () => {
     const src = readFileSync(join(root, 'public/game.js'), 'utf8');
     const take = src.indexOf("features.query('vendorStockTake', cls, want, engine)");
-    const buy = src.indexOf('r = vendorBuy(pc, inv, offers, cls, took.n);');
+    const buy = src.indexOf('r = noteVendor(vendorBuy(pc, inv, offers, cls, took.n));');
     assert.ok(take > 0 && buy > take);
     assert.match(src, /if \(!r\.ok\) features\.query\('vendorStockGiveBack', cls, took\.n, engine\);/);
     assert.match(src, /<p class="vendor-stock">\$\{rareStockLine\(stock\)\}<\/p>/);

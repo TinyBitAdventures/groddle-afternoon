@@ -10,7 +10,7 @@
  *
  * Pure rules and words, and the choice the pack and the window both read. No DOM.
  */
-import { testerLabAllowed } from './tester-lab.js?v=24e6b2ea';
+import { testerLabAllowed } from './tester-lab.js?v=d11ea843';
 import { RING_BAGS } from './pack-slots.js?v=e6d9c845';
 import { DOOR_KEYS, doorKeyClass } from './doors.js?v=c68aff30';
 import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';
@@ -71,8 +71,6 @@ export const KEY_RING_TEXT = Object.freeze({
   papersInOrder: 'Your Papers are in order.',
   enabledToast: 'Key Ring enabled! Press Shift K, or the ring beside your pack.',
   disabledToast: 'Key Ring disabled. Your keys and tickets are back in your pack.',
-  flagOnLabel: 'Feature Flag: ON (Disable)',
-  flagOffLabel: 'Enable Key Ring Flag',
 });
 
 /* ------------------------------------------------------------------ */

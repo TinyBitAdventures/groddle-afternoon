@@ -40,6 +40,7 @@
  * (uid:class:stock:price;...), hallDecor (rev:pieces).
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { HALL_LAMP } from '../group-hall-furniture.js?v=efc6c979';
 import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
 import { itemName } from '../item-names.js?v=02574403';
@@ -47,9 +48,9 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=61fa3d1f';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=1deb2b4f';
-import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=f797950c';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=46c80b97';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=f6e822f2';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=ec5aa28b';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
@@ -128,23 +129,23 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=f7e61033';
+} from '../group-hall-social.js?v=b59e8c33';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bd30e0a5';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d6b33cd4';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=9b2a68c0';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1ec55292';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=a4c69a28';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=5531a79b';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=8a2009c9';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=e93defbd';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=f91e741a';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=740a55f7';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=670e127e';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=01fefdfd';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=11372934';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=50f81283';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=52a18afc';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=c99ee78c';
 import { isHomePlaceTsid } from '../homes.js?v=f24a4bd2';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=24e6b2ea';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=d11ea843';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3a93a8d7';
 import { createContextMenu } from '../ui/context-menu.js?v=fb451d9b';
 
@@ -356,6 +357,8 @@ function applyReceipt(engine, op, gave = {}, got = {}, currants = 0) {
   }
   if (currants) {
     engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) + currants);
+    const [cls = '', n = 0] = Object.entries(currants < 0 ? got || {} : {})[0] || [];
+    noteCurrants(engine.pc, currants, 'shop', { c: cls, n, l: cls ? '' : 'Group hall boxes' });
     engine.updateHud?.();
   }
   engine.refreshPack?.();
@@ -2575,6 +2578,7 @@ function openHallPieceStyle(engine, id) {
       if (!saved || !result?.ok) return false;
       if (result.cost > 0 && engine.pc) {
         engine.pc.currants = Math.max(0, purse - result.cost);
+        noteCurrants(engine.pc, -result.cost, 'home', { l: 'New furniture looks' });
         engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
         say(engine, `You paid ${currantsText(result.cost)} for the ${result.name}.`, 3600);
         engine.updateHud?.();
@@ -2646,6 +2650,7 @@ async function saveHallCabinetStyle(engine, upgradeId) {
   if (!ok || !result?.ok) return false;
   if (result.cost > 0 && engine.pc) {
     engine.pc.currants = Math.max(0, purse - result.cost);
+    noteCurrants(engine.pc, -result.cost, 'home', { l: 'New furniture looks' });
     engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
     say(engine, HALL_TEXT.cabinetStyledPaid(currantsText(result.cost), result.name), 3600);
     engine.updateHud?.();

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { animalFloorY } from '../public/js/walk-surface.js?v=a5f17b4c';
-import { followYardPath } from '../public/js/yard-wander.js?v=f3785d09';
+import { followYardPath } from '../public/js/yard-wander.js?v=d6e08f59';
 
 const FLOOR = 600;
 const line = (id, x1, x2, y) => ({ id, x1, x2, y1: y, y2: y, pc_perm: -1, item_perm: -1 });

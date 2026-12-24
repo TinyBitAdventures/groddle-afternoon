@@ -26,7 +26,7 @@ import { SKILL_PACKAGES, skillPackageDetails } from './skill-packages.js?v=bfb87
 import { pace, rockRespawnMs } from './pace.js?v=c07dfbd8';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { dropItemName } from './drop-tables.js?v=174f3013';
+import { dropItemName } from './drop-tables.js?v=e2bd83de';
 import { GEM_ITEMS, MEGA_ROCK_CHUNKS, megaRockChance, miningExpertBonus, rollGemSmall, smeltingOverrides } from './imagination-effects.js?v=97efb054';
 
 /**

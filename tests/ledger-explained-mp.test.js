@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { CAPPED_ROLLS, HARVEST_BONUS_ROLLS, STARTS_WITHOUT_PREREQS, QUESTS_STARTED_WITHOUT_PREREQS } from '../tools/build-economy.mjs';
-import { currantRewardForLevel, XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
+import { currantRewardForLevel, XP_FOR_LEVEL } from '../public/js/progression.js?v=03407362';
 import { HAS_PHP, PHP } from './php.js';
 
 const hasPhp = HAS_PHP;

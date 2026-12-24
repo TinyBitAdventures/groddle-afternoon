@@ -31,12 +31,12 @@ import {
   renderOrder,
   settleStacks,
   stackSurfaceAt,
-} from '../public/js/home-decor.js?v=61fa3d1f';
+} from '../public/js/home-decor.js?v=46c80b97';
 import { hasFloorLineAt, restingStackYAt } from '../public/js/walk-surface.js?v=a5f17b4c';
 import { homeLiveParts, changedHomeKinds, homeLivePrints } from '../public/js/home-live.js?v=ad73d0e9';
-import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=2207a52e';
-import { STACK_FIELDS } from '../public/js/home-arrange.js?v=670e127e';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=d6b33cd4';
+import { ownerStacksFor } from '../public/js/neighbours-mp.js?v=957455b7';
+import { STACK_FIELDS } from '../public/js/home-arrange.js?v=11372934';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=1ec55292';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

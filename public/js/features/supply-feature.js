@@ -100,7 +100,7 @@ import {
   clerkOffers,
   completePapers,
   completePapersCheck,
-} from '../bureaucracy.js?v=952e6b19';
+} from '../bureaucracy.js?v=669e067a';
 import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=b8485687';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=70e1b100';
 import { setMetalMakingMusic } from '../sound-moments.js?v=b83975f8';

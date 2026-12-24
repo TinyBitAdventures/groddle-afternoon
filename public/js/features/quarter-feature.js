@@ -49,25 +49,26 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { hallDoorsOf } from '../door-gnome.js?v=4bfe9961';
 import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8f762cdc';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=ad14001e';
-import { doorAccessVerb } from '../door-access.js?v=c1b13d2f';
+import { doorAccessVerb } from '../door-access.js?v=f8018a99';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=f24a4bd2';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=62a06dcb';
 import { dressDeco, dressHouse } from '../home-front.js?v=9a5b7d52';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d6b33cd4';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=1ec55292';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=beb8f95b';
-import { homeStreetLayout } from '../home-cultivation.js?v=c54846a0';
+import { homeStreetLayout } from '../home-cultivation.js?v=371c4eaa';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d488b374';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
@@ -76,8 +77,8 @@ import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=9acdc1e8';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
 import { wantsHiresDecos } from '../deco-hires.js?v=5c84b8c7';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=66fbf56a';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=a3615e46';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=12cd2f18';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=2e41ed54';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { refreshHousePicker } from '../ui/house-picker.js?v=a8b6ae56';
 import {
@@ -142,13 +143,13 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=8c1e73c7';
-import { parseQuestConversation } from '../quests.js?v=285e30b1';
-import { towerApi } from './home-tower-feature.js?v=b605ea88';
+import { acceptOffer } from '../quest-offers.js?v=e2ee9eef';
+import { parseQuestConversation } from '../quests.js?v=ea324825';
+import { towerApi } from './home-tower-feature.js?v=6121c4a5';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=16600f17';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=ff6f7bf5';
 import { homeSaleDialog } from '../home-sale.js?v=6b1a85b3';
-import { buybackLine } from '../home-buyback.js?v=7842fb8e';
+import { buybackLine } from '../home-buyback.js?v=ca6f7b28';
 import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=f9257f04';
 
 export const QUARTER_FEATURE_ID = 'quarter';
@@ -420,6 +421,7 @@ export async function unlockAbodeSlot(engine, tier) {
     if ((Number(engine?.pc?.level) || 1) < def.minLevel) return { ok: false, why: 'level', text: `You need to reach level ${def.minLevel} first.`, slots: getAbodeSlots(engine) };
     if (purse(engine) < def.price) return { ok: false, why: 'currants', text: QUARTER_TEXT.notEnough, slots: getAbodeSlots(engine) };
     engine.pc.currants = purse(engine) - def.price;
+    noteCurrants(engine.pc, -def.price, 'home', { l: 'Home bought or moved' });
     soloBonusUnlocked += def.slots;
     engine.updateHud?.();
     engine.save?.();
@@ -1147,6 +1149,7 @@ function applyReceipt(engine, msg, sign) {
   if (!currants || !engine.pc) return currants;
   if (engine.query?.('ledgerReceipt', String(msg?.op || ''), engine) !== true) return currants;
   engine.pc.currants = Math.max(0, purse(engine) + sign * currants);
+  noteCurrants(engine.pc, sign * currants, 'home', { l: sign < 0 ? 'Home bought or moved' : 'Home sold' });
   engine.updateHud?.();
   engine.refreshPack?.();
   engine.save?.();
@@ -1212,6 +1215,7 @@ function claim(engine, lot) {
     // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
     if (price > 0) {
       engine.pc.currants = purse(engine) - price;
+      noteCurrants(engine.pc, -price, 'home', { l: 'Home bought or moved' });
       engine.updateHud?.();
     }
     const kind = homeKind(street);
@@ -1268,6 +1272,7 @@ function release(engine, targetLot = 0) {
     const back = sellBack(paid);
     if (back > 0 && engine.pc) {
       engine.pc.currants = purse(engine) + back;
+      noteCurrants(engine.pc, back, 'home', { l: 'Home sold' });
       engine.updateHud?.();
     }
     const keep = { street: blockTsid, lot, settings: homeSettings(engine, kind, lot) };
@@ -1347,6 +1352,7 @@ function move(engine, m) {
     const why = moveWhy({ from: m.from, to: m.to, currants: purse(engine) });
     if (why) return tell(engine, moveRefusal({ ...m, why }));
     engine.pc.currants = purse(engine) - m.cost;
+    noteCurrants(engine.pc, -m.cost, 'home', { l: 'Home bought or moved' });
     engine.updateHud?.();
     const at = { street: m.to.street, lot: m.to.lot, paid: m.to.price };
     const old = slice[m.kind];

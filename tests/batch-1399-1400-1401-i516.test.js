@@ -83,8 +83,8 @@ const {
 } = await import('../public/js/simple-graphics.js?v=e9076e8c');
 const { shouldGuardImageUploads } = await import('../public/js/textures.js?v=70e1b100');
 const { guardTickerRender, resetRenderState } = await import('../public/js/pixi-fixes.js?v=61fd7b8a');
-const { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, TESTER_LAB_TSID } = await import('../public/js/tester-lab.js?v=24e6b2ea');
-const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=6dcd8105');
+const { TESTER_LAB_GUIDE, TESTER_LAB_TEXT, TESTER_LAB_TSID } = await import('../public/js/tester-lab.js?v=d11ea843');
+const { closeModal, openGuideModal, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=0daa0a3e');
 
 const findAll = (node, pred, out = []) => {
   if (!node || typeof node !== 'object') return out;
@@ -141,7 +141,7 @@ describe('I516: Testers\' Lab quick guide button and modal', () => {
   it('exports crisp plain-language guide copy with zero em-dashes or en-dashes', () => {
     assert.equal(TESTER_LAB_TEXT.guide, 'Lab Guide');
     assert.equal(TESTER_LAB_GUIDE.title, "How The Testers' Lab Works");
-    assert.equal(TESTER_LAB_GUIDE.sections.length, 4);
+    assert.equal(TESTER_LAB_GUIDE.sections.length, 5);
     const allCopy = [
       TESTER_LAB_TEXT.guide,
       TESTER_LAB_TEXT.guideTip,
@@ -171,7 +171,7 @@ describe('I516: Testers\' Lab quick guide button and modal', () => {
     const dlg = findAll(modal, (n) => n.attrs?.['data-tlab-modal'] === 'guide')[0];
     assert.ok(dlg, 'guide dialog rendered');
     const sections = findAll(dlg, (n) => Boolean(n.attrs?.['data-tlab-guide-section']));
-    assert.equal(sections.length, 4);
+    assert.equal(sections.length, 5);
     closeModal();
     assert.equal(modal.hidden, true);
 
@@ -179,7 +179,7 @@ describe('I516: Testers\' Lab quick guide button and modal', () => {
     const src = read('public/js/features/tester-lab-feature.js');
     assert.match(src, /guideBtn\.dataset\.tlabGuide = '1'/);
     assert.match(src, /guideBtn\.textContent = TESTER_LAB_TEXT\.guide/);
-    assert.match(src, /bar\.append\(dot, img, title, tierBadge, gravBadge, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn\)/);
+    assert.match(src, /bar\.append\(dot, img, title, tierBadge, gravBadge, featBtn, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn\)/);
   });
 });
 

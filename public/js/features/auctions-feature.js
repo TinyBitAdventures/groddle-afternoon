@@ -53,13 +53,14 @@
  * window.groddleAuctions in multiplayer.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=485be1b4';
-import { createMinnAccount } from '../minn-account.js?v=f0828277';
+import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
 import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
 import { createItemPicker } from '../ui/item-picker.js?v=cb8ac9db';
 import { countStart } from '../ui/count-chooser.js?v=b8570511';
@@ -98,9 +99,12 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=f60f8069';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=d776084a';
+import { readNoteWords } from './street-furniture-feature.js?v=a4e9cfe2';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
 import { copyIcon } from '../books.js?v=86e602b5';
+
+/** The currants ledger's words for a move that names no item: l listed, b bought, p a sale paid. */
+const AUCTION_NOTES = { l: 'Listing fees', b: 'Bought', p: 'Sold' };
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
 
@@ -243,7 +247,7 @@ function createSession(engine) {
   }
 
   /** One settled move, once (the trade slice's applied list): true when applied now. `chosen`: the copies posted (R18). */
-  function applyReceipt(raw, { quiet = false, r = null, t = null, chosen = null } = {}) {
+  function applyReceipt(raw, { quiet = false, r = null, t = null, chosen = null, of = null } = {}) {
     const receipt = normalizeReceipt(raw);
     if (!receipt) return false;
     if (engine.query?.('ledgerReceipt', receipt.op, engine) !== true) {
@@ -264,7 +268,10 @@ function createSession(engine) {
         removeItem(inv, c, Math.min(countItem(inv, c), -d));
       }
     }
-    if (fx.currants) engine.pc.currants = Math.max(0, Math.floor(Number(engine.pc.currants) || 0) + fx.currants);
+    if (fx.currants) {
+      engine.pc.currants = Math.max(0, Math.floor(Number(engine.pc.currants) || 0) + fx.currants);
+      noteCurrants(engine.pc, fx.currants, 'auction', of?.c ? { c: of.c, n: of.n } : { l: AUCTION_NOTES[receipt.kind] || '' });
+    }
     if (receipt.kind === 'd') claimMail(receipt.op);
     engine.updateHud?.();
     engine.refreshPack?.();
@@ -367,6 +374,12 @@ function createSession(engine) {
     }
   }
 
+  /** The auction a sale's or a purchase's receipt is for, among the listings that came with it (the currants ledger names it). */
+  function receiptListing(receipt, d) {
+    const m = /^auc-([0-9a-f]{16})-[bp]$/.exec(String(receipt?.op || ''));
+    return (m && [...(d.ended || []), ...(d.deliveries || []).map((x) => ({ ...x, ...(x.item || {}) }))].find((x) => String(x?.id || '') === m[1])) || null;
+  }
+
   async function sync() {
     if (syncing) return syncing;
     syncing = (async () => {
@@ -376,7 +389,7 @@ function createSession(engine) {
       if (!table) await loadTable();
       const d = r.data;
       rules = normalizeRules(d.rules);
-      for (const receipt of Array.isArray(d.receipts) ? d.receipts : []) applyReceipt(receipt, { quiet: true });
+      for (const receipt of Array.isArray(d.receipts) ? d.receipts : []) applyReceipt(receipt, { quiet: true, of: receiptListing(receipt, d) });
       mine = {
         active: (d.active || []).map(normalizeListing).filter(Boolean),
         ended: (d.ended || []).map(normalizeListing).filter(Boolean),
@@ -684,7 +697,7 @@ function createSession(engine) {
       search();
       return;
     }
-    applyReceipt(r.data.receipt);
+    applyReceipt(r.data.receipt, { of: a });
     for (const id of purchaseBadges(a.cost)) engine.grantAchievement?.(id);
     const line = T.bought(countName(a.c, a.n, table, label), a.cost);
     engine.pushActivity?.(line);

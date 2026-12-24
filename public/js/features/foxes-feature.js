@@ -47,6 +47,7 @@
  * unchanged.
  */
 
+import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getToolCondition } from '../tools.js?v=485be1b4';
@@ -90,7 +91,7 @@ import {
   stepFox,
 } from '../foxes.js?v=5e109f0d';
 import { FOX_FLURRY_COUNTER, foxLegFrom, foxOnLeg, igniteBaitXs, normalizeBaits, normalizeFoxes, preserveOverCapacity, serverId } from '../foxes-mp.js?v=324955a8';
-import { clockOffset } from '../street-creatures.js?v=8d54cdd1';
+import { clockOffset } from '../street-creatures.js?v=ff732bf7';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
@@ -906,6 +907,7 @@ function choose(engine, value) {
       return;
     }
     pc.currants = (pc.currants || 0) - FOX_LICENSE.cost;
+    noteCurrants(pc, -FOX_LICENSE.cost, 'papers', { l: 'Fox-Brushing Permit' });
     engine.playSound('BUY_FOX_BRUSHING_PERMIT', { volume: 0.6 });
     engine.pushActivity({ base: 'You bought a Fox-Brushing Permit', effects: {} });
     engine.grantAchievement(FOX_LICENSE_ACHIEVEMENT);

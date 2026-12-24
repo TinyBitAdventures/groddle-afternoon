@@ -25,7 +25,7 @@
  */
 import { GAME_DAY_MS } from './game-day.js?v=6b6d7d80';
 import { cleanBogFixtures } from './bog-apartment.js?v=ca0c13b6';
-import { placeFurniture, storedStyles } from './home-decor.js?v=61fa3d1f';
+import { placeFurniture, storedStyles } from './home-decor.js?v=46c80b97';
 import { copyLightSettings } from './home-lights.js?v=3a93a8d7';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
