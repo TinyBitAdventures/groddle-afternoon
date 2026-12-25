@@ -239,9 +239,10 @@ export function readbackUsesTexture() {
 const CLEAR = [0, 0, 0, 0];
 
 /** Draws `passes` into `target` (undefined: the screen), the first clearing it to `clearColor`; `k` scales each one's transform. */
-function drawPasses(renderer, passes, target, clearColor, k = 1, Matrix = null) {
+export function drawPasses(renderer, passes, target, clearColor, k = 1, Matrix = null) {
   passes.forEach(({ container, transform }, i) => {
     if (!container) return;
+    const hadRenderGroup = Boolean(container.renderGroup);
     const opts = { container, clear: i === 0 };
     if (target) opts.target = target;
     if (i === 0) opts.clearColor = clearColor;
@@ -253,7 +254,17 @@ function drawPasses(renderer, passes, target, clearColor, k = 1, Matrix = null) 
       m = Matrix ? new Matrix(...v) : { a: v[0], b: v[1], c: v[2], d: v[3], tx: v[4], ty: v[5] };
     }
     if (m) opts.transform = m;
-    renderer.render(opts);
+    try {
+      renderer.render(opts);
+    } finally {
+      // #1827: Pixi v8's renderer.render({ container }) permanently promotes container into its own
+      // RenderGroup. For a live child of world (like entityLayer during a minimap snapshot), leaving
+      // that RenderGroup active breaks RenderLayer lifting across the boundary (home-night-text drops
+      // lifted SDB/furniture price tags and labels at night). Restore its RenderGroup state right away.
+      if (!hadRenderGroup && container.renderGroup && typeof container.disableRenderGroup === 'function') {
+        container.disableRenderGroup();
+      }
+    }
   });
 }
 

@@ -124,4 +124,50 @@ describe('#1157 night labels leave with their place', () => {
     assert.equal(layer.renderLayerChildren.length, 4);
     delete globalThis.PIXI;
   });
+
+  it('#1827 skips lifting labels across a RenderGroup boundary and drawPasses restores container renderGroup', async () => {
+    const PIXI = loadPixi();
+    globalThis.PIXI = PIXI;
+    const { createHomeNightView, enableHomeNight } = await import('../public/js/home-night.js?fresh=labels1827');
+    const { drawPasses } = await import('../public/js/render-probe.js?fresh=probe1827');
+    enableHomeNight(true);
+    const world = new PIXI.Container();
+    const entities = new PIXI.Container();
+    const fx = new PIXI.Container();
+    world.addChild(entities, fx);
+    const sdb = labelled(PIXI, '999₡', 400);
+    entities.addChild(sdb.box);
+
+    // Give world and entities separate RenderGroups (what renderer.render({ container: entities }) used to leave behind).
+    world.enableRenderGroup();
+    entities.enableRenderGroup();
+    let t = 0;
+    const makeTexture = (cv) => new PIXI.Texture({ source: new PIXI.TextureSource({ width: Math.max(1, cv.width), height: Math.max(1, cv.height) }) });
+    const view = createHomeNightView({ PIXI, world, before: fx, doc: nullDoc(), now: () => t, makeTexture });
+    const layer = world.children.find((c) => c.label === 'home-night-text');
+    const opts = { active: true, hour: 23.5, bounds: { l: 0, r: 1200, t: 0, b: 600 }, avatars: [], textRoots: [entities] };
+
+    view.update(opts);
+    assert.equal(layer.renderLayerChildren.length, 0, 'cross-RenderGroup label is not lifted into an incompatible RenderLayer');
+    assert.equal(sdb.label.parentRenderLayer, null);
+
+    // Once entities rejoins world's RenderGroup, lifting succeeds normally.
+    entities.disableRenderGroup();
+    t += 600;
+    view.update(opts);
+    assert.equal(layer.renderLayerChildren.length, 2, 'same-RenderGroup price tag lifts cleanly');
+
+    // drawPasses restores disableRenderGroup() when renderer.render promotes a plain container,
+    // and leaves a container that was already a RenderGroup alone.
+    const plain = new PIXI.Container();
+    const kept = new PIXI.Container();
+    kept.enableRenderGroup();
+    const fakeRenderer = {
+      render({ container }) { container.enableRenderGroup(); },
+    };
+    drawPasses(fakeRenderer, [{ container: plain }, { container: kept }], {}, [0, 0, 0, 0]);
+    assert.equal(Boolean(plain.renderGroup), false, 'plain container renderGroup is disabled after snapshot');
+    assert.equal(Boolean(kept.renderGroup), true, 'pre-existing renderGroup is preserved');
+    delete globalThis.PIXI;
+  });
 });

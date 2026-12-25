@@ -924,6 +924,9 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   /** Name plates and any other words in the room draw after the dark (a Text and the plate before it). */
   function liftText(roots) {
     if (!text) return;
+    // #1827: a Pixi v8 RenderLayer only renders children in its own RenderGroup; never attach across
+    // a RenderGroup boundary (e.g. a filtered container) or Pixi skips them in both groups.
+    const layerGroup = text.renderGroup || text.parentRenderGroup;
     for (const root of roots) {
       if (!root || root.destroyed) continue;
       const stack = [root];
@@ -932,12 +935,13 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
         if (!o || o.destroyed || o === host) continue;
         const isText = o instanceof PIXI.Text || (PIXI.BitmapText && o instanceof PIXI.BitmapText) || (PIXI.HTMLText && o instanceof PIXI.HTMLText);
         if (isText) {
+          if (layerGroup && o.parentRenderGroup && o.parentRenderGroup !== layerGroup) continue;
           if (!attached.has(o)) {
             text.attach(o);
             attached.add(o);
             const sibs = o.parent?.children || [];
             const prev = sibs[sibs.indexOf(o) - 1];
-            if (prev instanceof PIXI.Graphics && !attached.has(prev)) {
+            if (prev instanceof PIXI.Graphics && !attached.has(prev) && (!layerGroup || !prev.parentRenderGroup || prev.parentRenderGroup === layerGroup)) {
               text.detach?.(o);
               text.attach(prev, o);
               attached.add(prev);

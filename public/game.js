@@ -33155,7 +33155,13 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
   // A scene (a home, the house, treehouse, apartment, a hall room, a race, a quest room) runs no
   // onStreetEnter: no place hold comes along (js/instance-holds.js leavePlaceHold, lane homehold).
   if (!arriving) leavePlaceHold(engine);
-  if (entityLayer) entityLayer.filters = null;
+  if (entityLayer) {
+    entityLayer.filters = null;
+    // #1827: setting filters on a tinted street promotes entityLayer to its own Pixi v8 RenderGroup,
+    // and clearing filters leaves it enabled; home-night-text (a RenderLayer on world) drops children
+    // attached across a RenderGroup boundary, hiding Tower/House price tags and labels at night.
+    if (entityLayer.renderGroup && typeof entityLayer.disableRenderGroup === 'function') entityLayer.disableRenderGroup();
+  }
   setAvatarTone(null);
   interactables = [];
   piggies = [];
@@ -33396,6 +33402,7 @@ async function enterStreet(tsid, opts = {}) {
       entityLayer.filters = [flashColorMatrixFilter(PIXI, bgLayer.middlegroundMatrix)];
     } else {
       entityLayer.filters = null;
+      if (entityLayer.renderGroup && typeof entityLayer.disableRenderGroup === 'function') entityLayer.disableRenderGroup();
     }
   }
   climb = { active: false, wall: null };
