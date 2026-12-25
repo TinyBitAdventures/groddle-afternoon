@@ -25,7 +25,7 @@
  *
  * QA: canvas data threadLast (the last thing that happened); window.groddleThreads.
  */
-import { applyLineEdit } from '../chat-edit.js?v=9700ffb5';
+import { applyLineEdit } from '../chat-edit.js?v=c867fbcf';
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
 import { chatLine, shownName } from '../groups.js?v=05fe7a7b';
 import { drawerLine, normalLine } from '../player-im.js?v=03d21285';

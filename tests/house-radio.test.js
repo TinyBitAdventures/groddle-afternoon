@@ -48,8 +48,8 @@ import { canSellClass } from '../public/js/home-street-mp.js?v=7984698c';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=17d24e51';
 import { auctionable } from '../public/js/auctions.js?v=69b680f6';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=dac0ab8c';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=c70b943b';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=f0898989';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=7f7d32ad';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=73986513';
 import { page } from './social-fake-dom.js';
 

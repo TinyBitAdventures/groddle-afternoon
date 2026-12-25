@@ -28,7 +28,7 @@ import {
 } from '../public/js/buffs.js?v=c0a00ee2';
 import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=120e5215';
 import { applyRewards } from '../public/js/quests.js?v=7316c8df';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=5fdddae4';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=2ec33011';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

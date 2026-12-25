@@ -409,9 +409,9 @@ describe('report 135: search and a kind filter on Your upgrades', () => {
 
 describe('#333 (G751): buying an upgrade card plays YOU_WIN', () => {
   it('ImaginationPurchaseUpgradeUI.as 226: the purchase plays YOU_WIN, warmed when the panel opens', async () => {
-    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=6103369a');
+    const { PURCHASE_SOUND } = await import('../public/js/features/imagination-feature.js?v=84917540');
     assert.equal(PURCHASE_SOUND, 'YOU_WIN');
-    const { resolveSound } = await import('../public/js/sound-board.js?v=43549623');
+    const { resolveSound } = await import('../public/js/sound-board.js?v=d5baaa7f');
     const sound = resolveSound(PURCHASE_SOUND);
     assert.equal(sound.file, 'assets/audio/sfx/YOU_WIN.mp3');
     assert.ok(existsSync(join(publicRoot, sound.file)), sound.file);

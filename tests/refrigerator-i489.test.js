@@ -223,7 +223,7 @@ describe('Refrigerator (I489 / #1329)', () => {
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=00262cda');
+    } = await import('../public/js/quest-offers.js?v=b6e84ee8');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

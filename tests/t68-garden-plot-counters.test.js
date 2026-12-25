@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4c2e9681';
 import { createQuestState } from '../public/js/quests.js?v=7316c8df';
-import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=00262cda';
+import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=b6e84ee8';
 import { createGarden, listPlotKeys } from '../public/js/garden.js?v=3a6ec969';
 import { runVerb } from '../public/content.js?v=e3c8c747';
 

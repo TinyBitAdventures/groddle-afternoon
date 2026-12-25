@@ -24,12 +24,12 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=161df41b';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=334a7b3f';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=1bbe3c45';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=2863a7b6';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=c392c84e';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=df8c9ecd';
 import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=f9f6219a';
-import { rubeFeature } from '../public/js/features/rube-feature.js?v=f8ab2afb';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=0dd7c986';
+import { rubeFeature } from '../public/js/features/rube-feature.js?v=ea8cacb1';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=eef28843';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=1649b0bb';
 import {
   BUFF_ITEM_CATALOG,
@@ -532,7 +532,7 @@ describe('systems with their own timer show the source buff', () => {
     const quests = JSON.parse(readFileSync(join(root, 'assets/content/quests.json'), 'utf8'));
     const all = quests.quests || quests;
     // Player verbs: Blocks That Rock is offered in multiplayer (js/quests-mp.js), so its timer buff runs there.
-    const { MULTIPLAYER_QUESTS } = await import('../public/js/quests-mp.js?v=e697cec3');
+    const { MULTIPLAYER_QUESTS } = await import('../public/js/quests-mp.js?v=8b71bb8c');
     const solo = Object.entries(all).filter(([id, q]) => q.timer?.buff && (q.solo || MULTIPLAYER_QUESTS[id])).map(([id, q]) => `${id}>${q.timer.buff}`).sort();
     assert.deepEqual(QUEST_TIMER_BUFFS.map((r) => `${r.quest}>${r.buff}`).sort(), solo);
   });

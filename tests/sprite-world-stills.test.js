@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=3d11e1e4';
-import { HELL_SPRITES } from '../public/js/hell.js?v=7e2d25a8';
+import { HELL_SPRITES } from '../public/js/hell.js?v=ffd50723';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

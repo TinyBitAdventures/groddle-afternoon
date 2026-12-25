@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=634deb44';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=d1d4cf05';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 

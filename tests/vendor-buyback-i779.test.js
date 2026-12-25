@@ -11,13 +11,13 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BUYBACK_KEEP, buyBack, buybackList, buybackOffered, closeBuyback, vendorBuybackFeature, watchSale } from '../public/js/vendor-buyback.js';
+import { BUYBACK_KEEP, buyBack, buybackList, buybackOffered, closeBuyback, vendorBuybackFeature, watchSale } from '../public/js/vendor-buyback.js?v=a9beb332';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, takeToolCopy, toolCopies, toolWornBaseCost } from '../public/js/tools.js?v=bcb5bbee';
 import { vendorSell } from '../public/js/vendor.js?v=17d24e51';
 import { bindCurrants, currantsRows, restoreCurrantsLedger, syncCurrants } from '../public/js/currants-ledger.js?v=eb4d09c4';
 import { noteCurrants } from '../public/js/currants-note.js?v=413baa0a';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=c18a622f';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

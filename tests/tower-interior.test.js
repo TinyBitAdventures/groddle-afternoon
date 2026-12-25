@@ -22,7 +22,7 @@ import { applyIndexHub, loadStreetDataFromFs } from '../public/js/street-loader.
 import { TOWER_ROOMS, VENT } from '../public/js/tower-rooms.js?v=4f1f6af7';
 import { ALL_TOWER_ROOMS } from '../public/js/tower-challenge-rooms.js?v=e415c8ca';
 import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=92157c58';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=0425a2ee';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=0a22721e';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => JSON.parse(readFileSync(join(spike, rel), 'utf8'));

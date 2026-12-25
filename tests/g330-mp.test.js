@@ -34,7 +34,7 @@ import {
   trCostTankMultiplier,
   trSkillMultiplier,
 } from '../public/js/radiance-mp.js?v=4dfacb91';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=1bbe3c45';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=c392c84e';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
 import { HAS_SERVER, HAS_SITE, serverPath, sitePath } from '../tools/repos.mjs';

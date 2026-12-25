@@ -16,7 +16,7 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=eb4d09c4';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=c4bd0418';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=9cc3f6c4';
 import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f64ef02a';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';

@@ -40,9 +40,9 @@ import {
   suggestedPrice,
   unitPrice,
 } from '../public/js/auctions.js?v=69b680f6';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=8dfa4806';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=74753759';
 import { normalizeMailboxState } from '../public/js/mailbox.js?v=4d01dc78';
-import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
+import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
 import { auctionJson } from '../tools/build-auctions.mjs';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

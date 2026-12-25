@@ -48,7 +48,7 @@
  * Surazu's door target; features/hell-bar-feature.js draws and runs it.
  */
 
-import { HELL_BAR, HELL_BARTENDER } from './hell.js?v=7e2d25a8';
+import { HELL_BAR, HELL_BARTENDER } from './hell.js?v=ffd50723';
 import { HELL_BAR_FILES } from './hell-bar-art.js?v=fc723c41';
 
 export const HELL_BAR_TSID = 'GA5FPUNAI7P2NVF';

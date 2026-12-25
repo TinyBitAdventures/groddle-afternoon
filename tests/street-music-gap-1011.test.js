@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMusicNext, musicNextDue, nextTrackUrl, MUSIC_NEXT_LEAD_SEC } from '../public/js/music-next.js?v=5281ff08';
-import { createMusicVoice } from '../public/js/music-voice.js?v=b8b3070e';
+import { createMusicVoice } from '../public/js/music-voice.js?v=dad23f31';
 
 const root = join(import.meta.dirname, '..');
 const LOAD_SEC = 3; // a phone's network for a library track's first seconds

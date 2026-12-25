@@ -14,7 +14,7 @@ import { HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43
 import { HOUSE_WINDOWS, HOUSE_WINDOWS_LIKE } from '../public/js/house-windows-data.js?v=9cc1f3ba';
 import { panesOf, windowBoxes } from '../public/js/house-windows.js?v=aa89cddf';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=dac0ab8c';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=f0898989';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

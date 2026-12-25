@@ -69,7 +69,7 @@ const {
   setBogExit,
   snapPlacement,
 } = await import('../public/js/home-decor.js?v=e68154aa');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=dac0ab8c');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f0898989');
 
 after(() => {
   setBogApartment(false);
