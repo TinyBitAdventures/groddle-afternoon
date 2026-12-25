@@ -52,6 +52,16 @@
  * practice copy under its own prefix (groddle-practice:showroom:), emptied on entry with no
  * pass-through keys so nothing ever writes to real localStorage.
  *
+ * The Guide (?guide=1, /guide/, tools/guide/): the game in a frame on the website, showing one window or screen
+ * for real. A practice copy under its own prefix (groddle-practice:guide:), fresh every time, with nothing passed
+ * through and no badge in a frame (the page round it says what it is). Its link is filled out here like the lab's.
+ *
+ * Pretend multiplayer (?guide=1&pretend=1, tools/guide/PRETEND.md): the one practice copy that is not solo. A Guide
+ * demo about chat, buddies, groups, auctions, trades or mail needs the online windows, so js/guide-pretend.js is loaded
+ * here, before any module: it takes the page's fetch, WebSocket and the rest for itself, shuts the page to the site's
+ * routes, and only then declares multiplayer against pretend players who live in the page. If it does not load, the
+ * copy stays solo. Only ever with guide=1: `pretend` on any other link does nothing.
+ *
  * Classic script, loaded in play/index.html before the game modules so no
  * module sees the real localStorage first. If a shared multiplayer world is
  * ever added, practice links stay solo and nothing done in them counts there.
@@ -71,8 +81,10 @@
   const edge = params.has('edgereview') && !mapPlay && !preview && !params.has('draft');
   const lab = params.has('climblab') && !mapPlay && !preview && !edge && !params.has('draft');
   const showroom = params.has('showroom') && !mapPlay && !preview && !edge && !lab && !params.has('draft');
-  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview && !edge && !lab && !showroom) return;
-  // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises.
+  const guide = params.get('guide') === '1' && !mapPlay && !preview && !edge && !lab && !showroom && !params.has('draft') && !params.has('housefile');
+  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview && !edge && !lab && !showroom && !guide) return;
+  // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises. The Guide's pretend
+  // multiplayer (below) is the exception, and it is not multiplayer yet here: its script says so once the page is shut.
   if (window.GRODDLE_MODE === 'multiplayer') return;
   if (edge) {
     // qurazy=off: no Qurazy Quoin (nor its banner) on any street, so each view is clear.
@@ -81,6 +93,16 @@
     // A start given as a TSID boots there (edge-review-qa.js then only steps to the end).
     const at = String(params.get('street') || '').toUpperCase();
     if (/^[GL][A-Z0-9]{14}$/.test(at)) want.streetdemo = at;
+    for (const [k, v] of Object.entries(want)) if (!params.has(k)) { params.set(k, v); changed = true; }
+    if (changed) {
+      try { history.replaceState(history.state, '', `${location.pathname}?${params}${location.hash}`); } catch { /* the page keeps its own link */ }
+    }
+  }
+
+  if (guide) {
+    // Steady and quiet: no quest offers, Qurazy Quoins, season notices or tips, daytime and no weather, unless the demo says so.
+    const want = { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', seasonnotice: 'off', season: 'none', qurazy: 'off', hstip: '0', prompt: 'off', timedemo: 'day' };
+    let changed = false;
     for (const [k, v] of Object.entries(want)) if (!params.has(k)) { params.set(k, v); changed = true; }
     if (changed) {
       try { history.replaceState(history.state, '', `${location.pathname}?${params}${location.hash}`); } catch { /* the page keeps its own link */ }
@@ -105,8 +127,9 @@
   }
 
   // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
-  const PREFIX = showroom ? 'groddle-practice:showroom:' : lab ? 'groddle-practice:lab:' : edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
-  const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
+  const PREFIX = guide ? 'groddle-practice:guide:' : showroom ? 'groddle-practice:showroom:' : lab ? 'groddle-practice:lab:' : edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
+  // The Guide's pictures and demos show the same Glitch to everyone; it only keeps your mute.
+  const READ_THROUGH = new Set(guide ? ['groddle.audio.muted'] : ['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
   // A map with quests or items of its own is remembered in this browser (js/map-memory.js), its own keys only.
   const mapMemory = mapPlay || params.has('draft');
   const passThrough = (k) => (mapMemory && k.startsWith('groddle-map:')) || (edge && k.startsWith('groddle.edgereview.')) || (lab && k.startsWith('groddle.climblab.'));
@@ -125,7 +148,7 @@
     for (let i = 0; i < tab.length; i += 1) {
       const k = tab.key(i);
       // The plain copy never lists a map play's keys (they share the first part of the prefix).
-      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview|edge|lab|showroom):/.test(k))) out.push(k.slice(PREFIX.length));
+      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview|edge|lab|showroom|guide):/.test(k))) out.push(k.slice(PREFIX.length));
     }
     return out;
   };
@@ -150,6 +173,14 @@
   // A map play and a preview start fresh: whatever an earlier one left in this tab goes.
   if (PREFIX !== 'groddle-practice:') {
     if (tab) { for (const k of keys()) rawRemove(k); } else memory.clear();
+  }
+
+  // A Guide demo's own settings (guideseed, a small object of words): the zoom, a lab switch. In the copy only.
+  if (guide) {
+    try {
+      const seed = JSON.parse(params.get('guideseed') || '{}');
+      for (const [k, v] of Object.entries(seed).slice(0, 12)) if (/^groddle[\w.-]{0,80}$/.test(k) && typeof v === 'string' && v.length < 4000) rawSet(k, v);
+    } catch { /* a link cut short starts plain */ }
   }
 
   const store = {
@@ -185,12 +216,24 @@
   window.groddlePractice = true;
   document.documentElement.dataset.practice = '1';
 
+  // The Guide's pretend multiplayer: its two classic scripts, written into the page so they run next, before the game's
+  // modules. The import()s are never run: they are how tools/module-keys/build.mjs keeps the files' ?v= keys here.
+  if (guide && params.get('pretend') === '1') {
+    const files = [() => import('./guide-pretend-world.js?v=5b07fe3c'), () => import('./guide-pretend.js?v=27e095ed')];
+    for (const f of files) {
+      const url = /import\(\s*['"]\.\/([^'"]+)['"]/.exec(String(f))?.[1];
+      if (url) document.write(`<script src="js/${url}"><\/script>`);
+    }
+  }
+
+  const framed = (() => { try { return window.top !== window; } catch { return true; } })();
   const badge = () => {
+    if (guide && framed) return;
     if (document.getElementById('practice-badge')) return;
     const note = document.createElement('div');
     note.id = 'practice-badge';
     note.setAttribute('role', 'status');
-    note.textContent = showroom ? 'Housing Showroom · your character and bags are untouched'
+    note.textContent = guide ? 'Guide · your saved game is untouched' : showroom ? 'Housing Showroom · your character and bags are untouched'
       : lab && params.get('as') === 'online' ? 'Climb lab · your character is untouched'
       : own || (mapPlay && params.get('as') === 'online') ? 'Visit · your character is untouched'
       : edge ? 'Edge review · your saved game is untouched'

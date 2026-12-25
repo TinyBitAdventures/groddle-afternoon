@@ -95,7 +95,8 @@ export function buildDataVersions({ root = ROOT, epoch = currentEpoch(root), bui
   };
   for (const f of changed) {
     const rel = f.slice('public/'.length);
-    if (!EXT.test(rel) || BUILT.includes(rel)) continue;
+    // The Guide's pictures and recorded screens (public/guide/): no game file asks for them, and its pages key their own.
+    if (!EXT.test(rel) || BUILT.includes(rel) || rel.startsWith('guide/')) continue;
     take(rel);
   }
   if (built) for (const rel of BUILT) take(rel);
@@ -263,7 +264,7 @@ export function keyedFiles(root = ROOT) {
   return [
     ...list(git(root, ['ls-files', '-z', '--', 'public'])),
     ...list(git(root, ['ls-files', '--others', '--exclude-standard', '-z', '--', 'public'])),
-  ].filter((f) => /\.(?:html?|css)$/i.test(f) && !f.startsWith('public/vendor/') && existsSync(join(root, f)));
+  ].filter((f) => /\.(?:html?|css)$/i.test(f) && !f.startsWith('public/vendor/') && !f.startsWith('public/guide/') && existsSync(join(root, f)));
 }
 
 /** Files whose asset keys differ from `map`, with their text rewritten. */

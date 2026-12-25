@@ -11,7 +11,11 @@
  * page's first inline script reads <html data-mode="multiplayer">, sets
  * window.GRODDLE_MODE and strips location.search before any game module
  * loads, so demo and QA params never reach a multiplayer game. Practice
- * copies (?practice=1, js/practice-mode.js) are always solo.
+ * copies (?practice=1, js/practice-mode.js) are always solo, with one exception: a
+ * Guide demo with pretend players (?guide=1&pretend=1, js/guide-pretend.js), which is
+ * multiplayer only against a pretend server inside the page. That script shuts the page to the
+ * site's routes and to sockets first, then sets window.groddlePretend.shut; without that
+ * exact word a practice copy is solo whatever GRODDLE_MODE says.
  *
  * Read it as GAME_MODE in modules or engine.mode in features; the game
  * canvas carries it as data-mode. js/save-store.js picks the save behind
@@ -27,13 +31,13 @@ export const MULTIPLAYER_ENTRY_PATH = 'play/online/';
 
 /**
  * The mode a page declared, or solo. Only the exact string 'multiplayer'
- * set by an entry page counts; practice copies stay solo.
+ * set by an entry page counts; practice copies stay solo (but the Guide's pretend one, above).
  * @param {object} [scope] the window (globalThis)
  * @returns {'solo'|'multiplayer'}
  */
 export function resolveGameMode(scope = globalThis) {
   try {
-    if (scope?.groddlePractice === true) return SOLO;
+    if (scope?.groddlePractice === true && scope.groddlePretend?.shut !== true) return SOLO;
     return scope?.GRODDLE_MODE === MULTIPLAYER ? MULTIPLAYER : SOLO;
   } catch {
     return SOLO;

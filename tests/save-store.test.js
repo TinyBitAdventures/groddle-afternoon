@@ -31,25 +31,25 @@ import {
   savedAtOf,
   savedThrough,
   soloSaveSnapshot,
-} from '../public/js/save-store.js?v=e1f2ae91';
+} from '../public/js/save-store.js?v=493b8cf4';
 import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff } from '../public/js/save-claim.js?v=079df520';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
-import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=e7f265e5';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=1e9120c2';
-import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=d17d6ce6';
-import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=1a8e722c';
-import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=a46e9301';
-import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=7f3b7f97';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=ec35940b';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=26f5bc4f';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=7e409e31';
-import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=79bb42f7';
+import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=906eca5f';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=4b38e412';
+import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=277304cd';
+import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=9afdfbc2';
+import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=2adce16e';
+import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=86137d7e';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=93145a84';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=a5d8ef22';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=963addcb';
+import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=d55952dc';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
-import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=e8536c7f';
-import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=6b6d7d80';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=479b59fe';
+import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=0e917d01';
+import { getGameDayKey, getLastNewDayKey, getLastNewDayTs, resetGameDayClock, setLastNewDayTs } from '../public/js/game-day.js?v=2828827e';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=5fdddae4';
 import { HAS_PHP, PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -102,7 +102,7 @@ describe('save-store keys', () => {
 
   it('practice copies read the look through by the save-store key', () => {
     const src = read('js/practice-mode.js');
-    const set = src.match(/READ_THROUGH = new Set\(\[([^\]]+)\]\)/)[1];
+    const set = src.match(/READ_THROUGH = new Set\(guide \? \['groddle\.audio\.muted'\] : \[([^\]]+)\]\)/)[1]; // the Guide's copy (?guide=1) keeps only the mute
     assert.ok(set.includes(`'${SAVE_KEYS.appearance}'`));
     assert.ok(set.includes(`'${AUDIO_MUTED_KEY}'`));
   });
@@ -1182,6 +1182,8 @@ describe('every save read and write goes through the store', () => {
     'js/synced-prefs.js',
     // js/map-gates.js notes for this tab (sessionStorage) which community map gate you came through, so leaving puts you back at it.
     'js/map-gates.js',
+    // js/guide-pretend.js (the Guide's pretend multiplayer) swaps the page's sessionStorage for one of its own, so the tab's real marks are never touched.
+    'js/guide-pretend.js',
     // js/map-memory.js keeps a community map's visit (its pack, quests and hearts) for this browser; nothing of it comes home, so never a save.
     'js/map-memory.js',
     // js/screen-wake.js keeps Settings' Keep the screen on choice (groddle.keepAwake) for this device, never a save.
