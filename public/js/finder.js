@@ -106,6 +106,93 @@ export function finderMapShows(tsid, drawn, hubId = '') {
 }
 
 /**
+ * #1837: apply completed community street-upgrade overrides (shrine Giant swaps like Grand Mile
+ * Lem -> Pot, plus added mining rocks or animals) on top of the static finder catalog so Resource
+ * Finder agrees with the Hub Map and Closest Shrine across all upgradeable streets.
+ */
+export function finderCatalogWithOverrides(catalog, overrides) {
+  if (!catalog || !Array.isArray(overrides) || !overrides.length) return catalog;
+  const shrineByStreet = new Map();
+  const extraCounts = new Map();
+  for (const o of overrides) {
+    const tsid = G(o?.tsid);
+    if (!tsid) continue;
+    if (o.giantId) shrineByStreet.set(tsid, String(o.giantId));
+    const counts = o.counts || {};
+    const baseCounts = o.baseCounts || {};
+    for (const [cls, raw] of Object.entries(counts)) {
+      const n = Number(raw) || 0;
+      const b = Number(baseCounts[cls]) || 0;
+      if (n > b) {
+        if (!extraCounts.has(cls)) extraCounts.set(cls, new Map());
+        extraCounts.get(cls).set(tsid, n);
+      }
+    }
+  }
+  if (!shrineByStreet.size && !extraCounts.size) return catalog;
+
+  let anyChanged = false;
+  const things = (catalog.things || []).map((th) => {
+    if (!th) return th;
+    if (th.kind === 'Shrines' && typeof th.id === 'string' && th.id.startsWith('shrine_') && shrineByStreet.size) {
+      const giant = th.id.slice('shrine_'.length);
+      let changed = false;
+      const next = [];
+      const seen = new Set();
+      for (const pair of th.streets || []) {
+        const t = G(pair[0]);
+        if (shrineByStreet.has(t) && shrineByStreet.get(t) !== giant) {
+          changed = true;
+          continue;
+        }
+        seen.add(t);
+        next.push(pair);
+      }
+      for (const [tsid, targetGiant] of shrineByStreet.entries()) {
+        if (targetGiant === giant && !seen.has(tsid)) {
+          next.push([tsid, 1]);
+          changed = true;
+        }
+      }
+      if (changed) {
+        anyChanged = true;
+        return { ...th, streets: next };
+      }
+      return th;
+    }
+    const extras = extraCounts.get(th.id);
+    if (extras && extras.size) {
+      let changed = false;
+      const next = [];
+      const seen = new Set();
+      for (const pair of th.streets || []) {
+        const t = G(pair[0]);
+        seen.add(t);
+        if (extras.has(t) && extras.get(t) > pair[1]) {
+          next.push([pair[0], extras.get(t)]);
+          changed = true;
+        } else {
+          next.push(pair);
+        }
+      }
+      for (const [tsid, n] of extras.entries()) {
+        if (!seen.has(tsid)) {
+          next.push([tsid, n]);
+          changed = true;
+        }
+      }
+      if (changed) {
+        anyChanged = true;
+        return { ...th, streets: next };
+      }
+    }
+    return th;
+  });
+
+  return anyChanged ? { ...catalog, things } : catalog;
+}
+
+/**
  * The catalog with only streets the Map shows (Egret Taun Towers Basement, a tower basement the Map
  * hides, is not a Community Garden to find): a thing left with none goes, and so do item sources and
  * made-not-found hints that pointed at it. `drawn` null (map-places.json did not load) keeps the catalog.

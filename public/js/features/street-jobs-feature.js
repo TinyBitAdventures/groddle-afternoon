@@ -4893,6 +4893,34 @@ export const streetJobsFeature = {
     return upgradeEcologyEntry(ecologyForStreet(street.tsid), option);
   },
 
+  /**
+   * #1837 (G960 recurrence): every street whose completed upgrade overrides its archived ecology
+   * (shrine Giant, added mining rocks, or extra animals), so Resource Finder stays in sync with
+   * the Hub Map and streetShrineGiant instead of reading static finder.json.
+   */
+  finderEcologyOverrides() {
+    if (!catalog || waitingWorld()) return null;
+    const out = [];
+    const jobs = catalog.jobs || {};
+    for (const jobId in jobs) {
+      if (!Object.hasOwn(jobs, jobId)) continue;
+      const job = jobs[jobId];
+      if (job.kind !== 'upgrade' || !job.street) continue;
+      const option = appliedUpgrade(state, catalog, job.street);
+      if (!option) continue;
+      const base = ecologyForStreet(job.street);
+      const entry = upgradeEcologyEntry(base, option);
+      out.push({
+        tsid: job.street,
+        giantId: entry.giantId || '',
+        baseGiantId: base?.giantId || '',
+        counts: entry.counts || {},
+        baseCounts: base?.counts || {},
+      });
+    }
+    return out.length ? out : null;
+  },
+
   placementGroups(population, street) {
     if (!catalog || !street?.tsid) return [];
     const out = [];

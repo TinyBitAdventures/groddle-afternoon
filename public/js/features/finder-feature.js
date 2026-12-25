@@ -19,6 +19,7 @@ import {
   FINDER_FEATURE_ID,
   FINDER_TEXT,
   finderCatalogForMap,
+  finderCatalogWithOverrides,
   finderDrawnStreets,
   finderForItem as pureFinderForItem,
   finderThingFromEvent,
@@ -288,6 +289,13 @@ function getStreetIndex(engine) {
   return engine?.streetIndex || globalThis.__streetIndex || null;
 }
 
+/** #1837: base catalog with completed street-upgrade ecology overrides applied. */
+function effectiveCatalog(engine) {
+  if (!catalog) return null;
+  const overrides = engine?.query?.('finderEcologyOverrides', engine) || null;
+  return overrides ? finderCatalogWithOverrides(catalog, overrides) : catalog;
+}
+
 /**
  * #1489: Resolve the playable road street to rank distances from:
  * 1. Feature-provided `mapStreet` (subway stations/cars, Testers' Lab / Weird Door rooms)
@@ -316,12 +324,13 @@ function boardInfoFor(engine, tsid) {
 }
 
 function rankNow(engine, thingId) {
-  if (!catalog || !thingId) return null;
+  const cat = effectiveCatalog(engine);
+  if (!cat || !thingId) return null;
   const graph = roadsFor(engine);
   const fromTsid = currentStartTsid(engine);
   const streetIndex = getStreetIndex(engine);
   const harvests = loadFinderHarvests();
-  return rankFinderStreets(catalog, thingId, {
+  return rankFinderStreets(cat, thingId, {
     graph,
     fromTsid,
     streetIndex,
@@ -496,7 +505,7 @@ export async function openFindMode(engine, { thingId = null, query = '' } = {}) 
     chosenThing = thingId;
   } else if (query) {
     searchText = String(query);
-    const { hits } = searchFinder(catalog, searchText);
+    const { hits } = searchFinder(effectiveCatalog(engine), searchText);
     const top = hits[0];
     if (top?.thing?.id) {
       chosenThing = top.thing.id;
@@ -602,7 +611,7 @@ function renderDropdown(engine, wrap) {
   const panel = mapPanel();
   if (!input || !panel || panel.hidden) return;
   const isBlank = !searchText.trim();
-  const { hits, didYouMean } = searchFinder(catalog, searchText);
+  const { hits, didYouMean } = searchFinder(effectiveCatalog(engine), searchText);
   const drop = document.createElement('div');
   drop.className = 'rf-dropdown';
   drop.dataset.rfDropdown = '1';
@@ -1223,7 +1232,7 @@ export const finderFeature = {
     if (!catalog) {
       return ensureFinderCatalog().then((cat) => {
         if (!cat) return null;
-        return pureFinderForItem(cat, cls, {
+        return pureFinderForItem(effectiveCatalog(engine) || cat, cls, {
           graph: roadsFor(engine),
           fromTsid: currentStartTsid(engine),
           streetIndex: getStreetIndex(engine),
@@ -1231,7 +1240,7 @@ export const finderFeature = {
         });
       });
     }
-    return pureFinderForItem(catalog, cls, {
+    return pureFinderForItem(effectiveCatalog(engine), cls, {
       graph: roadsFor(engine),
       fromTsid: currentStartTsid(engine),
       streetIndex: getStreetIndex(engine),
