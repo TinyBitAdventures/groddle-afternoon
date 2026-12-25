@@ -162,6 +162,26 @@ export const CRAFTYBOT_BOX = Object.freeze({
   ],
 });
 
+/**
+ * #1817: upgraded tools that substitute for their base tool in any Craftybot step
+ * (catalog_craftytasking.js listed ore_grinder|grand_ol_grinder on element crushing but only
+ * spindle on thread spinning, even though splendid_spindle spins thread identically).
+ */
+export const TOOL_ALTERNATIVES = Object.freeze({
+  spindle: 'spindle|splendid_spindle',
+  ore_grinder: 'ore_grinder|grand_ol_grinder',
+});
+
+export function expandToolAlternatives(classTsid) {
+  const parts = String(classTsid || '').split('|').filter(Boolean);
+  const out = [];
+  for (const part of parts) {
+    const expanded = TOOL_ALTERNATIVES[part] ? TOOL_ALTERNATIVES[part].split('|') : [part];
+    for (const t of expanded) if (!out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
 let SPECS = {};
 
 /** Install the generated catalog (assets/content/craftybot-specs.json `specs`). */
@@ -538,9 +558,10 @@ function sequenceStep(world, spec, count, ignoreSource, seq, stock, fetchNeed, e
   let toolClass = '';
   if (spec.tool?.class_tsid && spec.tool.class_tsid !== 'self') {
     // #964: "Grinder or Grand Ol' Grinder": the first alternative the source holds does the job.
+    // #1817: Splendid Spindle substitutes for Spindle on thread (and recipes needing thread).
     // Glitch's loop (craftytasking.js 1210-1230) zeroed the count on a missing first choice and never
     // undid it, so a job stalled while the Grand Ol' Grinder sat on the floor (our fix, as above).
-    const alts = spec.tool.class_tsid.split('|').map((t) => ({ t, n: world.count(t, { toolWear: spec.tool.tool_wear }) }));
+    const alts = expandToolAlternatives(spec.tool.class_tsid).map((t) => ({ t, n: world.count(t, { toolWear: spec.tool.tool_wear }) }));
     const found = alts.find((a) => a.n > 0);
     if (!found) maxCraftable = 0;
     for (const { t, n } of found ? [found] : alts) {

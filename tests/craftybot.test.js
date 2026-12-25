@@ -739,3 +739,35 @@ describe('G538: the bot never draws a sheet that is still loading', async () => 
     assert.match(src, /onComplete: \(\) => \{ if \(!v\.pendingClip\) setClip\(engine, 'idle0', true\); \}/);
   });
 });
+
+describe('#1817 Splendid Spindle works as a Spindle for Craftybot spinning jobs', () => {
+  it('crafts thread and string in the pack with only a Splendid Spindle', () => {
+    for (const [cls, inv] of [
+      ['thread', { fiber: 20, splendid_spindle: 1 }],
+      ['string', { fiber: 35, splendid_spindle: 1, loomer: 1 }],
+    ]) {
+      const world = packWorld(inv);
+      const bot = createBot(createCraftybotState(), 0, 'pack', 1000);
+      advanceCraftybot(bot, 2500, world);
+      assert.equal(setJobTotal(bot, world, cls, 1), 0, `${cls} queues cleanly`);
+      const done = runUntil(bot, world, 2500, () => bot.queue[0]?.crafted >= 1, { maxMs: 30_000 });
+      assert.ok(done, `${cls} crafts using splendid_spindle`);
+      assert.equal(bot.craftState, 'idle');
+    }
+  });
+
+  it('lists spindle|splendid_spindle as missing when neither spindle is available', () => {
+    const inv = { fiber: 20 };
+    const log = [];
+    const world = packWorld(inv, log);
+    const bot = createBot(createCraftybotState(), 0, 'pack', 1000);
+    advanceCraftybot(bot, 2500, world);
+    setJobTotal(bot, world, 'thread', 1);
+    const fetchTools = bot.queue[0].seq.filter((s) => s.type === 'fetch_tool');
+    assert.deepEqual(fetchTools.map((s) => s.data.class_id), ['spindle', 'splendid_spindle']);
+    assert.ok(fetchTools.every((s) => s.data.source_count === 0));
+    const last = bot.queue[0].seq.at(-1).data;
+    assert.equal(last.missing_tools.spindle, 1);
+    assert.equal(last.missing_tools.splendid_spindle, 1);
+  });
+});

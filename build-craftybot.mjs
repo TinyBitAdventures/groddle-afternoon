@@ -56,7 +56,9 @@ export function stripSpec(spec, top = true) {
   if (num(spec.fuel_cost)) out.fuel_cost = num(spec.fuel_cost);
   if (spec.recipe_id != null) out.recipe_id = String(spec.recipe_id);
   if (spec.tool && spec.tool.class_tsid) {
-    out.tool = { class_tsid: spec.tool.class_tsid, wait_ms: num(spec.tool.wait_ms) };
+    // #1817: Splendid Spindle spins thread identically to Spindle (like ore_grinder|grand_ol_grinder).
+    const toolClass = spec.tool.class_tsid === 'spindle' ? 'spindle|splendid_spindle' : spec.tool.class_tsid;
+    out.tool = { class_tsid: toolClass, wait_ms: num(spec.tool.wait_ms) };
     if (spec.tool.verb) out.tool.verb = spec.tool.verb;
     if (spec.tool.tool_wear != null) out.tool.tool_wear = num(spec.tool.tool_wear);
   }
