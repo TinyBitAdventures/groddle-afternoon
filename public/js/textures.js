@@ -183,35 +183,66 @@ export const COPY_BAND_BYTES = 3 * 1024 * 1024;
 /**
  * #1045 ('canvas'): a decoded <img> copied into a canvas of its size, in bands of rows
  * (COPY_BAND_BYTES a pump job; software backed, willReadFrequently), then into an ImageBitmap.
+ * If Firefox is under memory pressure (getContext('2d') null, a band drawImage throws inside the
+ * upload pump, or createImageBitmap fails), release the canvas and keep the <img> intact instead
+ * of caching a blank transparent texture for the rest of the session.
  */
 async function copyToCanvas(img) {
   const w = img.naturalWidth || img.width;
   const h = img.naturalHeight || img.height;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!(w > 0 && h > 0)) return img;
+  let canvas = null;
+  let ctx = null;
+  try {
+    canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    ctx = canvas.getContext('2d', { willReadFrequently: true });
+  } catch {
+    ctx = null;
+  }
+  const freeCanvas = () => {
+    if (!canvas) return;
+    canvas.width = 0;
+    canvas.height = 0;
+  };
+  if (!ctx) {
+    freeCanvas();
+    return img;
+  }
   const rows = Math.max(1, Math.floor(COPY_BAND_BYTES / (w * 4)));
   const bands = [];
   for (let y = 0; y < h; y += rows) {
     const bh = Math.min(rows, h - y);
-    bands.push(queueUpload(() => ctx.drawImage(img, 0, y, w, bh, 0, y, w, bh), w * bh * 4));
+    bands.push(queueUpload(() => {
+      ctx.drawImage(img, 0, y, w, bh, 0, y, w, bh);
+      return true;
+    }, w * bh * 4));
   }
-  await Promise.all(bands);
-  // The <img>'s own decoded copy goes now (the canvas holds the pixels), not when it is collected.
-  try {
-    img.onload = null;
-    img.onerror = null;
-    img.removeAttribute?.('src');
-  } catch { /* a test double without attributes */ }
+  const drawn = await Promise.all(bands);
+  if (!drawn.every(Boolean)) {
+    freeCanvas();
+    return img;
+  }
+  const releaseImg = () => {
+    // The <img>'s own decoded copy goes now (the replacement holds the pixels), not when it is collected.
+    try {
+      img.onload = null;
+      img.onerror = null;
+      img.removeAttribute?.('src');
+    } catch { /* a test double without attributes */ }
+  };
   // One copy kept: the canvas becomes an ImageBitmap (a plain copy, about 15 ms for 46 MB in Firefox)
   // and lets its pixels go at once. A canvas kept as the picture held them twice in Firefox (its
   // snapshot for each upload beside it): the six-street walk's page reached 6 GB.
-  if (typeof globalThis.createImageBitmap !== 'function') return canvas;
+  if (typeof globalThis.createImageBitmap !== 'function') {
+    releaseImg();
+    return canvas;
+  }
   const bitmap = await queueUpload(() => createImageBitmap(canvas).catch(() => null), w * h * 4);
-  if (!bitmap) return canvas;
-  canvas.width = 0;
-  canvas.height = 0;
+  freeCanvas();
+  if (!bitmap) return img;
+  releaseImg();
   return bitmap;
 }
 

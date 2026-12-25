@@ -317,4 +317,68 @@ describe("#1045: Firefox's path: an <img> decoded off the page, copied in bands,
   it('an unknown path name falls back to the worker', () => {
     assert.equal(T.setImagePipeline({ via: 'nonsense' }).via, 'worker');
   });
+
+  it('falls back to the intact <img> if Firefox OOM drops the 2D context, a band drawImage, or createImageBitmap', async () => {
+    const origCreate = globalThis.document.createElement;
+    const origBitmap = globalThis.createImageBitmap;
+    T.setImagePipeline({ via: 'canvas' });
+    try {
+      // 1) getContext('2d') returns null under memory pressure.
+      const canvases1 = [];
+      globalThis.document.createElement = () => {
+        const c = { width: 0, height: 0, getContext: () => null };
+        canvases1.push(c);
+        return c;
+      };
+      const tNullCtx = T.textureFromUrl('assets/decos/groddle/oom_nullctx_512x256.webp');
+      await framesUntil(T.whenLoaded(tNullCtx), 40);
+      assert.equal(T.isLoaded(tNullCtx), true);
+      assert.equal(tNullCtx.source.resource instanceof FakeImage, true, 'kept the <img> when getContext returned null');
+      assert.equal(tNullCtx.source.resource.src, 'assets/decos/groddle/oom_nullctx_512x256.webp');
+      assert.deepEqual([canvases1[0].width, canvases1[0].height], [0, 0], 'released failed canvas');
+
+      // 2) ctx.drawImage throws on a band (queueUpload swallows throws to false).
+      const canvases2 = [];
+      globalThis.document.createElement = () => {
+        let calls = 0;
+        const c = {
+          width: 0,
+          height: 0,
+          getContext: () => ({
+            drawImage() {
+              calls += 1;
+              if (calls === 2) throw new Error('NS_ERROR_OUT_OF_MEMORY');
+            },
+          }),
+        };
+        canvases2.push(c);
+        return c;
+      };
+      const tDrawFail = T.textureFromUrl('assets/decos/groddle/oom_draw_1024x2048.webp');
+      await framesUntil(T.whenLoaded(tDrawFail), 60);
+      assert.equal(T.isLoaded(tDrawFail), true);
+      assert.equal(tDrawFail.source.resource instanceof FakeImage, true, 'kept the <img> when a band drawImage threw');
+      assert.equal(tDrawFail.source.resource.src, 'assets/decos/groddle/oom_draw_1024x2048.webp');
+      assert.deepEqual([canvases2[0].width, canvases2[0].height], [0, 0], 'released partially drawn canvas');
+
+      // 3) createImageBitmap(canvas) rejects under OOM.
+      const canvases3 = [];
+      globalThis.document.createElement = () => {
+        const c = { width: 0, height: 0, getContext: () => ({ drawImage() {} }) };
+        canvases3.push(c);
+        return c;
+      };
+      globalThis.createImageBitmap = async () => { throw new Error('out of memory'); };
+      const tBmpFail = T.textureFromUrl('assets/decos/groddle/oom_bmp_512x256.webp');
+      await framesUntil(T.whenLoaded(tBmpFail), 40);
+      assert.equal(T.isLoaded(tBmpFail), true);
+      assert.equal(tBmpFail.source.resource instanceof FakeImage, true, 'kept the <img> instead of a double-buffered canvas');
+      assert.equal(tBmpFail.source.resource.src, 'assets/decos/groddle/oom_bmp_512x256.webp');
+      assert.deepEqual([canvases3[0].width, canvases3[0].height], [0, 0], 'freed canvas after createImageBitmap failed');
+    } finally {
+      globalThis.document.createElement = origCreate;
+      globalThis.createImageBitmap = origBitmap;
+      T.setImagePipeline({ via: 'worker' });
+    }
+  });
 });
