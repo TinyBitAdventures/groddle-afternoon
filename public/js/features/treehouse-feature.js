@@ -70,7 +70,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=16600f17';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=ff6f7bf5';
-import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=c7f2cc1a';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=ee941c3f';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=e286c944';
 import { homeSaleDialog } from '../home-sale.js?v=ba5873d5';
 import { buybackLine } from '../home-buyback.js?v=c8cd7f7e';

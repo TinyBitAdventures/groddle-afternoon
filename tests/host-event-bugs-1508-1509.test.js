@@ -31,7 +31,7 @@ import {
   readEventLink,
 } from '../public/js/chat-links.js?v=bb3e768f';
 import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=3175d376';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=829e4c69';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=1665f749';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?v=a1147f62';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=9480015a';
