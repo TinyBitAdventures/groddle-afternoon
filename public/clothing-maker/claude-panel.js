@@ -27,6 +27,9 @@ export const OUTFIT_EXAMPLES = Object.freeze([
   Object.freeze({ file: 'sombrero', name: 'Fiesta sombrero' }),
   Object.freeze({ file: 'toadstool', name: 'Toadstool outfit' }),
   Object.freeze({ file: 'beekeeper', name: 'Beekeeper suit' }),
+  Object.freeze({ file: 'valley-farmhand', name: 'Valley farmhand' }),
+  Object.freeze({ file: 'dragon-rider', name: 'Dragon rider leathers' }),
+  Object.freeze({ file: 'blue-sky-armour', name: 'Armour of the blue sky' }),
 ]);
 
 /** PURE: the line a player gives their Claude. */
