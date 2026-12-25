@@ -85,11 +85,17 @@ export function lampLit(who) {
 
 /** The chimneys' openings of drawn pieces ([{ name, op }]), in the ops' px. */
 function mouthsOf(pieces) {
-  return pieces.flatMap(({ name, op }) => (CHIMNEYS[name] || []).map(([x, y, wide]) => ({
-    x: op.x + (x - op.anchorX * op.w) * op.scaleX,
-    y: op.y + (y - op.anchorY * op.h) * op.scaleY,
-    wide: wide * Math.abs(op.scaleX),
-  })));
+  return pieces.flatMap(({ name, op }) => {
+    const aw = op.artW > 0 ? op.artW : op.w;
+    const ah = op.artH > 0 ? op.artH : op.h;
+    const sx = op.scaleX * (op.w / aw);
+    const sy = op.scaleY * (op.h / ah);
+    return (CHIMNEYS[name] || []).map(([x, y, wide]) => ({
+      x: op.x + (x - op.anchorX * aw) * sx,
+      y: op.y + (y - op.anchorY * ah) * sy,
+      wide: wide * Math.abs(sx),
+    }));
+  });
 }
 
 function layerOf(PIXI, label) {

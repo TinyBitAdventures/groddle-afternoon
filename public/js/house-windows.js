@@ -74,12 +74,18 @@ const quiet = (node, label) => {
 export function windowLight(PIXI, name, op) {
   const panes = panesOf(name);
   if (!panes) return null;
-  const at = (x, y) => [op.x + (x - op.anchorX * op.w) * op.scaleX, op.y + (y - op.anchorY * op.h) * op.scaleY];
+  // #1853 / #1856: lot houses shrunk for a home street (Alakol 1-5) draw at op.w x op.h while HOUSE_WINDOWS
+  // polygons are in native 1x art px (op.artW x op.artH). Scale both glass and halo boxes to the drawn size.
+  const aw = op.artW > 0 ? op.artW : op.w;
+  const ah = op.artH > 0 ? op.artH : op.h;
+  const sx = op.scaleX * (op.w / aw);
+  const sy = op.scaleY * (op.h / ah);
+  const at = (x, y) => [op.x + (x - op.anchorX * aw) * sx, op.y + (y - op.anchorY * ah) * sy];
   const glass = quiet(new PIXI.Container(), 'house-window-glass');
   const fill = new PIXI.Graphics();
   for (const p of panes) fill.poly(p).fill({ color: WINDOW_LIGHT.glass, alpha: 0.94 });
-  fill.pivot.set(op.anchorX * op.w, op.anchorY * op.h);
-  fill.scale.set(op.scaleX, op.scaleY);
+  fill.pivot.set(op.anchorX * aw, op.anchorY * ah);
+  fill.scale.set(sx, sy);
   fill.position.set(op.x, op.y);
   glass.addChild(fill);
   const halos = quiet(new PIXI.Container(), 'house-window-halo');

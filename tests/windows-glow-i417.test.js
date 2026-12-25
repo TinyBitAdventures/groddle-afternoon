@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { anyLampOn, lampIsOn } from '../public/js/house-lamps.js?v=fad944f4';
 import { HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
 import { HOUSE_WINDOWS, HOUSE_WINDOWS_LIKE } from '../public/js/house-windows-data.js?v=9cc1f3ba';
-import { panesOf, windowBoxes } from '../public/js/house-windows.js?v=aa89cddf';
+import { panesOf, windowBoxes, windowLight } from '../public/js/house-windows.js?v=aa89cddf';
+import { composeHouse } from '../public/js/home-house.js?v=62a06dcb';
+import { LOT_HOUSE_CHASSIS } from '../public/js/lot-houses.js?v=e9af4677';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
 import { visitorHomeState } from '../public/js/features/homes-feature.js?v=4d6ad394';
 import { HAS_PHP, PHP } from './php.js';
@@ -118,5 +120,52 @@ describe('the glass', () => {
   it('panes side by side are one window with one halo', () => {
     const pane = (x) => [x, 0, x + 10, 0, x + 10, 20, x, 20];
     assert.deepEqual(windowBoxes([pane(0), pane(14), pane(90)]), [{ l: 0, t: 0, r: 24, b: 20 }, { l: 90, t: 0, r: 100, b: 20 }]);
+  });
+
+  it('#1853 / #1856: shrunk Alakol houses on home streets scale window glass and halos to drawn bounds (unflipped and flipped)', () => {
+    class FakeNode {
+      constructor() {
+        this.children = [];
+        this.position = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+        this.pivot = { x: 0, y: 0, set(x, y) { this.x = x; this.y = y; } };
+        this.scale = { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } };
+        this.anchor = { x: 0, y: 0, set(x, y = x) { this.x = x; this.y = y; } };
+      }
+      addChild(c) { this.children.push(c); return c; }
+      poly() { return this; }
+      fill() { return this; }
+    }
+    const FakePIXI = { Container: FakeNode, Graphics: FakeNode, Sprite: FakeNode, Texture: { WHITE: {} } };
+
+    for (let n = 1; n <= 5; n += 1) {
+      const sprite = `door_asset_alakol_${n}`;
+      for (const facingRight of [false, true]) {
+        const [op] = composeHouse(LOT_HOUSE_CHASSIS, { sprite }, facingRight);
+        assert.ok(op.artW > op.w && op.artH > op.h, `${sprite} should shrink on home street`);
+        const lit = windowLight(FakePIXI, sprite, op);
+        assert.ok(lit && lit.boxes.length >= 2, `${sprite} should have lit window/door boxes`);
+        const fill = lit.glass.children[0];
+        // Pivot is in native art space, scale maps native art px into drawn op.w x op.h (and mirrors when flipped).
+        assert.equal(fill.pivot.x, op.anchorX * op.artW);
+        assert.equal(fill.pivot.y, op.anchorY * op.artH);
+        assert.ok(Math.abs(Math.abs(fill.scale.x) - op.w / op.artW) < 1e-6);
+        assert.ok(Math.abs(fill.scale.y - op.h / op.artH) < 1e-6);
+        assert.equal(Math.sign(fill.scale.x), Math.sign(op.scaleX));
+        // Every halo box must stay strictly inside the drawn house footprint [-w/2..+w/2, -h..0].
+        for (const b of lit.boxes) {
+          assert.ok(b.x - b.w / 2 >= -op.w / 2 - 1, `${sprite} flip=${facingRight}: left ${b.x - b.w / 2} < ${-op.w / 2}`);
+          assert.ok(b.x + b.w / 2 <= op.w / 2 + 1, `${sprite} flip=${facingRight}: right ${b.x + b.w / 2} > ${op.w / 2}`);
+          assert.ok(b.y - b.h / 2 >= -op.h - 1, `${sprite} flip=${facingRight}: top ${b.y - b.h / 2} < ${-op.h}`);
+          assert.ok(b.y + b.h / 2 <= 1, `${sprite} flip=${facingRight}: bottom ${b.y + b.h / 2} > 0 (must not hang below sidewalk)`);
+        }
+      }
+      // Flipped boxes must be exact horizontal mirrors of unflipped boxes.
+      const unflipped = windowLight(FakePIXI, sprite, composeHouse(LOT_HOUSE_CHASSIS, { sprite }, false)[0]).boxes;
+      const flipped = windowLight(FakePIXI, sprite, composeHouse(LOT_HOUSE_CHASSIS, { sprite }, true)[0]).boxes;
+      for (let i = 0; i < unflipped.length; i += 1) {
+        assert.ok(Math.abs(unflipped[i].x + flipped[i].x) < 1e-6, `${sprite} box ${i} should mirror symmetrically`);
+        assert.ok(Math.abs(unflipped[i].y - flipped[i].y) < 1e-6);
+      }
+    }
   });
 });

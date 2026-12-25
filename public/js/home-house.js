@@ -258,7 +258,7 @@ export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT
     // A lot's house: its deco, foot at its bottom middle, as the block draws it; turned round (Flip) it is mirrored.
     const art = lotHouseArt(config?.sprite);
     if (!art) return [];
-    return [{ part: 'lot', file: '', url: art.url, img: art.img, anchorX: 0.5, anchorY: 1, w: art.w, h: art.h, x: 0, y: 0, scaleX: facingRight === true ? -1 : 1, scaleY: 1, depth: 0 }];
+    return [{ part: 'lot', file: '', url: art.url, img: art.img, anchorX: 0.5, anchorY: 1, w: art.w, h: art.h, artW: art.artW, artH: art.artH, x: 0, y: 0, scaleX: facingRight === true ? -1 : 1, scaleY: 1, depth: 0 }];
   }
   const style = styleId(id);
   const a = HOUSE_ART[style];

@@ -84,7 +84,7 @@ export function lotHouseArt(sprite) {
   const w = Math.round(w0 * k);
   const h = Math.round(h0 * k);
   const [dx, dt] = LOT_HOUSE_DOORS[sprite] || [0.5, 0.45];
-  return { sprite, url: `${LOT_HOUSE_DIR}${sprite}.png`, img: `${LOT_HOUSE_DIR}${sprite}.webp`, w, h, door: { x: Math.round((dx - 0.5) * w), top: -Math.round(dt * h) } };
+  return { sprite, url: `${LOT_HOUSE_DIR}${sprite}.png`, img: `${LOT_HOUSE_DIR}${sprite}.webp`, w, h, artW: w0, artH: h0, door: { x: Math.round((dx - 0.5) * w), top: -Math.round(dt * h) } };
 }
 
 /**
