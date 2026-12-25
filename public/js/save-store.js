@@ -929,12 +929,13 @@ export function createMultiplayerSaveStore(opts = {}) {
       if (!shouldReport) return;
       const errUrl = saveErrorsUrlFrom(boot.saveUrl);
       if (errUrl) {
+        const buildId = typeof build === 'string' ? build : (typeof build?.id === 'string' ? build.id : '');
         reportSaveError({
           url: errUrl,
           nonce: boot.nonce || '',
           character: boot.player?.id,
           fetch: opts.fetch ?? scope?.fetch?.bind(scope),
-          event: { ...ev, ...(build ? { build } : {}) },
+          event: { ...ev, ...(buildId ? { build: buildId } : {}) },
         });
       }
     },

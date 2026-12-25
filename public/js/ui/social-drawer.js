@@ -1592,7 +1592,8 @@ export function mountSocialDrawer({
    * Report #178: the buddies' own looks over the lettered circles, which pictures loaded and which
    * did not, one picture node per buddy moved into each redraw (js/ui/buddy-face.js).
    */
-  const buddyFaces = createBuddyFaces();
+  // Lazy-load avatar tiles so opening the Social drawer does not burst 50+ tile requests at once.
+  const buddyFaces = createBuddyFaces({ lazy: true });
 
   function buddyData() {
     try {

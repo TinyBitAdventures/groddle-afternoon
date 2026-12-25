@@ -198,6 +198,12 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
         ]),
         'gzDecoded' => MultiplayerSave::decodeBody($gzReq),
         'gzBadCode' => $badCode,
+        'objBuild' => SaveErrors::sanitizeClientPayload([
+          'kind' => 'write_failed', 'status' => 520, 'code' => 'http_5xx', 'message' => 'Server error',
+          'build' => ['id' => '21033002d804', 'at' => 1798197235],
+        ]),
+        'cleanBuildArr' => SaveErrors::cleanBuild(['id' => '21033002d804', 'at' => 1798197235]),
+        'cleanBuildNull' => SaveErrors::cleanBuild(null),
         'good' => SaveErrors::sanitizeClientPayload([
           'kind' => 'boot_load_failed',
           'status' => 502,
@@ -217,6 +223,9 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
     assert.equal(out.sevLoad, 'error');
     assert.equal(out.sevConflict, 'warn');
     assert.equal(out.badKind, null);
+    assert.equal(out.objBuild.build, '21033002d804', 'build object {id,at} should extract id cleanly');
+    assert.equal(out.cleanBuildArr, '21033002d804');
+    assert.equal(out.cleanBuildNull, '');
     assert.equal(out.good.severity, 'error');
     assert.equal(out.good.http_status, 502);
     assert.equal(out.good.message, 'TypeError: Load failed');
@@ -231,13 +240,26 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
     assert.equal(out.gzBadCode, 'groddle_save_gzip');
   });
 
-  it('PHP syntax is clean on SaveErrors, MultiplayerSave, Extension, AdminConsolePage, and server.js wires admin/save-errors', () => {
-    for (const f of ['src/SaveErrors.php', 'src/MultiplayerSave.php', 'src/Extension.php', 'src/AdminConsolePage.php']) {
+  it('PHP syntax is clean on SaveErrors, MultiplayerSave, PlayerPages, Extension, AdminConsolePage, and tile/build fixes hold', () => {
+    for (const f of ['src/SaveErrors.php', 'src/MultiplayerSave.php', 'src/PlayerPages.php', 'src/Extension.php', 'src/AdminConsolePage.php']) {
       execFileSync(PHP, ['-l', join(SITE_DIR, f)], { encoding: 'utf8' });
     }
     const serverJs = readFileSync(join(SITE_DIR, 'console/server.js'), 'utf8');
     assert.match(serverJs, /admin\/save-errors/);
     assert.match(serverJs, /Save health & errors/);
     assert.match(serverJs, /Largest saves \(top 10\)/);
+
+    const mpSave = readFileSync(join(SITE_DIR, 'src/MultiplayerSave.php'), 'utf8');
+    assert.match(mpSave, /\$incomingBuild = SaveErrors::cleanBuild\(\$save\['build'\] \?\? ''\);/);
+    assert.match(mpSave, /'storedBuild' => SaveErrors::cleanBuild\(\$storedBuild\)/);
+
+    const pages = readFileSync(join(SITE_DIR, 'src/PlayerPages.php'), 'utf8');
+    const imgFn = pages.slice(pages.indexOf('public function image('), pages.indexOf('public function image(') + 2600);
+    assert.match(imgFn, /Profiles::levelOfSql\('s'\)/, 'PlayerPages::image should read stored level column instead of decoding full save JSON');
+    assert.doesNotMatch(imgFn, /Profiles::fromSave/, 'PlayerPages::image must not decode full save JSON on every tile request');
+    assert.match(imgFn, /public, max-age=900, stale-while-revalidate=3600/);
+
+    const drawer = readFileSync(join(import.meta.dirname, '../public/js/ui/social-drawer.js'), 'utf8');
+    assert.match(drawer, /createBuddyFaces\(\{ lazy: true \}\)/);
   });
 });
