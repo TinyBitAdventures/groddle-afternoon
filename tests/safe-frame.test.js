@@ -183,7 +183,7 @@ describe('SAFE FRAME: the lint', () => {
     assert.match(read('public/js/features/auctions-feature.js'), /createSocialWindow\(/);
     const sw = read('public/js/ui/social-window.js');
     assert.match(sw, /\.sw-shade \{[^}]*padding: calc\(var\(--sp-8\) \+ var\(--safe-t, 0px\)\)/);
-    assert.match(sw, /:root\.touch-phone \.sw-win \{[^}]*padding-top: var\(--safe-t, 0px\);/);
+    assert.match(sw, /:root\.touch-phone \.sw-win \{[^}]*padding: var\(--safe-t, 0px\) /);
     // The new-day screen stays as Austin likes it: its sky runs under the status bar, its words centred.
     assert.doesNotMatch(rule(css, '\n.new-day-screen'), /safe-t|padding/);
   });

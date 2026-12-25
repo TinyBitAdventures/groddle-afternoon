@@ -15924,7 +15924,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 :root.touch-phone .snap-viewer-info { padding: var(--sp-2) var(--sp-4) var(--sp-5); }
 /* Home and Mail: the shell's centred frame over a scrim (Home narrow, Mail wide for its two panes). */
 [data-ui="modern"] #game-root :is(#home-panel, #mail-panel).ui-sheet-center {
-  padding: calc(var(--hud-h) + 12px + var(--safe-t)) var(--hud-inset) calc(var(--pack-live-height, 72px) + 8px);
+  padding: calc(var(--hud-h) + 12px + var(--safe-t)) calc(var(--hud-inset) + var(--safe-r)) calc(var(--pack-live-height, 72px) + 8px) calc(var(--hud-inset) + var(--safe-l));
   background: var(--scrim);
   backdrop-filter: none;
 }
@@ -17834,7 +17834,7 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-phone[data-ui="modern"] #game-root .homes-modes { top: calc(2 * var(--hud-h) + var(--space-2) + var(--space-3) + var(--safe-t)); }
 /* PROMPTS: a prompt (a Street Spirit's "set that as your destination?") sat over the stick and Jump;
    on a phone the stack starts above them (js/touch-controls.js: the stick's 132 px corner over the pack). */
-:root.touch-phone #game-root .prompt-stack { bottom: calc(var(--pack-live-height, 72px) + env(safe-area-inset-bottom, 0px) + 132px + var(--space-2)); }
+:root.touch-phone #game-root .prompt-stack { bottom: calc(var(--pack-live-height, 72px) + env(safe-area-inset-bottom, 0px) + 132px + var(--space-2)); right: max(30px, calc(var(--hud-inset) + var(--safe-r))); }
 /* end PHONE6 */
 /* G859 (#413, #421): upright, the open search box (150 px of field) and the bag buttons left the hits no
    room at all, on the street and in Decoration Mode's Pack tab. While searching there, the bags and the
@@ -18674,7 +18674,8 @@ body.is-booting .touch-controls { display: none; }
 }
 .settings-window :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* A phone: a bottom sheet the screen's width, inside the home indicator. */
-:root.touch-phone .settings-shade { place-items: end stretch; padding: calc(var(--space-4) + var(--safe-t)) 0 0; }
+/* #1840: sideways, the notch is on a side. */
+:root.touch-phone .settings-shade { place-items: end stretch; padding: calc(var(--space-4) + var(--safe-t)) var(--safe-r) 0 var(--safe-l); }
 /* Edge to edge: the phone's dialogs keep 8 px from the screen's sides (PHONE PANELS max-width); this sheet does not. */
 :root.touch-phone #settings-window { max-width: none; }
 :root.touch-phone .settings-window { width: 100%; max-height: calc(100dvh - 24px - var(--safe-t)); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; border-bottom: 0; }

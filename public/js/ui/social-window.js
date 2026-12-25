@@ -180,7 +180,7 @@ button.sw-pchip:hover { background: var(--accent-soft); color: var(--accent); }
 .sw-pop button:disabled { opacity: 0.55; cursor: default; }
 .sw-pop hr { margin: var(--sp-2) var(--sp-3); border: 0; border-top: 1px solid var(--border); }
 :root.touch-phone .sw-shade { padding: 0; place-items: stretch; }
-:root.touch-phone .sw-win { width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; padding-top: var(--safe-t, 0px); padding-bottom: var(--safe-b, 0px); }
+:root.touch-phone .sw-win { width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; box-shadow: none; padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
 :root.touch-phone .sw-head { padding: var(--sp-3) var(--sp-3) var(--sp-4) var(--sp-8); }
 :root.touch-phone .sw-x { width: 44px; height: 44px; }
 :root.touch-phone .sw-esc { display: none; }

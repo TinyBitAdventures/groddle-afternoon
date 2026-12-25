@@ -197,6 +197,21 @@ describe('edge to edge on a phone', () => {
     assert.match(rule('[data-ui="modern"] #game-root:not([data-sheet]) #buff-strip'), /left: calc\(var\(--hud-inset\) \+ var\(--safe-l\)\)/);
     assert.match(rule('[data-ui="modern"] #game-root .route-gps'), /right: max\(calc\(var\(--hud-inset\) \+ var\(--safe-r\)\), var\(--inset-r\)\)/);
   });
+  it('#1840: every window that fills a phone\'s width keeps clear of a notch on its side', () => {
+    // Auctions, People and Groups (js/ui/social-window.js), Settings, Mail, the Snaps album, Reports.
+    const sides = /padding: var\(--safe-t, 0px\) var\(--safe-r, 0px\) var\(--safe-b, 0px\) var\(--safe-l, 0px\)/;
+    const sw = read('public/js/ui/social-window.js');
+    assert.match(sw.slice(sw.indexOf(':root.touch-phone .sw-win {'), sw.indexOf(':root.touch-phone .sw-head {')), sides);
+    for (const sel of [':root.touch-phone .settings-shade {', '[data-ui="modern"] #game-root :is(#home-panel, #mail-panel).ui-sheet-center {', ':root.touch-phone[data-ui="modern"] .snap-shade-win.ui-sheet-center {']) {
+      const at = css.indexOf(sel);
+      assert.ok(at > 0, sel);
+      const body = css.slice(at, css.indexOf('}', at));
+      assert.match(body, /padding:[^;]*--safe-r[^;]*--safe-l/, sel);
+    }
+    const prompts = css.slice(css.indexOf(':root.touch-phone #game-root .prompt-stack {'));
+    assert.match(prompts.slice(0, prompts.indexOf('}')), /right:[^;]*--safe-r/);
+  });
+
   it('the stick, Jump and the prompts over them already add the insets', () => {
     assert.match(css, /\.touch-stick \{[^}]*left: max\(var\(--sp-4\), env\(safe-area-inset-left, 0px\)\)/);
     assert.match(css, /\.touch-jump \{[^}]*right: max\(var\(--sp-6\), env\(safe-area-inset-right, 0px\)\)/);
