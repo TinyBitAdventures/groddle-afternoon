@@ -169,7 +169,7 @@ describe('game.js wiring', () => {
     assert.match(game, /function walkOverStop\(target, verbId, range = 300\) \{[\s\S]{0,300}walkOverGoals\(\{[\s\S]{0,200}for \(const goalX of goals\) \{\s*const ahead = dryRunWalk\(goalX\);\s*if \(ahead && verbReachFrom\(target, verbId, ahead\)\) return \{ goalX, ahead \};/);
     assert.match(game, /function walkOverReaches\(target\) \{[\s\S]{0,120}walkOverStop\(target, 'use'\)/);
     assert.match(game, /avatarWalk\.verbWalk = \{ target, verb, go, street: currentStreetTsid \};/);
-    assert.match(game, /function dryRunWalk\(goalX\) \{[\s\S]{0,700}stepUserPath\(path[\s\S]{0,300}stepAvatar\(body, opts\)/);
+    assert.match(game, /function dryRunWalk\(goalX, from = player\) \{[\s\S]{0,700}stepUserPath\(path[\s\S]{0,300}stepAvatar\(body, opts\)/);
   });
 
   it('the walk\'s end measures again, where the thing is now', () => {

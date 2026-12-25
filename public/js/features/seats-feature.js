@@ -324,6 +324,9 @@ function verbsFor(target, engine) {
   return rows;
 }
 
+/** W146: this near where you stand to get on, a walk to a seat is there (js/user-path.js PATH_END_ALLOWANCE 20, and a step). */
+const SEAT_WALK_NEAR = 40;
+
 /**
  * A seat verb on a piece. `fromCommand`: /sit, /lie or /nap picked it (runSeatCommand), so the
  * first sit's tip leaves out the /sit hint (lane hints: only a Sit you clicked names /sit).
@@ -368,6 +371,12 @@ function runVerb(target, verbId, engine, { fromCommand = false } = {}) {
     engine.toast?.(posesOn(e.key).length ? SIT_LIE_TEXT.taken : SIT_LIE_TEXT.tooShort, 2400);
     return true;
   }
+  // W146 (#1833): from one seat to another, up and over on foot, then sit; a seat no walk from here gets to takes you as it is.
+  const standAt = Number.isFinite(at.standX) ? at.standX : at.x;
+  if (mine && mine.id !== e.key && engine.walkToSeat?.(target, { id: verbId }, { x: standAt, footY: (e.y0 || 0) + Number(e.row.y) }, () => {
+    // A key or a wall stopped you on the way: you stay standing there.
+    if (Math.abs((engine.player?.x ?? standAt) - standAt) <= SEAT_WALK_NEAR) runVerb(target, verbId, engine, { fromCommand });
+  })) return true;
   if (mine) engine.standPlayer?.('stand');
   sitting = { key: e.key, row: { ...e.row }, x0: e.x0, y0: e.y0 || 0, owner: e.owner };
   if (!engine.seatPlayer?.({ ...at, id: e.key })) {
@@ -879,7 +888,9 @@ function runSeatCommand(verb, engine) {
     const e = drawn.get(plan.seat);
     runVerb(e?.target, plan.verbId, engine, { fromCommand: true });
     const s = engine.playerSeat?.();
-    out = { ok: Boolean(s && s.id === plan.seat), how: `seat:${plan.seat}`, line: '' };
+    // W146: on the way there on foot counts.
+    const walking = !s && Boolean(engine.userWalkGoal);
+    out = { ok: walking || Boolean(s && s.id === plan.seat), how: `seat:${plan.seat}`, line: '' };
   }
   engine.setData?.('seatCommand', `${verb}:${out.ok ? out.how : 'refused'}`);
   return out;

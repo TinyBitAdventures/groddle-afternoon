@@ -13374,8 +13374,8 @@ function verbReachFrom(target, verbId, at = player) {
  * Where a walk-over to `goalX` stops, run ahead with the avatar's own step (js/avatar-step.js)
  * and the walk's own ends (js/user-path.js stepUserPath: arriving, a wall, the street's end).
  */
-function dryRunWalk(goalX) {
-  const body = { x: player.x, y: player.y, vx: 0, vy: player.vy || 0, onGround: player.onGround !== false };
+function dryRunWalk(goalX, from = player) {
+  const body = { x: from.x, y: from.y, vx: 0, vy: player.vy || 0, onGround: player.onGround !== false };
   const path = createUserPath({ kind: 'point', x: goalX }, { fromX: body.x, tsid: currentStreetTsid, worldW: WORLD_W, worldL: sceneWorldLeft() });
   if (!path) return null;
   // The ground under the dry run's own feet (resolveGround reads the avatar's vy).
@@ -13413,6 +13413,24 @@ function requestVerb(target, verb, { label = '', run = null } = {}) {
   if (!target?.sprite || !player || !verb) return go();
   if (verbReachFrom(target, verb.id)) return stepToMineStand(target, verb, go) || stepBeside(target, verb, go) || go();
   const { goalX, ahead } = walkOverStop(target, verb.id, verbWalkRange(target, verb.id) ?? 300);
+/**
+ * W146 (#1833): from the seat you are in to another one in reach: up, over to it on foot, then `go` (features/seats-feature.js
+ * runVerb). `x` and `footY`: where you stand to get on it, and the piece's own foot. False (nothing moved) when it is right
+ * here, or no walk from your floor gets there (a seat on another floor): the seat takes you from where you are, as before.
+ */
+function walkToSeat(target, verb, { x, footY }, go) {
+  if (!seat.active || !player || currentAction || !verb) return false;
+  const from = { x: seat.standX, y: seat.standY };
+  if (Math.abs(x - from.x) <= PATH_END_ALLOWANCE) return false;
+  const ahead = dryRunWalk(x, from);
+  if (ahead?.end !== 'arrived' || Math.abs(ahead.x - x) > PATH_END_ALLOWANCE * 2 || Math.abs(ahead.y - footY) > 90 || !verbReachFrom(target, verb.id, ahead)) return false;
+  if (!startUserWalk({ kind: 'point', x })) return false;
+  avatarWalk.verbWalk = { target, verb, go, street: currentStreetTsid };
+  setCanvasData('verbWalk', `${target.classId || ''}:${verb.id}`);
+  setCanvasData('verbWalkEnd', '');
+  return true;
+}
+
   if (!ahead || !verbReachFrom(target, verb.id, ahead)) {
     toast(FAILED_LINE, 2600);
     pushActivity(FAILED_LINE);
@@ -19046,6 +19064,8 @@ const engine = {
     moving: Boolean(avatarWalk) || Math.abs(Number(player?.vx) || 0) > 0.5,
     acting: Boolean(currentAction || menuTarget || isPackPopoverOpen()),
   }),
+  /** W146: seated, up and over to another seat on foot, then `go`; false when no walk gets there (nothing moved). */
+  walkToSeat: (target, verb, at, go) => walkToSeat(target, verb, at, go),
   /** Ours (/sit, /lie, /nap): a thing in reach for a verb from where you stand, as a click on it is (no walk-over). */
   verbInReach: (target, verbId) => Boolean(player) && verbReachFrom(target, verbId),
   /** #398: end a walk you started (the route card's arrow walk, arrived or stopped). */
