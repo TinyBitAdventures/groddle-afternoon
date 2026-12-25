@@ -22,9 +22,9 @@ import { PUBLIC_HIDE } from './public-picture.js?v=1a0b03fa';
 import { buildHomeLayout, describeHomeThing, homeViewFrame, splitFrameToSheet } from './home-layout.js?v=063e1b8e';
 import { sceneViewCap } from './location-view.js?v=2e0633aa';
 
-/** The URL a texture source was loaded from (js/textures.js labels sources with it), or ''. */
+/** The URL a texture source was loaded from (or its static still fallback for composited canvases, #1829), or ''. */
 function sourceUrl(source) {
-  const url = source?.groddleUrl || source?.label;
+  const url = source?.homeLayoutUrl || source?.groddleUrl || source?.label;
   return typeof url === 'string' ? url : '';
 }
 
@@ -109,8 +109,10 @@ export function walkHomeScene(root, io) {
     const source = tex?.source;
     let url = sourceUrl(source);
     if (!url) return;
-    let frame = tex.frame ? { x: tex.frame.x, y: tex.frame.y, width: tex.frame.width, height: tex.frame.height } : null;
-    let sheet = source ? { width: source.width, height: source.height } : null;
+    // #1829: a CanvasSource with a static fallback still (composited trants) draws that whole still, not a sheet crop.
+    const isFallbackStill = typeof source?.homeLayoutUrl === 'string' && source.homeLayoutUrl !== '';
+    let frame = !isFallbackStill && tex.frame ? { x: tex.frame.x, y: tex.frame.y, width: tex.frame.width, height: tex.frame.height } : null;
+    let sheet = !isFallbackStill && source ? { width: source.width, height: source.height } : null;
     // A split 3x part (js/sprite-hires.js): the frame on its 1x sheet.
     const moved = splitFrameToSheet(url, frame);
     if (moved) {

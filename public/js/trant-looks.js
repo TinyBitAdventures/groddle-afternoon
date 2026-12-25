@@ -247,6 +247,20 @@ async function draw(look) {
   }
 }
 
+/**
+ * #1829: static still URL for a trant look when the live stage holds an offscreen CanvasSource
+ * (partially harvested health-10 trants and health 1-9 trants). Health-10 trees with fruit showing
+ * fall back to their full-fruit still; bare or sub-10-health trees use their exact `base` still.
+ */
+export function trantHomeLayoutUrl(look) {
+  if (!look) return null;
+  if (look.url) return look.url;
+  if (look.health == null && look.shown > 0 && look.classTsid && look.stage) {
+    return trantFrameUrl(`${look.classTsid}_m${look.stage}`);
+  }
+  return look.base || look.ref || null;
+}
+
 /** draw's picture: the bare still with its pieces pasted on, as a Texture. */
 function paint(PIXI, look, res, base, atlas) {
   const canvas = document.createElement('canvas');
@@ -262,6 +276,9 @@ function paint(PIXI, look, res, base, atlas) {
     ctx.drawImage(atlas, ax, ay, w, h, x, y, w, h);
   }
   const source = new PIXI.CanvasSource({ resource: canvas, resolution: res, scaleMode: 'linear', autoGarbageCollect: true });
+  // #1829: CanvasSource has no groddleUrl; expose the static still so profile dioramas keep the tree.
+  const fallback = trantHomeLayoutUrl(look);
+  if (fallback) source.homeLayoutUrl = fallback;
   const texture = new PIXI.Texture({ source, label: look.key });
   setTextureFoot(texture, look.ref || look.base);
   return texture;

@@ -531,9 +531,10 @@ export function homeLayoutJson(layout) {
 /**
  * The drawing's revision, in a layout's key: a layout drawn by an older revision is out of date, so
  * the next visit home replaces it. 2 (G1315, Austin 2026-11-25): no players, the owner included
- * (js/home-layout-scene.js walkHomeScene), as Glitch's home pictures had none.
+ * (js/home-layout-scene.js walkHomeScene), as Glitch's home pictures had none. 3 (#1829): composited
+ * trants (partially harvested or health < 10) emit their static still instead of being dropped.
  */
-export const HOME_LAYOUT_DRAWING = 2;
+export const HOME_LAYOUT_DRAWING = 3;
 
 /**
  * PURE: the key a layout is sent under (the site keeps it, like a picture's):

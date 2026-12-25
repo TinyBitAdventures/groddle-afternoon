@@ -19,6 +19,7 @@ import {
   HOME_FRAME_WINDOW, boxFromCorners, buildHomeLayout, describeHomeThing, hexColour, homeLayoutJson, homeLayoutKeyOf, homeViewFrame, layoutArtPath, splitFrameToSheet,
 } from '../public/js/home-layout.js?v=063e1b8e';
 import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=c7e9a3e5';
+import { trantHomeLayoutUrl, trantLook } from '../public/js/trant-looks.js?v=73e4c36e';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=2e0633aa';
 import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=70b675d5';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=de7bfb6f';
@@ -234,6 +235,38 @@ describe('the stage walk (walkHomeScene)', () => {
     assert.deepEqual(draw.map((d) => d.spot), [0, 0]);
     const layout = buildHomeLayout({ w: 960, h: 476, draw, spots });
     assert.deepEqual(layout.spots, [{ k: 'cultivation', i: 'proto_herb_garden_small', b: [150, 360, 100, 40] }]);
+  });
+
+  it('keeps composited trants (partially harvested or health < 10) via source.homeLayoutUrl (#1829)', () => {
+    const partial = trantLook('trant_fruit', 10, { maturity: 10, health: 10, fruitCount: 12, fruitCapacity: 25 });
+    assert.equal(partial.url, null, 'partially harvested trant uses offscreen CanvasSource');
+    const partialFallback = trantHomeLayoutUrl(partial);
+    assert.match(partialFallback, /^assets\/sprites\/trants\/frames\/trant_fruit_m10\.webp\?/);
+    assert.ok(existsSync(join(root, 'public', partialFallback.split('?')[0])), 'partial fallback file exists on disk');
+
+    const hurt = trantLook('trant_gas', 10, { maturity: 10, health: 7, fruitCount: 3 });
+    assert.equal(hurt.url, null, 'sub-10-health trant uses offscreen CanvasSource');
+    const hurtFallback = trantHomeLayoutUrl(hurt);
+    assert.match(hurtFallback, /^assets\/sprites\/trants\/frames\/trant_gas_m10_h7\.webp\?/);
+    assert.ok(existsSync(join(root, 'public', hurtFallback.split('?')[0])), 'sub-10-health fallback file exists on disk');
+
+    // Simulate a PIXI.CanvasSource sprite: no groddleUrl, no label, only homeLayoutUrl.
+    const treeSprite = node({
+      x: 240, y: 180, isSprite: true, w: 180, h: 220,
+      texture: { source: { homeLayoutUrl: partialFallback, width: 540, height: 660 }, frame: { x: 0, y: 0, width: 180, height: 220 } },
+    });
+    const spotNode = node({ x: 0, y: 0, bounds: { x: 240, y: 180, width: 180, height: 220 } }, [treeSprite]);
+    const targets = new Map([[spotNode, { classId: 'trant_fruit' }]]);
+    const { draw, spots } = walkHomeScene(node({}, [spotNode]), io(targets));
+    assert.equal(draw.length, 1);
+    assert.equal(draw[0].art, partialFallback);
+    assert.equal(draw[0].frame, null, 'fallback still emits no spritesheet crop');
+    const layout = buildHomeLayout({ w: 960, h: 476, draw, spots });
+    assert.deepEqual(layout.art, ['assets/sprites/trants/frames/trant_fruit_m10.webp']);
+    assert.equal(layout.spots.length, 1);
+    assert.deepEqual(layout.spots[0], { k: 'cultivation', i: 'trant_fruit', b: [240, 180, 180, 220] });
+    // profiles-feature.js enforces HOME_STREET_LIMITS.bytes (160 KB) for v2 streets.
+    assert.match(read('public/js/features/profiles-feature.js'), /layout\.v === HOME_STREET_VERSION \? HOME_STREET_LIMITS\.bytes : HOME_LAYOUT_LIMITS\.bytes/);
   });
 });
 

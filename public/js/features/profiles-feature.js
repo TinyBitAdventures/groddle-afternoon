@@ -90,7 +90,7 @@ import {
   aboutCounter, profilePagePath, profilePageVerb, avatarKeyOf, base64Bytes, homeKeyOf, homeSizes, imageBase64, pngBase64, shouldUpload, staleRefreshDue, stillTransform,
   towerKeyOf, towerShotDue,
 } from '../profiles.js?v=de7bfb6f';
-import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS } from '../home-layout.js?v=063e1b8e';
+import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION } from '../home-layout.js?v=063e1b8e';
 import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=c7e9a3e5';
 import { renderHomeLocation } from '../home-shot-render.js?v=33abe7e7';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
@@ -455,7 +455,8 @@ async function uploadLayout(engine, s, { force = false } = {}) {
     const now = Date.now();
     if (!force && !shouldUpload({ held: profile.homeLayout, key, now, lastTry: s.layout.lastTry, failedAt: s.layout.failedAt })) return false;
     const { bytes } = homeLayoutJson(layout);
-    if (bytes > HOME_LAYOUT_LIMITS.bytes) throw new Error(`the layout is ${bytes} bytes`);
+    const maxBytes = layout.v === HOME_STREET_VERSION ? HOME_STREET_LIMITS.bytes : HOME_LAYOUT_LIMITS.bytes;
+    if (bytes > maxBytes) throw new Error(`the layout is ${bytes} bytes`);
     s.layout.lastTry = now;
     s.layout.staleAt = 0;
     s.layout.bytes = bytes;
