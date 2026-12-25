@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from '../public/js/quests-mp.js?v=e697cec3';
+import { MEDITATE_TOGETHER, MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from '../public/js/quests-mp.js?v=8b71bb8c';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -32,7 +32,8 @@ describe('G1165 Multiply Your Meditation says how many', () => {
   });
 
   it('matches the count the game uses: 10 others', () => {
-    assert.match(read('public/js/features/quests-mp-feature.js'), /export const MEDITATE_TOGETHER = 10;/);
+    assert.match(read('public/js/features/quests-mp-feature.js'), /Number\(amount\) >= MEDITATE_TOGETHER\)/);
+    assert.equal(MEDITATE_TOGETHER, 10);
   });
 
   it('the server counts the others, not everyone', { skip: !existsSync(join(SERVER, 'radiance.go')) && 'no server repo beside this one' }, () => {

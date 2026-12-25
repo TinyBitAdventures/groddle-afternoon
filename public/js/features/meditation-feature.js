@@ -99,6 +99,8 @@ import {
   radiatorLine,
 } from '../radiance-mp.js?v=4dfacb91';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
+import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
@@ -253,6 +255,42 @@ function drawMeditationFx(engine, now) {
   if (!fx || !session) return;
   const player = engine.player;
   fx.orb.position.set(player.x, player.y + ORB_TOOL_SHEET.deltaY);
+}
+
+/** I788: "7 of 11 meditating" over your own head, while Multiply Your Meditation still wants its ten others. */
+let togetherSign = null;
+
+function drawTogetherSign(engine) {
+  const quest = session && mp.client && engine.fxLayer && engine.PIXI ? engine.questState?.active?.[MEDITATE_TOGETHER_QUEST] : null;
+  if (!quest || quest.progress?.[MP_QUEST_COUNTERS.meditateTen] >= 1) {
+    togetherSign?.root.destroy({ children: true });
+    if (togetherSign) engine.setData?.('meditationSign', '');
+    togetherSign = null;
+    return;
+  }
+  const words = meditateTogetherSign(mp.together, mp.peak);
+  const said = `${words.title} | ${words.line}`;
+  if (togetherSign?.said !== said) {
+    togetherSign?.root.destroy({ children: true });
+    const { PIXI } = engine;
+    const root = new PIXI.Container();
+    root.zIndex = 41;
+    root.eventMode = 'none';
+    const text = (words, size, weight, y) => {
+      const t = new PIXI.Text({ text: words, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: size, fontWeight: weight, fill: 0x3b3027 } });
+      t.resolution = Math.max(2, engine.resolution || 1);
+      t.anchor.set(0.5, 0);
+      t.y = y;
+      return t;
+    };
+    const top = text(words.title, 15, '800', -39), under = text(words.line, 12, '600', -20);
+    const w = Math.max(top.width, under.width) + 24;
+    root.addChild(new PIXI.Graphics().roundRect(-w / 2, -45, w, 45, 9).fill({ color: 0xfdf8ec, alpha: 0.95 }).stroke({ color: 0x3b3027, width: 1, alpha: 0.18 }), top, under);
+    engine.fxLayer.addChild(root);
+    togetherSign = { root, said };
+    engine.setData?.('meditationSign', said);
+  }
+  togetherSign.root.position.set(engine.player.x, engine.player.y - avatarHeight(engine) - 34);
 }
 
 function destroyMeditationFx(engine) {
@@ -1030,6 +1068,7 @@ export const meditationFeature = {
   /** Teleporting or walking off the street interrupts, like any other action. */
   onStreetClear(engine) {
     if (session) end(engine || engineRef, 'street');
+    if (togetherSign) drawTogetherSign(engine || engineRef);
     destroyLevitationFx();
     clearBubbles();
   },
@@ -1083,6 +1122,7 @@ export const meditationFeature = {
         }
       }
     }
+    if (session || togetherSign) drawTogetherSign(engine);
     if (state.levitateUntil) {
       // QA: &meditatelevhold=1 keeps the buff up (headless frames are slow).
       if (engine.param('meditatelevhold') === '1') state.levitateUntil = Math.max(state.levitateUntil, now + 1000);

@@ -2,14 +2,15 @@
  * The game's one way to the speakers (MUTE, player report 2026-11-01: muted with Music at 0,
  * the street song came back at about 1% after a trip to another hub).
  *
- *   source -> its own gain (fade, crossfade, duck) -> music bus | effects bus -> master -> speakers
+ *   source -> its own gain (fade, crossfade, duck) -> music bus | effects bus | interface bus -> master -> speakers
  *
  * Only the master is connected to `ctx.destination`; every other node in the game connects to
  * a bus (tests/audio-buses.test.js fails if anything else does). Mute holds the master at
  * exactly 0, dropping any ramp still scheduled on it, as the client's mute did for every sound
  * at once (SoundMaster.as muteAllSounds 315-324: SoundMixer.soundTransform = 0). The Music
  * slider sets the music bus and the Effects slider the effects bus (SoundMaster.as playSound
- * 233-238: is_music sounds take music_volume, the rest sfx_volume), so a fade on a track's own
+ * 233-238: is_music sounds take music_volume, the rest sfx_volume); the interface bus is the buttons'
+ * and fanfares' own (I784, js/sound-groups.js). So a fade on a track's own
  * gain can never be heard past them: Music 0 or Mute is silence whatever a track is doing.
  *
  * Fades use linear ramps, which reach 0 exactly; an exponential ramp or setTargetAtTime never
@@ -50,32 +51,37 @@ export function fadeGain(param, value, seconds, ctx) {
 const unit = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(1, Number(v))) : 1);
 
 /**
- * Builds the master, music and effects buses on `ctx`.
- * `set({ muted, music, effects })` applies the player's settings (music and effects 0..1).
+ * Builds the master, music, effects and interface buses on `ctx`.
+ * `set({ muted, music, effects, interface })` applies the player's settings (each level 0..1).
  */
 export function createAudioBuses(ctx, settings = {}) {
   const master = ctx.createGain();
   const music = ctx.createGain();
   const sfx = ctx.createGain();
+  const ui = ctx.createGain();
   music.connect(master);
   sfx.connect(master);
+  ui.connect(master);
   master.connect(ctx.destination);
-  const now = { muted: false, music: 1, effects: 1 };
+  const now = { muted: false, music: 1, effects: 1, interface: 1 };
   const buses = {
     master,
     music,
     sfx,
+    ui,
     /** The settings last applied. */
     get settings() {
       return { ...now };
     },
-    set({ muted = now.muted, music: m = now.music, effects = now.effects } = {}) {
+    set({ muted = now.muted, music: m = now.music, effects = now.effects, interface: face = now.interface } = {}) {
       now.muted = Boolean(muted);
       now.music = unit(m);
       now.effects = unit(effects);
+      now.interface = unit(face);
       holdGain(master.gain, now.muted ? 0 : 1, ctx);
       holdGain(music.gain, now.music, ctx);
       holdGain(sfx.gain, now.effects, ctx);
+      holdGain(ui.gain, now.interface, ctx);
       return buses;
     },
     /** A gain for one music source (a street track, a cue), silent until faded in. */

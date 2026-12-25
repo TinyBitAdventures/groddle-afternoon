@@ -17,6 +17,7 @@
 
 import { SOUND_ALIASES, SOUND_CATEGORIES, SOUND_FILES, SOUND_GAINS } from './sound-keys.js?v=c5e48df6';
 import { playSynthRecipe, recipeForKey } from './synth-sfx.js?v=9244e180';
+import { WORLD_SOUNDS, soundGroupOf } from './sound-groups.js?v=f1cb3c55';
 import { legacySoundKey } from './sound-moments.js?v=b83975f8';
 
 export const DEFAULT_SFX_VOLUME = 0.7;
@@ -42,7 +43,7 @@ export function resolveSound(name) {
 /**
  * @param {{
  *   getContext: () => AudioContext|null,
- *   getDestination: () => AudioNode|null,
+ *   getDestination: (group: string) => AudioNode|null, // by js/sound-groups.js: the world's bus, or the interface's
  *   isMuted?: () => boolean,
  *   fetchImpl?: typeof fetch,
  *   volume?: number,
@@ -58,24 +59,22 @@ export function createSoundBoard(host) {
   const failed = new Set();
   const lastPlayed = new Map();
   const voices = new Set();
-  let bus = null;
-  let busCtx = null;
-  let busDestination = null;
+  const outs = new Map(); // group → { bus, ctx, destination }
   let volume = Number.isFinite(host.volume) ? host.volume : DEFAULT_SFX_VOLUME;
   const stats = { file: 0, synth: 0, skipped: 0, last: '' };
 
-  function output() {
+  function output(group = WORLD_SOUNDS) {
     const ctx = host.getContext();
-    const destination = host.getDestination();
+    const destination = host.getDestination(group);
     if (!ctx || !destination) return null;
-    if (!bus || busCtx !== ctx || busDestination !== destination) {
-      bus = ctx.createGain();
-      bus.gain.value = volume;
-      bus.connect(destination);
-      busCtx = ctx;
-      busDestination = destination;
+    let out = outs.get(group);
+    if (!out || out.ctx !== ctx || out.destination !== destination) {
+      out = { ctx, destination, bus: ctx.createGain() };
+      out.bus.gain.value = volume;
+      out.bus.connect(destination);
+      outs.set(group, out);
     }
-    return { ctx, bus };
+    return out;
   }
 
   function load(url) {
@@ -116,8 +115,8 @@ export function createSoundBoard(host) {
     return handle;
   }
 
-  function voiceGain(ctx, volumeScale, gainDb = 0) {
-    const out = output();
+  function voiceGain(ctx, key, volumeScale, gainDb = 0) {
+    const out = output(soundGroupOf(key));
     if (!out) return null;
     const g = ctx.createGain();
     // The caller's volume stays within 0..2; a key's own gain (a file lifted to its set's level) is on top.
@@ -140,7 +139,7 @@ export function createSoundBoard(host) {
 
   function playBuffer(resolved, buffer, opts) {
     const ctx = host.getContext();
-    const gain = voiceGain(ctx, opts.volume ?? 0.8, resolved.gainDb);
+    const gain = voiceGain(ctx, resolved.key, opts.volume ?? 0.8, resolved.gainDb);
     if (!gain) return null;
     const src = ctx.createBufferSource();
     src.buffer = buffer;
@@ -170,7 +169,7 @@ export function createSoundBoard(host) {
   function playRecipe(resolved, opts) {
     const ctx = host.getContext();
     if (!resolved.recipe) return null;
-    const gain = voiceGain(ctx, 1);
+    const gain = voiceGain(ctx, resolved.key, 1);
     if (!gain) return null;
     const seconds = playSynthRecipe(ctx, gain, resolved.recipe, {
       volume: opts.volume ?? 0.8,
@@ -278,7 +277,7 @@ export function createSoundBoard(host) {
 
   function setVolume(v) {
     volume = Math.max(0, Math.min(1, Number(v) || 0));
-    if (bus) bus.gain.value = volume;
+    for (const out of outs.values()) out.bus.gain.value = volume;
   }
 
   function stopAll() {

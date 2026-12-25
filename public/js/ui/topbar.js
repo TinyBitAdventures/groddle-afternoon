@@ -22,9 +22,10 @@
  * The pure helpers below are tested without a DOM (tests/topbar.test.js).
  */
 import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5efac5f3';
-import { loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=683f27c8';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f1cb3c55';
+import { loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=c507bfb5';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
-import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
+import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=dba41a88';
 import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=34036a34';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
@@ -32,7 +33,7 @@ import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=e9aac20
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=ee143bd0';
-import { createSettingsWindow } from './settings-window.js?v=087dd7a0';
+import { createSettingsWindow } from './settings-window.js?v=ac699399';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([
@@ -1507,12 +1508,27 @@ function installTopOverflow(doc) {
   if (pins && typeof MutationObserver === 'function') new MutationObserver(fit).observe(pins, { attributes: true, attributeFilter: ['hidden'] });
 }
 
-/** Effects and Music sliders and Mute (the game's #mute-btn, moved into the Sound popover). */
+/** World, Buttons and Music sliders and Mute (the game's #mute-btn, moved into the Sound popover). */
 function installSound(doc, audio) {
   const btn = doc.getElementById('sound-btn');
   const pop = doc.getElementById('sound-pop');
   if (!btn || !pop) return;
-  const rows = [['effects', doc.getElementById('sfx-volume')], ['music', doc.getElementById('music-volume')]];
+  // I784: the page's Effects row is the world's sounds; the buttons and fanfares get a row of their own under it (js/sound-groups.js).
+  const worldRow = doc.getElementById('sfx-volume')?.parentElement;
+  const worldName = worldRow?.querySelector?.('[data-sound-toggle="effects"]');
+  if (worldName) worldName.textContent = SOUND_GROUP_TEXT.effects.short;
+  if (worldRow && !doc.getElementById('interface-volume')) {
+    const row = worldRow.cloneNode(true);
+    const name = row.querySelector('[data-sound-toggle]');
+    name.dataset.soundToggle = 'interface';
+    name.textContent = SOUND_GROUP_TEXT.interface.short;
+    row.title = SOUND_GROUP_TEXT.interface.hint;
+    row.querySelector('input').id = 'interface-volume';
+    row.querySelector('output').setAttribute('for', 'interface-volume');
+    worldRow.title = SOUND_GROUP_TEXT.effects.hint;
+    worldRow.after(row);
+  }
+  const rows = [['effects', doc.getElementById('sfx-volume')], ['interface', doc.getElementById('interface-volume')], ['music', doc.getElementById('music-volume')]];
   // G918 (#447): "Let other apps' music keep playing" sits under Music; while it is on, Music is off.
   const other = audio?.otherMusic ? otherMusicToggle(doc, audio.otherMusic, { id: 'sound-other-music' }) : null;
   if (other && !doc.getElementById('sound-other-music')) {
@@ -1717,7 +1733,7 @@ function installZoom(doc, zoom, keys = null) {
     const btn = doc.getElementById('sound-btn');
     if (btn) {
       btn.dataset.tip = 'Sound and zoom';
-      btn.dataset.sub = 'Effects, music, mute and how close the world is';
+      btn.dataset.sub = 'World, buttons, music, mute and how close the world is';
     }
   }
   const settings = doc.querySelector('#more-list [data-menu-group="settings"]');

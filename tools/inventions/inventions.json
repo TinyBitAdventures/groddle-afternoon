@@ -18261,6 +18261,78 @@
    "rows": []
   },
   {
+   "id": "sound-buttons-and-fanfares",
+   "title": "A slider of its own for button clicks, fanfares and award cards",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/sound-groups.js",
+     "symbol": "soundGroupOf"
+    },
+    {
+     "file": "public/js/audio-buses.js",
+     "symbol": "ui"
+    }
+   ],
+   "why": "Glitch had one slider for every effect (AudioControl.as 45); players wanted the animals without the fanfares (I784).",
+   "ruling": "Austin 2026-12-25 (Every open Groddle idea).",
+   "rows": []
+  },
+  {
+   "id": "meditation-count-sign",
+   "title": "How many are meditating, over your own head, during Multiply Your Meditation",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quests-mp.js",
+     "symbol": "meditateTogetherSign"
+    },
+    {
+     "file": "public/js/features/meditation-feature.js",
+     "symbol": "drawTogetherSign"
+    }
+   ],
+   "why": "The quest wants ten others at once and nothing said how many there were (I788).",
+   "ruling": "Austin 2026-12-25 (Every open Groddle idea).",
+   "rows": []
+  },
+  {
+   "id": "shrine-emblem-offer",
+   "title": "A shrine offers to spend the Emblem you hold, with the time it saves",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "renderShrineLearnFaster"
+    }
+   ],
+   "why": "In Glitch an Emblem was spent only from your pack; the shrine showed what favor buys and said nothing of the Emblem (I790).",
+   "ruling": "Austin 2026-12-25 (Every open Groddle idea).",
+   "rows": []
+  },
+  {
+   "id": "pooped-sign",
+   "title": "Pooped says there is no more croaking today, beside its clock",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/hell.js",
+     "symbol": "POOPED_SIGN"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderBuffStrip"
+    }
+   ],
+   "why": "Glitch's buff showed only its clock, and its explaining quest was switched off (I791).",
+   "ruling": "Austin 2026-12-25 (Every open Groddle idea).",
+   "rows": []
+  },
+  {
    "id": "vendor-buyback",
    "title": "Buy back what you just sold a vendor, at the price it paid",
    "kind": "feature",

@@ -156,6 +156,21 @@ export const MEDITATE_TOGETHER_QUEST = 'meditative_arts_with_friends';
  */
 export const MEDITATE_TOGETHER_HINT = 'Hint: 10 others, 11 in all. You and 10 more Glitchen meditate on the same street at the same time, each with a Focusing Orb.';
 
+/** How many others the quest wants ("Meditate with 10 players"). */
+export const MEDITATE_TOGETHER = 10;
+
+/**
+ * I788 (Austin 2026-12-25): the count over your own head while you meditate with the quest unfinished. Ours: the
+ * step has no other sign that the street is filling up. PURE: `others` is the server's count of the others
+ * meditating here now, `peak` the most there were in this meditation (what the quest is given when it ends).
+ */
+export function meditateTogetherSign(others, peak = 0) {
+  const here = Math.max(0, Math.floor(Number(others) || 0)) + 1;
+  const need = MEDITATE_TOGETHER + 1;
+  if (Math.max(here, peak + 1) >= need) return { title: `${here} meditating`, line: 'Enough for your quest!' };
+  return { title: `${here} of ${need} meditating`, line: `${need - here} more for your quest` };
+}
+
 /** Facts the ours-triggers test (features/quests-mp-feature.js keeps them in its save slice). */
 export const MP_FACTS = Object.freeze({
   /** Stood on a friend's home street holding their house key. */

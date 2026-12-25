@@ -24,7 +24,7 @@ import {
   vitalRing,
   volumeLevel,
   soundChannelToggle,
-} from '../public/js/ui/topbar.js?v=3ff3de9c';
+} from '../public/js/ui/topbar.js?v=acf4783a';
 
 import { GIANTS, canClaimEmblem, createShrineState, emblemCostFor, favorDisplayGiant, favorPanelRows, giantForStreet } from '../public/js/shrines.js?v=54e9a256';
 
@@ -145,7 +145,7 @@ describe('top bar markup and wiring', () => {
 
   it('Sound: the sliders scale the effects and music buses and are remembered; Mute is the game\'s own', () => {
     // MUTE (2026-11-01): the sliders and Mute set the buses (js/audio-buses.js, tests/audio-buses.test.js).
-    assert.match(game, /const audioSettings = \(\) => \(\{ muted: state\.muted, music: musicLevel\(\), effects: sfxLevel\(\) \}\);/);
+    assert.match(game, /const audioSettings = \(\) => \(\{ muted: state\.muted, music: musicLevel\(\), effects: sfxLevel\(\), interface: audioLevels\.interface \/ 100 \}\);/);
     assert.match(game, /audio\.buses\.set\(audioSettings\(\)\);/);
     assert.match(game, /blockPause \? MUSICBLOCK_PLAYBACK\.streetMusicLevel : audio\.musicblock \? 0\.055 : STREET_MUSIC_MIX;/);
     assert.match(game, /saveAudioLevel\(kind, audioLevels\[kind\]\);\n\s*applyMute\(\);/);

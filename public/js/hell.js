@@ -153,6 +153,14 @@ export function hellBuffDesc(classTsid, desc = '') {
   return base ? `${base.replace(/[.!]?$/, (m) => m || '.')} ${POOPED_EXPLAINED}` : POOPED_EXPLAINED;
 }
 
+/**
+ * I791 (Austin 2026-12-25): Pooped's chip says what it means, where every other buff shows only its clock. Ours:
+ * the rule went unexplained (POOPED_EXPLAINED is a click away). Food ends Pooped; only the new day ends Super Pooped.
+ * '' for any other buff. `lead` stands before the clock.
+ */
+export const POOPED_SIGN = Object.freeze({ pooped: 'No more croaking today. Eat something', super_pooped: 'No more croaking today', lead: 'New day in' });
+export const poopedSign = (classTsid) => (classTsid === 'pooped' || classTsid === 'super_pooped' ? POOPED_SIGN[classTsid] : '');
+
 /** Buffs touched by croak/resurrect (items/catalog_buffs.js). */
 export const HELL_BUFFS = Object.freeze({
   pooped: Object.freeze({

@@ -6183,6 +6183,19 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   height: 28px;
   object-fit: contain;
 }
+/* I791: Pooped's chip in words (js/hell.js POOPED_SIGN), two lines beside the bang, after the other chips; a
+   narrow window keeps the clock's line only, and beside or in a sheet it is a plain chip again. */
+.buff-strip[data-sign] { flex-wrap: wrap; max-width: calc(100% - 20px); }
+.buff-sign span { display: grid; justify-items: start; line-height: 1.15; }
+.buff-sign b { font-weight: 800; }
+.buff-sign i { font-style: normal; }
+.buff-sign span:has(b) { grid-template-columns: auto 1fr; column-gap: 0.3em; white-space: nowrap; }
+.buff-sign b { grid-column: 1 / -1; }
+#game-root[data-sheet] .buff-sign :is(b, i), .sheet-buffs .buff-sign :is(b, i) { display: none; }
+@media (max-width: 760px) {
+  .buff-strip .buff-sign b { display: none; }
+  #game-root:not([data-sheet]) .buff-strip .buff-sign span { max-width: none; }
+}
 .buff-chip.pending {
   border-color: color-mix(in srgb, var(--c-plum-49) 55%, transparent);
   color: var(--c-plum-46b);
@@ -6351,6 +6364,14 @@ body.buff-purple-pulse::after {
 @media (prefers-reduced-motion: reduce) { .shrine-learn-chev { transition: none; } }
 .shrine-learn-sum { margin-left: auto; color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-bold); white-space: nowrap; }
 .shrine-learn:not([data-collapsed]) .shrine-learn-sum { display: none; }
+/* I790: this Giant's Emblem in your pack, and what it would buy, under the favor. */
+.shrine-learn > .shrine-emblem-row {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-4);
+  margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.shrine-emblem-row img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.shrine-emblem-row p { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--fs-s); }
+.shrine-emblem-row button { flex: none; margin: 0; }
 .shrine-learn[data-collapsed] { grid-template-columns: minmax(0, 1fr); padding-bottom: var(--sp-3); }
 .shrine-learn[data-collapsed] > :not(.shrine-learn-head) { display: none; }
 /* A narrow window (Austin's iPhone, 2026-11-12: the text went one word a line beside "You can't
@@ -6359,6 +6380,8 @@ body.buff-purple-pulse::after {
 @media (max-width: 520px) {
   .shrine-learn { grid-template-columns: minmax(0, 1fr); }
   .shrine-learn > [data-shrine-learn-spend] { grid-column: 1; grid-row: auto; justify-self: stretch; margin-top: var(--sp-3); }
+  .shrine-learn > .shrine-emblem-row { flex-wrap: wrap; }
+  .shrine-emblem-row button { flex: 1 0 100%; }
   .shrine-all-favor { mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
   /* Room past the last chip, so scrolled to the end it sits clear of the fade. */
   .shrine-all-favor::after { content: ""; flex: 0 0 1.5rem; }

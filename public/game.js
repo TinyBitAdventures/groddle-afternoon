@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=e3c8c747';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=42c6c7f8';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f5eef688';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -53,10 +53,10 @@ import {
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=b94fde54';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=00262cda';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=22179244';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=b6e84ee8';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=80989f10';
-import { repairLostChainOffers } from './js/chain-offers.js?v=61c8905a';
+import { repairLostChainOffers } from './js/chain-offers.js?v=a419ce08';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=71c1b6d2';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=8d4b8b64';
 import {
@@ -627,7 +627,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=5fdddae4';
+} from './js/player-save.js?v=2ec33011';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1037,7 +1037,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=f92dbb0c';
 import { installPinchZoom } from './js/touch-pinch.js?v=344899a2';
 import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
-import { hellBuffDesc } from './js/hell.js?v=7e2d25a8';
+import { hellBuffDesc, POOPED_SIGN, poopedSign } from './js/hell.js?v=ffd50723';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=1e962d05';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -1097,7 +1097,7 @@ import {
   vendorBuyMax,
   vendorBuyLimit,
 } from './js/vendor.js?v=17d24e51';
-import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js';
+import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js?v=a9beb332';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1142,6 +1142,7 @@ import {
   quoteFavorSpend,
   spendFavorOnStudy,
   quoteEmblemSpend,
+  EMBLEM_SPEND_FAVOR,
   spendEmblemOnStudy,
   favorRelationNote,
   emblemSpendConfirmText,
@@ -1275,7 +1276,7 @@ import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=aaadf800';
 import { isCrowdSad } from './js/animal-crowding.js?v=cfc545ff';
-import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=43549623';
+import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=d5baaa7f';
 import {
   actionLoopFor,
   createToolLoopLedger,
@@ -1295,14 +1296,15 @@ import { energyMax, forceMetabolic, gainMetabolic, loseMood, moodMax, setMetabol
 import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=f658ae16';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
-import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
+import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=8b71bb8c';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f9a3ddb0';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=70f9f909';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=5c84b8c7';
-import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
-import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=cc39ab34';
+import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=c507bfb5';
+import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=f1cb3c55';
+import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=4c49953f';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=3ff3de9c';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=acf4783a';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1312,16 +1314,16 @@ import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=52bcead0';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
 import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
-import { createMusicVoice } from './js/music-voice.js?v=b8b3070e';
+import { createMusicVoice } from './js/music-voice.js?v=dad23f31';
 import { CUE_STREET_FADE_SEC, createCueHolds, cueStopsStreet, streetMusicStep } from './js/music-cues.js?v=98389a2d';
 import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
-import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
+import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=dba41a88';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=c10077cf';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=16b95cac';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=16b95cac';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=a60260f8';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=a60260f8';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=060ebf76';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=bb3e768f';
@@ -1346,7 +1348,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=379e3b37';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a03b5522';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=218ed1f3';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=66a2eb04';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b0992e86';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1386,7 +1388,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=e5a49845';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=a583e034';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1402,7 +1404,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=5c08b1ef';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=d17cf7b7';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=12fc145e';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=170a8712';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=e340fe85';
@@ -9912,7 +9914,8 @@ async function loadAudio() {
   // otherwise a js/synth-sfx.js recipe (assets/content/sound-keys.json).
   audio.board = createSoundBoard({
     getContext: () => audio.ctx,
-    getDestination: () => audio.sfxGain,
+    // I784: buttons and fanfares have a bus and a slider of their own (js/sound-groups.js).
+    getDestination: (group) => (group === INTERFACE_SOUNDS ? audio.buses.ui : audio.sfxGain),
     isMuted: () => state.muted || audioHushed(),
     volume: sfxVolumeSetting(),
     // A cold file starts after playSound returns; keep data-last-sound honest.
@@ -10421,7 +10424,7 @@ function startStreetTrack(url, loop, fadeSec, outSec = STREET_TRACK_FADE_SEC, se
   applyMute(fadeSec);
 }
 
-/** The Sound popover's Effects and Music levels, 0 to 100 (js/audio-pref.js; 100 is the game's own mix). */
+/** The Sound popover's levels (World, Buttons, Music), 0 to 100 (js/audio-pref.js; 100 is the game's own mix). */
 const audioLevels = loadAudioLevels();
 const sfxLevel = () => audioLevels.effects / 100;
 /** G918 (#447): "Let other apps' music keep playing" (js/other-music.js): the game's own music is off. */
@@ -10430,7 +10433,7 @@ const musicLevel = () => (otherMusic ? 0 : audioLevels.music / 100);
 /** Whether the street music element may exist and play (never muted, at Music 0 or with other apps' music on). */
 const streetMusicAllowed = () => streetMusicWanted({ muted: state.muted, music: audioLevels.music, otherMusic });
 /** The player's sound settings as the buses take them (js/audio-buses.js). */
-const audioSettings = () => ({ muted: state.muted, music: musicLevel(), effects: sfxLevel() });
+const audioSettings = () => ({ muted: state.muted, music: musicLevel(), effects: sfxLevel(), interface: audioLevels.interface / 100 });
 /** Street music's own mix level (the Music slider scales the bus above it). */
 const STREET_MUSIC_MIX = 0.26;
 /** The street music's crossfade, and a change of its mix (a cue's duck, a quiet street). */
@@ -37586,7 +37589,13 @@ function renderBuffStrip() {
   // #893: the whole count, for the "+N" chip of a sheet's header (js/ui/sheet-buffs.js).
   strip.dataset.count = String(rows.length);
   const compactStrip = TOUCH_PHONE || window.innerWidth <= 760;
-  for (const row of rows.slice(0, 6)) {
+  // I791: Pooped's chip is a sign in words (js/hell.js), after the others so it takes a line of its own beside many.
+  const chips = rows.slice(0, 6);
+  const signAt = rows.findIndex((row) => row.expiresAt != null && poopedSign(row.def?.classTsid));
+  const signRow = signAt < 0 ? null : rows[signAt];
+  if (signRow) chips.splice(signAt < 6 ? signAt : 5, 1), chips.push(signRow);
+  strip.toggleAttribute('data-sign', Boolean(signRow));
+  for (const row of chips) {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = `buff-chip${row.activated === false || row.appliedAt > now ? ' pending' : ''}`;
@@ -37595,6 +37604,14 @@ function renderBuffStrip() {
     const chipRemaining = formatBuffRemaining(row, now, { compact: compactStrip });
     chip.setAttribute('aria-label', `${row.def.name}, ${fullRemaining}`);
     chip.innerHTML = `<img src="${escapeHtml(buffIconUrl(row))}" alt="" /><span>${escapeHtml(chipRemaining)}</span>`;
+    if (row === signRow) {
+      chip.classList.add('buff-sign');
+      const lead = document.createElement('i');
+      lead.textContent = `${POOPED_SIGN.lead} `;
+      const words = document.createElement('b');
+      words.textContent = poopedSign(row.def.classTsid);
+      chip.querySelector('span').prepend(words, lead);
+    }
     // #1032: a missing icon falls back to the tray's own default (the bang or none), never a broken image.
     const chipImg = chip.querySelector('img');
     if (chipImg) chipImg.onerror = () => {
@@ -39936,6 +39953,23 @@ function renderShrineLearnFaster(giantId, giant) {
     <p class="shrine-daily" data-shrine-learn-text>${text}</p>
     ${note ? `<p class="shrine-cap-note">${note}</p>` : ''}
     <button type="button" class="btn-glitch-primary" data-shrine-learn-spend ${quote.ok ? '' : 'disabled'}>${escapeHtml(quote.ok ? `Spend ${quote.spendPoints} favor points` : FAVOR_SPEND_COPY.cannot)}</button>`;
+  // I790: with this Giant's Emblem in your pack, what it would buy here, and its own Spend verb.
+  const emblem = countItem(inv, `emblem_${giantId}`) > 0 ? emblemSpendVerb(`emblem_${giantId}`) : null;
+  const emblemOn = Boolean(emblem?.quote.ok && emblem.quote.mode === 'speed');
+  if (emblemOn) {
+    const row = document.createElement('div');
+    row.className = 'shrine-emblem-row';
+    row.innerHTML = `<img src="assets/sprites/icons/emblem_${giantId}.webp" alt="" />
+      <p>Or spend your <b>Emblem of ${escapeHtml(giant.name)}</b>. It counts as ${EMBLEM_SPEND_FAVOR.toLocaleString('en-US')} favor: <b>${escapeHtml(formatSpeedUpTime(emblem.quote.speedUp))}</b> faster.</p>
+      <button type="button" class="btn-glitch-primary" data-shrine-emblem-spend>Spend an Emblem</button>`;
+    row.querySelector('button').addEventListener('click', () => {
+      const target = activeShrineTarget;
+      closeShrinePanel();
+      confirmEmblemSpend(`emblem_${giantId}`, () => openShrinePanel(target, { via: 'check_favor' }));
+    });
+    box.append(row);
+  }
+  app.canvas.dataset.shrineLearnEmblem = emblemOn ? String(emblem.quote.speedUp) : '0';
   box.querySelector('[data-shrine-learn-spend]')?.addEventListener('click', confirmShrineFavorSpend);
   box.querySelector('[data-shrine-learn-toggle]')?.addEventListener('click', (e) => {
     const next = box.hasAttribute('data-collapsed');
@@ -40013,8 +40047,8 @@ function emblemSpendVerb(classTsid) {
   return { giantId, quote, enabled: quote.ok, reason: quote.text || '', tooltip };
 }
 
-/** emblem_base spend handler: unlock its skill, or the EmblemSpendDialog confirm, then doSpend. */
-function confirmEmblemSpend(classTsid) {
+/** emblem_base spend handler: unlock its skill, or the EmblemSpendDialog confirm, then doSpend. `back` (I790): the shrine it was asked from, shown again after either answer. */
+function confirmEmblemSpend(classTsid, back = null) {
   playerActed('emblem', { classTsid });
   const verb = emblemSpendVerb(classTsid);
   if (!verb) return;
@@ -40048,7 +40082,8 @@ function confirmEmblemSpend(classTsid) {
       text: emblemSpendConfirmText(giant.name, quote.def?.name || skillName, quote),
       response: 'Yes',
     }],
-    onComplete: () => performEmblemSpend(giantId),
+    onComplete: () => { performEmblemSpend(giantId); back?.(); },
+    ...(back ? { onCancel: back } : {}),
   });
 }
 
@@ -45416,7 +45451,7 @@ async function main() {
   };
   window.groddleQA = qaHandlesAllowed() ? fullQA : pickReadOnly(fullQA, READ_ONLY_QA);
   if (qaSearchParams().has('soundtest')) {
-    import('./js/sound-test.js?v=e8b319b7').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
+    import('./js/sound-test.js?v=6a0e1d57').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
       state.muted = false;
       if (contextNeedsResume(audio.ctx?.state)) {
         try { await audio.ctx.resume(); } catch (_) { /* opt-in */ }

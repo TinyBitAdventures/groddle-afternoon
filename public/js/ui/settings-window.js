@@ -14,6 +14,7 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f1cb3c55';
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=0f1c2712';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=eb22ba1a';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
@@ -42,12 +43,12 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
-import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
+import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=dba41a88';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=f92dbb0c';
 import { focusBack } from './focus-return.js?v=da190597';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=16b95cac';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=a60260f8';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -380,7 +381,7 @@ export function createSettingsWindow(doc, opts = {}) {
   const buildSound = (box) => {
     const audio = opts.audio;
     if (audio?.levels) {
-      for (const [kind, title] of [['effects', 'Effects'], ['music', 'Music']]) {
+      for (const [kind, title] of [['effects', SOUND_GROUP_TEXT.effects.title], ['interface', SOUND_GROUP_TEXT.interface.title], ['music', 'Music']]) {
         const id = `settings-${kind}`;
         const wrap = el(doc, 'span', { class: 'set-range' });
         const input = el(doc, 'input', { type: 'range', id, min: '0', max: '100', step: '5', 'aria-label': title });
@@ -399,7 +400,7 @@ export function createSettingsWindow(doc, opts = {}) {
         });
         draws.push(draw);
         draw();
-        box.append(settingRow(doc, { title, control: wrap, wide: true, data: { soundControl: kind } }));
+        box.append(settingRow(doc, { title, hint: SOUND_GROUP_TEXT[kind]?.hint, control: wrap, wide: true, data: { soundControl: kind } }));
       }
     }
     // Mute: the Sound popover's own button (its handler and its saved state stay one).

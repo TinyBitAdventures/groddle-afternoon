@@ -22,11 +22,12 @@ export function saveMutedPreference(muted, storage = globalThis.localStorage) {
 }
 
 /**
- * The Sound popover's two levels (the top bar, js/ui/topbar.js), 0 to 100 each,
- * kept in this browser beside the mute choice: Effects scales the sound
- * effects bus, Music the street music. 100 (the default) is the game's own mix.
+ * The Sound popover's levels (the top bar, js/ui/topbar.js), 0 to 100 each, kept in this browser beside
+ * the mute choice: effects scales the world's sounds, interface the buttons and fanfares (I784,
+ * js/sound-groups.js), music the street music. 100 (the default) is the game's own mix. interface starts
+ * where the one Effects slider was, so nothing changed for anyone until they moved one.
  */
-export const AUDIO_LEVEL_KEYS = Object.freeze({ effects: 'groddle.audio.effects', music: 'groddle.audio.music' });
+export const AUDIO_LEVEL_KEYS = Object.freeze({ effects: 'groddle.audio.effects', interface: 'groddle.audio.interface', music: 'groddle.audio.music' });
 
 const level = (v) => {
   const n = Number(v);
@@ -34,10 +35,11 @@ const level = (v) => {
 };
 
 export function loadAudioLevels(storage = globalThis.localStorage) {
-  const out = { effects: 100, music: 100 };
+  const out = { effects: 100, interface: 100, music: 100 };
   for (const [kind, key] of Object.entries(AUDIO_LEVEL_KEYS)) {
     try {
-      out[kind] = level(storage?.getItem(key) ?? null);
+      const kept = storage?.getItem(key) ?? null;
+      out[kind] = kind === 'interface' && kept === null ? out.effects : level(kept);
     } catch {
       /* storage blocked: the game's own mix */
     }
@@ -49,6 +51,8 @@ export function saveAudioLevel(kind, value, storage = globalThis.localStorage) {
   const key = AUDIO_LEVEL_KEYS[kind];
   if (!key) return;
   try {
+    // The world's slider moves for the first time: the fanfares stay where the two were together.
+    if (kind === 'effects' && (storage?.getItem(AUDIO_LEVEL_KEYS.interface) ?? null) === null) storage?.setItem(AUDIO_LEVEL_KEYS.interface, String(loadAudioLevels(storage).interface));
     storage?.setItem(key, String(level(value)));
   } catch {
     /* the level just won't be remembered */

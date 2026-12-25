@@ -41,10 +41,11 @@ import {
   questAwardPayload,
   routeQuestEvent,
   turnInQuest,
-} from '../quest-offers.js?v=00262cda';
+} from '../quest-offers.js?v=b6e84ee8';
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
 import { getQuestCatalog } from '../content-catalogs.js?v=4c2e9681';
 import {
+  MEDITATE_TOGETHER,
   MP_FACTS,
   MP_QUEST_COUNTERS as C,
   MP_RACE_QUESTS,
@@ -52,12 +53,12 @@ import {
   isRaceStreet,
   normalizeQuestsMpSlice,
   tradeHoochCount,
-} from '../quests-mp.js?v=e697cec3';
+} from '../quests-mp.js?v=8b71bb8c';
 
 export const QUESTS_MP_FEATURE_ID = 'quests-mp';
 const FACT_CHECK_MS = 1_000;
 /** "Meditate with 10 players" (meditative_arts_with_friends r438): the other players meditating at once. */
-export const MEDITATE_TOGETHER = 10;
+export { MEDITATE_TOGETHER };
 
 let slice = normalizeQuestsMpSlice(null);
 let session = null;

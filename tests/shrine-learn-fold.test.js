@@ -58,7 +58,7 @@ describe('#377 the Learn Faster fold', () => {
     assert.match(game, /openShrinePanel\(target, \{ via: verbId \}\);/);
     assert.match(game, /shrineLearnOpen = learnFasterOpen\(\{ via, phone: TOUCH_PHONE \}\);/);
     // Back from the spend's confirm (cancelled, failed or done) it opens on the spend again.
-    assert.equal((game.match(/openShrinePanel\(target, \{ via: 'check_favor' \}\)/g) || []).length, 3);
+    assert.equal((game.match(/openShrinePanel\(target, \{ via: 'check_favor' \}\)/g) || []).length, 4); // the fourth is the Emblem's (I790)
     const css = readFileSync(join(PUBLIC, 'style.css'), 'utf8');
     assert.match(css, /\.shrine-learn\[data-collapsed\] > :not\(\.shrine-learn-head\) \{ display: none; \}/);
     assert.match(css, /\.shrine-learn:not\(\[data-collapsed\]\) \.shrine-learn-sum \{ display: none; \}/);

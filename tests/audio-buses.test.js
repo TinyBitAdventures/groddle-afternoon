@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAudioBuses, fadeGain, holdGain } from '../public/js/audio-buses.js?v=cc39ab34';
+import { createAudioBuses, fadeGain, holdGain } from '../public/js/audio-buses.js?v=4c49953f';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(__dirname, '../public');
@@ -154,7 +154,7 @@ describe('audio buses (MUTE)', () => {
     assert.equal(heard(fx, ctx, 10), 0);
     buses.set({ muted: false });
     assert.ok(heard(fx, ctx, 10) > 0);
-    assert.deepEqual(buses.settings, { muted: false, music: 0.5, effects: 0.8 });
+    assert.deepEqual(buses.settings, { muted: false, music: 0.5, effects: 0.8, interface: 1 });
   });
 
   it('fades are linear and land on exactly 0; holdGain drops every scheduled ramp', () => {
@@ -219,7 +219,7 @@ describe('one route to the speakers (MUTE source scan)', () => {
   it('game.js builds every music and effects gain on the buses and applies the settings to them', () => {
     const game = files.find((f) => f.rel === 'game.js').text;
     assert.match(game, /audio\.buses = createAudioBuses\(audio\.ctx, audioSettings\(\)\);/);
-    assert.match(game, /const audioSettings = \(\) => \(\{ muted: state\.muted, music: musicLevel\(\), effects: sfxLevel\(\) \}\);/);
+    assert.match(game, /const audioSettings = \(\) => \(\{ muted: state\.muted, music: musicLevel\(\), effects: sfxLevel\(\), interface: audioLevels\.interface \/ 100 \}\);/);
     assert.match(game, /function applyMute\([^)]*\) \{\n  syncMuteButton\(\);\n  if \(!audio\.buses\) return;\n  audio\.buses\.set\(audioSettings\(\)\);/);
     // The street track, cues and Musicblocks: no gain of their own outside the buses.
     assert.equal((game.match(/audio\.ctx\.createGain\(\)/g) || []).length, 0);

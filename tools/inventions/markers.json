@@ -1842,6 +1842,7 @@
     "stand-in: multiplayer server (0 other players online) keep stand-in mourning": "solo-stand-ins"
   },
   "public/js/hell.js": {
+    "ours: where every other buff shows only its clock. Ours:": "pooped-sign",
     "remake-own: // #151 (Austin 2026-11-19): the remake's own line while Beelzebooze waits on the drink;": "wine-beelzebooze-hint"
   },
   "public/js/help-mine.js": {
@@ -2766,7 +2767,8 @@
     "ours: * quests.json offerTriggers), 'ours' (offerTriggers here), 'challenge'": "ours-quests",
     "ours: * the count is ours: a meditation during which 10 other players": "ours-quests",
     "ours: Facts the ours-triggers test (features/quests-mp-feature.js": "ours-quests",
-    "ours: player on the street (Super Soaker's offer, ours).": "ours-quests"
+    "ours: player on the street (Super Soaker's offer, ours).": "ours-quests",
+    "ours: while you meditate with the quest unfinished. Ours:": "meditation-count-sign"
   },
   "public/js/quests.js": {
     "glitch-had-none: * (ours: Glitch had no such reward). `rewards.unlock`: { label, icon,": "ours-vine-radio",
@@ -3066,6 +3068,9 @@
   "public/js/solo-feats.js": {
     "not-source: vog_text, url, epic_id, game_day). Goals are not in GSJS:": "ours-solo-feats",
     "remake-own: * solo adaptation. A game week is the remake's own calendar": "ours-solo-feats"
+  },
+  "public/js/sound-groups.js": {
+    "ours: windows, award cards, the Daily Game Card). Ours: Glitch": "sound-buttons-and-fanfares"
   },
   "public/js/sound-keys.js": {
     "remake-only: from GSJS/client, 3 from overlay sources, 33 remake-only),": "remake-sound-keys"
