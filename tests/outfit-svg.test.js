@@ -16,7 +16,7 @@ import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '.
 import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=4cd223b2';
 import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=47b19887';
 import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=3f5101c2';
-import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=9c76c9c0';
+import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=a451ece4';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
