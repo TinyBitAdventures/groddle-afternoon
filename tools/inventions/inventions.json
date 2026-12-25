@@ -18388,6 +18388,59 @@
    "why": "Glitch's puller only got an activity line, and the cracker over their own head has a hand saying Pull. A player alone at home tapped it and nothing happened (#1839). The rule stays Glitch's: another player pulls.",
    "ruling": "Austin 2026-12-25: work the queue assigned to Claude (#1839)",
    "rows": []
+  },
+  {
+   "id": "paradise-made-up-25-quoin",
+   "title": "One 25 quoin near the end of Updraft and of Drafty Uplift",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/paradise-courses.js",
+     "symbol": "UPDRAFT_PICKUPS"
+    },
+    {
+     "file": "public/js/paradise-courses.js",
+     "symbol": "DRAFTY_PICKUPS"
+    }
+   ],
+   "why": "No original of either course was found, so their quoins are ours. Without a 25, which most recorded courses have, every quoin at full mood paid less than the ticket from about x72 (Updraft) and x60 (Drafty Uplift), though the ticket promises your iMG back and more. The quoin is worth what Aerial Boost, Mountain Scaling and Arbor Hollow were recorded paying.",
+   "ruling": "Austin 2026-12-25 (explainer call 415): add one 25 quoin to each",
+   "rows": []
+  },
+  {
+   "id": "pick-work-before-animals",
+   "title": "A Dirt Pile, bog or crop takes a tap over an animal standing in front of it",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pick-work.js",
+     "symbol": "workReady"
+    },
+    {
+     "file": "public/js/pick.js",
+     "symbol": "pickTarget"
+    }
+   ],
+   "why": "#1848: Glitch picked the stack drawn in front (LocationRenderer.as 1863-1953). On a phone, Piggies, chickens and butterflies standing over a home's Dirt Piles and Peat Bogs took the tap meant for the pile. Only while there is something to do with it; the animal is still in the Act list and takes the tap everywhere else.",
+   "ruling": "Austin 2026-12-25 (explainer call 407): a tap over a Dirt Pile, bog or crop picks that first",
+   "rows": []
+  },
+  {
+   "id": "ascended-street-animal-returns",
+   "title": "A street chicken or butterfly that ascended is replaced by a new one at the next game day",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/animal-husbandry.js",
+     "symbol": "ANIMAL_LIFE"
+    }
+   ],
+   "why": "The original never brought a street animal back (npc_chicken.js 1641-1672, npc_butterfly.js 1533-1562); only the last of its kind on a street never wore out. A new one, without a name, comes at the next game day, as captured street Piggies do here (G605), so streets keep their animals.",
+   "ruling": "Austin 2026-12-25 (explainer call 405): ascend as in Glitch",
+   "rows": []
   }
  ]
 }

@@ -2510,6 +2510,8 @@
   "public/js/paradise-courses.js": {
     "no-source: (LDOQBF6DEO138FJ, inc_data_maps_prod.js:18592). No source binds a key": "ours-paradise-courses",
     "no-source: No source says what \"Back to Top\" did; doors in Glitch": "ours-paradise-courses",
+    "ours: Our own (Austin 2026-12-25): the last quoin is a 25, as": "paradise-made-up-25-quoin",
+    "ours: Our own (Austin 2026-12-25): the last quoin is a 25, as #2": "paradise-made-up-25-quoin",
     "remake-own: Remake choices: the 26-quoin layout, the Qurazy as one of the": "ours-paradise-courses"
   },
   "public/js/paradise-flight.js": {
@@ -2551,6 +2553,12 @@
   "public/js/physics-changers.js": {
     "ours: * Props: not archived. OUR OWN reading of the footage, measured as follows:": "ours-physics-changers",
     "ours: * measured 32 / 92; OUR OWN reading), each cave puts you back (1). Each box": "ours-physics-changers"
+  },
+  "public/js/pick-work.js": {
+    "ours: * #1848 (Austin 2026-12-25; ours): what a tap or click takes first where a": "pick-work-before-animals"
+  },
+  "public/js/pick.js": {
+    "ours: * - #1848 (ours): when that is a thing the caller says gives way": "pick-work-before-animals"
   },
   "public/js/play-here-prompt.js": {
     "glitch-had-none: * empty). Glitch never let that happen: a connection that went 3.5": "not-an-invention"
