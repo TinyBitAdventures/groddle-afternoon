@@ -1589,8 +1589,15 @@ function createSession(engine, client) {
   function panelNodes() {
     const nodes = [];
     if (list) nodes.push(makeCard());
-    // Find Groups: what the search box at the top found (public groups by name), right under the box (W151: last in the
-    // list, they were below the window's edge and the search looked as if it did nothing).
+    // #1406: pending invitations come first so Join/Decline is immediately visible without scrolling.
+    if (list?.invites.length) {
+      nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
+        button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
+        button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
+      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], describe: true })), { 'data-groups-invites': '' }));
+    }
+    // Find Groups: what the search box at the top found (public groups by name), under the box and any invitation (W151:
+    // last in the list, they were below the window's edge and the search looked as if it did nothing).
     if (list && search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
     else if (list && search.groups) {
       if (!search.groups.length) {
@@ -1604,13 +1611,6 @@ function createSession(engine, client) {
             : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id), { primary: true })], { chips: [mine ? swChip(GROUP_TEXT.youAreIn, 'on') : null], meta: [g.description, sizeOf(g)].filter(Boolean).join(' · ') });
         }), { 'data-groups-found': '' }));
       }
-    }
-    // #1406: pending invitations come first so Join/Decline is immediately visible without scrolling.
-    if (list?.invites.length) {
-      nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
-        button('Join', { 'data-group-accept': String(g.id) }, () => join(g.id), { primary: true }),
-        button('Decline', { 'data-group-decline': String(g.id) }, () => decline(g)),
-      ], { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], describe: true })), { 'data-groups-invites': '' }));
     }
     // Chat channels: the short section (Glitch listed them with the groups).
     nodes.push(...sectionOf('channels', GROUP_TEXT.channels, null, channelRows(), { 'data-groups-channels': '' }));

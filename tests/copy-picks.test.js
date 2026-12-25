@@ -25,8 +25,8 @@ import {
 } from '../public/js/tools.js?v=0bf4588a';
 import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=0862931d';
 import { scriptTag } from '../public/js/teleportation.js?v=284857ac';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=3c25d7e9';
-import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=6d3208ef';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=b337240e';
+import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=ffcdf923';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
@@ -348,7 +348,7 @@ describe('R18 solo mail (G974): a letter to a companion takes the copy chosen in
   it('game.js: solo Attach offers each copy and sends the chosen one', () => {
     const src = read('game.js');
     const solo = src.slice(src.indexOf('function renderMailboxCompose('), src.indexOf('function themeMailPickers('));
-    assert.match(solo, /const attachable = packPicks\(toolState, mailAttachSlots\(listPackSlots\(inv\)\)/);
+    assert.match(solo, /const attachable = packPicks\(toolState, mailAttachSlots\(listPackSlots\(inv\), ITEM_CATALOG\)/);
     assert.match(solo, /beforeTake: pick \? \(\) => \{ if \(markLeaving\(engine, classTsid, pick, count\)\) takeCopies\(toolState, classTsid, pick, count\); \} : null/);
   });
 });

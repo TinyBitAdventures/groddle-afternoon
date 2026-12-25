@@ -33,7 +33,7 @@ describe('W151: the Guide\'s seven window problems', () => {
   it('2. what a group search found comes first, right under the search box', () => {
     const src = read('public/js/features/groups-feature.js');
     const found = src.indexOf("{ 'data-groups-found': '' }");
-    assert.ok(found > 0 && found < src.indexOf("{ 'data-groups-invites': '' }"));
+    assert.ok(found > src.indexOf("{ 'data-groups-invites': '' }"), 'an invitation waiting for an answer stays on top (#1406)');
     assert.ok(found < src.indexOf("{ 'data-groups-channels': '' }"));
   });
 

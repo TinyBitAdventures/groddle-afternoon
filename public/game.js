@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=74ce319e';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=efe9ef83';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c8a90527';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -170,7 +170,7 @@ import {
 } from './js/legalize-it.js?v=c410a87c';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=5cb28b7c';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=a5efa28d';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=e855b582';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=2fff78b1';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=bd12ea10';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -630,7 +630,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=58f2631d';
+} from './js/player-save.js?v=906d1fe0';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -683,7 +683,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from './js/mailbox.js?v=6d3208ef';
+} from './js/mailbox.js?v=ffcdf923';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
@@ -844,7 +844,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d2ec8002';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=53657967';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=ac13b591';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=d6588b6c';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -891,7 +891,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=e251d8fe';
+} from './js/street-render.js?v=66bc8c93';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1304,7 +1304,7 @@ import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=8b71bb8c';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=9562efa3';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=70f9f909';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=5c84b8c7';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=f090581a';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=c507bfb5';
 import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=f1cb3c55';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=4c49953f';
@@ -1353,7 +1353,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=379e3b37';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a03b5522';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=218ed1f3';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=e31a60c2';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=aebb03b7';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1375,7 +1375,7 @@ import * as textureUrls from './js/textures.js?v=68c7cf1a';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=68c7cf1a';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a3d1452a';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=34aa6132';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=e9b7f601';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=85234554';
 import { revealStartCard, waitForSceneTextures, whenSceneDrawn } from './js/start-backdrop.js?v=e69844d6';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=afa1ee32';
 import { setLazySheets } from './js/sprite-sheets.js?v=647521ea';
@@ -1393,7 +1393,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=23678cdd';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=3b4b4145';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -32081,7 +32081,7 @@ function renderMailboxCompose(recipient = '', replyTo = null) {
   const selectedRecipient = recipient || reply?.sender || MAIL_COMPANIONS[0];
   // R18 (G974): one choice per copy where a class's copies differ, as online (js/copy-picks.js).
   // G1197: every pack stack but what Glitch refused, tools too, however many (js/mailbox.js mailAttachSlots).
-  const attachable = packPicks(toolState, mailAttachSlots(listPackSlots(inv))
+  const attachable = packPicks(toolState, mailAttachSlots(listPackSlots(inv), ITEM_CATALOG)
     .map((slot) => ({ ...slot, c: slot.classTsid })))
     .map((slot) => ({ ...slot, label: slot.note ? `${slot.label} (${slot.note})` : slot.label }));
   // #1201: what Attach leaves out because it stays with you (or a Book not ready to travel) says so under it (js/kept-with-you.js).
@@ -32218,7 +32218,7 @@ function renderPlayerMailCompose(reader, online, recipient = '', replyTo = null)
   const rules = online.rules || {};
   // R18 (G974): one choice per copy where a class's copies differ (player-mail-feature attachable).
   // G1197: every pack stack but what Glitch refused, tools too, however many (js/mailbox.js mailAttachSlots).
-  const packSlots = mailAttachSlots(listPackSlots(inv));
+  const packSlots = mailAttachSlots(listPackSlots(inv), ITEM_CATALOG);
   const attachable = online.attachable ? online.attachable(packSlots) : packSlots;
   // #1201: a Book or the Gazette is not offered (the site refused it after you picked it); the line says why.
   const keptNote = mailKeptLinesHtml(listPackSlots(inv));
@@ -45726,7 +45726,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=46a6a2cd').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=2fedcf87').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

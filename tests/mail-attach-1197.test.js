@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, ensureItem, listPackSlots } from '../public/js/inventory.js?v=f2b875a0';
-import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=6d3208ef';
+import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=ffcdf923';
 import { SCRIPT_CLASS, SCRIPT_IMBUED_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=284857ac';
 import { mailTable } from '../tools/build-mail.mjs';
 
@@ -39,7 +39,7 @@ describe('G1197 mail Attach offers what Glitch let you mail', () => {
     inv.cherry = 0;
     const slots = listPackSlots(inv);
     assert.ok(slots.findIndex((s) => s.classTsid === SCRIPT_CLASS) >= 80, 'the script comes after the first 80 kinds held');
-    const offered = mailAttachSlots(slots).map((s) => s.classTsid);
+    const offered = mailAttachSlots(slots, ITEM_CATALOG).map((s) => s.classTsid);
     assert.ok(offered.includes(SCRIPT_CLASS), 'the script is offered');
     assert.ok(offered.includes('pick'), 'a tool is offered (Glitch mailed tools)');
     assert.ok(!offered.includes('conch'), 'no_mail stays out');
@@ -52,7 +52,7 @@ describe('G1197 mail Attach offers what Glitch let you mail', () => {
     ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM });
     ensureItem(STRING_CLASS, { ...STRING_ITEM });
     const slots = listPackSlots({ [KEEPSAKE_CLASS]: 1, [STRING_CLASS]: 1, pick: 1 });
-    const offered = mailAttachSlots(slots).map((s) => s.classTsid);
+    const offered = mailAttachSlots(slots, ITEM_CATALOG).map((s) => s.classTsid);
     assert.ok(offered.includes('pick'));
     assert.ok(!offered.includes(KEEPSAKE_CLASS), 'glitchmas_tree carries no_mail');
     assert.ok(!offered.includes(STRING_CLASS), 'string_of_lights carries no_mail');
@@ -63,7 +63,7 @@ describe('G1197 mail Attach offers what Glitch let you mail', () => {
     const solo = src.slice(src.indexOf('function renderMailboxCompose('), src.indexOf('function themeMailPickers('));
     const online = src.slice(src.indexOf('function renderPlayerMailCompose('), src.indexOf('function renderMailboxReader('));
     for (const [name, body] of [['solo', solo], ['online', online]]) {
-      assert.match(body, /mailAttachSlots\(listPackSlots\(inv\)\)/, name);
+      assert.match(body, /mailAttachSlots\(listPackSlots\(inv\), ITEM_CATALOG\)/, name);
       assert.doesNotMatch(body, /listPackItemSlots|slice\(0, 80\)/, name);
     }
   });
