@@ -2972,6 +2972,7 @@ function mpOnRook(engine, msg) {
   const t = now();
   const before = mp.attack;
   mp.attack = attackFromServer(msg.attack, msg.street, t);
+  if (mp.attack && Array.isArray(msg.attack.away)) mp.attack.away = msg.attack.away.map(Number);
   mp.slot.rooked = rookedFromServer(msg.rooked);
   waves.down = downFromServer(msg.down, t);
   const a = mp.attack;
@@ -3252,10 +3253,12 @@ function mpOnYou(engine, msg) {
  * starts a stun, focusing_orb.js:579; only Piety primes, npc_shrine_*.js:188) is for a crowd to team
  * up in; alone online the Rook is fought as in solo (js/rook-attack.js ROOK_SOLO, the skill page's
  * "anyone may stun"): anyone starts the orb and primes, and the street joins the orb (the server's
- * rookStreetJoiners).
+ * rookStreetJoiners). Players the server says are away don't count (rook_away.go, 2026-12-24); an
+ * older server says nothing, and everyone on the street does.
  */
 function mpAlone() {
-  return (mp?.client?.players?.length || 0) === 0;
+  const away = mp?.attack?.away || [];
+  return (mp?.client?.players || []).every((p) => away.includes(p.id));
 }
 
 function mpStunGate(engine) {
