@@ -134,7 +134,7 @@ describe('G1157: game.js', () => {
     assert.match(game, /function computerGroundBottom\(\) \{\n  if \(TOUCH_PHONE \|\| PINNED_VIEW_H > 0 \|\| !bgLayer \|\| bgLayer\.fitViewH > 0\) return NaN;\n  \/\/ 1 px short[^\n]*\n  return sceneBottomLine\(bgLayer\) - 1;/);
     assert.match(game, /groundFit: computerGroundFit\(\),/);
     const fn = game.slice(game.indexOf('function activeCameraWorldHeight('), game.indexOf('function clampWorldOverlayX('));
-    assert.match(fn, /const line = phoneLine > 0 \? phoneLine : computerGroundBottom\(\);/);
+    assert.match(fn, /const line = phoneLine > 0 \? phoneLine : (?:houseLine > 0 \? houseLine : )?computerGroundBottom\(\);/); // #1854: a zoomed home street's own line
     assert.match(fn, /const floor = phoneLine > 0 \? deepest : groundFitFloorY\(\);/);
     assert.match(game, /return \{ bottom, floorY: groundFitFloorY\(\), coverCss: cameraPackCoverCss/);
     // #1621: the house's groundFitFloorY, else the floor's own deepest reachable floor.
