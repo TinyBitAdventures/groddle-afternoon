@@ -15,12 +15,12 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 
-import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=a063a25b';
-import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=8a65b864';
+import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=4a6f134d';
+import { GATE_COPY, JUJU_BOSS_GATES, SAVE_ALERT_COPY, bootDataFrom, deliverHandoff, gateFor, saveAlertFor } from '../public/js/online-boot.js?v=aebae3af';
 import { SAVE_STOPPED } from '../public/js/save-store.js?v=73050a51';
 import { FORM_COPY, SETTINGS_COPY, resetLinkFrom } from '../public/js/account-forms.js?v=9c510949';
-import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=10ab9806';
-import { FEATURES } from '../public/js/features/index.js?v=81dfc328';
+import { restoreNeedsAsking, sizeLabel, slotForNewBackup, accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=140afe9c';
+import { FEATURES } from '../public/js/features/index.js?v=bda81791';
 import { multiplayerEntryUrl } from '../public/js/game-mode.js?v=3c344dd8';
 import { SAVE_ENTRY_NAMES, createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { HAS_SITE, SITE_DIR, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -552,7 +552,7 @@ describe('createMinnAccount: the core and the game\'s calls', () => {
   const answer = (nonce) => ({ status: 200, ok: true, headers: { get: () => nonce }, json: async () => ({}), text: async () => '' });
 
   it('one account with every call: the core\'s and the game\'s', async () => {
-    const { createMinnAccountCore, minnUrls: coreUrls } = await import('../public/js/minn-account-core.js?v=598733b1');
+    const { createMinnAccountCore, minnUrls: coreUrls } = await import('../public/js/minn-account-core.js?v=8080cbc2');
     const core = createMinnAccountCore(opts);
     const full = createMinnAccount(opts);
     for (const name of Object.keys(core)) assert.ok(name in full, name);

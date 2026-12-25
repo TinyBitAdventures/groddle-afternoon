@@ -100,6 +100,8 @@ function draw(doc) {
   const n = nodes(doc);
   const words = bootStepText(current, { files });
   if (!n || !words || n.loader.classList?.contains('is-error')) return;
+  // The sign-in or the characters are up (js/online-boot.js): the words are theirs until the game loads.
+  if (doc.body?.classList?.contains('online-gated')) return;
   if (n.copy) n.copy.textContent = words.text;
   n.loader.dataset.bootStep = current;
   const at = bootFraction(current, files, expectedFiles());

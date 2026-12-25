@@ -1383,17 +1383,54 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
 .boot-loader-news .boot-loader-news-more { margin: var(--sp-5) 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--boot-link); cursor: pointer; }
 .boot-loader-news .boot-loader-news-more:disabled { color: var(--boot-text); font-weight: var(--fw-regular); cursor: default; }
 .boot-loader-news .boot-loader-news-more:focus-visible { outline: 2px solid var(--boot-link); outline-offset: 2px; border-radius: var(--radius-sm); }
+/* Choosing a character (js/character-select.js, Austin 2026-12-25): everyone on the hill beside the seedling, before
+   anything loads. Each is a button as tall as --who, its feet at --x, --y; a pick fades them all and the words of the
+   load take over. */
+.boot-people { --who: clamp(118px, 27vh, 230px); position: absolute; inset: 0; transition: opacity 0.35s ease; }
+.boot-who { position: absolute; left: var(--x); bottom: calc(var(--boot-ground) + var(--y)); width: calc(var(--who) * 0.8); height: var(--who); padding: 0; border: 0; background: none; color: var(--boot-text); font: inherit; transform: translateX(-50%); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.boot-who canvas { position: absolute; left: 50%; bottom: calc(var(--who) * -0.018); height: calc(var(--who) * 1.24); aspect-ratio: 2 / 3; transform: translateX(-50%); transform-origin: 50% 97%; opacity: 0; transition: opacity 0.25s ease, scale 0.18s cubic-bezier(0.3, 1.6, 0.6, 1); pointer-events: none; }
+.boot-who.is-here canvas { opacity: 1; }
+.boot-who.is-new.is-here canvas { opacity: 0.32; }
+:root[data-boot-look="dark"] .boot-who canvas { filter: brightness(0.9); }
+.boot-who-shadow { position: absolute; left: 50%; bottom: calc(var(--who) * -0.015); width: calc(var(--who) * 0.5); height: calc(var(--who) * 0.075); border-radius: 50%; background: color-mix(in srgb, var(--c-black) 30%, transparent); transform: translateX(-50%); transition: width 0.2s ease, height 0.2s ease; }
+.boot-who:is(:hover, :focus-visible) canvas { scale: 1.07; }
+.boot-who:is(:hover, :focus-visible) .boot-who-shadow { width: calc(var(--who) * 0.66); height: calc(var(--who) * 0.1); background: color-mix(in srgb, var(--boot-link) 85%, transparent); }
+.boot-who:focus-visible { outline: 0; }
+.boot-who-tag { position: absolute; left: 50%; top: calc(100% + 12px); display: grid; justify-items: center; width: max-content; max-width: var(--who-gap); transform: translateX(-50%); font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: var(--lh-snug); text-align: center; }
+.boot-who-tag b { max-width: 100%; padding: 2px 12px; border-radius: var(--radius-pill); font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: 1.2; overflow-wrap: anywhere; }
+.boot-who:is(:hover, :focus-visible) .boot-who-tag b { background: var(--surface-bright); color: var(--text); }
+.boot-who-tag small { font-size: var(--fs-md); font-weight: var(--fw-heavy); color: var(--boot-link); }
+.boot-who-plus { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font: var(--fw-heavy) calc(var(--who) * 0.28)/1 var(--font-ui); }
+.boot-people-links { position: absolute; right: max(64px, var(--safe-r)); bottom: calc(26px + var(--safe-b)); display: flex; flex-wrap: wrap; gap: 0 22px; }
+.boot-people-links :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; padding: 0; border: 0; background: none; color: var(--boot-link); font: inherit; font-size: var(--fs-lg); font-weight: var(--fw-heavy); text-decoration: none; cursor: pointer; }
+.boot-people-links :is(a, button):hover { text-decoration: underline; }
+.boot-people-links :is(a, button):focus-visible { outline: 2px solid var(--boot-link); outline-offset: 2px; border-radius: var(--radius-sm); }
+.boot-loader-words, .boot-loader-news, .boot-path { transition: transform 0.35s ease, opacity 0.35s ease; }
+.boot-loader.is-chosen .boot-loader-news { transition-delay: 0.2s; }
+/* Somebody's name may lie across the pale path. */
+.boot-loader.is-choosing:not(.is-chosen) .boot-path { opacity: 0.3; }
+.boot-loader.is-choosing:not(.is-chosen) .boot-loader-news { opacity: 0; visibility: hidden; }
+.boot-loader.is-chosen .boot-people { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .boot-people, .boot-who *, .boot-loader-words, .boot-loader-news, .boot-path { transition: none; } }
 /* A tablet or a narrow window: the path fades out above the words. */
 @media (max-width: 1040px) {
   .boot-loader { --boot-path-end: 0; }
   .boot-path { left: calc(54.2% - 113px); bottom: calc(var(--boot-ground) - 50px); width: 120px; height: 60px; }
   .boot-loader-card { padding-left: max(32px, var(--safe-l)); padding-right: max(32px, var(--safe-r)); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-12); }
+  /* Their names would meet the words here: the words wait lower. */
+  .boot-loader.is-choosing:not(.is-chosen) .boot-loader-words { transform: translateY(74px); }
+  .boot-people-links { right: max(32px, var(--safe-r)); }
 }
 /* A phone: one column, the news under the words. */
 @media (max-width: 700px) {
   .boot-loader { --boot-ground: calc(388px + var(--safe-b)); --boot-tree-h: min(67vw, 100% - 388px - var(--safe-b) - 24px); --boot-tree-x: 37.4%; --boot-orb-x: 83.6%; --boot-orb-r: 42px; --boot-orb-up: 133px; --boot-fly: 120px; --boot-fly-k: 0.5; }
   .boot-path { left: calc(66% - 113px); }
   .boot-loader-card { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); padding: 60px 22px 0; }
+  .boot-people { --who: min(35vw, 22vh, 150px); }
+  .boot-loader.is-choosing:not(.is-chosen) .boot-loader-words { transform: translateY(72px); }
+  .boot-who-tag { top: calc(100% + 6px); font-size: var(--fs-md); }
+  .boot-who-tag b { padding: 1px 8px; font-size: var(--fs-lg); }
+  .boot-people-links { left: 22px; right: 22px; bottom: calc(18px + var(--safe-b)); gap: 0 18px; }
   .boot-wordmark { width: 270px; }
 }
 /* A phone on its side, or a very short window. */

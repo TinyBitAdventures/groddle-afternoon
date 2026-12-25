@@ -223,7 +223,7 @@ try {
       const fresh = await page.$('[data-online-new-character]');
       const note = await page.$eval('[data-online-fresh-note]', (e) => e.textContent).catch(() => '');
       if (n === 1) ok(Boolean(fresh), `${ui} ${n}: Start a fresh character offered`);
-      if (n === 2) ok(note === 'You can make another character tomorrow.', `${ui} ${n}: ${note}`);
+      if (n === 2) ok(note === 'You can make one new character a day. Try again tomorrow.', `${ui} ${n}: ${note}`);
       if (n === 3) ok(note === 'You have 3 characters.', `${ui} ${n}: ${note}`);
       const tail = await page.$$eval('#online-gate .card > a, #online-gate .card > button', (els) => els.map((e) => e.textContent.trim()));
       ok(tail.includes('Play solo') && tail.includes('Not Ada? Sign out'), `${ui} ${n}: Play solo, Not Ada? Sign out`);
@@ -259,10 +259,10 @@ try {
       await page.fill('#online-fresh-name', 'Dot');
       await page.click('[data-online-fresh-form] button[type="submit"]');
       await page.waitForFunction(() => document.querySelector('[data-online-fresh-error]').textContent.includes('tomorrow'));
-      ok((await err()) === 'You can make another character tomorrow.', `${ui} fresh: 429`);
+      ok((await err()) === 'You can make one new character a day. Try again tomorrow.', `${ui} fresh: 429`);
       await page.click('[data-online-fresh-form] button[type="submit"]');
-      await page.waitForFunction(() => document.querySelector('[data-online-fresh-error]').textContent.includes('characters.'));
-      ok((await err()) === 'You have 3 characters.', `${ui} fresh: 409`);
+      await page.waitForFunction(() => document.querySelector('[data-online-fresh-error]').textContent.includes('3 characters'));
+      ok((await err()).startsWith('You can have 3 characters'), `${ui} fresh: 409`);
       await page.click('[data-online-fresh-form] button[type="submit"]');
       ok(await intoGame(page), `${ui} fresh: made, played and in the game`);
       ok(state.current === 91, `${ui} fresh: the site signed in as the new character`);
@@ -377,7 +377,7 @@ try {
       await shot(page, `retire-card-${ui}`);
       await page.click('[data-online-retire-open="80"]');
       const ask = await page.$eval('[data-online-retire-confirm="80"]', (e) => (e.hidden ? '' : e.querySelector('.online-retire-ask').textContent));
-      ok(ask === "Retire Cy? They'll be hidden from this list. You can bring them back from Retired characters, and their name stays theirs for 30 days.", `${ui} retire: the question (${ask})`);
+      ok(ask === "Retire Cy? They'll be hidden from this list. You can bring them back from Retired characters. For 30 days their name stays theirs and they still count toward your 3 characters.", `${ui} retire: the question (${ask})`);
       const focused = await page.evaluate(() => document.activeElement?.textContent);
       ok(focused === 'Cancel', `${ui} retire: focus on Cancel (${focused})`);
       await shot(page, `retire-confirm-${ui}`);
@@ -501,7 +501,7 @@ try {
         const placed = await popPlace(page);
         ok(placed.above && placed.inside, `${ui} phone ${where}: the popover fits above the cloud (${JSON.stringify(placed)})`);
         const note = await page.$eval('[data-character-switcher-fresh-note]', (e) => e.textContent).catch(() => '');
-        ok(note === 'You can make another character tomorrow.', `${ui} phone ${where}: ${note}`);
+        ok(note === 'You can make one new character a day. Try again tomorrow.', `${ui} phone ${where}: ${note}`);
         await shot(page, `phone-pop-${where}-${ui}`);
         await page.tap('#game-root canvas', { position: { x: 200, y: 200 } }).catch(() => {});
         ok(await page.$eval('[data-character-switcher-pop]', (e) => e.hidden), `${ui} phone ${where}: a tap elsewhere closes it`);

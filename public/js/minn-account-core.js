@@ -282,8 +282,14 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
      * nextCreateAt, characters: [{ id, name, level, lastPlayedAt, retired, first }] }.
      * Throws with .status and .code on a refusal (401 signed out).
      */
-    async characters() {
-      return buddyCall('Loading your characters', 'characters');
+    /** The login's characters; `looks`: each with what it wears, for choosing one by sight (js/character-select.js). */
+    async characters({ looks = false } = {}) {
+      return buddyCall('Loading your characters', looks ? 'characters?looks=1' : 'characters');
+    },
+
+    /** One version of a piece made for a player (I838, MadeForYou.php): { id, name, for, svg }. */
+    async clothingMade(id) {
+      return buddyCall('Loading a piece', `clothing/made/${Number(id)}`);
     },
 
     /**

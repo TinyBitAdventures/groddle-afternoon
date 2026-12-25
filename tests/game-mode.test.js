@@ -85,7 +85,7 @@ describe('the Play page chooses: sign in, or Play solo (Austin 2026-10-26)', () 
     assert.match(boot, /title: 'Or play solo',\n\s+body: 'Your own scrap of Ur, saved in this browser\. No account needed\.',\n\s+button: 'Play solo',/);
     assert.match(boot, /if \(state === 'signed-out'\) \{\n\s+const solo = el\('section', \{ class: 'online-solo'/);
     // Once a tab, per character (alternate characters, 2026-11-12): another tab's switch shows the card again.
-    assert.match(boot, /if \(!continuedHere\(session\.player\?\.id\)\) \{\n\s+const characters = await account\.characters\(\)\.catch\(\(\) => null\);[\s\S]{0,200}?\n\s+showGate\(gate, 'choose'/);
+    assert.match(boot, /if \(!continuedHere\(session\.player\?\.id\)\) \{\n\s+[\s\S]{0,260}?const characters = await account\.characters\(\{ looks: true \}\)\.catch\(\(\) => null\);[\s\S]{0,1400}?chooseOnScene\(gate, opts, loading\)\)\) showGate\(gate, 'choose', opts\)/);
     assert.match(boot, /play: \(name\) => `Play as \$\{name\}`/);
     assert.match(boot, /c\.name \? CHARACTER_COPY\.play\(c\.name\) : 'Play'/);
     assert.match(boot, /const onSignedIn = \(r\) => \{\n\s*const asks = signInAsks\(r\?\.how\);\n\s*markContinued\(!asks\);\n\s*if \(verifyLinkFrom\(location\.hash\)\) history\.replaceState\(history\.state, '', location\.pathname\);\n\s*boot\(\{ justSignedIn: asks \}\);\n\s*\};/);
@@ -159,8 +159,8 @@ describe('/play/online/ entry page', () => {
   });
 
   it('phase 2: a sign-in gate over the game shell; game.js loads only through online-boot', () => {
-    assert.match(html, /<body class="is-booting online-gated">\n\s*<!--[^\n]*-->\n\s*<main id="online-gate" class="online-gate" data-online="checking">/);
-    assert.match(html, /body\.online-gated #wrap \{ display: none; \}/);
+    assert.match(html, /<body class="is-booting online-gated online-scene">\n\s*<!--[^\n]*-->\n\s*<noscript>[^\n]*<\/noscript>\n\s*<main id="online-gate" class="online-gate" data-online="checking">/);
+    assert.match(html, /body\.online-gated #wrap > :not\(#boot-loader\) \{ display: none; \}/);
     assert.doesNotMatch(markup, /<script type="module" src="game\.js/, 'no direct game.js module');
     const boot = html.match(/<script type="module" id="online-boot" src="(js\/online-boot\.js\?v=[^"]+)" data-game="(game\.js\?[^"]+)"><\/script>/);
     assert.ok(boot, 'online-boot names game.js');

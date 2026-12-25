@@ -25,9 +25,13 @@
  * characters to come back (characters/{id}/restore). The tab remembers which character it played, so a reload after another tab switched
  * shows the card instead of walking in as someone else. Menu > Switch character in the
  * game (js/features/account-backup-feature.js) saves and comes back here.
+ *
+ * The loading screen stands behind the gate from the start (Austin 2026-12-25), and the characters are chosen on it
+ * by sight (js/character-select.js): they stand by the seedling, one is clicked, they fade and the tree grows. The
+ * card with the rows is Manage characters and Start a fresh character, and what shows if that screen can't.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=598733b1';
+import { createMinnAccountCore } from './minn-account-core.js?v=8080cbc2';
 import { reportSaveErrorViaAccount } from './save-error-report.js?v=0e45040e';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=9c510949';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
@@ -288,6 +292,7 @@ export const CHARACTER_COPY = Object.freeze({
   play: (name) => `Play as ${name}`,
   level: (n) => `Level ${n}`,
   fresh: 'Start a fresh character',
+  back: 'Back to your characters',
   freshTitle: 'A fresh character',
   freshBody: 'A new Glitch on this account, starting from the beginning. Your other characters stay as they are.',
   nameLabel: 'Character name',
@@ -339,7 +344,7 @@ export function characterChoices(list, session) {
   const row = (c) => {
     const level = Math.floor(Number(c.level));
     const mine = positiveId(c.id) === current;
-    return { id: positiveId(c.id), name: c.name, level: level > 0 ? level : null, current: mine, retirable: !mine && c.first === false && c.retired !== true };
+    return { id: positiveId(c.id), name: c.name, level: level > 0 ? level : null, current: mine, retirable: !mine && c.first === false && c.retired !== true, ...(typeof c.look === 'string' ? { look: c.look } : {}), ...(c.hood === true ? { hood: true } : {}), ...(positiveId(c.made) ? { made: positiveId(c.made) } : {}) };
   };
   const live = all.filter((c) => c.retired !== true).map(row);
   const limit = Number.isInteger(list.limit) && list.limit > 0 ? list.limit : CHARACTER_LIMIT;
@@ -630,9 +635,71 @@ function appendRetired(card, { account, choices, onChanged }) {
   card.append(box);
 }
 
-function showGate(gate, state, { account, onSignedIn, onSignedOut = onSignedIn, session = null, onPlay = null, characters = null, onSwitched = null, onRefresh = null, message = '' }) {
+/** The characters standing on the loading screen, while they do (js/character-select.js). */
+let select = null;
+function clearSelect() {
+  select?.close();
+  select = null;
+}
+
+/** They have faded this long after a pick (style.css .is-chosen), so the tree never grows behind them. */
+export const FADE_MS = 400;
+
+/**
+ * Everyone on the loading screen, to be picked by sight. False when that can't be shown (an older site with no
+ * looks, a file that would not load, the fresh character's own address): the card does it then.
+ */
+async function chooseOnScene(gate, opts, loading) {
+  const { account, session, characters, onPlay, onSwitched, onSignedOut } = opts;
+  const choices = characterChoices(characters, session);
+  if (location.hash === FRESH_HASH || !choices.rows.some((c) => typeof c.look === 'string')) return false;
+  const place = characters.characters.map((c) => positiveId(c?.id));
+  const card = (hash = '') => {
+    if (hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
+    showGate(gate, 'choose', { ...opts, onBack: async () => { if (!(await chooseOnScene(gate, opts, loading))) showGate(gate, 'choose', opts); } });
+  };
+  try {
+    const { showCharacterSelect } = await loading;
+    clearSelect();
+    select = showCharacterSelect({
+      // Everyone keeps their own place on the hill, whoever played last (the card lists that one first).
+      rows: [...choices.rows].sort((x, y) => place.indexOf(x.id) - place.indexOf(y.id)),
+      canCreate: choices.create?.can === true,
+      soloHref: 'play/',
+      loadMade: (id) => account.clothingMade(id),
+      onFresh: () => card(FRESH_HASH),
+      onManage: () => card(),
+      onSignOut: async () => {
+        markContinued(false);
+        try { await account.signOut(); } finally { onSignedOut(); }
+      },
+      play: async (c) => {
+        const faded = new Promise((resolve) => { setTimeout(resolve, FADE_MS); });
+        if (!c.current) {
+          const r = await account.playCharacter(c.id).catch(() => null);
+          if (!r?.ok) return r?.message || CHARACTER_COPY.failed;
+        }
+        await faded;
+        if (c.current) onPlay(); else onSwitched(c.id);
+        return '';
+      },
+    });
+  } catch (err) {
+    console.warn('[online] choosing on the loading screen failed', err);
+    clearSelect();
+    return false;
+  }
+  gate.dataset.online = 'choose';
+  document.body.classList.add('online-scene');
+  return true;
+}
+
+function showGate(gate, state, { account, onSignedIn, onSignedOut = onSignedIn, session = null, onPlay = null, characters = null, onSwitched = null, onRefresh = null, onBack = null, message = '' }) {
   const copy = GATE_COPY[state] || GATE_COPY.checking;
   gate.dataset.online = state;
+  // While it only checks, or once somebody was picked, the loading screen stands alone; any other state is a card over it.
+  document.body.classList.toggle('online-scene', state === 'checking');
+  if (state !== 'checking') clearSelect();
   const card = gate.querySelector('.card');
   const keep = card.querySelector('img');
   card.replaceChildren(...(keep ? [keep] : []));
@@ -645,6 +712,11 @@ function showGate(gate, state, { account, onSignedIn, onSignedOut = onSignedIn, 
     const fresh = location.hash === FRESH_HASH;
     if (fresh) history.replaceState(history.state, '', location.pathname + location.search);
     const choices = appendCharacters(card, { account, session, characters, onPlay, onSwitched, onRetired: onRefresh, fresh });
+    if (onBack) {
+      const back = el('button', { type: 'button', class: 'online-home', 'data-online-back': '' }, CHARACTER_COPY.back);
+      back.addEventListener('click', onBack);
+      card.append(back);
+    }
     card.append(el('a', { class: 'online-alt', href: 'play/', 'data-online-solo': '' }, SOLO_COPY.button));
     const out = el('button', { type: 'button', class: 'online-home online-signout', 'data-online-signout': '' }, name ? `Not ${name}? Sign out` : 'Sign out');
     out.addEventListener('click', async () => {
@@ -892,12 +964,15 @@ async function boot({ account = createMinnAccountCore({ baseUri: document.baseUR
   account.useCharacter(session.player?.id);
   // Signed in already: a character to play, a fresh one or Play solo, once a tab (and again when another tab switched).
   if (!continuedHere(session.player?.id)) {
-    const characters = await account.characters().catch(() => null);
+    // Its code comes while the site is asked who there is to choose from.
+    const loading = import('./character-select.js?v=3cc80ec2');
+    loading.catch(() => {});
+    const characters = await account.characters({ looks: true }).catch(() => null);
     if (justSignedIn && characterChoices(characters, session).rows.length < 2) {
       await enter(gate, script, account, session, onSignedIn);
       return;
     }
-    showGate(gate, 'choose', {
+    const opts = {
       account,
       onSignedIn,
       onSignedOut,
@@ -907,7 +982,8 @@ async function boot({ account = createMinnAccountCore({ baseUri: document.baseUR
       // The site signed this browser in as another character: boot again as that one, with the nonce in hand.
       onSwitched: (id) => { markContinued(id); boot({ account }); },
       onRefresh: () => { boot({ account }); },
-    });
+    };
+    if (!(await chooseOnScene(gate, opts, loading))) showGate(gate, 'choose', opts);
     return;
   }
   await enter(gate, script, account, session, onSignedIn);
@@ -1014,7 +1090,8 @@ async function enter(gate, script, account, session, onSignedIn) {
   }
   gate.hidden = true;
   gate.dataset.online = 'ready';
-  document.body.classList.remove('online-gated');
+  clearSelect();
+  document.body.classList.remove('online-gated', 'online-scene');
   mountSavePill(session.player);
   // The reset key is spent once signed in: it leaves the address bar too.
   if (location.hash === '#new' || location.hash.startsWith('#reset=') || location.hash.startsWith('#verify=')) history.replaceState(history.state, '', location.pathname);

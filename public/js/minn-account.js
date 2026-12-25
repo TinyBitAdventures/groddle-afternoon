@@ -4,7 +4,7 @@
  * and start from it, so the phone (tests/phone-companion.test.js, 240 KB) never loads them.
  * createMinnAccount() answers one object with both.
  */
-import { accountParts, minnUrls } from './minn-account-core.js?v=598733b1';
+import { accountParts, minnUrls } from './minn-account-core.js?v=8080cbc2';
 import { askHome } from './home-route.js?v=c847a705';
 
 export { minnUrls };
@@ -64,8 +64,8 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
-     * Made for you (I838, groddle-afternoon-site/src/MadeForYou.php): a tester's one clothing request. Each of the
-     * first three answers { allowed, request }; clothingMade(id) one version, { id, name, for, svg }.
+     * Made for you (I838, groddle-afternoon-site/src/MadeForYou.php): a tester's one clothing request. Each
+     * answers { allowed, request, gifts }. clothingMade(id), one version, is in js/minn-account-core.js.
      */
     async clothingMine() {
       return buddyCall('Loading your request', 'clothing/mine');
@@ -77,10 +77,6 @@ export function createMinnAccount(opts = {}) {
 
     async clothingChange(act, body = {}) {
       return buddyCall('Changing your request', `clothing/mine/${act === 'keep' ? 'keep' : act === 'cancel' ? 'cancel' : 'note'}`, { method: 'POST', body });
-    },
-
-    async clothingMade(id) {
-      return buddyCall('Loading a piece', `clothing/made/${Number(id)}`);
     },
 
     /**

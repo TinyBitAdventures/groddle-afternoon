@@ -472,6 +472,9 @@
     "reimagined: { installReimaginedTags } from './avatar-reimagined.js';": "avatar-reimagined-wardrobe",
     "remake-own: * groups: the remake's own looks, Tiny Speck's four new-player": "avatar-reimagined-wardrobe"
   },
+  "public/js/character-select.js": {
+    "ours: * selecting\"). Ours. Everyone stands on the hill beside the day's": "character-select-scene"
+  },
   "public/js/chat-delete.js": {
     "remake-own: * remake's own: Glitch's channels had no": "chat-moderation"
   },

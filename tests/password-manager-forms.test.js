@@ -51,7 +51,7 @@ describe('the sign-in gate leaves a password manager\'s fill list visible (#245,
 
   it('the loading rule does not hide what is added after #wrap while the gate is up', () => {
     // Proton Pass in desktop Chrome adds its list at the end of the body; the page starts booting and gated.
-    assert.match(online, /<body class="is-booting online-gated">/);
+    assert.match(online, /<body class="is-booting online-gated online-scene">/);
     assert.match(css, /body\.is-booting:not\(\.online-gated\) #wrap ~ \* \{ visibility: hidden; \}/);
     assert.doesNotMatch(css, /body\.is-booting #wrap ~ \*/);
     // The gate's own styles hide nothing after #wrap either.

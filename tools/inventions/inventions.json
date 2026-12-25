@@ -17282,6 +17282,22 @@
    "rows": []
   },
   {
+   "id": "character-select-scene",
+   "title": "Choosing a character by sight: everyone stands on the loading screen's hill in what they wear, one is clicked, they fade and the tree grows",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/character-select.js",
+     "symbol": "showCharacterSelect"
+    }
+   ],
+   "why": "Glitch had one character to an account and no such screen. Ours lists up to three (alternate characters, 2026-11-12) and did so as rows of buttons on a card; the card stays for retiring, bringing back and naming a new one.",
+   "ruling": "Austin 2026-12-25, of three concepts: Under the tree, \"but I don't want them walking in [...] we just start them at the [beginning] of the loading and fade them out after selecting.\"",
+   "noCompare": "A window of ours.",
+   "rows": []
+  },
+  {
    "id": "made-for-you",
    "title": "Made for you: one piece of clothing a tester asks for in words, drawn for them and worn by nobody else (Testers' Lab, off unless a tester turns it on)",
    "kind": "feature",

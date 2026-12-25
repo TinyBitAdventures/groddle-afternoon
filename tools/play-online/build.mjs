@@ -80,8 +80,12 @@ const MODE_ENTRY = `  <!--
 
 const ONLINE_STYLE = `  <style>
     /* The sign-in gate (js/online-boot.js) covers the shell until the save is loaded. */
-    body.online-gated #wrap { display: none; }
-    .online-gate { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-8); background-attachment: fixed; }
+    /* The loading screen stands behind it from the start (Austin 2026-12-25); nothing else of the shell is laid out yet. */
+    body.online-gated #wrap { padding: 0; }
+    body.online-gated #wrap > :not(#boot-loader) { display: none; }
+    body.online-gated:not(.online-scene) .boot-loader-card { display: none; }
+    body.online-scene .online-gate { display: none; }
+    .online-gate { position: relative; z-index: calc(var(--z-modal) + 21); min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: var(--sp-8); }
     .online-gate[hidden] { display: none; }
     .online-gate .card { line-height: var(--lh-normal); text-align: left; max-width: 26rem; }
     .online-gate .card img { display: block; width: 44px; height: 44px; margin: 0 auto var(--sp-4); }
@@ -232,6 +236,7 @@ const ONLINE_STYLE = `  <style>
   </style>`;
 
 const GATE = `  <!-- Multiplayer phase 2: js/online-boot.js signs the player in and loads the save before game.js. -->
+  <noscript><style>body.online-scene .online-gate { display: grid; }</style></noscript>
   <main id="online-gate" class="online-gate" data-online="checking">
     <div class="card" role="status" aria-live="polite">
       <img src="favicon.svg?v=arch" alt="" width="44" height="44" />
@@ -255,7 +260,7 @@ export function buildOnlinePage(play) {
   html = swap(html, '<title>Groddle Afternoon</title>', '<meta name="robots" content="noindex" />\n  <title>Groddle Afternoon · Multiplayer</title>', 'its <title>');
   html = swap(html, /  <!-- \?practice=1:[^\n]*-->\n  <script src="js\/practice-mode\.js[^"]*"><\/script>\n/, '', 'the practice-mode script');
   html = swap(html, '</head>', `${ONLINE_STYLE}\n</head>`, '</head>');
-  html = swap(html, /<body class="([^"]*)">\n/, (m, cls) => `<body class="${cls} online-gated">\n${GATE}\n`, 'its <body>');
+  html = swap(html, /<body class="([^"]*)">\n/, (m, cls) => `<body class="${cls} online-gated online-scene">\n${GATE}\n`, 'its <body>');
   html = swap(html, /  <script type="module" src="(game\.js\?[^"]*)"><\/script>/, (m, src) => `  <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->\n  <script type="module" id="online-boot" src="${ONLINE_BOOT_SRC}" data-game="${src}"></script>`, 'the game.js module');
   // The gate's art and the shell's carry content keys, as the solo page's do (tools/data-versions/build.mjs).
   return keyAssetUrls(html, 'play/online/index.html', committedMap(root));
