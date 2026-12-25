@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildRefuses, pageBuild, saveStampOf } from '../public/js/save-build.js?v=588eae75';
-import { createPlayerSave, inspectPlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=58f2631d';
+import { createPlayerSave, inspectPlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=906d1fe0';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { stamp } from '../tools/deploy/build-id.mjs';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -168,7 +168,7 @@ describe('the site keeps the build and refuses an older one (SaveShape.php)', ()
 
   it('the save route checks the build before anything else is decided, and says outdated', { skip: skipWithoutSite }, () => {
     const src = readFileSync(join(SITE_DIR, 'src', 'MultiplayerSave.php'), 'utf8');
-    const check = src.indexOf("SaveShape::olderBuild(SaveShape::buildOf((string) $row['data']), $save['build'] ?? null)");
+    const check = src.indexOf("SaveShape::olderBuild($storedBuild, $save['build'] ?? null)");
     assert.ok(check > 0 && check < src.indexOf('$did = self::decide('), 'refused before the write rule, takeover included');
     assert.match(src, /'outdated' => new RestError\('groddle_save_outdated', [^)]*, 409, \$data\)/);
     for (const f of ['GardenPayout', 'AdminTeleport', 'PatchPayout', 'MultiplayerSave']) {

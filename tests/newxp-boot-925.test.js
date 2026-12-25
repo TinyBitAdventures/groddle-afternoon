@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { CLOUD_LETTERS, training1Layout, tutorialWindowLocked } from '../public/js/newxp.js?v=9a7156c8';
 import { ALWAYS_OPEN_WINDOWS, WINDOW_BUTTONS, buttonsForWindow, windowForButton, windowForKey } from '../public/js/window-gate.js?v=a4ba8d6a';
-import { TELEPORTER_DROP, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=c1316607';
+import { TELEPORTER_DROP, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=fea799cc';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');

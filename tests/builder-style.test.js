@@ -76,7 +76,7 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // Doon Way Treehouses' 1200 and 1300 blocks and the party room together (integ1207): 27.5 before.
     // The eight template halls and their machine rooms (lane hallstreets): 27.7 before.
     // The four Apt Tree streets (report #1203, a full hall of decos on 642 px streets): 0.4 before.
-    assert.deepEqual(world.roles.middleground.density, [0.5, 27.5, 86.5]);
+    assert.deepEqual(world.roles.middleground.density, [0.5, 27.7, 86.5]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.

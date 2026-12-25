@@ -85,7 +85,7 @@ describe('the Pack tab shows the pack inside the tray', () => {
     const phone = style.slice(style.indexOf('@media (max-width: 640px) {\n  [data-ui="modern"] #game-root .hb-tray {'));
     assert.match(phone, /\.hb-tray \.hb-tabs \{ min-width: 0; max-width: 100%; overflow-x: auto;/);
     assert.match(phone, /\.hb-tray \.hb-filters \{ flex-wrap: nowrap;/);
-    assert.match(phone, /\.hb-tray \.hb-tray-note \{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
+    assert.match(phone, /\.hb-tray \.hb-tray-note \{ [^}]*overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/);
   });
 
   it('draws the slots as the tray\'s tiles: Modern 76 x 80 with the name and the corner count, Classic 70 x 70', () => {

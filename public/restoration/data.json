@@ -2867,11 +2867,11 @@
   ]
  },
  "release": {
-  "game": "0.123.0",
-  "deployed": "2026-12-24"
+  "game": "0.124.0",
+  "deployed": "2026-12-25"
  },
  "git": {
-  "commits": 7568,
+  "commits": 7608,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2881,28 +2881,48 @@
    },
    {
     "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Retry all failed textures automatically and evict failed crest and map-inside caches"
+    "kind": "new",
+    "text": "Chickens and butterflies ascend one day, and visitors may use an apartment's trees (#1845, #1851)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "The Incantations count each player once a street, as in Glitch"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "A Dirt Pile, bog or crop takes the tap over an animal in front of it (#1848)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "From one seat to another nearby, you walk over (#1833)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Reshuffle Cards and Get Out of Hell Free Cards hang on the Key Ring (#1846)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "A search that finds nothing in one Encyclopedia section shows the others (#1841)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Seven window problems the Guide turned up"
    },
    {
     "date": "2026-12-25",
     "kind": "fix",
-    "text": "Compensate online clock for load time and guard Play against double-click save claims"
+    "text": "Signing in asks which character to play (#1831)"
    },
    {
     "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Preserve Crafty Bot virtual clock across shared-floor takes so away catch-up completes"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Preserve Tower floor across croak and resurrect back on the same floor"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Play TOOL_BREAKS sound whenever any player tool wears out to 0"
+    "kind": "improve",
+    "text": "Updraft and Drafty Uplift always pay back their ticket"
    },
    {
     "date": "2026-12-25",
@@ -2912,7 +2932,7 @@
    {
     "date": "2026-12-25",
     "kind": "improve",
-    "text": "Buy back wears Classic's button"
+    "text": "Room for the shrine's list on a phone, and the Incantations' lines first on their day"
    },
    {
     "date": "2026-12-25",
@@ -2921,81 +2941,61 @@
    },
    {
     "date": "2026-12-25",
-    "kind": "new",
-    "text": "Two effect sliders, a meditation count, an Emblem's worth at its shrine, and Pooped in words (I784, I788, I790, I791)"
-   },
-   {
-    "date": "2026-12-25",
     "kind": "improve",
-    "text": "A chat line others replied to has no Delete"
+    "text": "The currants ledger shows each day's starting and ending balance (#1807)"
    },
    {
     "date": "2026-12-25",
-    "kind": "new",
-    "text": "Buy back what you just sold a vendor, at the price it paid (I779)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "The unread count's ring uses Classic's palette"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Classic's header icons sit on one line, and its Sound panel in rows"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "improve",
-    "text": "A quiet practice copy for recording the Guide, and cache keys settled"
-   },
-   {
-    "date": "2026-12-24",
     "kind": "improve",
     "text": "Refresh the cache keys"
    },
    {
-    "date": "2026-12-24",
-    "kind": "improve",
-    "text": "A Crab says it broke your Musicblock, plain Piggy food starts at one, and a Walls tray that fits"
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Buying an abode deed shows as Unlocked at once"
    },
    {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Clarify Carry to the back yard / root cellar labels and toast where moved pieces go"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "The Ticket To Beam Me Down can be eaten, as every Paradise ticket can (#1847)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "A Glitchmas Cracker says another player has to pull it (#1839)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Windows that fill a phone's width stay clear of a notch on the side (#1840)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "The Apt Tree's ladders go down through holes in the floor (#1832)"
+   },
+   {
+    "date": "2026-12-25",
     "kind": "new",
-    "text": "Delete your own chat line for ten minutes; unsent words stay; commands with one slip run"
+    "text": "Presents left on a street are for whoever finds them (#1828)"
    },
    {
-    "date": "2026-12-24",
-    "kind": "improve",
-    "text": "Eight things from the December 24 reports, and Encumbered for testers"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "A Rook fight beside players who are away is fought as alone"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Show purchased furniture upgrade art and names in Item Finder and Group Hall Decorate (#1823)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Restore container RenderGroup after readback snapshots so night price tags stay visible (#1827)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Constrain Key Ring height and enable touch scrolling on mobile (#1822)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Allow Craftybot to spin with Splendid Spindle as well as Spindle (#1817)"
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "The Guide, how everything on the screen works, with screens to click through"
    }
   ]
  },
- "tests": 2911,
+ "tests": 2924,
  "generatedAt": "2026-12-25"
 }

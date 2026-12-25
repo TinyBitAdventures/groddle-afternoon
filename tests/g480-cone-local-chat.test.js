@@ -73,7 +73,7 @@ describe('G480 the cone of silence in Local chat', () => {
     const ask = body.indexOf("features.query('localChatRefused', engine)");
     assert.ok(ask > 0, 'sayLocalChat asks');
     assert.match(body.slice(ask - 40, ask), /participant === 'Ur' &&/, 'companions in solo are never refused');
-    for (const later of ['submitIncantation(', "features.query('localChatSaid'", 'showLocalChatBubble(', 'showSpeechBubble(', 'notify.chat(']) {
+    for (const later of ['runIncantation(', "features.query('localChatSaid'", 'showLocalChatBubble(', 'showSpeechBubble(', 'notify.chat(']) {
       assert.ok(body.indexOf(later) > ask, `${later} comes after the check: the Feat never hears a refused line`);
     }
   });

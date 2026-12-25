@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { page } from './social-fake-dom.js';
-import { letterRow, sentRow } from '../public/js/player-mail.js?v=85719773';
-import { applySiteMarks, marksToSend, PLAYER_MAIL_MARK_MAX, siteMarks } from '../public/js/mail-marks.js?v=ff817c2b';
-import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=f8400c79';
+import { letterRow, sentRow } from '../public/js/player-mail.js?v=f2e05547';
+import { applySiteMarks, marksToSend, PLAYER_MAIL_MARK_MAX, siteMarks } from '../public/js/mail-marks.js?v=e3fb859d';
+import { mergePlayerMail } from '../public/js/phone/companion-data.js?v=7d05bf9c';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(import.meta.dirname, '..');

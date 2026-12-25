@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decorDragTarget } from '../public/js/features/homes-feature.js?v=282168a6';
+import { decorDragTarget } from '../public/js/features/homes-feature.js?v=4d6ad394';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
@@ -119,7 +119,7 @@ describe('#272 and #278, SOCIALUI: People (Buddies, Groups) and Auctions fit the
     assert.match(sw.match(/\.sw-body \{[^}]*\}/)[0], /overflow-y: auto; overscroll-behavior: contain;/);
   });
   it('on a phone it is a full-screen sheet whose header and footer stay put (only the body scrolls), clear of the bars', () => {
-    assert.match(sw, /:root\.touch-phone \.sw-win \{ width: 100%; max-width: none; height: 100%;[^}]*padding-top: var\(--safe-t, 0px\); padding-bottom: var\(--safe-b, 0px\); \}/);
+    assert.match(sw, /:root\.touch-phone \.sw-win \{ width: 100%; max-width: none; height: 100%;[^}]*padding: var\(--safe-t, 0px\) var\(--safe-r, 0px\) var\(--safe-b, 0px\) var\(--safe-l, 0px\); \}/);
     assert.match(sw, /:root\.touch-phone \.sw-x \{ width: 44px; height: 44px; \}/);
     for (const f of ['js/features/buddies-feature.js', 'js/features/groups-feature.js']) assert.match(read(f), /peopleWindow\(/, f);
     assert.match(read('js/features/auctions-feature.js'), /createSocialWindow\(/);

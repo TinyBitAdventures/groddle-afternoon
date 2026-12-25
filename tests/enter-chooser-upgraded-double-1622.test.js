@@ -42,15 +42,15 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 // The site answers nothing for sale (the drawing below needs none of it).
 globalThis.fetch = async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({}), text: async () => '' });
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=58f2631d');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=906d1fe0');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=f24a4bd2');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
 const { buildEnterChoices } = await import('../public/js/enter-chooser.js?v=8c0305a1');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=282168a6');
-const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=d5317573');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=0a6ad9ae');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=03136273');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=9805d92c');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4d6ad394');
+const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=7b2a5165');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=81f8d9a4');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=bf6fa4bd');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=72441e62');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

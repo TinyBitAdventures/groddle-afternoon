@@ -21,12 +21,12 @@ import {
   treehouseFeature,
   resetTreehouseForTests,
   _treehouseStreetForTests,
-} from '../public/js/features/treehouse-feature.js?v=9f93c077';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d8ee3dc7';
+} from '../public/js/features/treehouse-feature.js?v=4305576f';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c012c56b';
 import {
   companionMourningAllowed,
 } from '../public/js/hell-tickets.js?v=194d4706';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=7660e8ce';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=8ac2998a';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=421f6bf3';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=28a3c81f';
 import { createQuestState } from '../public/js/quests.js?v=4ae2d77f';

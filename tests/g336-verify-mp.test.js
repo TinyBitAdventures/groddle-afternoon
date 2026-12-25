@@ -138,7 +138,7 @@ describe('the game: signing up waits for the email', () => {
     const src = read('public/js/online-boot.js');
     assert.match(src, /verify: verifyLinkFrom\(location\.hash\), onSignedIn \}\)/);
     assert.match(src, /if \(state === 'ready' && verifyLinkFrom\(location\.hash\)\) \{\n\s*showGate\(gate, 'signed-out', \{ account, onSignedIn \}\);/);
-    assert.match(src, /if \(verifyLinkFrom\(location\.hash\)\) history\.replaceState\(history\.state, '', location\.pathname\);\n\s*boot\(\);/, 'spent before the gate looks again, so it never loops');
+    assert.match(src, /if \(verifyLinkFrom\(location\.hash\)\) history\.replaceState\(history\.state, '', location\.pathname\);\n\s*boot\(\{ justSignedIn: asks \}\);/, 'spent before the gate looks again, so it never loops');
     assert.match(src, /location\.hash\.startsWith\('#verify='\)\) history\.replaceState/);
     assert.match(src, /resetLinkFrom\(location\.hash\) \|\| verifyLinkFrom\(location\.hash\) \|\| emailLinkFrom\(location\.hash\)\)\) boot\(\);/, 'a link opened in a tab already on the gate');
   });

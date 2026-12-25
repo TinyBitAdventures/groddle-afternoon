@@ -20,8 +20,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=f710d0e5';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=abbfa5bf';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=282168a6';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=db908daa';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4d6ad394';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

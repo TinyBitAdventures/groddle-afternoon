@@ -20,8 +20,8 @@ import { COMMAND_HELP, SLASH_TEXT, TEAM_COMMANDS, commandHelpLines, slashPlan, u
 import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=2a1d17f3';
 import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=b25f6e31';
 import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=cf56b65d';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=03136273';
-import { slashContext } from '../public/js/features/slash-commands-feature.js?v=17b9a4a3';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=bf6fa4bd';
+import { slashContext } from '../public/js/features/slash-commands-feature.js?v=9db8109f';
 import { ADMIN_ONLY, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(import.meta.dirname, '..');

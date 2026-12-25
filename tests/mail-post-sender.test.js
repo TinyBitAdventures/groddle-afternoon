@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { MAIL_POST_SENDER, deliverMail, mailSender, normalizeMailboxState, seedMailbox } from '../public/js/mailbox.js?v=6d3208ef';
-import { letterLine } from '../public/js/mail-courier.js?v=7791b95c';
-import { STREET_MAIL_WELCOME } from '../public/js/features/street-furniture-feature.js?v=63852e89';
+import { MAIL_POST_SENDER, deliverMail, mailSender, normalizeMailboxState, seedMailbox } from '../public/js/mailbox.js?v=ffcdf923';
+import { letterLine } from '../public/js/mail-courier.js?v=7c89de1f';
+import { STREET_MAIL_WELCOME } from '../public/js/features/street-furniture-feature.js?v=a78a98fd';
 
 const publicDir = join(import.meta.dirname, '..', 'public');
 

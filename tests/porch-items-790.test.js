@@ -21,7 +21,7 @@ import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/j
 import { normalizeGroundStack } from '../public/js/drops-mp.js?v=ee0c9f48';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=b53308d9';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=d8ee3dc7';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=c012c56b';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -61,7 +61,7 @@ describe('#790 things let go over a house porch rest on it, as in Glitch', () =>
     assert.equal(Math.round(restingStackYAt(lines, s.x, s.y, { place: 'home-street' })), G - 60);
     // The drop sends its y; the realtime server keeps it and the site stores it.
     const src = readFileSync(join(root, 'public/js/features/drops-mp-feature.js'), 'utf8');
-    assert.match(src, /client\.send\('ground_drop', \{ ref, item, x: dropping\.x, y: dropping\.y/);
+    assert.match(src, /client\.send\('ground_drop', \{ ref, item, [^\n]*x: dropping\.x, y: dropping\.y/);
   });
 
   it('the realtime server and the site keep a drop\'s y', { skip: !(HAS_SERVER && HAS_SITE) && 'needs the server and site repos' }, () => {

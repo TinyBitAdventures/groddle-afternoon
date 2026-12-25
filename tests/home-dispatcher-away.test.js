@@ -29,8 +29,8 @@ import {
   dispatcherAway,
   dispatcherDefaultRx,
 } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { createMailboxState, listMailboxMessages, sendMail } from '../public/js/mailbox.js?v=6d3208ef';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=282168a6';
+import { createMailboxState, listMailboxMessages, sendMail } from '../public/js/mailbox.js?v=ffcdf923';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4d6ad394';
 import { Display } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..', 'public', 'js');

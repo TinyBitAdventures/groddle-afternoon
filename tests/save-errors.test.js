@@ -255,7 +255,7 @@ describe('SaveErrors server PHP validation & /console/server/ wiring', { skip: s
 
     const pages = readFileSync(join(SITE_DIR, 'src/PlayerPages.php'), 'utf8');
     const imgFn = pages.slice(pages.indexOf('public function image('), pages.indexOf('public function image(') + 2600);
-    assert.match(imgFn, /Profiles::levelOfSql\('s'\)/, 'PlayerPages::image should read stored level column instead of decoding full save JSON');
+    assert.match(imgFn, /Profiles::storedLevelSql\('s'\)/, 'PlayerPages::image should read stored level column instead of decoding full save JSON');
     assert.doesNotMatch(imgFn, /Profiles::fromSave/, 'PlayerPages::image must not decode full save JSON on every tile request');
     assert.match(imgFn, /public, max-age=900, stale-while-revalidate=3600/);
 
