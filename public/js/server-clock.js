@@ -32,15 +32,17 @@ export function syncServerClock(serverNowMs, opts = {}) {
     monoNowFn = typeof opts.monoNow === 'function' ? opts.monoNow : defaultMonoNow;
   }
   const mono = monoNowFn();
+  const receivedAt = Number(opts?.receivedAt);
+  const adjusted = Number.isFinite(receivedAt) ? ms + Math.max(0, mono - receivedAt) : ms;
   if (!synced) {
     synced = true;
-    anchorServerMs = ms;
+    anchorServerMs = adjusted;
     anchorMonoMs = mono;
-    lastReturned = Math.max(lastReturned, ms);
+    lastReturned = Math.max(lastReturned, adjusted);
   } else {
     const current = Math.max(lastReturned, anchorServerMs + Math.max(0, mono - anchorMonoMs));
     lastReturned = Math.max(lastReturned, current);
-    anchorServerMs = ms;
+    anchorServerMs = adjusted;
     anchorMonoMs = mono;
   }
   return true;

@@ -386,13 +386,18 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
   } else if (data != null) {
     throw new Error('A new multiplayer save must not carry data');
   }
+  const serverNow = Number.isFinite(Number(save.serverNow)) ? Number(save.serverNow) : null;
+  const serverNowAt = serverNow != null
+    ? (Number.isFinite(Number(save.serverNowAt)) ? Number(save.serverNowAt) : (typeof globalThis.performance?.now === 'function' ? globalThis.performance.now() : null))
+    : null;
   return {
     saveUrl: `${account.urls.api}save`,
     nonceUrl: account.urls.nonce,
     nonce: account.nonce,
     version: save.version,
     updatedAt: save.updatedAt || null,
-    serverNow: Number.isFinite(Number(save.serverNow)) ? Number(save.serverNow) : null,
+    serverNow,
+    ...(serverNowAt != null ? { serverNowAt } : {}),
     entries: data?.entries && typeof data.entries === 'object' ? { ...data.entries } : {},
     // G737: the build that stored this save (js/save-store.js stops at once if it is newer than this page).
     ...(data?.build && typeof data.build === 'object' ? { build: { ...data.build } } : {}),
@@ -506,7 +511,14 @@ function appendCharacters(card, { account, session, characters, onPlay, onSwitch
     b.append(el('span', { class: 'online-character-name' }, c.name ? CHARACTER_COPY.play(c.name) : 'Play'));
     // A space between: the button's name reads "Play as Ada Level 12" (the flex row drops it on screen).
     if (c.level) b.append(' ', el('span', { class: 'online-character-level' }, CHARACTER_COPY.level(c.level)));
-    b.addEventListener('click', () => (c.current ? onPlay?.() : switchTo(c.id, c.name)));
+    b.addEventListener('click', () => {
+      if (c.current) {
+        busy(true);
+        onPlay?.();
+      } else {
+        switchTo(c.id, c.name);
+      }
+    });
     const li = el('li');
     li.append(b);
     if (c.retirable) appendRetire(li, c, { account, busy, onRetired });
@@ -947,6 +959,8 @@ export function stripOnlineSearch(scope = globalThis) {
 
 /** Loads the signed-in player's save, then the game. */
 async function enter(gate, script, account, session, onSignedIn) {
+  if (gate?.dataset?.entering === '1') return;
+  if (gate?.dataset) gate.dataset.entering = '1';
   let save;
   // This page's name on the save: another tab playing this character saves and stands down first
   // (js/save-claim.js), then the read claims the save for this page (MultiplayerSave.php).
@@ -960,6 +974,7 @@ async function enter(gate, script, account, session, onSignedIn) {
     applyBootPrefs(window.GRODDLE_MP_BOOT);
     markContinued(session.player?.id);
   } catch (err) {
+    if (gate?.dataset) delete gate.dataset.entering;
     console.warn('[online] save did not load', err);
     const gateKind = err?.status === 401 ? 'signed-out' : err?.code === 'groddle_suspended' ? 'suspended' : 'load-failed';
     if (gateKind === 'load-failed') {

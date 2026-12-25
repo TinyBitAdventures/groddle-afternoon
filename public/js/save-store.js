@@ -855,7 +855,10 @@ export function createMultiplayerSaveStore(opts = {}) {
   const scope = opts.scope ?? globalThis;
   const boot = 'boot' in opts ? opts.boot : scope?.GRODDLE_MP_BOOT;
   if (!boot || typeof boot !== 'object' || typeof boot.saveUrl !== 'string') return createRefusingMultiplayerStore();
-  if (Number.isFinite(Number(boot.serverNow)) && Number(boot.serverNow) > 0) syncServerClock(Number(boot.serverNow));
+  if (Number.isFinite(Number(boot.serverNow)) && Number(boot.serverNow) > 0) {
+    const receivedAt = Number(boot.serverNowAt);
+    syncServerClock(Number(boot.serverNow), Number.isFinite(receivedAt) ? { receivedAt } : {});
+  }
   const entries = entriesOf(boot.entries);
   const bootVersion = Number.isInteger(boot.version) && boot.version >= 0 ? boot.version : null;
   // G1202 / #1633 (R97): the spot this tab saved last, when the save holds an older one at the
