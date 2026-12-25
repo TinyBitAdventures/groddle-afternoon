@@ -28,7 +28,7 @@ import {
   APT_TREE_STREETS,
   APT_TREE_TSIDS,
   aptTreeEcology,
-} from '../public/js/apt-tree.js?v=0f176329';
+} from '../public/js/apt-tree.js?v=3cc15252';
 import { DEAD_DOOR_EXCEPTIONS, deadDoors } from '../tools/dead-doors.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -126,7 +126,7 @@ describe('#1203: the Apt Tree trunks lead both ways', () => {
           const back = target.signposts.find((b) => b.id === `signpost_apt_tree_${side}_${s.id.endsWith('_up') ? 'down' : 'up'}`);
           assert.ok(back, `${target.label} has the way back from ${street.label} (${side})`);
           assert.equal(G(back.connects[0].tsid), tsid);
-          assert.ok(Math.abs(back.x - (c.arrive.x + target.bounds.l)) < 100, 'lands beside the same trunk');
+          assert.ok(Math.abs(back.x - (c.arrive.x + target.bounds.l)) <= 140, 'lands beside the same trunk, past the hole it goes down through (#1832)');
           legs.push(`${street.label}>${target.label}`);
         }
       }

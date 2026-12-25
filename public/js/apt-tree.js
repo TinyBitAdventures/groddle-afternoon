@@ -83,8 +83,8 @@ const LADDER_TOP_Y = -612;
 /** The trunk posts: just above the street (ladder-top) and under it, its board out of view (buried). */
 const POST_TOP_Y = -642;
 const POST_BURIED_Y = 240;
-/** You land on the floor this far beside the trunk you climbed. */
-const LAND_DX = 56;
+/** You land on the floor this far beside the trunk you climbed: past its hole's rim (floorHole). */
+const LAND_DX = 136;
 
 /**
  * The four streets, each with its two trunks' x (the pictures': Lobby px 402 and 1179 of 1500,
@@ -102,11 +102,13 @@ export const APT_TREE_TSIDS = Object.freeze(Object.values(STREETS).map((s) => s.
 /** What the footage and pictures do not show, and so is ours (listed in each street's `why.guessed`). */
 export const APT_TREE_GUESSES = Object.freeze({
   lobby: [
+    'The broken holes the two trunks go down through: Floor 2\'s picture shows one round each of its ladders; this picture hides the trunks\' feet behind the heaps of boards (#1832).',
     'The trunks up to Floor 1 and down to the Basement that the footage does not show taken (left trunk down, right trunk up): inferred from each trunk running through every floor.',
     'Landing on the floor beside the trunk; in the footage a climb down lands at the trunk\'s top, still climbing.',
     'The broken boards along the top edge and the two heaps in front are Tiny Speck\'s planks laid to the picture\'s shapes (no CC0 heap of broken boards).',
   ],
   floor1: [
+    'The broken holes the two trunks go down through, as Floor 2\'s picture shows round its ladders (#1832; this picture hides the trunks\' feet behind the boards).',
     'Both trunks up and down: seen left up (to Floor 2) and right down (to the Lobby); the other two inferred.',
     'The dark ends past the picture\'s lit middle (x < -1390 and > 1380) are plain dark wall.',
     'The floor is the subway\'s grey slab (subway_platform_1), the nearest CC0 piece to the picture\'s cracked concrete.',
@@ -209,6 +211,30 @@ function trunkDecos(x, foot, { z = 60, rungsFrom = foot - 40, rungsTo = -660, ba
   return out;
 }
 
+/**
+ * #1832: the broken hole a trunk (or Floor 2's ladder) goes down through to the floor below. Floor 2's picture has
+ * one round each ladder: a pit with pale broken stone about its rim, the ladder's foot down inside it. The rebuilt one stood on
+ * whole floor, so nothing said they went on down. `z` behind the trunk, `zFront` over its foot. Floor 1's and the
+ * Lobby's have the same (their pictures hide the trunks' feet behind the heaps of boards).
+ */
+function floorHole(x, floorY, z, zFront) {
+  return [
+    deco('cave_gr_hole_1', x, floorY + 44, 236, 84, z, { id: `floor_hole_${x}` }),
+    // The soft shadow over it: the pit is a cave's, blue inside; here it is only dark.
+    deco('groddle_shadow_spot_1', x, floorY + 56, 250, 104, z + 1),
+    deco('groddle_shadow_spot_1', x, floorY + 50, 210, 84, z + 1),
+    // Broken slabs round the rim, over the ladder's foot in front.
+    deco('abandoned_apt_rubble_07', x - 112, floorY + 14, 66, 46, zFront),
+    deco('abandoned_apt_rubble_05', x + 112, floorY + 16, 66, 46, zFront, { flip: true }),
+    deco('abandoned_apt_rubble_01', x - 74, floorY + 60, 120, 58, zFront + 1),
+    deco('abandoned_apt_rubble_04', x + 70, floorY + 62, 124, 44, zFront + 1),
+    deco('abandoned_apt_rubble_09', x - 6, floorY + 62, 58, 32, zFront + 2),
+    deco('abandoned_apt_rubble_10', x + 28, floorY + 66, 40, 22, zFront + 2, { flip: true }),
+  ];
+}
+/** How far below the walk line a trunk or ladder shows inside its hole. */
+const HOLE_DEPTH = 34;
+
 /** The pictures' dark ends: Tiny Speck's soft shadow, large, over each end of the street. */
 function endShade(bounds, z) {
   const out = [];
@@ -261,10 +287,10 @@ function lobbyDecos() {
   out.push(deco('roots_ug_3', lobbyX(240), picY(230), 70, 230, 22, { flip: true }));
   out.push(deco('roots_ug_1', lobbyX(1300), picY(190), 52, 190, 23));
   // The trunks, with a branch each side of the left one (px 230-330 and 430-520, y 200-240).
-  out.push(...trunkDecos(tl, LOBBY_FLOOR_Y - 4, { z: 40, seed: 1 }));
+  out.push(...floorHole(tl, LOBBY_FLOOR_Y, 38, 46), ...trunkDecos(tl, LOBBY_FLOOR_Y + HOLE_DEPTH, { z: 40, seed: 1, base: false }));
   out.push(deco('tree_stack_branch_1', tl - 72, picY(245), 120, 70, 44, { flip: true }));
   out.push(deco('tree_stack_branch_1', tl + 78, picY(230), 104, 60, 44));
-  out.push(...trunkDecos(tr, LOBBY_FLOOR_Y - 22, { z: 50, seed: 2 }));
+  out.push(...floorHole(tr, LOBBY_FLOOR_Y, 48, 56), ...trunkDecos(tr, LOBBY_FLOOR_Y + HOLE_DEPTH, { z: 50, seed: 2, base: false }));
   // Crates: two stacked left of the lift, three right of it (px 520-625, 895-1058).
   out.push(deco('crate_1', lobbyX(612), picY(490), 112, 92, 70, { id: 'crate_left' }));
   out.push(deco('crate_2', lobbyX(620), picY(408), 104, 86, 71));
@@ -339,11 +365,13 @@ function floor1Decos() {
     deco('wall_crack_1', floorX(2085), picY(405), 220, 84, 41, { flip: true }),
     ...boardedDoor(floorX(844), 42),
     ...boardedDoor(floorX(2645), 45),
-    ...trunkDecos(tl, FLOOR_Y - 6, { z: 60, seed: 3 }),
+    ...floorHole(tl, FLOOR_Y, 58, 101),
+    ...trunkDecos(tl, FLOOR_Y + HOLE_DEPTH, { z: 60, seed: 3, base: false }),
     deco('tree_stack_leafy_1', tl + 102, picY(178), 150, 52, 66),
     deco('tree_stack_branch_1', tl - 78, picY(272), 120, 66, 66, { flip: true }),
     deco('tree_stack_branch_1', tl + 74, picY(318), 110, 60, 66),
-    ...trunkDecos(tr, FLOOR_Y - 6, { z: 70, seed: 4 }),
+    ...floorHole(tr, FLOOR_Y, 68, 101),
+    ...trunkDecos(tr, FLOOR_Y + HOLE_DEPTH, { z: 70, seed: 4, base: false }),
     deco('tree_stack_branch_1', tr - 70, picY(160), 110, 60, 76, { flip: true }),
     deco('tree_stack_branch_1', tr + 70, picY(380), 110, 64, 76),
     deco('roots_ug_1', floorX(855), picY(200), 50, 200, 80),
@@ -373,13 +401,15 @@ function floor2Decos() {
     deco('hanging_clothes_2', floorX(430), picY(206), 54, 50, 51),
     deco('hanging_clothes_5', floorX(518), picY(236), 40, 74, 51),
     // The trunks, up through the deck to the dark.
-    ...trunkDecos(tl, FLOOR_Y - 6, { z: 56, seed: 5, rungsFrom: -9999 }),
-    ...trunkDecos(tr, FLOOR_Y - 6, { z: 57, seed: 6, rungsFrom: -9999 }),
+    ...floorHole(tl, FLOOR_Y, 54, 99),
+    ...floorHole(tr, FLOOR_Y, 55, 99),
+    ...trunkDecos(tl, FLOOR_Y + HOLE_DEPTH - 14, { z: 56, seed: 5, rungsFrom: -9999, base: false }),
+    ...trunkDecos(tr, FLOOR_Y + HOLE_DEPTH - 14, { z: 57, seed: 6, rungsFrom: -9999, base: false }),
     // The deck across the lift, on braces (px 955-2155, top 222): Tiny Speck's braced board, three wide.
     ...[-400, 0, 400].map((x, i) => deco('platform_wood_board_2', x, FLOOR2_DECK_Y + 150, 430, 178, 70 + i, i === 2 ? { flip: true, id: 'deck_right' } : i === 0 ? { id: 'deck_left' } : {})),
     // Its ladders, in front of the trunks.
-    deco('firebog_ladder', tl, FLOOR_Y + 4, 66, FLOOR_Y + 4 - FLOOR2_DECK_Y, 72, { id: 'ladder_left' }),
-    deco('firebog_ladder', tr, FLOOR_Y + 4, 66, FLOOR_Y + 4 - FLOOR2_DECK_Y, 72, { id: 'ladder_right' }),
+    deco('firebog_ladder', tl, FLOOR_Y + HOLE_DEPTH + 10, 66, FLOOR_Y + HOLE_DEPTH + 10 - FLOOR2_DECK_Y, 72, { id: 'ladder_left' }),
+    deco('firebog_ladder', tr, FLOOR_Y + HOLE_DEPTH + 10, 66, FLOOR_Y + HOLE_DEPTH + 10 - FLOOR2_DECK_Y, 72, { id: 'ladder_right' }),
     // Barrels and crates on it.
     deco('barrel_1', -470, FLOOR2_DECK_Y + 4, 80, 86, 74),
     deco('barrel_1', -390, FLOOR2_DECK_Y + 4, 80, 74, 75, { r: 82 }),
@@ -394,7 +424,7 @@ function floor2Decos() {
     deco('rubble_01b_g1', floorX(2960), picY(470), 190, 124, 83),
     deco('barrel_1', floorX(2995), WALL_BASE + 10, 68, 84, 84),
     deco('roots_ug_1', floorX(1925), picY(190), 46, 200, 85),
-    ...['patch_mossy_1', 'patch_mossy_2', 'patch_mossy_1', 'patch_mossy_2'].map((s, i) => deco(s, [-860, -420, 120, 560][i], -134 + (i % 2) * 16, 280, 40, 90 + i)),
+    ...['patch_mossy_1', 'patch_mossy_2', 'patch_mossy_1', 'patch_mossy_2'].map((s, i) => deco(s, [-860, -580, 120, 620][i], -134 + (i % 2) * 16, 280, 40, 90 + i)),
     deco('groddle_fern_1', floorX(1040), picY(470), 90, 50, 98),
     deco('groddle_fern_1', floorX(2010), picY(470), 90, 50, 98, { flip: true }),
   ];
@@ -427,7 +457,7 @@ function basementDecos() {
     deco('mushroom_funnel_1', floorX(160), picY(452), 48, 74, 81, { flip: true }),
     deco('abandoned_apt_rubble_05', floorX(1424), picY(486), 150, 60, 82),
     deco('bling_wildmushrooms_1', floorX(1770), picY(488), 70, 22, 83),
-    ...['patch_mossy_1', 'patch_mossy_2', 'patch_mossy_1', 'patch_mossy_2'].map((s, i) => deco(s, [-1140, -320, 120, 520][i], -130 + (i % 2) * 14, 300, 40, 90 + i)),
+    ...['patch_mossy_1', 'patch_mossy_2', 'patch_mossy_1', 'patch_mossy_2'].map((s, i) => deco(s, [-1140, -620, 120, 640][i], -130 + (i % 2) * 14, 300, 40, 90 + i)),
     deco('groddle_fern_1', floorX(720), picY(470), 80, 44, 98),
     deco('groddle_fern_1', floorX(2140), picY(476), 90, 48, 98),
   ];
