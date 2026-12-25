@@ -60,6 +60,7 @@ Behind the figure, draw the **left** arm and leg; the right ones are mirrored fr
 - `cuff` is a long glove's sleeve: it covers the lower arm. Anything above the elbow belongs on the sleeve.
 - `shoulder` is an epaulette or cape edge that stays on the shoulder, over the arm.
 - A `skirt` or `dress` is one stiff shape: it swings with the hips and not with each leg, so give it room.
+- For a skirt that swishes, make the dress in three pieces instead of one: a `shirt` for the bodice (thin straps are fine), a short `skirt` for the top layer, and `pants` whose `leg-upper` parts are wide ruffles that show below the skirt, one for each leg, with nothing on `leg-lower`. The ruffles then swing with each step and fly out in a jump. Do this whenever somebody asks for a dress that is flouncy, full or ruffled. A `dress` can't be worn with `pants`, so don't mix the two.
 
 What goes over what is fixed, from the bottom: far arm and leg, trousers, shoes, skirt, neckwear, shirt, dress, coat, head, hat, near arm. On an arm, the glove and its `cuff` go under the sleeves, a lower sleeve goes under an upper one, and a bracelet goes over a short sleeve. The order in your file does not change it.
 
