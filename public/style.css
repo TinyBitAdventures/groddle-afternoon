@@ -18497,6 +18497,7 @@ body.is-booting .touch-controls { display: none; }
 [data-ui="modern"] .more-list #keys-btn { --menu-icon: url("assets/ui/menu/keys.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #settings-btn { --menu-icon: url("assets/ui/menu/settings.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #whats-new-btn { --menu-icon: url("assets/ui/menu/whatsnew.svg?v=41afad3f"); }
+[data-ui="modern"] .more-list #guide-btn { --menu-icon: url("assets/ui/menu/guide.svg?v=2f60776e"); }
 [data-ui="modern"] .more-list #support-btn { --menu-icon: url("assets/ui/menu/support.svg?v=41afad3f"); }
 [data-ui="modern"] .more-list #idea-list-btn { --menu-icon: url("assets/ui/menu/ideas.svg?v=5ad5958a"); }
 [data-ui="modern"] .more-list #switch-character-btn { --menu-icon: url("assets/ui/menu/switch.svg?v=41afad3f"); }

@@ -1,0 +1,193 @@
+const TAB = (id) => `[data-social-tab="${id}"]`;
+const RAIL = (id) => `[data-social-rail-tab="${id}"]`;
+const BOX = '#local-chat-input';
+const LAST = '[data-social-log="global"] .social-msg:last-of-type';
+const say = (text) => [{ click: BOX }, { type: text }, { key: 'Enter' }];
+
+export default {
+  title: 'Chat',
+  blurb: 'Talk to your street, to everyone, or to one person, and keep the noise down when you want to.',
+  lead: 'All talk lives in one place: the Social drawer, on the right of the screen. You need to be playing online for it. The players in these demos are pretend, so say what you like.',
+  parts: [
+    {
+      id: 'open-the-drawer',
+      h: 'Open it, and fold it away',
+      p: [
+        'Folded, the drawer is a thin strip of buttons. Click the arrow at its top to open it, or click any other button to open it at that page. The arrow in the open drawer folds it again.',
+        'The game remembers which way you like it. On a phone it always starts folded.',
+      ],
+      demo: {
+        online: true,
+        alt: 'A street with three other players on it. On the right is a thin strip with an arrow and five round buttons, some with red numbers.',
+        steps: [
+          { say: 'Click the arrow at the top of the strip.', point: '[data-social-expand]', done: { see: '[data-social-collapse]' } },
+          { say: 'This is the Social drawer. Click the arrow at its top to fold it away.', point: '[data-social-collapse]', done: { see: '[data-social-expand]' } },
+          { say: 'Now click the speech bubble. It opens the drawer at **Local**, where your street talks.', point: RAIL('local'), done: { see: `${TAB('local')}[aria-selected="true"]` } },
+        ],
+      },
+      keys: [['/', 'Open the drawer at Local, ready for a command'], ['Esc', 'Leave the chat box, so your keys walk again']],
+    },
+    {
+      id: 'say-something',
+      h: 'Say something to your street',
+      p: ['**Local** reaches everyone on the street you are on. Your words also float over your head for a moment. Walk to another street and you are talking to the people there instead.'],
+      demo: {
+        online: true,
+        alt: 'The Social drawer open at Local, with a box to type in at the bottom and buttons for moods at the top.',
+        setup: [{ click: RAIL('local') }, { key: 'Esc' }],
+        steps: [
+          { say: 'Click the box, type **hi** and press `Enter`.', point: BOX, act: say('hi'), done: { text: ['[data-social-log="local"]', 'You\\s*hi'] } },
+          { say: 'Wait a moment. Somebody is typing back.', point: '[data-social-log="local"]', act: [{ wait: 200 }], done: { text: ['[data-social-log="local"]', '(Pibble|Biscuit|Quill)'] } },
+          { say: 'No words needed: click **Happy** and watch your character.', point: '[data-emote="happy"]', done: { any: true } },
+          { say: 'Click **Who\'s here** for everyone on this street. Click a name there for that player\'s menu.', point: '[data-social-who]', done: { see: '[data-social-who-rows]' } },
+        ],
+      },
+      list: [
+        '`Up` and `Down` in the box bring back things you said before.',
+        'Three small dots over a player mean they are typing.',
+        '**Away** dozes your character off, so people know you have stepped out. Walk to wake up.',
+      ],
+    },
+    {
+      id: 'the-tabs',
+      h: 'What each tab is, and what the numbers mean',
+      shot: {
+        file: 'chat-drawer',
+        online: true,
+        q: 'pretendstate=global-now',
+        setup: [{ click: RAIL('chats') }, { key: 'Esc' }, { wait: 9000 }],
+        crop: '#local-chat-dock',
+        narrow: true,
+        alt: 'The Social drawer open at Chats: a row of five tabs, some with red numbers, over a list of conversations under Private, Groups and Channels.',
+        marks: [
+          { at: '[data-social-presence]', h: 'Who is around', p: 'Buddies online, players on your street, and players in the whole world. Click it to see who is here.', edge: 'right' },
+          { at: TAB('activity'), h: 'Activity', p: 'What happened to you: things gained, mail, notices. Its magnifier searches them.', edge: 'top' },
+          { at: TAB('local'), h: 'Local', p: 'Your street.', edge: 'top' },
+          { at: TAB('global'), h: 'Global', p: 'Everyone who is playing, wherever they are.', edge: 'top' },
+          { at: TAB('buddies'), h: 'Buddies', p: 'Your buddies, who is online and where.', edge: 'top' },
+          { at: TAB('chats'), h: 'Chats', p: 'Every other conversation: one to one, your party, your groups, and Live Help.', edge: 'top' },
+          { at: '[data-social-chat="im:990003"]', h: 'A red number', p: 'So many new lines you have not seen. It goes when you open that conversation. The number on **Chats** counts them all.', edge: 'right' },
+        ],
+      },
+    },
+    {
+      id: 'live-help',
+      h: 'Stuck? Ask in Live Help',
+      p: ['**Live Help** is a channel where players answer each other\'s questions. It is under **Channels** in Chats. New players share one of their own until level 11, so no question is too small.'],
+      demo: {
+        online: true,
+        alt: 'The Chats list, with Live Help at the bottom under Channels.',
+        setup: [{ click: RAIL('chats') }, { key: 'Esc' }],
+        steps: [
+          { say: 'Click **Live Help**.', point: '[data-social-chat="help"]', done: { see: '[data-social-log="help"]' } },
+          { say: 'Ask something. Type **I am stuck** and press `Enter`.', point: BOX, act: say('I am stuck'), done: { text: ['[data-social-log="help"]', 'puts you back'] } },
+          { say: 'An answer. Click **Chats** at the top left of the conversation to go back to the list.', point: '[data-social-back]', done: { gone: '[data-social-back]' } },
+        ],
+      },
+      tip: 'Is Live Help missing from the list? Open Menu, **Groups**, and click **Open** beside it. The Trade Channel is there too.',
+    },
+    {
+      id: 'one-to-one',
+      h: 'Talk to one person',
+      p: [
+        'An **IM** is seen by the two of you and nobody else. Start one from the Buddies tab, or click a player and choose **IM**. It then waits for you under **Private** in Chats.',
+        'You can write to a buddy who is offline. They get it when they are back.',
+      ],
+      demo: {
+        online: true,
+        alt: 'The Buddies tab: five buddies with their faces, where they are, and an IM button beside each.',
+        setup: [{ click: RAIL('buddies') }, { key: 'Esc' }],
+        steps: [
+          { say: 'Each buddy has an **IM** button. Click the first one.', point: 'li[data-social-buddy] button.social-chip', done: { see: '[data-social-back]' } },
+          { say: 'Say hello, and press `Enter`.', point: BOX, act: say('hello'), done: { text: ['[data-social-log^="im:"]', 'You\\s*hello[\\s\\S]*(Hi|Hello)'] } },
+        ],
+      },
+    },
+    {
+      id: 'react-and-reply',
+      h: 'React, reply, or fix a slip',
+      p: [
+        'Rest your pointer on a line and small buttons appear at its end: a smiley to react, and an arrow to reply in a thread. On a phone they are always there.',
+        'A thread keeps a side conversation together. The line shows how many replies it has, and the replies stay out of everyone\'s way. Your own lines also get a pencil, to correct them. Anyone can see that a line was edited, and what it said before.',
+      ],
+      demo: {
+        online: true,
+        alt: 'The Global tab: lines from several players, some with small smileys under them, and one that says 2 replies.',
+        setup: [{ click: RAIL('global') }, { key: 'Esc' }, { wait: 1200 }],
+        steps: [
+          { say: 'Rest your pointer on the last line. Click the smiley that appears.', point: LAST, act: [{ hover: LAST }, { wait: 300 }, { click: `${LAST} [data-react-add]` }], done: { see: '[data-react-picker]' } },
+          { say: 'Pick one.', point: '[data-react-pick="laugh"]', done: { see: `${LAST} [data-react-chip="laugh"]` } },
+          { say: 'This line has a thread. Click **2 replies**.', point: '[data-thread-open]:not([hidden])', done: { see: '[data-social-thread-back]' } },
+          { say: 'What you type now goes in the thread. Say something, and press `Enter`.', point: BOX, act: say('Jam!'), done: { text: ['[data-social-thread]', 'Jam!'] } },
+          { say: 'Click **Back** to return to the chat.', point: '[data-social-thread-back]', done: { gone: '[data-social-thread-back]' } },
+        ],
+      },
+      tip: 'Click a reaction somebody else left to add yours to it. Click it again to take yours away.',
+    },
+    {
+      id: 'commands',
+      h: 'Commands: start with a slash',
+      p: ['A line that starts with `/` is for the game, not for people. Nobody sees it. There are commands to go home, to get unstuck, to sit down, and more.'],
+      demo: {
+        online: true,
+        notices: true,
+        alt: 'A street with three other players on it, and the folded Social drawer on the right.',
+        steps: [
+          { say: 'Press `/`. The drawer opens with the slash typed for you, and a list of commands over it.', act: [{ key: '/' }], done: { see: '.command-row' } },
+          { say: 'Go on typing: **who**. The list keeps only what fits.', point: BOX, act: [{ type: 'who' }], done: { text: [BOX, '^/who$'] } },
+          { say: 'Press `Enter`. The answer shows at the top of the screen, and only you see it.', point: BOX, act: [{ key: 'Enter' }], done: { text: ['.notify-notices', 'are here'] } },
+        ],
+      },
+      list: [
+        '**/stuck** takes you back to where you came onto this street, once every five minutes.',
+        '**/sit** sits you down where you are, or on a seat close by.',
+        '**/happy**, **/surprise** and **/angry** do what the buttons over Local do.',
+        'Type **/help** for the whole list.',
+      ],
+    },
+    {
+      id: 'peace-and-quiet',
+      h: 'Mute, close, block and report',
+      p: ['Too much going on? Every conversation has buttons at its top.'],
+      demo: {
+        online: true,
+        q: 'pretendstate=global-now',
+        alt: 'A group chat open in the drawer, with the buttons Earlier messages, Who is here, Manage, Mute and Close over it.',
+        setup: [{ click: RAIL('chats') }, { click: '[data-social-chat="group:9901"]' }],
+        steps: [
+          { say: 'This is a group\'s chat. Click **Mute**. Its lines still come in, but it stops counting them in red.', point: '[data-groups-mute="group:9901"]', done: { see: '[data-groups-mute="group:9901"][aria-pressed="true"]' } },
+          { say: 'Click **Unmute** to put it back.', point: '[data-groups-mute="group:9901"]', done: { see: '[data-groups-mute="group:9901"][aria-pressed="false"]' } },
+          { say: 'Now a name. Click any player\'s name in the chat for their menu. **Block** and **Report** are near the end of it.', point: '[data-social-log="group:9901"] button.social-name', done: { see: '.vm-row[data-vm-tip^="Report "]' } },
+        ],
+      },
+      list: [
+        '**Close** takes a conversation out of your list. An IM comes back by itself when there is a new line in it. Open a channel or a group\'s chat again from Menu, **Groups**.',
+        '**Block** hides everything that player says. They cannot message you, trade with you or invite you to a party. Your blocked list is in Menu, **Buddies**, where you can un-block them.',
+        '**Report** sends what happened to the people who run the game. Use it when someone is unkind, not when they are only annoying.',
+      ],
+    },
+    {
+      id: 'when-it-goes-quiet',
+      h: 'When the connection drops',
+      p: [
+        'If you lose your connection, the other players vanish and the drawer says **Offline, retrying**. You do not need to do anything. It keeps trying, and everyone comes back when it gets through.',
+        'If it says **Playing somewhere else**, you opened the game in another window or on another device. Click **Play here** to carry on in this one.',
+      ],
+      shot: {
+        file: 'chat-offline',
+        online: true,
+        q: 'pretendstate=reconnecting',
+        setup: [{ click: RAIL('local') }, { key: 'Esc' }, { wait: 3000 }],
+        crop: '#local-chat-dock',
+        narrow: true,
+        alt: 'The top of the Social drawer with a red dot and the words Offline, retrying.',
+        marks: [{ at: '.mp-state', h: 'Offline, retrying', p: 'The game is trying to get back by itself.', edge: 'right' }],
+      },
+    },
+  ],
+  more: [
+    ['Every chat command', '/encyclopedia/how/chat-commands/'],
+    ['Player cards and buddies', '/guide/player-cards-and-buddies/'],
+    ['Parties and groups', '/guide/parties-and-groups/'],
+  ],
+};

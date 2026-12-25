@@ -92,6 +92,8 @@ export const MENU_ROWS = Object.freeze({
   // #745 (ours, Austin 2026-11-27): What's new opens its window (js/ui/whats-new-window.js), beside the
   // Encyclopedia with the game's other about-the-game rows.
   'whats-new-btn': { group: 'world', rank: 4.5 },
+  // The Guide on the website (Austin 2026-12-25): how everything on the screen works, in its own tab.
+  'guide-btn': { group: 'world', rank: 4.7 },
   // A link, not a button: the site's /contribute/ page (GitHub Sponsors) in its own tab, last in
   // World (after rows with no place of their own, such as Interface, at 99).
   'support-btn': { group: 'world', rank: 100 },
@@ -166,6 +168,7 @@ export const MODERN_MENU_ROWS = Object.freeze({
   'keys-btn': { section: 'm-social', rank: 4 },
   'settings-btn': { section: 'm-foot', rank: 0 },
   'whats-new-btn': { section: 'm-foot', rank: 1 },
+  'guide-btn': { section: 'm-foot', rank: 1.5 },
   'support-btn': { section: 'm-foot', rank: 2 },
   'idea-list-btn': { section: 'm-foot', rank: 2.5 },
   'phone-page-btn': { section: 'm-foot', rank: 3 },

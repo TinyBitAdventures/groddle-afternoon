@@ -86,6 +86,8 @@ export const SET = Object.freeze({
   whatsnew: { title: "What's new", body: I(sparkle(10, 10.4, 6.4)) + AF(sparkle(18.2, 17.4, 2.6)) },
   // The Idea List (Austin 2026-12-20): a light bulb, its glow in the accent.
   ideas: { title: 'Idea List', body: I('M9.3 17.2c0-2.2-3.1-3.6-3.1-7.1a5.8 5.8 0 0 1 11.6 0c0 3.5-3.1 4.9-3.1 7.1zM9.6 20.2h4.8') + A('M12 1.6v1.4M4.4 4.6l1 1M19.6 4.6l-1 1M10.6 9.4a1.8 1.8 0 0 1 1.4-1.3') },
+  // The Guide on the website (Austin 2026-12-25): a compass, its needle in the accent.
+  guide: { title: 'Guide', body: IC(12, 12, 8.8) + A('m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z') },
   support: { title: 'Support the game', body: I('M12 20s-7.8-4.6-7.8-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.8 2.3C19.8 15.4 12 20 12 20z') + A('M7.7 9.8a1.9 1.9 0 0 1 1.7-1.6') },
   settings: { title: 'Settings', body: I(radialPath(12, 12, 8, 9.4, 7.2, 9, 14)) + AC(12, 12, 2.6) },
   projects: { title: 'Projects', body: I('M3.5 4.8a1.3 1.3 0 0 1 1.3-1.3h11a1.3 1.3 0 0 1 1.3 1.3v5.4a1.3 1.3 0 0 1-1.3 1.3h-11a1.3 1.3 0 0 1-1.3-1.3zM8.5 11.5V21M6.4 6.4h7.4M6.4 8.6h4.4') + AC(17.6, 17, 2.4) + A(cog(17.6, 17, 2.4)) },
@@ -160,6 +162,7 @@ export const MENU = Object.freeze({
   '#keys-btn': `${URL_DIR}/keys.svg`,
   '#settings-btn': `${URL_DIR}/settings.svg`,
   '#whats-new-btn': `${URL_DIR}/whatsnew.svg`,
+  '#guide-btn': `${URL_DIR}/guide.svg`,
   '#support-btn': `${URL_DIR}/support.svg`,
   '#idea-list-btn': `${URL_DIR}/ideas.svg`,
   '#switch-character-btn': `${URL_DIR}/switch.svg`,

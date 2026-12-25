@@ -153,6 +153,6 @@ echo "5/6 cache"
 
 echo "6/6 check"
 # /items/ moved to /encyclopedia/items/ (2026-11-02): the old address answers 301 (the site's MovedPages).
-for p in / /play/ /play/online/ /play/build.json /restoration/ /changelog/ /musicblocks/ /encyclopedia/ /encyclopedia/items/ /items/ /items/apple/ /wp-json/groddle/v1/me; do
+for p in / /play/ /play/online/ /play/build.json /restoration/ /changelog/ /musicblocks/ /encyclopedia/ /encyclopedia/items/ /guide/ /items/ /items/apple/ /wp-json/groddle/v1/me; do
 	printf '%s %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "https://groddleafternoon.com$p?deploy=$RANDOM")" "$p"
 done
