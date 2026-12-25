@@ -72,7 +72,7 @@
  * snapCropShape, snapDarkroom ('closed', 'open:<id>:<mode>', 'saving', 'saved').
  */
 
-import { createMinnAccount } from '../minn-account.js?v=32fc2908';
+import { createMinnAccount } from '../minn-account.js?v=a063a25b';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptCache } from '../late-art.js?v=4b9015ba';
 import { worldCanvasFont } from '../world-text.js?v=965e337a';
@@ -90,7 +90,7 @@ import {
   canCrop, cropFromShares, cropShares, darkroomChange, darkroomState, growCrop, isWhole, moveCrop, resizeCrop, shapeCrop, shapeOf, shapeRatio, wholeCrop,
 } from '../snap-darkroom.js?v=abdb36eb';
 import { HOME_SHOT_COPY, buildingShotState, homeShotState } from '../home-shot.js?v=06e8d0a9';
-import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=bae09061';
+import { renderHomeLocation, renderHomeShot } from '../home-shot-render.js?v=6c02e478';
 import { SNAP_SEND_STYLE, SNAP_SEND_TEXT, createSendPanel } from '../snap-send.js?v=9dc6d25a';
 import { analyzeSnapSubjects } from '../snap-subjects.js?v=8ead6553';
 

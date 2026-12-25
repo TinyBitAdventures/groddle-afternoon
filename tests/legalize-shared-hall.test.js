@@ -19,7 +19,7 @@ import {
   hallForPlace,
   hallReload,
   hallSceneTsid,
-} from '../public/js/features/bureaucratic-halls-feature.js?v=133f812c';
+} from '../public/js/features/bureaucratic-halls-feature.js?v=f41a0231';
 import {
   LEGALIZE_HALL_STAGES,
   LEGALIZE_HALL_TSID,
@@ -30,9 +30,9 @@ import {
   ensureLegalizeState,
   leaveBureaucraticHall,
   legalizeObjective,
-} from '../public/js/legalize-it.js?v=c410a87c';
-import { assignQuest, createQuestState } from '../public/js/quests.js?v=4ae2d77f';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=6d0bf013';
+} from '../public/js/legalize-it.js?v=774e3b27';
+import { assignQuest, createQuestState } from '../public/js/quests.js?v=cac4ba4b';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=752f542b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as zoom from '../public/js/world-zoom.js?v=34036a34';
+import * as zoom from '../public/js/world-zoom.js?v=eb181164';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

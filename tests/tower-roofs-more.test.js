@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=18a7e37b';
-import { towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=0837f4c8';
+import { towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=42479dd8';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
 
 const G = 870;

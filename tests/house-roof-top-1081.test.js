@@ -31,15 +31,15 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=4d6ad394');
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=ec345cb3');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8c8d4a87');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=1e6d1d0a');
 const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=060cf920');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
 const { ROOF_TOP_ART } = await import('../public/js/house-roof-top-art.js?v=b3646164');
-const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=62a06dcb');
-const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=e9af4677');
+const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=389e2c38');
+const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=7c8e1d0e');
 const { homePlaceAt } = await import('../public/js/sky-clock.js?v=1cff67cf');
-const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=0837f4c8');
+const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=42479dd8');
 const { roofJumpStep } = await import('../public/js/rooftop.js?v=b2264ed0');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=91deacc2');
 const { barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');

@@ -30,16 +30,16 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, roofFallSpot, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=4d6ad394');
-const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=ec345cb3');
-const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=992e2662');
+const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, roofFallSpot, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=8c8d4a87');
+const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=1e6d1d0a');
+const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=5a7dda62');
 const { roomPieces, HOUSE_ROOF_INSET } = await import('../public/js/home-wallpaper.js?v=060cf920');
-const { ROOF_FALL, ROOF_HATCH, offUpperRoof, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=0837f4c8');
-const { houseLines } = await import('../public/js/home-house.js?v=62a06dcb');
+const { ROOF_FALL, ROOF_HATCH, offUpperRoof, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=42479dd8');
+const { houseLines } = await import('../public/js/home-house.js?v=389e2c38');
 const { roofJumpStep, roofUnder } = await import('../public/js/rooftop.js?v=b2264ed0');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=91deacc2');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');
-const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=e9af4677');
+const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=7c8e1d0e');
 
 const FLOOR = INTERIOR.floorY;
 const YARD_W = 900;

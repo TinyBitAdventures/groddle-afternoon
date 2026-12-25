@@ -40,7 +40,7 @@ import { greyWaitingVerbs } from '../street-objects.js?v=a7baed59';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=56eaa7e6';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=f3b010bd';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,

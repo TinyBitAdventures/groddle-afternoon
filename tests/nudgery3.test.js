@@ -9,9 +9,9 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 
-import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6d0bf013';
-import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=75548610';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=b50eb1ff';
+import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=752f542b';
+import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=1d473118';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=017a805c';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { NUDGERY_3, NUDGERY_3_SKILL, STEWARD_BADGE, STEWARD_LEARNED, STEWARD_RULING, hasSteward, withNudgery } from '../public/js/nudgery.js?v=50f81283';
 import {
@@ -248,9 +248,9 @@ describe('the form at the counter', () => {
 });
 
 describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
-  const d = await import('../public/js/home-decor.js?v=ec345cb3');
-  const st = await import('../public/js/home-steward.js?v=afe9566a');
-  const { FURNITURE_FIELDS } = await import('../public/js/home-arrange.js?v=d3501b2b');
+  const d = await import('../public/js/home-decor.js?v=1e6d1d0a');
+  const st = await import('../public/js/home-steward.js?v=e082f089');
+  const { FURNITURE_FIELDS } = await import('../public/js/home-arrange.js?v=fea47c8f');
 
   function room() {
     const state = d.createHomeDecorState({});
@@ -371,8 +371,8 @@ describe('Steward’s tools in a room (js/home-steward.js, pure)', async () => {
 });
 
 describe('saved room layouts (js/home-steward.js, pure)', async () => {
-  const d = await import('../public/js/home-decor.js?v=ec345cb3');
-  const st = await import('../public/js/home-steward.js?v=afe9566a');
+  const d = await import('../public/js/home-decor.js?v=1e6d1d0a');
+  const st = await import('../public/js/home-steward.js?v=e082f089');
 
   function room() {
     const state = d.createHomeDecorState({});
@@ -432,9 +432,9 @@ describe('saved room layouts (js/home-steward.js, pure)', async () => {
 });
 
 describe('arranging a group hall as a Steward (the client’s side of the site’s check)', async () => {
-  const d = await import('../public/js/home-decor.js?v=ec345cb3');
-  const st = await import('../public/js/home-steward.js?v=afe9566a');
-  const gh = await import('../public/js/group-hall-social.js?v=b2750b0a');
+  const d = await import('../public/js/home-decor.js?v=1e6d1d0a');
+  const st = await import('../public/js/home-steward.js?v=e082f089');
+  const gh = await import('../public/js/group-hall-social.js?v=895b213f');
 
   const hall = () => gh.hallRoomDecor({ placed: [{ id: 1, classTsid: 'furniture_rug', x: 700, y: 620 }, { id: 2, classTsid: 'furniture_chair', x: 640, y: 620 }, { id: 3, classTsid: 'furniture_painting', x: 900, y: 400 }], nextId: 4, wall: 'creamy_stripes' });
   const edit = (decor, fn) => {
@@ -469,7 +469,7 @@ describe('arranging a group hall as a Steward (the client’s side of the site�
 });
 
 describe('a Steward’s change is sent onto the room as the site had it', async () => {
-  const st = await import('../public/js/home-steward.js?v=afe9566a');
+  const st = await import('../public/js/home-steward.js?v=e082f089');
   it('takes only where each piece stands (and the fixtures) from the edited room', () => {
     const raw = { placed: [{ id: 1, classTsid: 'furniture_chair', x: 10, y: 620, odd: 'kept' }, { id: 2, classTsid: 'furniture_rug', x: 50, y: 620, facingRight: true }], wall: 'w' };
     const edited = { placed: [{ id: 2, classTsid: 'furniture_rug', x: 90, y: 620, upgradeId: '' }, { id: 1, classTsid: 'furniture_chair', x: 10, y: 620, tilt: 2, upgradeId: '' }], wall: 'w', layout: 'house', fixtures: { vault: 700 } };

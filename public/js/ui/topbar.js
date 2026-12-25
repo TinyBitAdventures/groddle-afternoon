@@ -26,14 +26,14 @@ import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f1cb3c55';
 import { loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=c507bfb5';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=dba41a88';
-import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=34036a34';
+import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
 import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=84033769';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=ee143bd0';
-import { createSettingsWindow } from './settings-window.js?v=09424bb6';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=64ca8409';
+import { createSettingsWindow } from './settings-window.js?v=083a8d93';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([

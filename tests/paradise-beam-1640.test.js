@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js?v=3976f4c8';
+import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js?v=7cf720fa';
 import { BEAM_ME_DOWN, beamPhysics } from '../public/js/puzzle-scenes.js?v=ad2657a6';
 import { NORMAL_BUFF, airFriction, avatarFall, frameSteps, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
 

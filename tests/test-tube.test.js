@@ -33,8 +33,8 @@ import {
 } from '../public/js/test-tube.js?v=12fc2b24';
 import { COMPOUND_DISCOVERY_FEATURE_ID, compoundDiscoveryFeature } from '../public/js/features/compound-discovery-feature.js?v=34bbfb3e';
 import { RECIPE_CATALOG, TOOL_CATALOG, canCraft, compoundKnown, ensureMakingItems, loadRecipeCatalogFromFile, recipeBlockedLine, recipeKnown, searchRecipes } from '../public/js/making.js?v=874bcd69';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6d0bf013';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=906d1fe0';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=752f542b';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=93fe9abe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');

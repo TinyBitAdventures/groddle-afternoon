@@ -12,11 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { anyLampOn, lampIsOn } from '../public/js/house-lamps.js?v=fad944f4';
 import { HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
 import { HOUSE_WINDOWS, HOUSE_WINDOWS_LIKE } from '../public/js/house-windows-data.js?v=9cc1f3ba';
-import { panesOf, windowBoxes, windowLight } from '../public/js/house-windows.js?v=aa89cddf';
-import { composeHouse } from '../public/js/home-house.js?v=62a06dcb';
-import { LOT_HOUSE_CHASSIS } from '../public/js/lot-houses.js?v=e9af4677';
+import { panesOf, windowBoxes, windowLight } from '../public/js/house-windows.js?v=d997dde9';
+import { composeHouse } from '../public/js/home-house.js?v=389e2c38';
+import { LOT_HOUSE_CHASSIS } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=4d6ad394';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=8c8d4a87';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { COLLECTION_TROPHIES } from '../../public/js/collection-trophies.js?v=a67c4657';
 import { FIRST_SKILLS, PRACTICE_TOOLS } from '../../public/js/newxp.js?v=9a7156c8';
-import { TESTER_LAB_KEEPSAKES, TESTER_LAB_KEEPSAKE_META, testerLabTierInfo } from '../../public/js/tester-lab.js?v=2c033b96';
+import { TESTER_LAB_KEEPSAKES, TESTER_LAB_KEEPSAKE_META, testerLabTierInfo } from '../../public/js/tester-lab.js?v=2f584de8';
 
 const PUB = join(import.meta.dirname, '..', '..', 'public');
 const mod = (name) => import(join(PUB, 'js', name));

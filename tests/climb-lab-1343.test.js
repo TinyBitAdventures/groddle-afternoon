@@ -14,10 +14,10 @@ import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=412b97
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=d6588b6c';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=e43f569f';
 import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=93a058ec';
-import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=0b8c464e';
+import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=94f02296';
 import { bootMapVisit, clearMapVisit, mapVisit, mapVisitParams } from '../public/js/map-visit.js?v=011767af';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=73050a51';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=2c033b96';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=2f584de8';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { fakePixi } from './fake-scene.js';
 

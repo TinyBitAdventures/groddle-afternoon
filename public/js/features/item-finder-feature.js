@@ -31,8 +31,8 @@ import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=38502498';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
-import { pieceArt } from '../home-decor.js?v=ec345cb3';
-import { pieceLabel } from '../furniture-upgrades.js?v=5b10dd31';
+import { pieceArt } from '../home-decor.js?v=1e6d1d0a';
+import { pieceLabel } from '../furniture-upgrades.js?v=245e8421';
 import { openListDialog } from '../ui/storage-windows.js?v=dd7e9b05';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 

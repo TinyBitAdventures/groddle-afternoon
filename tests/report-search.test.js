@@ -3,10 +3,10 @@
 // tabs by status with counts and a red count of new replies, and unread then answered/open first.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountReportsSheet, PICTURE_WAIT_MS } from '../public/js/ui/reports-sheet.js?v=c2570dfb';
+import { mountReportsSheet, PICTURE_WAIT_MS } from '../public/js/ui/reports-sheet.js?v=e80502c6';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPORT_FILTER_MIN, REPORT_TABS, REPORT_TEXT, STATUS_ORDER, STATUS_WORDS, matchesReport, sortReports, tabCounts, tabLabel } from '../public/js/reports.js?v=2be3d517';
+import { REPORT_FILTER_MIN, REPORT_TABS, REPORT_TEXT, STATUS_ORDER, STATUS_WORDS, matchesReport, sortReports, tabCounts, tabLabel } from '../public/js/reports.js?v=fe4d6ebf';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const JPEG = (n) => `data:image/jpeg;base64,${'A'.repeat(n)}`;

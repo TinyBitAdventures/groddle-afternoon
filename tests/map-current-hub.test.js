@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MAP_TRAIL_MAX, findCurrentStreet, noteMapTrail, pickMapSpot } from '../public/js/map-graph.js?v=87333d2a';
+import { MAP_TRAIL_MAX, findCurrentStreet, noteMapTrail, pickMapSpot } from '../public/js/map-graph.js?v=4be8c121';
 import { CAR_TSID, STATIONS, stationById } from '../public/js/subway.js?v=a5efa28d';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=245cb709';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=19e1b5f4';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(pub, rel), 'utf8'));

@@ -336,7 +336,7 @@ describe('the ways in', () => {
     globalThis.document = doc;
     const sent = [];
     globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent: (e) => sent.push(e) };
-    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=18da69ea');
+    const { hiSignsFeature } = await import('../public/js/features/hi-signs-feature.js?v=f189739b');
     hiSignsFeature._reset();
     const client = { state: 'online', on() {}, send() { return true; } };
     const engine = { mode: 'multiplayer', started: true, quoinState: { collectedToday: 0, dailyLimit: 100 }, setData() {}, param: () => null, pc: {}, query: (name) => (name === 'realtimeClient' ? client : null) };

@@ -21,7 +21,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { HOUSE_LAYOUT_LOT_STYLES, houseLayoutStyle, lotHouse, normalizeHouse } from '../public/js/home-house.js?v=62a06dcb';
+import { HOUSE_LAYOUT_LOT_STYLES, houseLayoutStyle, lotHouse, normalizeHouse } from '../public/js/home-house.js?v=389e2c38';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

@@ -23,8 +23,8 @@ import { HALL_STREET_JOBS, hallEntry } from '../public/js/group-hall-street.js?v
 import { HALL_ROOM_TSIDS, HUT_DOOR, hallRoomEcology, hallRoomJob, hallRoomTsid } from '../public/js/group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { MACHINE_ROOM_LAYOUTS, isMachineRoomTsid, machineRoomLayout } from '../public/js/machine-rooms.js?v=9562efa3';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=8343cee6';
-import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=30787974';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=2561f97d';
+import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c7c20f56';
 import { doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';

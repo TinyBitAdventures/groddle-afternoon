@@ -26,9 +26,9 @@
  *   tall as the digits were, with a light edge under it as the digits' raised highlight, shrunk to fit.
  */
 import { HOME_PLAQUE, HOUSE_PLAQUES } from './house-plaque-art.js?v=7610fb65';
-import { houseBounds } from './home-house.js?v=62a06dcb';
+import { houseBounds } from './home-house.js?v=389e2c38';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { testerLabTier } from './tester-lab.js?v=2c033b96';
+import { testerLabTier } from './tester-lab.js?v=2f584de8';
 
 /** The word, and what the plaque draws it with. */
 export const STAFF_PLAQUE = Object.freeze({

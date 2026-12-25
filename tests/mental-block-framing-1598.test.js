@@ -17,9 +17,9 @@ import { after, before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeRoomCtx } from './room-autoplay-harness.js';
-import { MIN_PACK_HEIGHT, reachableFloorY, stageFor } from '../public/js/location-view.js?v=2e0633aa';
+import { MIN_PACK_HEIGHT, reachableFloorY, stageFor } from '../public/js/location-view.js?v=214d09fb';
 import { cameraHoldsStillY, cameraPinnedY, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=9e4bf130';
-import { FIT_VIEW_H, MENTAL_BLOCK_FACTS as F, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=9c0a26a5';
+import { FIT_VIEW_H, MENTAL_BLOCK_FACTS as F, levelGeometry, room } from '../public/js/quest-rooms/mental-block.js?v=8457812a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let chromium = null;

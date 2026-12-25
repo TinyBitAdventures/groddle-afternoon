@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=3976f4c8';
+import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=7cf720fa';
 import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=fb2368df';
 import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=65fa5e19';
-import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=7d05bf9c';
+import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=bdf6aa5e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

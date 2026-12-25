@@ -14,11 +14,11 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
-import { indoorReason } from '../public/js/indoors.js?v=78f7e3b1';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=4e50e50f';
+import { indoorReason } from '../public/js/indoors.js?v=30edfd7e';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=b7683731';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { INTERIOR } from '../public/js/home-decor.js?v=ec345cb3';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=16600f17';
+import { INTERIOR } from '../public/js/home-decor.js?v=1e6d1d0a';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=86d4ffbc';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

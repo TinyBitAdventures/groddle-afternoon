@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 
-import { HALL_TEXT, normalizeBox, shopBoxIdle, shopBoxLine, shopBoxVerbs } from '../public/js/group-hall-social.js?v=b2750b0a';
+import { HALL_TEXT, normalizeBox, shopBoxIdle, shopBoxLine, shopBoxVerbs } from '../public/js/group-hall-social.js?v=895b213f';
 import { FREE_MAX, FREE_TEXT, freeOf, parseFreeLimit } from '../public/js/hall-free-box.js?v=311d32ab';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 

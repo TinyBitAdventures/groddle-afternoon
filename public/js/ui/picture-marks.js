@@ -27,8 +27,8 @@
  * [data-picture-marks-count], [data-picture-marks-live].
  */
 
-import { REPORT_PICTURE, base64Size } from '../reports.js?v=2be3d517';
-import { pictureAttempts } from '../report-pictures.js?v=47e65446';
+import { REPORT_PICTURE, base64Size } from '../reports.js?v=fe4d6ebf';
+import { pictureAttempts } from '../report-pictures.js?v=449201fb';
 
 export const MARKS = Object.freeze({
   /** The most rings one picture takes. */

@@ -2871,9 +2871,44 @@
   "deployed": "2026-12-25"
  },
  "git": {
-  "commits": 7608,
+  "commits": 7624,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Find on the Map shows each game day's tree count (#1834, #1857)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Home streets zoom in from the whole house to Original (#1854)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Starlit Night's quoins as filmed, and a 25 quoin in Sky Plunge"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Three dragon rider outfits to try in the Clothing maker"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "The phone page no longer loads the whole item catalogue, and a group invitation stays on top"
+   },
    {
     "date": "2026-12-25",
     "kind": "improve",
@@ -2958,44 +2993,9 @@
     "date": "2026-12-25",
     "kind": "improve",
     "text": "Clarify Carry to the back yard / root cellar labels and toast where moved pieces go"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Refresh the cache keys"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "The Ticket To Beam Me Down can be eaten, as every Paradise ticket can (#1847)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "A Glitchmas Cracker says another player has to pull it (#1839)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Windows that fill a phone's width stay clear of a notch on the side (#1840)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "The Apt Tree's ladders go down through holes in the floor (#1832)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "new",
-    "text": "Presents left on a street are for whoever finds them (#1828)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "new",
-    "text": "The Guide, how everything on the screen works, with screens to click through"
    }
   ]
  },
- "tests": 2924,
+ "tests": 2928,
  "generatedAt": "2026-12-25"
 }

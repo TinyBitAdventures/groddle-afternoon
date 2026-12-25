@@ -13,7 +13,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from 
 import { quoinTouches } from '../quoins.js?v=b62bc1e6';
 import { sharpRoomDeco } from '../deco-hires.js?v=f090581a';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { VIEW_FLOOR_H } from '../location-view.js?v=2e0633aa';
+import { VIEW_FLOOR_H } from '../location-view.js?v=214d09fb';
 
 export const DECO_DIR = 'assets/decos/groddle/';
 export const ICON_DIR = 'assets/sprites/icons/';

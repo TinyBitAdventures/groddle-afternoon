@@ -14,7 +14,7 @@
  * features/home-tower-feature.js (drawRoofHatch), features/homes-feature.js and neighbours-mp-feature.js.
  */
 import { TOWER_FLAT_TOPS, extraFloors, towerRoofLines } from './home-tower.js?v=18a7e37b';
-import { LOT_HOUSE_CHASSIS, lotHouseHasRoof } from './lot-houses.js?v=e9af4677';
+import { LOT_HOUSE_CHASSIS, lotHouseHasRoof } from './lot-houses.js?v=7c8e1d0e';
 
 /** The best triple jump's rise from a standstill (px; reach-graph runArc at UNREACHED_JUMP 1.8). */
 export const TRIPLE_JUMP_RISE = 500;

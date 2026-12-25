@@ -16,8 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ZOOM_KEYS_HINT, createWorldZoom, nextZoom, zoomKeyAction, zoomKeyToast } from '../public/js/world-zoom.js?v=34036a34';
-import { zoomSlider } from '../public/js/ui/topbar.js?v=7278745c';
+import { ZOOM_KEYS_HINT, createWorldZoom, nextZoom, zoomKeyAction, zoomKeyToast } from '../public/js/world-zoom.js?v=eb181164';
+import { zoomSlider } from '../public/js/ui/topbar.js?v=ce41fc3a';
 import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=be3fa2cc';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

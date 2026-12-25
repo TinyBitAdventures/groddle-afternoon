@@ -36,7 +36,7 @@ import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=be3fa2cc';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=b50eb1ff';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=017a805c';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

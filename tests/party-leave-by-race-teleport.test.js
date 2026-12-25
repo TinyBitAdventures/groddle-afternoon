@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PARTY_SPACES, startParty } from '../public/js/party-spaces.js?v=0973232f';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=42771b59';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=2664f677';
 import { racesFeature } from '../public/js/features/races-feature.js?v=8cf22004';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

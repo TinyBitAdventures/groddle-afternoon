@@ -311,7 +311,7 @@ describe('R64 the features', () => {
   });
 
   it('placed machines: the machine and the folded stand check the pack, a loose part does not (as Glitch)', async () => {
-    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=0789c8d7');
+    const { placedMachineVerbs, standPickupClass } = await import('../public/js/home-machines.js?v=6b0bb734');
     const engine = fakeEngine(fullPack());
     const packFull = (cls) => packPickupFull(engine, cls);
     const ctx = { me: 'you', mayTake: true, learned: ['engineering_1'], energy: 100, packFull, now: 0 };

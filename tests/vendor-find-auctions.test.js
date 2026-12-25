@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AUCTION_TEXT } from '../public/js/auctions.js?v=c5adfb1d';
-import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=1e358d57';
+import { auctionsFeature } from '../public/js/features/auctions-feature.js?v=d38ce90a';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

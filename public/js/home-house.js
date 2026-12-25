@@ -34,7 +34,7 @@
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { HOUSE_FLAMES } from './home-house-flames.js?v=d86cc795';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
-import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, MEADOW_HOUSES, QUARTER_HOUSES, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
+import { ALAKOL_HOUSES, LOT_HOUSE_CHASSIS, MEADOW_HOUSES, QUARTER_HOUSES, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=7c8e1d0e';
 
 export { LOT_HOUSE_CHASSIS };
 

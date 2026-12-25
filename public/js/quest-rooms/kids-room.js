@@ -30,7 +30,7 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { applyRewards } from '../quests.js?v=4ae2d77f';
+import { applyRewards } from '../quests.js?v=cac4ba4b';
 import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=f2b875a0';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=68c7cf1a';
 import { playPoofIn } from '../overlay-art.js?v=afa1ee32';

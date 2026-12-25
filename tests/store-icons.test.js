@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { STORE_ICON_ITEMS, storeIconItem, storeIconUrl } from '../public/js/store-icons.js?v=94487095';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=aaba3578';
-import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=ee143bd0';
+import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=64ca8409';
 import { vendorIcon } from '../tools/catalog/build.mjs';
 
 const PUB = new URL('../public/', import.meta.url);

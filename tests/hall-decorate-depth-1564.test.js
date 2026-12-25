@@ -11,14 +11,14 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
-import { HALL_TEXT, hallRoomDecor } from '../public/js/group-hall-social.js?v=b2750b0a';
+import { HALL_TEXT, hallRoomDecor } from '../public/js/group-hall-social.js?v=895b213f';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { hallGatedFeature, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=56eaa7e6';
-import { normalizeHomeDecorState, restY } from '../public/js/home-decor.js?v=ec345cb3';
-import { furnitureDepthStep, furnitureDepthTarget } from '../public/js/home-arrange.js?v=d3501b2b';
-import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=83b90317';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=30787974';
+import { setHallDemo } from '../public/js/hall-demo.js?v=f3b010bd';
+import { normalizeHomeDecorState, restY } from '../public/js/home-decor.js?v=1e6d1d0a';
+import { furnitureDepthStep, furnitureDepthTarget } from '../public/js/home-arrange.js?v=fea47c8f';
+import { groupHallSocialFeature as F, hallSocialApi, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=cc456df4';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=c7c20f56';
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const copy = (o) => JSON.parse(JSON.stringify(o));

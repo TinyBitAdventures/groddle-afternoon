@@ -16,7 +16,7 @@ import {
   resolveTendPackage,
 } from '../public/js/patches.js?v=74bebb06';
 import { createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
-import { eventCounters } from '../public/js/quest-offers.js?v=05a35cc4';
+import { eventCounters } from '../public/js/quest-offers.js?v=85daf1df';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

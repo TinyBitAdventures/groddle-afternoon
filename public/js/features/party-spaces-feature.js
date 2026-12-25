@@ -90,7 +90,7 @@ import {
   teleporterPhase,
 } from '../party-spaces.js?v=0973232f';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { readVisitScene } from '../neighbours-mp.js?v=b71a44b1';
+import { readVisitScene } from '../neighbours-mp.js?v=4fdbe46a';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';

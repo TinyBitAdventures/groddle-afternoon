@@ -18,7 +18,7 @@
  */
 
 import { TOWER_FLOOR_BOUNDS, TOWER_LIFT, TOWER_LIFT_PLATE, towerFloorEcology, towerFloorFor, towerFloorLayout, towerForLobby } from '../tower-floors.js?v=8126f02d';
-import { QUARTERS } from '../quarter.js?v=b53308d9';
+import { QUARTERS } from '../quarter.js?v=16fc30c2';
 import { SOUND_FILES } from '../sound-keys.js?v=c5e48df6';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';

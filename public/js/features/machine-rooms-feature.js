@@ -93,7 +93,7 @@ import {
 } from '../machine-rooms.js?v=9562efa3';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=800704c2';
 import { setToolRemaining } from '../tools.js?v=0bf4588a';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=0789c8d7';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=6b0bb734';
 import { RECIPE_CATALOG } from '../making.js?v=874bcd69';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=73050a51';
@@ -102,7 +102,7 @@ import { characterOf } from '../character-guard.js?v=510034a7';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=6d0bf013';
+import { getSkillCatalog } from '../content-catalogs.js?v=752f542b';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';

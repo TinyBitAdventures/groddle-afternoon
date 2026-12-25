@@ -72,7 +72,7 @@ import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=e9af4677';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=7c8e1d0e';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=61c9a363';
 import {
   BOG_APARTMENT_BUILDINGS,

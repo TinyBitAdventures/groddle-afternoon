@@ -20,8 +20,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=916481e0';
-import { stageFor } from '../public/js/location-view.js?v=2e0633aa';
+import * as kit from '../public/js/quest-rooms/kit.js?v=c67c703b';
+import { stageFor } from '../public/js/location-view.js?v=214d09fb';
 import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=9e4bf130';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
@@ -129,7 +129,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it("a layer that is the sky keeps to the view's top (the Purple Journey's gradient at 0.05)", async () => {
-    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=28efb230');
+    const { buildVoyageScene } = await import('../public/js/purple-journey-scene.js?v=c9d984ee');
     const built = buildVoyageScene(fakePixi);
     const root = built.background || built;
     const sky = root.children.find((c) => c.factor === 0.05);
@@ -141,7 +141,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it('the clubhouse on the floor: its far hills and mid pines stand with their feet behind the field', async () => {
-    const club = await import('../public/js/quest-rooms/clubhouse.js?v=00946173');
+    const club = await import('../public/js/quest-rooms/clubhouse.js?v=2319a2af');
     const { scene } = built.find((b) => b.key === 'clubhouse/clubhouse');
     const root = scene.background;
     const fieldTop = club.FLOOR - 130; // buildClub's dusk field

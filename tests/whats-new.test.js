@@ -22,7 +22,7 @@ import { pageWithNews,
   ALL_FILE, FILE as RECENT_FILE, checkFile, draftFromBody, draftLines, handWritten, highlightOf, publishedDay, recentOf, tagsAt, withBackfill, withRelease,
 } from '../tools/release/whats-new.mjs';
 import { WHATS_NEW_MENU, installWhatsNewWindow, releaseDate, versionRows } from '../public/js/ui/whats-new-window.js?v=12fc145e';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=7278745c';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=ce41fc3a';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');

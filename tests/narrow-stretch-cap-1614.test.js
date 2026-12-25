@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MIN_PACK_HEIGHT, STRETCH_CAP_SLACK, sceneViewWidthCap, shadeHex, stageFor, stageMarginFill, stretchCap, zoomMovesStage } from '../public/js/location-view.js?v=2e0633aa';
+import { MIN_PACK_HEIGHT, STRETCH_CAP_SLACK, sceneViewWidthCap, shadeHex, stageFor, stageMarginFill, stretchCap, zoomMovesStage } from '../public/js/location-view.js?v=214d09fb';
 
 const root = join(import.meta.dirname, '..');
 const streetDir = join(root, 'public/assets/streets');
