@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.124.0",
+      "date": "2026-12-25",
+      "lines": [
+        "The Rook now attacks in three waves. Help friends who are knocked down, and hug animals to keep it stunned.",
+        "Chimneys smoke while the player who lives there is signed in, and lit windows glow at night.",
+        "Every group hall has a guestbook to sign, and hall shop boxes can give things away.",
+        "Sold something by mistake? Buy it back for the same price until you close the shop.",
+        "Click your own door to choose who can come in, and give each of your homes its own keys."
+      ]
+    },
+    {
       "version": "v0.123.0",
       "date": "2026-12-24",
       "lines": [
