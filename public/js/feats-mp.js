@@ -137,7 +137,8 @@ export const MP_PACE = Object.freeze({
   streaking: pace(1, 10_000, 5, 'ours: a street every 10 s; a Cubimal box is 5'),
   tottlys_toys: pace(1, 3_000, 10, 'ours: a toy every 3 s; setting a Cubimal free is 5'),
   animal_love: pace(1, 2_000, 10, 'ours: an animal every 2 s; a crab gives up to 5'),
-  // location.js 4529-4553: 1, 2 and 3 points, one line per chain.
+  // location.js 4529-4553: 1, 2 and 3 points. Only for a run from before W149: since then the server hears
+  // the lines itself, one a player a street, at no pace (feats_chain.go).
   makeup_feat_redux: pace(3, 15_000, 3, 'ours: a line of up to 3 points every 15 s'),
   // bag_butler.js 3802-3805: +2 a package; ours: one every 6 s, the Butler's own pace (homes_help.go butlerEvery).
   visiting_stones: pace(2, 6_000, 2, 'ours: a package every 6 s (homes_help.go butlerEvery); bag_butler.js 3802-3805 +2'),
@@ -359,6 +360,8 @@ export function runFromServer(msg, offset = 0) {
     mine: whole(msg.mine),
     place: whole(msg.place),
     top: topRowsFromServer(msg.top),
+    // W149: the server runs the incantation chain in this run (feats_chain.go), a player's line once a street.
+    ...(msg.chain ? { chain: true } : {}),
   };
 }
 

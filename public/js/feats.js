@@ -156,6 +156,40 @@ export function submitIncantation(state, message, participant = 'Ur', now = Date
   return result;
 }
 
+/**
+ * W149: online, in a run the realtime server counts itself (groddle-afternoon-server feats_chain.go), the
+ * server hears each line said on the street and runs the chain: a player's line counts once a street for the
+ * whole Feat (location.js 4527, incantations_redux[pc.tsid]). `msg` is its feat_chain, `mine` whether it is
+ * about this player. Moves the page's copy and returns what submitIncantation would have, for the same
+ * notices; { already: true } when you had spoken on this street; null when there is nothing to say (the
+ * chain as you find it on arriving).
+ */
+export function applyServerChain(state, msg, mine = false, now = Date.now()) {
+  const step = finiteInt(msg?.step);
+  const next = [1, 2, 3].includes(Number(msg?.next)) ? Number(msg.next) : 1;
+  const at = (n) => {
+    if (n === 1 || state.nextStep > n) resetIncantationChain(state);
+    state.nextStep = n;
+  };
+  if (msg?.broken) {
+    resetIncantationChain(state);
+    return { ok: false, matched: false, broken: true, reason: 'other-chat', activityLine: 'Oops! The incantation chain has been broken!' };
+  }
+  if (!INCANTATION_LINES[step - 1]) {
+    at(next);
+    return msg?.already && mine ? { ok: false, matched: true, broken: false, already: true, reason: 'spoken-here' } : null;
+  }
+  at(step);
+  // 'Ur' is this player in the chain; another player of that name keeps their own seat (game.js hearLocalChat).
+  const said = cleanParticipant(msg.name) || 'Someone';
+  const name = mine ? 'Ur' : said === 'Ur' ? 'Ur (player)' : said;
+  state.participants = state.participants.filter((p) => p !== name);
+  const result = submitIncantation(state, INCANTATION_LINES[step - 1].phrase, name, now);
+  // Someone who came in part way did not hear every name: the line is told, not who made up the chain.
+  if (result.chainCompleted && result.chainParticipants.length < INCANTATION_LINES.length) result.chainCompleted = false;
+  return result;
+}
+
 export function featStatus(state) {
   return {
     title: INCANTATION_FEAT_TITLE,

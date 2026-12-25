@@ -521,6 +521,8 @@ import {
   createFeatState,
   featStatus,
   resetIncantationChain,
+  applyServerChain,
+  incantationStepForMessage,
   submitIncantation,
 } from './js/feats.js?v=f6c3b551';
 import {
@@ -18117,6 +18119,8 @@ const engine = {
   hearLocal: (speaker, text, opts = {}) => hearLocalChat(String(speaker || ''), String(text || ''), opts),
   /** SOCIAL: the modern skin's drawer (js/ui/social-drawer.js), or null (a classic skin keeps the old dock). */
   get social() {
+  /** W149: the realtime server's word on this street's incantation chain (solo-feats-feature). */
+  featChain: (msg, mine) => heardServerChain(msg, mine),
     return socialDrawer;
   },
   /** TICKETS: the modern panel shell (js/ui/panel-shell.js), so a window a feature builds joins it (add); null in a skin without it. */
@@ -36700,12 +36704,37 @@ function featRepeatHint() {
 
 function sayLocalChat(message, participant = 'Ur', { quietActivity = false } = {}) {
   const typed = String(message || '').trim().slice(0, CHAT_MAX_CHARS);
+/**
+ * One line in the street's chain. W149: on the day the realtime server runs it, the page only sees whether
+ * the line is one of the three; what it did comes back from the server (heardServerChain).
+ */
+function runIncantation(text, participant) {
+  if (features.query('featChain', engine)) return { ok: false, matched: incantationStepForMessage(text) > 0, broken: false, reason: 'server' };
+  return submitIncantation(featState, text, participant, Date.now());
+}
+
+/** W149: the realtime server's feat_chain for the street you are on (js/feats.js applyServerChain). */
+function heardServerChain(msg, mine) {
+  const result = applyServerChain(featState, msg, mine);
+  if (result?.ok || result?.broken) handleFeatResult(result, result.participant || '');
+  else {
+    renderFeatPanel();
+    updateFeatChrome();
+  }
+  const line = result?.already ? FEAT_TODAY_TEXT.already : result?.ok && mine ? FEAT_TODAY_TEXT.scored(result.points) : '';
+  if (line) {
+    toast(line, 5200);
+    pushActivity(line);
+  }
+  if (app?.canvas) app.canvas.dataset.featChainSaid = features.query('featChain', engine)?.said ? '1' : '0';
+}
+
   if (!typed) return { ok: false, reason: 'empty' };
   // main.js doLocalChat 1708-1710: under the cone of silence the line goes nowhere, not even a bubble of your own (G480).
   if (participant === 'Ur' && features.query('localChatRefused', engine)) return { ok: false, reason: 'suspended' };
   // The word filter (the remake's own addition, js/word-filter.js): the line is shown with a bad word as a grawlix.
   const text = filterText(typed);
-  const result = submitIncantation(featState, text, participant, Date.now());
+  const result = runIncantation(text, participant);
   // G656: your own repeat line is ignored as in Glitch; say why once.
   if (result.ignored && participant === 'Ur') featRepeatHint();
   // Multiplayer: the player's line also goes to the street, under their own name (realtime-feature);
@@ -36748,7 +36777,7 @@ function sayLocalChat(message, participant = 'Ur', { quietActivity = false } = {
 function hearLocalChat(speaker, text, { playerId = 0, rk = '' } = {}) {
   // 'Ur' is this player in the chain (feats.js); another player of that name keeps their own seat.
   const participant = speaker === 'Ur' ? 'Ur (player)' : speaker;
-  const result = speaker ? submitIncantation(featState, text, participant, Date.now()) : { ok: false, matched: false, broken: false };
+  const result = speaker ? runIncantation(text, participant) : { ok: false, matched: false, broken: false };
   showLocalChatBubble(speaker, text, { feat: result.matched || result.broken, playerId: Number(playerId) || 0, rk: String(rk || '') });
   if (result.ok || result.broken) handleFeatResult(result, participant);
   // main.js doLocalChat 1718-1720 ran for every speaker: their "KFC" scares the Chickens near them (chicken-scare-feature).
@@ -36851,8 +36880,16 @@ const FEAT_TODAY_TEXT = Object.freeze({
   put: (step) => `Put line ${step} in Local chat`,
 });
 const featSaysToday = () => features.query('featToday', engine) === 'makeup_feat_redux';
+  // W149 (location.js 4527): each player scores once a street for the whole Feat.
+  copyOnce: 'Say these in Local chat, in order, each by a different player on your street. Each street counts you once, so tour the world together.',
+  scored: (points) => `Your line counted for ${points} point${points === 1 ? '' : 's'}. You can say another on the next street.`,
+  already: "You've already said your line on this street. Try another street!",
+  elsewhere: 'The lines count out on the streets, not in here.',
 /** Whether the next line can be yours: you haven't spoken in the chain going on. */
-const featLineMine = () => !featState.participants.includes('Ur');
+const featLineMine = () => {
+  const here = features.query('featChain', engine);
+  return here ? here.counts && !here.said : !featState.participants.includes('Ur');
+};
 
 /** W144: the next line goes into Local chat's box, ready for Enter (the chain moves only once it is said). */
 function putFeatLine() {
@@ -36878,8 +36915,11 @@ function renderFeatPanel() {
   const words = document.getElementById('feat-copy');
   if (today && words && words.dataset.today !== '1') {
     words.dataset.today = '1';
+  const once = today ? features.query('featChain', engine) : null; // W149
+  const copy = once ? FEAT_TODAY_TEXT.copyOnce : FEAT_TODAY_TEXT.copy;
+  if (today && words?.dataset.today === '1' && words.textContent !== copy) words.textContent = copy;
     words.dataset.replay = words.textContent;
-    words.textContent = FEAT_TODAY_TEXT.copy;
+    words.textContent = copy;
     document.getElementById('feat-kicker').textContent = FEAT_TODAY_TEXT.kicker;
   } else if (!today && words?.dataset.today === '1') {
     words.dataset.today = '0';
@@ -36912,7 +36952,8 @@ function renderFeatPanel() {
   } else if (today) {
     const mine = featLineMine();
     if (gather) gather.hidden = true;
-    if (prompt) prompt.textContent = status.nextStep > 1 && !mine ? FEAT_TODAY_TEXT.waiting(status.nextStep) : FEAT_TODAY_TEXT.counts;
+    if (prompt) prompt.textContent = once && !mine ? (once.said ? FEAT_TODAY_TEXT.already : FEAT_TODAY_TEXT.elsewhere)
+      : status.nextStep > 1 && !mine ? FEAT_TODAY_TEXT.waiting(status.nextStep) : FEAT_TODAY_TEXT.counts;
     if (say) {
       say.hidden = !mine;
       say.textContent = FEAT_TODAY_TEXT.put(status.nextStep);

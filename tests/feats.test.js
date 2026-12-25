@@ -188,7 +188,8 @@ describe('Incantations between real players (multiplayer, 2026-11-11)', () => {
     const realtime = readFileSync(join(publicRoot, 'js', 'features', 'realtime-feature.js'), 'utf8');
     assert.match(realtime, /\(engine\.hearLocal \|\| engine\.chatLine\)\?\.\(name, text/);
     const game = readFileSync(join(publicRoot, 'game.js'), 'utf8');
-    assert.match(game, /function hearLocalChat\([^)]*\) \{[\s\S]{0,600}submitIncantation\(featState, text, participant/);
+    assert.match(game, /function hearLocalChat\([^)]*\) \{[\s\S]{0,600}runIncantation\(text, participant\)/);
+    assert.match(game, /function runIncantation\(text, participant\) \{[\s\S]{0,300}submitIncantation\(featState, text, participant/);
   });
 });
 

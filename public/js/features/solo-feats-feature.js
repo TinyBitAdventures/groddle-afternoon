@@ -721,6 +721,7 @@ function mpReport(engine, featId, amount, opts = {}) {
   const s = ensureMp(engine);
   const run = s?.synced ? s.run : null;
   if (run && run.feat !== featId) return 0;
+  if (run?.chain && featId === INCANTATIONS) return 0; // W149: the server heard the line itself
   // An act the server takes (feats-mp.js MP_ACTS), checked as the report will be sent.
   if (!reportFor(run || { feat: featId }, featId, amount, opts)) return 0;
   // G786 (#361): a donation goes through the ledger: its spend id, marked applied with the trades
@@ -793,7 +794,7 @@ let boardDemo = null;
 /**
  * #1526 QA (a developer's machine only): &featboarddemo=N (with &featopen=1) plays today's Feat offline
  * with N made-up contributors, you among them (about a third of the way down, &featboardplace=P to
- * choose; &featboardfeat=<feat id> for another Feat), and yesterday's with N + 40, answering feat_sync and feat_board as feats.go does, so the
+ * choose; &featboardfeat=<feat id> for another Feat; &featboardstreet=new|said|off, W149), and yesterday's with N + 40, answering feat_sync and feat_board as feats.go does, so the
  * panel's whole list can be looked at without a server. Names are made up; nothing is sent anywhere.
  */
 function boardDemoClient(engine) {
@@ -827,6 +828,8 @@ function boardDemoClient(engine) {
       if (t === 'feat_sync') {
         emit('feat_state', {
           now: Date.now(), run: 2, feat: FEAT_BY_ID[engine.param('featboardfeat')] ? engine.param('featboardfeat') : 'animal_love', start: now - 6 * 3_600_000, end: now + 18 * 3_600_000, total: sum(run), goal: 900, bonus: 1800, super: 2700, basis: 60, tier: 1,
+          // W149: &featboardstreet=new|said|off, the Incantations as the server counts them: not spoken here, spoken here, a place they do not count.
+          ...(engine.param('featboardstreet') ? { chain: { street: '', next: engine.param('featboardstreet') === 'said' ? 2 : 1, said: engine.param('featboardstreet') === 'said', counts: engine.param('featboardstreet') !== 'off' } } : {}),
           count: run.length, mine: run[mineIdx]?.n || 0, place: mineIdx + 1, top: run.slice(0, 5),
           last: { run: 1, feat: 'makeup_feat_redux', total: sum(prev), goal: 1500, tier: 2, count: prev.length, top: prev.slice(0, 5) },
         });
@@ -907,6 +910,7 @@ function createMp(engine, client) {
     if (!run) return;
     s.run = run;
     if (msg.last && typeof msg.last === 'object') s.last = lastFromServer(msg.last) || msg.last;
+    if (msg.chain) chainMsg({ ...msg.chain, run: run.run });
     if (startedRun(run)) engine.save?.();
     seen('feat_state');
     refresh();
@@ -919,10 +923,26 @@ function createMp(engine, client) {
     // place moves as others pass you; an older server's progress without them keeps the last ones.
     const own = 'place' in msg;
     const next = runFromServer({ ...msg, start: 0, end: 0, goal: s.run.goal, bonus: s.run.bonus, super: s.run.super, mine: own ? msg.mine : s.run.mine, place: own ? msg.place : s.run.place }, offset);
-    s.run = { ...next, start: s.run.start, end: s.run.end };
+    s.run = { ...next, start: s.run.start, end: s.run.end, ...(s.run.chain ? { chain: true } : {}) };
     if (boardOpen.run && Date.now() - boardAsked.run >= BOARD_REFRESH_MS) s.askBoard('run');
     seen('feat_progress');
     refresh();
+  });
+  // W149 (feats_chain.go): the street's incantation chain, which the server runs; game.js draws and says it.
+  s.chain = null;
+  const chainMsg = (msg) => {
+    const mine = Number(msg.by) > 0 && Number(msg.by) === Number(client.me?.id);
+    const street = String(msg.street || '');
+    // A street you have left.
+    if (client.street && street && street !== client.street) return;
+    const was = s.chain?.street === street && s.chain.run === Number(msg.run) ? s.chain : null;
+    const said = 'said' in msg ? msg.said === true : (mine && Boolean(msg.step || msg.already)) || was?.said === true;
+    s.chain = { street, run: Number(msg.run), said, counts: 'counts' in msg ? msg.counts !== false : was?.counts !== false };
+    engine.featChain?.(msg, mine);
+  };
+  client.on('msg:feat_chain', (msg) => {
+    chainMsg(msg);
+    seen('feat_chain');
   });
   client.on('msg:feat_counted', (msg) => {
     s.lastReason = String(msg.reason || '');
@@ -1386,6 +1406,19 @@ export const soloFeatsFeature = {
   /** W144: today's shared Feat online, by its id; '' solo or before the server has said. */
   featToday() {
     return (mpMode && mp?.run?.feat) || '';
+  },
+
+  /**
+   * W149: whether the realtime server runs the incantation chain (today's run of it), and what it says of
+   * this street: { said: you have spoken here this Feat, counts: the lines count here }. Null when the page
+   * runs its own (solo, any other day, a run from before).
+   */
+  featChain() {
+    const run = mpMode ? mp?.run : null;
+    if (!run?.chain || run.feat !== INCANTATIONS) return null;
+    const c = mp.chain;
+    const here = c && c.run === run.run && (!mp.client.street || c.street === mp.client.street);
+    return { said: Boolean(here && c.said), counts: !here || c.counts };
   },
 
   /**
