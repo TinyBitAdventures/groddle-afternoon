@@ -187,7 +187,13 @@ const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -
 /** Pictures: a map's own by the bundle's address, a library one by its name, a game item by its icon; cut to a frame on a canvas once it is near the screen. */
 function pictures(art) {
   const sheets = new Map();
-  const load = (url) => sheets.get(url) || sheets.set(url, new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = url; })).get(url);
+  const load = (url) => sheets.get(url) || sheets.set(url, new Promise((ok) => {
+    const i = new Image();
+    i.decoding = 'async';
+    i.onload = () => ok(i);
+    i.onerror = () => { sheets.delete(url); ok(null); };
+    i.src = url;
+  })).get(url);
   const url = (sprite) => { const u = art?.[sprite]?.url; return typeof u === 'string' && /^\/maps-art\/[a-z0-9-]+\/[0-9a-f]{64}$/.test(u) ? u : /^[a-z0-9_]+$/i.test(sprite || '') && !String(sprite).startsWith('gz_') ? `/assets/decos/groddle/${sprite}.webp` : ''; };
   const near = new IntersectionObserver((seen) => { for (const e of seen) if (e.isIntersecting) { near.unobserve(e.target); e.target.paint(); } }, { rootMargin: '500px' });
   return {

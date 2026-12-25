@@ -815,9 +815,9 @@ function startLoad(source, state) {
       state.failedAt = Date.now();
       noteImageFailure(state);
       source.emit('error', err, source);
-      // #768: nobody may ask again (a house is built once), so a stalled picture asks again itself.
-      // R77 (#1111): so does any failed picture a module keeps in a cache of its own (keepRetrying).
-      if (isLoadTimeout(err) || state.kept) retryLater(source, state);
+      // #768, R77: every failed picture retries on its own (capped at LOAD_ATTEMPTS), so a room
+      // wall or single-draw sprite that fails once recovers without waiting for a full redraw.
+      retryLater(source, state);
       throw err;
     }
   );

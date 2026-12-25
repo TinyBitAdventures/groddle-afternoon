@@ -923,6 +923,11 @@ function crestCanvas(crest, done) {
       img.src = url;
     }
     img.addEventListener('load', one, { once: true });
+    img.addEventListener('error', () => {
+      if (symbolImages.get(url) === img) symbolImages.delete(url);
+      left -= 1;
+      if (!left) put();
+    }, { once: true });
   }
   return true;
 }
