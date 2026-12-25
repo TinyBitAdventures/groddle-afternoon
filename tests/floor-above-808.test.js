@@ -29,7 +29,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=542799f5');
+const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=70b675d5');
 const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=9ca52f04');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=d3f3368f');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920');
@@ -110,8 +110,8 @@ describe('#808: the floor above, seen from below', () => {
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /interiorBackground\(engine, \{ yard: true, upstairs: 'own' \}\)/, 'your ground floor');
     assert.match(homes, /interiorBackground\(engine, \{ upstairs: 'own', roofWalk: floorRoofWalk\(engine, index\) \}\)/, 'your second floor');
-    assert.match(homes, /interiorBackground\(shim, \{ yard: true, upstairs: 'visit' \}\)/);
-    assert.match(homes, /interiorBackground\(shim, \{ upstairs: 'visit', roofWalk: floorRoofWalk\(shim, floorNo\) \}\)/);
+    assert.match(homes, /interiorBackground\(shim, \{ yard: true, upstairs: 'visit', owner: v\.owner \|\| 0 \}\)/);
+    assert.match(homes, /interiorBackground\(shim, \{ upstairs: 'visit', roofWalk: floorRoofWalk\(shim, floorNo\), owner: v\.owner \|\| 0 \}\)/);
     assert.match(homes, /kept: kind === 'own'/);
   });
 

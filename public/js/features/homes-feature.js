@@ -384,7 +384,7 @@ import { fadeInNewNear } from '../poof-fade.js?v=a17f625a';
 import { projectApi } from './street-jobs-feature.js?v=09875855';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=18a7e37b';
 import { ROOF_FALL, ROOF_HATCH, ROOF_HATCH_TEXT, houseHasRoofWalk, houseHatchX, offUpperRoof, roofHatchExit, roofHatchUrl, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=0837f4c8';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=9ff7771f';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=43abe497';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=060cf920';
 import { renderHomeLocation } from '../home-shot-render.js?v=33abe7e7';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=5c84b8c7';
@@ -425,7 +425,7 @@ import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors,
 import { attachFireplaceFire } from '../fireplace-view.js?v=895a2a93';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=46f0b3d3';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
-import { dressHouse, homeFrontsState, setHomeStreetOwner, setOwnLamps, tickHomeFronts } from '../home-front.js?v=c7f2cc1a';
+import { dressHouse, dressRoofTop, homeFrontsState, setHomeStreetOwner, setOwnLamps, tickHomeFronts } from '../home-front.js?v=ee941c3f';
 import { anyLampOn } from '../house-lamps.js?v=56daa801';
 import { lightMoon } from '../moon-wallpaper.js?v=cc3235df';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
@@ -1948,11 +1948,13 @@ function drawRoomShell(engine, container, opts = {}) {
     piecesHost.addChild(ghSky);
     container.greenhouseSky = { graphics: ghSky, rect: ghRect };
   }
+  const roofTops = [];
   for (const row of room.pieces) {
     // Keep greenhouse glass bright and luminous rather than dimmed by opaque corner ceiling shadows.
     if (ghTiles.length && row.piece === 'ceiling_shadow_left') continue;
     const piece = pieceSprite(engine, row, hires);
     piecesHost.addChild(piece);
+    if (row.layer === 'roof') roofTops.push([piece, row]);
     // I604: the moon painted on the Dark Uralia Wallpaper glows at night.
     lightMoon(PIXI, piece, row.piece);
   }
@@ -1991,6 +1993,8 @@ function drawRoomShell(engine, container, opts = {}) {
     }
   }
   container.addChild(light);
+  // I766 (js/home-front.js): the chimney on the roof smokes as the one on the street does. `owner`: a visit's.
+  for (const [piece, row] of roofTops) dressRoofTop(PIXI, container, piece, row, opts.owner === undefined ? { own: true } : { owner: opts.owner });
   container.room = room;
   return room;
 }
@@ -15446,7 +15450,7 @@ export function arrivalX(value) {
 function visitorUpperFloor(shim, v, floorNo, opts = {}) {
   decor = v.floors.upper[floorNo - 1];
   const floorDecorNow = decor;
-  const background = interiorBackground(shim, { upstairs: 'visit', roofWalk: floorRoofWalk(shim, floorNo) });
+  const background = interiorBackground(shim, { upstairs: 'visit', roofWalk: floorRoofWalk(shim, floorNo), owner: v.owner || 0 });
   // #1621: every floor keeps the ground floor's deepest floor (the back yard's ground) in reach for the stage's
   // bottom fit (game.js computerGroundFit), so changing floors never changes the zoom. Glitch's house was one location.
   background.groundFitFloorY = BACK_YARD_GROUND_Y;
@@ -15789,7 +15793,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     const floorNo = asked > 0 && v.floors.upper[asked - 1] ? asked : 0;
     if (floorNo > 0) return withOwnersHome(v, () => visitorUpperFloor(shim, v, floorNo, opts));
     return withOwnersHome(v, () => {
-      const background = interiorBackground(shim, { yard: true, upstairs: 'visit' });
+      const background = interiorBackground(shim, { yard: true, upstairs: 'visit', owner: v.owner || 0 });
       const x0 = background.houseX;
       const roomW = interiorWidth(v.decor);
       const width = x0 + roomW;

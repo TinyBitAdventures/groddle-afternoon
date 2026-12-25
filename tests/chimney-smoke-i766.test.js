@@ -8,10 +8,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=3511533f';
-import { dressDeco, dressHouse, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=c7f2cc1a';
+import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=e20fb410';
+import { dressDeco, dressHouse, dressRoofTop, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=ee941c3f';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
 import { composeTower } from '../public/js/home-tower.js?v=18a7e37b';
+import { roofTopRows } from '../public/js/house-roof-top.js?v=f4dee98d';
 import { composeHouse } from '../public/js/home-house.js?v=62a06dcb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -178,6 +179,39 @@ describe('a front', () => {
     } finally {
       delete globalThis.matchMedia;
     }
+  });
+});
+
+describe('the roof over the rooms', () => {
+  const end = (style) => roofTopRows(style, 5, 0).rows.at(-1);
+  const roof = (style, who) => {
+    const room = new Node(), pieces = room.addChild(new Node()), spr = pieces.addChild(new PIXI.Sprite(null));
+    return { room, pieces, spr, row: end(style), f: dressRoofTop(PIXI, room, spr, end(style), who) };
+  };
+
+  it('the Cottage\'s stone chimney smokes, over its cap; no other style has one', () => {
+    const { room, pieces, f, row } = roof('cottage', { own: true });
+    assert.ok(f.smoke && !f.glows.length);
+    assert.equal(pieces.children.length, 1, 'never among the pieces the room\'s dark is cut to');
+    assert.equal(room.children.at(-1), f.box);
+    tickHomeFronts(1000, engine, { hidden: false });
+    assert.ok(puffs() >= 4);
+    for (const s of f.smokeLayer.children) assert.ok(s.x > row.x + 70 && s.y < row.y + 12);
+    for (const style of ['frog', 'creepy', 'hominid', 'firebog', 'whimsy', 'orient', 'shipwreck', 'tipi', 'bone']) assert.equal(roof(style, { own: true }).f, null, style);
+  });
+
+  it('on a visit it is by the server\'s word for that home, and goes when the room is drawn again', () => {
+    const { spr } = roof('cottage', { owner: 7 });
+    tickHomeFronts(1000, engine, { hidden: false });
+    assert.equal(puffs(), 0);
+    hearSmoke({ street: 'HOME_7', on: true });
+    for (let t = 1300; t < 9000; t += 100) tickHomeFronts(t, engine, { hidden: false });
+    assert.ok(puffs() >= 4);
+    spr.destroy();
+    tickHomeFronts(9100, engine, { hidden: false });
+    assert.equal(homeFrontsState().fronts.length, 0);
+    const homes = read('public/js/features/homes-feature.js');
+    assert.equal(homes.match(/upstairs: 'visit'[^\n]*owner: v\.owner \|\| 0 \}/g).length, 2);
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * The front of a home, alive (ideas I766 and I417, both ours; Austin 2026-12-24): its chimney smokes while the player
  * who owns it is signed in (js/chimney-smoke.js), and its windows glow at night while a lamp is on inside
- * (js/house-windows.js). Houses on home streets and on the lots of quarter streets, Towers (smoke only) and treehouses.
+ * (js/house-windows.js). Houses on home streets and on the lots of quarter streets, Towers (smoke only) and treehouses; and
+ * the chimney on the roof over a house's rooms (smoke only).
  *
  * Who is signed in: you, always, so your own homes smoke for you wherever you see them, solo play too. Anyone else only
  * by the realtime server's word (`home_smoke`, groddle-afternoon-server homes_smoke.go), which says the same of a player
@@ -20,7 +21,7 @@
  * signs, number plates and buttons.
  */
 
-import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=3511533f';
+import { CHIMNEYS, chimneySmoke, pictureName, WISP } from './chimney-smoke.js?v=e20fb410';
 import { furnitureAnimAllowed } from './furniture-anim-core.js?v=45e692ad';
 import { daylightState } from './game-day.js?v=fe327301';
 import { composeHouse } from './home-house.js?v=62a06dcb';
@@ -179,6 +180,23 @@ export function dressDeco(PIXI, spr, { name, w, h, mirror = false }, who) {
     return null;
   }
   spr.parent.addChild(box);
+  return f;
+}
+
+/**
+ * A roof top's piece over a house's rooms (homes-feature drawRoomShell; `row` as js/home-wallpaper.js gives it, `spr` its
+ * picture): its chimney, if it has one. The smoke is `room`'s own child, beside the pieces: they are what the room's
+ * dark is cut to, and smoke is outdoors.
+ */
+export function dressRoofTop(PIXI, room, spr, row, who) {
+  if (!PIXI?.Container || !room || !spr || !CHIMNEYS[row?.piece]) return null;
+  const box = new PIXI.Container();
+  box.label = 'home-front';
+  box.eventMode = 'none';
+  box.noRim = true;
+  const op = { x: row.x, y: row.y, anchorX: 0, anchorY: 0, w: row.w, h: row.h, scaleX: 1, scaleY: 1 };
+  const f = addFront(PIXI, { box, pieces: [{ name: row.piece, op }], who, with: spr });
+  room.addChild(box);
   return f;
 }
 
