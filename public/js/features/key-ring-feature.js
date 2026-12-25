@@ -40,7 +40,7 @@ const STYLE = `
 .kring-btn b[hidden] { display: none; }
 .kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
 .kring-shade[hidden] { display: none; }
-.kring { box-sizing: border-box; width: min(852px, 100%); height: min(640px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
+.kring { box-sizing: border-box; width: min(852px, 100%); height: min(640px, 100%); max-height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
 .kring button { font: inherit; color: inherit; cursor: pointer; }
 .kring button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .kring h3, .kring h4, .kring p, .kring ul { margin: 0; padding: 0; }
@@ -55,7 +55,7 @@ const STYLE = `
 .kring-tabs { flex: none; display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-xl); background: var(--surface-sunken); }
 .kring-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius-lg); background: transparent; font-weight: 800; }
 .kring-tabs button[aria-selected="true"] { background: var(--surface-raised); box-shadow: var(--shadow-1); }
-.kring-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 2px 8px; }
+.kring-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; margin: 0 -8px; padding: 2px 8px; }
 .kring-muted { color: var(--text-muted); }
 .kring .kring-pill { min-height: 36px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-weight: 800; }
 .kring .kring-pill:hover { background: var(--surface-hover); }
@@ -128,7 +128,7 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) { .kring-switch::after { transition: none; } }
 @media (max-width: 700px) {
   .kring-shade { padding: calc(var(--sp-8) + var(--safe-t, 0px)) 0 0; place-items: end stretch; }
-  .kring { width: 100%; height: 100%; gap: 10px; padding: 12px 12px calc(12px + var(--safe-b, 0px)); border-width: 1px 0 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; }
+  .kring { width: 100%; height: 100%; max-height: 100%; min-height: 0; overflow: hidden; gap: 10px; padding: 12px 12px calc(12px + var(--safe-b, 0px)); border-width: 1px 0 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; }
   .kring-head kbd { display: none; }
   .kring-doors, .kring-homes { grid-template-columns: minmax(0, 1fr); }
   .kring-doors { min-height: 0; }

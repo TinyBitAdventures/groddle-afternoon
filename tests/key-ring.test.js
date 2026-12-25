@@ -248,11 +248,23 @@ test('#1771 in Chrome: the badge hangs up from its Papers card, frees its slot, 
     await card.getByRole('button', { name: 'Put in your pack' }).click();
     await page.waitForSelector('[data-badge="pack"]');
     assert.deepEqual(await layout(), { ring: 0, used: before.used, held: 1 });
-    // On a phone a long tab scrolls inside the window, so its end can be reached (#1797: several homes).
-    await page.setViewportSize({ width: 390, height: 560 });
+    // On a phone a long tab scrolls inside the window, so its end can be reached (#1797, #1822).
+    await page.setViewportSize({ width: 393, height: 641 });
     await page.locator('#key-ring-tab-door').click();
-    const fit = await page.evaluate(() => { const b = document.querySelector('.kring-body'); return { end: document.querySelector('.kring').getBoundingClientRect().bottom, more: b.scrollHeight > b.clientHeight }; });
-    assert.ok(fit.end <= 561 && fit.more, JSON.stringify(fit));
+    const fit = await page.evaluate(() => {
+      const box = document.querySelector('.kring');
+      const body = document.querySelector('.kring-body');
+      const cs = getComputedStyle(body);
+      body.scrollTop = 60;
+      return {
+        end: box.getBoundingClientRect().bottom,
+        more: body.scrollHeight > body.clientHeight,
+        overflowY: cs.overflowY,
+        touchAction: cs.touchAction,
+        scrolled: body.scrollTop,
+      };
+    });
+    assert.ok(fit.end <= 642 && fit.more && fit.overflowY === 'auto' && fit.touchAction === 'pan-y' && fit.scrolled > 0, JSON.stringify(fit));
     assert.deepEqual(errors, []);
   } finally {
     await chrome.close();
