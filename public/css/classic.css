@@ -756,11 +756,16 @@
 /* The game's buttons start --cf-hdr-x: 28 u right of the old spot, so a six-digit iMG count ("999,999i")
    clears the Quests button at the smallest stage (u = 1 px; report #208). */
 :root[data-ui="classic"] .top-bar { --cf-hdr-x: calc(var(--cvx) + 28 * var(--cu)); }
-:root[data-ui="classic"] .top-bar #quest-btn { left: calc(var(--cf-hdr-x) + 205 * var(--cu)); }
+:root[data-ui="classic"] .top-bar #quest-btn { position: absolute; left: calc(var(--cf-hdr-x) + 205 * var(--cu)); } /* style.css sets #quest-btn relative for its count, which stood it 7 px under the others */
 :root[data-ui="classic"] .top-bar #make-btn { left: calc(var(--cf-hdr-x) + 231 * var(--cu)); }
 :root[data-ui="classic"] .top-bar #map-btn { left: calc(var(--cf-hdr-x) + 257 * var(--cu)); }
 :root[data-ui="classic"] .top-bar #mail-btn { left: calc(var(--cf-hdr-x) + 283 * var(--cu)); }
 :root[data-ui="classic"] .top-bar .hud-actions .more-menu { left: calc(var(--cf-hdr-x) + 309 * var(--cu)); }
+/* The unread count on the envelope's corner, as the quest count sits: as a second row it pushed the envelope up. */
+:root[data-ui="classic"] .top-bar #mail-unread-badge {
+  position: absolute; top: -2px; right: -4px; box-sizing: border-box; min-width: 16px; height: 16px; margin: 0; padding: 0 3px;
+  border: 0; box-shadow: 0 0 0 1px var(--c-white); pointer-events: none;
+}
 :root[data-ui="classic"] .top-bar #study-chip { left: calc(var(--cf-hdr-x) + 337 * var(--cu)); width: auto; padding: 0 calc(6 * var(--cu)); color: var(--c-classic-link); font: 800 var(--fs-classic-body)/var(--lh-none) var(--font-classic-title); }
 /* Update ready (js/features/update-ready-feature.js): where the study chip sits, after the Menu; a running study moves along. */
 :root[data-ui="classic"] .top-bar .hud-actions > .update-ready-btn {
@@ -790,7 +795,7 @@
 /* The volume icon: one 34 px frame of the 4-state strip (AudioControl.as 214-229). */
 :root[data-ui="classic"] .top-bar .hud-actions #sound-btn {
   right: calc(var(--cf-cluster-r) + 98 * var(--cu));
-  top: calc(3 * var(--cu));
+  top: calc(5 * var(--cu)); /* its speaker sits high in the frame: 5 centres it with the bug and help beside it */
   width: calc(34 * var(--cu));
   height: calc(34 * var(--cu));
   background: url("../assets/classic/audio_control_icon.webp?v=41afad3f") 0 0 / 100% 400% no-repeat;
@@ -826,6 +831,19 @@
   color: var(--c-classic-text);
   font-family: var(--font-classic-body);
 }
+:root[data-ui="classic"] .top-bar #sound-pop:not([hidden]) { box-sizing: border-box; width: 300px; padding: 10px 12px; }
+:root[data-ui="classic"] .top-bar #sound-pop .hud-pop-title { margin: 0 0 6px; }
+/* A name, its slider and its level to a row (I784 made the rows three, and they ran on as one line). */
+:root[data-ui="classic"] .top-bar #sound-pop .hud-slider {
+  display: grid; grid-template-columns: 5em minmax(0, 1fr) auto; align-items: center; gap: 0 8px; margin: 0 0 4px;
+  font: 700 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body);
+}
+:root[data-ui="classic"] .top-bar #sound-pop .hud-slider input { width: 100%; margin: 0; }
+:root[data-ui="classic"] .top-bar #sound-pop .hud-zoom { margin-top: 8px; }
+:root[data-ui="classic"] .top-bar #sound-pop .hud-zoom-ends { grid-column: 2; display: flex; justify-content: space-between; font: var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); }
+:root[data-ui="classic"] .top-bar #sound-pop .hud-zoom-keys { grid-column: 1 / -1; margin: 4px 0 0; font: var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body); }
+:root[data-ui="classic"] .top-bar #sound-pop .hud-slider-name { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+:root[data-ui="classic"] .top-bar #sound-pop .hud-slider-name[aria-pressed="true"] { text-decoration: line-through; opacity: 0.6; }
 :root[data-ui="classic"] .top-bar #more-list {
   left: 0;
   right: auto;
