@@ -838,15 +838,25 @@ function mountSaveAlert() {
   };
 }
 
-async function boot({ account = createMinnAccountCore({ baseUri: document.baseURI }) } = {}) {
+/**
+ * PURE (#1831): whether signing in this way (js/account-forms.js `how`) asks which character to play, as opening the page
+ * signed in does. A new player's sign-up and its link have only the one they just named.
+ */
+export function signInAsks(how) {
+  return how === 'signin' || how === 'google' || how === 'reset';
+}
+
+async function boot({ account = createMinnAccountCore({ baseUri: document.baseURI }), justSignedIn = false } = {}) {
   const gate = document.getElementById('online-gate');
   const script = document.getElementById('online-boot');
-  // Signed in from the gate's forms: the same steps again, now with a session, straight into the game.
+  // Signed in from the gate's forms: the same steps again, now with a session: straight into the game, unless the
+  // login has more than one character to choose from (#1831: it always walked in as the last one played).
   // A sign-up link is spent once used: it leaves the address bar before the gate looks at it again.
-  const onSignedIn = () => {
-    markContinued();
+  const onSignedIn = (r) => {
+    const asks = signInAsks(r?.how);
+    markContinued(!asks);
     if (verifyLinkFrom(location.hash)) history.replaceState(history.state, '', location.pathname);
-    boot();
+    boot({ justSignedIn: asks });
   };
   const onSignedOut = () => { boot(); };
   showGate(gate, 'checking', { account, onSignedIn });
@@ -881,6 +891,10 @@ async function boot({ account = createMinnAccountCore({ baseUri: document.baseUR
   // Signed in already: a character to play, a fresh one or Play solo, once a tab (and again when another tab switched).
   if (!continuedHere(session.player?.id)) {
     const characters = await account.characters().catch(() => null);
+    if (justSignedIn && characterChoices(characters, session).rows.length < 2) {
+      await enter(gate, script, account, session, onSignedIn);
+      return;
+    }
     showGate(gate, 'choose', {
       account,
       onSignedIn,
