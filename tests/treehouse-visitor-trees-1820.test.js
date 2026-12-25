@@ -218,7 +218,7 @@ describe('#1820 the owner\'s game', () => {
   });
   it('takes no other act on a treehouse Patch, whatever is sent', () => {
     const row = (kind, target, verb, extra = {}) => ({ id: 'yd-00000000000000c1', kind, target, verb, at: 1, ...extra });
-    for (const bad of [row('plot', 't:patch:0', 'dig'), row('plot', 't:patch:0', 'tend'), row('plot', 't:patch:0', 'plant', { what: 'bean_plain' }), row('rock', 't:rock:0', 'mine'), row('tree', 'p:patch:0', 'pet'), row('plot', 'p:patch:0', 'pet')]) {
+    for (const bad of [row('plot', 't:patch:0', 'dig'), row('plot', 't:patch:0', 'tend'), row('plot', 't:patch:0', 'plant', { what: 'bean_plain' }), row('rock', 't:rock:0', 'mine'), row('plot', 'p:patch:0', 'dig')]) {
       assert.deepEqual(normalizeYardActs([bad]), [], `${bad.kind} ${bad.target} ${bad.verb}`);
     }
     assert.deepEqual(normalizeYardActs([row('tree', 't2:patch:0', 'water')]).map((a) => [a.target, a.place]), [['patch:0', 'treehouse:2']]);
@@ -264,10 +264,10 @@ describe('#1820 the site: a treehouse\'s trees by the home street\'s rules', { s
     assert.equal(judge('tree', 't:patch:0', 'harvest', [], { 'harvest:t:patch:0': 99 }).why, 'limit');
   });
 
-  it('nothing more: no dig, tend, plant, poison or removal, no rock or node, no Patch in an apartment', () => {
+  it('nothing more: no dig, tend, plant, poison or removal, no rock or node', () => {
     for (const verb of ['dig', 'tend', 'plant']) assert.equal(judge('plot', 't:patch:2', verb).text, 'You can\'t do that here.', verb);
     for (const verb of ['poison', 'remove', 'trantsform']) assert.equal(judge('tree', 't:patch:0', verb).why, 'gone', verb);
-    for (const [kind, id] of [['rock', 't:rock:0'], ['node', 't:node:peat_1:0'], ['tree', 'p:patch:0'], ['plot', 'p:patch:0'], ['tree', 't:t:patch:0'], ['tree', 't:b:patch:0']]) assert.equal(judge(kind, id, 'pet').why, 'invalid', id);
+    for (const [kind, id] of [['rock', 't:rock:0'], ['node', 't:node:peat_1:0'], ['tree', 't:t:patch:0'], ['tree', 'p:t:patch:0'], ['tree', 't:b:patch:0']]) assert.equal(judge(kind, id, 'pet').why, 'invalid', id);
     assert.equal(judge('tree', 't:patch:7', 'pet').why, 'gone', 'no such Patch');
   });
 

@@ -15260,6 +15260,9 @@ export function visitorHomeState(view = {}, opts = {}) {
     aptBalcony: createBalconyState(slice.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? slice.apartment.balcony : {}),
     // Froughtful Villa Bog Apartment subterranean root cellar (BOG_CELLAR_BED), kept apart from tower balconies.
     bogCellar: createBogCellarState(slice.apartment?.bogCellar && typeof slice.apartment.bogCellar === 'object' ? slice.apartment.bogCellar : {}),
+    // W148: what grows in its Patches (Neighbours::liveApartments), which are yard-verbs-mp-feature's to draw and tend, as the treehouse's.
+    aptPlots: visitorPlots(slice.apartment?.plots),
+    aptLive: slice.apartment?.yardLive === true,
     // Lane treeyard: its treehouse's yard (TREE_YARD_BED), its garden's plots as the owner keeps them.
     treeYard: createTreeYardState(slice.treehouse?.yard && typeof slice.treehouse.yard === 'object' ? slice.treehouse.yard : {}),
     // Austin 2026-12-07: what grows in its Patches, as they stand now (Neighbours::homesSlice treehouse.plots).
@@ -15662,7 +15665,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
             const exit = bogApartmentDoorSprite(eng, deps, bogStyle, bogFixtures, { hideSign: v.apartment?.bogHideSign === true });
             eng.entityLayer.addChild(exit);
             eng.entityLayer.addChild(bogApartmentHoleForeground(eng, deps, bogStyle, bogFixtures));
-            const gardens = drawVisitorYard(eng, v.bogCellar, BOG_CELLAR_BED.groundY, 0, { drawn: opts.drawn });
+            const gardens = drawVisitorYard(eng, v.bogCellar, BOG_CELLAR_BED.groundY, 0, { drawn: opts.drawn, plots: v.aptPlots, livePatches: v.aptLive });
             return { exit, gardens, pieces, roomX: spec.x0, roomY: spec.y0 };
           },
         };
@@ -15695,7 +15698,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           const exit = apartmentDoorSprite(eng);
           eng.entityLayer.addChild(exit);
           // The balcony as the owner keeps it: its gardens tended by the owner or the apartment's key (neighbours-mp mayTendBalcony).
-          const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn });
+          const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn, plots: v.aptPlots, livePatches: v.aptLive });
           return { exit, gardens, pieces, roomX: A.x0 };
         },
       };

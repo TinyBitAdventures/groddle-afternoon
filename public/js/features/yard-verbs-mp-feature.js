@@ -93,6 +93,8 @@
  *   their trees take the same pet, water and harvest, a Seedling its pet, named
  *   "t:patch:0" on the wire. Digging, tending and planting a Patch there stay
  *   the owner's. The owner's game applies the acts to that treehouse's Patches.
+ * - W148 (Austin 2026-12-25): an apartment's trees the same ("p:patch:0"), on a
+ *   tower's balcony, each on its own bed's ground, or in a Bottletree apartment's root cellar.
  *
  * Multiplayer only (engine.mode and the realtime client): solo never runs any
  * of it.
@@ -116,7 +118,7 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=7
 import { animalStatusLabel } from '../animals.js?v=1ac8f4c4';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=59c46fbe';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { createBackYardState, createTreeYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=d0cf1b27';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=d0cf1b27';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=624fbe67';
 import { savedThrough, saveStore } from '../save-store.js?v=7701f9f1';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=ddf41a76';
@@ -139,6 +141,7 @@ import {
   normalizeYardActs,
   gameDayStart,
   growIfReady,
+  isRoomPlace,
   isTreehousePlace,
   normalizeYardView,
   placePlotVerbs,
@@ -150,6 +153,7 @@ import {
 } from '../yard-verbs-mp.js?v=4cefa539';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
+import { depthZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=1b96aa64';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=66cae127';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
@@ -278,8 +282,17 @@ function createSession(engine, client) {
     const y = refY ?? engine.player?.y ?? groundY();
     return nearestSurfaceY(engine.platforms, x, y, opts) ?? y;
   };
-  /** The ground its Patches lie on: the yard's own floor in a treehouse (#1820), under a hanging one's deck. */
-  const patchY = () => (isTreehousePlace(visit?.place) ? treehouseYard().floorY : groundY());
+  /**
+   * The ground a Patch at x lies on: the yard's own floor in a treehouse (#1820), under a hanging one's deck; in an
+   * apartment (W148) its root cellar's floor, or its balcony bed's own line.
+   */
+  const patchY = (x) => {
+    if (isTreehousePlace(visit?.place)) return treehouseYard().floorY;
+    if (!isRoomPlace(visit?.place)) return groundY();
+    return isBogCellar(visit.view.cult) ? BOG_CELLAR_BED.groundY : balconySpotY(x);
+  };
+  /** W148: a balcony's front bed draws over the one behind it (homes-feature itemDepth). */
+  const patchZ = (z, x) => (isBalcony(visit?.view?.cult) ? depthZ(z, balconySpotDepth(x)) : z);
   /** An id as the server and site name it ("b:…" in the back yard). */
   const wireId = (id) => `${visit?.prefix || ''}${id}`;
 
@@ -356,12 +369,13 @@ function createSession(engine, client) {
   /** The visited yard as the owner's game has it (normalized: settled off the signpost and fixtures). */
   function yardState(view) {
     if (isTreehousePlace(view.place)) return createTreeYardState(view.cult || {});
+    // W148: an apartment's by its own word (`yard`): its balcony or its root cellar.
     return view.place === 'yard' ? createBackYardState(view.cult || {}) : normalizeCultivationState(view.cult || {});
   }
 
   function houseX(view) {
-    // A treehouse yard's things stand at their own world x (homes-feature drawVisitorYard).
-    if (isTreehousePlace(view.place)) return 0;
+    // A treehouse yard's things, and an apartment's, stand at their own world x (homes-feature drawVisitorYard).
+    if (isRoomPlace(view.place)) return 0;
     return homeStreetLayout(yardState(view)).houseX;
   }
 
@@ -454,7 +468,8 @@ function createSession(engine, client) {
       if (!state) return;
       const sprite = treeSprite(classId, state.maturity, i % 2 ? -1 : 1);
       sprite.x = x;
-      sprite.y = patchY() + 2;
+      sprite.y = patchY(x) + 2;
+      sprite.zIndex = patchZ(sprite.zIndex, x);
       engine.entityLayer.addChild(sprite);
       const target = engine.register({ classId, label: plotLabel(plot), subtitle: treeSubtitle(classId, state), sprite, state, yardVisit: { kind: 'tree', id: p.key } });
       // `day`: the game day the copy's marks are on (another visitor's act lands on it, turnTreeDay moves it on).
@@ -463,9 +478,10 @@ function createSession(engine, client) {
     }
     const sprite = soilSprite(plot);
     sprite.x = x;
-    sprite.y = patchY() + 2;
+    sprite.y = patchY(x) + 2;
+    sprite.zIndex = patchZ(sprite.zIndex, x);
     engine.entityLayer.addChild(sprite);
-    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key }, ...(isTreehousePlace(visit.place) ? { emptyMenuGrowl: T.notYours(visit.name) } : {}) });
+    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key }, ...(isRoomPlace(visit.place) ? { emptyMenuGrowl: T.notYours(visit.name) } : {}) });
     visit.plots.set(p.key, { key: p.key, x, i, plot, sprite, target });
   }
 
@@ -768,6 +784,13 @@ function createSession(engine, client) {
     const tsid = visit.tsid;
     // G944: what my own verbs changed goes to the site before the site's copy replaces mine.
     scan();
+    // W147: an animal is saying goodbye: the site's view has it no more, and the copy lets it finish.
+    const wait = (visit.goodbyeUntil || 0) - Date.now();
+    if (wait > 0) {
+      clearTimeout(goodbyeTimer);
+      goodbyeTimer = setTimeout(() => refreshVisit(), wait + 100);
+      return;
+    }
     try {
       const view = yardView(await site.yard(visit.owner, visit.place), visit.place);
       if (!view || !visit || visit.tsid !== tsid) return;
@@ -834,6 +857,27 @@ function createSession(engine, client) {
     } catch (err) {
       console.warn('[yard]', err?.message || err);
     }
+  }
+
+  /**
+   * W147: a visited animal at the end of its life: how it leaves this copy when its puff is done
+   * (animal-husbandry-feature ascendNow, sharedCreatureGone). Null when it is not one of the visit's.
+   */
+  let goodbyeTimer = null;
+  function animalLeaves(target, ms) {
+    const v = visit;
+    const a = [...(v?.animals.values() || [])].find((row) => row.target === target);
+    if (!a) return null;
+    v.goodbyeUntil = Date.now() + ms + 300;
+    return () => {
+      if (visit !== v || v.animals.get(a.id) !== a) return;
+      v.animals.delete(a.id);
+      v.view.animals = v.view.animals.filter((row) => row.id !== a.id);
+      v.idsKey = yardIdsKey(v.view);
+      engine.unregister?.(a.target);
+      if (a.sprite && !a.sprite.destroyed) a.sprite.visible = false;
+      publish();
+    };
   }
 
   /** The things a site's view names (drawn from one, another key: something new or gone). */
@@ -977,7 +1021,7 @@ function createSession(engine, client) {
     const took = Math.max(0, Math.floor(Number(msg.act?.took) || 0));
     // The fruit the site picked from: never a refusal here for a copy that showed less.
     if (ask.kind === 'tree' && ask.verb === 'harvest' && e.classId !== 'wood_tree' && took > 0) e.state.fruitCount = Math.max(Number(e.state.fruitCount) || 0, took);
-    yardGrant = { target: e.target, verbId: ask.verbId, roll: ask.roll };
+    yardGrant = { target: e.target, verbId: ask.verbId, roll: ask.roll, ascend: msg.act?.what === 'ascend' };
     try {
       engine.executeVerb?.(e.target, ask.verbId, { animated: true });
     } finally {
@@ -1065,7 +1109,7 @@ function createSession(engine, client) {
     let i = 0;
     const result = performPlotVerb(e.plot, verbId, { ...plotCtx(), rng: () => (i < draws.length ? draws[i++] : drawRoll()) });
     const x = e.sprite?.x ?? 0;
-    const y = e.sprite?.y ?? patchY();
+    const y = e.sprite?.y ?? patchY(e.x);
     if (!result.ok) {
       notice(result.msg, 2400);
       return true;
@@ -1244,6 +1288,11 @@ function createSession(engine, client) {
       tr.target.subtitle = treeSubtitle(tr.classId, tr.state);
     }
     const a = visit.animals.get(act.target);
+    // W147: someone's last squeeze or milking of it: it says goodbye here too.
+    if (a && changed.ascended) {
+      engine.query?.('animalSaysGoodbye', a.target, engine);
+      return;
+    }
     if (a) a.target.subtitle = animalStatusLabel(a.classId, a.state);
     // G944 (M41): someone else is at this animal: it stands still here too.
     if (a && Number(msg.from?.id) !== me()) holdYardWalk(a.drive, a.classId);
@@ -1259,12 +1308,12 @@ function createSession(engine, client) {
 
   /**
    * My home's slots the acts land on: the home street's, or (G1018) the back yard's (RH_HOME_INT: its
-   * Patches, and #1258 the house's herd), or (#1258) the treehouse's (#1820: with its Patches) or the
-   * apartment's herd (no Patches).
+   * Patches, and #1258 the house's herd), or (#1258) the treehouse's or the apartment's (#1820, W148: with
+   * their Patches).
    */
   function ownSlots(place = 'street') {
     const tsid = placeStreet(place);
-    const patches = place === 'street' || place === 'yard' || isTreehousePlace(place) ? engine.streetSlot?.('patches', tsid) || {} : { plots: {} };
+    const patches = engine.streetSlot?.('patches', tsid) || {};
     if (!patches.plots || typeof patches.plots !== 'object') patches.plots = {};
     const husbandry = engine.streetSlot?.('animal-husbandry', tsid) || {};
     return { plots: patches.plots, animals: Array.isArray(husbandry.animals) ? husbandry.animals : [] };
@@ -1288,8 +1337,8 @@ function createSession(engine, client) {
     if (!fresh.length) return 0;
     for (const act of fresh) {
       // G1018: an act in my back yard lands on its own slots (RH_HOME_INT) and cultivations.
-      // #1258: one on an animal in my treehouse or apartment on that place's herd; #1820: on a tree in my
-      // treehouse on that treehouse's Patches.
+      // #1258: one on an animal in my treehouse or apartment on that place's herd; #1820, W148: on a
+      // tree in either on that place's Patches.
       const place = act.place || 'street';
       const here = onMyStreet(place);
       if (act.kind === 'rock' || act.kind === 'node') {
@@ -1300,7 +1349,8 @@ function createSession(engine, client) {
       appliedCount += 1;
       last = `applied:${act.kind}:${act.target}:${act.verb}`;
       if (!changed) continue;
-      const line = changed.planted ? T.planted(act.from.name, changed.planted) : T.acted(act.from.name, act.verb, changed.what);
+      const line = changed.ascended ? T.ascended(act.from.name, act.verb, changed.what, changed.row.state?.userName || '')
+        : changed.planted ? T.planted(act.from.name, changed.planted) : T.acted(act.from.name, act.verb, changed.what);
       lastLine = line;
       engine.pushActivity?.(line);
       if (!here) continue;
@@ -1319,6 +1369,10 @@ function createSession(engine, client) {
         }
       } else if (changed.kind === 'animal') {
         const t = (engine.interactables || []).find((it) => it.husbandryAnimal === act.target);
+        if (t && changed.ascended) {
+          engine.query?.('animalSaysGoodbye', t, engine);
+          continue;
+        }
         if (t) t.subtitle = animalStatusLabel(changed.row.classId, changed.row.state);
         // G944 (M41): the visitor is at it: my page holds its walk too.
         holdYardAnimal(act.target);
@@ -1470,10 +1524,11 @@ function createSession(engine, client) {
   return {
     get visit() { return visit; },
     askStock,
+    animalLeaves,
     grantFor(target, verbId) {
       // yard1205: a tree's or animal's verb the site said yes to (or my own missed roll): its roll, and
       // `yard` (a Wood Tree's care counts on the copy as it lands, game.js woodCareShared).
-      if (yardGrant && yardGrant.target === target && yardGrant.verbId === verbId) return { roll: yardGrant.roll, yard: true };
+      if (yardGrant && yardGrant.target === target && yardGrant.verbId === verbId) return { roll: yardGrant.roll, yard: true, ...(yardGrant.ascend ? { ascend: true } : {}) };
       return grant && grant.target === target && grant.verbId === verbId ? { chunks: grant.chunks, help: grant.help || undefined } : null;
     },
     get applied() { return applied; },
@@ -1627,6 +1682,11 @@ export const yardVerbsMpFeature = {
   /** #930: a Firefly at a visited hive went into the visitor's jar (resource-nodes-feature). */
   yardNodeTaken(target, verb) {
     return session && visitTarget(target) ? session.nodeTaken(target, verb) : null;
+  },
+
+  /** W147: animal-husbandry-feature: how a visited animal leaves this copy, `ms` from now (null: not one). */
+  visitAnimalLeaves(target, ms) {
+    return visitTarget(target)?.kind === 'animal' ? session.animalLeaves(target, ms) : null;
   },
 
   /** game.js runVerb / resource-nodes verbContext: the site's chunks for the swing it just allowed. */

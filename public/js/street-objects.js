@@ -608,6 +608,7 @@ export function stateFor(copy, id, now = Date.now()) {
   if (Number(s.in) > 0) s.in = Math.max(1, s.in - gone);
   if (Number(s.reset) > 0) s.reset = Math.max(1, s.reset - gone);
   if (Number(s.poison) > 0) s.poison = Math.max(1, s.poison - gone);
+  if (Number(s.going) > 0) s.going = Math.max(0, s.going - gone); // W147: a Chicken or Butterfly leaving (objects_life.go)
   // A Dust Trap's time down grows (objects_dust_trap.go).
   if (Number(s.sprung) > 0) s.sprung = Number(s.sprung) + gone;
   // A Piggy's name: how long ago it was given, which grows (objects_pigs.go namePig).

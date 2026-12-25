@@ -116,7 +116,7 @@ import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=576f48a9';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=69855202';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=53e93b4b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=59c46fbe';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey, namedAnimalLabel } from '../animal-husbandry.js?v=59c46fbe';
 import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=136066ea';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=c5988860';
 import {
@@ -1062,6 +1062,26 @@ function removeGone(engine, target, rec, { cascade = true } = {}) {
   if (cascade) animalCrowdChanged(engine, target.classId, { removed: true });
 }
 
+/**
+ * W147: a Chicken or Butterfly at the end of its life (animal-husbandry-feature ascendNow): the puff after
+ * `puffMs`, gone at `goneMs` (npc_chicken.js 1659-1667), its slot row at once. `finish` takes it off the
+ * street in place of that when it is someone else's to forget (the realtime server's, a visited home's).
+ * A street animal is back at the next game day, as one that left a crowd (G82). False when it is leaving already.
+ */
+export function animalAscends(engine, target, { puffMs, goneMs, finish = null } = {}) {
+  if (!target?.sprite || target.sprite.destroyed || target._crowdGone || crowd.get(target)?.mode === 'leaving') return false;
+  const r = crowdRecord(target);
+  if (r.mode === 'sad') crowdRelease(engine, target, r);
+  const t = now();
+  r.mode = 'leaving';
+  r.puffAt = t + Math.max(0, puffMs);
+  r.goneAt = t + Math.max(0, goneMs);
+  if (finish) r.finish = finish;
+  else markGone(engine, target, r);
+  crowdLast = `ascend:${target.classId}`;
+  return true;
+}
+
 function puffAt(engine, target) {
   const spr = target.sprite;
   if (!spr || spr.destroyed) return;
@@ -1276,6 +1296,9 @@ function returnCrowd(engine) {
     crowdLeft.delete(target);
     delete s.crowdGone;
     target._crowdGone = false;
+    target._ascending = false; // W147: a new one
+    target._goodbye = false;
+    target.label = namedAnimalLabel(target.classId, s);
     target.sprite.visible = true;
     if (Array.isArray(list) && !list.includes(target)) list.push(target);
     crowdSeen.delete(target);
@@ -1784,6 +1807,11 @@ export const animalMoodFeature = {
       walkAgain(engine, r);
     }
     return true;
+  },
+
+  /** W147: whether the realtime server keeps this street animal (its life is not this page's to take). */
+  sharedStreetAnimal(target, engine) {
+    return serverStreetAnimal(engine, target) || null;
   },
 
   /** Sad piggies refuse; a piggy not in the mood refuses nibble at once. */

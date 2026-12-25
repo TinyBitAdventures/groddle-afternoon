@@ -1126,6 +1126,14 @@ export function applyAnimalName(state, s, now = Date.now(), me = 0) {
 export function applyCreatureState(classId, state, s, { me = 0, now = Date.now() } = {}) {
   if (!state) return state;
   if (classId === 'npc_chicken' || classId === 'npc_butterfly' || classId === 'npc_batterfly') applyAnimalName(state, s, now, me);
+  // W147 (objects_life.go): its life is over; off the street in "going" ms, until the next game day.
+  if (s?.gone === true) {
+    state.sharedGone = true;
+    state.sharedGoingAt = now + Math.max(0, Number(s.going) || 0);
+  } else {
+    delete state.sharedGone;
+    delete state.sharedGoingAt;
+  }
   if (classId === 'npc_chicken') {
     state.sharedSqueezes = count(s?.sq);
     // G982: its Pot Luck Day costume, everyone's (objects_creatures.go "cos"; features/pot-luck-feature.js draws it).

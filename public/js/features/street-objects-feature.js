@@ -719,6 +719,8 @@ function creatureEvent(engine, obj, msg) {
     }
     return;
   }
+  // W147: the hatch was the last of the Chicken's life, and the egg was yours.
+  if (ev === 'hatched' && msg.ascend === true && Number(msg.by) === Number(client?.me?.id)) engine.query?.('sharedHatchAscends', t, engine);
   if (Number(msg.by) === Number(client?.me?.id) || !t?.sprite || t.sprite.destroyed) return;
   if (ev === 'squeeze' || ev === 'massage' || ev === 'milk') engine.playVerbAnimation?.(t, ev, 1500);
   else if (ev === 'feed' && obj.kind === 'batterfly') engine.query?.('batterflyChew', t, engine);
@@ -773,7 +775,10 @@ function redraw(engine, obj, before = null) {
   } else if (obj.kind === 'chicken' || obj.kind === 'butterfly') {
     if (obj.target) {
       obj.target.subtitle = sharedCreatureLabel(obj.classId, obj.state) || animalStatusLabel(obj.classId, obj.state);
+      const left = Math.max(0, (Number(obj.state.sharedGoingAt) || 0) - Date.now());
       obj.target.label = namedAnimalLabel(obj.classId, obj.state);
+      // W147: ascended (objects_life.go), until a new one is there the next game day.
+      engine.query?.('sharedCreatureGone', obj.target, Boolean(obj.state.sharedGone), left, engine);
     }
     setPath(engine, obj);
   } else if (obj.kind === 'batterfly') {
@@ -1262,7 +1267,7 @@ function landAnswer(engine, msg, ok) {
   if (!obj) return;
   // The local rules run on the state the server decided from, with its rolls.
   if (msg.before) applyKnown(obj, msg.before);
-  grant = { target: p.target, verbId: p.verbId, roll: Number(msg.roll), chunks: Number.isInteger(msg.chunks) ? msg.chunks : undefined, help: msg.help && typeof msg.help === 'object' ? msg.help : null, use: msg.use && typeof msg.use === 'object' ? msg.use : null, guano: Number.isInteger(msg.guano) ? msg.guano : undefined, matured: msg.matured === true ? Math.max(0, Math.floor(Number(msg.maturity) || 0)) : 0, bogSacMult: Number.isInteger(msg.bogSacMult) ? msg.bogSacMult : undefined };
+  grant = { target: p.target, verbId: p.verbId, roll: Number(msg.roll), chunks: Number.isInteger(msg.chunks) ? msg.chunks : undefined, help: msg.help && typeof msg.help === 'object' ? msg.help : null, use: msg.use && typeof msg.use === 'object' ? msg.use : null, guano: Number.isInteger(msg.guano) ? msg.guano : undefined, matured: msg.matured === true ? Math.max(0, Math.floor(Number(msg.maturity) || 0)) : 0, bogSacMult: Number.isInteger(msg.bogSacMult) ? msg.bogSacMult : undefined, ascend: msg.ascend === true };
   // G335 slice 5: food the ledger took for a Piggy or a Batterfly, or the egg a Chicken sits on,
   // leaves the pack with the verb below, once (the trade slice's applied list holds its op, so the
   // site counts it as applied).
@@ -1752,6 +1757,17 @@ export const streetObjectsFeature = {
     return true;
   },
 
+  /**
+   * W147: a song to a street Butterfly the server holds landed here: the song is this player's own, the life
+   * it gives the Butterfly is everyone's (objects_life.go singTo, once a game day a player).
+   */
+  sharedButterflySung(target, engine) {
+    const a = creatureOf(target);
+    if (a?.kind !== 'butterfly' || !shared(engine) || !copy.animals.has(a.id)) return null;
+    reqSeq += 1;
+    return sendOut(reqSeq, { id: a.id, target, verbId: 'sing_to', silent: true }, () => client.send('obj_act', actMessage({ req: reqSeq, id: a.id, verb: 'sing_to', skill: pigSkill(engine.learnedSkills || []) }))) || null;
+  },
+
   /** A street Piggy ate a shared tree's fruit (onTarget) where only this player saw it walk there. */
   sharedPiggyAte(target, onTarget, engine) {
     if (!streetObjectsFeature.sharedPiggy(target, engine)) return null;
@@ -1939,6 +1955,7 @@ export const streetObjectsFeature = {
     if (!grant || grant.target !== target || grant.verbId !== verbId) return null;
     const out = { roll: Number.isFinite(grant.roll) ? grant.roll : undefined, chunks: grant.chunks, help: grant.help };
     if (grant.use) out.use = grant.use;
+    if (grant.ascend) out.ascend = true; // W147: that was the last of its life (objects_life.go)
     // A Batterfly's feed: the Guano the shared food counter released (objects_creatures.go).
     if (Number.isInteger(grant.guano)) out.guano = grant.guano;
     // A street Wood Tree the care grew (objects.go tendWood "matured", "maturity").

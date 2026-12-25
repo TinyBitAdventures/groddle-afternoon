@@ -1233,6 +1233,95 @@ export function machineCrowdWarning(classTsid, count) {
 }
 
 export const BUTTERFLY_LIFE_POINTS = 400;
+
+// ---------------------------------------------------------------------------
+// A Chicken's and a Butterfly's life (W147, Austin 2026-12-25: "as in Glitch")
+// ---------------------------------------------------------------------------
+
+/** instanceProps.life_points: npc_chicken.js 36 and npc_butterfly.js 31. */
+export const ANIMAL_LIFE = Object.freeze({ npc_chicken: 2000, npc_butterfly: BUTTERFLY_LIFE_POINTS });
+
+/**
+ * What takes of it: a squeeze (npc_chicken.js onSqueezeComplete 1436) and an egg hatched (doneIncubating
+ * 926), a milking by hand (npc_butterfly.js onMilkComplete 1212). The Butterfly Milker's is advanceYard's.
+ */
+export const ANIMAL_LIFE_COST = Object.freeze({ 'npc_chicken:squeeze': 1, 'npc_chicken:hatch': 10, 'npc_butterfly:milk': 2 });
+
+/**
+ * The end of it (removeLifePoints, npc_chicken.js 1641-1672, npc_butterfly.js 1533-1562): 50 iMG to
+ * whoever's hands it was, one of the source's goodbyes (ascend_to_higher_plain, npc_chicken.js 2418-2429,
+ * npc_butterfly.js 1835-1846), the smoke puff 5.5 s on, and gone at 6 s, leaving nothing.
+ */
+export const ASCEND = Object.freeze({
+  xp: 50,
+  puffMs: 5500,
+  goneMs: 6000,
+  goneLine: 'It is on its way to a higher plane.',
+  lines: Object.freeze({
+    npc_chicken: Object.freeze([
+      "Next time, I'm coming back as a piggy!",
+      'Peace! Merciful, unsqueezable peace. Ah…',
+      'Thanks! Released from this squeezy, egg-sitty toil. Finally.',
+      'So long a life, so many squeezes, so many eggs.',
+      'Is it over? Really? Oh, thank you. You, I like.',
+      "I'll miss the squeezes. I suppose.",
+      'Goodbye, cruel-ish world.',
+      "That was it? Life? Meh. Could've been worse.",
+      "I get to go?!? Happy! I'm happy! This is what happy must be like!",
+      "I've no more grain to give. My last egg is sat. Now, I rest.",
+    ]),
+    npc_butterfly: Object.freeze([
+      'k flutterin off now. bai!',
+      'k bai!!!!1!',
+      'g2g byeeeeeee!!!!!!!!',
+      '<3 u bai!!! have a nice life!!!',
+      '{{{{hugz}}}}} byeeeee!!!',
+      'No moar milx! Dyin now! Yay bai!!',
+      'OMG back 2 Cosma!!! I <3 U!!!',
+      'g2g!',
+      'Done?! I won?!? YAY!!!',
+      'l8rs! /Nevrs! Bai bai bai 4eva!!!!!!!!',
+    ]),
+  }),
+});
+
+/**
+ * The life an animal's state has left, its fields put right. `lifeSince` marks a state whose life is
+ * counted: one without it is from before W147 and starts whole (a Butterfly the Milker had worn down
+ * too), so nobody's animal goes the first time it is used. 0 for a class with no life to lose.
+ */
+export function ensureAnimalLife(classId, state) {
+  const whole = ANIMAL_LIFE[classId];
+  if (!whole || !state) return 0;
+  const left = Number(state.lifePoints);
+  if (state.lifeSince !== 1 || state.lifePoints === '' || state.lifePoints == null || !Number.isFinite(left)) state.lifePoints = whole;
+  else state.lifePoints = Math.min(whole, left);
+  state.lifeSince = 1;
+  return state.lifePoints;
+}
+
+/**
+ * removeLifePoints 1649-1653: a use counts at a home (pols_is_pol), and on a public street only while
+ * there is another of the class there (`population`, countItemClass). True when it was the last of it.
+ */
+export function useAnimalLife(classId, state, verb, { home = false, population = 1 } = {}) {
+  const cost = ANIMAL_LIFE_COST[`${classId}:${verb}`];
+  if (!cost || !state) return false;
+  const left = ensureAnimalLife(classId, state);
+  if (!home && !(population > 1)) return false;
+  state.lifePoints = Math.max(0, left - cost);
+  return state.lifePoints <= 0;
+}
+
+/**
+ * The activity line: the source's for a Butterfly (npc_butterfly.js 1310), said of a Chicken too (which had
+ * none), by its name if it has one, and kindly.
+ */
+export function ascendLine(classId, name = '', by = '') {
+  const who = name || (classId === 'npc_chicken' ? 'The chicken' : 'The butterfly');
+  const life = by ? `, after a long and well-${classId === 'npc_chicken' ? 'squeezed' : 'milked'} life` : '';
+  return `${who} ascends to a higher plane${life}.`;
+}
 export const HALF_DAY_MS = GAME_DAY_MS / 2;
 
 /** onChangeInterval: production upgrades shorten collection to 22 / 20 minutes. */
@@ -1339,7 +1428,7 @@ export function advanceYard(yard, now = Date.now(), { upgrades = [], rng = Math.
       if (!Number.isFinite(a.state.hungerAt)) a.state.hungerAt = now + HALF_DAY_MS;
       ensurePiggyMood(a.state, now);
     }
-    if (a.classId === 'npc_butterfly' && !Number.isFinite(a.state.lifePoints)) a.state.lifePoints = BUTTERFLY_LIFE_POINTS;
+    if (a.classId === 'npc_butterfly') ensureAnimalLife(a.classId, a.state);
   }
   for (const m of machines) if (!Number.isFinite(m.nextAt)) m.nextAt = now + machineIntervalMs(m.classTsid, upgrades);
 
@@ -1405,7 +1494,7 @@ export function advanceYard(yard, now = Date.now(), { upgrades = [], rng = Math.
       if (m.classTsid === 'meat_collector' && Number(a.state.hunger) !== 0) continue;
       m.inside = (m.inside || 0) + 1;
       if (m.classTsid === 'butterfly_milker') {
-        a.state.lifePoints = (Number(a.state.lifePoints) || BUTTERFLY_LIFE_POINTS) - 1;
+        a.state.lifePoints -= 1; // butterfly_milker.js 380
         if (a.state.lifePoints <= 0) {
           const roll = rng();
           const drops = roll < 0.1 ? { butterfly_egg: 1 } : roll < 0.5 ? { milk_butterfly: 2 } : roll < 0.8 ? { milk_butterfly: 3 } : { milk_butterfly: 4 };

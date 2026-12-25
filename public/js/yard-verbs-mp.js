@@ -40,6 +40,7 @@
 import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
 import { withArticle } from './words.js?v=274023af';
 import { createAnimalState } from './animals.js?v=1ac8f4c4';
+import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=59c46fbe';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=04476deb';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
@@ -70,10 +71,10 @@ export const BACK_YARD_STREET = 'RH_HOME_INT';
  * #1258 (Austin 2026-12-13: visitors see a player's animals wherever the owner keeps them): the
  * owner's animals in the back yard (the house's ground floor herd, which keeps to the yard), in the
  * treehouse and its yard, and in the apartment with its balcony, take the visitor's animal verbs the
- * home street's take. Each place's prefix on the wire and at the site ("b:a3", "t:a3", "p:a3"; the
- * apartment's names animals only), and where the owner's save keeps its herd.
+ * home street's take. Each place's prefix on the wire and at the site ("b:a3", "t:a3", "p:a3"), and where the owner's save keeps its herd.
  * #1820 (Austin 2026-12-24: any visitor allowed inside a treehouse may tend its trees, by the home
  * street's rules): so do the trees in a treehouse yard's Patches ("t:patch:0"), and a Seedling's pet.
+ * W148 (Austin 2026-12-25): an apartment's the same ("p:patch:0"), on a balcony or in a root cellar.
  */
 export const PLACE_PREFIX = Object.freeze({ yard: BACK_YARD_PREFIX, treehouse: 't:', apartment: 'p:' });
 export const PLACE_STREET = Object.freeze({ street: YARD_STREET, yard: BACK_YARD_STREET, treehouse: 'RH_HOME_TREE', apartment: 'RH_HOME_APT' });
@@ -149,8 +150,8 @@ export const LOCAL_ANIMAL_VERBS = Object.freeze({
   npc_chicken: Object.freeze(['butter_up']),
 });
 export const PLOT_VERBS = Object.freeze(['tend', 'dig', 'pet', 'plant']);
-/** #1820: a visitor's verbs on a Patch in a treehouse's yard: a Seedling's pet; digging, tending and planting it are the owner's. */
-export const TREEHOUSE_PLOT_VERBS = Object.freeze(['pet']);
+/** #1820, W148: a visitor's verbs on a Patch in a treehouse's yard or an apartment: a Seedling's pet; digging, tending and planting it are the owner's. */
+export const ROOM_PLOT_VERBS = Object.freeze(['pet']);
 export const TREE_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 export const WOOD_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 /** A planting act's `what`: the bean, and the planter's grow card if any ("bean_fruit" or "bean_fruit:soil_appreciation_bean_grow_1"). */
@@ -176,6 +177,8 @@ export const YARD_TEXT = Object.freeze({
   offline: 'You are offline.',
   /** What the owner reads of a visitor's act. Our words. */
   acted: (who, verb, what) => `${who} ${DONE_WORD[verb] || verb} your ${what}.`,
+  // W147: a visitor's use that ended its life.
+  ascended: (who, verb, what, name) => `${name || `Your ${what}`} ascends to a higher plane, after a long life. ${who} ${DONE_WORD[verb] || verb} it last.`,
   planted: (who, tree) => `${who} planted ${withArticle(tree)} in your Patch.`,
   pool: (n) => `+${n} iMG for their Magic Rock`,
 });
@@ -208,9 +211,14 @@ export function isTreehousePlace(place) {
   return readPlaceName(place)?.kind === 'treehouse';
 }
 
+/** W148: a treehouse or an apartment, any of them: a room of its own whose Patches grow trees a visitor may tend. */
+export function isRoomPlace(place) {
+  return Boolean(readPlaceName(place));
+}
+
 /** The verbs a visitor may use on a Patch of that place's ('street', 'yard', 'treehouse', ...). */
 export function placePlotVerbs(place) {
-  return isTreehousePlace(place) ? TREEHOUSE_PLOT_VERBS : PLOT_VERBS;
+  return isRoomPlace(place) ? ROOM_PLOT_VERBS : PLOT_VERBS;
 }
 
 /** The start of the game day a time falls on (js/game-day.js; the site's HomePool::dayOf). */
@@ -268,7 +276,7 @@ export function bareBackYardAnswer(answer) {
 /**
  * #1258: the site's answer for a place away from the home street (the back yard, the treehouse, the
  * apartment: HomeYard::backYardView, placeAnimalsView) with its ids bare; null for any other answer.
- * #1820: a treehouse yard's Patches come as `trees` (a page from before that drew them to look at only).
+ * #1820, W148: a treehouse yard's and an apartment's Patches come as `trees` (a page from before that drew them to look at only).
  */
 export function barePlaceAnswer(answer) {
   const prefix = answer && typeof answer === 'object' ? placePrefix(answer.place) : null;
@@ -439,11 +447,11 @@ export function normalizeYardActs(list) {
     if (!/^yd-[0-9a-f]{16}$/.test(String(raw?.id || ''))) continue;
     if (!['animal', 'plot', 'tree', 'rock', 'node'].includes(raw.kind)) continue;
     // G1018: an act in the back yard ("b:…") is kept bare, with `back`; #1258: one on an animal in the
-    // treehouse ("t:…") or the apartment ("p:…") too, with its `place`; #1820: a treehouse's tree, and its
-    // Seedling's pet, too (nothing else is named in either).
+    // treehouse ("t:…") or the apartment ("p:…") too, with its `place`; #1820, W148: a tree in either, and its
+    // Seedling's pet, too (nothing else is named in them).
     const at = placeOfId(raw.target);
-    const treehouseTree = isTreehousePlace(at.place) && (raw.kind === 'tree' || (raw.kind === 'plot' && TREEHOUSE_PLOT_VERBS.includes(raw.verb)));
-    if (typeof raw.target !== 'string' || (readPlaceName(at.place) && raw.kind !== 'animal' && !treehouseTree)) continue;
+    const roomTree = raw.kind === 'tree' || (raw.kind === 'plot' && ROOM_PLOT_VERBS.includes(raw.verb));
+    if (typeof raw.target !== 'string' || (isRoomPlace(at.place) && raw.kind !== 'animal' && !roomTree)) continue;
     const back = at.place === 'yard';
     const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;
     const okTarget = { animal: isAnimalId, rock: isRockId, node: isNodeId }[a.kind] || isPlotKey;
@@ -455,6 +463,8 @@ export function normalizeYardActs(list) {
     // MPVISIT: a rock's chunks or a node's uses left once the act landed (the site's word, for the copies).
     if (Number.isInteger(a.left) && a.left >= 0) row.left = a.left;
     if (a.verb === 'plant') row.what = String(a.what);
+    // W147 (HomeYard ASCEND): the site says this use was the last of the animal's life.
+    if (a.kind === 'animal' && a.what === 'ascend' && (a.verb === 'squeeze' || a.verb === 'milk')) row.ascend = true;
     if (back) row.back = true;
     if (at.place !== 'street') row.place = at.place;
     out.push(row);
@@ -505,8 +515,20 @@ export function applyYardAct({ plots = {}, animals = [] } = {}, act) {
     const row = animals.find((r) => r?.id === act.target);
     if (!row) return null;
     if (row.classId === 'npc_piggy' && act.verb === 'pet') petPiggy(row.state || (row.state = {}));
+    // W147: a visitor's squeeze or milking takes life as mine does. The site says which one ends it (it may
+    // know of more than this copy shows) and pays that visitor; short of its word the animal stays.
+    if (act.ascend) {
+      animals.splice(animals.indexOf(row), 1);
+      return { kind: 'animal', what: ANIMAL_LABEL[row.classId] || 'animal', row, ascended: true };
+    }
+    const cost = ANIMAL_LIFE_COST[`${row.classId}:${act.verb}`];
+    if (cost) {
+      const s = row.state || (row.state = {});
+      s.lifePoints = Math.max(1, ensureAnimalLife(row.classId, s) - cost);
+    }
     if (row.classId === 'npc_butterfly' && act.verb === 'sing_to') {
       const s = row.state || (row.state = {});
+      ensureAnimalLife(row.classId, s);
       const sung = Number(s.timesSungTo) || 0;
       if (sung < SING_TO.lifeCountCap) {
         const before = Number.isFinite(Number(s.lifePoints)) && s.lifePoints !== '' ? Number(s.lifePoints) : SING_TO.lifeMax;

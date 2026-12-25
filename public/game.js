@@ -816,9 +816,9 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=9228f756';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=3b210982';
 import { nearestPlotIndex } from './js/garden-view.js?v=3b210982';
+import { wanders, workReady } from './js/pick-work.js';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=03bf7c7d';
 import {
-import { wanders, workReady } from './js/pick-work.js';
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
   rockShapeSheet,
@@ -10994,8 +10994,6 @@ function pickInteractableAt(worldX, worldY, { front = false } = {}) {
   return pickTarget(interactables, worldX, worldY, { PIXI, layer: entityLayer, nearestPlotIndex, under: front ? null : WORK_UNDER });
 }
 
-/**
- * Soft silhouette rim (Flash GlowFilter-style).
 /** #1848 (js/pick-work.js): a Dirt Pile, a Peat Bog or a plot with something to do comes before a wandering animal over it. */
 const WORK_UNDER = {
   yields: wanders,
@@ -11005,6 +11003,8 @@ const WORK_UNDER = {
   }),
 };
 
+/**
+ * Soft silhouette rim (Flash GlowFilter-style).
  * Sibling BEHIND the source on entityLayer — never a child of the sprite
  * (Pixi draws children above the sprite texture → solid fill bug).
  * No BlurFilter: blur render-targets clip tall/wide art (egg plants, trees).
@@ -13414,18 +13414,6 @@ function dryRunWalk(goalX, from = player) {
 }
 
 /**
- * A verb chosen from a thing's menu (a click, Enter or a number key), from the pack picker's
- * second level, or a click on a one-verb thing: run it if in reach, else walk over first
- * (TSFrontController.as moveCloserForVerbOrAction 438-452), or refuse when no walk gets there.
- * `run` does the verb (beginVerbAction by default).
- */
-function requestVerb(target, verb, { label = '', run = null } = {}) {
-  const go = run || (() => beginVerbAction(target, verb));
-  if (target?.sprite?.destroyed) return false; // #755: the thing was just removed; the verb does nothing, as Glitch
-  if (!target?.sprite || !player || !verb) return go();
-  if (verbReachFrom(target, verb.id)) return stepToMineStand(target, verb, go) || stepBeside(target, verb, go) || go();
-  const { goalX, ahead } = walkOverStop(target, verb.id, verbWalkRange(target, verb.id) ?? 300);
-/**
  * W146 (#1833): from the seat you are in to another one in reach: up, over to it on foot, then `go` (features/seats-feature.js
  * runVerb). `x` and `footY`: where you stand to get on it, and the piece's own foot. False (nothing moved) when it is right
  * here, or no walk from your floor gets there (a seat on another floor): the seat takes you from where you are, as before.
@@ -13443,6 +13431,18 @@ function walkToSeat(target, verb, { x, footY }, go) {
   return true;
 }
 
+/**
+ * A verb chosen from a thing's menu (a click, Enter or a number key), from the pack picker's
+ * second level, or a click on a one-verb thing: run it if in reach, else walk over first
+ * (TSFrontController.as moveCloserForVerbOrAction 438-452), or refuse when no walk gets there.
+ * `run` does the verb (beginVerbAction by default).
+ */
+function requestVerb(target, verb, { label = '', run = null } = {}) {
+  const go = run || (() => beginVerbAction(target, verb));
+  if (target?.sprite?.destroyed) return false; // #755: the thing was just removed; the verb does nothing, as Glitch
+  if (!target?.sprite || !player || !verb) return go();
+  if (verbReachFrom(target, verb.id)) return stepToMineStand(target, verb, go) || stepBeside(target, verb, go) || go();
+  const { goalX, ahead } = walkOverStop(target, verb.id, verbWalkRange(target, verb.id) ?? 300);
   if (!ahead || !verbReachFrom(target, verb.id, ahead)) {
     toast(FAILED_LINE, 2600);
     pushActivity(FAILED_LINE);
@@ -13854,6 +13854,8 @@ function runVerbFinish(target, verbId) {
         : buffedRandom(buffState, Math.random, Date.now());
     },
   });
+  // W147: a squeeze or a milking takes of the animal's life; its last says goodbye in place of its usual answer.
+  if (result.ok) features.query('animalLifeUsed', target, baseVerb, result, sharedGrant, engine);
   if (baseVerb === 'feed' && app?.canvas) {
     app.canvas.dataset.feedPickerResult = result.ok ? 'success' : 'failed';
   }
@@ -18117,10 +18119,10 @@ const engine = {
    * the way every speaker's line did in location.js doIncantationsFeat 4522-4570, then shows in Local.
    */
   hearLocal: (speaker, text, opts = {}) => hearLocalChat(String(speaker || ''), String(text || ''), opts),
-  /** SOCIAL: the modern skin's drawer (js/ui/social-drawer.js), or null (a classic skin keeps the old dock). */
-  get social() {
   /** W149: the realtime server's word on this street's incantation chain (solo-feats-feature). */
   featChain: (msg, mine) => heardServerChain(msg, mine),
+  /** SOCIAL: the modern skin's drawer (js/ui/social-drawer.js), or null (a classic skin keeps the old dock). */
+  get social() {
     return socialDrawer;
   },
   /** TICKETS: the modern panel shell (js/ui/panel-shell.js), so a window a feature builds joins it (add); null in a skin without it. */
@@ -18339,14 +18341,14 @@ const engine = {
   beginVerb: (target, verb) => beginVerbAction(target, verb),
   /** What a click at this world point would open, and closing the verb menu (homes-feature: a press that turns into a drag). */
   interactableAt: (x, y) => pickInteractableAt(x, y),
+  /** #1848: the thing in front there, whatever work it stands over (world-drop-feature: where a dragged stack goes). */
+  frontAt: (x, y) => pickInteractableAt(x, y, { front: true }),
   /** G972: a window a dragged stack opens closes the bag tray it came from (report #168, as the shrine). */
   closePackTray: () => closePackTray(),
   closeVerbMenu: () => closeVerbMenu(),
   /** The menu's way into a verb: walks into reach first (a drop on a thing, features/garden-guano-feature.js). */
   requestVerb: (target, verb, opts) => requestVerb(target, verb, opts),
   /**
-  /** #1848: the thing in front there, whatever work it stands over (world-drop-feature: where a dragged stack goes). */
-  frontAt: (x, y) => pickInteractableAt(x, y, { front: true }),
    * Multiplayer street objects: run a verb's effect now (the realtime server's
    * go-ahead for a swing that already played; animated skips the start animation).
    */
@@ -19062,6 +19064,8 @@ const engine = {
    * facing, side, id, standX, standY, jumpY } (js/sit-lie.js seatFor). False when it cannot.
    */
   seatPlayer: (at) => seatPlayer(at),
+  /** W146: seated, up and over to another seat on foot, then `go`; false when no walk gets there (nothing moved). */
+  walkToSeat: (target, verb, at, go) => walkToSeat(target, verb, at, go),
   /** Up from a seat ('jump', 'walk', or let go where you are: 'travel', 'moved', 'stand'); false when not seated. */
   standPlayer: (how) => standFromSeat(how),
   /** Ours (lane sitflip): sitting, turn to face the other way and stay seated; false when not sitting. */
@@ -19080,8 +19084,6 @@ const engine = {
     moving: Boolean(avatarWalk) || Math.abs(Number(player?.vx) || 0) > 0.5,
     acting: Boolean(currentAction || menuTarget || isPackPopoverOpen()),
   }),
-  /** W146: seated, up and over to another seat on foot, then `go`; false when no walk gets there (nothing moved). */
-  walkToSeat: (target, verb, at, go) => walkToSeat(target, verb, at, go),
   /** Ours (/sit, /lie, /nap): a thing in reach for a verb from where you stand, as a click on it is (no walk-over). */
   verbInReach: (target, verbId) => Boolean(player) && verbReachFrom(target, verbId),
   /** #398: end a walk you started (the route card's arrow walk, arrived or stopped). */
@@ -36702,8 +36704,6 @@ function featRepeatHint() {
   if (app?.canvas) app.canvas.dataset.featRepeatHint = '1';
 }
 
-function sayLocalChat(message, participant = 'Ur', { quietActivity = false } = {}) {
-  const typed = String(message || '').trim().slice(0, CHAT_MAX_CHARS);
 /**
  * One line in the street's chain. W149: on the day the realtime server runs it, the page only sees whether
  * the line is one of the three; what it did comes back from the server (heardServerChain).
@@ -36729,6 +36729,8 @@ function heardServerChain(msg, mine) {
   if (app?.canvas) app.canvas.dataset.featChainSaid = features.query('featChain', engine)?.said ? '1' : '0';
 }
 
+function sayLocalChat(message, participant = 'Ur', { quietActivity = false } = {}) {
+  const typed = String(message || '').trim().slice(0, CHAT_MAX_CHARS);
   if (!typed) return { ok: false, reason: 'empty' };
   // main.js doLocalChat 1708-1710: under the cone of silence the line goes nowhere, not even a bubble of your own (G480).
   if (participant === 'Ur' && features.query('localChatRefused', engine)) return { ok: false, reason: 'suspended' };
@@ -36878,13 +36880,13 @@ const FEAT_TODAY_TEXT = Object.freeze({
   counts: 'Your line counts as soon as you say it, even if nobody says the next one. Anything else said in between starts the chain over.',
   waiting: (step) => `Line ${step} is next, from someone who hasn't spoken yet.`,
   put: (step) => `Put line ${step} in Local chat`,
-});
-const featSaysToday = () => features.query('featToday', engine) === 'makeup_feat_redux';
   // W149 (location.js 4527): each player scores once a street for the whole Feat.
   copyOnce: 'Say these in Local chat, in order, each by a different player on your street. Each street counts you once, so tour the world together.',
   scored: (points) => `Your line counted for ${points} point${points === 1 ? '' : 's'}. You can say another on the next street.`,
   already: "You've already said your line on this street. Try another street!",
   elsewhere: 'The lines count out on the streets, not in here.',
+});
+const featSaysToday = () => features.query('featToday', engine) === 'makeup_feat_redux';
 /** Whether the next line can be yours: you haven't spoken in the chain going on. */
 const featLineMine = () => {
   const here = features.query('featChain', engine);
@@ -36913,11 +36915,11 @@ function renderFeatPanel() {
   if (!chain) return;
   const today = featSaysToday();
   const words = document.getElementById('feat-copy');
-  if (today && words && words.dataset.today !== '1') {
-    words.dataset.today = '1';
   const once = today ? features.query('featChain', engine) : null; // W149
   const copy = once ? FEAT_TODAY_TEXT.copyOnce : FEAT_TODAY_TEXT.copy;
   if (today && words?.dataset.today === '1' && words.textContent !== copy) words.textContent = copy;
+  if (today && words && words.dataset.today !== '1') {
+    words.dataset.today = '1';
     words.dataset.replay = words.textContent;
     words.textContent = copy;
     document.getElementById('feat-kicker').textContent = FEAT_TODAY_TEXT.kicker;

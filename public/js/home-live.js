@@ -22,7 +22,8 @@
  *   every page (js/yard-wander.js). #1258: the animals the owner keeps in the
  *   back yard (the house's ground floor), the treehouse and the apartment
  *   too, which HomeYard shows whoever stands there. #1820: and the Patches
- *   and trees of each treehouse's yard, which a visitor there may tend.
+ *   and trees of each treehouse's yard, W148: and of each apartment's balcony
+ *   or root cellar, which a visitor there may tend.
  * - home: the house and street look as Neighbours reads it (systems.home
  *   style and house, G796, the homes feature's decor, upper house floors,
  *   apartment, treehouse, cultivations, back yard and styles, and the
@@ -175,7 +176,7 @@ export function homeLiveParts(save, stacks = null) {
     if (Array.isArray(rows) && rows.length) places[tsid] = herdLook(rows);
   }
   const trees = {};
-  for (const tsid of ['RH_HOME_TREE', ...more.filter((k) => k.startsWith('RH_HOME_TREE_'))]) {
+  for (const tsid of ['RH_HOME_TREE', 'RH_HOME_APT', ...more]) {
     const plots = obj(obj(obj(obj(save?.world?.streets?.[tsid])?.features)?.patches)?.plots);
     if (plots && Object.keys(plots).length) trees[tsid] = plots;
   }
@@ -276,7 +277,7 @@ export function visitSceneKey(view) {
     });
     return rest;
   };
-  const stripApt = (a) => (obj(a) ? { ...a, balcony: strip(a.balcony), ...(obj(a.bogCellar) ? { bogCellar: strip(a.bogCellar) } : {}) } : a);
+  const stripApt = (a) => (obj(a) ? { ...a, balcony: strip(a.balcony), ...(obj(a.bogCellar) ? { bogCellar: strip(a.bogCellar) } : {}), ...(obj(a.plots) ? { plots: a.yardLive === true ? null : plotLooks(a.plots) } : {}) } : a);
   const stripTree = (t) => (obj(t) ? { ...t, yard: strip(t.yard), plots: t.yardLive === true ? null : plotLooks(t.plots) } : t);
   const stripRooms = (rooms, fn) => {
     const r = obj(rooms);

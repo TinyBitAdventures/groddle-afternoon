@@ -154,20 +154,20 @@ describe('#1449: visitor butter_up (Chicken) and server-backed sing_to (Butterfl
   });
 
   it('applyYardAct increments Butterfly lifePoints up to 400 and timesSungTo up to 100', () => {
-    const b1 = { id: 'a3', classId: 'npc_butterfly', state: { lifePoints: 350, timesSungTo: 5 } };
+    const b1 = { id: 'a3', classId: 'npc_butterfly', state: { lifeSince: 1, lifePoints: 350, timesSungTo: 5 } };
     const r1 = applyYardAct({ animals: [b1] }, { kind: 'animal', target: 'a3', verb: 'sing_to', at: 1000 });
     assert.equal(r1?.what, 'Butterfly');
     assert.equal(b1.state.lifePoints, 351);
     assert.equal(b1.state.timesSungTo, 6);
 
     // Capped at 400 lifePoints (and timesSungTo does not increment if lifePoints was already 400).
-    const b2 = { id: 'a4', classId: 'npc_butterfly', state: { lifePoints: 400, timesSungTo: 10 } };
+    const b2 = { id: 'a4', classId: 'npc_butterfly', state: { lifeSince: 1, lifePoints: 400, timesSungTo: 10 } };
     applyYardAct({ animals: [b2] }, { kind: 'animal', target: 'a4', verb: 'sing_to', at: 1000 });
     assert.equal(b2.state.lifePoints, 400);
     assert.equal(b2.state.timesSungTo, 10);
 
     // Capped at 100 timesSungTo.
-    const b3 = { id: 'a5', classId: 'npc_butterfly', state: { lifePoints: 200, timesSungTo: 100 } };
+    const b3 = { id: 'a5', classId: 'npc_butterfly', state: { lifeSince: 1, lifePoints: 200, timesSungTo: 100 } };
     applyYardAct({ animals: [b3] }, { kind: 'animal', target: 'a5', verb: 'sing_to', at: 1000 });
     assert.equal(b3.state.lifePoints, 200);
     assert.equal(b3.state.timesSungTo, 100);

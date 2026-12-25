@@ -33,6 +33,15 @@
  * ordinary npc_piggy / npc_chicken / npc_butterfly targets, so pet, nibble,
  * squeeze, milk and feed all come from content.js; their state lives in this
  * feature's per-street slot.
+ * - Life (W147, as Glitch; rules in js/animal-husbandry.js ANIMAL_LIFE): a Chicken's 2,000 points go one a
+ *   squeeze and ten an egg hatched, a Butterfly's 400 two a milking by hand and one a Milker's pass, a song
+ *   gives some back; at the end it ascends to a higher plane: 50 iMG, a goodbye, the smoke puff, gone at 6 s
+ *   (ascendNow). At a home every use counts, on a street only while there is another of its class. Where the
+ *   life is: your own animals' in their row of this slot, a solo street's in the save (back at the next game
+ *   day, a new one, as crowded-out animals are, G82), a shared street's on the realtime server
+ *   (objects_life.go: "ascend" on its answer), an animal at a home you visit with its owner's save, which the
+ *   site reads (HomeYard lifeOf). Someone else's animal on a Quarter block (quarterPet) keeps its life: its
+ *   verbs run on your copy and never reach its owner. Glitch showed no one the life left, and neither does this.
  * - Starvation (G63): these piggies and the back yard herd are yours, so at
  *   hunger 10 they can die (js/animal-mood.js PIGGY_STARVATION_DEATH): a
  *   smoke puff, and 500 ms later the piggy is gone from the street and its
@@ -51,6 +60,9 @@
  * Ticket 99: &homedemo=home&animaldemo=remote&animalyard=stacked seeds the yard as a save from
  * before kept a stacked herd (3 Piggies, 6 Butterflies with a Butterfly Stick, 3 Chickens, each class
  * on one spot); canvas extraWalks lists where each is drawn (id:class@x,y).
+ * Life (W147): &animallife=1 leaves every Chicken and Butterfly you use that much life, e.g.
+ * &animaldemo=ascend[&animalascend=butterfly][&homedemo=home] stands you at one (ready to milk) and
+ * &animalautoplay=1 squeezes or milks it; canvas animalAscended (class:where, or none).
  * &animalfast=1 shortens incubation to 6 s for headless runs. Starvation:
  * &animaldemo=starve releases a Piggy beside you at hunger 10 whose next tick
  * is 3 s away (yard: &homedemo=home&animaldemo=remote&animalhunger=10 does the
@@ -86,6 +98,11 @@ import {
   NAMEABLE_ANIMALS,
   animalNameHint,
   PLOP,
+  ANIMAL_LIFE,
+  ANIMAL_LIFE_COST,
+  ASCEND,
+  ascendLine,
+  useAnimalLife,
   REMOTE_MACHINES,
   REMOTE_SKILL,
   STICK_DISTANCE,
@@ -143,7 +160,7 @@ import { flightGroundFor } from '../street-ecology.js?v=c5988860';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=a3ccc4e4';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=a3ccc4e4';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=30eb9cca';
@@ -1055,6 +1072,71 @@ function removeExtra(engine, entity) {
   engine.unregister(entity.target);
 }
 
+// —— The end of a long life (W147) ———————————————————————————————————————————
+
+/** countItemClass on this street: the animals of a class here, one saying goodbye not counted. */
+function animalsHere(engine, classId) {
+  return (engine.interactables || []).filter((t) => t?.classId === classId && !t.featureId && !t._ascending
+    && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false).length;
+}
+
+/** A use of an animal whose life this page keeps (js/animal-husbandry.js useAnimalLife); true at the last. */
+function spendLife(engine, target, verb) {
+  const s = target.state;
+  const qa = Number(engine.param('animallife'));
+  if (qa > 0) Object.assign(s, { lifeSince: 1, lifePoints: qa });
+  return useAnimalLife(target.classId, s, verb, { home: ownsPlace(engine) || atHerdHome(engine), population: animalsHere(engine, target.classId) });
+}
+
+/** Its goodbye, the puff and its leaving, on this page. `finish` takes it off where the animal is not this page's own. */
+function sayGoodbye(engine, target, finish = null, ms = ASCEND.goneMs) {
+  target._ascending = true;
+  const own = !finish;
+  const ok = target._goodbye !== true && animalAscends(engine, target, { puffMs: ms - (ASCEND.goneMs - ASCEND.puffMs), goneMs: ms, finish });
+  if (ok) target._goodbye = true;
+  // A street animal of this page's own comes back a new one (G82): no name, its whole life.
+  if (ok && own && !target.husbandryAnimal) for (const k of ['userName', 'namer', 'namedOn', 'lifePoints', 'lifeSince', 'timesSungTo']) delete target.state?.[k];
+  return ok;
+}
+
+/**
+ * removeLifePoints 1655-1668: the last of an animal's life was yours. 50 iMG, its goodbye in place of the
+ * verb's usual answer (with that verb's slugs and the 50; a Butterfly you cannot understand yet still
+ * talks gibberish, npc_butterfly.js 1305-1309), the activity line, and it leaves. `served`: the realtime
+ * server says when a shared animal goes (sharedCreatureGone).
+ */
+function ascendNow(engine, target, { result = null, verb = '', served = false } = {}) {
+  if (!target || target._ascending) return false;
+  const cls = target.classId;
+  const name = target.state?.userName || '';
+  const xp = gainXp(engine, ASCEND.xp);
+  const lines = ASCEND.lines[cls];
+  const text = lines[Math.floor(Math.random() * lines.length)];
+  if (result) {
+    const was = result.speech || {};
+    const slugs = { ...(was.slugs || {}), xp: (Number(was.slugs?.xp) || 0) + xp };
+    const gibberish = /_gibberish$/.test(String(was.key || ''));
+    result.speech = { speaker: target.label || '', durationMs: 3500, ...was, text: gibberish && was.text ? was.text : text, slugs };
+  } else {
+    engine.say(target, text, 3500, { slugs: slugsFromEffects({ xp }) });
+  }
+  const line = ascendLine(cls, name, verb === 'hatch' ? '' : verb);
+  engine.pushActivity({ base: line.replace(/\.$/, ''), effects: { xp } });
+  engine.toast(line, 5200);
+  target._ascending = true;
+  let where = 'server';
+  if (!served) {
+    const visited = target.yardVisit ? engine.query?.('visitAnimalLeaves', target, ASCEND.goneMs, engine) : null;
+    where = target.yardVisit ? 'visit' : target.husbandryAnimal ? 'own' : 'street';
+    if (!target.yardVisit || visited) sayGoodbye(engine, target, visited);
+  }
+  lastAction = `ascend:${cls}:${where}`;
+  engine.setData('animalAscended', `${cls}:${where}`);
+  engine.save();
+  publish(engine, true);
+  return true;
+}
+
 // —— Starvation (G63: only piggies you own) ————————————————————————————————
 
 /** QA: &animaldeathroll=<0..1> forces the starvation roll (0 dies, 0.99 lives). */
@@ -1299,6 +1381,9 @@ function hideEcologyAnimal(engine, target) {
 
 /** G605: a street Piggy the server brought back (the next game day) is on the street again. */
 function showEcologyAnimal(engine, target) {
+  target._crowdGone = false; // W147: an ascended one's place has a new animal
+  target._ascending = false;
+  target._goodbye = false;
   if (target.sprite && !target.sprite.destroyed) target.sprite.visible = true;
   if (!engine.interactables.includes(target)) engine.interactables.push(target);
 }
@@ -1851,6 +1936,8 @@ function watchIncubations(engine) {
       emit(engine, res.counter);
       target.subtitle = animalStatusLabel('npc_chicken', target.state);
       lastAction = `hatched:${res.itemClass}`;
+      // W147: ten of its life (npc_chicken.js 926). A shared Chicken's is the server's (sharedHatchAscends).
+      if (!engine.query?.('sharedStreetAnimal', target, engine) && spendLife(engine, target, 'hatch')) ascendNow(engine, target, { verb: 'hatch' });
       engine.updateHud();
       engine.save();
       publish(engine, true);
@@ -1925,10 +2012,11 @@ let engine_ref = null;
 function setupDemo(engine) {
   if (demoUsed) return;
   const mode = String(engine.param('animaldemo') || '');
-  if (!['batterfly', 'plop', 'incubate', 'name', 'herd', 'remote', 'sad', 'starve', 'crowd', 'setfree'].includes(mode)) return;
+  if (!['batterfly', 'plop', 'incubate', 'name', 'herd', 'remote', 'sad', 'starve', 'crowd', 'setfree', 'ascend'].includes(mode)) return;
   if ((mode === 'remote' || mode === 'setfree') && !onHomeStreet(engine)) return; // waits for the home street
   // The yard crowd waits for home (&homedemo=interior: for the house and its back yard, lane yardcrowd).
   if (mode === 'crowd' && engine.param('homedemo') && engine.streetTsid !== (engine.param('homedemo') === 'interior' ? HOUSE_TSID : YARD_TSID)) return;
+  if (mode === 'ascend' && engine.param('homedemo') && !onHomeStreet(engine)) return;
   demoUsed = true;
   demoMode = mode;
   engine_ref = engine;
@@ -2093,6 +2181,19 @@ function setupDemo(engine) {
       animalCrowdChanged(engine, cls);
       publish(engine, true);
     });
+    return;
+  }
+
+  if (mode === 'ascend') {
+    // W147 QA: one of yours at home (&homedemo=home), else the street's nearest, one use from its end.
+    const cls = engine.param('animalascend') === 'butterfly' ? 'npc_butterfly' : 'npc_chicken';
+    grant(engine, Array.from({ length: 6 }, (_, i) => `animalkinship_${i + 1}`));
+    topUpMetabolic(engine.pc, 'energy', 60);
+    if (atHerdHome(engine)) addExtraAnimal(engine, cls, (p?.x || 300) + 110);
+    const target = atHerdHome(engine) ? extras.at(-1)?.target : nearest(engine, cls);
+    if (!target) return;
+    standBeside(engine, target);
+    if (auto) later(2200, () => engine.executeVerb?.(target, cls === 'npc_chicken' ? 'squeeze' : 'milk'));
     return;
   }
 
@@ -2710,6 +2811,65 @@ export const animalHusbandryFeature = {
       showEcologyAnimal(engine, target);
     }
     return true;
+  },
+
+  /**
+   * W147: game.js, as a verb lands and before its answer is said. The life is taken where it is kept: the
+   * realtime server's and the site's answers say when a use was the last (`grant.ascend`), and nothing
+   * here takes any of theirs; an animal of this page's own spends its own.
+   */
+  animalLifeUsed(target, verb, result, grant, engine) {
+    const cls = target?.classId;
+    if (!ANIMAL_LIFE[cls] || !target.state || target.featureId || target.quarterPet) return null;
+    if (verb === 'sing_to') return target.yardVisit || target.husbandryAnimal ? null : engine.query?.('sharedButterflySung', target, engine) || null;
+    if (!ANIMAL_LIFE_COST[`${cls}:${verb}`]) return null;
+    const last = grant || target.yardVisit ? grant?.ascend === true : spendLife(engine, target, verb);
+    if (last) ascendNow(engine, target, { result, verb, served: Boolean(grant) && !target.yardVisit });
+    return true;
+  },
+
+  /** street-objects-feature, W147: the egg a shared Chicken hatched for you was the last of its life (objects_life.go). */
+  sharedHatchAscends(target, engine) {
+    return target?.state ? ascendNow(engine, target, { verb: 'hatch', served: true }) : null;
+  },
+
+  /**
+   * street-objects-feature, W147: the realtime server says this street Chicken or Butterfly has ascended and
+   * leaves in `ms` (0: it has left), or a new one is there. Everyone sees the puff and it go at the same time.
+   */
+  sharedCreatureGone(target, gone, ms, engine) {
+    if (!target || target.husbandryAnimal || !ANIMAL_LIFE[target.classId]) return null;
+    if (!gone) {
+      if (goneHidden.delete(target)) showEcologyAnimal(engine, target);
+      return true;
+    }
+    if (goneHidden.has(target)) return true;
+    const leave = () => {
+      goneHidden.add(target);
+      hideEcologyAnimal(engine, target);
+    };
+    if (ms > 0) sayGoodbye(engine, target, leave, ms); // once: animalAscends refuses one already leaving
+    else if (!target._goodbye) leave();
+    return true;
+  },
+
+  /** yard-verbs-mp-feature, W147: a visitor's use ended this animal's life (mine at home, or a visited one): it goes, and pays no one here. */
+  animalSaysGoodbye(target, engine) {
+    if (!target || target._ascending || !ANIMAL_LIFE[target.classId]) return null;
+    const lines = ASCEND.lines[target.classId];
+    engine.say(target, lines[Math.floor(Math.random() * lines.length)], 3500);
+    const visited = target.yardVisit ? engine.query?.('visitAnimalLeaves', target, ASCEND.goneMs, engine) : null;
+    if (!target.yardVisit || visited) sayGoodbye(engine, target, visited);
+    return true;
+  },
+
+  /** W147: nothing more is asked of one that is leaving (the source would have paid its 50 again). */
+  decorateVerbs(target, verbs) {
+    return target?._ascending ? verbs.map((v) => ({ ...v, enabled: false, reason: ASCEND.goneLine })) : null;
+  },
+
+  verbRefusedNow(target) {
+    return target?._ascending ? ASCEND.goneLine : null;
   },
 
   /** street-objects-feature, G605: the street Piggies hidden because the server says they are gone. */
