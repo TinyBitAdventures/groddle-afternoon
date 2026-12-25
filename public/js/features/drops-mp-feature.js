@@ -1461,6 +1461,13 @@ function createSession(engine, client) {
     return out;
   }
 
+  /** Whether the server's shared-floor snapshot has arrived for the owner's own home place `tsid` (null when elsewhere). */
+  function botStacksReady(tsid) {
+    const p = here();
+    if (!p?.ownHome || String(tsid || '') !== p.key) return null;
+    return !frozen && street === p.street;
+  }
+
   /**
    * G1316: the owner's Crafty Bot takes `n` of a shared stack, through the owner's pickup (drops.go
    * pickupFrame: the owner at home takes from anywhere there). done(item) hears what the server gave
@@ -1633,6 +1640,7 @@ function createSession(engine, client) {
     move,
     list,
     botStacks,
+    botStacksReady,
     foodStacks,
     eatFood,
     prepareShot,
@@ -1881,6 +1889,12 @@ export const dropsMpFeature = {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     const out = session.botStacks(String(tsid || ''));
     return out.length ? out : null;
+  },
+
+  /** Whether the owner's shared floor snapshot for `tsid` has arrived from realtime (false while still loading, null elsewhere). */
+  craftybotSharedReady(tsid, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.botStacksReady(String(tsid || ''));
   },
 
   /** Austin 2026-12-21 (animal-mood-feature): shared food stacks at `tsid` that the owner's home piggies may eat. */

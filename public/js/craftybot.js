@@ -1933,6 +1933,7 @@ function fire(bot, world, name, arg) {
 export function advanceCraftybot(bot, now, world, { maxSteps = 5000 } = {}) {
   let steps = 0;
   for (;;) {
+    if (bot.awaiting) break;
     const next = nextTimer(bot);
     if (!next || next.t.at > now) break;
     if (steps >= maxSteps) break;
@@ -1941,9 +1942,13 @@ export function advanceCraftybot(bot, now, world, { maxSteps = 5000 } = {}) {
     bot.clock = Math.max(bot.clock, next.t.at);
     fire(bot, world, next.name, next.t.arg);
   }
-  bot.clock = Math.max(bot.clock, now);
-  unstall(bot);
-  if (bot.move) bot.xNow = moveX(bot, now);
+  // Keep bot.clock at the virtual moment of an in-flight shared-floor take so away catch-up
+  // resumes from there once fetchAnswered() lands instead of skipping the whole absence.
+  if (!bot.awaiting) {
+    bot.clock = Math.max(bot.clock, now);
+    unstall(bot);
+  }
+  if (bot.move) bot.xNow = moveX(bot, bot.awaiting ? bot.clock : now);
   else bot.xNow = bot.x;
   return steps;
 }

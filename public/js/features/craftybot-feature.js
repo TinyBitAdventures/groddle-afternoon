@@ -184,6 +184,8 @@ let frameCache = new Map();
 /** G1316: shared stacks the server refused the bot, by id: left alone until then (Date.now()). */
 const sharedSkip = new Map();
 const SHARED_SKIP_MS = 10000;
+/** How long to hold the first away catch-up on login while online shared floor stacks arrive. */
+const SHARED_CATCHUP_WAIT_MS = 4000;
 /** I572 (G1338): online whole-house storage snapshot from the site (other house floors + selling SDBs). */
 const REMOTE_SYNC_MS = 10000;
 /** I755: one building's, the one the bot reads (`room`: 'interior' the house, 'tower' the Tower). */
@@ -191,12 +193,37 @@ const freshRemote = (room = 'interior') => ({ room, loaded: false, loading: fals
 let remoteHouse = freshRemote();
 let remoteNonce = '';
 const remoteTaking = new Set();
+let catchupWaitUntil = 0;
+let needsInitialRebuild = false;
 
 function resetRemoteHouse() {
   remoteHouse = freshRemote();
   remoteNonce = '';
   remoteTaking.clear();
   sharedSkip.clear();
+  catchupWaitUntil = 0;
+  needsInitialRebuild = false;
+}
+
+/**
+ * Hold the first online away catch-up briefly until the shared floor snapshot (and whole-house
+ * storage snapshot, when active) arrive, so the bot does not see an empty floor on login.
+ */
+function waitingForOnlineCatchup(engine) {
+  if (engine?.mode !== 'multiplayer' || !bot.owned || bot.where === 'pack' || !bot.queue.length || !bot.clock) {
+    catchupWaitUntil = 0;
+    return false;
+  }
+  const tsid = homeTsid(bot.where, botFloor());
+  const sharedWaiting = engine.query?.('craftybotSharedReady', tsid, engine) === false;
+  const remoteWaiting = Boolean(readsRoom(engine) && !remoteHouse.loaded);
+  if (!sharedWaiting && !remoteWaiting) {
+    catchupWaitUntil = 0;
+    return false;
+  }
+  const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (!catchupWaitUntil) catchupWaitUntil = nowPerf + SHARED_CATCHUP_WAIT_MS;
+  return nowPerf < catchupWaitUntil;
 }
 
 function newCraftyOp() {
@@ -1356,7 +1383,12 @@ function now(engine) {
 /** Run the bot to `t` against the current source, then persist what it moved. */
 function step(engine, t = now(engine)) {
   if (!bot.owned || !specsReady) return;
+  if (waitingForOnlineCatchup(engine)) return;
   const world = makeWorld(engine);
+  if (needsInitialRebuild) {
+    needsInitialRebuild = false;
+    rebuildAll(bot, world);
+  }
   const fired = advanceCraftybot(bot, t, world);
   world.flush();
   // Keep the bot's progress saved with what it took from the floor or the pack.
@@ -3066,9 +3098,13 @@ export const craftybotFeature = {
     ensureItems();
     loadSpecs().then(() => {
       if (bot.owned) {
-        const world = makeWorld(engine);
-        rebuildAll(bot, world);
-        step(engine);
+        if (waitingForOnlineCatchup(engine)) {
+          needsInitialRebuild = true;
+        } else {
+          const world = makeWorld(engine);
+          rebuildAll(bot, world);
+          step(engine);
+        }
       }
       publish(engine);
     });
