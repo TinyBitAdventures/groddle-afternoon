@@ -232,18 +232,49 @@ export function phoneZoomValueText(z, { landscape = false } = {}) {
 }
 
 /**
+ * HOUSE ZOOM (#1854, Austin's pick 2026-12-25: "Keep whole-house fit at Wide (default), let players
+ * zoom in toward Original"): home streets keep a level of their own, on this device like the others.
+ * The world's level starts at Original, which on a home street would now crop every house, so there
+ * the picture starts where the whole house shows (js/location-view.js houseZoomStart) until the
+ * player zooms on one; then every home street keeps that choice. Other streets keep theirs.
+ */
+export const HOUSE_ZOOM_STORAGE_KEY = 'groddle.zoom.house';
+
+/**
  * The zoom for one window (the module's default binds globalThis; tests pass a fake).
  * set() stores the level, tells onZoomChange listeners (the stage, the sliders) and
  * sends `groddle:zoom` on the window.
  */
-export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_KEY, fallback = ZOOM_DEFAULT } = {}) {
+export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_KEY, houseKey = '', fallback = ZOOM_DEFAULT } = {}) {
   const store = storage !== undefined ? storage : (() => { try { return win?.localStorage; } catch { return null; } })();
   let level = loadZoom(store, key, fallback);
+  // HOUSE ZOOM: the player's own level for home streets (null: never zoomed on one), and where the
+  // home street being shown starts (null: another street is shown).
+  let house = houseKey ? loadZoom(store, houseKey, null) : null;
+  let houseStart = null;
   let fixed = false;
   const listeners = new Set();
   const fixedListeners = new Set();
+  const now = () => (houseStart === null ? level : house ?? houseStart);
   return {
-    get: () => level,
+    get: now,
+    /** HOUSE ZOOM: how far in past its start a home street is zoomed (0 to 1 at Original); 0 on any other street. */
+    housePast: () => (houseStart === null || houseStart >= 1 ? 0 : Math.max(0, (now() - houseStart) / (1 - houseStart))),
+    /** HOUSE ZOOM: the level every other street has. */
+    street: () => level,
+    /**
+     * HOUSE ZOOM: a home street is shown and starts at `start` (0..1), or null for any other street.
+     * The sliders draw again (onFixedChange); the stage does not, since the game asks while measuring it.
+     */
+    setHouse(start) {
+      const before = now();
+      houseStart = houseKey && Number.isFinite(start) ? Math.min(1, Math.max(0, start)) : null;
+      if (now() === before) return before;
+      for (const fn of [...fixedListeners]) {
+        try { fn(fixed); } catch (err) { console.error(err); }
+      }
+      return now();
+    },
     /** FIXED: true while this street draws the same at every level (set by the game per street and window). */
     fixed: () => fixed,
     setFixed(f) {
@@ -261,22 +292,23 @@ export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_
     },
     set(z) {
       const v = clampZoom(z);
-      if (v === level) return level;
-      const before = level;
-      level = v;
-      saveZoom(v, store, key);
+      const before = now();
+      if (v === before) return before;
+      if (houseStart === null) level = v;
+      else house = v;
+      saveZoom(v, store, houseStart === null ? key : houseKey);
       for (const fn of [...listeners]) {
         try { fn(v, before); } catch (err) { console.error(err); }
       }
       try {
         if (typeof win?.CustomEvent === 'function') win.dispatchEvent(new win.CustomEvent(ZOOM_EVENT, { detail: { zoom: v, before } }));
       } catch { /* no window events (tests) */ }
-      return level;
+      return v;
     },
     step(action) {
       // FIXED: a key changes nothing on this street, so the level (this device's choice for every street) stays.
-      if (fixed) return level;
-      return this.set(action === 'reset' ? fallback : nextZoom(level, action));
+      if (fixed) return now();
+      return this.set(action === 'reset' ? fallback : nextZoom(now(), action));
     },
     onChange(fn) {
       listeners.add(fn);
@@ -285,7 +317,7 @@ export function createWorldZoom({ win = globalThis, storage, key = ZOOM_STORAGE_
   };
 }
 
-const zoom = createWorldZoom();
+const zoom = createWorldZoom({ houseKey: HOUSE_ZOOM_STORAGE_KEY });
 /** This window's zoom level, 0 (Wide) to 1 (Original). */
 export const worldZoom = () => zoom.get();
 export const setWorldZoom = (z) => zoom.set(z);
@@ -294,6 +326,10 @@ export const onZoomChange = (fn) => zoom.onChange(fn);
 export const zoomFixed = () => zoom.fixed();
 export const setZoomFixed = (f) => zoom.setFixed(f);
 export const onZoomFixedChange = (fn) => zoom.onFixedChange(fn);
+/** HOUSE ZOOM (#1854): the level of every street but the home streets, and which kind is shown. */
+export const streetZoom = () => zoom.street();
+export const setHouseZoom = (start) => zoom.setHouse(start);
+export const houseZoomPast = () => zoom.housePast();
 
 const phone = createWorldZoom({ key: PHONE_ZOOM_STORAGE_KEY, fallback: PHONE_ZOOM_DEFAULT });
 /** PHONE ZOOM: this phone's close-up level, 0 (the whole street) to 1 (the closest); the same API as the world zoom. */

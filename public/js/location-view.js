@@ -194,6 +194,34 @@ export function zoomMovesStage(args = {}) {
 }
 
 /**
+ * PURE (HOUSE ZOOM, #1854): where the camera stops the canvas's bottom on a home street zoomed in past
+ * its whole-house picture (phoneGroundWorldHeight's `groundLine`), or NaN before that. The house fit
+ * leaves the pack's reserve open under the street's bottom, small when the whole house shows; zoomed in
+ * it would be a fifth of the window, all soil. `past` (0..1, js/world-zoom.js houseZoomPast) takes it
+ * away as the zoom goes in, so at Original the canvas ends at the street's bottom, as every other
+ * street's does (G1157), 1 px short like theirs.
+ */
+export function houseZoomGroundLine({ worldH, past = 0, packReserve = MIN_PACK_HEIGHT } = {}) {
+  const bottom = finite(worldH);
+  const p = Math.min(1, Math.max(0, finite(past, 0)));
+  return bottom > 0 && p > 0 ? bottom - 1 + finite(packReserve, MIN_PACK_HEIGHT) * (1 - p) : NaN;
+}
+
+/**
+ * PURE (HOUSE ZOOM, #1854): the zoom level a home street starts at for a player who never zoomed on
+ * one: the closest the house fit lets the player's own `zoom` come, so the first picture is the
+ * whole house, as it was before the zoom worked here. 0 (Wide) under a tall house; between the ends
+ * under a small one in a big window. `args` is stageFor's, without `zoom`.
+ */
+export function houseZoomStart(args = {}, zoom = 0) {
+  const held = stageFor({ ...args, fitZoom: false, zoom }).scale;
+  const far = stageFor({ ...args, fitZoom: true, zoom: 0 }).scale;
+  const near = stageFor({ ...args, fitZoom: true, zoom: 1 }).scale;
+  if (!(near > far * 1.005) || !(held > far)) return 0;
+  return Math.min(1, Math.log(held / far) / Math.log(near / far));
+}
+
+/**
  * PURE (PHONE ZOOM): how much closer the closest phone zoom draws than the phone's own view, for
  * stageFor's arguments (1 when it cannot magnify: a pinned page, a room already at the closest).
  * Upright (phoneStage) and sideways (landscapePhoneStage) alike.
@@ -239,6 +267,12 @@ export function phoneZoomSpan(args = {}) {
  *   h_needed, though only while the house was being changed (ChassisManager.as scaleVP 189-247).
  *   An upright phone already shows the scene's whole height and keeps its own rule.
  *
+ * - HOUSE ZOOM (#1854, Austin's pick 2026-12-25: "Keep whole-house fit at Wide (default), let players
+ *   zoom in toward Original"): with `fitZoom` (a home street on a computer, game.js stageArgs) the fit
+ *   is the Wide end only, and the zoom goes on in from it to Original, geometrically, as on any other
+ *   street. Without it (Mental Block's rooms, Classic, a sideways phone, the house while it is being
+ *   changed) the fit holds at every level. houseZoomStart is where such a street starts.
+ *
  * - GROUND LINE (G1146, report #617): `groundLine` (world px from the scene's top, sceneGroundLine)
  *   is how far down the street's ground art covers its whole width. An upright phone fits the scene
  *   down to there instead of the scene's bottom (phoneStage); the camera keeps every phone above it
@@ -276,6 +310,7 @@ export function stageFor(args = {}) {
     closeup = 0,
     sceneBorders = false,
     fitViewH,
+    fitZoom = false,
     groundLine,
     groundFit,
     topBand,
@@ -296,7 +331,7 @@ export function stageFor(args = {}) {
   }
   if (phone && !(pinned > 0) && W > 0 && H > W) return phoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, closeup, groundLine, topBand, minViewW, sceneDrop });
   if (phone && !(pinned > 0) && W > 0 && H > 0) return landscapePhoneStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, zoom, closeup, fitViewH, fillNarrow: args.fillNarrow });
-  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
+  return computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders: sceneBorders, fitViewH, fitZoom, groundFit, fillNarrow: args.fillNarrow, fillWidth: args.fillWidth, sideMargins: true });
 }
 
 /**
@@ -324,7 +359,7 @@ export function stageFor(args = {}) {
  * (the zoom the player chose) with side margins instead of jumping closer. `sideMargins` false (a
  * sideways phone) keeps the old uncapped fill.
  */
-function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitMinShare = 0, groundFit, fillNarrow = false, fillWidth, sideMargins = false }) {
+function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sceneHeight, pinnedHeight: pinned, zoom, borders = false, fitViewH, fitZoom = false, fitMinShare = 0, groundFit, fillNarrow = false, fillWidth, sideMargins = false }) {
   if (pinned > 0 || !(W > 0) || !(H > 0)) {
     const viewW = LOCATION_VIEW_W;
     const viewH = locationViewHeightFor({ forced: pinned > 0 ? pinned : NaN, sceneHeight });
@@ -355,13 +390,17 @@ function computerStage({ width: W, height: H, packReserve: pack, sceneWidth, sce
   const ruleScale = (capW, capH) => baseScale(capW, capH, widthFill);
   const z = Math.min(1, Math.max(0, finite(zoom, 0)));
   let scale = ruleScale(VIEW_MAX_W, VIEW_CEIL_H);
-  if (z > 0) scale *= (ruleScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H) / scale) ** z;
+  // Toward Original, never out: a house fit's floors can already be closer.
+  const zoomIn = (s) => (z > 0 ? s * (Math.max(s, ruleScale(ORIGINAL_VIEW_W, ORIGINAL_VIEW_H)) / s) ** z : s);
+  if (!fitZoom) scale = zoomIn(scale);
   // HOUSE FIT: out until the view holds `fitViewH`, never past the scene's own height or width.
   const fit = Math.min(finite(fitViewH), sh, VIEW_HOLD_H);
   // fitMinShare (a sideways phone): the fit may zoom out to that share of the usual scale and no
   // further, so the player stays a size you can see (Austin 2026-11-22: cap it); a tall house's top
   // may then run off a short screen.
   if (fit > 0) scale = Math.max(Math.min(scale, Math.max(H / (fit + pack), widthFill)), scale * Math.min(1, Math.max(0, finite(fitMinShare, 0))));
+  // HOUSE ZOOM (#1854): the zoom starts from the fitted view and goes in from there.
+  if (fitZoom) scale = zoomIn(scale);
   // NARROW STREETS (Austin 2026-12-03, "zoom in like Glitch"): a street whose narrowest layer is
   // narrower than the view magnifies until it fills it, at every zoom level and past the floors,
   // up to the STRETCH CAP.

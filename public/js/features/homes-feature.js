@@ -3938,6 +3938,9 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = fa
   // house shows over the walk line (js/location-view.js stageFor `fitViewH`), the owner's house
   // for a visitor too; other streets carry none, so their camera is untouched.
   root.fitViewH = houseFitViewH(h.chassis, h.config, h.facingRight, { groundY: STREET_GROUND_Y, worldH: STREET_WORLD_H });
+  // HOUSE ZOOM (#1854, Austin's pick 2026-12-25): that fit is the zoom's Wide end, and the zoom goes on in
+  // to Original (js/location-view.js stageFor `fitZoom`), except while the house is being changed: then it shows whole.
+  Object.defineProperty(root, 'fitZoom', { get: () => !housePickerOpen() });
   // #790: the walk line, and the porches, steps and branches the house's style adds (home-house.js houseLines),
   // for players and, where the source's line holds items, for stacks let go over them.
   root.platformsScreen = [
@@ -4563,6 +4566,7 @@ export function openHouseCustomize(engine, { away = null } = {}) {
       releaseHouseLook();
       houseAway = null;
       engine.setData?.('homeHousePicker', '0');
+      if (!away) stageAgain();
     },
     // G1178 (#625): on a phone the window docks (a sheet at the bottom upright, a column at the
     // left sideways) and the street zooms out to fit the house in the room left, as ChassisManager
@@ -4581,9 +4585,15 @@ export function openHouseCustomize(engine, { away = null } = {}) {
     houseTryBase = was;
     engine.setData?.('homeHouseTries', '0');
     engine.setData?.('homeHousePicker', away ? 'lot' : '1');
+    if (!away) stageAgain();
     lookAtHouse(engine);
   }
   return ok;
+}
+
+/** HOUSE ZOOM (#1854): the window opened or shut, so the stage is measured again (the scene's `fitZoom`). */
+function stageAgain() {
+  try { window.dispatchEvent(new Event('resize')); } catch { /* no window (tests) */ }
 }
 
 /** QA: Customize tries since the window opened (canvas homeHouseTries). */
