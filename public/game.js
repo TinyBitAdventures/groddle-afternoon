@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=511f397f';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0948d809';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=76655051';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -442,6 +442,7 @@ import {
   passParadiseRing,
   PARADISE_HELL_BLOCK,
   PARADISE_TICKET_EAT,
+  isParadiseTicket,
   paradiseTicketPlace,
   quoteParadiseTicket,
   slipLandmarkGroundY,
@@ -449,7 +450,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=21505ba1';
+} from './js/paradise-flight.js?v=cb44dde6';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -627,7 +628,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=597548ce';
+} from './js/player-save.js?v=4f381bd6';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -6926,7 +6927,7 @@ function packEatManyInfo(classTsid, useInfo, stack) {
   const have = Math.max(0, Math.floor(Number(stack) || 0));
   if (have < 2 || !state.started) return null;
   const plural = ITEM_CATALOG[classTsid]?.namePlural || `${ITEM_CATALOG[classTsid]?.label || 'item'}s`;
-  if (useInfo?.paradise) {
+  if (isParadiseTicket(classTsid)) {
     return { ticket: true, verb: 'Eat', plural, max: have, cap: { max: have, stack: have, cappedBy: null, full: false } };
   }
   if (!useInfo?.usable || useInfo.buff) return null;
@@ -7411,7 +7412,7 @@ function renderPackPopover(classTsid, anchor = null) {
   if ((useInfo.paradise || useInfo.buff || useInfo.showDisabled) && !useInfo.usable) {
     rows.push({ attrs: 'data-pack-use data-pack-use-block', cls: 'pack-pop-primary', label: useInfo.verb, sortVerb: useInfo.verb, disabled: true, reason: useInfo.reason, tip: buffWords });
   }
-  if (useInfo.paradise) rows.push({ attrs: 'data-pack-eat-ticket', cls: 'pack-bear-action', label: 'Eat one', tip: PARADISE_TICKET_EAT.tooltip });
+  if (isParadiseTicket(classTsid)) rows.push({ attrs: 'data-pack-eat-ticket', cls: 'pack-bear-action', label: 'Eat one', tip: PARADISE_TICKET_EAT.tooltip });
   if (eatMany) rows.push({ attrs: 'data-pack-eat-many', cls: 'pack-eat-more', label: `${eatMany.verb} more`, sortAfter: true, next: true, tip: `Choose how many to ${eatVerbLower}` });
   rows.push(...bearActionRows);
   if (bearReminisceRow) rows.push(bearReminisceRow);
@@ -30607,7 +30608,7 @@ function playerIsDead() {
  */
 function eatPackedParadiseTicket(classTsid, count = 1) {
   playerActed('eat', { classTsid });
-  if (!state.started || !paradiseCourseForTicket(classTsid)) return false;
+  if (!state.started || !isParadiseTicket(classTsid)) return false;
   const label = listPackSlots(inv).find((entry) => entry.classTsid === classTsid)?.label || 'Ticket to Paradise';
   const n = Math.max(1, Math.min(Math.floor(Number(count) || 1), countItem(inv, classTsid)));
   if (!removeItem(inv, classTsid, n)) {

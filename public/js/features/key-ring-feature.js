@@ -17,9 +17,9 @@ import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
   keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
 } from '../key-ring.js?v=f64ef02a';
-import { placeDoorControl } from '../neighbours-mp.js?v=5df8fed6';
+import { placeDoorControl } from '../neighbours-mp.js?v=99815608';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=57ef3ec4';
-import { PARADISE_TICKET_EAT } from '../paradise-flight.js?v=21505ba1';
+import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=cb44dde6';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 /** How often the button and an open window look at the pack again. */
@@ -311,11 +311,11 @@ function ticketUses(engine, cls) {
   const out = (engine.packVerbsFor?.(cls) || []).filter((v) => TICKET_VERBS.has(v.id))
     .map((v) => ({ id: v.id, label: v.label, off: v.enabled === false ? v.reason || v.tooltip || T.noneHere : '', tip: v.tooltip, run: () => engine.runPackVerb(cls, v.id, v.featureId) }));
   const use = engine.packUseInfo?.(cls);
-  if (use?.paradise) {
-    return [
-      { id: 'use', label: use.verb, off: use.usable ? '' : use.reason || T.noneHere, tip: use.message, run: () => engine.usePackItem(cls) },
-      engine.eatPackTicket && { id: 'eat', label: T.eatOne, off: '', tip: PARADISE_TICKET_EAT.tooltip, plain: true, run: () => engine.eatPackTicket(cls) },
-    ].filter(Boolean);
+  if (use?.paradise) out.unshift({ id: 'use', label: use.verb, off: use.usable ? '' : use.reason || T.noneHere, tip: use.message, run: () => engine.usePackItem(cls) });
+  if (isParadiseTicket(cls)) {
+    // Eat on every one of them, Beam Me Down too, whose Activate is a feature's own (#1847).
+    if (engine.eatPackTicket) out.push({ id: 'eat', label: T.eatOne, off: '', tip: PARADISE_TICKET_EAT.tooltip, plain: true, run: () => engine.eatPackTicket(cls) });
+    return out;
   }
   if (!out.length && use?.usable && use.verb) out.push({ id: 'use', label: use.verb, off: '', tip: use.message, run: () => engine.usePackItem(cls) });
   return out;

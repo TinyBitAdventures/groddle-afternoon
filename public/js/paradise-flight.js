@@ -537,6 +537,10 @@ export const PARADISE_SCENE_TICKETS = Object.freeze({
   beam_me_down: Object.freeze({ id: 'beam_me_down', name: 'Beam Me Down', ticketId: 'paradise_ticket_beam_me_down' }),
 });
 
+const TICKET_CLASSES = new Set([...PARADISE_TICKET_IDS, ...Object.values(PARADISE_SCENE_TICKETS).map((t) => t.ticketId)]);
+/** Every Ticket to Paradise has Eat (paradise_ticket.js verbs.eat 30-78), a scene's (Beam Me Down) too (#1847: it had none here). */
+export const isParadiseTicket = (classTsid) => TICKET_CLASSES.has(String(classTsid || ''));
+
 /** Where a ticket goes: a flight course or a scene ticket, by id. */
 export function paradiseTicketPlace(id) {
   return PARADISE_COURSES[id] || PARADISE_SCENE_TICKETS[id] || null;

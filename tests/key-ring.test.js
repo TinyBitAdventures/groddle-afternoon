@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=38502498';
-import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=21505ba1';
+import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=cb44dde6';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=f64ef02a';
 
@@ -274,4 +274,16 @@ test('#1771 in Chrome: the badge hangs up from its Papers card, frees its slot, 
     await chrome.close();
     await server.stop();
   }
+});
+
+test('#1847: every Ticket to Paradise can be eaten, Beam Me Down too, from the pack and from the ring', async () => {
+  const { PARADISE_TICKET_IDS, isParadiseTicket } = await import('../public/js/paradise-flight.js?v=cb44dde6');
+  assert.ok([...PARADISE_TICKET_IDS, 'paradise_ticket_beam_me_down'].every(isParadiseTicket));
+  assert.equal(isParadiseTicket('race_ticket'), false);
+  const { readFileSync } = await import('node:fs');
+  const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+  assert.match(game, /if \(isParadiseTicket\(classTsid\)\) rows\.push\(\{ attrs: 'data-pack-eat-ticket'/);
+  assert.match(game.slice(game.indexOf('function eatPackedParadiseTicket('), game.indexOf('function eatPackedParadiseTicket(') + 260), /!isParadiseTicket\(classTsid\)/);
+  const ring = readFileSync(new URL('../public/js/features/key-ring-feature.js', import.meta.url), 'utf8');
+  assert.match(ring, /if \(isParadiseTicket\(cls\)\) \{[\s\S]{0,200}id: 'eat'/);
 });
