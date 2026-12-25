@@ -2,7 +2,7 @@
  * Encyclopedia review (2026-12-10), the fixes a browser has to see: the pages laid out in Chrome at
  * 1440 and 390 px.
  *
- * - X8: /encyclopedia/sounds/ filtered to nothing said "0 of 667 sounds" while the By status lists
+ * - X8: /encyclopedia/sounds/ filtered to nothing said "0 of 668 sounds" while the By status lists
  *   below still showed every sound. One list now, and the count is what it shows.
  *
  * - B1: on a phone the hero picture hung out of its 136 px frame (the image kept its 181 px height):
@@ -60,14 +60,14 @@ describe('encyclopedia review: what the browser shows', { skip: !chromium && 'no
     try {
       await page.waitForFunction(() => /of/.test(document.getElementById('count').textContent));
       const seen = await page.evaluate(soundLinks);
-      assert.match(seen.count, /^0 of 667 sounds$/);
-      assert.equal(seen.links.length, 0, 'a sound still shows below "0 of 667"');
+      assert.match(seen.count, /^0 of 668 sounds$/);
+      assert.equal(seen.links.length, 0, 'a sound still shows below "0 of 668"');
       await page.fill('#q', '');
       await page.dispatchEvent('#q', 'input');
       const all = await page.evaluate(soundLinks);
-      assert.match(all.count, /^667 sounds$/);
-      assert.equal(all.links.length, 667, 'each sound shows once');
-      assert.equal(new Set(all.links).size, 667);
+      assert.match(all.count, /^668 sounds$/);
+      assert.equal(all.links.length, 668, 'each sound shows once');
+      assert.equal(new Set(all.links).size, 668);
     } finally { await close(); }
   });
   it('B1: on a phone the hero picture stays inside its frame', async () => {
