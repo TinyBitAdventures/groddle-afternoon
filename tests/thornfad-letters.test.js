@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { LETTER_BOX, LETTER_INDICATOR, THORNFAD_LAYERS_TSID, inLetterBox, isThornfadLayers, letterOverlayKey, parseForcedLetter, rollStreetLetter } from '../public/js/thornfad-letters.js?v=86f29153';
 import { LETTER_WEIGHTS } from '../public/js/potions.js?v=67a0c80a';
 import { LETTER_WORDS, LETTER_WORD_OFF, OVERLAY_EMOTES, letterFromWord, letterWord } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { thornfadLettersFeature, onRemoteLetter } from '../public/js/features/thornfad-letters-feature.js?v=ecf8ed13';
-import { OVERLAY_USES } from '../public/js/overlays.js?v=7c8cc032';
+import { thornfadLettersFeature, onRemoteLetter } from '../public/js/features/thornfad-letters-feature.js?v=8385b167';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=764294cd';
 import { LETTER_KEYS, OVERLAYS } from '../tools/overlays/build.mjs';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

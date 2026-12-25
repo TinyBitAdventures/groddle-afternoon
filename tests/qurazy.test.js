@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=2828827e';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=fe327301';
 import { QURAZY_MARKER_STREET_COUNT, qurazyMarkersFor } from '../public/js/qurazy-markers.js?v=f7a8124b';
 import {
   QURAZY_DAILY_MAX,
@@ -21,7 +21,7 @@ import {
   qurazyHistoryChance,
   qurazyIsChance,
   rollQurazy,
-} from '../public/js/qurazy.js?v=458483af';
+} from '../public/js/qurazy.js?v=57971dd4';
 import { planStreetQuoins } from '../public/js/quoins.js?v=b62bc1e6';
 import {
   QURAZY_ZONE,
@@ -37,8 +37,8 @@ import {
   qurazyFeatureState,
   qurazyStreetEligible,
   resetQurazyFeatureForTests,
-} from '../public/js/features/qurazy-feature.js?v=f171a447';
-import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=f171a447';
+} from '../public/js/features/qurazy-feature.js?v=5f590c5b';
+import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=5f590c5b';
 import { GENTLE_ISLAND } from '../public/js/newxp.js?v=9a7156c8';
 
 const here = dirname(fileURLToPath(import.meta.url));

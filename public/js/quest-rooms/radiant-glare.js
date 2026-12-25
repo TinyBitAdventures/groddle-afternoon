@@ -41,9 +41,9 @@
  * LIFFFRAHB4A3JHJ, reference only).
  */
 
-import { BODY_H, JUMP_GAP, JUMP_RISE, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=b13bc1d6';
+import { BODY_H, JUMP_GAP, JUMP_RISE, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=d693ac06';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { EXIT_DOOR, bulbSprite, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, spotlightBeamX, spotlightSprite } from './light-rig-art.js?v=77e15ced';
+import { EXIT_DOOR, bulbSprite, dishSprite, exitDoorSprite, knobSprite, ledgeStrip, spotlightBeamX, spotlightSprite } from './light-rig-art.js?v=30b9b39b';
 
 export const W = 1100;
 export const H = 3400;

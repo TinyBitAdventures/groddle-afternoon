@@ -16,14 +16,14 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 
 import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../public/js/pc-label.js?v=d54da634';
-import { BUTLER_INTRO } from '../public/js/butler.js?v=d2b2e0bd';
-import { butlerHiResponse } from '../public/js/hi-signs.js?v=3f101e91';
+import { BUTLER_INTRO } from '../public/js/butler.js?v=0870d1a7';
+import { butlerHiResponse } from '../public/js/hi-signs.js?v=d0664250';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
-import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=f2cbc9e1';
+import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=93e051d2';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
 import { rockTicketBeats } from '../public/js/home-ticket.js?v=f12da419';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=7316c8df';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=9ddec34b';
 import { questTextPlain } from '../public/js/quest-text.js?v=92213536';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

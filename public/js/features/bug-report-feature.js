@@ -88,8 +88,8 @@ import { mountReportsSheet } from '../ui/reports-sheet.js?v=290c27f5';
 import { PICTURE_TEXT } from '../report-pictures.js?v=47e65446';
 import { canvasTransparent } from '../render-probe.js?v=fbcec5ac';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
-import { imageFailureLine } from '../textures.js?v=70e1b100';
-import { mapVisit } from '../map-visit.js?v=d3af93b5';
+import { imageFailureLine } from '../textures.js?v=68c7cf1a';
+import { mapVisit } from '../map-visit.js?v=d4dd803e';
 import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=2c033b96';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';

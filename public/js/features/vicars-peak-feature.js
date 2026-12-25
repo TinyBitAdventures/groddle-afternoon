@@ -23,8 +23,8 @@
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
-import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
+import { standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a3d1452a';
 import {
   TIERS,

@@ -22,11 +22,11 @@ import {
 import { DROP_TABLES, rollDropTable, rollPackageDrop } from '../public/js/drop-tables.js?v=e2bd83de';
 import { GEM_SMALL_DROPS, rollGemSmall } from '../public/js/imagination-effects.js?v=97efb054';
 import { CUBIMAL_SERIES, openCubimalPackage, selectCubimal } from '../public/js/cubimals.js?v=82649e36';
-import { rollSoilDropTable } from '../public/js/patches.js?v=dce35cd4';
-import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=445f1cd0';
+import { rollSoilDropTable } from '../public/js/patches.js?v=ed4018df';
+import { selectSpinningWheelReward, startSpinningWheel, createSpinningWheelState } from '../public/js/spinning-wheel.js?v=e4034290';
 import { rollDropTable as rollStreetJobDropTable } from '../public/js/street-jobs.js?v=3b80f664';
-import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=1649b0bb';
-import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=771cbd56';
+import { applyKinshipDrop } from '../public/js/animal-husbandry.js?v=59c46fbe';
+import { artifactsFeature, finishCrack } from '../public/js/features/artifacts-feature.js?v=9b99d53a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREET_JOBS_JSON = JSON.parse(readFileSync(join(ROOT, 'public/assets/content/street-jobs.json'), 'utf8'));

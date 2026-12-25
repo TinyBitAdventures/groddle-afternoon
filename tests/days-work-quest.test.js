@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
-import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=7316c8df';
-import { acceptOffer, normalizeQuestOfferState, pendingQuestOffers, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=b6e84ee8';
-import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen } from '../public/js/quest-schedule.js?v=952459e0';
-import { GAME_DAY_MS, getGameDayKey } from '../public/js/game-day.js?v=2828827e';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d3c2e85c';
+import { createQuestState, parseQuestConversation } from '../public/js/quests.js?v=9ddec34b';
+import { acceptOffer, normalizeQuestOfferState, pendingQuestOffers, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=183b8947';
+import { QUEST_SCHEDULE, questOpensAt, questScheduledOpen } from '../public/js/quest-schedule.js?v=91b002a5';
+import { GAME_DAY_MS, getGameDayKey } from '../public/js/game-day.js?v=fe327301';
 import { collectQuoin, createQuoinState, resetQuoinDay } from '../public/js/quoins.js?v=b62bc1e6';
 import { applyQuoinRow, collectEveryKind, quoinIgnored } from '../public/js/quoin-focus.js?v=918205c0';
 import { UNSHIPPED_QUESTS } from '../tools/encyclopedia/unshipped-quests.mjs';
@@ -33,8 +33,8 @@ import {
   stepsDone,
   takenToday,
   withDaysWorkQuest,
-} from '../public/js/days-work-quest.js?v=8fec36ef';
-import { daysWorkFeature as feature, resetDaysWork } from '../public/js/features/days-work-feature.js?v=3e22758f';
+} from '../public/js/days-work-quest.js?v=81795a51';
+import { daysWorkFeature as feature, resetDaysWork } from '../public/js/features/days-work-feature.js?v=1c2c673b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(ROOT, 'public/assets/content');

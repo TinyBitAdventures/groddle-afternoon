@@ -25,8 +25,8 @@ import {
   encyclopediaSearchHref,
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { GIANTS } from '../public/js/shrines.js?v=54e9a256';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=17d24e51';
+import { GIANTS } from '../public/js/shrines.js?v=03a23571';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=aaba3578';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=0ab673b6';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=acf4783a';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=75479c2d';

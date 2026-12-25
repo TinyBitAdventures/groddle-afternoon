@@ -23,20 +23,20 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=17d24e51';
-import { ensureMakingItems } from '../public/js/making.js?v=5a1cac5b';
-import { ensureMiningItems } from '../public/js/mining.js?v=f14a69f3';
-import { ensureGardenItems } from '../public/js/garden.js?v=3a6ec969';
-import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=b738efc4';
-import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=445f1cd0';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=aaba3578';
+import { ensureMakingItems } from '../public/js/making.js?v=82f8fd90';
+import { ensureMiningItems } from '../public/js/mining.js?v=06e6e3d9';
+import { ensureGardenItems } from '../public/js/garden.js?v=991fb1ed';
+import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=306e3098';
+import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=e4034290';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
-import { ensureHellItems } from '../public/js/hell.js?v=ffd50723';
-import { ensureFoxItems } from '../public/js/foxes.js?v=f2cbc9e1';
+import { ensureHellItems } from '../public/js/hell.js?v=42a17d2a';
+import { ensureFoxItems } from '../public/js/foxes.js?v=93e051d2';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=0ab673b6';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=af4b909d';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=263ec2bb';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

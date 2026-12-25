@@ -21,7 +21,7 @@ import {
   itemIcon,
   ITEM_CATALOG,
 } from './inventory.js?v=f2b875a0';
-import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=bcb5bbee';
+import { GRINDER_TOOLS, canUseTool, firstWorkingTool, useToolCondition } from './tools.js?v=0bf4588a';
 import { SKILL_PACKAGES, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { pace, rockRespawnMs } from './pace.js?v=c07dfbd8';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';

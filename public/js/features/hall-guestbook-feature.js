@@ -18,10 +18,10 @@
 
 import { openBookReport } from '../book-view.js?v=aa875527';
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=3b68a78e';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, hallBookSpot, normalizeGuestbook } from '../hall-guestbook.js?v=26be512f';
-import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=e2866a58';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, hallBookSpot, normalizeGuestbook } from '../hall-guestbook.js?v=3c412125';
+import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { openListDialog } from '../ui/storage-windows.js?v=2f86d99d';
 
 export const HALL_GUESTBOOK_FEATURE_ID = 'hall-guestbook';

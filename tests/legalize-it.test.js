@@ -28,7 +28,7 @@ import {
   purchaseQualification,
   requestLegalizeQualification,
   travelToGregarious,
-} from '../public/js/legalize-it.js?v=0170af54';
+} from '../public/js/legalize-it.js?v=e1a069a1';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

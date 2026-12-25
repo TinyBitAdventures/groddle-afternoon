@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FEATURED_TEXT, featuredFromServer, featuredOpenedToast, featuredStatus, featuredToast } from '../public/js/featured-project.js?v=3536984e';
+import { FEATURED_TEXT, featuredFromServer, featuredOpenedToast, featuredStatus, featuredToast } from '../public/js/featured-project.js?v=7f43acf1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NOW = Date.UTC(2026, 11, 11, 18, 24);

@@ -13,12 +13,12 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGarden } from '../public/js/garden.js?v=3a6ec969';
-import { getVerbsFor } from '../public/content.js?v=e3c8c747';
+import { createGarden } from '../public/js/garden.js?v=991fb1ed';
+import { getVerbsFor } from '../public/content.js?v=511f397f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=03bf7c7d';
-import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=ce854ba0';
+import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=25da7094';
 import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=04d74264';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { HALL_GARDEN_BED } from '../public/js/group-hall-template.js?v=b27cd498';

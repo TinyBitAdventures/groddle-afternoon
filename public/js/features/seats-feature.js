@@ -84,14 +84,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=e68154aa';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=9ca52f04';
 import { pieceLabel } from '../furniture-upgrades.js?v=5b10dd31';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=5df8fed6';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { getGameDayKey } from '../game-day.js?v=2828827e';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=8cd9bfec';
+import { getGameDayKey } from '../game-day.js?v=fe327301';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=0f1706e3';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
-import { homesFeature } from './homes-feature.js?v=f0898989';
+import { homesFeature } from './homes-feature.js?v=542799f5';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
 import { decoSeatLabel, isDecoSeat, mapSeat, streetDecoSeats } from '../deco-seats.js?v=8cb8a581';

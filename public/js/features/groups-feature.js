@@ -75,7 +75,7 @@ import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fadaf5ec';
 import { createMinnAccount } from '../minn-account.js?v=32fc2908';
-import { saveStore } from '../save-store.js?v=493b8cf4';
+import { saveStore } from '../save-store.js?v=7701f9f1';
 import {
   CHANNELS,
   CHANNEL_INTRO,

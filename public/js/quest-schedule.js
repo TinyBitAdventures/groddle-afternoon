@@ -12,7 +12,7 @@
  * Dates open at 20:00 UTC (noon Pacific, as seasons.js parseSeasonDate). QA: ?questdate=YYYY-MM-DD.
  * Austin 2026-12-19, Explainer dec-19-quests-for-finished-features.
  */
-import { serverClockNow } from './server-clock.js?v=168162dd';
+import { serverClockNow } from './server-clock.js?v=ba574e50';
 
 /** Quest class id -> the date it is first offered (YYYY-MM-DD). Unlisted quests open as they ship. */
 export const QUEST_SCHEDULE = Object.freeze({

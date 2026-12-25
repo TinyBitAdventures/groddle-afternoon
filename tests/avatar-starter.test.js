@@ -20,7 +20,7 @@ import {
   starterFields,
   starterRowFields,
 } from '../public/js/avatar-starter.js?v=2ba02b11';
-import { APPEARANCE_PRESETS, PRESET_GROUPS } from '../public/js/character-builder.js?v=0e917d01';
+import { APPEARANCE_PRESETS, PRESET_GROUPS } from '../public/js/character-builder.js?v=7ac27273';
 import { expandCatalog, normalizeVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

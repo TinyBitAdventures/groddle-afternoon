@@ -14,9 +14,9 @@ import {
   createPlot,
   performPlotVerb,
   resolveTendPackage,
-} from '../public/js/patches.js?v=dce35cd4';
-import { createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
-import { eventCounters } from '../public/js/quest-offers.js?v=b6e84ee8';
+} from '../public/js/patches.js?v=ed4018df';
+import { createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
+import { eventCounters } from '../public/js/quest-offers.js?v=183b8947';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

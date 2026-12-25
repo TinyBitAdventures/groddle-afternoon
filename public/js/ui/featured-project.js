@@ -23,7 +23,7 @@
  * #featured-project-row [data-featured-job].
  */
 
-import { FEATURED_TEXT as T, featuredLabel, featuredPillText, featuredStatus, featuredTitle, featuredWhere } from '../featured-project.js?v=3536984e';
+import { FEATURED_TEXT as T, featuredLabel, featuredPillText, featuredStatus, featuredTitle, featuredWhere } from '../featured-project.js?v=7f43acf1';
 
 /** The line in the street name bubble; it keeps the old pill's id so routes and QA still find it. */
 export const FEATURED_PILL_ID = 'featured-project-pill';

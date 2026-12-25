@@ -32,7 +32,7 @@
  */
 
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import {
   CLOSE_AFTER_MS,
   DOOR_DRINK,
@@ -58,8 +58,8 @@ import {
   useDoorDrink,
 } from '../door-drink.js?v=3e487ea2';
 import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
-import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=d652cd0b';
+import { standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
+import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=2718dce8';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { sharedStreet } from '../shared-street.js?v=576f48a9';
 

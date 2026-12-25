@@ -18,8 +18,8 @@ import {
   setRecipeCatalog,
   toolRunsLeft,
   verbBatchWornLine,
-} from '../public/js/making.js?v=5a1cac5b';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, createToolConditionState, getToolCondition, isWearTool, setToolRemaining, toolCopies } from '../public/js/tools.js?v=bcb5bbee';
+} from '../public/js/making.js?v=82f8fd90';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, createToolConditionState, getToolCondition, isWearTool, setToolRemaining, toolCopies } from '../public/js/tools.js?v=0bf4588a';
 
 const root = join(import.meta.dirname, '..');
 setRecipeCatalog(JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8')));

@@ -21,8 +21,8 @@
  * Austin 2026-12-19, Explainer dec-19-rooms-vs-glitch call 3: it replaces our made gz_ai_lp_dish.
  */
 
-import { DECO_DIR, deco } from './kit.js?v=745668da';
-import { textureFromUrl } from '../textures.js?v=70e1b100';
+import { DECO_DIR, deco } from './kit.js?v=8f2d4e25';
+import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 
 /** Each piece's name and its size in world units (its 2x file is twice that in pixels). */
 export const RIG_ART = Object.freeze({

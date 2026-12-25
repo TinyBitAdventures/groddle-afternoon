@@ -20,9 +20,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4c2e9681';
-import { createQuestState } from '../public/js/quests.js?v=7316c8df';
-import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=b6e84ee8';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d3c2e85c';
+import { createQuestState } from '../public/js/quests.js?v=9ddec34b';
+import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=183b8947';
 import {
   ALREADY_DOING_TIP,
   NO_STARTING_QUESTS_TIP,
@@ -31,8 +31,8 @@ import {
   showWaitingOffer,
   startBlockedReason,
   tryAgainBlockedTip,
-} from '../public/js/features/quest-offers-feature.js?v=c18a622f';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=217e4a33';
+} from '../public/js/features/quest-offers-feature.js?v=36aefe4b';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=e9c777fa';
 import { PARTY_SPACES, PARTY_TEXT } from '../public/js/party-spaces.js?v=0973232f';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');

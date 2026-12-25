@@ -32,7 +32,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { crowdScaleX } from '../avatar-anims.js?v=88190182';
-import { playCountdownArt } from '../overlays.js?v=7c8cc032';
+import { playCountdownArt } from '../overlays.js?v=764294cd';
 import {
   RACES,
   RACE_ACHIEVEMENTS,
@@ -84,16 +84,16 @@ import {
   drawFinishGate,
   raceLoadingColors,
   renderRaceCourse,
-} from '../race-render.js?v=c536c5ad';
+} from '../race-render.js?v=4c93344a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { runStreetTransition } from '../screen-fx.js?v=341792d9';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=cc7a1c02';
-import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=16d44590';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=86137d7e';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=d4dd17f9';
-import { textureFromUrl } from '../textures.js?v=70e1b100';
+import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=13ab9f0a';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=23473f0b';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=2d574765';
+import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=b62bc1e6';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
@@ -109,7 +109,7 @@ import {
   shardAmount,
   splitScores,
 } from '../races-mp.js?v=4531b30c';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
 

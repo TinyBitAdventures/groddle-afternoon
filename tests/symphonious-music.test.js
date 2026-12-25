@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { setAmbientMusicConfig, resolveAmbientTheme, tracksForTheme, ambientPlaylist } from '../public/js/ambient-music.js?v=7b78d503';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { BIG_STARS, FOOTAGE_NOTES, STARS, SYMPHONIOUS_MUSIC, SYMPHONIOUS_TSID, touchesStar } from '../public/js/symphonious-maximus.js?v=3c61f67b';
-import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=3690ff07';
+import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=351b98c2';
 
 /** A stand-in PIXI for js/textures.js: every object takes any property and call (sprites are made, never drawn). */
 function stub() {

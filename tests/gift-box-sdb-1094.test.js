@@ -19,15 +19,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { page } from './social-fake-dom.js';
-import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=efa86d5e';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=aeb64ebf';
-import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=e68154aa';
+import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=aef00c6d';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=fd324254';
+import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=9ca52f04';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
 import { isBagClass } from '../public/js/pack-slots.js?v=38502498';
-import { boxLoses } from '../public/js/box-copies.js?v=96ecc3a9';
+import { boxLoses } from '../public/js/box-copies.js?v=3ee8c63a';
 import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=e347572d';
-import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=bcb5bbee';
-import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=15a6adb2';
+import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=0bf4588a';
+import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=09176fcf';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

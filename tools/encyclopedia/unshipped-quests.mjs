@@ -39,13 +39,13 @@
 import { withOursQuests } from '../../public/js/vine-radio.js?v=73986513';
 import { withReplayQuest } from '../../public/js/newxp-replay.js?v=001eaf9c';
 import { withRefrigeratorQuest } from '../../public/js/refrigerator.js?v=80989f10';
-import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=4a2d44ea';
-import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=286b4675';
-import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=090a4f31';
-import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=92ba83b4';
-import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=8c66508c';
+import { withCraftyBotQuests } from '../../public/js/crafty-bot-quests.js?v=b3122661';
+import { withMakeItYoursQuest } from '../../public/js/make-it-yours-quest.js?v=88ef7cd2';
+import { withHallTourQuest } from '../../public/js/hall-tour-quest.js?v=23f35141';
+import { withFindingYourWayQuest } from '../../public/js/finding-your-way-quest.js?v=e502429b';
+import { withEveryToolQuest } from '../../public/js/big-toolbox.js?v=a21145b8';
 import { withAbodeDeedQuests } from '../../public/js/abode-deed-quests.js?v=868c8370';
-import { withDaysWorkQuest } from '../../public/js/days-work-quest.js?v=8fec36ef';
+import { withDaysWorkQuest } from '../../public/js/days-work-quest.js?v=81795a51';
 
 export const CAMERA_LINE = Object.freeze(['say_cheese', 'questswhere_the_heart_isjs', 'snappy_explorer', 'animal_qrazy', 'omg_bacon', 'wierd_n_wild', 'dead_head']);
 

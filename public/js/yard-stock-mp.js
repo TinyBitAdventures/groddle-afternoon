@@ -53,10 +53,10 @@
  *   7); the owner's own catches pay nothing (inc_cultivation.js:171).
  */
 
-import { cultivationDef, hiveFireflySpots } from './home-cultivation.js?v=ce854ba0';
-import { createMineRock, tickMineRock } from './mining.js?v=f14a69f3';
+import { cultivationDef, hiveFireflySpots } from './home-cultivation.js?v=25da7094';
+import { createMineRock, tickMineRock } from './mining.js?v=06e6e3d9';
 import { ROCK_RESPAWN_MS } from './pace.js?v=c07dfbd8';
-import { createResourceNode, getResourceNodeDef, normalizeResourceNode, regrowDelayMs, tickResourceNode } from './resource-nodes.js?v=f233e02e';
+import { createResourceNode, getResourceNodeDef, normalizeResourceNode, regrowDelayMs, tickResourceNode } from './resource-nodes.js?v=00c3246b';
 
 /** The node classes a visitor may use on a home street (HOMES2: the hive's Fireflies too). */
 export const STOCK_NODE_CLASSES = Object.freeze(['peat_1', 'dirt_pile', 'mortar_barnacle', 'jellisac', 'npc_firefly']);

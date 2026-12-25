@@ -12,8 +12,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
 import { buildHubMapView, drawnStreetsOf, offMapStreet, unlistedStreet } from '../public/js/map-graph.js?v=87333d2a';
-import { rankFinderStreets, searchFinder } from '../public/js/finder.js?v=682d9216';
-import { ensureFinderCatalog, finderFeature } from '../public/js/features/finder-feature.js?v=ad73b95c';
+import { rankFinderStreets, searchFinder } from '../public/js/finder.js?v=69ec0ab1';
+import { ensureFinderCatalog, finderFeature } from '../public/js/features/finder-feature.js?v=248d8b0c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

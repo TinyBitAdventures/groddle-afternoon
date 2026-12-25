@@ -35,12 +35,12 @@
  * chickenSquawks, chickenScareRolls, chickenFlying, chickenScareMode (flight | hop).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=647521ea';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=30eb9cca';
 import { ANIMAL_PATROL } from '../street-ecology.js?v=c5988860';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=a2bf9f58';
+import { animalCrowdSad } from './animal-mood-feature.js?v=b30de551';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,

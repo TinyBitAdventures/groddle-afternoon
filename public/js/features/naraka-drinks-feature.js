@@ -22,7 +22,7 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
 import { itemName } from '../item-names.js?v=02574403';
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { narakaStreet } from '../hell.js?v=ffd50723';
+import { narakaStreet } from '../hell.js?v=42a17d2a';
 import {
   narakaDrinkInReach,
   narakaDrinkPoint,
@@ -33,8 +33,8 @@ import {
   takeNarakaDrink,
 } from '../naraka-drinks.js?v=256271e6';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a3d1452a';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
-import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=68c7cf1a';
+import { standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
 import { OUT_OF_REACH_LINE } from '../reach.js?v=1cb48301';
 
 export const NARAKA_DRINKS_FEATURE_ID = 'naraka-drinks';

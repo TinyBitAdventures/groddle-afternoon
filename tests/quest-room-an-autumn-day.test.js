@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=745668da';
+import * as kit from '../public/js/quest-rooms/kit.js?v=8f2d4e25';
 import { arrivalMusicFile } from '../public/js/ambient-music.js?v=7b78d503';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=f074548e';
@@ -43,7 +43,7 @@ import {
   sentenceSlots,
   slotCorrect,
   touchesToSolve,
-} from '../public/js/quest-rooms/an-autumn-day.js?v=cac10d87';
+} from '../public/js/quest-rooms/an-autumn-day.js?v=0d59b121';
 import {
   setAmbientMusicConfig,
   resolveAmbientTheme,
@@ -263,7 +263,7 @@ describe('An Autumn Day: the look of the Snaps (G75)', () => {
     const { fileURLToPath } = await import('node:url');
     const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
     const { AN_AUTUMN_DAY_FILES } = await import('../public/js/an-autumn-day-art.js?v=d8c8d046');
-    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=cac10d87');
+    const mod = await import('../public/js/quest-rooms/an-autumn-day.js?v=0d59b121');
     const plan = JSON.parse(readFileSync(join(spike, 'tools/room-art/an_autumn_day.json'), 'utf8'));
     assert.match(plan.source, /glitch-locations limbo1\.swf \(CC0\)/);
     assert.deepEqual(Object.keys(plan.pieces).sort(), Object.keys(AN_AUTUMN_DAY_FILES).sort());

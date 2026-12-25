@@ -22,10 +22,10 @@
  * Where it is kept: the quest's own place in the save (offers.distinct, which every game version keeps as it is),
  * the game day beside it. A new game day starts the count over.
  */
-import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=952459e0';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=91b002a5';
 import { TOOL_CLASSES } from './pack-slots-data.js?v=27047263';
 import { BAG_DEFS } from './pack-slots.js?v=38502498';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=2828827e';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=fe327301';
 
 export const BIG_TOOLBOX = 'bag_toolbox_big';
 

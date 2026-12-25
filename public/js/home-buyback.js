@@ -23,10 +23,10 @@
  * The snapshot holds no items, only where they stood: the site's ledger (src/LedgerMath.php) counts
  * the rooms' `placed` rows, never this.
  */
-import { GAME_DAY_MS } from './game-day.js?v=2828827e';
-import { cleanBogFixtures } from './bog-apartment.js?v=d5046af7';
-import { placeFurniture, storedStyles } from './home-decor.js?v=e68154aa';
-import { copyLightSettings } from './home-lights.js?v=5c170a6f';
+import { GAME_DAY_MS } from './game-day.js?v=fe327301';
+import { cleanBogFixtures } from './bog-apartment.js?v=0ed0ace6';
+import { placeFurniture, storedStyles } from './home-decor.js?v=9ca52f04';
+import { copyLightSettings } from './home-lights.js?v=1abf0d5d';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
 /** How long after a sale a rebuy puts the home back: one game day (four real hours). */

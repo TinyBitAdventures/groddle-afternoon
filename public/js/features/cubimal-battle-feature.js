@@ -32,10 +32,10 @@
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=bcb5bbee';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=0bf4588a';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=647521ea';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=afa1ee32';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=82649e36';
 import {
   CUBIMAL_BATTLE,
@@ -48,8 +48,8 @@ import {
   cubimalTagName,
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
-import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
-import { readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
+import { standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
+import { readVisitScene } from '../neighbours-mp.js?v=5df8fed6';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

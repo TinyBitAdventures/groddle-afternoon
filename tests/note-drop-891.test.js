@@ -18,15 +18,15 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=bcb5bbee';
-import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=15a6adb2';
+import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=0bf4588a';
+import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=09176fcf';
 import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=e347572d';
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=40132fad';
 import { wholeStack } from '../public/js/whole-stack.js?v=34b0f50b';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=a6402d5c';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=0513b423';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=83d46875';
-import { cleanCopyTag } from '../public/js/tools.js?v=bcb5bbee';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=dbebd519';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=6b564f1a';
+import { cleanCopyTag } from '../public/js/tools.js?v=0bf4588a';
 
 const root = join(import.meta.dirname, '..');
 const ME = 'player';

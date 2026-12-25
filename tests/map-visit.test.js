@@ -17,10 +17,10 @@ import {
   seedVisit,
   visitBackHref,
   visitEntries,
-} from '../public/js/map-visit.js?v=d3af93b5';
-import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=493b8cf4';
-import { mapBannerWords } from '../public/js/builder/draft-play.js?v=053d5274';
-import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=380e3451';
+} from '../public/js/map-visit.js?v=d4dd803e';
+import { SAVE_KEYS, createBrowserSaveStore } from '../public/js/save-store.js?v=7701f9f1';
+import { mapBannerWords } from '../public/js/builder/draft-play.js?v=1cef309f';
+import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=3ebca4a4';
 import { sharedPlayUrl } from '../public/js/builder/shared-maps.js?v=55c66404';
 
 const ONLINE_SAVE = {

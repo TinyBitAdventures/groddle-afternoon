@@ -59,13 +59,13 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
-import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=bcb5bbee';
+import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=0bf4588a';
 import { createMinnAccount } from '../minn-account.js?v=32fc2908';
-import { saveStore, savedThrough } from '../save-store.js?v=493b8cf4';
+import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
 import { createItemPicker } from '../ui/item-picker.js?v=8f5cbea7';
 import { countStart } from '../ui/count-chooser.js?v=64423b0e';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=c302aa6b';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=0862931d';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,
@@ -95,11 +95,11 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=69b680f6';
+} from '../auctions.js?v=0a8bb4ea';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=f60f8069';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=0513b423';
+import { readNoteWords } from './street-furniture-feature.js?v=dbebd519';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
 import { copyIcon } from '../books.js?v=86e602b5';
 

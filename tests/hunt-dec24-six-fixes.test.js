@@ -14,11 +14,11 @@ import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=bcb5bbee';
-import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=16107864';
-import { advanceCraftybot, createBot, createCraftybotState, fetchAnswered, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=f69571e6';
-import { syncServerClock, serverClockNow, resetServerClock } from '../public/js/server-clock.js?v=29230157';
-import { bootDataFrom } from '../public/js/online-boot.js?v=1c3f41a2';
+import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=0bf4588a';
+import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=42a17d2a';
+import { advanceCraftybot, createBot, createCraftybotState, fetchAnswered, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=f710d0e5';
+import { syncServerClock, serverClockNow, resetServerClock } from '../public/js/server-clock.js?v=ba574e50';
+import { bootDataFrom } from '../public/js/online-boot.js?v=a20dd1c9';
 
 const ROOT = join(import.meta.dirname, '..');
 const readPub = (rel) => readFileSync(join(ROOT, 'public', rel), 'utf8');

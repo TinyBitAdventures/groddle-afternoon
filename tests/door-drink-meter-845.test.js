@@ -9,9 +9,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as tools from '../public/js/tools.js?v=bcb5bbee';
+import * as tools from '../public/js/tools.js?v=0bf4588a';
 import * as dd from '../public/js/door-drink.js?v=3e487ea2';
-import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=1a5a2ecd';
+import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=8538f557';
 
 const gameJs = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

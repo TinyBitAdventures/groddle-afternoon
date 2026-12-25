@@ -16,10 +16,10 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=f9a3ddb0';
-import { makeFuelView } from '../public/js/home-machines.js?v=d8e3e5dc';
-import { RECIPE_CATALOG, toolRunsLeft } from '../public/js/making.js?v=5a1cac5b';
-import { setToolRemaining } from '../public/js/tools.js?v=bcb5bbee';
+import { machineTank, tankFuel } from '../public/js/machine-rooms.js?v=9562efa3';
+import { makeFuelView } from '../public/js/home-machines.js?v=8f7996c6';
+import { RECIPE_CATALOG, toolRunsLeft } from '../public/js/making.js?v=82f8fd90';
+import { setToolRemaining } from '../public/js/tools.js?v=0bf4588a';
 
 const root = join(import.meta.dirname, '..');
 const skipSite = skipWithoutSite || !HAS_PHP;

@@ -35,13 +35,13 @@ import {
   setCubimalFree,
 } from '../public/js/cubimals.js?v=82649e36';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=ad6afb51';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
-import { FEATURES } from '../public/js/features/index.js?v=f5eef688';
-import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=4cafad64';
+import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=76a74fe2';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d3c2e85c';
+import { FEATURES } from '../public/js/features/index.js?v=0ea89014';
+import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=dcf0574d';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=42271e32';
-import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=3d11e1e4';
+import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=52145e13';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

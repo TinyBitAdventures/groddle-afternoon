@@ -89,11 +89,11 @@
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
-import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
+import { standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 
 export const ROOM_ID = 'esquibeth';

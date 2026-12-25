@@ -23,18 +23,18 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4c2e9681';
-import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=7316c8df';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=b6e84ee8';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d3c2e85c';
+import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=9ddec34b';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=183b8947';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=d8e3e5dc';
+import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=8f7996c6';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=710945c4';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=78c8eba1';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f0898989';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=639e334c';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=582afef5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=542799f5';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
+import { createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const PIT = 'engineering_assemble_machine';

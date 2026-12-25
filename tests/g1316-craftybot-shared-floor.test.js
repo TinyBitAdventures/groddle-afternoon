@@ -35,11 +35,11 @@ import {
   setJobTotal,
   setPaused,
   queueSetActive,
-} from '../public/js/craftybot.js?v=1c7d02ff';
-import { getToolCondition } from '../public/js/tools.js?v=bcb5bbee';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=07060b60';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f0898989';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d55952dc';
+} from '../public/js/craftybot.js?v=f710d0e5';
+import { getToolCondition } from '../public/js/tools.js?v=0bf4588a';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=faa5bb99';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=542799f5';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=86f2ac6f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');
@@ -221,7 +221,7 @@ describe('the rules: a fetch the server answers later', () => {
   });
 
   it('a Fuel Cell on the shared floor: Add More walks there and the cell fills the tank when it comes', async () => {
-    const { autoRefuel } = await import('../public/js/craftybot.js?v=1c7d02ff');
+    const { autoRefuel } = await import('../public/js/craftybot.js?v=f710d0e5');
     const stacks = [{ id: 'f', cls: 'fuel_cell', count: 2, x: 230, shared: true }];
     const asks = [];
     const world = sharedWorld(stacks, asks);

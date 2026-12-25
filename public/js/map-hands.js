@@ -3,8 +3,8 @@
  * one in your hands (beside you, and named on the visit's banner with the way to put it down). A thing
  * is this visit's only: nothing here reaches the pack.
  */
-import { anchorBottomCentre } from './sprite-feet.js?v=e340fe85';
-import { frameTexture, holdTexture, isLoaded, onLoaded, releaseTexture } from './textures.js?v=70e1b100';
+import { anchorBottomCentre } from './sprite-feet.js?v=8ed95d2e';
+import { frameTexture, holdTexture, isLoaded, onLoaded, releaseTexture } from './textures.js?v=68c7cf1a';
 import { ROUTINE_COPY } from './map-routines.js?v=6804c889';
 
 const DECOS = 'assets/decos/groddle/';

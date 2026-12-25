@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canFlipPiece, createHomeDecorState, interiorWidth, moveFurniture, normalizeHomeDecorState, placeFurniture, snapPlacement, switchRoundCorner, switchSideWalls, syncSwitchSides,
-} from '../public/js/home-decor.js?v=e68154aa';
-import { LIGHT_SWITCH_CLASS, SIDE_WALL_KEEP, setSwitchPlate, shownPlateOf, switchFacesRight, switchPlateOf } from '../public/js/home-light-switch.js?v=a93735fd';
-import { hallRoomDecor } from '../public/js/group-hall-social.js?v=3b68a78e';
+} from '../public/js/home-decor.js?v=9ca52f04';
+import { LIGHT_SWITCH_CLASS, SIDE_WALL_KEEP, setSwitchPlate, shownPlateOf, switchFacesRight, switchPlateOf } from '../public/js/home-light-switch.js?v=6aa653e9';
+import { hallRoomDecor } from '../public/js/group-hall-social.js?v=e2866a58';
 
 const ground = (more = {}) => createHomeDecorState({ wallSegments: 7, yardDoor: true, ...more });
 const hang = (s, x, y = 420) => placeFurniture(s, {}, LIGHT_SWITCH_CLASS, { x, y }).item;

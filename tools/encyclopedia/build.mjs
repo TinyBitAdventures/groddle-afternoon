@@ -34,7 +34,7 @@ import { SOUND_GROUPS } from './sounds.mjs';
 import { MORE_INDEXES, MORE_PAGES } from './sections.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from './never-released.mjs';
 import { CAMERA_LINE, REMAKE_QUESTS, unshippedChip, withRemakeQuests } from './unshipped-quests.mjs';
-import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=952459e0';
+import { QUEST_SCHEDULE } from '../../public/js/quest-schedule.js?v=91b002a5';
 import { tablesForSkill, timeLead, timeTableHtml } from './skill-times.mjs';
 import { STATUS, andList, article, badge, cropVars, entrySearch, esc, escInline, fillTooltip, fmt, inRemake, makeParts, pathOf, plainText, sep, statusLabel, tsHtml, verbRow } from './parts.mjs';
 import { regionMoreStreets, regionStreetName, streetPage, streetRowsHtml, streetsIndex, streetsWithIt } from './streets.mjs';
@@ -59,8 +59,8 @@ import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, rec
 import { FURNITURE_PATH, FURNITURE_TEXT, cardCount, furniturePage, furniturePieces, furnitureSearch } from './furniture.mjs';
 import { FOODS_PATH, FOODS_TEXT, foodRows, foodsPage, foodsSearch } from './foods.mjs';
 import { herdLinesHtml } from './herd-lines.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=c7191473';
-import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=3e2f9b4c';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=5039a994';
+import { CRAB_MAX_BLOCKS, MAKE_A_CRAB_HAPPY } from '../../public/js/crabs.js?v=cadb37f7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';

@@ -35,7 +35,7 @@
  * one and turnInQuest pays only an active one, so the reward comes once. Rewards are iMG, mood and energy (no
  * currants or items: the site's ledger credits those only for the quests in its economy table).
  */
-import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=952459e0';
+import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=91b002a5';
 
 export const MAKE_IT_YOURS_QUEST = 'make_it_yours';
 export const MAKE_IT_YOURS_IDS = Object.freeze([MAKE_IT_YOURS_QUEST]);

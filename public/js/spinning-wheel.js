@@ -9,7 +9,7 @@
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { itemName } from './item-names.js?v=02574403';
 import { addItem, ensureItem, removeItem } from './inventory.js?v=f2b875a0';
-import { musicblockItemMeta } from './musicblocks.js?v=b738efc4';
+import { musicblockItemMeta } from './musicblocks.js?v=306e3098';
 import { collectionDropGroup, pickWeightedDropRow } from './collection-trophies.js?v=a67c4657';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';

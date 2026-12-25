@@ -12,7 +12,7 @@
  * ("<Name>'s House", inc_houses.js 831-843): "<Name>'s treehouse".
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
-import { textureFromUrl, isLoaded, onLoaded } from './textures.js?v=70e1b100';
+import { textureFromUrl, isLoaded, onLoaded } from './textures.js?v=68c7cf1a';
 
 export const TREEHOUSE_PLANK = Object.freeze({
   art: 'assets/decos/groddle/groddle_sign_blank_plank@1.5x.webp',

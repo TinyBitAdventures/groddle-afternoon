@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { clockWhen, opensWhen, waitShort } from '../public/js/opens-when.js?v=be99d655';
 import { needEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=5abbdbf5';
-import { needsSummary } from '../public/js/ui/projects-sheet.js?v=ceb62333';
-import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=3536984e';
+import { needsSummary } from '../public/js/ui/projects-sheet.js?v=5d44a5db';
+import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=7f43acf1';
 
 const now = new Date(2026, 11, 23, 10, 40).getTime();
 const H = 3600_000;

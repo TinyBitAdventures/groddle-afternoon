@@ -23,7 +23,7 @@ import {
   loadRecipeCatalogFromFile,
   starterToolsInventory,
   STARTER_TOOL_IDS,
-} from '../public/js/making.js?v=5a1cac5b';
+} from '../public/js/making.js?v=82f8fd90';
 import {
   ITEM_CATALOG,
   createInventory,
@@ -36,12 +36,12 @@ import {
   createFoodState,
   isFoodBonusItem,
   quoteFoodVarietyBonus,
-} from '../public/js/food.js?v=51067993';
+} from '../public/js/food.js?v=02bb299d';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
   getToolCondition,
-} from '../public/js/tools.js?v=bcb5bbee';
+} from '../public/js/tools.js?v=0bf4588a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

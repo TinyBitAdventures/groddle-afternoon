@@ -24,8 +24,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BAG_NOT_FOUND, TRAIL_MAX, bagTrail, bagTrailLine, noteBagAction, resetBagTrail } from '../public/js/bag-trail.js?v=fe9c0e14';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=0d5a5287';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=825a3b0e';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=2a9f8df8';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=63dfbfbb';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

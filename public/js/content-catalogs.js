@@ -20,16 +20,16 @@ import { withOursQuests } from './vine-radio.js?v=73986513';
 import { withReplayQuest } from './newxp-replay.js?v=001eaf9c';
 import { withRefrigeratorQuest } from './refrigerator.js?v=80989f10';
 // Ours (Austin 2026-12-19, Explainer dec-19-crafty-bot-polish call 3): the Crafty Bot's two quests.
-import { withCraftyBotQuests } from './crafty-bot-quests.js?v=4a2d44ea';
+import { withCraftyBotQuests } from './crafty-bot-quests.js?v=b3122661';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features calls 2 and 3): the Magic Rock's
 // Group Hall tour and Make It Yours.
-import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=286b4675';
-import { withHallTourQuest } from './hall-tour-quest.js?v=090a4f31';
+import { withMakeItYoursQuest } from './make-it-yours-quest.js?v=88ef7cd2';
+import { withHallTourQuest } from './hall-tour-quest.js?v=23f35141';
 // Ours (Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 1): the Magic Rock's Finding Your Way.
-import { withEveryToolQuest } from './big-toolbox.js?v=8c66508c';
-import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=92ba83b4';
+import { withEveryToolQuest } from './big-toolbox.js?v=a21145b8';
+import { withFindingYourWayQuest } from './finding-your-way-quest.js?v=e502429b';
 // Tiny Speck's A Day's Work with the steps they never wrote (Austin 2026-12-24, Explainer dec-24-bugs-for-later call 6, A).
-import { withDaysWorkQuest } from './days-work-quest.js?v=8fec36ef';
+import { withDaysWorkQuest } from './days-work-quest.js?v=81795a51';
 // Ours (I502, Austin Option A): hard-earned extra abode slot deed quests (real_estate_deed_1 & real_estate_deed_2).
 import { withAbodeDeedQuests } from './abode-deed-quests.js?v=868c8370';
 

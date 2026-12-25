@@ -15,8 +15,8 @@ import { Display, FakeEl as SceneFakeEl, chain, fakePixi } from './fake-scene.js
 import { memoryStore, page } from './social-fake-dom.js';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a60260f8';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=c0a00ee2';
-import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=6682f97c';
+import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d3c2e85c';
 import { polCardTitle } from '../public/js/screen-fx.js?v=341792d9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,8 +63,8 @@ describe('#1429: harvest wear hits only the exact harvested garden', () => {
         return { ok: false, status: 404, json: async () => null, text: async () => '' };
       }
     };
-    ({ homesFeature, gardenItemFor } = await import('../public/js/features/homes-feature.js?v=f0898989'));
-    ({ createGarden } = await import('../public/js/garden.js?v=3a6ec969'));
+    ({ homesFeature, gardenItemFor } = await import('../public/js/features/homes-feature.js?v=542799f5'));
+    ({ createGarden } = await import('../public/js/garden.js?v=991fb1ed'));
   });
 
   after(() => {

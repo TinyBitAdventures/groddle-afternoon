@@ -21,9 +21,9 @@
  * QA: canvas data vendorBuyback ("<class>:<n>:<price>", newest first).
  */
 import { addItem, countItem, itemCount, itemName } from './inventory.js?v=f2b875a0';
-import { brokenToolCopies, copyTags, lastCopyPoints, placeToolCopies } from './tools.js?v=bcb5bbee';
+import { brokenToolCopies, copyTags, lastCopyPoints, placeToolCopies } from './tools.js?v=0bf4588a';
 import { PACK_COPY, isBagClass } from './pack-slots.js?v=38502498';
-import { VENDOR_LIMIT_COPY } from './vendor.js?v=17d24e51';
+import { VENDOR_LIMIT_COPY } from './vendor.js?v=aaba3578';
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { currantCount, priceText } from './price.js?v=35cd2331';
 import { tradeRefusal } from './tradeable.js?v=8d4b8b64';

@@ -11,7 +11,7 @@
  * each recipe's skills, energy and time, and the Stores section's streets
  * (tools/encyclopedia/stores.mjs storeNear).
  */
-import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=5a1cac5b';
+import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=82f8fd90';
 import { convWords } from '../encyclopedia/made-from.mjs';
 import { pathOf, plainText } from '../encyclopedia/parts.mjs';
 import { sources } from '../page-art/index.mjs';

@@ -32,7 +32,7 @@ import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from
 import { CHARACTER_CHANGED_EVENT, characterHeaders, characterId, isCharacterChanged } from './character-guard.js?v=510034a7';
 import { buildRefuses, cleanBuild, pageBuild } from './save-build.js?v=588eae75';
 import { reportSaveError, saveErrorsUrlFrom } from './save-error-report.js?v=0e45040e';
-import { syncServerClock } from './server-clock.js?v=168162dd';
+import { syncServerClock } from './server-clock.js?v=ba574e50';
 
 export { newWriterId };
 

@@ -34,7 +34,7 @@ import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
 import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=f91e741a';
 import { bindBook } from '../public/js/books.js?v=86e602b5';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
 import {
   LIBRARY_ANNEX,
   LIBRARY_BAY_CAPACITY,
@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=c5f5c18e';
+} from '../public/js/group-hall-library.js?v=2a2c2d1b';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=e68154aa';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=9ca52f04';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=eb488212';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=54e1f7d3';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=358dc53b';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=32a0f3e4';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f754b03a';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=fb77f4de';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

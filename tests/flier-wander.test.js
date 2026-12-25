@@ -21,10 +21,10 @@ import { before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FLIER_LIFT, FLY_WANDER, flierAt, flierPlan, flierSeed, flightFloor, hourlyGuanoDrops, pathTime } from '../public/js/street-creatures.js?v=87c7c7d8';
+import { FLIER_LIFT, FLY_WANDER, flierAt, flierPlan, flierSeed, flightFloor, hourlyGuanoDrops, pathTime } from '../public/js/street-creatures.js?v=b9694b7d';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
-import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=2828827e';
+import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=fe327301';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

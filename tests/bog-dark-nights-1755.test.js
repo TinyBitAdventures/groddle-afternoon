@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import {
   DEEP_NIGHT, LIT_ROOM, deepenNight, dimmedLight, homeNightAmbient, homeNightLevel, homeNightScope, lightFor, litShare, nightLightCeiling, softLight,
-} from '../public/js/home-night.js?v=44769eea';
-import { LIGHT_STEPS } from '../public/js/home-lights.js?v=5c170a6f';
+} from '../public/js/home-night.js?v=eca63afa';
+import { LIGHT_STEPS } from '../public/js/home-lights.js?v=1abf0d5d';
 
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const night = homeNightAmbient(23.5);

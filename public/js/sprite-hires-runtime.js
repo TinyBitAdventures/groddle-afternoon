@@ -21,7 +21,7 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { decodeOffThread } from './textures.js?v=70e1b100';
+import { decodeOffThread } from './textures.js?v=68c7cf1a';
 import { UPLOAD_FRAME_BYTES, onGpu, queueUpload, setUploadRenderer, uploadRenderer, uploadSource } from './upload-pump.js?v=93c3c2ff';
 
 let HIRES_SPRITES = new Map();

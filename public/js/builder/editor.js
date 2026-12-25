@@ -42,52 +42,52 @@
  * Addresses: #draft=<id>&street=<key> opens a draft's street, #view=<tsid> a shipped street.
  * QA: window.groddleBuilderQA (state, with the effects' stats; camera, matchView, select, anchorOf, selectGeo, geoHandles).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=cdbe8ea1';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=e251d8fe';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=4ded635c';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { ensureStreetIndex, loadStreetData, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=d2ec8002';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=c5988860';
 import { createBuilderApi, createMapsApi } from './api.js?v=d3f93eb4';
-import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=380e3451';
-import { mountPlayerMode } from './editor-player.js?v=bcdee5b5';
+import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=3ebca4a4';
+import { mountPlayerMode } from './editor-player.js?v=ce693c40';
 import { mountPlayerArt } from './editor-player-art.js?v=c0077a24';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { playerArtUrl, shownArtName } from './player-art.js?v=51affbe7';
-import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=c69ea005';
+import { DraftSession, statusWords, SAVE_MS, POLL_MS } from './session.js?v=f3f9d168';
 import { changesLine, originalOf, streetChanges } from '../street-changes.js?v=13cfb06f';
 import { copiesIn, copyStreetOps, forkStreet, forkOps, newTsid, streetKeyFrom, relayerPosition, isLayerLocal, withDecoIds, floorUnder, libraryAsset, screenToDeco, streetWithEdits, editsOn, linkEdit, forkGapList } from './zone.js?v=bb61c8d6';
 import { mountPicker, PICK_MIME } from './editor-picker.js?v=55f39a99';
-import { whenChips } from './editor-quests.js?v=feb4018f';
-import { ownDialog } from './editor-own.js?v=264c4235';
-import { itemFinder } from './editor-items.js?v=1f96f13b';
-import { GIANTS } from '../map-real.js?v=04f59ecc';
+import { whenChips } from './editor-quests.js?v=2e3e49c6';
+import { ownDialog } from './editor-own.js?v=ad7b3a03';
+import { itemFinder } from './editor-items.js?v=5c639a9e';
+import { GIANTS } from '../map-real.js?v=468151fc';
 import { wardrobeDialog } from './editor-wardrobe.js?v=3f5101c2';
 import { entranceDialog } from './editor-entrance.js?v=f257135a';
 import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneSection, plannedSpots, SPOT_GROUPS, spotGroup } from './editor-zone.js?v=d3fa46bc';
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=ea6a69ba';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=c5988860';
-import { nextDecoId, findDeco, applyOps } from './ops.js?v=92a19cee';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=5cc11773';
+import { nextDecoId, findDeco, applyOps } from './ops.js?v=b9b67f20';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=a21bd5ca';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=25c97d91';
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=3e6eb835';
-import * as textureUrls from '../textures.js?v=70e1b100';
+import * as textureUrls from '../textures.js?v=68c7cf1a';
 import { installPixiFixes } from '../pixi-fixes.js?v=61fd7b8a';
 import { installHiresDecos } from '../deco-hires.js?v=5c84b8c7';
-import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, drawGadgetMarkers, strokeSegs } from './overlays.js?v=272e0562';
-import { EFFECT_WORDS, createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=5ba6d2af';
-import { effectInspector, rumbleSection } from './editor-effects.js?v=cfe6c4b6';
-import { createMapCreatures } from '../map-creatures.js?v=80bd07c7';
-import { GADGET_WORDS, createMapGadgets } from '../map-gadgets.js?v=939ae584';
-import { gadgetInspector } from './editor-gadgets.js?v=9d5999c6';
-import { zoneThings } from './editor-routine.js?v=0840ff82';
-import { creatureInspector } from './editor-creatures.js?v=382a1e5e';
-import { setLayerOffsets } from './geometry-handles.js?v=c3b8b936';
-import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=c3b8b936';
+import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawCreatureMarkers, drawEffectMarkers, drawGadgetMarkers, strokeSegs } from './overlays.js?v=3b4622f6';
+import { EFFECT_WORDS, createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=ee4a4ab4';
+import { effectInspector, rumbleSection } from './editor-effects.js?v=32ec0e76';
+import { createMapCreatures } from '../map-creatures.js?v=47b19887';
+import { GADGET_WORDS, createMapGadgets } from '../map-gadgets.js?v=61e618c3';
+import { gadgetInspector } from './editor-gadgets.js?v=494e3074';
+import { zoneThings } from './editor-routine.js?v=68d9d6b0';
+import { creatureInspector } from './editor-creatures.js?v=7e4244fc';
+import { setLayerOffsets } from './geometry-handles.js?v=c9719e7b';
+import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, newCreature, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=c9719e7b';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=bf7dece8';
 import { watchSelects } from '../combobox.js?v=80c338a7';
-import { createWalkMode } from './walk-mode.js?v=6e24034c';
-import { mountTools } from './editor-tools.js?v=66040154';
+import { createWalkMode } from './walk-mode.js?v=f977d219';
+import { mountTools } from './editor-tools.js?v=96fad4be';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=f0183ac6';
 import { RECENT_KEY, pushRecent, readRecent, themesOf } from './picker-groups.js?v=f7ef6d49';
@@ -890,7 +890,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=6309732c').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=b45339bf').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -2715,7 +2715,7 @@ async function boot() {
   async function loadReach() {
     if (S.reachMod) return S.reachMod;
     if (loadReach.p) return loadReach.p;
-    loadReach.p = import('./reach-graph.js?v=c9a27268').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
+    loadReach.p = import('./reach-graph.js?v=6f94240b').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
       say('The reach map could not load.', 'bad');
       return null;
     });
@@ -2785,7 +2785,7 @@ async function boot() {
     // `new URL(...)` written here would not be keyed by tools/module-keys).
     if (!V.workerUrl) {
       if (!V.loading) {
-        V.loading = import('./validate-worker.js?v=b52c454b').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
+        V.loading = import('./validate-worker.js?v=6cd6a793').then((m) => { V.workerUrl = m.WORKER_URL; V.dataPaths = m.VALIDATOR_DATA; runValidate(); }).catch(() => { V.state = 'off'; ensureLocalReach(); });
       }
       return null;
     }

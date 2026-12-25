@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=c5f5c18e';
+} from '../public/js/group-hall-library.js?v=2a2c2d1b';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=3b68a78e';
+} from '../public/js/group-hall-social.js?v=e2866a58';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,8 +41,8 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=e68154aa';
-import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=d7d64380';
+} from '../public/js/home-decor.js?v=9ca52f04';
+import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=7c2c73d1';
 import {
   HALL_BOARD_NOTES_MAX,
   HALL_BOARD_NOTE_MAX_CHARS,
@@ -51,10 +51,10 @@ import {
   cleanHallBoardNote,
   normalizeHallBoardNotes,
   setHallGoals,
-} from '../public/js/hall-goals.js?v=bedf31e0';
+} from '../public/js/hall-goals.js?v=2886ccea';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=7122a48e';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=c7297901';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -67,11 +67,11 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=e31831df';
+} from '../public/js/library-card-catalog.js?v=7b673640';
 import { libraryRows } from '../public/js/group-hall-books.js?v=f91e741a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=2c033b96';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=54e1f7d3';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=eb488212';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f754b03a';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=32a0f3e4';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 

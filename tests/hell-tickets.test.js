@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=4c2e9681';
-import { createQuestState } from '../public/js/quests.js?v=7316c8df';
-import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=b6e84ee8';
-import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=ffd50723';
-import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=cff8bd2c';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=d3c2e85c';
+import { createQuestState } from '../public/js/quests.js?v=9ddec34b';
+import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=183b8947';
+import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=42a17d2a';
+import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=1641589d';
 import {
   GRAVE_VISIT,
   GRAVE_VISITORS,
@@ -26,13 +26,13 @@ import {
   planGraveVisit,
   recognitionBranch,
   ticketDue,
-} from '../public/js/hell-tickets.js?v=46878847';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=e9eeb91e';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=cc96f31d';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=4ace8b0a';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=c18a622f';
+} from '../public/js/hell-tickets.js?v=acc6cb5e';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=3fd775d8';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=958ce752';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=77eae116';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=36aefe4b';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=f5eef688';
+import { FEATURES } from '../public/js/features/index.js?v=0ea89014';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');

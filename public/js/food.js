@@ -9,7 +9,7 @@
  * to 20 times the player's energy maximum per game day.
  */
 
-import { GAME_DAY_MS } from './game-day.js?v=2828827e';
+import { GAME_DAY_MS } from './game-day.js?v=fe327301';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 
 export const FOOD_VARIETY_UPGRADE = 'food_variety_bonus';

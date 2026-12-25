@@ -79,22 +79,22 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=d2b2e0bd';
-import { butlerApi } from './butler-feature.js?v=fa57f111';
-import { hellFeature } from './hell-feature.js?v=cc96f31d';
+import { BUTLER_STRINGS } from '../butler.js?v=0870d1a7';
+import { butlerApi } from './butler-feature.js?v=8668af55';
+import { hellFeature } from './hell-feature.js?v=958ce752';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { towerApi } from './home-tower-feature.js?v=bca6d5bb';
+import { towerApi } from './home-tower-feature.js?v=9ff7771f';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=1c51f55a';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=40e00264';
+import { codeAllowed } from '../code-mode.js?v=325ac1f4';
 import { minnUrls } from '../minn-account.js?v=32fc2908';
-import { readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
-import { saveStore } from '../save-store.js?v=493b8cf4';
+import { readVisitScene } from '../neighbours-mp.js?v=5df8fed6';
+import { saveStore } from '../save-store.js?v=7701f9f1';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { hasTouchControls } from '../touch-controls.js?v=f92dbb0c';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=825a3b0e';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=63dfbfbb';
 import { createReportsApi } from '../reports.js?v=2be3d517';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { openPickDialog } from '../ui/storage-windows.js?v=2f86d99d';

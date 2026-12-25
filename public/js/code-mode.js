@@ -21,7 +21,7 @@
  *   research/art-briefs/devlook-2026-12-12/drop/) and accepted by Austin on 2026-12-12, cut to CODE_ART's sizes
  *   (alpha-trimmed, Lanczos); swapping it is a file drop (same names and sizes).
  */
-import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=8cd9bfec';
+import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=0f1706e3';
 import { teamPreview } from './patch-hoodie.js?v=1e60a1e9';
 import { testerLabPreview } from './tester-lab.js?v=2c033b96';
 

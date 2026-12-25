@@ -31,7 +31,7 @@
  *   openDraft(id, key), reloadDraft(id), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
  *   playBtn, playTest({ fresh }) }.
  */
-import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=380e3451';
+import { TITLE_MAX, draftCount, quotaFull, quotaWords, titleRefusal } from './player-mode.js?v=3ebca4a4';
 import { sharedMapRows, sharedPlayUrl } from './shared-maps.js?v=55c66404';
 import { versionsDialog } from './editor-versions.js?v=ccdb2b6e';
 
