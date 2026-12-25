@@ -5,7 +5,7 @@
  * apartment is, by a trip home that lands in it, so a save with no home street gets one) and no Magic
  * Rock quest offer over the door (questoffer=off). The online page takes no parameters, so solo only.
  */
-import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
+import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=3c344dd8';
 
 export const QA_TREEHOUSE = Object.freeze({ homedemo: 'owned', questoffer: 'off' });
 

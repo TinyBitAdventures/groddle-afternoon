@@ -61,8 +61,8 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=485be1b4';
-import { pileMaxOf } from './world-items.js?v=79bac825';
+import { cleanCopyTag } from './tools.js?v=bcb5bbee';
+import { pileMaxOf } from './world-items.js?v=15a6adb2';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
@@ -88,6 +88,7 @@ export const DROP_TEXT = Object.freeze({
   picking: 'Wait a moment, you are still picking something up.', // ours, one pickup at a time (drops.go)
   bemoaning: 'Wait a moment, you are still bemoaning a sno cone.', // ours, #1023: one bemoan at a time
   by: (name) => `Dropped by ${name}`, // ours
+  onlyYou: 'Only you can see it here.', // ours (#1828): a drop the shared ground does not carry
   busy: 'Wait a moment, you are still dropping something.', // drops.go
   slow: 'Slow down a little.', // drops.go allow (slow_down)
   // drops.go dropTextFull (the server's line) says "street" everywhere. Only a street fills (dropStreetMax 60):

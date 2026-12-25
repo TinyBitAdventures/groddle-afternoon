@@ -18,7 +18,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_PAGE_TEXT, openSitePage, plainLinkClick, setSitePageViewer, siteLinkTip, sitePageHref, sitePageTip, sitePageWhere } from '../public/js/site-pages.js?v=639cc988';
 import { createEncyclopedia, encyclopediaTip } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=6a8aa06f';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=0ab673b6';
 import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=f57a918e';
 import { PROFILE_PAGE_COPY, profilePageVerb } from '../public/js/profiles.js?v=de7bfb6f';
 

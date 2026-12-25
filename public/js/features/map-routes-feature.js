@@ -85,12 +85,12 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { isTouchDevice } from '../touch-controls.js?v=bcf52d30';
-import { STREET_INDEX } from '../street-loader.js?v=d488b374';
+import { isTouchDevice } from '../touch-controls.js?v=f92dbb0c';
+import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { SUBWAY_STREETS } from '../street-jobs.js?v=3b80f664';
-import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=43d1ddd7';
+import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=a5efa28d';
 import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
-import { hellFeature } from './hell-feature.js?v=944df0ea';
+import { hellFeature } from './hell-feature.js?v=663035c7';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
 import { offMapStreet } from '../map-graph.js?v=87333d2a';
@@ -143,7 +143,7 @@ import {
   upsertSavedRoute,
 } from '../map-routes.js?v=a25b5d7a';
 import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=c5c2dc50';
-import { getQuestCatalog } from '../content-catalogs.js?v=86521b97';
+import { getQuestCatalog } from '../content-catalogs.js?v=4c2e9681';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 

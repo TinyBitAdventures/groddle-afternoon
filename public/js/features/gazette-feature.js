@@ -21,13 +21,13 @@
  * you), gazetteDay (the day you last picked one up), gazetteCopies (the days of the copies in the pack).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=485be1b4';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=bcb5bbee';
 import { openNoteView } from '../note-view.js?v=309ed2ae';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { loadStreetData } from '../street-loader.js?v=d488b374';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
+import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=6bfae890';
 import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=16600f17';

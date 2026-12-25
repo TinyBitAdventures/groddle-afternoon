@@ -44,9 +44,9 @@ test.describe('integration playtest regressions', () => {
 
   test('the Magic Rock waits out rook attacks, Naraka and meditation', async () => {
     const { createFeatureHost } = await import('../public/js/feature-host.js?v=b970334f');
-    const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=4aa989ce');
-    const { hellFeature } = await import('../public/js/features/hell-feature.js?v=944df0ea');
-    const { createRookAttack } = await import('../public/js/rook-attack.js?v=6b72c65a');
+    const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=a29d3c7f');
+    const { hellFeature } = await import('../public/js/features/hell-feature.js?v=663035c7');
+    const { createRookAttack } = await import('../public/js/rook-attack.js?v=175433d8');
     const host = createFeatureHost([rookAttackFeature, hellFeature]);
     rookAttackFeature.restore({ active: createRookAttack({ tsid: 'L1', now: Date.now() }) });
     assert.equal(host.query('holdQuestOffers', { streetTsid: 'L1' }), true);
@@ -69,7 +69,7 @@ test.describe('integration playtest regressions', () => {
   });
 
   test('vendor receipts say "1 currant"', async () => {
-    const { vendorSell } = await import('../public/js/vendor.js?v=7efe9444');
+    const { vendorSell } = await import('../public/js/vendor.js?v=17d24e51');
     const { createInventory } = await import('../public/js/inventory.js?v=f2b875a0');
     const inv = createInventory();
     inv.grain = 1;

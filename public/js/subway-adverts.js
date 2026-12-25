@@ -15,7 +15,7 @@
  */
 
 import { activeSeasons, urDate } from './seasons.js?v=f56d18d5';
-import { SUBWAY_ART_BASE } from './subway.js?v=43d1ddd7';
+import { SUBWAY_ART_BASE } from './subway.js?v=a5efa28d';
 
 const advert = (id, words, extra = {}) => Object.freeze({ id, file: `subway_ad_${id}@4x.webp`, w: 290, h: 81, words, ...extra });
 

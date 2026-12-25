@@ -42,7 +42,7 @@ import {
   ezCookinHint,
   practiceScreen,
 } from '../practice-streets.js?v=35465121';
-import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=b5e292dc';
+import { addFlamingo, addPickup, clearDialogs, pickupVerbs, takePickup, taken, tickExit, tickFlamingo } from './practice-kit.js?v=c00dd188';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 
 export const QUEST = 'ezcooking_1';

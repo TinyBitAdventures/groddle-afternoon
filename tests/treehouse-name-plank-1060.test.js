@@ -60,7 +60,7 @@ after(() => {
 });
 
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=16600f17');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=0b8ade3c');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=13116029');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=6bfae890');
 // The plank's own module (absent before the fix: the first two describes are the red check, run without it).
 const { TREEHOUSE_PLANK, plankAt, plankFit, plankName, plankTextPose, plankTwoLines, plankWords, treehousePlankView } = await import('../public/js/treehouse-name-plank.js?v=e3791388');
@@ -305,7 +305,7 @@ describe("the words follow the plank's slant (Austin 2026-12-07: \"not quite rot
   });
 });
 
-const { cameraKeepOverY } = await import('../public/js/movement.js?v=e06f4800');
+const { cameraKeepOverY } = await import('../public/js/movement.js?v=9e4bf130');
 
 describe('#1060 on a sideways phone: standing on a porch, its name plank stays over the pack row', () => {
   beforeEach(() => { Date.now = () => NOW; });

@@ -10,7 +10,8 @@
  *   the flag by hand is refused (403) and nothing is deleted.
  * - What: a line of Global Chat, Live Help or the Trade Channel, or a reply in one of their threads (the
  *   channels /chat/ deletes in: its chat-pure.js deletableKey). Never Local, the party, a group's chat
- *   or an IM (IMs are private: nothing here reads them).
+ *   or an IM (IMs are private: nothing here reads them). A player's own line, for ten minutes after they
+ *   said it: js/chat-edit.js mayDeleteOwn, the same button and confirm step.
  * - How: the Social drawer (js/ui/social-drawer.js, MODERATION) gives such a line a small Delete line
  *   button beside its reply button, shown as that one is (hover, the keyboard, always a little on touch),
  *   in both interfaces; it opens a confirm menu (js/ui/context-menu.js, the game's menu, no
@@ -27,6 +28,7 @@ export const DELETE_TEXT = Object.freeze({
   title: 'Delete this line for everyone?',
   confirm: 'Delete for everyone',
   confirmTip: 'It disappears from the game and the website, and does not come back.',
+  confirmTipOwn: 'It disappears from the game and the website, and does not come back. The team\'s chat log keeps it.',
   cancel: 'Cancel',
   cancelTip: 'Keep the line.',
   deleted: 'Line deleted for everyone.',
@@ -35,9 +37,9 @@ export const DELETE_TEXT = Object.freeze({
 
 /** The confirm menu's rows; Cancel is the one focused (DELETE_CONFIRM_FOCUS). */
 export const DELETE_CONFIRM_FOCUS = 1;
-export function deleteConfirmRows() {
+export function deleteConfirmRows({ own = false } = {}) {
   return [
-    { id: 'confirm', label: DELETE_TEXT.confirm, tip: DELETE_TEXT.confirmTip },
+    { id: 'confirm', label: DELETE_TEXT.confirm, tip: own ? DELETE_TEXT.confirmTipOwn : DELETE_TEXT.confirmTip },
     { id: 'cancel', label: DELETE_TEXT.cancel, tip: DELETE_TEXT.cancelTip },
   ];
 }

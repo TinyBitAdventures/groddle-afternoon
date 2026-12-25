@@ -28,7 +28,7 @@
  * A roof's stargazer (features/rooftop-feature.js) asks for a lone star now and then (stargazeStar).
  */
 
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import {
   METEOR,
   METEOR_TEXT,

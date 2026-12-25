@@ -42,29 +42,29 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { HALL_LAMP } from '../group-hall-furniture.js?v=efc6c979';
-import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
+import { saveStore, savedThrough } from '../save-store.js?v=493b8cf4';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
-import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=46c80b97';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=f6e822f2';
-import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=ec5aa28b';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=e68154aa';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=5b10dd31';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=644b317c';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=03bf7c7d';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=485be1b4';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=bcb5bbee';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=e347572d';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=40132fad';
-import { stackMaxOf } from '../pack-slots.js?v=e6d9c845';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=c77791d2';
+import { stackMaxOf } from '../pack-slots.js?v=38502498';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=26aa2ac8';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
-import { daylightState } from '../game-day.js?v=6b6d7d80';
+import { daylightState } from '../game-day.js?v=2828827e';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import {
   hallCabinetPiece,
@@ -129,24 +129,24 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=b59e8c33';
+} from '../group-hall-social.js?v=3b68a78e';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=9b2a68c0';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=1ec55292';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=ccac0b9b';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=5ef0f02b';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=5531a79b';
-import { loadStreetData } from '../street-loader.js?v=d488b374';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=e206a04f';
+import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=e93defbd';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=c5f5c18e';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=f91e741a';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=01fefdfd';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=11372934';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=106d1640';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=a8ed4009';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=50f81283';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=c99ee78c';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=bba863df';
 import { isHomePlaceTsid } from '../homes.js?v=f24a4bd2';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=d11ea843';
-import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3a93a8d7';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=2c033b96';
+import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=5c170a6f';
 import { createContextMenu } from '../ui/context-menu.js?v=fb451d9b';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

@@ -5,7 +5,7 @@
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { assertStreetGeometry, navigableSignposts } from './street-model.js?v=4ded635c';
-import { isSolo, resolveGameMode } from './game-mode.js?v=1ecf2899';
+import { isSolo, resolveGameMode } from './game-mode.js?v=3c344dd8';
 import { withoutZoneRows, withoutZoneConnects } from './zone-streets.js?v=b40010d5';
 
 const cache = new Map();

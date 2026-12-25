@@ -467,6 +467,9 @@ export function slotFitHtml(cls, catalog = null) {
   return `Fits ${max === 1 ? '<b>only one</b>' : `up to <b>${max}</b>`} in a backpack slot`;
 }
 
+/** The `container` of a mark on what the magic rock holds (layoutHeld, features/bags-feature.js packTakes). */
+export const ROCK_PLACE = 'rock';
+
 /**
  * The pack as it is drawn while some of it is on its way out: a drop shown before the server's answer
  * (features/drops-mp-feature.js packHeld, game.js renderPackBar). `held` ({ class: n }) comes off the
@@ -476,6 +479,8 @@ export function slotFitHtml(cls, catalog = null) {
  * `held` (drawn as free). A bag on its way out is a mark with its key ({ cls, bag }, bags-feature
  * packBagLeaves; R76, #1086): its pack slot is held, so it can't be chosen again while the drop
  * waits; a bag class's count held with no bag named holds no bag (layoutPack picks which goes, bagsKept).
+ * A mark at ROCK_PLACE is a drop from the magic rock itself (I780, js/encumbered.js), so it comes off what the
+ * rock holds, and so does a marked bag that is with the rock.
  * Pure: the layout is copied, never changed.
  */
 export function layoutHeld(layout, held, marks = []) {
@@ -485,6 +490,16 @@ export function layoutHeld(layout, held, marks = []) {
   const bags = Object.fromEntries(Object.entries(layout.bags || {}).map(([k, b]) => [k, copy(b)]));
   const slotAt = (m) => (m?.container === 'pack' ? pack.slots : bags[m?.container]?.slots)?.[Math.floor(Number(m?.index))];
   const order = [...pack.slots, ...Object.values(bags).flatMap((b) => b.slots)];
+  let rock = null;
+  let rockBags = layout.rockBags;
+  const offRock = (cls, n) => {
+    const k = Math.min(n, Number((rock || layout.rock)?.[cls]) || 0);
+    if (k < 1) return 0;
+    rock ||= { ...layout.rock };
+    rock[cls] -= k;
+    if (rock[cls] < 1) delete rock[cls];
+    return k;
+  };
   for (const [cls, total] of Object.entries(held)) {
     let left = Math.max(0, Math.floor(Number(total) || 0));
     const take = (sl, most = Infinity) => {
@@ -498,16 +513,25 @@ export function layoutHeld(layout, held, marks = []) {
       for (const m of Array.isArray(marks) ? marks : []) {
         if (m?.cls !== cls || !m.bag || left < 1) continue;
         const sl = pack.slots.find((x) => x.kind === 'bag' && x.key === String(m.bag));
+        if (!sl && rockBags?.some((b) => b.key === String(m.bag))) {
+          rockBags = rockBags.filter((b) => b.key !== String(m.bag));
+          left -= offRock(cls, 1);
+        }
         if (!sl || sl.held) continue;
         sl.held = true;
         left -= 1;
       }
       continue;
     }
-    for (const m of Array.isArray(marks) ? marks : []) if (m?.cls === cls && !m.bag) take(slotAt(m), Math.max(1, Math.floor(Number(m.n) || 1)));
+    for (const m of Array.isArray(marks) ? marks : []) {
+      if (m?.cls !== cls || m.bag) continue;
+      const most = Math.max(1, Math.floor(Number(m.n) || 1));
+      if (m.container === ROCK_PLACE) left -= offRock(cls, Math.min(left, most));
+      else take(slotAt(m), most);
+    }
     for (const sl of order) take(sl);
   }
-  return { ...layout, pack, bags };
+  return { ...layout, pack, bags, ...(rock ? { rock, rockBags, rockStacks: Object.keys(rock).length ? layout.rockStacks : 0 } : {}) };
 }
 
 /** Counts per stack: full stacks first, the remainder last. */

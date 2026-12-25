@@ -46,7 +46,7 @@ import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
 import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { roomMemoryKey } from '../quest-instance.js?v=f074548e';
-import { copyTags, setCopyTag } from '../tools.js?v=485be1b4';
+import { copyTags, setCopyTag } from '../tools.js?v=bcb5bbee';
 import { sceneAnim } from '../deco-anim.js?v=0731c7a2';
 
 const Q1 = 'help_juju_bandits';

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeRoomCtx, testPixi } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
-import { CELL, MAP_STOP_DIM, MAP_STOP_LIT, room } from '../public/js/quest-rooms/mental-block.js?v=24f1ca75';
+import { CELL, MAP_STOP_DIM, MAP_STOP_LIT, room } from '../public/js/quest-rooms/mental-block.js?v=d40c3562';
 
 class RecGraphics extends Display {
   constructor() { super(); this.ops = []; this.pending = []; }

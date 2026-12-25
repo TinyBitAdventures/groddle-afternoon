@@ -10,8 +10,8 @@
  *
  * Pure rules and words, and the choice the pack and the window both read. No DOM.
  */
-import { testerLabAllowed } from './tester-lab.js?v=d11ea843';
-import { RING_BAGS } from './pack-slots.js?v=e6d9c845';
+import { testerLabAllowed } from './tester-lab.js?v=2c033b96';
+import { RING_BAGS } from './pack-slots.js?v=38502498';
 import { DOOR_KEYS, doorKeyClass } from './doors.js?v=c68aff30';
 import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';
 import { doorKeyIdOf } from './door-key-opens.js?v=96829f78';
@@ -23,7 +23,7 @@ export const KEY_RING_TEXT = Object.freeze({
   lab: 'Lab Beta',
   close: 'Close',
   tabs: Object.freeze({ door: 'Door keys', house: 'House keys', papers: 'Papers', tickets: 'Tickets' }),
-  button: (n) => (n === 1 ? 'Key Ring, 1 thing on it' : `Key Ring, ${n} things on it`),
+  button: 'Key Ring',
   buttonTip: 'Key Ring · Shift K',
   auto: 'New keys and tickets go on the ring, not in your pack',
   opens: 'Opens the way to',
@@ -130,9 +130,6 @@ export function badgeRow(inv, ring = {}) {
 export function keyRingPack(engine) {
   return keyRingEnabled(engine) ? { takes: isRingClass, auto: choice.auto } : null;
 }
-
-/** How many things hang on it (layoutPack's `ring`). */
-export const ringTotal = (ring) => Object.values(ring || {}).reduce((a, n) => a + (Number(n) || 0), 0);
 
 /* ------------------------------------------------------------------ */
 /* The window's rows                                                   */

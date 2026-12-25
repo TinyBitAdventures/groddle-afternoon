@@ -22,7 +22,7 @@ import {
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
 } from './apartment.js?v=9acdc1e8';
-import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=6d2f9747';
+import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=a93735fd';
 import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=a7728a7d';
 import {
   makeWorldLabel,

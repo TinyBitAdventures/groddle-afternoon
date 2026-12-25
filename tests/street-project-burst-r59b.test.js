@@ -10,8 +10,8 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { REFRESH_MS, streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=87c1be3c';
-import { createToolConditionState } from '../public/js/tools.js?v=485be1b4';
+import { REFRESH_MS, streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1df87ded';
+import { createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { ENCHANTED_FORESTS, hollowTreeSpots } from '../public/js/enchanted-forests.js?v=f280df86';
-import { closestTarget, fertilidustLiteTarget, fertilizeTree } from '../public/js/powders.js?v=00600956';
+import { closestTarget, fertilidustLiteTarget, fertilizeTree } from '../public/js/powders.js?v=e35e2065';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets/GDODG1KQLOS2GNO.json'), 'utf8'));

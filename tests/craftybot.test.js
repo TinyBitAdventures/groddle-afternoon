@@ -35,7 +35,7 @@ import {
   setJobTotal,
   setPaused,
   serializeCraftybotState,
-} from '../public/js/craftybot.js?v=6db47606';
+} from '../public/js/craftybot.js?v=1c7d02ff';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -402,10 +402,10 @@ describe('delivery and wiring', () => {
 
 describe('craftybot feature: the ingredient source and the job menu', async () => {
   // The feature imports these with their browser cache tags; load the same module instances.
-  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=dfa9fe9a');
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=1ec55292');
-  const cbMod = await import('../public/js/craftybot.js?v=6db47606');
-  const making = await import('../public/js/making.js?v=eca8e5bf');
+  const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=ef0fc302');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=5ef0f02b');
+  const cbMod = await import('../public/js/craftybot.js?v=1c7d02ff');
+  const making = await import('../public/js/making.js?v=5a1cac5b');
 
   function fakeEngine(extra = {}) {
     return {
@@ -686,7 +686,7 @@ describe('the quantity box follows the count as it is typed', () => {
 // sheet still loading draws nothing until it arrives. The original client had the whole SWF at
 // once, so the bot keeps its frame until the next sheet is in.
 describe('G538: the bot never draws a sheet that is still loading', async () => {
-  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=dfa9fe9a');
+  const { showClipWhenLoaded } = await import('../public/js/features/craftybot-feature.js?v=ef0fc302');
   const fakeIo = () => {
     const loaded = new Set();
     const waiting = [];

@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VENDOR_LIMIT_COPY, VENDOR_MAX_BUY, vendorBuyLimit, vendorBuyMax } from '../public/js/vendor.js?v=7efe9444';
-import { PACK_COPY, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=e6d9c845';
+import { VENDOR_LIMIT_COPY, VENDOR_MAX_BUY, vendorBuyLimit, vendorBuyMax } from '../public/js/vendor.js?v=17d24e51';
+import { PACK_COPY, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=38502498';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

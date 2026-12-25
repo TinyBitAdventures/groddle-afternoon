@@ -9,7 +9,7 @@ import { after as afterAll, before as beforeAll, describe, it } from 'node:test'
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TABLET_CONTROLS_STORAGE_KEY, createTabletControls, hasTouchControls, touchWords } from '../public/js/touch-controls.js?v=bcf52d30';
+import { TABLET_CONTROLS_STORAGE_KEY, createTabletControls, hasTouchControls, touchWords } from '../public/js/touch-controls.js?v=f92dbb0c';
 import { bedAtHand } from '../public/js/ui/water-all-button.js?v=c67dafce';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

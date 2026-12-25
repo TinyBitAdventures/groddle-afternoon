@@ -24,31 +24,31 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=7fb8fe74';
+} from '../public/js/street-ecology.js?v=c5988860';
 import {
   furnitureFor,
   stoneSpotRow,
   streetFurnitureSpots,
 } from '../public/js/street-furniture.js?v=a6402d5c';
-import { groundAt } from '../public/js/street-arrival.js?v=3a5152e2';
+import { groundAt } from '../public/js/street-arrival.js?v=c6844394';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
-import { indoorReason } from '../public/js/indoors.js?v=132935a3';
-import { GAME_HOUR_MS } from '../public/js/game-day.js?v=6b6d7d80';
-import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=5689bca8';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=a7b6c408';
+import { indoorReason } from '../public/js/indoors.js?v=78f7e3b1';
+import { GAME_HOUR_MS } from '../public/js/game-day.js?v=2828827e';
+import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=e27a8002';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=0425a2ee';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 
-import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=82405fac';
+import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=cf965cf5';
 import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=d8d01c98';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
+} from '../public/js/achievements.js?v=ad6afb51';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
 import {
   maybeAwardTreeLighter,
-} from '../public/js/features/glitchmas-keepsake-feature.js?v=3740bdc7';
+} from '../public/js/features/glitchmas-keepsake-feature.js?v=5a43bf0d';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

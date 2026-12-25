@@ -29,13 +29,13 @@ import {
   recordLine,
   yesterdayLine,
   yourSignLine,
-} from '../public/js/hi-signs-mp.js?v=0220a365';
-import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=0d682b9a';
-import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=ccf4417d';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=ef2b8726';
+} from '../public/js/hi-signs-mp.js?v=2af039d1';
+import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../public/js/hi-signs.js?v=3f101e91';
+import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=3d9ce845';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=1e64aec6';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=d8d01c98';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=ad6afb51';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

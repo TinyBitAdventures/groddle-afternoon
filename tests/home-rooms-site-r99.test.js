@@ -172,10 +172,10 @@ describe('a save from an older tab keeps the stored rooms (HomeRooms.php)', { sk
 
 describe('the animals and gardens of a further room (HomeYard.php, HomeTending.php)', { skip: skipSite }, () => {
   it('ids, prefixes and the world\'s key', () => {
-    const r = run(`echo json_encode([array_map(fn ($p) => [HomeYard::prefixOf($p), HomeYard::tsidOf($p)], ['treehouse', 'treehouse:1', 'apartment:12', 'yard:1', 'street']), array_map(fn ($i) => [HomeYard::placeOf($i), HomeYard::bare($i), HomeYard::validId('animal', $i)], ['t1:a3', 'p12:a4', 't0:a3', 't1:t:a3', 'a3']), HomeYard::validId('plot', 't1:patch:0')]);`);
+    const r = run(`echo json_encode([array_map(fn ($p) => [HomeYard::prefixOf($p), HomeYard::tsidOf($p)], ['treehouse', 'treehouse:1', 'apartment:12', 'yard:1', 'street']), array_map(fn ($i) => [HomeYard::placeOf($i), HomeYard::bare($i), HomeYard::validId('animal', $i)], ['t1:a3', 'p12:a4', 't0:a3', 't1:t:a3', 'a3']), HomeYard::validId('plot', 't1:patch:0'), HomeYard::validId('plot', 'p1:patch:0')]);`);
     assert.deepEqual(r[0], [['t:', 'RH_HOME_TREE'], ['t1:', 'RH_HOME_TREE_1'], ['p12:', 'RH_HOME_APT_12'], [null, null], [null, null]]);
     assert.deepEqual(r[1], [['treehouse:1', 'a3', true], ['apartment:12', 'a4', true], ['street', 't0:a3', false], ['treehouse:1', 't:a3', false], ['street', 'a3', true]]);
-    assert.equal(r[2], false);
+    assert.deepEqual([r[2], r[3]], [true, false], 'a treehouse\'s Patch is a place\'s thing (#1820), an apartment has none');
   });
 
   it('a garden\'s yard: by its name outside, short in the table', () => {

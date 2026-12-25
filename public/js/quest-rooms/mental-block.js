@@ -54,7 +54,7 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=b13bc1d6';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { deco } from './kit.js?v=745668da';
-import { isPhoneDevice } from '../touch-controls.js?v=bcf52d30';
+import { isPhoneDevice } from '../touch-controls.js?v=f92dbb0c';
 
 const ROOM_ID = 'mental_block';
 const ART = `assets/sprites/quest-rooms/${ROOM_ID}/`;

@@ -5,9 +5,9 @@
  */
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=0d34fd8e';
-import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a7d9484f';
-import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=b12b7e27';
+import { STUCK_MENU, STUCK_TEXT } from '../public/js/slash-commands.js?v=1c51f55a';
+import { placeStuckRow, runStuckFromMenu, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=0ea07cf0';
+import { MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=3ff3de9c';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const AWAY = { owned: true, inHome: false, room: 'street' };

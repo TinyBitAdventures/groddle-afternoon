@@ -64,15 +64,15 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=ad14001e';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=e0863824';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=a5f17b4c';
 import { isItemSolid } from '../street-model.js?v=4ded635c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
-import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=6b6d7d80';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=ed2718a5';
+import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=2828827e';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=41200993';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import {
@@ -137,17 +137,17 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=b69213f5';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=ff732bf7';
-import { flightGroundFor } from '../street-ecology.js?v=7fb8fe74';
+} from '../animal-husbandry.js?v=1649b0bb';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=87c7c7d8';
+import { flightGroundFor } from '../street-ecology.js?v=c5988860';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=1d002fd8';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=95cc089e';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=30eb9cca';
-import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=d6e08f59';
+import { YARD_WALL_GAP, followYardPath, freeYardSpot, holdYardWalk, resolveAnimalBounds } from '../yard-wander.js?v=7e6c0a82';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';

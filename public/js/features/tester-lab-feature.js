@@ -15,32 +15,33 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=03a74d9a';
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=4e16f787';
+import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=eb4d09c4';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=c4bd0418';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f64ef02a';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=87333d2a';
-import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
+import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
+import { createMinnAccount } from '../minn-account.js?v=32fc2908';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { sceneAnim } from '../deco-anim.js?v=0731c7a2';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=f6e822f2';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=5b10dd31';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
 import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=2e41ed54';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=99263fff';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=845c9378';
+import { ownStaffPlaque } from '../staff-plaque.js?v=ad9ea1ae';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=0b34dd5d';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=e31831df';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=b59e8c33';
-import { libraryJob } from '../group-hall-library.js?v=e93defbd';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=3b68a78e';
+import { libraryJob } from '../group-hall-library.js?v=c5f5c18e';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -84,7 +85,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=d11ea843';
+} from '../tester-lab.js?v=2c033b96';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -866,6 +867,7 @@ const LAB_FLAGS = {
   },
   'key-ring': { on: () => keyRingChoice().on, set: (next, engine) => engine.query?.('keyRingFlag', next, engine), text: KEY_RING_TEXT },
   'currants-ledger': { on: () => currantsLedgerChoice().on, set: (next, engine) => engine.query?.('currantsLedgerFlag', next, engine), text: LEDGER_TEXT },
+  encumbered: { on: () => encumberedChoice().on, set: (next, engine) => engine.query?.('encumberedFlag', next, engine), text: ENCUMBERED_TEXT },
 };
 const labFlagOn = (id) => LAB_FLAGS[id]?.on() === true;
 

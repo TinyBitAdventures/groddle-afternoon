@@ -22,7 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=660d9d45';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=8f70e346';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -62,8 +62,8 @@ import {
   wallHitBoxFor,
 } from '../climb-lab.js?v=412b97ee';
 import { climbLabLandmarks } from '../climb-lab-street.js?v=e43f569f';
-import { climbLabSession } from '../climb-lab-boot.js?v=c8e955ea';
-import { mapVisit } from '../map-visit.js?v=c8a44332';
+import { climbLabSession } from '../climb-lab-boot.js?v=d6588b6c';
+import { mapVisit } from '../map-visit.js?v=d3af93b5';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { QUOIN_SHEET } from '../quoins.js?v=b62bc1e6';

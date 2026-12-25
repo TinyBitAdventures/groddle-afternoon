@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { plannedStreet } from './build-realtime-objects.mjs';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import {
   ecologyForStreet,
@@ -40,7 +40,7 @@ import {
   gardenPlacementRequest,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=7fb8fe74';
+} from '../public/js/street-ecology.js?v=c5988860';
 import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,

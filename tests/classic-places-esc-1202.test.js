@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { screenHoldsKeys } from '../public/js/classic/classic-hub.js?v=a14e505c';
+import { screenHoldsKeys } from '../public/js/classic/classic-hub.js?v=bde87e2b';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

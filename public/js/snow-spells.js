@@ -26,7 +26,7 @@
  * Pure: numbers only.
  */
 
-import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=6b6d7d80';
+import { GAME_EPOCH_MS, GAME_HOUR_MS } from './game-day.js?v=2828827e';
 import { hashString, seededRandom } from './seeded-roll.js?v=ed1273c2';
 import { weatherRegionOf } from './weather-regions.js?v=79b2bdb3';
 

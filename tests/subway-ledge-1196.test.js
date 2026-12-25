@@ -22,7 +22,7 @@ import {
   SUBWAY_ART,
   stationArt,
   stationStreet,
-} from '../public/js/subway.js?v=43d1ddd7';
+} from '../public/js/subway.js?v=a5efa28d';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const SNAPS = join(homedir(), 'Documents/glitch-audit/research/eleven-snaps/Subway/cleops');

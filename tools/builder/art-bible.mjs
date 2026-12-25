@@ -32,7 +32,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { glitchLayerMatrix, DECO_TWINS } from '../../public/js/street-render.js?v=beb8f95b';
+import { glitchLayerMatrix, DECO_TWINS } from '../../public/js/street-render.js?v=cdbe8ea1';
 import { layerRole } from '../../public/js/builder/layer-role.js?v=e585f610';
 import { isZoneTsid } from '../../public/js/zone-streets.js?v=b40010d5';
 import { platformsScreen, isStandable, worldToScreen } from '../../public/js/street-model.js?v=4ded635c';

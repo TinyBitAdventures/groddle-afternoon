@@ -62,8 +62,8 @@ import {
   stationStreet,
   stepRide,
   ticketOffer,
-} from '../public/js/subway.js?v=43d1ddd7';
-import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=2d858b8c';
+} from '../public/js/subway.js?v=a5efa28d';
+import { choiceCardKey, dialogMayTakeFocus, subwayFeature } from '../public/js/features/subway-feature.js?v=a5fa3bcf';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -362,7 +362,7 @@ describe('Stations, the train and the surface entrances', () => {
   });
 
   it('frames the car as the footage does: a thin strip of floor under the feet, no gap below', async () => {
-    const { cameraTargetY, cameraWorldHeightForGround, cameraBottomSlack } = await import('../public/js/movement.js?v=e06f4800');
+    const { cameraTargetY, cameraWorldHeightForGround, cameraBottomSlack } = await import('../public/js/movement.js?v=9e4bf130');
     const street = carStreet();
     const feet = CAR_FLOOR - street.bounds.t;
     // street-render.js worldH: the street's height plus the camera's ground clearance.

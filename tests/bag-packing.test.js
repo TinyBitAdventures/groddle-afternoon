@@ -20,9 +20,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=e6d9c845';
+import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=38502498';
 import * as packing from '../public/js/bag-packing.js?v=96fcfb56';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=660d9d45';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=8f70e346';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

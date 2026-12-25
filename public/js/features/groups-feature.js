@@ -51,7 +51,7 @@
  * - Blocking: a blocked player's lines are dropped here, as the original's
  *   client dropped an ignored player's (RightSideManager.as:218-223),
  *   through buddies-feature's realtimeHidden.
- * - A channel line an administrator deleted (the website's Delete line;
+ * - A deleted channel line (Delete line here or on the website;
  *   groddle-afternoon-server chatdelete.go chat_deleted) goes from its chat at
  *   once; a deleted thread reply is chat-threads-feature's. The remake's own:
  *   Glitch's channels had no deletion.
@@ -60,8 +60,10 @@
  *   Channel lines and their thread replies in the drawer (js/chat-delete.js,
  *   the drawer's moderation): confirmed, it asks the site
  *   (account.deleteChannelLine), whose route checks manage_options again, and
- *   the server's chat_deleted takes the line away for everyone. Nobody else's
- *   game connects it, so no player sees the button.
+ *   the server's chat_deleted takes the line away for everyone.
+ * - A player gets it on their own lines for ten minutes after saying them
+ *   (js/chat-edit.js mayDeleteOwn), in their groups' chats too
+ *   (account.deleteOwnChannelLine: the site and the server check both again).
  *
  * QA: canvas data groupsCount, groupsTab, groupsOpen (chats open),
  * groupsUnread (chat:n,...), groupsLastSaid (chat|name|text), groupsPanel, groupsDeleted (chat:lid),
@@ -72,8 +74,8 @@
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fadaf5ec';
-import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
-import { saveStore } from '../save-store.js?v=e1f2ae91';
+import { createMinnAccount } from '../minn-account.js?v=32fc2908';
+import { saveStore } from '../save-store.js?v=493b8cf4';
 import {
   CHANNELS,
   CHANNEL_INTRO,
@@ -117,8 +119,8 @@ import {
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
-import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
-import { EDIT_TEXT, applyLineEdit, editableChannel, mayEdit } from '../chat-edit.js?v=53c272d3';
+import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=9700ffb5';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 
@@ -317,15 +319,25 @@ function createSession(engine, client) {
     return h;
   }
   // G567: an administrator's drawer has Delete line on channel lines (the site's route checks manage_options again).
-  if (boot.admin === true && social?.moderation) {
+  /**
+   * The server's clock less this computer's (ms), from the lines as they come in live (channel_said): the
+   * most any came ahead, so a slow one does not count; 0 until one has.
+   */
+  let clockOff = null;
+  const serverNow = () => Date.now() + (clockOff ?? 0);
+  if (social?.moderation) {
+    const admin = boot.admin === true;
     social.moderation.connect({
-      can: (chatId, line) => mayDelete({ admin: true, chatId, line }),
+      can: (chatId, line) => mayDeleteOwn({ chatId, line, now: serverNow() }) || mayDelete({ admin, chatId, line }),
+      until: (chatId, line) => (mayDeleteOwn({ chatId, line, now: serverNow() }) ? deleteOwnUntil({ chatId, line }) - (clockOff ?? 0) : 0),
       async remove(chatId, line) {
-        const key = deletableChannel(chatId);
+        // Your own line just said is yours to delete (an administrator's too); the rest needs the administrators' route.
+        const own = mayDeleteOwn({ chatId, line, now: serverNow() }) || !mayDelete({ admin, chatId, line });
+        const key = own ? editableChannel(chatId) : deletableChannel(chatId);
         const lid = lineLidOf(line?.rk);
         if (!key || !lid) return false;
         try {
-          await account.deleteChannelLine(key, lid);
+          await (own ? account.deleteOwnChannelLine(key, lid) : account.deleteChannelLine(key, lid));
         } catch (err) {
           engine.setData?.('groupsDeleteAsked', `${chatId}:${lid}:refused`);
           engine.toast?.(err?.message || DELETE_TEXT.failed, 3600);
@@ -1748,6 +1760,7 @@ function createSession(engine, client) {
   client.on('msg:channel_said', (msg) => {
     const ch = String(msg.channel || '');
     const line = chatLine(msg);
+    if (line?.at > 0) clockOff = Math.max(clockOff ?? -Infinity, line.at - Date.now());
     if (!line || !chats.has(ch)) return;
     // The original's client drops an ignored player's lines (RightSideManager.as:218-223).
     if (line.id !== userId() && engine.query?.('realtimeHidden', line.id)) return;

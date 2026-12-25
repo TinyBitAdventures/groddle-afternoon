@@ -16,7 +16,7 @@
 import { createStreetEffects, RUMBLE_SOUND } from '../street-effects.js?v=5ba6d2af';
 import { holdsNow, openVisit } from '../map-memory.js?v=7f66c4d5';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
-import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
+import { isSolo, resolveGameMode } from '../game-mode.js?v=3c344dd8';
 
 export const ZONE_EFFECTS_FEATURE_ID = 'zone-effects';
 

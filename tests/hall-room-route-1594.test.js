@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=184ca90d';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=4b0b30eb';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { offMapStreet, hallRoomMapStreet } from '../public/js/map-graph.js?v=87333d2a';
 

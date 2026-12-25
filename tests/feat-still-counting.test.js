@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MP_PACE, RUN_MS } from '../public/js/feats-mp.js?v=507131fe';
-import * as feature from '../public/js/features/solo-feats-feature.js?v=1a8e722c';
+import { MP_PACE, RUN_MS } from '../public/js/feats-mp.js?v=083543a5';
+import * as feature from '../public/js/features/solo-feats-feature.js?v=9afdfbc2';
 
 const { soloFeatsFeature } = feature;
 const owedNote = (n) => (typeof feature.owedNote === 'function' ? feature.owedNote(n) : '(no line)');

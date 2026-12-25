@@ -74,7 +74,7 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=bcf52d30';
+import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=f92dbb0c';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=b62bc1e6';
 import {
   CARD_RETURN_TEXT,

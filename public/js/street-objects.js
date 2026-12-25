@@ -33,14 +33,14 @@
  * keeps a dig crew (diggers) as a rock keeps miners.
  */
 
-import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=818910e0';
+import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToolWear } from './mining.js?v=f14a69f3';
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=97efb054';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=b9577da7';
-import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=5e14a968';
-import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=4a7625b9';
-import { highestAnimalKinshipRank } from './animal-kinship.js?v=e53cd6ae';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=ff732bf7';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=6b6d7d80';
+import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=031e2999';
+import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=f233e02e';
+import { highestAnimalKinshipRank } from './animal-kinship.js?v=9f35238d';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=87c7c7d8';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=2828827e';
 import { OBJECT_NAME_MAX, sanitizeObjectName } from './object-names.js?v=7bf96d88';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */

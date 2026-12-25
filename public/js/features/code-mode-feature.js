@@ -22,9 +22,9 @@
  * codeMode ('on' or ''), codeRemote (ids at a laptop), codeFx (effects shown so far). window.groddleCode (QA):
  * state(), run().
  */
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createKeptTextures } from '../textures.js?v=70e1b100';
-import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=0f8c2dc2';
+import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=40e00264';
 
 export const CODE_MODE_ID = 'code-mode';
 const MINE = 'me';

@@ -30,7 +30,7 @@
  * QA (solo, on this machine only): ?teamlook=1 wears it, as js/code-mode.js lets /code run; the hosted game
  * never does (isLocalHost), so the look stays the team's.
  */
-import { isLocalHost } from './qa-gate.js?v=f4e2cd82';
+import { isLocalHost } from './qa-gate.js?v=49b01be4';
 
 const filter = (tintColor, brightness, saturation, contrast, tintAmount = '100') => Object.freeze({ tintColor, brightness, saturation, contrast, tintAmount, alpha: '100' });
 

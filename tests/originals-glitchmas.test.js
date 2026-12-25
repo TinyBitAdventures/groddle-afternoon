@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 import { GLITCHMAS, GLITCHMAS_ICONS, glitchmasSection, withGlitchmas } from '../tools/new-content/add-glitchmas.mjs';
 import { originalsContent } from '../tools/new-content/to-minn.mjs';
-import { ADMIRE_MOOD, BULBS, LIGHTERS, PHASE_DELAY_S, TREE_BADGES, TREE_BADGE, TREE_CLASSES } from '../public/js/glitchmas-tree.js?v=82405fac';
+import { ADMIRE_MOOD, BULBS, LIGHTERS, PHASE_DELAY_S, TREE_BADGES, TREE_BADGE, TREE_CLASSES } from '../public/js/glitchmas-tree.js?v=cf965cf5';
 import { STRING_SPOTS } from '../public/js/glitchmas-keepsake.js?v=d540a171';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

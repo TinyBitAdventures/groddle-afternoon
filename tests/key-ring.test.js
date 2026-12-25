@@ -1,10 +1,10 @@
 /** The Key Ring (I740, a Testers' Lab opt-in): what hangs on it, and that no key or ticket is ever lost or made. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=e6d9c845';
-import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=31dada9c';
+import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=38502498';
+import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=ce80da57';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=4e16f787';
+import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=f64ef02a';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });
@@ -237,6 +237,10 @@ test('#1771 in Chrome: the badge hangs up from its Papers card, frees its slot, 
     const before = await layout();
     await page.keyboard.press('Shift+K');
     await page.locator('#key-ring-tab-papers').click();
+    const ringBtn = page.locator('#key-ring-btn');
+    assert.equal(await ringBtn.textContent(), '', 'the ring beside the pack wears no count');
+    assert.equal(await ringBtn.getAttribute('aria-label'), 'Key Ring');
+    if (process.env.SHOT_KRING) await page.screenshot({ path: process.env.SHOT_KRING });
     const card = page.locator('[data-badge]');
     await card.waitFor();
     assert.equal(await card.getAttribute('data-badge'), 'pack');

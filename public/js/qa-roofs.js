@@ -8,7 +8,7 @@
  * has (homedemo=interior starts in it). Run before the page reads its parameters (game.js imports it first);
  * the online page takes no parameters, so solo only.
  */
-import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
+import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=3c344dd8';
 
 export const QA_ROOFS = Object.freeze({
   homedemo: 'home',

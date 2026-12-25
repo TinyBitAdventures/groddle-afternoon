@@ -19,12 +19,12 @@ import {
   spiceSpotId,
   spiceSpotIndex,
   spiceStacksOn,
-} from '../public/js/spice-stacks.js?v=20ac4fe0';
-import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=c7220683';
-import { GAME_DAY_MS } from '../public/js/game-day.js?v=6b6d7d80';
+} from '../public/js/spice-stacks.js?v=b2ebafd4';
+import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=f13be163';
+import { GAME_DAY_MS } from '../public/js/game-day.js?v=2828827e';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=0973232f';
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
-import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=79bac825';
+import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=15a6adb2';
 import { isStandable, platformYAt, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=4ded635c';
 import { spiceStacksData } from '../tools/build-realtime-spice-stacks.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

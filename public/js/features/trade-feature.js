@@ -49,10 +49,10 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=485be1b4';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=bcb5bbee';
 import { noteTitleOf } from '../copy-tags.js?v=0824b483';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
-import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
+import { saveStore, savedThrough } from '../save-store.js?v=493b8cf4';
 import { playOverlay } from '../overlays.js?v=7c8cc032';
 import {
   APPLIED_KEEP,
@@ -79,10 +79,10 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=14748d39';
+} from '../trade.js?v=30b17edd';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=39ccec1c';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=219d92c9';
 import { copyIcon } from '../books.js?v=86e602b5';
 
 export const TRADE_FEATURE_ID = 'trade';

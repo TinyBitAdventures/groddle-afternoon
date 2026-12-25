@@ -11,10 +11,10 @@ import { join } from 'node:path';
 import {
   BRILLAH_HUB, COLORS_BUFF, COLORS_CONE, COLORS_LINE, COLORS_MS, REMAKE_BUFFS, colorsMs, createColorLift, greyedHere, liftOrder,
 } from '../public/js/brillah-color.js?v=f0af2810';
-import { applyBuff, buffDef, createBuffState, extendBuff, hasBuff, listBuffCatalog, resumeBuffsAfterAway } from '../public/js/buffs.js?v=c62e79d3';
-import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
+import { applyBuff, buffDef, createBuffState, extendBuff, hasBuff, listBuffCatalog, resumeBuffsAfterAway } from '../public/js/buffs.js?v=c0a00ee2';
+import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
 import { SNO_CONES } from '../public/js/sno-cones.js?v=926481c9';
-import { eatPackedSnoCone, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=84c39b18';
+import { eatPackedSnoCone, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=a459953a';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { addFacts, addRows, createIndex, search, snippet } from '../public/encyclopedia/search-core.js?v=ec214beb';
 import { spell } from '../public/encyclopedia/search-spell.js?v=1b589595';
-import { CRAB_MAX_BLOCKS } from '../public/js/crabs.js?v=cb9223f2';
+import { CRAB_MAX_BLOCKS } from '../public/js/crabs.js?v=3e2f9b4c';
 
 const dir = join(import.meta.dirname, '..', 'public', 'encyclopedia');
 const read = (p) => readFileSync(join(dir, p.split('?')[0]), 'utf8');

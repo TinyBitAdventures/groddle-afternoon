@@ -2,9 +2,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { FEATURE_ADVERTS, HOLIDAY_ADVERTS, advertSeason, advertsFor, hangAdverts } from '../public/js/subway-adverts.js?v=01bbb3a6';
+import { FEATURE_ADVERTS, HOLIDAY_ADVERTS, advertSeason, advertsFor, hangAdverts } from '../public/js/subway-adverts.js?v=d1ce27ed';
 import { SEASON_IDS, parseSeasonDate } from '../public/js/seasons.js?v=f56d18d5';
-import { CAR_TSID, carStreet } from '../public/js/subway.js?v=43d1ddd7';
+import { CAR_TSID, carStreet } from '../public/js/subway.js?v=a5efa28d';
 
 const pub = new URL('../public/', import.meta.url);
 const car = () => JSON.parse(readFileSync(new URL(`assets/streets/${CAR_TSID}.json`, pub), 'utf8'));

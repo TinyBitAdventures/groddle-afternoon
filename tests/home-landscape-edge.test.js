@@ -21,13 +21,13 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=371c4eaa';
-import { interiorWidth } from '../public/js/home-decor.js?v=46c80b97';
+import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=ce854ba0';
+import { interiorWidth } from '../public/js/home-decor.js?v=e68154aa';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { cameraLocationViewWidth, cameraTargetX } from '../public/js/movement.js?v=e06f4800';
-import { LANDSCAPE_VIEW_W, cameraEnds, landscapeWindow, rowRange } from '../public/js/landscape-reach.js?v=a64bdda6';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeItemHalf } from '../public/js/features/homes-feature.js?v=1ec55292';
-import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=17f7f1d1';
+import { cameraLocationViewWidth, cameraTargetX } from '../public/js/movement.js?v=9e4bf130';
+import { LANDSCAPE_VIEW_W, cameraEnds, landscapeWindow, rowRange } from '../public/js/landscape-reach.js?v=1f1b7239';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeItemHalf } from '../public/js/features/homes-feature.js?v=5ef0f02b';
+import { buildNeighbourBackground } from '../public/js/features/neighbour-scene.js?v=18542893';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

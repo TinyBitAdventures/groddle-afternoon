@@ -9,12 +9,12 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
+import { createMinnAccount } from '../minn-account.js?v=32fc2908';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=0973232f';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=d11ea843';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=2c033b96';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 import {
   EVENT_ATM_OPTIONS,

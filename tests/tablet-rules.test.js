@@ -14,7 +14,7 @@ import { DEVICE_RULES, MAX_RENDER_RESOLUTION, TABLET_RENDER_RESOLUTION, deviceKi
 import { resolutionCap } from '../public/js/render-density.js?v=4f1e6e0a';
 import { liteGraphicsHints, liteMemory } from '../public/js/lite-memory.js?v=5d26e8bc';
 import { remoteIdleCap } from '../public/js/remote-idles.js?v=85d0365f';
-import { isTouchDevice } from '../public/js/touch-controls.js?v=bcf52d30';
+import { isTouchDevice } from '../public/js/touch-controls.js?v=f92dbb0c';
 import { PAGE_LIFE_KEY, endedUnclosed, lifeSpan, pageLifeLine, startPageLife } from '../public/js/page-life.js?v=628cc44f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

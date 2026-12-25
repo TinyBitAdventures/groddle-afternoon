@@ -25,7 +25,7 @@ import {
   sameWords,
   whoText,
 } from '../public/js/chat-reactions.js?v=e2534d9c';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=35e7581c';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=16b95cac';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { chatReactionsFeature } from '../public/js/features/chat-reactions-feature.js?v=e80233f8';
 import { drawerLine, normalLine } from '../public/js/player-im.js?v=03d21285';

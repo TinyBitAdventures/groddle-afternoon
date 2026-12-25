@@ -21,9 +21,9 @@
  * px), skyOrbHour. window.groddleSkyOrb.state().
  */
 
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { textureFromUrl } from '../textures.js?v=70e1b100';
-import { dametimeParts } from '../game-day.js?v=6b6d7d80';
+import { dametimeParts } from '../game-day.js?v=2828827e';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
 import {
   ORB_DEPTH,

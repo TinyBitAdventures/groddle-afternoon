@@ -15,14 +15,14 @@ import { hiresIconUrl } from '../icon-hires.js?v=f658ae16';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   KEY_RING_FEATURE_ID, KEY_RING_TEXT as T, badgeRow, cleanKeyRingSave, doorKeyRows, friendKeyLook, heldLine, keyDoorRows,
-  keyRingChoice, keyRingEnabled, paperRows, ringTotal, setKeyRingChoice, ticketRows,
-} from '../key-ring.js?v=4e16f787';
-import { placeDoorControl } from '../neighbours-mp.js?v=957455b7';
+  keyRingChoice, keyRingEnabled, paperRows, setKeyRingChoice, ticketRows,
+} from '../key-ring.js?v=f64ef02a';
+import { placeDoorControl } from '../neighbours-mp.js?v=d03e6f67';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=57ef3ec4';
-import { PARADISE_TICKET_EAT } from '../paradise-flight.js?v=31dada9c';
+import { PARADISE_TICKET_EAT } from '../paradise-flight.js?v=ce80da57';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
-/** How often the button's count and an open window look at the pack again. */
+/** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;
 const KEY_ART = 'assets/sprites/key-ring/';
 const TABS = ['door', 'house', 'papers', 'tickets'];
@@ -35,9 +35,7 @@ const STYLE = `
 .kring-btn:hover { background: var(--surface-parchment); }
 .kring-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .kring-btn svg { width: 30px; height: 30px; }
-.kring-btn b { position: absolute; top: -3px; right: -3px; box-sizing: border-box; min-width: 19px; height: 19px; padding: 0 var(--sp-2); border-radius: var(--radius-pill); background: var(--accent); color: var(--text-inverse); font: 800 var(--fs-xs)/19px var(--font-ui); text-align: center; font-variant-numeric: tabular-nums; }
 [data-ui="classic"] .kring-btn { margin-right: var(--sp-3); }
-.kring-btn b[hidden] { display: none; }
 .kring-shade { position: fixed; inset: 0; z-index: var(--z-screen); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); background: color-mix(in srgb, var(--c-sage-23) 45%, transparent); }
 .kring-shade[hidden] { display: none; }
 .kring { box-sizing: border-box; width: min(852px, 100%); height: min(640px, 100%); max-height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 14px; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: var(--fs-md)/1.45 var(--font-ui); }
@@ -184,7 +182,8 @@ function say(text, how = 'good') {
 
 /* —— The ring at the end of the pack row —— */
 
-function syncButton(engine, on, total) {
+/** No count on it (Austin 2026-12-24: "That info isn't very useful"). */
+function syncButton(on) {
   if (!on) {
     button?.remove();
     button = null;
@@ -193,13 +192,9 @@ function syncButton(engine, on, total) {
   const row = document.getElementById('pack-row');
   if (!row) return;
   if (!button) {
-    button = el('button', { type: 'button', class: 'kring-btn', id: 'key-ring-btn', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Shift+K', 'data-pack-tip': T.buttonTip, html: `${RING_SVG}<b></b>`, click: () => toggle(engineRef) });
+    button = el('button', { type: 'button', class: 'kring-btn', id: 'key-ring-btn', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Shift+K', 'data-pack-tip': T.buttonTip, 'aria-label': T.button, html: RING_SVG, click: () => toggle(engineRef) });
   }
   if (button.parentElement !== row) row.append(button);
-  const badge = button.querySelector('b');
-  if (badge.textContent !== String(total)) badge.textContent = String(total);
-  badge.hidden = total < 1;
-  button.setAttribute('aria-label', T.button(total));
 }
 
 /* —— The tabs —— */
@@ -436,12 +431,10 @@ function build(engine) {
   document.body.append(shade);
 }
 
-/** The button's count and the open window, when what they show changed. */
+/** The button, and the open window when what it shows changed. */
 function refresh(engine) {
   const on = keyRingEnabled(engine) && Boolean(engine.started);
-  const total = on ? ringTotal(ringOf(engine)) : 0;
-  syncButton(engine, on, total);
-  engine.setData?.('keyRingCount', on ? String(total) : '');
+  syncButton(on);
   if (!on) close(engine);
   else if (isOpen() && signature(engine) !== drawn) render(engine);
 }

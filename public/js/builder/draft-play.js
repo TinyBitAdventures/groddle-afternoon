@@ -50,12 +50,12 @@
  * this map" (js/map-vote.js), reading "You voted" once pressed. A guest, or the map's owner, gets
  * no button. Pressing it is the only write a map play makes.
  */
-import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d488b374';
+import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { streetWithEdits, editsOn } from './zone.js?v=bb61c8d6';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=7fb8fe74';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=c5988860';
 import { createBuilderApi } from './api.js?v=d3f93eb4';
 import { installNewArt } from './new-art.js?v=3e6eb835';
-import { loadDecoManifest } from '../street-render.js?v=beb8f95b';
+import { loadDecoManifest } from '../street-render.js?v=cdbe8ea1';
 import * as textureUrls from '../textures.js?v=70e1b100';
 import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
 import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';
@@ -65,7 +65,7 @@ import { fieldGuide } from '../map-creatures.js?v=80bd07c7';
 import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=04f59ecc';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
-import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=c8a44332';
+import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=d3af93b5';
 import { setMapWardrobe } from '../map-wardrobe.js?v=8be3999a';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
 import { voteButton, voteOffer } from '../map-vote.js?v=2533fdc3';

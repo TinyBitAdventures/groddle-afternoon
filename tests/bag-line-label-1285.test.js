@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bagLineLabel } from '../public/js/pack-slots.js?v=e6d9c845';
+import { bagLineLabel } from '../public/js/pack-slots.js?v=38502498';
 
 const root = join(import.meta.dirname, '..');
 
@@ -38,7 +38,7 @@ describe('#1285: a renamed bag in a drop or pick-up line', () => {
       assert.ok(at > 0, name);
       return game.slice(at, game.indexOf('\n}\n', at));
     };
-    assert.match(body('dropPackBag'), /const line = `You dropped \$\{bagLineLabel\(classTsid, res, classLabel\)\}\.`;/);
+    assert.match(body('dropPackBag'), /const line = `You dropped \$\{bagLineLabel\(classTsid, res, classLabel\)\}\.\$\{privateDropNote\(\)\}`;/);
     assert.match(body('dropPackBagAt'), /pushActivity\(`You set down \$\{bagLineLabel\(classTsid, res, /);
     assert.match(body('pickupDroppedBag'), /const line = `You picked up \$\{bagLineLabel\(record\.classTsid, record, classLabel\)\}\.`;/);
     // The drag onto the street drops a bag through dropPackBag.

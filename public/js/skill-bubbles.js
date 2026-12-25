@@ -41,14 +41,14 @@ import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
 import { playItemOverlay } from './item-overlay.js?v=aaadf800';
 import { jobWorkToolSheet } from './job-work-fx.js?v=3264eec0';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
-import { ROCK_CATALOG } from './mining.js?v=818910e0';
+import { ROCK_CATALOG } from './mining.js?v=f14a69f3';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
-import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=25c2eb2b';
+import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=b738efc4';
 import { PACKED_SHEETS } from './packed-sheets-data.js?v=192c6f15';
 import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=17925871';
 import { powderShakerSheet } from './powder-shakers.js?v=eb433855';
 import { WOTD_TOOL } from './wine-pour-fx.js?v=364e22d2';
-import { firstWorkingTool } from './tools.js?v=485be1b4';
+import { firstWorkingTool } from './tools.js?v=bcb5bbee';
 import { anchorBottomCentre } from './sprite-feet.js?v=e340fe85';
 
 /** inc_skill_packages.js 294-305: the bubble the others see. */

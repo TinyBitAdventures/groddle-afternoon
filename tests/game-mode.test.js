@@ -20,7 +20,7 @@ import {
   isSolo,
   multiplayerEntryUrl,
   resolveGameMode,
-} from '../public/js/game-mode.js?v=1ecf2899';
+} from '../public/js/game-mode.js?v=3c344dd8';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

@@ -53,13 +53,13 @@ import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { ensureQuestOfferState } from '../quest-offers.js?v=e2ee9eef';
-import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=25c2eb2b';
+import { ensureQuestOfferState } from '../quest-offers.js?v=00262cda';
+import { gameDayIndex, getMusicblock, isMusicblock } from '../musicblocks.js?v=b738efc4';
 import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '../conch.js?v=846ffad2';
-import { GAME_DAY_MS } from '../game-day.js?v=6b6d7d80';
+import { GAME_DAY_MS } from '../game-day.js?v=2828827e';
 import { playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { showRainbow, rainbowSound } from '../overlays.js?v=7c8cc032';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=b5f55e58';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=4dbf4d33';
 import {
   BEAR,
   CHARADES_BUFF,

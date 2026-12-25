@@ -26,9 +26,9 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=7fb8fe74';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
-import { qurazyFeature } from '../public/js/features/qurazy-feature.js?v=4a7d3965';
+} from '../public/js/street-ecology.js?v=c5988860';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
+import { qurazyFeature } from '../public/js/features/qurazy-feature.js?v=f171a447';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

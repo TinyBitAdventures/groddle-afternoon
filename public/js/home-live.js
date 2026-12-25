@@ -21,7 +21,8 @@
  *   animal's x is left out: it walks every frame, the same seeded walk on
  *   every page (js/yard-wander.js). #1258: the animals the owner keeps in the
  *   back yard (the house's ground floor), the treehouse and the apartment
- *   too, which HomeYard shows whoever stands there.
+ *   too, which HomeYard shows whoever stands there. #1820: and the Patches
+ *   and trees of each treehouse's yard, which a visitor there may tend.
  * - home: the house and street look as Neighbours reads it (systems.home
  *   style and house, G796, the homes feature's decor, upper house floors,
  *   apartment, treehouse, cultivations, back yard and styles, and the
@@ -173,6 +174,11 @@ export function homeLiveParts(save, stacks = null) {
     if (tsid === 'RH_HOME_INT' && Array.isArray(rows)) rows = rows.filter((r) => !(Number(r?.floor) > 0));
     if (Array.isArray(rows) && rows.length) places[tsid] = herdLook(rows);
   }
+  const trees = {};
+  for (const tsid of ['RH_HOME_TREE', ...more.filter((k) => k.startsWith('RH_HOME_TREE_'))]) {
+    const plots = obj(obj(obj(obj(save?.world?.streets?.[tsid])?.features)?.patches)?.plots);
+    if (plots && Object.keys(plots).length) trees[tsid] = plots;
+  }
   return {
     yard: {
       rocks: street.rocks || [],
@@ -182,6 +188,7 @@ export function homeLiveParts(save, stacks = null) {
       sticks: herd.sticks || [],
       machines: herd.machines || [],
       ...(Object.keys(places).length ? { places } : {}),
+      ...(Object.keys(trees).length ? { trees } : {}),
     },
     home: {
       style: systems.home.style || '',
@@ -243,7 +250,7 @@ export function homeRefreshFrames(kinds) {
  * gardens' plots (updated in place, a garden is not rebuilt for a crop) or a cultivation's wear
  * (the site's count, never drawn). A different key means the scene is built again.
  */
-/** A visit's plots by what shows (stage, tree, maturity, fruit): a tree growing redraws the scene, its timers ticking don't. */
+/** A visit's plots by what shows (stage, tree, maturity, fruit): a tree growing redraws the scene, its timers ticking don't. #1820: not where the yard is live (yard-verbs-mp-feature draws them). */
 function plotLooks(plots) {
   const p = obj(plots);
   if (!p) return null;
@@ -271,7 +278,7 @@ export function visitSceneKey(view) {
   };
   return stablePrint({
     home: view?.home || null,
-    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard), ...(obj(homes.apartment) ? { apartment: { ...homes.apartment, balcony: strip(homes.apartment.balcony) } } : {}), ...(obj(homes.treehouse) ? { treehouse: { ...homes.treehouse, yard: strip(homes.treehouse.yard), plots: plotLooks(homes.treehouse.plots) } } : {}) },
+    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard), ...(obj(homes.apartment) ? { apartment: { ...homes.apartment, balcony: strip(homes.apartment.balcony) } } : {}), ...(obj(homes.treehouse) ? { treehouse: { ...homes.treehouse, yard: strip(homes.treehouse.yard), plots: homes.treehouse.yardLive === true ? null : plotLooks(homes.treehouse.plots) } } : {}) },
     butler: view?.butler || null,
     gnomes: view?.gnomes || null,
     key: view?.key === true,

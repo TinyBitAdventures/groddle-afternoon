@@ -19,7 +19,7 @@
  */
 import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=ce07d837';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=6dbb14ca';
-import { withPatchHoodie } from '../patch-hoodie.js?v=e7d132ae';
+import { withPatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
 
 /** The solo save's look (js/save-store.js SAVE_KEYS.appearance; that module loads only when a walk reads it). */
 export const SOLO_LOOK_KEY = 'groddle.avatar.appearance.v1';
@@ -67,7 +67,7 @@ export async function readWalkLook({ look = null, storage = null } = {}) {
   if (!online || online.signedIn !== true) {
     try {
       if (storage) solo = storage.getItem?.(SOLO_LOOK_KEY) ?? null;
-      else solo = (await import('../save-store.js?v=e1f2ae91')).createBrowserSaveStore().get('appearance') ?? null;
+      else solo = (await import('../save-store.js?v=493b8cf4')).createBrowserSaveStore().get('appearance') ?? null;
     } catch { solo = null; }
   }
   return pickWalkLook({ online, solo });

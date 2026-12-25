@@ -107,8 +107,8 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=4e16f787';
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=f64ef02a';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import {
   BAG_DEFS,
   PACK_CAPACITY,
@@ -137,6 +137,7 @@ import {
   normalizePrefs,
   packFullMessage,
   packIntoBags,
+  ROCK_PLACE,
   renameBag,
   roomFor,
   saleBags,
@@ -149,16 +150,16 @@ import {
   vendorRockAllowance,
   ringPutOn,
   ringTakeOut,
-} from '../pack-slots.js?v=e6d9c845';
-import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=485be1b4';
-import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
+} from '../pack-slots.js?v=38502498';
+import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=bcb5bbee';
+import { createMinnAccount } from '../minn-account.js?v=32fc2908';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=7b298e6d';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=c77791d2';
+import { openListDialog } from '../ui/storage-windows.js?v=26aa2ac8';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
@@ -629,6 +630,22 @@ export function rockLinesLessHeld(holding, held) {
   return out;
 }
 
+/**
+ * I780: how many of each class left the magic rock because they were dropped from it ({ class: n }): the takes marked
+ * at ROCK_PLACE, up to what the rock holds less of now. Those did not come back into the pack. Each take is counted down. PURE but for the takes.
+ */
+export function rockDropped(takes, before, after) {
+  const out = {};
+  for (const t of takes) {
+    if (t.container !== ROCK_PLACE) continue;
+    const off = Math.min(t.n, Math.max(0, (before[t.cls] || 0) - (after[t.cls] || 0) - (out[t.cls] || 0)));
+    if (off < 1) continue;
+    out[t.cls] = (out[t.cls] || 0) + off;
+    t.n -= off;
+  }
+  return out;
+}
+
 function reconcileNow(engine) {
   const inv = engine?.inv || {};
   if (engine?.started) migrate(engine);
@@ -644,6 +661,7 @@ function reconcileNow(engine) {
   if (engine?.started) {
     const before = lastLayout;
     const changes = rockChanges(slice.rock, layout.rock, before?.slotted || layout.slotted, layout.slotted);
+    changes.given = rockLinesLessHeld(changes.given, rockDropped(takes, slice.rock, layout.rock));
     // Starter bags a load already applied wait for the site's answer, which lays them out (no rock line for them).
     if (starterOpen(engine)) changes.holding = changes.holding.filter((r) => !isBag(r.cls));
     // A drop waiting on the server's answer (drops-mp packHeld) is leaving the pack, not going to the rock: its
@@ -675,6 +693,7 @@ function reconcileNow(engine) {
       const fell = new Set([...fewer].filter(([, k]) => k > 0).map(([c]) => c));
       takes = takes.filter((t) => {
         if (t.once && fell.has(t.cls)) return false;
+        if (t.container === ROCK_PLACE) return t.n > 0;
         const off = Math.min(t.n, fewer.get(t.cls) || 0);
         fewer.set(t.cls, (fewer.get(t.cls) || 0) - off);
         t.n -= off;

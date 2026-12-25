@@ -24,16 +24,16 @@
  * redrawRoom(), enter(tsid), learn() (Eyeballery).
  */
 
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createFinderWindow } from '../ui/finder-window.js?v=b58ad36d';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=e6d9c845';
+import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=38502498';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
-import { pieceArt } from '../home-decor.js?v=46c80b97';
-import { pieceLabel } from '../furniture-upgrades.js?v=f6e822f2';
-import { openListDialog } from '../ui/storage-windows.js?v=c77791d2';
+import { pieceArt } from '../home-decor.js?v=e68154aa';
+import { pieceLabel } from '../furniture-upgrades.js?v=5b10dd31';
+import { openListDialog } from '../ui/storage-windows.js?v=26aa2ac8';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 
 export const ITEM_FINDER_ID = 'item-finder';

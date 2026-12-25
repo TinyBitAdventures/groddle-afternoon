@@ -4,8 +4,9 @@
  * edge colours and change as you walk (game.js syncStageMargins, #1614). On, they are one plain dark
  * colour that never changes. Glitch kept its page's plain colour there.
  *
- * Off by default, except where the device asks for less motion (prefers-reduced-motion): there it starts
- * on, until the player chooses. A device setting (localStorage, read in try/catch): Settings, Display.
+ * On by default since #1813 (Austin 2026-12-24, Explainer dec-24-evening-calls, A): a second player read the
+ * street's own colours there as a blurry, cut off street. Settings, Display brings those colours back; a
+ * player who chose either way before keeps it. A device setting (localStorage, read in try/catch).
  */
 export const SIDE_PANELS_KEY = 'groddle.darkSidePanels';
 export const SIDE_PANELS_LABEL = 'Dark side panels';
@@ -13,23 +14,19 @@ export const SIDE_PANELS_HINT = "On a wide window, plain dark beside a narrow st
 /** The one colour, near black. */
 export const SIDE_PANELS_DARK = '#141416';
 
-/** PURE: dark or not, from the stored word and whether the device asks for less motion. */
-export function darkSidePanels(stored, reducedMotion = false) {
-  if (stored === 'on') return true;
-  if (stored === 'off') return false;
-  return Boolean(reducedMotion);
+/** PURE: dark or not, from the stored word: dark until the player switches it off. */
+export function darkSidePanels(stored) {
+  return stored !== 'off';
 }
 
 /** The setting for one window: { get, set, onChange }. */
 export function createSidePanels({ win = globalThis } = {}) {
   const storage = () => { try { return win?.localStorage || null; } catch { return null; } };
-  const calm = (() => { try { return win?.matchMedia?.('(prefers-reduced-motion: reduce)') || null; } catch { return null; } })();
   let stored = null;
   try { stored = storage()?.getItem(SIDE_PANELS_KEY) ?? null; } catch { stored = null; }
   const listeners = new Set();
-  const get = () => darkSidePanels(stored, calm?.matches);
+  const get = () => darkSidePanels(stored);
   const tell = () => { for (const fn of [...listeners]) fn(get()); };
-  calm?.addEventListener?.('change', tell);
   return {
     get,
     set(v) {

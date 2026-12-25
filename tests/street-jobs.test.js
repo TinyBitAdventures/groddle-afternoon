@@ -40,10 +40,10 @@ import {
   TROPHY_PIECES,
   planStreetTrophies,
 } from '../public/js/street-jobs.js?v=3b80f664';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=87c1be3c';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=d8d01c98';
-import { applyRewards } from '../public/js/quests.js?v=ea324825';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=86521b97';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1df87ded';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=ad6afb51';
+import { applyRewards } from '../public/js/quests.js?v=7316c8df';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4c2e9681';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { ALLOWED_SHORTFALLS, gatedShortfalls, obtainableItems } from '../tools/job-obtainable.mjs';
 import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=32b2753f';

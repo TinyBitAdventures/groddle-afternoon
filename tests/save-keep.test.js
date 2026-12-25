@@ -12,8 +12,8 @@ import {
   inspectPlayerSave,
   migratePlayerSave,
   serializePlayerSave,
-} from '../public/js/player-save.js?v=479b59fe';
-import { UNREADABLE_SAVE_KEY, createSaveSync, keepUnreadableSave } from '../public/js/save-store.js?v=e1f2ae91';
+} from '../public/js/player-save.js?v=5fdddae4';
+import { UNREADABLE_SAVE_KEY, createSaveSync, keepUnreadableSave } from '../public/js/save-store.js?v=493b8cf4';
 
 const memoryStorage = (seed = {}) => {
   const map = new Map(Object.entries(seed));

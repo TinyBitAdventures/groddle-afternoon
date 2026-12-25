@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { exposeQA, isLocalHost, pickReadOnly, qaHandlesAllowed } from '../public/js/qa-gate.js?v=f4e2cd82';
+import { exposeQA, isLocalHost, pickReadOnly, qaHandlesAllowed } from '../public/js/qa-gate.js?v=49b01be4';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

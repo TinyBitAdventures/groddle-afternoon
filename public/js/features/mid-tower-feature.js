@@ -45,7 +45,7 @@
  */
 
 import { insideBottomRect } from '../doors.js?v=c68aff30';
-import { assignQuest } from '../quests.js?v=ea324825';
+import { assignQuest } from '../quests.js?v=7316c8df';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
 import { pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import {
@@ -56,7 +56,7 @@ import {
   boxToScreen,
   midTowerRoomByTsid,
 } from '../tower-mid-rooms.js?v=64a7b8cb';
-import { touchWords } from '../touch-controls.js?v=bcf52d30';
+import { touchWords } from '../touch-controls.js?v=f92dbb0c';
 import { CLICK_ANYWHERE, HALL, HALL_ART, HALL_ART_ROOT, HALL_BUTTON_CLASS, HALL_WIDGET, WALL_BUTTON } from '../hall-rejected-concepts.js?v=f4b44e63';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 

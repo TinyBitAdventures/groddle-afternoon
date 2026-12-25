@@ -30,7 +30,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a3d1452a';
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { energyMax, forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { TABLE_AT, TABLE_STREET } from '../pot-luck-feast.js?v=971888be';
 import {

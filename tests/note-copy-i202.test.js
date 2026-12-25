@@ -15,11 +15,11 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { ITEM_CATALOG, addItem, countItem, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=485be1b4';
-import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=e6d9c845';
-import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=79bac825';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
+import { PACK_CAPACITY, roomFor } from '../public/js/pack-slots.js?v=38502498';
+import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=15a6adb2';
 import * as furniture from '../public/js/street-furniture.js?v=a6402d5c';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=a4e9cfe2';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=0453f915';
 
 const { NOTE_TEXT, editNote, noteView, noteWriteVerb } = furniture;
 const ADA = { lastEditor: 'player:7', authorName: 'Ada' };

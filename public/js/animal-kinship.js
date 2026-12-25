@@ -17,7 +17,7 @@ import {
   setToolRemaining,
   takeToolCopy,
   useToolCondition,
-} from './tools.js?v=485be1b4';
+} from './tools.js?v=bcb5bbee';
 import { SKILL_PACKAGES, getSkillPackageOverride, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';

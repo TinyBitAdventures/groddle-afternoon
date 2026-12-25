@@ -22,9 +22,9 @@ import {
   redirectDestination,
   sourceKey,
 } from '../public/js/smuggling.js?v=0c9a3870';
-import { applyStreetIndex, resolveIndexTsid } from '../public/js/street-loader.js?v=d488b374';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=87c1be3c';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=3644a459';
+import { applyStreetIndex, resolveIndexTsid } from '../public/js/street-loader.js?v=d2ec8002';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=1df87ded';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=8613c380';
 import { createInventory, addItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const PUB = join(import.meta.dirname, '..', 'public');

@@ -39,12 +39,12 @@ import { onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { displayTopOf } from '../overlay-art.js?v=b5d26d9a';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
-import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=4c820389';
+import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=cfc545ff';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
-import { highestAnimalKinshipRank } from '../animal-kinship.js?v=e53cd6ae';
-import { brokenToolIcon } from '../tools.js?v=485be1b4';
+import { highestAnimalKinshipRank } from '../animal-kinship.js?v=9f35238d';
+import { brokenToolIcon } from '../tools.js?v=bcb5bbee';
 import { needBubblesOn } from '../need-bubbles.js?v=e593a487';
-import { isPhoneDevice } from '../touch-controls.js?v=bcf52d30';
+import { isPhoneDevice } from '../touch-controls.js?v=f92dbb0c';
 import {
   LIVING_TRANTS,
   TEND_STATUS_CLASSES,
@@ -58,7 +58,7 @@ import {
   tendBubbleTextX,
   tendBubbleWidth,
 } from '../tend-status.js?v=2c8dbc38';
-import { homesFeature } from './homes-feature.js?v=1ec55292';
+import { homesFeature } from './homes-feature.js?v=5ef0f02b';
 
 export const TEND_BUBBLES_FEATURE_ID = 'tend-bubbles';
 

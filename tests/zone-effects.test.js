@@ -24,8 +24,8 @@ import {
   FALL_SPAN, EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_SOUND, normaliseEmitter, calmEmitter, emitterPool, effectsCost,
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
 } from '../public/js/street-effects.js?v=5ba6d2af';
-import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=24a6b8ad';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=f81083c7';
+import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=5b2f9653';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=053d5274';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
 import * as textures from '../public/js/textures.js?v=70e1b100';
 import { installNewArt } from '../public/js/builder/new-art.js?v=3e6eb835';

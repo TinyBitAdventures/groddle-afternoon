@@ -62,16 +62,16 @@ import {
   shouldWarnLowEnergy,
   squishGrape,
   wineDrinkConditions,
-} from '../public/js/hell.js?v=13b699dd';
+} from '../public/js/hell.js?v=7e2d25a8';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=944df0ea';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=663035c7';
 import { Display, fakePixi } from './fake-scene.js';
-import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=6b6d7d80';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=86521b97';
+import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from '../public/js/game-day.js?v=2828827e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';
 import {
   applyAchievementProgress,
   createAchievementState,
-} from '../public/js/achievements.js?v=d8d01c98';
+} from '../public/js/achievements.js?v=ad6afb51';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

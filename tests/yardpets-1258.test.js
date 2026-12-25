@@ -12,8 +12,8 @@ import { createHmac } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { PLACE_PREFIX, PLACE_STREET, applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView, placeOfId } from '../public/js/yard-verbs-mp.js?v=bb32e03c';
-import { homeLiveParts } from '../public/js/home-live.js?v=ad73d0e9';
+import { PLACE_PREFIX, PLACE_STREET, applyYardAct, barePlaceAnswer, normalizeYardActs, normalizeYardView, placeOfId } from '../public/js/yard-verbs-mp.js?v=68d85cca';
+import { homeLiveParts } from '../public/js/home-live.js?v=b171f482';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -65,9 +65,9 @@ describe('#1258 the site shows each place\'s animals to whoever stands there (Ho
     assert.deepEqual(apt.animals.map((a) => [a.id, a.homeX]), [['p:a3', 260]]);
   });
 
-  it('ids: an animal in any place, only animals in the treehouse and apartment, one prefix', () => {
+  it('ids: an animal in any place, only animals in the apartment (#1820: and trees in the treehouse), one prefix', () => {
     const got = run(`echo json_encode([Y::validId('animal', 'b:a2'), Y::validId('animal', 't:a1'), Y::validId('animal', 'p:a3'), Y::validId('plot', 't:patch:0'), Y::validId('rock', 'p:rock:0'), Y::validId('animal', 't:b:a1'), Y::validId('animal', 'p:p:a1'), Y::placeOf('t:a1'), Y::placeOf('p:a3'), Y::bare('t:a1'), Y::bare('a1')]);`);
-    assert.deepEqual(got, [true, true, true, false, false, false, false, 'treehouse', 'apartment', 'a1', 'a1']);
+    assert.deepEqual(got, [true, true, true, true, false, false, false, 'treehouse', 'apartment', 'a1', 'a1']);
   });
 
   it('a visitor\'s squeeze in the treehouse is judged on the treehouse\'s Chicken, with the same limits and pool as the street\'s', () => {
@@ -106,7 +106,7 @@ describe('#1258 the visitor\'s copy and the owner\'s game (js)', () => {
     assert.ok(normalizeYardView(many).animals.length >= 20, 'no street width caps an apartment\'s herd');
   });
 
-  it('acts: each place\'s animal reaches the owner as that place\'s; a non-animal in the treehouse or apartment is dropped', () => {
+  it('acts: each place\'s animal reaches the owner as that place\'s; digging a Patch in the treehouse is dropped', () => {
     const acts = normalizeYardActs([
       { id: 'yd-0000000000000001', kind: 'animal', target: 't:a1', verb: 'squeeze' },
       { id: 'yd-0000000000000002', kind: 'animal', target: 'p:a3', verb: 'massage' },

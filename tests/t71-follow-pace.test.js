@@ -31,7 +31,7 @@ import {
 } from '../public/js/follow-mp.js?v=6a26acec';
 import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=4b90f6c3';
 import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=91deacc2';
-import { createJumpState, matchLeaderJumpStep, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=e06f4800';
+import { createJumpState, matchLeaderJumpStep, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=9e4bf130';
 
 const ROOT = join(import.meta.dirname, '..');
 const game = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

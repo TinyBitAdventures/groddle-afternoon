@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { countStepMarkup, createCountChooser, openCountField } from '../public/js/ui/count-chooser.js?v=b8570511';
+import { countStepMarkup, createCountChooser, openCountField } from '../public/js/ui/count-chooser.js?v=4ac00f1c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

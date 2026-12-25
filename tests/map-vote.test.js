@@ -14,10 +14,10 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VOTE_COPY, createMapVoteApi, voteButton, voteButtonState, voteOffer } from '../public/js/map-vote.js?v=2533fdc3';
-import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=f81083c7';
+import { showDraftBanner, startDraftPlay } from '../public/js/builder/draft-play.js?v=053d5274';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
-import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d488b374';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe74';
+import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c5988860';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(import.meta.dirname, '..');

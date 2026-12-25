@@ -21,10 +21,10 @@ import {
 } from '../public/js/map-creatures.js?v=80bd07c7';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=6e0061cb';
 import { wayFrom, closedArm } from '../public/js/map-real.js?v=04f59ecc';
-import { registerDraftStreets } from '../public/js/street-loader.js?v=d488b374';
+import { registerDraftStreets } from '../public/js/street-loader.js?v=d2ec8002';
 import { CONDITION, MAP_CONDITION, createVisit, inRound, plainWorld } from '../public/js/map-routines.js?v=6804c889';
 import { createFieldGuide, GUIDE_COPY } from '../public/js/map-field-guide.js?v=882a5eec';
-import { lampShare } from '../public/js/features/map-creatures-feature.js?v=8fe2b13a';
+import { lampShare } from '../public/js/features/map-creatures-feature.js?v=d97e6fc2';
 import { clipLines, parseClips, parseVerbs, verbLines, frameSize } from '../public/js/builder/editor-creatures.js?v=382a1e5e';
 import { playerRefusal } from '../public/js/builder/player-mode.js?v=380e3451';
 import { HAS_PHP, PHP } from './php.js';
@@ -372,7 +372,7 @@ describe('a timetable, and the way off (round:, goes, bare)', () => {
     const line = { id: 'plat_1', x1: -100, y1: -50, x2: 100, y2: -50, pc_perm: -1, item_perm: -1 };
     const street = { tsid: 'GZTESTBARE1', label: 'Truck', bounds: { l: -500, r: 500, t: -400, b: 0 }, platforms: [line], ladders: [], layers: [{ id: 'middleground', name: 'middleground', z: 0, w: 1000, h: 400, decos: [{ id: 'd_1', sprite: 'x', x: 0, y: 0, w: 1, h: 1 }] }], signposts: [{ id: 'signpost_1', x: 0, y: -50, w: 1, h: 1, bare: true, connects: arms }, { id: 'signpost_2', x: 50, y: -50, w: 1, h: 1, connects: arms }] };
     registerDraftStreets({}, { GZTESTBARE1: street });
-    return import('../public/js/street-loader.js?v=d488b374').then(async (m) => {
+    return import('../public/js/street-loader.js?v=d2ec8002').then(async (m) => {
       const s = await m.loadStreetData('GZTESTBARE1');
       assert.deepEqual([s.signposts.map((p) => p.id), s.ways.map((p) => p.id)], [['signpost_2'], ['signpost_1']]);
     });

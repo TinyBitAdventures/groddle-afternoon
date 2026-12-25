@@ -9,12 +9,12 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=ee143bd0';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=9167b844';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7fb8fe74';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=1a9c9280';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c5988860';
 import { findRoute } from '../public/js/map-routes.js?v=a25b5d7a';
 import { streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=d488b374';
-import { selectVendorProfile } from '../public/js/vendor.js?v=7efe9444';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
+import { selectVendorProfile } from '../public/js/vendor.js?v=17d24e51';
 import { PUBLIC_HUBS, unlistedStreet } from '../public/js/map-graph.js?v=87333d2a';
 import { isPrivateStreet } from '../public/js/private-streets.js?v=e0a38930';
 
@@ -203,7 +203,7 @@ describe('G774: wiring', () => {
   const style = read('style.css');
   const classic = read('css/classic.css');
   it('game.js hands the top bar the finder', () => {
-    assert.match(game, /currants: \{ rows: \(\) => features\.query\('vendorFinderRows', engine\) \|\| \[\], find: \(key\) => features\.query\('vendorFinderFind', key, engine\), ledger: \(\) => features\.query\('currantsLedgerToggle', engine\) === true \}/);
+    assert.match(game, /currants: \{ rows: \(\) => features\.query\('vendorFinderRows', engine\) \|\| \[\], find: \(key\) => features\.query\('vendorFinderFind', key, engine\), ledger: \{ words: \(\) => features\.query\('currantsLedgerRow', engine\) \|\| ''/);
     assert.match(index, /FEATURES\.push\(vendorFinderFeature\)/);
   });
   it('the currants become the panel\'s button, Enter and Space too', () => {

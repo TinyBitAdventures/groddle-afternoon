@@ -79,14 +79,14 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=485be1b4';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=bcb5bbee';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=f60f8069';
-import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
-import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
+import { createMinnAccount } from '../minn-account.js?v=32fc2908';
+import { saveStore, savedThrough } from '../save-store.js?v=493b8cf4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { pileMaxOf } from '../world-items.js?v=79bac825';
+import { pileMaxOf } from '../world-items.js?v=15a6adb2';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=5b1c4a2c';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=83d46875';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=cc7a1c02';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -1608,6 +1608,8 @@ function createSession(engine, client) {
     client,
     get table() { return table; },
     get street() { return street; },
+    /** #1828: on a public street now, its ground shared with everyone there. */
+    get onPublic() { return isPublicStreet(here()?.street); },
     get stacks() { return [...stacks.values()]; },
     get frozen() { return frozen; },
     get dropping() { return dropping; },
@@ -1770,6 +1772,15 @@ export const dropsMpFeature = {
   sharedDrop(drop, engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer') return null;
     return ensure(engine)?.drop(drop) ?? null;
+  },
+
+  /**
+   * #1828: on ground everyone shares, some drops stay the player's own: a wrapped Gift Box, a bag with things in it, what
+   * can't be traded (drops-mp.js shareReason 'private'). The drop's line and the stack's menu say so, or a player hides
+   * a present for others to find and nobody can. '' where every drop is the player's own (solo, a quest room).
+   */
+  privateDropNote(engine) {
+    return multiplayer && engine?.mode === 'multiplayer' && session?.onPublic ? DROP_TEXT.onlyYou : '';
   },
 
   /** game.js pickupDroppedWorldItem: a shared stack, or the part of it asked for (count), goes to the first to ask. */

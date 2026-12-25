@@ -39,19 +39,19 @@
 
 import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=ed2718a5';
+import { createAnimalState } from './animals.js?v=41200993';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
-import { trantFruitCycle } from './trant-care.js?v=5e14a968';
+import { trantFruitCycle } from './trant-care.js?v=031e2999';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
-import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=8c6d7b04';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=ed7482fa';
-import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=6b6d7d80';
+import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=e5578003';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=dce35cd4';
+import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=2828827e';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=446fc360';
-import { STICK_ANIMAL } from './yard-wander.js?v=d6e08f59';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=3fa8e05e';
+import { STICK_ANIMAL } from './yard-wander.js?v=7e6c0a82';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
-import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=4c820389';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=371c4eaa';
+import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=cfc545ff';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=ce854ba0';
 import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';
@@ -71,7 +71,9 @@ export const BACK_YARD_STREET = 'RH_HOME_INT';
  * owner's animals in the back yard (the house's ground floor herd, which keeps to the yard), in the
  * treehouse and its yard, and in the apartment with its balcony, take the visitor's animal verbs the
  * home street's take. Each place's prefix on the wire and at the site ("b:a3", "t:a3", "p:a3"; the
- * treehouse's and the apartment's name animals only), and where the owner's save keeps its herd.
+ * apartment's names animals only), and where the owner's save keeps its herd.
+ * #1820 (Austin 2026-12-24: any visitor allowed inside a treehouse may tend its trees, by the home
+ * street's rules): so do the trees in a treehouse yard's Patches ("t:patch:0"), and a Seedling's pet.
  */
 export const PLACE_PREFIX = Object.freeze({ yard: BACK_YARD_PREFIX, treehouse: 't:', apartment: 'p:' });
 export const PLACE_STREET = Object.freeze({ street: YARD_STREET, yard: BACK_YARD_STREET, treehouse: 'RH_HOME_TREE', apartment: 'RH_HOME_APT' });
@@ -147,6 +149,8 @@ export const LOCAL_ANIMAL_VERBS = Object.freeze({
   npc_chicken: Object.freeze(['butter_up']),
 });
 export const PLOT_VERBS = Object.freeze(['tend', 'dig', 'pet', 'plant']);
+/** #1820: a visitor's verbs on a Patch in a treehouse's yard: a Seedling's pet; digging, tending and planting it are the owner's. */
+export const TREEHOUSE_PLOT_VERBS = Object.freeze(['pet']);
 export const TREE_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 export const WOOD_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 /** A planting act's `what`: the bean, and the planter's grow card if any ("bean_fruit" or "bean_fruit:soil_appreciation_bean_grow_1"). */
@@ -197,6 +201,16 @@ export function allowedVerbs(kind, classId) {
   if (kind === 'plot') return [...PLOT_VERBS];
   if (kind === 'tree') return [...(classId === 'wood_tree' ? WOOD_VERBS : TREE_VERBS), ...LOOK_VERBS];
   return [];
+}
+
+/** #1820: a treehouse, the first or another ('treehouse:1'). */
+export function isTreehousePlace(place) {
+  return readPlaceName(place)?.kind === 'treehouse';
+}
+
+/** The verbs a visitor may use on a Patch of that place's ('street', 'yard', 'treehouse', ...). */
+export function placePlotVerbs(place) {
+  return isTreehousePlace(place) ? TREEHOUSE_PLOT_VERBS : PLOT_VERBS;
 }
 
 /** The start of the game day a time falls on (js/game-day.js; the site's HomePool::dayOf). */
@@ -254,6 +268,7 @@ export function bareBackYardAnswer(answer) {
 /**
  * #1258: the site's answer for a place away from the home street (the back yard, the treehouse, the
  * apartment: HomeYard::backYardView, placeAnimalsView) with its ids bare; null for any other answer.
+ * #1820: a treehouse yard's Patches come as `trees` (a page from before that drew them to look at only).
  */
 export function barePlaceAnswer(answer) {
   const prefix = answer && typeof answer === 'object' ? placePrefix(answer.place) : null;
@@ -269,7 +284,7 @@ export function barePlaceAnswer(answer) {
   // The owner's sticks and Remote Herdkeeping machines in the house and its back yard (Austin 2026-11-28: they
   // work there, as Glitch), to look at as on the home street; their rows carry no "b:" id. #1258: the place's animals.
   const list = (v) => (Array.isArray(v) ? v : []);
-  return { ...answer, rocks: rows(answer.rocks, 'id'), nodes: rows(answer.nodes, 'id'), patches: rows(answer.patches, 'key'), animals: rows(answer.animals, 'id'), sticks: list(answer.sticks), machines: list(answer.machines), mine };
+  return { ...answer, rocks: rows(answer.rocks, 'id'), nodes: rows(answer.nodes, 'id'), patches: rows([...list(answer.patches), ...list(answer.trees)], 'key'), animals: rows(answer.animals, 'id'), sticks: list(answer.sticks), machines: list(answer.machines), mine };
 }
 
 export function normalizeYardView(answer) {
@@ -424,9 +439,11 @@ export function normalizeYardActs(list) {
     if (!/^yd-[0-9a-f]{16}$/.test(String(raw?.id || ''))) continue;
     if (!['animal', 'plot', 'tree', 'rock', 'node'].includes(raw.kind)) continue;
     // G1018: an act in the back yard ("b:…") is kept bare, with `back`; #1258: one on an animal in the
-    // treehouse ("t:…") or the apartment ("p:…") too, with its `place` (only animals are named there).
+    // treehouse ("t:…") or the apartment ("p:…") too, with its `place`; #1820: a treehouse's tree, and its
+    // Seedling's pet, too (nothing else is named in either).
     const at = placeOfId(raw.target);
-    if (typeof raw.target !== 'string' || (readPlaceName(at.place) && raw.kind !== 'animal')) continue;
+    const treehouseTree = isTreehousePlace(at.place) && (raw.kind === 'tree' || (raw.kind === 'plot' && TREEHOUSE_PLOT_VERBS.includes(raw.verb)));
+    if (typeof raw.target !== 'string' || (readPlaceName(at.place) && raw.kind !== 'animal' && !treehouseTree)) continue;
     const back = at.place === 'yard';
     const a = at.place !== 'street' ? { ...raw, target: at.id } : raw;
     const okTarget = { animal: isAnimalId, rock: isRockId, node: isNodeId }[a.kind] || isPlotKey;

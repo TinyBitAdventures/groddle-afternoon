@@ -1,26 +1,26 @@
 /**
  * #1772 (Explainer dec-23-afternoon-calls A): Settings, Display, "Dark side panels": beside a street narrower than
- * the window, one plain dark instead of the street's own colours. On from the start where the device asks for less motion.
+ * the window, one plain dark instead of the street's own colours. #1813: on from the start.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { SIDE_PANELS_DARK, SIDE_PANELS_KEY, createSidePanels, darkSidePanels } from '../public/js/side-panels.js?v=efee20da';
+import { SIDE_PANELS_DARK, SIDE_PANELS_KEY, createSidePanels, darkSidePanels } from '../public/js/side-panels.js?v=dd3595cb';
 
 const root = join(import.meta.dirname, '..');
 
-it('off by default, on where the device asks for less motion, and the player has the last word', () => {
-  assert.deepEqual([darkSidePanels(null), darkSidePanels(null, true), darkSidePanels('off', true), darkSidePanels('on')], [false, true, false, true]);
+it('#1813: on by default, and the player has the last word', () => {
+  assert.deepEqual([darkSidePanels(null), darkSidePanels('off'), darkSidePanels('on')], [true, false, true]);
   const m = new Map();
-  const win = { localStorage: { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }, matchMedia: () => ({ matches: true, addEventListener() {} }) };
+  const win = { localStorage: { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } };
   const s = createSidePanels({ win });
   const heard = [];
   s.onChange((v) => heard.push(v));
   assert.equal(s.get(), true);
   s.set(false);
   assert.deepEqual([s.get(), m.get(SIDE_PANELS_KEY), heard, createSidePanels({ win }).get()], [false, 'off', [false], false]);
-  assert.equal(createSidePanels({ win: { get localStorage() { throw new Error('blocked'); } } }).get(), false);
+  assert.equal(createSidePanels({ win: { get localStorage() { throw new Error('blocked'); } } }).get(), true);
 });
 
 let chromium = null;
@@ -46,15 +46,17 @@ describe('in Chrome, a narrow street on a wide window', { skip: !chromium && 'no
     const shot = (n) => (process.env.SHOT_1772 ? page.screenshot({ path: `${process.env.SHOT_1772}-${n}.png` }) : null);
     const has = (v) => page.waitForFunction((v) => document.querySelector('#game-root canvas[data-stage-margins]')?.dataset.stageMargins === v, v, { timeout: 40_000 });
     await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&seasonnotice=off&hstip=0&timedemo=day&streetdemo=${process.env.STREET_1772 || 'GA9QKFSST732VNK'}`);
-    await has('edges');
+    await has('dark');
     await page.waitForTimeout(1500);
-    await shot('off');
+    await shot('start');
     await page.evaluate(() => { window.__menu = document.querySelector('[aria-controls="settings-window"], #settings-btn'); });
     const { openSettings } = { openSettings: () => page.keyboard.press(',') };
     await openSettings();
     const sw = page.locator('#settings-side-panels');
     await sw.waitFor({ state: 'visible', timeout: 8000 });
-    assert.equal(await sw.isChecked(), false);
+    assert.equal(await sw.isChecked(), true);
+    await sw.click();
+    await has('edges');
     await sw.click();
     await has('dark');
     await shot('settings');

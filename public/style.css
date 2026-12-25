@@ -13262,6 +13262,10 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 :root.touch-phone[data-ui="modern"] .vf-row { min-height: 44px; }
 /* A phone's dialogs take the screen less 8 px; this one stays inside the bar it hangs from. */
 :root.touch-phone[data-ui="modern"] .top-bar .vendor-finder-pop[role="dialog"] { max-width: calc(100% - 8px); }
+/* I774: the currants ledger's row, always in sight under the shops however long their list. */
+.vendor-finder-pop.vendor-finder-pop:has(.vf-more) { padding-bottom: 0; }
+.vf-more { position: sticky; bottom: 0; margin-top: var(--sp-2); padding: var(--sp-2) 0 var(--sp-4); border-top: 1px solid var(--border); background: inherit; }
+.vf-more .vf-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; }
 [data-ui="modern"] .vf-row[data-here] { background: var(--surface-sunken); }
 [data-ui="modern"] .vf-row img { width: 20px; height: 20px; object-fit: contain; justify-self: center; }
 [data-ui="modern"] .vf-row:hover, [data-ui="modern"] .vf-row:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
@@ -16996,6 +17000,12 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 @media (orientation: portrait) {
   :root.touch-phone.ios-home-app { --safe-t: calc(env(safe-area-inset-top, 0px) + min(var(--ios-fog-clear), env(safe-area-inset-top, 0px) * 1000)); --stage-top: var(--safe-t); }
 }
+/* #1812 (an iPad, Safari 27, the game on the Home Screen; Austin 2026-12-24, Explainer dec-24-evening-calls, A):
+   iPadOS lays the same edge over the top, sideways as well as upright. The iPad's Home Screen app takes the
+   iPhone's clearance and dark strip both ways; Safari's own window and a computer keep the plain inset. The
+   screen is the computer's (never .touch-phone), so --stage-top stays unset and the street runs full height
+   behind the strip. Not checked on an iPad. */
+:root.ios-home-app:not(.touch-phone) { --safe-t: calc(env(safe-area-inset-top, 0px) + min(var(--ios-fog-clear), env(safe-area-inset-top, 0px) * 1000)); }
 /* #595 (an iPhone on iOS 27, Safari upright): a light fog over the street above the HUD, in the status
    bar. Safari's Liquid Glass (iOS 26 on) runs the page under the status bar in its own window too
    (the pills sit under it, --safe-t) and fades that strip to the page's colour, or to the colour of
@@ -17003,9 +17013,9 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
    white. Upright, the strip is the game's dark now (the band above a short scene, SHORT_SCENE_BAND
    in js/location-view.js), and the page's own colour is too. --safe-t is 0 sideways and on a
    computer, so nothing shows there. */
-:root.touch-phone,
-:root.touch-phone body { background-color: var(--c-grey-29); }
-:root.touch-phone body::before {
+:root:is(.touch-phone, .ios-home-app),
+:root:is(.touch-phone, .ios-home-app) body { background-color: var(--c-grey-29); }
+:root:is(.touch-phone, .ios-home-app) body::before {
   content: '';
   position: fixed;
   top: 0;

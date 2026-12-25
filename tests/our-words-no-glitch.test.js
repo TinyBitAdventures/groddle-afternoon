@@ -26,11 +26,11 @@ import {
   refreshBoardPins,
 } from '../public/js/street-furniture.js?v=a6402d5c';
 import { UNNAMED_PLAYER, playerNameOr } from '../public/js/player-names.js?v=f9b78094';
-import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=fd21c5ce';
+import { listPlayerTarget } from '../public/js/ui/player-menu.js?v=99c0aa2f';
 import { BUDDY_TEXT, normalizeList } from '../public/js/buddies.js?v=cb26ad03';
-import { youLine } from '../public/js/feats-mp.js?v=507131fe';
-import { fillName } from '../public/js/foxes.js?v=5e109f0d';
-import { APPEARANCE_PRESETS, BODY_STYLES } from '../public/js/character-builder.js?v=e8536c7f';
+import { youLine } from '../public/js/feats-mp.js?v=083543a5';
+import { fillName } from '../public/js/foxes.js?v=f2cbc9e1';
+import { APPEARANCE_PRESETS, BODY_STYLES } from '../public/js/character-builder.js?v=0e917d01';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 

@@ -87,6 +87,13 @@
  *   visitor verbs on them, named "b:a3", "t:a3" or "p:a3" on the wire. The
  *   owner's game applies them to that place's herd.
  *
+ * - #1820 (Austin 2026-12-24: any visitor allowed inside a treehouse may tend
+ *   its trees, by the home street's rules): the Patches of a treehouse's yard
+ *   are drawn there from the site's view (its `trees`) as the street's are, and
+ *   their trees take the same pet, water and harvest, a Seedling its pet, named
+ *   "t:patch:0" on the wire. Digging, tending and planting a Patch there stay
+ *   the owner's. The owner's game applies the acts to that treehouse's Patches.
+ *
  * Multiplayer only (engine.mode and the realtime client): solo never runs any
  * of it.
  *
@@ -102,19 +109,19 @@
 import { placeKey, placeName } from '../home-rooms.js?v=ad14001e';
 import { itemGain } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=ed7482fa';
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=dce35cd4';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
-import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=8c6d7b04';
-import { animalStatusLabel } from '../animals.js?v=ed2718a5';
-import { namedAnimalLabel } from '../animal-husbandry.js?v=b69213f5';
+import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=e5578003';
+import { animalStatusLabel } from '../animals.js?v=41200993';
+import { namedAnimalLabel } from '../animal-husbandry.js?v=1649b0bb';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=70e1b100';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=371c4eaa';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=957455b7';
-import { savedThrough, saveStore } from '../save-store.js?v=e1f2ae91';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=1ec55292';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=648a4f97';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=c5ae5cf4';
+import { createBackYardState, createTreeYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=ce854ba0';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
+import { savedThrough, saveStore } from '../save-store.js?v=493b8cf4';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=5ef0f02b';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=b9d229a4';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=da0b3693';
 import {
   BACK_YARD_STREET,
   LOCAL_ANIMAL_VERBS,
@@ -132,28 +139,30 @@ import {
   normalizeYardActs,
   gameDayStart,
   growIfReady,
+  isTreehousePlace,
   normalizeYardView,
+  placePlotVerbs,
   treeActs,
   treeSnapshot,
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=bb32e03c';
+} from '../yard-verbs-mp.js?v=68d85cca';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=d6e08f59';
+import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=7e6c0a82';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=3d91b5dc';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=818910e0';
-import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=4a7625b9';
-import { getGameDayKey } from '../game-day.js?v=6b6d7d80';
-import { rockReady, treeReady } from '../street-objects.js?v=42108353';
-import { quoteTrantCare } from '../trant-care.js?v=5e14a968';
-import { quoteAnimalKinship } from '../animal-kinship.js?v=e53cd6ae';
+import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=f14a69f3';
+import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=f233e02e';
+import { getGameDayKey } from '../game-day.js?v=2828827e';
+import { rockReady, treeReady } from '../street-objects.js?v=7db83da8';
+import { quoteTrantCare } from '../trant-care.js?v=031e2999';
+import { quoteAnimalKinship } from '../animal-kinship.js?v=9f35238d';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=00e6a740';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=3fcfa265';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -162,7 +171,8 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=446fc360';
+} from '../yard-stock-mp.js?v=3fa8e05e';
+import { treehouseYard } from '../treehouse.js?v=16600f17';
 import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
@@ -268,6 +278,8 @@ function createSession(engine, client) {
     const y = refY ?? engine.player?.y ?? groundY();
     return nearestSurfaceY(engine.platforms, x, y, opts) ?? y;
   };
+  /** The ground its Patches lie on: the yard's own floor in a treehouse (#1820), under a hanging one's deck. */
+  const patchY = () => (isTreehousePlace(visit?.place) ? treehouseYard().floorY : groundY());
   /** An id as the server and site name it ("b:…" in the back yard). */
   const wireId = (id) => `${visit?.prefix || ''}${id}`;
 
@@ -343,10 +355,13 @@ function createSession(engine, client) {
 
   /** The visited yard as the owner's game has it (normalized: settled off the signpost and fixtures). */
   function yardState(view) {
+    if (isTreehousePlace(view.place)) return createTreeYardState(view.cult || {});
     return view.place === 'yard' ? createBackYardState(view.cult || {}) : normalizeCultivationState(view.cult || {});
   }
 
   function houseX(view) {
+    // A treehouse yard's things stand at their own world x (homes-feature drawVisitorYard).
+    if (isTreehousePlace(view.place)) return 0;
     return homeStreetLayout(yardState(view)).houseX;
   }
 
@@ -439,7 +454,7 @@ function createSession(engine, client) {
       if (!state) return;
       const sprite = treeSprite(classId, state.maturity, i % 2 ? -1 : 1);
       sprite.x = x;
-      sprite.y = groundY() + 2;
+      sprite.y = patchY() + 2;
       engine.entityLayer.addChild(sprite);
       const target = engine.register({ classId, label: plotLabel(plot), subtitle: treeSubtitle(classId, state), sprite, state, yardVisit: { kind: 'tree', id: p.key } });
       // `day`: the game day the copy's marks are on (another visitor's act lands on it, turnTreeDay moves it on).
@@ -448,9 +463,9 @@ function createSession(engine, client) {
     }
     const sprite = soilSprite(plot);
     sprite.x = x;
-    sprite.y = groundY() + 2;
+    sprite.y = patchY() + 2;
     engine.entityLayer.addChild(sprite);
-    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key } });
+    const target = engine.register({ classId: CLASS_PLOT, featureId: YARD_VERBS_MP_ID, label: plotLabel(plot), subtitle: plotStatusLabel(plot, Date.now()), sprite, yardVisit: { kind: 'plot', id: p.key }, ...(isTreehousePlace(visit.place) ? { emptyMenuGrowl: T.notYours(visit.name) } : {}) });
     visit.plots.set(p.key, { key: p.key, x, i, plot, sprite, target });
   }
 
@@ -998,8 +1013,9 @@ function createSession(engine, client) {
     if (visit && target?.yardFixture) return yardFixtureVerbs(target.yardFixture);
     const e = plotOf(target);
     if (!e) return [];
+    const ok = placePlotVerbs(visit.place);
     return plotVerbs(e.plot, plotCtx())
-      .filter((v) => v.id === 'tend' || v.id === 'dig' || v.id === 'pet' || v.id === 'plant' || v.id.startsWith('plant:'))
+      .filter((v) => ok.includes(v.id.split(':')[0]))
       .map((v) => ({ id: v.id, label: v.label, enabled: v.enabled, tooltip: v.tooltip, reason: v.reason, energy: v.energy || 0, durationMs: v.enabled ? v.durationMs || 0 : 0 }));
   }
 
@@ -1021,6 +1037,7 @@ function createSession(engine, client) {
   function runVerb(target, verbId) {
     const e = plotOf(target);
     if (!e) return false;
+    if (!placePlotVerbs(visit.place).includes(String(verbId).split(':')[0])) return notMine();
     if (String(verbId).startsWith('plant:')) return askPlant(e, verbId);
     const draws = [];
     const trial = { plot: trialCopy(e.plot), inv: trialCopy(engine.inv), pc: trialCopy(engine.pc), toolState: trialCopy(engine.toolState) };
@@ -1048,7 +1065,7 @@ function createSession(engine, client) {
     let i = 0;
     const result = performPlotVerb(e.plot, verbId, { ...plotCtx(), rng: () => (i < draws.length ? draws[i++] : drawRoll()) });
     const x = e.sprite?.x ?? 0;
-    const y = e.sprite?.y ?? groundY();
+    const y = e.sprite?.y ?? patchY();
     if (!result.ok) {
       notice(result.msg, 2400);
       return true;
@@ -1242,11 +1259,12 @@ function createSession(engine, client) {
 
   /**
    * My home's slots the acts land on: the home street's, or (G1018) the back yard's (RH_HOME_INT: its
-   * Patches, and #1258 the house's herd), or (#1258) the treehouse's or the apartment's herd (no Patches).
+   * Patches, and #1258 the house's herd), or (#1258) the treehouse's (#1820: with its Patches) or the
+   * apartment's herd (no Patches).
    */
   function ownSlots(place = 'street') {
     const tsid = placeStreet(place);
-    const patches = place === 'street' || place === 'yard' ? engine.streetSlot?.('patches', tsid) || {} : { plots: {} };
+    const patches = place === 'street' || place === 'yard' || isTreehousePlace(place) ? engine.streetSlot?.('patches', tsid) || {} : { plots: {} };
     if (!patches.plots || typeof patches.plots !== 'object') patches.plots = {};
     const husbandry = engine.streetSlot?.('animal-husbandry', tsid) || {};
     return { plots: patches.plots, animals: Array.isArray(husbandry.animals) ? husbandry.animals : [] };
@@ -1270,7 +1288,8 @@ function createSession(engine, client) {
     if (!fresh.length) return 0;
     for (const act of fresh) {
       // G1018: an act in my back yard lands on its own slots (RH_HOME_INT) and cultivations.
-      // #1258: one on an animal in my treehouse or apartment on that place's herd.
+      // #1258: one on an animal in my treehouse or apartment on that place's herd; #1820: on a tree in my
+      // treehouse on that treehouse's Patches.
       const place = act.place || 'street';
       const here = onMyStreet(place);
       if (act.kind === 'rock' || act.kind === 'node') {

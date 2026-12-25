@@ -8,11 +8,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VERSION_COPY, versionHref, versionName, versionParam, versionsFrom } from '../public/js/map-versions.js?v=98a098c9';
 import { NOTE_MAX, keepRefusal, nameRefusal, versionWords } from '../public/js/builder/editor-versions.js?v=ccdb2b6e';
-import { createMapPlayApi, mapBannerWords, mapDraftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=f81083c7';
+import { createMapPlayApi, mapBannerWords, mapDraftParams, startDraftPlay } from '../public/js/builder/draft-play.js?v=053d5274';
 import { communityMap, setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { mapPlayUrl } from '../public/js/builder/player-mode.js?v=380e3451';
 import { sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
-import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d488b374';
+import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { importRequests, main } from '../tools/maps/import-map.mjs';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 

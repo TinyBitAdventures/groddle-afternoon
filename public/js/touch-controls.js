@@ -486,8 +486,9 @@ export function installTouchControls({ root, tablet = null, press, release, jump
   root.appendChild(el);
   const html = doc.documentElement;
   if (!tablet) html.classList.add('touch-phone');
-  // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the system's top fade (style.css --safe-t).
-  if (!tablet && win?.navigator?.standalone === true) doc.documentElement.classList.add('ios-home-app');
+  // #653, #1812: the iOS Home Screen app (navigator.standalone is iOS only) clears the system's top fade
+  // (style.css --safe-t): an iPhone's upright, an iPad's (never .touch-phone) either way up.
+  if (win?.navigator?.standalone === true) doc.documentElement.classList.add('ios-home-app');
   const zone = el.querySelector('[data-touch-stick]');
   const base = el.querySelector('.touch-stick-base');
   const knob = el.querySelector('.touch-stick-knob');

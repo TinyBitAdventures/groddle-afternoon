@@ -11,14 +11,14 @@ import {
   signpostNear,
   pickConnection,
 } from './street-model.js?v=4ded635c';
-import { availableStreetTsids } from './street-loader.js?v=d488b374';
+import { availableStreetTsids } from './street-loader.js?v=d2ec8002';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=70e1b100';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=5c84b8c7';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
 import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=0731c7a2';
 import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=22c3cad4';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=b4da5b89';
-import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=b5d787b4';
+import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=fbcec5ac';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
 import { anchorBottomCentre, standOnFeet } from './sprite-feet.js?v=e340fe85';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
@@ -26,10 +26,10 @@ import { signWords } from './deco-sign.js?v=9fc97969';
 import { loadWorldFont, makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 import { buildDoorSprite } from './door-view.js?v=a8d9551d';
 import { visibleDoors } from './doors.js?v=c68aff30';
-import { machineRoomLayout } from './machine-rooms.js?v=fd3a2cda';
+import { machineRoomLayout } from './machine-rooms.js?v=f9a3ddb0';
 import { MACHINE_ART_SHEETS } from './machine-art-sheets.js?v=3d207dc3';
 import { BOARD_ART, BOARD_CAPACITY, BOARD_CLASS, boardPinSeeds } from './street-furniture.js?v=a6402d5c';
-import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=8e323414';
+import { HOPPER_ART, HOPPER_WORLD_X } from './hall-extras.js?v=d7d64380';
 import { hallRoomJob } from './group-hall-room.js?v=bd836a40';
 import { nearestSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { itemZ } from './item-bands.js?v=ef8603a4';

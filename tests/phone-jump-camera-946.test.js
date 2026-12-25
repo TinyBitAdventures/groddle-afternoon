@@ -20,7 +20,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { CAMERA_HOLD_MARGIN, cameraHoldFeetY, cameraHoldsStillY, cameraPinnedY } from '../public/js/movement.js?v=e06f4800';
+import { CAMERA_HOLD_MARGIN, cameraCeilingHeadroom, cameraHoldFeetY, cameraHoldsStillY, cameraPinnedY } from '../public/js/movement.js?v=9e4bf130';
 
 const root = join(import.meta.dirname, '..');
 let playwright = null;
@@ -99,6 +99,19 @@ describe('#946: the vertical camera holds still on a street the view holds whole
   });
 });
 
+describe('#1811: things on the ceiling show under an upright phone\'s top bar', () => {
+  // Fjarcke at 393 x 641: the street 750, its top bridge at 264, Jellisacs at 48 to 97, the pills 108 world px.
+  const pin = { pinFeetY: 700, worldHeight: 900, viewHeight: 830, topSlack: 108, feetMax: 600, streetHeight: 750 };
+  const at = (feetY, ceilingY) => cameraPinnedY({ ...pin, feetY, headroom: cameraCeilingHeadroom({ feetY, ceilingY, headroom: 110 }) });
+  it('on a floor that reaches one, the view rises until it shows; elsewhere nothing moves', () => {
+    assert.equal(at(264, NaN), 46, 'before: the pills cover y 46 to 154');
+    assert.equal(at(264, 48), -108, 'the street\'s top stands under the pills');
+    assert.equal(at(700, 48), at(700, NaN), 'the ground floor, out of reach');
+    assert.equal(at(264, 130), 46, 'a thing that shows already');
+    assert.equal(cameraCeilingHeadroom({ feetY: 40, ceilingY: 48, headroom: 110 }), 110, 'above it');
+  });
+});
+
 const LOCK_WAIT_MS = 30 * 60_000;
 describe('#946 in the game, phone upright (Chrome, 402 x 812)', { skip: !playwright && 'no playwright' }, () => {
   let server = null;
@@ -158,6 +171,25 @@ describe('#946 in the game, phone upright (Chrome, 402 x 812)', { skip: !playwri
       assert.ok(span('py') > 100, `the walk climbed the rise: ${span('py')}`);
       assert.ok(span('camY') < 2 && span('bg') < 2, `walking moved the view ${span('camY')} px, the backdrop ${span('bg')} px`);
       for (const r of rows) assert.ok(r.py - r.camY <= r.feetMax + 1, `the feet under the controls: ${JSON.stringify(r)}`);
+    } finally { await ctx.close(); }
+  });
+
+  it('#1811 Fjarcke\'s top bridge: its Jellisacs stand under the top bar, and a jump moves nothing', { timeout: 120_000 }, async () => {
+    const ctx = await chrome.browser.newContext({ viewport: { width: 393, height: 641 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* none */ } });
+    const tab = await ctx.newPage();
+    try {
+      await tab.goto(`http://127.0.0.1:${server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=GTJ12E6VSFQ1V4E&streetx=501&streety=264`);
+      await tab.waitForFunction(() => { const f = window.groddleQA?.cameraFrame?.(); return f?.rest?.x && f?.rest?.y && document.getElementById('overlay')?.classList.contains('hidden'); }, null, { timeout: 40_000 });
+      await tab.waitForTimeout(2500);
+      const camY = () => tab.evaluate(() => window.groddleQA.cameraFrame().camY);
+      const rest = await camY();
+      if (process.env.SHOT_1811) await tab.screenshot({ path: process.env.SHOT_1811 });
+      assert.ok(rest < -60, `the view rises: ${rest}`);
+      const ys = [];
+      await tab.keyboard.down('Space'); await tab.waitForTimeout(120); await tab.keyboard.up('Space');
+      for (let i = 0; i < 20; i++) { await tab.waitForTimeout(50); ys.push(await camY()); }
+      assert.ok(Math.max(...ys.map((y) => Math.abs(y - rest))) < 1, `the jump moved the view: ${ys}`);
     } finally { await ctx.close(); }
   });
 

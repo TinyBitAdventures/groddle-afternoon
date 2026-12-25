@@ -45,7 +45,7 @@ export const LEDGER_TEXT = Object.freeze({
   title: 'Currants',
   lab: 'Lab Beta',
   close: 'Close',
-  chipSub: 'Click to see where they went',
+  row: 'Where your currants went',
   ranges: Object.freeze([[1, 'Today'], [3, '3 days'], [7, '7 days'], [14, '14 days']]),
   range: 'How far back',
   tabs: Object.freeze({ out: 'Spent', in: 'Earned', all: 'In order' }),
@@ -61,7 +61,7 @@ export const LEDGER_TEXT = Object.freeze({
   small: 'Smaller things together',
   away: 'Moved since you last played',
   other: 'Not named yet',
-  enabledToast: 'Currants Ledger enabled! Press your currants on the top bar.',
+  enabledToast: 'Currants Ledger enabled! Press your currants on the top bar, then Where your currants went.',
   disabledToast: 'Currants Ledger disabled. The game still keeps your last 14 days.',
 });
 

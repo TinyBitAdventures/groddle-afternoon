@@ -13,7 +13,7 @@
  * ready-made levers.
  */
 
-import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
+import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=3c344dd8';
 
 /** A host name a developer's own machine serves (never a public site). */
 export function isLocalHost(hostname) {

@@ -13,12 +13,12 @@ import {
   ITEM_CATALOG,
   ensureItem,
 } from './inventory.js?v=f2b875a0';
-import { gardenVendorOffers } from './garden.js?v=97f04419';
-import { miningVendorOffers } from './mining.js?v=818910e0';
+import { gardenVendorOffers } from './garden.js?v=3a6ec969';
+import { miningVendorOffers } from './mining.js?v=f14a69f3';
 
 import { STORE_CATALOG, ITEM_BASE_COSTS, NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
-import { PACK_COPY, takesNoSlot } from './pack-slots.js?v=e6d9c845';
+import { PACK_COPY, takesNoSlot } from './pack-slots.js?v=38502498';
 
 /** @typedef {{ classTsid: string, label: string, buyPrice: number, sellPrice: number, stock?: number }} VendorOffer */
 

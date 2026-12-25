@@ -11,8 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hubHomeAction, hubHomeWindowKey } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=6a8aa06f';
-import { classicHomePick } from '../public/js/classic/classic-hub.js?v=a14e505c';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=0ab673b6';
+import { classicHomePick } from '../public/js/classic/classic-hub.js?v=bde87e2b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

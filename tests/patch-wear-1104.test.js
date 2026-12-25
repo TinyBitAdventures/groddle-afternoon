@@ -44,12 +44,12 @@ after(() => {
 });
 
 const { TREEHOUSE, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=16600f17');
-const { maxWear } = await import('../public/js/home-cultivation.js?v=371c4eaa');
-const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=1ec55292');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=0b8ade3c');
-const { patchTreeYield } = await import('../public/js/patches.js?v=ed7482fa');
-const { itemBaseCost } = await import('../public/js/vendor.js?v=7efe9444');
-const { createGarden } = await import('../public/js/garden.js?v=97f04419');
+const { maxWear } = await import('../public/js/home-cultivation.js?v=ce854ba0');
+const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=5ef0f02b');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=13116029');
+const { patchTreeYield } = await import('../public/js/patches.js?v=dce35cd4');
+const { itemBaseCost } = await import('../public/js/vendor.js?v=17d24e51');
+const { createGarden } = await import('../public/js/garden.js?v=3a6ec969');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };

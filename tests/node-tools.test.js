@@ -12,10 +12,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { MINE_STAND_X, NODE_TOOLS, NODE_TOOL_DELTAS, mineStandX, nodeToolOverlay, nodeToolSheet } from '../public/js/node-tools.js?v=47a93d54';
-import { miningProfile } from '../public/js/mining.js?v=818910e0';
+import { miningProfile } from '../public/js/mining.js?v=f14a69f3';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedFrameAt } from '../public/js/packed-sheets.js?v=0e8c6d22';
-import { RESOURCE_NODE_CATALOG } from '../public/js/resource-nodes.js?v=4a7625b9';
+import { RESOURCE_NODE_CATALOG } from '../public/js/resource-nodes.js?v=f233e02e';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -110,8 +110,8 @@ describe('SAFE FRAME: the lint', () => {
         if (!/position\s*:\s*fixed/.test(b.body) && !b.sel.split(',').some((s) => fixed.has(s.trim()))) continue;
         for (const m of b.body.matchAll(/(?<![\w-])top\s*:\s*([^;}`'"\n]+)/g)) {
           const v = m[1].trim();
-          // A length down from the top (not 0, a centring percentage or a negative tuck) clears the status bar.
-          if (/\d(px|rem|em|vh|dvh|svh|lvh)\b/.test(v) && !v.startsWith('-') && !v.includes('--safe-t')) bad.push(`${f}: ${b.sel.slice(-60)} { top: ${v} }`);
+          // A length down from the top (not 0, a centring percentage, a length up from the foot or a negative tuck) clears the status bar.
+          if (/\d(px|rem|em|vh|dvh|svh|lvh)\b/.test(v) && !v.startsWith('-') && !v.startsWith('calc(100% -') && !v.includes('--safe-t')) bad.push(`${f}: ${b.sel.slice(-60)} { top: ${v} }`);
         }
       }
     }

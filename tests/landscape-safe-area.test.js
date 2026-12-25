@@ -54,7 +54,8 @@ function safeTop(css, c, inset) {
       return true;
     });
     const okSel = sel === ':root' || (sel === ':root.touch-phone' && c.touch !== false)
-      || (sel === ':root.touch-phone.ios-home-app' && c.touch !== false && c.homeClass);
+      || (sel === ':root.touch-phone.ios-home-app' && c.touch !== false && c.homeClass)
+      || (sel === ':root.ios-home-app:not(.touch-phone)' && c.touch === false && c.homeClass);
     if (!okMedia || !okSel) continue;
     const spec = sel.split('.').length;
     if (!best || spec >= best.spec) best = { spec, value: m[2] };
@@ -101,8 +102,8 @@ describe('edge to edge on a phone', () => {
     const plain = block.slice(0, i);
     assert.match(plain, /:root \{\n  --safe-t: env\(safe-area-inset-top, 0px\);/);
     // The plain inset, the upright 14 px, and the Home Screen app's two hooks (#653, below).
-    assert.equal((block.match(/--safe-t:/g) || []).length, 4, 'set in four places only');
-    assert.match(block, /:root\.touch-phone body::before \{[^}]*height: var\(--safe-t\);/);
+    assert.equal((block.match(/--safe-t:/g) || []).length, 5, 'set in five places only (#1812: the iPad\'s Home Screen app)');
+    assert.match(block, /:root:is\(\.touch-phone, \.ios-home-app\) body::before \{[^}]*height: var\(--safe-t\);/);
   });
   // #632, #653, #595: since iOS 26.1 a Home Screen web app (black-translucent, viewport-fit=cover) gets the
   // system's Liquid Glass edge over its top, about 40 px past the status bar, above the web view. Austin
@@ -117,10 +118,15 @@ describe('edge to edge on a phone', () => {
       homeSideways: { portrait: false, standalone: true, ios: true, homeClass: true },
       androidApp: { portrait: true, standalone: true, ios: false, homeClass: false },
       computer: { portrait: false, standalone: false, ios: false, homeClass: false, touch: false },
+      // #1812: an iPad keeps the computer's screen (never .touch-phone); its Home Screen app clears the fade both ways up.
+      ipadHome: { portrait: false, standalone: true, ios: true, homeClass: true, touch: false },
+      ipadHomeUpright: { portrait: true, standalone: true, ios: true, homeClass: true, touch: false },
+      ipadSafari: { portrait: false, standalone: false, ios: true, homeClass: false, touch: false },
     };
     const want = {
       tab: [62 + 14, 0], home: [62 + 24, 0], homeByClass: [62 + 24, 0],
       homeSideways: [62, 0], androidApp: [62 + 14, 0], computer: [62, 0],
+      ipadHome: [62 + 24, 0], ipadHomeUpright: [62 + 24, 0], ipadSafari: [62, 0],
     };
     for (const [name, c] of Object.entries(cases)) {
       for (const [k, inset] of [[0, 62], [1, 0]]) {
@@ -134,7 +140,7 @@ describe('edge to edge on a phone', () => {
     // One value to tune: set once, read by both Home Screen hooks and nowhere else.
     assert.equal((css.match(/--ios-fog-clear:/g) || []).length, 1, 'declared once');
     assert.match(block, /:root \{ --ios-fog-clear: 24px; \}/);
-    assert.equal((block.match(/min\(var\(--ios-fog-clear\), env\(safe-area-inset-top, 0px\) \* 1000\)/g) || []).length, 2, 'both hooks read it');
+    assert.equal((block.match(/min\(var\(--ios-fog-clear\), env\(safe-area-inset-top, 0px\) \* 1000\)/g) || []).length, 3, 'both hooks and the iPad\'s read it');
     assert.doesNotMatch(block, /min\(2\.5rem/, 'no 40 px clearance left');
   });
   // The same report: the street started at about 130 px on a 402 x 874 iPhone, under the pills. The app's
@@ -144,7 +150,7 @@ describe('edge to edge on a phone', () => {
     // --stage-top only beside the two Home Screen hooks' --safe-t (so a Safari tab, sideways and computers keep 0).
     const tops = [...css.matchAll(/--stage-top:\s*([^;]+);/g)].map((m) => m[1]);
     assert.deepEqual(tops, ['var(--safe-t)', 'var(--safe-t)']);
-    for (const m of block.matchAll(/\{ --safe-t: calc\(env\(safe-area-inset-top, 0px\) \+ min\(var\(--ios-fog-clear\)[^}]*\}/g)) assert.match(m[0], /--stage-top: var\(--safe-t\);/);
+    for (const m of block.matchAll(/:root\.touch-phone[^{]*\{ --safe-t: calc\(env\(safe-area-inset-top, 0px\) \+ min\(var\(--ios-fog-clear\)[^}]*\}/g)) assert.match(m[0], /--stage-top: var\(--safe-t\);/);
     const game = read('public/game.js');
     assert.match(game, /topBand: dock \? 0 : phoneTopBand\(\),/);
     assert.match(game, /height:var\(--stage-top,0px\)/);
@@ -169,7 +175,7 @@ describe('edge to edge on a phone', () => {
   });
   it('#653: navigator.standalone (iOS only) sets the class hook; layout C reads --safe-t resolved to px', () => {
     const tc = read('public/js/touch-controls.js');
-    assert.match(tc, /if \(!tablet && win\?\.navigator\?\.standalone === true\) doc\.documentElement\.classList\.add\('ios-home-app'\);/);
+    assert.match(tc, /if \(win\?\.navigator\?\.standalone === true\) doc\.documentElement\.classList\.add\('ios-home-app'\);/);
     assert.match(tc, /classList\.remove\('touch-phone', 'ios-home-app', TOUCH_TABLET_CLASS\)/);
     // A custom property's computed value is its calc() unresolved: parseFloat read 0 and the notices sat over the pills.
     const pl = read('public/js/ui/phone-layout.js');

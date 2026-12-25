@@ -27,7 +27,7 @@
  * js/audio-pref.js) and the /compare/ page theme (groddle-compare-theme).
  */
 
-import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
+import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=3c344dd8';
 import { leaveHandoff, leaveSpot, listenForClaims, newWriterId, newerSpot } from './save-claim.js?v=079df520';
 import { CHARACTER_CHANGED_EVENT, characterHeaders, characterId, isCharacterChanged } from './character-guard.js?v=510034a7';
 import { buildRefuses, cleanBuild, pageBuild } from './save-build.js?v=588eae75';

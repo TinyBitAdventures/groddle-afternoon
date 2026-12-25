@@ -791,12 +791,15 @@ export const room = {
   objective(ctx) {
     const got = (ctx.data.quoins || []).filter((q) => q.taken).length;
     const x = ctx.player?.x || 0;
-    let text = 'Touch the floating lights to light up your path.';
+    // A player stood under the first light and pressed I'm stuck, twice (12-24): it hangs a jump above your head, and until it
+    // is lit the first gap has nothing to stand on. Said, and kept up, until any light has been touched.
+    const none = !(ctx.data.touches || []).length && ctx.data.phase !== 'done';
+    let text = none ? 'Jump up into a floating light to light your path.' : 'Touch the floating lights to light up your path.';
     if (ctx.data.phase === 'done') text = 'Colorific!';
     else if (x > 6800) text = 'Find the exit.';
     else if (x > 3300 && x < 5950) text = 'Mix the switch colours to reveal the correct path.';
     else if (x > 5950) text = 'Walk toward the light.';
-    return { text, stats: [['quoins', `${got}/${(ctx.data.quoins || []).length}`], ['falls', ctx.data.falls || 0]] };
+    return { text, ...(none ? { hold: true } : {}), stats: [['quoins', `${got}/${(ctx.data.quoins || []).length}`], ['falls', ctx.data.falls || 0]] };
   },
 
   onLeave() {

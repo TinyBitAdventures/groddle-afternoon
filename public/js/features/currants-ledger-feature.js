@@ -3,8 +3,8 @@
  * in the save. The ledger itself (js/currants-ledger.js) is kept for everyone, Lab or not, so the window has a
  * past to show whoever turns it on.
  *
- *  - query('currantsLedgerToggle', engine): the currants on the top bar (js/ui/topbar.js installCurrants);
- *    null while it is off, so the vendor finder opens as before.
+ *  - query('currantsLedgerRow' / 'currantsLedgerToggle', engine): the row under the vendors that the
+ *    currants on the top bar list (js/ui/topbar.js installCurrants), and what it opens; '' and null while it is off.
  *  - query('currantsLedgerFlag', on, engine): the Lab's switch.
  *
  * Online, the days before the ledger began come from the site's own records (GET groddle/v1/currants/history).
@@ -14,11 +14,11 @@ import {
   CURRANTS_KINDS, CURRANTS_LEDGER_DAYS, LEDGER_TEXT as T, bindCurrants, currantsByKind, currantsLedgerChoice, currantsLedgerSince,
   currantsLedgerVersion, currantsRows, currantsTotals, historyRows, localDay, restoreCurrantsLedger, saveCurrantsLedger,
   setCurrantsLedgerChoice, syncCurrants,
-} from '../currants-ledger.js?v=03a74d9a';
+} from '../currants-ledger.js?v=eb4d09c4';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
-import { createMinnAccount } from '../minn-account.js?v=4ec643e2';
-import { testerLabAllowed } from '../tester-lab.js?v=d11ea843';
+import { createMinnAccount } from '../minn-account.js?v=32fc2908';
+import { testerLabAllowed } from '../tester-lab.js?v=2c033b96';
 
 export const CURRANTS_LEDGER_FEATURE_ID = 'currants-ledger';
 
@@ -27,7 +27,7 @@ const DAY = 86400000;
 const CHEVRON = '<svg class="cled-ch" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l4 4-4 4"/></svg>';
 
 const STYLE = `
-.cled { position: fixed; z-index: var(--z-dialog); left: calc(8px + var(--safe-l, 0px)); top: var(--cled-top, 60px); bottom: calc(12px + var(--safe-b, 0px)); box-sizing: border-box; width: min(420px, calc(100vw - 16px)); max-height: 760px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: 500 var(--fs-md)/1.35 var(--font-ui); }
+.cled { position: fixed; z-index: var(--z-dialog); left: calc(8px + var(--safe-l, 0px)); top: var(--cled-top, calc(60px + var(--safe-t, 0px))); bottom: calc(12px + var(--safe-b, 0px)); box-sizing: border-box; width: min(420px, calc(100vw - 16px)); max-height: 760px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-3); font: 500 var(--fs-md)/1.35 var(--font-ui); }
 .cled[hidden], .cled [hidden] { display: none; }
 .cled *, .cled *::before { box-sizing: border-box; }
 .cled button, .cled input { font: inherit; color: inherit; }
@@ -58,7 +58,7 @@ const STYLE = `
 .cled-gap { margin: 8px 0; padding: 9px 12px; border-radius: var(--radius-lg); background: var(--surface-parchment); }
 .cled-bar { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
 .cled-bar .cled-seg { flex: 1; margin: 0; }
-.cled .cled-find { width: 116px; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: 16px; }
+.cled .cled-find { width: 116px; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); font-size: var(--fs-lg); }
 .cled-kind { border-top: 1px solid var(--border); }
 .cled-kind > button { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 14px; gap: 0 10px; align-items: center; min-height: 52px; padding: 6px 2px; border: 0; background: transparent; text-align: left; }
 .cled-kind > button > img { width: 32px; height: 32px; object-fit: contain; grid-row: 1 / 3; }
@@ -97,7 +97,6 @@ let opened = new Set();
 let extra = [];
 let asked = false;
 let before = null;
-let chipSub = null;
 let account = null;
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -277,12 +276,8 @@ function toggle(engine) {
   else open(engine);
 }
 
-/** The places that open it say so while it is on: the currants on the bar, and the Menu's Currants line on a phone. */
+/** The Menu's Currants line on a phone opens it while it is on. */
 function dress(engine, on) {
-  const chip = document.querySelector('header.top-bar .meta-stat.currants');
-  if (chip && on !== (chipSub !== null)) {
-    if (on) { chipSub = chip.dataset.sub || ''; chip.dataset.sub = T.chipSub; } else { chip.dataset.sub = chipSub; chipSub = null; }
-  }
   const line = document.getElementById('menu-currants');
   if (!line || line.classList.contains('is-ledger') === on) return;
   line.classList.toggle('is-ledger', on);
@@ -321,6 +316,16 @@ export const currantsLedgerFeature = {
     dress(engine, on);
     if (!on) close(engine);
     else if (isOpen() && drawn !== currantsLedgerVersion()) render(engine);
+  },
+
+  /** The words of the row under the vendors (js/ui/topbar.js installCurrants), '' while it is off. */
+  currantsLedgerRow(engine) {
+    return currantsLedgerOn(engine) ? T.row : '';
+  },
+
+  currantsLedgerClose(engine) {
+    if (isOpen()) close(engine);
+    return null;
   },
 
   currantsLedgerToggle(engine) {

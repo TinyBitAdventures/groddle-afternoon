@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { qaHandlesAllowed } from '../public/js/qa-gate.js?v=f4e2cd82';
+import { qaHandlesAllowed } from '../public/js/qa-gate.js?v=49b01be4';
 import { stripOnlineSearch } from '../public/js/online-boot.js?fresh=h5';
 
 const root = join(import.meta.dirname, '..');

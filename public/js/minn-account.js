@@ -468,6 +468,15 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * A player deletes a line they said in the last ten minutes (or a thread reply) for everyone (the site's
+     * ChatHistory::deleteOwnLine): key global, help, trade, greeters or group-<id>;
+     * { status: 'deleted', lid, parent, live }. Not theirs, or too late: it throws with the site's words.
+     */
+    async deleteOwnChannelLine(key, lid) {
+      return buddyCall('Deleting the line', `chat/channels/${encodeURIComponent(key)}/lines/${Math.max(0, Math.floor(Number(lid)) || 0)}/own`, { method: 'DELETE' });
+    },
+
+    /**
      * Author edits one of their own channel/group lines (or thread replies) (ChatHistory::editLine):
      * { status: 'edited', lid, parent, text, edited, revisions, live }.
      */

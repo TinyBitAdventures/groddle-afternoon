@@ -17,7 +17,7 @@
 import { createMapGadgets, inPool, tossPath, TOSS_WORDS, ventLift } from '../map-gadgets.js?v=939ae584';
 import { holdsNow, openVisit } from '../map-memory.js?v=7f66c4d5';
 import { isZoneTsid } from '../zone-streets.js?v=b40010d5';
-import { isSolo, resolveGameMode } from '../game-mode.js?v=1ecf2899';
+import { isSolo, resolveGameMode } from '../game-mode.js?v=3c344dd8';
 
 export const MAP_GADGETS_FEATURE_ID = 'map-gadgets';
 /** How far from a pool's edge a spot must be to be worth coming back to, px. */

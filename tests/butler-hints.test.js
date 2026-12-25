@@ -13,11 +13,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUTLER_HINTS, createButlerState, pickHint } from '../public/js/butler.js?v=bb95201a';
-import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=cb2d7357';
-import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=1ec55292';
-import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=6121c4a5';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a7d9484f';
+import { BUTLER_HINTS, createButlerState, pickHint } from '../public/js/butler.js?v=d2b2e0bd';
+import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=983e207d';
+import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=5ef0f02b';
+import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=2b0e390e';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=0ea07cf0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

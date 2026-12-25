@@ -10,10 +10,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=28a7bb2c';
-import { crabCanPlayTune, crabVerbs, ignoreToday, playToday } from '../public/js/crabs.js?v=cb9223f2';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=929f074c';
+import { crabCanPlayTune, crabVerbs, ignoreToday, playToday } from '../public/js/crabs.js?v=3e2f9b4c';
 import { applyStreetFixes, streetFixFor } from '../public/js/street-fixes.js?v=b0d20c64';
-import { requestCapMax, requestCapPercent } from '../public/js/hall-goals.js?v=e33a292f';
+import { requestCapMax, requestCapPercent } from '../public/js/hall-goals.js?v=bedf31e0';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -17282,6 +17282,26 @@
    "rows": []
   },
   {
+   "id": "encumbered",
+   "title": "Encumbered: what a full pack left with the magic rock halves your walk and jump, and the rock's menu drops it (Testers' Lab, off unless a tester turns it on)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/encumbered.js",
+     "symbol": "rockRows, encumberedPhysics"
+    },
+    {
+     "file": "public/js/features/encumbered-feature.js",
+     "symbol": "packRockMenu"
+    }
+   ],
+   "why": "In Glitch the familiar held a reward your full pack had no room for (inc_rewards.js 66-93) at no cost, and you had nothing to press to drop it. Idea I780: a real consequence for being overloaded. The half speed and jump are Pooped's (catalog_buffs.js 1689-1717); it never adds to Pooped, never counts what can't be dropped, and rests in quest rooms, instances, races, Hell, Paradise and while following. Every drop is the pack's own Drop.",
+   "ruling": "Austin 2026-12-24: \"when the magic rock holds an overflow item, what if we 'encumber' them. That effect could show up as a buff and limit the players ability to walk and jump (matching it similar to hell)... I think it would be a fun but real consequences for being overloaded. Could also add an option to click on the magic rock to drop what's overloaded them.\"",
+   "noCompare": "A rule and a menu of ours; Glitch had neither.",
+   "rows": []
+  },
+  {
    "id": "tester-lab-features",
    "title": "The Testers' Lab's Features window: one switch for each opt-in feature, and a visit asks once about new ones",
    "kind": "UI",

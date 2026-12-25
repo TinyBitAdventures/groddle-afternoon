@@ -16,7 +16,7 @@ import { createAudioResumer } from '../public/js/audio-resume.js?v=440d0096';
 import { createMusicVoice } from '../public/js/music-voice.js?v=b8b3070e';
 import { BACKGROUND_SOUND_LABEL, backgroundSoundDefault, createBackgroundSound } from '../public/js/background-sound.js?v=d40d26b7';
 import { BACKGROUND_SOUND_KEY, loadBackgroundSound, saveBackgroundSound } from '../public/js/audio-pref.js?v=683f27c8';
-import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=b12b7e27';
+import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=3ff3de9c';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

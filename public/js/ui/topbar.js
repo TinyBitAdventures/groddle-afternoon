@@ -28,11 +28,11 @@ import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sou
 import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=34036a34';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
-import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=2a2dfbd9';
+import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=e9aac20b';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
 import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=ee143bd0';
-import { createSettingsWindow } from './settings-window.js?v=4432ebc5';
+import { createSettingsWindow } from './settings-window.js?v=087dd7a0';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([
@@ -729,7 +729,10 @@ function installCurrants(doc, finder) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const draw = () => {
     const rows = finder.rows() || [];
-    const key = rows.map((r) => `${r.key}:${r.where}`).join(',');
+    // I774: with the currants ledger on (a Lab opt-in, features/currants-ledger-feature.js) a row under the shops opens
+    // it (Austin 2026-12-24: the vendors come first, as before).
+    const ledger = finder.ledger?.words?.() || '';
+    const key = `${rows.map((r) => `${r.key}:${r.where}`).join(',')}|${ledger}`;
     if (pop.dataset.key === key && pop.childElementCount) return;
     pop.dataset.key = key;
     pop.innerHTML = `<h3 class="hud-pop-title">${esc(VENDOR_FINDER_TEXT.title)}</h3><ul class="vf-list">${rows.map((r) => (
@@ -737,18 +740,19 @@ function installCurrants(doc, finder) {
       // G1074 (#564): the store's icon, an item it sells (js/store-icons.js), as a Giant's row shows its symbol.
       + (r.icon ? `<img src="${esc(r.icon)}" alt="" width="20" height="20" />` : '<span class="vf-noic" aria-hidden="true"></span>')
       + `<span class="vf-name">${esc(r.label)}</span><span class="vf-where">${esc(r.where || '')}</span></li>`
-    )).join('')}</ul>`;
+    )).join('')}</ul>${ledger ? `<div class="vf-more"><button type="button" class="vf-row" data-vf-ledger><img src="assets/sprites/icons/pile_of_currants.webp" alt="" width="20" height="20" /><span class="vf-name">${esc(ledger)}</span><span class="vf-where" aria-hidden="true">›</span></button></div>` : ''}`;
   };
-  // I774: with the currants ledger on (a Lab opt-in, features/currants-ledger-feature.js) the press opens it, and
-  // its Find a vendor button sends 'find-vendor' here. Before popover(), so its own press never runs as well.
-  chip.addEventListener('click', (e) => {
-    if (finder.ledger?.() !== true) return;
-    e.stopImmediatePropagation();
-    p.close();
-  }, true);
+  // The ledger's Find a vendor button sends 'find-vendor' here.
   chip.addEventListener('find-vendor', () => p.open());
-  const p = popover(doc, chip, pop, { onOpen: draw, clear: true });
+  const p = popover(doc, chip, pop, { onOpen: () => { finder.ledger?.close?.(); draw(); }, clear: true });
   const findFrom = (e) => {
+    if (e.target?.closest?.('[data-vf-ledger]')) {
+      e.preventDefault();
+      e.stopPropagation();
+      p.close();
+      finder.ledger?.open?.();
+      return;
+    }
     const li = e.target?.closest?.('.vf-row[data-store]');
     if (!li || !finder.find) return;
     e.preventDefault();

@@ -8,8 +8,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SOLO_FEATS, FEAT_BY_ID, STREAK_PX, streakCheck, LOST_COMMIT_TEXT, COMPLETE_TITLE, REWARD_LABEL } from '../public/js/solo-feats.js?v=38097ebd';
-import { MP_TEXT } from '../public/js/feats-mp.js?v=507131fe';
+import { SOLO_FEATS, FEAT_BY_ID, STREAK_PX, streakCheck, LOST_COMMIT_TEXT, COMPLETE_TITLE, REWARD_LABEL } from '../public/js/solo-feats.js?v=3476e277';
+import { MP_TEXT } from '../public/js/feats-mp.js?v=083543a5';
 import { WALK_MAX } from '../public/js/avatar-step.js?v=91deacc2';
 
 const WALK_PX_S = WALK_MAX * 60;

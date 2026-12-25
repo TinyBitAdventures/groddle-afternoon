@@ -16,12 +16,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HOME_POOL_REFRESH_MS, collectAmount, normalizePool, poolView } from '../public/js/home-pool-mp.js?v=d04553e2';
-import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
+import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=fe51d815';
 import { CULTIVATION_REWARDS_CAP, imgRewards, imgRewardLine } from '../public/js/magic-rock-home.js?v=11f070be';
-import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=5b1c4a2c';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=79bb42f7';
-import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from '../public/js/game-day.js?v=6b6d7d80';
-import { normalizeToolConditionState } from '../public/js/tools.js?v=485be1b4';
+import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=83d46875';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d55952dc';
+import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from '../public/js/game-day.js?v=2828827e';
+import { normalizeToolConditionState } from '../public/js/tools.js?v=bcb5bbee';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -134,7 +134,7 @@ describe('the game shows the site\'s pool (home-pool-mp)', () => {
   });
 
   it('the rock hands over the site\'s amount in multiplayer, after the site marked the day', async () => {
-    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=1ec55292');
+    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=5ef0f02b');
     homesFeature.restore({ decor: {}, cult: {}, magicRock: { cultivate: 'cultivate_complete', changestyle: 'howto_shown', expand: 'howto_shown' } });
     const beats = [];
     const data = {};

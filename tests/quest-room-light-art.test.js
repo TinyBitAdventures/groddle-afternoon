@@ -113,7 +113,7 @@ const madeAsked = () => new Set([...asked].map((u) => /assets\/decos\/groddle\/(
 
 describe('Walk Toward the Light draws the made art', () => {
   it('builds with every lp piece, the bulbs and the knobs, and no vector dish, pole or rock left', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=524245d5');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=3d2b58b7');
     asked.clear();
     const ctx = fakeCtx();
     const built = room.build(ctx);
@@ -127,7 +127,7 @@ describe('Walk Toward the Light draws the made art', () => {
   });
 
   it('still solves: the intended run lights the way, and the exit door sets solved_puzzle', async () => {
-    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=524245d5');
+    const { room } = await import('../public/js/quest-rooms/light-perspective.js?v=3d2b58b7');
     const ctx = fakeCtx();
     room.build(ctx);
     room.enter(ctx);

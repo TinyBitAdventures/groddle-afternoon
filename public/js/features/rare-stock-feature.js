@@ -15,7 +15,7 @@
  */
 
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, isRareStock, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../rare-stock.js?v=e33d3e71';
-import { saveStore, savedThrough } from '../save-store.js?v=e1f2ae91';
+import { saveStore, savedThrough } from '../save-store.js?v=493b8cf4';
 import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';
 
 export const RARE_STOCK_FEATURE_ID = 'rare-stock';

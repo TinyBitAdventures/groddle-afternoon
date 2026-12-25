@@ -424,6 +424,26 @@ export function cameraPinnedY({ feetY, pinFeetY, worldHeight, viewHeight, topSla
   return clamp(y, top, bottom);
 }
 
+/** #1811: a thing this near the top of a street hangs behind an upright phone's top bar while the camera is pinned. */
+export const CEILING_THING_Y = 120;
+/** #1811: world px over a floor a thing on the ceiling counts as in reach of it (a triple jump's height). */
+export const CEILING_REACH = 300;
+/** #1811: world px kept clear over a ceiling thing's own spot, for its art. */
+export const CEILING_THING_ART = 60;
+
+/**
+ * #1811 (Jellisacs on Fjarcke; Austin 2026-12-24, Explainer dec-24-evening-calls, A): the headroom a pinned
+ * camera keeps over the floor stood on (cameraPinnedY `headroom`). `ceilingY`: the highest thing to use hanging
+ * near the street's top, or NaN. On a floor it is in reach of, the view rises until it shows under the top bar;
+ * on every other floor, and on a street with no such thing, the camera stays as it was. PURE.
+ */
+export function cameraCeilingHeadroom({ feetY, ceilingY, headroom = 0 } = {}) {
+  const base = Math.max(0, finite(headroom));
+  if (!Number.isFinite(ceilingY) || !Number.isFinite(feetY) || ceilingY >= CEILING_THING_Y) return base;
+  const over = feetY - ceilingY;
+  return over > 0 && over <= CEILING_REACH ? Math.max(base, over + CEILING_THING_ART) : base;
+}
+
 /** Glitch's default location viewport ceiling (LayoutModel max_vp_h 600; CameraMan.as 138). */
 export const GLITCH_VIEW_H = 600;
 

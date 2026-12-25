@@ -20,7 +20,7 @@
  * with no solo crowd multiplier, and each player gives one revive dose.
  */
 
-import { ROOK_SOURCE, ROOK_TEXT, isRookableClass, strikeDamageFor } from './rook-attack.js?v=6b72c65a';
+import { ROOK_SOURCE, ROOK_TEXT, isRookableClass, strikeDamageFor } from './rook-attack.js?v=175433d8';
 
 /** The server's limits (groddle-afternoon-server/rook.go). */
 export const MP_ROOK = Object.freeze({

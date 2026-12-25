@@ -15,12 +15,12 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4de
 import {
   ANIMAL_BODY, animalPatrolRange, animalPens, ecologyForStreet, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=7fb8fe74';
-import { createAnimalState } from '../public/js/animals.js?v=ed2718a5';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=1d002fd8';
-import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=1fae2db9';
+} from '../public/js/street-ecology.js?v=c5988860';
+import { createAnimalState } from '../public/js/animals.js?v=41200993';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=95cc089e';
+import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=aa891a60';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

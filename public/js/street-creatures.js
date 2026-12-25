@@ -51,12 +51,12 @@
  */
 
 import { isCostume } from './pot-luck.js?v=e704c060';
-import { GAME_EPOCH_MS } from './game-day.js?v=6b6d7d80';
-import { INCUBATION } from './animal-husbandry.js?v=b69213f5';
+import { GAME_EPOCH_MS } from './game-day.js?v=2828827e';
+import { INCUBATION } from './animal-husbandry.js?v=1649b0bb';
 import { isStandable } from './street-model.js?v=4ded635c';
-import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=7fb8fe74';
+import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=c5988860';
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES } from './heli-kitties.js?v=741e5bfd';
-import { CRAB_WALK } from './crabs.js?v=cb9223f2';
+import { CRAB_WALK } from './crabs.js?v=3e2f9b4c';
 import { FIRE_DRAGON_WALK } from './fire-dragon.js?v=b7f3d751';
 import { headroomAt, walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
 import { EAT_PAUSE_MS } from './animal-mood.js?v=c8cc8797';

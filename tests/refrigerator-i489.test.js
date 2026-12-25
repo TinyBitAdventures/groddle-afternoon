@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=46c80b97';
+} from '../public/js/home-decor.js?v=e68154aa';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,8 +48,8 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=f6e822f2';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=e6d9c845';
+} from '../public/js/furniture-upgrades.js?v=5b10dd31';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=38502498';
 import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=6e0061cb';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
@@ -215,15 +215,15 @@ describe('Refrigerator (I489 / #1329)', () => {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
     } = await import('../public/js/refrigerator.js?v=80989f10');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=86521b97');
-    const { createQuestState } = await import('../public/js/quests.js?v=ea324825');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=4c2e9681');
+    const { createQuestState } = await import('../public/js/quests.js?v=7316c8df');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=e2ee9eef');
+    } = await import('../public/js/quest-offers.js?v=00262cda');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

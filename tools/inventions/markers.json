@@ -695,13 +695,17 @@
     "ours: a moment, you are still moving something.', // ours, one move at a time": "ours-drops",
     "ours: by: (name) => `Dropped by ${name}`, // ours": "remake-copy",
     "ours: moment, you are still bemoaning a sno cone.', // ours, #1023: one bemoan at a": "shared-sno-cone-bemoan-lines",
-    "ours: moment, you are still picking something up.', // ours, one pickup at a time": "home-stack-marks"
+    "ours: moment, you are still picking something up.', // ours, one pickup at a time": "home-stack-marks",
+    "ours: onlyYou: 'Only you can see it here.', // ours (#1828): a drop the shared ground does not": "ours-drops"
   },
   "public/js/eat-pick.js": {
     "remake-own: * list none); F was the remake's own and ate an apple. Now F opens the": "hotkeys-of-ours"
   },
   "public/js/edge-reach-caps.js": {
     "guess: sky its Glitch position covered. Measured, not guessed:": "not-an-invention"
+  },
+  "public/js/encumbered.js": {
+    "ours: * Encumbered (I780, Austin 2026-12-24, ours; a Testers' Lab opt-in, off unless a tester": "encumbered"
   },
   "public/js/energy-decay.js": {
     "invented: // Ours (Austin 2026-12-10, inventions nap-mood): lying down or napping on furniture,": "nap-mood",
@@ -872,6 +876,9 @@
   "public/js/features/doors-feature.js": {
     "remake-own: key icon floats over a locked door any more (a remake addition;": "key-icon-over-doors",
     "stand-in: * did and lands on our stand-in for its lost Teleport": "basement-puzzle-doors"
+  },
+  "public/js/features/encumbered-feature.js": {
+    "ours: * Encumbered (I780, Austin 2026-12-24, ours; a Testers' Lab opt-in). The rules and words are": "encumbered"
   },
   "public/js/features/energy-decay-feature.js": {
     "ours: * resting ours (Austin 2026-12-10): lying down or napping on a": "nap-mood",
@@ -1148,6 +1155,7 @@
     "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
     "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
     "ours: I774 (ours, Austin 2026-12-24): where currants went and": "currants-ledger",
+    "ours: I780 (ours, Austin 2026-12-24): what the magic rock holds": "encumbered",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",

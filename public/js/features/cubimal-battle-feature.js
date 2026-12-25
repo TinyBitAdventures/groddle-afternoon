@@ -29,10 +29,10 @@
  * cubiBattleWins, cubiBattleLevel (the last level a win left).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=f9bd7783';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=485be1b4';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=bcb5bbee';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
@@ -49,7 +49,7 @@ import {
   cubimalTagWith,
 } from '../cubimal-battle.js?v=4679d820';
 import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
-import { readVisitScene } from '../neighbours-mp.js?v=957455b7';
+import { readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
 
 export const CUBIMAL_BATTLE_FEATURE_ID = 'cubimal-battle';
 const SOLO_ID = 'solo';

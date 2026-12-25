@@ -88,7 +88,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d488b374';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import {
   animalPatrolRange,
@@ -104,28 +104,28 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=7fb8fe74';
+} from '../public/js/street-ecology.js?v=c5988860';
 import { animalStretch, itemWalls } from '../public/js/item-walls.js?v=30eb9cca';
-import { ROCK_CATALOG } from '../public/js/mining.js?v=818910e0';
+import { ROCK_CATALOG } from '../public/js/mining.js?v=f14a69f3';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=97efb054';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
-import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=4a7625b9';
+import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=f233e02e';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=b9577da7';
-import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=5e14a968';
-import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=8c6d7b04';
-import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=e53cd6ae';
+import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=031e2999';
+import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=e5578003';
+import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=9f35238d';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
-import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=00e6a740';
-import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=c5ae5cf4';
-import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=f59d7bbb';
-import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=648a4f97';
+import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=3fcfa265';
+import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=da0b3693';
+import { KITTY_GROUP, kittyPlacementGroups } from '../public/js/features/heli-kitties-feature.js?v=02bd517e';
+import { BATTERFLY_GROUP, batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=b9d229a4';
 import { hasRaceDispenser } from '../public/js/races.js?v=ab22a079';
-import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=a464882e';
+import { setWildlifeCatalog, wildlifeFor } from '../public/js/wildlife.js?v=d0f63c78';
 import { boardSpotRow, furnitureFor, furniturePlacementGroups, stoneSpotRow } from '../public/js/street-furniture.js?v=a6402d5c';
-import { INCUBATION } from '../public/js/animal-husbandry.js?v=b69213f5';
-import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=42108353';
-import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=ff732bf7';
-import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=cb9223f2';
+import { INCUBATION } from '../public/js/animal-husbandry.js?v=1649b0bb';
+import { SHARED_NODE_CLASSES, freshTreePlan, SERVER_NODE_VERBS } from '../public/js/street-objects.js?v=7db83da8';
+import { PIGGY_TRIP } from '../public/js/street-creatures.js?v=87c7c7d8';
+import { CRAB_PLACEMENT_KEY, CRAB_WALK, crabPlacementGroups } from '../public/js/crabs.js?v=3e2f9b4c';
 import { KITTY_PET } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';

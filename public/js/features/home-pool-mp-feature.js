@@ -19,7 +19,7 @@
  */
 
 import { HOME_POOL_REFRESH_MS, collectAmount, createPoolSite, normalizePool, poolView } from '../home-pool-mp.js?v=d04553e2';
-import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { exposeQA } from '../qa-gate.js?v=49b01be4';
 
 /** The QA handle is offered once a page. */
 let qaExposed = false;

@@ -7,14 +7,14 @@
  * - items/*flower.js and herb_base (munch, optional delayed application)
  */
 
-import { getBuffCatalog } from './content-catalogs.js?v=86521b97';
+import { getBuffCatalog } from './content-catalogs.js?v=4c2e9681';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=161df41b';
 import { ITEM_VERBS } from './item-verbs.js?v=d503a7dd';
 import { SEASON_FOOD_BUFFS } from './seasons.js?v=f56d18d5';
 import { REMAKE_BUFFS } from './brillah-color.js?v=f0af2810';
-import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=cb9223f2';
+import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=3e2f9b4c';
 
 const SECOND = 1000;
 
@@ -704,7 +704,7 @@ export function formatBuffRemaining(row, now = Date.now(), { compact = false } =
   if ((row.appliedAt || 0) > now || row.activated === false) {
     return `in ${Math.max(1, Math.ceil(((row.appliedAt || now) - now) / SECOND))}s`;
   }
-  if (row.expiresAt == null) return compact ? 'Active' : 'until used or ended';
+  if (row.expiresAt == null) return compact ? 'Active' : row.until || 'until used or ended';
   const seconds = Math.max(0, Math.ceil((row.expiresAt - now) / SECOND));
   if (seconds >= 60) return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   return `${seconds}s`;

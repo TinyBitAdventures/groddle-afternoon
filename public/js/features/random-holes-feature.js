@@ -27,11 +27,11 @@ import {
   pickHole,
 } from '../random-holes.js?v=e979c4ae';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
-import { groundAt } from '../street-arrival.js?v=3a5152e2';
+import { groundAt } from '../street-arrival.js?v=c6844394';
 import { streetWidth } from '../street-model.js?v=4ded635c';
 import { AVATAR_BODY_H } from '../avatar-step.js?v=91deacc2';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=70e1b100';
-import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
+import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 
 export const RANDOM_HOLES_FEATURE_ID = 'random-holes';
 

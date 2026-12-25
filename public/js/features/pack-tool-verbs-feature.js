@@ -10,8 +10,8 @@
  */
 
 import { countItem } from '../inventory.js?v=f2b875a0';
-import { getToolCondition } from '../tools.js?v=485be1b4';
-import { ROCK_CATALOG, knowsMining } from '../mining.js?v=818910e0';
+import { getToolCondition } from '../tools.js?v=bcb5bbee';
+import { ROCK_CATALOG, knowsMining } from '../mining.js?v=f14a69f3';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import {
   findCloseTarget,
