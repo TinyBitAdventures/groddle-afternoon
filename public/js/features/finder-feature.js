@@ -11,6 +11,7 @@
 
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { createFinderDay } from '../finder-day.js';
 import { offMapStreet } from '../map-graph.js?v=87333d2a';
 import { MAP_PLACES_URL } from '../map-places.js?v=aceb338a';
 import { roadsFor } from '../street-graph.js?v=f8e1e050';
@@ -19,9 +20,11 @@ import {
   FINDER_FEATURE_ID,
   FINDER_TEXT,
   finderCatalogForMap,
+  finderCatalogWithDay,
   finderCatalogWithOverrides,
   finderDrawnStreets,
   finderForItem as pureFinderForItem,
+  finderMapShows,
   finderThingFromEvent,
   loadFinderHarvests,
   rankFinderStreets,
@@ -31,6 +34,11 @@ import {
 
 let catalog = null;
 let catalogPromise = null;
+/** The streets the Map draws (finderDrawnStreets); null until map-places.json is in. */
+let drawnStreets = null;
+/** #1834: the trees' count of the day, the same for everybody online (js/finder-day.js). */
+let treeDay = createFinderDay();
+treeDay.onChange(() => refreshOpenFind());
 let activeThingId = null;
 let openOnly = true;
 let pickedTsid = null;
@@ -270,14 +278,23 @@ function ensureStyles() {
   document.head.appendChild(s);
 }
 
+const isOnline = (engine) => engine?.mode === 'multiplayer';
+
+/** A new day's count came in: an open Find shows it. */
+function refreshOpenFind() {
+  if (activeThingId && engineRef && mapPanel()?.hidden === false) renderFindUi(engineRef);
+}
+
 /** The catalog, kept to the streets the Map shows (finderCatalogForMap; the Map's drawn streets from map-places.json). */
 export async function ensureFinderCatalog() {
+  if (isOnline(engineRef)) await treeDay.ready();
   if (catalog) return catalog;
   if (!catalogPromise) {
     const json = (url) => fetchRetry(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     catalogPromise = Promise.all([json(FINDER_DATA_URL), json(MAP_PLACES_URL)])
       .then(([d, places]) => {
-        catalog = d ? finderCatalogForMap(d, places ? finderDrawnStreets(places) : null, getStreetIndex(engineRef)) : null;
+        drawnStreets = places ? finderDrawnStreets(places) : null;
+        catalog = d ? finderCatalogForMap(d, drawnStreets, getStreetIndex(engineRef)) : null;
         return catalog;
       })
       .catch(() => null);
@@ -289,11 +306,15 @@ function getStreetIndex(engine) {
   return engine?.streetIndex || globalThis.__streetIndex || null;
 }
 
-/** #1837: base catalog with completed street-upgrade ecology overrides applied. */
+/** #1837: base catalog with completed street-upgrade ecology overrides applied; #1834: online, its trees as the day's count has them. */
 function effectiveCatalog(engine) {
   if (!catalog) return null;
   const overrides = engine?.query?.('finderEcologyOverrides', engine) || null;
-  return overrides ? finderCatalogWithOverrides(catalog, overrides) : catalog;
+  const cat = overrides ? finderCatalogWithOverrides(catalog, overrides) : catalog;
+  const day = isOnline(engine) ? treeDay.current() : null;
+  if (!day) return cat;
+  const meta = getStreetIndex(engine)?.streets || {};
+  return finderCatalogWithDay(cat, day.streets, (t) => Boolean(drawnStreets && finderMapShows(t, drawnStreets, String(meta[t]?.hubId || ''))));
 }
 
 /**
@@ -979,7 +1000,7 @@ function renderFindUi(engine) {
   const startTsid = currentStartTsid(engine);
   const idxStreets = getStreetIndex(engine)?.streets || {};
   const startLabel = idxStreets[startTsid]?.label || idxStreets[String(startTsid).replace(/^L/, 'G')]?.label || 'here';
-  foot.textContent = FINDER_TEXT.footer(startLabel);
+  foot.textContent = th.dayCount ? FINDER_TEXT.footerDay(startLabel, treeDay.isToday()) : FINDER_TEXT.footer(startLabel);
 
   list.replaceChildren(scroll, foot);
   positionListOverCanvas(list, canvas);
@@ -1181,6 +1202,7 @@ export const finderFeature = {
   onTick(dtMs, now, engine) {
     engineRef = engine;
     if (engine.started) {
+      if (isOnline(engine)) treeDay.tick();
       watchMap(engine);
       ensureFindButton(engine);
     }
@@ -1265,6 +1287,11 @@ export const finderFeature = {
   _useCatalog(cat) {
     catalog = cat || null;
     catalogPromise = cat ? Promise.resolve(cat) : null;
+  },
+  _useDay(day, drawn = drawnStreets) {
+    treeDay = day || createFinderDay();
+    treeDay.onChange(() => refreshOpenFind());
+    drawnStreets = drawn;
   },
   _state() {
     return { activeThingId, lastRenderedStreet, openOnly, pickedTsid, dropdownOpen };

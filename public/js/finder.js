@@ -53,6 +53,10 @@ export const FINDER_TEXT = Object.freeze({
   nearestTag: 'NEAREST',
   harvestedToday: 'Harvested today',
   footer: (startLabel) => `Nearest first, on foot from ${startLabel}. Counts are each street's total; online streets are shared.`,
+  /** Trees online (js/finder-day.js): one count a game day, today's or, until it is in, the day before's. */
+  footerDay: (startLabel, today = true) => `Nearest first, on foot from ${startLabel}. ${today
+    ? 'Trees were counted at the start of today and are counted again each new day.'
+    : 'Trees were counted at the start of the day before this one.'}`,
   setDest: 'Set as Destination',
   addStop: 'Add Stop',
   stopQueued: (n) => `Stop #${n}`,
@@ -190,6 +194,39 @@ export function finderCatalogWithOverrides(catalog, overrides) {
   });
 
   return anyChanged ? { ...catalog, things } : catalog;
+}
+
+/**
+ * #1834, #1857 (Austin 2026-12-25: counts "updated once per 'happy new day'"): the catalog with its trees
+ * as the day's count has them (js/finder-day.js `streets`: tsid -> tree class -> how many stand, those
+ * grown in the street's Patches included). A street the count covers for a tree takes its number, and one
+ * where none stand is left out; a street with trees grown by players joins the list where `shows(tsid)`
+ * says the Map draws it. A street or tree the count does not cover keeps the built number.
+ */
+export function finderCatalogWithDay(catalog, streets, shows = () => false) {
+  if (!catalog || !streets) return catalog;
+  const counted = new Map();
+  for (const [tsid, row] of Object.entries(streets)) {
+    for (const [cls, n] of Object.entries(row)) {
+      if (!counted.has(cls)) counted.set(cls, new Map());
+      counted.get(cls).set(G(tsid), n);
+    }
+  }
+  const things = (catalog.things || []).map((th) => {
+    const now = counted.get(th?.id);
+    if (!now) return th;
+    const next = [];
+    const seen = new Set();
+    for (const [raw, built] of th.streets || []) {
+      const t = G(raw);
+      seen.add(t);
+      const n = now.has(t) ? now.get(t) : built;
+      if (n > 0) next.push([raw, n]);
+    }
+    for (const [t, n] of now) if (n > 0 && !seen.has(t) && shows(t)) next.push([t, n]);
+    return { ...th, streets: next, dayCount: true };
+  });
+  return { ...catalog, things };
 }
 
 /**
