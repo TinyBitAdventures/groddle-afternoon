@@ -5337,3 +5337,10 @@
 
 /* At home the Cultivate and Change Style pills go under an open verb menu: a house door's menu reaches up to them. */
 :root[data-ui="classic"] #game-root:has(#verb-menu:not([hidden])) #homes-modes { z-index: calc(var(--z-world) + 4); }
+
+/* I779: Buy back in the skin's own button. */
+:root[data-ui="classic"] #game-root .vendor-buyback-go {
+  min-height: 32px; border: 1px solid var(--c-classic-btn-minor-border); border-radius: 5px;
+  background: linear-gradient(var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom)); color: var(--c-classic-btn-minor-label);
+  font: 700 var(--fs-classic-body)/1.2 var(--font-classic-body);
+}
