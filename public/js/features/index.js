@@ -342,6 +342,8 @@ import { daysWorkFeature } from './days-work-feature.js?v=92e56070'; FEATURES.pu
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
 import { makingBreakdownFeature } from './making-breakdown-feature.js?v=5a153746'; FEATURES.push(makingBreakdownFeature);
 import { makingLarderFeature } from './making-larder-feature.js?v=82344f2d'; FEATURES.push(makingLarderFeature);
+// I779 (ours): what was just sold to a vendor can be bought back (js/vendor-buyback.js).
+import { vendorBuybackFeature } from '../vendor-buyback.js'; FEATURES.push(vendorBuybackFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=46e730a5'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=0db9f940'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=aa6b986c'; FEATURES.push(accountBackupFeature);

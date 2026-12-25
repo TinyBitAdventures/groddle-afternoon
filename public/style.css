@@ -6624,6 +6624,30 @@ body.buff-purple-pulse::after {
 }
 .vendor-sell-drop.is-receipt strong { color: var(--text-moss); }
 .vendor-sell-drop.is-receipt .vendor-drop-coin { color: var(--c-gold-70); }
+/* I779: the last sales with their Buy back, between the tabs and the shelf (js/vendor-buyback.js). */
+.vendor-buyback { display: grid; flex: none; gap: 6px; max-height: 45vh; margin: var(--sp-2) 0; overflow-y: auto; }
+.vendor-buyback[hidden] { display: none; }
+.vendor-buyback-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+}
+.vendor-buyback-row img { width: 40px; height: 40px; object-fit: contain; }
+.vendor-buyback-words { display: grid; justify-items: start; min-width: 0; line-height: 1.25; }
+.vendor-buyback-words strong { font-size: var(--fs-base); overflow-wrap: anywhere; }
+.vendor-buyback-words span { color: var(--text-muted); font-size: var(--fs-sm); }
+.vendor-buyback :where(button) { font: inherit; cursor: pointer; }
+.vendor-buyback-go { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-text); font-weight: 800; white-space: nowrap; }
+.vendor-buyback-go:hover { background: var(--accent-hover); }
+.vendor-buyback-go:disabled { opacity: 0.45; cursor: default; }
+.vendor-buyback-more { min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent); font-size: var(--fs-sm); font-weight: 700; text-decoration: underline; }
+.vendor-buyback button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+[data-ui="modern"] .vendor-buyback { margin: var(--space-2) var(--space-4); }
 .vendor-shelf,
 .make-grid {
   display: grid;

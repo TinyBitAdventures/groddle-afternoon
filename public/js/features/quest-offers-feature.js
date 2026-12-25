@@ -883,6 +883,16 @@ export const questOffersFeature = {
     }
   },
 
+  /**
+   * I779 (js/vendor-buyback.js): a sale left for a vendor (way -1) or came back from one (1): what comes
+   * back is no pack gain, and a broken tool among it broke no second time.
+   */
+  packSaleMoved({ c, n, broken }, way) {
+    if (lastPack) lastPack[c] = (Number(lastPack[c]) || 0) + way * n;
+    if (lastBroken && broken) lastBroken[c] = Number(lastBroken[c] || 0) + way * broken;
+    return null;
+  },
+
   onTick(dtMs, now, engine) {
     if (!engine.started) return;
     if (offerOpen && !engine.questDialogueOpen()) {

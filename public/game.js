@@ -1097,6 +1097,7 @@ import {
   vendorBuyMax,
   vendorBuyLimit,
 } from './js/vendor.js?v=17d24e51';
+import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -39280,6 +39281,7 @@ function isMakeOpen() {
 }
 
 function openVendor() {
+  closeBuyback(countVendorSale);
   closeFeatPanel();
   if (isShrineOpen()) closeShrinePanel();
   closePackPopover();
@@ -39321,6 +39323,8 @@ function closeVendor() {
   if (panel) panel.hidden = true;
   vendorSelected = null;
   vendorDragTsid = null;
+  // I779: what was sold and not bought back is final now.
+  closeBuyback(countVendorSale);
   // #288: a vendor opened next starts at the top of its shelf.
   vendorShelfScroll.clear();
   delete document.getElementById('vendor-list')?.dataset.shelf;
@@ -40298,6 +40302,51 @@ function renderVendorDropZone() {
   }
 }
 
+/** A sale that is final, for quests, maps and badges (js/vendor-buyback.js: one that can be bought back waits). */
+function countVendorSale(classTsid, n) {
+  emitGameEvent(`vendor_sold:${classTsid}`, n);
+}
+
+/** What js/vendor-buyback.js needs of the game. */
+function buybackContext() {
+  return {
+    inv,
+    pc,
+    toolState,
+    engine,
+    query: (...args) => features.query(...args),
+    count: countVendorSale,
+    vendor: activeVendor.label,
+  };
+}
+
+/** I779: the last sales, above the shelf of the Sell tab; Classic's count takes the shelf's place, so they go with it. */
+function renderVendorBuyback(shelf) {
+  const body = document.querySelector('#vendor-panel .vendor-body');
+  if (!body) return;
+  drawBuyback(body, {
+    show: vendorTab === 'sell' && (!vendorSelected || document.documentElement.dataset.ui === 'modern'),
+    currants: pc.currants || 0,
+    icon: itemIconUrl,
+    onBuy: (id) => {
+      if (!isVendorOpen()) return;
+      const r = buyBack(id, buybackContext());
+      if (!r.msgs.length) return;
+      toast(r.msgs[0]);
+      pushActivity(r.msgs[0]);
+      playSound(r.ok ? 'PURCHASE_ITEM' : 'CLICK_FAILURE', { volume: 0.55 });
+      if (r.ok) {
+        savePace.request();
+        vendorSelected = null;
+        vendorSellReceipt = null;
+      }
+      updateHud();
+      renderVendorList();
+      if (r.ok) shelf.querySelector(`[data-vendor-item="${CSS.escape(r.classTsid)}"]`)?.focus({ preventScroll: true });
+    },
+  });
+}
+
 /** The vendor's Buy or Sell button: the count and what it costs or pays, "Buy: 12 for 132". */
 function vendorGoLabel(isBuy, qty, unit, slots = 0) {
   // #1027: a buy that takes more than one pack slot says how many (ours, inventions vendor-buy-fills-slots).
@@ -40323,6 +40372,7 @@ function renderVendorList() {
   if (!list.hidden && list.dataset.shelf) vendorShelfScroll.take(list.dataset.shelf, shelfScrollers);
   packPanelStamps.vendor = packStamp(inv, pc, toolState);
   renderVendorDropZone();
+  renderVendorBuyback(list);
 
   // MPANELS: in the modern skin the count is a popover over the shelf, by the tile it was asked from.
   const vendorPop = document.documentElement.dataset.ui === 'modern';
@@ -40567,8 +40617,11 @@ function renderVendorList() {
       pushActivity(r.msgs[0]);
       playSound(r.ok ? (isBuy ? 'PURCHASE_ITEM' : 'VENDOR_SELL') : 'CLICK_FAILURE', { volume: 0.55 });
       if (r.ok) {
-        emitGameEvent(`vendor_${isBuy ? 'bought' : 'sold'}:${vendorSelected}`, r.qty || vendorQty);
-        if (isBuy) announceAchievementUpdates(purchaseAchievementUpdates(achieveState, r.cost, pc));
+        if (isBuy) {
+          emitGameEvent(`vendor_bought:${vendorSelected}`, r.qty || vendorQty);
+          announceAchievementUpdates(purchaseAchievementUpdates(achieveState, r.cost, pc));
+        } else if (!r.canBuyBack) countVendorSale(vendorSelected, r.qty);
+        else savePace.request(); // #811: a sale is a change to save, though it does not count yet
       }
       // A bought item sends you back to the shelf, on the tile you bought from (StoreDialog.as:596-608,
       // buySuccess -> buyOver -> onBackClick). A refused buy keeps the count open with the reason in
@@ -40585,7 +40638,8 @@ function renderVendorList() {
       // #288: back on the shelf, the tile sold from has the focus again (if any are left), as a buy does.
       const soldFrom = r.ok && !isBuy ? vendorSelected : null;
       if (r.ok && !isBuy) {
-        vendorSellReceipt = { label, qty: r.qty, gain: r.gain };
+        // A sale that can be bought back says so above the shelf (js/vendor-buyback.js); any other has its receipt.
+        vendorSellReceipt = r.canBuyBack ? null : { label, qty: r.qty, gain: r.gain };
         vendorSelected = null;
         vendorQty = 1;
         if (vendorReceiptTimer) clearTimeout(vendorReceiptTimer);
@@ -40598,6 +40652,8 @@ function renderVendorList() {
       updateHud();
       renderVendorList();
       if (soldFrom) list.querySelector(`[data-vendor-item="${CSS.escape(soldFrom)}"]`)?.focus({ preventScroll: true });
+      // None left: the Sell tab has it, and Tab goes on to Buy back (past the close button).
+      if (soldFrom && !list.contains(document.activeElement)) document.querySelector('#vendor-panel .vendor-tab.active')?.focus({ preventScroll: true });
     });
     return;
   }
@@ -40829,6 +40885,7 @@ function noteVendor(r) {
 /** Sell from the vendor's detail: a tool takes its chosen (or most worn) copy, then leaves the pack. */
 function sellToVendor(classTsid, qty) {
   const opts = vendorSellOpts();
+  const watch = watchSale(classTsid, qty, buybackContext());
   if (TOOL_WEAR[classTsid] && countItem(inv, classTsid) > 0) {
     // Price it first, while the copy is where the quote saw it; then move that copy last so it is the one removed.
     const worn = leavingToolBaseCost(classTsid, vendorSellChosenCopy(classTsid));
@@ -40840,9 +40897,11 @@ function sellToVendor(classTsid, qty) {
       beforeRemove: () => {
         takeChosenStack(classTsid, 1, { copy });
         takeToolCopy(toolState, classTsid, { copy });
+        watch.leaving();
       },
     }));
     if (r.ok) {
+      r.canBuyBack = watch.sold(r);
       vendorToolCopy = null;
       vendorSellPlace = null;
     }
@@ -40850,8 +40909,15 @@ function sellToVendor(classTsid, qty) {
   }
   // A stack staged from the pack (its menu or a drag) gives the ones sold.
   const place = vendorSellPlace?.cls === classTsid ? vendorSellPlace : null;
-  const r = noteVendor(vendorSell(pc, inv, activeVendor.offers, classTsid, qty, place ? { ...opts, beforeRemove: () => takeChosenStack(classTsid, qty, { place }) } : opts));
+  const r = noteVendor(vendorSell(pc, inv, activeVendor.offers, classTsid, qty, {
+    ...opts,
+    beforeRemove: () => {
+      if (place) takeChosenStack(classTsid, qty, { place });
+      watch.leaving();
+    },
+  }));
   if (r.ok) {
+    r.canBuyBack = watch.sold(r);
     vendorSellPlace = null;
     vendorSellBag = '';
   }

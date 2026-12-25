@@ -1156,6 +1156,7 @@
     "ours: I465, I574 (ours): break a compound down, and cook with what is": "hall-guestbook",
     "ours: I699 (ours): the Big Toolbox and its quest, Every Tool in": "hall-guestbook",
     "ours: I774 (ours, Austin 2026-12-24): where currants went and": "currants-ledger",
+    "ours: I779 (ours): what was just sold to a vendor can be bought": "vendor-buyback",
     "ours: I780 (ours, Austin 2026-12-24): what the magic rock holds": "encumbered",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
@@ -3508,6 +3509,9 @@
   },
   "public/js/user-path.js": {
     "ours: * Ours: the remake's walls stop the feet without a hit": "map-walk-stall"
+  },
+  "public/js/vendor-buyback.js": {
+    "ours: * I779 (Austin 2026-12-25, ours: a Glitch store kept what it bought,": "vendor-buyback"
   },
   "public/js/vendor-finder.js": {
     "remake-own: * #894 (idea I329, Austin 2026-12-02; the remake's own: Glitch's Make window had no Find):": "make-find-vendor",

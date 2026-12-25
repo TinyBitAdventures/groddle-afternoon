@@ -18259,6 +18259,25 @@
    "why": "Glitch's count opened on the whole stack for every food; two players fed a stack by accident.",
    "ruling": "Austin 2026-12-25 (Explainer dec-24-hunt).",
    "rows": []
+  },
+  {
+   "id": "vendor-buyback",
+   "title": "Buy back what you just sold a vendor, at the price it paid",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/vendor-buyback.js",
+     "symbol": "buyBack"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderVendorBuyback"
+    }
+   ],
+   "why": "A Glitch store kept what it bought (inc_stores.js storeSell). The last five sales stay at the top of the Sell tab until the shop closes, and count for quests only then (I779).",
+   "ruling": "Austin 2026-12-25 (Every open Groddle idea).",
+   "rows": []
   }
  ]
 }
