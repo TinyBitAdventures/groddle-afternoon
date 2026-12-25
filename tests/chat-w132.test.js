@@ -17,13 +17,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GAME_DIR, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_TEXT, deleteConfirmRows } from '../public/js/chat-delete.js?v=c13de035';
-import { DELETE_OWN_MS, deleteOwnUntil, mayDeleteOwn } from '../public/js/chat-edit.js?v=9700ffb5';
-import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=faa0e429';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=91f02539';
+import { DELETE_OWN_MS, deleteOwnUntil, mayDeleteOwn } from '../public/js/chat-edit.js?v=c867fbcf';
+import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=61db64c1';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=be3342cb';
 import { createMinnAccount } from '../public/js/minn-account.js?v=32fc2908';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { slipCommand } from '../public/js/slash-commands.js?v=1c51f55a';
-import { createHistory, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=16b95cac';
+import { createHistory, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a60260f8';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { memoryStore, page } from './social-fake-dom.js';
 
@@ -81,6 +81,14 @@ describe('A: which lines are yours to delete (js/chat-edit.js mayDeleteOwn)', ()
     assert.equal(mayDeleteOwn({ chatId: 'global', line: { ...mine, at: 0 }, now }), false, 'no time');
     assert.equal(mayDeleteOwn({ chatId: 'global', line: { ...mine, at: now - 11 * MIN, edited: now }, now }), false, 'an edit does not start it again');
     assert.equal(deleteOwnUntil({ chatId: 'global', line: mine }), now + 9 * MIN);
+  });
+
+  it('a line somebody else has replied to stays; your own replies do not keep it (Austin 2026-12-25)', () => {
+    const may = (thread) => mayDeleteOwn({ chatId: 'global', line: mine, now, thread, me: 9 });
+    assert.equal(may({ n: 0, last: null, replies: [] }), true);
+    assert.equal(may({ n: 1, last: { id: 7, name: 'Bo' }, replies: [] }), false, 'not loaded, somebody else replied last');
+    assert.equal(may({ n: 2, last: { id: 9, name: 'Ada' }, replies: [{ mine: false }, { mine: true }] }), false, 'somebody else, then you');
+    assert.equal(may({ n: 1, last: { id: 9, name: 'Ada' }, replies: [{ mine: true }] }), true);
   });
 
   it('plain words, and the confirm step says the team keeps it', () => {
@@ -171,6 +179,14 @@ describe('A: a player\'s game (features/groups-feature.js)', () => {
     const row = b.parentElement.children;
     assert.equal(row[row.indexOf(b) - 1].getAttribute('data-line-edit'), 'l:72', 'beside Edit');
 
+    r.drawer.threads.connect({ send: () => true, load() {} });
+    client.msg({ t: 'channel_said', channel: 'global', id: 9, name: 'Bo', text: 'a question', at: server, lid: 73 });
+    assert.ok(r.button('l:73'));
+    r.drawer.threads.summary('l:73', { n: 1, last: { id: 9, name: 'Bo' } });
+    assert.ok(r.button('l:73'), 'your own reply');
+    r.drawer.threads.summary('l:73', { n: 2, last: { id: 7, name: 'Ada' } });
+    assert.equal(r.button('l:73'), null, 'the button goes as soon as somebody else replies');
+
     b.dispatch('click', { detail: 0 });
     assert.equal(r.menu.cur.title, 'Delete this line for everyone?');
     r.menu.pick('cancel');
@@ -204,7 +220,7 @@ describe('A: /chat/\'s line menu and the console (groddle-afternoon-site)', { sk
     for (const r of [...p.lineRows({ own: true }), ...p.deleteConfirmRows(true)]) assert.doesNotMatch(`${r.label} ${r.tip}`, DASH);
     const app = readFileSync(sitePath('community/chat-app.js'), 'utf8');
     assert.match(app, /await call\(`chat\/channels\/\$\{key\}\/lines\/\$\{Number\(id\)\}\/own`, \{ method: 'DELETE' \}\);/);
-    assert.match(app, /return l && l\.from === ME \? l\.at : 0;/);
+    assert.match(app, /if \(!l \|\| l\.from !== ME \|\| \(l\.th\?\.n > 0 && Number\(l\.th\.last\?\.id\) !== ME\)\) return 0;/);
   });
 
   it('the console tells an author\'s delete from an administrator\'s', async () => {
@@ -261,6 +277,14 @@ describe('A: the site\'s deleteOwnLine (throwaway database, a fake realtime serv
     refused(r.oldServer, 503, 'groddle_chat_down');
     refused(r.serverSaysLate, 403, 'groddle_chat_delete_late');
     refused(r.serverSaysNotYours, 403, 'groddle_chat_not_yours');
+  });
+
+  it('a line somebody else has replied to stays, by the site\'s own rows and by the server\'s', () => {
+    refused(r.answered, 409, 'groddle_chat_answered');
+    assert.equal(r.answered.asked, 0);
+    assert.equal(r.answeredReply.status, 200, 'the reply is its author\'s to take back');
+    refused(r.serverSaysAnswered, 409, 'groddle_chat_answered');
+    assert.doesNotMatch(r.answered.message, DASH);
   });
 
   it('deleted: the row stays, marked by its author; no reader gets it, its versions or its thread', () => {

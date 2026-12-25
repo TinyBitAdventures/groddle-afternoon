@@ -119,6 +119,11 @@ try {
     $db->execute('UPDATE ' . $db->table(ChatHistory::LINES) . ' SET edited_ms = ? WHERE lid = 10', [$ms - 60_000]);
     $db->execute('INSERT INTO ' . $db->table(ChatHistory::REVISIONS) . " (lid, text, written_ms, replaced_ms) VALUES (10, 'first words', ?, ?)", [$ms - 9 * 60_000, $ms - 60_000]);
     $line(11, 'global', BEA, 'a reply', $ms - 60_000, 10);
+    // Austin 2026-12-25: with somebody else's reply under it, it stays; once that one is gone, her own does not keep it.
+    $out['answered'] = $own(ADA, 'global', 10, $deleted);
+    $out['answeredReply'] = $own(BEA, 'global', 11, $deleted);
+    $line(12, 'global', ADA, 'my own reply', $ms - 50_000, 10);
+    $out['serverSaysAnswered'] = $own(ADA, 'global', 10, ['status' => 'answered']);
     $out['another'] = $own(BEA, 'global', 10, $deleted);
     $out['down'] = $own(ADA, 'global', 10, null);
     $out['oldServer'] = $own(ADA, 'global', 10, ['status' => 'bad']);
@@ -151,6 +156,8 @@ try {
     ChatHistory::store($db, ['k' => 'delete', 'lid' => 30, 'by' => ADA, 'at' => $ms + 2]);
     $out['freshRow'] = $db->row('SELECT text, deleted_by, deleted_ms FROM ' . $db->table(ChatHistory::LINES) . ' WHERE lid = 30');
 
+    // Ada has deleted her minute's worth by now: her count starts again.
+    $db->execute('DELETE FROM ' . $db->table('options') . " WHERE option_name LIKE '%chat-delete%'");
     // Live Help's other room, a group's chat, and one that is not theirs to read.
     $line(40, 'help', ADA, 'said at level 11', $ms - 1000);
     $line(41, 'newbie', ADA, 'said at level 10', $ms - 1000);

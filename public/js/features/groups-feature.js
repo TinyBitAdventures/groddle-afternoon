@@ -120,7 +120,7 @@ import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=9700ffb5';
+import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=c867fbcf';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 
@@ -327,12 +327,13 @@ function createSession(engine, client) {
   const serverNow = () => Date.now() + (clockOff ?? 0);
   if (social?.moderation) {
     const admin = boot.admin === true;
+    const ownNow = (chatId, line) => mayDeleteOwn({ chatId, line, now: serverNow(), thread: social.threads?.get?.(line?.rk), me: userId() });
     social.moderation.connect({
-      can: (chatId, line) => mayDeleteOwn({ chatId, line, now: serverNow() }) || mayDelete({ admin, chatId, line }),
-      until: (chatId, line) => (mayDeleteOwn({ chatId, line, now: serverNow() }) ? deleteOwnUntil({ chatId, line }) - (clockOff ?? 0) : 0),
+      can: (chatId, line) => ownNow(chatId, line) || mayDelete({ admin, chatId, line }),
+      until: (chatId, line) => (ownNow(chatId, line) ? deleteOwnUntil({ chatId, line }) - (clockOff ?? 0) : 0),
       async remove(chatId, line) {
         // Your own line just said is yours to delete (an administrator's too); the rest needs the administrators' route.
-        const own = mayDeleteOwn({ chatId, line, now: serverNow() }) || !mayDelete({ admin, chatId, line });
+        const own = ownNow(chatId, line) || !mayDelete({ admin, chatId, line });
         const key = own ? editableChannel(chatId) : deletableChannel(chatId);
         const lid = lineLidOf(line?.rk);
         if (!key || !lid) return false;

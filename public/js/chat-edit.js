@@ -13,7 +13,7 @@
  *   console."; Glitch's channels had no deletion): for ten minutes after you said it, in the same chats but
  *   the IMs, a Delete line button sits beside Edit (mayDeleteOwn; the drawer's MODERATION draws it and
  *   confirms). The site (ChatHistory::deleteOwnLine) and the server (chatdelete_own.go) check whose it is
- *   and when it was said.
+ *   and when it was said. A line somebody else has replied to stays (answeredByOthers).
  */
 import { lineLidOf } from './chat-delete.js?v=c13de035';
 import { parseKey } from './chat-reactions.js?v=e2534d9c';
@@ -78,8 +78,20 @@ export function deleteOwnUntil({ chatId = '', line = null } = {}) {
 }
 
 /** PURE: whether the drawer draws Delete line on a player's own line at `now` (the server's ms). */
-export function mayDeleteOwn({ chatId = '', line = null, now = Date.now() } = {}) {
-  return now < deleteOwnUntil({ chatId, line });
+export function mayDeleteOwn({ chatId = '', line = null, now = Date.now(), thread = null, me = 0 } = {}) {
+  return now < deleteOwnUntil({ chatId, line }) && !answeredByOthers(thread, me);
+}
+
+/**
+ * PURE: whether somebody else has replied to a line (Austin 2026-12-25: then it stays, their replies would go
+ * with it), by its thread as the drawer knows it ({ n, last, replies }). Before the replies are loaded only the
+ * last one's author is known; the site and the server look at them all.
+ */
+export function answeredByOthers(thread, me) {
+  if (!thread || !(thread.n > 0)) return false;
+  if ((thread.replies || []).some((r) => r && r.mine !== true)) return true;
+  const last = Number(thread.last?.id) || 0;
+  return last > 0 && last !== Number(me);
 }
 
 /** PURE: normalizes edited chat text the same way the server's cleanChat does. */

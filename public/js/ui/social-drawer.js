@@ -125,7 +125,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=9700ffb5';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=c867fbcf';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
@@ -728,6 +728,9 @@ export function mountSocialDrawer({
         continue;
       }
       paintThread(row);
+      // Somebody has replied: a line of yours is not yours to delete any more.
+      const d = deleteParts.get(row);
+      if (d) decorateDelete(row, d.line, d.chatId);
       n += 1;
     }
     if (!set.size) threadRows.delete(tk);
