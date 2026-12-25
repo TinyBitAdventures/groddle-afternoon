@@ -12,6 +12,7 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
+import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
@@ -314,7 +315,15 @@ export const MAIL_REFUSED = Object.freeze({
 export function mailAttachSlots(slots = []) {
   // #782: never the House Radio (a hard rule, js/house-radio-rule.js; the site refuses a class its ledger does not carry).
   // #1201: nor the Gazette, nor a Book not yet ready to travel (js/kept-with-you.js): the site refused them after you picked one.
-  return (Array.isArray(slots) ? slots : []).filter((slot) => slot && Number(slot.count) > 0 && !Object.hasOwn(MAIL_REFUSED, slot.classTsid) && !houseRadioRefusal(slot.classTsid) && !keptLine(slot.classTsid));
+  // #1843: nor items whose catalog entry carries `no_mail` (e.g. Glitchmas Tree and String of Lights keepsakes).
+  return (Array.isArray(slots) ? slots : []).filter((slot) => {
+    if (!slot || !(Number(slot.count) > 0)) return false;
+    if (Object.hasOwn(MAIL_REFUSED, slot.classTsid)) return false;
+    if (houseRadioRefusal(slot.classTsid) || keptLine(slot.classTsid)) return false;
+    const tags = ITEM_CATALOG[slot.classTsid]?.tags;
+    if (Array.isArray(tags) && tags.includes('no_mail')) return false;
+    return true;
+  });
 }
 
 /** #1201: the lines for what Attach leaves out of these pack slots because it stays with you (keptLine), each once. */

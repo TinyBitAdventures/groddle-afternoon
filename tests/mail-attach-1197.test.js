@@ -47,6 +47,17 @@ describe('G1197 mail Attach offers what Glitch let you mail', () => {
     assert.ok(offered.length > 80, `no cap: ${offered.length}`);
   });
 
+  it('#1843: hides catalog no_mail keepsakes (glitchmas_tree, string_of_lights) from Attach', async () => {
+    const { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } = await import('../public/js/glitchmas-keepsake.js?v=813d6516');
+    ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM });
+    ensureItem(STRING_CLASS, { ...STRING_ITEM });
+    const slots = listPackSlots({ [KEEPSAKE_CLASS]: 1, [STRING_CLASS]: 1, pick: 1 });
+    const offered = mailAttachSlots(slots).map((s) => s.classTsid);
+    assert.ok(offered.includes('pick'));
+    assert.ok(!offered.includes(KEEPSAKE_CLASS), 'glitchmas_tree carries no_mail');
+    assert.ok(!offered.includes(STRING_CLASS), 'string_of_lights carries no_mail');
+  });
+
   it('both mail forms build Attach from mailAttachSlots over every pack slot, uncapped', () => {
     const src = read('public/game.js');
     const solo = src.slice(src.indexOf('function renderMailboxCompose('), src.indexOf('function themeMailPickers('));

@@ -377,7 +377,7 @@ function rowHint(entry) {
               ? `Quest: ${missing.label}`
               : missing.kind === 'upgrade'
                 ? `Needs the ${missing.label.replace(/^Upgrade card: /, '')} card`
-                : `Needs the ${missing.label} badge`;
+                : `Needs ${/^the\b/i.test(missing.label) ? '' : 'the '}${missing.label} badge`;
       return { kind: 'locked', text };
     }
   }
