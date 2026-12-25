@@ -19874,7 +19874,7 @@ export const homesFeature = {
       const all = [[homeRoomNo(kind), shown], ...[...otherRooms[kind]].map(([n, r]) => [n, r.decor])].filter(([, d]) => d).sort((a, b) => a[0] - b[0]);
       for (const [n, d] of all) add(kind, n, engine.query?.('abodeRoomName', kind, n, engine) || '', d);
     }
-    return { rooms, storage: houseDecor.storage };
+    return { rooms, storage: houseDecor.storage, styles: houseDecor.styles };
   },
 
   /**

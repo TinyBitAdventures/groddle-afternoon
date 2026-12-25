@@ -31,6 +31,8 @@ import { BAG_DEFS, isBagClass, ownBagLabel } from '../pack-slots.js?v=e6d9c845';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
+import { pieceArt } from '../home-decor.js?v=46c80b97';
+import { pieceLabel } from '../furniture-upgrades.js?v=f6e822f2';
 import { openListDialog } from '../ui/storage-windows.js?v=c77791d2';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 
@@ -81,7 +83,26 @@ export function finderData(engine) {
   const stored = engine.query?.('storageFinderFurniture', home.storage, engine) || [];
   if (stored.length) {
     places.push({ key: 'store', zone: 'house', floor: 0, order: 999, label: T.furnitureStore, kind: 'store', icon: '', here: false });
-    for (const s of stored) stacks.push({ ...s, place: 'store', slot: -1 });
+    const stylesMap = home.styles && typeof home.styles === 'object' ? home.styles : null;
+    for (const s of stored) {
+      const styled = Array.isArray(stylesMap?.[s.cls]) ? stylesMap[s.cls].filter((r) => r?.upgradeId) : [];
+      if (!styled.length) {
+        stacks.push({ ...s, place: 'store', slot: -1 });
+        continue;
+      }
+      const byStyle = new Map();
+      for (const r of styled) {
+        const up = String(r.upgradeId);
+        byStyle.set(up, (byStyle.get(up) || 0) + 1);
+      }
+      for (const [up, count] of byStyle) {
+        const label = pieceLabel({ classTsid: s.cls, upgradeId: up }, s.label);
+        const icon = pieceArt(s.cls, up)?.path || s.icon;
+        stacks.push({ ...s, label, ...(label !== s.label ? { alias: s.label } : {}), icon, count, upgradeId: up, place: 'store', slot: -1 });
+      }
+      const plain = Math.max(0, Number(s.count) - styled.length);
+      if (plain > 0) stacks.push({ ...s, count: plain, place: 'store', slot: -1 });
+    }
   }
   return { places, stacks, home: named(engine, things) };
 }
@@ -147,7 +168,7 @@ function homeThings(engine, room, storage, groundBagIds = null) {
   const at = { zone: room.zone, floor: room.floor, floorLabel: room.label, here: room.here };
   const out = [];
   for (const row of Array.isArray(room.decor?.placed) ? room.decor.placed : []) {
-    if (row?.classTsid && !storage.has(row.id)) out.push({ ...at, cls: String(row.classTsid), count: 1, kind: 'piece', id: row.id, x: Number(row.x) || 0 });
+    if (row?.classTsid && !storage.has(row.id)) out.push({ ...at, cls: String(row.classTsid), ...(row.upgradeId ? { upgradeId: String(row.upgradeId) } : {}), count: 1, kind: 'piece', id: row.id, x: Number(row.x) || 0 });
   }
   const key = homeRoomKey(room);
   for (const row of key ? ownGroundRows(engine, key) : []) {
@@ -162,7 +183,16 @@ function named(engine, things) {
   if (!things.length) return things;
   const ask = Object.fromEntries(things.map((t) => [t.cls, 1]));
   const words = new Map((engine.query?.('storageFinderFurniture', ask, engine) || []).map((w) => [w.cls, w]));
-  return things.map((t) => ({ ...t, label: words.get(t.cls)?.label || t.cls, icon: words.get(t.cls)?.icon || '' }));
+  return things.map((t) => {
+    const baseLabel = words.get(t.cls)?.label || t.cls;
+    const baseIcon = words.get(t.cls)?.icon || '';
+    if (t.kind === 'piece' && t.upgradeId) {
+      const label = pieceLabel({ classTsid: t.cls, upgradeId: t.upgradeId }, baseLabel);
+      const icon = pieceArt(t.cls, t.upgradeId)?.path || baseIcon;
+      return { ...t, label, ...(label !== baseLabel ? { alias: baseLabel } : {}), icon };
+    }
+    return { ...t, label: baseLabel, icon: baseIcon };
+  });
 }
 
 /** The row of a place as it is now (the room may have been rearranged since the search), with its room. */

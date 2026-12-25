@@ -170,6 +170,54 @@ describe('#1529 the game side reads the save: rooms and their own stacks', () =>
     assert.deepEqual(finderData({ packFinderEntries: () => ({ stacks: [], bags: [], rock: [] }), query: () => null }).home, []);
     assert.equal(finderData(engine(null)).home.filter((t) => t.kind === 'stack').length, 0);
   });
+
+  it('#1823 upgraded placed and stored furniture keeps its purchased upgrade art and name in Finder and Group Hall', () => {
+    const upRooms = [
+      { zone: 'house', floor: 0, label: 'ground floor', here: true, decor: { placed: [
+        { id: 10, classTsid: 'furniture_tabledeco', upgradeId: '356', x: 300, y: 540 },
+      ] } },
+    ];
+    const upEngine = {
+      droppedItems: null,
+      packFinderEntries: () => ({ stacks: [], bags: [], rock: [] }),
+      query(hook, arg) {
+        if (hook === 'homeFinderRooms') {
+          return {
+            rooms: upRooms,
+            storage: { furniture_tabledeco: 2 },
+            styles: { furniture_tabledeco: [{ upgradeId: '356' }] },
+          };
+        }
+        if (hook === 'storageFinderPieces') return [];
+        if (hook === 'storageFinderFurniture') {
+          return Object.entries(arg).map(([cls, count]) => ({
+            cls,
+            label: cls === 'furniture_tabledeco' ? 'Tabletop Decoration' : cls,
+            count,
+            icon: `${cls}.webp`,
+          }));
+        }
+        return null;
+      },
+    };
+    const data = finderData(upEngine);
+    const placedBowl = data.home.find((t) => t.id === 10);
+    assert.equal(placedBowl.label, 'Firebog Fishbowl');
+    assert.equal(placedBowl.alias, 'Tabletop Decoration');
+    assert.match(placedBowl.icon, /furniture_tabledeco\/356@3x\.webp$/);
+    const storedRows = data.stacks.filter((s) => s.place === 'store');
+    assert.equal(storedRows.length, 2, 'splits stored upgraded fishbowl from plain tabletop decoration');
+    const storedBowl = storedRows.find((s) => s.upgradeId === '356');
+    const storedPlain = storedRows.find((s) => !s.upgradeId);
+    assert.equal(storedBowl.label, 'Firebog Fishbowl');
+    assert.equal(storedBowl.alias, 'Tabletop Decoration');
+    assert.equal(storedBowl.count, 1);
+    assert.match(storedBowl.icon, /furniture_tabledeco\/356@3x\.webp$/);
+    assert.equal(storedPlain.label, 'Tabletop Decoration');
+    assert.equal(storedPlain.count, 1);
+    const hallSrc = src('js/features/group-hall-social-feature.js');
+    assert.match(hallSrc, /pieceArt\(row\.classTsid, row\.upgradeId\)\?\.path \|\| iconOf\(row\.classTsid\)/);
+  });
 });
 
 describe('#1529 the folded group: closed unless opened, kept on this device', () => {

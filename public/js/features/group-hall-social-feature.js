@@ -2260,7 +2260,7 @@ function renderDecorate(engine) {
       const strungLock = row.classTsid === 'glitchmas_tree' && row.strung === true;
       const pickBtn = only ? null : button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => hallPickUpFurniture(s, row.id), { lifted: row.classTsid }));
       if (pickBtn && strungLock) markOff(pickBtn, HALL_STRUNG_PICKUP_MSG);
-      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, pieceLabel(row, labelOf(row.classTsid))),
+      li.append(Object.assign(el('img', { alt: '' }), { src: pieceArt(row.classTsid, row.upgradeId)?.path || iconOf(row.classTsid) }), el('span', {}, pieceLabel(row, labelOf(row.classTsid))),
         button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => arrangeFor(engine).tracked((s) => hallMoveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x, y: row.y, plat: row.plat }), [row.id])),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => arrangeFor(engine).tracked((s) => flipFurniture(s, row.id), [row.id])),
         // #1564: the depths a drag reaches (back, middle, front), as buttons; In front / Behind only change the drawing order.
