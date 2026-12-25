@@ -15,7 +15,7 @@ import { BUYBACK_KEEP, buyBack, buybackList, buybackOffered, closeBuyback, vendo
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag, setToolRemaining, takeToolCopy, toolCopies, toolWornBaseCost } from '../public/js/tools.js?v=0bf4588a';
 import { vendorSell } from '../public/js/vendor.js?v=aaba3578';
-import { bindCurrants, currantsRows, restoreCurrantsLedger, syncCurrants } from '../public/js/currants-ledger.js?v=377a11b8';
+import { bindCurrants, currantsRows, restoreCurrantsLedger, syncCurrants } from '../public/js/currants-ledger.js?v=e2f78e52';
 import { noteCurrants } from '../public/js/currants-note.js?v=413baa0a';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ebca0a34';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';

@@ -15,7 +15,7 @@
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=testerlab[&labtier=1..5]
  */
 
-import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=377a11b8';
+import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
 import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=4b071d19';
 import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f64ef02a';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';

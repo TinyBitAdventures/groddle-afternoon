@@ -122,11 +122,11 @@ import { interrogationRoomFeature } from './interrogation-room-feature.js?v=22ba
 import { birthdayPartyFeature } from './birthday-party-feature.js?v=48bdcaf8'; FEATURES.push(birthdayPartyFeature);
 // The Key Ring (I740, ours, a Testers' Lab opt-in): keys, papers and tickets in one window, off the pack.
 // I774 (ours, Austin 2026-12-24): where currants went and came from; kept for everyone, its window a Lab opt-in.
-import { currantsLedgerFeature } from './currants-ledger-feature.js?v=7ce5db8b'; FEATURES.push(currantsLedgerFeature);
+import { currantsLedgerFeature } from './currants-ledger-feature.js?v=cdd4590f'; FEATURES.push(currantsLedgerFeature);
 import { keyRingFeature } from './key-ring-feature.js?v=5dbb3e3f'; FEATURES.push(keyRingFeature);
 // I780 (ours, Austin 2026-12-24): what the magic rock holds for a full pack slows you; a Lab opt-in.
 import { encumberedFeature } from './encumbered-feature.js?v=4bc7840f'; FEATURES.push(encumberedFeature);
-import { testerLabFeature } from './tester-lab-feature.js?v=42e3a469'; FEATURES.push(testerLabFeature);
+import { testerLabFeature } from './tester-lab-feature.js?v=d6312aea'; FEATURES.push(testerLabFeature);
 import { hostEventFeature } from './host-event-feature.js?v=3175d376'; FEATURES.push(hostEventFeature);
 import { finderFeature } from './finder-feature.js?v=5a08bf0b'; FEATURES.push(finderFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=4ddf1c0c'; FEATURES.push(towerFloorsFeature);
