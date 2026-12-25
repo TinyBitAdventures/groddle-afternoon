@@ -124,7 +124,7 @@ describe('the game UI in Chrome at 1440 x 900, 2x', { skip: !chromium && 'no pla
     await page.waitForFunction(() => window.groddlePack?.grant && Object.keys(localStorage).some((k) => /player_state/.test(k)), null, { timeout: 60_000 });
     await page.waitForTimeout(1500);
     await page.goto(`${base}/play/?${q}`);
-    await page.waitForFunction(() => document.querySelector('#start-today:not([hidden]) [data-tile="feat"]:not([hidden]) img[src]')?.complete, null, { timeout: 30_000 });
+    await page.waitForFunction(() => document.querySelector('#start-today:not([hidden]) [data-tile="feat"]:not([hidden]) img[src]')?.complete && !document.body.classList.contains('is-booting'), null, { timeout: 30_000 });
     await page.waitForTimeout(600);
     seen.card = await picturesOnPage(page, '#overlay');
     await page.locator('#start-btn').click();
