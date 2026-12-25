@@ -58,6 +58,13 @@ export const LEDGER_TEXT = Object.freeze({
   noMatch: (q) => `Nothing here matches "${q}".`,
   day: (day, out, inn) => `${day}: spent ${out}, earned ${inn}`,
   quoins: "The day's quoins",
+  /** The purse at both ends of what is shown (report #1807); `start` '' when the ledger did not see it. */
+  balance: ({ start, end, now, date }) => {
+    if (!start) return now ? `You have ${end} now.` : `You ended the day with ${end}.`;
+    if (date) return `You had ${start} at the start of ${date} and have ${end} now.`;
+    return `You started the day with ${start} and ${now ? `have ${end} now` : `ended with ${end}`}.`;
+  },
+  dayBalance: ({ start, end, now }) => (start ? `${start} to ${end}` : now ? `${end} now` : `ended with ${end}`),
   small: 'Smaller things together',
   away: 'Moved since you last played',
   other: 'Not named yet',
@@ -134,14 +141,18 @@ function write(amount, kind, { c = '', n = 0, l = '', p = '' } = {}, now = Date.
   version += 1;
 }
 
-/** Take a change back out of the newest line it was written on (a refund); what no line holds is written as it is. */
+/**
+ * Take a change back out of the newest line it was written on (a refund); what no line holds is written as it is.
+ * Only the same day's: an earlier day ended without the refund, and its balance (currantsBalance) says so.
+ */
 function unwrite(amount, kind, about, now) {
   let left = amount;
   const c = cleanClass(about.c);
   const l = words(about.l, 80);
+  const today = localDay(now);
   for (let i = live.rows.length - 1; i >= 0 && left; i -= 1) {
     const r = live.rows[i];
-    if (r[KIND] !== kindOf(kind) || (r[AMT] < 0) === (left < 0) || r[CLS] !== c || r[TEXT] !== l) continue;
+    if (r[KIND] !== kindOf(kind) || (r[AMT] < 0) === (left < 0) || r[CLS] !== c || r[TEXT] !== l || localDay(r[AT] * MIN) !== today) continue;
     const take = Math.sign(left) * Math.min(Math.abs(left), Math.abs(r[AMT]));
     r[AMT] += take;
     r[N] = Math.max(0, r[N] - whole(about.n));
@@ -242,6 +253,20 @@ export function historyRows(list, before) {
     out.push({ at, k: kindOf(r.k), a, c: cleanClass(r.c), n: Math.max(0, whole(r.n)), l: words(r.l, 80), p: '' });
   }
   return out;
+}
+
+/**
+ * The purse at the start of the day `from` days ago and at the end of the day `to` days ago (0: today, so now),
+ * worked back from the purse through every line since: the lines add up to it, so nothing more is kept. `start` is
+ * null for a day the ledger did not see begin, `end` for one before it began.
+ */
+export function currantsBalance(from, to, now = Date.now()) {
+  if (live.purse === null || !live.since) return { start: null, end: null };
+  const today = localDay(now);
+  const began = today - localDay(live.since);
+  const after = (days) => live.rows.reduce((sum, r) => sum + (today - localDay(r[AT] * MIN) < days ? r[AMT] : 0), 0);
+  const purse = live.purse + live.noted;
+  return { start: from < began ? purse - after(from + 1) : null, end: to <= began ? purse - after(to) : null };
 }
 
 /** What was spent, earned and is left of rows. */

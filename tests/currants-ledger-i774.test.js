@@ -10,7 +10,7 @@ import { SUBWAY_RIDE, payFare } from '../public/js/subway.js?v=a5efa28d';
 // The game's own copy of the ledger (its cache key makes it another module), so what the rules note lands in it.
 const KEYED = /currants-ledger\.js\?v=\w+/.exec(readFileSync(new URL('../public/js/features/currants-ledger-feature.js', import.meta.url), 'utf8'))[0];
 const {
-  CURRANTS_KINDS, CURRANTS_LEDGER_DAYS, CURRANTS_LEDGER_ROWS, bindCurrants, currantsByKind, currantsRows, currantsTotals, historyRows, noteCurrants,
+  CURRANTS_KINDS, CURRANTS_LEDGER_DAYS, CURRANTS_LEDGER_ROWS, LEDGER_TEXT, bindCurrants, currantsBalance, currantsByKind, currantsRows, currantsTotals, historyRows, noteCurrants,
   restoreCurrantsLedger, saveCurrantsLedger, syncCurrants,
 } = await import(`../public/js/${KEYED}`);
 
@@ -61,6 +61,52 @@ test('a refund takes its line back out', () => {
   pc.currants += 50;
   noteCurrants(pc, 50, 'travel', { ...SUBWAY_RIDE, back: true });
   assert.equal(currantsRows().length, 0);
+});
+
+test('#1807: the purse at the start and end of each day, worked back from the purse', () => {
+  const pc = start(1000);
+  const move = (n, t, kind = 'vendor') => { pc.currants += n; noteCurrants(pc, n, kind, { l: `x${n}` }, t); };
+  move(-100, NOW);
+  move(500, NOW + DAY);
+  move(-50, NOW + DAY + 3600000);
+  pc.currants += 7; // nobody's note
+  syncCurrants(NOW + DAY + 3600000);
+  const later = NOW + 3 * DAY;
+  move(43, later);
+  assert.deepEqual(currantsBalance(0, 0, later), { start: 1357, end: 1400 });
+  assert.deepEqual(currantsBalance(1, 1, later), { start: 1357, end: 1357 }, 'a day with nothing in it');
+  assert.deepEqual(currantsBalance(2, 2, later), { start: 900, end: 1357 });
+  assert.deepEqual(currantsBalance(2, 0, later), { start: 900, end: 1400 }, 'a range');
+  assert.deepEqual(currantsBalance(3, 3, later), { start: null, end: 900 }, 'the day it began: how it ended is known, not how it started');
+  assert.deepEqual(currantsBalance(6, 0, later), { start: null, end: 1400 });
+  assert.deepEqual(currantsBalance(4, 4, later), { start: null, end: null }, 'before it began');
+  // The same after a save and a load, and once the busy days' small lines are folded together.
+  const slice = JSON.parse(JSON.stringify(saveCurrantsLedger(later)));
+  restoreCurrantsLedger(slice, later);
+  syncCurrants(later);
+  assert.deepEqual(currantsBalance(2, 2, later), { start: 900, end: 1357 });
+  for (let i = 0; i < CURRANTS_LEDGER_ROWS + 50; i += 1) { pc.currants += 1; noteCurrants(pc, 1, 'find', { l: `thing ${i}` }, later); }
+  assert.deepEqual(currantsBalance(2, 2, later), { start: 900, end: 1357 });
+  assert.equal(currantsBalance(0, 0, later).end, pc.currants);
+});
+
+test('#1807: a refund after midnight leaves the day before as it ended', () => {
+  const pc = start(1000);
+  pc.currants -= 300; noteCurrants(pc, -300, 'trade', { l: 'Held' }, NOW);
+  pc.currants += 300; noteCurrants(pc, 300, 'trade', { l: 'Held', back: true }, NOW + DAY);
+  assert.deepEqual(currantsBalance(1, 1, NOW + DAY), { start: null, end: 700 });
+  assert.deepEqual(currantsBalance(0, 0, NOW + DAY), { start: 700, end: 1000 });
+  assert.deepEqual(currantsRows(NOW + DAY).map((r) => [r.day, r.a]), [[0, 300], [1, -300]]);
+});
+
+test('#1807: the balance in words', () => {
+  const T = LEDGER_TEXT;
+  assert.equal(T.balance({ start: '900', end: '1,400', now: true, date: 'Tue, Dec 22' }), 'You had 900 at the start of Tue, Dec 22 and have 1,400 now.');
+  assert.equal(T.balance({ start: '900', end: '1,400', now: true }), 'You started the day with 900 and have 1,400 now.');
+  assert.equal(T.balance({ start: '900', end: '1,400' }), 'You started the day with 900 and ended with 1,400.');
+  assert.equal(T.balance({ start: '', end: '1,400' }), 'You ended the day with 1,400.');
+  assert.equal(T.balance({ start: '', end: '1,400', now: true, date: 'Tue, Dec 22' }), 'You have 1,400 now.');
+  assert.deepEqual([{ start: '900', end: '1,400' }, { start: '', end: '1,400', now: true }, { start: '', end: '1,400' }].map(T.dayBalance), ['900 to 1,400', '1,400 now', 'ended with 1,400']);
 });
 
 test('notes for another purse, and before the first look, are not kept', () => {

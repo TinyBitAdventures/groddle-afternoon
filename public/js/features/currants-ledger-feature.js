@@ -11,10 +11,10 @@
  * QA: ?ledger=1 turns it on in solo; canvas data currantsLedger (open / closed).
  */
 import {
-  CURRANTS_KINDS, CURRANTS_LEDGER_DAYS, LEDGER_TEXT as T, bindCurrants, currantsByKind, currantsLedgerChoice, currantsLedgerSince,
+  CURRANTS_KINDS, CURRANTS_LEDGER_DAYS, LEDGER_TEXT as T, bindCurrants, currantsBalance, currantsByKind, currantsLedgerChoice, currantsLedgerSince,
   currantsLedgerVersion, currantsRows, currantsTotals, historyRows, localDay, restoreCurrantsLedger, saveCurrantsLedger,
   setCurrantsLedgerChoice, syncCurrants,
-} from '../currants-ledger.js?v=377a11b8';
+} from '../currants-ledger.js?v=e2f78e52';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=32fc2908';
@@ -45,6 +45,7 @@ const STYLE = `
 .cled-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; scrollbar-width: thin; }
 .cled-net { margin: 2px 0 8px; font-size: var(--fs-lg); font-weight: 700; }
 .cled-net b { font-weight: 900; }
+.cled-bal { margin: -4px 0 8px; color: var(--text-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
 .cled .is-out { color: var(--text-danger); }
 .cled .is-in { color: var(--text-moss); }
 .cled-days { display: flex; gap: 3px; height: 98px; margin-bottom: 4px; }
@@ -77,6 +78,11 @@ const STYLE = `
 .cled-flat li { grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; padding-right: 0; }
 .cled-flat img { width: 28px; height: 28px; object-fit: contain; grid-row: 1 / 3; }
 .cled-flat li small { grid-column: 2; }
+.cled-flat li.cled-date { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; padding: 14px 0 5px; }
+.cled-flat li.cled-date:first-child { padding-top: 6px; }
+.cled-date + li { border-top: 1px solid var(--border-strong); }
+.cled li.cled-date span { font-weight: 900; }
+.cled li.cled-date em { color: var(--text-muted); font-weight: 700; }
 .cled-none { padding: 14px 0; color: var(--text-muted); }
 .cled-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; padding: 6px 10px 6px 16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: var(--fs-sm); }
 .cled-foot button { min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--text); font-weight: 800; }
@@ -139,14 +145,31 @@ export function rowWords(r) {
   return r.k === 'other' ? T.other : T.small;
 }
 
-function rowWhen(r) {
+function rowWhen(r, { date = true } = {}) {
   const at = r.k === 'quoin' ? '' : new Date(r.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  return [r.p, [dayName(r.day), at].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  return [r.p, [date && dayName(r.day), at].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
 }
 
 const iconFor = (r) => itemIcon(r.c || CURRANTS_KINDS[r.k][2]);
 const title = (r) => CURRANTS_KINDS[r.k][r.a < 0 ? 0 : 1];
 const matches = (r) => !q || `${rowWords(r)} ${r.p} ${title(r)}`.toLowerCase().includes(q);
+
+/** The purse at both ends of the days shown, as the words want it; null when the ledger did not see them. */
+function balance(from, to, now) {
+  const { start, end } = currantsBalance(from, to, now);
+  return end === null ? null : { start: start === null ? '' : fmt(start), end: fmt(end), now: to === 0, date: from > to ? dayName(from) : '' };
+}
+
+/** In order: each day under its own heading, with what the purse went from and to. */
+function dayRows(rows, now) {
+  return rows.flatMap((r, i) => {
+    const row = el('li', {}, el('img', { src: iconFor(r), alt: '' }), el('span', {}, rowWords(r)),
+      el('em', { class: r.a < 0 ? 'is-out' : 'is-in' }, `${r.a < 0 ? '−' : '+'}${fmt(Math.abs(r.a))}`), el('small', {}, rowWhen(r, { date: false })));
+    if (i && rows[i - 1].day === r.day) return [row];
+    const bal = balance(r.day, r.day, now);
+    return [el('li', { class: 'cled-date', 'data-day': r.day }, el('span', {}, dayName(r.day)), bal && el('em', {}, T.dayBalance(bal))), row];
+  });
+}
 
 /* —— The window —— */
 
@@ -169,6 +192,11 @@ function render(engine) {
   box.querySelector('.cled-net').replaceChildren(`${span} you spent `, el('b', { class: 'is-out' }, fmt(sums.out)), ' and earned ', el('b', { class: 'is-in' }, fmt(sums.in)),
     ...(partial ? [', that the game wrote down.'] : net === 0 ? ['.'] : [', so you are ', el('b', {}, `${net < 0 ? 'down' : 'up'} ${fmt(Math.abs(net))}`), '.']));
 
+  const bal = day === null ? balance(range - 1, 0, now) : balance(day, day, now);
+  const line = box.querySelector('.cled-bal');
+  line.hidden = !bal;
+  line.textContent = bal ? T.balance(bal) : '';
+
   const n = Math.max(range, 7);
   const per = Array.from({ length: n }, (_, i) => n - 1 - i).map((d) => ({ d, ...currantsTotals(all.filter((r) => r.day === d)) }));
   const most = Math.max(1, ...per.flatMap((p) => [p.out, p.in]));
@@ -190,8 +218,7 @@ function render(engine) {
   const rows = inRange.filter(matches);
   list.dataset.way = tab;
   if (tab === 'all') {
-    list.replaceChildren(rows.length ? el('ul', { class: 'cled-flat' }, rows.map((r) => el('li', {}, el('img', { src: iconFor(r), alt: '' }), el('span', {}, rowWords(r)),
-      el('em', { class: r.a < 0 ? 'is-out' : 'is-in' }, `${r.a < 0 ? '−' : '+'}${fmt(Math.abs(r.a))}`), el('small', {}, rowWhen(r))))) : nothing());
+    list.replaceChildren(rows.length ? el('ul', { class: 'cled-flat' }, dayRows(rows, now)) : nothing());
   } else {
     const kinds = currantsByKind(rows, tab);
     const top = Math.max(1, ...kinds.map((k) => k.sum));
@@ -215,6 +242,7 @@ function build(engine) {
     el('div', { class: 'cled-seg', role: 'group', 'aria-label': T.range, 'data-part': 'range' }),
     el('div', { class: 'cled-body' },
       el('p', { class: 'cled-net', 'aria-live': 'polite' }),
+      el('p', { class: 'cled-bal', 'aria-live': 'polite', hidden: true }),
       el('div', { class: 'cled-days' }),
       el('p', { class: 'cled-gap', hidden: true }),
       el('div', { class: 'cled-bar' }, el('div', { class: 'cled-seg', role: 'tablist', 'data-part': 'tabs' }),
