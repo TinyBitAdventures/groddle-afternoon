@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=511f397f';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=76655051';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=66a234c4';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -660,9 +660,9 @@ import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ti
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
 import { houseThumb } from './js/ui/house-picker.js?v=a8b6ae56';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
-import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=ff6f7bf5';
+import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=1a7e2242';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=99815608';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=624fbe67';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -768,7 +768,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=82f8fd90';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=8f7996c6';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=0789c8d7';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=7234f03b';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=ee143bd0';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -849,7 +849,7 @@ import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=8
 import { takeGateReturn } from './js/map-gates.js?v=729cdf1c';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
-import { bootHouseFile } from './js/house-file-loader.js?v=133d3756';
+import { bootHouseFile } from './js/house-file-loader.js?v=ffc22c1e';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -872,7 +872,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=c6844394';
 import { tripStartSpot } from './js/trip-save.js?v=ebee6736';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=0a3ac466';
+import { hallDemo } from './js/hall-demo.js?v=56eaa7e6';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1026,10 +1026,10 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=0f1706e3';
+import { turnedSeat } from './js/sit-lie.js?v=b25f6e31';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=88190182';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=a5f17b4c';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=9ca52f04';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=ec345cb3';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { NUDGERY_FLOAT_MAX_PER_ROOM, NUDGERY_FLOAT_TEXT, canFloatDrop, countFloatedStacks, hasSteward } from './js/nudgery.js?v=50f81283';
 import { groundStacks } from './js/ground-stacks.js?v=22792362';
@@ -1350,7 +1350,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=379e3b37';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a03b5522';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=218ed1f3';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=46d0198d';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=08ba362b';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1367,7 +1367,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=6e0061cb';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=468a979c';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=5df96365';
 import * as textureUrls from './js/textures.js?v=68c7cf1a';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=68c7cf1a';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a3d1452a';
@@ -1390,7 +1390,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=a22c66dd';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=64942a93';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -31841,7 +31841,10 @@ function renderHomePanel() {
   };
   // I502 (W13): the slot fold (base 1+1+1, the +1 and +2 deeds), once you hold an abode or a deed.
   const slotCards = features.query('abodeSlotCards', engine);
-  const slotFold = slotCards && (slotCards.totalHeld > 0 || slotCards.bonusUnlocked > 0) ? abodeSlotsHtml(slotCards) : '';
+  // W143: drawn again while open (a deed bought, the site's answer), the fold and the scroll stay as they were.
+  const foldOpen = isHomePanelOpen() ? body.querySelector('[data-abode-slots]')?.open : undefined;
+  const slotFold = slotCards && (slotCards.totalHeld > 0 || slotCards.bonusUnlocked > 0) ? abodeSlotsHtml(slotCards, { open: foldOpen }) : '';
+  const bodyTop = isHomePanelOpen() ? body.scrollTop : 0;
   body.innerHTML = `
     <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-accent:${style.accent}">${places.map(placeRow).join('')}</div>
     ${slotFold}
@@ -31896,6 +31899,8 @@ function renderHomePanel() {
     }
     slot.append(slot.dataset.homePlacePic === 'tower' ? towerThumb(slot.dataset.picTower || apartment?.tower, { w: 72, h: 52, restored: features.query('apartmentTowerRestored', slot.dataset.picTower || apartment?.tower) === true }) : houseThumb(shownHouse(homeState.house, homeState.lotHouse, homeState.style), { w: 72, h: 52 }));
   });
+  // With the pictures in: the rows are their full height, so the same scroll is there to go back to.
+  if (bodyTop) body.scrollTop = bodyTop;
   // Place doors: a pick saves at once; the window shows the site's answer.
   body.querySelectorAll('[data-place-door]').forEach((group) => {
     group.querySelectorAll('[data-door-value]').forEach((button) => {

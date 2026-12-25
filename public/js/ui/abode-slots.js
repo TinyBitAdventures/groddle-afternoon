@@ -141,8 +141,11 @@ export function abodeDeedHint(m) {
   return c.needs.includes(ABODE_TEXT.needQuest(c.title)) ? ABODE_TEXT.hintQuest(c.title) : ABODE_TEXT.hintLevel(c.title, c.minLevel);
 }
 
-/** The fold under the Home window's places: the base slots, the deeds, the extra slots line. */
-export function abodeSlotsHtml(m) {
+/**
+ * The fold under the Home window's places: the base slots, the deeds, the extra slots line. `open`: as the player
+ * has it while the window draws again (a deed just bought keeps its Unlocked in view); without it, the model's own.
+ */
+export function abodeSlotsHtml(m, { open = m?.open } = {}) {
   if (!m) return '';
   const kindChip = (kind) => {
     const n = m.counts[kind] || 0;
@@ -161,7 +164,7 @@ export function abodeSlotsHtml(m) {
         ${action}
       </li>`;
   };
-  return `<details class="abode-slots" data-abode-slots${m.open ? ' open' : ''}>
+  return `<details class="abode-slots" data-abode-slots${open ? ' open' : ''}>
       <summary><span>${esc(ABODE_TEXT.fold)}</span><span class="abode-slots-count" data-abode-held>${esc(ABODE_TEXT.held(m.totalHeld, m.totalCapacity))}</span></summary>
       <div class="abode-base"><span class="abode-base-head">${esc(ABODE_TEXT.base)} <small>${esc(ABODE_TEXT.baseNote)}</small></span>
         <ul class="abode-kinds">${ABODE_KINDS.map(kindChip).join('')}</ul></div>

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=ff6f7bf5';
+import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=1a7e2242';
 import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
 import { abodeSlotSummary } from '../public/js/quarter.js?v=b53308d9';
 import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=ba5873d5';
@@ -77,6 +77,18 @@ describe('abodeSlotsHtml', () => {
     assert.doesNotMatch(html, /<b>x<\/b>/);
     assert.match(html, /data-abode-bonus>Extra slots: 1 used, 0 free</);
   });
+  it('W143: a deed just bought leaves the fold as the player had it, on its Unlocked card', () => {
+    const have = { completed: ['real_estate_deed_1'], level: 26, currants: 94192 };
+    const before = abodeDeedModel(abodeSlotSummary(['lot', 'apartment', 'treehouse'], 0), ABODE_DEED_TIERS, have);
+    const after = abodeDeedModel(abodeSlotSummary(['lot', 'apartment', 'treehouse'], 1), ABODE_DEED_TIERS, { ...have, currants: 69192 });
+    assert.match(abodeSlotsHtml(before), /data-abode-slots open>/);
+    assert.match(abodeSlotsHtml(after), /data-abode-slots>/, 'nothing to buy: shut when the window opens');
+    assert.match(abodeSlotsHtml(after, { open: undefined }), /data-abode-slots>/);
+    const html = abodeSlotsHtml(after, { open: true });
+    assert.match(html, /data-abode-slots open>[\s\S]*data-abode-held>3 of 4<[\s\S]*data-abode-tier="1" data-abode-state="unlocked"/);
+    assert.doesNotMatch(html, /data-abode-deed="1"/);
+    assert.match(abodeSlotsHtml(before, { open: false }), /data-abode-slots>/, 'one the player shut stays shut');
+  });
   it('has no em or en dashes in its words', () => {
     assert.doesNotMatch(JSON.stringify(Object.values(ABODE_TEXT).map((v) => (typeof v === 'function' ? v('A', 1, 2) : v))), /[–—]/);
   });
@@ -97,6 +109,11 @@ describe('the Home window wiring', () => {
     assert.match(game, /if \(\(apartment \|\| inApartment\) && !multiAbodes\.has\('apartment'\)\)/);
     assert.match(game, /if \(\(treehouse \|\| inTreehouse\) && !multiAbodes\.has\('treehouse'\)\)/);
     assert.match(game, /\+ abodes\.length \+ \(Array\.isArray\(halls\) \? halls\.length : 0\)/);
+  });
+  it('W143: drawn again while open, the window keeps the fold and the scroll', () => {
+    assert.match(game, /const foldOpen = isHomePanelOpen\(\) \? body\.querySelector\('\[data-abode-slots\]'\)\?\.open : undefined;/);
+    assert.match(game, /abodeSlotsHtml\(slotCards, \{ open: foldOpen \}\)/);
+    assert.match(game, /if \(bodyTop\) body\.scrollTop = bodyTop;/);
   });
   it('Teleport, Sell and Buy deed go through quarter-feature', () => {
     assert.match(game, /else if \(action === 'abode'\) features\.query\('abodePlaceGo', button\.dataset\.homeAbode, engine\);/);

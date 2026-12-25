@@ -49,7 +49,7 @@ import {
   unlockAbodeSlot,
   _quarterState,
   _resetQuarter,
-} from '../public/js/features/quarter-feature.js?v=2278dede';
+} from '../public/js/features/quarter-feature.js?v=c34a421d';
 
 const root = join(import.meta.dirname, '..');
 const skipSite = (!HAS_SITE && 'no groddle-afternoon-site checkout') || phpSkip();
@@ -503,6 +503,10 @@ describe('I502 MariaDB end-to-end: migration, deeds, multi-abode claims, look & 
     assert.equal(out.t1Settled.slotsAdded, 1);
     assert.equal(out.t1Settled.currants, 25000);
     assert.equal(out.purseDeltaT1, 25000);
+    // The answer holds the slots as bought, not as they were before (W143: Your places kept offering the deed).
+    assert.equal(out.t1Settled.slots.bonusUnlocked, 1);
+    assert.equal(out.t1Settled.slots.totalCapacity, 4);
+    assert.deepEqual(out.t1Settled.slots.tiers.map((t) => t.unlocked), [true, false]);
     // Replay with same op does not double-charge
     assert.equal(out.t1ReplaySameOp.http, 200);
     assert.equal(out.t1ReplaySameOp.already, true);
@@ -546,6 +550,9 @@ describe('I502 MariaDB end-to-end: migration, deeds, multi-abode claims, look & 
     assert.equal(out.t2Settled.slotsAdded, 2);
     assert.equal(out.t2Settled.currants, 75000);
     assert.equal(out.purseDeltaT2, 75000);
+    assert.equal(out.t2Settled.slots.bonusUnlocked, 3);
+    assert.equal(out.t2Settled.slots.totalCapacity, 6);
+    assert.deepEqual(out.t2Settled.slots.tiers.map((t) => t.unlocked), [true, true]);
 
     assert.equal(out.lot2Settled.status, 'settled');
     assert.equal(out.tree2Settled.status, 'settled');
