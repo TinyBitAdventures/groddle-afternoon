@@ -11,9 +11,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR, SERVER_DIR, skipWithoutServer, serverPath } from '../tools/repos.mjs';
 import { crackerData } from '../tools/build-realtime-cracker.mjs';
-import { CRACKER_HELP_TEXT, CRACKER_LIFT, CRACKER_PULL_MS, crackerOwnerId, crackerRole, crackerWho } from '../public/js/cracker-mp.js?v=57cf4496';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=1856081d';
-import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=7308e096';
+import { CRACKER_MINE_TEXT, crackerMineLine } from '../public/js/cracker-mp.js?v=84a149d1';
+import { CRACKER_HELP_TEXT, CRACKER_LIFT, CRACKER_PULL_MS, crackerOwnerId, crackerRole, crackerWho } from '../public/js/cracker-mp.js?v=84a149d1';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=d1196a96';
+import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=7e33f4ed';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 
 const GSJS = join(GAME_DIR, '..', 'glitch-GameServerJS', 'items', 'glitchmas_cracker.js');
@@ -136,6 +137,21 @@ describe('online, the street\'s players help pull', () => {
     // A second pull is free again.
     p.pull();
     assert.equal(p.sent.filter((s) => s.kind === 'cracker_pull').length, 2);
+  });
+
+  it('#1839: your own waiting cracker says another player pulls it, and a click on it says whether anyone is here to', () => {
+    const p = page();
+    const asked = [];
+    const real = p.engine.query;
+    p.engine.query = (hook, ...args) => { if (hook === 'crackerMpMine') asked.push(args[0]); return real(hook, ...args); };
+    addItem(p.engine.inv, 'glitchmas_cracker', 1);
+    p.pull();
+    assert.equal(asked.length, 1, 'the words go up with your cracker');
+    assert.match(CRACKER_MINE_TEXT, /Another player/);
+    assert.match(crackerMineLine(0), /Nobody else is on this street/);
+    assert.match(crackerMineLine(2), /Somebody else here has to click it/);
+    for (const t of [CRACKER_MINE_TEXT, crackerMineLine(0), crackerMineLine(2)]) assert.doesNotMatch(t, /[—–]/);
+    seasonsFeature.runPackVerb('glitchmas_cracker', 'stop_waiting', p.engine);
   });
 
   it('the helper sees the cracker, clicks once and gets the joke or fun fact', () => {

@@ -23,12 +23,14 @@ import { playOverlay } from '../overlays.js?v=764294cd';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { CRACKER_HELP_TEXT, CRACKER_HELP_TEXT_DY, CRACKER_LIFT, crackerOwnerId, crackerRole, crackerWho } from '../cracker-mp.js?v=57cf4496';
+import { CRACKER_ART_H, CRACKER_HELP_TEXT, CRACKER_HELP_TEXT_DY, CRACKER_LIFT, CRACKER_MINE_TEXT, crackerMineLine, crackerOwnerId, crackerRole, crackerWho } from '../cracker-mp.js?v=84a149d1';
 
 export const CRACKER_MP_FEATURE_ID = 'cracker-mp';
 
 /** Others' crackers on this street: owner id -> { who, handle, hit, tip, grabbed, clicked }. */
 const shown = new Map();
+/** #1839: the words and hit area over your own waiting cracker: { handle, hit, tip }, or null. */
+let mine = null;
 let watched = null;
 let offs = [];
 let qaFor = null;
@@ -54,31 +56,37 @@ function dropAll() {
   for (const id of [...shown.keys()]) dropShown(id);
 }
 
-/** The clickable copy's hit area and hover tip (AbstractAnnouncementOverlay mouse.is_clickable, txt). */
-function clickable(engine, s) {
+function dropMine() {
+  for (const g of [mine?.hit, mine?.tip]) if (g && !g.destroyed) g.destroy({ children: true });
+  mine = null;
+}
+
+/** The clickable copy's hit area and hover tip (AbstractAnnouncementOverlay mouse.is_clickable, txt); your own (#1839) keeps its words up. */
+function clickable(engine, s, { text = CRACKER_HELP_TEXT, always = false, name = `cracker:help:${s.who?.id}`, onClick = () => help(engine, s.who.id) } = {}) {
   const { PIXI } = engine;
   if (!PIXI?.Graphics || !engine.fxLayer) return;
   const hit = new PIXI.Graphics().rect(-40, -60, 80, 60).fill({ color: 0xffffff, alpha: 0.001 });
   hit.eventMode = 'static';
   hit.cursor = 'pointer';
   hit.zIndex = 100001;
-  hit.label = `cracker:help:${s.who.id}`;
+  hit.label = name;
   const tip = markWorldLabel(new PIXI.Container());
-  const words = makeWorldLabel(PIXI, { text: CRACKER_HELP_TEXT, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x2a2a2a } });
+  const words = makeWorldLabel(PIXI, { text, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0x2a2a2a } });
   anchorBottomCentre(words, 'text');
   const pad = 6;
   const box = new PIXI.Graphics().roundRect(-words.width / 2 - pad, -words.height - pad * 2, words.width + pad * 2, words.height + pad * 2, 5).fill({ color: 0xfffbe8, alpha: 0.96 }).stroke({ width: 1, color: 0x8c7b4f, alpha: 0.9 });
   words.y = -pad;
   tip.addChild(box, words);
-  tip.visible = engine.param?.('crackertip') === '1';
+  const rest = always || engine.param?.('crackertip') === '1';
+  tip.visible = rest;
   tip.eventMode = 'none';
   tip.zIndex = 100002;
   hit.on('pointerover', () => { tip.visible = true; });
-  hit.on('pointerout', () => { tip.visible = engine.param?.('crackertip') === '1'; });
+  hit.on('pointerout', () => { tip.visible = rest; });
   hit.on('pointerdown', (ev) => {
     ev?.stopPropagation?.();
     ev?.nativeEvent?.stopImmediatePropagation?.();
-    help(engine, s.who.id);
+    onClick();
   });
   engine.fxLayer.addChild(hit, tip);
   s.hit = hit;
@@ -96,7 +104,7 @@ function place(s) {
   }
   if (s.tip && !s.tip.destroyed) {
     s.tip.x = spr.x + spr.width / 2;
-    s.tip.y = spr.y + CRACKER_HELP_TEXT_DY;
+    s.tip.y = spr.y + spr.height - CRACKER_ART_H + CRACKER_HELP_TEXT_DY;
   }
 }
 
@@ -231,6 +239,7 @@ export const crackerMpFeature = {
       // one's hit area is on the page (CSS px), and a click on one.
       exposeQA('groddleCracker', {
         shown: () => crackerMpFeature.crackerMpShown(),
+        mine: () => (mine ? { drawn: Boolean(mine.handle?.sprite), words: Boolean(mine.tip && !mine.tip.destroyed && mine.tip.visible), x: mine.tip?.x, y: mine.tip?.y } : null),
         hitAt: (owner) => {
           const hit = shown.get(Number(owner))?.hit;
           const canvas = globalThis.document?.querySelector('#game-root canvas');
@@ -245,10 +254,33 @@ export const crackerMpFeature = {
       });
     }
     for (const s of shown.values()) if (!s.handle) draw(engine, s);
+    // Your own words stay on your cracker while it waits, and go with it (popped, put away, grabbed, offline).
+    if (mine && engine.query?.('crackerOnlineWaiting') !== true) dropMine();
+    else if (mine) place(mine);
   },
 
   onStreetClear() {
     dropAll();
+    dropMine();
+  },
+
+  /** seasons-feature pullCracker (#1839): your own cracker is up; its words say who pulls it, and a click on it says who is here to. */
+  crackerMpMine(handle, engine) {
+    if (engine.mode !== 'multiplayer' || !handle) return null;
+    dropMine();
+    mine = { handle, hit: null, tip: null };
+    clickable(engine, mine, {
+      text: CRACKER_MINE_TEXT,
+      always: true,
+      name: 'cracker:mine',
+      onClick: () => {
+        const c = clientOf(engine);
+        const me = Number(c?.me?.id) || 0;
+        engine.toast?.(crackerMineLine((c?.players || []).filter((p) => Number(p?.id) !== me).length), 4200);
+      },
+    });
+    place(mine);
+    return true;
   },
 
   /** seasons-feature pullCracker: true when the pull went to the street, false when offline (null: solo). */

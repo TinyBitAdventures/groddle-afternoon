@@ -583,6 +583,9 @@
     "ours: * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays": "crab-bubble-closes-out-of-reach",
     "ours: Ours (Austin 2026-12-24, #1672 and #1821): the crab's": "crab-broke-card"
   },
+  "public/js/cracker-mp.js": {
+    "ours: * ours (#1839): your own cracker online waits for": "cracker-mine-words"
+  },
   "public/js/crafty-bot-quests.js": {
     "invented: * Ours (inventions crafty-bot-quests): two short quests the bot": "crafty-bot-quests",
     "ours: * Ours (inventions crafty-bot-quests): two short quests": "crafty-bot-quests",

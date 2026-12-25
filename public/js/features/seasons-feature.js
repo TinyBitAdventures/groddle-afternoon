@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=78f7e3b1';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=550c1546';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=03a23571';
+import { emblemCostFor } from '../shrines.js?v=c571660c';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=2f9a6cb8';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=30be2c6e';
+import { payDrop } from './drops-feature.js?v=33f1b420';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=3288fa71';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -176,7 +176,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { playOverlay } from '../overlays.js?v=764294cd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=4d01dc78';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=6d3208ef';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
 import { modelHomeSnow } from '../model-home.js?v=008ba9cc';
@@ -1299,6 +1299,7 @@ function pullCracker(engine) {
   });
   engine.setData?.('crackerArt', 'waiting');
   if (helper) return popCracker(engine, helper), true;
+  if (online) engine.query?.('crackerMpMine', cracker.art, engine);
   say(engine, SOURCE_LINES.crackerWait);
   return true;
 }

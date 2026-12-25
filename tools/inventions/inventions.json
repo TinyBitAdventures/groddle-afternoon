@@ -18369,6 +18369,25 @@
    "why": "Glitch's takeable_drop moved the wrapped box with what was in it and anyone could pick it up, still wrapped (items/include/takeable.js 157-213; bag_gift_box_wrapped.js 78-98, 174-193). That is the rule here again (#1828: a present hidden for others that only its giver could see). Ours: the ground names nobody, where other stacks say who dropped them; the seven days are every shared stack's; homes keep theirs.",
    "ruling": "Austin 2026-12-25 (#1828): build the presents so anyone can find them",
    "rows": []
+  },
+  {
+   "id": "cracker-mine-words",
+   "title": "Your own Glitchmas Cracker, waiting online, carries the words \"Another player has to pull this.\", and a click on it says whether anybody else is on the street",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/cracker-mp.js",
+     "symbol": "CRACKER_MINE_TEXT, crackerMineLine"
+    },
+    {
+     "file": "public/js/features/cracker-mp-feature.js",
+     "symbol": "crackerMpMine"
+    }
+   ],
+   "why": "Glitch's puller only got an activity line, and the cracker over their own head has a hand saying Pull. A player alone at home tapped it and nothing happened (#1839). The rule stays Glitch's: another player pulls.",
+   "ruling": "Austin 2026-12-25: work the queue assigned to Claude (#1839)",
+   "rows": []
   }
  ]
 }
