@@ -13389,10 +13389,13 @@ function dryRunWalk(goalX) {
     steerBody(body, step.dir, opts.buff);
     stepAvatar(body, opts);
   }
-  // The feet settle: the walk lets go and the avatar coasts and lands.
-  for (let frame = 0; frame < 90 && (Math.abs(body.vx) > 0.05 || !body.onGround); frame += 1) {
-    steerBody(body, 0, opts.buff);
-    stepAvatar(body, opts);
+  // #1833: on 'arrived' while grounded, finishVerbWalk checks immediately and zeros vx (no coast).
+  // Only coast/land when airborne or stopped short (wall/edge), so dryRunWalk matches finishVerbWalk.
+  if (end !== 'arrived' || !body.onGround) {
+    for (let frame = 0; frame < 90 && (Math.abs(body.vx) > 0.05 || !body.onGround); frame += 1) {
+      steerBody(body, 0, opts.buff);
+      stepAvatar(body, opts);
+    }
   }
   return { x: body.x, y: body.y, end: end || 'far' };
 }
@@ -13498,6 +13501,7 @@ function finishVerbWalk(vw, reason) {
     return;
   }
   if (!verbReachFrom(vw.target, vw.verb.id)) {
+    player.vx = 0;
     toast(FAILED_LINE, 2600);
     pushActivity(FAILED_LINE);
     setCanvasData('verbWalkEnd', `far:${reason}`);
@@ -14795,6 +14799,9 @@ function behindFloorFromPlayer(t, at = player) {
   const bodyScale = features.query('avatarBodyScale', engine) ?? 1;
   const body = { x: at.x, y: at.y - avatarHeadReach(bodyScale).reach / 2 };
   const box = spriteWorldHitBox(t.sprite, 0);
+  // #1833: a foreground deco seat (e.g. Snowed In stool, Mazza'la Gala front stool) sits in front
+  // of the walk line slightly below the player's own floor, not in a lower level under it.
+  if (t.foregroundSeat && box && box.top >= at.y - 1 && box.top <= at.y + 45) return false;
   // What the avatar's hit box touches is in reach, floor or not (MiddleGroundRenderer.as 1161).
   const hitBox = avatarHitBox(at.x, at.y, bodyScale);
   return behindFloor(streetPlatforms, body, box, { x: t.sprite.x, y: t.sprite.y }, { airborne: Boolean(t.airborne), feetY: at.y, hitBox });

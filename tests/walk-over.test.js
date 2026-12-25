@@ -174,7 +174,13 @@ describe('game.js wiring', () => {
 
   it('the walk\'s end measures again, where the thing is now', () => {
     assert.match(game, /if \(w\.verbWalk\) \{\s*finishVerbWalk\(w\.verbWalk, reason\);/);
-    assert.match(game, /function finishVerbWalk\(vw, reason\) \{[\s\S]{0,400}if \(!verbReachFrom\(vw\.target, vw\.verb\.id\)\) \{\s*toast\(FAILED_LINE/);
+    assert.match(game, /function finishVerbWalk\(vw, reason\) \{[\s\S]{0,400}if \(!verbReachFrom\(vw\.target, vw\.verb\.id\)\) \{\s*player\.vx = 0;\s*toast\(FAILED_LINE/);
+    // #1833: grounded 'arrived' does not coast in dryRunWalk (matching finishVerbWalk), and foreground deco seats
+    // standing just below the player's own floor (Snowed In stool, Mazza'la Gala front stool) are not behind it.
+    assert.match(game, /if \(end !== 'arrived' \|\| !body\.onGround\) \{/);
+    assert.match(game, /if \(t\.foregroundSeat && box && box\.top >= at\.y - 1 && box\.top <= at\.y \+ 45\) return false;/);
+    const seatsSrc = readFileSync(join(root, 'public/js/features/seats-feature.js'), 'utf8');
+    assert.match(seatsSrc, /foregroundSeat: Boolean\(e\.deco\?\.front\)/);
   });
 
   it('online, the realtime server\'s reach is asked where the feet will be', () => {
