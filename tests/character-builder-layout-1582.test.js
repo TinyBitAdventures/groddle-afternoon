@@ -79,7 +79,7 @@ describe('#1582 the builder lays out in one view (static)', () => {
     assert.ok(at > 0);
     const fn = game.slice(at, at + 700);
     assert.match(fn, /ArrowRight: i \+ 1, ArrowLeft: i - 1, Home: 0, End: tabs\.length - 1/);
-    assert.match(fn, /renderAvatarBuilder\(\);\s*tab\.focus\(\);/);
+    assert.match(fn, /showBuilderTab\(tab\.dataset\.slot \|\| 'hair'\);\s*tab\.focus\(\);/);
   });
 
   it('small review fixes: the hair search, the Start fresh rows, the face slider names, Classic names the colour row', () => {
