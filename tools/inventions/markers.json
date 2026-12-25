@@ -2512,7 +2512,8 @@
     "no-source: No source says what \"Back to Top\" did; doors in Glitch": "ours-paradise-courses",
     "ours: Our own (Austin 2026-12-25): the last quoin is a 25, as": "paradise-made-up-25-quoin",
     "ours: Our own (Austin 2026-12-25): the last quoin is a 25, as #2": "paradise-made-up-25-quoin",
-    "remake-own: Remake choices: the 26-quoin layout, the Qurazy as one of the": "ours-paradise-courses"
+    "ours: Our own (Austin 2026-12-25): the last quoin is a 25, as #3": "paradise-made-up-25-quoin",
+    "remake-own: Remake choices: the 27-quoin layout, the Qurazy as one of the": "ours-paradise-courses"
   },
   "public/js/paradise-flight.js": {
     "no-source: * has no source street; its stars use the same decos. Collisions": "ours-paradise-flight",

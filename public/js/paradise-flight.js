@@ -1,9 +1,9 @@
 /** Source-authored Ticket to Paradise economy and reusable flight-course state. */
 
-import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=3976f4c8';
+import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=7cf720fa';
 import { qrazyRewardForLevel, quoinPay, quoinTouches } from './quoins.js?v=b62bc1e6';
 import { getGameDayKey } from './game-day.js?v=7985047b';
-import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from './radial-heights.js?v=731daa02';
+import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, eventQuoinReward, radialFire } from './radial-heights.js?v=731daa02';
 import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, isStandable, platformYAt, platformsScreen } from './street-model.js?v=4ded635c';
 
 /**
@@ -414,6 +414,40 @@ export function slipTerrainSlope(x, sample = 4) {
 // Each pickup keeps the amount recorded at x100 and the benefit it pays (paradise-courses.js recordedBenefit, #560).
 const reward = paradiseReward;
 
+/**
+ * Starlit Night as filmed (Austin 2026-12-25). The three runs on record (2XcqG8eEdvs Lily Linguistic,
+ * LKRckPNHZWU Dr. Maud Gonne, SrwP--bBO0s Lisa) take the same 21 quoins: one on each of the street's
+ * 20 stars (GHFCVOD2GN631RJ middleground) and a Qurazy in the moon. Kinds and amounts are read off
+ * those runs; the star on 603, 516 is the 25 (+3,000 at x100). Three iMG stars paid a different amount
+ * each run (3 to 6 times the multiplier); they roll 2 to 6, the range Radial Heights' own script gives
+ * its random quoins (GHFQOLEIHN63P27.xml: is_random, benefit_floor 2, benefit_ceil 6). No 2 was seen.
+ * The stars keep the street file's order: star i of paradiseSourcePoints lights when quoin i is taken.
+ */
+const randomXp = (floor, ceil) => Object.freeze({ type: 'xp', floor, ceil, giantId: null });
+const STARLIT_NIGHT_QUOINS = Object.freeze([
+  [603, 516, reward('xp', 3000)],
+  [581, 310, reward('xp', 120)],
+  [33, 424, reward('currants', 100)],
+  [1133, 452, reward('energy', 100)],
+  [152, 162, reward('xp', 120)],
+  [874, 155, reward('xp', 120)],
+  [1157, 265, reward('currants', 100)],
+  [383, 96, reward('favor', 100, 'cosma')],
+  [416, 463, reward('mood', 100)],
+  [1116, 109, randomXp(2, 6)],
+  [1044, 618, reward('xp', 120)],
+  [1021, 408, randomXp(2, 6)],
+  [1453, 458, reward('currants', 100)],
+  [1320, 375, reward('mood', 100)],
+  [281, 269, reward('energy', 100)],
+  [427, 644, reward('xp', 120)],
+  [199, 474, reward('xp', 120)],
+  [794, 518, reward('currants', 100)],
+  [776, 261, reward('xp', 120)],
+  [627, 126, randomXp(2, 6)],
+  [STARLIT_NIGHT_MOON.plain.x, STARLIT_NIGHT_MOON.plain.y, reward('qurazy', 0)],
+]);
+
 export const PARADISE_COURSES = Object.freeze({
   cloud_rings: Object.freeze({
     id: 'cloud_rings',
@@ -470,18 +504,12 @@ export const PARADISE_COURSES = Object.freeze({
     height: 900,
     spawn: Object.freeze({ x: 110, y: 700 }),
     exit: Object.freeze({ x: 1380, y: 700 }),
-    pickupCount: 22,
+    pickups: Object.freeze(STARLIT_NIGHT_QUOINS.map(([x, y]) => Object.freeze({ x, y }))),
+    pickupCount: STARLIT_NIGHT_QUOINS.length,
     ringCount: 0,
-    objective: 'Collect 22 quoins to light up the night sky',
+    objective: 'Collect 21 quoins to light up the night sky',
     completion: 'Congratulations! You helped light up the night sky!',
-    rewards: Object.freeze([
-      reward('energy', 100),
-      reward('xp', 120),
-      reward('favor', 100, 'friendly'),
-      reward('xp', 600),
-      reward('currants', 100),
-      reward('mood', 100),
-    ]),
+    rewards: Object.freeze(STARLIT_NIGHT_QUOINS.map(([, , pays]) => pays)),
   }),
   slip_n_slide: Object.freeze({
     id: 'slip_n_slide',
@@ -746,17 +774,23 @@ function noteReward(run, rewardDef) {
  * 171-174, Paradise included; #560: the recorded x100 amounts were paid to everyone
  * as they were). A Qurazy quoin pays the level-indexed iMG of GSJS items/quoin.js:
  * 207-209 (config.qurazy_rewards[level - 1], no quoin multiplier); it is paid as
- * iMG and keeps `quoin: 'qurazy'` for its art.
+ * iMG and keeps `quoin: 'qurazy'` for its art. A random one ({ floor, ceil }) rolls its benefit
+ * as it is taken (items/quoin.js 161-166, js/radial-heights.js eventQuoinReward).
  */
-export function resolveParadiseReward(rewardDef, { level = 1, multiplier = 1 } = {}) {
+export function resolveParadiseReward(rewardDef, { level = 1, multiplier = 1, rng = Math.random } = {}) {
   if (!rewardDef) return rewardDef;
   if (rewardDef.type === 'qurazy') {
     return Object.freeze({ type: 'xp', amount: qrazyRewardForLevel(level), giantId: null, quoin: 'qurazy' });
   }
+  if (rewardDef.ceil > 0) {
+    const { type, floor, ceil, giantId } = rewardDef;
+    const { benefit } = eventQuoinReward({ type, is_random: 1, benefit_floor: floor, benefit_ceil: ceil }, rng);
+    return Object.freeze({ type, benefit, giantId, amount: quoinPay(benefit, multiplier) });
+  }
   return Object.freeze({ ...rewardDef, amount: quoinPay(rewardDef.benefit, multiplier) });
 }
 
-export function collectParadisePickup(run, index, now = Date.now(), { level = 1, multiplier = 1 } = {}) {
+export function collectParadisePickup(run, index, now = Date.now(), { level = 1, multiplier = 1, rng = Math.random } = {}) {
   const course = PARADISE_COURSES[run?.courseId];
   if (!run || !course) return { ok: false, reason: 'missing', run };
   const pickupIndex = Math.floor(finite(index, -1));
@@ -768,7 +802,7 @@ export function collectParadisePickup(run, index, now = Date.now(), { level = 1,
   }
   // A course whose pickups pay nothing themselves (Radial Heights' stars) counts the touch only.
   const rewardDef = course.rewards.length
-    ? resolveParadiseReward(course.rewards[pickupIndex % course.rewards.length], { level, multiplier })
+    ? resolveParadiseReward(course.rewards[pickupIndex % course.rewards.length], { level, multiplier, rng })
     : null;
   run.collected.push(pickupIndex);
   run.collected.sort((a, b) => a - b);

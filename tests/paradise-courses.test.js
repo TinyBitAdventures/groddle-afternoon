@@ -25,7 +25,7 @@ import {
   stepParadiseBody,
   usesParadiseBody,
   PARADISE_DOOR_QURAZY_OFFSET,
-} from '../public/js/paradise-courses.js?v=3976f4c8';
+} from '../public/js/paradise-courses.js?v=7cf720fa';
 import {
   PARADISE_COURSES,
   PARADISE_DAILY_LIMIT,
@@ -39,7 +39,7 @@ import {
   paradiseSkyStops,
   paradiseTicketCost,
   resolveParadiseReward,
-} from '../public/js/paradise-flight.js?v=bccf5fb5';
+} from '../public/js/paradise-flight.js?v=6ef39483';
 import { QURAZY_REWARDS } from '../public/js/quoins.js?v=b62bc1e6';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
@@ -364,17 +364,20 @@ function pilot(course, maxFrames = 4 * 60 * 60, skip = () => false) {
   let falls = 0;
   let frame = 0;
   let strokeCooldown = 0;
+  const onLanding = () => course.movement === 'plunge' && b.onGround && b.y === course.exit.y;
+  /** Off the landing's own floor: a hop takes a quoin up to 160 over it. */
+  const inReach = (index) => onLanding() && b.y - course.pickups[index].y < 160;
   for (; frame < maxFrames; frame += 1) {
     let target = course.exit;
     let best = Infinity;
     const ordered = course.movement === 'plunge'
-      ? [...left].filter((index) => !skip(index, falls) && course.pickups[index].y + 30 >= b.y - 10).slice(0, 1)
+      ? [...left].filter((index) => !skip(index, falls) && (inReach(index) || course.pickups[index].y + 30 >= b.y - 10)).slice(0, 1)
       : left;
     for (const index of ordered) {
       const pick = course.pickups[index];
       const score = course.movement === 'glide' ? pick.x : Math.abs(pick.y - b.y) * 2 + Math.abs(pick.x - b.x);
       if (course.movement === 'glide' && pick.x < b.x - 60) continue;
-      if (course.movement === 'plunge' && pick.y + 30 < b.y - 10) continue;
+      if (course.movement === 'plunge' && !inReach(index) && pick.y + 30 < b.y - 10) continue;
       if (score < best) { best = score; target = pick; }
     }
     if (course.movement === 'plunge' && left.size && target === course.exit) {
@@ -408,6 +411,8 @@ function pilot(course, maxFrames = 4 * 60 * 60, skip = () => false) {
       input.up = dy > 0 && Math.abs(dx) / Math.max(1, dy) > 0.6;
       input.down = Math.abs(dx) < 40 && dy > 220;
       if (b.onGround && frame < 5) input.right = true;
+      // Down on the landing with a quoin hanging over it (Sky Plunge's 25): walk to it and hop.
+      if (left.size && target !== course.backToTop && onLanding() && Math.abs(dx) < 20) input.jumpPressed = true;
     } else if (course.movement === 'updraft') {
       if (b.onGround) input.jumpPressed = true;
       input.up = dy < -150;
@@ -527,12 +532,13 @@ test('Sky Plunge: a pilot who misses quoins on the first fall finishes on later 
   assert.ok(result.frame < 4 * 60 * 60, `took ${result.frame} frames`);
 });
 
-test('Sky Plunge has one Qurazy quoin among the last two, paid by the level table', () => {
+test('Sky Plunge has one Qurazy quoin among the last two in the sky, paid by the level table', () => {
   const course = EXTRA_PARADISE_COURSES.sky_plunge;
   const qurazies = course.rewards.map((entry, index) => (entry.type === 'qurazy' ? index : -1)).filter((index) => index >= 0);
   assert.deepEqual(qurazies, [SKY_PLUNGE_QURAZY_INDEX]);
-  assert.ok(SKY_PLUNGE_QURAZY_INDEX >= course.pickupCount - 2);
-  // Pickups are in fall order, so the Qurazy is one of the last two you reach.
+  // Austin 2026-12-25: a 25 follows them, over the landing (tests/paradise-ticket-pays-back.test.js).
+  assert.ok(SKY_PLUNGE_QURAZY_INDEX >= course.pickupCount - 3);
+  // Pickups are in fall order, so the Qurazy is one of the last two you reach before it.
   const ys = course.pickups.map((pick) => pick.y);
   assert.deepEqual(ys, [...ys].sort((a, b) => a - b));
   // GSJS items/quoin.js:207-209: config.qurazy_rewards[level - 1] iMG, no multiplier.

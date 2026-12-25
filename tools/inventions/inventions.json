@@ -18391,7 +18391,7 @@
   },
   {
    "id": "paradise-made-up-25-quoin",
-   "title": "One 25 quoin near the end of Updraft and of Drafty Uplift",
+   "title": "One 25 quoin near the end of Updraft, Drafty Uplift and Sky Plunge",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -18402,10 +18402,14 @@
     {
      "file": "public/js/paradise-courses.js",
      "symbol": "DRAFTY_PICKUPS"
+    },
+    {
+     "file": "public/js/paradise-courses.js",
+     "symbol": "PLUNGE_PICKUPS"
     }
    ],
-   "why": "No original of either course was found, so their quoins are ours. Without a 25, which most recorded courses have, every quoin at full mood paid less than the ticket from about x72 (Updraft) and x60 (Drafty Uplift), though the ticket promises your iMG back and more. The quoin is worth what Aerial Boost, Mountain Scaling and Arbor Hollow were recorded paying.",
-   "ruling": "Austin 2026-12-25 (explainer call 415): add one 25 quoin to each",
+   "why": "No original of these courses was found, so their quoins are ours. Without a 25, which most recorded courses have, every quoin at full mood paid less than the ticket from about x72 (Updraft), x60 (Drafty Uplift) and x72 (Sky Plunge), though the ticket promises your iMG back and more. The quoin is worth what Aerial Boost, Mountain Scaling and Arbor Hollow were recorded paying.",
+   "ruling": "Austin 2026-12-25 (explainer call 415): add one 25 quoin to each; and one to Sky Plunge by the same rule",
    "rows": []
   },
   {

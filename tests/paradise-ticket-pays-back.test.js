@@ -1,21 +1,21 @@
 // Austin 2026-12-25: a ticket's prompt says "you're sure to make it back, and more"
 // (items/paradise_ticket.js 199), and its price climbs with the quoin multiplier (calc_img_cost).
-// Updraft and Drafty Uplift, both our own layouts, had no 25 quoin, so from about x72 and x56 every
-// quoin in them together paid less iMG than the ticket cost.
+// Updraft, Drafty Uplift and Sky Plunge, all our own layouts, had no 25 quoin, so from about x72, x56
+// and x72 every quoin in them together paid less iMG than the ticket cost.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js?v=3976f4c8';
+import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js?v=7cf720fa';
 import {
   collectParadisePickup,
   createParadiseRun,
   paradisePickupTouches,
   paradiseTicketCost,
-} from '../public/js/paradise-flight.js?v=bccf5fb5';
+} from '../public/js/paradise-flight.js?v=6ef39483';
 import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js?v=0ac9a0f1';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
-const OURS = ['updraft', 'drafty_uplift'];
+const OURS = ['updraft', 'drafty_uplift', 'sky_plunge'];
 
 /** All the iMG a course's quoins pay at this multiplier and mood (of 100), Qurazies left out. */
 function coursePays(id, multiplier, mood) {
@@ -46,7 +46,7 @@ function flyTo(course, body, goal, done, maxFrames = 30 * 60) {
   return null;
 }
 
-describe('Updraft and Drafty Uplift pay back their ticket', () => {
+describe('Updraft, Drafty Uplift and Sky Plunge pay back their ticket', () => {
   for (const id of OURS) {
     const course = EXTRA_PARADISE_COURSES[id];
     const big = course.pickups[course.pickupCount - 1];
@@ -84,4 +84,12 @@ describe('Updraft and Drafty Uplift pay back their ticket', () => {
       assert.ok(back != null && back < 20 * 60, `and back: ${back} frames`);
     });
   }
+
+  it('sky_plunge: standing under the 25 is not enough; it takes the hop', () => {
+    const course = EXTRA_PARADISE_COURSES.sky_plunge;
+    const big = course.pickups.at(-1);
+    for (let bob = -8; bob <= 8; bob += 1) {
+      assert.equal(paradisePickupTouches(course, { x: big.x, y: big.y + bob }, { x: big.x, y: course.exit.y }), false, String(bob));
+    }
+  });
 });

@@ -38,7 +38,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from '../public/js/paradise-flight.js?v=bccf5fb5';
+} from '../public/js/paradise-flight.js?v=6ef39483';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');
@@ -49,7 +49,7 @@ test('the supplied Paradise videos map to source production templates', () => {
   assert.equal(PARADISE_COURSES.starlit_night.templateTsid, 'LHFD3EU3SH2307J');
   assert.equal(PARADISE_COURSES.slip_n_slide.templateTsid, 'LHFQVU11DR53IKB');
   assert.equal(PARADISE_COURSES.radial_heights.pickupCount, 53);
-  assert.equal(PARADISE_COURSES.starlit_night.pickupCount, 22);
+  assert.equal(PARADISE_COURSES.starlit_night.pickupCount, 21);
   assert.equal(PARADISE_COURSES.slip_n_slide.pickupCount, 18);
   assert.equal(PARADISE_COURSES.slip_n_slide.movement, 'slide');
 });
@@ -215,8 +215,8 @@ test('private runs have no time limit (Glitch asked "Are you stuck?" at four min
   assert.equal(PARADISE_EXIT_PROMPT_MS, 240000);
   const run = createParadiseRun('starlit_night', { now: 1000 });
   assert.equal(run.expiresAt, undefined);
-  assert.equal(collectParadisePickup(run, 0, 1200).reward.type, 'energy');
-  assert.equal(collectParadisePickup(run, 0, 1300).reason, 'already_collected');
+  assert.equal(collectParadisePickup(run, 2, 1200).reward.type, 'currants');
+  assert.equal(collectParadisePickup(run, 2, 1300).reason, 'already_collected');
   assert.equal(collectParadisePickup(run, 1, 241000).ok, true, 'still running after four minutes');
   assert.equal(run.status, 'running');
 });

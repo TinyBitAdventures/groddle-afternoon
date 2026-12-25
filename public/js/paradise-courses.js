@@ -317,9 +317,9 @@ const UPDRAFT_PICKUPS = Object.freeze([
 //   the Sky Plunge music, named for Ryan's WIP street cloud_drop_2
 //   (LDOQBF6DEO138FJ, inc_data_maps_prod.js:18592). No source binds a key to
 //   LHFO01RM7I238UN, and TICKET_TO_PARADISE1 (the full take) is unrecovered.
-// Remake choices: the 26-quoin layout, the Qurazy as one of the last two
-// quoins, the message wording, the door positions read off the Snap, and the
-// exit opening once every quoin is in, as on every remake course.
+// Remake choices: the 27-quoin layout, the Qurazy as one of the last two
+// quoins in the sky, the message wording, and the door positions read off
+// the Snap.
 /** The landing's cloud floor (the Snap's), across the whole course. */
 export const SKY_PLUNGE_LANDING_Y = 4260;
 const PLUNGE_PLATFORMS = freezeList([
@@ -338,12 +338,15 @@ export const SKY_PLUNGE_LANDING_SIGNS = Object.freeze([
   Object.freeze({ id: 'back-to-top', text: 'Back to Top', x: 205, y: SKY_PLUNGE_LANDING_Y - 240, size: 40 }),
   Object.freeze({ id: 'exit', text: 'EXIT', x: 1185, y: SKY_PLUNGE_LANDING_Y - 240, size: 40 }),
 ]);
-const PLUNGE_PICKUPS = Object.freeze(
-  Array.from({ length: 26 }, (_, index) =>
+// Our own (Austin 2026-12-25): the last quoin is a 25, as in Updraft and Drafty Uplift. It hangs low
+// over the landing across from the EXIT: walk left once you are down and hop for it.
+const PLUNGE_PICKUPS = Object.freeze([
+  ...Array.from({ length: 26 }, (_, index) =>
     pt(Math.round(700 + Math.sin(index * 0.8) * 400), 600 + index * 140)
-  )
-);
-/** Index of the Qurazy quoin: one of the last two in the fall. */
+  ),
+  pt(430, 4105),
+]);
+/** Index of the Qurazy quoin: one of the last two in the sky (the 25 after them hangs over the landing). */
 export const SKY_PLUNGE_QURAZY_INDEX = 24;
 
 // ---------------------------------------------------------------------------
@@ -707,7 +710,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     backToTopToast: 'Back to the top. Plunge again!',
     landingSigns: SKY_PLUNGE_LANDING_SIGNS,
     physics: Object.freeze({ gravity: 0.3, terminalVy: 5.6, floatVy: 1.8, diveVy: 9, maxVx: 4.2, airAccel: 0.32 }),
-    objective: 'Can you collect every quoin? 26 in the clouds',
+    objective: 'Can you collect every quoin? 27 in the clouds',
     // The special message for every quoin (remake copy after Radial Heights'
     // source sign "Good work, you've got all the stars!", GHFQOLEIHN63P27).
     completion: "Good work, you've got every quoin!",
@@ -728,6 +731,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), mood(), currants(), xp(), energy(), xp(), favor(), xp(360),
       currants(), mood(), xp(), energy(), xp(), currants(), xp(480), mood(),
       xp(), energy(), xp(), currants(), xp(360), mood(), xp(), energy(), qurazy(), xp(600),
+      xp(3000),
     ],
   }),
   drafty_uplift: course({
