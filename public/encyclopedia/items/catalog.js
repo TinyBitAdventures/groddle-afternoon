@@ -8,6 +8,7 @@
  * In Groddle (?here=yes|no) splits what the remake has from what it doesn't, and a card
  * of an item not in Groddle says so beside its status. Animated (?anim=1, #1060) keeps the items
  * whose page plays how they move (data.json anim), each card with a Moves tag.
+ * #1841: words no item holds show the other sections' pages (../elsewhere.js, loaded only then).
  */
 import { combobox } from './combobox.js?v=5ca0df5b';
 
@@ -104,20 +105,30 @@ async function main() {
   combobox(cat);
   combobox(sold);
 
+  // #1841: what the other sections have, when no item holds the words (whatever the filters say).
+  let away = null;
+  const elsewhere = (q) => {
+    if (!q && !away) return;
+    away ||= import('../elsewhere.js').then((m) => m.createElsewhere($('empty'), { instead: $('empty') }));
+    away.then((a) => a.show(q)).catch(() => { away = null; });
+  };
+
   let frame = 0;
   const apply = () => {
     frame = 0;
     const words = fold(state.q).split(' ').filter(Boolean);
     let shown = 0;
     let inRemake = 0;
+    let named = false;
     data.items.forEach((item, i) => {
-      const ok = (!state.status || item.status === state.status)
+      const match = words.every((w) => hay[i].includes(w));
+      named ||= match;
+      const ok = match && (!state.status || item.status === state.status)
         && (!state.here || IN_REMAKE.has(item.status) === (state.here === 'yes'))
         && (!state.cat || item.category === state.cat)
         && (!state.sold || item.sold.includes(state.sold))
         && (!state.get.size || item.get.some((g) => state.get.has(g)))
-        && (!state.anim || item.anim === 1)
-        && words.every((w) => hay[i].includes(w));
+        && (!state.anim || item.anim === 1);
       if (rows[i].hidden === ok) rows[i].hidden = !ok;
       if (ok) { shown += 1; if (IN_REMAKE.has(item.status)) inRemake += 1; }
     });
@@ -130,6 +141,7 @@ async function main() {
       ? `${fmt(total)} items, ${fmt(inRemake)} of them in the remake`
       : `${fmt(shown)} of ${fmt(total)} items shown, ${fmt(inRemake)} of them in the remake`;
     $('empty').hidden = shown > 0;
+    elsewhere(named ? '' : state.q);
     writeUrl();
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };

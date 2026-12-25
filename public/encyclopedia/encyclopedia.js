@@ -15,17 +15,18 @@
  *    lists without JavaScript, hidden once this runs) filter it by status too (?st=);
  *    #1172: a Status select (select[data-here]: Imagination upgrades) keeps the cards
  *    In Groddle or Not in Groddle (li[data-here], ?here=yes|no);
+ *    #1841: a search no name in the list matches shows the other sections' pages (./elsewhere.js,
+ *    loaded only then), as the home page does when a picked section has none;
  *  - a sound's page plays its synth stand-in (button[data-synth], shown only
  *    here) through the game's own recipes, loaded on the first press, and one
  *    player at a time.
  */
 import { combobox } from './items/combobox.js?v=5ca0df5b';
-import { addFacts, addRows, createIndex, search as find, snippet } from './search-core.js?v=ec214beb';
+import { addFacts, addRows, createIndex, search as find } from './search-core.js?v=ec214beb';
+import { esc, fmt, nothingHere, resultGroups } from './search-results.js';
 import { spell } from './search-spell.js?v=1b589595';
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fmt = (n) => n.toLocaleString('en-US');
 /** Lower case, accents and punctuation folded, for search. */
 const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ');
 const LIMIT = 60;
@@ -46,13 +47,23 @@ function filterList(input) {
   const inGroup = tiles.map((li) => li.closest('.ency-group')?.dataset.group || '');
   const herePick = document.querySelector('select[data-here]');
   const isHere = tiles.map((li) => li.dataset.here || '');
+  // #1841: what the other sections have, when no name here holds the words (whatever the selects say).
+  let away = null;
+  const elsewhere = (q) => {
+    if (!q && !away) return;
+    away ||= import('./elsewhere.js').then((m) => m.createElsewhere(count));
+    away.then((a) => a.show(q)).catch(() => { away = null; });
+  };
   const run = () => {
     const words = fold(input.value).split(' ').filter(Boolean);
     const group = pick?.value || '';
     const here = herePick?.value || '';
     let shown = 0;
+    let named = false;
     tiles.forEach((li, i) => {
-      const ok = (!group || inGroup[i] === group) && (!here || isHere[i] === here) && (!status || inStatus[i] === status) && words.every((w) => hay[i].includes(w) || hay[i].includes(spell(w)));
+      const match = words.every((w) => hay[i].includes(w) || hay[i].includes(spell(w)));
+      const ok = match && (!group || inGroup[i] === group) && (!here || isHere[i] === here) && (!status || inStatus[i] === status);
+      named ||= match;
       li.hidden = !ok;
       if (ok) shown += 1;
     });
@@ -65,6 +76,7 @@ function filterList(input) {
     for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.st === status));
     history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     count.textContent = shown === total ? `${fmt(total)} ${label}` : `${fmt(shown)} of ${fmt(total)} ${label}`;
+    elsewhere(named ? '' : input.value);
   };
   const params = new URLSearchParams(location.search);
   if (params.get('q')) input.value = params.get('q');
@@ -119,18 +131,16 @@ async function search(input) {
   const base = '../';
   const data = await (await fetch(input.dataset.search)).json();
   const label = Object.fromEntries(data.sections.map((s) => [s.key, s.label]));
-  const inRemake = new Set(data.inRemake);
   // #668: names first; each section's facts (what its pages say) join the index as they arrive.
   const index = createIndex(data.entries, data.sections);
   const params = new URLSearchParams(location.search);
   input.value = params.get('q') || '';
-  let section = params.get('s') || '';
+  let section = data.sections.some((s) => s.key === params.get('s')) ? params.get('s') : '';
+  // #1841: the sections whose rows and facts are all in: only then can one be said to have no match.
+  const settled = new Set(data.sections.map((s) => s.key).filter((s) => !data.rows?.[s] && !data.facts?.[s]));
   const chips = $('sections');
   chips.innerHTML = [['', 'All'], ...data.sections.map((s) => [s.key, s.label])]
     .map(([k, l]) => `<button type="button" class="chip" data-s="${esc(k)}" aria-pressed="${k === section}">${esc(l)}</button>`).join(' ');
-  const why = (line, fuzzy) => (line ? ` <span class="ency-tile-why">${snippet(line, input.value, { fuzzy }).map((p) => (p.hit ? `<mark>${esc(p.text)}</mark>` : esc(p.text))).join('')}</span>` : '');
-  const sub = (e) => (e.s === 'lists' ? `${fmt(e.c || 0)} ${e.c === 1 ? 'street' : 'streets'}` : e.s === 'how' ? 'Guide' : `<span class="cat-st st-${esc(e.st)}">${esc(data.statuses[e.st] || e.st)}</span>`);
-  const tile = ({ e, why: line }, fuzzy) => `<li><a class="ency-tile${inRemake.has(e.st) ? '' : ' ency-tile-out'}${line ? ' ency-tile-fact' : ''}${e.s === 'how' ? ' ency-tile-how' : ''}" href="${base}${e.h}"><span class="ency-tile-pic">${e.ic && e.cr !== undefined && data.crops?.[e.cr] ? `<span class="ency-ic ency-crop" style="width:48px;${esc(data.crops[e.cr])}"><img src="${base}${esc(e.ic)}" alt="" loading="lazy" decoding="async" /></span>` : e.ic ? `<img class="ency-ic" src="${base}${esc(e.ic)}" alt="" loading="lazy" decoding="async" />` : '<span class="ency-ic cat-ph" aria-hidden="true"></span>'}</span> <span class="ency-tile-name">${esc(e.n)}<span class="ency-sep">,</span></span> <span class="ency-tile-sub">${sub(e)}</span>${why(line, fuzzy)}</a></li>`;
   const run = () => {
     const q = input.value.trim();
     const p = new URLSearchParams();
@@ -146,12 +156,13 @@ async function search(input) {
     if ($('how')) $('how').hidden = Boolean(q);
     if ($('categories')) $('categories').hidden = Boolean(q);
     if (!q) { $('results').innerHTML = ''; $('count').textContent = ''; return; }
-    const { hits, fuzzy } = find(index, q, { section });
-    const groups = new Map();
-    for (const h of hits) { if (!groups.has(h.e.s)) groups.set(h.e.s, []); groups.get(h.e.s).push(h); }
+    let { hits, fuzzy } = find(index, q, { section });
+    // #1841: nothing in the picked section: what the others have, said plainly.
+    const away = !hits.length && settled.has(section);
+    if (away) ({ hits, fuzzy } = find(index, q));
     const n = `${fmt(hits.length)} match${hits.length === 1 ? '' : 'es'}`;
-    $('count').textContent = !hits.length ? 'Nothing matches. Try fewer words.' : fuzzy ? `${n} for a spelling close to yours.` : n;
-    $('results').innerHTML = [...groups].map(([s, list]) => `<section class="ency-group"><h2>${esc(label[s])} <span class="count">${fmt(list.length)}</span></h2><ul class="ency-tiles ency-grid">${list.slice(0, LIMIT).map((h) => tile(h, fuzzy)).join('')}</ul>${list.length > LIMIT ? `<p class="cat-muted">${fmt(list.length - LIMIT)} more: add a word, or pick ${esc(label[s])} above.</p>` : ''}</section>`).join('');
+    $('count').textContent = !hits.length ? 'Nothing matches. Try fewer words.' : away ? nothingHere(label[section], q, { fuzzy }) : fuzzy ? `${n} for a spelling close to yours.` : n;
+    $('results').innerHTML = resultGroups(hits, { data, base, query: q, fuzzy, limit: LIMIT, more: (s, name, left) => `${fmt(left)} more: add a word, or pick ${esc(name)} above.` });
   };
   let frame = 0;
   const later = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; run(); }); };
@@ -178,6 +189,8 @@ async function search(input) {
         if (input.value.trim()) later();
       }
     } catch { /* that section's names still search */ }
+    settled.add(s);
+    if (s === section && input.value.trim()) later();
   }));
 }
 

@@ -119,7 +119,7 @@ describe('encyclopedia text', () => {
   });
 
   it('draws the search tiles and the item grid with the same separators', () => {
-    const ency = readFileSync(join(dir, 'encyclopedia.js'), 'utf8');
+    const ency = readFileSync(join(dir, 'search-results.js'), 'utf8');
     assert.match(ency, /<\/span> <span class="ency-tile-name">\$\{esc\(e\.n\)\}<span class="ency-sep">,<\/span><\/span> <span class="ency-tile-sub">/);
     const grid = readFileSync(join(dir, 'items/catalog.js'), 'utf8');
     assert.match(grid, /<span class="cat-name">\$\{esc\(item\.name\)\}<span class="ency-sep">,<\/span><\/span> <span class="cat-st/);

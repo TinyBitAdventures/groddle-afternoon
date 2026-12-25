@@ -36,6 +36,14 @@ function initFoodsPage(form) {
     if (el.name && q.has(el.name)) el.value = q.get(el.name);
   }
 
+  // #1841: what the other sections have, when no food holds the words (whatever the filters say).
+  let away = null;
+  const elsewhere = (words) => {
+    if (!words && !away) return;
+    away ||= import('./elsewhere.js').then((m) => m.createElsewhere(emptyEl || countEl, { instead: emptyEl }));
+    away.then((a) => a.show(words)).catch(() => { away = null; });
+  };
+
   let lastSort = '';
 
   const syncHeaderButtons = (sortKey) => {
@@ -69,10 +77,12 @@ function initFoodsPage(form) {
     syncHeaderButtons(sortKey);
 
     let shown = 0;
+    let named = false;
     for (const row of rows) {
       const energy = Number(row.dataset.energy) || 0;
       const rowTools = row.dataset.tools ? row.dataset.tools.split(' ') : [];
       const okWords = words.every((w) => row.dataset.text.includes(w));
+      named ||= okWords;
       const okMax = !maxEnergy || energy <= maxEnergy;
       const okKind = !kind
         || (kind === 'bonus' ? row.dataset.bonus === 'yes' : row.dataset.kind === kind);
@@ -88,6 +98,7 @@ function initFoodsPage(form) {
       ? `${fmt(shown)} of ${fmt(rows.length)} foods and energy drinks`
       : `${fmt(rows.length)} foods and energy drinks`;
     if (emptyEl) emptyEl.hidden = shown > 0;
+    elsewhere(named ? '' : form.elements.q.value);
 
     if (syncUrl) {
       const next = new URLSearchParams();
