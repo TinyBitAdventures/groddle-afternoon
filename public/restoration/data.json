@@ -2871,9 +2871,19 @@
   "deployed": "2026-12-25"
  },
  "git": {
-  "commits": 7624,
+  "commits": 7627,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys, and the two Paradise tickets' words"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Made for you: a piece of clothing asked for in words, and sets given to a player (I838)"
+   },
    {
     "date": "2026-12-25",
     "kind": "fix",
@@ -2983,19 +2993,9 @@
     "date": "2026-12-25",
     "kind": "improve",
     "text": "Refresh the cache keys"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Buying an abode deed shows as Unlocked at once"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Clarify Carry to the back yard / root cellar labels and toast where moved pieces go"
    }
   ]
  },
- "tests": 2928,
+ "tests": 2929,
  "generatedAt": "2026-12-25"
 }

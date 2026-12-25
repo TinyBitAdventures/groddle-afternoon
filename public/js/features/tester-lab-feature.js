@@ -18,14 +18,14 @@
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
 import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=0662462f';
 import { madeChoice } from '../made-for-you.js?v=62f22885';
-import { MADE_TEXT } from './made-for-you-feature.js?v=2a09d347';
+import { MADE_TEXT } from './made-for-you-feature.js?v=15e42b56';
 import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=34986d0a';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=4be8c121';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { createMinnAccount } from '../minn-account.js?v=a063a25b';
+import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
 import { sceneAnim } from '../deco-anim.js?v=85234554';
@@ -39,7 +39,7 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=389e2c38';
 import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
 import { ownStaffPlaque } from '../staff-plaque.js?v=e314f2de';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2d3784eb';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=d8eca615';
 import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=9c461b7b';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=895b213f';

@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { BOOT_SIZES, BOOT_TREES, FINISH_MS, finishBootTree, finishMs, GROWN_MS, nextSize, SIZE_MS, sizeMs, TREE_MS, treeOfDay, treePicture, treeSizeFor } from '../public/js/boot-scene.js?v=ab8a0d88';
-import { BOOT_STEPS } from '../public/js/boot-progress.js?v=77b2a735';
+import { BOOT_STEPS } from '../public/js/boot-progress.js?v=0f81a3f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

@@ -27,7 +27,7 @@ import {
 import { SUMMON_TEXT, SUMMON_VERB, askedText, summonRefusal, summonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=4fdbe46a';
 import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=8f554aed';
-import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=4e4fb810';
+import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=968f6946';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=b704a5f8';
 
 const ROOT = join(import.meta.dirname, '..');

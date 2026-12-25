@@ -15,7 +15,7 @@
  * QA: canvas data madeForYou (off / none / waiting / ready / kept / declined).
  */
 import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=62f22885';
-import { createMinnAccount } from '../minn-account.js?v=a063a25b';
+import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
 import { testerLabAllowed } from '../tester-lab.js?v=2f584de8';
 
 export const MADE_FOR_YOU_FEATURE_ID = 'made-for-you';
