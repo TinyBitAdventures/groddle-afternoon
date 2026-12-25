@@ -401,7 +401,8 @@ function pilot(course, maxFrames = 4 * 60 * 60, skip = () => false) {
       input.up = dy < -10;
       input.down = dy > 40;
       if (b.onGround) input.jumpPressed = true;
-      if (dx < 0) { input.left = false; input.right = false; }
+      // A quoin behind is left behind; the exit is not (Updraft's last quoin hangs past its door).
+      if (dx < 0 && left.size) { input.left = false; input.right = false; }
     } else if (course.movement === 'plunge') {
       // Float when the quoin is further across than a free fall allows.
       input.up = dy > 0 && Math.abs(dx) / Math.max(1, dy) > 0.6;

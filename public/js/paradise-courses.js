@@ -277,11 +277,15 @@ const UPDRAFT_PLATFORMS = freezeList([
   platform(0, 4800, 1000, { kind: 'cloud-floor', id: 'soft-floor' }),
   platform(4480, 4800, 760, { kind: 'cloud-shelf', id: 'exit-cloud' }),
 ]);
-const UPDRAFT_PICKUPS = Object.freeze(
-  Array.from({ length: 24 }, (_, index) =>
+// Our own (Austin 2026-12-25): the last quoin is a 25, as Aerial Boost, Mountain Scaling and Arbor
+// Hollow were recorded paying, so the quoins pay back the ticket at every quoin multiplier. It hangs
+// high over the exit: ride the third draught on up, or hold back against the wind and climb to it.
+const UPDRAFT_PICKUPS = Object.freeze([
+  ...Array.from({ length: 24 }, (_, index) =>
     pt(680 + index * 160, Math.round(560 + Math.sin(index * 0.7) * 220))
-  )
-);
+  ),
+  pt(4540, 270),
+]);
 
 // ---------------------------------------------------------------------------
 // Sky Plunge. The production template LHFO01RM7I238UN was never archived
@@ -349,11 +353,14 @@ const DRAFTY_PLATFORMS = freezeList([
   platform(0, 1400, 3680, { kind: 'cloud-floor', id: 'start-floor' }),
   platform(200, 760, 400, { kind: 'cloud-shelf', id: 'exit-cloud' }),
 ]);
-const DRAFTY_PICKUPS = Object.freeze(
-  Array.from({ length: 22 }, (_, index) =>
+// Our own (Austin 2026-12-25): the last quoin is a 25, as in Updraft. It hangs across the sky from
+// the exit cloud: steer over to it, and hold Down so the draught does not carry you past.
+const DRAFTY_PICKUPS = Object.freeze([
+  ...Array.from({ length: 22 }, (_, index) =>
     pt(Math.round(700 + Math.sin(index * 1.1) * 430), 3450 - index * 135)
-  )
-);
+  ),
+  pt(960, 330),
+]);
 /** Remake copy: the source says only "enjoy a good joke". */
 export const DRAFTY_UPLIFT_JOKES = Object.freeze([
   Object.freeze({ x: 700, y: 3330, text: 'What do clouds wear under their shorts?\nThunderpants.' }),
@@ -658,7 +665,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     pickups: UPDRAFT_PICKUPS,
     zones: UPDRAFT_ZONES,
     physics: Object.freeze({ gravity: 0.14, terminalVy: 2.6, diveGravity: 0.3, diveVy: 5.5, lift: 0.34, maxRise: 4.2, windVx: 3.2, fastVx: 5.4, slowVx: -1.4, windResponse: 0.06 }),
-    objective: 'Glide right on the wind and grab 24 quoins',
+    objective: 'Glide right on the wind and grab 25 quoins',
     completion: 'You rode the wind all the way across.',
     controls: 'The wind carries you · Spacebar rises · Down dives · arrows speed or slow',
     controlsHint: 'The wind carries you right. Hold Spacebar to ride upward, Down to dive; arrows speed up or hold back.',
@@ -671,6 +678,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), currants(), mood(), xp(), energy(), xp(360), favor(), xp(),
       currants(), mood(), xp(), energy(), xp(480), currants(), xp(), mood(),
       xp(), energy(), xp(360), currants(), xp(), mood(), xp(), xp(600),
+      xp(3000),
     ],
   }),
   sky_plunge: course({
@@ -743,7 +751,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     pickups: DRAFTY_PICKUPS,
     signs: freezeList(DRAFTY_UPLIFT_JOKES.map((joke) => ({ ...joke, size: 20 }))),
     physics: Object.freeze({ rise: 2.4, boostRise: 4.2, sink: 2.2, response: 0.08, maxVx: 3.6, airAccel: 0.26, liftOffVy: -6 }),
-    objective: 'Drift up the draught and collect 22 quoins',
+    objective: 'Drift up the draught and collect 23 quoins',
     completion: "It's the little things that make life great, champ.",
     controls: 'The draught lifts you · Spacebar rises faster · Down sinks',
     controlsHint: 'Jump into the draught and it lifts you. Spacebar rises faster, Down sinks, arrows steer.',
@@ -755,7 +763,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     rewards: [
       xp(), mood(), xp(), currants(), energy(), xp(), favor(), xp(360),
       mood(), currants(), xp(), energy(), xp(), mood(), xp(480), currants(),
-      xp(), energy(), xp(), mood(), xp(), xp(600),
+      xp(), energy(), xp(), mood(), xp(), xp(600), xp(3000),
     ],
   }),
 });
