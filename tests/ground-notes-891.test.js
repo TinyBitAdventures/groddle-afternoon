@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GROUND_NOTE_TEXT, cleanGroundNote, groundNoteReportable, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=f60f8069';
-import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=6b564f1a';
+import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=ee0c9f48';
 import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=cc7a1c02';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=0bf4588a';

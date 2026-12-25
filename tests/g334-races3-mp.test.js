@@ -14,11 +14,11 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=d3c2e85c';
-import { createQuestState } from '../public/js/quests.js?v=9ddec34b';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=183b8947';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=465272c0';
+import { createQuestState } from '../public/js/quests.js?v=58170f93';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=d83d817f';
 import { MP_RACE_QUESTS, MULTIPLAYER_QUESTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=36aefe4b';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ebca0a34';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { HELL_LOCATION } from '../public/js/hell.js?v=42a17d2a';
 import { HOG_MP_COURSE } from '../public/js/hog-haul-mp.js?v=67f873fe';

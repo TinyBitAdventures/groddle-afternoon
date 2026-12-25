@@ -19,7 +19,7 @@ import vm from 'node:vm';
 import { resolveGameMode } from '../public/js/game-mode.js?v=3c344dd8';
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=fd0f7a47';
 import { createMinnAccount } from '../public/js/minn-account.js?v=32fc2908';
-import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=0a8bb4ea';
+import { normalizeListing, normalizeReceipt } from '../public/js/auctions.js?v=c5adfb1d';
 import { letterRow } from '../public/js/player-mail.js?v=85719773';
 
 const root = join(import.meta.dirname, '..');

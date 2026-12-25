@@ -95,12 +95,12 @@ import {
   splitEnded,
   suggestedPrice,
   unitPrice,
-} from '../auctions.js?v=0a8bb4ea';
+} from '../auctions.js?v=c5adfb1d';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=f60f8069';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=5b03e549';
-import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=90ce8ce5';
+import { readNoteWords } from './street-furniture-feature.js?v=e155787c';
+import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
 import { copyIcon } from '../books.js?v=86e602b5';
 
 /** The currants ledger's words for a move that names no item: l listed, b bought, p a sale paid. */

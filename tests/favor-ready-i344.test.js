@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { EMBLEM_READY, favorChip, favorRowText, renderTopBar } from '../public/js/ui/topbar.js?v=acf4783a';
+import { EMBLEM_READY, favorChip, favorRowText, renderTopBar } from '../public/js/ui/topbar.js?v=8247f06f';
 
 const cosma = (over = {}) => ({ name: 'Cosma', points: 1000, target: 1000, icon: 'cosma.svg', any: true, ...over });
 

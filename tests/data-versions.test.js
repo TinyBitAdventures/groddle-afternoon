@@ -285,6 +285,8 @@ describe('every page that runs scripts loads the map and the hook first', () => 
     const problems = [];
     let checked = 0;
     for (const page of pages) {
+      // The Guide's own pages (tools/guide/build.mjs keys what they load); none of it is in the game's map.
+      if (page.startsWith('public/guide/')) continue;
       const html = read(page);
       if (!needsHook(html)) continue;
       checked += 1;

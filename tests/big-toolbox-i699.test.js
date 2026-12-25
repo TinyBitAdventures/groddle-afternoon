@@ -18,12 +18,12 @@ import { BAG_DEFS, BIGGEST_BAG, bagCapacity, giveBag, layoutPack, moveStack, nor
 import { TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
 import { ensureItem } from '../public/js/inventory.js?v=f2b875a0';
 import { canRenameBag } from '../public/js/bag-names.js?v=7b298e6d';
-import { GIFT_HOLDS, bagGiveReason, cleanBagContents } from '../public/js/gifts.js?v=aef00c6d';
+import { GIFT_HOLDS, bagGiveReason, cleanBagContents } from '../public/js/gifts.js?v=57ce9c0c';
 import { ITEM_BASE_COSTS, STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d3c2e85c';
-import { createQuestState } from '../public/js/quests.js?v=9ddec34b';
-import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=183b8947';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=465272c0';
+import { createQuestState } from '../public/js/quests.js?v=58170f93';
+import { acceptOffer, normalizeQuestOfferState, routeQuestEvent } from '../public/js/quest-offers.js?v=d83d817f';
 import { MAKING_TOOL_SKILLS } from '../public/js/making.js?v=82f8fd90';
 import { bindToolInventory, createToolConditionState, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=0bf4588a';
 import { parseDroppedItemState, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=09176fcf';
@@ -53,7 +53,7 @@ import {
   withBigToolbox,
   withEveryToolQuest,
 } from '../public/js/big-toolbox.js?v=a21145b8';
-import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=1dc17397';
+import { bigToolboxFeature as feature, resetBigToolbox } from '../public/js/features/big-toolbox-feature.js?v=b80e51d8';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOOLS = [...TOOL_CLASSES].filter((c) => countsAsTool(c));

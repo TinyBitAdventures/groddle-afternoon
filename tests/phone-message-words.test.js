@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { EXTRA_PARADISE_COURSES as PARADISE_COURSES, paradiseControls } from '../public/js/paradise-courses.js?v=198e1c31';
 import { BOARD_TEXT } from '../public/js/hi-signs-mp.js?v=811405b1';
 import { HI_TEXT, hiHintText, hiWay } from '../public/js/hi-signs.js?v=d0664250';
-import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=cf67f496';
+import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=f8400c79';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -292,7 +292,7 @@
    * once the game is up: the same modules it runs, by the same keyed addresses.
    */
   let trading = null;
-  const goodsRules = () => (trading ||= Promise.all([import('./auctions.js?v=0a8bb4ea'), import('./store-catalog.js?v=0f856000'), realFetch(new URL('assets/content/trade-items.json', base).href).then((r) => r.json())])
+  const goodsRules = () => (trading ||= Promise.all([import('./auctions.js?v=c5adfb1d'), import('./store-catalog.js?v=0f856000'), realFetch(new URL('assets/content/trade-items.json', base).href).then((r) => r.json())])
     .then(([a, s, table]) => ({ may: (c) => a.auctionable(c, table), classes: Object.keys(table.items), cost: (c) => Number(s.ITEM_BASE_COSTS[c]) || 0 }))
     .catch(() => { trading = null; return { may: () => false, classes: [], cost: () => 0 }; }));
   /** LedgerAuction.php mine(): what you may list, { class: { n: how many, v: the going rate of one } }; the pack says how many you hold. */

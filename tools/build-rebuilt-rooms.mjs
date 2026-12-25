@@ -155,7 +155,7 @@ import {
   APT_TREE_LOBBY_TSID,
   aptTreeIndexEntry,
   aptTreeStreets,
-} from '../public/js/apt-tree.js?v=0f176329';
+} from '../public/js/apt-tree.js?v=3cc15252';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

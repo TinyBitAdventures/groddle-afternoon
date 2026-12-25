@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=attic1136';
-import * as dropsMp from '../public/js/drops-mp.js?v=6b564f1a';
+import * as dropsMp from '../public/js/drops-mp.js?v=ee0c9f48';
 import { homeStackMark } from '../public/js/home-stack-marks.js?v=34aa6132';
 import { likeStackAt } from '../public/js/world-items.js?v=09176fcf';
 

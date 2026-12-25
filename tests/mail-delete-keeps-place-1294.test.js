@@ -80,7 +80,7 @@ describe('#1294 deleting letters in the browser (1687x967, 8 letters)', { skip: 
   it('opens on the list with nothing read; a delete keeps the scroll, opens nothing and leaves the focus in its row', { timeout: 150_000 }, async () => {
     const page = h.page;
     const shots = process.env.GRODDLE_SHOTS;
-    await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&homedemo=owned&maildemo=auction&mailauctions=6`);
+    await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&homedemo=owned&maildemo=auction&mailauctions=6&seasondate=2026-11-05`);
     await page.waitForFunction(() => !document.body.classList.contains('is-booting') && document.getElementById('overlay')?.classList.contains('hidden'), null, { timeout: 60_000 });
     await page.waitForTimeout(2500);
     await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (['Got it', 'OK'].includes(b.textContent.trim()) && b.offsetParent) b.click(); });

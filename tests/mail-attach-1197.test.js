@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, ensureItem, listPackSlots } from '../public/js/inventory.js?v=f2b875a0';
-import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=4d01dc78';
+import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=6d3208ef';
 import { SCRIPT_CLASS, SCRIPT_IMBUED_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=284857ac';
 import { mailTable } from '../tools/build-mail.mjs';
 
@@ -48,7 +48,7 @@ describe('G1197 mail Attach offers what Glitch let you mail', () => {
   });
 
   it('#1843: hides catalog no_mail keepsakes (glitchmas_tree, string_of_lights) from Attach', async () => {
-    const { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } = await import('../public/js/glitchmas-keepsake.js?v=813d6516');
+    const { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } = await import('../public/js/glitchmas-keepsake.js?v=d540a171');
     ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM });
     ensureItem(STRING_CLASS, { ...STRING_ITEM });
     const slots = listPackSlots({ [KEEPSAKE_CLASS]: 1, [STRING_CLASS]: 1, pick: 1 });

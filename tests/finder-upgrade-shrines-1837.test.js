@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { finderCatalogWithOverrides, rankFinderStreets } from '../public/js/finder.js?v=69ec0ab1';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=9ef04088';
+import { finderCatalogWithOverrides, rankFinderStreets } from '../public/js/finder.js?v=71c4a5ea';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=3b80f664';
 
 const root = join(import.meta.dirname, '..');
 const finderData = JSON.parse(readFileSync(join(root, 'public/assets/content/finder.json'), 'utf8'));

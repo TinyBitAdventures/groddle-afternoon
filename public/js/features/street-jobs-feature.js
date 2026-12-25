@@ -63,11 +63,11 @@ import { floorRun } from '../street-spirits.js?v=868f66ba';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { signArmWidth } from '../street-render.js?v=e251d8fe';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { getSkillCatalog } from '../content-catalogs.js?v=d3c2e85c';
+import { getSkillCatalog } from '../content-catalogs.js?v=465272c0';
 import { listRecipesProducing } from '../making.js?v=82f8fd90';
-import { GIANTS } from '../shrines.js?v=03a23571';
+import { GIANTS } from '../shrines.js?v=c571660c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=2b4c083d';
+import { teleportationFeature } from './teleportation-feature.js?v=afa300d0';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -132,12 +132,12 @@ import {
 import { gateTerms } from '../subway.js?v=a5efa28d';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=7acad60a';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=3e843c5f';
 import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=f8e1e050';
 import { doorKeysHeld } from '../doors.js?v=c68aff30';
 import { openWorld } from '../open-roads.js?v=47e24943';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=d3c2e85c';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=465272c0';
 import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
 import {
   HALL_CLAIM_TEXT,
@@ -205,7 +205,7 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=3b531a5b';
-import { readWireId } from '../home-street-mp.js?v=40e59233';
+import { readWireId } from '../home-street-mp.js?v=a6c43e53';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=18a7e37b';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';

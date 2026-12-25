@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { buildReachGraph, runArc } from '../public/js/builder/reach-graph.js?v=6f94240b';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS } from '../public/js/avatar-step.js?v=91deacc2';
 import * as kit from '../public/js/quest-rooms/kit.js?v=8f2d4e25';
-import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=754c10fa';
+import { OUTER, room } from '../public/js/quest-rooms/gwendolyn.js?v=6b2c4f76';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const BUFF = { ...NORMAL_BUFF, jump: REMAKE_ROOM_PHYSICS.jump, gravity: REMAKE_ROOM_PHYSICS.gravity, airFriction: REMAKE_ROOM_PHYSICS.airFriction };

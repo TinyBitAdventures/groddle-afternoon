@@ -11,14 +11,14 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { gameFiles, gameText } from '../tools/build-economy.mjs';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=5fafc822';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=3f30cca7';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=d79f4bf5';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=6b6ed85c';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=9a7156c8';
 import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=75b7b44c';
 import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=cc479c56';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=40e59233';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=a6c43e53';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=f03fa475';
 import { HAS_PHP, PHP } from './php.js';

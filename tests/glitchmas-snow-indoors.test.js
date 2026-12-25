@@ -17,13 +17,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { indoorReason, isIndoors } from '../public/js/indoors.js?v=78f7e3b1';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=1856081d';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=d1196a96';
 import { weatherPlace } from '../public/js/weather.js?v=ef5bd549';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 import { ENCHANTED_FORESTS } from '../public/js/enchanted-forests.js?v=f280df86';
 import { QUARTERS } from '../public/js/quarter.js?v=b53308d9';
 import { TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
-import { APT_TREE_TSIDS } from '../public/js/apt-tree.js?v=0f176329';
+import { APT_TREE_TSIDS } from '../public/js/apt-tree.js?v=3cc15252';
 import { SNOWED_IN_TSID, ETHEREAL_TSID, MARTLEBY_TSID, GROWING_STUFF_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { HALL_TSID } from '../public/js/hall-rejected-concepts.js?v=f4b44e63';
 import { INTERROGATION_TSID } from '../public/js/interrogation-room.js?v=f621c3b9';
@@ -33,7 +33,7 @@ import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea1
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=a5efa28d';
 import { applyIndexHub } from '../public/js/street-loader.js?v=d2ec8002';
 import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c5988860';
-import { FEATURES } from '../public/js/features/index.js?v=ca1a9014';
+import { FEATURES } from '../public/js/features/index.js?v=76655051';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');

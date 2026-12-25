@@ -17,11 +17,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOOK_WAIT, KEPT_TEXT, keptLine, setBookWait } from '../public/js/kept-with-you.js?v=62cbfd95';
 import { OWN_WORDS_NOT_TRADED, tradeRefusal, keptLine as tradeableKept } from '../public/js/tradeable.js?v=8d4b8b64';
-import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=4d01dc78';
-import { giveReason } from '../public/js/gifts.js?v=aef00c6d';
+import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=6d3208ef';
+import { giveReason } from '../public/js/gifts.js?v=57ce9c0c';
 import { untradeableReason } from '../public/js/trade.js?v=26b229eb';
-import { auctionable } from '../public/js/auctions.js?v=0a8bb4ea';
-import { shareReason } from '../public/js/drops-mp.js?v=6b564f1a';
+import { auctionable } from '../public/js/auctions.js?v=c5adfb1d';
+import { shareReason } from '../public/js/drops-mp.js?v=ee0c9f48';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 
