@@ -66,10 +66,10 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=b8570511';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=64423b0e';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { donationValueFor } from '../shrines.js?v=e7740966';
+import { donationValueFor } from '../shrines.js?v=54e9a256';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=b9577da7';
 import {
@@ -111,7 +111,7 @@ import {
   strikeBeamFor,
   strikeDamageFor,
   useBalmPoint,
-} from '../rook-attack.js?v=6b72c65a';
+} from '../rook-attack.js?v=478a5a4f';
 import { shrinePrimeBonus } from '../imagination-effects.js?v=97efb054';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -135,13 +135,13 @@ import {
   syncKeys,
   syncObjs,
   serverKey,
-} from '../rook-mp.js?v=8987f429';
+} from '../rook-mp.js?v=a6eb7b7a';
 import { ROOK_WAVES, ROOK_WAVE_TEXT, downFromServer, giveLove, loveWindow, nextWave, rookCard, waveChance } from '../rook-waves.js?v=6e0424ee';
 import { createRookWavesView } from '../rook-waves-view.js?v=c3df96a3';
 import { EMOTIONAL_BEAR_ITEM_ID, emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=b5f55e58';
-import { migrateClassValue } from '../tools.js?v=485be1b4';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=4dbf4d33';
+import { migrateClassValue } from '../tools.js?v=bcb5bbee';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=8f2117fa';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

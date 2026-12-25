@@ -33,7 +33,7 @@ import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
 import { pieceArt } from '../home-decor.js?v=e68154aa';
 import { pieceLabel } from '../furniture-upgrades.js?v=5b10dd31';
-import { openListDialog } from '../ui/storage-windows.js?v=26aa2ac8';
+import { openListDialog } from '../ui/storage-windows.js?v=2f86d99d';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
 
 export const ITEM_FINDER_ID = 'item-finder';

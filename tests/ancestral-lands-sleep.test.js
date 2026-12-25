@@ -16,7 +16,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=6d59d019';
+import { FEATURES } from '../public/js/features/index.js?v=42c6c7f8';
 import { ANCESTRAL_CLOCK, ANCESTRAL_SLEEP_GAP_MS, ANCESTRAL_WAKE_GRACE, ancestralWake } from '../public/js/juju-bandits.js?v=c350ebba';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=c0a00ee2';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4c2e9681';

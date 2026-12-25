@@ -17,9 +17,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import '../public/js/features/index.js?v=6d59d019'; // the item catalog
+import '../public/js/features/index.js?v=42c6c7f8'; // the item catalog
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { metaOf } from '../public/js/features/home-storage-feature.js?v=14e5c33b';
+import { metaOf } from '../public/js/features/home-storage-feature.js?v=a5d8ef22';
 import { STORAGE_TEXT, cabinetPut, cabinetRefusal, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=e347572d';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=26e1d1c1';
 import { QUEST_ITEM_HOLDS, questHoldReason } from '../public/js/keepsakes.js?v=71c1b6d2';

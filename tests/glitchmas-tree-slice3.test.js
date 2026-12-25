@@ -27,8 +27,8 @@ import {
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ICON, KEEPSAKE_ITEM, KEEPSAKE_TEXT, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=d540a171';
 import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=e68154aa';
 import { ITEM_CATALOG, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
-import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=5a43bf0d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5ef0f02b';
+import { VERB_PACK_STRING, glitchmasKeepsakeFeature } from '../public/js/features/glitchmas-keepsake-feature.js?v=575e0259';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=dac0ab8c';
 import { tradeRefusal } from '../public/js/tradeable.js?v=8d4b8b64';
 
 const root = join(import.meta.dirname, '..');

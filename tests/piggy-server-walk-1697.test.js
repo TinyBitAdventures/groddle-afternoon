@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=95cc089e';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=9920da50';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=46e730a5';
 
 const TSID = 'GIFMGTCIQGU13TS'; // Uskela Passage

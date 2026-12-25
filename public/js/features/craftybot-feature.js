@@ -60,8 +60,8 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=bcb5bbee';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=5a1cac5b';
 import { listDroppedStacks } from '../world-items.js?v=15a6adb2';
-import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=5ef0f02b';
-import { towerApi } from './home-tower-feature.js?v=2b0e390e';
+import { BACK_YARD_GROUND_Y, homesFeature, towerDropTsid } from './homes-feature.js?v=dac0ab8c';
+import { towerApi } from './home-tower-feature.js?v=9160daf3';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=e347572d';
 import {
   CRAFTYBOT,
@@ -113,7 +113,7 @@ import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b5d26d9a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
-import { countFromField, typedCount } from '../ui/count-chooser.js?v=4ac00f1c';
+import { countFromField, typedCount } from '../ui/count-chooser.js?v=64423b0e';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e340fe85';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';

@@ -25,7 +25,7 @@
  * original's dark blocker colour (CabinetDialog blocker 0x213036).
  */
 
-import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=4ac00f1c';
+import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=64423b0e';
 import { bindContextTrigger } from './context-menu.js?v=fb451d9b';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=1d3855c2';
 

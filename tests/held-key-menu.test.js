@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { verbMenuKey } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
-import { bindCountField } from '../public/js/ui/count-chooser.js?v=4ac00f1c';
+import { bindCountField } from '../public/js/ui/count-chooser.js?v=64423b0e';
 
 describe('#557: a held key never picks a row', () => {
   const menu = () => {

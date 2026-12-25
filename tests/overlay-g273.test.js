@@ -27,7 +27,7 @@ import {
 } from '../tools/overlay-art/xfl-svg.mjs';
 import { OVERLAYS, checkOverlays, framePlan, scrub } from '../tools/overlay-art/build.mjs';
 import { POOF_IN, poofInAlpha, stateFrameAt } from '../public/js/overlay-art.js?v=b5d26d9a';
-import { orbLookFor } from '../public/js/rook-attack.js?v=175433d8';
+import { orbLookFor } from '../public/js/rook-attack.js?v=478a5a4f';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

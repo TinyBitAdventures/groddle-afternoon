@@ -45,7 +45,7 @@ import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../pub
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=bcb5bbee';
 import { placementRequests } from './build-realtime-objects.mjs';
-import { streetIsRookable } from '../public/js/rook-attack.js?v=175433d8';
+import { streetIsRookable } from '../public/js/rook-attack.js?v=478a5a4f';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';

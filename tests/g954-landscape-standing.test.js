@@ -23,7 +23,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { ART_BASE_LIFT, BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=5ef0f02b';
+import { ART_BASE_LIFT, BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape, landscapeGeometry, layerGround, stylePreviewLayout } from '../public/js/features/homes-feature.js?v=dac0ab8c';
 import { readImage } from '../tools/builder/art-image.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

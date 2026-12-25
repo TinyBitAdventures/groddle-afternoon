@@ -80,10 +80,10 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d2b2e0bd';
-import { butlerApi } from './butler-feature.js?v=983e207d';
+import { butlerApi } from './butler-feature.js?v=ace89c28';
 import { hellFeature } from './hell-feature.js?v=663035c7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { towerApi } from './home-tower-feature.js?v=2b0e390e';
+import { towerApi } from './home-tower-feature.js?v=9160daf3';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
 import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=1c51f55a';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
@@ -97,7 +97,7 @@ import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stu
 import { capturePicture, reportContext } from './bug-report-feature.js?v=825a3b0e';
 import { createReportsApi } from '../reports.js?v=2be3d517';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { openPickDialog } from '../ui/storage-windows.js?v=26aa2ac8';
+import { openPickDialog } from '../ui/storage-windows.js?v=2f86d99d';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 

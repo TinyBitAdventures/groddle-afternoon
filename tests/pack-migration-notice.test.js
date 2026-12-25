@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=8f70e346';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0d5a5287';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

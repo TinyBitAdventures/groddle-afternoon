@@ -13,9 +13,9 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FakeEl, FakeText } from './social-fake-dom.js';
-import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=6b72c65a';
-import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=8987f429';
-import { donationValueFor } from '../public/js/shrines.js?v=e7740966';
+import { offerDefaultCount, strikeDamageFor } from '../public/js/rook-attack.js?v=478a5a4f';
+import { strikeDamage as mpStrikeDamage } from '../public/js/rook-mp.js?v=a6eb7b7a';
+import { donationValueFor } from '../public/js/shrines.js?v=54e9a256';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 
