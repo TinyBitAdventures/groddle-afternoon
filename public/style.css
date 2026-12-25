@@ -16044,16 +16044,19 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 :root:not([data-ui="classic"]) #game-root .hb-skin-classic { display: none !important; }
 /* Why a banner button is off (report #182): one short line hung under the banner, centred on it. Clicks pass through to the room. */
 #game-root .hb-banner .hb-banner-note { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(760px, calc(100vw - 32px)); margin: 0; text-align: center; text-wrap: balance; pointer-events: none; }
-#game-root .hb-tray { position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "tabs tabs" "panel panel" "filters foot"; }
+/* The foot keeps 18rem beside the filters, which wrap first, and its note is three lines at most (two on a short screen): at auto minmax(0, 1fr) a
+   narrow window squeezed the note to a word a line and the tray grew over its own X (hunt 2026-12-24). */
+#game-root .hb-tray { position: absolute; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, max-content) minmax(min(100%, 18rem), 1fr); grid-template-areas: "tabs tabs" "panel panel" "filters foot"; }
 #game-root .hb-tray .hb-foot .hb-foot-mirror { display: none !important; }
-#game-root .hb-tray .hb-foot { grid-area: foot; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+#game-root .hb-tray .hb-foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; min-width: 0; }
 #game-root .hb-tray .hb-foot:first-child, #game-root .hb-tray .hb-panel + .hb-foot { grid-column: 1 / -1; }
 #game-root .hb-tray .hb-tabs { grid-area: tabs; display: flex; flex-wrap: nowrap; align-items: flex-end; min-width: max-content; }
 #game-root .hb-tray .hb-tabs button { white-space: nowrap; }
 #game-root .hb-tray .hb-panel { grid-area: panel; display: flex; align-items: stretch; min-width: 0; }
 #game-root .hb-tray .hb-panel[hidden] { display: none; }
 #game-root .hb-tray .hb-filters { grid-area: filters; display: flex; flex-wrap: wrap; align-items: center; }
-#game-root .hb-tray .hb-tray-note { flex: 1 1 auto; margin: 0; min-width: 0; text-align: right; }
+#game-root .hb-tray .hb-tray-note { flex: 1 1 11rem; margin: 0; min-width: 0; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; text-align: right; }
+@media (max-height: 420px) { #game-root .hb-tray .hb-tray-note { -webkit-line-clamp: 2; } }
 #game-root .hb-tray .hb-panel + .hb-foot .hb-tray-note { text-align: left; }
 #game-root .hb-strip { flex: 1 1 auto; display: flex; align-items: stretch; min-width: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
 #game-root .hb-strip::-webkit-scrollbar { display: none; }

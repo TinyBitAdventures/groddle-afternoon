@@ -21,7 +21,7 @@
  * the crab, runs its conversation and applies these results.
  */
 
-import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=25c2eb2b';
+import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=b738efc4';
 
 export const CRAB_CLASS = 'npc_crab';
 export const CRAB_FEATURE_ID = 'crabs';
@@ -171,6 +171,12 @@ export const CRAB_COPY = Object.freeze({
   // verbs.insult tooltip is "Caution: this <i>is<\/i> a Crab"; the menu has no markup.
   insultTooltip: 'Caution: this is a Crab',
   insult: "Don't you know you can catch more crabs with honey than with vinegar? Crabs hate vinegar.",
+});
+
+/** Ours (Austin 2026-12-24, #1672 and #1821): the crab's line alone never said the Musicblock was gone. */
+export const CRAB_BROKE = Object.freeze({
+  title: 'Your Musicblock is gone',
+  text: 'You played {block} to this Crab twice in a row, so it broke it. It will not come back. Play a different tune in between next time.',
 });
 
 /** Item catalog meta (items/crabato_juice.js, items/crabphones.js). */

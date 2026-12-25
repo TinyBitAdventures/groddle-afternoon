@@ -179,6 +179,11 @@ export async function addStreets(d, { inventory, picture, slug }) {
 
   const nodeIds = new Set(Object.keys(resources.RESOURCE_NODE_CATALOG));
   const stations = subway.SUBWAY_LINE.stations;
+  // The roads the other way round (hunt 2026-12-24: 17 streets are entered only through locked doors, and no page said so).
+  const keptIds = new Set(kept.map((k) => k.g)), comesFrom = new Map(); // street -> Map(street it is entered from -> door key number, 0 for an open way)
+  for (const rows of [signs.streets, signs.doors]) {
+    for (const [from, tos] of Object.entries(rows || {})) for (const to of tos) if (from !== to && keptIds.has(from)) (comesFrom.get(to) || comesFrom.set(to, new Map()).get(to)).set(from, signs.doorKeys?.[`${from}>${to}`] || 0);
+  }
   const having = new Map(); // class -> number of kept streets that have it
   const withIt = new Map(); // class -> [{ key, place, n }]: the kept streets that have it (G1183)
   for (const k of kept) {
@@ -237,6 +242,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
         signposts: (signs.streets?.[g] || []).filter((t) => t !== g),
         doors: (signs.doors?.[g] || []).filter((to) => !hallUnlisted(to)).map((to) => ({ to, key: doorKey(to) })),
         sealed, sealedIn,
+        waysIn: [...(comesFrom.get(g) || new Map())].map(([from, key]) => ({ from, key })),
         oneWay: Object.entries(cut).map(([from, to]) => ({ from, to })),
         station, surface,
         project: project ? { title: project.title, desc: project.desc, boards: (project.connecting || []).map(G), closed: shut.has(g), builtFromStart: Boolean(project.builtFromStart), phases: phasesOf(project) } : null,
@@ -449,6 +455,14 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   for (const x of st.sealed) notes.push(`A door to ${streetLink(x.to, P, d)} needs Door Key ${fmt(x.key)}, and nothing in the game gives one.`);
   for (const x of st.sealedIn) notes.push(`The door into here from ${streetLink(x.from, P, d)} needs Door Key ${fmt(x.key)}, and nothing in the game gives one.`);
   for (const x of st.oneWay) notes.push(`Coming in from ${streetLink(x.from, P, d)}, you cannot climb back to the signpost${x.to.length > 1 ? 's' : ''} to ${andList(x.to.map((t) => streetLink(t, P, d)))}: that way only goes down.`);
+  // Ways in: said when every one is a locked door, or when a street that leads here is not among the ways out above.
+  const lockedIn = st.waysIn.filter((x) => x.key);
+  const fromDoor = (x) => `from ${streetLink(x.from, P, d)} with Door Key ${fmt(x.key)}`;
+  if (lockedIn.length && lockedIn.length === st.waysIn.length) notes.push(lockedIn.length === 1 ? `The only way in is a locked door, ${fromDoor(lockedIn[0])}.` : `Every way in is a locked door: ${lockedIn.map(fromDoor).join(', or ')}.`);
+  else {
+    const out = new Set([...st.signposts, ...st.doors.map((x) => x.to)]), only = st.waysIn.filter((x) => !x.key && !out.has(x.from));
+    if (only.length) notes.push(`You can also come in from ${andList(only.map((x) => streetLink(x.from, P, d)))}.`);
+  }
   if (st.doors.some((x) => x.key)) notes.push('A door with a key number needs that Door Key.');
   if (notes.length) roads.push(`<ul class="cat-list">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>`);
 

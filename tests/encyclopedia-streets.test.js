@@ -16,8 +16,8 @@ import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
 import { pathOf } from '../tools/encyclopedia/parts.mjs';
 import { waysFromStart } from '../tools/encyclopedia/streets.mjs';
 import { GSJS_GIVER_HOW, sourcesOf } from '../tools/encyclopedia/where-to-find.mjs';
-import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=7efe9444';
-import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=7fb8fe74';
+import { VENDOR_PROFILES, selectVendorProfile } from '../public/js/vendor.js?v=17d24e51';
+import { ecologyForStreet, populationForStreet } from '../public/js/street-ecology.js?v=c5988860';
 import { closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=3b80f664';
 
 const spike = join(import.meta.dirname, '..');
@@ -32,6 +32,14 @@ const streets = () => [...d.entries.values()].filter((e) => e.section === 'stree
 const bySlug = (id) => d.entries.get(`streets:${id}`);
 
 describe('encyclopedia streets', () => {
+  it('says when every way in is a locked door, and names a way in that is not a way out', { skip }, () => {
+    const lockedOnly = streets().filter((e) => e.street.waysIn.length && e.street.waysIn.every((x) => x.key));
+    assert.equal(lockedOnly.length, 17, lockedOnly.map((e) => e.name).join(', '));
+    assert.match(text(pageOf('streets:martleby-hare')), /The only way in is a locked door, from Rookthills Lay with Door Key 2 ?\./);
+    assert.match(text(pageOf('streets:umbra')), /Every way in is a locked door: from [^.]* with Door Key [25], or from [^.]* with Door Key [25]\./);
+    assert.match(text(pageOf('streets:distant-end')), /You can also come in from Russula Involutii ?\./);
+  });
+
   it('has a page for every street of the remake but those that belong to no region, and says why those are left out', { skip }, () => {
     const index = json('assets/streets/index.json').streets;
     const kept = streets();

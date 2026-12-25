@@ -17,8 +17,8 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=ed2718a5');
-const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=b69213f5');
+const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=41200993');
+const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=1649b0bb');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -43,7 +43,8 @@ describe('#806: feeding a Piggy, as Glitch', () => {
     const at = game.indexOf('function showFeedPickerQty(food)');
     const body = game.slice(at, game.indexOf('\n}\n', at));
     // #832: the start is the shared rule's (js/ui/count-chooser.js COUNT_STARTS feed: all).
-    assert.match(body, /const start = countStart\('feed', max\);/);
+    assert.match(body, /: countStart\('feed', max\);/);
+    assert.match(body, /piggySnackFood\([^)]*\) \? countStart\('feedSnack', max\)/, 'but a snack food starts at one (Austin 2026-12-24)');
     assert.match(body, /input\.value = String\(start\);/);
     assert.match(body, /setFeedPickerQty\(start\);/);
     assert.doesNotMatch(body, /input\.value = '1'/);

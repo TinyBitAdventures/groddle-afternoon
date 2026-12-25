@@ -18221,6 +18221,44 @@
    "why": "Glitch stopped on a wall hit; the remake's walls stop the feet without one, so a walk could go on forever.",
    "ruling": "Austin 2026-12-24 (Explainer dec-24-check-calls).",
    "rows": []
+  },
+  {
+   "id": "crab-broke-card",
+   "title": "A card and an Activity line say a Crab broke your Musicblock and that it will not come back",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/crabs.js",
+     "symbol": "CRAB_BROKE"
+    },
+    {
+     "file": "public/js/features/crabs-feature.js",
+     "symbol": "onSettle"
+    }
+   ],
+   "why": "Glitch broke the block with only the crab's own line (npc_crab.js 530); two players asked where theirs went (#1672, #1821).",
+   "ruling": "Austin 2026-12-25 (Explainer dec-24-hunt).",
+   "rows": []
+  },
+  {
+   "id": "piggy-snack-starts-at-one",
+   "title": "Feed opens on one, not the whole stack, for a food too plain to fill a Piggy",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/animals.js",
+     "symbol": "piggySnackFood"
+    },
+    {
+     "file": "public/js/ui/count-chooser.js",
+     "symbol": "COUNT_STARTS (feedSnack)"
+    }
+   ],
+   "why": "Glitch's count opened on the whole stack for every food; two players fed a stack by accident.",
+   "ruling": "Austin 2026-12-25 (Explainer dec-24-hunt).",
+   "rows": []
   }
  ]
 }

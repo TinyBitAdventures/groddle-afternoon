@@ -48,20 +48,21 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1a21bab1';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=f2b875a0';
-import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=25c2eb2b';
+import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=b738efc4';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { getGameDayKey } from '../game-day.js?v=6b6d7d80';
-import { cleanQuestMarkup } from '../quests.js?v=ea324825';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=e2ee9eef';
+import { getGameDayKey } from '../game-day.js?v=2828827e';
+import { cleanQuestMarkup } from '../quests.js?v=7316c8df';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=00262cda';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=ff732bf7';
+import { followPath } from '../street-creatures.js?v=87c7c7d8';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=30eb9cca';
 import { isStandable } from '../street-model.js?v=4ded635c';
 import {
   CRAB_CLASS,
+  CRAB_BROKE,
   CRAB_COPY,
   CRAB_FEATURE_ID,
   CRAB_ITEMS,
@@ -92,7 +93,7 @@ import {
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../crabs.js?v=cb9223f2';
+} from '../crabs.js?v=3e2f9b4c';
 import { standOnFeet } from '../sprite-feet.js?v=e340fe85';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
@@ -598,9 +599,11 @@ function onSettle(engine, row) {
     loseMood(pc, settled.moodLoss);
     effects.mood = (pc.mood || 0) - before;
   }
+  let broke = '';
   if (settled.destroyBlock && countItem(inv, settled.destroyBlock) > 0) {
     removeItem(inv, settled.destroyBlock, 1);
-    effects.items[MUSICBLOCK_CATALOG[settled.destroyBlock]?.label || settled.destroyBlock] = -1;
+    broke = MUSICBLOCK_CATALOG[settled.destroyBlock]?.label || settled.destroyBlock;
+    effects.items[broke] = -1;
   }
   const r = settled.rewards;
   // G227: rewards go through metabolics_add_mood / _energy, refused while dead
@@ -626,6 +629,11 @@ function onSettle(engine, row) {
     resume(row.crab, CRAB_RESUME_MS);
   }
   engine.pushActivity({ base: `The Crab: "${row.heard.reply}"`, effects });
+  if (broke) {
+    const text = CRAB_BROKE.text.replace('{block}', broke);
+    engine.pushActivity(text);
+    engine.prompt?.({ modal: true, title: CRAB_BROKE.title, text, choices: [{ label: 'OK', value: 'ok' }] });
+  }
   engine.updateHud();
   engine.refreshPack();
   engine.save();

@@ -580,7 +580,8 @@
     "ours: * - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js)": "hall-books"
   },
   "public/js/crabs.js": {
-    "ours: * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays": "crab-bubble-closes-out-of-reach"
+    "ours: * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays": "crab-bubble-closes-out-of-reach",
+    "ours: Ours (Austin 2026-12-24, #1672 and #1821): the crab's": "crab-broke-card"
   },
   "public/js/crafty-bot-quests.js": {
     "invented: * Ours (inventions crafty-bot-quests): two short quests the bot": "crafty-bot-quests",

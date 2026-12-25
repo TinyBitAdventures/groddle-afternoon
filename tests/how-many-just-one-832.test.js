@@ -18,8 +18,8 @@ import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const chooser = await import('../public/js/ui/count-chooser.js?v=b8570511');
-const { pickerMaxCount } = await import('../public/js/animals.js?v=ed2718a5');
+const chooser = await import('../public/js/ui/count-chooser.js?v=64423b0e');
+const { pickerMaxCount, piggySnackFood } = await import('../public/js/animals.js?v=41200993');
 
 /** Every JS file the game ships (public/, not vendor), as [path, text]. */
 function sources() {
@@ -93,7 +93,7 @@ describe('#832: one rule for where every How many starts', () => {
   it('the rule keeps each verb\'s start: All where it was All (#806), one where it was one, the Rook offer on half', () => {
     const { countStart, COUNT_STARTS } = chooser;
     assert.deepEqual({ ...COUNT_STARTS }, {
-      feed: 'all', pickup: 'all', takeOut: 'all', storageRemove: 'all', storageDeposit: 'all', auctionSell: 'all',
+      feed: 'all', feedSnack: 'one', pickup: 'all', takeOut: 'all', storageRemove: 'all', storageDeposit: 'all', auctionSell: 'all',
       drop: 'one', eat: 'one', packVerb: 'one', refuel: 'one', give: 'one', butlerGive: 'one', towerAdd: 'one', vendor: 'one', storeBuy: 'one',
       rookOffer: 'half',
     });
@@ -211,6 +211,7 @@ describe('#832: every How many offers Just One', () => {
       openCountField: () => {},
       placeFeedPicker: () => {},
       countStart: chooser.countStart,
+      piggySnackFood,
       clamp: (n, a, b) => Math.max(a, Math.min(b, n)),
       TOUCH_PHONE: false,
       ITEM_CATALOG: { carrot: { namePlural: 'Carrots' } },

@@ -7,8 +7,10 @@
 import {
   ensureAnimalKinshipState,
   resetAnimalKinshipDay,
-} from './animal-kinship.js?v=e53cd6ae';
+} from './animal-kinship.js?v=9f35238d';
 import {
+  PIGGY_FEED,
+  itemBaseCost,
   BABY_ANIMALS,
   babyFoodOptions,
   batterflyFeedMax,
@@ -19,7 +21,7 @@ import {
   INCUBATION,
   isFoodItem,
   itemLabel,
-} from './animal-husbandry.js?v=b69213f5';
+} from './animal-husbandry.js?v=1649b0bb';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([
@@ -131,6 +133,15 @@ export function listAnimalFeedOptions(classId, inv = {}) {
 export function piggyFeedTip(classId, state, food) {
   if (classId !== 'npc_piggy' || !food || !piggySnackOnly(state, food.classTsid)) return '';
   return `${food.label} (you have ${Math.max(0, Math.floor(Number(food.have) || 0))}) · a snack, it won't fill a hungry Piggy`;
+}
+
+/**
+ * A food too plain to fill a Piggy (base cost under 5, npc_piggy.js 671-674), hungry or not. Feed's How
+ * many opens on one for it (js/ui/count-chooser.js COUNT_STARTS feedSnack) and on all the Piggy can use
+ * for the rest (Austin 2026-12-24: two players fed a whole stack by accident).
+ */
+export function piggySnackFood(classId, classTsid) {
+  return classId === 'npc_piggy' && itemBaseCost(classTsid) < PIGGY_FEED.minBaseCost;
 }
 
 /** Does this target-item verb also ask how many (requires_target_item_count)? */

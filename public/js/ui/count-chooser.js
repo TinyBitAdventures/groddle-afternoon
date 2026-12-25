@@ -25,12 +25,14 @@
  * - all: Feed a Piggy or a Batterfly, Deposit into the Piggy Feeder, Distill (the feed picker), a
  *   stack's Pick up (street and home), Take out of a storage window, Storage Remove and Deposit, an
  *   Auction House sale;
- * - one: Drop, Eat more, the pack's other count verbs, a machine's Refuel, Give, the Butler's Give,
+ * - one: a food too plain to fill a Piggy (feedSnack, js/animals.js piggySnackFood), Drop, Eat more,
+ *   the pack's other count verbs, a machine's Refuel, Give, the Butler's Give,
  *   the Tower's Add, a vendor's Buy and Sell, a storage shop's Buy;
  * - half: a Rook offering at a primed shrine (InteractionMenuController.as 1338-1343).
  */
 export const COUNT_STARTS = Object.freeze({
   feed: 'all',
+  feedSnack: 'one',
   pickup: 'all',
   takeOut: 'all',
   storageRemove: 'all',
