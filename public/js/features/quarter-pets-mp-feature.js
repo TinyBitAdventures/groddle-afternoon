@@ -45,7 +45,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../quarter-pets-mp.js?v=59c745e7';
+} from '../quarter-pets-mp.js?v=13247afb';
 
 const HUSBANDRY_ID = 'animal-husbandry';
 const OWN_CHECK_MS = 1000;

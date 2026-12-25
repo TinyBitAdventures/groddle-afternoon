@@ -116,10 +116,10 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=7
 import { animalStatusLabel } from '../animals.js?v=1ac8f4c4';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=59c46fbe';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { createBackYardState, createTreeYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=25da7094';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=99815608';
+import { createBackYardState, createTreeYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=d0cf1b27';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=624fbe67';
 import { savedThrough, saveStore } from '../save-store.js?v=7701f9f1';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=c9024860';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=ddf41a76';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=f510b840';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a44fd857';
 import {
@@ -147,7 +147,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=0a9411c7';
+} from '../yard-verbs-mp.js?v=4cefa539';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { YARD_WALL_DX, YARD_WALL_GAP, followYardPath, holdYardWalk, resolveAnimalBounds, stickForClass } from '../yard-wander.js?v=1b96aa64';
@@ -171,7 +171,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=fd1320dd';
+} from '../yard-stock-mp.js?v=114d7039';
 import { treehouseYard } from '../treehouse.js?v=16600f17';
 import { standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';

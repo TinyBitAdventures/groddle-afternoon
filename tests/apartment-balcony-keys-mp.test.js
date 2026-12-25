@@ -29,11 +29,11 @@ const docBefore = globalThis.document;
 const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=99815608');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=32529afc');
-const { createBalconyState } = await import('../public/js/home-cultivation.js?v=25da7094');
+const nmp = await import('../public/js/neighbours-mp.js?v=624fbe67');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=e86c62fd');
+const { createBalconyState } = await import('../public/js/home-cultivation.js?v=d0cf1b27');
 const { createGarden } = await import('../public/js/garden.js?v=991fb1ed');
-const { visitGardenPlots } = await import('../public/js/home-live.js?v=b171f482');
+const { visitGardenPlots } = await import('../public/js/home-live.js?v=947b4e5c');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

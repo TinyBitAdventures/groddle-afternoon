@@ -22,11 +22,11 @@ import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
 import {
   OUTDOOR_STYLES, YARD_FIREPLACE, YARD_MAX_PIECES, YARD_PIECE_GAP, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, outdoorStyle,
   YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
-} from '../public/js/home-campfire.js?v=b862b70d';
+} from '../public/js/home-campfire.js?v=a181dd48';
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=9ca52f04';
+} from '../public/js/home-decor.js?v=ec345cb3';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { isStorageClass } from '../public/js/home-storage.js?v=e347572d';
 import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=40132fad';

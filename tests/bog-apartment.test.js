@@ -48,7 +48,7 @@ const {
   apartmentBelowRoom,
   isBogApartmentHere,
   setBogApartment,
-} = await import('../public/js/apartment.js?v=9acdc1e8');
+} = await import('../public/js/apartment.js?v=cce37148');
 const { FROUGHTFUL_FEN_TSID, FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v=6451e660');
 const {
   BOG_APARTMENT,
@@ -71,8 +71,8 @@ const {
   defaultBogStyleForLot,
   resolveBogStyle,
   setActiveBogStyle,
-} = await import('../public/js/bog-apartment.js?v=0ed0ace6');
-const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=830fed75');
+} = await import('../public/js/bog-apartment.js?v=6e44e7be');
+const { fallenOffBalcony, towerOfFloor, towerStreetExit } = await import('../public/js/balcony-jump.js?v=d23a613d');
 const {
   BOG_CELLAR,
   BOG_CELLAR_BED,
@@ -86,7 +86,7 @@ const {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} = await import('../public/js/home-cultivation.js?v=25da7094');
+} = await import('../public/js/home-cultivation.js?v=d0cf1b27');
 const {
   INTERIOR,
   fitBogApartmentFurniture,
@@ -98,17 +98,17 @@ const {
   placementRoom,
   setBogApartmentLayout,
   snapPlacement,
-} = await import('../public/js/home-decor.js?v=9ca52f04');
-const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=ef1fc586');
+} = await import('../public/js/home-decor.js?v=ec345cb3');
+const { gridFurnitureSpot, nudgeFurniture } = await import('../public/js/home-arrange.js?v=d3501b2b');
 const { drawArrangeGuides } = await import('../public/js/home-arrange-ui.js?v=8d82e666');
 const { HOUSE_FURNISHINGS, furnishingsFor, grantFurnishings } = await import('../public/js/old-house-storage.js?v=40132fad');
 const { findClimbWallNear, ladderTopDeck } = await import('../public/js/street-model.js?v=4ded635c');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c9024860');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=32529afc');
-const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=f2a4d9bf');
-const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=5c3c7bd0');
-const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=d67a9f3c');
-const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=01303c18');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ddf41a76');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=e86c62fd');
+const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=fea1835d');
+const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=e22d21eb');
+const { snapFrameFeature } = await import('../public/js/features/snap-frame-feature.js?v=b0eaef55');
+const { fireplaceFeature } = await import('../public/js/features/fireplace-feature.js?v=88b0cb16');
 
 const root = join(import.meta.dirname, '..');
 const GT2 = 'GDOBRNDMU2V2Q34';

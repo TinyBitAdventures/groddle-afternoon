@@ -101,7 +101,7 @@ import {
 import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
 import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { readVisitScene } from '../neighbours-mp.js?v=99815608';
+import { readVisitScene } from '../neighbours-mp.js?v=624fbe67';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

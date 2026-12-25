@@ -39,7 +39,7 @@ import {
   wearYardStyle,
   yardSpan,
   yardStyleFor,
-} from '../public/js/home-campfire.js?v=b862b70d';
+} from '../public/js/home-campfire.js?v=a181dd48';
 import {
   INTERIOR,
   fitYardPieces,
@@ -53,7 +53,7 @@ import {
   snapPlacement,
   surfaceHeight,
   yardRestY,
-} from '../public/js/home-decor.js?v=9ca52f04';
+} from '../public/js/home-decor.js?v=ec345cb3';
 import {
   FURNITURE_UPGRADES,
   applyUpgrade,
@@ -81,8 +81,8 @@ import {
   hallFixtureBounds,
   hallRoomDecor,
   setHallCabinetStyle,
-} from '../public/js/group-hall-social.js?v=e2866a58';
-import { arrangeOnlyChange } from '../public/js/home-steward.js?v=126c14ed';
+} from '../public/js/group-hall-social.js?v=b2750b0a';
+import { arrangeOnlyChange } from '../public/js/home-steward.js?v=afe9566a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

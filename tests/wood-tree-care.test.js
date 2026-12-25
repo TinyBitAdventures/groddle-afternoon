@@ -22,7 +22,7 @@ import {
 } from '../public/js/woodcutting.js?v=75704f4f';
 import { createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
 import { applyWoodState } from '../public/js/street-objects.js?v=cad75454';
-import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=0a9411c7';
+import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=4cefa539';
 import { fertilizeTree } from '../public/js/powders.js?v=c114be11';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

@@ -23,10 +23,10 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 import { OUTDOOR_POOL } from '../public/js/home-night.js?v=eca63afa';
-import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=b862b70d';
+import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=a181dd48';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
-} from '../public/js/home-decor.js?v=9ca52f04';
+} from '../public/js/home-decor.js?v=ec345cb3';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=16600f17';
 import { SITE_DIR, HAS_SITE } from '../tools/repos.mjs';

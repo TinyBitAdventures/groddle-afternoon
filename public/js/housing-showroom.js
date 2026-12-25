@@ -11,7 +11,7 @@ import { SNAPSHOTTERY } from './snaps.js?v=6b6ed85c';
 import { homeShape } from './home-move.js?v=f9257f04';
 import { isSoonFloor, lotName } from './quarter.js?v=b53308d9';
 import { treehouseLot, treehouseLotName } from './treehouse.js?v=16600f17';
-import { BOG_APARTMENT_STYLES, defaultBogStyleForLot } from './bog-apartment.js?v=0ed0ace6';
+import { BOG_APARTMENT_STYLES, defaultBogStyleForLot } from './bog-apartment.js?v=6e44e7be';
 
 export const SHOWROOM_FEATURE_ID = 'housing-showroom';
 export const SHOWROOM_STOCK_QTY = 20;
