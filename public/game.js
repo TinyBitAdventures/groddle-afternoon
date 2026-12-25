@@ -687,6 +687,7 @@ import {
   getToolCondition,
   canUseTool,
   useToolCondition,
+  listenForToolBreaks,
   quoteToolRepair,
   repairToolCondition,
   toolRepairPlan,
@@ -4074,6 +4075,12 @@ setMoodXpEnv({
 });
 /** Each tool's own condition (js/tools.js: one value per tool held, bound to the pack below). */
 const toolState = createToolConditionState();
+// Glitch played TOOL_BREAKS whenever a player tool wore out to 0 across all actions (harvest, mine, garden, make, patches, foxes, etc.).
+listenForToolBreaks((state, _classTsid, info) => {
+  if (state === toolState && !info?.fuel && !info?.charges) {
+    playSound('TOOL_BREAKS', { volume: 0.65 });
+  }
+});
 
 /**
  * A multiplayer character with no saved state starts as the source's new
@@ -38043,7 +38050,7 @@ function updateMakeCraft(deltaMs) {
     if (result.toolUse?.broke) {
       toast(result.toolUse.msg, 3600);
       pushActivity(result.toolUse.msg);
-      playSfx('alert', { volume: 0.35, rate: 0.72 });
+      if (isMachineArt(record.recipe.tool)) playSfx('alert', { volume: 0.35, rate: 0.72 });
     } else if (isMachineArt(record.recipe.tool) && isLowFuel(result.toolUse?.remaining)) {
       // machine_base use -> lowFuelAlert (fuelmaker.js:1553-1566, :1228-1233): the machine says so in the result.
       record.lowFuel = true;

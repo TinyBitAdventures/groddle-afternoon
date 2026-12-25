@@ -599,6 +599,11 @@ let toolWorn = null;
 export function listenForTools(fn) {
   toolWorn = typeof fn === 'function' ? fn : null;
 }
+/** Who is told when a wear transition breaks a tool of `state` (game.js plays TOOL_BREAKS). */
+let toolBroken = null;
+export function listenForToolBreaks(fn) {
+  toolBroken = typeof fn === 'function' ? fn : null;
+}
 
 export function useToolCondition(state, classTsid, wear = 1, opts = {}) {
   const check = canUseTool(state, classTsid, wear, opts);
@@ -614,7 +619,10 @@ export function useToolCondition(state, classTsid, wear = 1, opts = {}) {
   const nowBroken = row.copies[at] <= 0;
   settleRow(row, def);
   const broke = !wasBroken && nowBroken;
-  if (broke) state.totalBreaks = (state.totalBreaks || 0) + 1;
+  if (broke) {
+    state.totalBreaks = (state.totalBreaks || 0) + 1;
+    toolBroken?.(state, classTsid, { copy: at, fuel: Boolean(def?.fuel), charges: Boolean(def?.charges) });
+  }
   toolWorn?.(state, classTsid);
   return {
     ok: true,
