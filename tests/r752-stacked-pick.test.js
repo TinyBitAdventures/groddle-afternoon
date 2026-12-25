@@ -522,7 +522,7 @@ describe('R56: hover, click, right click and a phone\'s tap share the pick; Deco
   const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
   const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
   it('game.js asks js/pick.js', () => {
-    assert.match(game, /function pickInteractableAt\(worldX, worldY\) \{\n\s*return pickTarget\(interactables, worldX, worldY, \{ PIXI, layer: entityLayer, nearestPlotIndex \}\);/);
+    assert.match(game, /function pickInteractableAt\(worldX, worldY, \{ front = false \} = \{\}\) \{\n\s*return pickTarget\(interactables, worldX, worldY, \{ PIXI, layer: entityLayer, nearestPlotIndex, under: front \? null : WORK_UNDER \}\);/);
     assert.match(game, /const hit = pickInteractableAt\(wx, wy\);/, 'hover');
     assert.match(game, /const best = pickInteractableAt\(sx, sy\);/, 'click');
     assert.match(game, /best = signBoard \? null : pickInteractableAt\(sx, sy\);/, 'right click');

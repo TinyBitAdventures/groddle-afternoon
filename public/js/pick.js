@@ -20,6 +20,8 @@
  *   lying on a garden); drawn in front of it, the old rule (smallest area, the plot whose base is
  *   under the pointer) decides between them, as before;
  * - no art under the pointer: the old rule over every rectangle hit, as before.
+ * - #1848 (ours): when that is a thing the caller says gives way (`under.yields`), a thing under the pointer that it
+ *   says comes first (`under.first`: js/pick-work.js, the ground's work under a wandering animal) is taken instead.
  *
  * Masks: one per texture, built the first time a pick needs it (never per frame), one bit per
  * pixel, at most MASK_MAX px a side.
@@ -354,7 +356,8 @@ export function pickExplain(targets, x, y, opts = {}) {
  * @param {any[]} targets the registered interactables
  * @param {number} x
  * @param {number} y
- * @param {{ PIXI?: any, layer?: any, nearestPlotIndex?: Function, artParts?: (t: any) => any[], pixelsOf?: Function }} [opts]
+ * @param {{ PIXI?: any, layer?: any, nearestPlotIndex?: Function, artParts?: (t: any) => any[], pixelsOf?: Function,
+ *   under?: { yields: (t: any) => boolean, first: (t: any) => boolean } }} [opts]
  *   layer: the Container the targets' x,y are in (to reach the art's own px); artParts and
  *   pixelsOf stand in for Pixi and the canvas in tests.
  */
@@ -405,7 +408,7 @@ export function pickByRectangle(targets, x, y, { nearestPlotIndex = null } = {})
 }
 
 export function pickTarget(targets, x, y, opts = {}) {
-  const { PIXI = null, layer = null, nearestPlotIndex = null, artParts = null, pixelsOf = canvasPixels } = opts;
+  const { PIXI = null, layer = null, nearestPlotIndex = null, artParts = null, pixelsOf = canvasPixels, under = null } = opts;
   const named = labelHit(targets, x, y);
   if (named) return named;
   const global = layer?.toGlobal ? layer.toGlobal({ x, y }) : { x, y };
@@ -415,6 +418,18 @@ export function pickTarget(targets, x, y, opts = {}) {
   stats.picks++;
   if (hits.length === 1) return hits[0].t;
   const { drawn, plain } = overlapOf(hits, PIXI, artParts);
+  const got = pickOf(hits, drawn, plain, global, x, y, nearestPlotIndex, pixelsOf);
+  if (!under?.yields(got)) return got;
+  // #1848: what comes first under it: its art solid here, front first, else the plot whose base is at the pointer.
+  const work = drawn.find((d) => d.t !== got && drawnSolid(d, global, x, y, pixelsOf) && under.first(d.t));
+  if (work) return work.t;
+  const plots = plain.filter((h) => h.t.classId === 'garden_plot' && pointInHitBox(spriteWorldHitBox(h.t.sprite, 0), x, y));
+  const plot = plots.length ? byArea(plots, x, y, nearestPlotIndex) : null;
+  return plot && under.first(plot) ? plot : got;
+}
+
+/** The pick among the rectangles hit, more than one: Glitch's front to back, then the old rule (the header). */
+function pickOf(hits, drawn, plain, global, x, y, nearestPlotIndex, pixelsOf) {
   const art = drawn.find((d) => drawnSolid(d, global, x, y, pixelsOf)) || null;
   if (!art) return byArea(hits, x, y, nearestPlotIndex);
   stats.artPicks++;

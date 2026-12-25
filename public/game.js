@@ -816,6 +816,7 @@ import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenF
 import { nearestPlotIndex } from './js/garden-view.js?v=3b210982';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=03bf7c7d';
 import {
+import { wanders, workReady } from './js/pick-work.js';
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
   rockShapeSheet,
@@ -10987,12 +10988,21 @@ function setSignpostBoardHover(hit) {
  * as Glitch's LocationRenderer.as getMostLikelyItemstackFromList (js/pick.js pickTarget). Hover,
  * left and right click, a phone's tap and the stick's tap-through all ask here.
  */
-function pickInteractableAt(worldX, worldY) {
-  return pickTarget(interactables, worldX, worldY, { PIXI, layer: entityLayer, nearestPlotIndex });
+function pickInteractableAt(worldX, worldY, { front = false } = {}) {
+  return pickTarget(interactables, worldX, worldY, { PIXI, layer: entityLayer, nearestPlotIndex, under: front ? null : WORK_UNDER });
 }
 
 /**
  * Soft silhouette rim (Flash GlowFilter-style).
+/** #1848 (js/pick-work.js): a Dirt Pile, a Peat Bog or a plot with something to do comes before a wandering animal over it. */
+const WORK_UNDER = {
+  yields: wanders,
+  first: (t) => workReady(t, {
+    verbsOf: menuVerbsFor,
+    plotAction: (plot) => plotClickAction(getPlot(plot.state?.garden, plot.state?.plotKey), inv, { garden: plot.state?.garden }).action || '',
+  }),
+};
+
  * Sibling BEHIND the source on entityLayer — never a child of the sprite
  * (Pixi draws children above the sprite texture → solid fill bug).
  * No BlurFilter: blur render-targets clip tall/wide art (egg plants, trees).
@@ -18331,6 +18341,8 @@ const engine = {
   /** The menu's way into a verb: walks into reach first (a drop on a thing, features/garden-guano-feature.js). */
   requestVerb: (target, verb, opts) => requestVerb(target, verb, opts),
   /**
+  /** #1848: the thing in front there, whatever work it stands over (world-drop-feature: where a dragged stack goes). */
+  frontAt: (x, y) => pickInteractableAt(x, y, { front: true }),
    * Multiplayer street objects: run a verb's effect now (the realtime server's
    * go-ahead for a swing that already played; animated skips the start animation).
    */

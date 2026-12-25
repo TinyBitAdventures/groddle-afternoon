@@ -116,7 +116,7 @@ describe('report #204: the plot under the pointer', () => {
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
     // R56: game.js hands the pick to js/pick.js with nearestPlotIndex; plots are picked by their base there.
     const body = game.slice(game.indexOf('function pickInteractableAt('), game.indexOf('function createSpriteOutline('));
-    assert.match(body, /pickTarget\(interactables, worldX, worldY, \{ PIXI, layer: entityLayer, nearestPlotIndex \}\)/);
+    assert.match(body, /pickTarget\(interactables, worldX, worldY, \{ PIXI, layer: entityLayer, nearestPlotIndex, under: front \? null : WORK_UNDER \}\)/); // #1848
     const pick = readFileSync(new URL('../public/js/pick.js', import.meta.url), 'utf8');
     assert.match(pick, /nearestPlotIndex\(plots\.map\(\(t\) => t\.sprite\), x, y\)/);
     assert.match(pick, /if \(t\.classId === 'garden_plot'\) return \[\];/, 'a plot is never picked by its art');
