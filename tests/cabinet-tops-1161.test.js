@@ -24,7 +24,7 @@ import { INTERIOR, createHomeDecorState, dropSurfaceAt, placeFurniture, stackSur
 import { OLD_CABINETS, OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=40132fad';
 import { TREEHOUSE, treehouseDecorSeed } from '../public/js/treehouse.js?v=16600f17';
 import { APARTMENT, apartmentDecorSeed } from '../public/js/apartment.js?v=cce37148';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=ddf41a76';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=282168a6';
 
 const ROOT = join(import.meta.dirname, '..');
 const CABINETS = Object.keys(OLD_CABINETS);

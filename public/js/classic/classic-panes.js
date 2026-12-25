@@ -26,9 +26,9 @@
  */
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=0f1c2712';
 import { classicArtUrl } from './classic-art.js?v=37201593';
-import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
-import { bindCommandList } from '../ui/command-list.js?v=82d2d8d8';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=a60260f8';
+import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=f82496ab';
+import { bindCommandList } from '../ui/command-list.js?v=83caa43c';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=f002fbba';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */

@@ -25,8 +25,8 @@ import { HOPPER_ART } from '../public/js/hall-extras.js?v=7c2c73d1';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
-import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=f752ae52';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=c29bcfb9';
+import { snapshotEntities, streetEntities } from '../public/js/features/street-minimap-feature.js?v=4ba8501c';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=2b9acd9f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

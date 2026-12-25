@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { CONSUME_FLAVOUR_LINES, getItemUseInfo, useItem } from '../public/js/inventory.js?v=f2b875a0';
-import { useItemMany } from '../public/js/eat-many.js?v=ce12b2ee';
+import { useItemMany } from '../public/js/eat-many.js?v=383b30bc';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
 const game = fs.readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

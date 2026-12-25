@@ -37,10 +37,10 @@ import {
   mountSocialDrawer,
   parseFocusFollowsMouse,
   setFocusFollowsMouse,
-} from '../public/js/ui/social-drawer.js?v=a60260f8';
-import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=ac699399';
-import { createPreferences } from '../public/js/classic/classic-prefs.js?v=449c0e3a';
-import { bindChatInput } from '../public/js/ui/chat-input.js?v=5c0cf06e';
+} from '../public/js/ui/social-drawer.js?v=f002fbba';
+import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=09424bb6';
+import { createPreferences } from '../public/js/classic/classic-prefs.js?v=2c485cf3';
+import { bindChatInput } from '../public/js/ui/chat-input.js?v=f82496ab';
 import { FakeEl, page } from './social-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -16,14 +16,14 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 import { CHARACTER_CHANGED, CHARACTER_CHANGED_EVENT, CHARACTER_HEADER, characterHeaders, characterOf, isCharacterChanged } from '../public/js/character-guard.js?v=510034a7';
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=461eba9c';
-import { createSaveSync } from '../public/js/save-store.js?v=7701f9f1';
+import { createSaveSync } from '../public/js/save-store.js?v=73050a51';
 import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=52011497';
-import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=a20dd1c9';
-import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=7313c01b';
+import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=25ccf3e5';
+import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=bd41648d';
+import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=026dbe93';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=393445d8';
 import { offlineLine, sharedOffline } from '../public/js/online-request.js?v=5fa7a635';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=8247f06f';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=7278745c';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

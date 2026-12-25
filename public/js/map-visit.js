@@ -25,7 +25,7 @@
  * here is saved to your character."
  */
 import { gateWayBack } from './map-gates.js?v=729cdf1c';
-import { SAVE_ENTRY_NAMES, createBrowserSaveStore } from './save-store.js?v=7701f9f1';
+import { SAVE_ENTRY_NAMES, createBrowserSaveStore } from './save-store.js?v=73050a51';
 
 /** The words a visit shows (plain words, no em dashes). */
 export const VISIT_COPY = Object.freeze({

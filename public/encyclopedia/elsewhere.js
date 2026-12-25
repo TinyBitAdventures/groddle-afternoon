@@ -7,8 +7,8 @@
  * leaves out (search.json `rows`). The facts files (what each page says) stay the home page's: the link
  * under the results opens the same search there.
  */
-import { addRows, createIndex, search } from './search-core.js';
-import { esc, nothingHere, resultGroups } from './search-results.js';
+import { addRows, createIndex, search } from './search-core.js?v=ec214beb';
+import { esc, nothingHere, resultGroups } from './search-results.js?v=a3fc6354';
 
 /** The most tiles one section shows here. */
 const LIMIT = 12;

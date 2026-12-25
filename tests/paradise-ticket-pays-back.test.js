@@ -5,15 +5,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js';
+import { EXTRA_PARADISE_COURSES, stepParadiseBody } from '../public/js/paradise-courses.js?v=3976f4c8';
 import {
   collectParadisePickup,
   createParadiseRun,
   paradisePickupTouches,
   paradiseTicketCost,
-} from '../public/js/paradise-flight.js';
-import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js';
-import { moodScaledXp } from '../public/js/mood-xp.js';
+} from '../public/js/paradise-flight.js?v=bccf5fb5';
+import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js?v=0ac9a0f1';
+import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 
 const OURS = ['updraft', 'drafty_uplift'];
 

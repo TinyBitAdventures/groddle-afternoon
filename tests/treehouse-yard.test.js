@@ -61,12 +61,12 @@ const {
   quoteYardExpansion,
   treeYardGarden,
 } = await import('../public/js/home-cultivation.js?v=d0cf1b27');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ddf41a76');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=8cb4f1f7');
-const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=624fbe67');
-const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=947b4e5c');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=282168a6');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=9f93c077');
+const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=b71a44b1');
+const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=733b0237');
 const { createGarden } = await import('../public/js/garden.js?v=991fb1ed');
-const { createPlot, growTree } = await import('../public/js/patches.js?v=ed4018df');
+const { createPlot, growTree } = await import('../public/js/patches.js?v=74bebb06');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };
@@ -307,7 +307,7 @@ describe('online: a house key-holder tends the yard (yard "tree", the site\'s Ho
 
 describe('the street map shows the whole place: the yard left of the room too', () => {
   it('a scene reaching left of 0 (mapLeft) is mapped from there: the yard\'s left end at the map\'s left edge', async () => {
-    const { mapGeometry, mapToWorld, toMap } = await import('../public/js/ui/street-minimap.js?v=e9aac20b');
+    const { mapGeometry, mapToWorld, toMap } = await import('../public/js/ui/street-minimap.js?v=84033769');
     const street = { bounds: { l: 0, r: TREEHOUSE.width, t: 0, b: Y.bottom }, mapLeft: Y.left };
     const g = mapGeometry(street, { width: 200 });
     assert.equal(g.W, TREEHOUSE.width - Y.left);

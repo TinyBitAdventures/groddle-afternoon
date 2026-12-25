@@ -10,10 +10,10 @@ import './js/qa-roofs.js?v=88ff3300';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=ee5132e9';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=511f397f';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=74ce319e';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=194ba6a2';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=efe9ef83';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -24,7 +24,7 @@ import { createPromptStack } from './js/prompt-stack.js?v=33a0f117';
 import { createWindowStack } from './js/window-stack.js?v=27f4d8ca';
 import { installCanvasPointerGate } from './js/canvas-pointer-gate.js?v=77fe3b74';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, enterCardSummary, installEnterPrimary, questCardEnter, resetEnterHighlight, setEnterCancel } from './js/ui/enter-primary.js?v=b2611162';
-import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=ba5873d5';
+import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=6ab4c1f7';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=13ab9f0a';
@@ -49,14 +49,14 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=58170f93';
+} from './js/quests.js?v=4ae2d77f';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=4e5c38c0';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=d83d817f';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=bd39bf48';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=05a35cc4';
 import { REFRIGERATOR_QUEST_ID } from './js/refrigerator.js?v=80989f10';
-import { repairLostChainOffers } from './js/chain-offers.js?v=8471fc58';
+import { repairLostChainOffers } from './js/chain-offers.js?v=4cef7f6d';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=71c1b6d2';
 import { keptLine, tradeRefusal } from './js/tradeable.js?v=8d4b8b64';
 import {
@@ -167,7 +167,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=1087428a';
+} from './js/legalize-it.js?v=c410a87c';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=5cb28b7c';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=a5efa28d';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=e855b582';
@@ -450,7 +450,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=cb44dde6';
+} from './js/paradise-flight.js?v=bccf5fb5';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -462,12 +462,12 @@ import {
   radialStarNumbers,
   radialTick,
 } from './js/radial-heights.js?v=731daa02';
-import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=198e1c31';
+import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=3976f4c8';
 import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=a44e8380';
+} from './js/paradise-course-runtime.js?v=c4cb9e24';
 import { installWorldText, loadWorldFont, makeWorldLabel, NAMEPLATE_STYLE, shownWorldLabels, WORLD_FONT_FAMILY, withoutWorldLabels, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=965e337a';
 import {
   createAchievementState,
@@ -496,9 +496,9 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=9cc949cf';
+} from './js/achievements.js?v=35e5fc3b';
 import { noticeTime } from './js/notice-time.js?v=1bc80271';
-import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=02b29bff';
+import { BADGE_SORTS, badgeProgress, badgeSortId, badgeToGo, loadBadgeSort, saveBadgeSort, sortBadgeRows } from './js/badge-sort.js?v=04c7fa9f';
 import {
   applyStreetVisit,
   hasNoWayIn,
@@ -524,7 +524,7 @@ import {
   applyServerChain,
   incantationStepForMessage,
   submitIncantation,
-} from './js/feats.js?v=f6c3b551';
+} from './js/feats.js?v=ddcc8206';
 import {
   createSkillState,
   listSkills,
@@ -541,10 +541,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=592454db';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=f9dabfc7';
+} from './js/skills.js?v=75548610';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=b50eb1ff';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=3bb062a0';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=515a5175';
 import {
   createBuffState,
   applyBuff,
@@ -567,7 +567,7 @@ import {
   consumeRewardBuff,
   studyBuffBlockReason,
   buffDef,
-} from './js/buffs.js?v=bca2d4ed';
+} from './js/buffs.js?v=b8ef5499';
 import { PARADISE_LOW_MOOD_WARNING, formatMoodXpReward, grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=ef83f02b';
 import {
   loadContentCatalogs,
@@ -575,7 +575,7 @@ import {
   getQuestCatalog,
   getAchievementCatalog,
   getSkillCatalog,
-} from './js/content-catalogs.js?v=465272c0';
+} from './js/content-catalogs.js?v=6d0bf013';
 import {
   createInventory,
   useItem,
@@ -594,7 +594,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=f2b875a0';
 import { createStuckAsker } from './js/stuck-prompt.js?v=c1082459';
-import { stockUseVerb } from './js/stock-use.js?v=dc5a9df4';
+import { stockUseVerb } from './js/stock-use.js?v=e97ea224';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=32b2753f';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, engineCollectionOwnedCounter, musicblockCollectionBadge } from './js/collection-trophies.js?v=a67c4657';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -607,8 +607,8 @@ import { hasPouch } from './js/elemental-pouch.js?v=7634f49a';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { bedAtHand, mountWaterAllButton } from './js/ui/water-all-button.js?v=c67dafce';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=9b6b2ef9';
-import { listAnimalFeedOptions, piggyFeedTip, piggySnackFood } from './js/animals.js?v=1ac8f4c4';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=1ac8f4c4';
+import { listAnimalFeedOptions, piggyFeedTip, piggySnackFood } from './js/animals.js?v=c2d1133a';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=c2d1133a';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -630,7 +630,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=4f381bd6';
+} from './js/player-save.js?v=58f2631d';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -660,11 +660,11 @@ import {
 import { homeRoomNo, placeKey, placeName } from './js/home-rooms.js?v=ad14001e';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=f12da419';
 import { houseLabel, shownHouse } from './js/home-house.js?v=62a06dcb';
-import { houseThumb } from './js/ui/house-picker.js?v=a8b6ae56';
+import { houseThumb } from './js/ui/house-picker.js?v=9fe7075a';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=1a7e2242';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=624fbe67';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=b71a44b1';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -768,15 +768,15 @@ import {
   toolRunsLeft,
   recipeToolChosen,
   pluralizeItem,
-} from './js/making.js?v=82f8fd90';
+} from './js/making.js?v=874bcd69';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=0789c8d7';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=7234f03b';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=ee143bd0';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=3d248691';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=88ec09da';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=5c3d294a';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=12fc2b24';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=2b3bbb84';
 import {
@@ -816,8 +816,8 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=9228f756';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=3b210982';
 import { nearestPlotIndex } from './js/garden-view.js?v=3b210982';
-import { wanders, workReady } from './js/pick-work.js';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=03bf7c7d';
+import { wanders, workReady } from './js/pick-work.js?v=f159e742';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=2ce6fadc';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -844,7 +844,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d2ec8002';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1cef309f';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=53657967';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=d6588b6c';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
@@ -908,7 +908,7 @@ import {
   gameNow,
   timestampForGameHour,
   msUntilNewDay,
-} from './js/game-day.js?v=fe327301';
+} from './js/game-day.js?v=7985047b';
 import {
   FOOD_VARIETY_UPGRADE,
   createFoodState,
@@ -918,7 +918,7 @@ import {
   canEatFood,
   recordFoodEat,
   resetFoodDay,
-} from './js/food.js?v=02bb299d';
+} from './js/food.js?v=a4a068e9';
 import {
   consumeTakesCount,
   consumeCountCap,
@@ -928,7 +928,7 @@ import {
   limitCountCap,
   useItemMany,
   recordFoodEatMany,
-} from './js/eat-many.js?v=ce12b2ee';
+} from './js/eat-many.js?v=383b30bc';
 import {
   TRIPLE_JUMP_UPGRADES,
   createJumpState,
@@ -987,7 +987,7 @@ import {
 } from './js/trants.js?v=b9577da7';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=dad45ea7';
 import { CUBIMAL_QUEST, cubimalGiftProgress } from './js/features/quest-verbs-feature.js?v=5039a994';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=ed4018df';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, PATCH_WORKING_HINT, PATCH_WORKING_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=74bebb06';
 import {
   cardTip,
   runStreetTransition,
@@ -1000,7 +1000,7 @@ import {
   awardAutoCloseMs,
 } from './js/screen-fx.js?v=341792d9';
 import { momentMoreText } from './js/ui/moment-card.js?v=b7cabd35';
-import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5c0cf06e';
+import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=f82496ab';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=0f1c2712';
 // ZOOM: the world zoom (a device preference) and Classic's frame scale under it; both load before main().
@@ -1010,12 +1010,12 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { SIDE_PANELS_DARK, sidePanels } from './js/side-panels.js?v=dd3595cb';
 import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=eca63afa';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=1cff67cf';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=6bec4db5';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=6e0f8868';
 import { indoorReason } from './js/indoors.js?v=78f7e3b1';
 import { pinnedClock, skyOrbHour } from './js/sky-orb.js?v=e576c424';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=3388f964';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
-import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=e9aac20b';
+import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=84033769';
 import './js/classic/classic-zoom.js?v=acd66ca7';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, pokeScreenQueue, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=b4a77e6b';
@@ -1042,7 +1042,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=f92dbb0c';
 import { installPinchZoom } from './js/touch-pinch.js?v=344899a2';
 import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
-import { hellBuffDesc, POOPED_SIGN, poopedSign } from './js/hell.js?v=42a17d2a';
+import { hellBuffDesc, POOPED_SIGN, poopedSign } from './js/hell.js?v=28a3c81f';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=1e962d05';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -1060,7 +1060,7 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=7ac27273';
+} from './js/character-builder.js?v=d7393e58';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=09325f71';
 import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=fb7e4b62';
 import {
@@ -1082,8 +1082,8 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=306e3098';
-import { CRAB_HEADPHONE_BLEED, CRAB_LISTEN_SEC, connectCrabHeadphoneBleed } from './js/crabs.js?v=cadb37f7';
+} from './js/musicblocks.js?v=fcc5c313';
+import { CRAB_HEADPHONE_BLEED, CRAB_LISTEN_SEC, connectCrabHeadphoneBleed } from './js/crabs.js?v=7cdcd1df';
 import { RARE_STOCK_TEXT, isRareStock, rareStockLine } from './js/rare-stock.js?v=e33d3e71';
 import {
   VENDOR_PROFILES,
@@ -1107,7 +1107,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=1ac8f4c4';
+} from './js/animals.js?v=c2d1133a';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1163,7 +1163,7 @@ import {
   EMBLEM_FIRST_REASON,
   EMBLEM_PACK_FULL_LINE,
   EMBLEM_PACK_FULL_MS,
-} from './js/shrines.js?v=c571660c';
+} from './js/shrines.js?v=09341d9f';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=cd18eefc';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=c114be11';
@@ -1179,7 +1179,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelSpawnPoint,
-} from './js/spinning-wheel.js?v=e4034290';
+} from './js/spinning-wheel.js?v=e08c4cba';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1276,11 +1276,11 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=c5988860';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=b9694b7d';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=de12358c';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=66cae127';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=daef0c0e';
-import { isCrowdSad } from './js/animal-crowding.js?v=6e5c5410';
+import { isCrowdSad } from './js/animal-crowding.js?v=4ca31bd6';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=d5baaa7f';
 import {
   actionLoopFor,
@@ -1309,7 +1309,7 @@ import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, s
 import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=f1cb3c55';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=4c49953f';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=8247f06f';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=7278745c';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1325,10 +1325,10 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=dba41a88';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=c10077cf';
+import { mountNotifyView } from './js/notify-view.js?v=8a19a0d0';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=a60260f8';
-import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=a60260f8';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=f002fbba';
+import { handleCanvasHoverFocus } from './js/ui/social-drawer.js?v=f002fbba';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=060ebf76';
 import { mountPhoneHi } from './js/ui/phone-hi.js?v=7ef96074';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=bb3e768f';
@@ -1336,24 +1336,24 @@ import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=a44aa122';
 import { mountSheetBuffs } from './js/ui/sheet-buffs.js?v=4503ea91';
-import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=75479c2d';
+import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=a17e1436';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
-import { createQuestTracker } from './js/ui/quest-tracker.js?v=42f8cf15';
-import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=fb451d9b';
+import { createQuestTracker } from './js/ui/quest-tracker.js?v=98a84f7f';
+import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=839bad93';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=64423b0e';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=d8cf0e09';
 import { sortPackRows } from './js/pack-verb-order.js?v=00cf5b34';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=0ab673b6';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=be3fa2cc';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=a4ba8d6a';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=379e3b37';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a03b5522';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=218ed1f3';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=08ba362b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e31a60c2';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=77b2a735';
@@ -1370,7 +1370,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=6e0061cb';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=5df96365';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=c46fb720';
 import * as textureUrls from './js/textures.js?v=68c7cf1a';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=68c7cf1a';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a3d1452a';
@@ -1384,16 +1384,16 @@ import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGr
 import { configureReadback, probeRenderTexture, probeWebglCreationError, readbackCanvas, readbackExtract, readScreenColumns, readScreenRow, renderProbeLine } from './js/render-probe.js?v=fbcec5ac';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
 import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=61fd7b8a';
-import { hidesChatBubble } from './js/hi-signs.js?v=d0664250';
+import { hidesChatBubble } from './js/hi-signs.js?v=65fa5e19';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=3c344dd8';
 import { compactWorldForSave } from './js/world-compact.js?v=c7b92729';
 import { reportSaveError, saveErrorsUrlFrom } from './js/save-error-report.js?v=0e45040e';
-import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/save-store.js?v=7701f9f1';
+import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/save-store.js?v=73050a51';
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=64942a93';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=23678cdd';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1409,7 +1409,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=449c0e3a';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=2c485cf3';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=12fc145e';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=170a8712';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=8ed95d2e';
@@ -1418,7 +1418,7 @@ import { createInstanceTripHold, holdKeepsBusy, leavePlaceHold } from './js/inst
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
 import { TripHeld, enterResult, tripFailedLine, tripSound, tripWithRetry } from './js/street-trip.js?v=4ec34cee';
 import { STREET_ART_WAIT_MS, artWhenItArrives, createKeptCache, settledWithin } from './js/late-art.js?v=4b9015ba';
-import { bootMapVisit, mapVisit } from './js/map-visit.js?v=d4dd803e';
+import { bootMapVisit, mapVisit } from './js/map-visit.js?v=011767af';
 import { sceneLocationRecord, sceneWayBack } from './js/scene-reload.js?v=0ee7081b';
 // R14 (#879): the Achievements, Buffs and Feat windows draw their rows again only when what they show changed,
 // and keep each picture element across draws (js/ui/panel-redraw.js); updateHud asks them to redraw every update.
@@ -45641,7 +45641,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=cd48a0ac').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=4c2481f7').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,

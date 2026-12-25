@@ -32,9 +32,9 @@ import {
   withinReach,
 } from '../public/js/juju-bandits.js?v=c350ebba';
 import { DROP_TABLES } from '../public/js/drop-tables.js?v=e2bd83de';
-import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=d83d817f';
+import { REMAKE_QUEST_NPCS } from '../public/js/quest-offers.js?v=05a35cc4';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { FEATURES } from '../public/js/features/index.js?v=194ba6a2';
+import { FEATURES } from '../public/js/features/index.js?v=efe9ef83';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

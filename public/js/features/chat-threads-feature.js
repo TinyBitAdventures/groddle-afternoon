@@ -25,10 +25,10 @@
  *
  * QA: canvas data threadLast (the last thing that happened); window.groddleThreads.
  */
-import { applyLineEdit } from '../chat-edit.js?v=c867fbcf';
+import { applyLineEdit } from '../chat-edit.js?v=7deab936';
 import { THREAD_TEXT, replyFrame, siteKey, threadTarget } from '../chat-threads.js?v=aabb3252';
-import { chatLine, shownName } from '../groups.js?v=05fe7a7b';
-import { drawerLine, normalLine } from '../player-im.js?v=03d21285';
+import { chatLine, shownName } from '../groups.js?v=34e3e76a';
+import { drawerLine, normalLine } from '../player-im.js?v=e6c4a4ed';
 import { imKey, lineKey, normalReactions } from '../chat-reactions.js?v=e2534d9c';
 import { createMinnAccount } from '../minn-account.js?v=32fc2908';
 

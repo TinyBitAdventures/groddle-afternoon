@@ -33,15 +33,15 @@
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { homesFeature } from './homes-feature.js?v=ddf41a76';
+import { homesFeature } from './homes-feature.js?v=282168a6';
 import { INTERIOR } from '../home-decor.js?v=ec345cb3';
 import { isYardPiece } from '../home-campfire.js?v=a181dd48';
 import { markHomeLight } from '../home-night.js?v=eca63afa';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { saveStore } from '../save-store.js?v=7701f9f1';
+import { saveStore } from '../save-store.js?v=73050a51';
 import { isTouchDevice } from '../touch-controls.js?v=f92dbb0c';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_GLOW, KEEPSAKE_ITEM, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, STRING_TEXT, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=d540a171';
-import { TREE_BADGE, TREE_BADGE_COUNTER, TREE_SEASON } from '../glitchmas-tree.js?v=5c208abd';
+import { TREE_BADGE, TREE_BADGE_COUNTER, TREE_SEASON } from '../glitchmas-tree.js?v=ac718de1';
 import { activeSeasons, parseSeasonDate } from '../seasons.js?v=f56d18d5';
 
 export const GLITCHMAS_KEEPSAKE_ID = 'glitchmas-keepsake';

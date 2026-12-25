@@ -10,9 +10,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=38502498';
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=4c29489a';
-import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=82f8fd90';
-import { getVerbsFor } from '../public/content.js?v=511f397f';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=465272c0';
+import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=874bcd69';
+import { getVerbsFor } from '../public/content.js?v=74ce319e';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6d0bf013';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

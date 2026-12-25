@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { nextBehind, solidFrontFirst } from '../public/js/pick.js?v=03bf7c7d';
+import { nextBehind, solidFrontFirst } from '../public/js/pick.js?v=2ce6fadc';
 import { createIconState, normalizeVisitIcons } from '../public/js/giant-icons.js?v=5a992241';
 
 const root = join(import.meta.dirname, '..');

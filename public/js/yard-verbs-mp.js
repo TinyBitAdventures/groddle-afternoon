@@ -39,19 +39,19 @@
 
 import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=1ac8f4c4';
-import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=59c46fbe';
+import { createAnimalState } from './animals.js?v=c2d1133a';
+import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=54ff1ea2';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=04476deb';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
 import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=75704f4f';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=ed4018df';
-import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=fe327301';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=74bebb06';
+import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=7985047b';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=114d7039';
-import { STICK_ANIMAL } from './yard-wander.js?v=1b96aa64';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=b95df110';
+import { STICK_ANIMAL } from './yard-wander.js?v=ca249b45';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
-import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=6e5c5410';
+import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=4ca31bd6';
 import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=d0cf1b27';
 import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
 

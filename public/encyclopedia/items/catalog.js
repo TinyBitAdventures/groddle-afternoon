@@ -109,7 +109,7 @@ async function main() {
   let away = null;
   const elsewhere = (q) => {
     if (!q && !away) return;
-    away ||= import('../elsewhere.js').then((m) => m.createElsewhere($('empty'), { instead: $('empty') }));
+    away ||= import('../elsewhere.js?v=f82b8126').then((m) => m.createElsewhere($('empty'), { instead: $('empty') }));
     away.then((a) => a.show(q)).catch(() => { away = null; });
   };
 

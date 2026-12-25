@@ -45,7 +45,7 @@
  */
 
 import { insideBottomRect } from '../doors.js?v=c68aff30';
-import { assignQuest } from '../quests.js?v=58170f93';
+import { assignQuest } from '../quests.js?v=4ae2d77f';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { pixiSpeed } from '../sprite-sheets.js?v=647521ea';
 import {

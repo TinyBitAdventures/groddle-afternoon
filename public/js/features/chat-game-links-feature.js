@@ -19,7 +19,7 @@
  */
 
 import { ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
-import { IM_PREFIX } from '../player-im.js?v=03d21285';
+import { IM_PREFIX } from '../player-im.js?v=e6c4a4ed';
 import {
   GAME_LINK_TEXT,
   expandChatLinks,
@@ -30,7 +30,7 @@ import {
   readGameLink,
   rememberChatLink,
 } from '../chat-game-links.js?v=de87fe7b';
-import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=5c0cf06e';
+import { CHAT_MAX_CHARS } from '../ui/chat-input.js?v=f82496ab';
 import { GAME_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 
 export const CHAT_GAME_LINKS_FEATURE_ID = 'chat-game-links';

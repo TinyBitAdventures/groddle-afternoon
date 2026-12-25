@@ -25,7 +25,7 @@
 import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=91b002a5';
 import { TOOL_CLASSES } from './pack-slots-data.js?v=27047263';
 import { BAG_DEFS } from './pack-slots.js?v=38502498';
-import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=fe327301';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=7985047b';
 
 export const BIG_TOOLBOX = 'bag_toolbox_big';
 

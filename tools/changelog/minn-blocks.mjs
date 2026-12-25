@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 
 import { dirname, join, relative } from 'node:path';
 import { loadPosts } from './build.mjs';
 import { plain } from './html.mjs';
-import { MUSICBLOCK_SERIES } from '../../public/js/musicblocks.js?v=306e3098';
+import { MUSICBLOCK_SERIES } from '../../public/js/musicblocks.js?v=fcc5c313';
 import { SITE_DIR, requireSite } from '../repos.mjs';
 
 const THEME = SITE_DIR;

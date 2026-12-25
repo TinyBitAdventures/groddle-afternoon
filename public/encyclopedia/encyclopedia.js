@@ -23,7 +23,7 @@
  */
 import { combobox } from './items/combobox.js?v=5ca0df5b';
 import { addFacts, addRows, createIndex, search as find } from './search-core.js?v=ec214beb';
-import { esc, fmt, nothingHere, resultGroups } from './search-results.js';
+import { esc, fmt, nothingHere, resultGroups } from './search-results.js?v=a3fc6354';
 import { spell } from './search-spell.js?v=1b589595';
 
 const $ = (id) => document.getElementById(id);
@@ -51,7 +51,7 @@ function filterList(input) {
   let away = null;
   const elsewhere = (q) => {
     if (!q && !away) return;
-    away ||= import('./elsewhere.js').then((m) => m.createElsewhere(count));
+    away ||= import('./elsewhere.js?v=f82b8126').then((m) => m.createElsewhere(count));
     away.then((a) => a.show(q)).catch(() => { away = null; });
   };
   const run = () => {

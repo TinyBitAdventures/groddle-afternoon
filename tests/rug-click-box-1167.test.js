@@ -9,13 +9,13 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=465272c0';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=c1f5c060';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ddf41a76';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=6d0bf013';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=3e2458ac';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=282168a6';
 import { APARTMENT } from '../public/js/apartment.js?v=cce37148';
 import { furnitureSize } from '../public/js/home-decor.js?v=ec345cb3';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=16600f17';
-import { pickTarget } from '../public/js/pick.js?v=03bf7c7d';
+import { pickTarget } from '../public/js/pick.js?v=2ce6fadc';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');
 before(async () => { await loadContentCatalogsFromDir(join(publicRoot, 'assets/content')); });

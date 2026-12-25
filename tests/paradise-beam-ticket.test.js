@@ -22,7 +22,7 @@ import {
   paradiseTicketCost,
   paradiseTicketPlace,
   quoteParadiseTicket,
-} from '../public/js/paradise-flight.js?v=cb44dde6';
+} from '../public/js/paradise-flight.js?v=bccf5fb5';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { puzzleScenesFeature } from '../public/js/features/puzzle-scenes-feature.js?v=3c06cb15';
 

@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { EDIT_KEYS, bindChatInput, editKey, heldAtFocus, strayRepeat } from '../public/js/ui/chat-input.js?v=5c0cf06e';
+import { EDIT_KEYS, bindChatInput, editKey, heldAtFocus, strayRepeat } from '../public/js/ui/chat-input.js?v=f82496ab';
 import { FakeEl } from './social-fake-dom.js';
 
 function field() {

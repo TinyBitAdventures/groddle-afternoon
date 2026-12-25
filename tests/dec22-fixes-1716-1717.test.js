@@ -10,7 +10,7 @@ import { OWN_ONE_CLICK, isOneClick, oneClickChoice, oneClickVerbId } from '../pu
 import { skyLook, starFieldOffsetX, starFieldWidth } from '../public/js/sky-clock.js?v=1cff67cf';
 import { ORB_DEPTH, orbInSky, sceneOrbDepth } from '../public/js/sky-orb.js?v=e576c424';
 import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=a5c36cc2';
-import { resetSkyOrbRun, skyOrbFeature } from '../public/js/features/sky-orb-feature.js?v=7e549909';
+import { resetSkyOrbRun, skyOrbFeature } from '../public/js/features/sky-orb-feature.js?v=7696e865';
 
 function fakePixi() {
   class Container {

@@ -15,7 +15,7 @@ import { MINE_STAND_X, NODE_TOOLS, NODE_TOOL_DELTAS, mineStandX, nodeToolOverlay
 import { miningProfile } from '../public/js/mining.js?v=06e6e3d9';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { packedCell, packedFrameAt } from '../public/js/packed-sheets.js?v=177df456';
-import { RESOURCE_NODE_CATALOG } from '../public/js/resource-nodes.js?v=00c3246b';
+import { RESOURCE_NODE_CATALOG } from '../public/js/resource-nodes.js?v=0e54e8ce';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

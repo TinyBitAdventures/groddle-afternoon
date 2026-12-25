@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=e9aac20b';
+import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=84033769';
 import { APARTMENT } from '../public/js/apartment.js?v=cce37148';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=16600f17';
 import { INTERIOR } from '../public/js/home-decor.js?v=ec345cb3';

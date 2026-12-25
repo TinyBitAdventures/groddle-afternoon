@@ -12,7 +12,7 @@ import {
   planStreetPlacements,
 } from '../public/js/street-ecology.js?v=c5988860';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { WALKER_REACH, walkerSpan } from '../public/js/street-creatures.js?v=b9694b7d';
+import { WALKER_REACH, walkerSpan } from '../public/js/street-creatures.js?v=de12358c';
 import { HAS_SERVER, SERVER_DIR } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

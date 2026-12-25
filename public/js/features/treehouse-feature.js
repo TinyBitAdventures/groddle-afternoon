@@ -45,10 +45,10 @@ import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=1563b278';
 import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=8f762cdc';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=ad14001e';
-import { doorAccessVerb } from '../door-access.js?v=768f3a20';
+import { doorAccessVerb } from '../door-access.js?v=82076abb';
 import { HOME_TREEHOUSE_TSID } from '../homes.js?v=f24a4bd2';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=8030201e';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=209137f6';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -70,10 +70,10 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=16600f17';
 import { abodeDeedHint } from '../ui/abode-slots.js?v=1a7e2242';
-import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=ee941c3f';
+import { dressDeco, ownTreehouseLamp } from '../home-front.js?v=905a0e10';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=e286c944';
-import { homeSaleDialog } from '../home-sale.js?v=ba5873d5';
-import { buybackLine } from '../home-buyback.js?v=e4fdbb5d';
+import { homeSaleDialog } from '../home-sale.js?v=6ab4c1f7';
+import { buybackLine } from '../home-buyback.js?v=e6c8c623';
 import { MOVE_TEXT, moveCost, moveKind, moveText, moveWhy, movedTreeStyle } from '../home-move.js?v=f9257f04';
 import { GAZETTE_TEXT } from '../gazette.js?v=975fa392';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=6bfae890';

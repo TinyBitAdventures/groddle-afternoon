@@ -16,9 +16,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { indoorReason } from '../public/js/indoors.js?v=78f7e3b1';
 import { CAVE_NAME, ownSkyReason, skyFollowsClock } from '../public/js/sky-clock.js?v=1cff67cf';
-import { weatherPlace } from '../public/js/weather.js?v=ef5bd549';
-import { snowSpellAt } from '../public/js/snow-spells.js?v=550c1546';
-import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=d1196a96';
+import { weatherPlace } from '../public/js/weather.js?v=82783a44';
+import { snowSpellAt } from '../public/js/snow-spells.js?v=55d2e1b2';
+import { snowFalls, seasonsFeature, snowState, snowForTests } from '../public/js/features/seasons-feature.js?v=7ee7e5b7';
 import { UNDERGROUND_STREETS } from '../public/js/underground-streets.js?v=cc1ea1de';
 import {
   BOG_CAVE,

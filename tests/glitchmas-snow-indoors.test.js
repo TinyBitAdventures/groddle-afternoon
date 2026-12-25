@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { indoorReason, isIndoors } from '../public/js/indoors.js?v=78f7e3b1';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=d1196a96';
-import { weatherPlace } from '../public/js/weather.js?v=ef5bd549';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=7ee7e5b7';
+import { weatherPlace } from '../public/js/weather.js?v=82783a44';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 import { ENCHANTED_FORESTS } from '../public/js/enchanted-forests.js?v=f280df86';
 import { QUARTERS } from '../public/js/quarter.js?v=b53308d9';
@@ -33,7 +33,7 @@ import { WINTER_HAVEN_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea1
 import { CAR_TSID, STATIONS } from '../public/js/subway.js?v=a5efa28d';
 import { applyIndexHub } from '../public/js/street-loader.js?v=d2ec8002';
 import { ecologyForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c5988860';
-import { FEATURES } from '../public/js/features/index.js?v=194ba6a2';
+import { FEATURES } from '../public/js/features/index.js?v=efe9ef83';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const root = join(import.meta.dirname, '..');

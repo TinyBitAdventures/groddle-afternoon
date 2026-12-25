@@ -25,7 +25,7 @@ import {
   stepParadiseBody,
   usesParadiseBody,
   PARADISE_DOOR_QURAZY_OFFSET,
-} from '../public/js/paradise-courses.js?v=198e1c31';
+} from '../public/js/paradise-courses.js?v=3976f4c8';
 import {
   PARADISE_COURSES,
   PARADISE_DAILY_LIMIT,
@@ -39,7 +39,7 @@ import {
   paradiseSkyStops,
   paradiseTicketCost,
   resolveParadiseReward,
-} from '../public/js/paradise-flight.js?v=cb44dde6';
+} from '../public/js/paradise-flight.js?v=bccf5fb5';
 import { QURAZY_REWARDS } from '../public/js/quoins.js?v=b62bc1e6';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 

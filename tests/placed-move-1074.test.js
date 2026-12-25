@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=947b4e5c';
+import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=733b0237';
 import { createIconState, placeIcon, pickUpIcon } from '../public/js/giant-icons.js?v=5a992241';
 import { normalizeGnomeSlice } from '../public/js/garden-gnome.js?v=e22b6cb6';
 import { settleStacks } from '../public/js/home-decor.js?v=ec345cb3';

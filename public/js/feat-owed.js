@@ -27,7 +27,7 @@
  * This keeps that "every contribution counts" across a network.
  */
 
-import { DONATION_OP_RE, MP_ACTS, MP_PACE, reportFor } from './feats-mp.js?v=55d85e5d';
+import { DONATION_OP_RE, MP_ACTS, MP_PACE, reportFor } from './feats-mp.js?v=95831364';
 
 /** The most reports kept owed (a long time offline on a busy Feat day; plain reports merge). */
 export const OWED_MAX = 200;

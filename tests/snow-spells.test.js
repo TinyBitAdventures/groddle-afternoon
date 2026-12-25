@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=fe327301';
+import { GAME_EPOCH_MS, GAME_HOUR_MS } from '../public/js/game-day.js?v=7985047b';
 import {
   SNOW_DENSITY,
   SNOW_ON_LEVEL,
@@ -22,7 +22,7 @@ import {
   snowSpellAt,
   snowSpellIn,
   spellRamp,
-} from '../public/js/snow-spells.js?v=550c1546';
+} from '../public/js/snow-spells.js?v=55d2e1b2';
 
 const DAY0 = GAME_EPOCH_MS + 40_000 * SNOW_SLOT_MS;
 
@@ -130,7 +130,7 @@ class StubGraphics extends StubContainer {
 }
 
 describe('snow spells: the view (seasons-feature)', async () => {
-  const { snowForTests, snowState } = await import('../public/js/features/seasons-feature.js?v=d1196a96');
+  const { snowForTests, snowState } = await import('../public/js/features/seasons-feature.js?v=7ee7e5b7');
   const make = (extra = {}) => {
     const world = new StubContainer();
     const entity = Object.assign(new StubContainer(), { label: 'entities' });

@@ -9,7 +9,7 @@ import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVect
 import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=2e44cc99';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=58d83a5d';
 import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=fb7e4b62';
-import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=7ac27273';
+import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=d7393e58';
 import { cleanLook } from '../public/js/your-looks.js?v=0a4659f0';
 import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a0254305';
 import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=15817f24';

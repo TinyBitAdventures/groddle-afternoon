@@ -17,13 +17,13 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GAME_DIR, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_TEXT, deleteConfirmRows } from '../public/js/chat-delete.js?v=c13de035';
-import { DELETE_OWN_MS, deleteOwnUntil, mayDeleteOwn } from '../public/js/chat-edit.js?v=c867fbcf';
-import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=61db64c1';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=7955a11e';
+import { DELETE_OWN_MS, deleteOwnUntil, mayDeleteOwn } from '../public/js/chat-edit.js?v=7deab936';
+import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=6c14b698';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=17b9a4a3';
 import { createMinnAccount } from '../public/js/minn-account.js?v=32fc2908';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { slipCommand } from '../public/js/slash-commands.js?v=1c51f55a';
-import { createHistory, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a60260f8';
+import { createHistory, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f002fbba';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { memoryStore, page } from './social-fake-dom.js';
 

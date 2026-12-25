@@ -40,7 +40,7 @@ function initFoodsPage(form) {
   let away = null;
   const elsewhere = (words) => {
     if (!words && !away) return;
-    away ||= import('./elsewhere.js').then((m) => m.createElsewhere(emptyEl || countEl, { instead: emptyEl }));
+    away ||= import('./elsewhere.js?v=f82b8126').then((m) => m.createElsewhere(emptyEl || countEl, { instead: emptyEl }));
     away.then((a) => a.show(words)).catch(() => { away = null; });
   };
 

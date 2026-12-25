@@ -14,8 +14,8 @@ import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, serverPath, skipWithoutSite, skipWithoutServer, HAS_SITE } from '../tools/repos.mjs';
 import { ADMIN_TEXT, ADMIN_TEXT_MAX, adminGiveGoods, adminMessageText, applyAdminGive, applyAdminRefill, bootedLine, showAdminMessage, showBooted } from '../public/js/admin-console-mp.js?v=8d6c6e44';
 import { CLOSE_BANNED, CLOSE_BOOTED, createRealtimeClient } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { statusText } from '../public/js/features/realtime-feature.js?v=52011497';
-import { GATE_COPY, suspendedNow } from '../public/js/online-boot.js?v=a20dd1c9';
+import { statusText } from '../public/js/features/realtime-feature.js?v=25ccf3e5';
+import { GATE_COPY, suspendedNow } from '../public/js/online-boot.js?v=bd41648d';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');

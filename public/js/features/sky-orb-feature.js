@@ -23,7 +23,7 @@
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { dametimeParts } from '../game-day.js?v=fe327301';
+import { dametimeParts } from '../game-day.js?v=7985047b';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
 import {
   ORB_DEPTH,

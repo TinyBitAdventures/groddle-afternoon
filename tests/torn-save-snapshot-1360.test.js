@@ -19,7 +19,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=7701f9f1';
+import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { createSavePace } from '../public/js/save-pace.js?v=7d154f78';
 
 const gameSrc = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

@@ -24,11 +24,11 @@ import {
   RARE_VENDOR_SUBTITLE,
   readRareVendorFrame,
   rareVendorHere,
-} from '../rare-vendor.js?v=d79f4bf5';
+} from '../rare-vendor.js?v=f0bb869c';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { timestampForGameHour } from '../game-day.js?v=fe327301';
+import { timestampForGameHour } from '../game-day.js?v=7985047b';
 import { animated } from '../quest-rooms/kit.js?v=8f2d4e25';
-import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=3f30cca7';
+import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=4c2fe819';
 import { landingY } from '../walk-surface.js?v=a5f17b4c';
 
 export const RARE_VENDOR_FEATURE_ID = 'rare-vendor';

@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ROOK_LOOSE_KEY_BASE, rookKeyFor } from '../public/js/rook-attack.js?v=478a5a4f';
 import { syncKeys } from '../public/js/rook-mp.js?v=a6eb7b7a';
-import { kittyIndex } from '../public/js/features/heli-kitties-feature.js?v=dcdc2dba';
-import { creatureOf } from '../public/js/street-creatures.js?v=b9694b7d';
+import { kittyIndex } from '../public/js/features/heli-kitties-feature.js?v=8e7e7303';
+import { creatureOf } from '../public/js/street-creatures.js?v=de12358c';
 
 const featureCopy = async (name) => (await import(`../public/js/features/rook-attack-feature.js?fresh=rook-heli-kitty-${name}`)).rookAttackFeature;
 

@@ -21,8 +21,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homeStreetOwner, isPublicStreet, isSharedStreet, normalizeGroundStack, shareReason, stackAt } from '../public/js/drops-mp.js?v=ee0c9f48';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=homedrops';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=45c1676d';
-import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=624fbe67';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=d5317573';
+import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=b71a44b1';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { MEDITATE_TOGETHER, MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../public/js/quests-mp.js?v=8b71bb8c';
-import { POOPED_SIGN, poopedSign } from '../public/js/hell.js?v=42a17d2a';
+import { POOPED_SIGN, poopedSign } from '../public/js/hell.js?v=28a3c81f';
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 const DASH = /[—–]/;

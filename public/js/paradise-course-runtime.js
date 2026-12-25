@@ -17,7 +17,7 @@
  */
 
 import { heldDirection } from './held-keys.js?v=737aa80a';
-import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=198e1c31';
+import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=3976f4c8';
 import { SKY_PLUNGE_FILES } from './sky-plunge-art.js?v=47e01e53';
 import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=68c7cf1a';
 import { anchorBottomCentre } from './sprite-feet.js?v=8ed95d2e';

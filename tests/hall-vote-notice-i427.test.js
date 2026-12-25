@@ -26,8 +26,8 @@ import {
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { setHallDemo } from '../public/js/hall-demo.js?v=56eaa7e6';
 import { resetHallShrineDemo } from '../public/js/hall-shrine-demo.js?v=5d69ca81';
-import { groupHallShrineFeature as feature } from '../public/js/features/group-hall-shrine-feature.js?v=3e3f7541';
-import { storageWindowKind, closeStorageWindow } from '../public/js/ui/storage-windows.js?v=2f86d99d';
+import { groupHallShrineFeature as feature } from '../public/js/features/group-hall-shrine-feature.js?v=01760477';
+import { storageWindowKind, closeStorageWindow } from '../public/js/ui/storage-windows.js?v=dd7e9b05';
 import { SERVER_DIR } from '../tools/repos.mjs';
 
 setHallFeatures(true);

@@ -26,7 +26,7 @@
  * first time it is played after.
  */
 
-import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS, dametimeParts } from './game-day.js?v=fe327301';
+import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS, dametimeParts } from './game-day.js?v=7985047b';
 
 /** isPlayerActive: logged in within one game year (308 game days, butler_hints.js 754-757). */
 export const ACTIVE_GAME_DAYS = 308;

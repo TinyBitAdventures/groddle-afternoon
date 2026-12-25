@@ -28,10 +28,10 @@ import {
   shareLine,
   statusLine,
 } from '../public/js/projects-tracker.js?v=5abbdbf5';
-import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=5d44a5db';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=8247f06f';
+import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=2aa10768';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=7278745c';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a44aa122';
-import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=0ab673b6';
+import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=be3fa2cc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

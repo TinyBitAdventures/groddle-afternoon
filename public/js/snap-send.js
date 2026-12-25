@@ -13,7 +13,7 @@
  * shows), or cancel. Nothing here makes a Snap public by itself.
  */
 
-import { refusalText } from './player-im.js?v=03d21285';
+import { refusalText } from './player-im.js?v=e6c4a4ed';
 
 export const SNAP_SEND_TEXT = Object.freeze({
   action: 'Send to…',

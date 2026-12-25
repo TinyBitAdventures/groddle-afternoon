@@ -15,7 +15,7 @@ import {
   normalizeFeatSnapshot,
   normalizeFeatState,
   submitIncantation,
-} from '../public/js/feats.js?v=f6c3b551';
+} from '../public/js/feats.js?v=ddcc8206';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');
 

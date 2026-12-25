@@ -17,7 +17,7 @@
  */
 import { lineLidOf } from './chat-delete.js?v=c13de035';
 import { parseKey } from './chat-reactions.js?v=e2534d9c';
-import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
+import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=f82496ab';
 
 /** Plain copy (no em-dashes or en-dashes). */
 export const EDIT_TEXT = Object.freeze({

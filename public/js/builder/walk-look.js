@@ -67,7 +67,7 @@ export async function readWalkLook({ look = null, storage = null } = {}) {
   if (!online || online.signedIn !== true) {
     try {
       if (storage) solo = storage.getItem?.(SOLO_LOOK_KEY) ?? null;
-      else solo = (await import('../save-store.js?v=7701f9f1')).createBrowserSaveStore().get('appearance') ?? null;
+      else solo = (await import('../save-store.js?v=73050a51')).createBrowserSaveStore().get('appearance') ?? null;
     } catch { solo = null; }
   }
   return pickWalkLook({ online, solo });

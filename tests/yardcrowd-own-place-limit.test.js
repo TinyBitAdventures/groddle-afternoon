@@ -5,9 +5,9 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isCrowdSad, streetWidth } from '../public/js/animal-crowding.js?v=6e5c5410';
-import { createAnimalState } from '../public/js/animals.js?v=1ac8f4c4';
-import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=a3ccc4e4';
+import { isCrowdSad, streetWidth } from '../public/js/animal-crowding.js?v=4ca31bd6';
+import { createAnimalState } from '../public/js/animals.js?v=c2d1133a';
+import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=fa0afad6';
 
 const HOUR = 60 * 60 * 1000;
 /** Widths that give the brief's numbers: a starter back yard holds 8 Chickens, an expanded one 16. */
@@ -128,8 +128,8 @@ describe('Crowding in places you own (lane yardcrowd)', () => {
 describe('Encyclopedia herd lines (lane yardcrowd)', () => {
   it('draws the crowding limit, the doubled own-place limit, Chicken food and Set Free from game data', async () => {
     const { herdLines } = await import('../tools/encyclopedia/herd-lines.mjs');
-    const { POPULATION_CONTROLS } = await import('../public/js/animal-crowding.js?v=6e5c5410');
-    const { BABY_ANIMALS } = await import('../public/js/animal-husbandry.js?v=59c46fbe');
+    const { POPULATION_CONTROLS } = await import('../public/js/animal-crowding.js?v=4ca31bd6');
+    const { BABY_ANIMALS } = await import('../public/js/animal-husbandry.js?v=54ff1ea2');
     const c = POPULATION_CONTROLS.npc_chicken;
     const lines = herdLines('animals:npc_chicken', null).join('\n');
     assert.match(lines, new RegExp(`${c.perWidth} npc_chicken for every 1,000 pixels of width \\(at least ${c.minMax}, at most ${c.maxMax}\\)`));

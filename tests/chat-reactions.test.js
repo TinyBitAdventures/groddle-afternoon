@@ -25,11 +25,11 @@ import {
   sameWords,
   whoText,
 } from '../public/js/chat-reactions.js?v=e2534d9c';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a60260f8';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f002fbba';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { chatReactionsFeature } from '../public/js/features/chat-reactions-feature.js?v=e80233f8';
-import { drawerLine, normalLine } from '../public/js/player-im.js?v=03d21285';
-import { chatLine } from '../public/js/groups.js?v=05fe7a7b';
+import { drawerLine, normalLine } from '../public/js/player-im.js?v=e6c4a4ed';
+import { chatLine } from '../public/js/groups.js?v=34e3e76a';
 import { FakeEl, FakeText, memoryStore, page } from './social-fake-dom.js';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { reactionsJson, serverReactionsFile } from '../tools/build-reactions.mjs';

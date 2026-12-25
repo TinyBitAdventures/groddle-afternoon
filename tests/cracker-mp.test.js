@@ -13,7 +13,7 @@ import { GAME_DIR, SERVER_DIR, skipWithoutServer, serverPath } from '../tools/re
 import { crackerData } from '../tools/build-realtime-cracker.mjs';
 import { CRACKER_MINE_TEXT, crackerMineLine } from '../public/js/cracker-mp.js?v=84a149d1';
 import { CRACKER_HELP_TEXT, CRACKER_LIFT, CRACKER_PULL_MS, crackerOwnerId, crackerRole, crackerWho } from '../public/js/cracker-mp.js?v=84a149d1';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=d1196a96';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=7ee7e5b7';
 import { crackerMpFeature } from '../public/js/features/cracker-mp-feature.js?v=7e33f4ed';
 import { createInventory, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 

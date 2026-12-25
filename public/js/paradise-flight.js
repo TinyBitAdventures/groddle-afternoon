@@ -1,8 +1,8 @@
 /** Source-authored Ticket to Paradise economy and reusable flight-course state. */
 
-import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=198e1c31';
+import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=3976f4c8';
 import { qrazyRewardForLevel, quoinPay, quoinTouches } from './quoins.js?v=b62bc1e6';
-import { getGameDayKey } from './game-day.js?v=fe327301';
+import { getGameDayKey } from './game-day.js?v=7985047b';
 import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from './radial-heights.js?v=731daa02';
 import { avatarHeadReach, barriersScreen, blockBarrierCrossing, headCeiling, isStandable, platformYAt, platformsScreen } from './street-model.js?v=4ded635c';
 

@@ -12,10 +12,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, rareStockLine, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../public/js/rare-stock.js?v=e33d3e71';
-import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=6f8c696f';
+import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=ea5718dd';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
-import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=3f30cca7';
-import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=d79f4bf5';
+import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=4c2fe819';
+import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=f0bb869c';
 import { vendorBuy } from '../public/js/vendor.js?v=aaba3578';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 

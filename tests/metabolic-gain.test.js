@@ -8,10 +8,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { metabolicGain, setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
-import { applyRewards, createQuestState } from '../public/js/quests.js?v=58170f93';
+import { applyRewards, createQuestState } from '../public/js/quests.js?v=4ae2d77f';
 import { collectQuoin, createQuoinState, creditQuoinStat } from '../public/js/quoins.js?v=b62bc1e6';
-import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=42a17d2a';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ebca0a34';
+import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=28a3c81f';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=524359f5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

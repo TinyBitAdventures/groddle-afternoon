@@ -16,8 +16,8 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=4b071d19';
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f64ef02a';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=04757722';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f6ef0023';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';

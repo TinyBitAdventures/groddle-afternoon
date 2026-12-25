@@ -42,7 +42,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { HALL_LAMP } from '../group-hall-furniture.js?v=efc6c979';
-import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
+import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
@@ -54,17 +54,17 @@ import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePicke
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
-import { pickFront } from '../pick.js?v=03bf7c7d';
+import { pickFront } from '../pick.js?v=2ce6fadc';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=0bf4588a';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=e347572d';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=40132fad';
 import { stackMaxOf } from '../pack-slots.js?v=38502498';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=2f86d99d';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=dd7e9b05';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
-import { daylightState } from '../game-day.js?v=fe327301';
+import { daylightState } from '../game-day.js?v=7985047b';
 import { HALL_STREET_JOBS, groupOwningHall, hallLabel, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
 import {
   hallCabinetPiece,
@@ -133,7 +133,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=56eaa7e6';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=ddf41a76';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=282168a6';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=30787974';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
@@ -147,7 +147,7 @@ import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=afe9566a';
 import { isHomePlaceTsid } from '../homes.js?v=f24a4bd2';
 import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=2c033b96';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=1abf0d5d';
-import { createContextMenu } from '../ui/context-menu.js?v=fb451d9b';
+import { createContextMenu } from '../ui/context-menu.js?v=839bad93';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

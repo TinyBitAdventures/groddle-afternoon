@@ -109,14 +109,14 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=c10077cf';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=fb451d9b';
-import { IM_VERB_ID } from '../player-im.js?v=03d21285';
+import { colorizeAmounts } from '../notify-view.js?v=8a19a0d0';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=839bad93';
+import { IM_VERB_ID } from '../player-im.js?v=e6c4a4ed';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=bb3e768f';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
-import { bindChatInput, putSlash } from './chat-input.js?v=5c0cf06e';
-import { bindCommandList } from './command-list.js?v=82d2d8d8';
+import { bindChatInput, putSlash } from './chat-input.js?v=f82496ab';
+import { bindCommandList } from './command-list.js?v=83caa43c';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
@@ -125,7 +125,7 @@ import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=c867fbcf';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=7deab936';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';

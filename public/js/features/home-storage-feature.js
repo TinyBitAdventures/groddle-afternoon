@@ -61,9 +61,9 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0bf4588a';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=d773a249';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=624fbe67';
-import { homesFeature } from './homes-feature.js?v=ddf41a76';
-import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=b71a44b1';
+import { homesFeature } from './homes-feature.js?v=282168a6';
+import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   SDB_PRICE_MAX,
   STORAGE_TEXT as T,
@@ -123,7 +123,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=2f86d99d';
+} from '../ui/storage-windows.js?v=dd7e9b05';
 import { sdbHoverLabel } from '../enter-chooser.js?v=8c0305a1';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
@@ -132,7 +132,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=57ce9c0c';
 import { copyIcon } from '../books.js?v=86e602b5';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=3f30cca7';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=4c2fe819';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';

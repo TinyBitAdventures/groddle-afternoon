@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { racesFeature } from '../public/js/features/races-feature.js?v=d15947d3';
-import { crownsFeature } from '../public/js/features/crowns-feature.js?v=23473f0b';
-import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=91bf281d';
+import { racesFeature } from '../public/js/features/races-feature.js?v=8cf22004';
+import { crownsFeature } from '../public/js/features/crowns-feature.js?v=adb18b1f';
+import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=217f4f4f';
 import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=2d574765';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

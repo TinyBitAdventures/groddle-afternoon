@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { pickTarget, resetPickMasks } from '../public/js/pick.js';
-import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js';
-import { buildEnterChoices } from '../public/js/enter-chooser.js';
-import { nearestPlotIndex } from '../public/js/garden-view.js';
+import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=2ce6fadc';
+import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=f159e742';
+import { buildEnterChoices } from '../public/js/enter-chooser.js?v=8c0305a1';
+import { nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 
 const layer = { sortableChildren: true, children: [], toGlobal: (p) => p };
 /** A drawn thing: w x h standing on (x, y), solid but for its top `clear` px. */

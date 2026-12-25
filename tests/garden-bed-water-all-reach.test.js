@@ -14,10 +14,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGarden } from '../public/js/garden.js?v=991fb1ed';
-import { getVerbsFor } from '../public/content.js?v=511f397f';
+import { getVerbsFor } from '../public/content.js?v=74ce319e';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { gardenHitBoxes, gardenLayout, gardenStyle, nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
-import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=03bf7c7d';
+import { pickByRectangle, pickTarget } from '../public/js/pick.js?v=2ce6fadc';
 import { BALCONY_BED, TREE_YARD_BED, cultivationDef } from '../public/js/home-cultivation.js?v=d0cf1b27';
 import { PICTURE_GARDEN_SPOTS } from '../public/js/garden-beds.js?v=04d74264';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';

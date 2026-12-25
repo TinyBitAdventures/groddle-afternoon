@@ -61,14 +61,14 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=91bf281d';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=217f4f4f';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { CROWNS_SPLASH, splashFor } from '../game-splash.js?v=13ab9f0a';
-import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
+import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   CROWNS_MP_TEXT,
   crownHolderPos,

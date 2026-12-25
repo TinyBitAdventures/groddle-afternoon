@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createIndex, search } from '../public/encyclopedia/search-core.js?v=ec214beb';
-import { nothingHere, resultGroups } from '../public/encyclopedia/search-results.js';
+import { nothingHere, resultGroups } from '../public/encyclopedia/search-results.js?v=a3fc6354';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public', 'encyclopedia');

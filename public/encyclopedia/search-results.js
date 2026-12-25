@@ -4,7 +4,7 @@
  * has none of its own (./elsewhere.js, #1841). No DOM, so tests import it. Every text goes through
  * esc(), the query's marked words too.
  */
-import { snippet } from './search-core.js';
+import { snippet } from './search-core.js?v=ec214beb';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const fmt = (n) => n.toLocaleString('en-US');

@@ -14,10 +14,10 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { APT_MARK_CLASS, homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=45c1676d';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ddf41a76';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=624fbe67';
-import { spriteWorldHitBox, pointInHitBox } from '../public/js/pick.js?v=03bf7c7d';
+import { APT_MARK_CLASS, homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=d5317573';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=282168a6';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=b71a44b1';
+import { spriteWorldHitBox, pointInHitBox } from '../public/js/pick.js?v=2ce6fadc';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));

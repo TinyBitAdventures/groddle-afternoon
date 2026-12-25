@@ -46,7 +46,7 @@
  */
 
 import { ensureItem } from './inventory.js?v=f2b875a0';
-import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from './game-day.js?v=fe327301';
+import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from './game-day.js?v=7985047b';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { energyMax as tankEnergyMax, moodMax as tankMoodMax } from './metabolics.js?v=48f784bf';
 

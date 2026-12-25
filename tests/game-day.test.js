@@ -27,7 +27,7 @@ import {
   applyNewDayRefill,
   formatGameDayLabel,
   msUntilNewDay,
-} from '../public/js/game-day.js?v=fe327301';
+} from '../public/js/game-day.js?v=7985047b';
 
 const store = new Map();
 globalThis.localStorage = {
@@ -172,7 +172,7 @@ describe('official Glitch Dametime', () => {
   });
 
   it('acknowledges a new day once in memory when solo saves are frozen or storage throws (no 5s new-day loop)', async () => {
-    const { freezeSoloSaves, thawSoloSaves } = await import('../public/js/save-store.js?v=7701f9f1');
+    const { freezeSoloSaves, thawSoloSaves } = await import('../public/js/save-store.js?v=73050a51');
     const oldDay = GAME_EPOCH_MS + 10 * GAME_DAY_MS;
     const today = GAME_EPOCH_MS + 12 * GAME_DAY_MS + GAME_HOUR_MS;
     const tomorrow = GAME_EPOCH_MS + 13 * GAME_DAY_MS + GAME_HOUR_MS;

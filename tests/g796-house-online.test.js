@@ -11,8 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=947b4e5c';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=ddf41a76';
+import { homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=733b0237';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=282168a6';
 import { PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

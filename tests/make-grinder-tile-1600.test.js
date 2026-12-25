@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { RECIPE_CATALOG, TOOL_CATALOG, hasTool, listMakingTools, makePanelIcon, recipeToolChosen, setRecipeCatalog } from '../public/js/making.js?v=82f8fd90';
+import { RECIPE_CATALOG, TOOL_CATALOG, hasTool, listMakingTools, makePanelIcon, recipeToolChosen, setRecipeCatalog } from '../public/js/making.js?v=874bcd69';
 import { groupMakingTools } from '../public/js/make-tools.js?v=86877c3e';
 import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=0bf4588a';
 
