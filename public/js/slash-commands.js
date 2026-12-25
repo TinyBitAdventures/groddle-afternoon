@@ -261,12 +261,12 @@ export function commandHelpLines() {
   return [COMMAND_HELP_INTRO, ...commandHelp().map(([cmd, what]) => `${cmd}  ${what}`), commandGuideLine()];
 }
 
-/** The hint under a message that ends with a known command ("aaaa/leave" went out as chat). */
+/** The hint under a message that ends with a known command ("how do I /leave" went out as chat), or that is one with a slip in it (slipCommand). */
 export const commandHint = (cmd) => `Commands go at the start of a message: ${cmd}`;
 
 /**
  * The listed command a chat line ends with when it does not start with it, or ''.
- * "aaaa/leave" and "how do I /home" answer it; "/leave" (a command), "and/or" and
+ * "try /home" and "how do I /leave" answer it; "/leave" (a command), "and/or" and
  * a link (".../home" after "://") do not.
  */
 export function misplacedCommand(text) {
@@ -279,14 +279,48 @@ export function misplacedCommand(text) {
 /**
  * G563: a listed command with one stray letter in front ("d/home", "a/leave"): the letter of a walking
  * key that landed in the box as it opened. No one means that as chat, so it is that command, with its
- * words after it ("d/butler hello" is "/butler hello"); '' for anything else. Two letters or more
- * ("aaaa/leave") stay chat with misplacedCommand's hint, as does a word ("go/home").
+ * words after it ("d/butler hello" is "/butler hello"); '' for anything else. More than one letter is
+ * slipCommand's ("aaaa/leave"), and a word ("go/home") stays chat with misplacedCommand's hint.
  */
 export function strayLetterCommand(text) {
   const m = /^[a-z](\/[a-z]+)(\s.*)?$/i.exec(String(text || '').trim());
   if (!m) return '';
   const cmd = m[1].toLowerCase();
   return commandHelp().some(([c]) => c === cmd) ? `${cmd}${m[2] || ''}` : '';
+}
+
+/**
+ * Commands that reach another player or end something of yours: never run on a slip, only hinted. /p and
+ * /party are left out: "5/p" and "w/party" are things people say.
+ */
+const SLIP_ONLY_HINT = Object.freeze(['/invite', '/leaveparty', '/trade', '/im', '/msg', '/whisper', '/tp']);
+
+/** Before the slash: one letter again and again ("aa"), or one to three characters that are no letters, spaces or emoji ("5", "`"). */
+const SLIP_BEFORE = /^(?:([a-z])\1*|[^\p{L}\p{Extended_Pictographic}\s]{1,3})(\/[a-z]+)(\s.*)?$/iu;
+/** In place of the slash: the keys round it, or a digit (".home", "5home"). */
+const SLIP_INSTEAD = /^[.,;'`[\]\\\d-]([a-z]+)$/i;
+
+/**
+ * A message that is nothing but a command with one slip in it (hunt 2026-12-24: 23 such lines went out as
+ * chat, none of 29,567 was meant as chat), or null for a message that is chat:
+ *   { run: '/leave' }     a listed command on its own: "aa/leave", "5/tower", "`/home", ".home", "5home"
+ *   { hint: '/invite' }   not run and not said, the hint shows instead: words after it ("aa/clothing 2"), or a
+ *                         command that reaches another player (SLIP_ONLY_HINT)
+ * A bare word ("home"), "...", "1. home" and "w/invite" ("with") are chat.
+ */
+export function slipCommand(text) {
+  const t = String(text || '').trim();
+  const listed = (cmd) => commandHelp().some(([c]) => c === cmd);
+  const instead = SLIP_INSTEAD.exec(t);
+  if (instead) {
+    const cmd = `/${instead[1].toLowerCase()}`;
+    return listed(cmd) ? { run: cmd } : null;
+  }
+  const m = t.startsWith('/') && !t.startsWith('//') ? null : SLIP_BEFORE.exec(t);
+  if (!m) return null;
+  const cmd = m[2].toLowerCase();
+  if (listed(cmd)) return m[3] ? { hint: cmd } : { run: cmd };
+  return SLIP_ONLY_HINT.includes(cmd) && !/^w\//i.test(t) ? { hint: cmd } : null;
 }
 
 /** main.js:1844: words = txt.split(" "). */

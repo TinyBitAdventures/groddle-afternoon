@@ -9,8 +9,13 @@
  *   POST /groddle/v1/chat/ims/<with>/lines/<line>/edit (ChatHistory::editImLine),
  *   recording the prior text and notifying the realtime server to broadcast chat_edited / im_edited live.
  *   Clicking "(edited)" on any edited line opens its edit history card (GET .../revisions).
+ * - Deleting your own line (Austin 2026-12-24: "It leaves everyone's screen. You still see it in the
+ *   console."; Glitch's channels had no deletion): for ten minutes after you said it, in the same chats but
+ *   the IMs, a Delete line button sits beside Edit (mayDeleteOwn; the drawer's MODERATION draws it and
+ *   confirms). The site (ChatHistory::deleteOwnLine) and the server (chatdelete_own.go) check whose it is
+ *   and when it was said.
  */
-import { lineLidOf } from './chat-delete.js?v=6263fc0c';
+import { lineLidOf } from './chat-delete.js?v=c13de035';
 import { parseKey } from './chat-reactions.js?v=e2534d9c';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5c0cf06e';
 
@@ -61,6 +66,20 @@ export function mayEdit({ chatId = '', line = null } = {}) {
   if (editableChannel(chatId) !== '' && lineLidOf(line.rk) > 0) return true;
   if (editableIm(chatId) > 0 && imLineIdOf(line.rk) > 0) return true;
   return false;
+}
+
+/** How long after saying a line its author may delete it (ChatHistory::DELETE_OWN_MS, chatdelete_own.go), ms. */
+export const DELETE_OWN_MS = 10 * 60 * 1000;
+
+/** PURE: when a line stops being its author's to delete (the server's ms, from when it was said, never the edit), or 0 when it never was. */
+export function deleteOwnUntil({ chatId = '', line = null } = {}) {
+  const at = Number(line?.at) || 0;
+  return at > 0 && editableChannel(chatId) !== '' && mayEdit({ chatId, line }) ? at + DELETE_OWN_MS : 0;
+}
+
+/** PURE: whether the drawer draws Delete line on a player's own line at `now` (the server's ms). */
+export function mayDeleteOwn({ chatId = '', line = null, now = Date.now() } = {}) {
+  return now < deleteOwnUntil({ chatId, line });
 }
 
 /** PURE: normalizes edited chat text the same way the server's cleanChat does. */

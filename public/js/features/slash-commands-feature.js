@@ -66,7 +66,10 @@
  *   (Local, Live Help, a group, an IM, the party), one Activity entry solo.
  * - G563: a listed command with one letter in front ("d/home", "a/leave": a walking key's letter
  *   that landed in the box as it opened) runs that command (js/slash-commands.js strayLetterCommand).
- * - A message that ends with a listed command ("aaaa/leave") is still said as typed;
+ * - A message that is only a listed command with one slip in it ("aa/leave", "5/tower", ".home") runs it
+ *   too; one with words after it, or that reaches another player ("aa/invite Ada"), is not said and not
+ *   run: the hint below shows and the words stay in the box (js/slash-commands.js slipCommand).
+ * - A message that ends with a listed command ("how do I /leave") is still said as typed;
  *   a local line after it says "Commands go at the start of a message: /leave".
  *
  * QA: type the commands into Local chat. Canvas data: slashLast
@@ -76,25 +79,25 @@
  *     slashLine (the last line shown).
  */
 
-import { BUTLER_STRINGS } from '../butler.js?v=bb95201a';
-import { butlerApi } from './butler-feature.js?v=cb2d7357';
-import { hellFeature } from './hell-feature.js?v=944df0ea';
+import { BUTLER_STRINGS } from '../butler.js?v=d2b2e0bd';
+import { butlerApi } from './butler-feature.js?v=983e207d';
+import { hellFeature } from './hell-feature.js?v=663035c7';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import { towerApi } from './home-tower-feature.js?v=6121c4a5';
+import { towerApi } from './home-tower-feature.js?v=2b0e390e';
 import { platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
-import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=0d34fd8e';
+import { COMMAND_HELP_GUIDE, COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, commandGuideLine, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, SLASH_TEXT, slashPlan, slipCommand, strayLetterCommand, unknownLine } from '../slash-commands.js?v=1c51f55a';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
-import { codeAllowed } from '../code-mode.js?v=0f8c2dc2';
-import { minnUrls } from '../minn-account.js?v=4ec643e2';
-import { readVisitScene } from '../neighbours-mp.js?v=957455b7';
-import { saveStore } from '../save-store.js?v=e1f2ae91';
-import { STREET_INDEX } from '../street-loader.js?v=d488b374';
-import { hasTouchControls } from '../touch-controls.js?v=bcf52d30';
+import { codeAllowed } from '../code-mode.js?v=40e00264';
+import { minnUrls } from '../minn-account.js?v=32fc2908';
+import { readVisitScene } from '../neighbours-mp.js?v=d03e6f67';
+import { saveStore } from '../save-store.js?v=493b8cf4';
+import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
+import { hasTouchControls } from '../touch-controls.js?v=f92dbb0c';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=7c00c5d4';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=ebdfb94b';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=825a3b0e';
 import { createReportsApi } from '../reports.js?v=2be3d517';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { openPickDialog } from '../ui/storage-windows.js?v=c77791d2';
+import { openPickDialog } from '../ui/storage-windows.js?v=26aa2ac8';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 
@@ -624,7 +627,7 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
 }
 
 /**
- * A message ending with a listed command ("aaaa/leave"): it goes out as typed (every
+ * A message ending with a listed command ("how do I /leave"): it goes out as typed (every
  * chat's own submit handler), then a local hint shows in the same chat. Capture on the
  * document, before the drawer and the chats read or clear the box.
  */
@@ -645,9 +648,26 @@ function onChatSubmit(e) {
     publish(engine);
     return;
   }
+  const slip = slipCommand(box?.value);
+  if (slip?.run) {
+    box.value = slip.run;
+    last = `slip:${slip.run}`;
+    publish(engine);
+    return;
+  }
+  const where = engine.social?.showing;
+  if (slip?.hint) {
+    // Not said and not run: the words stay in the box, to be put right.
+    e.preventDefault?.();
+    e.stopImmediatePropagation?.();
+    showLocalLines(engine, [commandHint(slip.hint)], where);
+    last = `slip-hint:${slip.hint}`;
+    lastLine = commandHint(slip.hint);
+    publish(engine);
+    return;
+  }
   const cmd = misplacedCommand(box?.value);
   if (!cmd) return;
-  const where = engine.social?.showing;
   setTimeout(() => {
     showLocalLines(engine, [commandHint(cmd)], where);
     last = `hint:${cmd}`;

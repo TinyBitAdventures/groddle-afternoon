@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HAS_SITE, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { dropLid } from '../public/js/groups.js?v=05fe7a7b';
-import { deletedSummary } from '../public/js/features/chat-threads-feature.js?v=99047406';
+import { deletedSummary } from '../public/js/features/chat-threads-feature.js?v=012bc54d';
 
 const src = (f) => readFileSync(sitePath(f), 'utf8');
 const game = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), 'utf8');
@@ -77,9 +77,9 @@ describe('/chat/\'s Delete line (community/chat-pure.js, chat-menus.js, chat-app
     for (const r of [...deleteConfirmRows(), { label: DELETE_CONFIRM.title }]) assert.doesNotMatch(`${r.label} ${r.tip || ''}`, EM_DASH);
     const menus = src('community/chat-menus.js');
     assert.doesNotMatch(menus, /window\.confirm\(|[^\w.]confirm\(/);
-    assert.match(menus, /else if \(row === 'delete' && del\) confirmDelete\(li, f, at, keys\);/);
+    assert.match(menus, /else if \(row === 'delete' && \(own \|\| del\)\) confirmDelete\(li, f, at, keys, own\);/);
     assert.match(menus, /focusIndex: DELETE_CONFIRM\.focus,/);
-    assert.match(menus, /if \(row !== 'confirm'\) return;\n\s*const r = await api\.deleteLine\(f\.conv, f\.id, parent\);/);
+    assert.match(menus, /if \(row !== 'confirm'\) return;\n\s*const r = await \(own \? api\.deleteOwnLine : api\.deleteLine\)\(f\.conv, f\.id, parent\);/);
     assert.match(menus, /deleted: 'Line deleted for everyone\.',/);
   });
 

@@ -74,9 +74,10 @@
  * features/chat-threads-feature.js connects the sender (threads.connect) and hands the replies over.
  *
  * MODERATION (js/chat-delete.js; register G567, Austin 2026-11-07): once a feature connects a moderator
- * (features/groups-feature.js, for an administrator only), a line it says yes to (Global Chat, Live Help
- * and the Trade Channel, their threads' replies too) has a small Delete line button after its reply
- * button, shown as that one is. It opens the game's menu (context-menu.js) to confirm: "Delete this line
+ * (features/groups-feature.js), a line it says yes to (an administrator: Global Chat, Live Help and the
+ * Trade Channel, their threads' replies too; a player: their own line for ten minutes after saying it,
+ * js/chat-edit.js mayDeleteOwn) has a small Delete line button after its reply and edit
+ * buttons, shown as that one is. It opens the game's menu (context-menu.js) to confirm: "Delete this line
  * for everyone?", Delete for everyone or Cancel, Cancel focused. Delete for everyone hands the line to the
  * moderator; the line leaves when the realtime server says it was deleted (chat_deleted).
  *
@@ -115,7 +116,7 @@ import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=bb3e768f';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput, putSlash } from './chat-input.js?v=5c0cf06e';
-import { bindCommandList } from './command-list.js?v=a0f3056b';
+import { bindCommandList } from './command-list.js?v=82d2d8d8';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { sameWords } from '../chat-reactions.js?v=e2534d9c';
@@ -123,8 +124,8 @@ import { THREAD_TEXT, mergeReplies, normalSummary, summaryText } from '../chat-t
 import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
-import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=6263fc0c';
-import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=53c272d3';
+import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
+import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=9700ffb5';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
@@ -377,6 +378,15 @@ export function createHistory(limit = HISTORY_LIMIT) {
     },
     reset() {
       at = -1;
+    },
+    /**
+     * Whether Up and Down may change what the box holds: nothing, or a line you said, as it was. Words of
+     * your own stay: "if they have typed something that isn't in the history, then don't change the
+     * textfield" (glitch-client ChatArea.as handleHistory 611-614, RightSideManager.as stringInHistory).
+     */
+    may(text) {
+      const t = String(text || '');
+      return t === '' || said.includes(t);
     },
     get lines() {
       return [...said];
@@ -919,9 +929,34 @@ export function mountSocialDrawer({
     return true;
   }
 
-  // MODERATION: the moderator once a feature connects one (an administrator's game only); row -> its Delete line button.
+  // MODERATION: the moderator once a feature connects one; row -> its Delete line button.
   let moderator = null;
   const deleteParts = new WeakMap();
+  /** The rows whose button goes by itself (moderator.until: a player's own line, ten minutes), and the timer for the next. */
+  const deleteEnds = new Map();
+  let deleteTimer = null;
+  let deleteNext = Infinity;
+  /** Looks again at `at`, unless it already will sooner. */
+  function deletesDue(at) {
+    if (at >= deleteNext) return;
+    clearTimeout(deleteTimer);
+    deleteNext = at;
+    deleteTimer = setTimeout(endDeletes, Math.max(250, at - Date.now()));
+    deleteTimer?.unref?.();
+  }
+  function endDeletes() {
+    deleteNext = Infinity;
+    const now = Date.now();
+    for (const [row, until] of [...deleteEnds]) {
+      const p = deleteParts.get(row);
+      if (!p || row.isConnected === false) deleteEnds.delete(row); // drawn again, it is looked at again
+      else if (until <= now) {
+        deleteEnds.delete(row);
+        decorateDelete(row, p.line, p.chatId);
+      }
+    }
+    if (deleteEnds.size) deletesDue(Math.min(...deleteEnds.values()));
+  }
   const deletable = (chatId, line) => Boolean(online && moderator && chatId && line?.rk && !line.note && !line.sep && moderator.can?.(chatId, line));
   /** A line's Delete line button (after its reply button), or none when the moderator says no. */
   function decorateDelete(row, line, chatId) {
@@ -930,6 +965,7 @@ export function mountSocialDrawer({
       if (p) {
         p.btn.remove();
         deleteParts.delete(row);
+        deleteEnds.delete(row);
         row.classList.toggle('can-delete', false);
       }
       return;
@@ -952,6 +988,11 @@ export function mountSocialDrawer({
     }
     p.chatId = chatId;
     p.line = line;
+    const until = Number(moderator.until?.(chatId, line)) || 0;
+    if (until > 0) {
+      deleteEnds.set(row, until);
+      deletesDue(until);
+    } else deleteEnds.delete(row);
     // After the edit button (else reply button, else reaction button), before the chips and the replies' count.
     const after = row.querySelector?.('[data-line-edit]') || row.querySelector?.('[data-thread-reply]') || row.querySelector?.('[data-react-add]');
     if (after) {
@@ -967,7 +1008,7 @@ export function mountSocialDrawer({
     const owner = `delete:${chatId}#${p.rk}`;
     const opened = m.open({
       title: DELETE_TEXT.title,
-      rows: deleteConfirmRows(),
+      rows: deleteConfirmRows({ own: Boolean(line.mine) }),
       at,
       anchor: btn,
       keys,
@@ -2336,13 +2377,14 @@ export function mountSocialDrawer({
   });
 
   // The box wraps and grows up to five lines (js/ui/chat-input.js); Enter sends. Up and Down walk
-  // back through what you said from its first or last line.
+  // back through what you said from its first or last line, never over words you have not sent.
   if (input) {
     // I449: the commands over the box as you type "/" (its keys are asked before the box's own).
     bindCommandList(input, { form });
     bindChatInput(input, {
       form,
       onHistory(key) {
+        if (!history.may(input.value)) return false;
         if (key === 'ArrowUp') {
           const prev = history.up();
           if (prev === null) return false;
@@ -2770,7 +2812,8 @@ export function mountSocialDrawer({
     },
     /**
      * MODERATION: online only (null solo). connect({ can(chat, line) -> bool, remove(chat, line) }) (null
-     * takes the buttons away): `can` says which lines get Delete line, `remove` runs once it is confirmed.
+     * takes the buttons away): `can` says which lines get Delete line, `remove` runs once it is confirmed;
+     * `until(chat, line)`, if it has one: when that button goes by itself (this computer's ms), 0 for never.
      */
     moderation: online ? {
       connect(m) {

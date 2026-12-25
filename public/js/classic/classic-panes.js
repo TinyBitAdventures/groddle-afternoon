@@ -27,8 +27,8 @@
 import { uiState, onUiModeChange, readUiCache, writeUiCache } from './ui-mode.js?v=0f1c2712';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 import { CHAT_MAX_CHARS, bindChatInput } from '../ui/chat-input.js?v=5c0cf06e';
-import { bindCommandList } from '../ui/command-list.js?v=a0f3056b';
-import { handleChatHoverFocus } from '../ui/social-drawer.js?v=35e7581c';
+import { bindCommandList } from '../ui/command-list.js?v=82d2d8d8';
+import { handleChatHoverFocus } from '../ui/social-drawer.js?v=16b95cac';
 import { pressLeavesKeys, reconcileChildren } from '../ui/keyed-nodes.js?v=9ab4de5c';
 
 /** The tabs that are the bottom pane, not a pane above it. */
@@ -65,6 +65,20 @@ export function dividerHeight(y, h, min = PANE_MIN_H, grip = 13) {
 export function paneLayout({ online, tab }) {
   const upper = Boolean(online) && !LOCAL_TABS.includes(tab);
   return { upper, lowerOwn: upper, mergeLocal: Boolean(online) && tab === 'local' };
+}
+
+/**
+ * The lower pane's words said on Local through the drawer's own box and form; what the chat above has typed
+ * there and not sent is put back. False when nothing took the words (the game has not started).
+ */
+export function sayOnLocal(d, { real, form, text }) {
+  const draft = real.value;
+  d.select('local');
+  real.value = text;
+  form.requestSubmit();
+  const taken = real.value !== text;
+  real.value = draft;
+  return taken;
 }
 
 function el(doc, tag, attrs = {}, text = '') {
@@ -121,10 +135,7 @@ export function installClassicPanes({ doc = globalThis.document, win = globalThi
     const form = doc.getElementById('local-chat-form');
     if (!text || !real || !form) return;
     const back = d.tab;
-    d.select('local');
-    real.value = text;
-    form.requestSubmit();
-    lowerInput.value = '';
+    if (sayOnLocal(d, { real, form, text })) lowerInput.value = '';
     if (back && back !== 'local') d.select(back);
     lowerInput.focus({ preventScroll: true });
   });

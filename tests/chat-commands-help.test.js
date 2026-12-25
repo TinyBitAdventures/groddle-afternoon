@@ -23,10 +23,10 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=0d34fd8e';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=6a8aa06f';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a7d9484f';
-import { FEATURES } from '../public/js/features/index.js?v=7da055f1';
+} from '../public/js/slash-commands.js?v=1c51f55a';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=0ab673b6';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=0ea07cf0';
+import { FEATURES } from '../public/js/features/index.js?v=6d59d019';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=05fe7a7b';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
@@ -199,7 +199,7 @@ describe('the hint under a message that ends with a command', () => {
 
   it('shows after the line, in the same chat, and the line still goes out', async () => {
     saved.document = globalThis.document;
-    const input = { value: 'aaaa/leave' };
+    const input = { value: 'how do I /leave' };
     globalThis.document = { getElementById: (id) => (id === 'local-chat-input' ? input : null), addEventListener: () => {} };
     const social = fakeSocial('local');
     const engine = fakeEngine({ mode: 'multiplayer', social });
@@ -208,7 +208,7 @@ describe('the hint under a message that ends with a command', () => {
     const e = { target: { id: 'local-chat-form' }, preventDefault: () => { stopped = true; }, stopPropagation: () => { stopped = true; } };
     slashCommandsFeature._onChatSubmit(e);
     assert.equal(stopped, false, 'the message is not held back');
-    assert.equal(input.value, 'aaaa/leave');
+    assert.equal(input.value, 'how do I /leave');
     assert.deepEqual(social.lines.local, [], 'after the line, not before');
     assert.ok(HINT_DELAY_MS >= 300 && HINT_DELAY_MS <= 1000);
     await new Promise((r) => setTimeout(r, HINT_DELAY_MS + 50));
@@ -257,10 +257,10 @@ describe('G563: a command with a stray letter in front runs', () => {
     assert.equal(input.value, '/home');
     await new Promise((r) => setTimeout(r, HINT_DELAY_MS + 50));
     assert.deepEqual(social.lines.local, [], 'no "Commands go at the start" hint');
-    // Two letters stay chat, with the hint (the line goes out as typed).
-    input.value = 'aaaa/leave';
+    // Two different letters stay chat, with the hint (the line goes out as typed); one letter again and again: tests/chat-w132.test.js.
+    input.value = 'ad/leave';
     slashCommandsFeature._onChatSubmit(e);
-    assert.equal(input.value, 'aaaa/leave');
+    assert.equal(input.value, 'ad/leave');
     await new Promise((r) => setTimeout(r, HINT_DELAY_MS + 50));
     assert.deepEqual(social.lines.local, [{ note: true, text: 'Commands go at the start of a message: /leave' }]);
     // The capture-phase submit handler runs before the drawer, the chat tabs and game.js read the box.

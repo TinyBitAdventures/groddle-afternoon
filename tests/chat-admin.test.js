@@ -27,10 +27,10 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=6263fc0c';
-import { createMinnAccount } from '../public/js/minn-account.js?v=4ec643e2';
-import { bootDataFrom } from '../public/js/online-boot.js?v=a81dfbe8';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=35e7581c';
+import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=c13de035';
+import { createMinnAccount } from '../public/js/minn-account.js?v=32fc2908';
+import { bootDataFrom } from '../public/js/online-boot.js?v=240d65ff';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=16b95cac';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -299,10 +299,9 @@ describe('groups-feature: an administrator\'s game deletes, a player\'s has noth
     }
   });
 
-  it('a player (no admin in the boot data): no moderator, no button on any line', async () => {
+  it('a player (no admin in the boot data): no button on any line said long ago, their own or another\'s', async () => {
     const g = await gameRig({ boot: { nonce: 'abcdef0123', player: { id: 9, name: 'Bo' } }, copy: 'player', deleteAnswer: { status: 403, body: { code: 'rest_forbidden', message: 'Sorry, you are not allowed to do that.' } } });
     assert.deepEqual(said(g), ['d/leave', 'how do I leave?']);
-    assert.equal(g.drawer.moderation.connected, false);
     assert.equal(g.log().querySelectorAll('[data-line-delete]').length, 0);
   });
 
@@ -329,10 +328,10 @@ describe('groups-feature: an administrator\'s game deletes, a player\'s has noth
     assert.deepEqual(said(g), ['how do I leave?']);
   });
 
-  it('the feature connects the drawer only for a boot data admin of true', () => {
+  it('the feature gives another player\'s lines the button only for a boot data admin of true', () => {
     const src = game('js/features/groups-feature.js');
-    assert.match(src, /if \(boot\.admin === true && social\?\.moderation\) \{\n\s*social\.moderation\.connect\(\{\n\s*can: \(chatId, line\) => mayDelete\(\{ admin: true, chatId, line \}\),/);
-    assert.match(src, /await account\.deleteChannelLine\(key, lid\);/);
+    assert.match(src, /const admin = boot\.admin === true;\n\s*social\.moderation\.connect\(\{\n\s*can: \(chatId, line\) => mayDeleteOwn\(\{ chatId, line, now: serverNow\(\) \}\) \|\| mayDelete\(\{ admin, chatId, line \}\),/);
+    assert.match(src, /await \(own \? account\.deleteOwnChannelLine\(key, lid\) : account\.deleteChannelLine\(key, lid\)\);/);
   });
 
   it('both interfaces dress the button with design tokens (style.css, css/classic.css)', () => {
