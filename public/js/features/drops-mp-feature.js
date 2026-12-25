@@ -80,13 +80,14 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0bf4588a';
+import { GIFT_WRAPPED } from '../gifts.js?v=57ce9c0c';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=f60f8069';
 import { createMinnAccount } from '../minn-account.js?v=32fc2908';
 import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=09176fcf';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=6b564f1a';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=ee0c9f48';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=cc7a1c02';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -165,6 +166,8 @@ function createSession(engine, client) {
   let moving = null;
   /** #891: the server carries a note's words (ground_state "notes"), so a note goes down for everyone. */
   let notesShared = false;
+  /** A wrapped Gift Box goes down for everyone here (ground_state "presents"). */
+  let presentsShared = false;
   /** #891: the Write on the server is weighing: { id, at }. */
   let writing = null;
   /** #1023: the Sno Cone Bemoan the server is weighing: { id, at }. */
@@ -500,7 +503,7 @@ function createSession(engine, client) {
    * is the trade table's (include/food.js, what the original's Piggies ate from the ground).
    */
   function reasonAt(p, c) {
-    return shareReason(c, table, { street: p.street, ownHome: p.ownHome, notes: notesShared });
+    return shareReason(c, table, { street: p.street, ownHome: p.ownHome, notes: notesShared, presents: presentsShared });
   }
 
   /** A stack of the server's, where this game draws it. */
@@ -575,6 +578,17 @@ function createSession(engine, client) {
     const fx = dropEffect(side, item, itemLabel);
     if (!fx) return false;
     const inv = engine.inv;
+    // A wrapped Gift Box moves with what is inside: out of (or into) the gifts slice and the pack (gifts-feature).
+    if (item.c === GIFT_WRAPPED) {
+      if (side === 'dropped') engine.query?.('giftBoxOut', item.ref || '', item.box || [], engine);
+      else engine.query?.('giftBoxIn', { id: op, items: item.box || [], at: Date.now() }, engine);
+      if (at && Number.isFinite(at.x)) engine.floatText?.(at.x, at.y - 55, `${side === 'dropped' ? '−' : '+'}1 ${itemLabel(item.c)}`, side === 'dropped' ? 0xf2c879 : 0x7dcea0);
+      if (!sounded) engine.playSound?.(fx.sound, { volume: 0.6 });
+      engine.refreshPack?.();
+      engine.save?.();
+      tell(fx.line);
+      return true;
+    }
     // #891: a note dropped with no copy named (an answer that came late, or on the next load) is the one with its words.
     if (side === 'dropped' && copy == null && item?.c === NOTE_CLASS && item.t) copy = noteCopyIndex(item.t);
     for (const [c, d] of Object.entries(fx.pack)) {
@@ -609,6 +623,11 @@ function createSession(engine, client) {
 
   /** The own-drop fallback (the class can't be shared after all, or no server): as the game drops it in solo. */
   function dropOwn(d) {
+    // A present the street would not share goes down whole, the player's own (game.js dropWholeStack says so).
+    if (d.gift) {
+      engine.dropWholePackStack?.(d.c, d.x, d.y);
+      return;
+    }
     const have = countItem(engine.inv, d.c);
     const n = Math.min(have, d.n);
     if (n < 1) return;
@@ -630,6 +649,7 @@ function createSession(engine, client) {
   client.on('msg:ground_state', (msg) => {
     const g = groundFrom(msg, me().id);
     if (g.notes) notesShared = true;
+    presentsShared = g.presents;
     if (street && street !== g.street) rememberFloor();
     street = g.street;
     seenFloors.delete(street);
@@ -751,6 +771,15 @@ function createSession(engine, client) {
     }
     // A drop that joined a like stack on a house floor says what left the pack (`item`); the stack it
     // joined comes again as ground_added, with its new count (drops.go "Merging").
+    // A present's answer names no contents: this page knows them from its own drop. With none in hand (it was
+    // given up long ago) the site's list settles it, contents and all.
+    if (s?.classTsid === GIFT_WRAPPED || d?.gift) {
+      if (d?.gift) apply(String(msg.op || ''), 'dropped', { c: GIFT_WRAPPED, n: 1, box: d.gift.items, ref: d.gift.id }, shown(s), null, null, { sounded: Boolean(q) });
+      else sync();
+      pendingChanged();
+      pump();
+      return;
+    }
     const it = normalizeItem(msg.item);
     const joined = msg.into ? stacks.get(String(msg.into)) : null;
     apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q), bag: q?.bag || d?.bag || '' });
@@ -835,13 +864,13 @@ function createSession(engine, client) {
     }
     endClaim(entry, { quiet: true });
     const s = stacks.get(id);
-    apply(String(msg.op || ''), 'took', msg.item, shown(s) || engine.player, null, claim, { sounded: Boolean(entry), bot });
+    apply(String(msg.op || ''), 'took', msg.box ? { ...msg.item, box: normalizeItem({ ...msg.item, box: msg.box })?.box } : msg.item, shown(s) || engine.player, null, claim, { sounded: Boolean(entry), bot });
     pendingChanged();
     pumpClaims();
   });
 
   client.on('msg:ground_back', (msg) => {
-    apply(String(msg.op || ''), 'back', msg.item);
+    apply(String(msg.op || ''), 'back', msg.box ? { ...msg.item, box: normalizeItem({ ...msg.item, box: msg.box })?.box } : msg.item);
   });
 
   client.on('state', ({ state } = {}) => {
@@ -1047,13 +1076,16 @@ function createSession(engine, client) {
     // queued drop with nothing left to send was skipped).
     const visible = countItem(engine.inv, c) - (held()?.[c] || 0);
     if (visible < 1) return stays();
+    // A present: which box it is, and what is inside (gifts-feature). One whose box was lost goes down as the player's own.
+    const gift = c === GIFT_WRAPPED ? engine.query?.('giftBoxToDrop', engine) || null : null;
+    if (c === GIFT_WRAPPED && !gift) return null;
     // #891: each note keeps its own words (note.js stackmax 1): one at a time.
-    const n = c === NOTE_CLASS ? 1 : Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
+    const n = c === NOTE_CLASS || gift ? 1 : Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
     // R76 (#1086): a bag's drop names its bag (bags-feature packBagLeaves marked it): that one goes when the answer lands.
     const b = bag && n === 1 ? String(bag) : '';
     const q = showDrop(p, { c, n, x, y, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat });
     if (b) q.bag = b;
-    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, pend: q, bag: b });
+    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, pend: q, bag: b, gift });
     pendingChanged();
     pump();
     return true;
@@ -1156,7 +1188,7 @@ function createSession(engine, client) {
   }
 
   /** One drop to the server, its count cut to what the pack has now (the drops before it went first). */
-  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, float = false, pend = null, bag = '' }) {
+  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, float = false, pend = null, bag = '', gift = null }) {
     if (reasonAt(p, c)) return false;
     // Set on a drop still shown when it was dropped: that one's real stack now (it was answered first), else beside it.
     if (into && !DROP_OP.test(into)) {
@@ -1166,10 +1198,11 @@ function createSession(engine, client) {
     }
     const n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), countItem(engine.inv, c));
     if (n < 1) return false;
+    if (c === GIFT_WRAPPED && !(gift && engine.query?.('giftBoxHeld', gift.id, engine))) return false; // given or unwrapped meanwhile
     const item = { c, n };
     // The tool chosen (its own slot) carries its own wear; else the most worn of those that leave.
     const chosen = n === 1 && Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, c) ? copy : null;
-    if (TOOL_CONDITION_CATALOG[c] && engine.toolState) {
+    if (TOOL_CONDITION_CATALOG[c] && engine.toolState && !gift) {
       item.r = chosen != null ? takeToolCopy(engine.toolState, c, { copy: chosen, take: false }) : leavingToolWear(engine.toolState, c, n);
       // Its own words go down with it (a named Cubimal on the ground keeps its name).
       const t = leavingCopyTag(engine.toolState, c, n, chosen);
@@ -1187,14 +1220,14 @@ function createSession(engine, client) {
     }
     const ref = `d${Date.now().toString(36)}${(refN += 1)}`;
     const isFloat = float === true;
-    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, ...(isFloat ? { float: true } : {}), at: Date.now(), pend, ...(bag ? { bag } : {}) };
+    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, ...(isFloat ? { float: true } : {}), at: Date.now(), pend, ...(bag ? { bag } : {}), ...(gift ? { gift } : {}) };
     // The ledger must have seen what the drop takes: write the save first.
     persist(engine).then(() => {
       if (dropping?.ref !== ref) return;
       // On a home street the server keeps the stack's x from the house: ox is the house's x as drawn here.
       // On a house floor: the like stack it was set on, or merge false (set beside one): drops.go "Merging".
       // I357: explicit opt-in Nudgery III mid-air placement sends float: true.
-      if (!client.send('ground_drop', { ref, item, x: dropping.x, y: dropping.y, ...(p.ox ? { ox: p.ox } : {}), ...(!isFloat && into && DROP_OP.test(into) ? { into } : {}), ...(!isFloat && merge === false ? { merge: false } : {}), ...(isFloat ? { float: true } : {}) })) {
+      if (!client.send('ground_drop', { ref, item, ...(gift ? { box: gift.items, boxRef: gift.id } : {}), x: dropping.x, y: dropping.y, ...(p.ox ? { ox: p.ox } : {}), ...(!isFloat && into && DROP_OP.test(into) ? { into } : {}), ...(!isFloat && merge === false ? { merge: false } : {}), ...(isFloat ? { float: true } : {}) })) {
         const d = dropping;
         dropping = null;
         endPending(d.pend, { quiet: true });
@@ -1236,7 +1269,8 @@ function createSession(engine, client) {
     const n = pickupAsk(stacks.get(id).count, count);
     picking = { id, n, at: Date.now() };
     const ox = here()?.ox || 0;
-    client.send('ground_pickup', { id, ...(n == null ? {} : { n }), ...(ox ? { ox } : {}) });
+    // box: this game takes a present with what is inside (drops.go refuses one that doesn't say so).
+    client.send('ground_pickup', { id, ...(stacks.get(id).classTsid === GIFT_WRAPPED ? { box: true } : {}), ...(n == null ? {} : { n }), ...(ox ? { ox } : {}) });
     publish();
     return true;
   }
@@ -1624,6 +1658,10 @@ function createSession(engine, client) {
     get picking() { return picking; },
     get moving() { return moving; },
     get notesShared() { return notesShared; },
+    /** A box on its way down (waiting, being weighed, or its answer late): not to be given, unwrapped or dropped again. */
+    giftGoingDown(id) {
+      return dropping?.gift?.id === id || queue.some((w) => w.gift?.id === id) || [...lateDrops.values()].some((d) => d.gift?.id === id);
+    },
     get writing() { return writing; },
     writeNote,
     reportNote,
@@ -1783,12 +1821,18 @@ export const dropsMpFeature = {
   },
 
   /**
-   * #1828: on ground everyone shares, some drops stay the player's own: a wrapped Gift Box, a bag with things in it, what
+   * #1828: on ground everyone shares, some drops stay the player's own: a bag with things in it, what
    * can't be traded (drops-mp.js shareReason 'private'). The drop's line and the stack's menu say so, or a player hides
    * a present for others to find and nobody can. '' where every drop is the player's own (solo, a quest room).
    */
   privateDropNote(engine) {
     return multiplayer && engine?.mode === 'multiplayer' && session?.onPublic ? DROP_TEXT.onlyYou : '';
+  },
+
+  /** gifts-feature: whether a wrapped box is on its way down to the street (its answer takes it out of the pack). */
+  presentGoingDown(id, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.giftGoingDown(String(id || '')) ? true : null;
   },
 
   /** game.js pickupDroppedWorldItem: a shared stack, or the part of it asked for (count), goes to the first to ask. */

@@ -57,7 +57,7 @@ import { createMinnAccount } from '../minn-account.js?v=32fc2908';
 import { createItemPicker } from '../ui/item-picker.js?v=8f5cbea7';
 import { countStart } from '../ui/count-chooser.js?v=64423b0e';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=5b03e549';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=e155787c';
 import { noteDropWire } from '../ground-notes.js?v=f60f8069';
 import {
   BOX_KEEP,
@@ -87,7 +87,7 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=aef00c6d';
+} from '../gifts.js?v=57ce9c0c';
 import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
@@ -173,6 +173,18 @@ function bindPack(engine) {
     if (JSON.stringify(tags[i] ?? null) !== JSON.stringify(t)) setCopyTag(engine.toolState, GIFT_WRAPPED, i, t);
   }
   return held;
+}
+
+/** A box on its way down to a street (features/drops-mp-feature.js): the server's answer takes it out of the pack. */
+function goingDown(engine, id) {
+  return engine?.query?.('presentGoingDown', id, engine) === true;
+}
+
+/** The copy whose menu is open (bags-feature packFocused), as an index into the pack's wrapped copies, or -1. */
+function focusedCopy(engine) {
+  const at = engine.query?.('packFocused', GIFT_WRAPPED, engine);
+  const layout = at ? engine.query?.('packLayout', engine) : null;
+  return layout ? unitRankAt(layout, GIFT_WRAPPED, at.container, at.index) : -1;
 }
 
 /** The boxes in the pack, in pack order. */
@@ -448,6 +460,7 @@ function createSession(engine, client) {
   function givables() {
     const out = [];
     const busyBoxes = new Set([...sending.values()].map((s) => s.boxId).filter(Boolean));
+    for (const b of slice.boxes) if (goingDown(engine, b.id)) busyBoxes.add(b.id);
     const busyNotes = new Set([...sending.values()].map((s) => s.noteId).filter(Boolean));
     const busyBags = new Set([...sending.values()].map((s) => s.bagKey).filter(Boolean));
     for (const row of listPackSlots(engine.inv || {})) {
@@ -1029,10 +1042,8 @@ function createSession(engine, client) {
 
   function unwrapOne() {
     // #1094: the box whose menu is open (bags-feature packFocused), else the first one with something in it.
-    const held = bindPack(engine);
-    const at = engine.query?.('packFocused', GIFT_WRAPPED, engine);
-    const layout = at ? engine.query?.('packLayout', engine) : null;
-    const rank = layout ? unitRankAt(layout, GIFT_WRAPPED, at.container, at.index) : -1;
+    const held = bindPack(engine).map((b) => (b && goingDown(engine, b.id) ? null : b));
+    const rank = focusedCopy(engine);
     const box = (rank >= 0 && held[rank]) || held.find(Boolean);
     if (!box || countItem(engine.inv, GIFT_WRAPPED) < 1) return false;
     takeBoxCopy(engine, box.id);
@@ -1209,7 +1220,7 @@ function createSession(engine, client) {
     /** A box a give in flight names (it leaves when gift_given comes). */
     boxSending(id) {
       for (const v of sending.values()) if (v.boxId && v.boxId === id) return true;
-      return false;
+      return goingDown(engine, id);
     },
     others,
     givables,
@@ -1334,7 +1345,27 @@ export const giftsFeature = {
    */
   giftBoxList(engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer') return null;
-    return heldBoxes(engine).map((b) => ({ id: b.id, items: b.items.map((it) => ({ ...it })), from: b.from ? { ...b.from } : null }));
+    return heldBoxes(engine).filter((b) => !goingDown(engine, b.id)).map((b) => ({ id: b.id, items: b.items.map((it) => ({ ...it })), from: b.from ? { ...b.from } : null }));
+  },
+
+  /**
+   * Austin 2026-12-25 (drops-mp-feature drop): the box a Drop on a street sends down, { id, items }: the one
+   * whose menu is open, else the pack's last, never one being given or already on its way down. Null: none.
+   */
+  giftBoxToDrop(engine) {
+    if (!multiplayer || engine?.mode !== 'multiplayer') return null;
+    const held = bindPack(engine);
+    const free = (b) => b && b.items.length > 0 && !session?.boxSending(b.id) && !goingDown(engine, b.id);
+    const at = focusedCopy(engine);
+    if (at >= 0) return free(held[at]) ? { id: held[at].id, items: held[at].items.map((it) => ({ ...it })) } : null;
+    const box = held.filter(free).at(-1);
+    return box ? { id: box.id, items: box.items.map((it) => ({ ...it })) } : null;
+  },
+
+  /** Whether a box is still in the pack (a drop waiting its turn asks before it goes). */
+  giftBoxHeld(id, engine) {
+    if (!multiplayer || engine?.mode !== 'multiplayer') return null;
+    return heldBoxes(engine).some((b) => b.id === id) ? true : null;
   },
 
   giftBoxOut(ref, items, engine) {
@@ -1368,6 +1399,12 @@ export const giftsFeature = {
     return held.some((b) => !session.boxSending(b.id)) ? null : GIFT_TEXT.giving;
   },
 
+  /** A present on the street stays there while the pack can keep no more boxes (BOX_KEEP): taking it would push an older one out. */
+  groundPickupRefused(target, engine) {
+    if (!multiplayer || engine?.mode !== 'multiplayer' || target?.state?.classTsid !== GIFT_WRAPPED || !target.state.shared) return null;
+    return slice.boxes.length >= BOX_KEEP ? GIFT_TEXT.tooMany : null;
+  },
+
   /** #1177: game.js packBagDropBlockReason: a bag holding the box being given stays (the send still holds it). */
   packBagContentBlockReason(classTsid, engine) {
     return giftsFeature.packDropBlockReason(classTsid, engine);
@@ -1389,7 +1426,9 @@ export const giftsFeature = {
   packWholeOut(classTsid, engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer' || classTsid !== GIFT_WRAPPED || countItem(engine.inv, GIFT_WRAPPED) < 1) return null;
     const copies = bindPack(engine);
-    let i = copies.length - 1;
+    // The box whose menu is open goes down, else the pack's last.
+    const at = focusedCopy(engine);
+    let i = at >= 0 && at < copies.length && !(copies[at] && session?.boxSending(copies[at].id)) ? at : copies.length - 1;
     while (i >= 0 && copies[i] && session?.boxSending(copies[i].id)) i -= 1;
     if (i < 0) return null;
     const box = copies[i];

@@ -689,6 +689,7 @@
     "invented: * #1136 (ours, inventions attic-owner-only; Austin 2026-12-10: \"Make attic": "attic-owner-only",
     "ours: ${label}, so it came back to your pack.`, // ours": "remake-copy",
     "ours: 'Only the owner can set that down here.', // ours: Decoration Mode is the": "home-stack-marks",
+    "ours: 'Whoever picks it up first keeps it.', // ours: a wrapped Gift Box on a street, on its": "street-presents",
     "ours: * #1136 (ours, inventions attic-owner-only; Austin 2026-12-10:": "attic-owner-only",
     "ours: * Ours: a class the ledger does not carry (the trade": "ours-drops",
     "ours: * there. Ours there: a stack's x is kept from the house (the": "ours-drops",

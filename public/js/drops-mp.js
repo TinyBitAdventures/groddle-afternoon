@@ -51,6 +51,12 @@
  * writer riding as its "t" (js/ground-notes.js; the server's drops_notes.go),
  * once the server says it carries them (ground_state "notes").
  *
+ * Presents (Austin 2026-12-25, from #1828: "build the presents so anyone can find them"): a wrapped Gift Box
+ * dropped on a public street lies there for whoever finds it, still wrapped (takeable_drop moved the
+ * bag_gift_box_wrapped itemstack with its hiddenItems: bag_gift_box_wrapped.js verbs.drop 174-193, verbs.pickup
+ * 78-98), once the server says presents go down there (ground_state "presents"). Nobody is told who left it or
+ * what is inside; the finder's answer alone carries the contents. At a home it stays its owner's own.
+ *
  * Ours: a class the ledger does not carry (the trade table), a note on a
  * server that carries no note words, and anything dropped in a private place (a
  * party space, a race) stay the player's own, as in solo; a stack nobody
@@ -66,6 +72,7 @@ import { pileMaxOf } from './world-items.js?v=09176fcf';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
+import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=57ce9c0c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=f60f8069';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
@@ -88,6 +95,7 @@ export const DROP_TEXT = Object.freeze({
   picking: 'Wait a moment, you are still picking something up.', // ours, one pickup at a time (drops.go)
   bemoaning: 'Wait a moment, you are still bemoaning a sno cone.', // ours, #1023: one bemoan at a time
   by: (name) => `Dropped by ${name}`, // ours
+  present: 'Whoever picks it up first keeps it.', // ours: a wrapped Gift Box on a street, on its menu
   onlyYou: 'Only you can see it here.', // ours (#1828): a drop the shared ground does not carry
   busy: 'Wait a moment, you are still dropping something.', // drops.go
   slow: 'Slow down a little.', // drops.go allow (slow_down)
@@ -283,7 +291,7 @@ const ICON_CLASSES = new Set(Object.values(GIANT_ICON_DATA).map((d) => d.iconCla
  * dropKey, the game's names for the place, are checked by the feature: a
  * shared place is one the server and the scene agree on.)
  */
-export function shareReason(classTsid, table, { street = '', ownHome = false, herdFood = false, notes = false } = {}) {
+export function shareReason(classTsid, table, { street = '', ownHome = false, herdFood = false, notes = false, presents = false } = {}) {
   const c = String(classTsid || '');
   // #782: the House Radio never lies where another player could take it (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return 'kept';
@@ -293,6 +301,8 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   if (ICON_CLASSES.has(c)) return 'icon';
   if (!isSharedStreet(street)) return 'private';
   if (!table?.items) return 'table';
+  // A wrapped Gift Box goes down for everyone on a public street once the server says it carries what is inside.
+  if (c === GIFT_WRAPPED) return presents && isPublicStreet(street) ? '' : 'present';
   if (!table.items[c]) return 'type';
   // #891: a note goes down for everyone with its words once the server says it carries them.
   if (c === NOTE_CLASS && notes) return '';
@@ -399,7 +409,8 @@ export function normalizeGroundStack(raw, street = '', me = 0) {
     droppedAt: Math.max(0, Math.floor(finite(raw.at))),
     shared: true,
     by,
-    subtitle: `${DROP_TEXT.by(by.name)} · ${count} in this pile`,
+    // A present never says who left it (drops.go view leaves "by" out).
+    subtitle: classTsid === GIFT_WRAPPED ? DROP_TEXT.present : `${DROP_TEXT.by(by.name)} · ${count} in this pile`,
   };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
   if (raw.float === true) out.float = true;
@@ -455,7 +466,7 @@ export function groundFrom(msg, me = 0) {
   const street = String(msg?.street || '');
   const list = Array.isArray(msg?.stacks) ? msg.stacks : [];
   // #891: notes: true, the server carries a note's words (drops_notes.go).
-  return { street, stacks: list.map((s) => normalizeGroundStack(s, street, me)).filter(Boolean), notes: msg?.notes === true };
+  return { street, stacks: list.map((s) => normalizeGroundStack(s, street, me)).filter(Boolean), notes: msg?.notes === true, presents: msg?.presents === true };
 }
 
 /** An item the server or the site says moved ({ c, n, r? }); null when it is not one. */
@@ -466,6 +477,13 @@ export function normalizeItem(raw) {
   const out = { c, n };
   if (raw.r != null && Number.isFinite(Number(raw.r))) out.r = Math.max(0, Math.floor(Number(raw.r)));
   if (raw.float === true) out.float = true;
+  // A wrapped Gift Box: what is inside, and (a drop the site lists) the dropper's own id for it.
+  if (c === GIFT_WRAPPED) {
+    const box = cleanBoxItems(raw.box);
+    if (box) out.box = box;
+    if (/^[A-Za-z0-9_-]{1,40}$/.test(String(raw.ref || ''))) out.ref = String(raw.ref);
+    return out;
+  }
   // #891: a note's words as the server sends them (the pack's copy takes them: drops-mp-feature apply).
   const t = n === 1 && raw.t != null ? (c === NOTE_CLASS ? cleanGroundNote(raw.t) : cleanCopyTag(c, raw.t)) : null;
   if (t != null) out.t = t;

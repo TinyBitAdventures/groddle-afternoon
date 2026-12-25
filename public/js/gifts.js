@@ -205,6 +205,12 @@ function cleanItem(raw) {
   return out;
 }
 
+/** What is inside a wrapped box as a server or the site sends it, cleaned ([{ c, n, r?, t? }], at most BOX_SLOTS); null when it lists nothing. */
+export function cleanBoxItems(raw) {
+  const items = (Array.isArray(raw) ? raw : []).map(cleanItem).filter(Boolean).slice(0, BOX_SLOTS);
+  return items.length ? items : null;
+}
+
 function cleanFrom(raw) {
   const id = n0(raw?.id);
   return id ? { id, name: String(raw?.name || 'Someone').slice(0, 64) } : null;

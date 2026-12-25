@@ -20,8 +20,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=aef00c6d';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=4a7bb46d';
+import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=57ce9c0c';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=d155f4e7';
 import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=09176fcf';
 import { wholeStack } from '../public/js/whole-stack.js?v=34b0f50b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -125,7 +125,10 @@ describe('#1073: a wrapped Gift Box goes down and comes back up wrapped', () => 
     const game = read('public/game.js');
     const drop = game.slice(game.indexOf('function dropPackItem('), game.indexOf('function dropPackBag('));
     assert.match(drop, /dropWholeStack\(/);
-    assert.ok(drop.indexOf('dropWholeStack(') < drop.indexOf("features.query('sharedDrop'"), 'whole before shared: the shared ground carries single stacks');
+    // Austin 2026-12-25: a street is asked first (whoever finds a present has it, tests/street-presents.test.js); any other drop of one is whole.
+    const whole = drop.indexOf('const whole = dropWholeStack(');
+    assert.ok(drop.indexOf("features.query('packKeepsWhole', classTsid, engine)") < whole);
+    assert.ok(whole < drop.indexOf("features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy"), 'never as a plain stack');
     const at = game.slice(game.indexOf('dropPackStackAt(classTsid, count'), game.indexOf('takeDroppedStack(id) {'));
     assert.match(at, /dropWholeStack\(/);
     const pick = game.slice(game.indexOf('function pickupDroppedWorldItem('), game.indexOf('function quoinFrames('));

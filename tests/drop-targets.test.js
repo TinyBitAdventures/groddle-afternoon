@@ -49,7 +49,7 @@ describe('one registry (R9, G967)', () => {
   it('no drop target listens outside js/drop-targets.js', () => {
     const bad = [];
     for (const f of sources()) {
-      if (f === 'js/drop-targets.js') continue;
+      if (f === 'js/drop-targets.js' || f.startsWith('guide/')) continue; // the Guide's recorded screens (its own pages, no pack)
       const src = read(f);
       const lines = src.split('\n');
       lines.forEach((line, i) => {
