@@ -421,7 +421,7 @@ import { markHomeLight } from '../home-night.js?v=eca63afa';
 import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=1abf0d5d';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, shownPlateOf, switchFacesRight, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=6aa653e9';
 import { FIREPLACE_TEXT, fireVerb, fireplaceGlowLevel, fireplaceLit, isFireplace, setFireplaceLit } from '../home-fireplace.js?v=d9ea6272';
-import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
+import { YARD_FIXED_CLASSES, YARD_MAX_PIECES, YARD_PIECE_TEXT, canStyleOutdoors, goesOutdoors, yardFixedSpans, indoorStyleOf, isYardPiece, outdoorStyle, overYard, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardX } from '../home-campfire.js?v=b862b70d';
 import { attachFireplaceFire } from '../fireplace-view.js?v=895a2a93';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=46f0b3d3';
 import { attachHouseFlames, houseFlamesState, tickHouseFlames } from '../house-flames.js?v=c0cbb411';
@@ -9725,22 +9725,29 @@ const FIRE_VERB = 'home_fire';
 /** #1189 (ours, js/home-campfire.js): Carry out to the yard / Bring inside on a Camp Fire Pit. */
 const YARD_VERB = 'home_yard_piece';
 
-/**
- * #1189: the piece's yard row for its menu (owner only, in a room with a yard): Carry out to the yard for a piece
- * that may stand outdoors (greyed with the reason when the yard is full: R85), Bring inside for one out there.
- */
-function pieceYardRows(engine, item) {
-  if (!item || !furnitureYard() || !mayTendLightsHere(engine)) return [];
-  if (isYardPiece(item)) return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.bringIn, tip: YARD_PIECE_TEXT.bringInTip }];
-  const why = yardRefusal(decor.placed, item.classTsid, item.upgradeId, item.id);
-  if (why === 'indoor') return [];
-  return [{ id: YARD_VERB, label: YARD_PIECE_TEXT.carryOut, tip: YARD_PIECE_TEXT.carryOutTip, ...(why ? { disabled: true, reason: yardRefusalText(why) } : {}) }];
+function yardPlaceKind() {
+  return inBogApartment() ? 'cellar' : inTreehouse() ? 'treehouse' : 'back';
 }
 
 /**
- * #1189: carry a Camp Fire Pit out to the yard (`out` true) or bring it inside (false). Out it goes under your
- * feet when you stand in the yard, else at the yard's end nearest the room; in, to the room's left end. Owner
- * only, and only with nothing resting on it; the room is drawn again and the home saved.
+ * #1189: the piece's yard row for its menu (owner only, in a room with a yard): Carry to the back yard /
+ * Carry to the root cellar / Carry out to the yard for a piece that may stand outdoors (greyed with the
+ * reason when the yard is full: R85), Bring inside for one out there.
+ */
+function pieceYardRows(engine, item) {
+  if (!item || !furnitureYard() || !mayTendLightsHere(engine)) return [];
+  const copy = yardPlaceText(yardPlaceKind());
+  if (isYardPiece(item)) return [{ id: YARD_VERB, label: copy.bringIn, tip: copy.bringInTip }];
+  const why = yardRefusal(decor.placed, item.classTsid, item.upgradeId, item.id);
+  if (why === 'indoor') return [];
+  return [{ id: YARD_VERB, label: copy.carryOut, tip: copy.carryOutTip, ...(why ? { disabled: true, reason: yardRefusalText(why) } : {}) }];
+}
+
+/**
+ * #1189: carry an outdoor-ready piece out to the yard/cellar (`out` true) or bring it inside (false). Out it
+ * goes under your feet when you stand in the yard, else at the yard's end nearest the room; in, to the room's
+ * left end. Owner only, and only with nothing resting on it; the room is drawn again, a clear toast says where
+ * it moved when off-screen, and the home is saved.
  */
 function carryYardPiece(engine, id, out = true) {
   const item = placedItem(decor, id);
@@ -9772,9 +9779,11 @@ function carryYardPiece(engine, id, out = true) {
     if (res.msg) engine.toast?.(res.msg);
     return res;
   }
+  const copy = yardPlaceText(yardPlaceKind());
   const name = pieceLabel(item, furnitureDef(item.classTsid).label);
   engine.playSound?.('ITEM_DROP', { volume: 0.45 });
-  engine.pushActivity?.(out ? YARD_PIECE_TEXT.outLine(name) : YARD_PIECE_TEXT.inLine(name));
+  engine.pushActivity?.(out ? copy.outLine(name) : copy.inLine(name));
+  engine.toast?.(out ? copy.outToast(name, meInYard) : copy.inToast(name, meInYard), 4500);
   if (selected?.kind === 'furniture' && selected.id === id) selected = null;
   renderFurniture(engine);
   if (mode) renderBar(engine);

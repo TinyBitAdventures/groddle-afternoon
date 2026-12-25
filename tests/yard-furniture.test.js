@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
 import {
   OUTDOOR_STYLES, YARD_FIREPLACE, YARD_MAX_PIECES, YARD_PIECE_GAP, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, outdoorStyle,
-  YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
+  YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
 } from '../public/js/home-campfire.js?v=b862b70d';
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
@@ -331,5 +331,23 @@ describe('#1189 the game shows it (R85: greyed with the reason)', () => {
   it('Carry out to the yard stays in the menu (phones) and in Decorate\'s actions, greyed with the reason when the yard is full', () => {
     assert.match(src, /\.\.\.\(why \? \{ disabled: true, reason: yardRefusalText\(why\) \} : \{\}\)/);
     assert.match(src, /\.\.\.lightButtons\(engine, item\),\n {4}\.\.\.yardButtons\(engine, item\),/);
+  });
+
+  it('yardPlaceText names the back yard (walk left) and root cellar clearly and carryYardPiece toasts where it went', () => {
+    const back = yardPlaceText('back');
+    assert.equal(back.carryOut, 'Carry to the back yard');
+    assert.match(back.carryOutTip, /back yard \(to the left\)/i);
+    assert.match(back.outToast('Glitchmas Tree', false), /back yard.*walk left/i);
+    assert.match(back.inToast('Glitchmas Tree', true), /back inside the house/i);
+
+    const cellar = yardPlaceText('cellar');
+    assert.equal(cellar.carryOut, 'Carry to the root cellar');
+    assert.match(cellar.outToast('Glitchmas Tree', false), /root cellar/i);
+
+    const tree = yardPlaceText('treehouse');
+    assert.equal(tree.carryOut, YARD_PIECE_TEXT.carryOut);
+    assert.match(tree.outToast('Glitchmas Tree', false), /treehouse yard.*walk left/i);
+
+    assert.match(src, /engine\.toast\?\.\(out \? copy\.outToast\(name, meInYard\) : copy\.inToast\(name, meInYard\), 4500\);/);
   });
 });

@@ -57,6 +57,48 @@ export const YARD_PIECE_TEXT = Object.freeze({
   yardFull: `The yard has room for ${YARD_MAX_PIECES} pieces.`,
 });
 
+/**
+ * Place-aware labels and feedback for carrying furniture between a room and its yard/cellar:
+ * distinguishes a house's back yard (to the left, not the Home Street) and a Bog Apartment's
+ * root cellar so pieces never appear to vanish off-screen without explanation.
+ */
+export function yardPlaceText(kind = 'back') {
+  if (kind === 'cellar') {
+    return {
+      carryOut: 'Carry to the root cellar',
+      carryOutTip: 'Set it down in your root cellar',
+      bringIn: 'Bring back up',
+      bringInTip: 'Carry it back up to your apartment',
+      outLine: (name) => `You set the ${name} down in your root cellar.`,
+      inLine: (name) => `You bring the ${name} back up to your apartment.`,
+      outToast: (name, inYard) => (inYard ? `Set ${name} in your root cellar.` : `Moved ${name} down to your root cellar.`),
+      inToast: (name, inYard) => (inYard ? `Moved ${name} back up to your apartment.` : `Brought ${name} back up.`),
+    };
+  }
+  if (kind === 'treehouse') {
+    return {
+      carryOut: YARD_PIECE_TEXT.carryOut,
+      carryOutTip: 'Set it on your treehouse yard ground (to the left)',
+      bringIn: YARD_PIECE_TEXT.bringIn,
+      bringInTip: 'Carry it back into your treehouse',
+      outLine: (name) => `You set the ${name} out in your treehouse yard.`,
+      inLine: (name) => `You bring the ${name} back inside your treehouse.`,
+      outToast: (name, inYard) => (inYard ? `Set ${name} in your treehouse yard.` : `Moved ${name} out to your treehouse yard (walk left to see it).`),
+      inToast: (name, inYard) => (inYard ? `Moved ${name} back inside your treehouse.` : `Brought ${name} inside.`),
+    };
+  }
+  return {
+    carryOut: 'Carry to the back yard',
+    carryOutTip: 'Set it out in your back yard (to the left)',
+    bringIn: YARD_PIECE_TEXT.bringIn,
+    bringInTip: 'Carry it back into the house',
+    outLine: (name) => `You set the ${name} out in your back yard.`,
+    inLine: (name) => `You bring the ${name} back inside the house.`,
+    outToast: (name, inYard) => (inYard ? `Set ${name} in your back yard.` : `Moved ${name} to your back yard (walk left to see it).`),
+    inToast: (name, inYard) => (inYard ? `Moved ${name} back inside the house.` : `Brought ${name} inside.`),
+  };
+}
+
 /** PURE: does this style itself stand outdoors (on the list as it is)? */
 export function outdoorStyle(classTsid, upgradeId = '') {
   const styles = OUTDOOR_STYLES[classTsid];
