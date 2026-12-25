@@ -149,7 +149,7 @@ describe('game wiring', () => {
   });
 
   it('putting a look on keeps the worn one while the new one paints', () => {
-    assert.match(fnBody(game, 'applyPlayerAppearance'), /swapPlayerPack\(ownPackFor\(getAppearanceTextures\(playerAppearance, \{ full: true(, hood: ownWearsPatchHoodie\(\))? \}\), player\.pack\)\)/);
+    assert.match(fnBody(game, 'applyPlayerAppearance'), /swapPlayerPack\(ownPackFor\(getAppearanceTextures\(playerAppearance, \{ full: true(, hood: ownWearsPatchHoodie\(\), made: ownMade\(\))? \}\), player\.pack\)\)/);
     assert.match(fnBody(game, 'ownLookWorn'), /return Boolean\(player\?\.pack && !player\.pack\.pending\);/);
   });
 

@@ -12,7 +12,7 @@ import {
 } from '../public/js/your-looks.js?v=0a4659f0';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { yourLooksFeature, YOUR_LOOKS_FEATURE_ID } from '../public/js/features/your-looks-feature.js?v=4779dd21';
-import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=906d1fe0';
+import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=93fe9abe';
 import { APPEARANCE_PRESETS } from '../public/js/character-builder.js?v=d7393e58';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -159,7 +159,7 @@ describe('ticket 59: wiring', () => {
     assert.match(game, /wearLook\(vector\) \{[\s\S]{0,400}wornAppearance = playerAppearance;\s+saveAppearance\(playerAppearance\);\s+applyPlayerAppearance\(\);/);
     assert.match(game, /function commitAvatarAppearance\(\) \{\s+playerAppearance = normalizeAppearance\(playerAppearance\);\s+wornAppearance = playerAppearance;/);
     assert.match(game, /lookPortrait: \(vector, size, pad\) => lookPortraitUrl\(vector, size, pad\),/);
-    assert.match(game, /function ownerPortraitUrl\(\) \{\s+return lookPortraitUrl\(playerAppearance\.vector\);/);
+    assert.match(game, /function ownerPortraitUrl\(\) \{\s+return lookPortraitUrl\(playerAppearance\.vector, undefined, undefined, ownMade\(\)\);/);
   });
 
   it('Shift+L opens the builder at Your looks', () => {

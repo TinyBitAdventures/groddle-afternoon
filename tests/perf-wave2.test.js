@@ -17,7 +17,7 @@ import { frameRef } from '../public/js/avatar-anims.js?v=88190182';
 import { flierAt, flierPlan } from '../public/js/street-creatures.js?v=de12358c';
 import { barriersScreen, resolveGround, resolveGroundY } from '../public/js/street-model.js?v=4ded635c';
 import { easeCameraAxis } from '../public/js/camera-feel.js?v=b4da5b89';
-import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=3f03801d';
+import { bakeDoorGlowTexture, bakeSignArmGlowTexture, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=ec01531c';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -121,7 +121,7 @@ describe('Wave 2.5: idle-alloc GC cleanup, off-screen sleep, 60 Hz cap and hidde
     assert.match(shrine, /if \(tsid === lastLotTsid\) return lastLotJob;/);
 
     // Dirty-checked realtime look
-    assert.match(realtime, /if \(appRef !== lookAppRef \|\| vecRef !== lookVecRef\)/);
+    assert.match(realtime, /if \(appRef !== lookAppRef \|\| vecRef !== lookVecRef \|\| ownMade\(\) !== lookMade\)/);
 
     // Off-screen AnimatedSprite sleep & culled quoin skip
     assert.match(game, /function setCulledAnimSleep\(node, culled\)/);

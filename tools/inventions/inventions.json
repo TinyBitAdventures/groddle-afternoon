@@ -17282,6 +17282,26 @@
    "rows": []
   },
   {
+   "id": "made-for-you",
+   "title": "Made for you: one piece of clothing a tester asks for in words, drawn for them and worn by nobody else (Testers' Lab, off unless a tester turns it on)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/made-for-you.js",
+     "symbol": "madeFor"
+    },
+    {
+     "file": "public/js/features/made-for-you-feature.js",
+     "symbol": "madeForYouPane"
+    }
+   ],
+   "why": "Glitch sold and gave everybody the same wardrobe; no player had a piece of their own. Player idea I838: the map and clothing makers are too technical, so a tester describes a piece, versions come back to the look builder, they ask for changes and keep one. One slot for each tester. It is only drawn: nothing in a pack, a wardrobe or a shop.",
+   "ruling": "Austin 2026-12-25: \"Let's build a light version of this in the testers' lab\"; \"Only one clothing item slot per tester.\"",
+   "noCompare": "A window of ours.",
+   "rows": []
+  },
+  {
    "id": "encumbered",
    "title": "Encumbered: what a full pack left with the magic rock halves your walk and jump, and the rock's menu drops it (Testers' Lab, off unless a tester turns it on)",
    "kind": "feature",

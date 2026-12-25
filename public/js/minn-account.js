@@ -4,7 +4,7 @@
  * and start from it, so the phone (tests/phone-companion.test.js, 240 KB) never loads them.
  * createMinnAccount() answers one object with both.
  */
-import { accountParts, minnUrls } from './minn-account-core.js?v=461eba9c';
+import { accountParts, minnUrls } from './minn-account-core.js?v=598733b1';
 import { askHome } from './home-route.js?v=c847a705';
 
 export { minnUrls };
@@ -61,6 +61,26 @@ export function createMinnAccount(opts = {}) {
       }
       if (!r.ok || typeof r.data?.ticket !== 'string') throw failed('Asking for a realtime ticket', r);
       return r.data;
+    },
+
+    /**
+     * Made for you (I838, groddle-afternoon-site/src/MadeForYou.php): a tester's one clothing request. Each of the
+     * first three answers { allowed, request }; clothingMade(id) one version, { id, name, for, svg }.
+     */
+    async clothingMine() {
+      return buddyCall('Loading your request', 'clothing/mine');
+    },
+
+    async clothingAsk(text) {
+      return buddyCall('Sending your request', 'clothing/mine', { method: 'POST', body: { text: String(text ?? '') } });
+    },
+
+    async clothingChange(act, body = {}) {
+      return buddyCall('Changing your request', `clothing/mine/${act === 'keep' ? 'keep' : act === 'cancel' ? 'cancel' : 'note'}`, { method: 'POST', body });
+    },
+
+    async clothingMade(id) {
+      return buddyCall('Loading a piece', `clothing/made/${Number(id)}`);
     },
 
     /**

@@ -348,6 +348,17 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
+    id: 'made-for-you',
+    name: 'Made for You',
+    desc: 'Describe one piece of clothing and have it made only for you. Look at each version on your own Glitch, ask for changes, and keep the one you like. One slot for each tester.',
+    href: '/play/online/',
+    action: 'made-for-you',
+    flag: true,
+    icon: 'loomer',
+    how: 'Press L for your Look, then Made for you.',
+    tag: 'Lab Beta',
+  }),
+  Object.freeze({
     id: 'climb-lab',
     name: 'Mountain Climbing Playground',
     desc: 'Try out the experimental rock wall climbing physics as your online character (your save stays untouched, and R files bug reports from your account).',
@@ -590,7 +601,7 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'lab-features',
       heading: 'Lab Features',
-      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Group Library Card Catalog) on or off. They work everywhere in the game.',
+      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Made for You, Group Library Card Catalog) on or off. They work everywhere in the game.',
     }),
     Object.freeze({
       id: 'keepsakes-buttons',

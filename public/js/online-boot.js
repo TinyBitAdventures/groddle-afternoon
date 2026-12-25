@@ -27,7 +27,7 @@
  * game (js/features/account-backup-feature.js) saves and comes back here.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=461eba9c';
+import { createMinnAccountCore } from './minn-account-core.js?v=598733b1';
 import { reportSaveErrorViaAccount } from './save-error-report.js?v=0e45040e';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=9c510949';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
@@ -409,6 +409,8 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     // Lane devlook: the site's word on the team's Patch Hoodie (js/patch-hoodie.js) and the team's /code (js/code-mode.js).
     ...(session.patchHoodie === true ? { patchHoodie: true } : {}),
     ...(session.team === true ? { team: true } : {}),
+    // I838: clothes were given to this character (js/features/made-for-you-feature.js), so the tab shows without the Lab.
+    ...(session.madeForYou === true ? { madeForYou: true } : {}),
     ...(session.testerLab === true ? { testerLab: true } : {}),
     ...(Number.isFinite(Number(session.testerPoints)) ? { testerPoints: Number(session.testerPoints) } : {}),
     ...(Number.isFinite(Number(session.testerTier)) ? { testerTier: Math.max(0, Math.min(5, Math.floor(Number(session.testerTier)))) } : {}),

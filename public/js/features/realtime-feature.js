@@ -59,7 +59,7 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=f82496ab';
-import { createMinnAccount } from '../minn-account.js?v=32fc2908';
+import { createMinnAccount } from '../minn-account.js?v=a063a25b';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=fd0f7a47';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=88190182';
 import { redrawFrame } from '../avatar-pack.js?v=71c595b7';
@@ -68,9 +68,9 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=f24a4bd2';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=428eeafd';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=b2750b0a';
+import { hallRoomJob } from '../group-hall-social.js?v=895b213f';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=f92dbb0c';
@@ -82,6 +82,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=85d0365f';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=62f22885';
 import { remotePatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
@@ -323,7 +324,9 @@ export function sendNewLook(client, street, pose, look) {
 
 export function lookOf(engine) {
   const vector = engine?.playerAppearance?.vector;
-  return { v: 1, vector: vector && typeof vector === 'object' ? vector : {} };
+  // I838: the piece made for you, by its number, while it is on (js/made-for-you.js).
+  const made = ownMade();
+  return { v: 1, vector: vector && typeof vector === 'object' ? vector : {}, ...(made ? { made } : {}) };
 }
 
 /**
@@ -400,6 +403,7 @@ function createSession(engine) {
   let lookJson = '';
   let lookAppRef = null;
   let lookVecRef = null;
+  let lookMade = 0;
   let lookCheckAt = 0;
   /** An administrator's teleport under way: no join until the game is on the new street. */
   let teleporting = false;
@@ -528,7 +532,7 @@ function createSession(engine) {
     const PIXI = engine.PIXI;
     // Lane devlook: `hood`, the team's Patch Hoodie (js/patch-hoodie.js remotePatchHoodie), the server's word.
     const hood = remotePatchHoodie(p);
-    const pack = engine.glitchPack(p.look, { hood });
+    const pack = engine.glitchPack(p.look, { hood, player: p.id });
     const root = new PIXI.Container();
     const body = new PIXI.AnimatedSprite(pack.anims?.idle0?.length ? pack.anims.idle0 : [pack.idleFrame]);
     body.updateAnchor = true;
@@ -662,10 +666,12 @@ function createSession(engine) {
       // The location's avatar filter (game.js setAvatarTone) on their Glitch, not their name.
       const tone = engine.avatarTone || null;
       if ((r.body.filters?.[0] || null) !== tone) r.body.filters = tone ? [tone] : null;
-      if (r.pack.pending && t >= r.packCheckAt) {
+      // I838: a piece made for them came since they were drawn (js/made-for-you.js).
+      if ((r.pack.pending || (madeId(r.look?.made) && r.madeAt !== madeVersion())) && t >= r.packCheckAt) {
         r.packCheckAt = t + 400;
-        const next = engine.glitchPack(r.look, { hood: r.hood });
+        const next = engine.glitchPack(r.look, { hood: r.hood, player: r.id });
         if (!next.pending) {
+          r.madeAt = madeVersion();
           r.pack = next;
           r.st = null;
           swapped = true;
@@ -807,7 +813,8 @@ function createSession(engine) {
     if (!r) return;
     r.look = p.look;
     r.hood = remotePatchHoodie(p);
-    r.pack = engine.glitchPack(p.look, { hood: r.hood });
+    r.pack = engine.glitchPack(p.look, { hood: r.hood, player: p.id });
+    r.madeAt = -1;
     r.packCheckAt = 0;
     r.st = null;
     holdPacks();
@@ -945,6 +952,7 @@ function createSession(engine) {
         if (street) {
           lookAppRef = engine?.playerAppearance || null;
           lookVecRef = lookAppRef?.vector || null;
+          lookMade = ownMade();
           const look = lookOf(engine);
           lookJson = JSON.stringify(look);
           lookCheckAt = t + LOOK_CHECK_MS;
@@ -955,7 +963,8 @@ function createSession(engine) {
           lookCheckAt = t + LOOK_CHECK_MS;
           const appRef = engine?.playerAppearance || null;
           const vecRef = appRef?.vector || null;
-          if (appRef !== lookAppRef || vecRef !== lookVecRef) {
+          if (appRef !== lookAppRef || vecRef !== lookVecRef || ownMade() !== lookMade) {
+            lookMade = ownMade();
             lookAppRef = appRef;
             lookVecRef = vecRef;
             const look = lookOf(engine);

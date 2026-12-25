@@ -197,6 +197,8 @@ const NOT_A_REQUEST = Object.freeze([
   'public/js/load-retry.js LOAD_TIMEOUT_MS', // #768: an HTTP picture or data load's stall limit, not a realtime request
   // snapchat: chat Snap cards asked within this many ms go to the site in one HTTP call; a batching window, no realtime request.
   'public/js/snap-links.js SNAP_BATCH_WAIT_MS',
+  // #1834: how long an opening Find waits for the day's tree count over HTTP before it shows the built ones; no realtime request.
+  'public/js/finder-day.js FINDER_DAY_WAIT_MS',
   'public/game.js VECTOR_BAKE_ASKED_MS',
   // #1045 (arrive1206): how long a street's arrival waits for its own art to settle before it shows; a local load bound, no request.
   'public/game.js ARRIVE_ART_WAIT_MS',

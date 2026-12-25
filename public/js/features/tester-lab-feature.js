@@ -16,32 +16,34 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=04757722';
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f6ef0023';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=0662462f';
+import { madeChoice } from '../made-for-you.js?v=62f22885';
+import { MADE_TEXT } from './made-for-you-feature.js?v=2a09d347';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=34986d0a';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=87333d2a';
+import { offMapStreet } from '../map-graph.js?v=4be8c121';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { createMinnAccount } from '../minn-account.js?v=32fc2908';
+import { createMinnAccount } from '../minn-account.js?v=a063a25b';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=8ed95d2e';
 import { sceneAnim } from '../deco-anim.js?v=85234554';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=5b10dd31';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=245e8421';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
-import { labQuarterHouseChoices } from '../home-house.js?v=62a06dcb';
-import { lotHouseArt } from '../lot-houses.js?v=e9af4677';
-import { ownStaffPlaque } from '../staff-plaque.js?v=ad9ea1ae';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=3175d376';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=4e9fd912';
+import { labQuarterHouseChoices } from '../home-house.js?v=389e2c38';
+import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
+import { ownStaffPlaque } from '../staff-plaque.js?v=e314f2de';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2d3784eb';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=9c461b7b';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=b2750b0a';
-import { libraryJob } from '../group-hall-library.js?v=e8c3646b';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=895b213f';
+import { libraryJob } from '../group-hall-library.js?v=98022b7b';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -85,7 +87,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=2c033b96';
+} from '../tester-lab.js?v=2f584de8';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -267,7 +269,8 @@ const STYLE = `
 .tlab-card.tlab-feature { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; }
 .tlab-feature > img { width: 44px; height: 44px; object-fit: contain; }
 .tlab-feature > div { display: flex; flex-direction: column; gap: 6px; }
-.tlab-card p.tlab-how { color: var(--c-green-87); font-weight: 700; }
+.tlab-card .tlab-how p { color: var(--c-green-87); font-weight: 700; }
+.tlab-how .tlab-btn { margin-top: 8px; }
 .tlab-switch { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--c-slate-96); font: inherit; font-weight: 800; cursor: pointer; }
 .tlab-switch-word { min-width: 26px; text-align: right; }
 .tlab-switch i { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--c-navy-37); box-shadow: inset 0 0 0 2px var(--c-slate-76); transition: background 0.15s; }
@@ -868,11 +871,21 @@ const LAB_FLAGS = {
   'key-ring': { on: () => keyRingChoice().on, set: (next, engine) => engine.query?.('keyRingFlag', next, engine), text: KEY_RING_TEXT },
   'currants-ledger': { on: () => currantsLedgerChoice().on, set: (next, engine) => engine.query?.('currantsLedgerFlag', next, engine), text: LEDGER_TEXT },
   encumbered: { on: () => encumberedChoice().on, set: (next, engine) => engine.query?.('encumberedFlag', next, engine), text: ENCUMBERED_TEXT },
+  'made-for-you': {
+    on: () => madeChoice().on,
+    set: (next, engine) => engine.query?.('madeForYouFlag', next, engine),
+    text: MADE_TEXT,
+    open: (engine) => engine.openLookTab?.('made'),
+  },
 };
 const labFlagOn = (id) => LAB_FLAGS[id]?.on() === true;
 
 function featureCard(engine, f, fresh) {
-  const how = el('p', { class: 'tlab-how', hidden: !labFlagOn(f.id), text: f.how });
+  const open = LAB_FLAGS[f.id].open;
+  const how = el('div', { class: 'tlab-how', hidden: !labFlagOn(f.id) }, [
+    el('p', { text: f.how }),
+    open ? el('button', { type: 'button', class: 'tlab-btn', 'data-tlab-flag-open': f.id, text: LAB_FLAGS[f.id].text.open, onclick: () => { closeModal(); open(engine); } }) : null,
+  ]);
   const toggle = el('button', {
     type: 'button',
     class: 'tlab-switch',

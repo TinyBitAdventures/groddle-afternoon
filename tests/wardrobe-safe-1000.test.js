@@ -324,7 +324,7 @@ describe('#1000 game.js Wardrobe DPR caps, static Safe/Lite preview, portraits a
         'ANIMS', 'CORE_FRAMES', 'document', 'SAFE_GRAPHICS', 'CANVAS_CHOSEN', 'LITE_MEMORY',
         'artDpr', 'avatarCatalog', 'loadAvatarCatalog', 'prepareLook', 'resolveLook',
         'playerAppearance', 'avatarPreviewWalking', 'paintVectorPreview', 'prepareIdle',
-        'setInterval', 'clearInterval',
+        'setInterval', 'clearInterval', 'madeLook', 'ownMade', 'builderMade',
         `${previewBlock}\nreturn { paintVectorAvatarPreview, playAvatarPreviewEmote, stopAvatarPreviewLoop };`,
       )(
         { walk2x: [101, 102, 103], happy: [201, 202] },
@@ -344,6 +344,9 @@ describe('#1000 game.js Wardrobe DPR caps, static Safe/Lite preview, portraits a
         async () => {},
         setIntervalStub,
         clearIntervalStub,
+        (look) => look, // I838: no piece made for them
+        () => 0,
+        () => 0,
       );
       return {
         api,

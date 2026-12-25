@@ -1162,6 +1162,7 @@
     "ours: I774 (ours, Austin 2026-12-24): where currants went and": "currants-ledger",
     "ours: I779 (ours): what was just sold to a vendor can be bought": "vendor-buyback",
     "ours: I780 (ours, Austin 2026-12-24): what the magic rock holds": "encumbered",
+    "ours: I838 (ours): one piece of clothing made for a tester": "made-for-you",
     "ours: Lane apttower (Austin 2026-12-12, ours): a restored apartment tower's street and lobby": "apt-tower-restore",
     "ours: Lane climblab (ours): the climb lab's wall, rope and panel, only on": "climb-lab",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
@@ -1202,6 +1203,9 @@
   },
   "public/js/features/machine-rooms-feature.js": {
     "ours: shrine has the bonus perk (lane hallshrine, ours:": "hall-shrine"
+  },
+  "public/js/features/made-for-you-feature.js": {
+    "ours: Made for you's window (I838, Austin 2026-12-25; ours, a Testers' Lab opt-in): the last Outfit tab of": "made-for-you"
   },
   "public/js/features/mail-courier-feature.js": {
     "reimagined: * arms, clear of every fixture there (reimagined placement;": "ours-mail-courier",
@@ -2205,6 +2209,10 @@
     "ours: * Ours (Austin 2026-11-27): the quest log's help line": "pit-stop-machine-room-hint",
     "ours: * Ours (lane pitfix, #781): said when a machine is": "pit-stop-machine-room-hint",
     "ours: Group Hall's own room (js/group-hall-room.js, ours: GHALLROOM<job>).": "group-hall-machine-room"
+  },
+  "public/js/made-for-you.js": {
+    "glitch-had-none: * Made for you (I838, Austin 2026-12-25; ours, Glitch had nothing like it): one piece of clothing a tester": "made-for-you",
+    "ours: * Made for you (I838, Austin 2026-12-25; ours, Glitch had nothing like it): one piece of": "made-for-you"
   },
   "public/js/mailbox.js": {
     "ours: G570: the subjects of the game's own letters (ours; plain and short).": "ours-mailbox",

@@ -25,7 +25,7 @@ import { PATCH_HOODIE, ownPatchHoodie, patchHoodieLook, remotePatchHoodie, teamP
 import { expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
 import { articleBase } from '../public/js/avatar-compositor.js?v=ce07d837';
 import { APPEARANCE_PRESETS, normalizeAppearance } from '../public/js/character-builder.js?v=d7393e58';
-import { bootDataFrom } from '../public/js/online-boot.js?v=bd41648d';
+import { bootDataFrom } from '../public/js/online-boot.js?v=8a65b864';
 import { PRINT, buildArticle, pngSize } from '../tools/patch-hoodie/build.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -68,13 +68,13 @@ describe('team only: the site decides, the game draws what it is told', () => {
     const client = read('public/js/realtime-client.js');
     assert.match(client, /\.\.\.\(p\.hood === true \? \{ hood: true \} : \{\}\),/);
     const feature = read('public/js/features/realtime-feature.js');
-    assert.match(feature, /const hood = remotePatchHoodie\(p\);\n {4}const pack = engine\.glitchPack\(p\.look, \{ hood \}\);/);
-    assert.match(feature, /engine\.glitchPack\(r\.look, \{ hood: r\.hood \}\)/);
-    assert.match(feature, /r\.hood = remotePatchHoodie\(p\);\n {4}r\.pack = engine\.glitchPack\(p\.look, \{ hood: r\.hood \}\);/);
+    assert.match(feature, /const hood = remotePatchHoodie\(p\);\n {4}const pack = engine\.glitchPack\(p\.look, \{ hood, player: p\.id \}\);/);
+    assert.match(feature, /engine\.glitchPack\(r\.look, \{ hood: r\.hood, player: r\.id \}\)/);
+    assert.match(feature, /r\.hood = remotePatchHoodie\(p\);\n {4}r\.pack = engine\.glitchPack\(p\.look, \{ hood: r\.hood, player: p\.id \}\);/);
     const game = read('public/game.js');
-    assert.match(game, /const look = patchHoodieLook\(resolveLook\(app\.vector, avatarCatalog\), hood\);/);
+    assert.match(game, /const look = madeLook\(patchHoodieLook\(resolveLook\(app\.vector, avatarCatalog\), hood\), made\);/);
     assert.match(game, /return ownPatchHoodie\(engine\);/);
-    assert.match(game, /glitchPack\(look, \{ hood = false \} = \{\}\) \{/);
+    assert.match(game, /glitchPack\(look, \{ hood = false, player: of = 0 \} = \{\}\) \{/);
   });
 });
 
