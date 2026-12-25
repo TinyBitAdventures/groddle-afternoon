@@ -16379,7 +16379,8 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   [data-ui="modern"] #game-root .hb-tray .hb-tabs button { padding: 0 var(--sp-5); }
   [data-ui="modern"] #game-root .hb-tray .hb-filters { flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   [data-ui="modern"] #game-root .hb-tray .hb-filters button { flex: none; }
-  [data-ui="modern"] #game-root .hb-tray .hb-tray-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-ui="modern"] #game-root .hb-tray .hb-foot { flex-wrap: nowrap; }
+  [data-ui="modern"] #game-root .hb-tray .hb-tray-note { flex: 1 1 auto; display: block; -webkit-line-clamp: unset; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* Report #275 (a player, iPhone Safari): on a phone the Cultivate bars could not be used. The banner's
    buttons pushed the close button off the screen, and the picker's choices were squeezed to nothing

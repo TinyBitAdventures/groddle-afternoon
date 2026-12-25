@@ -51,6 +51,7 @@ const KEPT = Object.freeze({
   'js/features/homes-feature.js': [1, 'the empty snap frame\'s matte words'],
   'js/features/host-event-feature.js': [3, 'the hosted event room banner title, subtitle and sign art'],
   'js/features/mayhem-feature.js': [1, 'the round\'s disc over each player'],
+  'js/features/meditation-feature.js': [1, 'the group meditation count sign (I788)'],
   'js/features/newxp-feature.js': [1, 'sign faces'],
   'js/features/party-spaces-feature.js': [3, 'the party ATM\'s screen, a stack count badge, guest Glitches\' names (nameplates)'],
   'js/features/pot-luck-feast-feature.js': [1, 'the feast table\'s count'],
