@@ -30,7 +30,7 @@ import { NEW_DECOS, NEW_DECOS_HIRES } from './deco-new-list.js?v=1647d194';
 
 /** A published zone's new art (gz_ decos, js/deco-new-list.js): drawn like library decos. */
 export { NEW_DECOS };
-import { SHARP_DECOS } from './deco-sharp-list.js?v=cf9aab1f';
+import { SHARP_DECOS } from './deco-sharp-list.js?v=6d3fd29d';
 import { SMALL_GPU_DECOS } from './deco-small-list.js?v=3a64b1b2';
 
 const DECO_PNG = /^(.*?(?:^|\/)assets\/decos\/groddle\/)([^/?#]+)\.png([?#].*)?$/;

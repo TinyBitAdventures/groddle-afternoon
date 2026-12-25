@@ -63,7 +63,7 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { mailSender } from './mailbox.js?v=6d3208ef';
+import { mailSender } from './mailbox.js?v=ffcdf923';
 
 export const COURIER = Object.freeze({
   /** inc_mail.js 936-938. */

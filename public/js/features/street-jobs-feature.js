@@ -61,7 +61,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=c011b9e9';
 import { floorRun } from '../street-spirits.js?v=868f66ba';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
-import { signArmWidth } from '../street-render.js?v=e251d8fe';
+import { signArmWidth } from '../street-render.js?v=66bc8c93';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=6d0bf013';
 import { listRecipesProducing } from '../making.js?v=874bcd69';
@@ -182,7 +182,7 @@ import { hallDemo, hallDemoRows } from '../hall-demo.js?v=56eaa7e6';
 import { HALL_STREET_TEXT, hallStreetOf, hallStreetJob, memberHallGroup } from '../group-hall-street.js?v=22ed396c';
 import { hallBoardPlanned, hallBoardSpot } from '../group-hall-board.js?v=203bbf3a';
 import { enterBackyard, enterBackyardVerb, enterHall, enterLibraryVerb, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=30787974';
-import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=5c84b8c7';
+import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=f090581a';
 import { signWords } from '../deco-sign.js?v=9fc97969';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=d6e99f1d';
 import { WORLD_LABEL_Z, itemZ } from '../item-bands.js?v=ef8603a4';

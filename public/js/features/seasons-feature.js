@@ -176,7 +176,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
 import { playOverlay } from '../overlays.js?v=764294cd';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=6d3208ef';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=ffcdf923';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=32b2753f';
 import { modelHomeSnow } from '../model-home.js?v=008ba9cc';

@@ -61,7 +61,7 @@
  *   that comes back from the Post waits the same way.
  */
 
-import { MAIL_POST_SENDER } from './mailbox.js?v=6d3208ef';
+import { MAIL_POST_SENDER } from './mailbox.js?v=ffcdf923';
 
 export const PLAYER_MAIL_RULES = Object.freeze({
   textMax: 300,

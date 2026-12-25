@@ -51,9 +51,9 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=d693ac06';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=d5a0a47b';
 import { textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { deco } from './kit.js?v=8f2d4e25';
+import { deco } from './kit.js?v=916481e0';
 import { isPhoneDevice } from '../touch-controls.js?v=f92dbb0c';
 
 const ROOM_ID = 'mental_block';
