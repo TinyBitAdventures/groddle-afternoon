@@ -178,7 +178,7 @@ describe('game.js wiring', () => {
     // #1833: grounded 'arrived' does not coast in dryRunWalk (matching finishVerbWalk), and foreground deco seats
     // standing just below the player's own floor (Snowed In stool, Mazza'la Gala front stool) are not behind it.
     assert.match(game, /if \(end !== 'arrived' \|\| !body\.onGround\) \{/);
-    assert.match(game, /if \(t\.foregroundSeat && box && box\.top >= at\.y - 1 && box\.top <= at\.y \+ 45\) return false;/);
+    assert.match(game, /const sameFloorFront = Boolean\(t\.foregroundSeat \|\| t\.classId === 'garden_new' \|\| t\.classId === 'garden_plot'\);\s*if \(sameFloorFront && box && box\.top >= at\.y - 1 && box\.top <= at\.y \+ 45\) return false;/);
     const seatsSrc = readFileSync(join(root, 'public/js/features/seats-feature.js'), 'utf8');
     assert.match(seatsSrc, /foregroundSeat: Boolean\(e\.deco\?\.front\)/);
   });

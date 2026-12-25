@@ -14800,9 +14800,11 @@ function behindFloorFromPlayer(t, at = player) {
   const bodyScale = features.query('avatarBodyScale', engine) ?? 1;
   const body = { x: at.x, y: at.y - avatarHeadReach(bodyScale).reach / 2 };
   const box = spriteWorldHitBox(t.sprite, 0);
-  // #1833: a foreground deco seat (e.g. Snowed In stool, Mazza'la Gala front stool) sits in front
-  // of the walk line slightly below the player's own floor, not in a lower level under it.
-  if (t.foregroundSeat && box && box.top >= at.y - 1 && box.top <= at.y + 45) return false;
+  // #1833 / #1849: a foreground deco seat (Snowed In stool, Mazza'la Gala front stool) or a
+  // garden bed/plot whose front rim sits slightly below the player's own floor (balcony spot 1,
+  // Bog cellar style:'none' Water all foot) sits in front of the walk line, not on a lower level.
+  const sameFloorFront = Boolean(t.foregroundSeat || t.classId === 'garden_new' || t.classId === 'garden_plot');
+  if (sameFloorFront && box && box.top >= at.y - 1 && box.top <= at.y + 45) return false;
   // What the avatar's hit box touches is in reach, floor or not (MiddleGroundRenderer.as 1161).
   const hitBox = avatarHitBox(at.x, at.y, bodyScale);
   return behindFloor(streetPlatforms, body, box, { x: t.sprite.x, y: t.sprite.y }, { airborne: Boolean(t.airborne), feetY: at.y, hitBox });

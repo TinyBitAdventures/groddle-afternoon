@@ -164,7 +164,8 @@ export function apartmentFloorLines(floorY = APARTMENT.floorY) {
   const B = A.balcony;
   return [
     // From the bed's end (#854: none under the ledge's outer end, so a walk off it falls clear).
-    { id: 'apartment-balcony', x1: B.floorFrom, y1: B.y, x2: B.stepFrom, y2: B.y, pc_perm: -1 },
+    // #1849: reachOpen so balcony spot 1 (y 676, 26 px in front of the walk line) stays in reach for Water all and front plots.
+    { id: 'apartment-balcony', x1: B.floorFrom, y1: B.y, x2: B.stepFrom, y2: B.y, pc_perm: -1, reachOpen: true },
     { id: 'apartment-step', x1: B.stepFrom, y1: B.y, x2: B.stepTo, y2: floorY, pc_perm: -1 },
     { id: 'home-floor', x1: B.stepTo, y1: floorY, x2: A.width, y2: floorY, pc_perm: -1 },
   ];
