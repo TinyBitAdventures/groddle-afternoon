@@ -303,10 +303,10 @@ function badgeCard(engine) {
 const badgeUses = (engine, cls) => (engine.packVerbsFor?.(cls) || []).filter((v) => String(v.id).startsWith('greeter_badge_'));
 
 /**
- * What a ticket does from here: its own verb (Activate, Buy wine) or the pack's Use; the rest stay on its pack card.
+ * What a ticket does from here: its own verb (Activate, Buy wine; #1846: a card's Reshuffle, Resurrect) or the pack's Use; the rest stay on its pack card.
  * A Ticket to Paradise (I771) has both its verbs (paradise_ticket.js activate, eat), Activate off with its reason.
  */
-const TICKET_VERBS = new Set(['activate', 'buy_wine']);
+const TICKET_VERBS = new Set(['activate', 'buy_wine', 'img_reshuffle', 'img_resurrect']);
 function ticketUses(engine, cls) {
   const out = (engine.packVerbsFor?.(cls) || []).filter((v) => TICKET_VERBS.has(v.id))
     .map((v) => ({ id: v.id, label: v.label, off: v.enabled === false ? v.reason || v.tooltip || T.noneHere : '', tip: v.tooltip, run: () => engine.runPackVerb(cls, v.id, v.featureId) }));

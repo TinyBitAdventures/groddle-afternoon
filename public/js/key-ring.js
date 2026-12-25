@@ -108,13 +108,19 @@ export function keyRingEnabled(engine) {
 /** The twelve door keys, in Glitch's order. */
 export const RING_KEYS = Object.freeze(Object.keys(DOOR_KEYS).map(Number).sort((a, b) => a - b).map(doorKeyClass));
 
+/**
+ * #1846 (Austin 2026-12-25): the two cards you keep to use later hang with the tickets: the Reshuffle Card and the Get Out
+ * of Hell Free Card. The upgrade picker and the pack count them in the inventory, so one on the ring is used from there too.
+ */
+export const RING_CARDS = Object.freeze(['upgrade_card_reshuffle', 'upgrade_card_instant_resurrection']);
+
 const TICKET = /^(?:drink_ticket|gameshow_ticket|race_ticket(?:_(?!dispenser$)[a-z_]+)?|paradise_ticket(?:_[a-z_]+)?)$/;
 
 /**
  * A ticket the ring holds; the Tickets to Paradise since I771. Housing permits and papers still in the pack are used
  * from there, so they stay, and so does the Home Street ticket: a new player's, spent at its machine and never from here.
  */
-export const isRingTicket = (cls) => TICKET.test(String(cls || ''));
+export const isRingTicket = (cls) => TICKET.test(String(cls || '')) || RING_CARDS.includes(String(cls || ''));
 
 export const isRingClass = (cls) => RING_KEYS.includes(String(cls || '')) || isRingTicket(cls) || RING_BAGS.includes(String(cls || ''));
 

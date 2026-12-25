@@ -287,3 +287,30 @@ test('#1847: every Ticket to Paradise can be eaten, Beam Me Down too, from the p
   const ring = readFileSync(new URL('../public/js/features/key-ring-feature.js', import.meta.url), 'utf8');
   assert.match(ring, /if \(isParadiseTicket\(cls\)\) \{[\s\S]{0,200}id: 'eat'/);
 });
+
+test('#1846: Reshuffle Cards and Get Out of Hell Free Cards hang with the tickets and are used from there, one at a time', async () => {
+  const [RESHUFFLE, HELL] = ['upgrade_card_reshuffle', 'upgrade_card_instant_resurrection'];
+  assert.ok([RESHUFFLE, HELL].every(isRingClass));
+  assert.ok(!isRingClass('upgrade_card_craftybot_lesson'), 'a lesson is no ticket');
+  // New ones hang up; those in the pack stay until put away; opting out gives every one back.
+  const inv = { [RESHUFFLE]: 2, [HELL]: 1, apple: 1 };
+  const plain = layoutPack(inv, null, O());
+  let l = layoutPack({ ...inv, [RESHUFFLE]: 3 }, layoutPack(inv, plain.prefs, ON()).prefs, ON());
+  assert.deepEqual([l.ring[RESHUFFLE], l.slotted[RESHUFFLE], l.slotted[HELL]], [1, 2, 1]);
+  l = layoutPack({ ...inv, [RESHUFFLE]: 1 }, l.prefs, ON());
+  assert.equal(total(l, RESHUFFLE), 1, 'one used is one gone, wherever it was');
+  l = layoutPack(inv, l.prefs, O());
+  assert.deepEqual([l.ring, l.slotted[RESHUFFLE], l.slotted[HELL]], [{}, 2, 1]);
+  assert.deepEqual(ticketRows({ [RESHUFFLE]: 1 }, { [RESHUFFLE]: 1 }).map((r) => [r.cls, r.n, r.pack]), [[RESHUFFLE, 1, 0]]);
+  // The ring runs the pack's own verbs for them (features/imagination-feature.js packVerbs), which spend one of the inventory's count.
+  const { readFileSync } = await import('node:fs');
+  const src = (f) => readFileSync(new URL(`../public/js/features/${f}`, import.meta.url), 'utf8');
+  const verbs = src('key-ring-feature.js').match(/const TICKET_VERBS = new Set\((\[[^\]]+\])\)/)[1];
+  const shop = src('imagination-feature.js');
+  for (const id of ['img_reshuffle', 'img_resurrect']) {
+    assert.ok(verbs.includes(`'${id}'`), id);
+    assert.ok(shop.includes(`id: '${id}'`), id);
+  }
+  assert.match(shop, /const cards = countItem\(engine\.inv, RESHUFFLE_CARD\)/, 'the picker counts every one held, the ring\'s too');
+  assert.match(shop, /if \(!removeItem\(engine\.inv, RESHUFFLE_CARD, 1\)\)/);
+});
