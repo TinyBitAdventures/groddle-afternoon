@@ -888,9 +888,10 @@ function createSession(engine, client) {
     // key (mayTendBalcony; the site's HomeTending yard "balcony"). Its rx is the world x (drawn from x 0).
     // Lane treeyard: the treehouse yard's (homes.treehouse.yard): yard 'tree', the house's key, rx the world x.
     const bogApt = room === 'apartment' && (isBogApartmentHere() || isBogApartmentStreet(visit.view?.apartment?.street || visit.returnTo?.tsid));
-    // R99: a second apartment's or treehouse's names its room ('balcony:1').
+    // R99 / #1851: a second apartment's or treehouse's names its room ('balcony:1', 'bog_cellar:1');
+    // Bog apartments' cellar beds live in bogCellar, not balcony.
     const nth = visit.roomNo ? `:${visit.roomNo}` : '';
-    const yard = room === 'apartment' ? `balcony${nth}` : room === 'treehouse' ? `tree${nth}` : room === 'interior' ? 'back' : 'street';
+    const yard = room === 'apartment' ? `${bogApt ? 'bog_cellar' : 'balcony'}${nth}` : room === 'treehouse' ? `tree${nth}` : room === 'interior' ? 'back' : 'street';
     const st = room === 'apartment' ? (bogApt ? v.bogCellar : v.aptBalcony) : room === 'treehouse' ? v.treeYard : yard === 'back' ? v.backCult : v.cult;
     const houseX = room === 'apartment' || room === 'treehouse' ? 0 : homeStreetLayout(st).houseX;
     const beds = new Map();

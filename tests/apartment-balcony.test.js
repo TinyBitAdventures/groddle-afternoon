@@ -300,7 +300,7 @@ describe("who tends the balcony's garden (one rule: neighbours-mp.js mayTendBalc
     // (tests/apartment-balcony-keys-mp.test.js drives a visit).
     const src = readFileSync(join(import.meta.dirname, '../public/js/features/neighbours-mp-feature.js'), 'utf8');
     assert.match(src, /if \(session\.inApartment\(\)\) \{\n\s+if \(mayTendBalcony\(session\.me\(\), session\.ownerId\(\), \{ aptKey: session\.aptKey\(\), letIn: session\.letIn\(\) \}\)\) return null;/);
-    assert.match(src, /const yard = room === 'apartment' \? `balcony\$\{nth\}`/);
+    assert.match(src, /const yard = room === 'apartment' \? `\$\{bogApt \? 'bog_cellar' : 'balcony'\}\$\{nth\}`/);
   });
 });
 

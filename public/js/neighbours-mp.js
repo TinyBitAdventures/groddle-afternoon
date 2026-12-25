@@ -159,10 +159,10 @@ export const NEIGHBOURS_TEXT = Object.freeze({
  * clears and picks it. The back yard's (the house) need a key.
  */
 export function mayTendYard(yard, key, aptKey = false) {
-  // The apartment balcony's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
-  // R99: 'balcony:1' and 'tree:1' are a second apartment's and treehouse's. `key` and `aptKey` are of the home
+  // The apartment balcony's and Bog cellar's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
+  // R99 / #1851: 'balcony:1', 'bog_cellar:1' and 'tree:1' are a second apartment's and treehouse's. `key` and `aptKey` are of the home
   // the visit is at (visitKeyPlaces), as each has keys of its own (I772).
-  if (/^balcony(:|$)/.test(yard)) return aptKey === true;
+  if (/^(balcony|bog_cellar)(:|$)/.test(yard)) return aptKey === true;
   // Lane treeyard: the treehouse yard's (yard "tree"): the treehouse's key, as its own door and cabinets.
   if (/^tree(:|$)/.test(yard)) return key === true;
   return key === true || yard === 'street';
@@ -894,12 +894,13 @@ export function mayOpenApartment({ me = 0, owner = 0, aptKey = false, letIn = fa
  */
 export function tendGardensFor(st, yard) {
   if (yard === 'back') return st?.backCult || null;
-  // R99: each apartment's and treehouse's own ('balcony:1'), whichever is shown (homes-feature homeRoomParts).
-  const own = /^(balcony|tree)(?::([1-9]\d?))?$/.exec(String(yard || ''));
+  // R99 / #1851: each apartment's (balcony or Bog cellar) and treehouse's own ('balcony:1', 'bog_cellar:1'), whichever is shown (homes-feature homeRoomParts).
+  const own = /^(balcony|bog_cellar|tree)(?::([1-9]\d?))?$/.exec(String(yard || ''));
   if (own) {
     const kind = own[1] === 'tree' ? 'treehouse' : 'apartment';
-    if (typeof st?.roomParts === 'function') return st.roomParts(kind, cleanRoomNo(own[2]))?.cult || null;
-    return cleanRoomNo(own[2]) ? null : (kind === 'treehouse' ? st?.treeCult : st?.aptCult) || null;
+    const field = own[1] === 'bog_cellar' ? 'bog' : 'cult';
+    if (typeof st?.roomParts === 'function') return st.roomParts(kind, cleanRoomNo(own[2]))?.[field] || null;
+    return cleanRoomNo(own[2]) ? null : (own[1] === 'tree' ? st?.treeCult : own[1] === 'bog_cellar' ? st?.bogCult : st?.aptCult) || null;
   }
   return st?.cult || null;
 }

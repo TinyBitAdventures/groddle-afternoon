@@ -276,18 +276,49 @@ export function visitSceneKey(view) {
     });
     return rest;
   };
+  const stripApt = (a) => (obj(a) ? { ...a, balcony: strip(a.balcony), ...(obj(a.bogCellar) ? { bogCellar: strip(a.bogCellar) } : {}) } : a);
+  const stripTree = (t) => (obj(t) ? { ...t, yard: strip(t.yard), plots: t.yardLive === true ? null : plotLooks(t.plots) } : t);
+  const stripRooms = (rooms, fn) => {
+    const r = obj(rooms);
+    return r ? Object.fromEntries(Object.entries(r).map(([k, v]) => [k, fn(v)])) : undefined;
+  };
   return stablePrint({
     home: view?.home || null,
-    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard), ...(obj(homes.apartment) ? { apartment: { ...homes.apartment, balcony: strip(homes.apartment.balcony) } } : {}), ...(obj(homes.treehouse) ? { treehouse: { ...homes.treehouse, yard: strip(homes.treehouse.yard), plots: homes.treehouse.yardLive === true ? null : plotLooks(homes.treehouse.plots) } } : {}) },
+    homes: {
+      ...homes,
+      cult: strip(homes.cult),
+      backYard: strip(homes.backYard),
+      ...(obj(homes.apartment) ? { apartment: stripApt(homes.apartment) } : {}),
+      ...(obj(homes.apartmentRooms) ? { apartmentRooms: stripRooms(homes.apartmentRooms, stripApt) } : {}),
+      ...(obj(homes.treehouse) ? { treehouse: stripTree(homes.treehouse) } : {}),
+      ...(obj(homes.treehouseRooms) ? { treehouseRooms: stripRooms(homes.treehouseRooms, stripTree) } : {}),
+    },
     butler: view?.butler || null,
     gnomes: view?.gnomes || null,
     key: view?.key === true,
   });
 }
 
-/** The plots of a garden in a home view: yard 'street' (cult), 'back' (backYard), 'balcony' (apartment.balcony) or 'tree' (treehouse.yard), by its id. */
+/** The plots of a garden in a home view: yard 'street' (cult), 'back' (backYard), 'balcony' / 'bog_cellar' (apartment, or apartmentRooms[n]) or 'tree' (treehouse, or treehouseRooms[n]), by its id. */
 export function visitGardenPlots(view, yard, id) {
   const homes = obj(view?.homes) || {};
-  const st = yard === 'balcony' ? obj(obj(homes.apartment)?.balcony) : yard === 'tree' ? obj(obj(homes.treehouse)?.yard) : yard === 'back' ? obj(homes.backYard) : obj(homes.cult);
+  const room = /^(balcony|bog_cellar|tree):([1-9]\d?)$/.exec(String(yard || ''));
+  let st = null;
+  if (room) {
+    const [, kind, n] = room;
+    st = kind === 'tree'
+      ? obj(obj(obj(homes.treehouseRooms)?.[n])?.yard)
+      : obj(obj(obj(homes.apartmentRooms)?.[n])?.[kind === 'bog_cellar' ? 'bogCellar' : 'balcony']);
+  } else if (yard === 'balcony') {
+    st = obj(obj(homes.apartment)?.balcony);
+  } else if (yard === 'bog_cellar') {
+    st = obj(obj(homes.apartment)?.bogCellar);
+  } else if (yard === 'tree') {
+    st = obj(obj(homes.treehouse)?.yard);
+  } else if (yard === 'back') {
+    st = obj(homes.backYard);
+  } else {
+    st = obj(homes.cult);
+  }
   return obj(obj(st?.gardens)?.[id]?.plots);
 }
