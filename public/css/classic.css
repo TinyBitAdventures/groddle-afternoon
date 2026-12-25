@@ -764,7 +764,7 @@
 /* The unread count on the envelope's corner, as the quest count sits: as a second row it pushed the envelope up. */
 :root[data-ui="classic"] .top-bar #mail-unread-badge {
   position: absolute; top: -2px; right: -4px; box-sizing: border-box; min-width: 16px; height: 16px; margin: 0; padding: 0 3px;
-  border: 0; box-shadow: 0 0 0 1px var(--c-white); pointer-events: none;
+  border: 0; box-shadow: 0 0 0 1px var(--c-classic-panel); pointer-events: none;
 }
 :root[data-ui="classic"] .top-bar #study-chip { left: calc(var(--cf-hdr-x) + 337 * var(--cu)); width: auto; padding: 0 calc(6 * var(--cu)); color: var(--c-classic-link); font: 800 var(--fs-classic-body)/var(--lh-none) var(--font-classic-title); }
 /* Update ready (js/features/update-ready-feature.js): where the study chip sits, after the Menu; a running study moves along. */
