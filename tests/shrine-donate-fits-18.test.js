@@ -76,4 +76,17 @@ describe('#18 the shrine\'s Donate panel fits the window', () => {
       assert.match(card, /<div id="shrine-list" class="shrine-grid" role="list"><\/div>\s*<div id="shrine-detail" class="shrine-detail" hidden><\/div>\s*<p id="shrine-tip"/, page);
     }
   });
+
+  it('#1852: on a phone the whole window is the one list to scroll, its title and Donate in sight', () => {
+    const phone = ':root.touch-phone .shrine-card';
+    assert.equal(value(`${phone} > .shrine-grid`, 'max-height'), 'none');
+    assert.equal(value(`${phone} > .shrine-grid`, 'overflow'), 'visible', 'no box scrolling inside the window');
+    assert.equal(value(`${phone} > .shrine-grid`, 'flex'), 'none');
+    assert.equal(value(`${phone} > .glitch-modal-head`, 'position'), 'sticky');
+    assert.equal(value(':root.touch-phone .shrine-detail', 'position'), 'sticky');
+    assert.equal(value(':root.touch-phone .shrine-detail', 'bottom'), '0');
+    // A short or sideways phone opens at the offerings.
+    const game = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
+    assert.match(game, /panel\.hidden = false;\n  renderShrinePanel\(\);\n  showShrineList\(panel\);/);
+  });
 });

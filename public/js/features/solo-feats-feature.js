@@ -498,8 +498,12 @@ const STYLE = `
 .world-feat .feat-board-scroll ol { margin: 0; padding-left: 0; list-style: none; }
 .world-feat .feat-board-scroll li:not(.band)::before { content: attr(value) "."; display: inline-block; min-width: 2.6em; margin-right: var(--sp-2); text-align: right; }
 .world-feat .feat-board-scroll li.band { list-style: none; margin: var(--sp-2) 0 0; font-size: var(--fs-2xs); color: var(--c-umber-51); font-weight: 700; }
+.world-feat[data-after-chain] { margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--border); }
 .world-feat .feat-board-scroll li.me { background: color-mix(in srgb, var(--c-lime-68) 30%, transparent); border-radius: var(--radius-xs); }
 `;
+
+/** The Feat of three lines said in Local chat (js/feats.js). */
+const INCANTATIONS = 'makeup_feat_redux';
 
 function ensurePanel() {
   if (typeof document === 'undefined') return null;
@@ -789,7 +793,7 @@ let boardDemo = null;
 /**
  * #1526 QA (a developer's machine only): &featboarddemo=N (with &featopen=1) plays today's Feat offline
  * with N made-up contributors, you among them (about a third of the way down, &featboardplace=P to
- * choose), and yesterday's with N + 40, answering feat_sync and feat_board as feats.go does, so the
+ * choose; &featboardfeat=<feat id> for another Feat), and yesterday's with N + 40, answering feat_sync and feat_board as feats.go does, so the
  * panel's whole list can be looked at without a server. Names are made up; nothing is sent anywhere.
  */
 function boardDemoClient(engine) {
@@ -822,7 +826,7 @@ function boardDemoClient(engine) {
     send(t, body) {
       if (t === 'feat_sync') {
         emit('feat_state', {
-          now: Date.now(), run: 2, feat: 'animal_love', start: now - 6 * 3_600_000, end: now + 18 * 3_600_000, total: sum(run), goal: 900, bonus: 1800, super: 2700, basis: 60, tier: 1,
+          now: Date.now(), run: 2, feat: FEAT_BY_ID[engine.param('featboardfeat')] ? engine.param('featboardfeat') : 'animal_love', start: now - 6 * 3_600_000, end: now + 18 * 3_600_000, total: sum(run), goal: 900, bonus: 1800, super: 2700, basis: 60, tier: 1,
           count: run.length, mine: run[mineIdx]?.n || 0, place: mineIdx + 1, top: run.slice(0, 5),
           last: { run: 1, feat: 'makeup_feat_redux', total: sum(prev), goal: 1500, tier: 2, count: prev.length, top: prev.slice(0, 5) },
         });
@@ -1242,6 +1246,17 @@ function renderWorld(box) {
   }
   const f = FEAT_BY_ID[run.feat];
   const g = goalStatus(run);
+  // W144: the day the Incantations are today's Feat, what to say comes first and the counts under it; any other
+  // day the chain is the Last Feat's replay, below today's (game.js renderFeatPanel says which).
+  const body = box.parentElement;
+  if (run.feat === INCANTATIONS) {
+    const said = body?.querySelector?.('.feat-actions');
+    if (said && said.nextElementSibling !== box) said.after(box);
+    box.dataset.afterChain = '1';
+  } else if (body && body.firstElementChild !== box && body.classList?.contains('ui-sheet-body')) {
+    body.prepend(box);
+    delete box.dataset.afterChain;
+  }
   const el = document.createElement('div');
   el.className = `solo-feat${g.tier ? ' done' : ''}`;
   el.dataset.feat = run.feat;
@@ -1366,6 +1381,11 @@ export const soloFeatsFeature = {
     mpMode = engine?.mode === 'multiplayer' || boardDemoWanted(engine);
     render();
     publish(engine);
+  },
+
+  /** W144: today's shared Feat online, by its id; '' solo or before the server has said. */
+  featToday() {
+    return (mpMode && mp?.run?.feat) || '';
   },
 
   /**

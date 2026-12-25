@@ -94,7 +94,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Groddle Afternoon</title>
-    <link rel="stylesheet" href="style.css?v=d1741abf" />
+    <link rel="stylesheet" href="style.css?v=44022ad7" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
@@ -811,9 +811,9 @@
             <button type="button" id="feat-close" class="verb-menu-x ui-sheet-x" aria-label="Close Feat (Esc)">×</button>
           </div>
           <div class="ui-sheet-body feat-body">
-            <p class="feat-kicker">THE LAST FEAT REPLAY</p>
+            <p class="feat-kicker" id="feat-kicker">THE LAST FEAT REPLAY</p>
             <h3 id="feat-title">The First Glimmer of the Giants’ Awakening</h3>
-            <p class="feat-copy">
+            <p class="feat-copy" id="feat-copy">
               Three different players must say these incantations in order.
               Another line during an active chain breaks it.
             </p>
@@ -1142,6 +1142,6 @@
   <script type="module" src="js/no-autofill.js?v=6a1a4382"></script>
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script async type="module" src="js/boot-progress.js?v=77b2a735"></script>
-  <script type="module" src="game.js?v=ef5e3b58"></script>
+  <script type="module" src="game.js?v=8b44359c"></script>
 </body>
 </html>

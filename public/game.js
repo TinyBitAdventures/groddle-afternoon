@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=511f397f';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=21f66fee';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=194ba6a2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=8c0305a1';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -36738,6 +36738,7 @@ function finishAssistedFeatChain(playerResult) {
 }
 
 function sayAssignedFeatLine() {
+  if (!assistedFeatChain && featSaysToday()) return putFeatLine();
   if (!assistedFeatChain) return;
   const line = INCANTATION_LINES[assistedFeatChain.playerStep - 1];
   const result = sayLocalChat(line.phrase, 'Ur');
@@ -36809,10 +36810,50 @@ function drawFeatChain(chain, status) {
   }
 }
 
+/** W144 (chat 2026-12-25): the words of the chain on the day it is today's Feat online (features/solo-feats-feature.js). */
+const FEAT_TODAY_TEXT = Object.freeze({
+  kicker: "TODAY'S FEAT",
+  copy: 'Say these in Local chat, in order, each by a different player on your street.',
+  counts: 'Your line counts as soon as you say it, even if nobody says the next one. Anything else said in between starts the chain over.',
+  waiting: (step) => `Line ${step} is next, from someone who hasn't spoken yet.`,
+  put: (step) => `Put line ${step} in Local chat`,
+});
+const featSaysToday = () => features.query('featToday', engine) === 'makeup_feat_redux';
+/** Whether the next line can be yours: you haven't spoken in the chain going on. */
+const featLineMine = () => !featState.participants.includes('Ur');
+
+/** W144: the next line goes into Local chat's box, ready for Enter (the chain moves only once it is said). */
+function putFeatLine() {
+  const line = featStatus(featState).nextLine;
+  if (!line || !featLineMine()) return;
+  if (TOUCH_PHONE) closeFeatPanel();
+  // Whatever chat is open, the line belongs in Local.
+  socialDrawer?.select('local');
+  socialDrawer?.revealInput();
+  const input = document.getElementById('local-chat-input');
+  if (!input) return;
+  input.value = line.phrase;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.focus({ preventScroll: true });
+  input.setSelectionRange?.(input.value.length, input.value.length);
+}
+
 function renderFeatPanel() {
   const chain = document.getElementById('feat-chain');
   const status = featStatus(featState);
   if (!chain) return;
+  const today = featSaysToday();
+  const words = document.getElementById('feat-copy');
+  if (today && words && words.dataset.today !== '1') {
+    words.dataset.today = '1';
+    words.dataset.replay = words.textContent;
+    words.textContent = FEAT_TODAY_TEXT.copy;
+    document.getElementById('feat-kicker').textContent = FEAT_TODAY_TEXT.kicker;
+  } else if (!today && words?.dataset.today === '1') {
+    words.dataset.today = '0';
+    words.textContent = words.dataset.replay;
+    document.getElementById('feat-kicker').textContent = 'THE LAST FEAT REPLAY';
+  }
   const title = document.getElementById('feat-title');
   if (title) title.textContent = status.title;
   // R14: updateHud calls this every update; the three lines are drawn again only when the chain moves.
@@ -36835,6 +36876,14 @@ function renderFeatPanel() {
     if (say) {
       say.hidden = status.nextStep !== assistedFeatChain.playerStep;
       say.textContent = `Say line ${line.step}`;
+    }
+  } else if (today) {
+    const mine = featLineMine();
+    if (gather) gather.hidden = true;
+    if (prompt) prompt.textContent = status.nextStep > 1 && !mine ? FEAT_TODAY_TEXT.waiting(status.nextStep) : FEAT_TODAY_TEXT.counts;
+    if (say) {
+      say.hidden = !mine;
+      say.textContent = FEAT_TODAY_TEXT.put(status.nextStep);
     }
   } else {
     if (prompt) {
@@ -39483,6 +39532,23 @@ function closeShrinePanel() {
   shrineQty = 1;
 }
 
+/**
+ * #1852: on a phone the whole shrine window scrolls (style.css). Where the cards over the offerings leave less than a
+ * row of them in sight (a short or sideways phone), it opens at Choose something to donate; the rest is a scroll up.
+ */
+function showShrineList(panel) {
+  const card = panel?.querySelector('.shrine-card');
+  if (!card || !TOUCH_PHONE) return;
+  card.scrollTop = 0;
+  const list = document.getElementById('shrine-list');
+  if (!list || list.hidden || !list.querySelector('.shrine-tile')) return;
+  const detail = document.getElementById('shrine-detail');
+  const foot = detail && !detail.hidden ? detail.getBoundingClientRect().top : card.getBoundingClientRect().bottom;
+  if (foot - list.getBoundingClientRect().top >= 100) return;
+  const head = card.querySelector('.glitch-modal-head').getBoundingClientRect().bottom;
+  card.scrollTop += document.getElementById('shrine-donate-heading').getBoundingClientRect().top - head;
+}
+
 function openShrinePanel(target, { item = '', copy = null, via = '' } = {}) {
   closeFeatPanel();
   const giant = GIANTS[target?.state?.giantId];
@@ -39540,6 +39606,7 @@ function openShrinePanel(target, { item = '', copy = null, via = '' } = {}) {
   panel.style.setProperty('--shrine-accent', giant.color);
   panel.hidden = false;
   renderShrinePanel();
+  showShrineList(panel);
 }
 
 function renderShrinePanel() {
