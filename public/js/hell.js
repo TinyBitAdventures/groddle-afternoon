@@ -507,6 +507,10 @@ function cleanLocation(loc) {
   if (!tsid) return null;
   const out = { tsid, x: num(loc.x), y: num(loc.y) };
   if (loc.home === 'interior' || loc.home === 'street') out.home = loc.home;
+  if (loc.towerFloor != null) {
+    const tf = Number(loc.towerFloor);
+    if (Number.isInteger(tf) && tf >= 0) out.towerFloor = tf;
+  }
   if (loc.label) out.label = String(loc.label).slice(0, 120);
   return out;
 }
@@ -800,7 +804,14 @@ export function croak(state, ctx = {}) {
   } else if (ctx.transient) {
     resurrectLocation = null; // source: instance gone -> default location
   } else {
-    resurrectLocation = cleanLocation({ tsid: streetTsid, x, y, home, label: ctx.label });
+    resurrectLocation = cleanLocation({
+      tsid: streetTsid,
+      x,
+      y,
+      home,
+      ...(ctx.towerFloor != null ? { towerFloor: ctx.towerFloor } : {}),
+      label: ctx.label,
+    });
   }
 
   const today = dayKey(now);

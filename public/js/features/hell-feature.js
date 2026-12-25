@@ -229,6 +229,7 @@ function sharedInstanceHere(engine) {
 function croakContext(engine) {
   const home = engine.homeContext();
   const street = engine.street;
+  const towerFloor = home.inHome && home.room === 'interior' ? engine.query?.('towerFloorIndex', engine) : null;
   return {
     // A shared instance does not outlive the stay (source: resurrect_location is the instance; the
     // remake's instances end with the visit), so its croak resurrects at the default location.
@@ -239,6 +240,7 @@ function croakContext(engine) {
     hubId: street?.hubId || '',
     label: street?.label || '',
     home: home.inHome ? home.room : null,
+    ...(Number.isInteger(towerFloor) && towerFloor >= 0 ? { towerFloor } : {}),
     giant: street?.officialGiantId || 'generic',
     pc: engine.pc,
     // tutleak: no croak (and no trip to Naraka) before the intro is done or on Gentle Island
@@ -276,7 +278,16 @@ function doResurrect(engine, { activity = 'You squished your way out of Naraka. 
   if (activity) engine.pushActivity?.(activity);
   engine.save();
   const to = teleportFrom(result.effects);
-  if (to) engine.enter(to.tsid, { spawnX: to.x, spawnY: to.y, bypassFeatureGates: true });
+  if (to) {
+    const onTower = to.tsid === 'RH_HOME_INT' && Number.isInteger(to.towerFloor) && to.towerFloor >= 0;
+    if (onTower) engine.query?.('towerRestoreFloor', to.towerFloor, engine);
+    engine.enter(to.tsid, {
+      spawnX: to.x,
+      spawnY: to.y,
+      ...(onTower ? { arrive: 'exact' } : {}),
+      bypassFeatureGates: true,
+    });
+  }
   publish(engine);
   return true;
 }

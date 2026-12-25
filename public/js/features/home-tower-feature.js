@@ -2102,6 +2102,16 @@ export const homeTowerFeature = {
     return currentFloor() != null;
   },
 
+  /** Current Tower floor index (0-based) when standing inside your Tower, or null. */
+  towerFloorIndex() {
+    return currentFloor();
+  },
+
+  /** Restore a specific Tower floor index before entering RH_HOME_INT (e.g. resurrecting from Naraka). */
+  towerRestoreFloor(floor) {
+    return towerApi.restoreFloor(floor);
+  },
+
   restore(slice, engine) {
     tower = normalizeTowerState(slice || {});
     // butler_hint_counters visited_my_tower, saved with the Tower (QA: &towervisits=N).
