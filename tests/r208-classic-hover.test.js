@@ -109,7 +109,7 @@ describe('#208 the iMG count', () => {
     const countX = left + width + 3;
     // The game's buttons, off the view's left (--cvx, 20 u unmeasured) plus --cf-hdr-x's shift.
     const shift = Number(/--cf-hdr-x: calc\(var\(--cvx\) \+ (\d+) \* var\(--cu\)\)/.exec(css)[1]);
-    const quest = Number(/\.top-bar #quest-btn \{ left: calc\(var\(--cf-hdr-x\) \+ (\d+) \* var\(--cu\)\); \}/.exec(css)[1]);
+    const quest = Number(/\.top-bar #quest-btn \{ (?:position: absolute; )?left: calc\(var\(--cf-hdr-x\) \+ (\d+) \* var\(--cu\)\); \}/.exec(css)[1]);
     const questX = 20 + shift + quest;
     // Measured in Chrome at 1000 x 600 (u = 1): "999,999i" in Nunito 800 at 18 px is 75 px wide.
     assert.ok(questX - countX >= 75 + 6, `room ${questX - countX} u for a 75 px count`);

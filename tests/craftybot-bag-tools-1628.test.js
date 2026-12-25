@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as C from '../public/js/craftybot.js?v=f710d0e5';
 import { getToolCondition } from '../public/js/tools.js?v=0bf4588a';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=faa5bb99';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=5194d0cb';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=542799f5';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -185,7 +185,7 @@ let frameCache = new Map();
 const sharedSkip = new Map();
 const SHARED_SKIP_MS = 10000;
 /** How long to hold the first away catch-up on login while online shared floor stacks arrive. */
-const SHARED_CATCHUP_WAIT_MS = 4000;
+const SHARED_CATCHUP_HOLD_MS = 4000;
 /** I572 (G1338): online whole-house storage snapshot from the site (other house floors + selling SDBs). */
 const REMOTE_SYNC_MS = 10000;
 /** I755: one building's, the one the bot reads (`room`: 'interior' the house, 'tower' the Tower). */
@@ -222,7 +222,7 @@ function waitingForOnlineCatchup(engine) {
     return false;
   }
   const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  if (!catchupWaitUntil) catchupWaitUntil = nowPerf + SHARED_CATCHUP_WAIT_MS;
+  if (!catchupWaitUntil) catchupWaitUntil = nowPerf + SHARED_CATCHUP_HOLD_MS;
   return nowPerf < catchupWaitUntil;
 }
 

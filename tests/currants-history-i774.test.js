@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { CURRANTS_KINDS } from '../public/js/currants-ledger.js?v=eb4d09c4';
+import { CURRANTS_KINDS } from '../public/js/currants-ledger.js?v=377a11b8';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

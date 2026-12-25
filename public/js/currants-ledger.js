@@ -35,7 +35,7 @@ export const CURRANTS_KINDS = Object.freeze({
   giant: ['Giants', 'Giants', 'pile_of_currants'],
   quoin: ['Quoins', 'Quoins', 'pile_of_currants'],
   quest: ['Quests, badges and levels', 'Quests, badges and levels', 'fancy_pick'],
-  find: ['Out in the world', 'Found in the world', 'artifact_bronze_ladle'],
+  find: ['Out in the world', 'Found in the world', 'artifact_platinumium_spork'],
   gift: ['Gifts', 'Gifts', 'pile_of_currants'],
   away: ['While you were away', 'While you were away', 'pile_of_currants'],
   other: ['Everything else', 'Everything else', 'pile_of_currants'],

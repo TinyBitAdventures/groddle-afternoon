@@ -21,7 +21,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=7701f9f1';
 import { setMakingLarder } from '../making.js?v=82f8fd90';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../making-larder.js?v=11688a8e';
 import { homesFeature } from './homes-feature.js?v=542799f5';
-import { takeStoredOnline } from './craftybot-feature.js?v=faa5bb99';
+import { takeStoredOnline } from './craftybot-feature.js?v=5194d0cb';
 
 export const MAKING_LARDER_FEATURE_ID = 'making-larder';
 

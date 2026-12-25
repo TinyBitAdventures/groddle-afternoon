@@ -57,13 +57,13 @@ describe('Add to Home Screen opens Groddle Afternoon as an app', () => {
 
   it('upright on a phone, the status bar strip and the page colour are the game\'s dark (#595)', () => {
     const css = readFileSync(join(pub, 'style.css'), 'utf8');
-    const rule = css.match(/:root\.touch-phone body::before \{([^}]*)\}/)?.[1] || '';
+    const rule = css.match(/:root:is\(\.touch-phone, \.ios-home-app\) body::before \{([^}]*)\}/)?.[1] || '';
     assert.match(rule, /position: fixed;/);
     assert.match(rule, /top: 0;/);
     assert.match(rule, /height: var\(--safe-t\);/, 'the top inset: 0 sideways and on a computer');
     assert.match(rule, /background: var\(--c-grey-29\);/);
     assert.match(rule, /pointer-events: none;/);
-    assert.match(css, /:root\.touch-phone,\n:root\.touch-phone body \{ background-color: var\(--c-grey-29\); \}/);
+    assert.match(css, /:root:is\(\.touch-phone, \.ios-home-app\),\n:root:is\(\.touch-phone, \.ios-home-app\) body \{ background-color: var\(--c-grey-29\); \}/);
     assert.match(css, /--c-grey-29: #2a2a2a;/);
     assert.match(css, /--safe-t: env\(safe-area-inset-top, 0px\);/);
   });

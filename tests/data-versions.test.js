@@ -308,7 +308,8 @@ describe('every page that runs scripts loads the map and the hook first', () => 
     // The level builder's validator worker (spec 7.1) fetches only URLs the page keyed with
     // groddleDataUrl and sent to it (editor.js posts them; validate-worker.js fetches urls[path]).
     // #1045: the picture decode worker fetches only the URL js/textures.js keyed and posted (decodeInWorker).
-    const KEYED_BY_PAGE = new Set(['public/js/builder/editor.js', 'public/js/builder/validate-worker.js', 'public/js/image-decode-worker.js']);
+    // public/js/guide-pretend.js intercepts XMLHttpRequest.prototype.open solely to block real network calls in the offline Guide sandbox.
+    const KEYED_BY_PAGE = new Set(['public/js/builder/editor.js', 'public/js/builder/validate-worker.js', 'public/js/image-decode-worker.js', 'public/js/guide-pretend.js']);
     assert.match(read('public/js/textures.js'), /const keyed = typeof globalThis\.groddleDataUrl === 'function' \? globalThis\.groddleDataUrl\(url\) : url;\n  const abs = new URL\(keyed,/);
     assert.match(read('public/js/builder/editor.js'), /const keyed = globalThis\.groddleDataUrl/);
     assert.match(read('public/js/builder/validate-worker.js'), /fetch\(urls\[path\] \|\|/);

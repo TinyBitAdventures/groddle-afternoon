@@ -2871,131 +2871,131 @@
   "deployed": "2026-12-24"
  },
  "git": {
-  "commits": 7543,
+  "commits": 7568,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
     "kind": "fix",
-    "text": "Keep home mode buttons below safe-area and under-bar street nameplate (#1812)"
+    "text": "Retry all failed textures automatically and evict failed crest and map-inside caches"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Compensate online clock for load time and guard Play against double-click save claims"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Preserve Crafty Bot virtual clock across shared-floor takes so away catch-up completes"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Preserve Tower floor across croak and resurrect back on the same floor"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Play TOOL_BREAKS sound whenever any player tool wears out to 0"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Buy back wears Classic's button"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Two effect sliders, a meditation count, an Emblem's worth at its shrine, and Pooped in words (I784, I788, I790, I791)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "A chat line others replied to has no Delete"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Buy back what you just sold a vendor, at the price it paid (I779)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "The unread count's ring uses Classic's palette"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Classic's header icons sit on one line, and its Sound panel in rows"
    },
    {
     "date": "2026-12-24",
     "kind": "improve",
-    "text": "Gzip large save PUT uploads (~7x smaller) and fix save error timeout classification (W125)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "A greyed Donate says why on a tap, and previews stand as the placed thing does"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Your own door sets who can come in; things land where you point at home"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Stored furniture can be traded or given to a shrine; a shrine says when a full pack holds an emblem back (#1801)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Each home has its own keys, and the Key Ring calls it by its address (I771, I772)"
+    "text": "A quiet practice copy for recording the Guide, and cache keys settled"
    },
    {
     "date": "2026-12-24",
     "kind": "improve",
-    "text": "The builder's Look and Outfit tabs in two clean rows; the mail icon sits straight with a parcel"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "A Day's Work, a quest from January 11, 2027"
+    "text": "Refresh the cache keys"
    },
    {
     "date": "2026-12-24",
     "kind": "improve",
-    "text": "Tablets follow the phone's memory rules, and answer a touch as a phone does (#1805)"
+    "text": "A Crab says it broke your Musicblock, plain Piggy food starts at one, and a Walls tray that fits"
    },
    {
     "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Map walks stop at a ledge, closed streets name where to start, Spinach can be eaten"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "A piece just picked up is placed in a hall after one save"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Drop the live shadow filters under the action words (#1799)"
+    "kind": "new",
+    "text": "Delete your own chat line for ten minutes; unsent words stay; commands with one slip run"
    },
    {
     "date": "2026-12-24",
     "kind": "improve",
-    "text": "Bring, Post note and Start vote look like the hall board's other buttons"
+    "text": "Eight things from the December 24 reports, and Encumbered for testers"
    },
    {
     "date": "2026-12-24",
     "kind": "fix",
-    "text": "Garden animals stay in their pens; kfc in any capitals; no snow in the bog's caves"
+    "text": "A Rook fight beside players who are away is fought as alone"
    },
    {
     "date": "2026-12-24",
     "kind": "fix",
-    "text": "The big action words draw their soft edge in the art, not with a live filter (#1799)"
+    "text": "Show purchased furniture upgrade art and names in Item Finder and Group Hall Decorate (#1823)"
    },
    {
     "date": "2026-12-24",
     "kind": "fix",
-    "text": "Classic's character builder keeps its sliders and looks clear of Saved outfits"
+    "text": "Restore container RenderGroup after readback snapshots so night price tags stay visible (#1827)"
    },
    {
     "date": "2026-12-24",
     "kind": "fix",
-    "text": "Key 5 says hi only when no menu wants it; tablets have the Hi button (#1794, #1786)"
+    "text": "Constrain Key Ring height and enable touch scrolling on mobile (#1822)"
    },
    {
     "date": "2026-12-24",
     "kind": "fix",
-    "text": "Sell and Buy show their words whole when there is only one (#1766)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "fix",
-    "text": "Style tokens, calibration, colours and page data after the idea builds"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "The Large Alakol Model Home is open again (I441)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Small things stand on furniture, a switch by the door, one Built-in things list, two posters (I450, I644, I581, I536)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Eight map and travel ideas (I407, I355, I403, I476, I352, I344, I343, I421)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "A Garden Gnome by your apartment door, and a whole building in one picture (I704, I705)"
-   },
-   {
-    "date": "2026-12-24",
-    "kind": "new",
-    "text": "Tiny Speck's fuzzy bracelet, in a Bracelet tab of its own (I325)"
+    "text": "Allow Craftybot to spin with Splendid Spindle as well as Spindle (#1817)"
    }
   ]
  },
- "tests": 2896,
- "generatedAt": "2026-12-24"
+ "tests": 2911,
+ "generatedAt": "2026-12-25"
 }

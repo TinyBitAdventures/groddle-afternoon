@@ -13310,9 +13310,9 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 /* A phone's dialogs take the screen less 8 px; this one stays inside the bar it hangs from. */
 :root.touch-phone[data-ui="modern"] .top-bar .vendor-finder-pop[role="dialog"] { max-width: calc(100% - 8px); }
 /* I774: the currants ledger's row, always in sight under the shops however long their list. */
-.vendor-finder-pop.vendor-finder-pop:has(.vf-more) { padding-bottom: 0; }
-.vf-more { position: sticky; bottom: 0; margin-top: var(--sp-2); padding: var(--sp-2) 0 var(--sp-4); border-top: 1px solid var(--border); background: inherit; }
-.vf-more .vf-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; }
+[data-ui="modern"] .vendor-finder-pop.vendor-finder-pop:has(.vf-more) { padding-bottom: 0; }
+[data-ui="modern"] .vf-more { position: sticky; bottom: 0; margin-top: var(--sp-2); padding: var(--sp-2) 0 var(--sp-4); border-top: 1px solid var(--border); background: inherit; }
+[data-ui="modern"] .vf-more .vf-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; }
 [data-ui="modern"] .vf-row[data-here] { background: var(--surface-sunken); }
 [data-ui="modern"] .vf-row img { width: 20px; height: 20px; object-fit: contain; justify-self: center; }
 [data-ui="modern"] .vf-row:hover, [data-ui="modern"] .vf-row:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }

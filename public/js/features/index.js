@@ -87,7 +87,7 @@ import { midTowerFeature } from './mid-tower-feature.js?v=4f447594'; FEATURES.pu
 import { treeDeathFeature } from './tree-death-feature.js?v=658bde3f'; FEATURES.push(treeDeathFeature);
 import { enchantedForestFeature } from './enchanted-forest-feature.js?v=b884ada6'; FEATURES.push(enchantedForestFeature);
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=ef2ce5ac'; FEATURES.push(jujuBanditsFeature);
-import { craftybotFeature } from './craftybot-feature.js?v=faa5bb99'; FEATURES.push(craftybotFeature);
+import { craftybotFeature } from './craftybot-feature.js?v=5194d0cb'; FEATURES.push(craftybotFeature);
 import { moodDecayFeature } from './mood-decay-feature.js?v=aebd6883'; FEATURES.push(moodDecayFeature);
 import { animalMoodFeature } from './animal-mood-feature.js?v=b30de551'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=8668af55'; FEATURES.push(butlerFeature);
@@ -122,11 +122,11 @@ import { interrogationRoomFeature } from './interrogation-room-feature.js?v=22ba
 import { birthdayPartyFeature } from './birthday-party-feature.js?v=48bdcaf8'; FEATURES.push(birthdayPartyFeature);
 // The Key Ring (I740, ours, a Testers' Lab opt-in): keys, papers and tickets in one window, off the pack.
 // I774 (ours, Austin 2026-12-24): where currants went and came from; kept for everyone, its window a Lab opt-in.
-import { currantsLedgerFeature } from './currants-ledger-feature.js?v=f98ea268'; FEATURES.push(currantsLedgerFeature);
+import { currantsLedgerFeature } from './currants-ledger-feature.js?v=7ce5db8b'; FEATURES.push(currantsLedgerFeature);
 import { keyRingFeature } from './key-ring-feature.js?v=3c703ea1'; FEATURES.push(keyRingFeature);
 // I780 (ours, Austin 2026-12-24): what the magic rock holds for a full pack slows you; a Lab opt-in.
-import { encumberedFeature } from './encumbered-feature.js?v=2c0fd284'; FEATURES.push(encumberedFeature);
-import { testerLabFeature } from './tester-lab-feature.js?v=5dcb1cb7'; FEATURES.push(testerLabFeature);
+import { encumberedFeature } from './encumbered-feature.js?v=7440173a'; FEATURES.push(encumberedFeature);
+import { testerLabFeature } from './tester-lab-feature.js?v=ce446682'; FEATURES.push(testerLabFeature);
 import { hostEventFeature } from './host-event-feature.js?v=3175d376'; FEATURES.push(hostEventFeature);
 import { finderFeature } from './finder-feature.js?v=248d8b0c'; FEATURES.push(finderFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=4ddf1c0c'; FEATURES.push(towerFloorsFeature);
@@ -142,7 +142,7 @@ import { bureaucraticHallsFeature } from './bureaucratic-halls-feature.js?v=4b65
 import { potionsFeature } from './potions-feature.js?v=818764c8'; FEATURES.push(potionsFeature);
 import { purpleJourneyFeature } from './purple-journey-feature.js?v=012160dc'; FEATURES.push(purpleJourneyFeature);
 import { smallItemsFeature } from './small-items-feature.js?v=27c337fe'; FEATURES.push(smallItemsFeature);
-import { crabsFeature } from './crabs-feature.js?v=d676f75e'; FEATURES.push(crabsFeature);
+import { crabsFeature } from './crabs-feature.js?v=3e353ad1'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
 import { radioFeature } from './vine-radio-feature.js?v=829e4c69'; FEATURES.push(radioFeature);
 import { fireDragonFeature } from './fire-dragon-feature.js?v=7470fca0'; FEATURES.push(fireDragonFeature);
@@ -341,7 +341,7 @@ import { bigToolboxFeature } from './big-toolbox-feature.js?v=1dc17397'; FEATURE
 import { daysWorkFeature } from './days-work-feature.js?v=1c2c673b'; FEATURES.push(daysWorkFeature);
 // I465, I574 (ours): break a compound down, and cook with what is in the Refrigerator (js/making.js).
 import { makingBreakdownFeature } from './making-breakdown-feature.js?v=a8d5f06f'; FEATURES.push(makingBreakdownFeature);
-import { makingLarderFeature } from './making-larder-feature.js?v=ed9823ac'; FEATURES.push(makingLarderFeature);
+import { makingLarderFeature } from './making-larder-feature.js?v=0d0218cb'; FEATURES.push(makingLarderFeature);
 // I779 (ours): what was just sold to a vendor can be bought back (js/vendor-buyback.js).
 import { vendorBuybackFeature } from '../vendor-buyback.js?v=2fa42e7c'; FEATURES.push(vendorBuybackFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=040c7755'; FEATURES.push(streetObjectsFeature);

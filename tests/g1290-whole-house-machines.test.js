@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=582afef5';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=faa5bb99';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=5194d0cb';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=9ca52f04';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';

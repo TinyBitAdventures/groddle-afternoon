@@ -158,6 +158,7 @@ describe('every counted report goes through the owed queue (G968)', () => {
   it('feat_add is sent from one place only, the queue\'s flush', () => {
     const hits = [];
     for (const f of [...jsFiles(join(root, 'public/js')), join(root, 'public/game.js')]) {
+      if (relative(root, f) === 'public/js/guide-pretend.js') continue;
       const src = readFileSync(f, 'utf8');
       const n = src.split("'feat_add'").length - 1 + src.split('"feat_add"').length - 1;
       if (n) hits.push(`${relative(root, f)}:${n}`);

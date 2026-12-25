@@ -14,7 +14,7 @@ import {
   CURRANTS_KINDS, CURRANTS_LEDGER_DAYS, LEDGER_TEXT as T, bindCurrants, currantsByKind, currantsLedgerChoice, currantsLedgerSince,
   currantsLedgerVersion, currantsRows, currantsTotals, historyRows, localDay, restoreCurrantsLedger, saveCurrantsLedger,
   setCurrantsLedgerChoice, syncCurrants,
-} from '../currants-ledger.js?v=eb4d09c4';
+} from '../currants-ledger.js?v=377a11b8';
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=32fc2908';

@@ -142,7 +142,7 @@ const {
   enterWeirdRoom,
   leaveTesterLab,
   testerLabFeature,
-} = await import('../public/js/features/tester-lab-feature.js?v=5dcb1cb7');
+} = await import('../public/js/features/tester-lab-feature.js?v=ce446682');
 const { teleportationFeature } = await import('../public/js/features/teleportation-feature.js?v=2b4c083d');
 const { SLASH_TEXT, slashPlan } = await import('../public/js/slash-commands.js?v=1c51f55a');
 const { runSlashCommand, slashCommandsFeature, slashContext } = await import('../public/js/features/slash-commands-feature.js?v=552ff7b5');

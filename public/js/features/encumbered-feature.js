@@ -28,9 +28,10 @@ import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { createContextMenu } from '../ui/context-menu.js?v=fb451d9b';
 import { hellFeature } from './hell-feature.js?v=958ce752';
 import { inGameLocation } from './item-verbs-feature.js?v=771614bb';
+import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 const LOOK_MS = 250;
-const TAKE_WAIT_MS = 60000;
+const TAKE_HOLD_MS = 60000;
 /** The press that closed the menu on its way to the rock does not open it again. */
 const SAME_PRESS_MS = 600;
 
@@ -118,7 +119,7 @@ function dropNext(engine) {
   for (const d of plan) {
     const before = hasNow(engine, d.cls);
     // It comes off the rock, not off a stack of the same thing in a slot (features/bags-feature.js packTakes).
-    engine.query?.('packTakeFrom', d.cls, d.n, engine, { place: { cls: d.cls, container: ROCK_PLACE, index: 0 }, wait: TAKE_WAIT_MS });
+    engine.query?.('packTakeFrom', d.cls, d.n, engine, { place: { cls: d.cls, container: ROCK_PLACE, index: 0 }, wait: TAKE_HOLD_MS });
     if (d.bag) engine.query?.('packBagLeaves', d.bag, engine, { drop: true });
     engine.dropFromRock?.(d.cls, d.n, d.bag ? { bag: d.bag } : {});
     const went = before - hasNow(engine, d.cls);
@@ -205,7 +206,7 @@ export const encumberedFeature = {
       /** What lies on the ground here, per class. */
       lying: () => {
         const out = {};
-        for (const r of engine.droppedItems?.streets?.[engine.dropTsid || engine.streetTsid] || []) out[r.classTsid] = (out[r.classTsid] || 0) + r.count;
+        for (const r of ownGroundRows(engine, engine.dropTsid || engine.streetTsid)) out[r.classTsid] = (out[r.classTsid] || 0) + r.count;
         return out;
       },
     });

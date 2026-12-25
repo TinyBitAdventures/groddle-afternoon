@@ -330,7 +330,7 @@ describe('groups-feature: an administrator\'s game deletes, a player\'s has noth
 
   it('the feature gives another player\'s lines the button only for a boot data admin of true', () => {
     const src = game('js/features/groups-feature.js');
-    assert.match(src, /const admin = boot\.admin === true;\n\s*social\.moderation\.connect\(\{\n\s*can: \(chatId, line\) => mayDeleteOwn\(\{ chatId, line, now: serverNow\(\) \}\) \|\| mayDelete\(\{ admin, chatId, line \}\),/);
+    assert.match(src, /const admin = boot\.admin === true;\n\s*const ownNow = \(chatId, line\) => mayDeleteOwn\([\s\S]*?\);\n\s*social\.moderation\.connect\(\{\n\s*can: \(chatId, line\) => ownNow\(chatId, line\) \|\| mayDelete\(\{ admin, chatId, line \}\),/);
     assert.match(src, /await \(own \? account\.deleteOwnChannelLine\(key, lid\) : account\.deleteChannelLine\(key, lid\)\);/);
   });
 

@@ -214,6 +214,7 @@
     return;
   }
   window.groddlePractice = true;
+  if (guide) window.groddleGuide = true;
   document.documentElement.dataset.practice = '1';
 
   // The Guide's pretend multiplayer: its two classic scripts, written into the page so they run next, before the game's

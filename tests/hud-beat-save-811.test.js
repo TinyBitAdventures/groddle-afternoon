@@ -159,7 +159,8 @@ describe('#811: every kind of change still asks for a save', () => {
 
   it('currants: a quoin collected and a vendor sale or purchase refresh the HUD', () => {
     assert.match(src, /applyQuestProgress\(questState, 'quoins_collected', 1, pc\);[\s\S]{0,4000}?updateHud\(\);/);
-    assert.match(src, /emitGameEvent\(`vendor_\$\{isBuy \? 'bought' : 'sold'\}:\$\{vendorSelected\}`/);
+    assert.match(src, /emitGameEvent\(`vendor_bought:\$\{vendorSelected\}`/);
+    assert.match(src, /function countVendorSale\(classTsid, n\) \{\s*emitGameEvent\(`vendor_sold:\$\{classTsid\}`, n\);/);
   });
 
   it('a quest step comes from a game event or a badge counter (both ask)', () => {

@@ -766,7 +766,8 @@ function tickCrabs(engine, dtMs) {
     // G1311: no call-out for a tune while the street is not live (its rewards would land here only).
     if (offlineFor(engine, crab)) continue;
     const want = crabWantsMusic(crab.memory, { inv: engine.inv, dayKey: dayKey(), offering: false });
-    if (want.ok) openOffer(engine, crab);
+    // The Guide's recordings (?guide=1): a crab that asks by itself would stand over the window being shown.
+    if (want.ok && !globalThis.groddleGuide) openOffer(engine, crab);
   }
   if (talk && t >= talk.timeoutAt) {
     // timeoutRequest: ignoreToday, conversation_cancel, startMoving.
