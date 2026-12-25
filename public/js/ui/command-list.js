@@ -142,6 +142,13 @@ export function bindCommandList(field, { form = field?.form || null, commands = 
     close();
   }, true);
   field.addEventListener('keydown', (e) => {
+    // W151: / again in a box that holds only a slash (Esc shut the list) opens the list again; it typed "//", no command.
+    if (e.key === '/' && !isOpen() && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && field.value.trim() === '/') {
+      shut = false;
+      look();
+      e.preventDefault();
+      return;
+    }
     if (!isOpen() || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     // The box emptied or filled by the game since the list was drawn.
     if (!matchCommands(field.value, rows).length) {

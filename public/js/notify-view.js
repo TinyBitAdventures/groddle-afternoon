@@ -510,7 +510,8 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
     // G921: and the phone's quest step line while it is out (under the street's name upright).
     // The group hall's name pill (features/group-hall-social-feature.js .hall-bar) stands under the street's
     // name too: the pack's "16 slots now" notice covered it in the hall room (hallart), so they go under it.
-    for (const sel of ['#hud-stats', 'header.top-bar .top-actions', '#newxp-pill', '#quest-pins-btn[data-line="on"] .qpb-line', '.hall-bar[data-hall-bar]', '#tester-lab-hud', '.party-hud', '.bday-hud']) {
+    // W151: and your home's buttons (Decorate, Cultivate, Change Style), covered on every arrival home.
+    for (const sel of ['#hud-stats', 'header.top-bar .top-actions', '#newxp-pill', '#quest-pins-btn[data-line="on"] .qpb-line', '.hall-bar[data-hall-bar]', '#tester-lab-hud', '.party-hud', '.bday-hud', '.homes-modes']) {
       const r = relRect(document.querySelector(sel), rr);
       if (r) blockers.push(r);
     }
@@ -519,6 +520,11 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
     // lines. They go under it (on a wide window it is top right and never meets them).
     const gps = relRect(root.querySelector('.route-gps'), rr);
     if (gps) blockers.push(gps);
+    // W151: the open Map's title, picker and rows: a notice stands over the picture instead (on a phone the Map fills the
+    // screen and the notices have a region of their own, below).
+    const mapCard = document.documentElement?.classList?.contains('touch-phone') ? null : relRect(root.querySelector('#map-panel:not([hidden]) .map-card'), rr);
+    const mapPicture = mapCard && relRect(document.getElementById('map-canvas'), rr);
+    if (mapPicture && mapPicture.top > mapCard.top) blockers.push({ left: mapCard.left, right: mapCard.right, top: mapCard.top, bottom: mapPicture.top });
     const dialogs = [];
     for (const d of root.querySelectorAll('[role="dialog"]')) {
       // Interaction menus (the verb menu, the Enter chooser, the item pickers: .verb-menu) step aside

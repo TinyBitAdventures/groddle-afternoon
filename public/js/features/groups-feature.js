@@ -1589,6 +1589,22 @@ function createSession(engine, client) {
   function panelNodes() {
     const nodes = [];
     if (list) nodes.push(makeCard());
+    // Find Groups: what the search box at the top found (public groups by name), right under the box (W151: last in the
+    // list, they were below the window's edge and the search looked as if it did nothing).
+    if (list && search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
+    else if (list && search.groups) {
+      if (!search.groups.length) {
+        nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, 0, []));
+        nodes.push(swEmpty('search', GROUP_TEXT.emptySearch.replace(/\.$/, ''), GROUP_TEXT.emptySearchLine, swBtn(GROUP_TEXT.make, { icon: 'plus', attrs: { 'data-groups-make-open': '' }, run: () => toggleMake(true) }), { 'data-groups-found-none': '' }));
+      } else {
+        nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, search.groups.length, search.groups.map((g) => {
+          const mine = list.groups.some((m) => m.id === g.id) || g.member;
+          return groupRow(g, [mine
+            ? button('Chat', { 'data-group-chat': String(g.id) }, () => { openChat(groupChannel(g.id)); closePanel(); })
+            : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id), { primary: true })], { chips: [mine ? swChip(GROUP_TEXT.youAreIn, 'on') : null], meta: [g.description, sizeOf(g)].filter(Boolean).join(' · ') });
+        }), { 'data-groups-found': '' }));
+      }
+    }
     // #1406: pending invitations come first so Join/Decline is immediately visible without scrolling.
     if (list?.invites.length) {
       nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
@@ -1606,21 +1622,6 @@ function createSession(engine, client) {
       nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `0 of ${list.max}`, []));
       nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, hallGuideLink(), { 'data-groups-none': '' }));
     } else nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `${list.groups.length} of ${list.max}`, list.groups.map(myGroupRow), { 'data-groups-mine': '' }));
-    // Find Groups: what the search box at the top found (public groups by name).
-    if (search.busy && !search.groups) nodes.push(swEmpty('search', 'Looking…', ''));
-    else if (search.groups) {
-      if (!search.groups.length) {
-        nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, 0, []));
-        nodes.push(swEmpty('search', GROUP_TEXT.emptySearch.replace(/\.$/, ''), GROUP_TEXT.emptySearchLine, swBtn(GROUP_TEXT.make, { icon: 'plus', attrs: { 'data-groups-make-open': '' }, run: () => toggleMake(true) }), { 'data-groups-found-none': '' }));
-      } else {
-        nodes.push(...sectionOf('found', GROUP_TEXT.publicGroups, search.groups.length, search.groups.map((g) => {
-          const mine = list.groups.some((m) => m.id === g.id) || g.member;
-          return groupRow(g, [mine
-            ? button('Chat', { 'data-group-chat': String(g.id) }, () => { openChat(groupChannel(g.id)); closePanel(); })
-            : button('Join', { 'data-group-join': String(g.id) }, () => join(g.id), { primary: true })], { chips: [mine ? swChip(GROUP_TEXT.youAreIn, 'on') : null], meta: [g.description, sizeOf(g)].filter(Boolean).join(' · ') });
-        }), { 'data-groups-found': '' }));
-      }
-    }
     return nodes;
   }
 

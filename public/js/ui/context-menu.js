@@ -190,7 +190,9 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
     const hostRect = fixed
       ? { left: 0, top: 0, width: win?.innerWidth || doc.documentElement?.clientWidth || 0, height: win?.innerHeight || doc.documentElement?.clientHeight || 0 }
       : host.getBoundingClientRect();
-    const box = el.getBoundingClientRect();
+    // W151: its full size. It opens growing from 94% (style.css vm-in), and the rect mid-growth put its last line past the edge.
+    const rect = el.getBoundingClientRect();
+    const box = { width: Math.max(rect.width, el.offsetWidth || 0), height: Math.max(rect.height, el.offsetHeight || 0) };
     const a = anchorRect(anchor);
     const p = placeContextMenu({
       at: at ? { x: at.x - hostRect.left, y: at.y - hostRect.top } : null,

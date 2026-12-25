@@ -1113,8 +1113,10 @@ function installLocationLink(doc) {
   const open = () => {
     const btn = doc.getElementById('map-btn');
     if (!btn || btn.disabled || doc.body?.classList.contains('nx-hide-map')) return false;
-    // A Map button the bar does not show (a quest place's chrome) is not one to press.
-    if (!btn.getClientRects().length && !classic()) return false;
+    // A Map button the bar does not show (a quest place's chrome) is not one to press. W151: a phone, or a bar with no
+    // room for it (data-overflow), keeps the Map in the Menu instead, and the name still opens it.
+    const inMenu = doc.documentElement?.classList?.contains('touch-phone') || Boolean(doc.querySelector('.top-bar[data-overflow~="map"]'));
+    if (!btn.getClientRects().length && !classic() && !inMenu) return false;
     btn.click();
     return true;
   };

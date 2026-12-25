@@ -88,7 +88,7 @@ export default {
         ],
       },
       list: [
-        'The search results are at the bottom of the window. If you cannot see them, click a heading such as **Chat channels** to fold that part away, or scroll down.',
+        'The search results are right under the search box. Clear the box to put them away.',
         'A group\'s chat sits with your other chats, under Groups. **Mute** in it keeps it quiet, and **Close** takes it off the list until you open it again from here.',
         'To leave a group, click the three dots on its row and choose **Leave group**.',
       ],

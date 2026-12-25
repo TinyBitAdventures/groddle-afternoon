@@ -91,6 +91,11 @@ const CSS = `
 .house-picker{position:fixed;inset:0;z-index:var(--z-panel);display:flex;justify-content:flex-start;align-items:flex-start;padding:var(--sp-4);pointer-events:none}
 .house-picker[hidden]{display:none}
 .house-picker .hp-card{pointer-events:auto;width:min(390px,94vw);max-height:100%;overflow:auto;isolation:isolate;display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-5);border-radius:var(--radius-md);background:var(--surface-card);border:1px solid var(--border);box-shadow:var(--shadow-2);color:var(--text)}
+/* W151: on a computer it ends above the pack (game.js --pack-live-height), and its parts scroll while the head and Save changes stay. */
+:root:not(.touch-phone) .house-picker{padding-bottom:calc(var(--pack-live-height,112px) + var(--sp-3))}
+:root:not(.touch-phone) .house-picker .hp-card{overflow:hidden}
+:root:not(.touch-phone) .house-picker .hp-body{display:flex;flex-direction:column;gap:var(--sp-2);flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+:root:not(.touch-phone) .house-picker .hp-body>*{flex:none}
 .house-picker .hp-head{display:flex;align-items:flex-start;gap:var(--sp-3)}
 .house-picker .hp-head>div{flex:1 1 auto}
 .house-picker .hp-kicker{margin:0;font-size:var(--fs-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-gold-55)}

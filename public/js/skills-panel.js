@@ -387,6 +387,17 @@ function rowHint(entry) {
   return null;
 }
 
+/** Scrolls the list just far enough to show an opened row's end; a row taller than the list shows its start. */
+function showWholeRow(row, list) {
+  if (!row?.getBoundingClientRect || !list?.getBoundingClientRect) return;
+  const r = row.getBoundingClientRect();
+  const l = list.getBoundingClientRect();
+  if (r.bottom <= l.bottom) return;
+  // The filters stick to the top of the list (style.css .skill-row scroll-margin-top).
+  const under = parseFloat(globalThis.getComputedStyle?.(row)?.scrollMarginTop) || 8;
+  list.scrollTop += Math.min(r.bottom - l.bottom + 8, Math.max(0, r.top - l.top - under));
+}
+
 function skillRow(entry, ctx, actions, rerender, active = null) {
   const open = ui.expanded.has(entry.classTsid);
   const row = el('div', `skill-row is-${entry.status}${open ? ' is-open' : ''}`);
@@ -408,9 +419,13 @@ function skillRow(entry, ctx, actions, rerender, active = null) {
       : formatStudyTime(entry.seconds);
   head.appendChild(el('span', 'skill-row-time', time));
   head.addEventListener('click', () => {
-    if (ui.expanded.has(entry.classTsid)) ui.expanded.delete(entry.classTsid);
-    else ui.expanded.add(entry.classTsid);
+    const opening = !ui.expanded.has(entry.classTsid);
+    if (opening) ui.expanded.add(entry.classTsid);
+    else ui.expanded.delete(entry.classTsid);
+    const list = head.closest?.('#skills-body');
     rerender();
+    // W151: one opened near the bottom of the list comes into view with its button, not only its name.
+    if (opening) showWholeRow(list?.querySelector?.(`.skill-row[data-skill="${entry.classTsid}"]`), list);
   });
   row.appendChild(head);
 

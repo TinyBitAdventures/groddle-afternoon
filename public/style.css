@@ -11635,7 +11635,42 @@ html[data-street-cards] .familiar-dialog,
   font-weight: 400;
   font-size: var(--fs-md);
 }
+/* W151: a window too short for the client's three columns (1,084 px tall with the chat commands) shows them wide and
+   even instead, and js/client-hotkeys.js makes the card smaller still when it has to: the sheet shows only while ? is
+   held, so nobody can scroll it. */
+@media (max-height: 1180px) and (min-width: 900px) {
+  .hotkeys-shade { padding-top: calc(var(--sp-5) + var(--safe-t)); }
+  .hotkeys-card { width: min(1180px, 100%); }
+  .hotkeys-card, .hotkeys-badge { background: color-mix(in srgb, var(--c-black) 88%, transparent); }
+  .hotkeys-card h2 { margin-bottom: var(--sp-3); }
+  .hotkeys-cols { display: block; columns: 4 12rem; column-gap: 1.6rem; }
+  .hotkeys-section h3 { margin-top: 0; break-after: avoid; }
+  .hotkeys-section { margin-bottom: var(--sp-5); }
+  .hotkeys-section li, .hotkeys-commands > small { break-inside: avoid; }
+}
 @media (prefers-reduced-motion: reduce) { .hotkeys-shade { animation: none; } }
+
+/* W151: the button that finishes what a window is for (Make, Send mail, Post auction, Start learning) stays at the
+   window's bottom edge while the rest scrolls under it, so a small window never hides it. */
+[data-ui="modern"] #make-panel .make-detail .qty-row.count-pop,
+[data-ui="modern"] #make-panel .make-result .mr-actions,
+[data-ui="modern"] #mail-panel .mail-compose-form .mail-message-actions,
+[data-ui="modern"] .auc-sell .sw-inl.is-end,
+[data-ui="modern"] #skills-panel .skill-row-body > .skill-action.btn-glitch-primary {
+  position: sticky;
+  z-index: var(--z-raised);
+  bottom: calc(-1 * var(--space-3)); /* the scroller's own bottom padding, so nothing shows under it */
+}
+[data-ui="modern"] #mail-panel .mail-compose-form .mail-message-actions { bottom: calc(-1 * var(--space-4)); }
+[data-ui="modern"] .auc-sell .sw-inl.is-end { bottom: calc(-1 * var(--sp-6)); }
+[data-ui="modern"] #make-panel .make-detail .qty-row.count-pop,
+[data-ui="modern"] #make-panel .make-result .mr-actions,
+[data-ui="modern"] #mail-panel .mail-compose-form .mail-message-actions,
+[data-ui="modern"] .auc-sell .sw-inl.is-end {
+  padding-block: var(--sp-4);
+  background: var(--surface-raised);
+  box-shadow: 0 -10px 10px -10px color-mix(in srgb, var(--c-black) 30%, transparent);
+}
 
 /* ========================================================================
    NOTIFY: one notification system (js/notify.js rules, js/notify-view.js DOM).

@@ -5118,7 +5118,7 @@ function socialChatReady() {
       !document.body.classList.contains('nx-hide-chat')
   );
 }
-/** When the open panel (.glitch-modal) opened: notices raised before it go early (they sat under it). */
+/** When the open panel (.glitch-modal, or W151 the Map) opened: notices raised before it go early (they sat under it, or over the Map's title). */
 let notifyModalSince = -Infinity;
 
 /** An info notice, top centre (js/notify.js notice). */
@@ -5196,7 +5196,7 @@ function oneSheetOrDrawer() {
 
 /** Once a frame: the notices' clocks, their zones and why they wait (a screen owns the screen). */
 function tickNotices() {
-  const modal = Boolean(openGlitchModal());
+  const modal = Boolean(openGlitchModal() || document.getElementById('map-panel')?.hidden === false);
   if (!modal) notifyModalSince = -Infinity;
   else if (notifyModalSince === -Infinity) notifyModalSince = performance.now();
   const hold = toastHeld() ? 'card' : isScreenViewOpen() ? 'screen' : '';

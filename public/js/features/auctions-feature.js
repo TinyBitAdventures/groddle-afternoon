@@ -145,6 +145,8 @@ const STYLE = `
 .auc-tools .combo-input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--focus) 35%, transparent); }
 .auc-pager { display: flex; gap: var(--sp-4); justify-content: center; align-items: center; margin-top: var(--sp-4); color: var(--text-muted); font-size: var(--fs-sm); }
 .auc-win .item-picker { margin: 0 var(--sp-4) var(--sp-4); }
+/* W151: two and a half rows of the pack in a short window, so the price is on show under it. */
+@media (max-height: 780px) { .auc-win .item-picker-grid { max-height: 164px; } }
 .auc-sell p { margin: var(--sp-2) 0; }
 .auc-sell label { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; margin: var(--sp-3) 0; font-weight: var(--fw-heavy); color: var(--text-muted); font-size: var(--fs-sm); }
 .auc-sell input { width: 92px; height: 34px; box-sizing: border-box; padding: 0 var(--sp-5); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); text-align: right; font-size: var(--fs-base); font-weight: var(--fw-heavy); color: var(--text); }

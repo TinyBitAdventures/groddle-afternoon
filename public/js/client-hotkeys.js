@@ -300,11 +300,22 @@ export function createHotkeysSheet(doc, { keyring = () => false, hub = () => fal
     foot.textContent = HOTKEYS_FOOTER;
     card.append(badge, title, cols, foot);
   };
+  /** W151: a card still taller than the window is drawn smaller, down to 60%: held open by a key, it can't be scrolled. */
+  const fit = () => {
+    const card = shade.firstChild;
+    if (!card?.style || !card.offsetHeight) return;
+    card.style.zoom = '';
+    const top = card.getBoundingClientRect().top;
+    const room = (doc.defaultView?.innerHeight || 0) - 8;
+    const k = (room - top) / card.offsetHeight;
+    if (room > 0 && k < 1) card.style.zoom = String(Math.max(0.6, Math.floor(k * 100) / 100));
+  };
   return {
     show() {
       if (!shade) build();
       render();
       shade.hidden = false;
+      fit();
     },
     hide() {
       if (shade) shade.hidden = true;
