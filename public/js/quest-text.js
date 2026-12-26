@@ -11,7 +11,7 @@
  * every other tag is dropped with its text kept, and no source string ever
  * reaches innerHTML.
  */
-import { decodeEntities } from './html-text.js?v=6bbf4d1f';
+import { decodeEntities } from './html-text.js?v=4835aba1';
 import { currentPcLabel } from './pc-label.js?v=d54da634';
 
 // G955: the one entity decoder (js/html-text.js); a non-breaking space reads as a space here.

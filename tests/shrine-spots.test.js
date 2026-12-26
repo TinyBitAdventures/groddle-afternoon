@@ -25,7 +25,7 @@ import {
   setStreetEcologyCatalog,
   shrinePlacementRequest,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=ae5a0d6d';
+} from '../public/js/street-ecology.js?v=fe499c55';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { NUDGE_PX, SEAT_PX, seatOnFloor, standsOnReserved } from '../tools/snap-placements/shrine-pictures.mjs';

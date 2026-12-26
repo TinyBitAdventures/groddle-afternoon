@@ -14,11 +14,11 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { createDroppedItemState } from '../public/js/world-items.js?v=32bc7b87';
+import { createDroppedItemState } from '../public/js/world-items.js?v=e3349f87';
 import { OFFLINE_LINE } from '../public/js/online-request.js?v=5fa7a635';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=report733';
 import { createBoardsSession } from '../public/js/features/boards-mp-feature.js?fresh=report733';
-import { BOARD_MP_TEXT } from '../public/js/boards-mp.js?v=31cc7d63';
+import { BOARD_MP_TEXT } from '../public/js/boards-mp.js?v=5562deb4';
 
 const TABLE = { items: { honey: { max: 40 }, apple: { max: 40 } }, untradeable: {} };
 

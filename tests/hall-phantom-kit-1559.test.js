@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { LIBRARY_ROOM_SEED, hallSavedStorage, libraryRoomDecor } from '../public/js/group-hall-library.js?v=218f2bf6';
-import { HALL_ROOM_SEED, decorForSite, decorWinFit, decorWinSide, hallRoomDecor } from '../public/js/group-hall-social.js?v=9eb3f823';
-import { moveFurniture, normalizeHomeDecorState, pickUpFurniture } from '../public/js/home-decor.js?v=11e29278';
+import { LIBRARY_ROOM_SEED, hallSavedStorage, libraryRoomDecor } from '../public/js/group-hall-library.js?v=20bebcd8';
+import { HALL_ROOM_SEED, decorForSite, decorWinFit, decorWinSide, hallRoomDecor } from '../public/js/group-hall-social.js?v=709660cf';
+import { moveFurniture, normalizeHomeDecorState, pickUpFurniture } from '../public/js/home-decor.js?v=c29cbabd';
 
 const copy = (o) => JSON.parse(JSON.stringify(o));
 // The site before #1559 (HallSocial::cleanDecor): an empty storage dropped. After: kept, read back as PHP's [].

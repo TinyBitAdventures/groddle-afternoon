@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { STORE_ICON_ITEMS, storeIconItem, storeIconUrl } from '../public/js/store-icons.js?v=94487095';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=1bf7f08a';
-import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=83adfdea';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=c05ad0b4';
+import { vendorFinderRows, vendorKinds } from '../public/js/vendor-finder.js?v=ad2a20d3';
 import { vendorIcon } from '../tools/catalog/build.mjs';
 
 const PUB = new URL('../public/', import.meta.url);

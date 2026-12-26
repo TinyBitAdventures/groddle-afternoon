@@ -28,9 +28,9 @@ const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTexture, Colo
 globalThis.PIXI ??= testPixi;
 globalThis.document ??= { createElement: (tag) => new FakeEl(tag) };
 
-const art = await import('../public/js/quest-rooms/light-rig-art.js?v=9ac00194');
-const glare = await import('../public/js/quest-rooms/radiant-glare.js?v=5abf24e7');
-const lp = await import('../public/js/quest-rooms/light-perspective.js?v=b074e134');
+const art = await import('../public/js/quest-rooms/light-rig-art.js?v=98b49657');
+const glare = await import('../public/js/quest-rooms/radiant-glare.js?v=8078a121');
+const lp = await import('../public/js/quest-rooms/light-perspective.js?v=55b81bcc');
 
 /** A 0-1 pixel through a 4x5 matrix (offsets 0-1), clamped. */
 const apply = (m, [r, g, b]) => [0, 1, 2].map((i) => Math.min(1, Math.max(0, m[i * 5] * r + m[i * 5 + 1] * g + m[i * 5 + 2] * b + m[i * 5 + 4])));

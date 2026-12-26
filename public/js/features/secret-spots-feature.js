@@ -29,7 +29,7 @@
  * secretCount, secretOverlay, secretGrowl, secretDemo, secretBox.
  */
 
-import { emblemCostFor } from '../shrines.js?v=8643c32c';
+import { emblemCostFor } from '../shrines.js?v=2b32252f';
 import {
   ELEVEN_BADGE,
   SECRET_MARKER_SIZE,
@@ -49,7 +49,7 @@ import {
   streetKeyFor,
   triggerSecretSpot,
 } from '../secret-spots.js?v=59a37384';
-import { playSheetOverlay } from '../overlay-art.js?v=107c3f12';
+import { playSheetOverlay } from '../overlay-art.js?v=e9563822';
 
 export const SECRET_SPOTS_FEATURE_ID = 'secret-spots';
 const MARKER_Z = 4;

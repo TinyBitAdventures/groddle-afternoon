@@ -26,10 +26,10 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { TOWER_CHASSIS, TOWER_GEO, towerRoofLines, extraFloors } = await import('../public/js/home-tower.js?v=18a7e37b');
-const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=42479dd8');
-const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=e06e355d');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7369d4e6');
+const { TOWER_CHASSIS, TOWER_GEO, towerRoofLines, extraFloors } = await import('../public/js/home-tower.js?v=05a12416');
+const { towerHatchX, towerNeedsHatch, towerRoofEntryFloor, towerRoofEntryX } = await import('../public/js/roof-hatch.js?v=ccee86c9');
+const { homeTowerFeature, standsOnTowerRoof, towerApi, towerRoofSpot } = await import('../public/js/features/home-tower-feature.js?v=0bd3a02e');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b7fa9577');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const TOWER_X = 1000;

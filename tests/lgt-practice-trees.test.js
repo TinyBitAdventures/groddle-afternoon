@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ecologyForStreet, measuredTreeSlots, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ae5a0d6d';
-import { LGT_PRACTICE_TSID, lgtTrantEvents, lgtTrantVerbRefusal } from '../public/js/newxp.js?v=9a7156c8';
+import { ecologyForStreet, measuredTreeSlots, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
+import { LGT_PRACTICE_TSID, lgtTrantEvents, lgtTrantVerbRefusal } from '../public/js/newxp.js?v=bd423d58';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -74,7 +74,7 @@ describe('#971 Water it first / Pet it first', () => {
   });
 
   it('the newxp feature greys the refused verbs on that street only', async () => {
-    const { newxpFeature } = await import('../public/js/features/newxp-feature.js?v=a25f1938');
+    const { newxpFeature } = await import('../public/js/features/newxp-feature.js?v=81ad938f');
     const verbs = [{ id: 'water', enabled: true }, { id: 'harvest', enabled: true }, { id: 'talk_to', enabled: true }];
     const fruit = { classId: 'trant_fruit', state: {} };
     const out = newxpFeature.decorateVerbs(fruit, verbs, { streetTsid: TSID, interactables: [fruit] });

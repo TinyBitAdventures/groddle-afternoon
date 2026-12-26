@@ -10,7 +10,7 @@
  *
  * Pure rules and words, and the choice the pack and the window both read. No DOM.
  */
-import { testerLabAllowed } from './tester-lab.js?v=d7b07149';
+import { testerLabAllowed } from './tester-lab.js?v=01482d9d';
 import { RING_BAGS } from './pack-slots.js?v=6fbee0de';
 import { DOOR_KEYS, doorKeyClass } from './doors.js?v=c68aff30';
 import { DOOR_KEY_OPENS } from './door-key-opens-data.js?v=538fcfff';

@@ -19,7 +19,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=ae5a0d6d';
+} from '../public/js/street-ecology.js?v=fe499c55';
 import {
   FURNITURE_GROUPS,
   STONE_DEAD_END_PX,
@@ -29,7 +29,7 @@ import {
   measuredStones,
   stoneDeadEndZone,
   stoneSpotRow,
-} from '../public/js/street-furniture.js?v=a6402d5c';
+} from '../public/js/street-furniture.js?v=dd98b77c';
 import { STONE_SPOTS } from '../public/js/stone-spots-data.js?v=3373caf6';
 import { STONE_SEAT_PX } from '../tools/snap-placements/stone-spots.mjs';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';

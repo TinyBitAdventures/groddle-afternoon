@@ -54,7 +54,7 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=db30273a';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=0ee68ad3';
 import {
   MACHINE_ASSEMBLIES,
   MACHINE_IDS,
@@ -88,9 +88,9 @@ import {
   stillStatusLine,
   stillStopsAt,
   stillWaitsToStart,
-} from '../machines.js?v=2ad4ac5f';
+} from '../machines.js?v=2ad896f7';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
-import { createSheetLoader } from '../sprite-sheets.js?v=3fade929';
+import { createSheetLoader } from '../sprite-sheets.js?v=c04c67dd';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=70f9f909';
 import {
   BUREAUCRACY_ITEMS,
@@ -102,11 +102,11 @@ import {
   completePapersCheck,
 } from '../bureaucracy.js?v=669e067a';
 import { STEWARD_DOC, STEWARD_DOC_DESC, STEWARD_DOC_LABEL, STEWARD_FEE, STEWARD_TEXT, signCheck } from '../stewards-qualification.js?v=b8485687';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=b452b019';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { setMetalMakingMusic } from '../sound-moments.js?v=b83975f8';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const SUPPLY_FEATURE_ID = 'supply';

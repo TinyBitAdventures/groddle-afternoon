@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, GAIN_FLOAT_SEC, gainFloatPose, gainFloatSinks } from '../public/js/gain-float.js?v=de17139d';
 import { QUOIN_SHARD_FX } from '../public/js/quoin-shards.js?v=121156a0';
-import { stackFloat, FLOAT_LINE_PX } from '../public/js/notify.js?v=52bcead0';
+import { stackFloat, FLOAT_LINE_PX } from '../public/js/notify.js?v=75337d31';
 
 const here = import.meta.dirname;
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');

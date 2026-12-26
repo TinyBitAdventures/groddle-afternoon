@@ -72,10 +72,10 @@ import {
 
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { levitationCards } from '../imagination-effects.js?v=97efb054';
-import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=dda5848f';
-import { sourceFromUrl } from '../textures.js?v=b452b019';
+import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=fac54a7b';
+import { sourceFromUrl } from '../textures.js?v=fd83a729';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { rainbowSound, showRainbow } from '../overlays.js?v=7cd41581';
+import { rainbowSound, showRainbow } from '../overlays.js?v=e44e759a';
 import { moodScaledXp } from '../mood-xp.js?v=ef83f02b';
 import { TOUCH_JUMP_EVENT, hasTouchControls } from '../touch-controls.js?v=f92dbb0c';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
@@ -98,10 +98,10 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=4dfacb91';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
+import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
+import { readVisitScene } from '../neighbours-mp.js?v=53e34a24';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

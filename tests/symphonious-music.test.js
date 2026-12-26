@@ -13,10 +13,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { setAmbientMusicConfig, resolveAmbientTheme, tracksForTheme, ambientPlaylist } from '../public/js/ambient-music.js?v=7b78d503';
+import { setAmbientMusicConfig, resolveAmbientTheme, tracksForTheme, ambientPlaylist } from '../public/js/ambient-music.js?v=202a47bc';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { BIG_STARS, FOOTAGE_NOTES, STARS, SYMPHONIOUS_MUSIC, SYMPHONIOUS_TSID, touchesStar } from '../public/js/symphonious-maximus.js?v=3c61f67b';
-import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=09a829d6';
+import { symphoniousMaximusFeature } from '../public/js/features/symphonious-maximus-feature.js?v=515c02ad';
 
 /** A stand-in PIXI for js/textures.js: every object takes any property and call (sprites are made, never drawn). */
 function stub() {

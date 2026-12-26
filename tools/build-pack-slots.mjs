@@ -31,7 +31,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=3383af51';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=18442e38';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

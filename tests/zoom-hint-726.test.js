@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_KEY, ZOOM_HINT_MS, markZoomHintSeen, readZoomOut, touchDevice, watchZoomHint, zoomHintDue, zoomHintSeen, zoomHintText, zoomPercent, zoomResetKey } from '../public/js/zoom-hint.js?v=75b745c7';
-import { NOTICE_MAX_MS } from '../public/js/notify.js?v=52bcead0';
+import { NOTICE_MAX_MS } from '../public/js/notify.js?v=75337d31';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -12,7 +12,7 @@
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { createFinderDay } from '../finder-day.js?v=9b3e4642';
-import { offMapStreet } from '../map-graph.js?v=f5249433';
+import { offMapStreet } from '../map-graph.js?v=0fe29b97';
 import { MAP_PLACES_URL } from '../map-places.js?v=aceb338a';
 import { roadsFor } from '../street-graph.js?v=f8e1e050';
 import {
@@ -30,7 +30,7 @@ import {
   rankFinderStreets,
   recordFinderHarvest,
   searchFinder,
-} from '../finder.js?v=2fab4688';
+} from '../finder.js?v=2ce44c9d';
 
 let catalog = null;
 let catalogPromise = null;

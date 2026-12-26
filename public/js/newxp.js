@@ -43,7 +43,7 @@
  * placed in front of what they point at.
  */
 
-import { WALK_MAX, flatJump } from './avatar-step.js?v=91deacc2';
+import { WALK_MAX, flatJump } from './avatar-step.js?v=3ace8bc7';
 import { EZ_FOOD } from './practice-streets.js?v=35465121';
 
 export const NEWXP_SAVE_VERSION = 1;

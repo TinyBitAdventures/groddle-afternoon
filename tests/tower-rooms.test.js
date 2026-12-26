@@ -23,8 +23,8 @@ import {
   towerRoomStreet,
   turned,
 } from '../public/js/tower-rooms.js?v=4f1f6af7';
-import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=18a7e37b';
-import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=338f3cf0';
+import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=05a12416';
+import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=9973d3b6';
 import {
   ALL_TOWER_ROOMS,
   CHALLENGE_ROOMS,
@@ -42,7 +42,7 @@ import {
   flats,
 } from '../public/js/tower-challenge-rooms.js?v=e415c8ca';
 import { ladderTopDeck } from '../public/js/street-model.js?v=4ded635c';
-import { GRAVITY, JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=91deacc2';
+import { GRAVITY, JUMP_SPEED, NORMAL_BUFF, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=3ace8bc7';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

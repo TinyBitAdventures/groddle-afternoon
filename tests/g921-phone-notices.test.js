@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BESIDE_MIN_W, clearOfControls, noticesBetweenControls } from '../public/js/notify-view.js?v=8a19a0d0';
-import { PIN_LINE_GAP, pinLineDrop } from '../public/js/ui/quest-pin-button.js?v=9b768a79';
+import { BESIDE_MIN_W, clearOfControls, noticesBetweenControls } from '../public/js/notify-view.js?v=7a1517b0';
+import { PIN_LINE_GAP, pinLineDrop } from '../public/js/ui/quest-pin-button.js?v=d7554c74';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

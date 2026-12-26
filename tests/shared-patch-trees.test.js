@@ -27,18 +27,18 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=d6cba0dc';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=df12718a';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=50bec817';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=dfe11a18';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=4a326451';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=decfdc68';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c78ccf00';
-import { rookKeyFor } from '../public/js/rook-attack.js?v=478a5a4f';
-import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=a6eb7b7a';
-import { runVerb } from '../public/content.js?v=e860a64b';
-import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=093f528d';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ae5a0d6d';
+} from '../public/js/shared-patches.js?v=9e1f2bcf';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=d7dba0e8';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=33c1a18e';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=2bbdf316';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=abeb5a73';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=2e766418';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=113ae14f';
+import { rookKeyFor } from '../public/js/rook-attack.js?v=c522e5ba';
+import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=e6d6155f';
+import { runVerb } from '../public/content.js?v=2024102e';
+import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=cdad07b2';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const OLD_MAIN = 'GM4103L52ID23';

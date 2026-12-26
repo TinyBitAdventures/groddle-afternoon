@@ -10,11 +10,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as arrival from '../public/js/street-arrival.js?v=e27ef7cb';
-import { tripStartSpot } from '../public/js/trip-save.js?v=a24313eb';
+import * as arrival from '../public/js/street-arrival.js?v=70822219';
+import { tripStartSpot } from '../public/js/trip-save.js?v=ac2589f1';
 import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=a25b5d7a';
 import { platformYAt, platformsScreen, isStandable, screenToWorld, streetWidth, stuckWay } from '../public/js/street-model.js?v=4ded635c';
-import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=284857ac';
+import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=b12c1319';
 
 const { arrivalsFor, defaultArrival, groundAt } = arrival;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

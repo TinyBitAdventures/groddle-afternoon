@@ -45,9 +45,9 @@
  */
 
 import { insideBottomRect } from '../doors.js?v=c68aff30';
-import { assignQuest } from '../quests.js?v=b64cc831';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=b452b019';
-import { pixiSpeed } from '../sprite-sheets.js?v=3fade929';
+import { assignQuest } from '../quests.js?v=146eb86c';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
+import { pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import {
   GREETERBOT,
   MEZZANINE_TSID,
@@ -58,7 +58,7 @@ import {
 } from '../tower-mid-rooms.js?v=64a7b8cb';
 import { touchWords } from '../touch-controls.js?v=f92dbb0c';
 import { CLICK_ANYWHERE, HALL, HALL_ART, HALL_ART_ROOT, HALL_BUTTON_CLASS, HALL_WIDGET, WALL_BUTTON } from '../hall-rejected-concepts.js?v=f4b44e63';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 
 export const MID_TOWER_FEATURE_ID = 'mid-tower';
 export const ROOK_HALL_START = 'rook_hall_start';

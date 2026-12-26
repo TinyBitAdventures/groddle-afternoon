@@ -34,7 +34,7 @@
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=b452b019';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import {
   OVERLAY_BASE,
   cellRect,
@@ -47,8 +47,8 @@ import {
   standPlacement,
   trackOverlay,
   vectorDensity,
-} from '../overlay-art.js?v=107c3f12';
-import { vpOverlay } from '../quest-rooms/vp-overlay.js?v=675046fd';
+} from '../overlay-art.js?v=e9563822';
+import { vpOverlay } from '../quest-rooms/vp-overlay.js?v=dae52834';
 import {
   GAME_BOX,
   GAME_STAGES,

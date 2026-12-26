@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { APARTMENT } from '../public/js/apartment.js?v=c97b6d7a';
+import { APARTMENT } from '../public/js/apartment.js?v=30744251';
 
 const root = join(import.meta.dirname, '..');
 

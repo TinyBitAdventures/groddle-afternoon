@@ -20,11 +20,11 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { phaseName, soloNeed } from '../public/js/street-jobs.js?v=3b80f664';
+import { phaseName, soloNeed } from '../public/js/street-jobs.js?v=a45bfb57';
 import { createEncyclopedia } from '../public/js/encyclopedia-links.js?v=dd527830';
 import { JOB_ASK_TEXT, phasePageSubject } from '../public/js/street-job-asks.js?v=f57a918e';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=72b82384';
-import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=157fefb4';
+import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { addFacts, createIndex, search } from '../public/encyclopedia/search-core.js?v=ec214beb';
 

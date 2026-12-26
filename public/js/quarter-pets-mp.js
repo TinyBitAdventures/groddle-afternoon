@@ -30,12 +30,12 @@
  *   the animal's own state lives in the owner's save, out of a visitor's reach (tools/inventions).
  */
 
-import { createAnimalState, resetAnimalDay } from './animals.js?v=1527eb7b';
-import { allowedVerbs } from './yard-verbs-mp.js?v=1987a471';
-import { rowFloor } from './animal-husbandry.js?v=6718ff8d';
+import { createAnimalState, resetAnimalDay } from './animals.js?v=681f094a';
+import { allowedVerbs } from './yard-verbs-mp.js?v=14556a62';
+import { rowFloor } from './animal-husbandry.js?v=72bbbbf0';
 import { OBJECT_NAME_MAX, validObjectName } from './object-names.js?v=7bf96d88';
 import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=16fc30c2';
-import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=86d4ffbc';
+import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=d4067928';
 
 export const PETS_MP_ID = 'quarter-pets-mp';
 export const PET_CLASSES = Object.freeze(['npc_piggy', 'npc_chicken', 'npc_butterfly']);

@@ -29,9 +29,9 @@ import {
   hallStreetJob,
 } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5d796838';
-import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=30a36f98';
-import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=0ca1646d';
+import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=8473d2cf';
+import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { ladderTopDeck } from '../public/js/street-model.js?v=4ded635c';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

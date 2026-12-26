@@ -20,9 +20,9 @@ import vm from 'node:vm';
 import {
   LIGHT_STEPS, canUnderLight, cleanLightLevel, hasUnderLight, isSwitchable, lightPickerRows, mayTendLights,
   pickedLevel, pieceLightLevel, roomLightState, setPieceLight, setRoomLights, setUnderLight,
-} from '../public/js/home-lights.js?v=48df7312';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=11e29278';
-import { buybackRoom } from '../public/js/home-buyback.js?v=5a5f19e0';
+} from '../public/js/home-lights.js?v=553addd8';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=c29cbabd';
+import { buybackRoom } from '../public/js/home-buyback.js?v=3915b266';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

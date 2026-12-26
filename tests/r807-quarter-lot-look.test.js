@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
-import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=fd0f7a47';
+import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=29e11115';
 import { NAME_REFUSED } from '../public/js/word-filter.js?v=bbb92ee0';
 import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import {
@@ -36,7 +36,7 @@ import {
   mailboxLine,
   normalizeLotLook,
 } from '../public/js/quarter-lot-look.js?v=1563b278';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=eb24e612';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=d1849de4';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

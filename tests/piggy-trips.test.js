@@ -22,12 +22,12 @@ import {
   piggyWalkAt,
   tripBaseTime,
   tripFrom,
-} from '../public/js/street-creatures.js?v=6f91049d';
+} from '../public/js/street-creatures.js?v=8161c791';
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
-import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ae5a0d6d';
+import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=7985047b';
-import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=da8bb4e2';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c78ccf00';
+import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=efcd5879';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=113ae14f';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=d2ec8002';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -231,7 +231,7 @@ describe('a Piggy\'s trip: the feature', () => {
 
 describe('a Piggy\'s trip: animal mood', () => {
   it('a worked tree goes to the server once; the server\'s "ate" is the chew and "Yum!", never a walk of this page\'s own', async () => {
-    const { animalMoodFeature } = await import('../public/js/features/animal-mood-feature.js?v=9a2cdaeb');
+    const { animalMoodFeature } = await import('../public/js/features/animal-mood-feature.js?v=a44a08dd');
     const said = [];
     const asked = [];
     const pig = { classId: 'npc_piggy', animalKey: 'G1:npc_piggy:0', state: { mood: 1, hunger: 4 }, sprite: { x: 100, y: 900, scale: { x: 1 }, range: 90, vx: 0.4, visible: true, destroyed: false } };

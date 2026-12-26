@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GENTLE_ISLAND_TSIDS, ISLAND_STEPS, tutorialHold } from '../public/js/newxp.js?v=9a7156c8';
+import { GENTLE_ISLAND_TSIDS, ISLAND_STEPS, tutorialHold } from '../public/js/newxp.js?v=bd423d58';
 import { DOONBOGGLE_KEY, DOONBOGGLE_TSID, ETHEREAL_TSID } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 
 const here = dirname(fileURLToPath(import.meta.url));

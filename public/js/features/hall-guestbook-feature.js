@@ -16,13 +16,13 @@
  * QA: canvas data hallGuestbook ('x:<px>' in the room, 'open:<lines>', 'closed').
  */
 
-import { openBookReport } from '../book-view.js?v=aa875527';
+import { openBookReport } from '../book-view.js?v=a4d79097';
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=9eb3f823';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, hallBookSpot, normalizeGuestbook } from '../hall-guestbook.js?v=7c77b506';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=b452b019';
-import { openListDialog } from '../ui/storage-windows.js?v=dd7e9b05';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=709660cf';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, hallBookSpot, normalizeGuestbook } from '../hall-guestbook.js?v=57467bc8';
+import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { openListDialog } from '../ui/storage-windows.js?v=05ff8f7a';
 
 export const HALL_GUESTBOOK_FEATURE_ID = 'hall-guestbook';
 const CLASS_STAND = 'group_hall_guestbook';

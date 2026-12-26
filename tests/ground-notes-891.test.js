@@ -22,12 +22,12 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GROUND_NOTE_TEXT, cleanGroundNote, groundNoteReportable, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=f60f8069';
-import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=25637140';
-import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=84be8b93';
+import { GROUND_NOTE_TEXT, cleanGroundNote, groundNoteReportable, noteCopyWords, noteDropWire } from '../public/js/ground-notes.js?v=1393e1f7';
+import { KEPT_OWN, groundFrom, normalizeGroundStack, normalizeItem, shareReason } from '../public/js/drops-mp.js?v=76bde3af';
+import { NOTE_PICKUP_CLASSES, isGreetingStreet } from '../public/js/ground-rules.js?v=e894e9ad';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=db30273a';
-import { noteFromWords, noteReadVerb, noteWords, noteWriteVerb } from '../public/js/street-furniture.js?v=a6402d5c';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
+import { noteFromWords, noteReadVerb, noteWords, noteWriteVerb } from '../public/js/street-furniture.js?v=dd98b77c';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=groundnotes';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -260,7 +260,7 @@ function php(body) {
 
 describe('the site keeps a note\'s words with its stack (src/GroundNotes.php)', { skip: skipSite }, () => {
   it('filters the words as the note goes public and keeps the writer it can prove', () => {
-    assert.deepEqual(php(`GroundNotes::claim(['title' => "Hi <b>there\\nyou", 'body' => "what the fuck\\nok", 'author' => 9])`), { title: 'Hi bthere you', body: 'what the #!@$\nok', author: 9, remake: false });
+    assert.deepEqual(php(`GroundNotes::claim(['title' => "Hi <b>there\\nyou", 'body' => "what the fuck\\nok", 'author' => 9])`), { title: 'Hi <b>there you', body: 'what the #!@$\nok', author: 9, remake: false });
     const w = (claim, reached) => php(`GroundNotes::writer(7, GroundNotes::claim(${claim}), ${reached})`);
     assert.equal(w(`['title' => 'a', 'body' => 'b', 'author' => 9]`, 'true'), 9, 'Bo\'s very words reached Ada');
     assert.equal(w(`['title' => 'a', 'body' => 'b', 'author' => 9]`, 'false'), 7, 'a claim it can\'t prove: the dropper wrote it');

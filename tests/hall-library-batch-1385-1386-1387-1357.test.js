@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=218f2bf6';
+} from '../public/js/group-hall-library.js?v=20bebcd8';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=9eb3f823';
+} from '../public/js/group-hall-social.js?v=709660cf';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,8 +41,8 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=11e29278';
-import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=911c26db';
+} from '../public/js/home-decor.js?v=c29cbabd';
+import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=41088610';
 import {
   HALL_BOARD_NOTES_MAX,
   HALL_BOARD_NOTE_MAX_CHARS,
@@ -51,10 +51,10 @@ import {
   cleanHallBoardNote,
   normalizeHallBoardNotes,
   setHallGoals,
-} from '../public/js/hall-goals.js?v=0664c72c';
+} from '../public/js/hall-goals.js?v=839dbf8e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=c4f83966';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=cdc96cbd';
 import {
   CARD_CATALOG_FEATURE_ID,
   CARD_CATALOG_FLAG_KEY,
@@ -67,11 +67,11 @@ import {
   searchCardCatalog,
   setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=6dbd7739';
-import { libraryRows } from '../public/js/group-hall-books.js?v=f91e741a';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=d7b07149';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=bdecebd5';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=8a6d3ceb';
+} from '../public/js/library-card-catalog.js?v=53c54173';
+import { libraryRows } from '../public/js/group-hall-books.js?v=2781a574';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=01482d9d';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f2475e77';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=ea032d9d';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 
@@ -203,8 +203,8 @@ describe('#1357: Hall tabletop items, Hopper hint, and Member Notes on Bulletin 
   });
 
   it('Member Notes pure helpers clean, normalize, cap length/count, and enforce delete permissions', () => {
-    assert.equal(cleanHallBoardNote('  <b>Hello</b>\n\n\nworld!  '), 'bHello/b\n\nworld!'.replace('bHello/b', 'bHello/b'));
-    assert.equal(cleanHallBoardNote('   <b>Hello</b>   '), 'bHello/b');
+    assert.equal(cleanHallBoardNote('  <b>Hello</b>\n\n\nworld!  '), '<b>Hello</b>\n\nworld!');
+    assert.equal(cleanHallBoardNote('   <b>Hello</b>   '), '<b>Hello</b>');
     assert.equal(cleanHallBoardNote('x'.repeat(400)).length, HALL_BOARD_NOTE_MAX_CHARS);
 
     const payload = normalizeHallBoardNotes({
@@ -744,7 +744,7 @@ require ${JSON.stringify(join(SITE_DIR, 'src/HallLibrary.php'))};
 use Groddle\\Minn\\HallSocial;
 use Groddle\\Minn\\HallLibrary;
 
-assert(HallSocial::cleanBoardNote("  <b>Hello</b>\\nworld  ") === "bHello/b\\nworld");
+assert(HallSocial::cleanBoardNote("  <b>Hello</b>\\nworld  ") === "<b>Hello</b>\\nworld");
 assert(HallSocial::cleanBoardNote("   ") === "");
 assert(mb_strlen(HallSocial::cleanBoardNote(str_repeat("a", 400))) === HallSocial::NOTE_MAX_CHARS);
 

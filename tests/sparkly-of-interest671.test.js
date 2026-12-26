@@ -7,11 +7,11 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=14830a4a';
-import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=b64cc831';
-import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=9a94714a';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=18db190d';
-import { questRequirementText } from '../public/js/quest-text.js?v=92213536';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=5d9c47c8';
+import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=146eb86c';
+import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=f0cbc36a';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=be662fd8';
+import { questRequirementText } from '../public/js/quest-text.js?v=3e50b508';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const Q = 'sparkly_of_interest_2';

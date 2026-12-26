@@ -28,9 +28,9 @@ import {
   sortWords,
 } from '../public/js/pack-slots.js?v=6fbee0de';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=56d825b3';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=6b62950c';
 import { packSlotTip } from '../public/js/ui/pack-row.js?v=9b6b2ef9';
-import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
+import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=c875a6fa';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

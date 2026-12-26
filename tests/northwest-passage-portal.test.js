@@ -22,11 +22,11 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { barriersScreen, platformsScreen, worldToScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { avatarGround, stepAvatar, JUMP_SPEED } from '../public/js/avatar-step.js?v=91deacc2';
+import { avatarGround, stepAvatar, JUMP_SPEED } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=9e4bf130';
-import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { inTeleporter, teleportersOn, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=f63cd83e';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=c7f3ba92';
+import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
+import { inTeleporter, teleportersOn, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=934688a5';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=07c8fe28';
 import {
   NORTHWEST_PASSAGE_TSID,
   WINTRY_CAGE,

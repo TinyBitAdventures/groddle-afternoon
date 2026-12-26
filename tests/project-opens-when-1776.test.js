@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { clockWhen, opensWhen, waitShort } from '../public/js/opens-when.js?v=be99d655';
-import { needEntry, projectEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=5d07fa80';
-import { needsSummary } from '../public/js/ui/projects-sheet.js?v=0e917d7b';
-import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=6dc1a41b';
-import { mergePersonalRow, rowFromServer } from '../public/js/street-jobs-mp.js?v=5d796838';
-import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=3b80f664';
+import { needEntry, projectEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=3475891c';
+import { needsSummary } from '../public/js/ui/projects-sheet.js?v=d2aa7685';
+import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=485716de';
+import { mergePersonalRow, rowFromServer } from '../public/js/street-jobs-mp.js?v=0ca1646d';
+import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 
 const now = new Date(2026, 11, 23, 10, 40).getTime();
 const H = 3600_000;

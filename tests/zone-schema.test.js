@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { compileSchema, jsonTypes } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { LAYER_ROLES, layerRole } from '../public/js/builder/layer-role.js?v=e585f610';
 import { bundleOf, familyOf, median } from '../tools/builder/deco-catalog.mjs';
-import { LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=8d827f27';
+import { LAB_HOMES, MODEL_HOMES } from '../public/js/model-home.js?v=a64e8dce';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));

@@ -26,9 +26,9 @@ const pixi = new Proxy(
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { createHomeDecorState, INTERIOR } = await import('../public/js/home-decor.js?v=11e29278');
+const { createHomeDecorState, INTERIOR } = await import('../public/js/home-decor.js?v=c29cbabd');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920');
-const { homesFeature, shotGroundStacks } = await import('../public/js/features/homes-feature.js?v=7369d4e6');
+const { homesFeature, shotGroundStacks } = await import('../public/js/features/homes-feature.js?v=b7fa9577');
 
 describe('Report #1304: upstairsLayer keeps shared attic stacks on home-attic-floor', () => {
   const topFloorDecor = createHomeDecorState();

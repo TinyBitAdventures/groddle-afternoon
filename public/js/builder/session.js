@@ -12,7 +12,7 @@
  *
  * The api is injected ({ ops(id, rev, ops, note), draft(id, { etag }) }), so tests drive it.
  */
-import { applyOps } from './ops.js?v=d57bf74a';
+import { applyOps } from './ops.js?v=df55daaf';
 
 export const SAVE_MS = 2000;
 export const POLL_MS = 5000;

@@ -17,9 +17,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HALL_GROUND, HALL_PLACE_ROOM, HALL_TEMPLATE_HALLS, walkY } from '../public/js/group-hall-template.js?v=b27cd498';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=f91e741a';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=2781a574';
 import { HALL_SHRINE_SPOTS } from '../public/js/group-hall-shrine.js?v=67b64d35';
-import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=0664c72c';
+import { GOAL_PLACES_BY_HAND, boardArt, goalPlacesFrom } from '../public/js/hall-goals.js?v=839dbf8e';
 import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

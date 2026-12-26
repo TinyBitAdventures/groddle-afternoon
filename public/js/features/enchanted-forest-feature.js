@@ -33,8 +33,8 @@
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
-import { frameTexture, textureFromUrl } from '../textures.js?v=b452b019';
-import { ensureWoodTreeState, resetWoodTreeDay, woodTreeStatusLabel } from '../woodcutting.js?v=cad211fe';
+import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';
+import { ensureWoodTreeState, resetWoodTreeDay, woodTreeStatusLabel } from '../woodcutting.js?v=8bd71c3d';
 import {
   ENCHANTED_FORESTS,
   ENCHANTED_WOOD_TREE,
@@ -47,7 +47,7 @@ import {
   petEnchantedSeedling,
   seedlingStatusLabel,
 } from '../enchanted-forests.js?v=f280df86';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 
 export const ENCHANTED_FEATURE_ID = 'enchanted-forest';
 const SEEDLING_URL = 'assets/sprites/soil/patch-seedling@3x.webp';

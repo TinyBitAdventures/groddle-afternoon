@@ -52,17 +52,17 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { streetWithEdits, editsOn } from './zone.js?v=bb61c8d6';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=ae5a0d6d';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=fe499c55';
 import { createBuilderApi } from './api.js?v=d7bd464f';
 import { installNewArt } from './new-art.js?v=3e6eb835';
-import { loadDecoManifest } from '../street-render.js?v=1963a241';
-import * as textureUrls from '../textures.js?v=b452b019';
+import { loadDecoManifest } from '../street-render.js?v=840fa2f9';
+import * as textureUrls from '../textures.js?v=fd83a729';
 import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
 import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';
 import { playRegion } from '../map-region.js?v=1493576a';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=9895999e';
-import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=16fa06b6';
+import { fieldGuide } from '../map-creatures.js?v=5f6aff06';
+import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=0d10ba6f';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=011767af';

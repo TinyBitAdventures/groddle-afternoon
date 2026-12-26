@@ -7,8 +7,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { ROOK_WAVES, giveLove, loveWindow, planLove, rookCard } from '../public/js/rook-waves.js?v=6e0424ee';
-import { applyStrike, createRookAttack, normalizeRookSave, resolveStun, rookClockS, stepRookAttack } from '../public/js/rook-attack.js?v=478a5a4f';
-import { serverKey } from '../public/js/rook-mp.js?v=a6eb7b7a';
+import { applyStrike, createRookAttack, normalizeRookSave, resolveStun, rookClockS, stepRookAttack } from '../public/js/rook-attack.js?v=c522e5ba';
+import { serverKey } from '../public/js/rook-mp.js?v=e6d6155f';
 import { rig } from './fixtures/rook-waves-rig.mjs';
 
 const T0 = 1_700_000_000_000;

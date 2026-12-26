@@ -31,8 +31,8 @@ import {
   landingX,
 } from '../public/js/home-floor-holes.js?v=8091c12f';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
-import { furnitureSize, INTERIOR } from '../public/js/home-decor.js?v=11e29278';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=91deacc2';
+import { furnitureSize, INTERIOR } from '../public/js/home-decor.js?v=c29cbabd';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

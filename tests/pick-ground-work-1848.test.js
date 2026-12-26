@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=2ce6fadc';
-import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=b0b755cf';
-import { buildEnterChoices } from '../public/js/enter-chooser.js?v=8c0305a1';
+import { pickTarget, resetPickMasks } from '../public/js/pick.js?v=7bd9233d';
+import { isGroundWork, wanders, workReady } from '../public/js/pick-work.js?v=32ed1c35';
+import { buildEnterChoices } from '../public/js/enter-chooser.js?v=44278f89';
 import { nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
 
 const layer = { sortableChildren: true, children: [], toGlobal: (p) => p };

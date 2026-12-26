@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { OWN_ONE_CLICK, isOneClick, oneClickChoice, oneClickVerbId } from '../public/js/world-context-menu.js?v=d0650ab9';
 import { skyLook, starFieldOffsetX, starFieldWidth } from '../public/js/sky-clock.js?v=1cff67cf';
 import { ORB_DEPTH, orbInSky, sceneOrbDepth } from '../public/js/sky-orb.js?v=e576c424';
-import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=a5c36cc2';
-import { resetSkyOrbRun, skyOrbFeature } from '../public/js/features/sky-orb-feature.js?v=4f716a63';
+import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=6dc6a0c8';
+import { resetSkyOrbRun, skyOrbFeature } from '../public/js/features/sky-orb-feature.js?v=379bdfa3';
 
 function fakePixi() {
   class Container {

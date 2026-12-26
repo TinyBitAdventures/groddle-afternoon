@@ -26,7 +26,7 @@
  */
 
 import { holdMs } from './read-time.js?v=3151fb1a';
-import { htmlToText } from './html-text.js?v=6bbf4d1f';
+import { htmlToText } from './html-text.js?v=4835aba1';
 import { itemName } from './item-names.js?v=02574403';
 
 export const NOTICE_LIMIT = 2;

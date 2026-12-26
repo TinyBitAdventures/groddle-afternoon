@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CHOOSER_MIN_W, GAP, PILL_IDS, STICK, TAP_H, boxesOverlap, chooserRoomOf, fullScreenWay, layoutProblems, menuRoomOf, phoneRegions, pillBadge, socialPillCount, stickRegionOf, streetFloorOf,
 } from '../public/js/ui/phone-layout.js?v=55d887ba';
-import { phonePins } from '../public/js/ui/quest-pin-button.js?v=9b768a79';
+import { phonePins } from '../public/js/ui/quest-pin-button.js?v=d7554c74';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import * as T from '../public/js/textures.js?v=b452b019';
+import * as T from '../public/js/textures.js?v=fd83a729';
 import { fetchRetry, isLoadTimeout, LOAD_TIMEOUT_MS, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from '../public/js/load-retry.js?v=477aa7a7';
 
 const root = join(import.meta.dirname, '..');
@@ -172,7 +172,7 @@ describe('#768 review: each retry of a picture is a new request', () => {
 // street, and never snapped again when the retry landed.
 describe('#768 review: the minimap snaps again when a late picture lands', () => {
   it('watchLateArt calls back once when a source that failed (stalled) loads on a later try', async () => {
-    const { watchLateArt } = await import('../public/js/features/street-minimap-feature.js?v=543e19b1');
+    const { watchLateArt } = await import('../public/js/features/street-minimap-feature.js?v=cc7ab877');
     mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 3_000_000 });
     try {
       const url = 'assets/sprites/home-house/r768_minimap.webp';

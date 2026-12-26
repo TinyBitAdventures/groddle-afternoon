@@ -49,11 +49,11 @@ import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
 import { musicblockItemMeta } from './musicblocks.js?v=fcc5c313';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isSymphoniousTsid } from './symphonious-maximus.js?v=3c61f67b';
-import { isMissingFloorTsid } from './hidden-floors.js?v=f63cd83e';
+import { isMissingFloorTsid } from './hidden-floors.js?v=934688a5';
 import { stationByTsid } from './subway.js?v=a5efa28d';
 import { ensurePiggyMood, piggyTwiceDailyTick, satePiggy } from './animal-mood.js?v=c8cc8797';
 import { isCrowdSad } from './animal-crowding.js?v=4ca31bd6';
-import { ecologyForStreet } from './street-ecology.js?v=ae5a0d6d';
+import { ecologyForStreet } from './street-ecology.js?v=fe499c55';
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { getGameDayKey } from './game-day.js?v=7985047b';
 

@@ -57,11 +57,11 @@
  * Tiny Speck SWF (glitch-items/quest_items/firefly_whistle) at 2x.
  */
 
-import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=675046fd';
-import { ENTRY, FLOOR, H, W, buildFront, buildLab, labPlatforms, sx, sy } from './firefly-whistle-scene.js?v=e9e4b7fb';
-import { onLoaded, textureFromUrl } from '../textures.js?v=b452b019';
-import { goToFallingLevel, withFallingRoom } from './falling-room.js?v=69837444';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
+import { advanceVpOverlay, vpOverlay, vpSequence } from './vp-overlay.js?v=dae52834';
+import { ENTRY, FLOOR, H, W, buildFront, buildLab, labPlatforms, sx, sy } from './firefly-whistle-scene.js?v=b680db95';
+import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
+import { goToFallingLevel, withFallingRoom } from './falling-room.js?v=01358d49';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 
 export const QUEST = 'firefly_whistle';
 export const TEMPLATE = Object.freeze({ prod: 'LM113UBSS8P18ET', dev: 'LHH11C4QUBP1DQD' });

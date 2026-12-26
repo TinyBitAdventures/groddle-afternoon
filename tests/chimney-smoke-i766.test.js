@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHIMNEYS, PUFFS, STILL_AT, WISP, chimneySmoke, pictureName, puffAt, puffsAt } from '../public/js/chimney-smoke.js?v=e20fb410';
-import { dressDeco, dressHouse, dressRoofTop, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=756586ec';
+import { dressDeco, dressHouse, dressRoofTop, dressTower, hearSmoke, homeFrontsState, lampLit, resetHomeFrontsForTests, setHomeStreetOwner, setOwnLamps, smokes, tickHomeFronts } from '../public/js/home-front.js?v=63fec8d8';
 import { HOUSE_ART } from '../public/js/home-house-art.js?v=404470df';
-import { composeTower } from '../public/js/home-tower.js?v=18a7e37b';
+import { composeTower } from '../public/js/home-tower.js?v=05a12416';
 import { roofTopRows } from '../public/js/house-roof-top.js?v=f4dee98d';
 import { composeHouse } from '../public/js/home-house.js?v=389e2c38';
 

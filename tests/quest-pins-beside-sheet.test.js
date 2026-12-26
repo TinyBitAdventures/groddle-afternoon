@@ -20,10 +20,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=14830a4a';
-import { getQuestProgress } from '../public/js/quests.js?v=b64cc831';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=9a94714a';
-import { questStep } from '../public/js/ui/quest-sheet.js?v=a17e1436';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5d9c47c8';
+import { getQuestProgress } from '../public/js/quests.js?v=146eb86c';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f0cbc36a';
+import { questStep } from '../public/js/ui/quest-sheet.js?v=1662b713';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

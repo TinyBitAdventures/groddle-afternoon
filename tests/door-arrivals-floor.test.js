@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformYBelow } from '../public/js/location-navigation.js?v=e9221d85';
+import { platformYBelow } from '../public/js/location-navigation.js?v=68e6d462';
 import { doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exitDestinations } from '../public/js/puzzle-triggers.js?v=7a6034de';
 

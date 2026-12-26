@@ -11,7 +11,7 @@ import {
   convertLocationXml,
   isConvertibleStreet,
   collectSprites,
-} from '../public/js/location-xml.js?v=32377f99';
+} from '../public/js/location-xml.js?v=cf8168ae';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import {
   loadStreetDataFromFs,

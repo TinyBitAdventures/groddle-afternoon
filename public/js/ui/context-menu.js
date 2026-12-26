@@ -32,7 +32,7 @@
  * QA: canvas data contextMenu ("<surface>:<id>", "" when closed).
  */
 
-import { bindVerbMenu, focusVerbRow, lockVerbMenuSize, makeVerbRow, verbMenuKey, verbRowKeys } from './verb-menu.js?v=d8cf0e09';
+import { bindVerbMenu, capMenuCard, focusVerbRow, lockVerbMenuSize, makeVerbRow, verbMenuKey, verbRowKeys } from './verb-menu.js?v=c875a6fa';
 import { focusWorld } from './focus-return.js?v=da190597';
 
 /** How long a finger holds before the menu opens, and how far it may drift. */
@@ -186,10 +186,13 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
     el.style.left = '0px';
     el.style.top = '0px';
     lockVerbMenuSize(el);
+    capMenuCard(el, 0);
     const win = doc.defaultView;
     const hostRect = fixed
       ? { left: 0, top: 0, width: win?.innerWidth || doc.documentElement?.clientWidth || 0, height: win?.innerHeight || doc.documentElement?.clientHeight || 0 }
       : host.getBoundingClientRect();
+    // Taller than the screen (a phone held sideways): it scrolls, or its last rows were under the edge.
+    capMenuCard(el, hostRect.height - 16);
     // W151: its full size. It opens growing from 94% (style.css vm-in), and the rect mid-growth put its last line past the edge.
     const rect = el.getBoundingClientRect();
     const box = { width: Math.max(rect.width, el.offsetWidth || 0), height: Math.max(rect.height, el.offsetHeight || 0) };

@@ -35,11 +35,11 @@ import {
   hallMotionResultSummary,
   normalizeHallMotions,
   setHallGoals,
-} from '../public/js/hall-goals.js?v=0664c72c';
+} from '../public/js/hall-goals.js?v=839dbf8e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=16ad1d5f';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=c4f83966';
+import { setHallDemo } from '../public/js/hall-demo.js?v=011fee86';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=cdc96cbd';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -65,7 +65,7 @@ describe('#1454 (I521): pure JS helpers (js/hall-goals.js)', () => {
     assert.equal(HALL_MOTION_OPTIONS_MAX, 5);
     assert.deepEqual([...HALL_MOTION_DURATIONS], [0, 24, 72, 168, 336]);
 
-    assert.equal(cleanHallMotionTitle('  <b>Adopt\nBylaws?</b>  '), 'bAdopt Bylaws?/b');
+    assert.equal(cleanHallMotionTitle('  <b>Adopt\nBylaws?</b>  '), '<b>Adopt Bylaws?</b>');
     assert.equal(cleanHallMotionTitle('a'.repeat(200)).length, HALL_MOTION_TITLE_MAX);
 
     assert.equal(cleanHallMotionBody('  Line 1\r\n\r\n\r\nLine 2  '), 'Line 1\n\nLine 2');
@@ -508,7 +508,7 @@ assert(HallSocial::MOTION_OPTIONS_MIN === 2);
 assert(HallSocial::MOTION_OPTIONS_MAX === 5);
 assert(HallSocial::MOTION_DURATIONS === [0, 24, 72, 168, 336]);
 
-assert(HallSocial::cleanMotionTitle("  <b>Adopt\\nBylaws?</b>  ") === "bAdopt Bylaws?/b");
+assert(HallSocial::cleanMotionTitle("  <b>Adopt\\nBylaws?</b>  ") === "<b>Adopt Bylaws?</b>");
 assert(mb_strlen(HallSocial::cleanMotionTitle(str_repeat("a", 200))) === 120);
 assert(HallSocial::cleanMotionBody("  Line 1\\nLine 2  ") === "Line 1\\nLine 2");
 assert(mb_strlen(HallSocial::cleanMotionBody(str_repeat("b", 700))) === 500);

@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ERRAND_MAX, ERRAND_TEXT, cleanErrand, errandOf, normalizeGoal, withErrand } from '../public/js/map-errand.js?v=c5c2dc50';
 import { addRouteStop, createRouteState, enterStreet, normalizeRouteState, planRoute } from '../public/js/map-routes.js?v=a25b5d7a';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=0b71e184';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=59818ad0';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ae5a0d6d';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=f618c4ab';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=3e5f48d5';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 
 const PUB = new URL('../public/', import.meta.url);

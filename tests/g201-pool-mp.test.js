@@ -18,10 +18,10 @@ import { join } from 'node:path';
 import { HOME_POOL_REFRESH_MS, collectAmount, normalizePool, poolView } from '../public/js/home-pool-mp.js?v=d04553e2';
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=fe51d815';
 import { CULTIVATION_REWARDS_CAP, imgRewards, imgRewardLine } from '../public/js/magic-rock-home.js?v=11f070be';
-import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=25637140';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=a978a6d2';
+import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=76bde3af';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=18080499';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from '../public/js/game-day.js?v=7985047b';
-import { normalizeToolConditionState } from '../public/js/tools.js?v=db30273a';
+import { normalizeToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -134,7 +134,7 @@ describe('the game shows the site\'s pool (home-pool-mp)', () => {
   });
 
   it('the rock hands over the site\'s amount in multiplayer, after the site marked the day', async () => {
-    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=7369d4e6');
+    const { homesFeature } = await import('../public/js/features/homes-feature.js?v=b7fa9577');
     homesFeature.restore({ decor: {}, cult: {}, magicRock: { cultivate: 'cultivate_complete', changestyle: 'howto_shown', expand: 'howto_shown' } });
     const beats = [];
     const data = {};

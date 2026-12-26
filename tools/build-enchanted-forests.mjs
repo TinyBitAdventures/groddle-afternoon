@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
+import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { ENCHANTED_FORESTS, buildEnchantedForestStreet, enchantedForestIndexEntry } from '../public/js/enchanted-forests.js?v=f280df86';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

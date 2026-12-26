@@ -18696,6 +18696,70 @@
    "why": "As in Glitch, everybody sees the Rube, a Juju Bandit and the mail Frog, and only his own player sees the Smuggler (items/npc_smuggler.js buildState 248-260). Ours: Give a cubimal to is left off somebody else's visitor, so nothing of yours changes hands with it.",
    "noCompare": "A rule, not a picture.",
    "rows": []
+  },
+  {
+   "id": "gut-wedge-free",
+   "title": "Upside down in a tube, an avatar that neither Left nor Right can free goes back the way it came",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/avatar-step.js",
+     "symbol": "freeWedged"
+    }
+   ],
+   "why": "Stuck press 18 (Organish Chute; Duodenal Browns has the same notch): with gravity turned over, a head can rise into a notch of the wall behind a line that is solid from the other side. How Glitch's engine got out of it is unknown.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "Movement, nothing to see."
+  },
+  {
+   "id": "solid-rim",
+   "title": "The blue rim around something in reach follows only its solid parts, where its picture has a soft shadow in it",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rim-hard.js",
+     "symbol": "solid rim"
+    }
+   ],
+   "why": "The rim stacks copies of the picture, so the soft shadow under a sofa or lawn chair filled up blue. Seats and home furniture only; trees, vendors and doors look as before.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "A repair of our own rim."
+  },
+  {
+   "id": "distant-end-boxes",
+   "title": "Distant End's lost collision boxes: the way up from the far shore's hill into the sky and on to uutiif works again; where the boxes sit is read off a 2012 film",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/location-events.js",
+     "symbol": "INFERRED_EVENT_BOXES"
+    },
+    {
+     "file": "public/js/features/location-events-feature.js",
+     "symbol": "ARRIVAL_SETTLE_MS"
+    }
+   ],
+   "why": "The events are Tiny Speck's (LHVECS766MC3LHP.xml small, big, spawnq, fly, tp), six Collision-triggered Event Box objrefs with no positions. Without them uutiif, which The Seams counts, had no way in. Five boxes placed from a player's film of the walk (lyplj2QqWQg 0:44 to 1:18); the sixth (fade_music) could not be seen and is left out, and the light's extra Qurazy Quoin is not made. Boxes wait up to 50 ms for a street's own arrival scripts."
+  },
+  {
+   "id": "street-music-levels",
+   "title": "Quiet street music turned up towards the middle of all the tracks (15 dB at most, no track turned down, none past full scale)",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/ambient-music.js",
+     "symbol": "musicTrackGain"
+    },
+    {
+     "file": "tools/sound/build-music-gains.mjs",
+     "symbol": "gainDb"
+    }
+   ],
+   "why": "Glitch played each file as it was; the recordings differ by up to 38 LU (-49.7 to -11.6 LUFS), and with the remake's own street mix the quiet ones could not be heard."
   }
  ]
 }

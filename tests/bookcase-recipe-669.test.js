@@ -11,7 +11,7 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RECIPE_CATALOG, canCraft, craftRecipe, listRecipesForTool, loadRecipeCatalogFromFile } from '../public/js/making.js?v=a1bd2472';
+import { RECIPE_CATALOG, canCraft, craftRecipe, listRecipesForTool, loadRecipeCatalogFromFile } from '../public/js/making.js?v=e007760f';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { TURNED_BACK_ON, loadRecipes } from '../build-recipes.mjs';

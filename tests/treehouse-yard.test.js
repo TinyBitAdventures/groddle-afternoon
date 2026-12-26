@@ -43,7 +43,7 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=86d4ffbc');
+const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=d4067928');
 const {
   TREE_YARD,
   TREE_YARD_BED,
@@ -60,13 +60,13 @@ const {
   placementCheck,
   quoteYardExpansion,
   treeYardGarden,
-} = await import('../public/js/home-cultivation.js?v=d991fbfe');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=7369d4e6');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=5458d29b');
-const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=a0aa9a44');
+} = await import('../public/js/home-cultivation.js?v=169208bb');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b7fa9577');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=8412c36d');
+const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=53e34a24');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=733b0237');
-const { createGarden } = await import('../public/js/garden.js?v=35fb79f8');
-const { createPlot, growTree } = await import('../public/js/patches.js?v=16d0daa7');
+const { createGarden } = await import('../public/js/garden.js?v=cea5e99e');
+const { createPlot, growTree } = await import('../public/js/patches.js?v=78225675');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };
@@ -307,7 +307,7 @@ describe('online: a house key-holder tends the yard (yard "tree", the site\'s Ho
 
 describe('the street map shows the whole place: the yard left of the room too', () => {
   it('a scene reaching left of 0 (mapLeft) is mapped from there: the yard\'s left end at the map\'s left edge', async () => {
-    const { mapGeometry, mapToWorld, toMap } = await import('../public/js/ui/street-minimap.js?v=84033769');
+    const { mapGeometry, mapToWorld, toMap } = await import('../public/js/ui/street-minimap.js?v=38e4e6dd');
     const street = { bounds: { l: 0, r: TREEHOUSE.width, t: 0, b: Y.bottom }, mapLeft: Y.left };
     const g = mapGeometry(street, { width: 200 });
     assert.equal(g.W, TREEHOUSE.width - Y.left);

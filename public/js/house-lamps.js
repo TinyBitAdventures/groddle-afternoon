@@ -10,7 +10,7 @@
  */
 
 import { fireplaceLit, isFireplace } from './home-fireplace.js?v=d9ea6272';
-import { hasUnderLight, ownLightOf, pieceLightLevel } from './home-lights.js?v=48df7312';
+import { hasUnderLight, ownLightOf, pieceLightLevel } from './home-lights.js?v=553addd8';
 import { isYardPiece } from './home-campfire.js?v=a181dd48';
 
 /** The kinds of light (js/home-night.js LIGHT_KINDS) that are somebody's lamp left on. */

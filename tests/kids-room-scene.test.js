@@ -19,7 +19,7 @@ import {
   KIDS_ROOM_TEMPLATE,
   KIDS_ROOM_W,
   kidsRoomArt,
-} from '../public/js/kids-room-scene.js?v=9e4ec496';
+} from '../public/js/kids-room-scene.js?v=e5860fc0';
 import { FOUR_LETTER_LAYOUT, FOUR_LETTER_ROOM_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

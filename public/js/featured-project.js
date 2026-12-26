@@ -18,7 +18,7 @@
 
 import { waitShort } from './opens-when.js?v=be99d655';
 import { projectReachable } from './open-roads.js?v=47e24943';
-import { inWords } from './hall-goals.js?v=0664c72c';
+import { inWords } from './hall-goals.js?v=839dbf8e';
 import { TOWER_RESTORES } from './apartment-tower-restore.js?v=f0ef2589';
 
 export const FEATURED_TEXT = Object.freeze({

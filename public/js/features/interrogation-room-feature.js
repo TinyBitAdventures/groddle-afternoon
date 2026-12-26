@@ -33,8 +33,8 @@ import {
   normalizeWayBack,
   wayBackFrom,
 } from '../interrogation-room.js?v=f621c3b9';
-import { textureFromUrl } from '../textures.js?v=b452b019';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 
 export const INTERROGATION_FEATURE_ID = 'interrogation-room';
 export const INTERROGATION_DOOR_CLASS = 'interrogation_door';

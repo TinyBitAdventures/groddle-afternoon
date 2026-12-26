@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
+import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import {
   MACHINE_ASSEMBLIES,
   MACHINE_IDS,
@@ -23,10 +23,10 @@ import {
   machineWorkSounds,
   startAssembly,
   startDisassembly,
-} from '../public/js/machines.js?v=2ad4ac5f';
+} from '../public/js/machines.js?v=2ad896f7';
 import { resolveSound } from '../public/js/sound-board.js?v=d5baaa7f';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=6029af7e';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=6571b60b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS', 'items');

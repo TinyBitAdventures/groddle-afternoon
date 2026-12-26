@@ -14,7 +14,7 @@ import {
   buildStreetNavigation,
   arrivalInTarget,
   EDGE_SLACK,
-} from '../public/js/location-navigation.js?v=e9221d85';
+} from '../public/js/location-navigation.js?v=68e6d462';
 import {
   DOOR_KEYS,
   DOOR_TEXT,

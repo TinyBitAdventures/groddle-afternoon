@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import * as glLoss from '../public/js/graphics-loss.js?v=356d8415';
-import * as probe from '../public/js/render-probe.js?v=fbcec5ac';
+import * as probe from '../public/js/render-probe.js?v=a3ce655a';
 
 function fakeCanvas() {
   const on = new Map();

@@ -37,6 +37,7 @@ $png = static function (string $file, int $w, int $h) use ($root): void {
 };
 $png('assets/decos/groddle/bush_1.webp', 120, 80);
 $png('assets/decos/groddle/bush_1@1.5x.webp', 180, 120);
+$png('assets/decos/groddle/moon_asset_plain.webp', 100, 100);
 $png('assets/decos/groddle/gz_new_thing.webp', 50, 50);
 $png('assets/sprites/rocks/rock_sheet.png', 400, 100);
 $png('assets/sprites/rocks/rock_sheet@3x.webp', 1200, 300);
@@ -225,6 +226,23 @@ $wide = $withStreet(function (&$l): void {
     $l['layers'][2]['draw'][] = ['col' => '#544232', 'x' => 0, 'y' => 357, 'w' => 6720, 'h' => 74];
 });
 $out['wideBytes'] = strlen(json_encode($wide));
+
+// #1880: a layout from a game that put the sun (and the moon's glow and face) at the street's speed, straight
+// after the sky; the same picture put on the street itself, after the hills, is the player's.
+$sunny = $withStreet(function (&$l): void {
+    $l['art'][] = 'assets/decos/groddle/moon_asset_plain.webp';
+    array_splice($l['layers'], 1, 0, [['f' => 1, 'draw' => [
+        ['a' => 3, 'x' => 1000, 'y' => 60, 'w' => 80, 'h' => 80, 'o' => 0.2],
+        ['a' => 3, 'x' => 1010, 'y' => 70, 'w' => 60, 'h' => 60, 'o' => 0.13],
+        ['a' => 3, 'x' => 1070, 'y' => 130, 'w' => 166, 'h' => 166],
+    ]]]);
+    $l['layers'][3]['draw'][] = ['a' => 3, 'x' => 1500, 'y' => 300, 'w' => 60, 'h' => 60];
+});
+$sunnyKept = HomeLayout::accept($sunny, $root);
+$out['sunny'] = HomeLayout::skyBodies($sunnyKept);
+$out['sunnyFocus'] = HomeLayout::focused($out['sunny'], 1, 480);
+$out['sunnyHtml'] = HomeLayout::render($sunnyKept, ['owner' => 'Zz Sun', 'root' => $root, 'avatar' => null]);
+$out['skyBodiesNone'] = HomeLayout::skyBodies($keptStreet) === $keptStreet;
 
 // HOMESHOT: a street sent from an upright phone (a 560 x 972 view, the sky with the pack's 132 px
 // under it) draws in the landscape frame; a landscape one is drawn as it came.

@@ -23,8 +23,8 @@
  * state(), run().
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { createKeptTextures } from '../textures.js?v=b452b019';
-import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=0a7abba7';
+import { createKeptTextures } from '../textures.js?v=fd83a729';
+import { CODE_ART, CODE_FX, CODE_PLACE, CODE_TEXT, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../code-mode.js?v=30f2cd47';
 
 export const CODE_MODE_ID = 'code-mode';
 const MINE = 'me';

@@ -14,7 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DEFAULT_SIGN_CLASS, SIGN_CLASS_STYLES, SIGN_WORDS_ELSEWHERE, parseSignMarkup, signWords, signWordsElsewhere } from '../public/js/deco-sign.js?v=9fc97969';
-import { ISLAND_SIGNS } from '../public/js/newxp.js?v=9a7156c8';
+import { ISLAND_SIGNS } from '../public/js/newxp.js?v=bd423d58';
 import { AK_SIGNS } from '../public/js/skillquest-ak.js?v=397a9d19';
 
 const root = join(import.meta.dirname, '..');

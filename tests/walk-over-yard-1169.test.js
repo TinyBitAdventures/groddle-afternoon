@@ -9,10 +9,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls, treehouseBackGate } from '../public/js/treehouse.js?v=86d4ffbc';
+import { TREEHOUSE, setTreehouseGround, treehouseFloorLines, treehouseYardWalls, treehouseBackGate } from '../public/js/treehouse.js?v=d4067928';
 import { walkOverGoals, DEFAULT_VERB_RANGE } from '../public/js/walk-over.js?v=b560d9bb';
 import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=80f3aeff';
-import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=91deacc2';
+import { NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 const DECK = 620;

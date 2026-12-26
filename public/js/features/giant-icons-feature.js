@@ -67,7 +67,7 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
-import { emblemCostFor } from '../shrines.js?v=8643c32c';
+import { emblemCostFor } from '../shrines.js?v=2b32252f';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=a5f17b4c';
 import {
@@ -102,27 +102,27 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=07d4f1fd';
-import { furnitureSize } from '../home-decor.js?v=11e29278';
-import { pieceLabel } from '../furniture-upgrades.js?v=69976eef';
-import { CREST_TEXT, crestGiant } from '../giant-crests.js?v=072c504d';
+} from '../giant-icons.js?v=844f37f1';
+import { furnitureSize } from '../home-decor.js?v=c29cbabd';
+import { pieceLabel } from '../furniture-upgrades.js?v=d92f6a27';
+import { CREST_TEXT, crestGiant } from '../giant-crests.js?v=07d5d38f';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { textureFromUrl } from '../textures.js?v=b452b019';
-import { playSheetOverlay } from '../overlay-art.js?v=107c3f12';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { playSheetOverlay } from '../overlay-art.js?v=e9563822';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { forceMetabolic, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted, toldRecord } from '../conversations.js?v=8b5536cc';
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=576f48a9';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
-import { isHousePlace } from '../home-floors.js?v=dd04e265';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=53e34a24';
+import { isHousePlace } from '../home-floors.js?v=0ffd8743';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=428eeafd';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=4263092f';
-import { homesFeature } from './homes-feature.js?v=7369d4e6';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=0f92c1fb';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=65a8cd42';
+import { homesFeature } from './homes-feature.js?v=b7fa9577';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;

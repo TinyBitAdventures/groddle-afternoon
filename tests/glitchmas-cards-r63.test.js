@@ -40,13 +40,13 @@ globalThis.document = {
 };
 globalThis.requestAnimationFrame ||= () => 0;
 
-const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=93eb3385');
+const { seasonsFeature } = await import('../public/js/features/seasons-feature.js?v=f8ba5859');
 const { createInventory, addItem, countItem } = await import('../public/js/inventory.js?v=f2b875a0');
 const { SEASON_DATA } = await import('../public/js/seasons-data.js?v=b5174bc9');
-const { bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, normalizeToolConditionState, receiveToolCopies, receiveToolCopy, takeToolCopy } = await import('../public/js/tools.js?v=db30273a');
+const { bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, normalizeToolConditionState, receiveToolCopies, receiveToolCopy, takeToolCopy } = await import('../public/js/tools.js?v=0ee68ad3');
 const { closeNoteView } = await import('../public/js/note-view.js?v=309ed2ae');
 const { keptLine } = await import('../public/js/kept-with-you.js?v=62cbfd95');
-const { CARD_TEXT } = await import('../public/js/glitchmas-cards.js?v=0e132518');
+const { CARD_TEXT } = await import('../public/js/glitchmas-cards.js?v=79becf4a');
 
 const CARD = 'glitchmas_card';
 
@@ -291,7 +291,7 @@ describe('R63 the site keeps a signed card\'s words with its signer', () => {
   it('cleans a card\'s words as a letter\'s (150 and 1000 characters, the word filter) and names its signer', { skip }, () => {
     const w = php(classes, '\\Groddle\\Minn\\GlitchmasCards::words($a)', { poem: 3, title: `<b>${'T'.repeat(200)}`, body: 'fuck\nyes', by: 'player:9' });
     assert.equal(w.poem, 3);
-    assert.equal(w.title, `b${'T'.repeat(149)}`);
+    assert.equal(w.title, `<b>${'T'.repeat(147)}`);
     assert.equal(w.body, '#!@$\nyes');
     assert.equal(php(classes, '\\Groddle\\Minn\\GlitchmasCards::words($a)', { poem: 9 }).poem, 0);
     const out = php(classes, '\\Groddle\\Minn\\GlitchmasCards::out($a[0], $a[1])', [{ card_key: '00000000000000a1', poem: '2', title: 'Hi', body: 'B', author_id: '7', signed_at: '2026-12-13 10:00:00' }, { 7: 'Ada' }]);

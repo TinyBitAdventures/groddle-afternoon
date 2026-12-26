@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { AUCTION_TEXT, DEFAULT_RULES, auctionSlipReportable, deliveryMail, normalizeListing, normalizeRules, slipWords } from '../public/js/auctions.js?v=45315f03';
+import { AUCTION_TEXT, DEFAULT_RULES, auctionSlipReportable, deliveryMail, normalizeListing, normalizeRules, slipWords } from '../public/js/auctions.js?v=25c2ab78';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
@@ -52,9 +52,9 @@ describe('I718: the site keeps, cleans and hands on the slip', { skip }, () => {
     assert.equal(r.droppedDb, true);
   });
 
-  it('one plain line: no tags, control or direction characters; asking twice keeps the first words', () => {
+  it('one plain line, < and > as written: no control or direction characters; asking twice keeps the first words', () => {
     assert.equal(r.listed.status, 'listed');
-    assert.equal(r.listed.auction.slip, 'Found under the bold/b bridge by Uralia');
+    assert.equal(r.listed.auction.slip, 'Found under the <b>old</b> bridge by Uralia');
     assert.equal(r.again.auction.slip, r.listed.auction.slip);
     assert.equal(r.listed.auction.t, undefined, "never among the item's own words");
   });

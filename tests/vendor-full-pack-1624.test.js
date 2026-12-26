@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VENDOR_LIMIT_COPY, VENDOR_MAX_BUY, vendorBuyLimit, vendorBuyMax } from '../public/js/vendor.js?v=1bf7f08a';
+import { VENDOR_LIMIT_COPY, VENDOR_MAX_BUY, vendorBuyLimit, vendorBuyMax } from '../public/js/vendor.js?v=c05ad0b4';
 import { PACK_COPY, roomFor, stackMaxOf } from '../public/js/pack-slots.js?v=6fbee0de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

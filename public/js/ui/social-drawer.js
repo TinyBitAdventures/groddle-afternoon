@@ -109,8 +109,8 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=8a19a0d0';
-import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=839bad93';
+import { colorizeAmounts } from '../notify-view.js?v=7a1517b0';
+import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=e8cd632d';
 import { IM_VERB_ID } from '../player-im.js?v=e6c4a4ed';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=bb3e768f';
@@ -126,7 +126,7 @@ import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=c13de035';
 import { EDIT_TEXT, cleanEditText, formatRevisionTime } from '../chat-edit.js?v=7deab936';
-import { htmlToText } from '../html-text.js?v=6bbf4d1f';
+import { htmlToText } from '../html-text.js?v=4835aba1';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=cb26ad03';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 

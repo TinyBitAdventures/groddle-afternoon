@@ -8,7 +8,7 @@ import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, 
 import { behindFloor } from './reach.js?v=1cb48301';
 import { animalStretch, itemWalls } from './item-walls.js?v=30eb9cca';
 import { followFloorY, walkSurfaceY } from './walk-surface.js?v=a5f17b4c';
-import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=a6402d5c';
+import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=dd98b77c';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=f23a39a6';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=5f570c49';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';

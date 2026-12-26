@@ -6,7 +6,7 @@
  * QA hooks: [data-pj-bell=<job id>] the switch, [data-pj-next] the list.
  */
 
-import { BELL_TEXT } from '../project-bells.js?v=53c09a03';
+import { BELL_TEXT } from '../project-bells.js?v=1ac76f4d';
 
 /**
  * @param {Document} doc

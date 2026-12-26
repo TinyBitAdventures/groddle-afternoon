@@ -5,7 +5,7 @@
  * XML dialect: game_object / object / int / str / bool / null / objref
  * (same layout as tinyspeck/glitch-locations dumps).
  */
-import { decodeEntities } from './html-text.js?v=6bbf4d1f';
+import { decodeEntities } from './html-text.js?v=4835aba1';
 
 /** @typedef {import('./street-model.js').StreetData} StreetData */
 

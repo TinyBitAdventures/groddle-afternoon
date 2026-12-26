@@ -20,14 +20,14 @@ globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: 
 globalThis.PIXI = new Proxy({ Container: Display, Graphics: Display, Sprite: Display, Text: Display, TilingSprite: Display, ImageSource: Display, Texture: Display }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
 globalThis.Image ??= class { set src(_) {} };
 
-const homes = await import('../public/js/features/homes-feature.js?v=7369d4e6');
+const homes = await import('../public/js/features/homes-feature.js?v=b7fa9577');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=060cf920');
 const { ROOF_TOP_STYLES } = await import('../public/js/house-roof-top.js?v=f4dee98d');
-const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=11e29278');
+const { PLAT_UNDER_ALLOWANCE, INTERIOR } = await import('../public/js/home-decor.js?v=c29cbabd');
 const { behindFloor } = await import('../public/js/reach.js?v=1cb48301');
 const { inVerbReach, verbRange } = await import('../public/js/walk-over.js?v=b560d9bb');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=a5f17b4c');
-const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=25637140');
+const { isHouseAtticStack, atticPickupRule } = await import('../public/js/drops-mp.js?v=76bde3af');
 
 const root = join(import.meta.dirname, '..');
 const X0 = 600; // back yard width

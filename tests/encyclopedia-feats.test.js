@@ -15,8 +15,8 @@ import { join, resolve } from 'node:path';
 import { INVENTORY_DB } from '../tools/catalog/build.mjs';
 import { SOLO_FEATS } from '../public/js/solo-feats.js?v=37501504';
 import { mpGoals } from '../public/js/feats-mp.js?v=95831364';
-import { soloNeed } from '../public/js/street-jobs.js?v=3b80f664';
-import { TOWER_JOBS } from '../public/js/home-tower.js?v=18a7e37b';
+import { soloNeed } from '../public/js/street-jobs.js?v=a45bfb57';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=05a12416';
 import { denied, pageText } from './player-copy-dev-refs.js';
 import { servedByMinn } from './minn-served.js';
 

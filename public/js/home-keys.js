@@ -10,7 +10,7 @@
  * address. Pure: no DOM, no engine.
  */
 import { lotName } from './quarter.js?v=16fc30c2';
-import { treehouseLotName } from './treehouse.js?v=86d4ffbc';
+import { treehouseLotName } from './treehouse.js?v=d4067928';
 import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
 
 const KIND = Object.freeze({ house: 'House', apartment: 'Apartment', treehouse: 'Treehouse' });

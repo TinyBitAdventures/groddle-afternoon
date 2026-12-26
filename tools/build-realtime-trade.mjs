@@ -64,19 +64,19 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=db30273a';
-import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=6718ff8d';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=0ee68ad3';
+import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=72bbbbf0';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
-import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=0824b483';
+import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=4037894c';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
-import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=84be8b93';
-import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=015ad3f3';
-import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=9a7156c8';
+import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=e894e9ad';
+import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=cf3bf47f';
+import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=bd423d58';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
-import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=86e602b5';
-import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=3383af51';
+import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=a5500ec0';
+import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=18442e38';
 import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=c076584a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

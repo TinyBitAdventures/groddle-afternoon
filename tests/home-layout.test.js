@@ -17,14 +17,15 @@ import { homedir } from 'node:os';
 import {
   HOME_LAYOUT_ART_ROOTS, HOME_LAYOUT_KINDS, HOME_LAYOUT_LIMITS, HOME_LAYOUT_TEXTS, HOME_LAYOUT_VERSION,
   HOME_FRAME_WINDOW, boxFromCorners, buildHomeLayout, describeHomeThing, hexColour, homeLayoutJson, homeLayoutKeyOf, homeViewFrame, layoutArtPath, splitFrameToSheet,
-} from '../public/js/home-layout.js?v=9572eccd';
-import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=f69ac3c5';
-import { trantHomeLayoutUrl, trantLook } from '../public/js/trant-looks.js?v=e852e052';
+} from '../public/js/home-layout.js?v=1a95bd6d';
+import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=627d73a7';
+import { PROFILE_SKY_F } from '../public/js/sky-clock-view.js?v=6dc6a0c8';
+import { trantHomeLayoutUrl, trantLook } from '../public/js/trant-looks.js?v=0b205a4c';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=af996520';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=7369d4e6';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=b7fa9577';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=de7bfb6f';
-import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=5a6636d4';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=7369d4e6';
+import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=b7fa9577';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -224,6 +225,20 @@ describe('the stage walk (walkHomeScene)', () => {
     assert.equal(draw.length, 2, 'no avatar drawn');
     const layout = buildHomeLayout({ w: 960, h: 476, draw, spots });
     assert.deepEqual(layout.spots.map((s) => s.k), ['cultivation', 'door']);
+  });
+
+  it('puts what is pinned to the view (the sun and moon) on the sky, not at the street\'s speed (#1880)', () => {
+    const sky = node({ homeLayoutSky: [1, 2], bounds: { x: 0, y: 0, width: 960, height: 600 }, zIndex: -100 });
+    const orbs = node({ zIndex: -99.4, homeLayoutF: PROFILE_SKY_F }, [node({ x: 700, y: 90 }, [sprite('assets/decos/groddle/sun_asset_plain.webp', -44, -44, 88, 88)])]);
+    const hills = node({ zIndex: -90, parallaxF: 0.06 }, [sprite('assets/decos/groddle/hill.webp', 100, 200, 400, 200)]);
+    const { draw, spots } = walkHomeScene(node({ sortableChildren: true }, [sky, hills, orbs]), io());
+    assert.deepEqual(draw.map((d) => d.f), [0, 0, 0.06]);
+    const layout = buildHomeLayout({ w: 960, h: 476, draw, spots, street: { sw: 2670, camX: 600 } });
+    assert.deepEqual(layout.layers.map((l) => [l.f, l.draw.length]), [[0, 2], [0.06, 1]]);
+    assert.equal(layout.layers[0].draw[1].x, 656, 'where the camera saw it, wherever the page pans');
+    // Everything the game's clock sky pins to the view says so (js/sky-clock-view.js).
+    const src = read('public/js/sky-clock-view.js');
+    assert.equal((src.match(/parent\.addChild\((stars|meteors|orbs)\)/g) || []).length, (src.match(/\.homeLayoutF = PROFILE_SKY_F;/g) || []).length);
   });
 
   it('gives art drawn apart from its thing to that thing (a garden\'s bed beside its foot), drawn before or after it', () => {
@@ -580,6 +595,23 @@ describe('the site side (groddle-afternoon-site src/HomeLayout.php)', { skip: sk
     // The picture: a tall one is cut to the same shape, its foot kept.
     assert.match(site('src/PlayerPages.php'), /if \(\$w < \$h \* HomeLayout::MIN_ASPECT\) \{\n\s*\$attrs \.= ' class="profile-home-tall"';/);
     assert.match(site('style.css'), /\.profile-home img\.profile-home-tall \{ aspect-ratio: 1680 \/ 720; object-fit: cover; object-position: 50% 100%; \}/);
+  });
+
+  it('puts the sun and moon of a layout already kept back on the sky (#1880) (php)', { skip: !existsSync(join(engine, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)' }, () => {
+    const out = JSON.parse(execFileSync(PHP, [join(root, 'tests/fixtures/profiles/home-layout.php'), engine, SITE_DIR], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+    if (out.gd === 'no') return;
+    const xs = (l, i) => l.layers[i].draw.filter((d) => d.a === 3).map((d) => d.x);
+    assert.deepEqual(out.sunny.layers.map((l) => l.f), [0, 1, 0.5, 1]);
+    assert.deepEqual(xs(out.sunny, 0), [400, 410], 'where the game\'s camera (cx 600) saw them');
+    assert.deepEqual(out.sunny.layers[1].draw, []);
+    assert.equal(out.sunny.layers[0].draw[2].o, undefined, 'a half moon\'s misplaced lit side goes, and its face is drawn whole');
+    assert.deepEqual(xs(out.sunny, 3), [1500], 'the same picture put on the street stays there');
+    // A card's narrower view: as far across it as across the whole view.
+    assert.deepEqual([out.sunnyFocus.w, xs(out.sunnyFocus, 0)], [480, [180, 190]]);
+    const sky = out.sunnyHtml.split('<div class="hd-layer"')[1];
+    assert.match(sky, /^ style="--f:0;z-index:1">/);
+    assert.equal((sky.match(/moon_asset_plain/g) || []).length, 2);
+    assert.equal(out.skyBodiesNone, true, 'a layout with none is as it came');
   });
 
   it('every other sprite with a 3x render ships it beside the 1x file, where the site looks (HomeLayout::artFile)', () => {

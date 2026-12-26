@@ -22,9 +22,9 @@
 import { isStandable, platformsScreen } from '../street-model.js?v=4ded635c';
 import { decoBox, handlePoints, resizeBy } from './handles.js?v=25c97d91';
 import { floorUnder } from './zone.js?v=bb61c8d6';
-import { arrivalInTarget, streetAliases } from '../location-navigation.js?v=e9221d85';
-import { newGadget, normaliseGadget } from '../map-gadgets.js?v=06fa721b';
-import { EFFECT_DEFAULTS } from '../street-effects.js?v=1acaa69b';
+import { arrivalInTarget, streetAliases } from '../location-navigation.js?v=68e6d462';
+import { newGadget, normaliseGadget } from '../map-gadgets.js?v=5ec231ea';
+import { EFFECT_DEFAULTS } from '../street-effects.js?v=0a16680e';
 
 export const GEO_KINDS = Object.freeze(['platform', 'barrier', 'ladder', 'signpost', 'emitter', 'creature', 'gadget']);
 export const GEO_LIST = Object.freeze({ platform: 'platforms', barrier: 'barriers', ladder: 'ladders', signpost: 'signposts', emitter: 'emitters', creature: 'creatures', gadget: 'gadgets' });

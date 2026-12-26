@@ -26,6 +26,9 @@
  *   way            the street its sign stands on: { tsid, label, post }. A road open to everyone, a post with an arm free
  *   words          the Map card's: `way` (how to get there) and `here` (while you stand in it)
  *   openAir        where Glitchmas snow falls, [x1, y1, x2, y2] in the picture's px (0, 0 the top left): never under a roof
+ *   night          a home with lamps on: { rooms, bulbs? } in the picture's px. rooms: outlines [x, y, x, y, ..] the lamps'
+ *                  light keeps inside at night (js/home-night.js), each ending where the room does, at a wall, a pillar or the
+ *                  floor's drawn edge; bulbs: [x, y] of each lit bulb painted into the room's art
  *   row            only where several homes stand in a row (js/cottages.js): the row's name. The post has one arm for the row,
  *                  to its first home; each front door leads on to the next, the last one's back out; each yard has a sign to
  *                  the rest; and the row is one line of the Map card
@@ -34,10 +37,26 @@
  */
 import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
 
-const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir) });
+const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir), ...(row.night ? { night: Object.freeze(row.night) } : {}) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
 const PITIKA = { tsid: 'GHVE9CULH652BV2', label: 'Pitika Parse', post: 'signpost_2' };
 const VAAKA = { tsid: 'GHVFUCU92TA26BJ', label: 'Vaaka Kala', post: 'signpost_4' };
+
+/** The outlines of the rooms (`night`), off the drawn homes. The Large Alakol's and the Large Kajuu's house, the same to the px: the living room, then the top one, each from its back pillar and its dark floor's edge. */
+const GLASS_HOUSE = {
+  rooms: [
+    [2461, 558, 4700, 558, 4700, 976, 2118, 976, 2400, 788, 2461, 788],
+    [3350, 102, 4700, 102, 4700, 470, 3072, 470, 3300, 320, 3350, 320],
+  ],
+};
+/** The room under Groddle Heights' garden and the Medium Aranna's yard, one piece of art with its bulb. */
+const LADDER_ROOM = {
+  rooms: [[305, 1050, 325, 1010, 355, 890, 365, 780, 415, 720, 435, 690, 490, 665, 680, 658, 810, 630, 890, 625, 1000, 602, 1130, 602, 1200, 618, 1400, 617, 1450, 625, 1700, 655, 1900, 655, 1900, 1160, 1700, 1155, 1050, 1165, 500, 1170, 400, 1150, 340, 1100]],
+  bulbs: [[1100, 683]],
+};
+/** The cave of the Large Aranna; the Small Andra's is the same, 800 px to the left. */
+const CAVE = [1987, 607, 2008, 550, 2031, 495, 2015, 450, 2065, 415, 2075, 390, 2125, 378, 2200, 390, 2250, 375, 2300, 330, 2350, 317, 2600, 322, 2700, 354, 2850, 330, 3000, 350, 3120, 375, 3400, 375, 3400, 836, 2860, 840, 2800, 882, 2400, 884, 2300, 870, 2150, 850, 2185, 770, 2140, 660, 2080, 640];
+const caveFrom = (dx) => ({ rooms: [CAVE.map((v, i) => (i % 2 ? v : v + dx))] });
 
 export const MODEL_HOMES = Object.freeze([
   home({
@@ -47,6 +66,7 @@ export const MODEL_HOMES = Object.freeze([
     hubId: '76',
     hubName: 'Alakol',
     layout: 'large-alakol',
+    night: GLASS_HOUSE,
     way: TORPAN,
     words: {
       way: 'A glass house over the sea, open to everyone. Follow the sign on Torpan Cleft.',
@@ -83,6 +103,7 @@ export const MODEL_HOMES = Object.freeze([
     hubId: '85',
     hubName: 'Kajuu',
     layout: 'large-kajuu',
+    night: GLASS_HOUSE,
     way: PITIKA,
     words: {
       way: 'Three floors of glass over the savanna, open to everyone. Follow the sign on Pitika Parse.',
@@ -118,6 +139,7 @@ export const MODEL_HOMES = Object.freeze([
     hubId: '64',
     hubName: 'Groddle Heights',
     layout: 'groddle-heights',
+    night: LADDER_ROOM,
     way: { tsid: 'GCR103T98QJ1SC9', label: 'Tallish Crest', post: 'signpost_2' },
     words: {
       way: 'A snug room under a hill, with a garden up the ladder. Follow the sign on Tallish Crest.',
@@ -132,6 +154,7 @@ export const MODEL_HOMES = Object.freeze([
     hubId: '89',
     hubName: 'Andra',
     layout: 'small-andra',
+    night: caveFrom(-800),
     way: { tsid: 'GA51CGIGKK62NV8', label: 'Kongu Hop', post: 'signpost_2' },
     words: {
       way: 'A cave with a view of the mesas, open to everyone. Follow the sign on Kongu Hop.',
@@ -146,6 +169,7 @@ export const MODEL_HOMES = Object.freeze([
     hubId: '101',
     hubName: 'Aranna',
     layout: 'large-aranna',
+    night: caveFrom(0),
     way: VAAKA,
     words: {
       way: 'A cave with a garden and a pen, up in the snow. Follow the sign on Vaaka Kala.',
@@ -160,6 +184,7 @@ export const MODEL_HOMES = Object.freeze([
     hubId: '101',
     hubName: 'Aranna',
     layout: 'medium-aranna',
+    night: LADDER_ROOM,
     way: VAAKA,
     words: {
       way: 'A warm room under the rocks, with a ladder up to the snow. It is on the same sign.',
@@ -195,6 +220,25 @@ export const isModelHome = (tsid) => BY_TSID.has(g(tsid));
 export function modelHomeEcology(tsid) {
   const h = modelHome(tsid);
   return h && { label: h.label, sourceTsid: h.source, counts: {}, exact: true, companions: false, quoins: 0, reconstructed: true };
+}
+
+/**
+ * PURE: a home's rooms at night as js/home-night.js homeNightScope takes a street's own ({ hallway, area, bounds, polys, airy },
+ * in the street's px), or null for one with no lamp to light it. They stand open to their yard, so they keep the world's
+ * night (airy) and their lamps lighten it: a home's own blue dark ended in a hard edge across the floor and a pillar.
+ */
+export function modelHomeNight(street) {
+  const rooms = modelHome(street?.tsid)?.night?.rooms;
+  if (!rooms || !street.bounds) return null;
+  const { l, r, t, b } = street.bounds;
+  const side = (i, pick) => pick(...rooms.flatMap((p) => p.filter((_, k) => k % 2 === i)));
+  return {
+    hallway: true,
+    area: { l: side(0, Math.min), t: side(1, Math.min), r: side(0, Math.max), b: side(1, Math.max) },
+    bounds: { l: 0, r: r - l, t: 0, b: b - t },
+    polys: rooms,
+    airy: true,
+  };
 }
 
 /** Where Glitchmas snow falls in one (features/seasons-feature.js): { rects: [[x, y, w, h]] } in the street's px, or null. */

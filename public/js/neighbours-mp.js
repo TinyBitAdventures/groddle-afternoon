@@ -24,19 +24,19 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=35fb79f8';
-import { normalizeParcelBox, stackCopy } from './butler.js?v=52047801';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=4263092f';
-import { normalizeVisitIcons } from './giant-icons.js?v=07d4f1fd';
-import { GIFT_WRAPPED } from './gifts.js?v=9787e0a0';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=25637140';
-import { housePlace, isHousePlace } from './home-floors.js?v=dd04e265';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=cea5e99e';
+import { normalizeParcelBox, stackCopy } from './butler.js?v=7a7c1834';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=65a8cd42';
+import { normalizeVisitIcons } from './giant-icons.js?v=844f37f1';
+import { GIFT_WRAPPED } from './gifts.js?v=5e1297bd';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=76bde3af';
+import { housePlace, isHousePlace } from './home-floors.js?v=0ffd8743';
 import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=c97b6d7a';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=30744251';
 import { blockOf, lotHouseOf } from './quarter.js?v=16fc30c2';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
-import { cleanCopyTag } from './tools.js?v=db30273a';
-import { cleanHome, homeKind, keyPlace } from './home-keys.js?v=d4f2a4ca';
+import { cleanCopyTag } from './tools.js?v=0ee68ad3';
+import { cleanHome, homeKind, keyPlace } from './home-keys.js?v=0c39a259';
 
 export { keyPlace };
 

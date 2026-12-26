@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as fallback from '../public/js/renderer-fallback.js?v=1476a0a0';
-import { renderProbeLine } from '../public/js/render-probe.js?v=fbcec5ac';
+import { renderProbeLine } from '../public/js/render-probe.js?v=a3ce655a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

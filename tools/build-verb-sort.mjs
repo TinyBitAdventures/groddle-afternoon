@@ -33,7 +33,8 @@ for (const file of readdirSync(itemsDir).filter((f) => f.endsWith('.js')).sort()
   const re = /verbs\.(\w+)\s*=\s*\{([\s\S]*?)\n\};/g;
   let m;
   while ((m = re.exec(src))) {
-    const name = m[2].match(/"name"\s*:\s*"([^"]*)"/)?.[1];
+    // The string's own escapes are the file's, not the name's ("buy\/sell").
+    const name = m[2].match(/"name"\s*:\s*"((?:\\.|[^"\\])*)"/)?.[1].replace(/\\(.)/g, '$1');
     const sortOn = m[2].match(/"sort_on"\s*:\s*(-?\d+)/)?.[1];
     if (!name || sortOn == null) continue;
     const key = name.toLowerCase().trim();

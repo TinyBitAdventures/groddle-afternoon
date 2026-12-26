@@ -19,11 +19,11 @@ import {
   sceneOrbDepth,
   skyOrbsAt,
 } from '../public/js/sky-orb.js?v=e576c424';
-import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=a5c36cc2';
+import { clockSkyView, farOrbLayer } from '../public/js/sky-clock-view.js?v=6dc6a0c8';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=3059a358';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=ed25591c';
-import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=4f716a63';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=8ead5ef1';
+import { resetSkyOrbRun, skyOrbFeature, skyOrbRun } from '../public/js/features/sky-orb-feature.js?v=379bdfa3';
 
 const SUNSET_STRIP = 'forest_sunset_ext_1_high';
 const midnightMoon = () => skyOrbsAt(0).find((b) => b.body === 'moon');
@@ -138,6 +138,12 @@ describe('#1627: a home landscape sets its moon just slower than its first tree 
     };
     skyOrbFeature.onTick(16, 0, engine);
     const moon = skyOrbRun().bodies.moon;
+    // #1880: placed for another frame (game.js viewAt, the profile's street), the moon is there at once.
+    const seenAt = moon.x;
+    view.place(1000, 200, 1680, 720, 720);
+    assert.notEqual(moon.x, seenAt);
+    view.place(0, 200, 1829, 1061, 1061);
+    assert.equal(moon.x, seenAt, 'and back');
     assert.equal(moon.visible, true, data.skyOrb);
     const x0 = moon.x;
     view.place(1000, 200, 1829, 1061, 1061);

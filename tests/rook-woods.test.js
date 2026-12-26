@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=91deacc2';
+import { WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=3ace8bc7';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,11 +39,11 @@ import {
   recordCrusherHit,
   rookEggStateForProgress,
   rookWoodsGroundY,
-} from '../public/js/rook-woods.js?v=c60bf266';
+} from '../public/js/rook-woods.js?v=2615dba4';
 import {
   createToolConditionState,
   setToolRemaining,
-} from '../public/js/tools.js?v=db30273a';
+} from '../public/js/tools.js?v=0ee68ad3';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

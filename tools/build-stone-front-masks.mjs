@@ -15,14 +15,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DECO_TWINS } from '../public/js/street-render.js?v=1963a241';
+import { DECO_TWINS } from '../public/js/street-render.js?v=840fa2f9';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import {
   ecologyForStreet, frontDecoCovers, hiddenBehindFront, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=ae5a0d6d';
-import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=a6402d5c';
+} from '../public/js/street-ecology.js?v=fe499c55';
+import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=dd98b77c';
 import { STONE_SPOTS } from '../public/js/stone-spots-data.js?v=3373caf6';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 

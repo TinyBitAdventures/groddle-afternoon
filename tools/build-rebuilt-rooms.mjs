@@ -42,7 +42,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildModelHomes } from './model-home/build.mjs';
-import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
+import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import {
   ABBASID_JAIL_DOOR,
   ABBASID_JAIL_TSID,
@@ -111,7 +111,7 @@ import {
   bogVillaStreet,
   froughtfulVillaIndexEntry,
 } from '../public/js/bog-apartments.js?v=6451e660';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=d7b07149';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=01482d9d';
 import {
   EVENT_HALL_ARRIVE,
   EVENT_HALL_TSID,
@@ -121,7 +121,7 @@ import {
   eventHallStreet,
   eventStaffIndexEntry,
   eventStaffStreet,
-} from '../public/js/host-event.js?v=00122777';
+} from '../public/js/host-event.js?v=68732bfb';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,

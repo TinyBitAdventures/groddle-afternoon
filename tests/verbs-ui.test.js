@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MIN_ROWS_BOX, menuRowsCap, placeVerbMenu, plainWords, verbRowKeys, verbRowInner, verbRowAttrs } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
-import { questCardTab, questRewardChips, questStep } from '../public/js/ui/quest-sheet.js?v=a17e1436';
+import { MIN_ROWS_BOX, menuRowsCap, placeVerbMenu, plainWords, verbRowKeys, verbRowInner, verbRowAttrs } from '../public/js/ui/verb-menu.js?v=c875a6fa';
+import { questCardTab, questRewardChips, questStep } from '../public/js/ui/quest-sheet.js?v=1662b713';
 import { MAX_QUEST_PINS, normalizeQuestPins, questPinsFeature } from '../public/js/features/quest-pins-feature.js?v=0e07d9a1';
-import { FEATURES } from '../public/js/features/index.js?v=08335f58';
+import { FEATURES } from '../public/js/features/index.js?v=6dbe6e61';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -152,7 +152,7 @@ describe('ticket 87: a tall menu stays on the screen', () => {
     const game = read('game.js');
     const fn = (name) => { const at = game.indexOf(`\nfunction ${name}(`); return game.slice(at, game.indexOf('\n}\n', at)); };
     const pack = fn('positionPackPopover');
-    assert.match(pack, /fitVerbMenuRows\(pop, pop\.querySelector\('\.pack-pop-actions'\), floor - 9 - ceiling\);/);
+    assert.match(pack, /fitVerbMenuRows\(pop, pop\.querySelector\('\.pack-pop-actions'\), \(\{ card, least \}\) => \{\s*foot = hungMenuFloor\(\{ card, least, hang, ceiling, low \}\);\s*return foot - ceiling;/);
     assert.match(pack, /const ceiling = rootTop \+ \(Number\.isFinite\(hudH\) \? hudH : 44\) \+ 8;/);
     const world = fn('placeMenuAtTarget');
     assert.match(world, /fitVerbMenuRows\(card, card\.querySelector\('\.verb-menu-list, \.feed-picker-grid'\), roomFloor - 4 - roomTop\);/);

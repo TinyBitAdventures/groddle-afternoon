@@ -9,12 +9,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=42479dd8';
-import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=18a7e37b';
+import { CEILING_FRAME_Y, REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=ccee86c9';
+import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=05a12416';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=7c8e1d0e';
 import { houseLines } from '../public/js/home-house.js?v=389e2c38';
-import { runArc } from '../public/js/builder/reach-graph.js?v=53ba318d';
-import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=91deacc2';
+import { runArc } from '../public/js/builder/reach-graph.js?v=a8a58c8f';
+import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 

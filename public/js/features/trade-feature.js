@@ -49,11 +49,11 @@ import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=db30273a';
-import { noteTitleOf } from '../copy-tags.js?v=0824b483';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
+import { TOOL_CONDITION_CATALOG, copyTagKind, copyTags, leavingToolWear, moveToolCopy, receiveToolCopies, receiveToolCopy, setCopyTag, setToolRemaining, toolCopies } from '../tools.js?v=0ee68ad3';
+import { noteTitleOf } from '../copy-tags.js?v=4037894c';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
-import { playOverlay } from '../overlays.js?v=7cd41581';
+import { playOverlay } from '../overlays.js?v=e44e759a';
 import {
   APPLIED_KEEP,
   TRADE_SLOTS,
@@ -79,11 +79,11 @@ import {
   tradeCommand,
   untradeableReason,
   goodsWithHeldTags,
-} from '../trade.js?v=14066beb';
+} from '../trade.js?v=eccf9fc7';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=d572d7d9';
-import { copyIcon } from '../books.js?v=86e602b5';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=414a3aac';
+import { copyIcon } from '../books.js?v=a5500ec0';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';

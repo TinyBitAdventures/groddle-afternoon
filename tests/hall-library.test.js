@@ -27,14 +27,14 @@ import { Display, fakePixi } from './fake-scene.js';
 import { HALL_LIBRARY, HALL_UPGRADES, hallLevel, hallLibraryBuilt, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf } from '../public/js/group-hall-upgrades.js?v=39c307d6';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, hallUnlisted, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=5d796838';
-import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=3b80f664';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=0ca1646d';
+import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
-import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=f91e741a';
-import { bindBook } from '../public/js/books.js?v=86e602b5';
+import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=2781a574';
+import { bindBook } from '../public/js/books.js?v=a5500ec0';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=db30273a';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import {
   LIBRARY_ANNEX,
   LIBRARY_BAY_CAPACITY,
@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=218f2bf6';
+} from '../public/js/group-hall-library.js?v=20bebcd8';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=11e29278';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=c29cbabd';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=8a6d3ceb';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=bdecebd5';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=84dac3bb';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=ea032d9d';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f2475e77';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=3758d524';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).
@@ -142,11 +142,11 @@ describe('the site keeps the Library\'s bays (HallLibrary.php, a throwaway datab
     assert.equal(r.nameOfficer.status, 200);
     assert.equal(r.nameOfficer.body.bays[0].name, 'Natural History of Grodd', 'one short line (24)');
     assert.equal(r.nameAdmin.status, 200);
-    assert.equal(r.nameAdmin.body.bays[1].name, '#!@$ bPoems/b', 'word-filtered, no tags');
+    assert.equal(r.nameAdmin.body.bays[1].name, '#!@$ <b>Poems</b>', 'word-filtered');
     assert.deepEqual([r.nameMember.status, r.nameMember.message], [403, 'Only the group\'s administrator and officers can name the bays.']);
     assert.equal(r.nameOutsider.status, 403);
     assert.equal(r.nameBad.status, 400);
-    assert.deepEqual(r.named.body.bays.map((b) => b.name), ['Natural History of Grodd', '#!@$ bPoems/b', ''], 'bay 3 named, then cleared');
+    assert.deepEqual(r.named.body.bays.map((b) => b.name), ['Natural History of Grodd', '#!@$ <b>Poems</b>', ''], 'bay 3 named, then cleared');
     assert.equal(r.namedCy.status, 403);
   });
 
@@ -252,7 +252,7 @@ describe('the reading room (js/group-hall-library.js)', () => {
   });
 
   it('bay names: one short line; only the administrator and officers name them', () => {
-    assert.equal(cleanBayName('  Poetry\n<b>and</b>   Verse of every kind at all '), 'Poetry band/b Verse of e');
+    assert.equal(cleanBayName('  Poetry\n<b>and</b>   Verse of every kind at all '), 'Poetry <b>and</b> Verse');
     assert.equal(cleanBayName('x'.repeat(40)).length, 24);
     assert.equal(mayNameBays({ officer: true }), true);
     assert.equal(mayNameBays({ officer: false }), false);

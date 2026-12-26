@@ -14,7 +14,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LADDER_TILE_Z, ladderTilePieces } from '../public/js/ladder-tiling.js?v=4f9e07fa';
-import { extractLocationNavigation } from '../public/js/location-navigation.js?v=e9221d85';
+import { extractLocationNavigation } from '../public/js/location-navigation.js?v=68e6d462';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');
@@ -113,7 +113,7 @@ function fakePixi() {
 }
 
 before(async () => {
-  ({ DECO_TWINS } = await import('../public/js/street-render.js?v=1963a241'));
+  ({ DECO_TWINS } = await import('../public/js/street-render.js?v=840fa2f9'));
 });
 
 describe('ladder tiling rule (SurfaceView.tile, vertical)', () => {
@@ -233,7 +233,7 @@ describe('buildStreetView draws the tiles', () => {
         setTimeout(() => this.onload?.(), 0);
       }
     };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=1963a241');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=840fa2f9');
     const { worldToScreen } = await import('../public/js/street-model.js?v=4ded635c');
     const s = { ...street('GM4109NI2R640'), gradient: null, signposts: [] };
     const root = buildStreetView(s, globalThis.PIXI, { available: new Set(['ladder_tile_center_01_spine']) });

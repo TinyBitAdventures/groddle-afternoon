@@ -19,12 +19,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { readImage } from '../tools/builder/art-image.mjs';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=11e29278';
-import { isStorageClass } from '../public/js/home-storage.js?v=3228dfcb';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=c29cbabd';
+import { isStorageClass } from '../public/js/home-storage.js?v=e05fa516';
 import { worldArtFor } from '../public/js/world-art.js?v=a3d1452a';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 import { nearestPlotIndex } from '../public/js/garden-view.js?v=3b210982';
-import { PICK_REACH, SOLID_ALPHA, pickByRectangle, pickFront, pickTarget, resetPickMasks, pickStats } from '../public/js/pick.js?v=2ce6fadc';
+import { PICK_REACH, SOLID_ALPHA, pickByRectangle, pickFront, pickTarget, resetPickMasks, pickStats } from '../public/js/pick.js?v=7bd9233d';
 
 let magick = true;
 try {

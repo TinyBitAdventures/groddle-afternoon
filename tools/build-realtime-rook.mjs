@@ -38,18 +38,18 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=ae5a0d6d';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=fe499c55';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=a1bd2472';
-import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=8643c32c';
+import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=e007760f';
+import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=2b32252f';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=db30273a';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=0ee68ad3';
 import { placementRequests } from './build-realtime-objects.mjs';
-import { streetIsRookable } from '../public/js/rook-attack.js?v=478a5a4f';
+import { streetIsRookable } from '../public/js/rook-attack.js?v=c522e5ba';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
 import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=bd12ea10';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=3b80f664';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=a45bfb57';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

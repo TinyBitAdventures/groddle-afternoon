@@ -20,16 +20,16 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=14830a4a';
-import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=b64cc831';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=9a94714a';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5d9c47c8';
+import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=146eb86c';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f0cbc36a';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=d90343e6';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=6029af7e';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a5c7626b';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=7369d4e6';
+import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=2f304dc9';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=6571b60b';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f67b8312';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b7fa9577';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
+import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const PIT = 'engineering_assemble_machine';

@@ -32,7 +32,7 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=9a7156c8';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=bd423d58';
 import {
   discoveryActivity,
   discoveryOutcome,

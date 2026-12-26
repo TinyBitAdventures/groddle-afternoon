@@ -18,7 +18,7 @@ import {
   SLIP_SEAT_SINK,
   slipLandmarkGroundY,
   slipTerrainY,
-} from '../public/js/paradise-flight.js?v=f2ee45ce';
+} from '../public/js/paradise-flight.js?v=0bdebe4a';
 import { GLITCH_ONE_CLICK_DOORS } from '../public/js/world-context-menu.js?v=d0650ab9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../public');

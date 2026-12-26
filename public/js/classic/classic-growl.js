@@ -14,7 +14,7 @@
 import { uiState, onUiModeChange } from './ui-mode.js?v=a72c8712';
 import { readMs } from '../read-time.js?v=3151fb1a';
 import { noticeTime, noticeTiming } from '../notice-time.js?v=1bc80271';
-import { NOTICE_KEEP_MS } from '../notify.js?v=52bcead0';
+import { NOTICE_KEEP_MS } from '../notify.js?v=75337d31';
 
 export const GROWL_IN_MS = 200;
 export const GROWL_HOLD_MS = 4000;

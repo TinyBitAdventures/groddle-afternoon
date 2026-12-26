@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { assertStreetGeometry, buriedSignpostUnder, climbWallsWorld, isBuriedSignpost, worldToScreen } from '../public/js/street-model.js?v=4ded635c';
-import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
+import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { checkDoorEntry, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { ladderTopSignpostFor, ladderTopSignposts } from '../public/js/ladder-top-signposts.js?v=0b8651a4';
 import {

@@ -7,11 +7,11 @@
  */
 import { installClassicFrame } from './classic-frame.js?v=db4e4f7d';
 import { installClassicTopbar } from './classic-topbar.js?v=6c59c2e3';
-import { installClassicGrowl } from './classic-growl.js?v=7281163c';
-import { installClassicPanes } from './classic-panes.js?v=25350317';
+import { installClassicGrowl } from './classic-growl.js?v=5696ddb3';
+import { installClassicPanes } from './classic-panes.js?v=b94443c1';
 import { installClassicPack } from './classic-pack.js?v=43a9c42e';
-import { installClassicHub } from './classic-hub.js?v=61c92723';
-import { installClassicSkills } from './classic-skills.js?v=05738e09';
+import { installClassicHub } from './classic-hub.js?v=9549ffaf';
+import { installClassicSkills } from './classic-skills.js?v=1d47ff9a';
 
 let installed = null;
 

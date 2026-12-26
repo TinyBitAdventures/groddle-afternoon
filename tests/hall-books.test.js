@@ -23,17 +23,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=86e602b5';
-import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=0824b483';
-import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=db30273a';
+import { BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, authorLine, bindBook, bookFromSite, bookReportable, pageFromNote, readerLeaves, shelvePayload } from '../public/js/books.js?v=a5500ec0';
+import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4037894c';
+import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { wholeStack } from '../public/js/whole-stack.js?v=34b0f50b';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=f91e741a';
+import { wholeStack } from '../public/js/whole-stack.js?v=021af262';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=2781a574';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a5691011';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=8a6d3ceb';
-import { FEATURES } from '../public/js/features/index.js?v=08335f58';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a6fae2a5';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=ea032d9d';
+import { FEATURES } from '../public/js/features/index.js?v=6dbe6e61';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -235,7 +235,7 @@ describe('a Book keeps its words wherever you keep it (js/copy-tags.js, js/tools
     assert.equal(cleanCopyTagOf('book', { title: 'x', pages: [] }), null);
     assert.equal(cleanCopyTagOf('book', 'a string'), null);
     const odd = cleanCopyTagOf('book', { key: 'NOTHEX', title: '<b>T</b>', pages: [{ title: 'p', body: 'b', by: 'someone', name: 'X' }, { title: 'q', body: 'c', by: 'player:5' }] });
-    assert.deepEqual(odd, { title: 'bT/b', pages: [{ title: 'p', body: 'b', by: '' }, { title: 'q', body: 'c', by: 'player:5', name: 'Someone' }] });
+    assert.deepEqual(odd, { title: '<b>T</b>', pages: [{ title: 'p', body: 'b', by: '' }, { title: 'q', body: 'c', by: 'player:5', name: 'Someone' }] });
   });
 
   it('with no key leaves whole (solo keeping); the server and the site keep only a key, so online it waits for one', () => {
@@ -370,7 +370,7 @@ describe('the Bookcase and the charter wall on a hall\'s street (js/group-hall-b
     assert.equal(ch.founded, 'Founded by Ada on 20 November 2026');
     assert.equal(ch.built, 'Hall built on 26 November 2026');
     assert.deepEqual(ch.members.map((m) => [m.name, m.admin, m.title, m.books]), [['Ada', true, '', []], ['Bo', false, 'Provost', ['Two']]]);
-    assert.equal(cleanMemberTitle('  <i>Grand</i>\nArchivist of the Northern Reaches  '), 'iGrand/i Archivist of th', 'as the site cleans it (LedgerGift::text): no angle brackets, one line, 24 characters');
+    assert.equal(cleanMemberTitle('  <i>Grand</i>\nArchivist of the Northern Reaches  '), '<i>Grand</i> Archivist o', 'as the site cleans it (LedgerGift::text): < and > as written, one line, 24 characters');
     for (const t of Object.values(HALL_BOOKS_TEXT).map((v) => (typeof v === 'function' ? v('A', 'B') : v))) {
       assert.ok(!t.includes('—'), t);
       assert.ok(!/\bwe\b|the team/i.test(t), t);
@@ -472,7 +472,7 @@ describe('two members at one Bookcase (a made-up site, the feature\'s windows)',
     input.value = 'Provost of Moss <b>';
     all().find((e) => e.tagName === 'FORM' && e.children.includes(input)).fire('submit');
     await wait(5);
-    assert.match(text(modal()), /Zz Ada is now Provost of Moss b\./);
+    assert.match(text(modal()), /Zz Ada is now Provost of Moss <b>\./);
   });
 });
 
@@ -524,7 +524,7 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.deepEqual(ada.pages.map((p) => [p.title, p.author.id]), [['Roots', ADA], ['Leaves', ADA]], 'a page claiming Bea wrote it never reached Ada: Ada\'s; the blank page is no page');
     assert.equal(ada.pages[0].body, 'Roots go down.\nMostly.');
     const bea = r.bea.body.book;
-    assert.equal(bea.title, 'bField/b #!@$ notes', 'cleaned and filtered as a note\'s title');
+    assert.equal(bea.title, '<b>Field</b> #!@$ notes', 'cleaned and filtered as a note\'s title');
     assert.deepEqual(bea.pages.map((p) => [p.title, p.author.name]), [['On moss', 'Zz Di'], ['Mine', 'Zz Bea'], ['Fake', 'Zz Bea']], 'Di\'s gift is Di\'s; a made-up writer falls back to the shelver');
     assert.deepEqual(bea.authors.map((a) => a.id), [DI, BEA]);
     assert.equal(r.adaAgain.body.book.key, ada.key, 'the same op again is the same Book');
@@ -537,9 +537,9 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
 
   it('lists its Books by title and author, and logs each shelving and taking out', () => {
     const listed = r.listed.body.books.map((b) => [b.title, b.authors.map((a) => a.name), b.pages, b.cover]);
-    assert.deepEqual(listed.sort(), [['Groddle Botany', ['Zz Ada'], 2, 'blue'], ['bField/b #!@$ notes', ['Zz Di', 'Zz Bea'], 3, 'plum']].sort());
-    assert.deepEqual(r.afterTake.body.books.map((b) => b.title), ['bField/b #!@$ notes'], 'a Book taken out is off the shelf');
-    assert.deepEqual(r.afterTake.body.log.map((l) => [l.what, l.title, l.who.name]), [['took', 'Groddle Botany', 'Zz Bea'], ['shelved', 'bField/b #!@$ notes', 'Zz Bea'], ['shelved', 'Groddle Botany', 'Zz Ada']]);
+    assert.deepEqual(listed.sort(), [['Groddle Botany', ['Zz Ada'], 2, 'blue'], ['<b>Field</b> #!@$ notes', ['Zz Di', 'Zz Bea'], 3, 'plum']].sort());
+    assert.deepEqual(r.afterTake.body.books.map((b) => b.title), ['<b>Field</b> #!@$ notes'], 'a Book taken out is off the shelf');
+    assert.deepEqual(r.afterTake.body.log.map((l) => [l.what, l.title, l.who.name]), [['took', 'Groddle Botany', 'Zz Bea'], ['shelved', '<b>Field</b> #!@$ notes', 'Zz Bea'], ['shelved', 'Groddle Botany', 'Zz Ada']]);
   });
 
   it('the first to take a Book out has it; the same taker again is answered as before; anyone else hears it is gone', () => {
@@ -565,9 +565,9 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
   it('the charter: founder, founding and hall dates, members (administrators first) with titles and their publications', () => {
     const c = r.charter.body;
     assert.deepEqual([c.group.name, c.group.founder.name, c.group.founded, c.builtAt, c.upgrades], ['Zz Scholars', 'Zz Ada', '2026-11-20T10:00:00Z', '2026-11-26T12:30:00Z', []]);
-    assert.deepEqual(c.members.map((m) => [m.name, m.role, m.title]), [['Zz Ada', 'admin', ''], ['Zz Bea', 'member', 'Provost of the Grand Uni'], ['Zz Di', 'member', '#!@$ iArchivist/i']]);
+    assert.deepEqual(c.members.map((m) => [m.name, m.role, m.title]), [['Zz Ada', 'admin', ''], ['Zz Bea', 'member', 'Provost of the Grand Uni'], ['Zz Di', 'member', '#!@$ <i>Archivist</i>']]);
     assert.deepEqual(c.members[0].books.map((b) => b.title), ['Groddle Botany'], 'on the shelf or out, it is still hers');
-    assert.deepEqual(c.members[2].books.map((b) => b.title).sort(), ['Copy', 'bField/b #!@$ notes'], 'Di wrote a page of each');
+    assert.deepEqual(c.members[2].books.map((b) => b.title).sort(), ['<b>Field</b> #!@$ notes', 'Copy'], 'Di wrote a page of each');
     assert.equal(c.admin, false, 'Di is no administrator');
   });
 
@@ -619,7 +619,7 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
     assert.equal(r.unbindLeft, 0, 'its row is gone');
     assert.equal(r.unbindRead.status, 404);
     assert.equal(r.unbindLibrary.body.books.some((b) => b.title === 'Copies'), false);
-    assert.deepEqual(r.unbindCharter.body.members.find((m) => m.id === DI).books.map((b) => b.title).sort(), ['Copy', 'bField/b #!@$ notes'], 'no longer listed among Di\'s publications');
+    assert.deepEqual(r.unbindCharter.body.members.find((m) => m.id === DI).books.map((b) => b.title).sort(), ['<b>Field</b> #!@$ notes', 'Copy'], 'no longer listed among Di\'s publications');
   });
 
   it('its tables are declared under the site\'s own names', () => {

@@ -49,16 +49,16 @@
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=db30273a';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=4f1430c5';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=af198feb';
 import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=6fbee0de';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
-import { createItemPicker } from '../ui/item-picker.js?v=8f5cbea7';
-import { countStart } from '../ui/count-chooser.js?v=64423b0e';
+import { createItemPicker } from '../ui/item-picker.js?v=aa3ffcf0';
+import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a5691011';
-import { noteDropWire } from '../ground-notes.js?v=f60f8069';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a6fae2a5';
+import { noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import {
   BOX_KEEP,
   BOX_SLOTS,
@@ -87,14 +87,14 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=9787e0a0';
+} from '../gifts.js?v=5e1297bd';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=d572d7d9';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=414a3aac';
 import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
-import { copyIcon } from '../books.js?v=86e602b5';
+import { copyIcon } from '../books.js?v=a5500ec0';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';

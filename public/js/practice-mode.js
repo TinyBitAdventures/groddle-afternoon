@@ -220,7 +220,7 @@
   // The Guide's pretend multiplayer: its two classic scripts, written into the page so they run next, before the game's
   // modules. The import()s are never run: they are how tools/module-keys/build.mjs keeps the files' ?v= keys here.
   if (guide && params.get('pretend') === '1') {
-    const files = [() => import('./guide-pretend-world.js?v=5b07fe3c'), () => import('./guide-pretend.js?v=cd6d5a38')];
+    const files = [() => import('./guide-pretend-world.js?v=5b07fe3c'), () => import('./guide-pretend.js?v=6e0c8d2d')];
     for (const f of files) {
       const url = /import\(\s*['"]\.\/([^'"]+)['"]/.exec(String(f))?.[1];
       if (url) document.write(`<script src="js/${url}"><\/script>`);

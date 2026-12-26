@@ -11,7 +11,7 @@
  * (game.js sceneWorldLeft: a treehouse yard's or an apartment's open air; default bounds.l), worldT: its top }.
  * Not a test file (no .test.js): tests/treehouse-gutter-1163.test.js uses it; any invented scene can.
  */
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=91deacc2';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { barriersScreen } from '../public/js/street-model.js?v=4ded635c';
 
 /** The most a skilled player brings: Jumper III (imagination jump_3, vy_jump 1.05) and Big 'Un Triple Jump. */

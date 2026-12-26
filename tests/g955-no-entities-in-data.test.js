@@ -11,10 +11,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decodeEntities, htmlToText } from '../public/js/html-text.js?v=6bbf4d1f';
+import { decodeEntities, htmlToText } from '../public/js/html-text.js?v=4835aba1';
 import { dataText, strayEntity } from '../tools/data-text.mjs';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=53e93b4b';
-import { ROOK_RESPONSES, rookResponse } from '../public/js/rook-attack.js?v=478a5a4f';
+import { ROOK_RESPONSES, rookResponse } from '../public/js/rook-attack.js?v=c522e5ba';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');

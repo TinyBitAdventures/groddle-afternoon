@@ -23,7 +23,7 @@
  * `enabled` is not a key: a row that greys out keeps its number, so a number always picks the
  * same verb (the client sorted disabled verbs first).
  */
-import { VERB_SORT_BY_NAME, VERB_SORT_CLASS } from './verb-sort-data.js?v=bf7193bc';
+import { VERB_SORT_BY_NAME, VERB_SORT_CLASS } from './verb-sort-data.js?v=c2adc1a3';
 
 /** A label as the verb's GSJS name: lower case, no "(5/5)", price, count or " one" / " more". */
 export function verbSortName(label) {

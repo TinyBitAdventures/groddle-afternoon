@@ -52,12 +52,12 @@
  */
 import { CONDITION, ROUTINE_LIMITS, normaliseRoutine, normaliseVerbRoutine, readSets } from './map-routines.js?v=6804c889';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';
-import { anchorBottomCentre } from './sprite-feet.js?v=f667e029';
+import { anchorBottomCentre } from './sprite-feet.js?v=6a218264';
 import { worldToScreen } from './street-model.js?v=4ded635c';
-import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=b452b019';
+import { holdTexture, releaseTexture, frameTexture, isLoaded, isFailed, onLoaded } from './textures.js?v=fd83a729';
 import { SWOOP_AIMS, divePoint, diveSecs } from './map-swoop.js?v=ef22f8d8';
 import { createLongView, normaliseLong } from './map-long.js?v=dbdf1f02';
-import { seededRandom, prefersReducedMotion } from './street-effects.js?v=1acaa69b';
+import { seededRandom, prefersReducedMotion } from './street-effects.js?v=0a16680e';
 
 export const MOVE_KINDS = Object.freeze(['walk', 'float', 'pass', 'path']);
 /** A path's points, and how it goes on at its last one. */

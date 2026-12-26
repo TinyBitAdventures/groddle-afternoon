@@ -28,16 +28,16 @@ import {
   setCopyTag,
   setToolRemaining,
   toolCopies,
-} from '../public/js/tools.js?v=db30273a';
-import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=0824b483';
-import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=14066beb';
-import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=9787e0a0';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=25637140';
-import { normalizeListing } from '../public/js/auctions.js?v=45315f03';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=3228dfcb';
+} from '../public/js/tools.js?v=0ee68ad3';
+import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4037894c';
+import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=eccf9fc7';
+import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=5e1297bd';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=76bde3af';
+import { normalizeListing } from '../public/js/auctions.js?v=25c2ab78';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=e05fa516';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=82649e36';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=67a0c80a';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=2ad4ac5f';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=2ad896f7';
 import { teachPhrase } from '../public/js/seasons.js?v=f56d18d5';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { HAS_PHP, PHP } from './php.js';
@@ -239,7 +239,7 @@ describe('a copy\'s words: what may travel (js/copy-tags.js)', () => {
       // lane treehome1206: a Groddle Gazette's day (js/gazette.js; no tradeable class, never a traveling copy's).
       // #1094: a wrapped Gift Box's box id (js/gifts.js giftTag; no tradeable class, never a traveling copy's).
       // #1266: a Secret Juju Hint's clue (js/quest-rooms/juju-camp.js hintWords; no_trade, never a traveling copy's).
-      if (def.tags) assert.ok(['name', 'phrases', 'giant', 'still', 'script', 'note', 'book', 'day', 'gift', 'card', 'line', 'hint'].includes(copyTagKind(cls)), cls); // R63: a Glitchmas Card, a cracker line
+      if (def.tags) assert.ok(['name', 'phrases', 'giant', 'still', 'script', 'note', 'book', 'day', 'gift', 'card', 'line', 'hint', 'pole'].includes(copyTagKind(cls)), cls); // R63: a Glitchmas Card, a cracker line; #1861: a Note Pole's look
       else assert.equal(copyTagKind(cls), '', cls);
     }
     assert.equal(copyTagKind('npc_cubimal_rook'), 'name');

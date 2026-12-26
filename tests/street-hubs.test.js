@@ -15,9 +15,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
+import { convertLocationXml } from '../public/js/location-xml.js?v=cf8168ae';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { LAB_HOMES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=8d827f27';
+import { LAB_HOMES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=a64e8dce';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = join(ROOT, '../streets/mnt/stos/location_data');

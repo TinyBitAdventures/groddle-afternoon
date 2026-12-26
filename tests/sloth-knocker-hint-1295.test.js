@@ -14,12 +14,12 @@ import {
   harvestResourceNode,
   resourceNodeVerbs,
   slothKnockerHint,
-} from '../public/js/resource-nodes.js?v=077539ac';
+} from '../public/js/resource-nodes.js?v=8a3b37cb';
 import {
   resourceNodesFeature,
   slothRefusedFeedback,
-} from '../public/js/features/resource-nodes-feature.js?v=1d8b012b';
-import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=d8cf0e09';
+} from '../public/js/features/resource-nodes-feature.js?v=81ed5b06';
+import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=c875a6fa';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const NOW = 1_700_000_000_000;

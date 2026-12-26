@@ -19,7 +19,7 @@
  * - Pressed outside Decorate (owner only, as every light: home-lights mayTendLights): any wired light on
  *   turns them all off; all off turns them all on at Full. The lever shows up while any wired light is on.
  */
-import { isSwitchable, pieceLightLevel, setPieceLight } from './home-lights.js?v=48df7312';
+import { isSwitchable, pieceLightLevel, setPieceLight } from './home-lights.js?v=553addd8';
 import { isFireplace } from './home-fireplace.js?v=d9ea6272';
 
 export const LIGHT_SWITCH_CLASS = 'furniture_light_switch';

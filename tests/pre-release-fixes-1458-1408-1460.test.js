@@ -2,9 +2,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isWholeArtifact, MUSEUM_COPY } from '../public/js/artifacts.js?v=d42f7c62';
-import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=111a2bdb';
-import { bookFromSite, notesFromBook } from '../public/js/books.js?v=86e602b5';
-import { noteWriteVerb } from '../public/js/street-furniture.js?v=a6402d5c';
+import { artifactsFeature } from '../public/js/features/artifacts-feature.js?v=02e55934';
+import { bookFromSite, notesFromBook } from '../public/js/books.js?v=a5500ec0';
+import { noteWriteVerb } from '../public/js/street-furniture.js?v=dd98b77c';
 import { HARVEST_BONUS_ROLLS, economyTable } from '../tools/build-economy.mjs';
 
 describe('#1458: Group Library takeShelved passes player id so unbound pages stay editable', () => {

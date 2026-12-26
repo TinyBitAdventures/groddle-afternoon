@@ -2,7 +2,7 @@ import { isItemFloor, platformsScreen, platformYAt, worldToScreen } from './stre
 import { filterText } from './word-filter.js?v=bbb92ee0';
 import { MAILBOX_SPOTS } from './node-spots-data.js?v=97d4281c';
 import { STONE_SPOTS } from './stone-spots-data.js?v=3373caf6';
-import { decodeEntities } from './html-text.js?v=6bbf4d1f';
+import { decodeEntities } from './html-text.js?v=4835aba1';
 
 /**
  * Street furniture rules: street Mailboxes, placed Notes, Notice Boards and

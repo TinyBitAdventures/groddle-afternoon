@@ -23,8 +23,8 @@ import {
   poseSheetFor,
   seatedPoseFor,
 } from '../public/js/avatar-anims.js?v=88190182';
-import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { SEAT_CLASSES, seatFor, seatedAvatarZ } from '../public/js/sit-lie.js?v=d5104f76';
+import { decodeAnim, encodeAnim } from '../public/js/realtime-client.js?v=29e11115';
+import { SEAT_CLASSES, seatFor, seatedAvatarZ } from '../public/js/sit-lie.js?v=c44946c4';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

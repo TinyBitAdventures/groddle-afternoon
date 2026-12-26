@@ -6,8 +6,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=16d0daa7';
-import { createResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=077539ac';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=78225675';
+import { createResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=8a3b37cb';
 
 describe('Plant on a weedy or dug Patch with no bean (patch.js 243-253 before 270-278)', () => {
   it('the weeds first, then the hole', () => {

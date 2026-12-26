@@ -10,14 +10,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=e860a64b';
+import { getVerbsFor, runVerb } from '../public/content.js?v=2024102e';
 import { createTrantState, setTrantTables, fruitCapacityAt } from '../public/js/trants.js?v=b9577da7';
-import { quoteTrantCare } from '../public/js/trant-care.js?v=24464e79';
-import { harvestWoodTree, noteWoodCare, quoteWoodTreeHarvest, WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=cad211fe';
-import { growStreetTrant, maturityCycleMs } from '../public/js/patches.js?v=16d0daa7';
-import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=50bec817';
-import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=dfe11a18';
+import { quoteTrantCare } from '../public/js/trant-care.js?v=f55d7f0f';
+import { harvestWoodTree, noteWoodCare, quoteWoodTreeHarvest, WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=8bd71c3d';
+import { growStreetTrant, maturityCycleMs } from '../public/js/patches.js?v=78225675';
+import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=33c1a18e';
+import { treeDeathFeature, WOOD_CLEARED_TO_PATCH_MS } from '../public/js/features/tree-death-feature.js?v=2bbdf316';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 setTrantTables(JSON.parse(fs.readFileSync(path.join(root, 'public/assets/content/trants.json'), 'utf8')));

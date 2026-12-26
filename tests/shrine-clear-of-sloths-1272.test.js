@@ -17,10 +17,10 @@ import { fileURLToPath } from 'node:url';
 
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import * as E from '../public/js/street-ecology.js?v=ae5a0d6d';
+import * as E from '../public/js/street-ecology.js?v=fe499c55';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=95895eac';
 import { slothGeometry } from '../public/js/sloth-geometry.js?v=c1b4e6f3';
-import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=1d8b012b';
+import { slothGeometry as drawnGeometry } from '../public/js/features/resource-nodes-feature.js?v=81ed5b06';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 

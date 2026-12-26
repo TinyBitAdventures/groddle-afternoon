@@ -2871,9 +2871,39 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7675,
+  "commits": 7681,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Model homes light their lamps at night, and stairs doors stop glowing"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Disperse empties only the pouch you picked, and windows open at once"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "Note Poles keep their look, and players' words keep their < and >"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Quiet street music is easier to hear, and uutiif can be reached"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Simple graphics no longer grinds to a halt on the heaviest streets"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "Choose your character with the arrow keys and Enter, and delete one from the same screen"
+   },
    {
     "date": "2026-12-26",
     "kind": "new",
@@ -2963,39 +2993,9 @@
     "date": "2026-12-26",
     "kind": "new",
     "text": "Allow full-charge potions in Group Hall Shop Boxes (#1864)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Preserve personal share-cap state on featured project cards (#1776)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Show neutral favor star on shrine-less streets (#1871)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Keep daily cleanup debris inside narrow floating platforms (#1868)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Allow Bushels of Grain in the Refrigerator (#1860)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "new",
-    "text": "The model homes' loading pictures and Encyclopedia pages (I441)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Walk along the top of the balcony's glass wall in the glass model homes (I441)"
    }
   ]
  },
- "tests": 2938,
+ "tests": 2951,
  "generatedAt": "2026-12-26"
 }

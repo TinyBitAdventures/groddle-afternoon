@@ -13,8 +13,8 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
-import { LAB_HOMES } from './model-home.js?v=8d827f27';
-import { physicsMultipliers } from './location-events.js?v=dda5848f';
+import { LAB_HOMES } from './model-home.js?v=a64e8dce';
+import { physicsMultipliers } from './location-events.js?v=fac54a7b';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
 export const TESTER_LAB_SOURCE_TSID = 'LIFTESTERSLAB01';

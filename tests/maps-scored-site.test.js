@@ -144,7 +144,7 @@ describe('the map maker for scored players, on a throwaway database', { skip: sk
 
 describe('the map maker page says what the site says to a player not yet in', () => {
   it('player-mode.js notAllowedWords matches PlayerMaps::NOT_ALLOWED', { skip: !HAS_SCORED && NOT_SCORED }, async () => {
-    const { notAllowedWords } = await import('../public/js/builder/player-mode.js?v=8ca36967');
+    const { notAllowedWords } = await import('../public/js/builder/player-mode.js?v=b69550ba');
     const m = /NOT_ALLOWED = '((?:[^'\\]|\\.)*)';/.exec(site('src/PlayerMaps.php'));
     assert.ok(m, 'PlayerMaps::NOT_ALLOWED');
     const words = m[1].replace(/\\'/g, "'");

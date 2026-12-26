@@ -10,7 +10,7 @@
  *     saying "this is text, not a tag" inside markup.
  * tests/g955-no-entities-in-data.test.js holds the shipped data to that.
  */
-import { decodeEntities } from '../public/js/html-text.js?v=6bbf4d1f';
+import { decodeEntities } from '../public/js/html-text.js?v=4835aba1';
 
 export const MARKUP = /<\/?[a-z][^>]*>/i;
 const KEEP_IN_MARKUP = new Set(['lt', 'gt', 'amp']);

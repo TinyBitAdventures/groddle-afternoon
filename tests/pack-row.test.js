@@ -88,7 +88,7 @@ describe('pack row: the pure parts', () => {
     } finally { globalThis.getComputedStyle = was; }
     const view = read('public/js/ui/pack-row.js');
     assert.match(view, /left = Math\.max\(range\.min, Math\.min\(left, range\.max\)\);/);
-    assert.match(read('public/game.js'), /const range = packBandRange\(bar, popWidth\);\s+const left = clamp\(anchorCenter - popWidth \/ 2, range\.min, range\.max\);/);
+    assert.match(read('public/game.js'), /const range = packBandRange\(bar, popWidth\);\s+let left = clamp\(anchorCenter - popWidth \/ 2, range\.min, range\.max\);/);
   });
 
   it('the row stays centred unless a sheet or the drawer reaches below its top', () => {
@@ -207,7 +207,7 @@ describe('pack row: game.js wiring', () => {
     assert.doesNotMatch(game, /features\.query\('packOpenBag'\) && !e\.target\?\.closest\?\.\([^)]*\)\) closePackTray\(\);/);
     const down = game.slice(game.indexOf("document.addEventListener('pointerdown', (e) => {\n    // #287"), game.indexOf('closePackPopover();\n  });', game.indexOf('// #287: a click outside the pack')));
     assert.ok(down.length > 0 && !/closePackTray/.test(down), 'the page pointerdown leaves the tray open');
-    assert.match(game, /const tray = anchor\.closest\?\.\('#pack-bag'\);\s+const floor = tray \? tray\.getBoundingClientRect\(\)\.top : barRect\.top;/);
+    assert.match(game, /const tray = anchor\.closest\?\.\('#pack-bag'\);\s+const trayRect = tray\?\.getBoundingClientRect\(\);\s+const hang = \(trayRect \|\| barRect\)\.top - 9;/);
     // The bag's Options (the client's opener strip) are in the tray's head.
     assert.match(game, /optionsLabel: PACK_COPY\.options,/);
     assert.match(read('public/js/ui/pack-row.js'), /button\('pack-bag-options', 'options', `\$\{bag\.optionsLabel\} for \$\{bag\.label\}`/);

@@ -32,7 +32,7 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { crowdScaleX } from '../avatar-anims.js?v=88190182';
-import { playCountdownArt } from '../overlays.js?v=7cd41581';
+import { playCountdownArt } from '../overlays.js?v=e44e759a';
 import {
   RACES,
   RACE_ACHIEVEMENTS,
@@ -84,16 +84,16 @@ import {
   drawFinishGate,
   raceLoadingColors,
   renderRaceCourse,
-} from '../race-render.js?v=f9c76d89';
+} from '../race-render.js?v=48fd4535';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { runStreetTransition } from '../screen-fx.js?v=6d51115a';
+import { runStreetTransition } from '../screen-fx.js?v=914105e4';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
-import { GROUND_RULE_TEXT } from '../ground-rules.js?v=84be8b93';
-import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=3945f4e2';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=ecc6b23e';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=49999bc6';
-import { textureFromUrl } from '../textures.js?v=b452b019';
+import { GROUND_RULE_TEXT } from '../ground-rules.js?v=e894e9ad';
+import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=bd0fdf89';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=878bf6cb';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=c930498f';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=436447bc';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
@@ -109,7 +109,7 @@ import {
   shardAmount,
   splitScores,
 } from '../races-mp.js?v=4531b30c';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
 

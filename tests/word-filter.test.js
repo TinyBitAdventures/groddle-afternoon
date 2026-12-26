@@ -29,12 +29,12 @@ import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutSite }
 import { bagLabel } from '../public/js/bag-names.js?v=7b298e6d';
 import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renameBag } from '../public/js/pack-slots.js?v=6fbee0de';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=6718ff8d';
+import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=72bbbbf0';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=741e5bfd';
 import { nameCubimal } from '../public/js/cubimals.js?v=82649e36';
-import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=52047801';
-import { cleanTowerName } from '../public/js/home-tower.js?v=18a7e37b';
-import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=a6402d5c';
+import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=7a7c1834';
+import { cleanTowerName } from '../public/js/home-tower.js?v=05a12416';
+import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=dd98b77c';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=ffcdf923';
 import { teachPhrase } from '../public/js/seasons.js?v=f56d18d5';
 import { cleanCaption } from '../public/js/snaps.js?v=6b6ed85c';
@@ -42,7 +42,7 @@ import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=67a0c80a'
 import { groupNameProblem } from '../public/js/groups.js?v=34e3e76a';
 import { characterNameProblem } from '../public/js/account-forms.js?v=9c510949';
 import { HAS_PHP, PHP } from './php.js';
-import { signTag } from '../public/js/glitchmas-cards.js?v=0e132518';
+import { signTag } from '../public/js/glitchmas-cards.js?v=79becf4a';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');

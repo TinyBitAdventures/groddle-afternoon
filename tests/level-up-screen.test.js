@@ -23,7 +23,7 @@ import {
   readLevelPreview,
 } from '../public/js/level-up-screen.js?v=0e4ec42c';
 import { currantRewardForLevel, favorRewardForLevel, reconcilePlayerProgression, XP_FOR_LEVEL } from '../public/js/progression.js?v=03407362';
-import { awardButtonLabel } from '../public/js/screen-fx.js?v=6d51115a';
+import { awardButtonLabel } from '../public/js/screen-fx.js?v=914105e4';
 import { levelSixtyLayout, wordCentre, WORD_SPOTS, SHELF_W } from '../public/js/ui/level-sixty.js?v=cde355bc';
 import { LEVEL_UP_ART } from '../public/js/ui/level-up-art.js?v=481b1b02';
 import { check as artCheck } from '../tools/level-up-art/build.mjs';

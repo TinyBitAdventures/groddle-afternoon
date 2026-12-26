@@ -15,9 +15,9 @@ import {
   craftRecipe,
   ensureMakingItems,
   setRecipeCatalog,
-} from '../public/js/making.js?v=a1bd2472';
+} from '../public/js/making.js?v=e007760f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createDroppedItemState, dropInventoryStack, listDroppedStacks } from '../public/js/world-items.js?v=32bc7b87';
+import { createDroppedItemState, dropInventoryStack, listDroppedStacks } from '../public/js/world-items.js?v=e3349f87';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const game = readFileSync(join(pub, 'game.js'), 'utf8');

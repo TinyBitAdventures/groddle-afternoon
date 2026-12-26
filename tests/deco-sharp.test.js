@@ -15,10 +15,10 @@ import { SHARP_DECOS } from '../public/js/deco-sharp-list.js?v=c77e5876';
 import { HIRES_DECOS } from '../public/js/deco-hires-list.js?v=1a1639c0';
 import { NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
 import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MAX_SIDE, admitSharp, isSharpDeco, sharpDeco } from '../public/js/deco-hires.js?v=29d697b6';
-import { resolutionOfUrl } from '../public/js/textures.js?v=b452b019';
-import { landscapeArt } from '../public/js/features/homes-feature.js?v=7369d4e6';
+import { resolutionOfUrl } from '../public/js/textures.js?v=fd83a729';
+import { landscapeArt } from '../public/js/features/homes-feature.js?v=b7fa9577';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { layoutArtPath } from '../public/js/home-layout.js?v=9572eccd';
+import { layoutArtPath } from '../public/js/home-layout.js?v=1a95bd6d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');
@@ -234,7 +234,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
       }
     };
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=1963a241');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=840fa2f9');
     const handlers = {};
     const renderer = {
       resolution: 1,
@@ -280,7 +280,7 @@ describe('street-render draws sharp copies on the sharp layers', () => {
   });
 
   it('far layers: sharp copies within the street budget, the rest on their 2x files', async () => {
-    const { buildStreetView } = await import('../public/js/street-render.js?v=1963a241');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=840fa2f9');
     const manifest = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
     const renderer = { resolution: 3.9, gl: { MAX_TEXTURE_SIZE: 1, getParameter: () => 8192 }, generateTexture: () => null, on() {}, off() {} };
     for (const tsid of ['GA95U14319524O9', 'GHFC3I4EKMI20JD', 'GA9117J18492SRS']) {

@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { enterHintPick, hoverText } from '../public/js/enter-chooser.js?v=8c0305a1';
-import { streetToysFeature } from '../public/js/features/street-toys-feature.js?v=44361f83';
+import { enterHintPick, hoverText } from '../public/js/enter-chooser.js?v=44278f89';
+import { streetToysFeature } from '../public/js/features/street-toys-feature.js?v=c53857aa';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

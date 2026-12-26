@@ -102,6 +102,22 @@ export function decoSeatLabel(deco) {
   return mapSeat(deco)?.label || (isDecoSeat(deco?.sprite) ? DECO_SEATS[deco.sprite].label : '');
 }
 
+/** A seat with no picture of its own (painted into a bigger one) shows the furniture its name or its kind says. */
+const SEAT_ICONS = new Set(['armchair', 'bed', 'bench', 'chair', 'loveseat', 'sofa', 'stool']);
+/** PURE: the class icon of a kind of seat, by its label. */
+export function seatClassIcon(label, kind = 'chair') {
+  const word = String(label || '').toLowerCase().split(' ').pop();
+  return `assets/sprites/icons/furniture_${SEAT_ICONS.has(word) ? word : kind === 'couch' ? 'sofa' : 'chair'}.webp`;
+}
+
+/** PURE: a seat's picture in the Enter chooser: the deco as it is drawn, or its class's icon where it has none, or ''. */
+export function decoSeatIcon(deco) {
+  const label = decoSeatLabel(deco);
+  if (!label) return '';
+  if (deco.painted || deco.frame) return seatClassIcon(label, deco.seat?.kind);
+  return deco.src || `assets/decos/groddle/${deco.sprite}.webp`;
+}
+
 /** True for a class named in DECO_SEATS. */
 export function isDecoSeat(sprite) {
   return Object.prototype.hasOwnProperty.call(DECO_SEATS, String(sprite || ''));

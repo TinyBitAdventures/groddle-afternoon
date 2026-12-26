@@ -18,8 +18,8 @@ import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const chooser = await import('../public/js/ui/count-chooser.js?v=64423b0e');
-const { pickerMaxCount, piggySnackFood } = await import('../public/js/animals.js?v=1527eb7b');
+const chooser = await import('../public/js/ui/count-chooser.js?v=2c09f704');
+const { pickerMaxCount, piggySnackFood } = await import('../public/js/animals.js?v=681f094a');
 
 /** Every JS file the game ships (public/, not vendor), as [path, text]. */
 function sources() {
@@ -94,7 +94,7 @@ describe('#832: one rule for where every How many starts', () => {
     const { countStart, COUNT_STARTS } = chooser;
     assert.deepEqual({ ...COUNT_STARTS }, {
       feed: 'all', feedSnack: 'one', pickup: 'all', takeOut: 'all', storageRemove: 'all', storageDeposit: 'all', auctionSell: 'all',
-      drop: 'one', eat: 'one', packVerb: 'one', refuel: 'one', give: 'one', butlerGive: 'one', towerAdd: 'one', vendor: 'one', storeBuy: 'one',
+      drop: 'one', eat: 'one', packVerb: 'one', refuel: 'one', give: 'one', butlerGive: 'one', disperse: 'all', towerAdd: 'one', vendor: 'one', storeBuy: 'one',
       rookOffer: 'half',
     });
     assert.equal(countStart('feed', 80), 80, 'the player\'s 80 Carrots: Feed opens on All, as Glitch');
@@ -117,6 +117,7 @@ describe('#832: one rule for where every How many starts', () => {
       ['public/js/features/home-storage-feature.js', 'storageDeposit'], ['public/js/features/gifts-feature.js', 'give'],
       ['public/js/features/auctions-feature.js', 'auctionSell'], ['public/js/features/butler-feature.js', 'butlerGive'],
       ['public/js/features/home-tower-feature.js', 'towerAdd'], ['public/js/features/rook-attack-feature.js', 'rookOffer'],
+      ['public/js/item-verbs-more.js', 'disperse'],
     ];
     for (const [file, kind] of sites) assert.ok(asks(file, kind), `${file} starts its ${kind} How many by the rule`);
     // Every kind named anywhere is one the rule knows, and every rule is used: one table, nothing beside it.

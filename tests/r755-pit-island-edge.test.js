@@ -16,10 +16,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EDGE_MARGIN, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=91deacc2';
+import { EDGE_MARGIN, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { CAVE_PIT_TELEPORTERS, LEVEL_3_WEST_TSID } from '../public/js/cave-pit.js?v=85aad63f';
 import { MADA_TAMAHA_TSID, NARAKA_TELEPORTERS } from '../public/js/hell.js?v=28a3c81f';
-import { inTeleporter } from '../public/js/hidden-floors.js?v=f63cd83e';
+import { inTeleporter } from '../public/js/hidden-floors.js?v=934688a5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const loadStreet = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

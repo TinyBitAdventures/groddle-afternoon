@@ -15,7 +15,7 @@
  * there (activityLog: false: no panel, no button) and covers the right edge:
  * sideInset() says how much, and the stack centres in the width that is left.
  */
-import { placeBelow, placeBeside, plainText } from './notify.js?v=52bcead0';
+import { placeBelow, placeBeside, plainText } from './notify.js?v=75337d31';
 import { REPORT_WINDOW_SELECTOR } from './window-stack.js?v=27f4d8ca';
 
 const STACK_ID = 'notify-notices';

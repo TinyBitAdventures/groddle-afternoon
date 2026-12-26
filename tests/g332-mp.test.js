@@ -29,8 +29,8 @@ import {
   unwrapGrowl,
   unwrapPack,
   wrapBox,
-} from '../public/js/gifts.js?v=9787e0a0';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=94c7a196';
+} from '../public/js/gifts.js?v=5e1297bd';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=2ed68924';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -200,7 +200,7 @@ describe('the site settles a give in the ledger and applies it on load', { skip:
     assert.deepEqual(box.items[2], { c: 'pick', n: 1, r: 40 });
     const note = php(`echo json_encode(LedgerGift::call(['op' => '${OP}', 'from' => 7, 'to' => 9, 'gave' => ['items' => [['c' => 'note', 'n' => 1]]], 'note' => ['title' => "Hi\\n<b>Bo</b>", 'body' => "a\\nb"]]));`);
     // notes2: the writer the giver's game names rides along as a claim the site checks (0: the giver).
-    assert.deepEqual(note.note, { title: 'Hi bBo/b', body: 'a\nb', author: 0, remake: false });
+    assert.deepEqual(note.note, { title: 'Hi <b>Bo</b>', body: 'a\nb', author: 0, remake: false });
     const named = php(`echo json_encode(LedgerGift::call(['op' => '${OP}', 'from' => 7, 'to' => 9, 'gave' => ['items' => [['c' => 'note', 'n' => 1]]], 'note' => ['title' => 'T', 'body' => 'B', 'author' => 11]]));`);
     assert.equal(named.note.author, 11);
   });

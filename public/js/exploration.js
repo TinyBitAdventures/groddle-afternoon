@@ -20,7 +20,7 @@
 
 import { HUB_MAP_STREETS } from './hub-maps-data.js?v=ffe222f1';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
-import { isModelHome } from './model-home.js?v=8d827f27';
+import { isModelHome } from './model-home.js?v=a64e8dce';
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
 
 // js/hell.js noteNarakaVisit already counts Naraka's streets (its index rows

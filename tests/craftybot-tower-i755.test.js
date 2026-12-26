@@ -9,10 +9,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '../public/js/craftybot.js?v=f710d0e5';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=6f28681d';
-import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=7369d4e6';
-import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=e06e355d';
-import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=a1bd2472';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=b1aad56d';
+import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=b7fa9577';
+import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=0bd3a02e';
+import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=e007760f';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const BOT = 'npc_crafty_bot';

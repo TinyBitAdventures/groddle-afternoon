@@ -13,12 +13,12 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { addItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { arrivedCopyTag, bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, receiveToolCopies, receiveToolCopy, setCopyTag } from '../public/js/tools.js?v=db30273a';
-import { COPY_TAG_RULES, noteArrivedWords, setCopyTagSelf } from '../public/js/copy-tags.js?v=0824b483';
-import { copyNote, copyPicks, copyWire } from '../public/js/copy-picks.js?v=4f1430c5';
-import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=14066beb';
-import { NOTE_LIMITS, NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=a6402d5c';
-import { carriedNoteList, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=a5691011';
+import { arrivedCopyTag, bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, receiveToolCopies, receiveToolCopy, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
+import { COPY_TAG_RULES, noteArrivedWords, setCopyTagSelf } from '../public/js/copy-tags.js?v=4037894c';
+import { copyNote, copyPicks, copyWire } from '../public/js/copy-picks.js?v=af198feb';
+import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=eccf9fc7';
+import { NOTE_LIMITS, NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=dd98b77c';
+import { carriedNoteList, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=a6fae2a5';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
@@ -119,7 +119,7 @@ describe('R63: the site keeps a note\'s words in a letter and an auction, and ha
 
   it('a letter keeps a note\'s words, filtered (LedgerMail::call)', () => {
     const letter = php(classes, '\\Groddle\\Minn\\LedgerMail::call($a)', { id: '0123456789abcdef', to: 'Bo', text: 'hi', item: { c: 'note', n: 1, t: { title: '<b>Hi</b>', body: 'shit\nhappens', author: 0 } }, currants: 0 });
-    assert.deepEqual(JSON.parse(letter.item.t), { title: 'bHi/b', body: '#!@$\nhappens', author: 0 });
+    assert.deepEqual(JSON.parse(letter.item.t), { title: '<b>Hi</b>', body: '#!@$\nhappens', author: 0 });
   });
 
   it('hands the stored words on with the writer\'s name, which the game keeps as the pack does', () => {

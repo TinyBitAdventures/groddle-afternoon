@@ -25,8 +25,8 @@ import { SLOTH_SPOTS } from '../public/js/sloth-spots-data.js?v=0fb481e0';
 import { slothSpotFromRow } from '../public/js/sloth-trees.js?v=775bef07';
 import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_SHEETS } from '../public/js/sloth-art.js?v=01556b75';
 import { itemZ } from '../public/js/item-bands.js?v=ef8603a4';
-import { SOLID_ALPHA, pickTarget, targetPad, spriteWorldHitBox } from '../public/js/pick.js?v=2ce6fadc';
-import { slothGeometry } from '../public/js/features/resource-nodes-feature.js?v=1d8b012b';
+import { SOLID_ALPHA, pickTarget, targetPad, spriteWorldHitBox } from '../public/js/pick.js?v=7bd9233d';
+import { slothGeometry } from '../public/js/features/resource-nodes-feature.js?v=81ed5b06';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url), 'utf8'));
 

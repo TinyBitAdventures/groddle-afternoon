@@ -62,7 +62,7 @@ import { requireServer, requireSite, serverPath, sitePath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=ae5a0d6d';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=fe499c55';
 import {
   CAN_PLANT_MAPPINGS,
   DEAD_TRANT_CLASSES,
@@ -76,11 +76,11 @@ import {
   WOOD_TREE_MATURITY_MAP,
   maturityGrowChance,
   plantingHub,
-} from '../public/js/patches.js?v=16d0daa7';
+} from '../public/js/patches.js?v=78225675';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=b9577da7';
-import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=24464e79';
-import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=cad211fe';
-import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=50bec817';
+import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=f55d7f0f';
+import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=8bd71c3d';
+import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=33c1a18e';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 

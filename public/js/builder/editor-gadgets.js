@@ -6,8 +6,8 @@
  * They are placed and dragged like geometry (js/builder/geometry-handles.js) and play live in the editor.
  * Every change is an op (gadget.set), so undo, autosave and an agent's edits work as for all else.
  */
-import { whenChips } from './editor-quests.js?v=851cce94';
-import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS, normaliseGadget } from '../map-gadgets.js?v=06fa721b';
+import { whenChips } from './editor-quests.js?v=722938f4';
+import { GADGET_DEFAULTS, GADGET_KINDS, GADGET_RANGES, GADGET_WORDS, normaliseGadget } from '../map-gadgets.js?v=5ec231ea';
 
 const clamp = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
 const LOOK_WORDS = Object.freeze({ lava: 'Lava', mud: 'Mud', water: 'Deep water' });

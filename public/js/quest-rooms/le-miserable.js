@@ -33,8 +33,8 @@
  * the reference recording (j9xJLETQzi4) shows quoins there.
  */
 
-import { onLoaded } from '../textures.js?v=b452b019';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { onLoaded } from '../textures.js?v=fd83a729';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 
 export const STREET = 'GIFM4BD43383DKV';
 const BOUNDS = { l: -2000, t: -1000 };

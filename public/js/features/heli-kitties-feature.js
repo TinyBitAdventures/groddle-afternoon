@@ -42,10 +42,10 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { strippedNameNotice } from '../object-names.js?v=7bf96d88';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=3fade929';
-import { followPath } from '../street-creatures.js?v=6f91049d';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
+import { followPath } from '../street-creatures.js?v=8161c791';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=b7f49e83';
+import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=0603349a';
 import {
   KITTY_ID,
   KITTY_MOTION,

@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=6fbee0de';
-import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=f2ee45ce';
+import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=0bdebe4a';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=e9a5873b';
+import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=fe77166b';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });
@@ -277,7 +277,7 @@ test('#1771 in Chrome: the badge hangs up from its Papers card, frees its slot, 
 });
 
 test('#1847: every Ticket to Paradise can be eaten, Beam Me Down too, from the pack and from the ring', async () => {
-  const { PARADISE_TICKET_IDS, isParadiseTicket } = await import('../public/js/paradise-flight.js?v=f2ee45ce');
+  const { PARADISE_TICKET_IDS, isParadiseTicket } = await import('../public/js/paradise-flight.js?v=0bdebe4a');
   assert.ok([...PARADISE_TICKET_IDS, 'paradise_ticket_beam_me_down'].every(isParadiseTicket));
   assert.equal(isParadiseTicket('race_ticket'), false);
   const { readFileSync } = await import('node:fs');

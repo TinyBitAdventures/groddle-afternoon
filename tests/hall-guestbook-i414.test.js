@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
-import { DOOR_KEEP_CLEAR, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=9eb3f823';
-import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=7c77b506';
-import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=11e29278';
+import { DOOR_KEEP_CLEAR, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=709660cf';
+import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=57467bc8';
+import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=c29cbabd';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const clearOfAll = (decor) => {
@@ -75,7 +75,7 @@ describe('I414: the site keeps the book (throwaway database)', { skip }, () => {
     assert.equal(r.blank.status, 400);
     assert.equal(r.first.status, 201);
     const { text } = r.first.body.pages[0];
-    assert.ok(text.startsWith('Lovely hall! Back ') && [...text].length <= GUEST_MAX && !/[<>\n\u202e]/.test(text), text);
+    assert.ok(text.startsWith('Lovely hall! Back ') && [...text].length <= GUEST_MAX && !/[\n\u202e]/.test(text), text);
     assert.equal(r.first.body.sign.ok, false);
     assert.deepEqual([r.twice.code, r.alt.code], ['groddle_guestbook_today', 'groddle_guestbook_today']);
   });

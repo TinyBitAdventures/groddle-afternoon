@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CUE_STREET_FADE_SEC, createCueHolds, cueStopsStreet, streetMusicStep } from '../public/js/music-cues.js?v=98389a2d';
-import { HUB_DEFAULT_MUSIC, SILENT_THEME, arrivalMusicFile, resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=7b78d503';
+import { HUB_DEFAULT_MUSIC, SILENT_THEME, arrivalMusicFile, resolveAmbientTheme, setAmbientMusicConfig, tracksForTheme } from '../public/js/ambient-music.js?v=202a47bc';
 import { ROOM_HUBS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(import.meta.dirname, '..');

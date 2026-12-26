@@ -29,8 +29,8 @@ import {
   splitChat,
   withTimeLines,
   writeChoice,
-} from '../public/js/ui/social-drawer.js?v=f002fbba';
-import { createNotifier } from '../public/js/notify.js?v=52bcead0';
+} from '../public/js/ui/social-drawer.js?v=4c1cd614';
+import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { resolveTokens } from './css-tokens.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

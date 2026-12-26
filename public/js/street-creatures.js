@@ -52,9 +52,9 @@
 
 import { isCostume } from './pot-luck.js?v=e704c060';
 import { GAME_EPOCH_MS } from './game-day.js?v=7985047b';
-import { INCUBATION } from './animal-husbandry.js?v=6718ff8d';
+import { INCUBATION } from './animal-husbandry.js?v=72bbbbf0';
 import { isStandable } from './street-model.js?v=4ded635c';
-import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=ae5a0d6d';
+import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=fe499c55';
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES } from './heli-kitties.js?v=741e5bfd';
 import { CRAB_WALK } from './crabs.js?v=7cdcd1df';
 import { FIRE_DRAGON_WALK } from './fire-dragon.js?v=b7f3d751';

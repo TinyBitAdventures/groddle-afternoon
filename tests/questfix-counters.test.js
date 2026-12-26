@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=14830a4a';
-import { createQuestState } from '../public/js/quests.js?v=b64cc831';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5d9c47c8';
+import { createQuestState } from '../public/js/quests.js?v=146eb86c';
 import {
   acceptOffer,
   routeQuestEvent,
@@ -28,24 +28,24 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=9a94714a';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=077539ac';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=16d0daa7';
-import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
+} from '../public/js/quest-offers.js?v=f0cbc36a';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=8a3b37cb';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=78225675';
+import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {
   questVerbsFeature,
   slatherVerb,
   SLATHER_VERB,
   SLATHER_COPY,
-} from '../public/js/features/quest-verbs-feature.js?v=e92b26cc';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=9d2982a7';
+} from '../public/js/features/quest-verbs-feature.js?v=89059c3e';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=9e736f9f';
 import {
   cubimalFor,
   giveCubimalVerb,
   GIVE_CUBIMAL_VERB,
   CUBIMAL_GIFT_RESPONSES,
-} from '../public/js/features/quest-verbs-feature.js?v=e92b26cc';
+} from '../public/js/features/quest-verbs-feature.js?v=89059c3e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 
 const here = dirname(fileURLToPath(import.meta.url));

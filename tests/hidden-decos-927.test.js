@@ -21,8 +21,8 @@ import {
   parseHiddenDecos,
   runLocationEvent,
   streetOwner,
-} from '../public/js/location-events.js?v=dda5848f';
-import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=a50e2412';
+} from '../public/js/location-events.js?v=fac54a7b';
+import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=4bacb86b';
 import { STREET_TOYS } from '../public/js/street-toys.js?v=4a9fbed2';
 
 const root = join(import.meta.dirname, '..');

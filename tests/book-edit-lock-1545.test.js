@@ -21,11 +21,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { BOOK_CLASS, BOOK_TEXT, bindBook, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../public/js/books.js?v=86e602b5';
-import { NOTE_TEXT } from '../public/js/street-furniture.js?v=a6402d5c';
-import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=db30273a';
+import { BOOK_CLASS, BOOK_TEXT, bindBook, bookLock, editBookPage, lockMarkText, lockVerb, lockedOut, pageEditVerb } from '../public/js/books.js?v=a5500ec0';
+import { NOTE_TEXT } from '../public/js/street-furniture.js?v=dd98b77c';
+import { bindToolInventory, copyTags, createToolConditionState, getToolCondition, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=8a6d3ceb';
+import { hallBooksFeature as feature, packBooks, unbindHeldBook } from '../public/js/features/hall-books-feature.js?v=ea032d9d';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -445,7 +445,7 @@ describe('the site refuses edits and unbinding of a locked Book to all but its b
     assert.deepEqual([r.unbindBeaLocked.status, r.unbindBeaLocked.why], [409, 'locked']);
     assert.deepEqual([r.editAda.status, r.editAda.said], [200, 'edited']);
     assert.deepEqual(r.afterAda.authors, [SADA, SBEA], 'every page keeps its writer');
-    assert.equal(r.afterAda.titles[0], 'bRoots/b', 'cleaned as publishing cleans a page (no tags)');
+    assert.equal(r.afterAda.titles[0], '<b>Roots</b>', 'cleaned as publishing cleans a page (< and > as written)');
     assert.equal(r.afterAda.len, 1000, 'a note\'s length');
     assert.equal(r.afterAda.row.page_count, 2, 'no page added or dropped');
     assert.equal(r.editAdaSame.said, 'unchanged');

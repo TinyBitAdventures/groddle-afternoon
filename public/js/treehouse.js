@@ -40,7 +40,7 @@
  */
 
 import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=428eeafd';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=0f92c1fb';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 

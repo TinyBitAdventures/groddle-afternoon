@@ -8,8 +8,8 @@
  *    graphics and reduced motion need no other look.
  */
 
-import { onLoaded, isLoaded, textureFromUrl } from './textures.js?v=b452b019';
-import { crestWarp } from './giant-crests.js?v=072c504d';
+import { onLoaded, isLoaded, textureFromUrl } from './textures.js?v=fd83a729';
+import { crestWarp } from './giant-crests.js?v=07d5d38f';
 
 /** Pictures kept: eleven crests at the few heights one is tried at. */
 const KEEP = 24;
