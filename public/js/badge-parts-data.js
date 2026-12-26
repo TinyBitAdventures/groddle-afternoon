@@ -488,7 +488,7 @@ export const BADGE_HUB_STREETS = Object.freeze({
       ["GHVLJEBAJ832SJA", "Viini Vital"],
       ["GIFU7EN0HN12ETM", "Vuos Bosca"],
     ]) }),
-  "76": Object.freeze({ lost: 2, streets: Object.freeze([
+  "76": Object.freeze({ lost: 1, streets: Object.freeze([
       ["GLI17VIKLJ02BSV", "Anrasan Glance"],
       ["GCRTAJK5UN124GG", "Bolesan Ambitions"],
       ["GCRMCBQCRN12OFL", "Brunnan Bafflings"],

@@ -2871,9 +2871,34 @@
   "deployed": "2026-12-25"
  },
  "git": {
-  "commits": 7627,
+  "commits": 7633,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "The Medium Alakol Model Home, and both homes furnished with seats (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "A made street's seat left behind stopped the picture half a minute later"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "fix",
+    "text": "Prevent Firefox canvas decode OOM from caching blank street decos"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Pick your character by sight on the loading screen (I840)"
+   },
    {
     "date": "2026-12-25",
     "kind": "improve",
@@ -2968,31 +2993,6 @@
     "date": "2026-12-25",
     "kind": "improve",
     "text": "Updraft and Drafty Uplift always pay back their ticket"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Refresh the cache keys"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Room for the shrine's list on a phone, and the Incantations' lines first on their day"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Refresh the cache keys"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "The currants ledger shows each day's starting and ending balance (#1807)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Refresh the cache keys"
    }
   ]
  },
