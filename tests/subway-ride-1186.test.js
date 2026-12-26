@@ -18,9 +18,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CAR_BOUNDS, CAR_FLOOR, CAR_SEAT, CAR_TSID, STATIONS, carBenches, createRide, messageText, announce, nextStation, rideTiming } from '../public/js/subway.js?v=a5efa28d';
-import { GET_OFF, subwayFeature } from '../public/js/features/subway-feature.js?v=19e1b5f4';
-import { SEAT_CLASSES, hasSeat, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=5afe7403';
-import { SUBWAY_BENCH, seatsFeature, subwayBenchSeats } from '../public/js/features/seats-feature.js?v=a3ad01c9';
+import { GET_OFF, subwayFeature } from '../public/js/features/subway-feature.js?v=6f160e16';
+import { SEAT_CLASSES, hasSeat, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=e7759aaf';
+import { SUBWAY_BENCH, seatsFeature, subwayBenchSeats } from '../public/js/features/seats-feature.js?v=acd78fea';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { FakeEl, page } from './social-fake-dom.js';
 

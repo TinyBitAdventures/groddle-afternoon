@@ -13,10 +13,10 @@
  */
 
 import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f35acd';
-import { textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { sharpRoomDeco } from '../deco-hires.js?v=f090581a';
+import { textureFromUrl } from '../textures.js?v=0978f164';
+import { sharpRoomDeco } from '../deco-hires.js?v=b65efcdf';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=1f1b7239';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
 import { farLayerTint } from '../sky-clock.js?v=1cff67cf';
 import { clockSkyView, farOrbLayer } from '../sky-clock-view.js?v=a5c36cc2';
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';

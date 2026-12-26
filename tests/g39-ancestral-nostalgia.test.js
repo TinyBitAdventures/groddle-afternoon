@@ -21,12 +21,12 @@ import {
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
 import { BOOT_SOURCE_TSIDS, buildRows, render } from '../tools/build-ancestral-nostalgia.mjs';
 import { ancestralClock, stealChanceForSeconds } from '../public/js/juju-bandits.js?v=c350ebba';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=d7c8042c';
-import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=752f542b';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=78ab35ee';
+import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=12b6a231';
 import { IMAGINATION_UPGRADES, buildDeck, upgradeStatus } from '../public/js/imagination.js?v=0ac9a0f1';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { POTION_TEXT, ancestralCheck } from '../public/js/potions.js?v=67a0c80a';
-import { FEATURES } from '../public/js/features/index.js?v=bda81791';
+import { FEATURES } from '../public/js/features/index.js?v=4e744cc7';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

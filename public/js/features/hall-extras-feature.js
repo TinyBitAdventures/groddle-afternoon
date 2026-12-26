@@ -20,23 +20,23 @@ import {
   CLOTH_COLOURS, CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, HOPPER_ART, HOPPER_WORLD_X, POOL_RULE,
   crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=7c2c73d1';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=f3b010bd';
+} from '../hall-extras.js?v=26bb1e32';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=8982468a';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=21ae8e45';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=8be35094';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG } from '../making.js?v=874bcd69';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=68c7cf1a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=0978f164';
+import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=895b213f';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=537170b0';
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../group-hall-furniture.js?v=efc6c979';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=f002fbba';
-import { markStreetEntity } from '../street-render.js?v=66bc8c93';
+import { markStreetEntity } from '../street-render.js?v=685672a8';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

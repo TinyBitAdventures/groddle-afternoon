@@ -50,10 +50,10 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
 import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=7c8e1d0e';
-import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=68c7cf1a';
+import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=0978f164';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
 import { hallDoorsOf } from '../door-gnome.js?v=4bfe9961';
@@ -61,21 +61,21 @@ import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=ea46a7d8';
 import { cleanRoomNo, freeRoomNo, placeName } from '../home-rooms.js?v=ad14001e';
-import { doorAccessVerb } from '../door-access.js?v=2b99c146';
+import { doorAccessVerb } from '../door-access.js?v=f531b2f2';
 import { HOME_APARTMENT_TSID } from '../homes.js?v=428eeafd';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
-import { dressDeco, dressHouse } from '../home-front.js?v=9bc7f40d';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=ac4428b7';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=66bc8c93';
-import { homeStreetLayout } from '../home-cultivation.js?v=5e339cf7';
+import { dressDeco, dressHouse } from '../home-front.js?v=c62410c7';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=5e81c32d';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=685672a8';
+import { homeStreetLayout } from '../home-cultivation.js?v=14ba3b0f';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=40132fad';
 import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=c97b6d7a';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
-import { wantsHiresDecos } from '../deco-hires.js?v=f090581a';
+import { wantsHiresDecos } from '../deco-hires.js?v=b65efcdf';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=ef6a435c';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=e314f2de';
@@ -143,13 +143,13 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=85daf1df';
-import { parseQuestConversation } from '../quests.js?v=cac4ba4b';
-import { towerApi } from './home-tower-feature.js?v=0e9b4729';
+import { acceptOffer } from '../quest-offers.js?v=6168fd36';
+import { parseQuestConversation } from '../quests.js?v=4a49f35e';
+import { towerApi } from './home-tower-feature.js?v=9fb141a6';
 import { TREEHOUSE_STYLES, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=86d4ffbc';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=1a7e2242';
 import { homeSaleDialog } from '../home-sale.js?v=6ab4c1f7';
-import { buybackLine } from '../home-buyback.js?v=c917173d';
+import { buybackLine } from '../home-buyback.js?v=09ea18dd';
 import { MOVE_TEXT, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=4764430b';
 
 export const QUARTER_FEATURE_ID = 'quarter';

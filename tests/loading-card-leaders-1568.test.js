@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
-import { loadingCardDetails } from '../public/js/exploration.js?v=a3d4c57f';
+import { loadingCardDetails } from '../public/js/exploration.js?v=e2d4aad1';
 
 const def = { requirements: [{ num: 10, baseCost: 10 }] };
 const job = { kind: 'upgrade', phases: [{ classTsid: 'p1' }, { classTsid: 'p2' }] };

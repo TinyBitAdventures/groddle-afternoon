@@ -49,7 +49,7 @@
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=6aa653e9';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=c84f72f0';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=efc6c979';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -73,11 +73,11 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
-import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=1abf0d5d';
+import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=a3ca4558';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a181dd48';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
-import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=e57387ae';
+import { bogBuiltInShelves, bogFurnitureBounds, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=38e2ad19';
 import { decoBase, spotNearest, spotUnder, standOn, topFaces, wallShelfFace } from './table-tops.js?v=1d6e704d';
 
 export const SEGMENT_W = 150;

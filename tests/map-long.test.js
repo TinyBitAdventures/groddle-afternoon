@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { backFloors, createLongMind, girthAt, longReach, longRows, normaliseLong, rollOf, smoothWay } from '../public/js/map-long.js?v=dbdf1f02';
-import { normaliseCreature, otherSide } from '../public/js/map-creatures.js?v=47b19887';
+import { normaliseCreature, otherSide } from '../public/js/map-creatures.js?v=c87fbc64';
 import { creatureSprites, normaliseRoutine, routineProblems } from '../public/js/map-routines.js?v=6804c889';
 
 const LONG = { skins: [{ name: 'old', sprite: 'gz_u1_old' }, { name: 'new', sprite: 'gz_u1_new' }], length: 1000, width: 100, back: true, strip: { w: 500, neck: 100, tail: 200, fin: 0.1 }, girth: [[0, 0.8], [1000, 0.2]], seat: { at: 200, w: 120 },

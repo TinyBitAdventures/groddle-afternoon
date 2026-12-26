@@ -23,8 +23,8 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { createKeptCache } from './late-art.js?v=4b9015ba';
 import { VECTOR_DECOS } from './deco-vector-list.js?v=925dc5ab';
-import { clockFrame } from './deco-anim.js?v=85234554';
-import { wantsHiresDecos } from './deco-hires.js?v=f090581a';
+import { clockFrame } from './deco-anim.js?v=2c1be94d';
+import { wantsHiresDecos } from './deco-hires.js?v=b65efcdf';
 
 export const VECTOR_BASE = 'assets/decos/vector/';
 /** Largest side of a clip's texture in device px (every WebGL 2 GPU takes 4096). */

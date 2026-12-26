@@ -74,7 +74,7 @@ describe('#971 Water it first / Pet it first', () => {
   });
 
   it('the newxp feature greys the refused verbs on that street only', async () => {
-    const { newxpFeature } = await import('../public/js/features/newxp-feature.js?v=cae41531');
+    const { newxpFeature } = await import('../public/js/features/newxp-feature.js?v=023ecc88');
     const verbs = [{ id: 'water', enabled: true }, { id: 'harvest', enabled: true }, { id: 'talk_to', enabled: true }];
     const fruit = { classId: 'trant_fruit', state: {} };
     const out = newxpFeature.decorateVerbs(fruit, verbs, { streetTsid: TSID, interactables: [fruit] });

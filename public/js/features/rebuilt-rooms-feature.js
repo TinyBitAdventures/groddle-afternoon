@@ -40,7 +40,7 @@ import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=b4d
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
 import { aptTreeEcology, isAptTreeTsid } from '../apt-tree.js?v=3cc15252';
 import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=35465121';
-import { textureFromUrl } from '../textures.js?v=68c7cf1a';
+import { textureFromUrl } from '../textures.js?v=0978f164';
 import {
   ICICLE_CHIME,
   ICICLE_CHIME_VERB,
@@ -56,7 +56,7 @@ import {
   stepIcicles,
 } from '../winter-icicles.js?v=5d9616ef';
 import { WINTER_WALK_FLOOR_Y, WINTER_WALK_ICICLES, WINTER_WALK_BOUNDS, WINTER_WALK_CAPTION, WINTER_WALK_TSID, winterStreetEcology } from '../winter-walk-streets.js?v=bd12ea10';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const REBUILT_ROOMS_FEATURE_ID = 'rebuilt-rooms';

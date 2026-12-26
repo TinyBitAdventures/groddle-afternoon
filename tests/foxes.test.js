@@ -33,14 +33,14 @@ import {
 } from '../public/js/foxes.js?v=93e051d2';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=0bf4588a';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=752f542b';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=12b6a231';
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=4251ff82';
+} from '../public/js/features/foxes-feature.js?v=ef1e208a';
 import { wildlifeFor } from '../public/js/wildlife.js?v=d0f63c78';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=4251ff82';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=ef1e208a';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -455,7 +455,7 @@ describe('#1398 Fox Ranger clears foreground trees across all 51 preserves', () 
     const { isStandable, platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=4ded635c');
     const { frontArtShare, frontDecoCovers } = await import('../public/js/street-ecology.js?v=c5988860');
     const { followFloorY, nearestSurfaceY } = await import('../public/js/walk-surface.js?v=a5f17b4c');
-    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=4251ff82');
+    const { entranceScreenX, entranceScreenY } = await import('../public/js/features/foxes-feature.js?v=ef1e208a');
     const { RANGER_BOX, RANGER_CLEAR_SHARE, insideSign } = await import('../public/js/foxes.js?v=93e051d2');
 
     setZoneStreetsShown(false);

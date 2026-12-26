@@ -9,11 +9,11 @@
  * here as clean vectors.
  */
 
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=68c7cf1a';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=0978f164';
 import { quoinTouches } from '../quoins.js?v=b62bc1e6';
-import { sharpRoomDeco } from '../deco-hires.js?v=f090581a';
+import { sharpRoomDeco } from '../deco-hires.js?v=b65efcdf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { VIEW_FLOOR_H } from '../location-view.js?v=214d09fb';
+import { VIEW_FLOOR_H } from '../location-view.js?v=19749dfb';
 
 export const DECO_DIR = 'assets/decos/groddle/';
 export const ICON_DIR = 'assets/sprites/icons/';

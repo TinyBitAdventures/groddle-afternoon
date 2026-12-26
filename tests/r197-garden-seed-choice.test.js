@@ -19,7 +19,7 @@ import {
 } from '../public/js/garden.js?v=991fb1ed';
 import { getVerbsFor, runVerb } from '../public/content.js?v=74ce319e';
 import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=1d7066d9';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=e66c918d';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=996c6e43';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const COMMUNITY = 'GCR101NQ4BU1SKS';

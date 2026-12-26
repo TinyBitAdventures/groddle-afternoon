@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 
 import { createPlot, performPlotVerb, plotVerbGains } from '../public/js/patches.js?v=74bebb06';
 import { createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
-import { logPlotVerb, plotVerbLogEntry } from '../public/js/features/patches-feature.js?v=7a1a3c14';
+import { logPlotVerb, plotVerbLogEntry } from '../public/js/features/patches-feature.js?v=7fc97f26';
 import { gainLineText } from '../public/js/notify.js?v=52bcead0';
 
 const ctx = (inv) => ({

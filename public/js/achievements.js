@@ -3,11 +3,11 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { getAchievementCatalog } from './content-catalogs.js?v=752f542b';
-import { applyRewards } from './quests.js?v=cac4ba4b';
+import { getAchievementCatalog } from './content-catalogs.js?v=12b6a231';
+import { applyRewards } from './quests.js?v=4a49f35e';
 import { achievementRewardModifier, scaleRewards } from './imagination-effects.js?v=97efb054';
 import { ACHIEVEMENT_CONDITION_WORDS } from './achievement-words.js?v=cb387b3b';
-import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=6e8eb164';
+import { BADGE_HUB_STREETS, BADGE_PART_GROUPS } from './badge-parts-data.js?v=d6db8063';
 
 export function createAchievementState() {
   return {

@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 
 import { BOARD_CAPACITY, BOARD_CLASS, NOTE_LIMITS, REMAKE_NOTE_TEXTS, boardPinSeeds } from '../public/js/street-furniture.js?v=a6402d5c';
-import { ALL_MACHINE_ROOM_TSIDS } from '../public/js/machine-rooms.js?v=9562efa3';
+import { ALL_MACHINE_ROOM_TSIDS } from '../public/js/machine-rooms.js?v=d0e789e8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = serverPath('data', 'boards.json');

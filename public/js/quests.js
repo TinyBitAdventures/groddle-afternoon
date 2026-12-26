@@ -11,7 +11,7 @@
  */
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
-import { getQuestCatalog } from './content-catalogs.js?v=752f542b';
+import { getQuestCatalog } from './content-catalogs.js?v=12b6a231';
 import { questRewardModifier } from './imagination-effects.js?v=97efb054';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { giantDisplayName } from './giant-names.js?v=0e295891';

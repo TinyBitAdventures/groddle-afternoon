@@ -30,7 +30,7 @@
  *
  * Exit status: 0 imported (or --dry-run checked); 1 the site refused it; 2 wrong usage or a bad pack.
  */
-import { REAL_KEYS } from '../../public/js/map-real.js?v=468151fc';
+import { REAL_KEYS } from '../../public/js/map-real.js?v=d32f15b1';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';

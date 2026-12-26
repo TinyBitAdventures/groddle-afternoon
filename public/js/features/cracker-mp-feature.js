@@ -19,9 +19,9 @@
  * no:<code>, toy, note), crackerMpShown (others' crackers drawn), crackerMpHelpSent (the owner a click went to).
  */
 
-import { playOverlay } from '../overlays.js?v=764294cd';
+import { playOverlay } from '../overlays.js?v=4aecdaa3';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8ed95d2e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { CRACKER_ART_H, CRACKER_HELP_TEXT, CRACKER_HELP_TEXT_DY, CRACKER_LIFT, CRACKER_MINE_TEXT, crackerMineLine, crackerOwnerId, crackerRole, crackerWho } from '../cracker-mp.js?v=84a149d1';
 

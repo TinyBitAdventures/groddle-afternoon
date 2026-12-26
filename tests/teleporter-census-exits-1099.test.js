@@ -30,7 +30,7 @@ import { walkInTeleportersOn, mapShowsTeleporter } from '../public/js/features/h
 import { TELEPORTERS, inTeleporter, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=f63cd83e';
 import { HELL_LOCATION } from '../public/js/hell.js?v=28a3c81f';
 import { AXIS_DENYDE_ARRIVAL, AXIS_DENYDE_STREET_ID, CAVE_IN_STREET_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
-import { buildReachGraph, streetTargets, runArc, reachStreet, MAX_FRAMES, DOOR_REACH_X, POST_REACH_X, POST_BELOW } from '../public/js/builder/reach-graph.js?v=6f94240b';
+import { buildReachGraph, streetTargets, runArc, reachStreet, MAX_FRAMES, DOOR_REACH_X, POST_REACH_X, POST_BELOW } from '../public/js/builder/reach-graph.js?v=16d73812';
 import { resolveGround } from '../public/js/street-model.js?v=4ded635c';
 import { avatarGround, jumpApex } from '../public/js/avatar-step.js?v=91deacc2';
 import { platformsScreen, worldToScreen } from '../public/js/street-model.js?v=4ded635c';

@@ -38,7 +38,7 @@ import { CREATURE_STILLS, STILLS_DIR } from './creature-stills.mjs';
 import { PLACE_CROPS, cropFile } from './place-crops.mjs';
 import { REMAKE_QUESTS, UNSHIPPED_QUESTS, questStatusOf, withRemakeQuests } from './unshipped-quests.mjs';
 import { pageArt, pageThumbs } from '../page-art/index.mjs';
-import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=6e8eb164';
+import { BADGE_PART_GROUPS } from '../../public/js/badge-parts-data.js?v=d6db8063';
 import { skillArtFor } from '../../public/js/familiar.js?v=3e8b85a8';
 import { CARD_ART_LAYERS } from '../../public/js/imagination-data.js?v=97e742bd';
 import { counterNamesThing } from './quest-counters.mjs';

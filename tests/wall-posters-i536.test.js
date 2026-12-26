@@ -10,7 +10,7 @@ import test from 'node:test';
 
 import { FURNITURE_UPGRADES as CATALOG } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { FURNITURE_UPGRADES, classUpgrades, cleanUpgradeId, currantsText, applyUpgrade, styleCurrants } from '../public/js/furniture-upgrades.js?v=245e8421';
-import { createHomeDecorState, furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=1e6d1d0a';
+import { createHomeDecorState, furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=0b969a9a';
 import { WALL_POSTERS, WALL_POSTER_SIZE } from '../public/js/wall-posters.js?v=e8b5644c';
 
 const DECO = 'furniture_walldeco';

@@ -23,8 +23,8 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { createKeptCache } from './late-art.js?v=4b9015ba';
 import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
-import { wantsHiresDecos } from './deco-hires.js?v=f090581a';
-import { isLoaded, keepRetrying, onArrives, textureFromUrl } from './textures.js?v=68c7cf1a';
+import { wantsHiresDecos } from './deco-hires.js?v=b65efcdf';
+import { isLoaded, keepRetrying, onArrives, textureFromUrl } from './textures.js?v=0978f164';
 
 export const ANIM_BASE = 'assets/decos/animated/';
 /** TSEngineConstants.TARGET_FRAMERATE: Flash played deco timelines at the stage's rate. */

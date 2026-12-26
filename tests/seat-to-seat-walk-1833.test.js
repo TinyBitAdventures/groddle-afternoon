@@ -9,7 +9,7 @@ import { beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { Display } from './fake-scene.js';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=a3ad01c9';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=acd78fea';
 
 const ROOM = JSON.parse(readFileSync(new URL('../public/assets/streets/GA9RLGSQ05F3Q69.json', import.meta.url), 'utf8')); // Snowed In
 const CHAIR = 'deco_chair_wooden_ghtest';

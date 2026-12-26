@@ -12,10 +12,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MIN_PACK_HEIGHT, PHONE_GROUND_MIN_CLEARANCE, groundFitScale, phoneGroundWorldHeight, reachableFloorY, sceneBottomLine, stageFor } from '../public/js/location-view.js?v=214d09fb';
+import { MIN_PACK_HEIGHT, PHONE_GROUND_MIN_CLEARANCE, groundFitScale, phoneGroundWorldHeight, reachableFloorY, sceneBottomLine, stageFor } from '../public/js/location-view.js?v=19749dfb';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=9e4bf130';
-import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=7391c55c';
-import { MAIN as AUTUMN } from '../public/js/quest-rooms/an-autumn-day.js?v=5dce0eab';
+import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=296784ac';
+import { MAIN as AUTUMN } from '../public/js/quest-rooms/an-autumn-day.js?v=8abe8f54';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

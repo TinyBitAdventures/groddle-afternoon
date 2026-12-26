@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lookFields, pickWalkLook, readWalkLook, SOLO_LOOK_KEY, WALK_SHEETS } from '../public/js/builder/walk-look.js?v=c41dbd66';
-import { urButton } from '../public/js/builder/editor-player.js?v=ce693c40';
+import { urButton } from '../public/js/builder/editor-player.js?v=a2da8177';
 import { SAVE_KEYS } from '../public/js/save-store.js?v=73050a51';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

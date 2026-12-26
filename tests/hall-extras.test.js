@@ -10,17 +10,17 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, FUEL, crestSvg, crestSymbolUrl, hallExtrasFromPage, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, mayWithdraw,
   normalizeCrest, parseAmount, cleanWhy, setHallExtras, splitByWeight,
-} from '../public/js/hall-extras.js?v=7c2c73d1';
-import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=f3b010bd';
-import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=21ae8e45';
-import { FEATURES } from '../public/js/features/index.js?v=bda81791';
+} from '../public/js/hall-extras.js?v=26bb1e32';
+import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=8982468a';
+import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=8be35094';
+import { FEATURES } from '../public/js/features/index.js?v=4e744cc7';
 import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=efc6c979';
 import { RECIPE_CATALOG } from '../public/js/making.js?v=874bcd69';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sinceText } from '../public/js/features/hall-extras-feature.js?v=0324ac57';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=895b213f';
+import { sinceText } from '../public/js/features/hall-extras-feature.js?v=3f6b736e';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=537170b0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -148,7 +148,7 @@ import {
 } from '../feat-owed.js?v=4c7cda2a';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { GIANTS } from '../shrines.js?v=53f3046a';
+import { GIANTS } from '../shrines.js?v=1d420f33';
 import {
   MP_DONATIONS,
   MP_TEXT,

@@ -22,12 +22,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import * as T from '../public/js/textures.js?v=68c7cf1a';
+import * as T from '../public/js/textures.js?v=0978f164';
 import { createKeptCache, KEPT_ART_WAITS_MS } from '../public/js/late-art.js?v=4b9015ba';
-import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=c47b3398';
-import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=14848c85';
+import { CODE_ART, CODE_FX } from '../public/js/code-mode.js?v=b335a75b';
+import { codeModeFeature, _resetCodeMode } from '../public/js/features/code-mode-feature.js?v=57376608';
 import { towerMark } from '../public/js/apartment-tower-look.js?v=4c83c7d6';
-import { attachAnim } from '../public/js/deco-anim.js?v=85234554';
+import { attachAnim } from '../public/js/deco-anim.js?v=2c1be94d';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

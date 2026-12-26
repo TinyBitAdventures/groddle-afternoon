@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHoverGate } from '../public/js/ui/topbar.js?v=ce41fc3a';
+import { createHoverGate } from '../public/js/ui/topbar.js?v=ad09762f';
 
 const topbar = readFileSync(join(import.meta.dirname, '..', 'public', 'js', 'ui', 'topbar.js'), 'utf8');
 const tooltips = topbar.slice(topbar.indexOf('function installTooltips('), topbar.indexOf('function adoptTitles('));
