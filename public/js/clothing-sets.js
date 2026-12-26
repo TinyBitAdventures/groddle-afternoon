@@ -13,7 +13,7 @@
  * Pure rules only (no DOM). The feature slice lives in the character save at
  * systems.features['clothing-sets'] (features/clothing-sets-feature.js).
  */
-import { normalizeVectorFields } from './avatar-looks.js?v=6dbb14ca';
+import { normalizeVectorFields } from './avatar-looks.js?v=d38f03e5';
 
 /** Glitch's 7 clothing slots (glitch-GameServerJS config_base.js clothing_slots), glasses (ours, #1741) and the bracelet it never gave one (I325). */
 export const CLOTHING_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'pants', 'dress', 'skirt', 'shoes']);
@@ -21,8 +21,8 @@ const CLOTHING_SET = new Set(CLOTHING_TYPES);
 /** Slots the default look leaves empty: one taken off is the same as one never worn, so an outfit saved before the slot existed still matches. */
 const EMPTY_BY_DEFAULT = new Set(['glasses', 'bracelet']);
 
-/** Exact 5 face, hair & makeup article slots (complement of CLOTHING_TYPES in LOOK_TYPES). */
-export const FACE_LOOK_TYPES = Object.freeze(['hair', 'eyes', 'mouth', 'nose', 'ears']);
+/** Exact 6 face, hair & makeup article slots (complement of CLOTHING_TYPES in LOOK_TYPES). */
+export const FACE_LOOK_TYPES = Object.freeze(['hair', 'eyes', 'mouth', 'nose', 'ears', 'lines']);
 const FACE_LOOK_SET = new Set(FACE_LOOK_TYPES);
 
 /** Maximum saved outfits per character (20 sets fit in ~3 KB of save JSON). */

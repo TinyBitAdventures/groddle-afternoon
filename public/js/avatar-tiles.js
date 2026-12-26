@@ -22,9 +22,9 @@
  * from memory. While a tile's look changes (a new hair colour), it keeps its
  * last picture until the new one is ready.
  */
-import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=ce07d837';
-import { drawListBounds, sleeveHidesBracelet } from './avatar-rig.js?v=e0a74256';
-import { lookKey, resolveLook } from './avatar-looks.js?v=6dbb14ca';
+import { drawListFor, paintItems, prepareLook } from './avatar-compositor.js?v=bf0d5537';
+import { drawListBounds, sleeveHidesBracelet } from './avatar-rig.js?v=c3559f28';
+import { lookKey, resolveLook } from './avatar-looks.js?v=d38f03e5';
 
 /** Tiles on a page (six across, two down in Classic; six across, two down in a wide Modern panel, four across and three down on a phone; #1582). */
 export const TILE_PAGE = 12;
@@ -39,9 +39,9 @@ export const TILE_FRAME = 801;
  * every clothing slot be empty (GSJS config_base.js clothing_slots, inc_avatar.js
  * avatar_set_clothing sets a slot to 0), so tops, trousers and shoes come off too.
  */
-export const NONE_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears']);
+export const NONE_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears', 'lines']);
 /** Face parts and hair are drawn bare-headed, a top without its coat. */
-const HATLESS = new Set(['hair', 'glasses', 'eyes', 'mouth', 'nose', 'ears']);
+const HATLESS = new Set(['hair', 'glasses', 'eyes', 'mouth', 'nose', 'ears', 'lines']);
 const COATLESS = new Set(['shirt', 'dress', 'pants', 'skirt', 'bracelet']);
 /**
  * The smallest square (rig units; a Glitch stands about 120 tall) each part is
@@ -60,7 +60,8 @@ export const TILE_MIN_SPAN = Object.freeze({ eyes: 30, mouth: 30, nose: 28, ears
 export function pickPart(v, type, name) {
   v.outfit = v.outfit || {};
   v.outfit[type] = name;
-  if (v.variant) delete v.variant[type];
+  // Another set of lines (I767) keeps the depth picked.
+  if (v.variant && !(type === 'lines' && name !== 'none')) delete v.variant[type];
   if (v.tint) delete v.tint[type];
   if (type === 'dress' && name !== 'none') v.outfit.skirt = 'none';
   if (type === 'skirt' && name !== 'none') { v.outfit.pants = 'none'; v.outfit.dress = 'none'; }
@@ -80,6 +81,7 @@ export function tileFields(vector, type, name, worn) {
   if (name !== worn) pickPart(v, type, name);
   v.outfit = v.outfit || {};
   if (HATLESS.has(type)) v.outfit.hat = 'none';
+  if (type === 'lines') v.outfit.hair = 'none'; // I767: a fringe would hide the brow's
   if (COATLESS.has(type)) v.outfit.coat = 'none';
   // A bracelet on a bare arm: a long sleeve would hide it (avatar-rig.js sleeveHidesBracelet).
   if (type === 'bracelet') { v.outfit.shirt = 'none'; v.outfit.dress = 'none'; }
@@ -174,12 +176,16 @@ export function itemsOf(items, src, out = []) {
   return out;
 }
 
+/** The whole face, the same for every set of lines (I767), so they can be told apart. */
+const LINES_FRAME = Object.freeze([-33, -58, 58]);
+
 /**
  * The square a tile shows (rig units): the part's bounds, at least
  * TILE_MIN_SPAN wide, with a little room round it; the whole look when the
  * part draws nothing.
  */
 export function tileFrame(partBounds, lookBounds, type) {
+  if (type === 'lines') return LINES_FRAME;
   const b = partBounds || lookBounds || [-40, -120, 40, 0];
   const cx = (b[0] + b[2]) / 2;
   const cy = (b[1] + b[3]) / 2;

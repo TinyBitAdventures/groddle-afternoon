@@ -12,11 +12,11 @@ import { fileURLToPath } from 'node:url';
 import {
   ARTICLE_CONTAINERS, BRACELET_ROW, GLASSES_ROWS, HAT_MASKED_HAIR, SKIN_NODES, SLOT_PARTS, applyCM, colorMatrixFor, drawListBounds, expandRig,
   frameDrawList, hardLightMatrix, isBoot, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments,
-} from '../public/js/avatar-rig.js?v=e0a74256';
+} from '../public/js/avatar-rig.js?v=c3559f28';
 import {
   COLOR_FIELDS, articleColors, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook, vectorFieldsFromColors,
-} from '../public/js/avatar-looks.js?v=6dbb14ca';
-import { SHEET_ORDER, bakeLook } from '../public/js/avatar-compositor.js?v=ce07d837';
+} from '../public/js/avatar-looks.js?v=d38f03e5';
+import { SHEET_ORDER, bakeLook } from '../public/js/avatar-compositor.js?v=bf0d5537';
 import { CORE_FRAMES, IDLE_FRAMES, IDLE_SHEETS, SHEET_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 import { VECTOR_AVATAR, VECTOR_AVATAR_HIRES } from '../public/js/avatar-vector-sheets.js?v=79e10294';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=5a6636d4';
@@ -159,7 +159,8 @@ describe('catalog and looks', () => {
         const containers = new Map(SLOT_PARTS[kind].map(([p, c]) => [p, c]));
         // Glasses (ours) hang on the nose's and ears' rows: Glitch's rig has no container for them.
         // The side bracelet's is Glitch's, placed by the rig's code: no file of theirs places it (I325).
-        const ours = [...Object.values(GLASSES_ROWS), BRACELET_ROW].map((g) => g.slot);
+        // The lines of an older face (ours, I767) lie on the head's own row.
+        const ours = [...[...Object.values(GLASSES_ROWS), BRACELET_ROW].map((g) => g.slot), ...SLOT_PARTS.lines.map(([, c]) => c)];
         for (const part of item.parts.filter((p) => !/HairMask$/.test(p))) assert.ok([...rig.slots, ...ours].includes(containers.get(part)), `${type}/${item.name} ${part} has no container`);
         n += 1;
       }

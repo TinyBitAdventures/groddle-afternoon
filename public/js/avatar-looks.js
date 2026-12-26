@@ -5,19 +5,19 @@
  * compositor draws (js/avatar-compositor.js).
  *
  * Saved shape (all optional; missing parts fall back to the catalog default):
- *   outfit:  { eyes, mouth, nose, ears, hair, hat, glasses, bracelet, shirt, coat, dress, pants, skirt, shoes } -> article name | 'none'
+ *   outfit:  { eyes, mouth, nose, ears, lines, hair, hat, glasses, bracelet, shirt, coat, dress, pants, skirt, shoes } -> article name | 'none'
  *   variant: { [type]: index into the article's GSJS colourways }
  *   tint:    { [type]: 'rrggbb' }  custom color_1 (overrides the colourway's)
  *   skinColor / hairColor: GSJS data_avatar_colors id, or skinTint / hairTint 'rrggbb'
  *   face:    { eye_scale, eye_dist, eye_height, ... } (AvatarConfig numbers)
  */
 
-import { applyCM, colorMatrixFor } from './avatar-rig.js?v=e0a74256';
+import { applyCM, colorMatrixFor } from './avatar-rig.js?v=c3559f28';
 
 /** Article types the builder offers, in tab order. */
-export const LOOK_TYPES = Object.freeze(['hair', 'hat', 'glasses', 'bracelet', 'eyes', 'mouth', 'nose', 'ears', 'shirt', 'coat', 'dress', 'pants', 'skirt', 'shoes']);
+export const LOOK_TYPES = Object.freeze(['hair', 'hat', 'glasses', 'bracelet', 'eyes', 'mouth', 'nose', 'ears', 'lines', 'shirt', 'coat', 'dress', 'pants', 'skirt', 'shoes']);
 /** Types a look may leave empty. */
-export const OPTIONAL_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'dress', 'skirt', 'hair', 'shirt', 'pants', 'shoes', 'nose', 'ears']);
+export const OPTIONAL_TYPES = Object.freeze(['hat', 'glasses', 'bracelet', 'coat', 'dress', 'skirt', 'hair', 'shirt', 'pants', 'shoes', 'nose', 'ears', 'lines']);
 
 /**
  * The face sliders: Vanity's groups and order (glitch-client DimsPane.as 35-48), their labels

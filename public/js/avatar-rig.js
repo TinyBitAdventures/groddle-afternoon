@@ -198,10 +198,15 @@ export const SLOT_PARTS = Object.freeze({
   ring: [['ring', 'sideRingCloseContainer_mc']],
   // Ours (#1741, I738): Glitch had no eyewear, so its rig has no containers for it (GLASSES_ROWS).
   glasses: [['sideGlasses', 'sideGlassesContainer_mc'], ['backGlasses', 'backGlassesContainer_mc']],
+  // Ours (I767): the lines an older face wears, on the skin and under everything else on it (LINES_ROWS).
+  lines: [
+    ['linesFace', 'sideLinesFaceContainer_mc'], ['linesEyeOffside', 'sideLinesEyeOffsideContainer_mc'],
+    ['linesEyeClose', 'sideLinesEyeCloseContainer_mc'], ['linesMouth', 'sideLinesMouthContainer_mc'],
+  ],
 });
 
 /** Every article container of Glitch's own (the client empties them all on initializeHead). */
-export const ARTICLE_CONTAINERS = Object.freeze([...new Set(Object.entries(SLOT_PARTS).filter(([type]) => type !== 'glasses').flatMap(([, list]) => list).map(([, c]) => c))]);
+export const ARTICLE_CONTAINERS = Object.freeze([...new Set(Object.entries(SLOT_PARTS).filter(([type]) => type !== 'glasses' && type !== 'lines').flatMap(([, list]) => list).map(([, c]) => c))]);
 
 /**
  * Where glasses hang (#1741, I738, ours): right after a container the rig has in every frame, so they nod, turn
@@ -244,6 +249,22 @@ export function rowsWithGlasses(rows, assign) {
     const g = r.slot && GLASSES_ROWS[r.slot];
     return g && assign.map.has(g.slot) ? [r, { slot: g.slot, m: mulM(r.m, g.at), a: r.a }] : [r];
   });
+}
+
+/**
+ * I767 (ours): the lines of an older face lie on the skin, right over the head's own shape and under the eyes, nose,
+ * mouth, hair, glasses and hats, clipped to the head. They are drawn in the head's own space, as glasses are, and move
+ * with it. The ones by the eyes and round the mouth are parts of their own, so they follow the face sliders too.
+ */
+const LINES_SLOTS = Object.freeze(['sideLinesFaceContainer_mc', 'sideLinesEyeOffsideContainer_mc', 'sideLinesEyeCloseContainer_mc', 'sideLinesMouthContainer_mc']);
+
+/** A frame's rows with the lines' own after the head (the same rows when none are worn, or from behind). */
+export function rowsWithLines(rows, assign, isHead) {
+  const worn = LINES_SLOTS.filter((slot) => assign?.map?.has(slot));
+  const nose = worn.length ? rows.find((r) => r.slot === 'sideNoseContainer_mc') : null;
+  if (!nose) return rows;
+  const m = mulM(nose.m, GLASSES_ROWS.sideNoseContainer_mc.at);
+  return rows.flatMap((r) => (isHead(r) ? [r, ...worn.map((slot) => ({ slot, m, a: nose.a, pm: nose.pm }))] : [r]));
 }
 
 /** A frame's rows with the side bracelet's own after the near lower sleeve (the same rows when none is worn). */
@@ -328,7 +349,7 @@ export function slotAssignments(outfit, { hatAllowsHair } = {}) {
     }
   };
   const o = outfit || {};
-  for (const type of ['eyes', 'mouth', 'ears', 'nose', 'glasses', 'pants']) if (!none(o[type])) add(type, SLOT_PARTS[type], o[type]);
+  for (const type of ['lines', 'eyes', 'mouth', 'ears', 'nose', 'glasses', 'pants']) if (!none(o[type])) add(type, SLOT_PARTS[type], o[type]);
   if (!none(o.coat)) add('coat', SLOT_PARTS.coat, o.coat);
   if (!none(o.shirt)) add('shirt', SLOT_PARTS.shirt, o.shirt);
   if (!none(o.skirt)) add('skirt', SLOT_PARTS.skirt, o.skirt);
@@ -379,6 +400,10 @@ export function faceOf(face = {}) {
 /** Container offset (in its parent's space) and part scale from AvatarSwf.initializeHead. */
 function faceTweak(container, face) {
   switch (container) {
+    // The lines by the eyes and mouth (I767) go where those go, at their own size.
+    case 'sideLinesEyeCloseContainer_mc': return { dx: -asInt(face.eye_dist), dy: asInt(face.eye_height), s: 1 };
+    case 'sideLinesEyeOffsideContainer_mc': return { dx: asInt(face.eye_dist), dy: asInt(face.eye_height), s: 1 };
+    case 'sideLinesMouthContainer_mc': return { dx: 0, dy: asInt(face.mouth_height), s: 1 };
     case 'sideEyeCloseContainer_mc': return { dx: -asInt(face.eye_dist), dy: asInt(face.eye_height), s: face.eye_scale };
     case 'sideEyeOffsideContainer_mc': return { dx: asInt(face.eye_dist), dy: asInt(face.eye_height), s: face.eye_scale };
     case 'sideMouthContainer_mc': return { dx: 0, dy: asInt(face.mouth_height), s: face.mouth_scale };
@@ -441,7 +466,8 @@ const shapeItems = (items) => items.flatMap((it) => (it.bm ? shapeItems(it.items
 export function frameDrawList(rig, look, frameIndex, opts = null) {
   // opts (js/avatar-poses.js, a posed frame): its own rows and containers, the eyes from another
   // frame (eyeIndex), and long garments drawn in bands (bands: container -> [{ rect, M }]).
-  const rows = rowsWithBracelet(rowsWithGlasses(opts?.rows || rig.table[frameIndex], look.assign), look.assign);
+  const isHead = (r) => r.n !== undefined && rig.nodes[r.n].name === 'sideSkull_mc';
+  const rows = rowsWithLines(rowsWithBracelet(rowsWithGlasses(opts?.rows || rig.table[frameIndex], look.assign), look.assign), look.assign, isHead);
   const conts = opts?.containers || rig.containers?.[frameIndex];
   const eyeIndex = opts?.eyeIndex ?? frameIndex;
   const bands = opts?.bands || null;
@@ -492,7 +518,7 @@ export function frameDrawList(rig, look, frameIndex, opts = null) {
     return inlineLayers(walk(v));
   };
   const maskFor = (container) => {
-    if ((container === 'sideEyeCloseContainer_mc' || container === 'sideEyeOffsideContainer_mc' || container === 'sideMouthContainer_mc') && skull) {
+    if ((container === 'sideEyeCloseContainer_mc' || container === 'sideEyeOffsideContainer_mc' || container === 'sideMouthContainer_mc' || LINES_SLOTS.includes(container)) && skull) {
       return skull.node.ops.map((o) => ({ src: 'base', s: o.s, m: mulM(skull.m, o.m) }));
     }
     // The hat's HairMask (in the hat container) also masks the front and
@@ -554,7 +580,7 @@ export function frameDrawList(rig, look, frameIndex, opts = null) {
     if (tweak && tweak.s !== 1) m = mulM(m, [tweak.s, 0, 0, tweak.s, 0, 0]);
     const items = [];
     for (const e of entries) {
-      const extra = e.type === 'ears' ? skin : null;
+      const extra = e.type === 'ears' || e.type === 'lines' ? skin : null;
       items.push(...partOps(e, m, extra).map((it) => (it.clip ? it : { ...it, a: it.a * (row.a ?? 1) })));
     }
     const mask = maskFor(row.slot);

@@ -14,13 +14,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeEl } from './social-fake-dom.js';
-import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=e0a74256';
-import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
+import { drawListBounds, expandRig, frameDrawList, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
+import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 import { CORE_FRAMES } from '../public/js/avatar-anims.js?v=88190182';
 import {
   NONE_TYPES, TILE_FRAME, TILE_MIN_SPAN, TILE_PAGE, createTileArt, filterOptions, focusIn, itemsOf, pageCount, pageFor,
   pickPart, refocus, renderPartSwitch, renderPartTiles, tileFields, tileFrame, tileJob,
-} from '../public/js/avatar-tiles.js?v=fb7e4b62';
+} from '../public/js/avatar-tiles.js?v=5efe27b2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -89,7 +89,7 @@ describe('what a tile wears', () => {
     assert.equal(v.outfit.hat, 'none');
     assert.equal(v.variant.hat, undefined);
     assert.equal(v.tint.hat, undefined);
-    assert.deepEqual(NONE_TYPES, ['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears']);
+    assert.deepEqual(NONE_TYPES, ['hat', 'glasses', 'bracelet', 'coat', 'shirt', 'dress', 'pants', 'skirt', 'shoes', 'nose', 'ears', 'lines']);
   });
 
   it('every clothing slot can be left empty, as Glitch let it (#527)', () => {
@@ -383,7 +383,7 @@ describe('the tile grid', () => {
     assert.equal(subs[1].getAttribute('aria-selected'), 'true');
     subs[3].click();
     assert.equal(picked, 'ears');
-    assert.match(game, /face: \[\['eyes', 'Eyes'\], \['nose', 'Nose'\], \['mouth', 'Mouth'\], \['ears', 'Ears'\]\]/);
+    assert.match(game, /face: \[\['eyes', 'Eyes'\], \['nose', 'Nose'\], \['mouth', 'Mouth'\], \['ears', 'Ears'\], \['lines', 'Lines'\]\]/);
   });
 });
 

@@ -10,7 +10,7 @@
  * figures, bare, with each part's place named). node tools/clothing/build-guide.mjs [--check]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { drawListBounds, expandRig, BRACELET_ROW, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=e0a74256';
+import { drawListBounds, expandRig, BRACELET_ROW, frameDrawList, GLASSES_ROWS, lookMatrices, mulM, slotAssignments, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=c3559f28';
 
 const root = new URL('../../', import.meta.url);
 const rig = expandRig(JSON.parse(readFileSync(new URL('public/assets/avatar/base.json', root))));
@@ -72,7 +72,7 @@ const round = (m) => m.map((v, i) => Number(v.toFixed(i < 4 ? 5 : 3)));
 const canvas = (view, m) => round(mulM([SCALE, 0, 0, SCALE, ...ORIGIN[view]], m));
 const PARTS = {};
 for (const [slot, list] of Object.entries(SLOT_PARTS)) {
-  if (['eyes', 'mouth', 'nose', 'ears', 'hair', 'ring'].includes(slot)) continue;
+  if (['eyes', 'mouth', 'nose', 'ears', 'lines', 'hair', 'ring'].includes(slot)) continue;
   PARTS[slot] = {};
   for (const [part, container] of list) {
     const view = part.startsWith('back') ? 'back' : 'side';
