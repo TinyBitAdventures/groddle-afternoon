@@ -12,10 +12,10 @@ import { beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import { Display } from './fake-scene.js';
-import { DECO_SEATS, decoSeatRow, streetDecoSeats } from '../public/js/deco-seats.js?v=8cb8a581';
-import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=5afe7403';
+import { DECO_SEATS, decoSeatRow, streetDecoSeats } from '../public/js/deco-seats.js?v=6672a847';
+import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=e7759aaf';
 import { SNOWED_IN_FLOOR_Y, SNOWED_IN_BOUNDS } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=a3ad01c9';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=acd78fea';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const street = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));
@@ -261,6 +261,22 @@ describe('decoseats: sitting in Snowed In', () => {
     assert.deepEqual([trace.x + chair.sprite.x, trace.y + chair.sprite.y], [layerSprite(e, CHAIR).x, layerSprite(e, CHAIR).y], 'on the deco\'s own spot');
     assert.equal(trace.texture, layerSprite(e, CHAIR).texture);
     assert.deepEqual(e.streetView.children.map((lc) => lc.children.length), before);
+  });
+
+  it('off the screen its copy is not drawn: the street frees the deco\'s texture there (I441, a stopped picture)', () => {
+    const chair = targetOf(e, CHAIR);
+    const own = layerSprite(e, CHAIR);
+    const trace = chair.sprite.rimArt();
+    const drawn = own.texture;
+    own.culled = true;
+    seatsFeature.onTick(16, Date.now(), e);
+    assert.equal(trace.visible, false);
+    own.texture = { id: 'baked again' };
+    own.culled = false;
+    seatsFeature.onTick(16, Date.now(), e);
+    assert.equal(trace.visible, true);
+    assert.equal(trace.texture, own.texture);
+    own.texture = drawn;
   });
 
   it('online: the seat message carries d:<x>_<y>; someone else on a seat takes it, and draws over the stool', () => {

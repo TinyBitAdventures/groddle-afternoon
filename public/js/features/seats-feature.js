@@ -84,17 +84,17 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=1e6d1d0a';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=0b969a9a';
 import { pieceLabel } from '../furniture-upgrades.js?v=245e8421';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=4fdbe46a';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=57e0f5c6';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=5afe7403';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=e7759aaf';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
-import { homesFeature } from './homes-feature.js?v=ac4428b7';
+import { homesFeature } from './homes-feature.js?v=5e81c32d';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
-import { decoSeatLabel, isDecoSeat, mapSeat, streetDecoSeats } from '../deco-seats.js?v=8cb8a581';
+import { decoSeatLabel, isDecoSeat, mapSeat, streetDecoSeats } from '../deco-seats.js?v=6672a847';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -698,9 +698,14 @@ function decoTrace(engine, e, box) {
   return t;
 }
 
-/** Copy a drawn deco's look and place (on screen: its layer's offset added) onto another sprite. */
+/**
+ * Copy a drawn deco's look and place (on screen: its layer's offset added) onto another sprite. Hidden while the
+ * deco is off the screen: the street frees a coloured deco's texture some seconds after it goes (street-render.js
+ * evictRecolours, just before a frame is drawn), and a copy still drawing with it stopped the whole picture (I441).
+ */
 function followDeco(copy, { spr, lc }) {
-  if (copy.texture !== spr.texture) copy.texture = spr.texture;
+  copy.visible = !spr.culled;
+  if (copy.texture !== spr.texture && !spr.culled) copy.texture = spr.texture;
   copy.anchor?.copyFrom?.(spr.anchor);
   copy.scale?.copyFrom?.(spr.scale);
   copy.angle = spr.angle || 0;
@@ -1112,6 +1117,8 @@ function qa(engine) {
     verbs: (key) => (drawn.get(key) ? verbsFor(drawn.get(key).target, engine).map((v) => `${v.id}${v.enabled ? '' : '-'}`) : null),
     run: (key, verb) => (drawn.get(key) ? runVerb(drawn.get(key).target, verb, engine) : false),
     seat: () => engine.playerSeat?.() || null,
+    /** I441: as if another player sat (or lay) on the seat you are on, beside you (posePair). */
+    beside: (verb = 'seat_sit') => { const e = drawn.get(engine.playerSeat?.()?.id); if (e) posePair(engine, e, verb); return Boolean(e); },
     command: (verb) => runSeatCommand(verb, engine),
     /**
      * Stand `dx` px left of the first piece of a class, or the piece with that key (as a player walking up

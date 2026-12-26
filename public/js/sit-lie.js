@@ -41,9 +41,9 @@
  * toward the way they faced; and two may lie head to head on a bed long enough for both (bedPair),
  * each on their own half, never drawn over each other: on a shorter bed the second has no room.
  */
-import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=1e6d1d0a';
+import { FURNITURE_HOLDERS, furnitureDef, furnitureHolderOf, furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=0b969a9a';
 import { POSE_STATES } from './avatar-anims.js?v=88190182';
-import { DECO_SEATS } from './deco-seats.js?v=8cb8a581';
+import { DECO_SEATS } from './deco-seats.js?v=6672a847';
 
 /** The verbs each seat class offers, and the pose each takes. */
 export const SEAT_CLASSES = Object.freeze({
@@ -405,7 +405,8 @@ export function seatFor(row, verbId, { x0 = 0, y0 = 0, fromX = 0, fromY = 0, fac
   }
   const chairLike = kind === 'chair' || kind === 'armchair';
   // #1147: chairs and armchairs follow their flip; stools, benches, sofas, loveseats and beds keep the Glitch's facing.
-  const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (keepFacing || (fromX <= x ? 1 : -1));
+  // A street seat drawn from the side says its own way (js/deco-seats.js DECO_SEAT_FACES).
+  const facing = chairLike ? (row.facingRight === false ? -1 : 1) : (facingOf(row.facing) || keepFacing || (fromX <= x ? 1 : -1));
   const y = lineYAt(lines, x);
   return { ...base, x: Math.round(x), y: Math.round(y), facing, side: facing, standX: Math.round(x), jumpY: Math.round(y) - 1 };
 }

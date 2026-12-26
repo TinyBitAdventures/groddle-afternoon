@@ -52,6 +52,14 @@ export const DECO_SEATS_OUT = Object.freeze({
   GDOE67MFL6E2FBR: Object.freeze(['d:886_670', 'd:2767_595']),
 });
 
+/**
+ * Seat pieces drawn from the side, by sprite: the way whoever sits in one faces (1 right, -1 left, as the art is drawn;
+ * a flipped one the other way), as a house's chairs and armchairs seat you (js/sit-lie.js seatFor). Sit again still turns
+ * you round. The rest are drawn front on and keep your facing. The model homes' (tools/model-home/furniture.mjs).
+ */
+export const DECO_SEAT_FACES = Object.freeze({ deco_lawn_chair_1: -1, furniture_armchair: 1, furniture_chair: 1 });
+const seatFace = (sprite) => DECO_SEAT_FACES[String(sprite || '').replace(/_\d+$/, (n) => (/^furniture_/.test(sprite) ? '' : n))] || 0;
+
 /** The seat message's f for a street seat starts so (seats.go takes 1..48 of [A-Za-z0-9:_-]). */
 export const DECO_SEAT_PREFIX = 'd:';
 const ID_OK = /^[A-Za-z0-9_-]{1,40}$/;
@@ -96,7 +104,7 @@ export function decoSeatKey(deco, pos) {
 
 /**
  * A seat deco as a seat row (js/sit-lie.js seatFor): { classTsid, id, x, y (its foot), w, h, flip,
- * lines: [[x1, y, x2, y]] } in the street's screen px. pos: the deco's foot on screen.
+ * facing? (DECO_SEAT_FACES), lines: [[x1, y, x2, y]] } in the street's screen px. pos: the deco's foot on screen.
  */
 export function decoSeatRow(deco, pos) {
   const own = mapSeat(deco);
@@ -117,6 +125,7 @@ export function decoSeatRow(deco, pos) {
     w: Math.round(w),
     h: Math.round(h),
     flip: Boolean(deco.flip),
+    ...(seatFace(deco.sprite) ? { facing: dir * seatFace(deco.sprite) } : {}),
     lines: [[Math.round(cx - half), y, Math.round(cx + half), y]],
   };
 }
