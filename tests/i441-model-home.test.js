@@ -36,6 +36,8 @@ const read = (tsid) => JSON.parse(readFileSync(join(dir, `${tsid}.json`), 'utf8'
 const built = buildModelHomes();
 const EVERY_HOME = [...MODEL_HOMES, ...LAB_HOMES];
 
+/** A foot past a line's end still holds (js/avatar-step.js avatarGround, 8 px and a step); a ledge ends that far inside its drawn corner. */
+const LEDGE_END = 10;
 /** A home's ledges (layout `ledges`), named apart from its floors. */
 const ledgesOf = (layout) => Object.fromEntries(Object.entries(layout.ledges || {}).map(([k, v]) => [`ledge ${k}`, v]));
 
@@ -66,7 +68,7 @@ function walker(street, layout) {
   const floorOf = (b) => Object.keys(lines).find((name) => {
     const p = lines[name];
     const x = Math.max(p[0][0], Math.min(p.at(-1)[0], b.x));
-    return b.onGround && Math.abs(x - b.x) < 2 && Math.abs(floorAt(p, x) - b.y) < 3;
+    return b.onGround && Math.abs(x - b.x) < (name.startsWith('ledge ') ? LEDGE_END : 2) && Math.abs(floorAt(p, x) - b.y) < 3;
   }) || null;
   /** Walk one way until stopped: where it ended, the floors it was on, and how far it got on the first. */
   const walk = (x, y, way) => {
@@ -96,7 +98,7 @@ const FOOT = 24;
 /** Where a body may come to rest on a floor: inside its drawn ends (layout `drawn`), a foot in, or at the street's end. */
 const restBounds = (layout, name) => {
   const ledge = ledgesOf(layout)[name];
-  if (ledge) return [ledge[0][0], ledge.at(-1)[0]];
+  if (ledge) return [ledge[0][0] - LEDGE_END, ledge.at(-1)[0] + LEDGE_END];
   const [l, r] = layout.drawn[name];
   return [l <= 0 ? 24 : l + FOOT, r >= layout.size[0] ? layout.size[0] - 24 : r - FOOT];
 };
@@ -270,7 +272,7 @@ for (const home of EVERY_HOME) {
         assert.ok(off.done && off.x < x1 + 12, `came down at ${off.x}, ${off.y}`);
       });
     }
-    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([, q]) => !lowRoof(q))) {
+    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([n, q]) => !lowRoof(q) && !(n === 'balcony' && layout.ledges.handrail))) {
       it(`the ${name} ledge, as the apartment's: a plain jump up onto it, along it both ways, and off its end (Austin 2026-12-25)`, () => {
         const id = `ledge ${name}`;
         const [x1, x2] = [pts[0][0], pts.at(-1)[0]];
@@ -292,7 +294,19 @@ for (const home of EVERY_HOME) {
       });
     }
 
-    if (layout.ledges?.balcony) {
+    if (layout.ledges?.handrail) {
+      it('the top of the balcony\'s glass is the walk, and the floor behind it ends at the glass (Austin 2026-12-25: "walk up/down the top of the glass wall")', () => {
+        const foot = layout.ledges.balcony;
+        const glass = layout.walls.find((w) => w.id === 'balcony_glass');
+        for (const t of [0.1, 0.5, 0.9]) {
+          const x = foot[0][0] + (foot.at(-1)[0] - foot[0][0]) * t;
+          const at = walk(x, floorAt(foot, x), -1);
+          assert.ok(floorOf(at) === 'ledge balcony' && at.x >= glass.x - 1, `went through the glass to ${at.x}, ${at.y}`);
+          const up = drive(x, floorAt(foot, x), (_, i) => ({ dir: 0, jump: i === 0 }), 300, (b) => b.onGround);
+          assert.equal(floorOf(up), 'ledge handrail', `from ${x}: ${up.x}, ${up.y}`);
+        }
+      });
+
       it('a triple jump takes you up a level: from the yard onto the ledge, from beside the house or under it, and on up to the roof (Austin 2026-12-25)', () => {
         const triple = HIGH_JUMPS[0];
         const levels = Object.entries(layout.floors).sort((a, c) => c[1][0][1] - a[1][0][1]);
@@ -302,10 +316,10 @@ for (const home of EVERY_HOME) {
           const up = drive(x, floorAt(low[1], x), (_, i) => ({ dir: 0, jump: i === 0, high: triple }), 900, (b) => b.onGround);
           assert.equal(floorOf(up), high[0], `from ${low[0]}: ${up.x}, ${up.y}`);
         }
-        const [corner] = layout.ledges.balcony;
+        const [corner] = layout.ledges.handrail;
         const start = corner[0] - 120;
         const beside = drive(start, floorAt(levels[0][1], start), (b, i) => ({ dir: i > 8 && b.x < corner[0] + 60 ? 1 : 0, jump: i === 0, high: triple }), 900, (b) => b.onGround);
-        assert.equal(floorOf(beside), 'ledge balcony', `from beside: ${beside.x}, ${beside.y}`);
+        assert.equal(floorOf(beside), 'ledge handrail', `from beside: ${beside.x}, ${beside.y}`);
       });
     }
 
@@ -514,7 +528,6 @@ describe('I441: the Alakol balconies and the Large one\'s roof garden stop at th
       const x = pts[0][0] + 200;
       const w = walker(read(tsid), layout).walk(x, floorAt(pts, x), -1);
       assert.ok(w.x > edge + FOOT && w.x < edge + 60 && w.x > corner + 80, `${home.label} ${floor}: stopped at ${w.x}`);
-      assert.equal(layout.floors.rail, undefined, 'nobody stands on the handrail');
     }
   });
 });
