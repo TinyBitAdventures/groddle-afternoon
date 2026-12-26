@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=5380a1ea';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=9b0eabd7';
 
 class FxObj {
   constructor() {

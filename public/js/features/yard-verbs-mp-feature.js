@@ -119,9 +119,9 @@ import { animalStatusLabel } from '../animals.js?v=d5edaebc';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=54ff1ea2';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=b452b019';
 import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=d991fbfe';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=e9da857f';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=3c2acbfe';
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=acf0739c';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=7070982e';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=55f96a40';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=99b3e1cb';
 import {

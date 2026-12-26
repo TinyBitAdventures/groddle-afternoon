@@ -2169,6 +2169,9 @@
     "ours: * Ours: the arrivals counted are this player's own": "ours-koulato-jars",
     "ours: * player_enter: loc.num >= 30 calls place_jars. Ours: every 10th arrival brings the jars": "koulato-jars-every-tenth-arrival"
   },
+  "public/js/lab-coats.js": {
+    "ours: with these lab coats as options for testers\"; ours). Four outfits that hang by": "lab-coats"
+  },
   "public/js/ladder-top-signposts.js": {
     "stand-in: // Buried under the floor is the other stand-in (street-model.js": "teleporter-stand-ins",
     "stand-in: isBuriedSignpost) is the other teleporter stand-in.": "teleporter-stand-ins"
@@ -3626,6 +3629,7 @@
     "remake-own: * The word filter (the remake's own addition, Austin 2026-11-02; the": "word-filter"
   },
   "public/js/world-context-menu.js": {
+    "ours: its OWN_ONE_CLICK one. The Testers' Lab's coats (ours) go the same": "lab-coats",
     "ours: went the same way (TSFrontController.as 3686). Ours: a click or": "right-click-menus",
     "remake-own: Remake's own one-click items (kept separate from": "refrigerator"
   },
@@ -3908,6 +3912,12 @@
   },
   "tools/key-ring-art/build.mjs": {
     "ours: apartment keys (js/key-ring.js, a friend's key; ours, own work, CC0): Glitch's": "key-ring"
+  },
+  "tools/lab-coats/brush.mjs": {
+    "ours: tones, no outlines, creases as brush strokes. Ours,": "lab-coats"
+  },
+  "tools/lab-coats/build.mjs": {
+    "ours: WebP, public/assets/sprites/made/lab-coats/). Ours, own-work-CC0, no picture went in: Glitch's": "lab-coats"
   },
   "tools/made-art/build-data.mjs": {
     "invented: invention:": "not-an-invention",

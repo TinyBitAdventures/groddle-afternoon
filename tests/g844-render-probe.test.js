@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=fbcec5ac';
 import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=84033769';
-import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=7b983d51';
-import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=100d77e2';
+import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=9ec6534d';
+import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=c11ec451';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

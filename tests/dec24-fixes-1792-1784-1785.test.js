@@ -6,7 +6,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { createMinnAccount, minnUrls } from '../public/js/minn-account.js?v=4a6f134d';
-import { bootDataFrom } from '../public/js/online-boot.js?v=aebae3af';
+import { bootDataFrom } from '../public/js/online-boot.js?v=594b9b10';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=2c9d4c42';

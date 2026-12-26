@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=f4d45b20';
 import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=eb6e8e25';
-import { glitchLayerMatrix } from '../public/js/street-render.js?v=7b983d51';
+import { glitchLayerMatrix } from '../public/js/street-render.js?v=9ec6534d';
 import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=32f35aa0';
 import * as esq from '../public/js/quest-rooms/esquibeth.js?v=3aade58e';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';

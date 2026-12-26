@@ -21,9 +21,9 @@ import {
   crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, crestToSend, crestUrls, drawCrest, dyeCloth, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
 } from '../hall-extras.js?v=911c26db';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=2e5aa8b5';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=dbdc0f36';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=766662b8';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=998e4687';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
@@ -33,10 +33,10 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=63d95072';
+import { HALL_TEXT, HALL_VAULT, HALL_VAULT_STYLES, hallSocialJob, hallVaultArt, hallVaultStyle, hallVaultX, hallVaultY } from '../group-hall-social.js?v=93fd607a';
 import { BANNER_CREST, HALL_FURNITURE_DECOR } from '../group-hall-furniture.js?v=efc6c979';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=f002fbba';
-import { markStreetEntity } from '../street-render.js?v=7b983d51';
+import { markStreetEntity } from '../street-render.js?v=9ec6534d';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { besideColumn, defaultFloor, elevatorKey, homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=2d689d70';
-import { GLITCH_ONE_CLICK_DOORS, isOneClickDoor, oneClickChoice, oneClickVerbId } from '../public/js/world-context-menu.js?v=6e0061cb';
+import { GLITCH_ONE_CLICK_DOORS, isOneClickDoor, oneClickChoice, oneClickVerbId } from '../public/js/world-context-menu.js?v=d0650ab9';
 
 let chromium = null;
 try {

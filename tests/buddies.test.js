@@ -33,8 +33,8 @@ import { createMinnAccount } from '../public/js/minn-account.js?v=4a6f134d';
 import { buddiesFeature } from '../public/js/features/buddies-feature.js?v=c0e9d451';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl, createFaceMemory } from '../public/js/buddy-list.js?v=b418f3f2';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=d2ec8002';
-import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=5845e32d';
-import { FEATURES } from '../public/js/features/index.js?v=cf0eef44';
+import { FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=3154bd45';
+import { FEATURES } from '../public/js/features/index.js?v=f91469e5';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

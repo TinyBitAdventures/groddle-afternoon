@@ -5848,6 +5848,106 @@
         "pack": "research/art-briefs/bog-sac-powder-2026-12-20 (outside git): readme.md, prompt.txt, attach/, drop/",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
+    },
+    "lab_coats_do_not_press": {
+      "file": "public/assets/sprites/made/lab-coats/do-not-press@3x.webp",
+      "sha256": "d41f73c365375fc2194f87b4e5d90beccf48b8c017381c3622cb0b3b270829e9",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/lab-coats/hanging.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-26",
+      "experiment": true,
+      "uses": [
+        "The Testers' Lab: a lab coat on its peg (js/lab-coats.js)"
+      ],
+      "prompt": "Austin 2026-12-26: \"We should add a hanging lab coats visually to the testers lab, which simply opens up the made for you section with these lab coats as options for testers.\"",
+      "inputs": [
+        "own:do-not-press drawn as code in tools/lab-coats/hanging.mjs; no picture went into it"
+      ],
+      "source": {
+        "tool": "tools/lab-coats/build.mjs",
+        "files": "every picture hashed with its drawing in tools/lab-coats/built.json"
+      }
+    },
+    "lab_coats_blueprint": {
+      "file": "public/assets/sprites/made/lab-coats/blueprint@3x.webp",
+      "sha256": "122db306dcc5111880ba40e1be39763a579ecd23b356dc45e718eccbd612b784",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/lab-coats/hanging.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-26",
+      "experiment": true,
+      "uses": [
+        "The Testers' Lab: a lab coat on its peg (js/lab-coats.js)"
+      ],
+      "prompt": "Austin 2026-12-26: \"We should add a hanging lab coats visually to the testers lab, which simply opens up the made for you section with these lab coats as options for testers.\"",
+      "inputs": [
+        "own:blueprint drawn as code in tools/lab-coats/hanging.mjs; no picture went into it"
+      ],
+      "source": {
+        "tool": "tools/lab-coats/build.mjs",
+        "files": "every picture hashed with its drawing in tools/lab-coats/built.json"
+      }
+    },
+    "lab_coats_small_mishap": {
+      "file": "public/assets/sprites/made/lab-coats/small-mishap@3x.webp",
+      "sha256": "e8fb33b1c76a4fb0ec953cd5c338b1a26102cc1240dfb8a73bc7b5e775f549f0",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/lab-coats/hanging.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-26",
+      "experiment": true,
+      "uses": [
+        "The Testers' Lab: a lab coat on its peg (js/lab-coats.js)"
+      ],
+      "prompt": "Austin 2026-12-26: \"We should add a hanging lab coats visually to the testers lab, which simply opens up the made for you section with these lab coats as options for testers.\"",
+      "inputs": [
+        "own:small-mishap drawn as code in tools/lab-coats/hanging.mjs; no picture went into it"
+      ],
+      "source": {
+        "tool": "tools/lab-coats/build.mjs",
+        "files": "every picture hashed with its drawing in tools/lab-coats/built.json"
+      }
+    },
+    "lab_coats_night_shift": {
+      "file": "public/assets/sprites/made/lab-coats/night-shift@3x.webp",
+      "sha256": "f2e4372d38a8761cb6837456e828d03640b93c145be6389061d12d136f655844",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/lab-coats/hanging.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-26",
+      "experiment": true,
+      "uses": [
+        "The Testers' Lab: a lab coat on its peg (js/lab-coats.js)"
+      ],
+      "prompt": "Austin 2026-12-26: \"We should add a hanging lab coats visually to the testers lab, which simply opens up the made for you section with these lab coats as options for testers.\"",
+      "inputs": [
+        "own:night-shift drawn as code in tools/lab-coats/hanging.mjs; no picture went into it"
+      ],
+      "source": {
+        "tool": "tools/lab-coats/build.mjs",
+        "files": "every picture hashed with its drawing in tools/lab-coats/built.json"
+      }
+    },
+    "lab_coats_rail": {
+      "file": "public/assets/sprites/made/lab-coats/rail@3x.webp",
+      "sha256": "955d646db6fb8b049d30dbbd79dac7d76f9629265f0d98607289b538d31b45f8",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude (drew it as code)",
+      "tool": "Claude, drawing it in code (SVG in tools/lab-coats/hanging.mjs, rsvg-convert at 3x, lossless WebP)",
+      "made": "2026-12-26",
+      "experiment": true,
+      "uses": [
+        "The Testers' Lab: the rail the lab coats hang from (js/lab-coats.js)"
+      ],
+      "prompt": "Austin 2026-12-26: \"We should add a hanging lab coats visually to the testers lab, which simply opens up the made for you section with these lab coats as options for testers.\"",
+      "inputs": [
+        "own:rail drawn as code in tools/lab-coats/hanging.mjs; no picture went into it"
+      ],
+      "source": {
+        "tool": "tools/lab-coats/build.mjs",
+        "files": "every picture hashed with its drawing in tools/lab-coats/built.json"
+      }
     }
   }
 }

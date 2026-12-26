@@ -48,7 +48,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   testerTierForPoints,
-} from '../public/js/tester-lab.js?v=afa6dc08';
+} from '../public/js/tester-lab.js?v=d7b07149';
 import {
   claimKeepsake,
   enterWeirdRoom,
@@ -57,7 +57,7 @@ import {
   testerLabFeature,
   toggleWallJumpLab,
   unlockEligibleStyles,
-} from '../public/js/features/tester-lab-feature.js?v=757c5396';
+} from '../public/js/features/tester-lab-feature.js?v=7e633537';
 import { INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 import {
   FURNITURE_UPGRADES,
@@ -65,7 +65,7 @@ import {
   applyUpgrade,
   cleanUpgradeId,
   listUpgrades,
-} from '../public/js/furniture-upgrades.js?v=f37be910';
+} from '../public/js/furniture-upgrades.js?v=69976eef';
 import { FURNITURE_UPGRADE_COUNTS } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import {
   createHomeDecorState,
@@ -73,15 +73,15 @@ import {
   normalizeHomeDecorState,
   setHomeFrameStyle,
   setHomeTexture,
-} from '../public/js/home-decor.js?v=23d946c5';
+} from '../public/js/home-decor.js?v=e05ab4b8';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { labQuarterHouseAllowed, labQuarterHouseChoices, shownHouse } from '../public/js/home-house.js?v=389e2c38';
 import { createHomeState, normalizeLotHouse, setHomeLotHouse } from '../public/js/homes.js?v=428eeafd';
-import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=e64c4c33';
-import { codeAllowed } from '../public/js/code-mode.js?v=52ea1ab4';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=2a40fd3a';
-import { bootDataFrom } from '../public/js/online-boot.js?v=aebae3af';
-import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=43d1aebc';
+import { ARCHITECT_PLAQUE, ownArchitectPlaque, ownStaffPlaque, staffPlaqueView } from '../public/js/staff-plaque.js?v=5e2932db';
+import { codeAllowed } from '../public/js/code-mode.js?v=15162db7';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=03ff93e9';
+import { bootDataFrom } from '../public/js/online-boot.js?v=594b9b10';
+import { itemVerbsMoreFeature, runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=2f9af782';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
 
@@ -244,12 +244,12 @@ describe("The Testers' Lab: 5-Tier Ladder & gate helpers", () => {
 });
 
 describe("The Testers' Lab: dark-room street JSON", () => {
-  it('builds a 1440 x 1296 dark-room street with exit door, walls, bulbs, and verified decos', () => {
+  it('builds a 1650 x 1296 dark-room street with exit door, walls, bulbs, and verified decos', () => {
     const street = testerLabStreet();
     assert.equal(street.tsid, TESTER_LAB_TSID);
     assert.equal(street.label, TESTER_LAB_LABEL);
-    assert.deepEqual(street.bounds, { l: -720, r: 720, t: -1296, b: 0 });
-    assert.equal(street.bounds.r - street.bounds.l, 1440);
+    assert.deepEqual(street.bounds, { l: -930, r: 720, t: -1296, b: 0 });
+    assert.equal(street.bounds.r - street.bounds.l, 1650);
     assert.equal(street.bounds.b - street.bounds.t, 1296);
     assert.equal(TESTER_LAB_FLOOR_Y, INTERROGATION_FLOOR_Y);
     assert.equal(street.platforms[0].y1, INTERROGATION_FLOOR_Y);

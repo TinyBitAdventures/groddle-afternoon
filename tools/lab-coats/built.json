@@ -1,0 +1,30 @@
+{
+  "about": "Written by tools/lab-coats/build.mjs. Do not edit: rerun it.",
+  "pictures": {
+    "do-not-press": {
+      "file": "public/assets/sprites/made/lab-coats/do-not-press@3x.webp",
+      "svgSha256": "5beec8f7ef00b2bea231fd79562128c3765950264744d4d6fe778a5f27502c29",
+      "sha256": "d41f73c365375fc2194f87b4e5d90beccf48b8c017381c3622cb0b3b270829e9"
+    },
+    "blueprint": {
+      "file": "public/assets/sprites/made/lab-coats/blueprint@3x.webp",
+      "svgSha256": "35b96a8f30f6381887f320aaa9922cf015d64e5d2d82b12b76e4f4a10838f00b",
+      "sha256": "122db306dcc5111880ba40e1be39763a579ecd23b356dc45e718eccbd612b784"
+    },
+    "small-mishap": {
+      "file": "public/assets/sprites/made/lab-coats/small-mishap@3x.webp",
+      "svgSha256": "4f9aa9ce3232fa8dec51bf93265bddf7bdf2ffb6798011477bfed8a1b46ce674",
+      "sha256": "e8fb33b1c76a4fb0ec953cd5c338b1a26102cc1240dfb8a73bc7b5e775f549f0"
+    },
+    "night-shift": {
+      "file": "public/assets/sprites/made/lab-coats/night-shift@3x.webp",
+      "svgSha256": "c390b5d2728e9145cecf04bf223434e4001e02a242d25ea1c675e8005650fd55",
+      "sha256": "f2e4372d38a8761cb6837456e828d03640b93c145be6389061d12d136f655844"
+    },
+    "rail": {
+      "file": "public/assets/sprites/made/lab-coats/rail@3x.webp",
+      "svgSha256": "690c376ca436f21e48bd8339146b25252425c7a915d08550db362c5230125b4c",
+      "sha256": "955d646db6fb8b049d30dbbd79dac7d76f9629265f0d98607289b538d31b45f8"
+    }
+  }
+}

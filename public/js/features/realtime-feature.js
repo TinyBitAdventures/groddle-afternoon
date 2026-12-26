@@ -70,7 +70,7 @@ import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=428eeafd';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=63d95072';
+import { hallRoomJob } from '../group-hall-social.js?v=93fd607a';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=f92dbb0c';
@@ -82,7 +82,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=85d0365f';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=62f22885';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=fe3a28aa';
 import { remotePatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */

@@ -1,0 +1,40 @@
+// The same four coats, empty, hanging on their pegs by the Testers' Lab's door. Original work, CC0. build.mjs bakes them.
+import { start, allDefs, tones, through, blob, clip, crease } from './brush.mjs';
+export const COAT = { w: 46, h: 76, k: 10 }; // one coat's box in the world, and how many drawing units go to one
+export const RAIL = { w: 196, h: 18, k: 10 };
+const cut = (pts, c, inner = '') => { const d = through(pts, true); return `<path d="${d}" fill="${c.m}"/>${inner ? clip(d, inner) : ''}`; };
+const line = (d, col, w, o = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o < 1 ? ` stroke-opacity="${o}"` : ''}/>`;
+const dot = (x, y, q, f) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+
+/** One coat on its peg, a little askew: two sleeves behind, the body, its collar bunched at the peg. */
+function hang(c, { lining = c, hem, open = 1, collar = c, cuff = c, lean = 0, on = '', over = '', top = '', high = false }) {
+  const L = 230 + lean; const sleeve = (s, len) => { const X = (v) => L + s * v; const pts = [[X(92), 176], [X(128), 214], [X(152), 320], [X(168), 440], [X(166), len, 1], [X(98), len + 8, 1], [X(92), 430], [X(80), 300]];
+    return cut(pts, c, blob([[X(s < 0 ? 200 : 74), 150, 1], [X(s < 0 ? 128 : 100), 150, 1], [X(s < 0 ? 138 : 112), 330], [X(s < 0 ? 128 : 104), 620, 1], [X(s < 0 ? 200 : 74), 620, 1]], c.s) + crease(X(160), 350, X(100), 372, 13, c.d, 4, 0.3, 0.6) + crease(X(98), 420, X(150), 438, 11, c.s, 4, 0.3)) + cut([[X(94), len - 40, 1], [X(170), len - 48, 1], [X(172), len + 2, 1], [X(94), len + 12, 1]], { ...cuff, m: s < 0 ? cuff.m : cuff.l }) + line(`M${X(96)} ${len - 41}L${X(168)} ${len - 48}`, c.d, 5); };
+  const H = hem || [[L + 126, 706, 1], [L + 78, 722], [L + 22 * open, 712, 1], [L - 14 * open, 716, 1], [L - 70, 726], [L - 122, 704, 1]];
+  let g = blob([[L - 200, 100, 1], [L - 66, 120, 1], [L - 82, 300], [L - 62, 440], [L - 84, 580], [L - 70, 760, 1], [L - 200, 760, 1]], c.s);
+  g += blob([[L + 40, 330], [L + 76, 320], [L + 88, 480], [L + 104, 660], [L + 74, 690, 1], [L + 52, 640], [L + 46, 480]], c.l) + blob([[L - 46, 380], [L - 22, 372], [L - 18, 520], [L - 26, 670], [L - 52, 676], [L - 40, 520]], c.l);
+  g += crease(L + 100, 730, L + 74, 420, 20, c.s, -8, 0.25) + crease(L + 46, 730, L + 34, 470, 14, c.s, -4, 0.25) + crease(L - 54, 740, L - 34, 400, 18, c.d, 8, 0.25, 0.7) + crease(L - 100, 730, L - 78, 470, 16, c.d, 6, 0.25, 0.5) + crease(L + 6, 210, L + 96, 300, 13, c.s, -8, 0.25) + crease(L - 8, 214, L - 90, 306, 13, c.d, 8, 0.25, 0.5);
+  const gap = open ? blob([[L - 2, 230, 1], [L + 20, 420], [L + 24 * open, 712, 1], [L - 16 * open, 716, 1], [L - 10, 420]], lining.d) + line(`M${L - 3} 250C${L - 12} 420 ${L - 14 * open} 560 ${L - 16 * open} 714`, c.d, 6) : line(`M${L + 14} 190C${L + 20} 380 ${L + 16} 560 ${L + 20} 712`, c.d, 8);
+  const body = cut([[L - 30, 118, 1], [L + 34, 116, 1], [L + 80, 146], [L + 112, 196], [L + 104, 320], [L + 112, 520], ...H, [L - 110, 520], [L - 100, 320], [L - 106, 200], [L - 78, 150]], c, g + on + gap);
+  const neck = high ? cut([[L - 50, 150, 1], [L - 40, 84], [L + 2, 74], [L + 44, 82], [L + 54, 148, 1], [L, 172]], collar, blob([[L - 60, 60, 1], [L - 14, 60, 1], [L - 18, 190, 1], [L - 60, 190, 1]], collar.s)) + line(`M${L - 48} 152Q${L} 176 ${L + 53} 150`, collar.d, 7)
+    : blob([[L - 36, 104], [L, 92], [L + 38, 102], [L + 22, 150], [L, 200, 1], [L - 22, 152]], lining.x) + blob([[L - 32, 88, 1], [L - 68, 140], [L - 82, 196, 1], [L - 50, 204, 1], [L - 56, 236, 1], [L + 2, 330, 1], [L - 4, 220], [L - 20, 140]], c.d) + blob([[L - 32, 82, 1], [L - 68, 134], [L - 80, 188, 1], [L - 48, 196, 1], [L - 54, 228, 1], [L + 1, 316, 1], [L - 3, 214], [L - 18, 134]], collar.m) + blob([[L + 34, 88, 1], [L + 70, 138], [L + 84, 194, 1], [L + 52, 202, 1], [L + 58, 234, 1], [L + 4, 330, 1], [L + 8, 220], [L + 22, 140]], c.d) + blob([[L + 34, 82, 1], [L + 70, 132], [L + 82, 186, 1], [L + 50, 194, 1], [L + 56, 226, 1], [L + 4, 316, 1], [L + 7, 214], [L + 20, 134]], collar.l) + blob([[L - 32, 82, 1], [L, 72], [L + 34, 82, 1], [L + 22, 104], [L, 98], [L - 20, 104]], collar.l);
+  return sleeve(-1, 560) + sleeve(1, 548) + body + over + neck + top + line(`M${L - 7} 84Q230 44 ${L + 8} 82`, collar.d, 7); }
+
+const svg = (box, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${box.w}" height="${box.h}" viewBox="0 0 ${box.w * box.k} ${box.h * box.k}"><desc>Original work, given to the public domain (CC0).</desc><defs>${allDefs().join('')}</defs>${body}</svg>\n`;
+const pocket = (x, y, c) => blob([[x, y, 1], [x + 66, y - 4, 1], [x + 70, y + 78], [x + 60, y + 90, 1], [x + 6, y + 92, 1], [x - 2, y + 80]], c.s) + blob([[x, y - 6, 1], [x + 66, y - 10, 1], [x + 69, y + 70], [x + 59, y + 82, 1], [x + 6, y + 84, 1], [x - 1, y + 72]], c.l) + line(`M${x} ${y + 14}L${x + 67} ${y + 10}`, c.d, 5);
+/** key -> its picture on the peg */
+export const HANGING = {
+  'do-not-press': () => { start(3); const c = tones('#ffffff'); const red = tones('#e8483c');
+    return svg(COAT, hang(c, { on: pocket(272, 470, c), over: line('M288 462V424M304 460V414', red.m, 11) + line('M320 460V430', '#2f8f8c', 11), top: dot(236, 334, 27, c.d) + dot(236, 330, 26, '#c9ced6') + dot(236, 329, 18, red.m) + dot(240, 325, 8, red.l) })); },
+  blueprint: () => { start(9); const c = tones('#3a6fc0'); const pale = tones('#eaf2ff'); let g = ''; for (let x = 100; x < 370; x += 34) g += `M${x} 100V740`; for (let y = 120; y < 740; y += 34) g += `M90 ${y}H370`;
+    return svg(COAT, hang(c, { lining: pale, cuff: pale, lean: 4, on: line(g, '#a9c8f5', 4, 0.32) + line('M130 676H168V642H206', pale.l, 9) + line('M282 600V552L312 526L342 552V600Z', pale.l, 8) })); },
+  'small-mishap': () => { start(17); const c = tones('#fffdf4'); const soot = tones('#5a4a48'); const rust = tones('#d9a26c'); const goo = tones('#9bd23c');
+    const hem = [[352, 690, 1], [330, 712], [314, 660, 1], [292, 716], [252, 700, 1], [214, 706, 1], [196, 664, 1], [174, 718], [150, 680, 1], [128, 712], [104, 692, 1]]; const up = (d) => blob([...hem.map(([x, y], i) => [x, y - d - (i % 2) * 14]), [80, 790, 1], [380, 790, 1]], d > 40 ? rust.m : soot.m);
+    return svg(COAT, hang(c, { hem, lean: -4, on: up(62) + up(24) + blob([[266, 430], [280, 400], [294, 424], [320, 414], [314, 446], [330, 466], [304, 472], [298, 496], [280, 476], [256, 482], [264, 456]], goo.m) + blob([[276, 428], [296, 432], [291, 444], [275, 443]], goo.l) + line('M284 474V540M300 474V504', goo.m, 13), over: blob([[320, 336, 1], [366, 330, 1], [370, 380, 1], [324, 386, 1]], '#8a4f9e') + line('M314 348l14 -2M316 372l14 -2M362 342l14 -2M364 366l14 -2', '#ffd23e', 6) })); },
+  'night-shift': () => { start(29); const c = tones('#5a607c'); const y = tones('#ffc93c'); const ink = '#2f3140'; const band = [[90, 640, 1], [150, 660], [230, 648], [300, 660], [370, 640, 1], [370, 684, 1], [300, 702], [230, 690], [150, 702], [90, 684, 1]]; let s = `<path d="M80 620H380V720H80Z" fill="${y.m}"/>`; for (let x = 40; x < 400; x += 52) s += `<path d="M${x} 720l90 -100h26l-90 100z" fill="${ink}"/>`;
+    const d = through([[118, 640, 1], [150, 658], [230, 648], [300, 658], [346, 640, 1], [354, 684, 1], [300, 702], [230, 690], [150, 702], [110, 684, 1]], true);
+    return svg(COAT, hang(c, { open: 0, high: true, cuff: y, lean: 0, on: clip(d, s), over: [250, 340, 430].map((q) => `<path d="M206 ${q}h70v20h-70z" fill="${ink}"/><path d="M254 ${q + 3}h16v14h-16z" fill="#8ff2ee"/>`).join('') })); },
+};
+/** The rail they hang from: a steel strip on the wall with four pegs. */
+export const PEGS = [27, 74, 121, 168];
+export const RAILS = { rail: () => { start(2); const s = tones('#a9b0ba'); let g = `<path d="M10 44H1950V122H10Z" fill="${s.d}"/><path d="M10 40H1950V112H10Z" fill="${s.m}"/><path d="M10 40H1950V58H10Z" fill="${s.l}"/>` + dot(34, 76, 9, s.d) + dot(1926, 76, 9, s.d); for (const p of PEGS) g += `<path d="M${p * 10 - 12} 66h24v62q0 26 -24 26z" fill="${s.x}"/>` + dot(p * 10, 74, 24, s.d) + dot(p * 10, 70, 22, s.l); return svg(RAIL, g); } };

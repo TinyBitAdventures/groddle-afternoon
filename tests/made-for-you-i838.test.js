@@ -9,8 +9,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import test, { before, describe, it } from 'node:test';
-import { askMade, bindMade, madeChoice, madeFor, madeLook, madeVersion, normalizeMade, ownMade, readMade, setMadeChoice } from '../public/js/made-for-you.js?v=62f22885';
-import { MADE_TEXT, slotState, versionsOf, wearable } from '../public/js/features/made-for-you-feature.js?v=42e537fb';
+import { askMade, bindMade, madeChoice, madeFor, madeLook, madeVersion, normalizeMade, ownMade, readMade, setMadeChoice } from '../public/js/made-for-you.js?v=fe3a28aa';
+import { MADE_TEXT, slotState, versionsOf, wearable } from '../public/js/features/made-for-you-feature.js?v=abf89cd1';
+import { LAB_COATS, LAB_COATS_FROM } from '../public/js/lab-coats.js?v=96930e6d';
 import { PHP, HAS_PHP, phpSkip } from './php.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
@@ -164,6 +165,9 @@ describe('the site: one slot a tester', { skip }, () => {
         $out['more'] = MadeForYou::act($db, $g['id'], 'send', $svg, 'Longer', 'Third', 1) > 0;
         MadeForYou::act($db, $g['id'], 'withdraw', '', '', '', 1);
         $out['gone'] = [$call(11, 'made', [], (string) $g['pieces'][0])['s'], MadeForYou::given($db, 11)];
+        // The Testers' Lab's coats: a tester's save may name one, nobody else's, and no number past the last.
+        $coat = MadeForYou::LAB_COATS_FROM; $w = static fn (int $as, int $n): int => MadeForYou::worn($db, $as, ['worn' => $n]);
+        $out['coats'] = ['from' => $coat, 'n' => MadeForYou::LAB_COATS, 'tester' => $w(9, $coat + 1), 'last' => $w(9, $coat + MadeForYou::LAB_COATS), 'past' => $w(9, $coat + MadeForYou::LAB_COATS + 1), 'plain' => $w(11, $coat + 1)];
         $out['p'] = [$p1, $p2];
       } catch (Throwable $e) { $out['error'] = $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine(); }
       finally { $raw->query("DROP DATABASE IF EXISTS \`{$name}\`"); }
@@ -179,6 +183,9 @@ describe('the site: one slot a tester', { skip }, () => {
     assert.equal(r.long.c, 'made_long');
     assert.equal(r.asked.s, 201);
     assert.equal(r.asked.b.request.lines[0].text, 'A tall blue hat  with a feather');
+  });
+  it('lets a tester, and only a tester, wear one of the Lab\'s coats', () => {
+    assert.deepEqual(r.coats, { from: LAB_COATS_FROM, n: LAB_COATS.length, tester: LAB_COATS_FROM + 1, last: LAB_COATS.at(-1).id, past: 0, plain: 0 });
   });
   it('one slot for a login, whichever character asks', () => {
     assert.deepEqual([r.again.s, r.sister.s], [409, 409]);
@@ -226,7 +233,7 @@ describe('the site: one slot a tester', { skip }, () => {
 
 test('a player who was given a set is told so when they sign in, tester or not', async () => {
   const { createMinnAccount } = await import('../public/js/minn-account.js?v=4a6f134d');
-  const { bootDataFrom } = await import('../public/js/online-boot.js?v=aebae3af');
+  const { bootDataFrom } = await import('../public/js/online-boot.js?v=594b9b10');
   const answers = (madeForYou) => async (url) => {
     const u = String(url);
     const body = u.includes('rest-nonce') ? 'abcdef0123' : JSON.stringify(u.includes('/me') ? { signedIn: true, player: { id: 11, name: 'Cy' }, madeForYou } : { success: false });

@@ -16,10 +16,11 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=253f061a';
-import { madeChoice } from '../made-for-you.js?v=62f22885';
-import { MADE_TEXT } from './made-for-you-feature.js?v=42e537fb';
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=86bab0f1';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=3c3087d7';
+import { madeChoice } from '../made-for-you.js?v=fe3a28aa';
+import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
+import { MADE_TEXT } from './made-for-you-feature.js?v=abf89cd1';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=e9a5873b';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -32,19 +33,19 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=701da8fd';
 import { sceneAnim } from '../deco-anim.js?v=429a1a3d';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=7b78d503';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=f37be910';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=69976eef';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=389e2c38';
 import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
-import { ownStaffPlaque } from '../staff-plaque.js?v=e64c4c33';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=2bbd8a82';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=247b589b';
+import { ownStaffPlaque } from '../staff-plaque.js?v=5e2932db';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=97af1b15';
+import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=6ebfa494';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=63d95072';
-import { libraryJob } from '../group-hall-library.js?v=bf0b9087';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=93fd607a';
+import { libraryJob } from '../group-hall-library.js?v=a3b83b51';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -88,11 +89,12 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=afa6dc08';
+} from '../tester-lab.js?v=d7b07149';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
 
+const COATS_CLASS = 'tester_lab_coats';
 const DOOR_CLASS = 'tester_lab_door';
 const TELEPORTER_CLASS = 'tester_lab_teleporter';
 const WORKBENCH_CLASS = 'tester_lab_workbench';
@@ -146,6 +148,7 @@ let serverGlow = null;
 let buttonGlow = null;
 let clearanceGlow = null;
 let keepsakeSprites = {}; // { [id]: sprite }
+let coatSprites = []; // [the coat's number, its sprite]
 let workbenchTarget = null;
 let keepsakesTarget = null;
 let clearanceTarget = null;
@@ -1803,9 +1806,9 @@ function drawDarkness(engine) {
     ctx.fillRect(-r, -r, r * 2, r * 2);
     ctx.restore();
   }
-  // Subtle tungsten / cool-lab glow under the 3 bulbs
+  // Subtle tungsten / cool-lab glow under the bulbs
   ctx.globalCompositeOperation = 'source-over';
-  for (const L of TESTER_LAB_LIGHTS.slice(0, 4)) {
+  for (const L of TESTER_LAB_LIGHTS.slice(0, 5)) {
     const c = screen(L.x, L.y);
     ctx.save();
     ctx.translate(c.x / DARK_SCALE, c.y / DARK_SCALE);
@@ -2085,6 +2088,26 @@ function spawnLabProps(engine) {
     clearanceTarget = target;
   }
 
+  // 8. The lab coats on their pegs, left of the door (js/lab-coats.js). The one you have on is not on its peg.
+  {
+    const at = TESTER_LAB_STATIONS.coats;
+    const R = LAB_COAT_RAIL;
+    addProp(engine, R.art, at.x, at.y - R.coatH + 6, R.w, R.h, 7, { label: 'tlab-coat-rail' });
+    coatSprites = LAB_COATS.map((c, i) => [c.id, addProp(engine, c.hung, at.x - R.w / 2 + c.x, at.y, R.coatW, R.coatH, 8 + i, { label: `tlab-coat-${c.key}` })]);
+    refreshCoats();
+    addStationHitbox(engine, {
+      classId: COATS_CLASS,
+      label: TESTER_LAB_TEXT.coats,
+      subtitle: TESTER_LAB_TEXT.coatsSub,
+      wx: at.x,
+      wy: at.y + 6,
+      w: R.w + 8,
+      h: R.coatH + 20,
+      zIndex: 26,
+      chooserIcon: LAB_COATS[0].hung,
+    });
+  }
+
   // Crimson demon glow in the far right corner (pops when pressing DO NOT PRESS)
   {
     const dAt = screen(610, y - 58);
@@ -2099,6 +2122,11 @@ function spawnLabProps(engine) {
     engine.entityLayer.addChild(demonGlow);
     views.push(demonGlow);
   }
+}
+
+function refreshCoats() {
+  const { worn } = madeChoice();
+  for (const [id, spr] of coatSprites) if (!spr.destroyed && spr.visible === (id === worn)) spr.visible = id !== worn;
 }
 
 function refreshKeepsakeProps() {
@@ -2116,6 +2144,7 @@ function refreshKeepsakeProps() {
 
 function tickEffects(dtMs, now) {
   animClock += dtMs / 1000;
+  refreshCoats();
   if (buttonGlow && !buttonGlow.destroyed) {
     buttonGlow.alpha = 0.65 + Math.sin(animClock * 3.1) * 0.35;
   }
@@ -2154,6 +2183,7 @@ function clearViews(engine) {
   keepsakesTarget = null;
   clearanceTarget = null;
   keepsakeSprites = {};
+  coatSprites = [];
   darknessSpr = null;
   demonGlow = null;
   serverGlow = null;
@@ -2677,6 +2707,8 @@ export const testerLabFeature = {
           durationMs: 0,
         }];
       }
+      case COATS_CLASS:
+        return [{ id: 'open', label: TESTER_LAB_TEXT.coatsVerb, primary: true, enabled: true, tooltip: TESTER_LAB_TEXT.coatsSub, durationMs: 0 }];
       case TELEPORTER_CLASS:
         return [{ id: 'open', label: 'Open Teleporter', primary: true, enabled: true, tooltip: TESTER_LAB_TEXT.teleporterSub, durationMs: 0 }];
       case WORKBENCH_CLASS:
@@ -2700,6 +2732,9 @@ export const testerLabFeature = {
     switch (target?.classId) {
       case DOOR_CLASS:
         if (verbId === 'leave') leaveTesterLab(engine);
+        return true;
+      case COATS_CLASS:
+        if (verbId === 'open' && engine.query?.('labCoatsOpen', engine) === true) engine.openLookTab?.('made');
         return true;
       case TELEPORTER_CLASS:
         if (verbId === 'open') openTeleporterModal(engine);

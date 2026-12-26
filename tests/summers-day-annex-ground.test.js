@@ -21,7 +21,7 @@ import {
   SUMMERS_DAY_ANNEX_VEIL_Y,
   SUMMERS_DAY_ANNEX_WALLS,
 } from '../public/js/summers-day.js?v=7f4e5783';
-import { glitchLayerMatrix } from '../public/js/street-render.js?v=7b983d51';
+import { glitchLayerMatrix } from '../public/js/street-render.js?v=9ec6534d';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');

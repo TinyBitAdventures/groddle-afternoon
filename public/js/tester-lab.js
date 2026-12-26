@@ -544,6 +544,9 @@ export const TESTER_LAB_FRAME_STYLES = Object.freeze([
 
 export const TESTER_LAB_TEXT = Object.freeze({
   arrived: "Welcome to The Testers' Lab. Thanks for helping keep Ur stitched together.",
+  coats: 'Lab Coats',
+  coatsSub: 'Any tester may wear one',
+  coatsVerb: 'Try on',
   door: 'Exit Door',
   doorSub: 'Return to Ur',
   leave: 'Leave lab',
@@ -616,7 +619,7 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'keepsakes-buttons',
       heading: "Testers' Keepsakes & Buttons",
-      body: 'Lab keepsakes and experiments (like the DO NOT PRESS button) are safe to try and will not break your save.',
+      body: 'Lab keepsakes and experiments (like the DO NOT PRESS button) are safe to try and will not break your save. The lab coats by the door are for any tester to wear, all over Ur.',
     }),
   ]),
 });
@@ -788,9 +791,10 @@ export function labWallJumpStep({ worldX, onGround = false, wallJumpLab = false,
 /* Dark-room starter shell & layout coordinates                       */
 /* ------------------------------------------------------------------ */
 
-export const TESTER_LAB_BOUNDS = Object.freeze({ l: -720, r: 720, t: -1296, b: 0 });
+// The left end reaches past the door for the lab coats on their pegs (Austin 2026-12-26).
+export const TESTER_LAB_BOUNDS = Object.freeze({ l: -930, r: 720, t: -1296, b: 0 });
 export const TESTER_LAB_FLOOR_Y = INTERROGATION_FLOOR_Y;
-export const TESTER_LAB_WALLS = Object.freeze({ l: -620, r: 620 });
+export const TESTER_LAB_WALLS = Object.freeze({ l: -830, r: 620 });
 
 export const TESTER_LAB_DOOR = Object.freeze({
   x: -530,
@@ -807,8 +811,9 @@ export const TESTER_LAB_ARRIVE_SCREEN = Object.freeze({
   y: TESTER_LAB_ARRIVE.y - TESTER_LAB_BOUNDS.t,
 });
 
-/** World coordinates of each interactive station across the 1440px lab. */
+/** World coordinates of each interactive station across the lab. */
 export const TESTER_LAB_STATIONS = Object.freeze({
+  coats: Object.freeze({ x: -705, y: TESTER_LAB_FLOOR_Y - 70 }),
   door: Object.freeze({ x: -530, y: TESTER_LAB_FLOOR_Y }),
   teleporter: Object.freeze({ x: -350, y: TESTER_LAB_FLOOR_Y }),
   workbench: Object.freeze({ x: -125, y: TESTER_LAB_FLOOR_Y }),
@@ -826,10 +831,12 @@ export const TESTER_LAB_RADIO_SPOT = Object.freeze({
   scale: 0.45,
 });
 
-/** Overhead bulbs (3 hanging across the lab) and radial light pools cut out of the darkness. */
-export const TESTER_LAB_BULB_XS = Object.freeze([-310, 85, 420]);
+/** Overhead bulbs (4 hanging across the lab) and radial light pools cut out of the darkness. */
+export const TESTER_LAB_BULB_XS = Object.freeze([-705, -310, 85, 420]);
 
 export const TESTER_LAB_LIGHTS = Object.freeze([
+  // Far left pool: the lab coats by the door
+  Object.freeze({ x: -705, y: TESTER_LAB_FLOOR_Y - 125, rx: 215, ry: 220, a: 0.03 }),
   // Left pool: Exit Door & Prototype Teleporter
   Object.freeze({ x: -390, y: TESTER_LAB_FLOOR_Y - 140, rx: 270, ry: 250, a: 0.04 }),
   // Center-left pool: Blueprint Workbench
@@ -841,7 +848,7 @@ export const TESTER_LAB_LIGHTS = Object.freeze([
   // Right pool: Keepsakes Shelf & Clearance Board (dimmer toward the Flash Crasher Demon corner)
   Object.freeze({ x: 500, y: TESTER_LAB_FLOOR_Y - 160, rx: 210, ry: 235, a: 0.12 }),
   // Soft floor strip so avatars and prop feet stay grounded across the room
-  Object.freeze({ x: -10, y: TESTER_LAB_FLOOR_Y + 8, rx: 640, ry: 85, a: 0.42 }),
+  Object.freeze({ x: -115, y: TESTER_LAB_FLOOR_Y + 8, rx: 745, ry: 85, a: 0.42 }),
 ]);
 
 const B = TESTER_LAB_BOUNDS;
@@ -873,7 +880,7 @@ function middlegroundDecos() {
   const D = TESTER_LAB_DOOR;
   const bulbY = y - 295;
   return [
-    // Three hanging bulbs across the dark room
+    // Four hanging bulbs across the dark room
     ...TESTER_LAB_BULB_XS.map((bx, i) => deco('hanging_lightbulb', bx, bulbY, 20, 152, 2 + i)),
     // Exit door (left)
     deco(D.sprite, D.x, D.y, D.w, D.h, 8, { id: 'deco_tester_lab_door' }),
@@ -886,7 +893,7 @@ function middlegroundDecos() {
   ];
 }
 
-/** The Testers' Lab street JSON (1440 x 1296 dark-room shell). */
+/** The Testers' Lab street JSON (1650 x 1296 dark-room shell). */
 export function testerLabStreet() {
   const W = B.r - B.l;
   const H = B.b - B.t;
@@ -905,7 +912,7 @@ export function testerLabStreet() {
   ];
   const decoCount = layers.reduce((n, l) => n + l.decos.length, 0);
   return {
-    source: "ours: The Testers' Lab (1440 x 1296 dark-room shell built on js/interrogation-room.js with CC0 Tiny Speck decos)",
+    source: "ours: The Testers' Lab (1650 x 1296 dark-room shell built on js/interrogation-room.js with CC0 Tiny Speck decos)",
     reconstructed: true,
     tsid: TESTER_LAB_TSID,
     label: TESTER_LAB_LABEL,

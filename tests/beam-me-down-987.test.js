@@ -50,7 +50,7 @@ const scenes = await import('../public/js/puzzle-scenes.js?v=ad2657a6');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
 const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=994eacb0');
 const { getVerbsFor } = await import('../public/content.js?v=16a398e3');
-const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=6e0061cb');
+const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=d0650ab9');
 
 function makeEngine() {
   const e = {

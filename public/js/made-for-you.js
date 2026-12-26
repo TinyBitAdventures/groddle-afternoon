@@ -7,10 +7,15 @@
  *
  * Like a community map's outfits (js/map-wardrobe.js) it is only ever drawn: nothing goes in a pack or a wardrobe.
  * No DOM.
+ *
+ * The Testers' Lab's coats (js/lab-coats.js) are worn the same way, but come with the game and are no one player's:
+ * the site and the realtime server see to it that only a tester is seen in one.
  */
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=e56e86aa';
 import { registerCustomArticle } from './avatar-compositor.js?v=ce07d837';
 import { outfitLook } from './map-wardrobe.js?v=8be3999a';
+import { fetchRetry } from './load-retry.js?v=477aa7a7';
+import { labCoat } from './lab-coats.js?v=96930e6d';
 import { outfitRefusal } from './outfit-rules.js?v=4cd223b2';
 
 export const MADE_TEXT_MIN = 10;
@@ -29,9 +34,9 @@ let active = () => choice.on;
 
 export const madeId = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
-/** PURE: the save's slice, cleaned: the Lab's switch, the piece worn, and the newest one already announced. */
+/** PURE: the save's slice, cleaned: the Lab's switch, the piece worn, the newest one already announced, and whether the Lab's coats were ever looked at. */
 export function normalizeMade(raw) {
-  return { on: raw?.on === true, worn: madeId(raw?.worn), seen: madeId(raw?.seen) };
+  return { on: raw?.on === true, worn: madeId(raw?.worn), seen: madeId(raw?.seen), ...(raw?.coats === true ? { coats: true } : {}) };
 }
 
 /** The feature: how a piece is fetched ({ id, name, for, svg }), who is playing, whether they have the window at all, and what to do when their own piece changes. */
@@ -53,26 +58,34 @@ export function setMadeChoice(next) {
 /** PURE: a piece as the site sends it, ready to wear; null when it is not a drawing this game can read. */
 export function readMade(raw, { register = registerCustomArticle } = {}) {
   const id = madeId(Number(raw?.id));
-  if (!id || !madeId(Number(raw?.for)) || outfitRefusal(raw?.svg)) return null;
+  if (!id || (!labCoat(id) && !madeId(Number(raw?.for))) || outfitRefusal(raw?.svg)) return null;
   const got = readOutfit(raw.svg);
   if (!got.ok) return null;
   const list = got.pieces.map((p, i) => normalizeDrawnRecord({ ...p, id: `made_${id}_${i}` })).filter(Boolean).map(drawnArticle);
   if (!list.length) return null;
   for (const a of list) register(a.name, { data: a.data, source: a.source });
-  return { id, for: Number(raw.for), name: String(raw.name || got.name).trim().slice(0, 48) || got.name, outfit: Object.freeze({ id: `made-${id}`, pieces: list }) };
+  return { id, for: Number(raw.for) || 0, name: String(raw.name || got.name).trim().slice(0, 48) || got.name, outfit: Object.freeze({ id: `made-${id}`, pieces: list }) };
+}
+
+/** One of the Lab's coats, from the game's own files. */
+async function loadCoat(coat) {
+  const res = await fetchRetry(coat.file);
+  if (!res.ok) throw new Error(`${coat.file}: ${res.status}`);
+  return { id: coat.id, name: coat.name, svg: await res.text() };
 }
 
 /** A piece by number, asked for the first time it is needed; resolves to it, or null when it can't be had. */
 export async function askMade(id, now = Date.now()) {
   const n = madeId(id);
-  if (!n || !load) return null;
+  const coat = labCoat(n);
+  if (!n || (!load && !coat)) return null;
   const have = pieces.get(n);
   if (have && (have.state !== 'failed' || now < have.at + MADE_RETRY_MS)) return have.job || (have.state === 'ready' ? have : null);
   const row = { state: 'loading', at: now };
   pieces.set(n, row);
   row.job = (async () => {
     let got = null;
-    try { got = readMade(await load(n)); } catch { /* asked again after MADE_RETRY_MS */ }
+    try { got = readMade(await (coat ? loadCoat(coat) : load(n))); } catch { /* asked again after MADE_RETRY_MS */ }
     row.job = null;
     if (!got || got.id !== n) { row.state = 'failed'; return null; }
     Object.assign(row, got, { state: 'ready' });
@@ -89,9 +102,10 @@ export const madeVersion = () => version;
 /** The piece to draw on this player now: its number, or 0 (none, not here yet, or somebody else's). */
 export function madeFor(id, player) {
   const n = madeId(id);
-  if (!n || !madeId(player)) return 0;
+  const coat = labCoat(n);
+  if (!n || (!coat && !madeId(player))) return 0;
   const p = pieces.get(n);
-  if (p?.state === 'ready') return p.for === player ? n : 0;
+  if (p?.state === 'ready') return coat || p.for === player ? n : 0;
   askMade(n);
   return 0;
 }

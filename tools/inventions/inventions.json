@@ -1557,7 +1557,12 @@
     "light_switch_front_off",
     "light_switch_front_on",
     "bog_sac_powder",
-    "hall_guestbook"
+    "hall_guestbook",
+    "lab_coats_do_not_press",
+    "lab_coats_blueprint",
+    "lab_coats_small_mishap",
+    "lab_coats_night_shift",
+    "lab_coats_rail"
    ],
    "rulingHints": [
     "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
@@ -17315,6 +17320,26 @@
    "why": "Glitch sold and gave everybody the same wardrobe; no player had a piece of their own. Player idea I838: the map and clothing makers are too technical, so a tester describes a piece, versions come back to the look builder, they ask for changes and keep one. One slot for each tester. It is only drawn: nothing in a pack, a wardrobe or a shop.",
    "ruling": "Austin 2026-12-25: \"Let's build a light version of this in the testers' lab\"; \"Only one clothing item slot per tester.\"",
    "noCompare": "A window of ours.",
+   "rows": []
+  },
+  {
+   "id": "lab-coats",
+   "title": "Four lab coats hanging by the door of the Testers' Lab, which any tester may wear",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/lab-coats.js",
+     "symbol": "LAB_COATS"
+    },
+    {
+     "file": "public/js/features/made-for-you-feature.js",
+     "symbol": "labCoatsOpen"
+    }
+   ],
+   "why": "The Testers' Lab itself is ours. Glitch had one plain lab coat in its wardrobe; these are whole outfits taken from what stands in the Lab (its red button, blueprint posters and teleporter). The one you wear is gone from its peg.",
+   "ruling": "Austin 2026-12-26: \"We should add a hanging lab coats visually to the testers lab, which simply opens up the made for you section with these lab coats as options for testers.\"",
+   "noCompare": "Clothes and pegs of ours, in a room of ours.",
    "rows": []
   },
   {

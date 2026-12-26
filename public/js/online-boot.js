@@ -965,7 +965,7 @@ async function boot({ account = createMinnAccountCore({ baseUri: document.baseUR
   // Signed in already: a character to play, a fresh one or Play solo, once a tab (and again when another tab switched).
   if (!continuedHere(session.player?.id)) {
     // Its code comes while the site is asked who there is to choose from.
-    const loading = import('./character-select.js?v=3cc80ec2');
+    const loading = import('./character-select.js?v=6184686e');
     loading.catch(() => {});
     const characters = await account.characters({ looks: true }).catch(() => null);
     if (justSignedIn && characterChoices(characters, session).rows.length < 2) {

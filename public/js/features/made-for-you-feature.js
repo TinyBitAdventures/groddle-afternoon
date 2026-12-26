@@ -8,15 +8,19 @@
  * not: every version may be worn, and changed at will.
  *
  *  - query('madeForYouFlag', on, engine): the Lab's switch. query('madeForYouOn', engine): whether the tab shows.
+ * The Testers' Lab's coats (js/lab-coats.js, Austin 2026-12-26) are one more set here, for any tester who has looked at
+ * them on their pegs: query('labCoatsOpen', engine), before the Lab opens this tab.
+ *
  *  - query('madeForYouPane', box, engine): the tab's contents. query('madeForYouShown', engine): the version on the
  *    builder's Glitch.
  *
  * The site is asked when the game starts, when the tab opens and every LOOK_MS after; a new version says so once.
  * QA: canvas data madeForYou (off / none / waiting / ready / kept / declined).
  */
-import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=62f22885';
+import { MADE_TEXT_MAX, MADE_TEXT_MIN, askMade, bindMade, madeChoice, madeId, normalizeMade, ownMade, setMadeChoice } from '../made-for-you.js?v=fe3a28aa';
+import { LAB_COATS, labCoat } from '../lab-coats.js?v=96930e6d';
 import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
-import { testerLabAllowed } from '../tester-lab.js?v=afa6dc08';
+import { testerLabAllowed } from '../tester-lab.js?v=d7b07149';
 
 export const MADE_FOR_YOU_FEATURE_ID = 'made-for-you';
 const LOOK_MS = 10 * 60_000;
@@ -69,6 +73,9 @@ export const MADE_TEXT = Object.freeze({
   giftChange: 'Want something changed?',
   giftWaiting: 'Your note is in. Anything new shows up here.',
   giftWorn: 'You\'re wearing this one. Everybody on your street sees it.',
+  coats: 'Lab coats',
+  coatsFrom: 'From the Testers\' Lab',
+  coatsLead: 'These hang by the door for any tester. Try each one on, and change whenever you like.',
   toastGift: (title) => `${title}: a set of clothes was made for you. Open your Look, then Made for you.`,
   toastReady: 'Your piece is ready to look at. Open your Look, then Made for you.',
 });
@@ -119,7 +126,9 @@ let looking = false;
 let error = '';
 let busy = false;
 let shown = 0;
-/** The item open in the window: 0 the slot, else a gift's id. */
+/** The Lab's coats, as an item of the window. */
+const COATS = -1;
+/** The item open in the window: 0 the slot, COATS, else a gift's id. */
 let open = 0;
 let asking = false;
 let draft = '';
@@ -127,8 +136,10 @@ let paneBox = null;
 
 const online = (engine) => engine?.mode === 'multiplayer';
 const slotOn = (engine) => madeChoice().on && testerLabAllowed(engine);
-/** The tab shows for a tester who turned it on, and for anybody who was given a set. */
-const on = (engine) => slotOn(engine) || (online(engine) && (globalThis.GRODDLE_MP_BOOT?.madeForYou === true || giftsOf(mine).length > 0));
+/** A tester who has been to the coats, or has one on. */
+const coatsOn = (engine) => (madeChoice().coats === true || Boolean(labCoat(madeChoice().worn))) && testerLabAllowed(engine);
+/** The tab shows for a tester who turned it on or went to the Lab's coats, and for anybody who was given a set. */
+const on = (engine) => slotOn(engine) || coatsOn(engine) || (online(engine) && (globalThis.GRODDLE_MP_BOOT?.madeForYou === true || giftsOf(mine).length > 0));
 const playerId = () => madeId(Number(globalThis.GRODDLE_MP_BOOT?.player?.id));
 const site = () => { account ??= createMinnAccount({ baseUri: document.baseURI, nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' }); return account; };
 
@@ -170,6 +181,7 @@ const giftOpen = () => giftsOf(mine).find((g) => g.id === open) || null;
 function openItem(id) {
   open = id;
   asking = false;
+  if (id === COATS) { shown = labCoat(madeChoice().worn)?.id || LAB_COATS[0].id; return; }
   const g = giftOpen();
   const r = g || (mine?.request?.here ? mine.request : null);
   const ids = versionsOf(r).map((l) => l.id);
@@ -186,17 +198,19 @@ function take(answer, engine, { quiet = false } = {}) {
   const { seen, worn } = madeChoice();
   const items = [...(r ? [r] : []), ...giftsOf(mine)].map((it) => ({ it, newest: versionsOf(it).at(-1)?.id || 0 }));
   const newest = items.reduce((a, b) => (b.newest > (a?.newest || 0) ? b : a), null);
-  if (newest && newest.newest > seen) {
+  // Somebody at the coats is not moved off them: the new version says so when they next look.
+  const atCoats = open === COATS && paneBox?.isConnected && paneBox.dataset.tab === 'made' && paneBox.getClientRects().length > 0;
+  if (!atCoats && newest && newest.newest > seen) {
     openItem(newest.it.gift ? newest.it.id : 0);
     shown = newest.newest;
     if (!quiet && newest.it.state !== 'kept') engine.toast?.(newest.it.gift ? T.toastGift(newest.it.title) : T.toastReady, 7000);
     setMadeChoice({ seen: newest.newest });
     engine.save?.();
-  } else if (open && !giftOpen()) openItem(0);
+  } else if (open === COATS) { if (!coatsOn(engine)) openItem(0); } else if (open && !giftOpen()) openItem(0);
   else if (!items.some(({ it }) => versionsOf(it).some((l) => l.id === shown)) || (!open && r?.state === 'kept')) openItem(open);
   // Somebody with a set and no slot of their own starts on the set.
-  if (!open && !slotOn(engine) && giftsOf(mine).length) openItem(giftsOf(mine)[0].id);
-  if (worn && !wearable(mine).includes(worn)) wear(0, engine);
+  if (!open && !slotOn(engine)) openItem(giftsOf(mine)[0]?.id || (coatsOn(engine) ? COATS : 0));
+  if (worn && !labCoat(worn) && !wearable(mine).includes(worn)) wear(0, engine);
   engine.setData?.('madeForYou', slotState(mine));
   if (shown) askMade(shown).then(() => redraw(engine));
 }
@@ -286,10 +300,20 @@ function versions(engine, list, named = false) {
 
 /** The slot and each set, when there is more than one thing to open. */
 function items(engine) {
-  const list = [...(slotOn(engine) ? [[0, T.slot]] : []), ...giftsOf(mine).map((g) => [g.id, g.title])];
+  const list = [...(slotOn(engine) ? [[0, T.slot]] : []), ...giftsOf(mine).map((g) => [g.id, g.title]), ...(coatsOn(engine) ? [[COATS, T.coats]] : [])];
   return list.length < 2 ? null : el('div', { class: 'mfy-versions', role: 'group', 'aria-label': 'What was made for you' }, list.map(([id, words]) => el('button', {
     type: 'button', 'aria-pressed': String(id === open), click: () => { openItem(id); draft = ''; if (shown) askMade(shown).then(() => redraw(engine)); redraw(engine); },
   }, words)));
+}
+
+function coatsBody(engine) {
+  const coat = labCoat(shown) || LAB_COATS[0];
+  const worn = madeChoice().worn === coat.id;
+  return [
+    slotCard('kept', coat.name, null, T.coatsFrom),
+    el('p', {}, worn ? T.giftWorn : T.coatsLead),
+    el('div', { class: 'mfy-foot is-row' }, versions(engine, LAB_COATS, true), el('button', { type: 'button', class: worn ? null : 'is-main', 'aria-pressed': String(worn), click: () => { wear(worn ? 0 : coat.id, engine); redraw(engine); } }, worn ? T.off : T.wear)),
+  ];
 }
 
 function giftBody(engine, g) {
@@ -317,6 +341,7 @@ function askForm(engine) {
 }
 
 function body(engine) {
+  if (open === COATS && coatsOn(engine)) return coatsBody(engine);
   if (!online(engine)) return [el('h3', {}, T.title), el('p', {}, T.lead), slotCard('none', T.empty), el('p', { class: 'mfy-muted' }, T.offline)];
   const state = slotState(mine);
   if (!state) return error ? [el('div', { class: 'mfy-foot' }, el('button', { type: 'button', click: () => look(engine, { quiet: true }) }, T.retry))] : [el('p', { class: 'mfy-muted' }, T.loading)];
@@ -362,7 +387,7 @@ function body(engine) {
 function pane(box, engine) {
   const typing = document.activeElement?.id === 'mfy-text' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   paneBox = box;
-  box.replaceChildren(el('div', { class: 'mfy', 'data-made-for-you': giftOpen() ? 'gift' : slotState(mine) || 'loading' }, items(engine), ...body(engine), error ? el('p', { class: 'mfy-err', role: 'alert' }, error) : null));
+  box.replaceChildren(el('div', { class: 'mfy', 'data-made-for-you': open === COATS ? 'coats' : giftOpen() ? 'gift' : slotState(mine) || 'loading' }, items(engine), ...body(engine), error ? el('p', { class: 'mfy-err', role: 'alert' }, error) : null));
   if (typing) {
     const area = box.querySelector('#mfy-text');
     area?.focus({ preventScroll: true });
@@ -398,6 +423,15 @@ export const madeForYouFeature = {
     return madeChoice().on;
   },
 
+  /** The Testers' Lab's pegs were clicked: the tab opens on the coats. */
+  labCoatsOpen(engine) {
+    if (!testerLabAllowed(engine)) return false;
+    if (!madeChoice().coats) { setMadeChoice({ coats: true }); engine.save?.(); }
+    openItem(COATS);
+    askMade(shown).then(() => redraw(engine));
+    return true;
+  },
+
   madeForYouPane(box, engine) {
     pane(box, engine);
     // Opened again, or never answered: ask, without the notice it would give elsewhere.
@@ -407,7 +441,7 @@ export const madeForYouFeature = {
 
   /** The version on the builder's Glitch while the tab is open: the one looked at, or what is worn. */
   madeForYouShown() {
-    if (giftOpen()) return shown;
+    if (open === COATS || giftOpen()) return shown;
     const r = mine?.request;
     if (!r?.here || r.state === 'declined') return 0;
     if (r.state === 'kept') return r.kept;
@@ -416,7 +450,7 @@ export const madeForYouFeature = {
 
   save() {
     const c = madeChoice();
-    return c.on || c.worn || c.seen ? c : undefined;
+    return c.on || c.worn || c.seen || c.coats ? c : undefined;
   },
 
   restore(saved) {

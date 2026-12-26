@@ -35,16 +35,16 @@ import {
   TESTER_LAB_TSID,
   TESTER_LAB_WEIRD_ROOMS,
   isOldGroddleVaultTsid,
-} from '../public/js/tester-lab.js?v=afa6dc08';
+} from '../public/js/tester-lab.js?v=d7b07149';
 import {
   enterTesterLab,
   enterWeirdRoom,
   leaveTesterLab,
   returnFromWeirdRoom,
   testerLabFeature,
-} from '../public/js/features/tester-lab-feature.js?v=757c5396';
+} from '../public/js/features/tester-lab-feature.js?v=7e633537';
 import { INTERROGATION_FALLBACK } from '../public/js/interrogation-room.js?v=f621c3b9';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=b539d3ed';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=04b51e13';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';

@@ -70,6 +70,8 @@ export const OWN_ONE_CLICK = Object.freeze({
   home_light_switch: Object.freeze({ verb: 'home_switch_flip' }),
   // #1729: the placed switch's target names its item (state.itemClass, which oneClickItem reads first).
   furniture_light_switch: Object.freeze({ verb: 'home_switch_flip' }),
+  // Austin 2026-12-26: the Testers' Lab's coats "simply" open the Made for you tab.
+  tester_lab_coats: Object.freeze({ verb: 'open' }),
 });
 
 /**
@@ -92,9 +94,9 @@ export const GLITCH_ONE_CLICK_DOORS = Object.freeze({ street_door: 'enter', para
  * Tower's elevator, whose floors open at once. Glitch's keyboard interaction went the click's way to a
  * signpost with quarter_info (TSFrontController.as startInteractionWith 3586-3592: the
  * LocationSelectorDialog), and the elevator was one (GSJS locations/tower.js tower_build_elevator).
- * Its verb is its OWN_ONE_CLICK one.
+ * Its verb is its OWN_ONE_CLICK one. The Testers' Lab's coats (ours) go the same way.
  */
-export const ENTER_ONE_CLICK = Object.freeze(['tower_elevator']);
+export const ENTER_ONE_CLICK = Object.freeze(['tower_elevator', 'tester_lab_coats']);
 
 /** PURE (#385): is `thing` a Glitch door, which a click goes through, or a thing Enter runs as one (#1544)? */
 export function isOneClickDoor(thing) {
