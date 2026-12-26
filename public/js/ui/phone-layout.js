@@ -12,7 +12,7 @@
  *   never grows: Quests, Sound, Make and the rest are rows of the Menu, and so is anything new;
  * - caption: the street's name as a plain caption under the stats (between the pills sideways),
  *   with the street map's button on it, instead of a second row of pill, and favor with the
- *   street's Giant at its end, so the stats keep room for whole counts (#595);
+ *   street's Giant and the day's quoins (#1879) at its end, so the stats keep room for whole counts (#595);
  * - homes: at home (the street, the house, its yard, a Tower floor) the home's buttons (Decorate,
  *   Cultivate, Change Style), or Decoration Mode's banner while it is open: a row under the caption at
  *   the left, the buttons wrapping in it, the buff strip under it (Austin's iPhone 2026-11-24);
@@ -63,6 +63,8 @@ export const CAPTION_H = 26;
  * centred on it (style.css #favor-stat::before), taller than the caption itself (G1222).
  */
 export const TAP_H = 44;
+/** #1879: a street's name cut to less than this in the caption takes room from favor's number and the clock. */
+export const NAME_MIN_W = 72;
 /** The gap between regions, and the edge inset. */
 export const GAP = 6;
 export const EDGE = 8;
@@ -630,25 +632,52 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     return { kind: '' };
   }
 
-  // Favor with the street's Giant stands at the caption's end on the phone layout, its home in the
-  // stats elsewhere (#595: the stats keep room for whole counts).
-  let favorHome = null;
-  function seatFavor(inCaption) {
-    const favor = doc.getElementById('favor-stat');
+  // Favor with the street's Giant, then the day's quoins, stand at the caption's end on the phone layout,
+  // their home in the stats elsewhere (#595: the stats keep room for whole counts; #1879: a phone showed no quoins).
+  const CAPTION_STATS = ['favor-stat', 'quoin-stat'];
+  const statHomes = new Map();
+  function seatStats(inCaption) {
     const plate = doc.getElementById('street-nameplate');
-    if (!favor || !plate) return;
-    if (inCaption && favor.parentElement !== plate) {
-      favorHome = { parent: favor.parentElement, next: favor.nextSibling };
-      plate.append(favor);
-    } else if (!inCaption && favorHome && favor.parentElement === plate) {
-      favorHome.parent.insertBefore(favor, favorHome.next?.parentElement === favorHome.parent ? favorHome.next : null);
+    if (!plate) return;
+    // Back in reverse, so favor finds the quoins it stood before already home.
+    for (const id of inCaption ? CAPTION_STATS : [...CAPTION_STATS].reverse()) {
+      const stat = doc.getElementById(id);
+      if (!stat) continue;
+      const home = statHomes.get(id);
+      if (inCaption && stat.parentElement !== plate) {
+        statHomes.set(id, { parent: stat.parentElement, next: stat.nextElementSibling });
+        plate.append(stat);
+      } else if (!inCaption && home && stat.parentElement === plate) {
+        home.parent.insertBefore(stat, home.next?.parentElement === home.parent ? home.next : null);
+      }
     }
+    if (!inCaption) {
+      delete plate.dataset.tight;
+      captionFit = '';
+    }
+  }
+
+  // #1879: the street's name comes first: where it would be cut, the quoins' multiplier steps aside; where
+  // under NAME_MIN_W of it is left (a small phone sideways), favor's number and then the clock do too
+  // (style.css [data-tight]). Measured again only when what the caption shows or its room changes.
+  let captionFit = '';
+  function fitCaption(plate, width) {
+    const name = doc.getElementById('street-name');
+    if (!plate || !name || !shown(plate)) return;
+    const kids = [...plate.children].map((c) => (c.hidden ? '' : c.textContent)).join('|');
+    const key = `${kids}|${Math.round(width)}|${plate.className}|${plate.style.getPropertyValue('--plate-room')}`;
+    if (key === captionFit) return;
+    captionFit = key;
+    delete plate.dataset.tight;
+    const cut = () => name.scrollWidth > name.clientWidth + 1;
+    if (cut()) plate.dataset.tight = '1';
+    for (const step of ['2', '3']) if (cut() && name.clientWidth < NAME_MIN_W) plate.dataset.tight = step;
   }
 
   function off() {
     if (!on) return;
     on = false;
-    seatFavor(false);
+    seatStats(false);
     html.classList.remove('phone-layout');
     delete html.dataset.phoneSheet;
     delete html.dataset.phoneSheetSize;
@@ -669,7 +698,7 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     if (!on) {
       on = true;
       html.classList.add('phone-layout');
-      seatFavor(true);
+      seatStats(true);
     }
     keepOne();
     const s = sheetNow();
@@ -678,6 +707,7 @@ export function mountPhoneLayout({ doc = globalThis.document, root, sheets = {},
     const packEl = doc.getElementById('pack-row');
     const packShown = shown(packEl) && doc.defaultView?.getComputedStyle?.(doc.getElementById('pack-bar'))?.visibility !== 'hidden';
     const plate = doc.getElementById('street-nameplate');
+    fitCaption(plate, rr.width);
     const pins = doc.getElementById('quest-pins');
     const buffEl = doc.getElementById('buff-strip');
     // The home's buttons, or Decoration Mode's banner (its note under it too) while it is open.

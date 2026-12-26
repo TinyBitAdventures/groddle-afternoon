@@ -48,7 +48,7 @@ describe('pack card verbs and busy()', () => {
     assert.match(busy, /panelMakesBusy\(\)/);
     assert.doesNotMatch(busy, /panelOnScreen\(\)/);
     assert.equal((src.match(/features\.runPackVerb\(/g) || []).length, 1, 'only runPackCardVerb calls features.runPackVerb');
-    assert.equal((src.match(/closePackPopover\(\);\n\s+runPackCardVerb\(/g) || []).length, 2);
+    assert.equal((src.match(/closePackPopover\(\);\n\s+(?:quickPackBuff\(classTsid, \(\) => )?runPackCardVerb\(/g) || []).length, 2);
   });
 
   it('opening a pack card closes the world verb menu and the Enter chooser', () => {

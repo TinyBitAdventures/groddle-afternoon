@@ -20,7 +20,7 @@ import {
   recordFoodEatMany,
 } from '../public/js/eat-many.js?v=383b30bc';
 import { CANDY_CLASSES, CANDY_DAILY_MAX, PIE_DAILY_MAX, SOURCE_LINES, dailyEatLimit, pieEatGate } from '../public/js/seasons.js?v=f56d18d5';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=0185a88a';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=88877124';
 import { getGameDayKey } from '../public/js/game-day.js?v=7985047b';
 import { createInventory, getItemUseInfo, registerItemUse, useItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { FOOD_VARIETY_UPGRADE, createFoodState, recordFoodEat } from '../public/js/food.js?v=a4a068e9';
@@ -225,7 +225,7 @@ describe('the pack card chooser', () => {
 
   it('eats the chosen count through the pack Eat, cut to the source caps', () => {
     assert.match(game, /function usePackItem\(classTsid, count = 1, stock = null(?:, verbId = '')?\)/); // G1009: or a feast bite's one-item stock
-    assert.match(game, /if \(eatMany\.ticket\) eatPackedParadiseTicket\(classTsid, n\);\s*else usePackItem\(classTsid, n\);/);
+    assert.match(game, /if \(eatMany\.ticket\) eatPackedParadiseTicket\(classTsid, n\);\s*else if \(n === 1\) quickPackBuff\(classTsid, \(\) => usePackItem\(classTsid\)\);\s*else usePackItem\(classTsid, n\);/); // one of a short buff clears a phone's street (#1867)
     assert.match(game, /consumeCountCap\(ordinaryInfo, pc, countItem\(from, classTsid\), \{ energyMax: energyCap\(\) \}\)/);
     assert.match(game, /eatCount > 1\s*\? useItemMany\(from, pc, classTsid, eatCount\)/);
     assert.match(game, /recordFoodEatMany\(foodState, classTsid, \{ \.\.\.eatOpts, count: eaten \}\)/);

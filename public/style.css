@@ -4539,6 +4539,7 @@ button.play-context-head:focus-visible {
   min-height: 28px;
   margin-top: var(--sp-3);
 }
+.avatar-colourways .avatar-subtabs { margin: 0; }
 .avatar-colourways .avatar-palette { flex: 1 1 auto; min-width: 0; margin-top: 0; }
 .avatar-colourways-label {
   flex: none;
@@ -18077,6 +18078,27 @@ body.is-booting .touch-controls { display: none; }
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-black) 25%, transparent), 0 1px 3px color-mix(in srgb, var(--c-black) 50%, transparent);
 }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #favor-stat strong { font-size: inherit; color: inherit; }
+/* #1879 (ours): the day's quoins and their multiplier stand after favor (js/ui/phone-layout.js seatStats). The mark is
+   the bar's, a violet ring and dot, on cream so it reads over any street. At the day's limit the count takes the
+   bar's own limit colours. The multiplier steps aside where it would cut the street's name, then favor's number and the clock
+   where little of the name is left (data-tight 1 to 3). */
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat {
+  display: inline-flex; align-items: center; gap: var(--sp-1); flex: none; height: 20px; margin: 0; padding: 0 var(--sp-2);
+  border: 0; border-radius: var(--radius-pill); background: none; box-shadow: none; color: inherit; font: inherit; line-height: var(--lh-none);
+  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+}
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat > span {
+  flex: none; width: 14px; height: 14px; margin-right: 2px; border-radius: var(--radius-round); font-size: 0;
+  background: radial-gradient(circle, var(--imagination) 0 32%, var(--surface-card) 36% 54%, var(--imagination) 58%);
+  box-shadow: 0 0 0 1px var(--surface-card), 0 1px 3px 1px color-mix(in srgb, var(--c-black) 50%, transparent);
+}
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat :is(strong, small) { margin: 0; color: inherit; font-size: inherit; }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat small { font-weight: var(--fw-regular); }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate[data-tight] > #quoin-stat small,
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate:is([data-tight="2"], [data-tight="3"]) > #favor-stat strong,
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate[data-tight="3"] > :is(#dametime-clock, .street-time-divider) { display: none; }
+:root.phone-layout[data-ui="modern"] #game-root #street-nameplate > #quoin-stat.at-limit { background: var(--accent-soft); color: var(--accent); text-shadow: none; }
+:root.phone-layout[data-ui="modern"] body.nx-hide-meta #game-root #street-nameplate > #quoin-stat { display: none; }
 :root.phone-layout[data-ui="modern"] #game-root #street-nameplate > .smm-phone-btn:not([hidden]) { margin: 0; color: inherit; background: none; box-shadow: none; filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--c-black) 60%, transparent)); }
 @media (orientation: landscape) {
   :root.phone-layout[data-ui="modern"] #game-root #street-nameplate.is-placed:not(.is-under) {
