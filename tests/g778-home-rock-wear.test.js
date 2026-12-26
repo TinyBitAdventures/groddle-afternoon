@@ -57,4 +57,12 @@ describe('G778: a fresh worn-out cultivation gets its restoration token at once'
     assert.match(src, /flush\(engine\)\.catch\(\(\) => false\)\.finally\(\(\) => loadOwn\(\{ force: true \}\)\);/);
     assert.match(src, /if \(w === 'street' \|\| w === 'house'\) ensureRestoreTokens\(now\);/);
   });
+
+  it('#1872: clears cached restore token when server drops a home restoration so Wine of the Dead cancel can be restored again', () => {
+    const src = read('public/js/features/home-street-mp-feature.js');
+    assert.match(
+      src,
+      /client\.on\('msg:project_state', \(msg\) => \{\s*if \(msg\?\.gone !== true\) return;[\s\S]{0,250}own\.tokens\.delete\(job\);\s*restoreAsked\.delete\(job\);\s*restoreAskAt = 0;[\s\S]{0,120}ensureRestoreTokens\(Date\.now\(\)\);/,
+    );
+  });
 });

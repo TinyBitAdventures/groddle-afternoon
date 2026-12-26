@@ -1669,6 +1669,21 @@ function createSession(engine, client) {
     if (!item?.depleted || (item.cycle || 1) !== parsed.cycle) client.send('project_ack', { id });
   });
 
+  // #1872: when the server drops a home restoration (Wine of the Dead cancel), clear the cached
+  // token entry so ensureRestoreTokens re-registers a fresh 0% restoration if the depleted item
+  // is still standing on the home street (preventing "There is no such project here.").
+  client.on('msg:project_state', (msg) => {
+    if (msg?.gone !== true) return;
+    const job = String(msg.job || '');
+    const parsed = readWireId(job);
+    if (!parsed || parsed.owner !== me()) return;
+    own.tokens.delete(job);
+    restoreAsked.delete(job);
+    restoreAskAt = 0;
+    const w = where();
+    if (w === 'street' || w === 'house') ensureRestoreTokens(Date.now());
+  });
+
   savedSlice = null;
   const initWhere = where();
   if (initWhere === 'street' || initWhere === 'house' || initWhere === 'tower') loadOwn({ force: true });
