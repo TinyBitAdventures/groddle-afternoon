@@ -1,230 +1,370 @@
 /**
- * I441: the Large Alakol Model Home (js/model-home.js, tools/model-home, features/model-home-feature.js).
+ * I441: the model homes (js/model-home.js MODEL_HOMES, tools/model-home, features/model-home-feature.js). Every check
+ * below runs on every home in the registry: a new one needs a layout and a row, and nothing here.
  *
  * - The street file is what the builder writes from the measured layout, and says it is a rebuild.
- * - Every floor, by the game's own avatar step: walked end to end both ways, no hole, no way out of
- *   the world, and from every place you can stand you can still reach the way out.
- * - The stairs lead to each other, the front doors and Torpan Cleft's arm lead both ways.
- * - Nothing spawns, and it is left out of Alakol's Completist (Glitch's map never listed it).
+ * - Every floor, by the game's own avatar step: walked end to end both ways, no hole, no way out of the world, and
+ *   from every floor you can still reach the way out.
+ * - Stairs lead to each other, the front door and the signpost's arm lead both ways, and the post is on an open road.
+ * - The furniture is scenery: seats you can reach and sit on, nothing in front of a door, nothing of anybody's.
+ * - Nothing spawns, no snow falls indoors, and no Completist counts it (Glitch's maps never listed one).
  *
  * Run: node --test tests/i441-model-home.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, jumpApex, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
 import { assertStreetGeometry, barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=c68aff30';
 import { exemptForEveryone } from '../public/js/open-roads.js?v=47e24943';
 import { populationForStreet } from '../public/js/street-ecology.js?v=c5988860';
-import { MODEL_HOME_TEXT, MODEL_HOME_TSID, WAY_TSID, isModelHome, modelHomeCard, modelHomeEcology } from '../public/js/model-home.js?v=008ba9cc';
-import { buildModelHome } from '../tools/model-home/build.mjs';
-import { BOUNDS, DOORS, FLOORS, WAY_POST, floorAt } from '../tools/model-home/street.mjs';
+import { isNonCountingStreet } from '../public/js/exploration.js?v=e2d4aad1';
+import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=6672a847';
+import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=e7759aaf';
+import { MODEL_HOMES, MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow } from '../public/js/model-home.js?v=3a7baf94';
+import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
+import { doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 
-const dir = join(import.meta.dirname, '../public/assets/streets');
+const root = join(import.meta.dirname, '..');
+const dir = join(root, 'public/assets/streets');
 const read = (tsid) => JSON.parse(readFileSync(join(dir, `${tsid}.json`), 'utf8'));
-const home = read(MODEL_HOME_TSID);
-const way = read(WAY_TSID);
-const W = BOUNDS.r - BOUNDS.l;
-const H = BOUNDS.b - BOUNDS.t;
-const platforms = platformsScreen(home);
-const barriers = barriersScreen(home);
-const ground = (x, y, vy) => avatarGround(platforms, x, y, vy, { bottom: H });
+const built = buildModelHomes();
 
-/** Drive a body from (x, y): `keys(body, frame)` gives { dir, jump }; stops when `until` says. */
-function drive(x, y, keys, frames, until = () => false) {
-  const body = { x, y, vx: 0, vy: 0, onGround: true };
-  for (let i = 0; i < frames; i += 1) {
-    const k = keys(body, i);
-    steerBody(body, k.dir || 0, NORMAL_BUFF);
-    if (k.jump && body.onGround) {
-      body.vy = JUMP_SPEED;
-      body.onGround = false;
-    }
-    stepAvatar(body, { platforms, barriers, worldW: W, worldH: H, ground });
-    assert.ok(body.x >= 24 && body.x <= W - 24 && body.y >= 0 && body.y <= H, `out of the world at ${body.x}, ${body.y}`);
-    if (until(body)) return { ...body, frames: i + 1, done: true };
-  }
-  return { ...body, frames, done: false };
-}
-const settle = (x, y) => drive(x, y, () => ({ dir: 0 }), 400);
-/** Which floor the feet are on. */
-const floorOf = (b) => Object.keys(FLOORS).find((name) => {
-  const p = FLOORS[name];
-  return b.onGround && b.x >= p[0][0] - 1 && b.x <= p.at(-1)[0] + 1 && Math.abs(floorAt(name, b.x) - b.y) < 2;
-}) || null;
-/** Walk one way until stopped; every frame's floor is collected. */
-function walk(x, y, dir) {
-  const floors = new Set();
-  let still = 0;
-  let last = x;
-  const end = drive(x, y, () => ({ dir }), 3000, (b) => {
-    if (b.onGround) floors.add(floorOf(b));
-    still = Math.abs(b.x - last) < 0.01 ? still + 1 : 0;
-    last = b.x;
-    return still > 30;
-  });
-  return { ...end, floors: [...floors] };
-}
-
-describe('I441: the street file', () => {
-  it('is what the builder writes, marked as a rebuild, with nothing owned or for sale on it', () => {
-    const { street, files } = buildModelHome();
-    assert.deepEqual(home, street);
-    assert.deepEqual(way, JSON.parse(files[`${WAY_TSID}.json`]));
-    assert.equal(home.reconstructed, true);
-    assert.ok(home.why.guessed);
-    assert.doesNotThrow(() => assertStreetGeometry(home));
-    assert.deepEqual(home.signposts, []);
-    assert.equal(home.layers.flatMap((l) => l.decos).length, home.stats.decoCount);
-  });
-
-  it('nothing spawns there: no plots, trees, animals or quoins', () => {
-    const eco = modelHomeEcology(MODEL_HOME_TSID);
-    assert.deepEqual([eco.exact, eco.counts, eco.quoins, eco.companions], [true, {}, 0, false]);
-    assert.equal(modelHomeEcology(WAY_TSID), null);
-    const pop = populationForStreet({ ...home, ecology: eco }, eco);
-    if (Array.isArray(pop)) assert.equal(pop.length, 0);
-    assert.ok(isModelHome('LHV38BSD7G32CMQ'));
-  });
-});
-
-describe('I441: every floor, walked with the game\'s own step', () => {
-  it('the yard from end to end and back, from the pen to the cliff', () => {
-    const right = walk(30, 1288, 1);
-    assert.deepEqual(right.floors, ['yard']);
-    assert.ok(right.x > W - 30, `stopped at ${right.x}`);
-    const left = walk(right.x, right.y, -1);
-    assert.deepEqual(left.floors, ['yard']);
-    assert.ok(left.x < 30, `stopped at ${left.x}`);
-  });
-
-  it('the living room and balcony: the front doors to the rail, where a walk stops', () => {
-    const left = walk(4445, 912, -1);
-    assert.deepEqual(left.floors, ['main']);
-    assert.ok(left.x > 1870 && left.x < 1885, `stopped at ${left.x}`);
-    const right = walk(left.x, left.y, 1);
-    assert.deepEqual(right.floors, ['main']);
-    assert.ok(right.x > 4470);
-  });
-
-  it('a jump over the rail stands on it, and off its low end is a drop into the yard', () => {
-    const on = drive(1900, 912, (b, i) => ({ dir: 0, jump: i === 0 }), 200, (b) => b.onGround && b.y < 905);
-    assert.equal(floorOf(on), 'rail');
-    const off = walk(on.x, on.y, -1);
-    assert.ok(off.floors.includes('yard'), String(off.floors));
-    // Up the rail and off its top end lands back on the balcony.
-    const up = walk(on.x, on.y, 1);
-    assert.ok(up.floors.includes('main'), String(up.floors));
-  });
-
-  it('the top floor out to the roof garden, stopped by the cliff, and off the edge onto the balcony', () => {
-    const right = walk(3955, 407, 1);
-    assert.deepEqual(right.floors, ['top']);
-    assert.ok(right.x > 4300 && right.x < 4330, `stopped at ${right.x}`);
-    const seen = walk(right.x, right.y, -1);
-    assert.ok(seen.floors.includes('top') && !seen.floors.includes(null), String(seen.floors));
-    const garden = drive(3955, 407, () => ({ dir: -1 }), 3000, (b) => b.x < 1990);
-    assert.equal(floorOf(garden), 'top');
-    assert.ok(seen.x < 2000);
-  });
-
-  it('jumping anywhere, either way, never leaves the world or a floor', () => {
-    for (const [name, pts] of Object.entries(FLOORS)) {
-      for (let x = Math.max(30, pts[0][0] + 12); x < Math.min(W - 30, pts.at(-1)[0] - 4); x += 90) {
-        for (const dir of [-1, 0, 1]) {
-          const b = drive(x, floorAt(name, x), (_, i) => ({ dir: i < 60 ? dir : 0, jump: i === 0 }), 400);
-          assert.ok(floorOf(b), `${name} ${x} ${dir}: ended at ${b.x}, ${b.y}`);
-        }
+/** The game's own walking on one home: drive a body, settle, name the floor the feet are on. */
+function walker(street, layout) {
+  const [W, H] = layout.size;
+  const platforms = platformsScreen(street);
+  const barriers = barriersScreen(street);
+  const ground = (x, y, vy) => avatarGround(platforms, x, y, vy, { bottom: H });
+  /** Drive from (x, y): `keys(body, frame)` gives { dir, jump }; stops when `until` says. Never leaves the world. */
+  const drive = (x, y, keys, frames, until = () => false) => {
+    const body = { x, y, vx: 0, vy: 0, onGround: true };
+    for (let i = 0; i < frames; i += 1) {
+      const k = keys(body, i);
+      steerBody(body, k.dir || 0, NORMAL_BUFF);
+      if (k.jump && body.onGround) {
+        body.vy = JUMP_SPEED * (k.high || 1);
+        body.tripleJumping = Boolean(k.high);
+        body.onGround = false;
       }
+      stepAvatar(body, { platforms, barriers, worldW: W, worldH: H, ground });
+      assert.ok(body.x >= 24 && body.x <= W - 24 && body.y >= 0 && body.y <= H, `out of the world at ${body.x}, ${body.y}`);
+      if (until(body)) return { ...body, done: true };
     }
+    return { ...body, done: false };
+  };
+  const floorOf = (b) => Object.keys(layout.floors).find((name) => {
+    const p = layout.floors[name];
+    const x = Math.max(p[0][0], Math.min(p.at(-1)[0], b.x));
+    return b.onGround && Math.abs(x - b.x) < 2 && Math.abs(floorAt(p, x) - b.y) < 3;
+  }) || null;
+  /** Walk one way until stopped: where it ended, the floors it was on, and how far it got on the first. */
+  const walk = (x, y, way) => {
+    const floors = new Set();
+    let still = 0;
+    let last = x;
+    let far = x;
+    const start = floorOf({ x, y, onGround: true });
+    const end = drive(x, y, () => ({ dir: way }), 3500, (b) => {
+      const f = b.onGround ? floorOf(b) : null;
+      if (b.onGround) floors.add(f);
+      if (f === start) far = way > 0 ? Math.max(far, b.x) : Math.min(far, b.x);
+      still = Math.abs(b.x - last) < 0.01 ? still + 1 : 0;
+      last = b.x;
+      return still > 30;
+    });
+    return { ...end, floors: [...floors], far };
+  };
+  return { W, H, drive, floorOf, walk, settle: (x, y) => drive(x, y, () => ({ dir: 0 }), 400) };
+}
+
+/** How far over the floor a door's foot may be and still be in reach (played in Chrome: the Medium's yard stairs, 70). */
+const DOOR_PAD = 75;
+
+/** Px a body's middle keeps from where the drawn floor ends (a shoe's toe is about this far out), but at the street's own ends. */
+const FOOT = 24;
+/** Where a body may come to rest on a floor: inside its drawn ends (layout `drawn`), a foot in, or at the street's end. */
+const restBounds = (layout, name) => {
+  const [l, r] = layout.drawn[name];
+  return [l <= 0 ? 24 : l + FOOT, r >= layout.size[0] ? layout.size[0] - 24 : r - FOOT];
+};
+/** The jump that rises `px`: a triple jump's 500, a spinach jump's 720 (js/hidden-floors.js). */
+const jumpFor = (px) => {
+  let m = 1;
+  while (jumpApex(m, NORMAL_BUFF, { triple: true }) < px) m += 0.02;
+  return m;
+};
+const HIGH_JUMPS = [500, 720].map(jumpFor);
+
+describe('I441: the registry', () => {
+  it('names each home once, with an id of its own and a layout, and leaves no layout over', () => {
+    assert.equal(new Set(MODEL_HOMES.map((h) => h.tsid)).size, MODEL_HOMES.length);
+    assert.equal(new Set(MODEL_HOMES.map((h) => h.label)).size, MODEL_HOMES.length);
+    const layouts = readdirSync(join(root, 'tools/model-home/layouts')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+    assert.deepEqual(layouts, MODEL_HOMES.map((h) => h.layout).sort());
+    for (const h of MODEL_HOMES) {
+      assert.match(h.tsid, /^G[A-Z0-9]{12,15}$/);
+      assert.equal(h.source.slice(1), h.tsid.slice(1));
+      assert.equal(modelHome(h.source), h);
+      assert.doesNotMatch([h.label, ...Object.values(h.words), ...Object.values(MODEL_HOME_TEXT)].join(' '), /[\u2013\u2014]|Glitch/);
+    }
+    assert.equal(isModelHome(MODEL_HOMES[0].way.tsid), false);
+    assert.equal(modelHomeSnow({ tsid: MODEL_HOMES[0].way.tsid }), null);
+    assert.equal(modelHomeEcology(MODEL_HOMES[0].way.tsid), null);
+  });
+
+  it('the Map card names every home of the region on show, and drops the button of the one you are in', () => {
+    assert.equal(modelHomeCard({ hubId: 'none' }), null);
+    for (const hubId of new Set(MODEL_HOMES.map((h) => h.hubId))) {
+      const here = MODEL_HOMES.filter((h) => h.hubId === hubId);
+      const card = modelHomeCard({ hubId: Number(hubId), streetTsid: here[0].way.tsid });
+      assert.equal(card.title, here.length === 1 ? here[0].label : MODEL_HOME_TEXT.several);
+      assert.deepEqual(card.homes.map((r) => [r.tsid, r.text, r.go]), here.map((h) => [h.tsid, h.words.way, true]));
+      if (here.length > 1) assert.deepEqual(card.homes.map((r) => r.name), here.map((h) => h.label));
+      for (const h of here) assert.deepEqual(modelHomeCard({ hubId, streetTsid: h.tsid }).homes.filter((r) => !r.go).map((r) => [r.tsid, r.text]), [[h.tsid, h.words.here]]);
+    }
+  });
+
+  it('Alakol has both of the ones Glitch named, the Large and the Medium', () => {
+    assert.deepEqual(modelHomeCard({ hubId: '76' }).homes.map((r) => r.tsid), ['GHV38BSD7G32CMQ', 'GHV3O6D3AG32NTH']);
   });
 });
 
-describe('I441: the ways in, up, down and out', () => {
-  const doorOf = (key) => home.doors.find((d) => d.id === DOORS[key].id);
-  /** Every door in reach, by a walk along the floor from (x, y). */
-  const reach = (x, y) => {
-    const out = new Set();
-    for (const dir of [-1, 1]) {
-      drive(x, y, () => ({ dir }), 2500, (b) => {
-        const d = b.onGround ? doorAt(home.doors, b.x, b.y) : null;
-        if (d) out.add(d.id);
-        return false;
+for (const home of MODEL_HOMES) {
+  const street = read(home.tsid);
+  const layout = readLayout(home);
+  const way = read(home.way.tsid);
+  const post = way.signposts.find((s) => s.id === home.way.post);
+  const { W, H, drive, floorOf, walk, settle } = walker(street, layout);
+  const doorOf = (key) => street.doors.find((d) => d.id === doorId(key));
+  const front = frontDoor(layout);
+
+  describe(`I441: ${home.label}, the street file`, () => {
+    it('is what the builder writes, marked as a rebuild, with its evidence and what is guessed', () => {
+      assert.deepEqual(street, built.homes.find((h) => h.home === home).street);
+      assert.deepEqual(way, JSON.parse(built.files[`${home.way.tsid}.json`]));
+      assert.deepEqual(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).streets[home.tsid], built.homes.find((h) => h.home === home).row);
+      assert.equal(street.reconstructed, true);
+      for (const k of ['street', 'bounds', 'floors', 'guessed']) assert.ok(street.why[k], k);
+      assert.doesNotThrow(() => assertStreetGeometry(street));
+      assert.deepEqual(street.signposts, []);
+      assert.equal(street.layers.flatMap((l) => l.decos).length, street.stats.decoCount);
+    });
+
+    it('draws only art the game has', () => {
+      const have = new Set(JSON.parse(readFileSync(join(root, 'public/assets/decos/manifest.json'), 'utf8')));
+      for (const d of street.layers.flatMap((l) => l.decos)) assert.ok(d.src ? existsSync(join(root, 'public', d.src)) : have.has(d.sprite), d.sprite);
+      for (const d of street.doors) assert.ok(have.has(d.sprite), d.sprite);
+    });
+
+    it('nothing spawns there: no plots, trees, animals or quoins, and no Completist counts it', () => {
+      const eco = modelHomeEcology(home.tsid);
+      assert.deepEqual([eco.exact, eco.counts, eco.quoins, eco.companions], [true, {}, 0, false]);
+      const pop = populationForStreet({ ...street, ecology: eco }, eco);
+      if (Array.isArray(pop)) assert.equal(pop.length, 0);
+      assert.equal(isNonCountingStreet(home.tsid), true);
+    });
+  });
+
+  describe(`I441: ${home.label}, every floor by the game's own step`, () => {
+    /** Nobody rests off a drawn floor: on a floor's line, and inside where that floor is drawn at the line's own depth. */
+    const rests = (b, from) => {
+      const name = floorOf(b);
+      assert.ok(name, `${from}: at rest on nothing at ${b.x}, ${b.y}`);
+      const [l, r] = restBounds(layout, name);
+      assert.ok(b.x >= l - 1 && b.x <= r + 1, `${from}: at rest at ${b.x} on ${name}, drawn from ${layout.drawn[name]}`);
+    };
+
+    it('each line keeps inside its drawn floor (a floor drawn in perspective ends sooner at the back than at the front)', () => {
+      assert.deepEqual(Object.keys(layout.drawn).sort(), Object.keys(layout.floors).sort());
+      for (const [name, pts] of Object.entries(layout.floors)) {
+        const [l, r] = layout.drawn[name];
+        if (l > 0) assert.ok(pts[0][0] >= l + FOOT, `${name} starts at ${pts[0][0]}, drawn from ${l}`);
+        if (r < W) assert.ok(pts.at(-1)[0] <= r - FOOT, `${name} ends at ${pts.at(-1)[0]}, drawn to ${r}`);
+      }
+    });
+
+    for (const [name, pts] of Object.entries(layout.floors)) {
+      it(`${name}: walked end to end both ways, with no hole, and the last step at each end is on the drawn floor`, () => {
+        const x = Math.max(30, Math.min(W - 30, (pts[0][0] + pts.at(-1)[0]) / 2));
+        const [l, r] = restBounds(layout, name);
+        for (const d of [-1, 1]) {
+          const w = walk(x, floorAt(pts, x), d);
+          assert.ok(!w.floors.includes(null), `stood on no floor: ${w.floors}`);
+          assert.ok(d < 0 ? w.far <= l + 30 : w.far >= r - 30, `going ${d}: got only to ${w.far} of ${layout.drawn[name]}`);
+          rests(w, `${name}, walking ${d}`);
+          rests({ ...w, x: w.floors.length === 1 ? w.far : w.x }, `${name}, walking ${d}`);
+          // And back the whole way, where it stayed on this floor.
+          if (w.floors.length === 1) assert.ok((walk(w.x, w.y, -d).far - x) * -d > 0);
+        }
       });
     }
-    // Standing in front of each door's middle, feet on the floor.
-    for (const d of home.doors) {
-      const f = Object.keys(FLOORS).find((name) => Math.abs(floorAt(name, x) - y) < 2);
-      const at = FLOORS[f] && floorAt(f, d.x);
-      if (f && d.x >= FLOORS[f][0][0] && d.x <= FLOORS[f].at(-1)[0] && doorAt(home.doors, d.x, at, 60)?.id === d.id) out.add(d.id);
-    }
-    return out;
-  };
 
-  it('each flight of stairs comes out in front of the one it must meet, and back', () => {
-    for (const [key, d] of Object.entries(DOORS)) {
-      if (!d.to) continue;
-      const dest = doorDestination(doorOf(key));
-      assert.equal(dest.street, MODEL_HOME_TSID);
-      assert.equal(checkDoorEntry(doorOf(key), { destination: dest }).ok, true);
-      const at = arrivalInTarget(home, doorOf(key).connect.x, doorOf(key).connect.y);
-      assert.deepEqual({ x: at.x, y: at.y }, dest.arrive);
-      const b = settle(dest.arrive.x, dest.arrive.y);
-      assert.equal(floorOf(b), DOORS[d.to].floor);
-      assert.equal(DOORS[d.to].to, key);
-    }
-  });
-
-  it('from any floor you can walk and take stairs to the front doors', () => {
-    const floors = { yard: [30, 1288], main: [1900, 912], top: [2000, 446] };
-    for (const [name, [x, y]] of Object.entries(floors)) {
-      let at = { name, x, y };
-      for (let hop = 0; hop < 4 && !reach(at.x, at.y).has(DOORS.front.id); hop += 1) {
-        const next = [...reach(at.x, at.y)].map((id) => home.doors.find((d) => d.id === id)).find((d) => (at.name === 'top' ? d.id === DOORS.topDown.id : d.id === DOORS.yardUp.id));
-        assert.ok(next, `no stairs from ${at.name}`);
-        at = { name: 'main', ...next.connect.arrive };
+    it('no jump, however high, comes to rest off a drawn floor or leaves the world', () => {
+      for (const [name, pts] of Object.entries(layout.floors)) {
+        const [l, r] = [Math.max(30, pts[0][0] + 2), Math.min(W - 30, pts.at(-1)[0] - 2)];
+        for (let x = l; x < r; x += 90) {
+          for (const d of [-1, 0, 1]) rests(drive(x, floorAt(pts, x), (_, i) => ({ dir: i < 60 ? d : 0, jump: i === 0 }), 400), `${name} ${x} ${d}`);
+        }
+        // Triple jumps and spinach jumps at each end, held toward it all the way, and let go in the air.
+        for (const high of HIGH_JUMPS) {
+          for (const [end, d] of [[l, -1], [r, 1]]) {
+            for (const back of [0, 60, 150, 300, 500]) {
+              const x = Math.max(l, Math.min(r, end - d * back));
+              for (const held of [30, 70, 700]) rests(drive(x, floorAt(pts, x), (_, i) => ({ dir: i < held ? d : 0, jump: i === 0, high }), 900), `${name} ${x} ${d}, ${high.toFixed(1)} high, held ${held}`);
+            }
+          }
+        }
       }
-      assert.ok(reach(at.x, at.y).has(DOORS.front.id), `${name}: no way out`);
+    });
+  });
+
+  describe(`I441: ${home.label}, the ways in, up, down and out`, () => {
+    /** Every door you can take from (x, y): walking either way, whatever floor that ends on, standing at each as you pass. */
+    const reach = (x, y) => {
+      const out = new Set();
+      for (const d of [-1, 1]) {
+        drive(x, y, () => ({ dir: d }), 2800, (b) => {
+          const door = b.onGround ? doorAt(street.doors, b.x, b.y, DOOR_PAD) : null;
+          if (door) out.add(door.id);
+          return false;
+        });
+      }
+      return out;
+    };
+
+    it('stairs come out in front of the one they must meet, and back', () => {
+      for (const [key, d] of Object.entries(layout.doors)) {
+        const own = doorSpot(layout, key);
+        assert.equal(doorAt(street.doors, own.x, own.y, DOOR_PAD)?.id, doorId(key), `${key} cannot be taken from its floor`);
+        if (!d.to) continue;
+        const dest = doorDestination(doorOf(key));
+        assert.equal(dest.street, home.tsid);
+        assert.equal(checkDoorEntry(doorOf(key), { destination: dest }).ok, true);
+        const at = arrivalInTarget(street, doorOf(key).connect.x, doorOf(key).connect.y);
+        assert.deepEqual({ x: at.x, y: at.y }, dest.arrive);
+        assert.equal(floorOf(settle(dest.arrive.x, dest.arrive.y)), layout.doors[d.to].floor);
+        assert.equal(layout.doors[d.to].to, key);
+      }
+    });
+
+    it('from any floor you can walk and take stairs to the front door', () => {
+      for (const [name, pts] of Object.entries(layout.floors)) {
+        const x = Math.max(30, Math.min(W - 30, pts[0][0] + 20));
+        const seen = new Set();
+        const todo = [{ x, y: floorAt(pts, x) }];
+        while (todo.length) {
+          const at = todo.shift();
+          for (const id of reach(at.x, at.y)) {
+            if (seen.has(id)) continue;
+            seen.add(id);
+            const door = street.doors.find((q) => q.id === id);
+            if (door.connect.street === home.tsid) todo.push(door.connect.arrive);
+          }
+        }
+        // A ladder's floors are climbed to, not walked: a home with ladders is tried in Chrome too.
+        if (!street.ladders.length) assert.ok(seen.has(doorId(front)), `${name}: no way out`);
+      }
+    });
+
+    it(`${home.way.label}'s post leads in by the front door, and it leads back beside the post, on a road open to everyone`, () => {
+      const arm = post.connects.filter((c) => c.tsid === home.source);
+      assert.equal(arm.length, 1);
+      assert.equal(arm[0].label, home.label);
+      assert.ok(post.connects.length <= 5, 'a post holds five arms');
+      assert.equal(floorOf(settle(arm[0].arrive.x, arm[0].arrive.y)), layout.doors[front].floor);
+      assert.equal(doorAt(street.doors, arm[0].arrive.x, arm[0].arrive.y)?.id, doorId(front));
+      // Its road is open to everyone from the start, so nobody is shut in or out.
+      const jobs = JSON.parse(readFileSync(join(dir, '../content/street-jobs.json'), 'utf8')).jobs;
+      for (const job of Object.values(jobs).filter((j) => j.kind === 'street' && j.street === home.way.tsid)) assert.ok(exemptForEveryone(job));
+      const out = doorDestination(doorOf(front));
+      assert.equal(out.street, home.way.tsid);
+      const at = arrivalInTarget(way, post.x, post.y);
+      assert.ok(at.snapped);
+      assert.deepEqual(out.arrive, { x: at.x, y: at.y });
+    });
+  });
+
+  describe(`I441: ${home.label}, furnished like a show house`, () => {
+    const seats = streetDecoSeats(street);
+    const staged = street.layers.find((l) => l.id === 'middleground').decos.filter((d) => d.src || d.seat);
+
+    it('has somewhere to sit, several side by side and lying down on at least one', () => {
+      assert.ok(seats.length >= 3, `${seats.length} seats`);
+      const couch = seats.find((s) => s.row.classTsid === 'map_couch');
+      assert.deepEqual(seatVerbs(couch.row.classTsid).map((v) => v.id), ['seat_sit', 'seat_lie']);
+      // Every seat the layout asks for is one (mapSeat drops a seat whose numbers make no sense).
+      assert.equal(seats.filter((s) => s.deco.seat).length, staged.filter((d) => d.seat).length);
+    });
+
+    it('every seat is over a floor you can stand on, near enough to get onto and back off', () => {
+      for (const { row, deco } of seats) {
+        const label = decoSeatLabel(deco);
+        assert.ok(hasSeat(row), label);
+        const [x1, y, x2] = row.lines[0];
+        for (const x of [x1 + 18, x2 - 18]) {
+          const under = Object.values(layout.floors).filter((p) => x >= p[0][0] && x <= p.at(-1)[0]).map((p) => floorAt(p, x)).filter((f) => f > y - 30);
+          const floor = Math.min(...under);
+          // A seat's front is behind or on the walk line: its line 25 to 150 px over it, its foot no more than 20 in front.
+          assert.ok(floor - y > 25 && floor - y < 150, `${label} at ${x}: ${Math.round(floor - y)} px over the floor`);
+          assert.ok(row.y - floor < 20, `${label} stands ${Math.round(row.y - floor)} px in front of the walk line`);
+          assert.equal(floorOf(settle(x, floor)) !== null, true);
+        }
+        const sit = seatFor(row, 'seat_sit', { fromX: x1, fromY: row.y, facing: 1 });
+        assert.ok(sit.x >= x1 && sit.x <= x2 && Math.abs(sit.y - y) <= 1, label);
+        if (row.classTsid !== 'map_couch') continue;
+        assert.ok(seatFor(row, 'seat_lie', { fromX: x1, fromY: row.y, facing: 1 }), `${label} is too short to lie on`);
+        assert.ok(seatFor(row, 'seat_sit', { fromX: x1, fromY: row.y, facing: 1, others: [sit] }), `${label} seats one`);
+      }
+    });
+
+    it('a chair drawn from the side seats you the way it faces', () => {
+      for (const { row, deco } of seats) {
+        const face = Object.keys(DECO_SEAT_FACES).find((k) => deco.sprite === k || deco.sprite.startsWith(`${k}_`));
+        if (!face) continue;
+        const want = DECO_SEAT_FACES[face] * (deco.flip ? -1 : 1);
+        assert.equal(seatFor(row, 'seat_sit', { fromX: row.x, fromY: row.y, facing: -want }).facing, want, deco.sprite);
+      }
+    });
+
+    it('stands clear of the doors and inside the street, and is nobody\'s: scenery with no item in it', () => {
+      for (const f of layout.furniture) {
+        const d = staged.find((q) => q.sprite === f.n.replace('/', '_')) || street.layers.flatMap((l) => l.decos).find((q) => q.sprite === f.n);
+        assert.ok(d, f.n);
+        assert.ok(f.x - d.w / 2 >= 0 && f.x + d.w / 2 <= W && f.b <= H, `${f.n} is off the street`);
+        if (/rug/.test(f.n)) continue;
+        for (const [key, door] of Object.entries(layout.doors)) {
+          const over = Math.min(f.x + d.w / 2, door.x + door.w / 2) - Math.max(f.x - d.w / 2, door.x - door.w / 2);
+          const up = Math.min(f.b, door.b) - Math.max(f.b - d.h, door.b - door.h);
+          assert.ok(over < 12 || up < 0, `${f.n} stands in front of ${key}`);
+        }
+      }
+      for (const d of street.layers.flatMap((l) => l.decos)) for (const k of ['item', 'classTsid', 'id', 'verbs', 'npc']) assert.equal(k in d, false, `${d.sprite} has ${k}`);
+    });
+
+    it('Glitchmas snow falls outside, never in a room', () => {
+      const { rects } = modelHomeSnow({ tsid: home.tsid });
+      const wet = (x, y) => rects.some(([l, t, w, h]) => x >= l && x < l + w && y >= t && y < t + h);
+      assert.ok(layout.indoors.length && layout.outdoors.length);
+      for (const [x, y] of layout.indoors) assert.equal(wet(x, y), false, `snow indoors at ${x}, ${y}`);
+      for (const [x, y] of layout.outdoors) assert.equal(wet(x, y), true, `no snow outdoors at ${x}, ${y}`);
+    });
+  });
+}
+
+describe('I441: the Alakol balconies and the Large one\'s roof garden stop at the drawn edge', () => {
+  it('not at the slab\'s front corner, where you stood on air (Austin 2026-12-25)', () => {
+    for (const [tsid, floor, corner, edge] of [['GHV38BSD7G32CMQ', 'main', 1866, 1979], ['GHV38BSD7G32CMQ', 'top', 1968, 2055], ['GHV3O6D3AG32NTH', 'main', 1750, 1852]]) {
+      const home = modelHome(tsid);
+      const layout = readLayout(home);
+      const pts = layout.floors[floor];
+      const x = pts[0][0] + 200;
+      const w = walker(read(tsid), layout).walk(x, floorAt(pts, x), -1);
+      assert.ok(w.x > edge + FOOT && w.x < edge + 60 && w.x > corner + 80, `${home.label} ${floor}: stopped at ${w.x}`);
+      assert.equal(layout.floors.rail, undefined, 'nobody stands on the handrail');
     }
-  });
-
-  it('Torpan Cleft\'s east post leads in by the front doors, and they lead back beside it', () => {
-    const post = way.signposts.find((s) => s.id === WAY_POST);
-    const arm = post.connects.filter((c) => c.tsid === 'LHV38BSD7G32CMQ');
-    assert.equal(arm.length, 1);
-    assert.equal(post.connects.length, 3);
-    assert.equal(floorOf(settle(arm[0].arrive.x, arm[0].arrive.y)), 'main');
-    assert.equal(doorAt(home.doors, arm[0].arrive.x, arm[0].arrive.y)?.id, DOORS.front.id);
-    // Its road is open to everyone from the start, so nobody is shut in or out.
-    const jobs = JSON.parse(readFileSync(join(dir, '../content/street-jobs.json'), 'utf8')).jobs;
-    for (const job of Object.values(jobs).filter((j) => j.kind === 'street' && j.street === WAY_TSID)) assert.ok(exemptForEveryone(job));
-    const out = doorDestination(doorOf('front'));
-    assert.equal(out.street, WAY_TSID);
-    const at = arrivalInTarget(way, post.x, post.y);
-    assert.ok(at.snapped);
-    assert.deepEqual(out.arrive, { x: at.x, y: at.y });
-  });
-});
-
-describe('I441: the card on the Map', () => {
-  it('shows on Alakol only, says the way, and drops the button once you are there', () => {
-    assert.equal(modelHomeCard({ hubId: '75', streetTsid: WAY_TSID }), null);
-    assert.deepEqual(modelHomeCard({ hubId: 76, streetTsid: WAY_TSID }), { title: MODEL_HOME_TEXT.title, text: MODEL_HOME_TEXT.way, go: true });
-    assert.equal(modelHomeCard({ hubId: '76', streetTsid: MODEL_HOME_TSID }).go, false);
-    assert.doesNotMatch(Object.values(MODEL_HOME_TEXT).join(' '), /[\u2013\u2014]/);
-  });
-});
-
-describe('Glitchmas snow stays out of the rooms', () => {
-  it('falls on the yard, the house front and the roof garden, never under a roof', async () => {
-    const { modelHomeSnow, MODEL_HOME_TSID } = await import('../public/js/model-home.js?v=008ba9cc');
-    assert.equal(modelHomeSnow({ tsid: 'GCR241CP4Q129I1' }), null);
-    const { rects } = modelHomeSnow({ tsid: MODEL_HOME_TSID });
-    const wet = (x, y) => rects.some(([l, t, w, h]) => x + 2250 >= l && x + 2250 < l + w && y + 1400 >= t && y + 1400 < t + h);
-    assert.deepEqual([wet(-1500, -300), wet(200, -1000), wet(1200, -150)], [true, true, true]);
-    assert.deepEqual([wet(300, -600), wet(2000, -600), wet(1500, -1100)], [false, false, false]);
   });
 });

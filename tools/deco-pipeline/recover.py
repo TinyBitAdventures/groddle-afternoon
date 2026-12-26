@@ -279,6 +279,9 @@ SCENE_DECOS.update({
     'deco_cubes_case': 'its four white cubes (js/model-home.js)',
     'deco_lawn_chair_1': 'the roof garden\'s chair (js/model-home.js)',
     'deco_lawn_table_1': 'the roof garden\'s table (js/model-home.js)',
+    # The Medium one's two of its own (LHV3O6D3AG32NTH): the rest of its house is the Large one's pieces.
+    'alakol_house_balcony_extension_middle': 'the wider balcony of the Medium Alakol Model Home (js/model-home.js)',
+    'alakol_house_base_large_wall_for_door': 'its wall round the glass front doors (js/model-home.js)',
 })
 
 # Shimla Mirch Bottletree Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments

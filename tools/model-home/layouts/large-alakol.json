@@ -1,11 +1,60 @@
 {
   "size": [4500, 1400],
+  "source": "reconstruction: Large Alakol Model Home (LHV38BSD7G32CMQ, not in tinyspeck/glitch-locations); layout measured on the archived whole-street pictures (reference only); CC0 decos of source/homes_alakol and Alakol's streets",
+  "swfs": "homes_alakol.swf,groddle1.swf,alakol1.swf",
+  "sky": {"top": "9DBCCC", "bottom": "4D4D4D"},
+  "layers": [
+    {"g": "L2", "id": "T_model_home_sea", "name": "bg_2", "z": -2, "w": 4050, "filters": {"brightness": 28, "contrast": -37, "saturation": -30}},
+    {"g": "L1", "id": "T_model_home_trees", "name": "bg_1", "z": -1, "w": 4230, "filters": {"brightness": 18, "contrast": -45, "saturation": -39}},
+    {"g": "mg", "id": "middleground", "name": "middleground", "z": 0, "filters": {"brightness": 24, "contrast": -24, "saturation": -20}},
+    {"g": "mp", "id": "middleplus", "name": "middleplus", "z": 1, "filters": {"brightness": 24, "contrast": -24, "saturation": -20}}
+  ],
+  "floors": {
+    "yard": [[0, 1288], [665, 1288], [1065, 1262], [1633, 1247], [1950, 1278], [2118, 1296], [2276, 1310], [2700, 1314], [3390, 1314], [3900, 1330], [4233, 1345], [4500, 1345]],
+    "main": [[2018, 912], [4460, 912]],
+    "top": [[2084, 446], [3105, 446], [3230, 424], [3500, 407], [4280, 407]]
+  },
+  "drawn": {"yard": [0, 4500], "main": [1979, 4484], "top": [2055, 4304]},
+  "walls": [
+    {"id": "balcony", "x": 2018, "y": 0, "h": 912},
+    {"id": "main_cliff", "x": 4460, "y": 500, "h": 412},
+    {"id": "roof_garden", "x": 2084, "y": 0, "h": 446},
+    {"id": "top_cliff", "x": 4280, "y": 0, "h": 407}
+  ],
   "doors": {
-    "yardUp": {"x": 3317.0, "b": 1292.5, "w": 132.0, "h": 208.5},
-    "front": {"x": 4444.8, "b": 915.0, "w": 85.5, "h": 260.0},
-    "topDown": {"x": 3954.8, "b": 354.5, "w": 131.5, "h": 208.5},
-    "mainDown": {"x": 3299.8, "b": 854.5, "w": 131.5, "h": 208.5},
-    "mainUp": {"x": 3964.0, "b": 854.5, "w": 132.0, "h": 208.5}
+    "front": {"x": 4444.8, "b": 915.0, "w": 85.5, "h": 260.0, "sprite": "door_asset_main_entrance", "floor": "main"},
+    "topDown": {"x": 3954.8, "b": 354.5, "w": 131.5, "h": 208.5, "sprite": "door_asset_alakol_stairs_down_1", "floor": "top", "to": "mainUp"},
+    "mainUp": {"x": 3964.0, "b": 854.5, "w": 132.0, "h": 208.5, "sprite": "door_asset_alakol_stairs_up_1", "floor": "main", "to": "topDown"},
+    "mainDown": {"x": 3299.8, "b": 854.5, "w": 131.5, "h": 208.5, "sprite": "door_asset_alakol_stairs_down_1", "floor": "main", "to": "yardUp"},
+    "yardUp": {"x": 3317.0, "b": 1292.5, "w": 132.0, "h": 208.5, "sprite": "door_asset_alakol_stairs_up_1", "floor": "yard", "to": "mainDown"}
+  },
+  "rooms": {
+    "living-room": [1850, 540, 4500, 1050],
+    "sofa": [2350, 600, 3400, 1000],
+    "top-floor": [3080, 60, 4500, 500],
+    "roof-garden": [1850, 200, 3100, 500],
+    "yard": [0, 1000, 2300, 1400],
+    "front": [2300, 1000, 4500, 1400]
+  },
+  "furniture": [
+    {"n": "furniture_rug/129", "x": 2835, "b": 930, "w": 390, "h": 112, "under": "deco_alakol_sofa"},
+    {"n": "furniture_floorlamp/91", "x": 2648, "b": 846, "under": "deco_alakol_sofa"},
+    {"n": "furniture_coffeetable/61", "x": 2790, "b": 908},
+    {"n": "furniture_armchair/42", "x": 2360, "b": 884},
+    {"n": "furniture_bed/464", "x": 3560, "b": 398},
+    {"n": "furniture_sidetable/495", "x": 3412, "b": 382},
+    {"n": "furniture_tablelamp/239", "x": 3412, "b": 340},
+    {"n": "furniture_bench/30", "x": 4112, "b": 392},
+    {"n": "deco_lawn_chair_1", "x": 2496, "b": 456, "flip": 1},
+    {"n": "bench", "x": 2960, "b": 1312, "w": 185, "h": 48, "seat": {"kind": "couch", "x": 0, "y": 0.8, "w": 0.8, "label": "Bench"}}
+  ],
+  "why": {
+    "street": "inc_data_maps_prod.js:16577 (hub 76 Alakol) and locations/location.js:2840 (a model home, shown as a location though no map draws it); its location file was never published.",
+    "bounds": "The whole-street pictures are 4500 x 1400 and hold the house pieces at their own size, so one picture px is one world px. Where 0,0 stood is unknown.",
+    "floors": "Where feet and dropped things stand in players' Snaps of the place (feet at 1288 in the pen, 912 in the living room and on the balcony, 446 in the roof garden, about 406 on the top floor). The balcony and the roof are drawn in perspective: `drawn` is where each floor ends at the walk line's own depth (inside the balcony's glass, on the roof's stones, at the foot of the cliff), and a wall stands there.",
+    "stairs": "The four stairs doors carry Tiny Speck's own up and down arrows; each leads to the one it must meet.",
+    "wayOut": "The glass front doors in the cliff, to Torpan Cleft (ours). Navran Dissent's file lists this street (LCR8F1FLBI12F2H.xml geometry sources), so that was the way once, but its road is shut until a street project opens it; Torpan Cleft has the subway and is open to everyone.",
+    "guessed": "Where x 0 stood; that the front doors were the way out; the exact slopes between the spots feet were seen at; the ground under the grass where the pictures' own pieces could not be told apart. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."
   },
   "decos": [
     {"n": "cloud_fluffy_2", "g": "L2", "x": 1916.0, "b": 753.0, "w": 1260.0, "h": 268.0},
@@ -294,5 +343,7 @@
     {"n": "alakol_house_balcony_railing_middleplus", "g": "mp", "x": 2014.5, "b": 970.0, "w": 287.0, "h": 88.0},
     {"n": "alakol_house_animal_pen_middleplus", "g": "mp", "x": 481.0, "b": 1350.0, "w": 1210.0, "h": 130.0},
     {"n": "heights_topper_2", "g": "mg", "x": 3890, "b": 1392, "w": 170, "h": 36}
-  ]
+  ],
+  "indoors": [[2550, 650], [4250, 650], [3350, 250], [3800, 200], [2900, 850]],
+  "outdoors": [[750, 1100], [2450, 400], [2100, 300], [3450, 1250]]
 }

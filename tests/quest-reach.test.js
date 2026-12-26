@@ -18,17 +18,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=752f542b';
-import { createQuestState } from '../public/js/quests.js?v=cac4ba4b';
-import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=85daf1df';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=12b6a231';
+import { createQuestState } from '../public/js/quests.js?v=4a49f35e';
+import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=6168fd36';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=3b80f664';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
 import { routeGraph } from '../public/js/map-routes.js?v=a25b5d7a';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f63cd83e';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=03d3442d';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=3449327b';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=830471a2';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5f1b95ff';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=3a7baf94';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
@@ -76,9 +77,10 @@ before(async () => {
 });
 
 describe('which quests wait for a road on a fresh world', () => {
-  it('a fresh world reaches 252 streets: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and Torpan Cleft\'s to the Model Home (I441)', () => {
+  it('a fresh world reaches 251 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and every model home by its sign (I441)', () => {
     const w = world(freshJobs());
-    assert.equal(w.reach.size, 252);
+    assert.equal(w.reach.size, 251 + MODEL_HOMES.length);
+    for (const h of MODEL_HOMES) assert.equal(w.reach.has(h.tsid), true, `${h.label}, by ${h.way.label}'s sign`);
     // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
     // with Fairgower Lane, a street project's street that stays closed on a fresh world.
     assert.equal(w.reach.has('GTRPP1100BLOCK1') && w.reach.has('GTRTS1100BLOCK1'), true);

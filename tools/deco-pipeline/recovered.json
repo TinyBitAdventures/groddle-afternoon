@@ -61,6 +61,26 @@
    ],
    "png_sha": "fa44ad594be680aa"
   },
+  "alakol_house_balcony_extension_middle": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_balcony_extension_middle",
+   "swf_sha": "5cff7b7dc225c000",
+   "stage": [
+    547.0,
+    333.4
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 1,
+   "streets": 1,
+   "scene": "the wider balcony of the Medium Alakol Model Home (js/model-home.js)",
+   "png": [
+    1094,
+    667
+   ],
+   "png_sha": "ea5457e1d791395e"
+  },
   "alakol_house_base_large_1": {
    "swf": "bundle:pol_int_alakol.swf#alakol_house_base_large_1",
    "swf_sha": "c2d1ff2cdd6f27eb",
@@ -80,6 +100,26 @@
     1469
    ],
    "png_sha": "cad637b78d2a5aae"
+  },
+  "alakol_house_base_large_wall_for_door": {
+   "swf": "bundle:pol_int_alakol.swf#alakol_house_base_large_wall_for_door",
+   "swf_sha": "841a21602e6a1105",
+   "stage": [
+    301.55,
+    416.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 1,
+   "streets": 1,
+   "scene": "its wall round the glass front doors (js/model-home.js)",
+   "png": [
+    604,
+    833
+   ],
+   "png_sha": "2f899bc7af7edd5e"
   },
   "alakol_house_base_small_1": {
    "swf": "bundle:pol_int_alakol.swf#alakol_house_base_small_1",

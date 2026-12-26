@@ -13799,8 +13799,17 @@
       "file": "assets/streets/GHV38BSD7G32CMQ.json",
       "hubId": "76",
       "hubName": "Alakol",
-      "platforms": 19,
-      "decos": 286,
+      "platforms": 16,
+      "decos": 296,
+      "reconstructed": true
+    },
+    "GHV3O6D3AG32NTH": {
+      "label": "Medium Alakol Model Home",
+      "file": "assets/streets/GHV3O6D3AG32NTH.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 14,
+      "decos": 445,
       "reconstructed": true
     }
   }

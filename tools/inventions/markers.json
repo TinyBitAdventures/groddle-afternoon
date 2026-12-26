@@ -1243,7 +1243,7 @@
     "ours: and lone shooting stars in the night sky (ours, Austin 2026-11-27; the rules": "meteor-shower"
   },
   "public/js/features/model-home-feature.js": {
-    "ours: a card in Alakol's Shortcuts with the way there (ours; the region map never drew": "model-home-way"
+    "ours: naming its model homes, with the way to each (ours; no map drew": "model-home-way"
   },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
@@ -2316,7 +2316,8 @@
   },
   "public/js/model-home.js": {
     "ours: * - Ours: the way in is an arm on Torpan Cleft's east": "model-home-way",
-    "ours: The card on Alakol's Map (ours: Glitch's map never named the place).": "model-home-way"
+    "ours: The Map card's own words (ours: Glitch's map never named the places).": "model-home-way",
+    "ours: and Glitch's own (the same with an L); an id of ours says so in its layout's": "model-home-way"
   },
   "public/js/moon-wallpaper.js": {
     "ours: Dark Uralia Wallpaper glows at night (idea I604, ours, a player's ask; Austin 2026-12-24:": "moon-wallpaper-glow"

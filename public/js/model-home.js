@@ -1,68 +1,107 @@
 /**
- * The Large Alakol Model Home (I441), rebuilt as a public place on Alakol: a glass house on a cliff
- * over the sea, with a yard and an empty animal pen below it. Pure data and rules (no Pixi, no DOM).
- * tools/model-home/build.mjs writes its street JSON from tools/model-home/layout.json; what features/
- * model-home-feature.js does with this is keep it empty and put a card on Alakol's Map.
+ * The model homes (I441): the public show houses of the old home streets, rebuilt as places anybody may walk through.
+ * One row of MODEL_HOMES per home, and nothing else in the game names one. Pure data and rules (no Pixi, no DOM).
+ * tools/model-home/build.mjs writes each street from its layout (tools/model-home/layouts/<layout>.json); how to add a
+ * home is in tools/model-home/readme.md. features/model-home-feature.js keeps them empty and puts their card on the Map.
  *
  * What Glitch had
- * - GSJS names it in Alakol's list of streets (inc_data_maps_prod.js 16577, LHV38BSD7G32CMQ "Large
- *   Alakol Model Home ") and lets a player's location there show although no map draws it (locations/
- *   location.js is_hidden 2840, "Model homes"). Its location file is not in the public dump.
- * - Navran Dissent's file (LCR8F1FLBI12F2H.xml, geometry `sources`) lists it, so it led to Navran
- *   Dissent. By the time that file was kept no arm on Navran named it.
- * - Ours: the way in is an arm on Torpan Cleft's east signpost, not Navran's. Navran Dissent, like
- *   nearly all of Alakol, is a street project's road, shut until players build it, and this is a place
- *   for everyone: Torpan Cleft has the subway, so its road is open in every world (js/open-roads.js).
- * - Eight whole-street Snaps, all 4500 x 1400 (reference only), show the place; every house piece in
- *   them is in tinyspeck/glitch-locations source/homes_alakol (CC0), and 21 players' Snaps show where
- *   feet stood on each floor. tools/model-home/layout.json says how each was measured.
+ * - GSJS names two, in Alakol's list of streets (inc_data_maps_prod.js 16577-16578: LHV38BSD7G32CMQ "Large Alakol Model
+ *   Home ", LHV3O6D3AG32NTH "Medium  Alakol Model Home"), and lets a player's location there show although no map draws
+ *   them (locations/location.js is_hidden 2840, "Model homes"). Neither location file is in the public dump.
+ * - Navran Dissent's file (LCR8F1FLBI12F2H.xml, geometry `sources`) lists the Large one, so it led to Navran Dissent. By
+ *   the time that file was kept no arm on Navran named it.
+ * - Ours: the way in is an arm on Torpan Cleft's east signpost, not Navran's. Navran Dissent, like nearly all of Alakol,
+ *   is a street project's road, shut until players build it, and these are places for everyone: Torpan Cleft has the
+ *   subway, so its road is open in every world (js/open-roads.js).
  *
- * Nobody owns it: nothing is bought, decorated, planted or harvested there. The two garden beds are
- * scenery, with no plots (Glitch kept 28 plots, trees and animals there; Austin's default for I441).
+ * Nobody owns one: nothing is bought, decorated, planted, harvested or picked up there (Glitch kept plots, trees and
+ * animals in the Alakol ones; Austin's default for I441 is none). Their furniture is drawn with the street, as its trees
+ * and walls are; the seats among it are sat on (js/deco-seats.js mapSeat).
+ *
+ * A row:
+ *   tsid, source   the street's id here and Glitch's own (the same with an L); an id of ours says so in its layout's `why`
+ *   label          what the sign, the Map card and the street name say
+ *   hubId, hubName the region, whose Map shows the card
+ *   layout         tools/model-home/layouts/<layout>.json
+ *   way            the street its sign stands on: { tsid, label, post }. A road open to everyone, a post with an arm free
+ *   words          the Map card's: `way` (how to get there) and `here` (while you stand in it)
+ *   openAir        where Glitchmas snow falls, [x1, y1, x2, y2] in the picture's px (0, 0 the top left): never under a roof
  */
+const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir) });
+const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
 
-export const MODEL_HOME_TSID = 'GHV38BSD7G32CMQ';
-export const MODEL_HOME_SOURCE_TSID = 'LHV38BSD7G32CMQ';
-export const MODEL_HOME_LABEL = 'Large Alakol Model Home';
-export const MODEL_HOME_HUB = Object.freeze({ hubId: '76', hubName: 'Alakol' });
-/** The street its signpost arm stands on, and where its front doors let you out. */
-export const WAY_TSID = 'GCR241CP4Q129I1';
-export const WAY_LABEL = 'Torpan Cleft';
+export const MODEL_HOMES = Object.freeze([
+  home({
+    tsid: 'GHV38BSD7G32CMQ',
+    source: 'LHV38BSD7G32CMQ',
+    label: 'Large Alakol Model Home',
+    hubId: '76',
+    hubName: 'Alakol',
+    layout: 'large-alakol',
+    way: TORPAN,
+    words: {
+      way: 'A glass house over the sea, open to everyone. Follow the sign on Torpan Cleft.',
+      here: 'You are here. Nobody lives in it, so walk right through.',
+    },
+    openAir: [
+      [-750, -1600, 1865, 2000], // left of the house
+      [1865, -1600, 3077, 495], // the roof garden, up to the top room
+      [1865, 1043, 5250, 2000], // the yard and the front doors, under the main floor
+    ],
+  }),
+  home({
+    tsid: 'GHV3O6D3AG32NTH',
+    source: 'LHV3O6D3AG32NTH',
+    label: 'Medium Alakol Model Home',
+    hubId: '76',
+    hubName: 'Alakol',
+    layout: 'medium-alakol',
+    way: TORPAN,
+    words: {
+      way: 'One big room and a balcony over the trees. It is on the same sign.',
+      here: 'You are here. Have a seat, nobody lives in it.',
+    },
+    openAir: [
+      [-750, -1600, 1896, 2000], // left of the house, and the balcony's open end
+      [1896, 596, 4750, 2000], // the yard, under the main floor
+    ],
+  }),
+]);
 
-/** The card on Alakol's Map (ours: Glitch's map never named the place). */
-export const MODEL_HOME_TEXT = Object.freeze({
-  title: MODEL_HOME_LABEL,
-  way: `A glass house over the sea, open to everyone. Follow the sign on ${WAY_LABEL}.`,
-  here: 'You are here. Nobody lives in it, so walk right through.',
-  go: 'Show the way',
-});
-
+const BY_TSID = new Map(MODEL_HOMES.map((h) => [h.tsid, h]));
 const g = (tsid) => String(tsid || '').replace(/^L/, 'G');
-export const isModelHome = (tsid) => g(tsid) === MODEL_HOME_TSID;
+/** The home's row for a street id (either letter), or null. */
+export const modelHome = (tsid) => BY_TSID.get(g(tsid)) || null;
+export const isModelHome = (tsid) => BY_TSID.has(g(tsid));
 
 /** Exactly nothing spawns: outdoors (so day, night and weather reach it), with no plots, trees or animals. */
 export function modelHomeEcology(tsid) {
-  if (!isModelHome(tsid)) return null;
-  return { label: MODEL_HOME_LABEL, sourceTsid: MODEL_HOME_SOURCE_TSID, counts: {}, exact: true, companions: false, quoins: 0, reconstructed: true };
+  const h = modelHome(tsid);
+  return h && { label: h.label, sourceTsid: h.source, counts: {}, exact: true, companions: false, quoins: 0, reconstructed: true };
 }
+
+/** Where Glitchmas snow falls in one (features/seasons-feature.js): { rects: [[x, y, w, h]] } in the street's px, or null. */
+export function modelHomeSnow(street) {
+  const h = modelHome(street?.tsid);
+  return h && { rects: h.openAir.map(([x1, y1, x2, y2]) => [x1, y1, x2 - x1, y2 - y1]) };
+}
+
+/** The Map card's own words (ours: Glitch's map never named the places). */
+export const MODEL_HOME_TEXT = Object.freeze({ several: 'Model Homes', go: 'Show the way' });
 
 /**
- * Where Glitchmas snow falls here (features/seasons-feature.js): the yard, the front of the house below the
- * balcony, and the open roof garden, never under a roof. Street px; world px are these less the street's l and t.
+ * PURE: the Map card for the region on show, or null where it has no model home: { title, homes: [{ tsid, name, text, go }] }.
+ * One home is the card's title and has no `name`; several each have theirs. `go` is false while you stand in it.
  */
-const OPEN_AIR = Object.freeze([
-  [-3000, -3000, -385, 600], // left of the house
-  [-385, -3000, 827, -905], // the roof garden, up to the top room
-  [-385, -357, 3000, 600], // the yard and the front doors, under the main floor
-]);
-export function modelHomeSnow(street) {
-  if (!isModelHome(street?.tsid)) return null;
-  return { rects: OPEN_AIR.map(([x1, y1, x2, y2]) => [x1 + 2250, y1 + 1400, x2 - x1, y2 - y1]) };
-}
-
-/** PURE: the Map card for the region on show, or null: { text, go } (`go` false while you stand in it). */
 export function modelHomeCard({ hubId, streetTsid } = {}) {
-  if (String(hubId ?? '') !== MODEL_HOME_HUB.hubId) return null;
-  const here = isModelHome(streetTsid);
-  return { title: MODEL_HOME_TEXT.title, text: here ? MODEL_HOME_TEXT.here : MODEL_HOME_TEXT.way, go: !here };
+  const here = MODEL_HOMES.filter((h) => h.hubId === String(hubId ?? ''));
+  if (!here.length) return null;
+  const one = here.length === 1;
+  return {
+    title: one ? here[0].label : MODEL_HOME_TEXT.several,
+    homes: here.map((h) => {
+      const inside = h.tsid === g(streetTsid);
+      return { tsid: h.tsid, name: one ? '' : h.label, text: inside ? h.words.here : h.words.way, go: !inside };
+    }),
+  };
 }

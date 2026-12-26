@@ -18099,17 +18099,37 @@
   },
   {
    "id": "model-home-way",
-   "title": "The way into the Large Alakol Model Home, and its card on the Map",
+   "title": "The ways into the model homes, and their card on the Map",
    "kind": "placement",
    "status": "kept",
    "where": [
     {
      "file": "public/js/model-home.js",
-     "symbol": "WAY_TSID"
+     "symbol": "MODEL_HOMES"
     }
    ],
-   "why": "Its location file is lost. Torpan Cleft has the Subway, so its sign is open to everyone.",
-   "ruling": "Austin 2026-12-24 (idea sheet, marked to build).",
+   "why": "Their location files are lost. Each one's sign stands on a street whose road is open to everyone (Torpan Cleft has the Subway).",
+   "ruling": "Austin 2026-12-24 (idea sheet, marked to build), and 2026-12-25 for the rest of them.",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "model-home-furniture",
+   "title": "The model homes are furnished, and their seats can be sat on",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/model-home/furniture.mjs",
+     "symbol": "pieceDeco"
+    },
+    {
+     "file": "public/js/deco-seats.js",
+     "symbol": "DECO_SEAT_FACES"
+    }
+   ],
+   "why": "Glitch's own had the sofa, ottoman, cubes, shelf and lawn chair of their art and nothing else, and no sit pose. The rest is Tiny Speck's own furniture, drawn with the street like its trees: it cannot be taken, moved or stored in.",
+   "ruling": "Austin 2026-12-25 (\"decorated with basic furniture and seating, like a model home would be\").",
    "noCompare": "An addition of ours, not a change to something Glitch drew.",
    "rows": []
   },

@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!-- Served from the spike root by tools/model-home/shots.mjs; game modules and assets resolve under public/. -->
+<base href="/public/" />
+<title>Model home picture</title>
+<script src="vendor/pixi/pixi-8.23.0.min.js"></script>
+</head>
+<body style="margin:0;background:#222">
+<script type="module">
+/**
+ * A whole street, or a box of it, drawn by the game's own renderer the way a whole-street Snap was taken: every far
+ * layer stretched to the street (LocationRenderer.as getSnapshot 692-703), so it lies over the saved pictures px for px.
+ * Set up as tools/loading-strips/render.html is; nobody stands in it.
+ */
+const gameSrc = await (await fetch('game.js')).text();
+const keyed = (name) => new RegExp(`from '(\\./js/${name}\\.js(?:\\?v=[0-9a-f]+)?)'`).exec(gameSrc)[1];
+const { installPixiFixes } = await import(keyed('pixi-fixes'));
+const textures = await import(keyed('textures'));
+const { installHiresDecos } = await import(keyed('deco-hires'));
+const { buildStreetEntities, buildStreetView, loadDecoManifest } = await import(keyed('street-render'));
+const PIXI = globalThis.PIXI;
+PIXI.Filter.defaultOptions.resolution = 'inherit';
+installPixiFixes(PIXI);
+installHiresDecos(textures, { renderer: () => null });
+const app = new PIXI.Application();
+await app.init({ width: 64, height: 64, background: 0, antialias: true, resolution: 1, preference: 'webgl', preserveDrawingBuffer: true });
+const available = await loadDecoManifest();
+const sprites = (node, out = []) => {
+  if (node instanceof PIXI.Sprite) out.push(node);
+  for (const c of node.children || []) sprites(c, out);
+  return out;
+};
+async function settle(root) {
+  for (const until = Date.now() + 30000; Date.now() < until;) {
+    if (!sprites(root).some((s) => !s.destroyed && !textures.isLoaded(s.texture) && !textures.isFailed(s.texture))) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+let all = null;
+/** The street's picture: box [x1, y1, x2, y2] in street px (the whole street without one) at `scale`. */
+window.streetPicture = async (file, box = null, scale = 1) => {
+  if (all?.file !== file) {
+    all?.root.destroy({ children: true });
+    const street = await (await fetch(file, { cache: 'no-store' })).json();
+    const W = street.bounds.r - street.bounds.l;
+    const H = street.bounds.b - street.bounds.t;
+    const view = buildStreetView(street, PIXI, { renderer: app.renderer });
+    for (const lc of view.parallaxLayers) lc.scale.x = W / lc.parallaxLayer.w;
+    const sky = view.children.find((c) => c.zIndex === -1100);
+    if (sky) Object.assign(sky, { x: 0, y: 0, width: W, height: H });
+    const root = new PIXI.Container();
+    const doors = buildStreetEntities(PIXI, street, available);
+    root.addChild(view, doors, ...(view.frontView ? [view.frontView] : []));
+    app.stage.addChild(root);
+    await settle(root);
+    await new Promise((r) => setTimeout(r, 500));
+    all = { file, root, W, H };
+  }
+  const [x1, y1, x2, y2] = box || [0, 0, all.W, all.H];
+  app.renderer.resize(Math.round((x2 - x1) * scale), Math.round((y2 - y1) * scale));
+  all.root.scale.set(scale);
+  all.root.position.set(-x1 * scale, -y1 * scale);
+  app.render();
+  return app.canvas.toDataURL('image/png');
+};
+window.pictureReady = true;
+</script>
+</body>
+</html>
