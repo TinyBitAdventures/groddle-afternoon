@@ -5,7 +5,8 @@
  * A piece in a layout is { n, x centre, b foot, flip? } in picture px, where n is either
  * - a street deco (deco_ottoman_1), with its own w and h (or HOUSE_PIECES' size), or
  * - a furniture class with a style, furniture_coffeetable/61 (furniture_desk alone is the plain piece): the art, its size
- *   and where it is sat on come from the game's own furniture catalog (js/furniture-upgrades.js, js/furniture-plats-data.js).
+ *   and where it is sat on come from the game's own furniture catalog (js/furniture-upgrades.js, js/furniture-plats-data.js), or
+ * - an old house's own storage or shelf, bag_cabinet_heights_3_3, bag_trophycase_heights (BAG_PIECES): scenery, never opened.
  *
  * Seats: any chair, stool, armchair, bench, sofa, loveseat or bed, and the pieces SEATS names, can be sat on, unless the
  * layout says "seat": false. A bench, sofa, loveseat or bed holds several side by side and one may lie on it.
@@ -32,6 +33,22 @@ export const SEATS = Object.freeze({
   deco_lawn_chair_1: { kind: 'chair', x: -0.11, y: 0.39, w: 0.3, label: 'Lawn Chair' },
 });
 
+/** The drawn size of the old houses' own storage and shelves (assets/sprites/furniture/<n>.webp, world px): add one as it is used. */
+export const BAG_PIECES = Object.freeze({
+  bag_cabinet_heights_3_3: [172, 187],
+  bag_trophycase_heights: [316, 46],
+  bag_cabinet_crap_2_3: [104, 191],
+  bag_cabinet_crap_3_3: [195, 190],
+  bag_cabinet_ok_3_4: [186, 227],
+  bag_cabinet_ok_3_3: [187, 171],
+  bag_cabinet_nice_3_4: [193, 258],
+  bag_cabinet_fancy_4_4: [214, 265],
+  bag_trophycase_crap: [287, 59],
+  bag_trophycase_ok: [283, 34],
+  bag_trophycase_nice: [282, 50],
+  bag_trophycase_fancy: [284, 48],
+});
+
 const round = (v) => Math.round(v * 1000) / 1000;
 const LABELS = { furniture_bed: 'Bed', furniture_sofa: 'Sofa', furniture_loveseat: 'Loveseat', furniture_bench: 'Bench', furniture_chair: 'Chair', furniture_armchair: 'Armchair', furniture_stool: 'Stool' };
 
@@ -55,14 +72,20 @@ function furnitureSeat(cls, style) {
 export function pieceDeco(d) {
   const [cls, style = ''] = d.n.split('/');
   const own = cls.startsWith('furniture_') && isFurniture(cls);
-  const size = own ? furnitureSize(cls, style) : { w: HOUSE_PIECES[cls]?.[0], h: HOUSE_PIECES[cls]?.[1] };
+  // A part of a big piece, [x, y, w, h] in its own world px (its picture is 2 px to one), drawn by itself.
+  if (d.crop) return { sprite: d.n, src: `assets/decos/groddle/${d.n}.webp`, frame: d.crop.map((v) => v * 2), w: d.crop[2], h: d.crop[3] };
+  const [pw, ph] = HOUSE_PIECES[cls] || BAG_PIECES[cls] || [];
+  const size = own ? furnitureSize(cls, style) : { w: pw, h: ph };
   const w = d.w ?? size.w;
   const h = d.h ?? size.h;
   if (!(w > 0 && h > 0)) throw new Error(`model home: no size for ${d.n}`);
   const seat = d.seat === false ? null : { ...(own ? furnitureSeat(cls, style) : SEATS[cls]), ...(d.seat || {}) };
+  if (BAG_PIECES[cls]) return { sprite: cls, src: `assets/sprites/furniture/${cls}@3x.webp`, w, h };
   if (!own) return { sprite: cls, w, h, ...(seat?.kind ? { seat } : {}) };
   const art = pieceArt(cls, style);
   if (!art?.path) throw new Error(`model home: no art for ${d.n}`);
   if (style && !art.path.includes(`/${style}`)) throw new Error(`model home: no style ${d.n}`);
-  return { sprite: d.n.replace('/', '_'), src: art.path, w, h, ...(seat?.kind ? { seat } : {}) };
+  // The plain pieces' sharp file, as the styled ones' is (zone.schema.json: a deco's own src names its scale).
+  const src = art.path.includes('@') ? art.path : art.path.replace(/\.webp$/, '@3x.webp');
+  return { sprite: d.n.replace('/', '_'), src, w, h, ...(seat?.kind ? { seat } : {}) };
 }

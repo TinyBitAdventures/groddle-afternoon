@@ -47,7 +47,7 @@ Everything is in picture px: 0, 0 the top left, one px one world px (check that 
 
 1. **Look for the template street first.** The Medium Alakol is Alakol Start (`GNV57FNCD0D2059`, a CC0 location file) piece for piece, with a house set on it. Take the region's Start streets and home templates out of `assets/streets/index.json`, draw them and compare. A match gives every yard piece, each far layer's real width and colours, and the yard's walk line, exactly.
 2. **Set up a scratch folder** with the emptiest saved picture as `picture.png` and a `fit.json` (`fit.py`'s header has the shape). Pictures are reference only: they never go in the repo. Art that is not shipped yet goes in the folder's `png/` (`java -jar` FFDec at zoom 2, `tools/ffdec.mjs`).
-3. **`fit.py find`** says where each named piece stands, by SIFT, to under a pixel. Trust the finds with 15 or more `inl`, or `right` over .9. Do the house first, then the yard; `--rot` only for the few pieces that are turned (it is ten times slower).
+3. **`fit.py find`** says where each named piece stands, by SIFT, to under a pixel. Trust the finds with 15 or more `inl`, or `right` over .9. Do the house first, then the yard; `--rot` only for the few pieces that are turned (it is ten times slower). Rock is the exception: a cave's cliff and ceiling are the same three or four rocks laid end to end at their own size and turned right round (`heights_mound_3` at -42, `heights_bandaid_3` at 75), so try every angle there (`--rots " -90,-80,.."`) and keep the finds at the piece's own size.
 4. **`fit.py colour`** reads a layer's brightness, contrast and saturation off one clean piece. A piece found with many `inl` but a low `right` is in another layer.
 5. **`fit.py solve`** adds the finds that make the picture, in the right order. **`place`** settles a piece you box by hand. **`fill`** tries loose ground pieces where the picture is still wrong; use it only where nothing better is known. `solve` drops pieces nothing shows of: keep far pieces hidden behind the house (`"keep": 1`), they slide into sight as you walk.
 6. **`fit.py show --diff`** until the difference is black.
@@ -65,9 +65,10 @@ New pieces: name them in `SCENE_DECOS` of `tools/deco-pipeline/recover.py` with 
 
     { "n": "furniture_coffeetable/61", "x": 2790, "b": 908 }
 
-`n` is a furniture class and style from the game's own catalog (art and size come with it; `furniture_desk` alone is the plain one), or a street deco with its `w` and `h`. `under` puts a piece below a named one (a rug under the sofa), `flip` turns it, `w` and `h` resize a rug.
+`n` is a furniture class and style from the game's own catalog (art and size come with it; `furniture_desk` alone is the plain one), or a street deco with its `w` and `h`, or an old house's own storage or shelf (`bag_cabinet_heights_3_3`, `bag_trophycase_heights`: `BAG_PIECES` in `furniture.mjs`), which is only scenery here. `under` puts a piece below a named one (a rug under the sofa), `flip` turns it, `w` and `h` resize a rug.
 
 - Feet (`b`) go between the back wall and a little in front of the walk line, tables just behind it, so people pass in front.
+- Keep a seat's picture more than 100 px from the middle of every door on its floor, and off the ladder: Enter there takes the door, and with a seat in reach it asks which.
 - Leave the doors, the stairs and the walk line clear. A room wants four or five pieces, one of them a colour.
 - Seats come by themselves: a furniture chair, stool, armchair, bench, sofa, loveseat or bed is sat on where the game's own furniture lines say, and the house's own seats where `SEATS` in `furniture.mjs` says. `"seat": { .. }` changes a seat, `"seat": false` takes it away. A sofa, bench or bed holds several and is lain on. A bed's line starts at its pillows.
 - A chair drawn from the side seats you the way it faces: `DECO_SEAT_FACES` in `public/js/deco-seats.js`.
@@ -80,7 +81,7 @@ New pieces: name them in `SCENE_DECOS` of `tools/deco-pipeline/recover.py` with 
 
 ## What the shared tests check
 
-`node --test tests/i441-model-home.test.js` runs all of it on every row: the street is what the builder writes; every sprite is art the game has; every floor walks end to end both ways, its last step at each end inside `drawn`, and no jump, triple jump or spinach jump comes to rest off a drawn floor or leaves the world; stairs lead to each other; every floor reaches the front door; the sign and the front door lead to each other, on an open road, on a post of five arms at most; every seat is reachable, seats you on its line and holds two if it is a couch; no furniture stands in front of a door; no snow indoors; nothing spawns. A home with ladders must also be climbed in Chrome.
+`node --test tests/i441-model-home.test.js` runs all of it on every row: the street is what the builder writes; every sprite is art the game has; every floor walks end to end both ways, its last step at each end inside `drawn`, and no jump, triple jump or spinach jump comes to rest off a drawn floor or leaves the world; stairs lead to each other; every floor reaches the front door; the sign and the front door lead to each other, on an open road, on a post of five arms at most (the two Aranna homes are the one exception, by name: all of Aranna is street projects' roads, so theirs opens with Vaaka Kala's); every seat is reachable, seats you on its line and holds two if it is a couch; no furniture stands in front of a door; no snow indoors; nothing spawns. A home with ladders must also be climbed in Chrome, on and off at both ends. A ladder reaches its upper floor's line exactly (`h` is one floor's y less the other's), and that line sits at the top edge of whatever the picture draws in front of the hole (`mp`), so you walk behind its grass and climb down behind it.
 
 ## After adding one
 

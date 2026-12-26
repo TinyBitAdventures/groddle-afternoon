@@ -1,0 +1,83 @@
+{
+  "size": [1700, 1200],
+  "source": "reconstruction: Groddle Heights Model Home (Glitch's home template LCR16D52TSL1BSH, not in tinyspeck/glitch-locations); measured on the archived whole-street picture (reference only); CC0 decos of pol_int_heights.swf and groddle1.swf",
+  "swfs": "pol_int_heights.swf,groddle1.swf",
+  "sky": {"top": "5FE2FF", "bottom": "C2FEFC"},
+  "layers": [
+    {"g": "L2", "id": "T_model_home_far", "name": "bg_2", "z": -2, "w": 1360, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}},
+    {"g": "L1", "id": "T_model_home_near", "name": "bg_1", "z": -1, "w": 1530, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}},
+    {"g": "mg", "id": "middleground", "name": "middleground", "z": 0, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}},
+    {"g": "mp", "id": "middleplus", "name": "middleplus", "z": 1, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}}
+  ],
+  "floors": {
+    "room": [[410, 1150], [1700, 1150]],
+    "garden": [[142, 510], [1394, 510]]
+  },
+  "drawn": {"room": [381, 1700], "garden": [116, 1420]},
+  "slabs": [
+    {"id": "ceiling", "x1": 381, "x2": 1700, "y": 646}
+  ],
+  "walls": [
+    {"id": "room_left", "x": 410, "y": 548, "h": 602},
+    {"id": "garden_left", "x": 142, "y": 0, "h": 510},
+    {"id": "garden_right", "x": 1394, "y": 0, "h": 510}
+  ],
+  "ladders": [
+    {"id": "room", "x": 456, "b": 1150, "w": 60, "h": 640}
+  ],
+  "doors": {
+    "front": {"x": 1631.5, "b": 1098, "w": 130, "h": 208, "sprite": "door_asset_heights_interior", "floor": "room"}
+  },
+  "rooms": {
+    "room": [300, 600, 1700, 1200],
+    "garden": [0, 200, 1700, 600]
+  },
+  "furniture": [
+    {"n": "furniture_rug/130", "x": 1190, "b": 1132, "w": 330, "h": 84},
+    {"n": "bag_trophycase_heights", "x": 1041, "b": 926},
+    {"n": "bag_cabinet_heights_3_3", "x": 1340, "b": 1062},
+    {"n": "furniture_bed/87", "x": 885, "b": 1080},
+    {"n": "furniture_table", "x": 1190, "b": 1112},
+    {"n": "furniture_stool", "x": 1078, "b": 1122},
+    {"n": "furniture_stool", "x": 1302, "b": 1122},
+    {"n": "furniture_floorlamp/355", "x": 1482, "b": 1094},
+    {"n": "heights_openhouse_sign", "x": 1482, "b": 896, "w": 76, "h": 108},
+    {"n": "furniture_bench", "x": 760, "b": 500}
+  ],
+  "why": {
+    "street": "LCR16D52TSL1BSH, 'GHeights Interior POL Template' (inc_data_maps_prod.js 16066), the one inside of all four Groddle Heights houses, gh01 to gh04 (inc_data_pols_prod.js); its location file was never published. The G of that id is ours to use.",
+    "bounds": "The room, the hilltop and the ladder are one deco of Tiny Speck's, heights_house_interior, which lies on the archived picture (main_1304721041) at its own size, so one picture px is one world px and the street 1700 x 1200. Where 0,0 stood is unknown.",
+    "floors": "The room's: a player's feet in a full size Snap. The garden's: just over the turf heights_house_interior_laddercover draws in front of players, so you walk behind its grass and climb down behind it. `drawn` is where the floor meets the rock at the line's own depth.",
+    "ladder": "Drawn in the deco, from the hole in the garden to the room's floor.",
+    "wayOut": "The wood door on the right, to Tallish Crest, which has the subway and is open to everyone (ours).",
+    "guessed": "The garden's walk line to a few px and where the rocks on both sides stop you; the ladder's width; how far the farthest trees and the mountain slide. The furniture is ours, a show house's. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."
+  },
+  "decos": [
+    {"n": "tree_bare_thin_1", "g": "L1", "x": 119, "b": 681, "w": 211.8, "h": 603.7},
+    {"n": "mountain_blue_trees_1", "g": "L2", "x": 304, "b": 597, "w": 885, "h": 385, "r": -1},
+    {"n": "cloud_fluffy_2", "g": "L2", "x": 1383.5, "b": 217, "w": 346.5, "h": 129},
+    {"n": "cloud_fluffy_1", "g": "L2", "x": 610, "b": 196, "w": 379, "h": 148, "r": 0.5, "flip": 1},
+    {"n": "heights_coniferous_1", "g": "L1", "x": 455.5, "b": 465.5, "w": 91, "h": 263},
+    {"n": "heights_coniferous_3", "g": "L1", "x": 830.5, "b": 493, "w": 238.5, "h": 419.5, "r": -2},
+    {"n": "heights_mound_2", "g": "mg", "x": 1602.5, "b": 515, "w": 368, "h": 241, "r": 2.5},
+    {"n": "gravel_1", "g": "mg", "x": 740, "b": 548, "w": 280, "h": 51},
+    {"n": "heights_mound_3", "g": "mg", "x": 1736, "b": 684, "w": 190, "h": 130},
+    {"n": "heights_house_interior", "g": "mg", "x": 2602, "b": 1211, "w": 1737, "h": 964, "flip": 1},
+    {"n": "heights_house_interior", "g": "mg", "x": -866, "b": 1211, "w": 1737, "h": 964, "flip": 1},
+    {"n": "heights_house_interior", "g": "mg", "x": 868, "b": 1211, "w": 1737, "h": 964},
+    {"n": "heights_bush_2", "g": "mg", "x": 1143, "b": 473.5, "w": 228, "h": 99},
+    {"n": "heights_coniferous_4", "g": "mg", "x": 534, "b": 482, "w": 364.5, "h": 644.5},
+    {"n": "gravel_2", "g": "mg", "x": 365, "b": 500, "w": 39, "h": 23, "r": -1},
+    {"n": "gravel_2", "g": "mg", "x": 531.5, "b": 483, "w": 72, "h": 39, "r": -1, "flip": 1},
+    {"n": "heights_mound_2", "g": "mg", "x": 1671.5, "b": 635.5, "w": 353, "h": 268, "r": 8},
+    {"n": "heights_bush_1", "g": "mg", "x": 1090, "b": 462, "w": 162, "h": 91, "r": -1.5},
+    {"n": "heights_bush_2", "g": "mg", "x": 1176, "b": 461.5, "w": 142.5, "h": 68, "r": 1},
+    {"n": "gravel_1", "g": "mg", "x": 740, "b": 540, "w": 280, "h": 51},
+    {"n": "heights_house_interior_laddercover", "g": "mp", "x": 467.5, "b": 747.5, "w": 194.5, "h": 240},
+    {"n": "gravel_2", "g": "mp", "x": 389, "b": 533.5, "w": 47, "h": 25.5, "r": -22},
+    {"n": "gravel_2", "g": "mp", "x": 384, "b": 544, "w": 69.4, "h": 47.2, "r": 2.5, "flip": 1},
+    {"n": "gravel_2", "g": "mp", "x": 331, "b": 540.5, "w": 90.5, "h": 26.5, "r": 14, "flip": 1}
+  ],
+  "indoors": [[700, 900], [1500, 900], [1100, 1100]],
+  "outdoors": [[300, 100], [800, 450], [1300, 100]]
+}

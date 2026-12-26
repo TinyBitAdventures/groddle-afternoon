@@ -29,6 +29,8 @@
  */
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
+const PITIKA = { tsid: 'GHVE9CULH652BV2', label: 'Pitika Parse', post: 'signpost_2' };
+const VAAKA = { tsid: 'GHVFUCU92TA26BJ', label: 'Vaaka Kala', post: 'signpost_4' };
 
 export const MODEL_HOMES = Object.freeze([
   home({
@@ -65,6 +67,98 @@ export const MODEL_HOMES = Object.freeze([
       [-750, -1600, 1896, 2000], // left of the house, and the balcony's open end
       [1896, 596, 4750, 2000], // the yard, under the main floor
     ],
+  }),
+  // Kajuu, Groddle Heights, Andra and Aranna: Glitch's home templates (inc_data_maps_prod.js), each under the G of its own id.
+  home({
+    tsid: 'GIFCH1JF8K42GUU',
+    source: 'LIFCH1JF8K42GUU',
+    label: 'Large Kajuu Model Home',
+    hubId: '85',
+    hubName: 'Kajuu',
+    layout: 'large-kajuu',
+    way: PITIKA,
+    words: {
+      way: 'Three floors of glass over the savanna, open to everyone. Follow the sign on Pitika Parse.',
+      here: 'You are here. Go on up, nobody lives in it.',
+    },
+    openAir: [
+      [-750, -1600, 1865, 2000], // left of the house
+      [1865, -1600, 3077, 495], // the roof garden, up to the top room
+      [1865, 1043, 5250, 2000], // the yard, under the main floor
+    ],
+  }),
+  home({
+    tsid: 'GIF1737DK0526F5',
+    source: 'LIF1737DK0526F5',
+    label: 'Medium Kajuu Model Home',
+    hubId: '85',
+    hubName: 'Kajuu',
+    layout: 'medium-kajuu',
+    way: PITIKA,
+    words: {
+      way: 'One big room and a balcony to watch the acacias from. It is on the same sign.',
+      here: 'You are here. Have a seat, nobody lives in it.',
+    },
+    openAir: [
+      [-750, -1600, 1896, 2000], // left of the house, and the balcony's open end
+      [1896, 596, 4750, 2000], // the yard, under the main floor
+    ],
+  }),
+  home({
+    tsid: 'GCR16D52TSL1BSH',
+    source: 'LCR16D52TSL1BSH',
+    label: 'Groddle Heights Model Home',
+    hubId: '64',
+    hubName: 'Groddle Heights',
+    layout: 'groddle-heights',
+    way: { tsid: 'GCR103T98QJ1SC9', label: 'Tallish Crest', post: 'signpost_2' },
+    words: {
+      way: 'A snug room under a hill, with a garden up the ladder. Follow the sign on Tallish Crest.',
+      here: 'You are here. Climb the ladder to see the garden.',
+    },
+    openAir: [[-750, -1600, 2450, 545]], // the garden: everything under its turf is indoors
+  }),
+  home({
+    tsid: 'GHVCIQTACS62VLN',
+    source: 'LHVCIQTACS62VLN',
+    label: 'Small Andra Model Home',
+    hubId: '89',
+    hubName: 'Andra',
+    layout: 'small-andra',
+    way: { tsid: 'GA51CGIGKK62NV8', label: 'Kongu Hop', post: 'signpost_2' },
+    words: {
+      way: 'A cave with a view of the mesas, open to everyone. Follow the sign on Kongu Hop.',
+      here: 'You are here. Nobody lives in it, so make yourself at home.',
+    },
+    openAir: [[-750, -1600, 1150, 2000]], // the garden, up to the mouth of the cave
+  }),
+  home({
+    tsid: 'GA5BHS0TKEB2L5R',
+    source: 'LA5BHS0TKEB2L5R',
+    label: 'Large Aranna Model Home',
+    hubId: '101',
+    hubName: 'Aranna',
+    layout: 'large-aranna',
+    way: VAAKA,
+    words: {
+      way: 'A cave with a garden and a pen, up in the snow. Follow the sign on Vaaka Kala.',
+      here: 'You are here. Come in out of the snow.',
+    },
+    openAir: [[-750, -1600, 1950, 2000]], // the pen and the garden, up to the mouth of the cave
+  }),
+  home({
+    tsid: 'GA5D0U360NB2LJB',
+    source: 'LA5D0U360NB2LJB',
+    label: 'Medium Aranna Model Home',
+    hubId: '101',
+    hubName: 'Aranna',
+    layout: 'medium-aranna',
+    way: VAAKA,
+    words: {
+      way: 'A warm room under the rocks, with a ladder up to the snow. It is on the same sign.',
+      here: 'You are here. Climb the ladder to see the mountains.',
+    },
+    openAir: [[-750, -1600, 2450, 545]], // the yard and the terrace: everything under them is indoors
   }),
 ]);
 

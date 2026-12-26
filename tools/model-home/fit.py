@@ -6,7 +6,7 @@ pieces stand: { n sprite, g layer, x centre, b foot, w, h, r degrees, flip }, al
 
   W=<scratch folder with fit.json>    PY="uv run --with opencv-python-headless --with numpy --with scipy python3"
   $PY fit.py $W colour <sprite> <x> <foot> <w> <h> [flip]     the layer's brightness, contrast, saturation off one piece
-  $PY fit.py $W find <layer> <out.json> <name,name,..> [--region x0,y0,x1,y1] [--rot] [--max 4]    where each piece stands (SIFT)
+  $PY fit.py $W find <layer> <out.json> <name,name,..> [--region x0,y0,x1,y1] [--rot | --rots " -42,75"] [--max 4]    where each piece stands (SIFT)
   $PY fit.py $W solve <in.json|-> <out.json> <hits.json,..> [--gain 600]   add the hits that make the picture, best first, then prune
   $PY fit.py $W place <in.json|-> <out.json> <pieces.json>    settle hand-placed pieces (a rough box each) to the pixel
   $PY fit.py $W fill <in.json> <out.json> <pieces.json> <seconds>    try loose ground pieces where the picture is still wrong
@@ -396,7 +396,7 @@ def main():
         r = least_squares(f, [10, -10, -20], loss='soft_l1', f_scale=2)
         print(n, len(A), 'px', np.round(r.x, 1).tolist(), 'median error %.2f' % np.median(np.abs(f(r.x))))
     elif cmd == 'find':
-        rots = [0, -4, 4, -8, 8, -12, 12, -18, 18, -25, 25] if '--rot' in a else [0]
+        rots = [int(v) for v in opt('--rots').split(',')] if opt('--rots') else [0, -4, 4, -8, 8, -12, 12, -18, 18, -25, 25] if '--rot' in a else [0]
         out = []
         with Pool(6) as p:
             for v in p.imap_unordered(find_one, [(n, a[0], region, rots, float(opt('--max', '4'))) for n in a[2].split(',')]):

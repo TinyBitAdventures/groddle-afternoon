@@ -17,7 +17,7 @@ import vm from 'node:vm';
 
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=3a7baf94';
+import { MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=3a7baf94';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = join(ROOT, '../streets/mnt/stos/location_data');
@@ -97,7 +97,15 @@ test('rebuilt rooms (no location XML) keep a hub the map data lists them under',
   const bogApt = rebuilt.filter((r) => /^GQF0\d00000001$/.test(r.tsid)); // + Amerran, Oulanka and Coci Villas (2026-12-21)
   assert.equal(bogApt.length, 4);
   for (const r of bogApt) assert.deepEqual([r.maps, r.meta.hubId], [[], { GQF0100000001: '63', GQF0200000001: '72', GQF0300000001: '71', GQF0400000001: '99' }[r.tsid]], `${r.tsid} ${r.meta.label}`);
-  for (const r of rebuilt.filter((x) => !floors.includes(x) && !blocks.includes(x) && !halls.includes(x) && !party.includes(x) && !ours67.includes(x) && !bogApt.includes(x))) assert.deepEqual(r.maps, [r.meta.hubId], `${r.tsid} ${r.meta.label}`);
+  // I441: Glitch listed its home templates apart from its regions (hubs 55, 87, 94 and 103 of inc_data_maps_prod.js), but for
+  // Alakol's two model homes. A model home stands in the region whose Map shows its card.
+  const homes = rebuilt.filter((r) => modelHome(r.tsid));
+  assert.equal(homes.length, MODEL_HOMES.length);
+  for (const r of homes) {
+    assert.equal(r.meta.hubId, modelHome(r.tsid).hubId, `${r.tsid} ${r.meta.label}`);
+    assert.ok(r.maps.length === 1 && [r.meta.hubId, '55', '87', '94', '103'].includes(r.maps[0]), `${r.tsid} ${r.meta.label}: ${r.maps}`);
+  }
+  for (const r of rebuilt.filter((x) => !homes.includes(x) && !floors.includes(x) && !blocks.includes(x) && !halls.includes(x) && !party.includes(x) && !ours67.includes(x) && !bogApt.includes(x))) assert.deepEqual(r.maps, [r.meta.hubId], `${r.tsid} ${r.meta.label}`);
 });
 
 test('instance copies off the map lists carry their own hub or none (follow-up row)', () => {

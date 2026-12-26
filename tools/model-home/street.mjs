@@ -71,7 +71,7 @@ function layerOf(def, layout, world) {
  */
 export function modelHomeStreet(home, layout, { wayOut = null } = {}) {
   const bounds = boundsOf(layout);
-  const world = { x: (px) => Math.round(px + bounds.l), y: (py) => Math.round(py + bounds.t) };
+  const world = { x: (px) => Math.round(px + bounds.l) + 0, y: (py) => Math.round(py + bounds.t) + 0 }; // + 0: never -0
   const platforms = Object.entries(layout.floors).flatMap(([name, pts]) => pts.slice(1).map(([x2, y2], i) => ({
     id: `plat_model_home_${name}_${i + 1}`, x1: world.x(pts[i][0]), y1: world.y(pts[i][1]), x2: world.x(x2), y2: world.y(y2), pc_perm: -1, item_perm: -1,
   })));

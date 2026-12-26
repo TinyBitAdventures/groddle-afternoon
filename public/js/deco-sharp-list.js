@@ -1215,6 +1215,7 @@ export const SHARP_DECOS = new Map([
 ["penaltybox_platform_right",["svg",4.3755,474,194,0,0.5,0]],
 ["penaltybox_trunk",["svg",0,522,659,0,0,0,0.62]],
 ["pillar_back",["svg",0.5748,218,468,0,0,0]],
+["pillar_front_for_large",["svg",0.5134,261,823,0,0,0]],
 ["pillar_small_1b",["svg",0.7069,366,464,0,0,0]],
 ["pillar_small_2a",["svg",0.4891,298,642,0,0,0]],
 ["pillar_small_3b",["svg",0.503,266,328,0,0,0]],

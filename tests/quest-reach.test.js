@@ -77,10 +77,13 @@ before(async () => {
 });
 
 describe('which quests wait for a road on a fresh world', () => {
-  it('a fresh world reaches 251 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and every model home by its sign (I441)', () => {
+  it('a fresh world reaches 251 streets and the model homes: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks and every model home by its sign but Aranna\'s two (I441)', () => {
     const w = world(freshJobs());
-    assert.equal(w.reach.size, 251 + MODEL_HOMES.length);
-    for (const h of MODEL_HOMES) assert.equal(w.reach.has(h.tsid), true, `${h.label}, by ${h.way.label}'s sign`);
+    // The two Aranna homes wait for Vaaka Kala's road, a street project's, as all of Aranna does (built long since on the live server).
+    const open = MODEL_HOMES.filter((h) => h.hubId !== '101');
+    assert.equal(MODEL_HOMES.length - open.length, 2);
+    assert.equal(w.reach.size, 251 + open.length);
+    for (const h of MODEL_HOMES) assert.equal(w.reach.has(h.tsid), open.includes(h), `${h.label}, by ${h.way.label}'s sign`);
     // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
     // with Fairgower Lane, a street project's street that stays closed on a fresh world.
     assert.equal(w.reach.has('GTRPP1100BLOCK1') && w.reach.has('GTRTS1100BLOCK1'), true);

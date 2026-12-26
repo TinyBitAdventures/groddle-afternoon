@@ -97,6 +97,12 @@ const jumpFor = (px) => {
   while (jumpApex(m, NORMAL_BUFF, { triple: true }) < px) m += 0.02;
   return m;
 };
+/**
+ * The Aranna homes are the one exception to "the sign stands on a road open to everyone" (Austin 2026-12-25): Aranna has no
+ * subway and all 26 of its streets are street projects'. Every one is done on the live server, so there the way in is open;
+ * in a new or a solo world the homes open with Vaaka Kala's road, as everything else in Aranna does. No road is exempted.
+ */
+const WAY_OPENS_WITH_ITS_ROAD = new Set(['GA5BHS0TKEB2L5R', 'GA5D0U360NB2LJB']);
 const HIGH_JUMPS = [500, 720].map(jumpFor);
 
 describe('I441: the registry', () => {
@@ -296,16 +302,18 @@ for (const home of MODEL_HOMES) {
       }
     });
 
-    it(`${home.way.label}'s post leads in by the front door, and it leads back beside the post, on a road open to everyone`, () => {
+    it(`${home.way.label}'s post leads in by the front door, and it leads back beside the post${WAY_OPENS_WITH_ITS_ROAD.has(home.tsid) ? '' : ', on a road open to everyone'}`, () => {
       const arm = post.connects.filter((c) => c.tsid === home.source);
       assert.equal(arm.length, 1);
       assert.equal(arm[0].label, home.label);
       assert.ok(post.connects.length <= 5, 'a post holds five arms');
       assert.equal(floorOf(settle(arm[0].arrive.x, arm[0].arrive.y)), layout.doors[front].floor);
-      assert.equal(doorAt(street.doors, arm[0].arrive.x, arm[0].arrive.y)?.id, doorId(front));
+      assert.equal(doorAt(street.doors, arm[0].arrive.x, arm[0].arrive.y, DOOR_PAD)?.id, doorId(front));
       // Its road is open to everyone from the start, so nobody is shut in or out.
       const jobs = JSON.parse(readFileSync(join(dir, '../content/street-jobs.json'), 'utf8')).jobs;
-      for (const job of Object.values(jobs).filter((j) => j.kind === 'street' && j.street === home.way.tsid)) assert.ok(exemptForEveryone(job));
+      // Aranna has no street like that: every one is a project's (WAY_OPENS_WITH_ITS_ROAD).
+      if (WAY_OPENS_WITH_ITS_ROAD.has(home.tsid)) assert.equal(read(home.way.tsid).hubId, home.hubId);
+      else for (const job of Object.values(jobs).filter((j) => j.kind === 'street' && j.street === home.way.tsid)) assert.ok(exemptForEveryone(job));
       const out = doorDestination(doorOf(front));
       assert.equal(out.street, home.way.tsid);
       const at = arrivalInTarget(way, post.x, post.y);
