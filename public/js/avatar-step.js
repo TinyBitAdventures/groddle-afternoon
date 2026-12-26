@@ -420,7 +420,8 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
  */
 const _steepOpts = { grounded: false, steps: false, headSkip: null };
 
-export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldT = 0, worldH = 0, bodyScale = 1, ceilings = true, ground, hold = null }) {
+export function stepAvatar(body, ctx) {
+  const { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldT = 0, worldH = 0, bodyScale = 1, ceilings = true, ground, hold = null } = ctx;
   // On the floor before this frame's move (a jump in handleInput already left it).
   const wasGrounded = body.onGround === true;
   // #1019: gravity turned over on a gut street. The steep sides meet the top the ceilings hold
@@ -531,7 +532,78 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   }
   if (worldH > 0) streetTopBottom(body, { worldH, floor, gravity: buff.gravity ?? 1, headReach: head.reach, worldT });
   if (hold) holdHead(body, hold, platforms, prevX, prevY, sideHead, Boolean(flip), headSkip);
+  if (hold && !hold.state.probe) freeWedged(body, ctx, Boolean(flip), dt);
   return body;
+}
+
+/** freeWedged: pushing against the same spot this many 60 fps frames asks whether the avatar is wedged. */
+export const WEDGE_FRAMES = 45;
+/** The spot: within this of where it was (px). */
+const WEDGE_STILL_PX = 6;
+/** Wedged: Left, Right and Left again, this many frames each, get no further than this (px). */
+const WEDGE_TRY_FRAMES = 40;
+const WEDGE_TRY_PX = 30;
+/** The way in is kept every WEDGE_TRAIL_PX moved, the last WEDGE_TRAIL_MAX; the avatar goes back to one WEDGE_BACK_PX away or more. */
+const WEDGE_TRAIL_PX = 24;
+const WEDGE_TRAIL_MAX = 16;
+const WEDGE_BACK_PX = 40;
+/** A move longer than this in one frame is no walk (an arrival, I'm stuck): the way in starts again there. */
+const WEDGE_JUMP_PX = 120;
+
+/**
+ * Stuck press 18 (2026-12-26, Organish Chute at 837.74, 1841.98) (ours): gravity turned over, the head
+ * rose into a notch of the tube's zigzag wall (under plat_..004) while the feet went up through the
+ * notch's short one-way line (plat_..006, solid from above only). Back out, the head follows its
+ * ceiling down to the left and the feet meet that line from its solid side, so holdHead put every
+ * frame back where it began, whichever way was held; the avatar is behind the wall's black edge there,
+ * so nothing showed on the screen. Duodenal Browns has the same notch at 2194, 1908
+ * (tests/stuck-18-gut-wedge.test.js finds both by playing at random). Tiny Speck's lines stay as they are,
+ * and so does the rule that nothing passes one from its solid side (#1019): an avatar pushed against one spot for
+ * WEDGE_FRAMES, whom neither Left nor Right gets out (tried on a copy), goes back the way it came in.
+ */
+function freeWedged(body, ctx, flipped, dt) {
+  const { state } = ctx.hold;
+  const trail = (state.trail ||= []);
+  const last = trail.at(-1);
+  const step = state.at ? Math.hypot(body.x - state.at.x, body.y - state.at.y) : 0;
+  if (step > WEDGE_JUMP_PX) trail.length = 0;
+  if (!last || !trail.length || Math.hypot(body.x - last.x, body.y - last.y) >= WEDGE_TRAIL_PX) {
+    trail.push({ x: body.x, y: body.y });
+    if (trail.length > WEDGE_TRAIL_MAX) trail.shift();
+  }
+  if (!flipped || !state.at || step > WEDGE_STILL_PX || !(body.steerDir || Math.abs(body.vx) > 0.5)) {
+    state.at = { x: body.x, y: body.y };
+    state.still = 0;
+    return;
+  }
+  state.still = (state.still || 0) + dt;
+  if (state.still < WEDGE_FRAMES) return;
+  state.still = 0;
+  if (!isWedged(body, ctx, state)) return;
+  const loose = { vx: 0, vy: 0, onGround: false };
+  const i = trail.findLastIndex((q) => Math.hypot(body.x - q.x, body.y - q.y) >= WEDGE_BACK_PX && !isWedged({ ...q, ...loose }, ctx));
+  if (i < 0) return;
+  Object.assign(body, trail[i], loose);
+  state.pinned = false;
+  state.prevX = null;
+  state.prevY = null;
+  state.freed = (state.freed || 0) + 1;
+  trail.length = i;
+  state.at = null;
+}
+
+/** Whether neither Left nor Right takes a copy of the avatar anywhere from here (freeWedged). */
+function isWedged(body, ctx, { pinned = false, prevX = null, prevY = null } = {}) {
+  const b = { x: body.x, y: body.y, vx: body.vx, vy: body.vy, onGround: body.onGround, accelPerc: body.accelPerc, steerDir: body.steerDir };
+  const probe = { ...ctx, dt: 1, hold: { ...ctx.hold, state: { pinned, prevX, prevY, probe: true } } };
+  for (const dir of [-1, 1, -1]) {
+    for (let i = 0; i < WEDGE_TRY_FRAMES; i += 1) {
+      steerBody(b, dir, ctx.buff ?? NORMAL_BUFF, 1);
+      stepAvatar(b, probe);
+      if (Math.abs(b.x - body.x) > WEDGE_TRY_PX || Math.abs(b.y - body.y) > WEDGE_TRY_PX * 2) return false;
+    }
+  }
+  return true;
 }
 
 /**

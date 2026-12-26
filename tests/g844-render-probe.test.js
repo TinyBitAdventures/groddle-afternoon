@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=fbcec5ac';
-import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=84033769';
-import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=1963a241';
-import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=503f3e54';
+import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=a3ce655a';
+import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=38e4e6dd';
+import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=840fa2f9';
+import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=8d8709a8';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -106,7 +106,7 @@ describe('G844 the boot probe', () => {
     assert.match(game, /runRenderProbe\(\);\n      \}\);\n    \},\n  \}\);\n  runRenderProbe\(\);/);
     assert.match(game, /renderProbe = probeRenderTexture\(PIXI, app\?\.renderer, \{ fallback: rendererFallback \}\);/);
     assert.match(game, /app\.canvas\.dataset\.renderProbe = renderProbeLine\(/);
-    assert.match(game, /renderProbeLine: \(\) => renderProbeLine\(renderProbe, \{ resolution: app\?\.renderer\?\.resolution, \.\.\.contextLossCounts\(\), motion: motionPreference\(\) \}\),/);
+    assert.match(game, /renderProbeLine: \(\) => renderProbeLine\(renderProbe, \{ resolution: app\?\.renderer\?\.resolution, fps: frameMeter\.fps\(\), tint: [^\n]*?, \.\.\.contextLossCounts\(\), motion: motionPreference\(\) \}\),/);
   });
 });
 

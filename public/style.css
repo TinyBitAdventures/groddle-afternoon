@@ -4204,6 +4204,8 @@ button.play-context-head:focus-visible {
   .pack-popover { left: 8px !important; right: 8px; width: auto; }
   .pack-popover::after { display: none; }
 }
+/* It came down over the row and the bag's tray (game.js positionPackPopover): nothing under it to point at. */
+.pack-popover.no-tail::after { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .pack-popover { animation: none; }
 }

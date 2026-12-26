@@ -55,7 +55,7 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture };
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=b452b019');
+  T = await import('../public/js/textures.js?v=fd83a729');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -302,6 +302,36 @@ describe('#662: a street deco whose image failed once comes back on the next ask
     }
     assert.equal(tries, T.LOAD_ATTEMPTS);
     assert.deepEqual(T.imageFailureStats(), [{ path: url, count: T.LOAD_ATTEMPTS, loaded: false }]);
+  });
+
+  it('a picture out of tries has them again on the next street, and at once on I\'m stuck (12-26: every street without its layers until a reload)', async () => {
+    T.resetImageFailures();
+    const url = 'assets/decos/groddle/out_of_memory_10x10.png';
+    failing.add(T.routeUrl(url));
+    const count = () => T.imageFailureStats().find((r) => r.path === url)?.count;
+    const spend = async () => {
+      for (let i = 0; i < T.LOAD_ATTEMPTS + 1; i += 1) {
+        clock += 20_000;
+        await T.whenLoaded(T.textureFromUrl(url)).catch(() => {});
+      }
+    };
+    await spend();
+    const t = T.textureFromUrl(url);
+    assert.equal(count(), T.LOAD_ATTEMPTS, 'this street gave up');
+    // I'm stuck, the file still failing: four more tries, no more.
+    assert.ok(T.retryFailedImages() >= 1);
+    assert.equal(T.retryFailedImages(), 0, 'already asking');
+    await T.whenLoaded(t).catch(() => {});
+    await spend();
+    assert.equal(count(), T.LOAD_ATTEMPTS * 2);
+    failing.delete(T.routeUrl(url));
+    clock += 60_000;
+    T.textureFromUrl(url);
+    assert.equal(T.isFailed(t), true, 'the same street asks no more');
+    T.nextAskGeneration(); // the next street's view is about to be built
+    T.textureFromUrl(url);
+    await T.whenLoaded(t);
+    assert.equal(T.isLoaded(t), true);
   });
 
   it('the report path is a bare path: no query, no data URL contents', async () => {

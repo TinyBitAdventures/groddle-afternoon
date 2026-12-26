@@ -522,6 +522,12 @@ async function withinSideLimit(image) {
  * at most LOAD_ATTEMPTS times in all, so a file that is really missing is not asked for forever.
  * In place: every sprite and frame already cut from it shows the picture when it lands (the
  * source's resize, as on a first load). Each failure is counted by path for the bug report.
+ *
+ * 2026-12-26 (a player's streets with no painted layers at all, only rocks and butterflies, on every street and
+ * after going home and back): the tries are per visit, not per session. A browser out of memory fails to decode
+ * every large picture, and four failures left each one blank until a reload, on streets walked back to as well.
+ * A source out of tries has them again when a later street asks for it (askGeneration), and I'm stuck asks for
+ * all of them again at once (retryFailedImages).
  */
 export const LOAD_ATTEMPTS = 4;
 export const RETRY_WAIT_MS = RETRY_WAITS_MS;
@@ -946,12 +952,26 @@ function retryIfDue(source, now = Date.now(), { force = false } = {}) {
     startLoad(source, state);
     return true;
   }
-  // Failed for sure.
+  // Failed for sure. Out of tries on an earlier street: this one has its own.
+  if (state.failed === true && state.attempts >= LOAD_ATTEMPTS && state.askedIn !== askGeneration) state.attempts = 0;
   if (state.failed !== true || state.attempts >= LOAD_ATTEMPTS) return false;
   const wait = RETRY_WAIT_MS[Math.min(state.attempts, RETRY_WAIT_MS.length) - 1] ?? 0;
   if (!force && now - state.failedAt < wait) return false;
   startLoad(source, state);
   return true;
+}
+
+/** Asks again, with all its tries, for every picture that failed and has none left (I'm stuck). Returns how many. */
+export function retryFailedImages() {
+  let asked = 0;
+  for (const source of [...sources.values()]) {
+    const state = source?.[LOAD];
+    if (!state || source.destroyed === true || state.failed !== true || !(state.attempts >= LOAD_ATTEMPTS)) continue;
+    state.attempts = 0;
+    startLoad(source, state);
+    asked += 1;
+  }
+  return asked;
 }
 
 /**

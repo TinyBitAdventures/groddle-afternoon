@@ -167,10 +167,13 @@ export function probeRenderTexture(PIXI, renderer, { fallback = false, creationE
  * restore dropped (`dropped`, "bakes dropped N") and how many draws of a destroyed texture there
  * have been since it (`dead`, since boot when there was none: "dead draws N", each drawn as nothing
  * by js/pixi-fixes.js guardDestroyedSources), e.g. "restores 2 · bakes dropped 25 · dead draws 0".
+ * Stuck press 17 (2026-12-26): `fps` is the frame rate as the line is made (createFrameMeter), so a game too slow
+ * to play reads as one ("fps 0.5") and not as a hold; `tint` the recoloured copies Canvas 2D keeps
+ * (js/canvas-colour-matrix.js stats): "tint 199 MB made 46", a `made` in the thousands being copies made over and over.
  * #1000: the renderer is "webgl2", "webgl", "webgpu" or "canvas", with " (fallback)" when the game did not
  * ask for it ("canvas (fallback)": the browser turned the GPU off).
  */
-export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0, lost = 0, stuck = false, lossDiag = '', safe = false } = {}) {
+export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0, lost = 0, stuck = false, lossDiag = '', safe = false, fps = null, tint = null } = {}) {
   if (!probe) return '';
   const word = (v) => (v === true ? 'ok' : v === false ? 'failed' : 'untried');
   const res = Number(resolution ?? probe.resolution) || 0;
@@ -181,6 +184,8 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
   return [
     `rt ${word(probe.ok)} (plain ${word(probe.plain)})`,
     `res ${Math.round(res * 100) / 100}`,
+    Number.isFinite(fps) ? `fps ${fps < 10 ? Math.round(fps * 10) / 10 : Math.round(fps)}` : '',
+    tint ? `tint ${Math.round((Number(tint.bytes) || 0) / 1048576)} MB made ${Number(tint.made) || 0}${tint.refused ? ` refused ${tint.refused}` : ''}` : '',
     probe.maxTexture ? `tex ${probe.maxTexture}` : '',
     probe.maxRenderbuffer ? `rb ${probe.maxRenderbuffer}` : '',
     // A player (12-05): how many times the WebGL context was lost, and "(not back)" while one is still lost after the wait.
@@ -197,6 +202,18 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
     glErr ? `glerr ${glErr}` : '',
     probe.gl || '',
   ].filter(Boolean).join(' · ').slice(0, 200);
+}
+
+/** Frames a second over the last `keep` frames: tick() once a frame, fps() when asked (null before two frames). */
+export function createFrameMeter({ keep = 10, now = () => performance.now() } = {}) {
+  const at = [];
+  return {
+    tick() {
+      at.push(now());
+      if (at.length > keep + 1) at.shift();
+    },
+    fps: () => (at.length > 1 && at.at(-1) > at[0] ? ((at.length - 1) * 1000) / (at.at(-1) - at[0]) : null),
+  };
 }
 
 /* ------------------------------------------------------------------ readback */

@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderProbeLine } from '../public/js/render-probe.js?v=fbcec5ac';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=503f3e54';
+import { renderProbeLine } from '../public/js/render-probe.js?v=a3ce655a';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=8d8709a8';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -61,6 +61,6 @@ describe('G1166 a report says what the last restore dropped and what drew as not
     assert.match(game, /onDestroyed: \(source\) => \{\s*destroyedDraws \+= 1;/);
     assert.match(game, /contextRestores \+= 1;[\s\S]{0,120}destroyedDrawsAtRestore = destroyedDraws;/);
     assert.match(game, /const dropped = bgLayer\?\.dropBakes\?\.\(\) \?\? 0;\s*contextBakesDropped = dropped;/);
-    assert.equal((game.match(/renderProbeLine\(renderProbe, \{ resolution: app\??\.renderer\?\.resolution, \.\.\.contextLossCounts\(\), motion: motionPreference\(\) \}\)/g) || []).length, 2);
+    assert.equal((game.match(/renderProbeLine\(renderProbe, \{ resolution: app\??\.renderer\?\.resolution, (?:fps: [^{}]*? \|\| null, )?\.\.\.contextLossCounts\(\), motion: motionPreference\(\) \}\)/g) || []).length, 2);
   });
 });
