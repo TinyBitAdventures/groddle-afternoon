@@ -2074,6 +2074,7 @@
     "ours: not connected to the game server right now.', // ours": "remake-copy",
     "ours: of 1 currant or more. 0 stops the selling.', // ours": "remake-copy",
     "ours: owner and their key-holders can open this.', // ours: the source shows no": "remake-copy",
+    "ours: owner can move it in or out of a cabinet.', // ours (#1861: the ledger moves": "remake-copy",
     "ours: what you sell here when you play online.', // ours": "remake-copy",
     "ours: with things in it in or out of a cabinet.', // ours (#108: the ledger moves": "remake-copy"
   },

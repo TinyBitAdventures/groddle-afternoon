@@ -13,9 +13,9 @@ import { readFileSync } from 'node:fs';
 
 import { Display } from './fake-scene.js';
 import { DECO_SEATS, decoSeatRow, streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
-import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=f15073fc';
+import { SEAT_CLASSES, hasSeat, seatCommand, seatFor, seatTaken, seatVerbs } from '../public/js/sit-lie.js?v=97f114d1';
 import { SNOWED_IN_FLOOR_Y, SNOWED_IN_BOUNDS } from '../public/js/rebuilt-rooms.js?v=b4dafbff';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=abf2c89d';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=cc439edd';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const street = (tsid) => JSON.parse(readFileSync(new URL(`../public/assets/streets/${tsid}.json`, import.meta.url), 'utf8'));

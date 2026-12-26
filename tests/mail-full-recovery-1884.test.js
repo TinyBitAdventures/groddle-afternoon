@@ -18,8 +18,8 @@ import { page as fakePage } from './social-fake-dom.js';
 import { runMailFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { MAILBOX_KEEP, createMailboxState, deliverMail, listMailboxMessages, mailHolds, recordSentMail, unreadMailCount } from '../public/js/mailbox.js?v=4d3ac590';
 import { createPlayerSave, restorePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=a654a7d8';
-import { letterWaits } from '../public/js/player-mail.js?v=7bd91ab6';
-import { takenMailIds } from '../public/js/phone/companion-data.js?v=32c98171';
+import { letterWaits } from '../public/js/player-mail.js?v=8b152ad6';
+import { takenMailIds } from '../public/js/phone/companion-data.js?v=bfd97328';
 
 const HOUR = 3_600_000;
 const now = Date.now();

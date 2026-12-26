@@ -23,7 +23,7 @@
 import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=857be7a0';
 import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=4d3ac590';
 import { addedYouOnly, normalizeList } from '../buddies.js?v=cb26ad03';
-import { letterRow, letterWaits, normalizePlayerMailSlice } from '../player-mail.js?v=7bd91ab6';
+import { letterRow, letterWaits, normalizePlayerMailSlice } from '../player-mail.js?v=8b152ad6';
 
 /** The player mail feature's save slice (js/features/player-mail-feature.js PLAYER_MAIL_FEATURE_ID). */
 const PLAYER_MAIL_SLICE = 'player-mail';

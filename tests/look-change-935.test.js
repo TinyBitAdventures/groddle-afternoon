@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createRealtimeClient } from '../public/js/realtime-client.js?v=29e11115';
-import { sendNewLook } from '../public/js/features/realtime-feature.js?v=17160567';
+import { sendNewLook } from '../public/js/features/realtime-feature.js?v=ad00b657';
 
 const flush = () => new Promise((r) => setImmediate(r));
 

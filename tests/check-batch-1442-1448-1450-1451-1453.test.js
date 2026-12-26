@@ -22,12 +22,12 @@ import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { charterRows } from '../public/js/group-hall-books.js?v=2781a574';
 import { isLampFurniture, LIGHT_TEXT, pieceLightLevel } from '../public/js/home-lights.js?v=553addd8';
-import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=fa5ba9dc';
-import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=b757a89c';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=abf2c89d';
-import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=56bf2446';
+import { ARRANGE_ONLY_FIELDS, arrangeOnlyChange, arrangeOnto } from '../public/js/home-steward.js?v=84a8880d';
+import { homesFeature, rockClassFor } from '../public/js/features/homes-feature.js?v=525d29bd';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=cc439edd';
+import { groupHallSocialFeature, hallSocialApi, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=2ad54bfb';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=88f35f78';
+import { libraryRoomDecor, libraryTsid } from '../public/js/group-hall-library.js?v=6575e179';
 import { TESTER_LAB_TSID, TESTER_LAB_WEIRD_ROOMS } from '../public/js/tester-lab.js?v=ba8e4edc';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=42f864ac';
 

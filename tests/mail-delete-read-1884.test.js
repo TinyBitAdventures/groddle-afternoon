@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { page as fakePage } from './social-fake-dom.js';
 import { MAIL_SWEEP_MAX, MAIL_SWEEP_TEXT, deleteReadMail, readMailSweep } from '../public/js/mail-delete-read.js?v=5bedb9a6';
 import { MAILBOX_KEEP, createMailboxState, deleteMail, deliverMail, listMailboxMessages, normalizeMailboxState, readMail, unreadMailCount } from '../public/js/mailbox.js?v=4d3ac590';
-import { letterRow } from '../public/js/player-mail.js?v=7bd91ab6';
+import { letterRow } from '../public/js/player-mail.js?v=8b152ad6';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(import.meta.dirname, '..');
