@@ -32,7 +32,7 @@
  *   style          the shell's style, in a row (tools/model-home/cottage-styles.json)
  *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
-import { COTTAGES, LAB_COTTAGES } from './cottages.js';
+import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
 
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };

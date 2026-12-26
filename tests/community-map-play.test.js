@@ -15,9 +15,9 @@ import { afterEach, describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=8e4032a4';
+import { DRAFT_REFUSED, MAP_REFUSED, mapDraftParams, draftParams, mapMakerUrl, mapBannerWords, startDraftPlay, showDraftBanner } from '../public/js/builder/draft-play.js?v=52d7fa5f';
 import { communityMap, setCommunityMap, travelAllowed, LEAVE_FROM_BANNER } from '../public/js/community-map.js?v=d452f4a4';
-import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=310dc708';
+import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=2b05ca06';
 import { clearStreetCache, clearStreetIndex, isDraftStreet } from '../public/js/street-loader.js?v=d2ec8002';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c5988860';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
@@ -215,7 +215,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   afterEach(() => setCommunityMap(null));
 
   it('a map play (or a level builder play-test) never offers the tutorial, which leaves the map for the clouds', async () => {
-    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=023ecc88');
+    const { wantsStartCard } = await import('../public/js/features/newxp-feature.js?v=82daae4f');
     const at = (params, more = {}) => wantsStartCard({ started: false, hadSave: false, param: (k) => params[k] ?? null, ...more });
     assert.equal(at({}), true, 'a brand-new solo save still gets the tutorial choice');
     assert.equal(at({ mapdraft: MAP_DRAFT_ID, street: 'lane' }), false);
@@ -233,7 +233,7 @@ describe('landing: a map play stays in the map, and the map maker checks a map a
   });
 
   it('the player editor validates with the community profile, the draft\'s basedOn and the other maps\' street names', async () => {
-    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=25415635');
+    const { communityValidation } = await import('../public/js/builder/player-mode.js?v=d432958b');
     const drafts = [
       { id: 'm7-aaaaaa', title: 'Hechey Remix', basedOn: { tsid: 'GLI2V0UN7RD1T2J', name: 'Hechey Track', street: 'GZFWF1FT852YY5A' }, streets: [{ key: 'hechey-remix', tsid: 'GZFWF1FT852YY5A', label: 'Hechey Remix' }] },
       { id: 'm7-bbbbbb', title: 'Mossy Hollow', basedOn: null, streets: [{ key: 'lane', tsid: 'GZ1', label: 'Mossy Lane' }, { key: 'dell', tsid: 'GZ2', label: 'Deep Dell' }] },

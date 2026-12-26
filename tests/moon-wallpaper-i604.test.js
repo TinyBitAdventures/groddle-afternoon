@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MOON_PIECES, lightMoon } from '../public/js/moon-wallpaper.js?v=08e0a015';
-import { LIGHT_KINDS, enableHomeNight, litShare, liveLights } from '../public/js/home-night.js?v=ed1b6ef3';
+import { MOON_PIECES, lightMoon } from '../public/js/moon-wallpaper.js?v=86932d0d';
+import { LIGHT_KINDS, enableHomeNight, litShare, liveLights } from '../public/js/home-night.js?v=c7718d4f';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { houseWallField } from '../public/js/home-wallpaper.js?v=060cf920';
 

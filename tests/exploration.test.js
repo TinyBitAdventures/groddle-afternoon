@@ -11,16 +11,17 @@ import {
   createAchievementState,
   applyAchievementProgress,
   groupLabelCount,
-} from '../public/js/achievements.js?v=b2de892a';
-import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=12b6a231';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=8140e09e';
+} from '../public/js/achievements.js?v=f1aa6a3c';
+import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=b2490427';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=803aeae1';
 import {
   applyStreetVisit,
   availableHubStreets,
   countsTowardHub,
   hubMapStreetCount,
   streetVisitCounters,
-} from '../public/js/exploration.js?v=e2d4aad1';
+} from '../public/js/exploration.js?v=015ad3f3';
+import { isModelHome } from '../public/js/model-home.js?v=8d827f27';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -110,9 +111,10 @@ describe('street visit counters', () => {
   });
 
   it('only streets on their own hub map count toward the hub', () => {
-    // Since G184 every imported street on a hub's list is filed under that hub.
+    // Since G184 every imported street on a hub's list is filed under that hub. Hub 55 was no map: Glitch kept its homes for sale
+    // there. The model homes (I441) are filed under the region they stand in, and count for no hub.
     for (const [hub, list] of Object.entries(HUB_MAP_STREETS)) {
-      for (const t of list) if (index[t]) assert.equal(index[t].hubId, hub, `${t} on hub ${hub}'s list`);
+      for (const t of list) if (index[t] && !isModelHome(t)) assert.equal(index[t].hubId, hub, `${t} on hub ${hub}'s list`);
     }
     // Louise Pasture (Groddle Meadow) borders Ix; it counts for its own hub only.
     assert.equal(countsTowardHub('GLIFIG7BP8G1MU9', '58'), true);
@@ -167,7 +169,7 @@ import {
   recordStreetEntry,
   streetFeaturesFromTargets,
   streetLoadingVisit,
-} from '../public/js/exploration.js?v=e2d4aad1';
+} from '../public/js/exploration.js?v=015ad3f3';
 
 describe('location loading card (LoadingLocationView.as, location.js getLoadingInfo)', () => {
   it('formats time and ordinals like StringUtil', () => {

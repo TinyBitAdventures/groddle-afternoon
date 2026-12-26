@@ -41,7 +41,7 @@ import {
   REAL_ESTATE_DEED_2,
   withAbodeDeedQuests,
 } from '../public/js/abode-deed-quests.js?v=868c8370';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=12b6a231';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=b2490427';
 import {
   quarterFeature,
   getAbodeHoldings,
@@ -49,7 +49,7 @@ import {
   unlockAbodeSlot,
   _quarterState,
   _resetQuarter,
-} from '../public/js/features/quarter-feature.js?v=35561b3b';
+} from '../public/js/features/quarter-feature.js?v=e187cfbd';
 
 const root = join(import.meta.dirname, '..');
 const skipSite = (!HAS_SITE && 'no groddle-afternoon-site checkout') || phpSkip();

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
 import { counterFeedReport, DYNAMIC_FEEDS, UNFED, dynamicHolds } from '../tools/achievements/counter-feeds.mjs';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=12b6a231';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b2490427';
 import {
   applyAchievementProgress,
   browseAchievementLog,
@@ -28,13 +28,13 @@ import {
   timePlayedCounter,
   toolRepairAchievementCounters,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=b2de892a';
+} from '../public/js/achievements.js?v=f1aa6a3c';
 import {
   createCultivationState,
   cultivate,
   depleteCultivation,
   restoreCultivation,
-} from '../public/js/home-cultivation.js?v=14ba3b0f';
+} from '../public/js/home-cultivation.js?v=d991fbfe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const apply = (state, rows, pc = { level: 10 }) => rows.flatMap((r) => applyAchievementProgress(state, r.counter, r.amount, pc));

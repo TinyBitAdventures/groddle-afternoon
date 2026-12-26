@@ -32,10 +32,10 @@
  * doorKeyDrop.
  */
 
-import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=34986d0a';
+import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=0a06b66d';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { loadDecoManifest } from '../street-render.js?v=685672a8';
+import { loadDecoManifest } from '../street-render.js?v=017415cc';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -52,8 +52,8 @@ import {
   normalizeDoorState,
   visibleDoors,
 } from '../doors.js?v=c68aff30';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=bc00800f';
-import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=53804290';
+import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 

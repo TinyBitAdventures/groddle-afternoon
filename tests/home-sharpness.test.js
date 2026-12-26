@@ -18,7 +18,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
 
 async function stageScale() {
-  const { stageFor } = await import('../public/js/location-view.js?v=19749dfb');
+  const { stageFor } = await import('../public/js/location-view.js?v=af996520');
   // Original zoom on a 2560 x 1440 monitor (the game area under the top bar), CSS px per world px.
   return stageFor({ width: 2560, height: 1360, sceneWidth: 4000, sceneHeight: 1000, zoom: 1 }).scale;
 }
@@ -90,7 +90,7 @@ test('every sharpened home graphic is found, with the counts the audit measured'
 });
 
 test('each 3x twin exists and is exactly three times its 1x file; the 1x files stay as the fallback', async () => {
-  const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=b95b42c2');
+  const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=5a6636d4');
   const { DENSE_SPRITES } = await import('../public/js/sprite-dense.js?v=67101472');
   const bad = [];
   for (const row of await homeArt()) {
@@ -110,7 +110,7 @@ test('each 3x twin exists and is exactly three times its 1x file; the 1x files s
 });
 
 test('each sharpened home graphic stores at least as many pixels as its largest draw scale', async () => {
-  const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=b95b42c2');
+  const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=5a6636d4');
   const { DENSE_SPRITES } = await import('../public/js/sprite-dense.js?v=67101472');
   const stage = await stageScale();
   assert.ok(stage > 2 && stage < 3, `stage ${stage}`);

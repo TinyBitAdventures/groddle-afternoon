@@ -22,7 +22,7 @@
  * features/map-real-feature.js puts them into the game; js/map-memory.js remembers them in the browser.
  */
 import { FLAG, ITEM_REF, MAP_CONDITION, ROUTINE_LIMITS, SETTING, aftersOf, givesOf, isRef, itemRefsOf, normaliseThing, takesOf, thingsOf } from './map-routines.js?v=6804c889';
-import { normaliseCreature } from './map-creatures.js?v=c87fbc64';
+import { normaliseCreature } from './map-creatures.js?v=fb515b36';
 import { ITEM_NAMES } from './item-names-data.js?v=0553cee9';
 import { ITEM_BASE_COSTS } from './store-catalog.js?v=0f856000';
 import { OUTFIT_ID } from './outfit-rules.js?v=4cd223b2';

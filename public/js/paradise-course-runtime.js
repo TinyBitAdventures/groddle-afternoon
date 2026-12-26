@@ -19,8 +19,8 @@
 import { heldDirection } from './held-keys.js?v=737aa80a';
 import { ARBOR_TRUNK_WIDTH, arborBranchArt, stepParadiseBody, usesParadiseBody } from './paradise-courses.js?v=7cf720fa';
 import { SKY_PLUNGE_FILES } from './sky-plunge-art.js?v=47e01e53';
-import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=0978f164';
-import { anchorBottomCentre } from './sprite-feet.js?v=1bf536ce';
+import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=b452b019';
+import { anchorBottomCentre } from './sprite-feet.js?v=701da8fd';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=965e337a';
 
 const DECO_ROOT = 'assets/decos/groddle';

@@ -50,11 +50,11 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { itemName } from '../item-names.js?v=02574403';
-import { playOverlay } from '../overlays.js?v=4aecdaa3';
+import { playOverlay } from '../overlays.js?v=7cd41581';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=0bf4588a';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=6168fd36';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=12b6a231';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=667458dd';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=b2490427';
 import { listRecipesProducing } from '../making.js?v=874bcd69';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=f57a918e';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -125,18 +125,18 @@ import {
 } from '../home-tower.js?v=18a7e37b';
 import { OBJECT_NAME_NEEDS_MSG, sanitizeObjectName, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, roofHatchUrl, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=42479dd8';
-import { textureFromUrl } from '../textures.js?v=0978f164';
+import { textureFromUrl } from '../textures.js?v=b452b019';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=060cf920';
-import { wantsHiresDecos } from '../deco-hires.js?v=b65efcdf';
+import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=64423b0e';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=639cc988';
-import { dressTower } from '../home-front.js?v=c62410c7';
+import { dressTower } from '../home-front.js?v=756586ec';
 
 /** 3x tower pieces where the screen has more than 2.25 backing pixels per world pixel. */
 function hires(engine) {

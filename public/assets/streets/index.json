@@ -13799,7 +13799,7 @@
       "file": "assets/streets/GHV38BSD7G32CMQ.json",
       "hubId": "76",
       "hubName": "Alakol",
-      "platforms": 16,
+      "platforms": 21,
       "decos": 296,
       "reconstructed": true
     },
@@ -13808,8 +13808,199 @@
       "file": "assets/streets/GHV3O6D3AG32NTH.json",
       "hubId": "76",
       "hubName": "Alakol",
-      "platforms": 14,
+      "platforms": 18,
       "decos": 445,
+      "reconstructed": true
+    },
+    "GIFCH1JF8K42GUU": {
+      "label": "Large Kajuu Model Home",
+      "file": "assets/streets/GIFCH1JF8K42GUU.json",
+      "hubId": "85",
+      "hubName": "Kajuu",
+      "platforms": 21,
+      "decos": 260,
+      "reconstructed": true
+    },
+    "GIF1737DK0526F5": {
+      "label": "Medium Kajuu Model Home",
+      "file": "assets/streets/GIF1737DK0526F5.json",
+      "hubId": "85",
+      "hubName": "Kajuu",
+      "platforms": 18,
+      "decos": 253,
+      "reconstructed": true
+    },
+    "GCR16D52TSL1BSH": {
+      "label": "Groddle Heights Model Home",
+      "file": "assets/streets/GCR16D52TSL1BSH.json",
+      "hubId": "64",
+      "hubName": "Groddle Heights",
+      "platforms": 3,
+      "decos": 34,
+      "reconstructed": true
+    },
+    "GHVCIQTACS62VLN": {
+      "label": "Small Andra Model Home",
+      "file": "assets/streets/GHVCIQTACS62VLN.json",
+      "hubId": "89",
+      "hubName": "Andra",
+      "platforms": 10,
+      "decos": 134,
+      "reconstructed": true
+    },
+    "GA5BHS0TKEB2L5R": {
+      "label": "Large Aranna Model Home",
+      "file": "assets/streets/GA5BHS0TKEB2L5R.json",
+      "hubId": "101",
+      "hubName": "Aranna",
+      "platforms": 13,
+      "decos": 236,
+      "reconstructed": true
+    },
+    "GA5D0U360NB2LJB": {
+      "label": "Medium Aranna Model Home",
+      "file": "assets/streets/GA5D0U360NB2LJB.json",
+      "hubId": "101",
+      "hubName": "Aranna",
+      "platforms": 5,
+      "decos": 110,
+      "reconstructed": true
+    },
+    "GLI1219QFT7184O": {
+      "label": "Small Cottage Model Home 1",
+      "file": "assets/streets/GLI1219QFT7184O.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 32,
+      "reconstructed": true
+    },
+    "GLI1221RFT71H7G": {
+      "label": "Small Cottage Model Home 2",
+      "file": "assets/streets/GLI1221RFT71H7G.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 32,
+      "reconstructed": true
+    },
+    "GLI123VRFT714DD": {
+      "label": "Small Cottage Model Home 3",
+      "file": "assets/streets/GLI123VRFT714DD.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 30,
+      "reconstructed": true
+    },
+    "GLI124LSFT71NI9": {
+      "label": "Small Cottage Model Home 4",
+      "file": "assets/streets/GLI124LSFT71NI9.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 32,
+      "reconstructed": true
+    },
+    "GLI125HTFT71C3R": {
+      "label": "Small Cottage Model Home 5",
+      "file": "assets/streets/GLI125HTFT71C3R.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 32,
+      "reconstructed": true
+    },
+    "GLI10LH3CT71MLR": {
+      "label": "Medium Cottage Model Home 1",
+      "file": "assets/streets/GLI10LH3CT71MLR.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 38,
+      "reconstructed": true
+    },
+    "GLI10MC4CT712I1": {
+      "label": "Medium Cottage Model Home 2",
+      "file": "assets/streets/GLI10MC4CT712I1.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 39,
+      "reconstructed": true
+    },
+    "GLI10OJ5CT71TGA": {
+      "label": "Medium Cottage Model Home 3",
+      "file": "assets/streets/GLI10OJ5CT71TGA.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 43,
+      "reconstructed": true
+    },
+    "GLI10P29CT71GV6": {
+      "label": "Medium Cottage Model Home 4",
+      "file": "assets/streets/GLI10P29CT71GV6.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 38,
+      "reconstructed": true
+    },
+    "GLI11ATJDT71DR9": {
+      "label": "Large Cottage Model Home 1",
+      "file": "assets/streets/GLI11ATJDT71DR9.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GLI11BIKDT71LGG": {
+      "label": "Large Cottage Model Home 2",
+      "file": "assets/streets/GLI11BIKDT71LGG.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 40,
+      "reconstructed": true
+    },
+    "GLI11C5LDT71NA1": {
+      "label": "Large Cottage Model Home 3",
+      "file": "assets/streets/GLI11C5LDT71NA1.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 45,
+      "reconstructed": true
+    },
+    "GLI11E9ODT71B11": {
+      "label": "Large Cottage Model Home 4",
+      "file": "assets/streets/GLI11E9ODT71B11.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 6,
+      "decos": 43,
+      "reconstructed": true
+    },
+    "GLI10NU4CT71617": {
+      "unlisted": true,
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GLI10NU4CT71617.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 6,
+      "decos": 36,
+      "reconstructed": true
+    },
+    "GLI11DPLDT71MD4": {
+      "unlisted": true,
+      "label": "The Testers' Lab",
+      "file": "assets/streets/GLI11DPLDT71MD4.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 6,
+      "decos": 41,
       "reconstructed": true
     }
   }

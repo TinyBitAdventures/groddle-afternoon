@@ -11,8 +11,8 @@ import { join } from 'node:path';
 import { canCraft, craftRecipe, listRecipes, loadRecipeCatalogFromFile, recipeInputHave } from '../public/js/making.js?v=874bcd69';
 import { REFRIGERATOR_CLASS } from '../public/js/refrigerator.js?v=80989f10';
 import { larderCounts, larderLine, larderPlan, larderShort } from '../public/js/making-larder.js?v=11688a8e';
-import { LARDER_TEXT, larderPlace, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=136ca0b1';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5e81c32d';
+import { LARDER_TEXT, larderPlace, makingLarderFeature as larder } from '../public/js/features/making-larder-feature.js?v=9e82f1e5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=2e8ad676';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const fridge = (id, contents) => ({ id, classTsid: REFRIGERATOR_CLASS, x: 300, y: 560, contents });

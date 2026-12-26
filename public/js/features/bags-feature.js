@@ -107,7 +107,7 @@
 
 import { itemCount, itemName } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=34986d0a';
+import { KEY_RING_TEXT, keyRingPack } from '../key-ring.js?v=0a06b66d';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import {
   BAG_DEFS,

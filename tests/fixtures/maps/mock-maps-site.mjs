@@ -14,8 +14,8 @@
  */
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { applyOps, OP_NAMES } from '../../../public/js/builder/ops.js?v=90593a47';
-import { playerRefusal } from '../../../public/js/builder/player-mode.js?v=25415635';
+import { applyOps, OP_NAMES } from '../../../public/js/builder/ops.js?v=c0151cf0';
+import { playerRefusal } from '../../../public/js/builder/player-mode.js?v=d432958b';
 import { PLAYER_LIMITS } from '../../../public/js/builder/limits.js?v=05ead113';
 import { playBundle } from '../builder/community-map.mjs';
 

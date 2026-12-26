@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { SERVER_NODE_VERBS, SHARED_NODE_CLASSES, createStreetCopy, sharedNodeVerb, takeObjs } from '../public/js/street-objects.js?v=a7baed59';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=0e54e8ce';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=14b57588';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=90ad7614';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=52284b5f';
 import { ruleTables } from '../tools/build-realtime-objects.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

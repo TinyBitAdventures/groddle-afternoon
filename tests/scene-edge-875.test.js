@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as report from '../public/js/features/bug-report-feature.js?v=f174c257';
+import * as report from '../public/js/features/bug-report-feature.js?v=100d77e2';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

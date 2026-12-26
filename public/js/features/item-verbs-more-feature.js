@@ -38,8 +38,8 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=45c74ab0';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=4aecdaa3';
+import { displayTopOf } from '../overlay-art.js?v=107c3f12';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7cd41581';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
@@ -50,10 +50,10 @@ import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=0bf4588a';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=be4c5f53';
 import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=54ff1ea2';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=f75241b9';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=0978f164';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=3fade929';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=b452b019';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=eebe678e';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=510e6701';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,
@@ -119,8 +119,8 @@ import {
 } from '../item-verbs-more.js?v=4c29489a';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=1bf536ce';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=2f584de8';
+import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=afa6dc08';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 

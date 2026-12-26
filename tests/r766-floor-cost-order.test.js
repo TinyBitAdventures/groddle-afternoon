@@ -20,8 +20,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=0b969a9a';
-import * as floorsMod from '../public/js/home-floors.js?v=a57fee34';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=18d33cfb';
+import * as floorsMod from '../public/js/home-floors.js?v=cd7376c1';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
 
 const { addFloor, createFloorsState, expandHouseFloors, floorCount, noteDoorPlaced, quoteHouseUnexpand, unexpandHouseFloors, wallExpandItems } = floorsMod;

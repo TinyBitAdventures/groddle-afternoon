@@ -31,12 +31,12 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
-import { textureFromUrl } from '../textures.js?v=0978f164';
-import { homesFeature } from './homes-feature.js?v=5e81c32d';
-import { INTERIOR } from '../home-decor.js?v=0b969a9a';
+import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
+import { textureFromUrl } from '../textures.js?v=b452b019';
+import { homesFeature } from './homes-feature.js?v=2e8ad676';
+import { INTERIOR } from '../home-decor.js?v=18d33cfb';
 import { isYardPiece } from '../home-campfire.js?v=a181dd48';
-import { markHomeLight } from '../home-night.js?v=ed1b6ef3';
+import { markHomeLight } from '../home-night.js?v=c7718d4f';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { saveStore } from '../save-store.js?v=73050a51';
 import { isTouchDevice } from '../touch-controls.js?v=f92dbb0c';

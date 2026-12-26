@@ -32,7 +32,7 @@
  * skirt below them). `viewh` (QA) pins the window's share.
  */
 
-import { STREET_GROUND_LINES } from './street-ground-lines.js?v=296784ac';
+import { STREET_GROUND_LINES } from './street-ground-lines.js?v=801950f8';
 
 export const MIN_VP_H = 400;
 export const MAX_VP_H = 600;

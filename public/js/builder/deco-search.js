@@ -11,7 +11,7 @@
  * hub, then placements overall (spec 6.4). Facets: layer role, art set, used in this hub, animated,
  * size class and never placed.
  */
-import { LAB_ART } from '../cottages.js';
+import { LAB_ART } from '../cottages.js?v=26835ce9';
 import { PLAYER_ART_ORIGIN, playerArtUrl, shownArtName } from './player-art.js?v=51affbe7';
 
 export const ROLES = Object.freeze(['sky', 'bg', 'middleground', 'middleplus', 'foreground']);

@@ -2871,9 +2871,49 @@
   "deployed": "2026-12-25"
  },
  "git": {
-  "commits": 7633,
+  "commits": 7647,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Walk along the top of the balcony's glass wall in the glass model homes (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Stand on the stone roof over the caves' doors, a triple jump up (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Triple jump up the levels of the glass model homes, and walk the rim of the balcony (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Thirteen Groddle Meadow cottages to walk through, by Gregarious Grange (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "new",
+    "text": "Six more model homes: two in Kajuu, Groddle Heights, Andra and two in Aranna (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Drop the smaller snow splotch and pampas pictures their sharper copies replace (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Jump off the model homes' balconies and roofs again (I441)"
+   },
+   {
+    "date": "2026-12-25",
+    "kind": "improve",
+    "text": "Refresh the cache keys"
+   },
    {
     "date": "2026-12-25",
     "kind": "new",
@@ -2953,49 +2993,9 @@
     "date": "2026-12-25",
     "kind": "new",
     "text": "Chickens and butterflies ascend one day, and visitors may use an apartment's trees (#1845, #1851)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "The Incantations count each player once a street, as in Glitch"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "A Dirt Pile, bog or crop takes the tap over an animal in front of it (#1848)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "From one seat to another nearby, you walk over (#1833)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "new",
-    "text": "Reshuffle Cards and Get Out of Hell Free Cards hang on the Key Ring (#1846)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "A search that finds nothing in one Encyclopedia section shows the others (#1841)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Seven window problems the Guide turned up"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "fix",
-    "text": "Signing in asks which character to play (#1831)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Updraft and Drafty Uplift always pay back their ticket"
    }
   ]
  },
- "tests": 2929,
+ "tests": 2930,
  "generatedAt": "2026-12-25"
 }

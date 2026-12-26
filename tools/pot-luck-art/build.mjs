@@ -198,7 +198,7 @@ async function build(only = COSTUMES) {
   const sheets = await chickenSheets();
   const base = loadFla(FLA_FILE);
   frameLabels(base, sheets.flatMap((s) => s.flaFrames));
-  const { HIRES_SPRITES } = await import('../../public/js/sprite-hires.js?v=b95b42c2');
+  const { HIRES_SPRITES } = await import('../../public/js/sprite-hires.js?v=5a6636d4');
   const tmpDir = mkdtempSync(join(os.tmpdir(), 'pot-luck-art-'));
   const tmp = join(tmpDir, 'shot.png');
   const p = await page();

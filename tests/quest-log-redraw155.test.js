@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { questLogNeedsSwap } from '../public/js/ui/quest-sheet.js?v=a17e1436';
-import { openPanels, questLogDetail } from '../public/js/features/bug-report-feature.js?v=f174c257';
+import { openPanels, questLogDetail } from '../public/js/features/bug-report-feature.js?v=100d77e2';
 
 const root = join(import.meta.dirname, '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

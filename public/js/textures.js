@@ -183,7 +183,7 @@ export const COPY_BAND_BYTES = 3 * 1024 * 1024;
 /**
  * #1045 ('canvas'): a decoded <img> copied into a canvas of its size, in bands of rows
  * (COPY_BAND_BYTES a pump job; software backed, willReadFrequently), then into an ImageBitmap.
- * If Firefox is under memory pressure (getContext('2d') null, a band drawImage throws inside the
+ * If Firefox is under memory pressure (no 2D context, a band drawImage throws inside the
  * upload pump, or createImageBitmap fails), release the canvas and keep the <img> intact instead
  * of caching a blank transparent texture for the rest of the session.
  */

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { itemIcon } from '../public/js/inventory.js?v=f2b875a0';
-import { TESTER_LAB_FLAGS, TESTER_LAB_PROTOTYPES, newLabFlags, normalizeTesterLabState } from '../public/js/tester-lab.js?v=2f584de8';
+import { TESTER_LAB_FLAGS, TESTER_LAB_PROTOTYPES, newLabFlags, normalizeTesterLabState } from '../public/js/tester-lab.js?v=afa6dc08';
 
 const source = readFileSync(new URL('../public/js/features/tester-lab-feature.js', import.meta.url), 'utf8');
 

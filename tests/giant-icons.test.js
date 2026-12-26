@@ -26,7 +26,7 @@ import {
   titheCost,
   titheIcon,
   useEmblem,
-} from '../public/js/giant-icons.js?v=b9248c90';
+} from '../public/js/giant-icons.js?v=e15688ff';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 // The key every importer uses (giant-icons-feature.js too): one module, one record.
 import { CONVERSATION_RULES, conversationRecord, hasCompleted, resetConversationRecord, restoreConversationRecord } from '../public/js/conversations.js?v=8b5536cc';
@@ -277,7 +277,7 @@ describe('icon conversations (G202: the shared record)', () => {
   });
 
   it('a version 1 save hands its talked list to the record once, in either restore order', async () => {
-    const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=a33ed2a5');
+    const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=e65c4e2b');
     const old = { version: 1, talked: ['icon_humbaba_1', 'icon_alph_1'] };
     const saved = { completed: { npc_chicken: { chickens_cautionary_tales_1: 700 } } };
     const t0 = Date.now();
@@ -316,7 +316,7 @@ describe('imagination cards', () => {
 
 describe('giant icons feature', () => {
   it('offers the source pack verbs and iconizes through the engine', async () => {
-    const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=a33ed2a5');
+    const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=e65c4e2b');
     giantIconsFeature._reset();
     const events = [];
     const granted = [];
@@ -349,7 +349,7 @@ describe('giant icons feature', () => {
   });
 
   it('Caress adds mood up to the real limit and never takes any away; the popup says what landed (ticket 48)', async () => {
-    const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=a33ed2a5');
+    const { giantIconsFeature } = await import('../public/js/features/giant-icons-feature.js?v=e65c4e2b');
     giantIconsFeature._reset();
     const toasts = [];
     const engine = {
@@ -372,7 +372,7 @@ describe('giant icons feature', () => {
   });
 
   it('online, Place keeps the Icon in the pack on a street others share (M20)', async () => {
-    const { giantIconsFeature, PLACE_TEXT } = await import('../public/js/features/giant-icons-feature.js?v=a33ed2a5');
+    const { giantIconsFeature, PLACE_TEXT } = await import('../public/js/features/giant-icons-feature.js?v=e65c4e2b');
     giantIconsFeature._reset();
     const said = [];
     const offered = [];

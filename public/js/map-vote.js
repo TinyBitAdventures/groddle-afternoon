@@ -15,7 +15,7 @@
  * - A vote is for the version being played (Austin 2026-12-22, "votes need tracked per version"), by its name.
  * - The button then reads "You voted" (pressed); a second press takes the vote back.
  */
-import { createBuilderApi } from './builder/api.js?v=d3f93eb4';
+import { createBuilderApi } from './builder/api.js?v=d7bd464f';
 
 /** The words (plain, no em dashes). */
 export const VOTE_COPY = Object.freeze({

@@ -5,7 +5,7 @@
  * - The Map: a card in the region's Shortcuts naming its model homes, with the way to each (ours; no map drew them).
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
-import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology } from '../model-home.js?v=3a7baf94';
+import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology } from '../model-home.js?v=8d827f27';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';
 

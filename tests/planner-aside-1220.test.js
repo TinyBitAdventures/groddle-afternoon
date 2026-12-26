@@ -19,11 +19,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
+import { isModelHome } from '../public/js/model-home.js?v=8d827f27';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { ESTIMATED_ANIMAL_GROUPS, estimatedAnimalRequests, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=c5988860';
 import { crabPlacementGroups } from '../public/js/crabs.js?v=7cdcd1df';
 import { fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=56eca5e5';
+import { BATTERFLY_GROUP } from '../public/js/features/animal-husbandry-feature.js?v=34f3e7e0';
 import { creatureRequests, placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../tools/build-realtime-objects.mjs';
 import { placementRequests as quoinRequests } from '../tools/build-realtime-quoins.mjs';
 
@@ -146,7 +147,9 @@ describe('#1220: the estimated animals move nothing else', () => {
 
   it('the root: an aside of any kind, on any street, moves nothing else, where the same in its group\'s count does', { timeout: 300000 }, async () => {
     // Streets with soil, nodes, rocks, trees and furniture: Old Main Street, Lonkari Line, Hechey Track (the starter), and every 50th street.
-    const all = Object.keys(index.streets).filter((t) => !/^GZ/.test(t)).sort();
+    // Without the model homes (I441: nothing lives there). With them the 50th streets shift onto Community Gardens, where an
+    // aside does move the Piggies. No estimate adds to that street (the test above has every one that does).
+    const all = Object.keys(index.streets).filter((t) => !/^GZ/.test(t) && !isModelHome(t)).sort();
     const sample = [...new Set(['GM4103L52ID23', 'GIF11LLL5KV1CUG', index.default, ...all.filter((_, i) => i % 50 === 0)])];
     const kinds = [
       { key: 'piggies', clearance: 92 },

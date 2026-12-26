@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EZ_FOOD, EZ_HINTS, EZ_KNIFE_AND_BOARD, ezCookinHint } from '../public/js/practice-streets.js?v=35465121';
-import { FLAG, MADE_KEY, room } from '../public/js/quest-rooms/ez-cookin.js?v=fd503d6d';
+import { FLAG, MADE_KEY, room } from '../public/js/quest-rooms/ez-cookin.js?v=7af4c29d';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const RECIPES = JSON.parse(read('../public/assets/content/recipes.json'));

@@ -17,13 +17,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import * as T from '../public/js/textures.js?v=0978f164';
-import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=f75241b9';
-import { createPackedLoader } from '../public/js/packed-sheets.js?v=85115e8d';
-import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=90ad7614';
+import * as T from '../public/js/textures.js?v=b452b019';
+import { createSheetLoader, setLazySheets } from '../public/js/sprite-sheets.js?v=3fade929';
+import { createPackedLoader } from '../public/js/packed-sheets.js?v=e0a6aa8a';
+import { resourceNodeStill } from '../public/js/features/resource-nodes-feature.js?v=52284b5f';
 import { getResourceNodeDef, createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=0e54e8ce';
-import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=b95b42c2';
-import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=7fc97f26';
+import { hiresSpriteUrl } from '../public/js/sprite-hires.js?v=5a6636d4';
+import { patchesFeature, plotStill } from '../public/js/features/patches-feature.js?v=6f6b30bd';
 import { createPlot, soilSpritePaths } from '../public/js/patches.js?v=74bebb06';
 
 const root = join(import.meta.dirname, '..');

@@ -35,7 +35,7 @@
  */
 import { MAP_CONDITION } from './map-routines.js?v=6804c889';
 import { worldToScreen } from './street-model.js?v=4ded635c';
-import { frameTexture, textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=0978f164';
+import { frameTexture, textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=b452b019';
 
 export const EFFECT_KINDS = Object.freeze(['steam', 'lava', 'embers', 'fall']);
 /** Plain words for each kind (inspector, CLI, guide). */

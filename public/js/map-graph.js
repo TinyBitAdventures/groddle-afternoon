@@ -11,8 +11,8 @@ import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=8126f02d';
 import { quarterOfStreet } from './quarter.js?v=16fc30c2';
 import { treehouseQuarterOf } from './treehouse.js?v=86d4ffbc';
-import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=e2d4aad1';
-import { isLabHome } from './model-home.js';
+import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=015ad3f3';
+import { isLabHome } from './model-home.js?v=8d827f27';
 import { hallUnlisted } from './group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 

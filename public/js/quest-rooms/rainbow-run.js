@@ -17,8 +17,8 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { FLOOR, H, W, buildRainbowScene, rainbowCoins, rainbowPlatforms } from './rainbow-run-scene.js?v=0b943f98';
-import { touchesQuoin } from './kit.js?v=797b52c2';
+import { FLOOR, H, W, buildRainbowScene, rainbowCoins, rainbowPlatforms } from './rainbow-run-scene.js?v=b74dc79e';
+import { touchesQuoin } from './kit.js?v=5269f640';
 
 export { rainbowCoins, rainbowPlatforms };
 export const RUN_MS = 30_000;

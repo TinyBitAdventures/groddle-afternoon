@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIRES_DECOS, HIRES_DECOS_BIG } from '../public/js/deco-hires-list.js?v=c0dc8401';
-import { decoTextureLimit, decoUrl, installHiresDecos, setDecoTextureLimit, wantsHiresDecos } from '../public/js/deco-hires.js?v=b65efcdf';
+import { HIRES_DECOS, HIRES_DECOS_BIG } from '../public/js/deco-hires-list.js?v=1a1639c0';
+import { decoTextureLimit, decoUrl, installHiresDecos, setDecoTextureLimit, wantsHiresDecos } from '../public/js/deco-hires.js?v=29d697b6';
 import { SMALL_GPU_DECOS } from '../public/js/deco-small-list.js?v=3a64b1b2';
-import { resolutionOfUrl } from '../public/js/textures.js?v=0978f164';
-import { recolourBudgetBytes } from '../public/js/street-render.js?v=685672a8';
+import { resolutionOfUrl } from '../public/js/textures.js?v=b452b019';
+import { recolourBudgetBytes } from '../public/js/street-render.js?v=017415cc';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');

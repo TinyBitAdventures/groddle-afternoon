@@ -14,9 +14,9 @@ import { slotAssignments, SLOT_PARTS } from '../public/js/avatar-rig.js?v=e0a742
 import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a0254305';
 import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=8be3999a';
 import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=4cd223b2';
-import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=c87fbc64';
+import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=fb515b36';
 import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=3f5101c2';
-import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=a451ece4';
+import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=792cea1d';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');

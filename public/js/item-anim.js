@@ -16,7 +16,7 @@
 
 import { animCell, animFrameAt, animSheetUrl, furnitureAnimAllowed, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
 import { ITEM_ANIM } from './item-anim-data.js?v=3e298536';
-import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=0978f164';
+import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=b452b019';
 
 /** How often (ms) an item looks again at whether it is on screen. */
 const ON_SCREEN_CHECK_MS = 250;

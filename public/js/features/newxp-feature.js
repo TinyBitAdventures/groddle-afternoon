@@ -161,8 +161,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=4a49f35e';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=6168fd36';
+import { assignQuest, completeQuest } from '../quests.js?v=03fefc2b';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=667458dd';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -174,13 +174,13 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=001eaf9c';
-import { getQuestCatalog } from '../content-catalogs.js?v=12b6a231';
+import { getQuestCatalog } from '../content-catalogs.js?v=b2490427';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import * as kit from '../quest-rooms/kit.js?v=797b52c2';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=0978f164';
-import { upgradeSource } from '../sprite-hires.js?v=b95b42c2';
+import * as kit from '../quest-rooms/kit.js?v=5269f640';
+import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=b452b019';
+import { upgradeSource } from '../sprite-hires.js?v=5a6636d4';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=45c74ab0';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=107c3f12';
 import { HOME_MACHINE } from '../home-ticket.js?v=0d9ffdbf';
 import { createAnimalState } from '../animals.js?v=c2d1133a';
 import {
@@ -202,7 +202,7 @@ import {
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { hasTouchControls, isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=f92dbb0c';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';

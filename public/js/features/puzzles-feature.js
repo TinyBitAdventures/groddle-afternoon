@@ -100,9 +100,9 @@ import {
   triggerDistance,
 } from '../puzzle-triggers.js?v=7a6034de';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=0978f164';
+import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=b452b019';
 import { partySpaceForStreet } from '../party-spaces.js?v=0973232f';
-import { anchorBottomCentre } from '../sprite-feet.js?v=1bf536ce';
+import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 

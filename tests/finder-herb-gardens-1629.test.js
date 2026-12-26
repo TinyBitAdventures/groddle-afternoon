@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { finderThingFromEvent, searchFinder } from '../public/js/finder.js?v=f398e811';
+import { finderThingFromEvent, searchFinder } from '../public/js/finder.js?v=2fab4688';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/finder.json'), 'utf8'));

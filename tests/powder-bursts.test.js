@@ -9,9 +9,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closestTarget } from '../public/js/powders.js?v=c114be11';
-import { OVERLAY_USES } from '../public/js/overlays.js?v=4aecdaa3';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=d8cdb0f9';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=12b6a231';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=7cd41581';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=d3398644';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b2490427';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

@@ -25,7 +25,7 @@
  */
 
 import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, furnitureAnim, furnitureAnimAllowed, furnitureAnimLite, reducedMotion, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
-import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=0978f164';
+import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=b452b019';
 
 export * from './furniture-anim-core.js?v=45e692ad';
 export { animateStyleImg, animateStyleImgs } from './furniture-anim-img.js?v=56c314c2';

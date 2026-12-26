@@ -54,7 +54,7 @@
 
 import { itemCount } from './item-names.js?v=02574403';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from './forest-machine-room.js?v=5f7e4589';
-import { MACHINE_ROOMS } from './exploration.js?v=e2d4aad1';
+import { MACHINE_ROOMS } from './exploration.js?v=015ad3f3';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=800704c2';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';

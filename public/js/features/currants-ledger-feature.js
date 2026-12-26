@@ -18,7 +18,7 @@ import {
 import { itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
-import { testerLabAllowed } from '../tester-lab.js?v=2f584de8';
+import { testerLabAllowed } from '../tester-lab.js?v=afa6dc08';
 
 export const CURRANTS_LEDGER_FEATURE_ID = 'currants-ledger';
 

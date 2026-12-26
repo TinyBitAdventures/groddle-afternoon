@@ -52,8 +52,8 @@ import { ensureItem } from '../inventory.js?v=f2b875a0';
 import { isItemFloor, platformYAt } from '../street-model.js?v=4ded635c';
 import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=c5988860';
 import { trantStatusLabel } from '../trants.js?v=b9577da7';
-import { loadTrantLook, trantLook } from '../trant-looks.js?v=aa50950d';
-import { standOnFeet } from '../sprite-feet.js?v=1bf536ce';
+import { loadTrantLook, trantLook } from '../trant-looks.js?v=d733b4ea';
+import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
 import { woodTreeStatusLabel } from '../woodcutting.js?v=75704f4f';
 import {
   GROWN_TREE_LABELS,
@@ -76,7 +76,7 @@ import {
   soilSpritePaths,
   tickPlot,
 } from '../patches.js?v=74bebb06';
-import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=0978f164';
+import { frameTexture, keepRetrying, loadKeptTexture, onArrives, textureFromUrl } from '../textures.js?v=b452b019';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=0bf4588a';
 import { effectTokens } from '../notify.js?v=52bcead0';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';

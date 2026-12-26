@@ -12,7 +12,7 @@
  * Recent: the last RECENT_MAX decos placed, newest first, kept in localStorage (RECENT_KEY) by the
  * editor, shared by every draft (the designer in the video reused the same few chunks).
  */
-import { tokensOf } from './deco-search.js?v=ea6a69ba';
+import { tokensOf } from './deco-search.js?v=9b6a7ce7';
 
 /** The groups, in the order the chips show them. `words` are whole tokens (or a family). */
 export const THEME_GROUPS = Object.freeze([
