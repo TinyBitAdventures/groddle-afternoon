@@ -18,6 +18,7 @@
  * the size a put-down stack has (FALLBACK_MAX).
  */
 import { WORLD_ART } from './world-art-list.js?v=31328d91';
+import { STACK_DEPTH } from './stack-depth-data.js?v=6dcab07b';
 
 /** The longest side of a pack icon drawn as a put-down stack when no world art exists (the rendered '1' states' median). */
 export const FALLBACK_MAX = 36;
@@ -39,8 +40,9 @@ export function worldStateFor(states, count) {
 }
 
 /**
- * What to draw for a stack: { url, w, h, state } (1x sizes; the art's bottom centre
- * goes on the stack's point), or null when the class has no world art (draw its
+ * What to draw for a stack: { url, w, h, state, depth } (1x sizes; the art's bottom centre
+ * goes on the stack's point; `depth`: how far its rearmost piece is drawn over its front one,
+ * tools/sprite-feet/stack-depth.py, for a table top: js/table-tops.js topDrop), or null when the class has no world art (draw its
  * icon at FALLBACK_MAX). The art is trimmed: almost every item's SWF draws its
  * '1' state standing on the stage's bottom, so the art rests on the line.
  */
@@ -52,5 +54,5 @@ export function worldArtFor(classTsid, count = 1, iconUrl = '') {
   const row = states[state];
   if (!row) return null;
   const [w, h] = row;
-  return { url: `assets/sprites/world/${id}/${state}@3x.webp`, w, h, state };
+  return { url: `assets/sprites/world/${id}/${state}@3x.webp`, w, h, state, depth: STACK_DEPTH[id]?.[state] || 0 };
 }

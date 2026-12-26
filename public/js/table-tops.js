@@ -39,6 +39,26 @@ export function topFaces(art) {
   return (TOP_FACES[artKey(art?.path)] || []).map(([back, front, x1, x2]) => ({ back, front, x1, x2 }));
 }
 
+/** px in front of a top's back edge the rearmost thing of a group stands, where the top has room: on the very edge it still looked in the air. */
+const BACK_IN = 3;
+
+/**
+ * PURE (#1891, ours): how far (px) in front of its resting line a put-down group of things is drawn on a piece's top, so
+ * its rear things are on the top too: four Wines of the Dead are drawn 12 px deep and most tops run 8 to 14 px back from
+ * the line, so the rear bottles stood in the air behind the table (in Glitch too: it put the art's bottom on the line).
+ * `faces`: the piece's tops (topFaces), `h`: the line over its foot, `depth`: js/world-art.js. No further than the front
+ * edge; 0 where the line is on no measured top (a hearth, a seat, a shelf inside). The stack's own place (its line, the
+ * save, the ledger) does not move.
+ */
+export function topDrop(faces, h, depth) {
+  const face = (faces || []).find((f) => h > f.front && h <= f.back + DEPTH_GIVE);
+  if (!face || !(depth > 0)) return 0;
+  const spare = Math.max(0, face.back - face.front - depth);
+  const need = h + depth - (face.back - BACK_IN);
+  const room = h - face.front - spare * (1 - FORWARD);
+  return Math.max(0, Math.min(Math.ceil(need), Math.floor(room)));
+}
+
 /** The built-in wall shelf's art px (its picture, before a room squeezes it to its own size). */
 const WALL_SHELF_ART = Object.freeze({ path: 'assets/decos/groddle/wall_shelf1.webp', w: 452, h: 60 });
 

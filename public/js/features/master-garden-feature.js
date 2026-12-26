@@ -46,7 +46,7 @@ import {
 } from '../master-garden.js?v=72c68c3a';
 import { rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { engineCollectionOwnedCounter } from '../collection-trophies.js?v=a67c4657';
-import { payDrop } from './drops-feature.js?v=2097d075';
+import { payDrop } from './drops-feature.js?v=1f005937';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=bc349b2c';
 import { copyFromLedger, keepsCopies, verbCopy } from '../copy-charges.js?v=23f44d45';
@@ -396,7 +396,8 @@ export const masterGardenFeature = {
         const check = canPour(classTsid, garden, ctxFor(engine, null));
         return [{ id: 'pour', label: 'Pour', enabled: false, reason: check.msg, tooltip: potion.tooltip }];
       }
-      return seeds.slice(0, 6).map((seed, i) => {
+      // #1887: every kind you carry, as potion_garden_plant.js valid_items 414-458 listed them (six were shown, and there are seven herbs).
+      return seeds.map((seed, i) => {
         const check = canPour(classTsid, garden, ctxFor(engine, seed.seedId));
         const free = plotsFor(garden, 'plant').length;
         return {

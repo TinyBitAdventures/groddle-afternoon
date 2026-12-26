@@ -30,16 +30,36 @@ export function ingredientRecipes(classTsid, catalog = {}, skip = []) {
 }
 
 /**
- * getRecipeByOutputClass: Glitch's server sent one recipe for an output. With several here, the one
- * you can make wins (nothing but ingredients missing), then one whose tool you carry, then the first.
+ * getRecipeByOutputClass: Glitch's server sent one recipe for an output. With several here, the first of
+ * ingredientSources wins, then one whose tool you carry, then the first.
  * `check(recipe)` is canCraft's answer for that recipe.
  */
-export function pickIngredientRecipe(candidates = [], check = () => ({ ok: false })) {
+export function pickIngredientRecipe(candidates = [], check = () => ({ ok: false }), classTsid = '') {
   if (!candidates.length) return null;
   const rows = candidates.map((c) => ({ ...c, check: check(c.recipe) || { ok: false } }));
-  return rows.find((r) => r.check.ok || r.check.reason === 'ingredients')
+  return ingredientSources(rows, (r) => rows.find((c) => c.recipe === r).check, classTsid)[0]
     || rows.find((r) => r.check.reason !== 'tool')
     || rows[0];
+}
+
+/**
+ * #1889 (ours: Glitch crushed rock from the rock's own menu, so its Make window had no recipe for an element, and one
+ * recipe for anything else): every way you can make `classTsid` now or once you find its ingredients, so Red Elements
+ * offer Beryl, Sparkly and Dullite and not only the first of them. The ones whose ingredients you hold come first, then
+ * the one that gives the most each time. [{ key, recipe, check }]
+ */
+export function ingredientSources(candidates = [], check = () => ({ ok: false }), classTsid = '') {
+  const gives = (r) => (r.outputs || []).reduce((n, o) => n + (o?.classTsid === classTsid ? Number(o.qty) || 1 : 0), 0);
+  return candidates
+    .map((c) => ({ ...c, check: check(c.recipe) || { ok: false } }))
+    .filter((r) => r.check.ok || r.check.reason === 'ingredients')
+    .sort((a, b) => Number(Boolean(b.check.ok)) - Number(Boolean(a.check.ok)) || gives(b.recipe) - gives(a.recipe));
+}
+
+/** #1889: a source's name on its button: its recipe's, with the tool when two share it (Thread, from either Spindle). */
+export function sourceName(recipe, sources = [], toolLabel = (id) => id) {
+  const twin = sources.some((s) => s.recipe !== recipe && s.recipe.name === recipe.name);
+  return twin ? `${recipe.name} (${toolLabel(recipe.tool)})` : recipe.name;
 }
 
 /**
