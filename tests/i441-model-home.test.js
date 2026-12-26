@@ -215,6 +215,20 @@ for (const home of MODEL_HOMES) {
       });
     }
 
+    for (const q of layout.slabs || []) {
+      it(`the ${q.id} slab: nobody gets up through it, from under it or from the side (Austin 2026-12-25: "I can jump up and through the side")`, () => {
+        const below = Object.entries(layout.floors).filter(([, pts]) => pts.some(([, y]) => y > q.y));
+        assert.ok(below.length);
+        for (const [name, pts] of below) {
+          const [l, r] = [Math.max(30, pts[0][0] + 2, q.x1 - 260), Math.min(W - 30, pts.at(-1)[0] - 2, q.x2 - 4)];
+          for (let x = l; x < r; x += 70) for (const high of [0, ...HIGH_JUMPS]) for (const d of [-1, 0, 1]) {
+            const b = drive(x, floorAt(pts, x), (_, i) => ({ dir: i < 90 ? d : -d * (i % 2), jump: i === 0, ...(high ? { high } : {}) }), 900, (o) => o.onGround);
+            assert.ok(b.y > q.y, `${name} ${x} ${d}, ${high ? high.toFixed(1) : 'plain'}: up on ${b.x}, ${b.y}`);
+          }
+        }
+      });
+    }
+
     it('no jump, however high, comes to rest off a drawn floor or leaves the world', () => {
       for (const [name, pts] of Object.entries(layout.floors)) {
         const [l, r] = [Math.max(30, pts[0][0] + 2), Math.min(W - 30, pts.at(-1)[0] - 2)];
