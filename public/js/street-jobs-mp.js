@@ -361,6 +361,22 @@ export function rowFromServer(row, offset = 0) {
 }
 
 /**
+ * #1776: overlay a player's own share and active phase cap (from project_mine / project_street /
+ * project_state) onto a broadcast row (project_featured, which carries nobody's personal state).
+ * Cap fields apply only while both rows describe the same phase.
+ */
+export function mergePersonalRow(shared, own) {
+  if (!shared) return own || null;
+  const samePhase = Boolean(own && whole(own.phase) === whole(shared.phase));
+  const hasCap = samePhase && Boolean(own.cap && Object.keys(own.cap).length > 0);
+  return {
+    ...shared,
+    mine: own?.mine || {},
+    ...(hasCap ? { cap: own.cap, capLeft: own.capLeft || {}, capLiftsAt: whole(own.capLiftsAt) } : {}),
+  };
+}
+
+/**
  * Call #4: active per-player share cap for one requirement in the current phase, or null when no cap
  * applies (uncapped project, small requirement, or the 12-hour window has elapsed).
  * @returns {{ cap: number, capLeft: number, capLiftsAt: number } | null}

@@ -154,6 +154,7 @@ import {
   hallWorkSkills,
   lotClaimView,
   mergeHalls,
+  mergePersonalRow,
   listsFrom,
   localTime,
   markContributed,
@@ -4189,7 +4190,7 @@ function featuredEntry(engine, seenAt) {
   if (!mpMode || !featured || !catalog || !jobDef(catalog, featured.jobId)) return null;
   const id = featured.jobId;
   const own = mineRows.get(id) || state.jobs[id] || null;
-  const row = featured.row ? { ...rowFromServer(featured.row, mp?.offset || 0), mine: own?.mine || {} } : own;
+  const row = featured.row ? mergePersonalRow(rowFromServer(featured.row, mp?.offset || 0), own) : own;
   const e = projectEntry(state, catalog, id, row, {
     now: Date.now(),
     opts: opts(),
@@ -4503,7 +4504,10 @@ function renderProjectsPanel(engine) {
   const sig = JSON.stringify([
     meta,
     list.featured ? `f:${list.featured.jobId}` : '',
-    ...[...(list.featured ? [list.featured] : []), ...list.active, ...list.done].map((e) => [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.isNew, e.doneAt ? agoMinute(e.doneAt) : 0, waitLine(e)?.text || '', bellSig(e), e.needs.map((n) => `${n.id}:${n.left}:${n.open}:${n.can}:${n.mark}`).join(','), e.shares.map((s) => Math.round(s.share * 100)).join(','), JSON.stringify(teleport(e)), e.place, e.keptForYou ? 1 : 0]),
+    ...[...(list.featured ? [list.featured] : []), ...list.active, ...list.done].map((e) => {
+      const w = waitLine(e);
+      return [e.jobId, e.status, e.phase, Math.round(e.progress * 1000), e.known, e.isNew, e.doneAt ? agoMinute(e.doneAt) : 0, w?.text || '', w?.note || '', bellSig(e), e.needs.map((n) => `${n.id}:${n.left}:${n.open}:${n.can}:${n.mark}`).join(','), e.shares.map((s) => Math.round(s.share * 100)).join(','), JSON.stringify(teleport(e)), e.place, e.keptForYou ? 1 : 0];
+    }),
   ]);
   if (sig !== pj.sig) {
     pj.sig = sig;
@@ -4542,7 +4546,7 @@ function hubsOfIndex() {
 function aheadRow(jobId) {
   if (!mpMode) return state.jobs[jobId] || normalizeStreetJobState({ jobs: { [jobId]: {} } }).jobs[jobId];
   const own = mineRows.get(jobId) || state.jobs[jobId] || null;
-  if (featured?.jobId === jobId && featured.row) return { ...rowFromServer(featured.row, mp?.offset || 0), mine: own?.mine || {} };
+  if (featured?.jobId === jobId && featured.row) return mergePersonalRow(rowFromServer(featured.row, mp?.offset || 0), own);
   return own;
 }
 

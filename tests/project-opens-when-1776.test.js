@@ -5,11 +5,14 @@
  * Run: node --test tests/project-opens-when-1776.test.js
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { clockWhen, opensWhen, waitShort } from '../public/js/opens-when.js?v=be99d655';
-import { needEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=5abbdbf5';
+import { needEntry, projectEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=5abbdbf5';
 import { needsSummary } from '../public/js/ui/projects-sheet.js?v=2aa10768';
 import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=cf7a5d3e';
+import { mergePersonalRow, rowFromServer } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
+import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=3b80f664';
 
 const now = new Date(2026, 11, 23, 10, 40).getTime();
 const H = 3600_000;
@@ -55,5 +58,38 @@ describe('#1776: a project that is not open says when', () => {
     const f = { jobId: 'clean-s01', kind: 'upkeep', label: 'Doon Way', phase: 1, phases: 2, percent: 0, readyAt: until };
     assert.equal(featuredPillText(f, now), 'Featured: Clean Up Doon Way · opens in 5 hours 48 min');
     assert.equal(featuredStatus(f, now), 'Phase 2 of 2 opens in 5 hours 48 min');
+  });
+  it('reopened #1776: featured card preserves personal cap from project_mine / project_state instead of saying "you can do now"', () => {
+    const liftsAt = now + 4 * H;
+    // Broadcast project_featured row has reader=0 (no mine, no cap/capLeft/capLiftsAt).
+    const shared = rowFromServer({ phase: 0, got: { r1: 4 }, started: now - H }, 0);
+    // Player's own row from project_mine / project_state has reached their share cap on r1.
+    const own = rowFromServer({ phase: 0, got: { r1: 4 }, mine: { c1: 40 }, started: now - H, cap: { r1: 2 }, capLeft: { r1: 0 }, capLiftsAt: liftsAt }, 0);
+    const merged = mergePersonalRow(shared, own);
+    assert.deepEqual(merged.cap, { r1: 2 });
+    assert.deepEqual(merged.capLeft, { r1: 0 });
+    assert.equal(merged.capLiftsAt, liftsAt);
+    const catalog = {
+      jobs: { 'clean-test': { kind: 'upkeep', label: 'Sabudana Tower', hub: 'Aranna', divisor: 1, phases: [{ classTsid: 'c1', name: 'Clean' }] } },
+      classes: { c1: { requirements: [{ id: 'r1', type: 'item', classId: 'cherry', num: 10, baseCost: 10, group: 1, bucket: 'items' }] } },
+      byStreet: { G1: ['clean-test'] },
+    };
+    const e = projectEntry(normalizeStreetJobState({ initialized: true }), catalog, 'clean-test', merged, { now, ctx });
+    assert.equal(e.needs.length, 1);
+    assert.equal(e.needs[0].can, 'wait');
+    assert.doesNotMatch(needsSummary(e.needs, e.waiting), /you can do now/);
+    const line = waitLine(e, now);
+    assert.match(line?.text || '', /done your share/);
+    assert.match(line?.note || '', /4 hours/);
+
+    // When the featured project moves to a later phase, stale cap fields from an earlier phase are dropped.
+    const nextPhase = mergePersonalRow(rowFromServer({ phase: 1, got: {}, started: now }, 0), own);
+    assert.equal(nextPhase.cap, undefined);
+    assert.deepEqual(nextPhase.mine, { c1: 40 });
+
+    // Both featuredEntry() and aheadRow() overlay personal cap via mergePersonalRow().
+    const src = readFileSync(new URL('../public/js/features/street-jobs-feature.js', import.meta.url), 'utf8');
+    assert.match(src, /mergePersonalRow\(rowFromServer\(featured\.row/);
+    assert.doesNotMatch(src, /\{\s*\.\.\.rowFromServer\(featured\.row[^}]*mine:\s*own\?\.mine\s*\|\|\s*\{\}\s*\}/);
   });
 });
