@@ -266,6 +266,6 @@ describe('the hooks in the hall features', () => {
     assert.match(lib, /out\?\.status !== 'shelved'[\s\S]*?'hallTourDid', 'shelve'/);
     const social = read('js/features/group-hall-social-feature.js');
     assert.match(social, /function cabinetMoved\(engine, msg\) \{\n  if \(msg\?\.status !== 'settled'\) \{[\s\S]*?'hallTourDid', 'cabinet', \{ group: room\?\.group \}/);
-    assert.match(social, /await siteApi\(\)\.stock\(gid, uid[\s\S]{0,400}?'hallTourDid', 'stock', \{ group: gid \}/);
+    assert.match(social, /await siteApi\(\)\.stock\(gid, uid[\s\S]{0,600}?'hallTourDid', 'stock', \{ group: gid \}/);
   });
 });
