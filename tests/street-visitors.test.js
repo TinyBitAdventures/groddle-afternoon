@@ -7,13 +7,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   VISITORS, createVisitorBook, createVisitorSender, readVisitor, visitorLine, visitorVerbs, SEND_EVERY_MS,
-} from '../public/js/street-visitors.js?v=9ef3e39b';
+} from '../public/js/street-visitors.js?v=ee6597ea';
 import { DUST_TRAP_LOOT } from '../public/js/juju-bandits.js?v=c350ebba';
 import { visitorKindsFor, visitorsData } from '../tools/build-realtime-visitors.mjs';
 import { serverPath } from '../tools/repos.mjs';
 
 const frame = (o = {}) => ({ t: 'visitor', street: 'GA1', id: 7, name: 'Ada', kind: 'rube', look: '', clip: 'walk', x: 10, y: 20, dir: -1, ...o });
-const ART = { rube: [], juju: [], frog: [], smuggler: [] };
+const ART = { rube: [], juju: [], frog: [] };
 
 describe('street visitors: the lists', () => {
   const go = existsSync(serverPath('visitors.go')) ? readFileSync(serverPath('visitors.go'), 'utf8') : '';
@@ -30,7 +30,9 @@ describe('street visitors: the lists', () => {
       assert.deepEqual(words('says'), [...VISITORS[kind].says].sort(), `${kind} says`);
       assert.equal(letter, kind[0]);
     }
-    assert.ok(!Object.hasOwn(VISITORS, 'deimaginator'), 'Glitch hid that one on purpose');
+    // Glitch hid these two from everybody but their own player, and so do we (Austin 2026-12-26).
+    for (const alone of ['smuggler', 'deimaginator']) assert.ok(!Object.hasOwn(VISITORS, alone) && !kinds.some((m) => m[1] === alone), alone);
+    assert.doesNotMatch(readFileSync(new URL('../public/js/features/smuggling-feature.js', import.meta.url), 'utf8'), /streetVisitors/, 'the Smuggler is never told of');
   });
 
   it("the server's street table is current", { skip }, () => {
@@ -38,21 +40,19 @@ describe('street visitors: the lists', () => {
   });
 
   it('each comes only where the game lets it', () => {
-    assert.equal(visitorKindsFor('GA1', '58'), 'rfs');
-    assert.equal(visitorKindsFor('GA1', '86'), 'rjfs', 'the Savanna');
-    assert.equal(visitorKindsFor('GA1', '77'), 'fs', 'a hub the Rube is kept out of');
+    assert.equal(visitorKindsFor('GA1', '58'), 'rf');
+    assert.equal(visitorKindsFor('GA1', '86'), 'rjf', 'the Savanna');
+    assert.equal(visitorKindsFor('GA1', '77'), 'f', 'a hub the Rube is kept out of');
     assert.equal(visitorKindsFor('GA1', '40'), '', 'Naraka');
   });
 
   it('every art file a visitor may show is there', () => {
     for (const [kind, def] of Object.entries(VISITORS)) for (const look of def.looks) for (const clip of def.clips) {
-      if (def.fits?.(look, clip) === false) continue;
       const [a, b] = look.split('_');
-      const file = { rube: `rube/rube_${clip}`, juju: `juju_bandit/juju_${look}_${clip}`, frog: `mail-npc/frog_${a}_${b}_${clip}`, smuggler: `smuggling/smuggler_${look}_${clip}` }[kind];
+      const file = { rube: `rube/rube_${clip}`, juju: `juju_bandit/juju_${look}_${clip}`, frog: `mail-npc/frog_${a}_${b}_${clip}` }[kind];
       assert.ok(existsSync(new URL(`../public/assets/sprites/${file}.webp`, import.meta.url)), file);
       ART[kind].push(file);
     }
-    assert.equal(ART.smuggler.length, 30, '7 or 8 sheets a Smuggler');
   });
 });
 
@@ -63,8 +63,6 @@ describe('street visitors: what the others may do', () => {
     assert.equal(row('rube').reason, "I'm here for Ada.");
     assert.equal(row('rube').enabled, false);
     assert.equal(row('rube', { name: '' }).reason, "I'm here for someone else.");
-    assert.equal(row('smuggler').reason, "I'm waiting to talk to someone else right now.");
-    assert.equal(row('smuggler').enabled, false);
     assert.equal(row('juju'), undefined, 'the Juju Bandit had no verb');
   });
 
@@ -80,13 +78,13 @@ describe('street visitors: what the others may do', () => {
     assert.match(visitorLine('juju', 'steal1', 'Ada', 'paper'), /^Your Sheets of Paper or your life, Ada!/);
     assert.equal(visitorLine('juju', 'steal1', 'Ada', 'rude_word'), '');
     assert.equal(visitorLine('juju', 'steal9', 'Ada', 'paper'), '');
-    assert.equal(visitorLine('smuggler', 'hello', 'Ada'), '');
+    assert.equal(visitorLine('frog', 'hello', 'Ada'), '');
     assert.equal(readVisitor(frame({ kind: 'juju', look: 'red_blue', clip: 'walk', say: 'hi there', item: 'rude_word' })).say, '');
     assert.ok(DUST_TRAP_LOOT.paper);
   });
 
   it('a frame this game does not know draws nothing', () => {
-    for (const bad of [{ kind: 'npc_new' }, { kind: 'constructor' }, { look: 'gold' }, { clip: 'dance' }, { x: 'a' }, { id: 0 }, { kind: 'smuggler', look: 'red_1', clip: 'takeBox' }]) {
+    for (const bad of [{ kind: 'npc_new' }, { kind: 'constructor' }, { look: 'gold' }, { clip: 'dance' }, { x: 'a' }, { id: 0 }, { kind: 'smuggler', look: 'red_1', clip: 'idleWithBox' }]) {
       assert.equal(readVisitor(frame(bad)), null, JSON.stringify(bad));
     }
   });
@@ -154,13 +152,13 @@ describe('street visitors: the feature on a street', () => {
   const PIXI = { Container: Node, Graphics, AnimatedSprite: Node, Texture: { EMPTY: {} }, Rectangle: class {} };
 
   it('sends yours, draws theirs with no way to gain from it, and clears up', async () => {
-    const { streetVisitorsFeature: f } = await import('../public/js/features/street-visitors-feature.js?v=93fab4f3');
+    const { streetVisitorsFeature: f } = await import('../public/js/features/street-visitors-feature.js?v=fe958487');
     for (const kind of Object.keys(f._art)) f._art[kind] = () => ({ frames: [] });
     const on = {};
     const sent = [];
     const said = [];
     const client = { state: 'online', street: 'GA1', on: (k, fn) => { on[k] = fn; return () => {}; }, send: (k, p) => sent.push([k, p]) };
-    let mine = [{ kind: 'smuggler', look: 'red_1', clip: 'idleWithBox', x: 5, y: 6, dir: 1 }];
+    let mine = [{ kind: 'juju', look: 'red_blue', clip: 'idle1', x: 5, y: 6, dir: 1 }];
     let hidden = 0;
     let targets = [];
     const engine = {
@@ -173,7 +171,7 @@ describe('street visitors: the feature on a street', () => {
     tick(1000);
     assert.deepEqual(sent, [], 'a server that never said visitors is told nothing');
     on.roster({ street: 'GA1' });
-    on['msg:visitors']({ t: 'visitors', street: 'GA1', kinds: ['frog', 'rube', 'smuggler'], list: [] });
+    on['msg:visitors']({ t: 'visitors', street: 'GA1', kinds: ['frog', 'juju', 'rube'], list: [] });
     tick(1100);
     assert.equal(sent.length, 1);
     on['msg:visitor'](frame({ kind: 'frog', look: 'blue_box', clip: 'idle' }));

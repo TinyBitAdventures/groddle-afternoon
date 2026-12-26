@@ -263,11 +263,6 @@ function frames(engine, prefix, clip, defs) {
   return list;
 }
 
-/** I829: the art of somebody else's Smuggler (features/street-visitors-feature.js), the same sheets. */
-export function smugglerVisitorArt(engine, look, clip) {
-  return { frames: frames(engine, `smuggler_${look}_`, clip, SMUGGLER_CLIPS), loop: SMUGGLER_CLIPS[clip][2], fps: FPS, z: SUMMONED_Z, faces: -1, anchor: SMUGGLER_ANCHOR };
-}
-
 function setClip(engine, npc, clip, onComplete = null) {
   if (!npc?.sprite || npc.sprite.destroyed) return;
   const defs = npc.kind === 'deim' ? DEIM_CLIPS : SMUGGLER_CLIPS;
@@ -1233,16 +1228,6 @@ export const smugglingFeature = {
     if (state.run && !talking && countItem(engine.inv, CONTRABAND) < 1 && !receiver?.received && deim?.state !== 'caught') {
       failRun(engine, TEXT.lostFail);
     }
-  },
-
-  /**
-   * I829 (ours): the Smuggler who came to you, for the others on the street (features/street-visitors-feature.js).
-   * Glitch hid him from them (npc_smuggler.js buildState 248-260). Never the Deimaginator, which is yours alone.
-   */
-  streetVisitors() {
-    const npc = [giver, receiver].find((n) => n?.sprite && !n.sprite.destroyed && n.sprite.visible && n.clip);
-    if (!npc) return null;
-    return [{ kind: 'smuggler', look: npc.prefix.slice('smuggler_'.length, -1), clip: npc.clip, x: npc.x, y: npc.y, dir: npc.facing }];
   },
 
   /** No teleporting or Map travel with the package; signposts and doors are fine. */

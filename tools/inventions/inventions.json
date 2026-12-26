@@ -18659,18 +18659,18 @@
    "rows": []
   },
   {
-   "id": "smuggler-seen-by-all",
-   "title": "The Smuggler who comes to one player is seen by everyone on the street",
+   "id": "street-visitors-no-gifts",
+   "title": "Somebody else's visitor takes no cubimal from you",
    "kind": "behaviour",
    "status": "kept",
-   "ruling": "Austin 2026-12-24 (Explainer dec-24-hunt, call 8; I829)",
+   "ruling": "Austin 2026-12-24 (I829) and 2026-12-26: the Rube, the Juju Bandits and the mail Frog show to everybody; the Smuggler only to the player he came for",
    "where": [
     {
      "file": "public/js/street-visitors.js",
      "symbol": "VISITORS"
     }
    ],
-   "why": "Glitch showed the Rube, the Juju Bandit and the mail Frog to everybody, and hid the Smuggler from all but his player (items/npc_smuggler.js buildState 248-260). The idea named all four, so he shows too. Give a cubimal is left off somebody else's visitor.",
+   "why": "As in Glitch, everybody sees the Rube, a Juju Bandit and the mail Frog, and only his own player sees the Smuggler (items/npc_smuggler.js buildState 248-260). Ours: Give a cubimal to is left off somebody else's visitor, so nothing of yours changes hands with it.",
    "noCompare": "A rule, not a picture.",
    "rows": []
   }

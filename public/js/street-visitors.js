@@ -1,6 +1,6 @@
 /**
- * Visitors everybody on the street sees (I829, Austin 2026-12-26): the Rube, a Juju Bandit, the AFLC
- * mail Frog and the Smuggler come to one player, and online the others see them too. The rules and
+ * Visitors everybody on the street sees (I829, Austin 2026-12-26): the Rube, a Juju Bandit and the
+ * AFLC mail Frog come to one player, and online the others see them too. The rules and
  * words, pure; features/street-visitors-feature.js sends yours and draws the others', and
  * groddle-afternoon-server visitors.go passes them on (its header is the protocol).
  *
@@ -17,11 +17,8 @@
  *  - the AFLC Frog (items/npc_yoga_frog.js talk_to 179-213): Talk to was not greyed; it told anyone else
  *    "On delivery for <name>! No time to talk, brah.", and anyone at all, once it had delivered, "Off to
  *    my yoga session, dude...". Its player gone, it flew off (onPlayerExit 632-640).
- *  - the Smuggler (items/npc_smuggler.js): hidden from the others ('visible:false', buildState 248-260).
- *    That everybody sees him is ours (Austin, I829). His Talk to has the greyed words Glitch wrote for
- *    another player (conditions 206-207): "I'm waiting to talk to someone else right now." His whisper
- *    stays his player's (sendBubble named the player).
- * The Deimaginator is still its player's alone (npc_deimaginator.js 373 only_visible_to).
+ * Two stay their player's alone, as in Glitch: the Smuggler (items/npc_smuggler.js buildState 248-260 answers
+ * 'visible:false' to the others; Austin 2026-12-26) and the Deimaginator (npc_deimaginator.js 373 only_visible_to).
  *
  * Give a cubimal to is left off somebody else's visitor (ours): nothing of yours changes hands with it.
  */
@@ -29,7 +26,6 @@
 import { COURIER, COURIER_TEXT } from './mail-courier.js?v=7c89de1f';
 import { DUST_TRAP_LOOT, JUJU_BANDANAS, JUJU_BANDIT, JUJU_SHEETS, JUJU_TEXT, JUJU_VARIANTS, jujuLine } from './juju-bandits.js?v=c350ebba';
 import { RUBE_FADE_MS, RUBE_TEXT } from './rube.js?v=a09bd964';
-import { TEXT as SMUGGLING_TEXT } from './smuggling.js?v=0c9a3870';
 
 /** What a visitor of somebody else's is to the rest of the game: never the npc's own class, whose verbs and quests would reach it. */
 export const VISITOR_CLASS = 'street_visitor';
@@ -77,26 +73,12 @@ export const VISITORS = Object.freeze({
     reply: (name, v) => (v.look.endsWith('_none') ? COURIER_TEXT.offToYoga : `On delivery for ${name || 'someone else'}! No time to talk, brah.`),
     out: () => ({ steps: [[0, 'moveStart'], [COURIER.leaveStartMs, 'move']], ms: COURIER.leaveStartMs + 3500, fly: true }),
   }),
-  smuggler: Object.freeze({
-    looks: Object.freeze(['red_1', 'red_2', 'green_1', 'green_2']),
-    clips: Object.freeze(['arriveWithBox', 'arriveNoBox', 'idleWithBox', 'idleNoBox', 'talkWithBox', 'talkNoBox', 'giveBox', 'takeBox', 'exitWithBox', 'exitNoBox']),
-    says: Object.freeze([]),
-    label: SMUGGLING_TEXT.smugglerLabel,
-    subtitle: SMUGGLING_TEXT.smugglerSub,
-    hit: Object.freeze({ w: 65, h: 90 }),
-    ending: (v) => v.clip.startsWith('exit'),
-    talk: () => ({ enabled: false, reason: "I'm waiting to talk to someone else right now.", tooltip: SMUGGLING_TEXT.talkTip }),
-    // The sheets each colour ships (smuggling-feature RED_SHEETS, GREEN_SHEETS).
-    fits: (look, clip) => !(look.startsWith('red') ? ['arriveNoBox', 'takeBox'] : ['arriveWithBox', 'idleWithBox', 'giveBox']).includes(clip),
-    // npc_smuggler.js onPlayerExit: exitWithBox (give), exitNoBox (receive).
-    out: (v) => ({ steps: [[0, v.look.startsWith('red') ? 'exitWithBox' : 'exitNoBox']], ms: 1000 }),
-  }),
 });
 
 /** A visitor's place goes out at most this often; a change of clip or look goes at once. */
 export const SEND_EVERY_MS = 150;
 
-const shows = (def, look, clip) => def.looks.includes(look) && def.clips.includes(clip) && def.fits?.(look, clip) !== false;
+const shows = (def, look, clip) => def.looks.includes(look) && def.clips.includes(clip);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** One visitor as a frame says it, checked against this game's own lists; null for anything else (a kind a newer server knows). */

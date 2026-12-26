@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flamingGrinderFreeCrushes, smeltItDealtItFreeSmelts } from '../public/js/buff-triggers.js?v=161df41b';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=a4f9b171';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=48945b15';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=9b00a28f';
 import { smeltEnergyEach } from '../public/js/imagination-effects.js?v=97efb054';
 import {

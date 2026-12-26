@@ -1462,7 +1462,6 @@
     "reimagined: * when you stand on it, with a bounce (reimagined motion). Solo: your own ball, kept where": "ball-hit-arc"
   },
   "public/js/features/smuggling-feature.js": {
-    "ours: * I829 (ours): the Smuggler who came to you, for the others": "smuggler-seen-by-all",
     "remake-own: false); the give Smuggler then stays hidden. The remake's own rule (Glitch had every": "smuggler-hidden-no-walkable-run"
   },
   "public/js/features/snap-frame-feature.js": {
@@ -3285,8 +3284,7 @@
     "ours: /** Ours (inventions street-reward-unnu-dragon-mouth):": "street-reward-unnu-dragon-mouth"
   },
   "public/js/street-visitors.js": {
-    "ours: * That everybody sees him is ours (Austin, I829). His Talk to has the greyed words": "smuggler-seen-by-all",
-    "ours: cubimal to is left off somebody else's visitor (ours): nothing of yours changes hands with": "smuggler-seen-by-all"
+    "ours: cubimal to is left off somebody else's visitor (ours): nothing of yours changes hands with": "street-visitors-no-gifts"
   },
   "public/js/strip-prefetch.js": {
     "ours: STREETS' LOADING PICTURES (lane cardimg1203, ours; Austin 2026-12-03: the first visit": "loading-picture-prefetch"

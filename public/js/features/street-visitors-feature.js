@@ -1,7 +1,7 @@
 /**
  * Everybody on the street sees who comes to visit (I829, Austin 2026-12-26; the rules, the words and
- * what Glitch did are js/street-visitors.js). Online only, one mechanism for the Rube, a Juju Bandit,
- * the AFLC mail Frog and the Smuggler:
+ * what Glitch did are js/street-visitors.js). Online only, one mechanism for the Rube, a Juju Bandit
+ * and the AFLC mail Frog:
  *
  *  - yours: the feature that runs a visitor answers `streetVisitors()` with where it stands and what
  *    it is doing; this one tells the server on a change (groddle-afternoon-server visitors.go).
@@ -23,7 +23,7 @@ import {
   visitorLine,
   visitorLineMs,
   visitorVerbs,
-} from '../street-visitors.js?v=9ef3e39b';
+} from '../street-visitors.js?v=ee6597ea';
 import { COURIER } from '../mail-courier.js?v=7c89de1f';
 import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=fd0f7a47';
 import { sharedStreet } from '../shared-street.js?v=576f48a9';
@@ -31,10 +31,9 @@ import { isLoaded } from '../textures.js?v=b452b019';
 import { rubeVisitorArt } from './rube-feature.js?v=89c775ed';
 import { jujuVisitorArt } from './juju-bandits-feature.js?v=817ccd9a';
 import { frogVisitorArt } from './mail-courier-feature.js?v=7e2c99c8';
-import { smugglerVisitorArt } from './smuggling-feature.js?v=fcb7a155';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
-const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt, smuggler: smugglerVisitorArt };
+const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };
 /** Drawn this much later than the realtime track's own delay: their places come each 150 ms, not each 100. */
 const LATE_MS = 100;
 
