@@ -1858,7 +1858,7 @@
       "play/whats-new-all.json": "58788c00",
       "play/whats-new.json": "04239949",
       "restoration/animations/data.json": "042056a6",
-      "restoration/gaps.json": "7611a514",
+      "restoration/gaps.json": "bbf44259",
       "restoration/made.json": "be3ea78b",
       "world/data.json": "00c992b9",
       "world/preview.webp": "6c0f58fd",

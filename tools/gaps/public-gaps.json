@@ -12924,6 +12924,184 @@
    "area": "Homes",
    "show": "fixing",
    "text": "In Bog apartments the ends of a ladder can hide part of your character as you climb."
+  },
+  {
+   "id": "F1408",
+   "area": "Graphics",
+   "show": "fixing",
+   "text": "In Simple graphics, streets with a lot of colored art, such as Dasas Terrace, could slow to a stop and then lose their backgrounds.",
+   "commits": [
+    "game:2c807dab8f38"
+   ]
+  },
+  {
+   "id": "F1409",
+   "area": "Streets",
+   "show": "fixing",
+   "text": "In Organish Chute and Duodenal Browns, a notch in the tube could hold you while you were upside down.",
+   "commits": [
+    "game:2c807dab8f38"
+   ]
+  },
+  {
+   "id": "F1410",
+   "area": "Streets",
+   "show": "fixing",
+   "text": "There was no working way into uutiif, though The Seams counts it.",
+   "commits": [
+    "game:b3e3b05e811e",
+    "game:4443e6362e32"
+   ]
+  },
+  {
+   "id": "F1411",
+   "area": "Sound",
+   "show": "fixing",
+   "text": "Half of the street music tracks played much quieter than the others.",
+   "commits": [
+    "game:b3e3b05e811e"
+   ]
+  },
+  {
+   "id": "F1412",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "A Note Pole forgot its size, sign and pole when you picked it up.",
+   "report": 1861,
+   "commits": [
+    "game:b50e19b7cc77",
+    "site:3c28729",
+    "server:1de15ed"
+   ]
+  },
+  {
+   "id": "F1413",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Notes lost the words around a < or a > for other players.",
+   "commits": [
+    "game:b50e19b7cc77",
+    "site:3c28729",
+    "server:1de15ed"
+   ]
+  },
+  {
+   "id": "F1414",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "The sun on a profile's home street moved with the front of the street.",
+   "report": 1880,
+   "commits": [
+    "site:3c28729"
+   ]
+  },
+  {
+   "id": "F1415",
+   "area": "Items",
+   "show": "fixing",
+   "text": "Disperse emptied every Elemental Pouch you carried, not only the one you picked.",
+   "report": 1886,
+   "commits": [
+    "game:6d63b96e2b59"
+   ]
+  },
+  {
+   "id": "F1416",
+   "area": "Interface",
+   "show": "fixing",
+   "text": "Mailboxes, notice boards and storage boxes waited most of a second before they opened.",
+   "commits": [
+    "game:6d63b96e2b59"
+   ]
+  },
+  {
+   "id": "F1417",
+   "area": "Interface",
+   "show": "fixing",
+   "text": "The number keys in the energy list did nothing after you opened it with the mouse.",
+   "report": 1888,
+   "commits": [
+    "game:11dab32d71d5"
+   ]
+  },
+  {
+   "id": "F1418",
+   "area": "Mail",
+   "show": "fixing",
+   "text": "After 250 letters a mailbox lost each new letter that came.",
+   "report": 1884,
+   "commits": [
+    "game:fdc856546ff5",
+    "site:f311d7f"
+   ]
+  },
+  {
+   "id": "F1419",
+   "area": "Mail",
+   "show": "fixing",
+   "text": "Things taken out of a letter on the website could be lost if you next played more than a day later.",
+   "commits": [
+    "site:f311d7f"
+   ]
+  },
+  {
+   "id": "F1420",
+   "area": "Items",
+   "show": "fixing",
+   "text": "The Seed-Dibber left out the seventh kind of herb seed.",
+   "report": 1887,
+   "commits": [
+    "game:49198641a9d7"
+   ]
+  },
+  {
+   "id": "F1421",
+   "area": "Making",
+   "show": "fixing",
+   "text": "Make offered only one rock for a missing element, though several give it.",
+   "report": 1889,
+   "commits": [
+    "game:49198641a9d7"
+   ]
+  },
+  {
+   "id": "F1422",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "The rear bottles of a group set on a table hung in the air.",
+   "report": 1891,
+   "commits": [
+    "game:49198641a9d7"
+   ]
+  },
+  {
+   "id": "F1423",
+   "area": "World",
+   "show": "fixing",
+   "text": "Only the player they came for saw the Rube, the Juju Bandits and mail Frogs; everybody on the street did in Glitch.",
+   "commits": [
+    "game:214d684710b0",
+    "server:0c32229"
+   ]
+  },
+  {
+   "id": "F1424",
+   "area": "World",
+   "show": "fixing",
+   "text": "Haoma and Kloro were no longer quoin jumping regions.",
+   "commits": [
+    "game:6c1de8796981",
+    "server:2fb1599"
+   ]
+  },
+  {
+   "id": "F1425",
+   "area": "Homes",
+   "show": "fixing",
+   "text": "Doors on the stairs of a model home stayed yellow after you used them, and its lamps stayed dark at night.",
+   "commits": [
+    "game:b24b4df7e96a"
+   ]
   }
  ]
 }
