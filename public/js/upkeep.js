@@ -370,42 +370,57 @@ export function groundDirt(street, { seed = street?.tsid || '', x0 = street?.bou
   // The bigger pieces stay rare: about one to each 2,500 px of street, two at most.
   let big = 0;
   const bigMax = Math.max(1, Math.min(2, Math.round((x1 - x0) / 2500)));
-  const place = (x, at) => {
+  const place = (x, at, f) => {
     const roll = rand();
     const flip = rand() < 0.5;
     const tilt = Math.max(-20, Math.min(20, at.r));
+    // #1868: keep every piece inside its floor span so wide leaves or mud do not overhang narrow floating ledges.
+    const put = (art, dy, w, extra = {}) => {
+      const span = f.hi - f.lo;
+      const fw = Math.min(Math.round(w), Math.max(20, Math.floor(span) - 12));
+      const [aw, ah] = ART[art];
+      const fh = Math.max(1, Math.round(ah * (fw / aw)));
+      const rad = ((extra.r || 0) * Math.PI) / 180;
+      const half = Math.ceil(Math.max(fw, fw * Math.abs(Math.cos(rad)) + fh * Math.abs(Math.sin(rad))) / 2);
+      const lo = Math.ceil(f.lo + half);
+      const hi = Math.floor(f.hi - half);
+      const cx = lo > hi ? Math.round((f.lo + f.hi) / 2) : Math.max(lo, Math.min(hi, Math.round(x)));
+      const p = piece(art, cx, onLine(f.p, cx).y + dy, fw, extra);
+      out.push(p);
+      return p;
+    };
     if (roll < 0.2) {
       // Mud splashed about (darker spots; not a hole in the ground).
       const art = rand() < 0.5 ? 'ground_spots_dark_1' : 'ground_spots_dark_2';
-      out.push(piece(art, x, at.y + 4, (art === 'ground_spots_dark_1' ? 200 : 130) + rand() * 60, { flip, r: Math.round(tilt), alpha: 0.75, z }));
+      return put(art, 4, (art === 'ground_spots_dark_1' ? 200 : 130) + rand() * 60, { flip, r: Math.round(tilt), alpha: 0.75, z });
     } else if (roll < 0.4) {
-      out.push(piece('fallen_leaves_1', x, at.y + 5, 220 + rand() * 140, { flip, r: Math.round(tilt), tint: LEAF_TINTS[Math.floor(rand() * LEAF_TINTS.length)], z }));
+      return put('fallen_leaves_1', 5, 220 + rand() * 140, { flip, r: Math.round(tilt), tint: LEAF_TINTS[Math.floor(rand() * LEAF_TINTS.length)], z });
     } else if (roll < 0.5) {
       const art = ['juju_grandma_papers_01a_al1', 'juju_grandma_papers_01b_al1', 'juju_grandma_papers_01c_al1'][Math.floor(rand() * 3)];
-      out.push(piece(art, x, at.y + 3, ART[art][0] * (0.6 + rand() * 0.25), { flip, r: Math.round(tilt + (rand() * 14 - 7)), z }));
+      return put(art, 3, ART[art][0] * (0.6 + rand() * 0.25), { flip, r: Math.round(tilt + (rand() * 14 - 7)), z });
     } else if (roll < 0.66) {
       // Loose paper: a crumpled sheet, a dropped flyer, a rolled-up page.
       const pick = rand();
-      if (pick < 0.35) out.push(piece('k04_paper_01', x, at.y + 4, 70 + rand() * 20, { flip, r: Math.round(tilt + (rand() * 10 - 5)), z }));
-      else if (pick < 0.6) out.push(piece('k04_paper_02', x, at.y + 3, 55 + rand() * 15, { flip, r: Math.round(tilt + (rand() * 10 - 5)), z }));
-      else if (pick < 0.8) out.push(piece('flyer', x, at.y + 4, 24 + rand() * 6, { flip, r: (flip ? -1 : 1) * Math.round(70 + rand() * 15), z }));
-      else out.push(piece('rolled_up_paper', x, at.y + 3, 40 + rand() * 10, { flip, r: Math.round(tilt), alpha: 0.95, z }));
+      if (pick < 0.35) return put('k04_paper_01', 4, 70 + rand() * 20, { flip, r: Math.round(tilt + (rand() * 10 - 5)), z });
+      else if (pick < 0.6) return put('k04_paper_02', 3, 55 + rand() * 15, { flip, r: Math.round(tilt + (rand() * 10 - 5)), z });
+      else if (pick < 0.8) return put('flyer', 4, 24 + rand() * 6, { flip, r: (flip ? -1 : 1) * Math.round(70 + rand() * 15), z });
+      else return put('rolled_up_paper', 3, 40 + rand() * 10, { flip, r: Math.round(tilt), alpha: 0.95, z });
     } else if (roll < 0.74) {
       // Small junk: an empty jar on its side, a broken pot's shards.
       const pick = rand();
-      if (pick < 0.35) out.push(piece('jar4_empty', x, at.y + 2, 20 + rand() * 4, { flip, r: flip ? -84 : 84, z }));
-      else out.push(piece(pick < 0.7 ? 'broken_vase_piece_1' : 'broken_vase_piece_2', x, at.y + 4, 24 + rand() * 8, { flip, r: Math.round(tilt + (rand() * 30 - 15)), z }));
+      if (pick < 0.35) return put('jar4_empty', 2, 20 + rand() * 4, { flip, r: flip ? -84 : 84, z });
+      else return put(pick < 0.7 ? 'broken_vase_piece_1' : 'broken_vase_piece_2', 4, 24 + rand() * 8, { flip, r: Math.round(tilt + (rand() * 30 - 15)), z });
     } else if (roll < 0.79 && big < bigMax) {
       // Now and then something bigger left behind: a pizza box with a slice in it, a cardboard box.
       big += 1;
-      if (rand() < 0.55) out.push(piece('k04_pizzabox_01', x, at.y + 6, 66 + rand() * 10, { flip, r: Math.round(tilt), z }));
-      else out.push(piece('k04_box_01', x, at.y + 4, 50 + rand() * 10, { flip, r: Math.round(tilt + (rand() * 12 - 6)), z }));
+      if (rand() < 0.55) return put('k04_pizzabox_01', 6, 66 + rand() * 10, { flip, r: Math.round(tilt), z });
+      else return put('k04_box_01', 4, 50 + rand() * 10, { flip, r: Math.round(tilt + (rand() * 12 - 6)), z });
     } else if (roll < 0.89) {
-      out.push(piece('tree_debris_2', x, at.y + 3, 60 + rand() * 30, { flip, r: Math.round(tilt + (rand() * 20 - 10)), z }));
+      return put('tree_debris_2', 3, 60 + rand() * 30, { flip, r: Math.round(tilt + (rand() * 20 - 10)), z });
     } else if (litter && roll < 0.95) {
-      out.push(piece('abandoned_apt_poster_debris_2', x, at.y + 3, 40 + rand() * 8, { flip, r: Math.round(tilt + (rand() * 20 - 10)), z }));
+      return put('abandoned_apt_poster_debris_2', 3, 40 + rand() * 8, { flip, r: Math.round(tilt + (rand() * 20 - 10)), z });
     } else {
-      out.push(piece('stone_moss_1', x, at.y + 8, 100 + rand() * 40, { flip, r: Math.round(tilt), z }));
+      return put('stone_moss_1', 8, 100 + rand() * 40, { flip, r: Math.round(tilt), z });
     }
   };
   const lines = floors
@@ -417,8 +432,8 @@ export function groundDirt(street, { seed = street?.tsid || '', x0 = street?.bou
     for (let x = f.lo + step * (0.2 + rand() * 0.6); x < f.hi - 30 && out.length < max; x += step * (0.75 + rand() * 0.5)) {
       const at = onLine(f.p, x);
       if (spots.some((s) => Math.abs(s.x - x) < step * 0.5 && Math.abs(s.y - at.y) < 50)) continue;
-      spots.push({ x, y: at.y });
-      place(Math.round(x), at);
+      const p = place(Math.round(x), at, f);
+      spots.push({ x: p.x, y: p.y });
     }
   }
   return out;

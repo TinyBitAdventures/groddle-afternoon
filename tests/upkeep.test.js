@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import {
   applyUpkeepDirt,
   DIRT_PREFIX,
+  groundDirt,
   isUpkeepJob,
   mergeUpkeep,
   qaUpkeep,
@@ -163,6 +164,35 @@ test("a street's dirt: the same for everyone, on its floors, every piece real ar
     assert.ok(big <= 2, `${id}: the big trash stays rare (${big})`);
   }
   assert.deepEqual(upkeepDirt(street('GCR3MQK9NPJ191K'), 'clean-s05'), [], 'no dirt on another street');
+});
+
+test('ground dirt stays inside its platform span so wide leaves never overhang narrow floating ledges (#1868)', () => {
+  const isFloor = (p) => p && (p.pc_perm === -1 || p.pc_perm === null || p.pc_perm === undefined) && Math.abs(p.x2 - p.x1) >= 40;
+  for (const s of UPKEEP_STREETS) {
+    const id = Object.keys(UPKEEP_JOBS).find((k) => UPKEEP_JOBS[k].tsid === s.tsid);
+    const st = street(s.tsid);
+    const floors = (st.platforms || []).filter(isFloor);
+    for (const d of upkeepDirt(st, id)) {
+      const supported = floors.some((p) => {
+        const lo = Math.min(p.x1, p.x2);
+        const hi = Math.max(p.x1, p.x2);
+        return d.x - d.w / 2 >= lo - 0.5 && d.x + d.w / 2 <= hi + 0.5;
+      });
+      assert.ok(supported, `${id} (${s.tsid}): ${d.sprite} [${d.x - d.w / 2}, ${d.x + d.w / 2}] overhangs its platform`);
+    }
+  }
+  // Narrow floating platform like Oktyabrya's flying_platform_3 (span 180px): every piece fits cleanly inside [100, 280].
+  const narrow = {
+    tsid: 'TEST_NARROW',
+    bounds: { l: 0, r: 1000 },
+    platforms: [{ x1: 100, y1: -500, x2: 280, y2: -500, pc_perm: -1 }],
+  };
+  for (let i = 0; i < 30; i += 1) {
+    for (const d of groundDirt(narrow, { seed: `narrow-${i}`, step: 210 })) {
+      assert.ok(d.x - d.w / 2 >= 100, `seed ${i}: ${d.sprite} left edge ${d.x - d.w / 2} < 100`);
+      assert.ok(d.x + d.w / 2 <= 280, `seed ${i}: ${d.sprite} right edge ${d.x + d.w / 2} > 280`);
+    }
+  }
 });
 
 test('laying the dirt in: hidden as the cleanup passes each piece, replaced, and taken out', () => {
