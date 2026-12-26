@@ -128,8 +128,8 @@ export const TESTER_LAB_EXTRA_FURNITURE = Object.freeze({
   "tier": 3,
   "art": {
    "path": "assets/sprites/furniture/lab/lab_crest_tii@3x.webp",
-   "w": 116,
-   "h": 124,
+   "w": 75,
+   "h": 80,
    "foot": 1
   }
  },

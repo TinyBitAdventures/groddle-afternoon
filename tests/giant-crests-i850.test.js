@@ -1,12 +1,12 @@
 // #1881 (I850): a Giant's Wall Crest over the Tower's door, and that Giant's Icon in a crest.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, crestWarp, doorCrestSpan } from '../public/js/giant-crests.js?v=2639927d';
-import { TESTER_LAB_EXTRA_UPGRADES } from '../public/js/furniture-upgrades.js?v=5d32d738';
-import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=2dc34e8d';
-import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=237b7dda';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, crestWarp, doorCrestSpan } from '../public/js/giant-crests.js?v=43b179fc';
+import { TESTER_LAB_EXTRA_UPGRADES } from '../public/js/furniture-upgrades.js?v=a70f30ee';
+import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=befb6ceb';
+import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=31e8ffcb';
 import { storageHasContents } from '../public/js/home-storage.js?v=63f4b787';
-import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=470b9a15';
+import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=9112100e';
 
 const DECO = 'furniture_walldeco';
 const crests = TESTER_LAB_EXTRA_UPGRADES.filter((u) => /^lab_crest_/.test(u.id));
@@ -114,4 +114,12 @@ test('the crest\'s own menu says what it takes', () => {
   giantIconsFeature._reset();
   const engine = { inv: {}, mode: 'solo', streetTsid: 'x', homeContext: () => ({ inHome: false }) };
   assert.equal(giantIconsFeature.crestMenuRows({ classTsid: DECO, upgradeId: idOf('mab') }, engine), null, 'not in your home');
+});
+
+test('#1893: all eleven Giant Wall Crests share matching display proportions (Tii is not oversized)', () => {
+  for (const u of crests) {
+    const { w, h } = furnitureSize(DECO, u.upgradeId);
+    assert.ok(w >= 50 && w <= 85, `${u.id} width ${w}px matches sibling crests`);
+    assert.ok(h >= 70 && h <= 92, `${u.id} height ${h}px matches sibling crests`);
+  }
 });

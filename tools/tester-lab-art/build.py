@@ -60,6 +60,12 @@ SURFACE_CLASSES = frozenset({
     'bag_furniture_cabinet',
 })
 
+# #1893: walldeco_tii.swf was authored ~1.55x taller (124 px) than the other 10 Giant Wall Crests
+# (74-88 px, median 80 px). Normalize its height so all 11 crests match when displayed together.
+MAX_HEIGHT_1X = {
+    'lab_crest_tii': 80,
+}
+
 # The 25 uncataloged CC0 Glitch furniture SWFs for The Testers' Lab Tiers 3 & 4.
 ITEMS = (
     # Tier 3 Pack (16 styles)
@@ -429,7 +435,8 @@ def main(args):
         row = art.get(item_id, {})
         needs_lit = placed_frame(src) != 1 and not os.path.exists(dst.replace(f'@{ZOOM}x.webp', f'-lit@{ZOOM}x.webp'))
         needs_top = cls in SURFACE_CLASSES and row.get('top') is None
-        if not force and row.get('sha') == digest and os.path.exists(dst) and bitmaps_done(row, src) and not needs_lit and not needs_top:
+        needs_scale = item_id in MAX_HEIGHT_1X and row.get('h') != MAX_HEIGHT_1X[item_id]
+        if not force and row.get('sha') == digest and os.path.exists(dst) and bitmaps_done(row, src) and not needs_lit and not needs_top and not needs_scale:
             continue
         todo.append((item_id, cls, name, tier, src, digest, dst))
 
@@ -466,13 +473,28 @@ def main(args):
             w, h, x, y = trim_box(png)
             if w < 4 or h < 4:
                 sys.exit(f'Empty render ({w}x{h}) for {item_id}')
-            W, H = w + (-w % ZOOM), h + (-h % ZOOM)
-            subprocess.run(
-                ['magick', png, '-crop', f'{w}x{h}+{x}+{y}', '+repage',
-                 '-background', 'none', '-gravity', 'South', '-extent', f'{W}x{H}',
-                 '-strip', tmp],
-                check=True,
-            )
+            scale = 1.0
+            max_h_1x = MAX_HEIGHT_1X.get(item_id)
+            if max_h_1x and h > max_h_1x * ZOOM:
+                target_h = max_h_1x * ZOOM
+                target_w = max(ZOOM, round(w * target_h / h))
+                scale = target_h / h
+                W, H = target_w + (-target_w % ZOOM), target_h
+                subprocess.run(
+                    ['magick', png, '-crop', f'{w}x{h}+{x}+{y}', '+repage',
+                     '-filter', 'Lanczos', '-resize', f'{target_w}x{target_h}!',
+                     '-background', 'none', '-gravity', 'South', '-extent', f'{W}x{H}',
+                     '-strip', tmp],
+                    check=True,
+                )
+            else:
+                W, H = w + (-w % ZOOM), h + (-h % ZOOM)
+                subprocess.run(
+                    ['magick', png, '-crop', f'{w}x{h}+{x}+{y}', '+repage',
+                     '-background', 'none', '-gravity', 'South', '-extent', f'{W}x{H}',
+                     '-strip', tmp],
+                    check=True,
+                )
             subprocess.run(
                 ['cwebp', '-quiet', '-metadata', 'none', '-q', '88', '-m', '4',
                  '-sharp_yuv', '-alpha_q', '100', '-alpha_filter', 'best', tmp, '-o', dst],
@@ -484,8 +506,8 @@ def main(args):
                 'w': w_1x,
                 'h': h_1x,
                 'sha': digest,
-                'foot': foot_of(info, y, h, ZOOM),
-                'cx': cx_of(info, x, w, ZOOM),
+                'foot': round(foot_of(info, y, h, ZOOM) * scale),
+                'cx': round(cx_of(info, x, w, ZOOM) * scale),
             }
             if prepared[item_id]:
                 row['bitmaps'] = bitmaps.VERSION

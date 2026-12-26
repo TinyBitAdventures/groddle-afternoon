@@ -237,7 +237,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/furniture/lab/lab_crest_mab@3x.webp": [59,80,29.5,74],
   "assets/sprites/furniture/lab/lab_crest_pot@3x.webp": [78,74,39,66.5],
   "assets/sprites/furniture/lab/lab_crest_spriggan@3x.webp": [54,81,27,74.5],
-  "assets/sprites/furniture/lab/lab_crest_tii@3x.webp": [116,124,58,115],
+  "assets/sprites/furniture/lab/lab_crest_tii@3x.webp": [75,80,37.5,74],
   "assets/sprites/furniture/lab/lab_crest_zille@3x.webp": [62,75,31,68.5],
   "assets/sprites/furniture/lab/lab_deco_fire_egg@3x.webp": [83,100,41.5,93.5],
   "assets/sprites/furniture/lab/lab_lamp_mangosteen@3x.webp": [62,96,31,63.5],
