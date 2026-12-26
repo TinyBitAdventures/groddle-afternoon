@@ -36,6 +36,9 @@ const read = (tsid) => JSON.parse(readFileSync(join(dir, `${tsid}.json`), 'utf8'
 const built = buildModelHomes();
 const EVERY_HOME = [...MODEL_HOMES, ...LAB_HOMES];
 
+/** A home's ledges (layout `ledges`), named apart from its floors. */
+const ledgesOf = (layout) => Object.fromEntries(Object.entries(layout.ledges || {}).map(([k, v]) => [`ledge ${k}`, v]));
+
 /** The game's own walking on one home: drive a body, settle, name the floor the feet are on. */
 function walker(street, layout) {
   const [W, H] = layout.size;
@@ -59,8 +62,9 @@ function walker(street, layout) {
     }
     return { ...body, done: false };
   };
-  const floorOf = (b) => Object.keys(layout.floors).find((name) => {
-    const p = layout.floors[name];
+  const lines = { ...layout.floors, ...ledgesOf(layout) };
+  const floorOf = (b) => Object.keys(lines).find((name) => {
+    const p = lines[name];
     const x = Math.max(p[0][0], Math.min(p.at(-1)[0], b.x));
     return b.onGround && Math.abs(x - b.x) < 2 && Math.abs(floorAt(p, x) - b.y) < 3;
   }) || null;
@@ -91,6 +95,8 @@ const DOOR_PAD = 75;
 const FOOT = 24;
 /** Where a body may come to rest on a floor: inside its drawn ends (layout `drawn`), a foot in, or at the street's end. */
 const restBounds = (layout, name) => {
+  const ledge = ledgesOf(layout)[name];
+  if (ledge) return [ledge[0][0], ledge.at(-1)[0]];
   const [l, r] = layout.drawn[name];
   return [l <= 0 ? 24 : l + FOOT, r >= layout.size[0] ? layout.size[0] - 24 : r - FOOT];
 };
@@ -195,7 +201,7 @@ for (const home of EVERY_HOME) {
       const name = floorOf(b);
       assert.ok(name, `${from}: at rest on nothing at ${b.x}, ${b.y}`);
       const [l, r] = restBounds(layout, name);
-      assert.ok(b.x >= l - 1 && b.x <= r + 1, `${from}: at rest at ${b.x} on ${name}, drawn from ${layout.drawn[name]}`);
+      assert.ok(b.x >= l - 1 && b.x <= r + 1, `${from}: at rest at ${b.x} on ${name}, drawn from ${layout.drawn[name] || 'its ledge'}`);
     };
 
     it('each line keeps inside its drawn floor (a floor drawn in perspective ends sooner at the back than at the front)', () => {
@@ -229,23 +235,61 @@ for (const home of EVERY_HOME) {
         const d = Math.abs(pts[0][0] - w.x) < 3 ? -1 : 1;
         const x = w.x - d * 60;
         assert.ok((walk(x, floorAt(pts, x), d).far - w.x) * d <= 1, 'a walk stops at it');
-        const off = drive(x, floorAt(pts, x), (_, i) => ({ dir: d, jump: i === 0 }), 400, (b) => b.onGround && (b.x - w.x) * d > 0);
+        const off = drive(x, floorAt(pts, x), (_, i) => ({ dir: d, jump: i === 0 }), 900, (b) => floorOf(b) === w.jump); // by way of the ledge, where there is one
         assert.ok(off.done, `never got over ${w.id} from ${name}: ${off.x}, ${off.y}`);
         assert.ok(Math.abs(floorAt(layout.floors[w.jump], off.x) - off.y) < 3, `landed at ${off.x}, ${off.y}, not on the ${w.jump}`);
       });
     }
 
     for (const q of layout.slabs || []) {
-      it(`the ${q.id} slab: nobody gets up through it, from under it or from the side (Austin 2026-12-25: "I can jump up and through the side")`, () => {
-        const below = Object.entries(layout.floors).filter(([, pts]) => pts.some(([, y]) => y > q.y));
-        assert.ok(below.length);
-        for (const [name, pts] of below) {
-          const [l, r] = [Math.max(30, pts[0][0] + 2, q.x1 - 260), Math.min(W - 30, pts.at(-1)[0] - 2, q.x2 - 4)];
-          for (let x = l; x < r; x += 70) for (const high of [0, ...HIGH_JUMPS]) for (const d of [-1, 0, 1]) {
-            const b = drive(x, floorAt(pts, x), (_, i) => ({ dir: i < 90 ? d : -d * (i % 2), jump: i === 0, ...(high ? { high } : {}) }), 900, (o) => o.onGround);
-            assert.ok(b.y > q.y, `${name} ${x} ${d}, ${high ? high.toFixed(1) : 'plain'}: up on ${b.x}, ${b.y}`);
+      it(`the ${q.id}: nothing to stand on over it, so nobody's head goes up through it`, () => {
+        for (const [name, pts] of Object.entries(layout.floors).filter(([, p]) => p.some(([, y]) => y > q.y))) {
+          const [l, r] = [Math.max(30, pts[0][0] + 2, q.x1 + 4), Math.min(W - 30, pts.at(-1)[0] - 2, q.x2 - 4)];
+          for (let x = l; x < r; x += 90) for (const high of [0, ...HIGH_JUMPS]) {
+            let top = Infinity;
+            drive(x, floorAt(pts, x), (_, i) => ({ dir: 0, jump: i === 0, ...(high ? { high } : {}) }), 600, (o) => { top = Math.min(top, o.y); return o.onGround; });
+            assert.ok(top > q.y, `${name} ${x}: feet up at ${top}`);
           }
         }
+      });
+    }
+
+    for (const [name, pts] of Object.entries(layout.ledges || {})) {
+      it(`the ${name} ledge, as the apartment's: a plain jump up onto it, along it both ways, and off its end (Austin 2026-12-25)`, () => {
+        const id = `ledge ${name}`;
+        const [x1, x2] = [pts[0][0], pts.at(-1)[0]];
+        const beside = Object.keys(layout.floors).filter((f) => layout.floors[f][0][0] > x1 && layout.floors[f][0][0] < x2);
+        const [from] = beside.sort((a, c) => Math.abs(layout.floors[a][0][1] - pts[0][1]) - Math.abs(layout.floors[c][0][1] - pts[0][1]));
+        assert.ok(from, 'no floor beside it');
+        const x = layout.floors[from][0][0] + 30;
+        const on = drive(x, floorAt(layout.floors[from], x), (_, i) => ({ dir: 0, jump: i === 0 }), 300, (b) => b.onGround);
+        assert.equal(floorOf(on), id, `came down at ${on.x}, ${on.y}`);
+        // Down to the outer corner, and a step past it is a fall to the ground, never air to stand on.
+        const seen = [];
+        const off = drive(on.x, on.y, () => ({ dir: -1 }), 900, (b) => { if (floorOf(b) === id) seen.push(b.x); return Boolean(layout.floors[floorOf(b)]); });
+        assert.ok(off.done && Math.min(...seen) < x1 + 12, `walked it only to ${Math.min(...seen)}`);
+        assert.ok(off.y > pts[0][1] + 100, `came down at ${off.x}, ${off.y}`);
+        // And up to the back, where it ends over the floor.
+        const up = [];
+        drive(on.x, on.y, () => ({ dir: 1 }), 900, (b) => { if (floorOf(b) === id) up.push(b.x); return floorOf(b) === from; });
+        assert.ok(Math.max(...up) > x2 - 12, `walked it only to ${Math.max(...up)}`);
+      });
+    }
+
+    if (layout.ledges) {
+      it('a triple jump takes you up a level: from the yard onto the ledge, from beside the house or under it, and on up to the roof (Austin 2026-12-25)', () => {
+        const triple = HIGH_JUMPS[0];
+        const levels = Object.entries(layout.floors).sort((a, c) => c[1][0][1] - a[1][0][1]);
+        for (let k = 1; k < levels.length; k += 1) {
+          const [low, high] = [levels[k - 1], levels[k]];
+          const x = high[1][0][0] + 160;
+          const up = drive(x, floorAt(low[1], x), (_, i) => ({ dir: 0, jump: i === 0, high: triple }), 900, (b) => b.onGround);
+          assert.equal(floorOf(up), high[0], `from ${low[0]}: ${up.x}, ${up.y}`);
+        }
+        const [corner] = layout.ledges.balcony;
+        const start = corner[0] - 120;
+        const beside = drive(start, floorAt(levels[0][1], start), (b, i) => ({ dir: i > 8 && b.x < corner[0] + 60 ? 1 : 0, jump: i === 0, high: triple }), 900, (b) => b.onGround);
+        assert.equal(floorOf(beside), 'ledge balcony', `from beside: ${beside.x}, ${beside.y}`);
       });
     }
 

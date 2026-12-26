@@ -83,7 +83,11 @@ export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {})
   const platforms = Object.entries(layout.floors).flatMap(([name, pts]) => pts.slice(1).map(([x2, y2], i) => ({
     id: `plat_model_home_${name}_${i + 1}`, x1: world.x(pts[i][0]), y1: world.y(pts[i][1]), x2: world.x(x2), y2: world.y(y2), pc_perm: -1, item_perm: -1,
   })));
-  // The underside of each slab and roof stops a rising head: nobody jumps up through a floor (Austin 2026-12-25).
+  // The rim of a balcony or a roof, as the apartment's (js/apartment.js APARTMENT.ledge): jump up on it, walk along it, off its end.
+  platforms.push(...Object.entries(layout.ledges || {}).flatMap(([name, pts]) => pts.slice(1).map(([x2, y2], i) => ({
+    id: `plat_model_home_ledge_${name}_${i + 1}`, x1: world.x(pts[i][0]), y1: world.y(pts[i][1]), x2: world.x(x2), y2: world.y(y2), pc_perm: -1, item_perm: -1,
+  }))));
+  // The underside of a roof or ceiling with no level over it stops a rising head. Floors don't: a triple jump takes you up through them.
   platforms.push(...(layout.slabs || []).map((q) => ({ id: `plat_model_home_under_${q.id}`, x1: world.x(q.x1), y1: world.y(q.y), x2: world.x(q.x2), y2: world.y(q.y), pc_perm: 1, item_perm: 1 })));
   const doors = Object.entries(layout.doors).map(([key, d]) => {
     const at = d.to ? doorSpot(layout, d.to) : null;
@@ -104,8 +108,6 @@ export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {})
     };
   });
   const barriers = (layout.walls || []).map((w) => ({ id: `wall_model_home_${w.id}`, x: world.x(w.x), y: world.y(w.y), h: w.h, pc_perm: null }));
-  // The open side of a house lets you out and not in (pc_perm -1: solid to somebody coming from the left).
-  barriers.push(...(layout.slabs || []).filter((q) => q.side).map((q) => ({ id: `wall_model_home_${q.id}_side`, x: world.x(q.x1), y: world.y(0), h: q.y, pc_perm: -q.side })));
   const ladders = (layout.ladders || []).map((l) => ({ id: `ladder_model_home_${l.id}`, x: world.x(l.x), y: world.y(l.b), w: l.w, h: l.h }));
   const layers = layout.layers.map((def) => layerOf(def, layout, world));
   const s = layout.sign;

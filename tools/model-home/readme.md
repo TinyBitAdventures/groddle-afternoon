@@ -43,7 +43,8 @@ Everything is in picture px: 0, 0 the top left, one px one world px (check that 
 | `floors` | each walk line, `[[x, y], ..]` left to right |
 | `drawn` | per floor, `[left, right]`: where the picture's floor ends **at the walk line's own depth** (below) |
 | `walls` | `{ id, x, y, h }`: y is the top. One at each end of a floor: low with `jump` (the floor you land on) over a drop, full height against a cliff |
-| `slabs` | `{ id, x1, x2, y, side? }`: the drawn underside of every floor, ceiling and roof somebody can jump under. It stops a rising head, so nobody comes up through a floor. `side: 1` where the house is open on the left: you can leave past `x1`, the slab's own front corner, and not come in that way (-1: open on the right) |
+| `ledges` | `{ name: [[x, y], ...] }`: the outer rim of a balcony or roof, along the feet of its railing, just inside the drawn edge, front corner first. As the apartment's balcony: jump up on it, walk along it, and off its end you fall. The low wall at the floor's end reaches up to it, so a ledge walk passes over |
+| `slabs` | `{ id, x1, x2, y }`: the underside of a roof or ceiling with **no level over it**, so no head goes up through it. Never under a floor: a triple jump goes up a level through it (Austin: "I want to be able to triple jump to higher levels") |
 | `ladders` | `{ id, x, b, w, h }` (b the foot), when there are any |
 | `doors` | `{ x, b, w, h, sprite, floor, to? }`; `to` names the door you come out of; the one without `to` is the front door, where the sign lands you and which leads back to it |
 | `rooms` | boxes to photograph |
