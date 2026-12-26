@@ -291,6 +291,28 @@ SCENE_DECOS.update({
     'door_asset_heights_interior': 'the wood door out of the cave homes (js/model-home.js)',
     'heights_openhouse_sign': 'the Open House sign of the Heights homes, by their doors (js/model-home.js)',
 })
+# The Groddle Meadow cottages (js/model-home.js): each house, its furniture painted in, is one deco of corey3.swf (also in
+# source/corey_misc). Which deco is which of the fifteen templates was read off the whole-street pictures and the houses'
+# outsides (door_asset_house_<size>_0<n>, which carry the same motifs).
+SCENE_DECOS.update({
+    'house_small_05': 'the inside of Small Meadow Cottage 1: marble hall with a tree trunk fireplace, wood room with a bistro table (js/model-home.js)',
+    'house_small_01': 'the inside of Small Meadow Cottage 2: a cardboard box house, FRAGILE sign and orange couch (js/model-home.js)',
+    'house_small_03': 'the inside of Small Meadow Cottage 3: a snow house: moon lamp, bear chair, bunny table (js/model-home.js)',
+    'house_small_02': 'the inside of Small Meadow Cottage 4: a green hall and a rook room (js/model-home.js)',
+    'house_small_04': 'the inside of Small Meadow Cottage 5: the vegetable house: orange table, watermelon stools (js/model-home.js)',
+    'house_medium_05': 'the inside of Medium Meadow Cottage 1: a fifties diner: jukebox, check floor, polka dot couch (js/model-home.js)',
+    'house_medium_03': 'the inside of Medium Meadow Cottage 2: a sixties flat: globe lamps, bowl and egg chairs (js/model-home.js)',
+    'house_medium_04': 'the inside of Medium Meadow Cottage 3: the video game house, the Testers\' Lab only (js/model-home.js)',
+    'house_medium_01': 'the inside of Medium Meadow Cottage 4: a beach house: palms and a hammock (js/model-home.js)',
+    'house_medium_02': 'the inside of Medium Meadow Cottage 5: a haunted house: tombstone seat and red chaise (js/model-home.js)',
+    'house_large_04': 'the inside of Large Meadow Cottage 1: an art gallery and a studio with an easel (js/model-home.js)',
+    'house_large_02': 'the inside of Large Meadow Cottage 2: a green sitting room and a red room with a folding screen (js/model-home.js)',
+    'house_large_03': 'the inside of Large Meadow Cottage 3: a pink parlour and a red dining room (js/model-home.js)',
+    'house_large_05': 'the inside of Large Meadow Cottage 4: the arcade house, the Testers\' Lab only (js/model-home.js)',
+    'house_large_01': 'the inside of Large Meadow Cottage 5: a garden house: melon table, carrot and corn rugs (js/model-home.js)',
+    'door_asset_house01': 'the wood door in every Meadow Cottage\'s side wall (js/model-home.js)',
+    'house_step_plant': 'the reeds at a Meadow Cottage\'s doorstep (js/model-home.js)',
+})
 
 # Shimla Mirch Bottletree Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments
 # (built from Tiny Speck's archived SM Apartment 01 template GCR18H2DTFS17FB) uses Tiny Speck's

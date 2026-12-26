@@ -2061,6 +2061,26 @@
    ],
    "png_sha": "685c3ca23304b9fc"
   },
+  "door_asset_house01": {
+   "swf": "bundle:corey3.swf#door_asset_house01",
+   "swf_sha": "2f428b2e8478634d",
+   "stage": [
+    72.2,
+    246.2
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the wood door in every Meadow Cottage's side wall (js/model-home.js)",
+   "png": [
+    145,
+    493
+   ],
+   "png_sha": "e3cf896884aa81eb"
+  },
   "door_asset_main_entrance": {
    "swf": "bundle:pol_int_alakol.swf#door_asset_main_entrance",
    "swf_sha": "f724d43734b40c73",
@@ -3574,6 +3594,326 @@
     698
    ],
    "png_sha": "c4e5b6863e625aec"
+  },
+  "house_large_01": {
+   "swf": "bundle:corey3.swf#house_large_01",
+   "swf_sha": "90cc7a8df67baec0",
+   "stage": [
+    1979.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Large Meadow Cottage 5: a garden house: melon table, carrot and corn rugs (js/model-home.js)",
+   "png": [
+    3958,
+    1400
+   ],
+   "png_sha": "b69eba3d9fd93f1c"
+  },
+  "house_large_02": {
+   "swf": "bundle:corey3.swf#house_large_02",
+   "swf_sha": "34c730f48dd17e2c",
+   "stage": [
+    1979.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Large Meadow Cottage 2: a green sitting room and a red room with a folding screen (js/model-home.js)",
+   "png": [
+    3958,
+    1400
+   ],
+   "png_sha": "b197fea4f9dbae9f"
+  },
+  "house_large_03": {
+   "swf": "bundle:corey3.swf#house_large_03",
+   "swf_sha": "de75c650dc0eb571",
+   "stage": [
+    1978.05,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Large Meadow Cottage 3: a pink parlour and a red dining room (js/model-home.js)",
+   "png": [
+    3957,
+    1400
+   ],
+   "png_sha": "bf4e327d3bb9d9f4"
+  },
+  "house_large_04": {
+   "swf": "bundle:corey3.swf#house_large_04",
+   "swf_sha": "a2ed06ff8c059045",
+   "stage": [
+    1978.05,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Large Meadow Cottage 1: an art gallery and a studio with an easel (js/model-home.js)",
+   "png": [
+    3957,
+    1400
+   ],
+   "png_sha": "f64d1327e2db542e"
+  },
+  "house_large_05": {
+   "swf": "bundle:corey3.swf#house_large_05",
+   "swf_sha": "954f9cb1fb645130",
+   "stage": [
+    1978.05,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Large Meadow Cottage 4: the arcade house, the Testers' Lab only (js/model-home.js)",
+   "png": [
+    3957,
+    1400
+   ],
+   "png_sha": "b04066cce54ed067"
+  },
+  "house_medium_01": {
+   "swf": "bundle:corey3.swf#house_medium_01",
+   "swf_sha": "d2cc10fa6162f84c",
+   "stage": [
+    1770.3,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Medium Meadow Cottage 4: a beach house: palms and a hammock (js/model-home.js)",
+   "png": [
+    3541,
+    1400
+   ],
+   "png_sha": "fa57c9d52a3ca84e"
+  },
+  "house_medium_02": {
+   "swf": "bundle:corey3.swf#house_medium_02",
+   "swf_sha": "656f67490268f66f",
+   "stage": [
+    1770.3,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Medium Meadow Cottage 5: a haunted house: tombstone seat and red chaise (js/model-home.js)",
+   "png": [
+    3541,
+    1400
+   ],
+   "png_sha": "e4254401be417412"
+  },
+  "house_medium_03": {
+   "swf": "bundle:corey3.swf#house_medium_03",
+   "swf_sha": "69f8202a0ac26870",
+   "stage": [
+    1770.3,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Medium Meadow Cottage 2: a sixties flat: globe lamps, bowl and egg chairs (js/model-home.js)",
+   "png": [
+    3541,
+    1400
+   ],
+   "png_sha": "2317eaff25cf9601"
+  },
+  "house_medium_04": {
+   "swf": "bundle:corey3.swf#house_medium_04",
+   "swf_sha": "ce44245a389dcff0",
+   "stage": [
+    1770.3,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Medium Meadow Cottage 3: the video game house, the Testers' Lab only (js/model-home.js)",
+   "png": [
+    3541,
+    1400
+   ],
+   "png_sha": "25fcc333fed3bce5"
+  },
+  "house_medium_05": {
+   "swf": "bundle:corey3.swf#house_medium_05",
+   "swf_sha": "c486f883a44a3039",
+   "stage": [
+    1770.3,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Medium Meadow Cottage 1: a fifties diner: jukebox, check floor, polka dot couch (js/model-home.js)",
+   "png": [
+    3541,
+    1400
+   ],
+   "png_sha": "aa87a924aadc0888"
+  },
+  "house_small_01": {
+   "swf": "bundle:corey3.swf#house_small_01",
+   "swf_sha": "ba13cfe9d028a760",
+   "stage": [
+    1174.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Small Meadow Cottage 2: a cardboard box house, FRAGILE sign and orange couch (js/model-home.js)",
+   "png": [
+    2348,
+    1400
+   ],
+   "png_sha": "cf99ec3d31dad291"
+  },
+  "house_small_02": {
+   "swf": "bundle:corey3.swf#house_small_02",
+   "swf_sha": "a5eb975af82735cf",
+   "stage": [
+    1174.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Small Meadow Cottage 4: a green hall and a rook room (js/model-home.js)",
+   "png": [
+    2348,
+    1400
+   ],
+   "png_sha": "a53905e92d363226"
+  },
+  "house_small_03": {
+   "swf": "bundle:corey3.swf#house_small_03",
+   "swf_sha": "d7280e8d79cb412c",
+   "stage": [
+    1174.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Small Meadow Cottage 3: a snow house: moon lamp, bear chair, bunny table (js/model-home.js)",
+   "png": [
+    2348,
+    1400
+   ],
+   "png_sha": "2414c0bea383c7a8"
+  },
+  "house_small_04": {
+   "swf": "bundle:corey3.swf#house_small_04",
+   "swf_sha": "50af95e542ebba1e",
+   "stage": [
+    1174.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Small Meadow Cottage 5: the vegetable house: orange table, watermelon stools (js/model-home.js)",
+   "png": [
+    2348,
+    1400
+   ],
+   "png_sha": "60673032c0dd7998"
+  },
+  "house_small_05": {
+   "swf": "bundle:corey3.swf#house_small_05",
+   "swf_sha": "ed98dc32083c28ca",
+   "stage": [
+    1174.0,
+    700.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the inside of Small Meadow Cottage 1: marble hall with a tree trunk fireplace, wood room with a bistro table (js/model-home.js)",
+   "png": [
+    2348,
+    1400
+   ],
+   "png_sha": "9adb7c95d8ac1fa9"
+  },
+  "house_step_plant": {
+   "swf": "bundle:corey3.swf#house_step_plant",
+   "swf_sha": "f4a5be16c9381e70",
+   "stage": [
+    26.3,
+    98.7
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the reeds at a Meadow Cottage's doorstep (js/model-home.js)",
+   "png": [
+    53,
+    198
+   ],
+   "png_sha": "8fb3e69e62e10792"
   },
   "ladder_int_hole_back": {
    "swf": "bundle:firebog.swf#ladder_int_hole_back",
