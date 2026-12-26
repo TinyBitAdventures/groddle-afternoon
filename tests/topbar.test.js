@@ -339,18 +339,20 @@ describe('the favor display shows whenever any Giant has favor (report #170, G63
     assert.match(game, /any: favorAny,\n\s+\} : \{ name: '', any: favorAny \},/);
   });
 
-  it("the Giant it reads is the one whose shrine stands on the street; a place with no shrine has none at 0", () => {
+  it("the Giant it reads is only one whose shrine stands on the street; a place with no shrine shows none (#1871)", () => {
     const forest = { tsid: 'GLI1018LOKA18M6', hubName: 'Groddle Forest', officialGiantId: 'friendly' };
     const noShrine = { tsid: 'GCR10K3BPJK1U6F', hubId: '64', hubName: 'Groddle Meadow' };
+    const ledgeNarrows = { tsid: 'GCR1460502K1790', hubId: '64', hubName: 'Groddle Heights' };
     const region = giantForStreet(noShrine).id;
     const none = createShrineState();
     const other = createShrineState({ favor: { [region === 'mab' ? 'lem' : 'mab']: 40 } });
     // A shrine's Giant shows with no favor too (the display itself still hides until some Giant has favor).
     assert.equal(favorDisplayGiant(none, forest).id, 'friendly');
     assert.equal(favorDisplayGiant(other, forest).id, 'friendly');
-    // No shrine: no Giant at 0, so the favor star alone; the region's Giant while you have favor with it, as before.
+    // No shrine: never claim a region-hashed Giant even when you hold favor or a ready emblem with it (#1871).
     assert.equal(favorDisplayGiant(other, noShrine), null);
-    assert.equal(favorDisplayGiant(createShrineState({ favor: { [region]: 12 } }), noShrine).id, region);
+    assert.equal(favorDisplayGiant(createShrineState({ favor: { [region]: 12 } }), noShrine), null);
+    assert.equal(favorDisplayGiant(createShrineState({ favor: { spriggan: 1000 } }), ledgeNarrows), null);
     // A home or a room is a place with no shrine; before a street loads there is none either.
     assert.equal(favorDisplayGiant(other, { tsid: 'HOME_1', hubName: 'Homes' }), null);
     assert.equal(favorDisplayGiant(other, null), null);
