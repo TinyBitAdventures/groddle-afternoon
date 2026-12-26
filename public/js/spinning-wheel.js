@@ -259,11 +259,12 @@ export function createSpinningWheelState(ownerId = 'player', now = Date.now(), {
  * the wheel stands on the player's other side, else at the player, so it is always in sight
  * (gameshow_ticket.js only pulls it back from the street's right edge).
  */
-export function wheelSpawnPoint({ x, y, worldW = Infinity, view = null, margin = 60 } = {}) {
+export function wheelSpawnPoint({ x, y, worldLeft = 0, worldW = Infinity, view = null, margin = 60 } = {}) {
   const px = Number(x) || 0;
   const py = Number(y) || 0;
-  const right = Number.isFinite(worldW) ? Math.max(95, worldW - 100) : Infinity;
-  const clampX = (v) => Math.min(Math.max(v, 95), right);
+  const left = Number.isFinite(worldLeft) ? worldLeft + 95 : 95;
+  const right = Number.isFinite(worldW) ? Math.max(left, worldW - 100) : Infinity;
+  const clampX = (v) => Math.min(Math.max(v, left), right);
   const seen = (sx, sy) => !view
     || (sx >= view.x + margin && sx <= view.x + view.w - margin && sy >= view.y && sy <= view.y + view.h);
   const ahead = { x: clampX(px + 100), y: py, beside: false };

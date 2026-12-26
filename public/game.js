@@ -6867,6 +6867,7 @@ function getPackUseInfo(classTsid) {
     return {
       usable: !reason,
       verb: 'Use',
+      showDisabled: true,
       effects: {},
       message: 'Redeem for a chance at special prizes.',
       reason,
@@ -15053,6 +15054,7 @@ function spawnSpinningWheel({ now = Date.now(), ticket = null } = {}) {
   const spot = wheelSpawnPoint({
     x: player.x,
     y: player.y,
+    worldLeft: sceneWorldLeft(),
     worldW: WORLD_W,
     // The camera's view in world px (engine.camera).
     view: world ? { x: -world.x, y: -world.y, w: VIEW_W, h: LOCATION_VIEW_H } : null,

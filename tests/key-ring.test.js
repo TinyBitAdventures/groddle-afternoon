@@ -314,3 +314,12 @@ test('#1846: Reshuffle Cards and Get Out of Hell Free Cards hang with the ticket
   assert.match(shop, /const cards = countItem\(engine\.inv, RESHUFFLE_CARD\)/, 'the picker counts every one held, the ring\'s too');
   assert.match(shop, /if \(!removeItem\(engine\.inv, RESHUFFLE_CARD, 1\)\)/);
 });
+
+test('#1883: Gameshow Ticket keeps a disabled Use action with its reason while a wheel is active', async () => {
+  const { readFileSync } = await import('node:fs');
+  const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+  const at = game.indexOf('if (classTsid === GAMESHOW_TICKET_ID) {');
+  assert.match(game.slice(at, at + 350), /showDisabled:\s*true/);
+  const ring = readFileSync(new URL('../public/js/features/key-ring-feature.js', import.meta.url), 'utf8');
+  assert.match(ring, /use\?\.verb && \(use\.usable \|\| use\.showDisabled\)/);
+});

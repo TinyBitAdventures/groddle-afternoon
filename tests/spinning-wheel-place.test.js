@@ -90,3 +90,16 @@ test('#961 a wheel that would stand out of sight stands beside the player', () =
   // The street's right edge holds the wheel 100 px in.
   assert.equal(wheelSpawnPoint({ x: 4990, y: 300, worldW: 5000 }).x, 4900);
 });
+
+test('#1883 a Treehouse yard with negative worldLeft spawns the wheel in sight, never clamped to +95', () => {
+  const view = { x: -1600, y: 200, w: 960, h: 408 };
+  const spot = wheelSpawnPoint({ x: -1200, y: 500, worldLeft: -1860, worldW: 1600, view });
+  assert.deepEqual(spot, { x: -1100, y: 500, beside: false });
+  // Near the yard's far-left edge (-1860), clamp 95 px inside worldLeft (-1765), not +95.
+  const farLeft = wheelSpawnPoint({ x: -1840, y: 500, worldLeft: -1860, worldW: 1600, view: { x: -1860, y: 200, w: 960, h: 408 } });
+  assert.equal(farLeft.x, -1740);
+  const src = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');
+  const at = src.indexOf('function spawnSpinningWheel(');
+  const body = src.slice(at, src.indexOf('\n}\n', at));
+  assert.match(body, /worldLeft:\s*sceneWorldLeft\(\)/);
+});

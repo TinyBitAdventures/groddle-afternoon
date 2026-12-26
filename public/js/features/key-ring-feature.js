@@ -317,7 +317,9 @@ function ticketUses(engine, cls) {
     if (engine.eatPackTicket) out.push({ id: 'eat', label: T.eatOne, off: '', tip: PARADISE_TICKET_EAT.tooltip, plain: true, run: () => engine.eatPackTicket(cls) });
     return out;
   }
-  if (!out.length && use?.usable && use.verb) out.push({ id: 'use', label: use.verb, off: '', tip: use.message, run: () => engine.usePackItem(cls) });
+  if (!out.length && use?.verb && (use.usable || use.showDisabled)) {
+    out.push({ id: 'use', label: use.verb, off: use.usable ? '' : use.reason || T.noneHere, tip: use.message, run: () => engine.usePackItem(cls) });
+  }
   return out;
 }
 
