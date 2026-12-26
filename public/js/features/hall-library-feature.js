@@ -20,24 +20,25 @@
  * room:<job> | ''), hallLibraryBays (count;count;count), hallLibraryLast.
  */
 
+import { asWritten } from '../html-text.js?v=4835aba1';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { textureFromUrl } from '../textures.js?v=b452b019';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { dametimeParts } from '../game-day.js?v=7985047b';
-import { markHomeLight } from '../home-night.js?v=c7718d4f';
+import { markHomeLight } from '../home-night.js?v=73bec679';
 import { starField } from '../sky-clock.js?v=1cff67cf';
-import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=f91e741a';
-import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=86e602b5';
-import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=aa875527';
+import { HALL_BOOK_PLACES, HALL_BOOKS_TEXT, hallBooksJob, libraryRows } from '../group-hall-books.js?v=2781a574';
+import { bookCover, bookFromSite, bookIcon, shelvePayload } from '../books.js?v=a5500ec0';
+import { closeBookView, openBookPicker, openBookcaseView } from '../book-view.js?v=a4d79097';
 import { mountNoteView } from '../note-view.js?v=309ed2ae';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
   cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=6dbd7739';
-import { hallLive } from '../hall-demo.js?v=16ad1d5f';
+} from '../library-card-catalog.js?v=53c54173';
+import { hallLive } from '../hall-demo.js?v=011fee86';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -62,8 +63,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=218f2bf6';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=8a6d3ceb';
+} from '../group-hall-library.js?v=20bebcd8';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=ea032d9d';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -695,7 +696,7 @@ async function takeShelved(engine, bay, key) {
   }
   giveBook(engine, book);
   engine.save?.();
-  engine.pushActivity?.(`You took ${book.title} out.`);
+  engine.pushActivity?.(`You took ${asWritten(book.title)} out.`);
   last = `took:${key}`;
   await openBay(engine, bay, { note: `You took ${book.title} out.` });
 }
@@ -731,7 +732,7 @@ async function shelve(engine, bay, copy) {
   if (at >= 0) takePackBook(engine, at);
   engine.save?.();
   const title = out.book?.title || words.title;
-  engine.pushActivity?.(`You put ${title} on the shelf.`);
+  engine.pushActivity?.(`You put ${asWritten(title)} on the shelf.`);
   last = `shelved:${bay}:${out.book?.key || ''}`;
   // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.
   engine.query?.('hallTourDid', 'shelve', { job: lib.job }, engine);

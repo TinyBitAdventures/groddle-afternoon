@@ -47,6 +47,12 @@ export function farOrbLayer(layers) {
   return fs.length ? { f: Math.min(...fs), orb: homeOrbDepth(layers) } : null;
 }
 
+/**
+ * #1880: how the profile's home street (js/home-layout-scene.js) scrolls what this view pins to the camera: not at
+ * all, with the sky behind it (0; the street itself is 1).
+ */
+export const PROFILE_SKY_F = 0;
+
 /** The star field's least size: drawn again wider for a wider view. */
 export const STAR_FIELD_MIN = Object.freeze({ w: 2048, h: 900 });
 
@@ -72,6 +78,7 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
       stars = new PIXI.Graphics();
       stars.label = 'sky-stars';
       stars.zIndex = starZ;
+      stars.homeLayoutF = PROFILE_SKY_F;
       parent.addChild(stars);
     } else {
       stars.clear();
@@ -88,6 +95,7 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
       meteors.label = 'sky-meteors';
       meteors.newGraphics = () => new PIXI.Graphics();
       meteors.zIndex = meteorZ;
+      meteors.homeLayoutF = PROFILE_SKY_F;
       meteors.viewW = 0;
       meteors.viewH = 0;
       parent.addChild(meteors);
@@ -104,6 +112,7 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
       orbs = new PIXI.Container();
       orbs.label = 'sky-orbs';
       orbs.zIndex = orbZ;
+      orbs.homeLayoutF = PROFILE_SKY_F;
       Object.assign(orbs, {
         viewW: 0,
         viewH: 0,
@@ -162,6 +171,9 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
         orbs.layerX = -camX * far.f;
         orbs.layerW = Math.max(vpW, streetW * far.f + vpW * (1 - far.f));
       }
+      // The sun and moon to their place in this view now (features/sky-orb-feature.js), so a picture taken
+      // through another frame (game.js viewAt: the profile's street) has them where that frame shows them.
+      orbs.onPlaced?.();
     }
     if (stars?.visible) {
       const needW = starFieldWidth(vpW, streetW, starDepth, field.w);

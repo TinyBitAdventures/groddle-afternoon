@@ -29,8 +29,9 @@
  * window.groddleButlerIm in multiplayer.
  */
 
-import { butlerApi } from './butler-feature.js?v=e401c3da';
-import { BUTLER_STRINGS } from '../butler.js?v=52047801';
+import { asWritten } from '../html-text.js?v=4835aba1';
+import { butlerApi } from './butler-feature.js?v=15fa3058';
+import { BUTLER_STRINGS } from '../butler.js?v=7a7c1834';
 import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, imDelayMs, imLine, normalizeImPrefs, parseButlerIm } from '../butler-im.js?v=44783638';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 
@@ -91,8 +92,8 @@ function createSession(engine, client) {
       if (!im) return;
       last = im.text;
       if (ensureTab()) social.push(BUTLER_TAB, { name: name(), text: im.text });
-      else engine.pushActivity?.(`${name()}: ${im.text}`);
-      if (im.toast) engine.toast?.(`${name()}: ${im.text}`, 4200);
+      else engine.pushActivity?.(`${asWritten(name())}: ${asWritten(im.text)}`);
+      if (im.toast) engine.toast?.(`${asWritten(name())}: ${asWritten(im.text)}`, 4200);
       publish();
     }, lastImAt - now);
     timers.add(t);

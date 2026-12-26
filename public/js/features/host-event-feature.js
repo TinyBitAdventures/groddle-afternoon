@@ -6,15 +6,16 @@
  * Wired into The Testers' Lab (never exposed in public main menu or What's New during beta).
  */
 
+import { asWritten } from '../html-text.js?v=4835aba1';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { onLoaded, textureFromUrl } from '../textures.js?v=b452b019';
+import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
-import { PARTY_SPACES } from '../party-spaces.js?v=0973232f';
+import { PARTY_SPACES } from '../party-spaces.js?v=21d40d9d';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=d7b07149';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=01482d9d';
 import { EVENT_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
 import {
   EVENT_ATM_OPTIONS,
@@ -63,7 +64,7 @@ import {
   refreshmentRecordOver,
   saveTakenRefreshments,
   validateEventPlan,
-} from '../host-event.js?v=00122777';
+} from '../host-event.js?v=68732bfb';
 
 const HOLD = 'host_event';
 const DOOR_CLASS = 'host_event_door';
@@ -1885,7 +1886,7 @@ export function openGuestInviteCard(engine, card) {
           text: 'Count me in',
           onclick: () => {
             rtSend(engine, 'event_coming', { id: card.id, on: true });
-            engine.toast?.(`Counted in for ${card.title}! We'll call you when the doors open.`, 3800);
+            engine.toast?.(`Counted in for ${asWritten(card.title)}! We'll call you when the doors open.`, 3800);
             closeModal();
           },
         }) : null,
@@ -2239,7 +2240,7 @@ function ensureMp(engine) {
 
   rt.on('msg:event_invite', (msg) => {
     if (!msg?.event || engine.inTutorial) return;
-    engine.pushActivity?.(`${msg.event.hostName} invited everyone to ${msg.event.title}!`);
+    engine.pushActivity?.(`${msg.event.hostName} invited everyone to ${asWritten(msg.event.title)}!`);
   });
 
   rt.on('msg:event_doors', (msg) => {

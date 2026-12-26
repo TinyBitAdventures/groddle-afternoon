@@ -63,6 +63,7 @@
  * player did; letters that come by post stay in the mailbox.
  */
 
+import { untag } from './html-text.js?v=4835aba1';
 import { itemCount } from './item-names.js?v=02574403';
 import { pluralize } from './words.js?v=274023af';
 import { getGameDayKey } from './game-day.js?v=7985047b';
@@ -442,7 +443,7 @@ function cleanId(value) {
 }
 
 function cleanLine(value, max) {
-  return String(value ?? '').replace(/<(?:.|\s)*?>/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+  return untag(value).replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 export const BUTLER_STATE_VERSION = 1;
@@ -997,7 +998,7 @@ export function newestVisit(state) {
 
 /** onName: tags stripped, 19 characters, nameSuccess or nameShortened. */
 export function renameButler(state, txt, { now = Date.now(), rand = Math.random } = {}) {
-  const raw = String(txt ?? '').replace(/<(?:.|\s)*?>/g, '').trim();
+  const raw = untag(txt).trim();
   if (!raw) return { ok: false };
   const shortened = raw.length > BUTLER.NAME_MAX;
   state.name = filterText(raw.slice(0, BUTLER.NAME_MAX)); // the remake's own word filter (js/word-filter.js)

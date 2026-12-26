@@ -19,7 +19,7 @@
  * plain objects; `collectHomeLayout(engine)` is the game's call.
  */
 import { PUBLIC_HIDE } from './public-picture.js?v=1a0b03fa';
-import { buildHomeLayout, describeHomeThing, homeViewFrame, splitFrameToSheet } from './home-layout.js?v=9572eccd';
+import { buildHomeLayout, describeHomeThing, homeViewFrame, splitFrameToSheet } from './home-layout.js?v=1a95bd6d';
 import { sceneViewCap } from './location-view.js?v=af996520';
 
 /** The URL a texture source was loaded from (or its static still fallback for composited canvases, #1829), or ''. */
@@ -65,6 +65,9 @@ export function walkHomeScene(root, io) {
     if (!node || node.destroyed || node.visible === false || node.renderable === false) return;
     // A parallax layer (homes-feature drawLandscape lc.parallaxF): everything under it scrolls at f.
     if (Number.isFinite(node.parallaxF)) par = node.parallaxF;
+    // #1880: something pinned to the view, not the street (sky-clock-view.js: the sun and moon, the stars, meteors)
+    // says the factor the profile draws it at; without one it would scroll with the front of the street.
+    if (Number.isFinite(node.homeLayoutF)) par = node.homeLayoutF;
     if (io.skip?.has(node)) return;
     // G1315: no players, the owner included (saveHomeImg's picture had none).
     if (node === io.player || node.publicPicture === PUBLIC_HIDE) return;
@@ -180,6 +183,10 @@ export function collectHomeLayout(engine, { street = false } = {}) {
     isSprite: (node) => node instanceof PIXI.Sprite,
     localBounds: (node) => {
       try {
+        // A masked sprite (a half moon's lit side) by its own picture: Pixi's bounds are cut by the mask, in the
+        // mask's frame, and drew it three times its size off to one side.
+        const own = node.mask && node instanceof PIXI.Sprite ? node.bounds : null;
+        if (own && own.maxX > own.minX) return { x: own.minX, y: own.minY, width: own.maxX - own.minX, height: own.maxY - own.minY };
         const b = node.getLocalBounds();
         return { x: b.x, y: b.y, width: b.width, height: b.height };
       } catch {

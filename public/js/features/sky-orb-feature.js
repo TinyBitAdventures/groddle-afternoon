@@ -22,7 +22,7 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { textureFromUrl } from '../textures.js?v=b452b019';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { dametimeParts } from '../game-day.js?v=7985047b';
 import { onSkyOrbChange, skyOrbOn } from '../sky-orb-setting.js?v=85bf37d6';
 import {
@@ -266,6 +266,7 @@ function ensureBodies(engine, layer, options) {
     moon: buildBody(PIXI, options.style, 'moon', phase, options.size),
   };
   layer.addChild(run.bodies.sun, run.bodies.moon);
+  layer.onPlaced = () => { if (run.layer === layer) follow(layer); };
   run.built = key;
 }
 
@@ -371,7 +372,7 @@ function settle(layer) {
 
 /** Each frame: the bodies that show move with the camera (no allocation). */
 function follow(layer) {
-  if (!readLayer(layer)) return;
+  if (!run.bodies || run.reason || run.bodies.sun.destroyed || run.bodies.moon.destroyed || !readLayer(layer)) return;
   for (let i = 0; i < 2; i++) {
     const name = i === 0 ? 'sun' : 'moon';
     const c = run.bodies[name];

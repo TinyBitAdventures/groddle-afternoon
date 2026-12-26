@@ -26,10 +26,10 @@ import {
   normalizeMineBoard,
   pinPayload,
   sameWords,
-} from '../public/js/boards-mp.js?v=31cc7d63';
-import { BOARD_PINS, NOTE_LIMITS, REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, noteContent, normalizeNote, noteWriteVerb } from '../public/js/street-furniture.js?v=a6402d5c';
-import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=3b8033cd';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a5691011';
+} from '../public/js/boards-mp.js?v=5562deb4';
+import { BOARD_PINS, NOTE_LIMITS, REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, noteContent, normalizeNote, noteWriteVerb } from '../public/js/street-furniture.js?v=dd98b77c';
+import { boardsMpFeature, createBoardsSession } from '../public/js/features/boards-mp-feature.js?v=afc4430f';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a6fae2a5';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -280,8 +280,8 @@ describe('solo is untouched; the wiring', () => {
     assert.match(src, /BOARD_ART\.path\(Math\.min\(BOARD_CAPACITY, count\)\)/);
     assert.equal(NOTE_LIMITS.title, 150);
     assert.equal(NOTE_LIMITS.body, 1000);
-    assert.match(read('public/js/boards-mp.js'), /pinned: \(title\) => `You pinned a note to the notice board: \$\{title\}`/);
-    assert.match(src, /engine\.pushActivity\(`You pinned a note to the notice board: \$\{noteTitle\(stamped\)\}`\)/);
+    assert.match(read('public/js/boards-mp.js'), /pinned: \(title\) => `You pinned a note to the notice board: \$\{asWritten\(title\)\}`/);
+    assert.match(src, /engine\.pushActivity\(`You pinned a note to the notice board: \$\{asWritten\(noteTitle\(stamped\)\)\}`\)/);
   });
 
   it('both skins: the board windows are the note view\'s own, and Classic restyles none of their hooks away', () => {
@@ -320,7 +320,7 @@ describe('the realtime server\'s data (tools/build-realtime-boards.mjs)', { skip
 describe('the site keeps the notes (src/LedgerBoard.php, src/AdminBoards.php)', { skip: skipPhp }, () => {
   it('checks the server\'s pin: words cleaned and filtered, ten at most, yourself is no other writer', () => {
     const c = php(`LedgerBoard::call(['op' => '${OP}', 'id' => 7, 'street' => 'GA5134UPLRU29OH', 'board' => 0, 'title' => "Hi <b>there</b>\\nyou", 'body' => 'what the fuck', 'author' => 7, 'remake' => false, 'capacity' => 99])`);
-    assert.deepEqual(c, { op: OP, id: 7, street: 'GA5134UPLRU29OH', board: 0, title: 'Hi bthere/b you', body: 'what the #!@$', author: 0, remake: false, capacity: 10 });
+    assert.deepEqual(c, { op: OP, id: 7, street: 'GA5134UPLRU29OH', board: 0, title: 'Hi <b>there</b> you', body: 'what the #!@$', author: 0, remake: false, capacity: 10 });
     for (const bad of [`['op' => 'drop-00000000000000a1', 'id' => 7, 'street' => 'GA5']`, `['op' => '${OP}', 'id' => 7, 'street' => 'HOME_7']`, `['op' => '${OP}', 'id' => 7, 'street' => 'GA5', 'board' => 1]`, `['op' => '${OP}', 'id' => 0, 'street' => 'GA5']`]) {
       assert.equal(php(`LedgerBoard::call(${bad})`), null, bad);
     }

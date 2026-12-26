@@ -9,7 +9,7 @@ import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { GAME_MODE } from './game-mode.js?v=3c344dd8';
 import { repairGivesMood } from './imagination-effects.js?v=97efb054';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
-import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=0824b483';
+import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=4037894c';
 
 export const TOOL_CONDITION_CATALOG = Object.freeze({
   butterfly_lotion: {
@@ -181,6 +181,10 @@ function taggedClasses() {
     // (note_hint.js readNote 214-231 showed them), so a hint held kept its words. Here with the spot they lead to
     // (js/quest-rooms/juju-camp.js hintWords). No tradeable class (no_trade): never a traveling copy's words.
     ['note_hint', tagged('Secret Juju Hint', 'note_hint.js title, contents (giveHint)', 'hint')],
+    // #1861: note_pole.js 15-20 stackmax 1, has_instance_props: its size, pole and sign (and the way it faces) are
+    // the item's own, so a pole taken up keeps its look wherever it goes (js/copy-tags.js `pole`). `look`: its
+    // words are only how it looks, so a store that keeps a count alone still takes a plain one (plainCopies).
+    ['note_pole', { ...tagged('Note Pole', 'note_pole.js instanceProps size, pole, sign; dir', 'pole'), look: true }],
     // emotional_bear.js 620-641: this.upgrades per bear. Bit 1 Lips (kiss), bit 2 Moon.
     ['emotional_bear', { label: 'Emotional Bear', capacity: 3, baseCost: 0, repairable: false, contents: true, empty: 0, bits: ['kiss', 'moon'], noMeter: true, source: 'emotional_bear.js upgrades' }],
   ]);
@@ -730,6 +734,26 @@ export function receiveToolCopy(state, classTsid, remaining, n = 1, tag = null) 
 /** The kind of words a class's copies keep and carry ('' for none): name, phrases, giant, still. */
 export function copyTagKind(classTsid) {
   return TOOL_CONDITION_CATALOG[classTsid]?.tag || COPY_TAG_CLASSES[classTsid] || '';
+}
+
+/** A class whose words are only how a copy looks (a Note Pole): one with none is an ordinary item. */
+export function keepsOnlyLook(classTsid) {
+  return Boolean(TOOL_CONDITION_CATALOG[classTsid]?.look);
+}
+
+/**
+ * #1861 (ours): how many held copies of a `look` class have no look of their own: what a store that keeps
+ * only a count (a group cabinet, a hall's shop box) may take, so no look is lost there.
+ */
+export function plainCopies(state, classTsid) {
+  return keepsOnlyLook(classTsid) && state ? copyTags(state, classTsid).filter((t) => t == null).length : 0;
+}
+
+/** ... and those plain copies leave: up to `n` of them move last, so the count going down takes them. */
+export function plainCopiesLast(state, classTsid, n = 1) {
+  if (!keepsOnlyLook(classTsid) || !state) return 0;
+  const plain = copyTags(state, classTsid).flatMap((t, i) => (t == null ? [i] : []));
+  return pickToolCopies(state, classTsid, plain.slice(-Math.max(1, Math.floor(Number(n) || 1)))).length;
 }
 
 /** A class whose copies never lie in one pile, each its own on the ground as in the pack (stackmax 1 with words of its own). */

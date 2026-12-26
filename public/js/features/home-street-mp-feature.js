@@ -56,32 +56,32 @@
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { packPickupFull, packPickupRefused } from '../pickup-room.js?v=ad95c0da';
-import { NOTE_CLASS } from '../street-furniture.js?v=a6402d5c';
+import { NOTE_CLASS } from '../street-furniture.js?v=dd98b77c';
 import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=a1bd2472';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=11e29278';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=3228dfcb';
-import { pieceLabel } from '../furniture-upgrades.js?v=69976eef';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d991fbfe';
+import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=e007760f';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=c29cbabd';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=e05fa516';
+import { pieceLabel } from '../furniture-upgrades.js?v=d92f6a27';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=169208bb';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
-import { textureFromUrl } from '../textures.js?v=b452b019';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=1963a241';
-import { addQuarterArm } from './quarter-feature.js?v=eb24e612';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=840fa2f9';
+import { addQuarterArm } from './quarter-feature.js?v=d1849de4';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=16fc30c2';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=309ed2ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=7369d4e6';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=e06e355d';
-import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=18a7e37b';
-import { projectApi } from './street-jobs-feature.js?v=72b82384';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a5691011';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=53e34a24';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=b7fa9577';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=0bd3a02e';
+import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
+import { projectApi } from './street-jobs-feature.js?v=157fefb4';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a6fae2a5';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -116,6 +116,7 @@ import {
   saleSiteUid,
   poleConfig,
   poleLayout,
+  poleLook,
   poleNoteFrom,
   poleVerbs,
   readWireId,
@@ -124,13 +125,15 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=03529d81';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+} from '../home-street-mp.js?v=2f7dab34';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { askHome } from '../home-route.js?v=c847a705';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
+import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
+import { poleLookText } from '../copy-tags.js?v=4037894c';
 
 export { HOME_STREET_MP_ID };
 
@@ -1501,11 +1504,16 @@ function createSession(engine, client) {
     });
   }
 
-  /** takeable pickup (note_pole.js canPickup: at home). The posted note comes back to the pack (ours: a pack item keeps no note). */
+  /**
+   * takeable pickup (note_pole.js canPickup: at home). The posted note comes back to the pack (ours: a pack item
+   * keeps no note). #1861: the pole's look goes with it, on its copy (js/copy-tags.js `pole`), as Glitch's
+   * instanceProps stayed on the item.
+   */
   function pickUpPole(pole) {
     if (packPickupRefused(engine, poleTake(pole))) return;
     slice.poles = slice.poles.filter((p) => p.id !== pole.id);
     addItem(engine.inv, NOTE_POLE_CLASS, 1);
+    if (engine.toolState) setCopyTag(engine.toolState, NOTE_POLE_CLASS, countItem(engine.inv, NOTE_POLE_CLASS) - 1, poleLook(pole.cfg));
     if (pole.note) {
       noteToPack(pole.note);
       engine.pushActivity?.(T.backInPack);
@@ -1516,8 +1524,8 @@ function createSession(engine, client) {
     drawPoles();
   }
 
-  /** note_pole.js place: only at home; it stands where you are. */
-  function placePole() {
+  /** note_pole.js place: only at home; it stands where you are, looking as it did (#1861). `copy`: the pole picked in the pack. */
+  function placePole(copy = null) {
     const w = where();
     if (w !== 'street' && w !== 'house') return notice(T.placeHome, 2600);
     if (countItem(engine.inv, NOTE_POLE_CLASS) < 1) return false;
@@ -1525,9 +1533,16 @@ function createSession(engine, client) {
     const geo = ownGeometry();
     const x = Math.round(engine.player?.x || 0);
     const rx = w === 'street' ? x - geo.street.houseX : x - geo.house.roomX;
+    let look = null;
+    if (engine.toolState) {
+      const at = copyForVerb(engine.toolState, NOTE_POLE_CLASS, copy);
+      look = copyTag(engine.toolState, NOTE_POLE_CLASS, at);
+      engine.query?.('packTakeUnit', NOTE_POLE_CLASS, at, 1, engine);
+      takeToolCopy(engine.toolState, NOTE_POLE_CLASS, { copy: at });
+    }
     removeItem(engine.inv, NOTE_POLE_CLASS, 1);
     engine.refreshPack?.();
-    slice.poles.push({ id: slice.nextPole, room: w, rx, cfg: poleConfig({}), note: null });
+    slice.poles.push({ id: slice.nextPole, room: w, rx, cfg: poleConfig(look || {}), note: null });
     slice.nextPole += 1;
     engine.pushActivity?.('You put a Note Pole here.');
     saved('poles');
@@ -2114,9 +2129,17 @@ export const homeStreetMpFeature = {
     return [{ id: 'place_note_pole', label: T.placeVerb, tooltip: T.placeTip, enabled: ok, reason: ok ? '' : T.placeHome, primary: true }];
   },
 
-  runPackVerb(classTsid, verbId, engine) {
+  runPackVerb(classTsid, verbId, engine, opts = {}) {
     if (classTsid !== NOTE_POLE_CLASS || verbId !== 'place_note_pole') return false;
-    ensure(engine)?.placePole();
+    ensure(engine)?.placePole(opts?.copy ?? null);
     return true;
+  },
+
+  /** #1861: a pole with a look of its own says which one it is, in the pack card and its slot. */
+  itemDisplayName(classTsid, copy = null, engine = null, tag = undefined) {
+    if (classTsid !== NOTE_POLE_CLASS) return null;
+    const state = engine?.toolState;
+    const kind = poleLookText(tag !== undefined ? tag : state ? copyTag(state, NOTE_POLE_CLASS, Math.max(0, copyForVerb(state, NOTE_POLE_CLASS, copy))) : null);
+    return kind ? { label: NOTE_POLE_ITEM.label, kind, one: true } : null;
   },
 };

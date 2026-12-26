@@ -45,6 +45,30 @@ export function decodeEntities(text, { keep = null } = {}) {
 }
 
 /**
+ * A player's own line with any markup out, and nothing else: "<b>hi</b>" is "hi", while "I <3 you" and ">:)"
+ * stay as typed. What comes back holds nothing a browser reads as a tag, though HTML still escapes it. The
+ * site's WordFilter::untag and the realtime server's im.go untag follow the same rule.
+ */
+export function untag(text) {
+  let s = String(text ?? '');
+  for (let i = 0; i < 4; i += 1) {
+    const next = s.replace(/<\/?[a-z!][^<>]*>/gi, '');
+    if (next === s) break;
+    s = next;
+  }
+  return s.replace(/<+(?=[a-z!/?])/gi, '');
+}
+
+/**
+ * A player's own words inside a line that is read as HTML (engine.toast, engine.pushActivity and every other way into
+ * notify.js, which takes the markup out): they come out exactly as typed. Without it "I <3 you all >:)" is said as
+ * "I :)", and a word split by a tag to pass the word filter is put back together by taking the tag out.
+ */
+export function asWritten(text) {
+  return String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
  * HTML (or GSJS markup) as plain text for a Pixi Text, a textContent or a comparison: tags dropped,
  * <split> and <br> as `split` and `br`, entities decoded once, non-breaking spaces as spaces.
  * `collapse` folds every run of white space to one space (one-line labels and keys).

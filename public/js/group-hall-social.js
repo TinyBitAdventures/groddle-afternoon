@@ -37,13 +37,13 @@ import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed39
 import { HALL_ROOM_DOOR_ID, hallRoomJob as machineRoomJob } from './group-hall-room.js?v=bd836a40';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=69600f67';
 import { HALL_FURNITURE_KIT, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
-import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=218f2bf6';
+import { hallSavedStorage, libraryRowClearX } from './group-hall-library.js?v=20bebcd8';
 import { HALL_END_DOOR_SPEC, hallEndDoorAt, hallEndWalls } from './group-hall-style.js?v=d0fdbcb9';
-import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=11e29278';
-import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=69976eef';
-import { footOf } from './sprite-feet.js?v=f667e029';
+import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDrawsInFront, furnitureSize, interiorWidth, moveFurniture, placeFurniture, placedItem, placementSpan, renderOrder, restY, snapPlacement, pieceArt } from './home-decor.js?v=c29cbabd';
+import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=d92f6a27';
+import { footOf } from './sprite-feet.js?v=6a218264';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
-import { TOOL_CONDITION_CATALOG, toolCopies } from './tools.js?v=db30273a';
+import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, toolCopies } from './tools.js?v=0ee68ad3';
 import { freeOf, freeVerb } from './hall-free-box.js?v=311d32ab';
 import { isTrophyDecor } from './home-trophies.js?v=32b2753f';
 
@@ -1083,12 +1083,14 @@ export function isShopBoxPotion(cls) {
  * #1864: how many copies of `cls` may be stocked in a Group Hall Shop Box.
  * Normal stackable items (and 1-use potions): full pack count.
  * Untagged multi-use potions: only untouched (full-charge) bottles.
+ * A Note Pole: only plain ones, the box keeps a count alone and a look would be lost (#1861, ours).
  * Regular tools, powders, and tagged items (potion_favor, Cubimals, Notes): 0.
  */
 export function shopStockMax(cls, inv, toolState = null) {
   const n = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
   if (n <= 0) return 0;
   if (!TOOL_CONDITION_CATALOG[cls]) return n;
+  if (keepsOnlyLook(cls)) return toolState ? Math.min(n, plainCopies(toolState, cls)) : n;
   if (!isShopBoxPotion(cls)) return 0;
   if (!toolState) return n;
   return Math.min(n, toolCopies(toolState, cls).filter((c) => c.remaining >= c.capacity).length);
@@ -1276,6 +1278,8 @@ export const HALL_TEXT = Object.freeze({
   shopNoTrophy: "Trophies can't be sold, so they stay out of the shop.",
   shopNoSale: "That can't be sold, so it stays out of the shop.",
   shopNothing: 'Nothing in your pack can go in this box. Tools, furniture, trophies and things that can\'t be sold stay out.',
+  // #1861 (ours): the group cabinet and the shop boxes keep counts alone.
+  lookStays: 'Only a plain Note Pole can go in there. This one would lose its look.',
   shopUsedPotion: "Only full, unused potions can go in a hall's shop boxes.",
   // hallux: the sign by the shop boxes, tying them to the hall.
   shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,

@@ -39,16 +39,17 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
+import { asWritten } from '../html-text.js?v=4835aba1';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=db76ccf5';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=bec85ed8';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=b7f49e83';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=0603349a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=db30273a';
-import { noteArrivedWords } from '../copy-tags.js?v=0824b483';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=0ee68ad3';
+import { noteArrivedWords } from '../copy-tags.js?v=4037894c';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { runStreetTransition } from '../screen-fx.js?v=6d51115a';
-import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=015ad3f3';
+import { runStreetTransition } from '../screen-fx.js?v=914105e4';
+import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=cf3bf47f';
 import {
   BOARD_ART,
   BOARD_CAPACITY,
@@ -109,7 +110,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=a6402d5c';
+} from '../street-furniture.js?v=dd98b77c';
 import {
   CHORES,
   NEIGHBOURS,
@@ -129,19 +130,19 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=ed25591c';
-import { homeMusicFile } from '../homes.js?v=428eeafd';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=8ead5ef1';
+import { homeMusicFile } from '../homes.js?v=0f92c1fb';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=309ed2ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=31cc7d63';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=f60f8069';
-import { textureFromUrl } from '../textures.js?v=b452b019';
-import { butlerApi } from './butler-feature.js?v=e401c3da';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=08653e9e';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=5562deb4';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=1393e1f7';
+import { textureFromUrl } from '../textures.js?v=fd83a729';
+import { butlerApi } from './butler-feature.js?v=15fa3058';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=fb7b9f95';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=ffcdf923';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
-import { markStreetEntity } from '../street-render.js?v=1963a241';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { markStreetEntity } from '../street-render.js?v=840fa2f9';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';
@@ -385,7 +386,7 @@ function copyToPack(engine, note) {
   removeItem(engine.inv, PAPER_CLASS, out.costs.paper);
   const wear = useToolCondition(engine.toolState, QUILL_CLASS, out.costs.quillWear);
   addCarried(engine, out.note);
-  engine.pushActivity(NOTE_TEXT.copied(noteTitle(out.note)));
+  engine.pushActivity(NOTE_TEXT.copied(asWritten(noteTitle(out.note))));
   if (wear?.msg) engine.pushActivity(wear.msg);
   engine.playSound?.('CRAFT_DONE', { volume: 0.5 });
   lastAction = `note:copy:${noteTitle(out.note)}`;
@@ -504,7 +505,7 @@ function runGroundNoteVerb(target, verbId, engine) {
       return true;
     }
     showNote(engine, g.note, { kicker: 'Note · on the ground', save });
-    engine.pushActivity(`You read a note: ${noteTitle(g.note)}`);
+    engine.pushActivity(`You read a note: ${asWritten(noteTitle(g.note))}`);
     return true;
   }
   const gate = noteWriteVerb(g.note, penCtx(engine));
@@ -533,7 +534,7 @@ function runSharedGroundNoteVerb(g, verbId, engine) {
       return true;
     }
     showNote(engine, g.note, { kicker: GROUND_NOTE_TEXT.kicker, save: noteWriteVerb(g.note, penCtx(engine)) ? save : null, extra: report });
-    engine.pushActivity(`You read a note: ${noteTitle(g.note)}`);
+    engine.pushActivity(`You read a note: ${asWritten(noteTitle(g.note))}`);
     return true;
   }
   const gate = noteWriteVerb(g.note, penCtx(engine));
@@ -647,7 +648,7 @@ function showNote(engine, note, { kicker = 'Note', startEdit = false, save = nul
         const wear = useToolCondition(engine.toolState, QUILL_CLASS, out.costs.quillWear);
         if (wear?.msg) engine.pushActivity(wear.msg);
         save?.(out.note);
-        engine.pushActivity(`You wrote on a note: ${noteTitle(out.note)}`);
+        engine.pushActivity(`You wrote on a note: ${asWritten(noteTitle(out.note))}`);
         lastAction = `wrote:${noteTitle(out.note)}`;
         engine.updateHud();
         engine.save();
@@ -735,7 +736,7 @@ function writeOnPaper(engine) {
       carried.push(out.note);
       nextNoteId += 1;
       writeCarried(engine);
-      engine.pushActivity(`You turned a piece of Paper into a note: ${noteTitle(out.note)}`);
+      engine.pushActivity(`You turned a piece of Paper into a note: ${asWritten(noteTitle(out.note))}`);
       if (wear?.msg) engine.pushActivity(wear.msg);
       engine.playSound('CRAFT_DONE', { volume: 0.5 });
       lastAction = `paper:${noteTitle(out.note)}`;
@@ -876,7 +877,7 @@ function runNoteVerb(engine, entity, verbId) {
   };
   if (verbId === 'read') {
     showNote(engine, row, { save });
-    engine.pushActivity(`You read a note: ${noteTitle(row)}`);
+    engine.pushActivity(`You read a note: ${asWritten(noteTitle(row))}`);
   } else if (verbId === 'write_on') {
     const gate = noteWriteVerb(row, penCtx(engine));
     if (!gate?.enabled) return engine.toast(gate?.reason || NOTE_TEXT.notYours, 2200);
@@ -890,7 +891,7 @@ function runNoteVerb(engine, entity, verbId) {
     engine.unregister(entity.target);
     notes = notes.filter((n) => n !== entity);
     engine.playSound('ITEM_PICKUP', { volume: 0.55 });
-    engine.pushActivity(`You picked up a note: ${noteTitle(row)}`);
+    engine.pushActivity(`You picked up a note: ${asWritten(noteTitle(row))}`);
     lastAction = `note:pickup:${noteTitle(row)}`;
     engine.save();
   }
@@ -1049,7 +1050,7 @@ function openBoard(engine, entity) {
       if (!out.ok) return;
       setPins(engine, entity, out.pins);
       addCarried(engine, out.note);
-      engine.pushActivity(`You took a note from the notice board: ${noteTitle(out.note)}`);
+      engine.pushActivity(`You took a note from the notice board: ${asWritten(noteTitle(out.note))}`);
       engine.save();
       openBoard(engine, entity);
       publish(engine, true);
@@ -1081,7 +1082,7 @@ function addToBoard(engine, entity, { reopen = true } = {}) {
     removeCarried(engine, id);
     const stamped = { ...out.note, id: `p${Date.now().toString(36)}${pins.length}` };
     setPins(engine, entity, [...pinsFor(engine, entity), stamped]);
-    engine.pushActivity(`You pinned a note to the notice board: ${noteTitle(stamped)}`);
+    engine.pushActivity(`You pinned a note to the notice board: ${asWritten(noteTitle(stamped))}`);
     engine.save();
     if (reopen) openBoard(engine, entity);
     publish(engine, true);

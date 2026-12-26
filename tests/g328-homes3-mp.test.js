@@ -38,10 +38,10 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../public/js/home-street-mp.js?v=03529d81';
+} from '../public/js/home-street-mp.js?v=2f7dab34';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
-import { isSharedJob } from '../public/js/street-jobs-mp.js?v=5d796838';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=4b646fa5';
+import { isSharedJob } from '../public/js/street-jobs-mp.js?v=0ca1646d';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2024f5e9';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -107,7 +107,7 @@ describe('Note Poles (items/note_pole.js)', () => {
     const p = normalizePole({ id: 2, room: 'house', rx: 33.6, cfg: { size: 'Medium' }, note: { title: '<b>Hi</b>', body: 'x'.repeat(1200), by: { id: 7, name: 'Ada' }, at: 5 } });
     assert.equal(p.room, 'house');
     assert.equal(p.rx, 34);
-    assert.equal(p.note.title, 'Hi');
+    assert.equal(p.note.title, '<b>Hi</b>');
     assert.equal(p.note.body.length, 1000);
     assert.equal(normalizePole({ id: 0, rx: 1 }), null);
     const slice = normalizeHomeStreetSlice({ poles: [{ id: 3, rx: 0 }, { id: 3, rx: 9 }, { id: 5, rx: 2 }], nextPole: 2, sold: ['furn-0123456789abcdef', 'nope'] });
@@ -238,14 +238,15 @@ describe('restorations shared at a home (players/inc_jobs.js type 5)', () => {
 describe('the site\'s pure rules', { skip: skipSite }, () => {
   it('cleans Note Poles a visitor reads (HomeStreet::poles)', () => {
     const got = php(`echo json_encode(HomeStreet::poles(json_decode(json_encode(['systems' => ['features' => ['home-street-mp' => ['poles' => [
-      ['id' => 2, 'room' => 'house', 'rx' => 12.4, 'cfg' => ['size' => 'Short', 'pole' => '30', 'sign' => 'x'], 'note' => ['title' => '<i>Hello</i>  there', 'body' => "Line 1\\n<script>x</script>Line 2", 'by' => ['id' => 7, 'name' => 'Ada'], 'at' => 5]],
+      ['id' => 2, 'room' => 'house', 'rx' => 12.4, 'cfg' => ['size' => 'Short', 'pole' => '30', 'sign' => 'x'], 'note' => ['title' => 'I <3  visitors >:)', 'body' => "Line 1\\n<script>x</script>Line 2", 'by' => ['id' => 7, 'name' => 'Ada'], 'at' => 5]],
       ['id' => 'nope'],
     ]]]]]))));`);
     assert.equal(got.length, 1);
     assert.deepEqual(got[0].cfg, { size: 'Short', pole: '10', sign: '1' });
     assert.equal(got[0].room, 'house');
-    assert.equal(got[0].note.title, 'Hello there');
-    assert.equal(got[0].note.body, 'Line 1\nxLine 2');
+    // As written: the game draws a note as text (js/note-view.js), so < and > cut nothing.
+    assert.equal(got[0].note.title, 'I <3 visitors >:)');
+    assert.equal(got[0].note.body, 'Line 1\n<script>x</script>Line 2');
   });
   it('knows a sale\'s owner side (LedgerFurniture::isSale) and finds a placed piece', () => {
     const got = php(`echo json_encode([LedgerFurniture::isSale('furn-0123456789abcdef-o'), LedgerFurniture::isSale('furn-0123456789abcdef'), LedgerFurniture::opId('furn-0123456789abcdef'),

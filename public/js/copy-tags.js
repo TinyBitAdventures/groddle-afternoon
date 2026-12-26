@@ -39,7 +39,7 @@
  *      the giver sends  { title, body, author }   author: the writer the note names, 0 for the giver
  *      the other gets   { title, body, author: { id, name } | null, remake? }
  *    The first is what the shared vectors check: title and body cleaned as a note's (no control
- *    characters or angle brackets, line breaks only in the body, at most `title` and `body`
+ *    characters, line breaks only in the body, at most `title` and `body`
  *    characters; the server's gifts.go cleanNoteText, the site's LedgerGift::text) and through the
  *    word filter, as they go to another player (drops_notes.go); a blank note is no words. The
  *    server (trade.go, the giver's writer) or the site (LedgerMail, LedgerAuction: GroundNotes'
@@ -79,10 +79,14 @@
  *  - line (R63, 2026-12-13): a Glitchmas Cracker joke's or fun fact's own words, { i } its place in the
  *    class's fixed list (glitchmas_cracker_joke.js and _factoid.js onCreate 212-226: choose_one, kept on
  *    the item), a whole number below `max` (the longer list); the game reads the words from its list.
+ *  - pole (#1861): a Note Pole's look, { size, pole, sign, flip? } (note_pole.js instanceProps 25-38, kept on
+ *    the item in the pack as on the ground, and the way it faces, flip 90-122): each one of its own list
+ *    (instancePropsChoices), anything else its first, the look a new pole has; flip only when true. The look
+ *    a new pole has is no words, so plain poles stay alike.
  * Anything else, or an empty result, is no words (null): the copy arrives with none, as before.
  */
 import { SYMBOLS, filterText } from './word-filter.js?v=bbb92ee0';
-import { decodeEntities } from './html-text.js?v=6bbf4d1f';
+import { decodeEntities } from './html-text.js?v=4835aba1';
 import { OBJECT_NAME_ALLOWED, OBJECT_NAME_NEEDS } from './object-names.js?v=7bf96d88';
 
 export const COPY_TAG_RULES = Object.freeze({
@@ -99,6 +103,12 @@ export const COPY_TAG_RULES = Object.freeze({
   card: Object.freeze({ poems: 4, title: 150, body: 1000, name: 64 }),
   // The longer of the two cracker lists (include/glitchmas_2011.js getJokes 14, getFactoids 30).
   line: Object.freeze({ max: 30 }),
+  // note_pole.js instancePropsChoices 33-38, each list's first the look of a new pole (initInstanceProps 25-31).
+  pole: Object.freeze({
+    sizes: Object.freeze(['Tall', 'Medium', 'Short']),
+    poles: Object.freeze(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']),
+    signs: Object.freeze(['1', '2', '3', '4', '5', '6', '7', '8', '9']),
+  }),
   plop: Object.freeze({
     seeds: Object.freeze([
       'herb_seed_gandlevery',
@@ -283,6 +293,7 @@ export function cleanCopyTagOf(kind, value, { now = Date.now(), rules = COPY_TAG
     case 'book': return cleanBookTravel(value, rules.book) || cleanBookStore(value);
     case 'card': return cleanCardTravel(value, rules.card) || cleanCardStore(value, rules.card);
     case 'line': return cleanLine(value, rules.line);
+    case 'pole': return cleanPole(value, rules.pole);
     default: return null;
   }
 }
@@ -297,8 +308,8 @@ const OTHER_WRITER = /^player:(\d{1,15})$/;
 
 /**
  * A note's title or body as the server's gifts.go cleanNoteText cleans it: no invalid characters,
- * control characters or angle brackets, a line break kept only in the body, other spaces one space,
- * trimmed, at most n characters (code points), trimmed again.
+ * control characters, < and > as written ("I <3 visitors": a note is drawn as text, never HTML), a
+ * line break kept only in the body, other spaces one space, trimmed, at most n characters (code points), trimmed again.
  */
 export function cleanNoteText(value, n, lines) {
   if (typeof value !== 'string') return '';
@@ -308,7 +319,7 @@ export function cleanNoteText(value, n, lines) {
     if (code >= 0xd800 && code <= 0xdfff) continue;
     if (c === '\n' && lines) s += '\n';
     else if (c === '\r' || c === '\t' || code === 0x85 || /\s/u.test(c)) s += ' ';
-    else if (code < 0x20 || (code >= 0x7f && code < 0xa0) || c === '<' || c === '>') continue;
+    else if (code < 0x20 || (code >= 0x7f && code < 0xa0)) continue;
     else s += c;
   }
   const out = s.trim();
@@ -456,6 +467,26 @@ function cleanLine(value, rules) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const i = below(value.i, rules.max);
   return i < 0 ? null : { i };
+}
+
+/** A Note Pole's look (`pole` above), or null for the look a new one has. */
+function cleanPole(value, rules) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const one = (list, v) => (typeof v === 'string' && list.includes(v) ? v : list[0]);
+  const size = one(rules.sizes, value.size);
+  const pole = one(rules.poles, value.pole);
+  const sign = one(rules.signs, value.sign);
+  const flip = value.flip === true;
+  if (!flip && size === rules.sizes[0] && pole === rules.poles[0] && sign === rules.signs[0]) return null;
+  return { size, pole, sign, ...(flip ? { flip } : {}) };
+}
+
+/** What tells a pole with a look apart (ours): only what is not a new pole's, "Short · Pole 3 · Flipped"; '' for none. */
+export function poleLookText(value) {
+  const t = cleanPole(value, COPY_TAG_RULES.pole);
+  if (!t) return '';
+  const { sizes, poles, signs } = COPY_TAG_RULES.pole;
+  return [t.size !== sizes[0] && t.size, t.pole !== poles[0] && `Pole ${t.pole}`, t.sign !== signs[0] && `Sign ${t.sign}`, t.flip && 'Flipped'].filter(Boolean).join(' · ');
 }
 
 /** This character's id online (js/realtime-client.js on hello), so a note of yours that comes back is yours. */

@@ -23,11 +23,11 @@
  * Plops are not told apart: what a Plop holds is not known until it is examined (plop.js 219-240),
  * so the picker never shows it; Give still sends the Plop's seeds along as a drop does (G605).
  */
-import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=db30273a';
-import { scriptFromTag, scriptLabel } from './teleportation.js?v=284857ac';
+import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=0ee68ad3';
+import { scriptFromTag, scriptLabel } from './teleportation.js?v=b12c1319';
 import { favorGiantName } from './potions.js?v=67a0c80a';
-import { noteTitleOf } from './copy-tags.js?v=0824b483';
-import { copyIcon } from './books.js?v=86e602b5';
+import { noteTitleOf, poleLookText } from './copy-tags.js?v=4037894c';
+import { copyIcon } from './books.js?v=a5500ec0';
 
 const sameTag = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
@@ -88,6 +88,10 @@ export function copyNote(classTsid, r, t = null) {
       if (t != null && Number.isInteger(d) && d >= 0 && String(t) === String(d)) parts.push(`Groddle day ${d}`);
       break;
     }
+    case 'pole':
+      // #1861: a Note Pole by its look (size, pole, sign, flipped).
+      parts.push(poleLookText(t) || 'Plain');
+      break;
     default:
       break;
   }

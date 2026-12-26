@@ -12,13 +12,13 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
-import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=db30273a';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
 import { PACK_CAPACITY } from '../public/js/pack-slots.js?v=6fbee0de';
-import { carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=03529d81';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a5691011';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=4b646fa5';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=7369d4e6';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=a0aa9a44';
+import { carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=2f7dab34';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a6fae2a5';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2024f5e9';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b7fa9577';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=53e34a24';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -47,8 +47,8 @@ describe('the rules (js/home-street-mp.js)', () => {
       assert.deepEqual(words(back), words(n), n.title || 'no title');
     }
     assert.equal(poleNoteFrom({ title: ' ', body: '' }, { me }), null, 'no blank note on a pole');
-    // What a visitor's game reads is still cleaned.
-    assert.equal(normalizePole({ id: 1, rx: 0, note: { title: '<b>Hi</b>', body: '<i>x</i>' } }).note.body, 'x');
+    // A visitor's game reads the same words: they are drawn as text.
+    assert.equal(normalizePole({ id: 1, rx: 0, note: { title: '<b>Hi</b>', body: 'I <3 <i>x</i>' } }).note.body, 'I <3 <i>x</i>');
   });
 
   it('flip is kept only while it is on, beside the other settings', () => {
@@ -249,6 +249,58 @@ describe('on the pole at home (features/home-street-mp-feature.js)', () => {
     run('pole_edit');
     assert.equal(log.at(-1), 'This is not your note.');
     assert.equal(find('FORM'), undefined);
+  });
+
+  // —— #1861: the look stays on the pole (instanceProps size, pole, sign and dir on the item) ——
+  const LOOK = { size: 'Short', pole: '4', sign: '7', flip: true };
+  const placeCopy = (copy) => homeStreetMpFeature.runPackVerb('note_pole', 'place_note_pole', engine, { copy });
+  const looks = () => copyTags(engine.toolState, 'note_pole');
+
+  it('a pole picked up and set down again looks as it did, and so does one saved in between', () => {
+    pole().cfg = { ...LOOK };
+    run('pole_pickup');
+    assert.deepEqual(looks(), [LOOK]);
+    assert.deepEqual(homeStreetMpFeature.itemDisplayName('note_pole', 0, engine), { label: 'Note Pole', kind: 'Short · Pole 4 · Sign 7 · Flipped', one: true });
+    // The page saves and loads (js/tools.js condition, beside the pack's counts).
+    engine.toolState = createToolConditionState(JSON.parse(JSON.stringify(engine.toolState)));
+    bindToolInventory(engine.toolState, engine.inv);
+    session.placePole();
+    assert.deepEqual(pole().cfg, LOOK);
+    assert.equal(countItem(engine.inv, 'note_pole'), 0);
+    assert.deepEqual(looks(), []);
+  });
+
+  it('two poles with their own looks, and a plain one, stay three: the one picked is the one set down', () => {
+    pole().cfg = { ...LOOK };
+    run('pole_pickup');
+    addItem(engine.inv, 'note_pole', 1);
+    session.placePole(1);
+    assert.deepEqual(pole().cfg, { size: 'Tall', pole: '1', sign: '1' }, 'a new pole has the look of a new pole');
+    pole().cfg = { size: 'Medium', pole: '2', sign: '1' };
+    run('pole_pickup');
+    addItem(engine.inv, 'note_pole', 1);
+    assert.deepEqual(looks(), [LOOK, { size: 'Medium', pole: '2', sign: '1' }, null]);
+    assert.equal(homeStreetMpFeature.itemDisplayName('note_pole', 2, engine), null, 'a plain pole keeps its plain name');
+    placeCopy(1);
+    assert.equal(pole().cfg.size, 'Medium');
+    assert.deepEqual(looks(), [LOOK, null]);
+    placeCopy(0);
+    assert.deepEqual(session.slice.poles[1].cfg, LOOK);
+    assert.deepEqual(looks(), [null]);
+  });
+
+  it('an unknown look is a plain pole, never another thing; a pack from before looks has plain poles', () => {
+    run('pole_pickup');
+    setCopyTag(engine.toolState, 'note_pole', 0, { size: 'Huge', pole: '99', sign: { x: 1 }, flip: 'yes', cls: 'cubimal' });
+    placeCopy(0);
+    assert.deepEqual(pole().cfg, { size: 'Tall', pole: '10', sign: '1' });
+    engine.toolState = createToolConditionState({});
+    engine.inv.note_pole = 2;
+    bindToolInventory(engine.toolState, engine.inv);
+    assert.deepEqual(looks(), [null, null]);
+    placeCopy(1);
+    assert.deepEqual(session.slice.poles[1].cfg, { size: 'Tall', pole: '1', sign: '1' });
+    assert.equal(countItem(engine.inv, 'note_pole'), 1);
   });
 
   it('flip turns the wood and the paper, keeps the note, survives customize and a reload, and turns back', () => {

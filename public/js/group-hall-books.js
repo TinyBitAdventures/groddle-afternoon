@@ -21,7 +21,7 @@
  * street is open (js/group-hall-lot.js OPEN_HALL_STREETS), beside the hut, clear of its ladder.
  */
 
-import { BOOK_ART, bookCover } from './books.js?v=86e602b5';
+import { BOOK_ART, bookCover } from './books.js?v=a5500ec0';
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=22ed396c';
 import { hallStreetOpen } from './group-hall-lot.js?v=69600f67';
 
@@ -221,7 +221,7 @@ export function charterRows(data = {}) {
 
 /** A member's title as the site keeps it (HallLibrary::memberTitle, before its word filter): one short line. */
 export function cleanMemberTitle(s) {
-  return Array.from(String(s ?? '').replace(/[<>]/g, '').replace(/[\u0000-\u001f\u007f\s]+/g, ' ').trim()).slice(0, CHARTER_TITLE_MAX).join('').trim();
+  return Array.from(String(s ?? '').replace(/[\u0000-\u001f\u007f\s]+/g, ' ').trim()).slice(0, CHARTER_TITLE_MAX).join('').trim();
 }
 
 /** Where `count` Books stand on the shelves (bottom shelf first, left to right): [{ x, y }] from the art's bottom middle. */

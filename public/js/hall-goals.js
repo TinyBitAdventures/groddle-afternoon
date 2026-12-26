@@ -30,7 +30,7 @@
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=7985047b';
 import { GIANT_NAMES } from './giant-names.js?v=0e295891';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
-import { capLiftWaitText } from './street-jobs-mp.js?v=5d796838';
+import { capLiftWaitText } from './street-jobs-mp.js?v=0ca1646d';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */
@@ -492,10 +492,9 @@ export const HALL_GOALS_TEXT = Object.freeze({
 export const HALL_BOARD_NOTES_MAX = 20;
 export const HALL_BOARD_NOTE_MAX_CHARS = 280;
 
-/** PURE: clean a member bulletin note body (strip tags/controls, collapse extra blanks, cap length). */
+/** PURE: clean a member bulletin note body (strip controls, < and > as written, collapse extra blanks, cap length). */
 export function cleanHallBoardNote(raw) {
   const s = String(raw ?? '')
-    .replace(/[<>]/g, '')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
     .replace(/\r\n?/g, '\n')
     .replace(/[ \t]+/g, ' ')
@@ -553,7 +552,6 @@ export const HALL_MOTION_DURATIONS = Object.freeze([0, 24, 72, 168, 336]);
 
 function cleanSingleLine(raw, maxChars) {
   const s = String(raw ?? '')
-    .replace(/[<>]/g, '')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -568,7 +566,6 @@ export function cleanHallMotionTitle(raw) {
 /** PURE: clean a motion details body (multiline, stripped, capped at HALL_MOTION_BODY_MAX). */
 export function cleanHallMotionBody(raw) {
   const s = String(raw ?? '')
-    .replace(/[<>]/g, '')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ' ')
     .replace(/\r\n?/g, '\n')
     .replace(/[ \t]+/g, ' ')

@@ -19,9 +19,11 @@
  * Solo never loads any of this.
  */
 
+import { asWritten } from './html-text.js?v=4835aba1';
 import { packPickupRow } from './pickup-room.js?v=ad95c0da';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=a0aa9a44';
+import { possessive } from './neighbours-mp.js?v=53e34a24';
+import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4037894c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';
@@ -35,10 +37,10 @@ export const PHILANTHROPIC_BADGE = 'philanthropic_member_of_the_social_construct
 
 export const NOTE_POLE_CLASS = 'note_pole';
 export const PILE_CLASS = 'pile_of_currants';
-/** items/note_pole.js instancePropsChoices 33-38 and the defaults 22-25. */
-export const POLE_SIZES = Object.freeze(['Tall', 'Medium', 'Short']);
-export const POLE_STYLES = 10;
-export const POLE_SIGNS = 9;
+/** items/note_pole.js instancePropsChoices 33-38 and the defaults 25-31 (js/copy-tags.js `pole`: the same lists wherever a pole goes). */
+export const POLE_SIZES = COPY_TAG_RULES.pole.sizes;
+export const POLE_STYLES = COPY_TAG_RULES.pole.poles.length;
+export const POLE_SIGNS = COPY_TAG_RULES.pole.signs.length;
 export const POLE_DEFAULT = Object.freeze({ size: 'Tall', pole: '1', sign: '1' });
 /** note_pole.js onInputBoxResponse 342-343. */
 export const POLE_TITLE_MAX = 150;
@@ -129,7 +131,7 @@ export const HOME_STREET_TEXT = Object.freeze({
   editNoteTip: 'Change what it says',
   takeNoteVerb: 'take note',
   takeNoteTip: 'Put the note back in your pack',
-  tookNote: (title) => `You took ${title ? `"${title}"` : 'the note'} off your Note Pole.`,
+  tookNote: (title) => `You took ${title ? `"${asWritten(title)}"` : 'the note'} off your Note Pole.`,
   blankNote: 'Give the note a title or some words, or take it off the pole.',
   placeVerb: 'place',
   placeTip: 'Put it here',
@@ -141,7 +143,7 @@ export const HOME_STREET_TEXT = Object.freeze({
   useInstead: 'Use Place to set the Note Pole down.',
   notYours: 'This is not your note',
   aNote: 'A note!',
-  posted: (title) => `You posted ${title ? `"${title}"` : 'a note'} on your Note Pole.`,
+  posted: (title) => `You posted ${title ? `"${asWritten(title)}"` : 'a note'} on your Note Pole.`,
   backInPack: 'The note that was there went back in your pack.',
   // NoteView "Customize" (itemstack_config_start), in plain words: the config option names (note_pole.as 16-20).
   customizeTitle: 'Customize your Note Pole',
@@ -238,14 +240,20 @@ export function poleConfig(cfg = {}) {
   return { size, pole: String(pole), sign: String(sign), ...(cfg?.flip === true ? { flip: true } : {}) };
 }
 
+/** #1861: a pole's look as its copy keeps it in the pack (js/copy-tags.js `pole`): null for a plain one. */
+export function poleLook(cfg) {
+  return cleanCopyTagOf('pole', poleConfig(cfg));
+}
+
 /**
  * A posted note, cleaned. #1861: `own`, from my own save, keeps its words exactly (a "<3" too), since
  * they go back in the pack; a visited pole's lose anything like a tag (the site strips them as well).
  */
 export function normalizePoleNote(note, { own = false } = {}) {
   if (!note || typeof note !== 'object') return null;
-  const body = (own ? String(note.body ?? '') : String(note.body ?? '').replace(/<[^>]*>/g, '')).slice(0, POLE_BODY_MAX);
-  const title = own ? String(note.title ?? '').slice(0, POLE_TITLE_MAX) : clip(note.title, POLE_TITLE_MAX).replace(/\s+/g, ' ').trim();
+  // As written: a note is drawn as text (js/note-view.js), so < and > cut nothing, here or on the site (HomeStreet.php).
+  const body = String(note.body ?? '').slice(0, POLE_BODY_MAX);
+  const title = own ? String(note.title ?? '').slice(0, POLE_TITLE_MAX) : String(note.title ?? '').slice(0, POLE_TITLE_MAX).replace(/\s+/g, ' ').trim();
   if (!body && !title.trim()) return null;
   const by = note.by && typeof note.by === 'object' ? { id: Math.max(0, whole(note.by.id)), name: clip(note.by.name, 40) } : { id: 0, name: '' };
   return {

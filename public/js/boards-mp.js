@@ -22,7 +22,8 @@
  * administrators as a report ticket.
  */
 
-import { noteContent } from './street-furniture.js?v=a6402d5c';
+import { asWritten } from './html-text.js?v=4835aba1';
+import { noteContent } from './street-furniture.js?v=dd98b77c';
 
 /** Where the site and server ids come from (boards.go boardOpRe, boardSeedRe). */
 export const BOARD_NOTE_ID = /^board-([0-9a-f]{16}|seed-[A-Z0-9]{1,32}-[0-9]{1,2})$/;
@@ -31,8 +32,8 @@ export const BOARD_NOTE_ID = /^board-([0-9a-f]{16}|seed-[A-Z0-9]{1,32}-[0-9]{1,2
 const OTHER_EDITOR = /^player:(\d{1,12})$/;
 
 export const BOARD_MP_TEXT = Object.freeze({
-  pinned: (title) => `You pinned a note to the notice board: ${title}`, // the solo line (street-furniture-feature addToBoard)
-  took: (title) => `You took a note from the notice board: ${title}`, // the solo line (openBoard onTake)
+  pinned: (title) => `You pinned a note to the notice board: ${asWritten(title)}`, // the solo line (street-furniture-feature addToBoard)
+  took: (title) => `You took a note from the notice board: ${asWritten(title)}`, // the solo line (openBoard onTake)
   busy: 'Wait a moment, you are still pinning a note.', // boards.go
   taking: 'Wait a moment, that note is on its way.', // ours
   offline: "The notice board can't be reached right now.", // boards.go boardTextOff

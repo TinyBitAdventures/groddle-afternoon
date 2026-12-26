@@ -76,18 +76,19 @@
  *   butlerDialog, butlerLast, butlerVisitors, butlerAutoplay.
  */
 
+import { asWritten } from '../html-text.js?v=4835aba1';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=d991fbfe';
-import { homesFeature } from './homes-feature.js?v=7369d4e6';
-import { towerApi } from './home-tower-feature.js?v=e06e355d';
+import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=169208bb';
+import { homesFeature } from './homes-feature.js?v=b7fa9577';
+import { towerApi } from './home-tower-feature.js?v=0bd3a02e';
 import { levelInfoForXp } from '../progression.js?v=03407362';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=b452b019';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { NEIGHBOURS, NEIGHBOUR_ITEMS, neighbourById } from '../neighbours.js?v=13f35acd';
 import { BUTLER_FEET, BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig, paintPortrait, portraitUrl } from '../butler-rig.js?v=5085375d';
-import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=9a94714a';
-import { getQuestCatalog } from '../content-catalogs.js?v=14830a4a';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=107c3f12';
+import { acceptOffer, declineOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=f0cbc36a';
+import { getQuestCatalog } from '../content-catalogs.js?v=5d9c47c8';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=e9563822';
 import {
   BUTLER,
   butlerPostRx,
@@ -152,20 +153,20 @@ import {
   teachButler,
   visitorGiftsReport,
   visitorsReport,
-} from '../butler.js?v=52047801';
+} from '../butler.js?v=7a7c1834';
 import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '../ur-birthday.js?v=cdf22db2';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
-import { createItemPicker } from '../ui/item-picker.js?v=8f5cbea7';
-import { countStart } from '../ui/count-chooser.js?v=64423b0e';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=767678f0';
-import { takeDragged } from '../drag-stack.js?v=d572d7d9';
-import { worldPoint } from './world-drop-feature.js?v=b29c27d5';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
+import { createItemPicker } from '../ui/item-picker.js?v=aa3ffcf0';
+import { countStart } from '../ui/count-chooser.js?v=2c09f704';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=15dd78d7';
+import { takeDragged } from '../drag-stack.js?v=414a3aac';
+import { worldPoint } from './world-drop-feature.js?v=8d9f9677';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=4f1430c5';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=af198feb';
 import { keptLine } from '../kept-with-you.js?v=62cbfd95';
 
 export const BUTLER_FEATURE_ID = 'butler';
@@ -1519,7 +1520,7 @@ function handOver(engine) {
     engine.save?.();
     return closeDialog(engine);
   }
-  engine.pushActivity?.(`${butlerName(st)}: ${out.text}`);
+  engine.pushActivity?.(`${asWritten(butlerName(st))}: ${asWritten(out.text)}`);
   lastMsg = out.text;
   let give = out.give;
   // G328 slice 2: a real visitor's parcel (multiplayer) is taken through the site first, so a
