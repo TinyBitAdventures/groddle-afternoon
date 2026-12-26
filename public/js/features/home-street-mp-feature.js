@@ -63,25 +63,25 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=a1bd2472';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=e05ab4b8';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=6a0f88d2';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=11e29278';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=3228dfcb';
 import { pieceLabel } from '../furniture-upgrades.js?v=69976eef';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d991fbfe';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=b452b019';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=9ec6534d';
-import { addQuarterArm } from './quarter-feature.js?v=ee2665d1';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=1963a241';
+import { addQuarterArm } from './quarter-feature.js?v=485bad50';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=16fc30c2';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=309ed2ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=3c2acbfe';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=7070982e';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=2d689d70';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=d4ce7002';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=e06e355d';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=18a7e37b';
-import { projectApi } from './street-jobs-feature.js?v=7480edc1';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=40847aa2';
+import { projectApi } from './street-jobs-feature.js?v=afae181c';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=36247c48';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -101,6 +101,7 @@ import {
   normalizeHomeStreetSlice,
   normalizeListings,
   normalizePiles,
+  carriedFromPole,
   normalizePole,
   missingRestoreWires,
   normalizeRestores,
@@ -115,6 +116,7 @@ import {
   saleSiteUid,
   poleConfig,
   poleLayout,
+  poleNoteFrom,
   poleVerbs,
   readWireId,
   restoreWireId,
@@ -122,17 +124,20 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=c558c0f2';
-import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+} from '../home-street-mp.js?v=03529d81';
+import { standOnFeet } from '../sprite-feet.js?v=f667e029';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { drawEditPencil, EDIT_PENCIL } from '../edit-pencil.js?v=a981c202';
 import { askHome } from '../home-route.js?v=c847a705';
+import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export { HOME_STREET_MP_ID };
 
 /** R64: a Note Pole comes back to the pack with the note posted on it, if any (giveCarriedNote). */
 const poleTake = (pole) => ({ cls: NOTE_POLE_CLASS, extra: pole?.note ? [{ cls: NOTE_CLASS, count: 1 }] : [] });
+/** #1861: the note alone, off the pole. */
+const POLE_NOTE_TAKE = Object.freeze({ cls: NOTE_CLASS, count: 1 });
 
 const CLASS_SIGNPOST = 'mp_home_signpost';
 const CLASS_POLE = 'mp_note_pole';
@@ -412,8 +417,17 @@ function createSession(engine, client) {
 
   // —— Drawing ——
 
+  /**
+   * #1581: the targets taken down last, by what they are. The site's answer (loadOwn, home_refresh) draws
+   * the poles, sales and piles again, often under an open menu: the same thing drawn again keeps its
+   * target (js/redrawn-target.js), so the row picked next still runs.
+   */
+  const goneTargets = new Map();
+  const targetKey = (t) => `${t.classId}:${JSON.stringify(t.state || null)}`;
+
   /** Takes away everything drawn (a scene that went already took its sprites: unregistering again is harmless). */
   function clearDrawn() {
+    goneTargets.clear();
     drop(drawn.signpost);
     drop(drawn.aptMark);
     for (const m of [drawn.poles, drawn.sales, drawn.piles, drawn.protos]) for (const e of m.values()) drop(e);
@@ -421,7 +435,11 @@ function createSession(engine, client) {
   }
 
   function addTarget(spec) {
-    return engine.register({ featureId: HOME_STREET_MP_ID, ...spec });
+    const full = { featureId: HOME_STREET_MP_ID, ...spec };
+    const key = targetKey(full);
+    const was = goneTargets.get(key);
+    goneTargets.delete(key);
+    return engine.register(redrawnTarget(was, full));
   }
 
   function hitBox(PIXI, x, y, w, h) {
@@ -432,8 +450,10 @@ function createSession(engine, client) {
 
   function drop(entry) {
     if (!entry) return;
-    if (entry.target) engine.unregister?.(entry.target);
-    else if (entry.box && !entry.box.destroyed) entry.box.destroy({ children: true });
+    if (entry.target) {
+      goneTargets.set(targetKey(entry.target), entry.target);
+      engine.unregister?.(entry.target);
+    } else if (entry.box && !entry.box.destroyed) entry.box.destroy({ children: true });
     if (entry.tag && !entry.tag.destroyed) entry.tag.destroy({ children: true });
   }
 
@@ -558,6 +578,9 @@ function createSession(engine, client) {
     box.addChild(hitBox(PIXI, -26, -NOTE_POLE_STAGE.h, 52, NOTE_POLE_STAGE.h));
     box._worldHitW = 52;
     box._worldHitH = NOTE_POLE_STAGE.h;
+    // #1861: flipped, the whole picture turns about the item's x, wood and paper alike, so the note stays on
+    // its board (note_pole.js flip sets dir; LocationItemstackView.as _faceLeft: view_holder.scaleX -1).
+    if (pole.cfg.flip) box.scale.x = -1;
     return box;
   }
 
@@ -1154,7 +1177,15 @@ function createSession(engine, client) {
     if (target.classId === CLASS_POLE) {
       const e = [...drawn.poles.values()].find((p) => p.target === target);
       if (!e) return [];
-      return poleVerbs({ owner: w !== 'visit', hasNote: Boolean(e.pole.note), notes: w !== 'visit' ? writtenCarriedNotes(engine).length : 0, packFull: w !== 'visit' ? packPickupFull(engine, poleTake(e.pole)) : '' });
+      if (w === 'visit') return poleVerbs({ owner: false, hasNote: Boolean(e.pole.note) });
+      return poleVerbs({
+        owner: true,
+        hasNote: Boolean(e.pole.note),
+        notes: writtenCarriedNotes(engine).length,
+        packFull: packPickupFull(engine, poleTake(e.pole)),
+        noteFull: e.pole.note ? packPickupFull(engine, POLE_NOTE_TAKE) : '',
+        editWhy: e.pole.note ? noteWriteWhy(engine, carriedFromPole(e.pole.note, me())) : '',
+      });
     }
     if (target.classId === CLASS_SALE) {
       const e = drawn.sales.get(target.state?.uid);
@@ -1338,6 +1369,9 @@ function createSession(engine, client) {
     if (where() === 'visit') return;
     const mine = myPole(pole.id);
     if (!mine) return;
+    if (verbId === 'pole_edit') return writeOnPole(mine, { startEdit: true });
+    if (verbId === 'pole_take') return takePoleNote(mine);
+    if (verbId === 'pole_flip') return flipPole(mine);
     if (verbId === 'pole_post') return postOnPole(mine);
     if (verbId === 'pole_customize') return customizePole(mine);
     if (verbId === 'pole_pickup') return pickUpPole(mine);
@@ -1346,19 +1380,72 @@ function createSession(engine, client) {
   /** note_pole.js readHelper: the note_view, read-only for anyone but the owner. */
   function readPole(pole, owner) {
     if (!pole.note) return notice(T.nothingPosted, 2400);
+    if (owner) return writeOnPole(myPole(pole.id));
     const when = pole.note.at ? new Date(pole.note.at).toLocaleDateString() : '';
     const by = pole.note.by?.name ? `${pole.note.by.name}${when ? ` · ${when}` : ''}` : when;
-    openNoteView({ kicker: T.pole, title: pole.note.title || T.aNote, body: pole.note.body, byline: by, reason: owner ? '' : T.notYours, editable: false });
+    openNoteView({ kicker: T.pole, title: pole.note.title || T.aNote, body: pole.note.body, byline: by, reason: T.notYours, editable: false });
     engine.setData?.('hsRead', pole.note.title || T.aNote);
-    if (!owner) engine.pushActivity?.(`You read ${possessive(visit?.name || 'their')} Note Pole.`);
+    engine.pushActivity?.(`You read ${possessive(visit?.name || 'their')} Note Pole.`);
   }
 
-  function authorOf(note) {
-    if (note.author === 'player') return { id: me(), name: myName() };
-    const m = /^player:(\d+)$/.exec(String(note.author || ''));
-    const id = m ? Number(m[1]) : 0;
-    const buddy = (globalThis.groddleBuddies?.list?.buddies || []).find((b) => Number(b.id) === id);
-    return { id, name: buddy?.name ? String(buddy.name).slice(0, 40) : '' };
+  /**
+   * #1861: the owner's note_view on the pole, writable as Glitch's was (readHelper 419-465): with
+   * Penpersonship and a working Quill, and only on words of their own (onInputBoxResponse 325-352: another
+   * last_editor is refused, one use of the Quill). `startEdit` opens it at the writing (Edit note, ours).
+   */
+  function writeOnPole(pole, { startEdit = false } = {}) {
+    if (!pole?.note) return notice(T.nothingPosted, 2400);
+    const words = carriedFromPole(pole.note, me());
+    if (startEdit) {
+      const why = noteWriteWhy(engine, words);
+      if (why) return notice(why, 2400);
+    }
+    readNoteWords(engine, words, {
+      kicker: T.pole,
+      startEdit,
+      // A pole keeps no blank note: taking it off is how it goes.
+      check: (title, body) => (String(title).trim() || String(body).trim() ? '' : T.blankNote),
+      save: (next) => {
+        const mine = myPole(pole.id);
+        const note = mine?.note ? asPoleNote(next) : null;
+        if (!note) return;
+        mine.note = note;
+        saved('poles');
+        drawPoles();
+      },
+    });
+    engine.setData?.('hsRead', pole.note.title || T.aNote);
+    return undefined;
+  }
+
+  /** A carried note as the pole keeps it, its writer named (me, the name it carries, or a buddy's). */
+  function asPoleNote(note) {
+    return poleNoteFrom(note, { me: { id: me(), name: myName() }, nameOf: (id) => (globalThis.groddleBuddies?.list?.buddies || []).find((b) => Number(b.id) === id)?.name || '' });
+  }
+
+  /** The posted note, back in the pack as it was: its title, words, writer and copier. */
+  function noteToPack(note) {
+    giveCarriedNote(engine, carriedFromPole(note, me()));
+  }
+
+  /** #1861 (ours): the note off the pole and into the pack; a full pack refuses and it stays up. */
+  function takePoleNote(pole) {
+    if (!pole.note) return notice(T.nothingPosted, 2400);
+    if (packPickupRefused(engine, POLE_NOTE_TAKE)) return undefined;
+    const note = pole.note;
+    pole.note = null;
+    noteToPack(note);
+    engine.pushActivity?.(T.tookNote(note.title));
+    saved('poles');
+    drawPoles();
+    return undefined;
+  }
+
+  /** note_pole.js flip 90-122: turned the other way round. */
+  function flipPole(pole) {
+    pole.cfg = poleConfig({ ...pole.cfg, flip: !pole.cfg.flip });
+    saved('poles');
+    drawPoles();
   }
 
   /** note_pole.js post 117-171: the note leaves the pack; one already there comes back. */
@@ -1366,13 +1453,13 @@ function createSession(engine, client) {
     const notes = writtenCarriedNotes(engine);
     if (!notes.length) return notice(T.noNotes, 2400);
     const post = (id) => {
-      const note = notes.find((n) => n.id === id);
-      if (!note || !takeCarriedNote(engine, id)) return;
+      const note = takeCarriedNote(engine, id);
+      if (!note) return;
       if (pole.note) {
-        giveCarriedNote(engine, { title: pole.note.title, body: pole.note.body, lastEditor: pole.note.by?.id === me() ? 'player' : pole.note.by?.id ? `player:${pole.note.by.id}` : null, lastEdited: Math.floor((pole.note.at || Date.now()) / 1000) });
+        noteToPack(pole.note);
         engine.pushActivity?.(T.backInPack);
       }
-      pole.note = { title: String(note.title || '').slice(0, 150), body: String(note.body || '').slice(0, 1000), by: authorOf(note), at: Date.now() };
+      pole.note = asPoleNote(note);
       engine.pushActivity?.(T.posted(pole.note.title));
       saved('poles');
       drawPoles();
@@ -1404,7 +1491,7 @@ function createSession(engine, client) {
       cancel.addEventListener('click', closePanel);
       const save = el('button', { type: 'button', class: 'hs-act', 'data-hs-save': '' }, T.save);
       save.addEventListener('click', () => {
-        pole.cfg = poleConfig({ pole: poleSel.value, sign: signSel.value, size: sizeSel.value });
+        pole.cfg = poleConfig({ ...pole.cfg, pole: poleSel.value, sign: signSel.value, size: sizeSel.value });
         closePanel();
         saved('poles');
         drawPoles();
@@ -1420,7 +1507,7 @@ function createSession(engine, client) {
     slice.poles = slice.poles.filter((p) => p.id !== pole.id);
     addItem(engine.inv, NOTE_POLE_CLASS, 1);
     if (pole.note) {
-      giveCarriedNote(engine, { title: pole.note.title, body: pole.note.body, lastEditor: 'player', lastEdited: Math.floor((pole.note.at || Date.now()) / 1000) });
+      noteToPack(pole.note);
       engine.pushActivity?.(T.backInPack);
     }
     engine.refreshPack?.();

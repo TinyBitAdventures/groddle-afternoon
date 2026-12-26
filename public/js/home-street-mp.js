@@ -21,7 +21,7 @@
 
 import { packPickupRow } from './pickup-room.js?v=ad95c0da';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=3c2acbfe';
+import { possessive } from './neighbours-mp.js?v=a0aa9a44';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
 export const HOME_STREET_MP_ID = 'home-street-mp';
@@ -121,6 +121,16 @@ export const HOME_STREET_TEXT = Object.freeze({
   customizeTip: 'Make it your own',
   pickupVerb: 'pick up',
   pickupTip: 'Put it in your pack',
+  // #1861: note_pole.js flip (dev builds only there). Edit and take are ours: Glitch's owner wrote on the note
+  // from read's note_view (still so) and got a posted note back only by posting another.
+  flipVerb: 'flip',
+  flipTip: 'Turn it around',
+  editNoteVerb: 'edit note',
+  editNoteTip: 'Change what it says',
+  takeNoteVerb: 'take note',
+  takeNoteTip: 'Put the note back in your pack',
+  tookNote: (title) => `You took ${title ? `"${title}"` : 'the note'} off your Note Pole.`,
+  blankNote: 'Give the note a title or some words, or take it off the pole.',
   placeVerb: 'place',
   placeTip: 'Put it here',
   nothingPosted: 'Nothing has been posted',
@@ -224,32 +234,72 @@ export function poleConfig(cfg = {}) {
   const size = POLE_SIZES.includes(cfg?.size) ? cfg.size : POLE_DEFAULT.size;
   const pole = Math.max(1, Math.min(POLE_STYLES, whole(cfg?.pole, 1)));
   const sign = Math.max(1, Math.min(POLE_SIGNS, whole(cfg?.sign, 1)));
-  return { size, pole: String(pole), sign: String(sign) };
+  // #1861: turned around (note_pole.js flip: dir left). Kept only while it is.
+  return { size, pole: String(pole), sign: String(sign), ...(cfg?.flip === true ? { flip: true } : {}) };
 }
 
-export function normalizePoleNote(note) {
+/**
+ * A posted note, cleaned. #1861: `own`, from my own save, keeps its words exactly (a "<3" too), since
+ * they go back in the pack; a visited pole's lose anything like a tag (the site strips them as well).
+ */
+export function normalizePoleNote(note, { own = false } = {}) {
   if (!note || typeof note !== 'object') return null;
-  const body = String(note.body ?? '').replace(/<[^>]*>/g, '').slice(0, POLE_BODY_MAX);
-  const title = clip(note.title, POLE_TITLE_MAX).replace(/\s+/g, ' ').trim();
-  if (!body && !title) return null;
+  const body = (own ? String(note.body ?? '') : String(note.body ?? '').replace(/<[^>]*>/g, '')).slice(0, POLE_BODY_MAX);
+  const title = own ? String(note.title ?? '').slice(0, POLE_TITLE_MAX) : clip(note.title, POLE_TITLE_MAX).replace(/\s+/g, ' ').trim();
+  if (!body && !title.trim()) return null;
   const by = note.by && typeof note.by === 'object' ? { id: Math.max(0, whole(note.by.id)), name: clip(note.by.name, 40) } : { id: 0, name: '' };
-  return { title, body, by, at: Math.max(0, whole(note.at)) };
+  return {
+    title, body, by, at: Math.max(0, whole(note.at)),
+    // A copied note (note-copy) says who copied it, on the pole and off it again.
+    ...(own && note.copiedBy ? { copiedBy: String(note.copiedBy).slice(0, 64) } : {}),
+    ...(own && note.copiedBy && note.copierName ? { copierName: String(note.copierName).slice(0, 64) } : {}),
+  };
+}
+
+/**
+ * #1861: a carried note (js/street-furniture.js normalizeNote) as the pole keeps it: its own title (none
+ * stays none: getLabel falls back to Note Pole), words, writer and the time it was written, as Glitch
+ * copied contents, title, last_editor and last_edited (note_pole.js post 124-151). `me` is { id, name };
+ * `nameOf` names another player by id. Null for a note with neither title nor words.
+ */
+export function poleNoteFrom(note, { me = { id: 0, name: '' }, nameOf = () => '' } = {}) {
+  const other = /^player:(\d+)$/.exec(String(note?.lastEditor || ''));
+  const id = note?.lastEditor === 'player' ? whole(me.id) : other ? Number(other[1]) : 0;
+  const name = id > 0 && id === whole(me.id) ? me.name : note?.authorName || (id > 0 ? nameOf(id) : '');
+  return normalizePoleNote({
+    title: note?.title || note?.initialTitle, body: note?.body, by: { id, name }, at: whole(note?.lastEdited) * 1000, copiedBy: note?.copiedBy, copierName: note?.copierName,
+  }, { own: true });
+}
+
+/** The carried note a posted one makes when it comes off (poleNoteFrom's other way): never mine unless I wrote it. */
+export function carriedFromPole(note, me = 0) {
+  const id = whole(note?.by?.id);
+  const mine = id > 0 && id === whole(me);
+  return {
+    title: note?.title || '',
+    body: note?.body || '',
+    lastEditor: mine ? 'player' : id > 0 ? `player:${id}` : null,
+    ...(!mine && note?.by?.name ? { authorName: note.by.name } : {}),
+    lastEdited: Math.floor(whole(note?.at) / 1000),
+    ...(note?.copiedBy ? { copiedBy: note.copiedBy } : {}),
+    ...(note?.copiedBy && note?.copierName ? { copierName: note.copierName } : {}),
+  };
 }
 
 /** A pole as the save keeps it: id, room (street | house), rx (x from the house), cfg, note. */
-export function normalizePole(row) {
+export function normalizePole(row, opts = {}) {
   if (!row || typeof row !== 'object') return null;
   const id = whole(row.id);
   const rx = Number(row.rx);
   if (id <= 0 || !Number.isFinite(rx)) return null;
-  return { id, room: row.room === 'house' ? 'house' : 'street', rx: Math.round(rx), cfg: poleConfig(row.cfg), note: normalizePoleNote(row.note) };
+  return { id, room: row.room === 'house' ? 'house' : 'street', rx: Math.round(rx), cfg: poleConfig(row.cfg), note: normalizePoleNote(row.note, { own: opts?.own === true }) };
 }
 
 export function normalizeHomeStreetSlice(slice) {
   const poles = [];
   const seen = new Set();
   for (const row of Array.isArray(slice?.poles) ? slice.poles : []) {
-    const p = normalizePole(row);
+    const p = normalizePole(row, { own: true });
     if (!p || seen.has(p.id) || poles.length >= POLES_MAX) continue;
     seen.add(p.id);
     poles.push(p);
@@ -271,16 +321,24 @@ export function noteSold(slice, op) {
 
 /**
  * note_pole.js read_oneclick / read conditions: the owner reads with read, everyone else with one click.
- * packFull: the pick up's room check (js/pickup-room.js packPickupFull), '' when it fits.
+ * packFull: the pick up's room check (js/pickup-room.js packPickupFull), '' when it fits; noteFull the
+ * same for the note alone. editWhy: why the note can't be written on now ('' when it can).
  */
-export function poleVerbs({ owner = false, hasNote = false, notes = 0, packFull = '' } = {}) {
+export function poleVerbs({ owner = false, hasNote = false, notes = 0, packFull = '', noteFull = '', editWhy = '' } = {}) {
   const T = HOME_STREET_TEXT;
   const read = { id: 'pole_read', label: T.readVerb, tooltip: T.readTip, enabled: hasNote, reason: hasNote ? '' : T.nothingPosted, primary: true };
   if (!owner) return [read];
+  // #1861 (ours): Edit and Take, only while a note is up.
+  const posted = hasNote ? [
+    { id: 'pole_edit', label: T.editNoteVerb, tooltip: T.editNoteTip, enabled: !editWhy, reason: editWhy, durationMs: 0 },
+    packPickupRow(noteFull, { id: 'pole_take', label: T.takeNoteVerb, tooltip: T.takeNoteTip, enabled: true, reason: '', durationMs: 0 }),
+  ] : [];
   return [
     read,
+    ...posted,
     { id: 'pole_post', label: T.postVerb, tooltip: T.postTip, enabled: notes > 0, reason: notes > 0 ? '' : T.noNotes },
     { id: 'pole_customize', label: T.customizeVerb, tooltip: T.customizeTip, enabled: true, reason: '' },
+    { id: 'pole_flip', label: T.flipVerb, tooltip: T.flipTip, enabled: true, reason: '', durationMs: 0 },
     packPickupRow(packFull, { id: 'pole_pickup', label: T.pickupVerb, tooltip: T.pickupTip, enabled: true, reason: '' }),
   ];
 }

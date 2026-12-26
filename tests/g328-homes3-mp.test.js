@@ -38,10 +38,10 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../public/js/home-street-mp.js?v=c558c0f2';
+} from '../public/js/home-street-mp.js?v=03529d81';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
 import { isSharedJob } from '../public/js/street-jobs-mp.js?v=5d796838';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3aeb2a56';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=8705e631';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -121,7 +121,7 @@ describe('Note Poles (items/note_pole.js)', () => {
     assert.deepEqual(poleVerbs({ owner: false, hasNote: true }).map((v) => v.id), ['pole_read']);
     assert.equal(poleVerbs({ owner: false, hasNote: false })[0].reason, 'Nothing has been posted');
     const own = poleVerbs({ owner: true, hasNote: false, notes: 0 });
-    assert.deepEqual(own.map((v) => v.id), ['pole_read', 'pole_post', 'pole_customize', 'pole_pickup']);
+    assert.deepEqual(own.map((v) => v.id), ['pole_read', 'pole_post', 'pole_customize', 'pole_flip', 'pole_pickup']);
     assert.equal(own[1].reason, "You don't have any notes.");
   });
   it('draws the CC0 parts from the stage\'s bottom centre: the sign at 8, 64 or 129 (note_pole.as initializehead)', () => {
