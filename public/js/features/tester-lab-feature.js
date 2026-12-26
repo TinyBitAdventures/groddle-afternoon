@@ -24,6 +24,7 @@ import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { offMapStreet } from '../map-graph.js?v=acb6d627';
+import { isLabHome, modelHome } from '../model-home.js';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
 import { textureFromUrl } from '../textures.js?v=0978f164';
@@ -163,6 +164,10 @@ let activeModal = null; // { kind, engine }
 const isMp = (engine) => engine?.mode === 'multiplayer';
 const here = (engine) => isTesterLabTsid(engine?.streetTsid);
 const inWeirdRoom = (engine) => weirdRoomFromLab && isWeirdRoomTsid(engine?.streetTsid);
+/** The arcade cottages (js/model-home.js LAB_HOMES): only the Lab leads to them, so standing in one is a Lab visit. */
+const inLabHome = (engine) => isLabHome(engine?.streetTsid);
+/** Somewhere the Lab sent you: a Weird Door room or an arcade cottage. */
+const inSideRoom = (engine) => inWeirdRoom(engine) || inLabHome(engine);
 const screen = (x, y) => ({ x: x - TESTER_LAB_BOUNDS.l, y: y - TESTER_LAB_BOUNDS.t });
 
 function playerPoints(engine) {
@@ -218,7 +223,7 @@ function publish(engine, now = Date.now()) {
   engine?.setData?.('testerLabStyles', labState.stylesUnlocked ? '1' : '');
   engine?.setData?.('testerLabKeepsakes', labState.keepsakes.join(','));
   engine?.setData?.('testerLabWallJump', labState.wallJumpLab ? '1' : '');
-  engine?.setData?.('testerLabWeirdRoom', inWeirdRoom(engine) ? String(engine.streetTsid || '') : '');
+  engine?.setData?.('testerLabWeirdRoom', inSideRoom(engine) ? String(engine.streetTsid || '') : '');
   engine?.setData?.('testerLabButtons', String(buttonCount));
   engine?.setData?.('testerLabLowGravity', gravRemMs > 0 ? '1' : '');
   engine?.setData?.('testerLabLowGravityLeft', gravRemMs > 0 ? String(Math.ceil(gravRemMs / 1000)) : '0');
@@ -477,7 +482,7 @@ function buildHud(engine) {
   leaveBtn.textContent = TESTER_LAB_TEXT.leave;
   leaveBtn.title = TESTER_LAB_TEXT.leaveTip;
   leaveBtn.addEventListener('click', () => {
-    if (inWeirdRoom(engine)) returnFromWeirdRoom(engine);
+    if (inSideRoom(engine)) returnFromWeirdRoom(engine);
     else leaveTesterLab(engine);
   });
   bar.append(dot, img, title, tierBadge, gravBadge, featBtn, hostEvBtn, protoBtn, clearanceBtn, guideBtn, leaveBtn);
@@ -501,13 +506,13 @@ function setTitleIfChanged(node, value) {
 function renderHud(engine, now = Date.now()) {
   if (!hud) return;
   const insideLab = here(engine);
-  const insideWeird = inWeirdRoom(engine);
+  const insideWeird = inSideRoom(engine);
   const showBar = insideLab || insideWeird;
   setHiddenIfChanged(hud.bar, !showBar);
   if (!showBar) return;
   if (insideWeird) {
     const rm = weirdRoomByTsid(engine?.streetTsid);
-    setTextIfChanged(hud.title, rm ? `Weird Door · ${rm.name}` : 'Weird Door');
+    setTextIfChanged(hud.title, inLabHome(engine) ? modelHome(engine.streetTsid).label : rm ? `Weird Door · ${rm.name}` : 'Weird Door');
     setHiddenIfChanged(hud.tierBadge, true);
     setHiddenIfChanged(hud.gravBadge, true);
     setHiddenIfChanged(hud.hostEvBtn, true);
@@ -677,6 +682,14 @@ export function openTeleporterModal(engine) {
           text: lnk.label,
         });
       });
+    } else if (p.action === 'lab-homes') {
+      actions = p.rooms.map((rm, i) => el('button', {
+        type: 'button',
+        class: `tlab-btn${i === 0 ? ' primary' : ''}`,
+        'data-tlab-home-go': rm.tsid,
+        text: rm.label,
+        onclick: () => enterLabHome(engine, rm.tsid),
+      }));
     } else if (p.action === 'host-event') {
       actions = isOnline
         ? [
@@ -2204,13 +2217,13 @@ function captureDirectReturn(engine, homeCtx) {
 }
 
 function keepWayBack(engine) {
-  if (here(engine) || isWeirdRoomTsid(engine?.streetTsid)) return;
+  if (here(engine) || isWeirdRoomTsid(engine?.streetTsid) || inLabHome(engine)) return;
   const homeCtx = engine.homeContext?.();
   directReturn = captureDirectReturn(engine, homeCtx);
   const upstream = engine.query?.('placeReturnTo', engine)
     || (homeCtx?.inHome ? (homeCtx.returnLocation?.tsid ? homeCtx.returnLocation : homeCtx.wayOut) : null)
     || (engine.inScene?.() && engine.sceneReturnTo?.tsid ? engine.sceneReturnTo : null);
-  if (upstream?.tsid && !isTesterLabTsid(upstream.tsid) && !isWeirdRoomTsid(upstream.tsid)) {
+  if (upstream?.tsid && !isTesterLabTsid(upstream.tsid) && !isWeirdRoomTsid(upstream.tsid) && !isLabHome(upstream.tsid)) {
     returnTo = {
       tsid: upstream.tsid,
       label: String(upstream.label || '').slice(0, 80),
@@ -2283,6 +2296,31 @@ export async function enterWeirdRoom(engine, tsid) {
   return true;
 }
 
+/** The Teleporter's arcade cottages: any tester, any tier. Nothing else in the game leads to one. */
+export async function enterLabHome(engine, tsid) {
+  if (!engine || !isLabHome(tsid)) return false;
+  if (!testerLabAllowed(engine)) {
+    engine.toast?.(TESTER_LAB_TEXT.accessDenied, 3600);
+    note(engine, 'home:denied');
+    return false;
+  }
+  keepWayBack(engine);
+  closeModal();
+  clearLowGravity();
+  weirdRoomFromLab = false;
+  engine.instanceHold = null;
+  note(engine, `home:${tsid}`);
+  const { arrive } = modelHome(tsid);
+  const entered = await engine.enter(tsid, { spawnX: arrive.x, spawnY: arrive.y, bypassFeatureGates: true, teleport: true });
+  if (entered === false) {
+    note(engine, 'home:failed');
+    return false;
+  }
+  renderHud(engine);
+  publish(engine);
+  return true;
+}
+
 export async function returnFromWeirdRoom(engine) {
   if (!engine) return false;
   weirdRoomFromLab = false;
@@ -2291,7 +2329,7 @@ export async function returnFromWeirdRoom(engine) {
 
 export async function leaveTesterLab(engine, { direct: useDirect = true } = {}) {
   if (!engine || leaving) return false;
-  const wasHere = here(engine) || inWeirdRoom(engine);
+  const wasHere = here(engine) || inSideRoom(engine);
   leaving = true;
   weirdRoomFromLab = false;
   clearLowGravity();
@@ -2458,7 +2496,7 @@ export const testerLabFeature = {
       flagsSeen: [slice?.flagsSeen, engine?.testerLabState?.flagsSeen].flatMap((x) => (Array.isArray(x) ? x : [])),
     });
     const back = slice?.returnTo;
-    returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid) && !isOldGroddleVaultTsid(back.tsid)
+    returnTo = back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid) && !isTesterLabTsid(back.tsid) && !isOldGroddleVaultTsid(back.tsid) && !isLabHome(back.tsid)
       ? {
         tsid: back.tsid,
         label: String(back.label || '').slice(0, 80),
@@ -2476,7 +2514,9 @@ export const testerLabFeature = {
       const back = returnTo || INTERROGATION_FALLBACK;
       return { tsid: back.tsid, x: back.x, y: back.y };
     }
-    if (!isTesterLabTsid(saved?.tsid)) return null;
+    // Saved in an arcade cottage: a tester starts in the Lab, by the Teleporter.
+    if (isLabHome(saved?.tsid) && testerLabAllowed(engine)) return { tsid: TESTER_LAB_TSID, ...TESTER_LAB_ARRIVE_SCREEN };
+    if (!isTesterLabTsid(saved?.tsid) && !isLabHome(saved?.tsid)) return null;
     if (testerLabAllowed(engine)) return null;
     const back = returnTo || INTERROGATION_FALLBACK;
     return { tsid: back.tsid, x: back.x, y: back.y };
@@ -2484,6 +2524,14 @@ export const testerLabFeature = {
 
   ecologyOverride(street) {
     return testerLabEcology(street?.tsid);
+  },
+
+  /** However a page came to ask for an arcade cottage, only a tester's loads it (the server refuses the rest: tester_lab.go). */
+  enterGate(tsid, engine) {
+    if (!isLabHome(tsid) || testerLabAllowed(engine)) return null;
+    note(engine, 'home:denied');
+    const back = returnTo || INTERROGATION_FALLBACK;
+    return { tsid: back.tsid, spawnX: back.x, spawnY: back.y };
   },
 
   prepareStreet(street) {
@@ -2515,11 +2563,10 @@ export const testerLabFeature = {
     } else {
       closeModal();
       clearLowGravity();
-      if (!isWeirdRoomTsid(street?.tsid)) {
-        weirdRoomFromLab = false;
-        directReturn = null;
-      }
+      if (!isWeirdRoomTsid(street?.tsid)) weirdRoomFromLab = false;
+      if (!isWeirdRoomTsid(street?.tsid) && !isLabHome(street?.tsid)) directReturn = null;
       if (engine.instanceHold === HOLD) engine.instanceHold = null;
+      if (isLabHome(street?.tsid) && !testerLabAllowed(engine)) setTimeout(() => leaveTesterLab(engine), 250);
     }
     renderHud(engine);
     publish(engine);
@@ -2547,6 +2594,10 @@ export const testerLabFeature = {
       if (meta.bypassFeatureGates || testerLabAllowed(engine)) return null;
       return { ok: false, msg: TESTER_LAB_TEXT.accessDenied };
     }
+    if (isLabHome(tsid)) {
+      if (testerLabAllowed(engine) && (meta.bypassFeatureGates || here(engine) || inLabHome(engine))) return null;
+      return { ok: false, msg: TESTER_LAB_TEXT.accessDenied };
+    }
     if (isOldGroddleVaultTsid(tsid)) {
       if (meta.bypassFeatureGates || (inWeirdRoom(engine) && testerLabTier(engine) >= 4)) return null;
       return { ok: false, msg: TESTER_LAB_TEXT.weirdDoorLocked };
@@ -2556,7 +2607,7 @@ export const testerLabFeature = {
       if (meta.via === 'teleport' || meta.via === 'home' || meta.via === 'race') return null;
       return { ok: false, msg: TESTER_LAB_TEXT.noMapRoutes };
     }
-    if (inWeirdRoom(engine) && !leaving && !meta.bypassFeatureGates) {
+    if (inSideRoom(engine) && !leaving && !meta.bypassFeatureGates) {
       if (isOldGroddleVaultTsid(tsid) || isTesterLabTsid(tsid)) return null;
       if (meta.via === 'home' || meta.via === 'race') return null;
       return { ok: false, msg: TESTER_LAB_TEXT.noMapRoutes };
@@ -2686,12 +2737,12 @@ export const testerLabFeature = {
 
   /** #1421: Testers' Lab (and Weird Door rooms) may be left freely by teleportation and /home, /house, /tower, /apartment, /treehouse, /hall. */
   placeHoldLeavesFree(engine) {
-    return here(engine) || inWeirdRoom(engine) ? true : null;
+    return here(engine) || inSideRoom(engine) ? true : null;
   },
 
   /** #1489: Anchor the Hub Map and Resource Finder on the origin street while inside Testers' Lab or a Weird Door room. */
   mapStreet(engine) {
-    if (!here(engine) && !inWeirdRoom(engine)) return null;
+    if (!here(engine) && !inSideRoom(engine)) return null;
     const back = returnTo || INTERROGATION_FALLBACK;
     const tsid = back?.tsid || '';
     if (!tsid) return null;
@@ -2704,7 +2755,7 @@ export const testerLabFeature = {
 
   /** #1421: Imagination menu X -> B ("Back to world") returns cleanly from Testers' Lab (or a Weird Door room). */
   homeVisitWayOut(engine) {
-    if (!here(engine) && !inWeirdRoom(engine)) return null;
+    if (!here(engine) && !inSideRoom(engine)) return null;
     const back = returnTo || INTERROGATION_FALLBACK;
     return {
       tsid: back.tsid,
@@ -2716,7 +2767,7 @@ export const testerLabFeature = {
 
   /** #1421: Going home from Testers' Lab preserves the saved origin street rather than storing GIFTESTERSLAB01. */
   placeReturnTo(engine) {
-    if (!here(engine) && !inWeirdRoom(engine)) return null;
+    if (!here(engine) && !inSideRoom(engine)) return null;
     const back = returnTo || INTERROGATION_FALLBACK;
     return {
       tsid: back.tsid,
@@ -2729,7 +2780,7 @@ export const testerLabFeature = {
 
   /** #1421: Safety net if a Lab or Weird Door TSID ever lands in homeState.returnLocation. */
   homeReturnTo(back) {
-    if (!isTesterLabTsid(back?.tsid) && !isWeirdRoomTsid(back?.tsid)) return null;
+    if (!isTesterLabTsid(back?.tsid) && !isWeirdRoomTsid(back?.tsid) && !isLabHome(back?.tsid)) return null;
     const dst = returnTo || INTERROGATION_FALLBACK;
     return { tsid: dst.tsid, label: dst.label || '', hubName: dst.hubName || '', x: dst.x, y: dst.y };
   },
@@ -2742,23 +2793,27 @@ export const testerLabFeature = {
     return returnFromWeirdRoom(engine);
   },
 
+  enterLabHome(tsid, engine) {
+    return enterLabHome(engine, tsid);
+  },
+
   /** #1482: Suppress dead-ends EXIT arrow inside Lab and Weird Door rooms (the Lab HUD has Return to Lab). */
   deadEndRun(engine) {
     if (here(engine)) return 'tester-lab';
-    if (inWeirdRoom(engine)) return 'weird-room';
+    if (inSideRoom(engine)) return 'weird-room';
     return null;
   },
 
   /** #1501: Weird Door visits (including the Old Groddle Vault) and the Lab never count toward Exploration or Completist badges. */
   skipStreetVisit(tsid, engine) {
-    if (here(engine) || inWeirdRoom(engine)) return true;
-    if (isTesterLabTsid(tsid) || isOldGroddleVaultTsid(tsid)) return true;
+    if (here(engine) || inSideRoom(engine)) return true;
+    if (isTesterLabTsid(tsid) || isOldGroddleVaultTsid(tsid) || isLabHome(tsid)) return true;
     return null;
   },
 
   /** #1501: Testers' Lab, Old Groddle Vault streets, and active Weird Door visits block Teleportation Points, Scripts, and Summoning. */
   instanceStreet(tsid, engine) {
-    return isTesterLabTsid(tsid) || isOldGroddleVaultTsid(tsid) || (inWeirdRoom(engine) && isWeirdRoomTsid(tsid))
+    return isTesterLabTsid(tsid) || isOldGroddleVaultTsid(tsid) || isLabHome(tsid) || (inWeirdRoom(engine) && isWeirdRoomTsid(tsid))
       ? true
       : null;
   },
@@ -2771,7 +2826,7 @@ export const testerLabFeature = {
   },
 
   noStartingQuests(engine) {
-    return here(engine) ? true : null;
+    return here(engine) || inLabHome(engine) ? true : null;
   },
 
   realtimeStreet(engine) {
@@ -2809,13 +2864,13 @@ export const testerLabFeature = {
   },
 
   snapPlaceHere(engine) {
-    return here(engine) || inWeirdRoom(engine) || isOldGroddleVaultTsid(engine?.streetTsid)
+    return here(engine) || inSideRoom(engine) || isOldGroddleVaultTsid(engine?.streetTsid)
       ? { place: 'tester_lab', label: TESTER_LAB_LABEL }
       : null;
   },
 
   labelFor(tsid) {
-    if (isTesterLabTsid(tsid)) return { street: TESTER_LAB_LABEL, hub: '', hubId: '67' };
+    if (isTesterLabTsid(tsid) || isLabHome(tsid)) return { street: TESTER_LAB_LABEL, hub: '', hubId: '67' };
     return null;
   },
 

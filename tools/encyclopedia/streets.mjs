@@ -114,7 +114,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
     const place = map?.place || hubPlace.get(String(row.hubId));
     const inv = locInv.get(`L${g.slice(1)}`) || locInv.get(g);
     // The group halls' members' places (public/js/group-hall-lot.js hallUnlisted; Austin 2026-12-07: hall rooms stay out of the encyclopedia).
-    if (hallUnlisted(g)) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'members-only' }); continue; }
+    if (hallUnlisted(g) || row.unlisted) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'members-only' }); continue; }
     if (inv?.status === 'excluded') { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'excluded' }); continue; }
     const why = unlistedStreetWhy(g, row.hubId);
     if (why) { unlisted.push({ g, row, why }); continue; }

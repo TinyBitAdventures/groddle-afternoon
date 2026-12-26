@@ -11,6 +11,7 @@
  * hub, then placements overall (spec 6.4). Facets: layer role, art set, used in this hub, animated,
  * size class and never placed.
  */
+import { LAB_ART } from '../cottages.js';
 import { PLAYER_ART_ORIGIN, playerArtUrl, shownArtName } from './player-art.js?v=51affbe7';
 
 export const ROLES = Object.freeze(['sky', 'bg', 'middleground', 'middleplus', 'foreground']);
@@ -91,6 +92,7 @@ export function textScore(row, words, raw = '') {
 
 /** PURE: whether a row passes the facets ({ role, bundle, inHub, hub, animated, size, neverPlaced }). */
 export function passesFacets(row, f = {}) {
+  if (LAB_ART.includes(row.name)) return false; // the Testers' Lab only (js/cottages.js)
   if (f.role && !(Number(row.layers?.[f.role]) > 0) && !(row.bundle === NEW_ART_BUNDLE && row.role === f.role)) return false;
   if (f.bundle && row.bundle !== f.bundle) return false;
   if (f.inHub && !hubPlacements(row, f.hub)) return false;

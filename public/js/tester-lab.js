@@ -13,6 +13,7 @@
  */
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
+import { LAB_HOMES } from './model-home.js';
 import { physicsMultipliers } from './location-events.js?v=dda5848f';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
@@ -294,6 +295,15 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
       Object.freeze({ label: 'Treehouse', place: 'treehouse', href: '/play/?showroom=treehouse&as=online' }),
     ]),
     tag: 'Sandbox',
+  }),
+  Object.freeze({
+    id: 'arcade-cottages',
+    name: 'Arcade Cottages',
+    desc: 'Two old meadow cottages with an arcade theme, kept here in the Lab. Walk in, have a seat, and take the door at the far end back to the Lab.',
+    href: '/play/online/',
+    action: 'lab-homes',
+    rooms: Object.freeze(LAB_HOMES.map((h) => Object.freeze({ tsid: h.tsid, label: h.label }))),
+    tag: 'Lab only',
   }),
   Object.freeze({
     id: 'host-event',

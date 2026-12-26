@@ -12,6 +12,7 @@ import { towerFloorFor } from './tower-floors.js?v=8126f02d';
 import { quarterOfStreet } from './quarter.js?v=16fc30c2';
 import { treehouseQuarterOf } from './treehouse.js?v=86d4ffbc';
 import { GREETING_LOCATIONS, hasNoWayIn } from './exploration.js?v=e2d4aad1';
+import { isLabHome } from './model-home.js';
 import { hallUnlisted } from './group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 
@@ -1413,12 +1414,13 @@ export function listHubsFromIndex(mapIndex, { keep = null } = {}) {
  *    SM Apartment 01, all of Old Groddle Forest); the Encyclopedia names these on its Lost streets page;
  *  - 'start': a Start street (exploration.js GREETING_LOCATIONS), where Glitch put new players and which
  *    its map never showed to anyone else (GSJS locations/location.js get_map 2946-2954);
- *  - 'members-only': a group hall's street (js/group-hall-lot.js hallUnlisted).
+ *  - 'members-only': a group hall's street (js/group-hall-lot.js hallUnlisted), or a home only the Testers' Lab leads to
+ *    (js/model-home.js isLabHome).
  * PURE.
  */
 export function unlistedStreetWhy(tsid, hubId) {
   const g = String(tsid || '').replace(/^L/, 'G');
-  if (hallUnlisted(g)) return 'members-only';
+  if (hallUnlisted(g) || isLabHome(g)) return 'members-only';
   if (hasNoWayIn(g, hubId)) return 'no-way-in';
   if (GREETING_LOCATIONS.has(g)) return 'start';
   return '';

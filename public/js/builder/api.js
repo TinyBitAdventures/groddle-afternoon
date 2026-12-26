@@ -82,10 +82,10 @@ export function createBuilderApi({ fetchImpl = (...a) => globalThis.fetch(...a) 
   };
 }
 
-/** PURE: the shipped street list ([{tsid, label, hub, hubId}], by name) from assets/streets/index.json. */
+/** PURE: the shipped street list ([{tsid, label, hub, hubId}], by name) from assets/streets/index.json, less any `unlisted`. */
 export function streetRows(index) {
   return Object.entries(index?.streets || {})
-    .filter(([, r]) => r && r.file)
+    .filter(([, r]) => r && r.file && !r.unlisted)
     .map(([tsid, r]) => ({ tsid, label: String(r.label || tsid), hub: String(r.hubName || ''), hubId: String(r.hubId ?? '') }))
     .sort((a, b) => a.label.localeCompare(b.label) || a.tsid.localeCompare(b.tsid));
 }
