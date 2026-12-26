@@ -49,6 +49,9 @@ function cardShown(doc) {
   return Boolean(overlay && !overlay.classList.contains('hidden'));
 }
 
+/** #1873: wait long enough for slow / resumed-visit boots to finish starting before giving up. */
+export const START_THEN_WAIT_MS = 20_000;
+
 /** Start the game as Start exploring does, then run `then` once it has started (beginGame is async). */
 function startThen(engine, then) {
   const btn = document.getElementById('start-btn');
@@ -60,7 +63,7 @@ function startThen(engine, then) {
       setTimeout(() => then(), 60);
       return;
     }
-    if (Date.now() - t0 < 4000) setTimeout(wait, 50);
+    if (Date.now() - t0 < START_THEN_WAIT_MS) setTimeout(wait, 50);
   };
   wait();
 }

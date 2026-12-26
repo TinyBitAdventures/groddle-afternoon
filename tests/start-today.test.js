@@ -199,6 +199,15 @@ describe('the feature', () => {
     assert.match(jobs, /if \(featuredOpenAsked\) \{\s*featuredOpenAsked = false;\s*if \(featured\) openFeatured\(engine\);/, 'the next project_featured answers; nothing is sent, so no request wait');
   });
 
+  it('#1873: start card actions wait past 4 s on slow/visit boots and openFeatured waits for the catalog', () => {
+    const jobs = read('public/js/features/street-jobs-feature.js');
+    const waitMatch = feature.match(/export const START_THEN_WAIT_MS = ([\d_]+);/);
+    assert.ok(waitMatch, 'exports START_THEN_WAIT_MS');
+    assert.ok(Number(waitMatch[1].replace(/_/g, '')) >= 15000, 'waits at least 15s for slow boots');
+    assert.match(feature, /Date\.now\(\) - t0 < START_THEN_WAIT_MS/);
+    assert.match(jobs, /function openFeatured\(engine\) \{\s*if \(!featured\) return;[\s\S]{0,200}if \(!catalog\) \{\s*load\(\)\.then\(\(\) => catalog && featured && openFeatured\(engine\)\);\s*return;\s*\}/);
+  });
+
   it('draws with textContent, never player or badge text as HTML', () => {
     assert.doesNotMatch(feature.replace(/el\.innerHTML = '<img[^']*';/, ''), /innerHTML/);
   });

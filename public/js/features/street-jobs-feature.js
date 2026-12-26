@@ -4102,6 +4102,10 @@ function recheckFeatured(engine) {
   drawFeatured(engine);
   drawPlate(engine);
   projectsChanged(engine);
+  if (featuredOpenAsked && featured) {
+    featuredOpenAsked = false;
+    openFeatured(engine);
+  }
 }
 let featuredTick = 0;
 /** #1195: the featured project a toast said "opens in" for, until it opens (featuredOpenedToast). */
@@ -4240,6 +4244,11 @@ function drawFeatured(engine) {
 /** A click on the line or the row: the Projects panel on the featured project, its way there one click on. */
 function openFeatured(engine) {
   if (!featured) return;
+  // #1873: if the start card's "See the project" fired before the catalog loaded, wait for it so the featured card still scrolls and focuses.
+  if (!catalog) {
+    load().then(() => catalog && featured && openFeatured(engine));
+    return;
+  }
   // The Feat panel is a side sheet too: the Projects panel takes its place.
   const feat = document.getElementById('feat-panel');
   if (feat && !feat.hidden) document.getElementById('feat-close')?.click();
