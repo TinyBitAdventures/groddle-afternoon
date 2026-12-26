@@ -16,6 +16,15 @@
       "subjects": [
         "📦 NEW: Merge Climb Lab rock-climbing playground into main"
       ]
+    },
+    {
+      "id": "lab-cottages",
+      "switch": "none: testers only (js/model-home.js LAB_HOMES), entered from the Testers' Lab",
+      "ruling": "Austin 2026-12-25: \"Let's wire in the arcade cottages for the testing lab only.\" No note, What's new or history names them. Keep this row after the release.",
+      "subjects": [
+        "📦 NEW: The two arcade cottages, in the Testers' Lab only (I441)",
+        "📦 NEW: The fifteen Groddle Meadow cottages' art, from Tiny Speck's own files (I441)"
+      ]
     }
   ]
 }
