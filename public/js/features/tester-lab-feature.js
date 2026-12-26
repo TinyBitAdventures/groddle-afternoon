@@ -17,9 +17,9 @@
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
 import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=3c3087d7';
-import { madeChoice } from '../made-for-you.js?v=e1501a42';
+import { madeChoice } from '../made-for-you.js?v=2aa7d2b5';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=337e1e6f';
+import { MADE_TEXT } from './made-for-you-feature.js?v=e7e897bd';
 import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=e9a5873b';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';

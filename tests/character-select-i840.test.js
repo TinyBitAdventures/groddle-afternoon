@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { SELECT_COPY, hillAt, spotsFor, vectorOf } from '../public/js/character-select.js?v=de3e1214';
-import { characterChoices } from '../public/js/online-boot.js?v=5f2a3a10';
+import { SELECT_COPY, hillAt, spotsFor, vectorOf } from '../public/js/character-select.js?v=e3ed1d77';
+import { characterChoices } from '../public/js/online-boot.js?v=e21e6243';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

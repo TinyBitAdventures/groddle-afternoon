@@ -9,7 +9,7 @@ import {
 import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=ecdc8794';
 import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=e56e86aa';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=3b68e7cd';
 import { GLASSES, glassesArticle } from '../tools/glasses/build.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../public/assets/avatar/${p}`, import.meta.url), 'utf8'));

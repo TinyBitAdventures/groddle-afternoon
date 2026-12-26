@@ -17,6 +17,7 @@
  *
  * Pure, no DOM: the sandbox, tools and tests, and clothing-maker/check.mjs in Node all run it.
  */
+import { SWAY_KINDS, swayParts } from './skirt-sway.js?v=0b12661b';
 import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from './outfit-guide-data.js?v=6ece1f48';
 
 export const OUTFIT_FORMAT = 1;
@@ -503,6 +504,9 @@ function buildPiece(el, m, st, ctx) {
     }
   }
   if (boots) piece.boots = true;
+  // A dress or skirt whose cloth moves with each step, as Tiny Speck's do (js/skirt-sway.js).
+  const sway = String(el.a['data-sway'] || '').trim().toLowerCase();
+  if (sway && (slot === 'dress' || slot === 'skirt')) { if (SWAY_KINDS.includes(sway)) piece.sway = sway; else ctx.notes.add(`${name}: data-sway is one of ${SWAY_KINDS.join(', ')}.`); }
   return piece;
 }
 
@@ -584,6 +588,7 @@ export function normalizeDrawnRecord(raw) {
     shapes,
     ...(raw.hair ? { hair: true } : {}),
     ...(raw.boots ? { boots: true } : {}),
+    ...(SWAY_KINDS.includes(raw.sway) ? { sway: raw.sway } : {}),
     worn: Boolean(raw.worn),
     createdAt: Number(raw.createdAt) || Date.now(),
   };
@@ -591,13 +596,14 @@ export function normalizeDrawnRecord(raw) {
 
 /** A drawn piece as the sandbox wears one (js/clothing-sandbox.js applyCustomArticlesToLook). */
 export function drawnArticle(rec) {
+  const { parts, shapes } = swayParts(rec.parts, rec.shapes, rec.sway);
   // The rig picks the boot containers by name (avatar-rig.js isBoot).
   const name = `sandbox_${rec.slot}_${rec.boots ? 'boot_' : ''}${String(rec.id || 'drawn').replace(/[^a-z0-9_-]/gi, '_').replace(/boot|ball/gi, 'shoe')}`;
   return {
     name,
     type: rec.slot,
-    data: { name, type: rec.slot, custom: true, idleMerged: true, parts: rec.parts, shapes: rec.shapes, bitmaps: {} },
-    source: { shapes: rec.shapes, bitmaps: new Map() },
+    data: { name, type: rec.slot, custom: true, idleMerged: true, parts, shapes, bitmaps: {} },
+    source: { shapes, bitmaps: new Map() },
     // `as`: a drawn vest shows the sleeves under it, as Glitch's own does (avatar-rig.js COATS_THAT_ALLOW_SLEEVES).
     outfitEntry: { name, drawn: true, ...(rec.slot === 'coat' && !rec.parts.coatSleeveUpperClose ? { as: 'Fisherman_vest' } : {}), colors: {}, parts: Object.keys(rec.parts), ...(rec.slot === 'hat' ? { allowsHair: rec.hair === true } : {}) },
     clears: OUTFIT_SLOTS[rec.slot].clears,

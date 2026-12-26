@@ -3,7 +3,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildAiDesignPrompt, buildCustomArticle, cleanImagePixels, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=423408ae';
+import { buildAiDesignPrompt, buildCustomArticle, cleanImagePixels, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=f09ed477';
 import { RESKIN_SLOTS, buildReskinArticle } from '../public/js/clothing-reskin.js?v=a8b707a0';
 import { slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 

@@ -32,7 +32,7 @@ import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=6029af7e';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=0c983016';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=5f10d54e';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=d4ce7002';
 import { addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createToolConditionState } from '../public/js/tools.js?v=db30273a';

@@ -11,9 +11,9 @@
  * The Testers' Lab's coats (js/lab-coats.js) are worn the same way, but come with the game and are no one player's:
  * the site and the realtime server see to it that only a tester is seen in one.
  */
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=e56e86aa';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from './outfit-svg.js?v=3b68e7cd';
 import { registerCustomArticle } from './avatar-compositor.js?v=bf0d5537';
-import { outfitLook } from './map-wardrobe.js?v=144720c4';
+import { outfitLook } from './map-wardrobe.js?v=0cfe3776';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { labCoat } from './lab-coats.js?v=96930e6d';
 import { outfitRefusal } from './outfit-rules.js?v=4cd223b2';

@@ -3021,6 +3021,9 @@
   "public/js/skills-panel.js": {
     "ours: longer than its points say, in one plain line. Ours": "ours-study-time-hint"
   },
+  "public/js/skirt-sway.js": {
+    "ours: Austin 2026-12-25: \"Build it after v0.125.0\"; ours). Tiny Speck redrew": "drawn-skirt-sway"
+  },
   "public/js/sky-clock-view.js": {
     "ours: * DAY/NIGHT SKIES (#749, ours): the clock's sky drawn on a scene's own": "day-night-skies",
     "ours: // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars": "meteor-shower"

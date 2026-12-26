@@ -82,7 +82,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=85d0365f';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=e1501a42';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=2aa7d2b5';
 import { remotePatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */

@@ -6,8 +6,8 @@
  */
 import { loadCatalog, paintPreview, prepareLook } from '../js/avatar-compositor.js?v=bf0d5537';
 import { defaultVectorFields, resolveLook } from '../js/avatar-looks.js?v=d38f03e5';
-import { applyCustomArticlesToLook } from '../js/clothing-sandbox.js?v=423408ae';
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=e56e86aa';
+import { applyCustomArticlesToLook } from '../js/clothing-sandbox.js?v=f09ed477';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../js/outfit-svg.js?v=3b68e7cd';
 
 const DIR = new URL('../assets/avatar/', import.meta.url).pathname;
 const STAND = 801;

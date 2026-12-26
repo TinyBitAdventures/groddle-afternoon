@@ -16706,6 +16706,25 @@
    "rows": []
   },
   {
+   "id": "drawn-skirt-sway",
+   "title": "A skirt or dress drawn in the Clothing maker can sway with each step, jump and climb, following the outline of one of Glitch's own dresses",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-25 (Explainer dec-25-check-calls, call 426 A): \"Build it after v0.125.0\"",
+   "where": [
+    {
+     "file": "public/js/skirt-sway.js",
+     "symbol": "swayParts"
+    },
+    {
+     "file": "tools/skirt-sway/build.mjs",
+     "symbol": "SOURCES"
+    }
+   ],
+   "why": "Glitch redrew each dress for every step, 20 to 50 drawings a dress; a drawing from the maker is one, so it went stiffly with the hips. Ours: the maker asks with data-sway and the drawing's own points follow how the Duotone strapped dress, the Dinner dress or the Modern evening gown moves in that frame.",
+   "noCompare": "The clothes are players' own drawings; the motion is Glitch's."
+  },
+  {
    "id": "avatar-glasses",
    "title": "Glasses: a slot of their own on the avatar, with rectangular, round, wire-rimmed, sun and safety glasses in the character builder, and a glasses piece in the Clothing maker",
    "kind": "visual",

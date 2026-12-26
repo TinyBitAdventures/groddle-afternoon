@@ -4,7 +4,7 @@
  * js/avatar-compositor.js. Pure; the caller hands in base.json and the articles.
  */
 import { applyCM, drawListBounds, expandRig, frameDrawList, lookMatrices, mulM, slotAssignments } from './avatar-rig.js?v=c3559f28';
-import { drawnArticle } from './outfit-svg.js?v=e56e86aa';
+import { drawnArticle } from './outfit-svg.js?v=3b68e7cd';
 
 /** The poses shown, by rig frame: standing, two steps, a jump, arms up, and climbing seen from behind. */
 export const PREVIEW_POSES = Object.freeze([['Standing', 801], ['Walking', 104], ['Walking', 110], ['Jumping', 200], ['Climbing', 1145], ['Climbing', 1154]]);
