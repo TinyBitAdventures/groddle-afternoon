@@ -19,7 +19,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=a8a58c8f';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=135e7df0';
 import { frameSteps, stepAvatar, steerBody, WALK_MAX } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { isStandable, platformYAt } from '../public/js/street-model.js?v=4ded635c';
 

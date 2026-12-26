@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SHROOM_CAP_ART, inEventBox, shroomCapBox } from '../public/js/location-events.js?v=fac54a7b';
+import { SHROOM_CAP_ART, inEventBox, shroomCapBox } from '../public/js/location-events.js?v=bb50fc58';
 import { NORMAL_BUFF, avatarGround, coastX, stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 

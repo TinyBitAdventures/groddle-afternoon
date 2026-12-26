@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=c04bfc97';
+} from '../public/js/phone/companion-data.js?v=32c98171';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -393,7 +393,7 @@ describe('Mail: the save\'s mailbox, read only', () => {
     assert.equal(unreadLetters(mergePlayerMail(mailRows(mailboxFromSave(save), NOW), answer, NOW)), 4);
     assert.equal(takenMailIds({ data: null }).size, 0);
     const js = read('js/phone/companion.js');
-    assert.match(js, /mergePlayerMail\(mailRows\(box\), playerMail, Date\.now\(\), takenMailIds\(save\)\)/);
+    assert.match(js, /mergePlayerMail\(mailRows\(box\), playerMail, Date\.now\(\), takenMailIds\(save, playerMail\)\)/);
   });
 
   it('has nothing to show for a character with no save or no mailbox', () => {

@@ -25,8 +25,8 @@ import {
 } from '../public/js/party-held-places.js?v=23e86d0b';
 import { GREEDY_ACTS, createGreedyStreetSpiritState, pressGreedyAct } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { createWinterWalkState } from '../public/js/winter-walk.js?v=2d2b2bac';
-import { normalizePartyRecord } from '../public/js/party-spaces.js?v=21d40d9d';
-import { partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=c809b1b2';
+import { normalizePartyRecord } from '../public/js/party-spaces.js?v=e922a008';
+import { partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=45e17655';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

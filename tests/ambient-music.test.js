@@ -18,7 +18,7 @@ import {
   setAmbientShuffle,
   shuffleTracks,
   SILENT_THEME,
-} from '../public/js/ambient-music.js?v=202a47bc';
+} from '../public/js/ambient-music.js?v=b22467eb';
 
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 

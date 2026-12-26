@@ -5,10 +5,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=c5e48df6';
-import { SOUND_GROUP_LISTS, soundGroupOf } from '../public/js/sound-groups.js?v=f1cb3c55';
-import { loadAudioLevels, saveAudioLevel } from '../public/js/audio-pref.js?v=c507bfb5';
-import { createAudioBuses } from '../public/js/audio-buses.js?v=4c49953f';
-import { createSoundBoard } from '../public/js/sound-board.js?v=d5baaa7f';
+import { SOUND_GROUP_LISTS, soundGroupOf } from '../public/js/sound-groups.js?v=1f6e5900';
+import { loadAudioLevels, saveAudioLevel } from '../public/js/audio-pref.js?v=90cc4e84';
+import { createAudioBuses } from '../public/js/audio-buses.js?v=c3aee8c2';
+import { createSoundBoard } from '../public/js/sound-board.js?v=9e9a738b';
 
 function fakeCtx() {
   const node = () => ({ gain: { value: 1, cancelScheduledValues() {}, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime() {} }, out: [], connect(n) { this.out.push(n); }, disconnect() {} });
@@ -36,11 +36,11 @@ describe('two groups of effects', () => {
   });
   it('starts where the one Effects slider was, and stays there when the world\'s moves', () => {
     const m = new Map([['groddle.audio.effects', '40']]), st = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
-    assert.deepEqual(loadAudioLevels(st), { effects: 40, interface: 40, music: 100 });
+    assert.deepEqual(loadAudioLevels(st), { effects: 40, interface: 40, music: 50 });
     saveAudioLevel('effects', 90, st);
-    assert.deepEqual(loadAudioLevels(st), { effects: 90, interface: 40, music: 100 });
+    assert.deepEqual(loadAudioLevels(st), { effects: 90, interface: 40, music: 50 });
     saveAudioLevel('interface', 10, st);
     saveAudioLevel('effects', 0, st);
-    assert.deepEqual(loadAudioLevels(st), { effects: 0, interface: 10, music: 100 });
+    assert.deepEqual(loadAudioLevels(st), { effects: 0, interface: 10, music: 50 });
   });
 });

@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5d9c47c8';
-import { createQuestState } from '../public/js/quests.js?v=146eb86c';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a2436346';
+import { createQuestState } from '../public/js/quests.js?v=cf81edba';
 import {
   acceptOffer,
   listDeclinedOffers,
@@ -22,8 +22,8 @@ import {
   putOffOffer,
   questOfferCard,
   questStatus,
-} from '../public/js/quest-offers.js?v=f0cbc36a';
-import { questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=9e736f9f';
+} from '../public/js/quest-offers.js?v=cb46749e';
+import { questOffersFeature, showWaitingOffer } from '../public/js/features/quest-offers-feature.js?v=3d0c3edf';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

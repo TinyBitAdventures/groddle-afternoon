@@ -14,7 +14,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=f2d51356';
 import { REPORT_PICTURE, REPORT_SEND, REPORT_TEXT as T, createReportsApi, messagePictures, pictureBatches, pictureSrc, picturesBody } from '../public/js/reports.js?v=857be7a0';
-import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=eca7dc25';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=d8dc0e86';
 import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=daf88f43';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

@@ -37,8 +37,8 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { formatPartyClock } from '../party-spaces.js?v=21d40d9d';
-import { getAmbientMusicConfig } from '../ambient-music.js?v=202a47bc';
+import { formatPartyClock } from '../party-spaces.js?v=e922a008';
+import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
 import {
   BDAY_ARRIVE_SCREEN,

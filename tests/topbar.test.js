@@ -24,9 +24,9 @@ import {
   vitalRing,
   volumeLevel,
   soundChannelToggle,
-} from '../public/js/ui/topbar.js?v=6851b6b3';
+} from '../public/js/ui/topbar.js?v=c4f4c02d';
 
-import { GIANTS, canClaimEmblem, createShrineState, emblemCostFor, favorDisplayGiant, favorPanelRows, giantForStreet } from '../public/js/shrines.js?v=2b32252f';
+import { GIANTS, canClaimEmblem, createShrineState, emblemCostFor, favorDisplayGiant, favorPanelRows, giantForStreet } from '../public/js/shrines.js?v=6efd0c3e';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(pub, f), 'utf8');
@@ -148,7 +148,7 @@ describe('top bar markup and wiring', () => {
     assert.match(game, /const audioSettings = \(\) => \(\{ muted: state\.muted, music: musicLevel\(\), effects: sfxLevel\(\), interface: audioLevels\.interface \/ 100 \}\);/);
     assert.match(game, /audio\.buses\.set\(audioSettings\(\)\);/);
     assert.match(game, /blockPause \? MUSICBLOCK_PLAYBACK\.streetMusicLevel : audio\.musicblock \? 0\.055 : STREET_MUSIC_MIX;/);
-    assert.match(game, /saveAudioLevel\(kind, audioLevels\[kind\]\);\n\s*applyMute\(\);/);
+    assert.match(game, /saveAudioLevel\(kind, audioLevels\[kind\]\);\n[^\n]*\n\s*applyMute\(kind === 'music' \? 0 : undefined\);/);
     assert.match(game, /audio: \{ levels: \(\) => \(\{ \.\.\.audioLevels \}\), setLevel: setAudioLevel, otherMusic: \{ get: \(\) => otherMusic, set: setOtherMusic \}, background: backgroundSound \}/);
     assert.match(game, /document\.getElementById\('sound-btn'\)\?\.setAttribute\('data-muted', String\(state\.muted\)\);/);
   });

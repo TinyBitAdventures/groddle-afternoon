@@ -69,6 +69,7 @@
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
+    "ours: * #1891 (ours): a group of things set on a piece is drawn with": "group-depth-on-tops",
     "ours: * #749 on the card (js/loading-sky.js, ours): the destination's strip painted with the sky": "day-night-skies",
     "ours: * #833 follow-up (ours, inventions project-ask-make): Make opened on a": "project-ask-make",
     "ours: * #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
@@ -92,6 +93,7 @@
     "ours: /** Lane climblab (ours): a feature moving the avatar itself picks its": "climb-lab",
     "ours: /** Ours (/sit, /lie, /nap): a thing in reach for a verb": "sit-lie-nap-on-furniture",
     "ours: /** Ours (lane sitflip): sitting, turn to face the other": "sit-turns-round",
+    "ours: // #1855 (I839, ours): a Giant with an emblem waiting says so in": "shrine-emblem-ready",
     "ours: // #722 (ours): Home, House and Tower beside it, run as /home,": "map-home-shortcuts",
     "ours: // #745 (Austin 2026-11-28, ours): the card's What's new lines stop here; a first": "whats-new-fast-boot-link",
     "ours: // #894 (I329, ours): Find routes to the nearest vendor that sells": "make-find-vendor",
@@ -115,6 +117,7 @@
     "ours: Screen app (one window, no tabs) every page of our own site the": "home-screen-page-viewer",
     "ours: hint for a line you already said in the chain (ours; Glitch said nothing), once a session.": "featured-project",
     "ours: in the back alley (npc_bureaucrat.js 897), not ours.": "not-an-invention",
+    "ours: out of your own home storage asks first (ours, 2026-12-26); what the pack holds goes as": "shrine-emblem-ready",
     "ours: streetOwnOrb reads it: no second one of ours).": "sky-orb",
     "ours: takes more than one pack slot says how many (ours, inventions": "vendor-buy-fills-slots",
     "ours: —— Sitting, lying down and napping (ours: Glitch had none; ideas I353, I241)": "sit-lie-nap-on-furniture",
@@ -1073,6 +1076,7 @@
     "ours: // Ours (Austin 2026-12-05): the owner's Cancel in the": "tower-floor-cancel",
     "ours: // Ours (Austin 2026-12-05): the server cancelled my": "tower-floor-cancel",
     "ours: // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm,": "home-quarter-arm",
+    "ours: _place 253-271); over or under it on a phone (ours).": "note-pole-owner",
     "ours: `startEdit` opens it at the writing (Edit note, ours).": "note-pole-owner",
     "ours: home). The posted note comes back to the pack (ours: a pack": "note-pole-owner"
   },
@@ -1587,6 +1591,9 @@
     "made-up: another player's home street from a made-up save, its radio playing Alakol.": "ours-vine-radio",
     "ours: * Ours: Glitch had no radio a player could": "ours-vine-radio"
   },
+  "public/js/features/your-looks-feature.js": {
+    "ours: * - #1892 (ours): one entry per look as worn (wornKey), and none": "looks-history-worn"
+  },
   "public/js/find-sellers.js": {
     "ours: // Ours: solo has no other players'": "find-sellers-window",
     "ours: tip: 'See who sells these from their Tower', // ours": "find-sellers-window"
@@ -2082,6 +2089,7 @@
     "ours: // Ours (Austin 2026-12-05): cancelling a shared floor": "tower-floor-cancel",
     "ours: // Ours: the verbs and the dialog's plain": "ours-home-street",
     "ours: Ours: poles one home keeps (the site reads at most": "ours-home-street",
+    "ours: _place 253-271); the other places are ours, for a small screen. `pole`: its box on the": "note-pole-owner",
     "ours: a missing restoration asks the site again (ours).": "ours-home-street",
     "ours: flip (dev builds only there). Edit and take are ours: Glitch's owner wrote on the": "note-pole-owner"
   },
@@ -2209,6 +2217,9 @@
   "public/js/legalize-it.js": {
     "glitch-had-none: target LIF101O8CDQ1AMU, a real location). Glitch had no private copy: the": "ours-legalize-it"
   },
+  "public/js/library-card-catalog.js": {
+    "ours: Library's Card Catalog (#1385 / I509 / I470; ours; out of the Testers' Lab for everyone": "hall-library"
+  },
   "public/js/loading-sky.js": {
     "ours: SKY BY THE CLOCK (#749 on the loading card, ours; Austin 2026-12-02: \"match the": "day-night-skies"
   },
@@ -2254,6 +2265,9 @@
     "glitch-had-none: * Made for you (I838, Austin 2026-12-25; ours, Glitch had nothing like it): one piece of clothing a tester": "made-for-you",
     "ours: * Made for you (I838, Austin 2026-12-25; ours, Glitch had nothing like it): one piece of": "made-for-you"
   },
+  "public/js/mail-delete-read.js": {
+    "ours: * Delete all read mail (#1884, I851; ours: Glitch deleted a letter at a time,": "mail-delete-read"
+  },
   "public/js/mailbox.js": {
     "ours: G570: the subjects of the game's own letters (ours; plain and short).": "ours-mailbox",
     "ours: reader. The game's own letters carry a subject (ours:": "ours-mailbox",
@@ -2265,6 +2279,7 @@
   },
   "public/js/make-ingredients.js": {
     "invented: * #833 follow-up (ours, inventions project-ask-make): a recipe opened from a street": "project-ask-make",
+    "ours: * #1889 (ours: Glitch crushed rock from the rock's own menu,": "make-ingredient-sources",
     "ours: * #833 follow-up (ours, inventions project-ask-make): a recipe opened": "project-ask-make",
     "remake-own: * #894 (idea I330, Austin 2026-12-02; the remake's own): the Make window's count goes past what": "make-count-over-have"
   },
@@ -2365,6 +2380,9 @@
   "public/js/moving-overlay.js": {
     "ours: * Ours: any trip with a loading card (doors, signposts,": "moving-overlay-any-trip",
     "ours: there the line spans about 70 % of the view, so ours is 5vw (capped at": "moving-overlay-any-trip"
+  },
+  "public/js/music-scale.js": {
+    "ours: * The Music slider's scale (ours; asked for 2026-12-26). The street music plays": "music-scale"
   },
   "public/js/musicblocks.js": {
     "glitch-had-none: * Desk FUNPICKLE (ours: Glitch had no such gift): before the Funpickle was in the": "musicblock-gng-gift",
@@ -2851,6 +2869,10 @@
     "reimagined: // Reimagined (Austin 2026-10-29): items/quoin.js has no": "ours-quoins",
     "remake-own: and players took the quiet for a bug. The remake's own line says why, at": "quoin-limit-touch-notice"
   },
+  "public/js/qurazy.js": {
+    "ours: * No chance to it, but the limits hold (ours): once a game day on a street and never": "distant-end-boxes",
+    "ours: * one a visit. Ours: one a game day for each player, and it counts": "distant-end-boxes"
+  },
   "public/js/race-render.js": {
     "ours: The race streets are lost, so the spacing is ours, read off the bar: its ends are 60 px": "ours-race-render",
     "stand-in: cancels it (G309, cancelAllOverlaysWeCan): no stand-in arc then": "ours-race-render"
@@ -2996,6 +3018,7 @@
   },
   "public/js/shrines.js": {
     "ours: The player's words use the Giant's name as ours spells": "ours-shrines",
+    "ours: a gift that takes pieces out of home storage (ours, 2026-12-26: a piece given is gone,": "shrine-emblem-ready",
     "remake-own: * #443 (Austin 2026-11-19): the remake's own line in the emblem confirm when the": "emblem-half-cap-line"
   },
   "public/js/side-panels.js": {
@@ -3344,6 +3367,7 @@
     "stand-in: Each recipe here is a short, soft, whimsical stand-in": "ours-synth-sfx"
   },
   "public/js/table-tops.js": {
+    "ours: * PURE (#1891, ours): how far (px) in front of its resting line a": "group-depth-on-tops",
     "ours: a shelf, a desk, a table, a mantel or a cabinet. Ours: in Glitch": "small-things-on-furniture"
   },
   "public/js/teleportation.js": {
@@ -3499,6 +3523,9 @@
   "public/js/ui/name-prompt.js": {
     "ours: * optional small line under the input (ours; the bag Rename's blank rule,": "ours-name-prompt"
   },
+  "public/js/ui/number-keys.js": {
+    "ours: * Number keys of an open popover (#1888, ours): a list that prints 1 to 9 on its rows answers": "popover-number-keys"
+  },
   "public/js/ui/pack-row.js": {
     "ours: * I699 (ours): a bag of more than 16 slots keeps eight": "big-toolbox"
   },
@@ -3568,7 +3595,8 @@
     "ours: treehouse (lane treestyle, Austin 2026-12-07; ours, inventions treehouse-change-style): a": "treehouse-change-style"
   },
   "public/js/ui/water-all-button.js": {
-    "glitch-had-none: * A new idea, not Glitch's: Glitch had no touch controls, and its can watered one plot at": "touch-water-all"
+    "glitch-had-none: * A new idea, not Glitch's: Glitch had no touch controls, and its can watered one plot at": "touch-water-all",
+    "ours: * WITH A MOUSE (#1890, ours): the same strip and name were all a computer": "water-all-button"
   },
   "public/js/ui/whats-new-window.js": {
     "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",
@@ -3705,12 +3733,17 @@
   "public/js/yard-wander.js": {
     "ours: only that the act landed, not how long it plays: ours, a pet's": "flyer-hover-bob"
   },
+  "public/js/your-looks.js": {
+    "ours: * #1892 (ours): two looks are the same when the same thing is": "looks-history-worn",
+    "ours: // #1892 (ours).": "looks-history-worn"
+  },
   "public/js/zoom-hint.js": {
     "ours: is zoomed out to 50%. Press Cmd+0 to reset it.\" Ours: Glitch was a": "zoomed-out-browser-hint"
   },
   "public/style.css": {
     "ours: #1026 (ours, Modern): a bag something just went into lights": "pack-arrival-bag-line",
     "ours: #1879 (ours): the day's quoins and their multiplier stand": "phone-quick-buffs",
+    "ours: #1889 (ours): an ingredient more than one thing makes: a": "make-ingredient-sources",
     "ours: #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a": "whats-new-fast-boot-link",
     "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
     "ours: #842 (Austin 2026-11-30, ours; js/map-places.js): a region's special places, a": "map-places",

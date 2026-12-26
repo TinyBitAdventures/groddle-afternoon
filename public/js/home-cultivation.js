@@ -91,8 +91,8 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
-import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=d4067928';
-import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=2bbb8ed4';
+import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=2073ab2a';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=0be8c568';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */

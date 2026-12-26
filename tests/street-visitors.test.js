@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   VISITORS, createVisitorBook, createVisitorSender, readVisitor, visitorLine, visitorVerbs, SEND_EVERY_MS,
-} from '../public/js/street-visitors.js?v=ee6597ea';
+} from '../public/js/street-visitors.js?v=bef395a8';
 import { DUST_TRAP_LOOT } from '../public/js/juju-bandits.js?v=c350ebba';
 import { visitorKindsFor, visitorsData } from '../tools/build-realtime-visitors.mjs';
 import { serverPath } from '../tools/repos.mjs';
@@ -152,7 +152,7 @@ describe('street visitors: the feature on a street', () => {
   const PIXI = { Container: Node, Graphics, AnimatedSprite: Node, Texture: { EMPTY: {} }, Rectangle: class {} };
 
   it('sends yours, draws theirs with no way to gain from it, and clears up', async () => {
-    const { streetVisitorsFeature: f } = await import('../public/js/features/street-visitors-feature.js?v=af5e0ec7');
+    const { streetVisitorsFeature: f } = await import('../public/js/features/street-visitors-feature.js?v=5c65f2a0');
     for (const kind of Object.keys(f._art)) f._art[kind] = () => ({ frames: [] });
     const on = {};
     const sent = [];

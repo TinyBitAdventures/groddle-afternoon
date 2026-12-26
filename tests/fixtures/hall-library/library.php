@@ -29,6 +29,7 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 use Groddle\Minn\Characters;
 use Groddle\Minn\Groups;
 use Groddle\Minn\HallLibrary;
+use Groddle\Minn\HallSocial;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\LedgerGift;
 use Groddle\Minn\LedgerHall;
@@ -211,6 +212,18 @@ try {
     $out['nameClear'] = $bay(BEA, 3, '');
     $out['named'] = $library(DI);
     $out['namedCy'] = $library(CY);
+
+    // == The Card Catalog's reading (?catalog=1, every page's words): a member's only, the hall open to everyone or not ==
+    $catalog = static function (int $who) use ($answer, $as): array {
+        $r = new Request(Method::Get, '/groddle/v1/hall-library/692', ['catalog' => '1'], [], [], '', true, 'groddle.test');
+        return $answer(static fn (): Response => $as($who, $r)->library($r, '692'));
+    };
+    $db->execute('INSERT INTO ' . $db->table(HallSocial::TABLE) . ' (group_id, open_until, updated_at) VALUES (?, ?, ?)', [$gid, $at($now + 3600), $at($now)]);
+    $out['catalogMember'] = $catalog(DI);
+    $out['catalogCy'] = $catalog(CY);
+    $out['readCy'] = $read(CY, sprintf('aaa%013x', 1));
+    $db->execute('DELETE FROM ' . $db->table(Groups::MEMBERS) . ' WHERE group_id = ? AND user_id = ?', [$gid, DI]);
+    $out['catalogLeft'] = $catalog(DI);
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }

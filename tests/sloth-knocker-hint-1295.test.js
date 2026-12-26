@@ -18,7 +18,7 @@ import {
 import {
   resourceNodesFeature,
   slothRefusedFeedback,
-} from '../public/js/features/resource-nodes-feature.js?v=81ed5b06';
+} from '../public/js/features/resource-nodes-feature.js?v=a5c5c957';
 import { bindVerbMenu } from '../public/js/ui/verb-menu.js?v=c875a6fa';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

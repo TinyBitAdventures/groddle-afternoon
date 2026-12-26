@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AUDIO_MUTED_KEY, loadMutedPreference, saveMutedPreference } from '../public/js/audio-pref.js?v=c507bfb5';
+import { AUDIO_MUTED_KEY, loadMutedPreference, saveMutedPreference } from '../public/js/audio-pref.js?v=90cc4e84';
 
 function memoryStorage() {
   const data = new Map();
@@ -28,9 +28,9 @@ describe('remembered mute choice', () => {
 
 describe('remembered sound levels (the top bar\'s Sound popover)', () => {
   it('starts at the game\'s own mix and remembers each level, clamped to 0..100', async () => {
-    const { AUDIO_LEVEL_KEYS, loadAudioLevels, saveAudioLevel } = await import('../public/js/audio-pref.js?v=c507bfb5');
+    const { AUDIO_LEVEL_KEYS, loadAudioLevels, saveAudioLevel } = await import('../public/js/audio-pref.js?v=90cc4e84');
     const storage = memoryStorage();
-    assert.deepEqual(loadAudioLevels(storage), { effects: 100, interface: 100, music: 100 });
+    assert.deepEqual(loadAudioLevels(storage), { effects: 100, interface: 100, music: 50 });
     saveAudioLevel('music', 35, storage);
     saveAudioLevel('effects', 140, storage);
     saveAudioLevel('nope', 5, storage);
@@ -39,7 +39,7 @@ describe('remembered sound levels (the top bar\'s Sound popover)', () => {
     saveAudioLevel('effects', 0, storage);
     assert.equal(loadAudioLevels(storage).effects, 0);
     const blocked = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };
-    assert.deepEqual(loadAudioLevels(blocked), { effects: 100, interface: 100, music: 100 });
+    assert.deepEqual(loadAudioLevels(blocked), { effects: 100, interface: 100, music: 50 });
     assert.doesNotThrow(() => saveAudioLevel('music', 10, blocked));
   });
 });

@@ -10,20 +10,22 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAINS_FILE, LOUDNESS_FILE, MAX_GAIN_DB, TARGET_LUFS, gainsModule, streetTracks } from '../tools/sound/build-music-gains.mjs';
-import { musicTrackGain } from '../public/js/ambient-music.js?v=202a47bc';
+import { CUES_FILE, CUE_TRACKS, GAINS_FILE, LOUDNESS_FILE, MAX_GAIN_DB, TARGET_LUFS, gainsModule, streetTracks } from '../tools/sound/build-music-gains.mjs';
+import { musicTrackGain } from '../public/js/ambient-music.js?v=b22467eb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const config = JSON.parse(read('public/assets/content/ambient-music.json'));
 const rows = JSON.parse(readFileSync(LOUDNESS_FILE, 'utf8'));
+const cues = JSON.parse(readFileSync(CUES_FILE, 'utf8'));
 const db = (g) => 20 * Math.log10(g);
 
 describe('street music levels', () => {
   it('every track a street plays is measured, and the files have not changed since', () => {
     assert.deepEqual(Object.keys(rows), streetTracks(config), 'run node tools/sound/build-music-gains.mjs');
-    for (const [url, r] of Object.entries(rows)) assert.equal(statSync(join(root, 'public', url)).size, r.bytes, url);
-    assert.equal(readFileSync(GAINS_FILE, 'utf8'), gainsModule(rows));
+    assert.deepEqual(Object.keys(cues), [...CUE_TRACKS], 'run node tools/sound/build-music-gains.mjs');
+    for (const [url, r] of Object.entries({ ...rows, ...cues })) assert.equal(statSync(join(root, 'public', url)).size, r.bytes, url);
+    assert.equal(readFileSync(GAINS_FILE, 'utf8'), gainsModule(rows, cues));
   });
 
   it('never turns a track down, never a loud one up, never past full scale', () => {
@@ -48,6 +50,6 @@ describe('street music levels', () => {
   });
 
   it('the game sets it on the street track, over its own mix', () => {
-    assert.match(read('public/game.js'), /const mix = near \* base \* musicTrackGain\(ambientTrackUrl\);/);
+    assert.match(read('public/game.js'), /const mix = withMusicRoom\(near \* base \* musicTrackGain\(ambientTrackUrl\), ambientTrackUrl\);/);
   });
 });

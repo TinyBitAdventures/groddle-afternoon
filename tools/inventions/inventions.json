@@ -18728,6 +18728,126 @@
    "noCompare": "A repair of our own rim."
   },
   {
+   "id": "mail-delete-read",
+   "title": "Delete all read mail: one button for every letter already read, never one that still holds something",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/mail-delete-read.js",
+     "symbol": "mail-delete-read"
+    }
+   ],
+   "why": "Glitch deleted one letter at a time (MailReadUI.as 533-558). Report #1884.",
+   "ruling": "Austin 2026-12-26 (Explainer dec-26-check and dec-26-outstanding)",
+   "noCompare": "A window of ours."
+  },
+  {
+   "id": "shrine-emblem-ready",
+   "title": "Check favor says which other Giants have an Emblem ready, those first; furniture from home storage is asked for before it is given",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/shrines.js",
+     "symbol": "emblem ready"
+    }
+   ],
+   "why": "Report #1855. Shrines list home storage since v0.124.0, so a slip could give a piece away.",
+   "ruling": "Austin 2026-12-26 (Explainer dec-26-check and dec-26-outstanding)",
+   "noCompare": "A window of ours."
+  },
+  {
+   "id": "make-ingredient-sources",
+   "title": "The Make window offers every way to make a missing ingredient, the ones you hold the input for first",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/make-ingredients.js",
+     "symbol": "ingredient sources"
+    }
+   ],
+   "why": "Report #1889. In Glitch a rock was crushed from its own menu.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "A window of ours."
+  },
+  {
+   "id": "group-depth-on-tops",
+   "title": "A group of things put down on a piece of furniture stands with its rear things on the top as well",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/table-tops.js",
+     "symbol": "stack depth"
+    }
+   ],
+   "why": "Report #1891: the rear bottles of a group are drawn higher, behind a table's edge.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "A placement repair."
+  },
+  {
+   "id": "looks-history-worn",
+   "title": "Your looks keeps one entry for a look as it is worn, and none for one saved outfits and faces already make",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/your-looks.js",
+     "symbol": "wornKey"
+    }
+   ],
+   "why": "Report #1892.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "A window of ours."
+  },
+  {
+   "id": "music-scale",
+   "title": "The Music slider goes four times as high as the old top, and every saved level was moved to where it sounds the same",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/music-scale.js",
+     "symbol": "music scale"
+    }
+   ],
+   "why": "The street music has always played at 0.26 of full scale here, a cut Glitch did not have; a full slider was too quiet for some.",
+   "ruling": "Austin 2026-12-26 (Explainer dec-26-check and dec-26-outstanding)",
+   "noCompare": "Sound, nothing to see."
+  },
+  {
+   "id": "popover-number-keys",
+   "title": "A list that prints 1 to 9 on its rows answers those keys while it is open, whatever has the focus",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/number-keys.js",
+     "symbol": "number keys"
+    }
+   ],
+   "why": "Report #1888.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "A window of ours."
+  },
+  {
+   "id": "water-all-button",
+   "title": "With a mouse, a garden with two or more dry plots shows a Water all button over its name",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/ui/water-all-button.js",
+     "symbol": "Water all"
+    }
+   ],
+   "why": "Report #1890. Glitch watered a plot a click.",
+   "ruling": "Austin 2026-12-26: start on anything outstanding",
+   "noCompare": "A window of ours."
+  },
+  {
    "id": "distant-end-boxes",
    "title": "Distant End's lost collision boxes: the way up from the far shore's hill into the sky and on to uutiif works again; where the boxes sit is read off a 2012 film",
    "kind": "placement",
@@ -18742,7 +18862,7 @@
      "symbol": "ARRIVAL_SETTLE_MS"
     }
    ],
-   "why": "The events are Tiny Speck's (LHVECS766MC3LHP.xml small, big, spawnq, fly, tp), six Collision-triggered Event Box objrefs with no positions. Without them uutiif, which The Seams counts, had no way in. Five boxes placed from a player's film of the walk (lyplj2QqWQg 0:44 to 1:18); the sixth (fade_music) could not be seen and is left out, and the light's extra Qurazy Quoin is not made. Boxes wait up to 50 ms for a street's own arrival scripts."
+   "why": "The events are Tiny Speck's (LHVECS766MC3LHP.xml small, big, spawnq, fly, tp), six Collision-triggered Event Box objrefs with no positions. Without them uutiif, which The Seams counts, had no way in. Five boxes placed from a player's film of the walk (lyplj2QqWQg 0:44 to 1:18); the sixth (fade_music) could not be seen and is left out, and the light's Qurazy Quoin, one a visit there, is one a game day here and counts toward the day's five (js/qurazy.js eventQurazy). Boxes wait up to 50 ms for a street's own arrival scripts."
   },
   {
    "id": "street-music-levels",

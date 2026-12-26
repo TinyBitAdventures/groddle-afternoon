@@ -12,7 +12,7 @@ import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElem
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=7d65b653';
 import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=e007760f';
 import { getVerbsFor } from '../public/content.js?v=2024102e';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5d9c47c8';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a2436346';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { NO_WAY_IN, NO_WAY_IN_HUBS, availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=cf3bf47f';
-import { ARRIVAL_EVENTS, reachableEvents } from '../public/js/location-events.js?v=fac54a7b';
+import { ARRIVAL_EVENTS, reachableEvents } from '../public/js/location-events.js?v=bb50fc58';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 
 const root = join(import.meta.dirname, '..');

@@ -13,10 +13,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createAudioResumer } from '../public/js/audio-resume.js?v=440d0096';
-import { createMusicVoice } from '../public/js/music-voice.js?v=dad23f31';
-import { BACKGROUND_SOUND_LABEL, backgroundSoundDefault, createBackgroundSound } from '../public/js/background-sound.js?v=dba41a88';
-import { BACKGROUND_SOUND_KEY, loadBackgroundSound, saveBackgroundSound } from '../public/js/audio-pref.js?v=c507bfb5';
-import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=6851b6b3';
+import { createMusicVoice } from '../public/js/music-voice.js?v=a3056ed3';
+import { BACKGROUND_SOUND_LABEL, backgroundSoundDefault, createBackgroundSound } from '../public/js/background-sound.js?v=4a3abaf9';
+import { BACKGROUND_SOUND_KEY, loadBackgroundSound, saveBackgroundSound } from '../public/js/audio-pref.js?v=90cc4e84';
+import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=c4f4c02d';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

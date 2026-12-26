@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { MAIL_FULL_BAGS, MAIL_RESTRICTED, NO_MAIL, mailJson, mailTable } from '../tools/build-mail.mjs';
-import { playerMailCost } from '../public/js/player-mail.js?v=f2e05547';
+import { playerMailCost } from '../public/js/player-mail.js?v=7bd91ab6';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=0f856000';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -203,7 +203,7 @@ describe('#217 a letter\'s unpriced receipt waits for the save (review: no 24 h 
 
   it('Ledger::pending never stamps it by age, and receipts keeps listing it past PENDING_FOR', () => {
     const ledger = readFileSync(sitePath('src/Ledger.php'), 'utf8');
-    assert.match(ledger, /\$old = !AdminConsole::isGive\(\$id\) && !LedgerMail::waitsForSave\(\$id, \$gaveA, \$gaveB, \$this->economy\) && strtotime/);
+    assert.match(ledger, /\$old = !AdminConsole::isGive\(\$id\) && !LedgerMail::isCollect\(\$id\) && !LedgerMail::waitsForSave\(\$id, \$gaveA, \$gaveB, \$this->economy\) && strtotime/);
     const mail = readFileSync(sitePath('src/LedgerMail.php'), 'utf8');
     const receipts = mail.slice(mail.indexOf('private function receipts('), mail.indexOf('public static function waitsForSave('));
     assert.match(receipts, /AND created_at < \? ORDER BY created_at, trade_id LIMIT 1000/);

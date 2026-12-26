@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createAudioBuses, fadeGain, holdGain } from '../public/js/audio-buses.js?v=4c49953f';
+import { createAudioBuses, fadeGain, holdGain } from '../public/js/audio-buses.js?v=c3aee8c2';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(__dirname, '../public');
@@ -224,7 +224,7 @@ describe('one route to the speakers (MUTE source scan)', () => {
     // The street track, cues and Musicblocks: no gain of their own outside the buses.
     assert.equal((game.match(/audio\.ctx\.createGain\(\)/g) || []).length, 0);
     assert.match(game, /const gain = audio\.buses\.musicVoice\(0\);/);
-    assert.match(game, /const gain = effect \? audio\.buses\.sfxVoice\(volume\) : audio\.buses\.musicVoice\(volume\);/);
+    assert.match(game, /const gain = effect \? audio\.buses\.sfxVoice\(volume\) : audio\.buses\.musicVoice\(withMusicRoom\(volume, url\)\);/);
     assert.match(game, /const gain = audio\.buses\.sfxVoice\(MUSICBLOCK_PLAYBACK\.gain\);/);
     assert.doesNotMatch(game, /Math\.max\(0\.001/);
   });

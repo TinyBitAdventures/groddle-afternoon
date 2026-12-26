@@ -32,20 +32,20 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=0f92c1fb';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=e5035f8c';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=42f864ac';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=26397559';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=733b0237';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=72bbbbf0';
 import { HOME_ROOM_MAX } from '../public/js/home-rooms.js?v=ad14001e';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=53e34a24';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=709660cf';
-import { libraryTsid } from '../public/js/group-hall-library.js?v=20bebcd8';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=76d52665';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=d7bd01bd';
+import { libraryTsid } from '../public/js/group-hall-library.js?v=88f35f78';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=ab72f0d3';
-import { OWNED_STREETS } from '../public/js/location-events.js?v=fac54a7b';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=b1cf6617';
+import { OWNED_STREETS } from '../public/js/location-events.js?v=bb50fc58';
 import { QUARTERS } from '../public/js/quarter.js?v=16fc30c2';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=d4067928';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=2073ab2a';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 

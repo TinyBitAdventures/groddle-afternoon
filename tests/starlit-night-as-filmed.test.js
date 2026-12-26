@@ -18,7 +18,7 @@ import {
   paradiseSourcePoints,
   paradiseSpawnFeet,
   paradiseTicketCost,
-} from '../public/js/paradise-flight.js?v=0bdebe4a';
+} from '../public/js/paradise-flight.js?v=b74f64ce';
 import { QUOIN_MULTIPLIER_LIMIT } from '../public/js/imagination.js?v=0ac9a0f1';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=ef83f02b';
 

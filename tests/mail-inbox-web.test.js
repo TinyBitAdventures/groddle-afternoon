@@ -14,13 +14,12 @@
  */
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { HAS_SITE, SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { HAS_PHP, PHP, phpSkip } from './php.js';
+import { HAS_SITE, sitePath, skipWithoutSite } from '../tools/repos.mjs';
+import { runMailFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 
 const src = (p) => readFileSync(sitePath(p), 'utf8');
 
@@ -93,35 +92,14 @@ describe('the Mailbox in the Community app (source)', { skip: skipWithoutSite },
 });
 
 // —— The routes on a throwaway database ——
-const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
 const staticRoot = join(homedir(), 'Cove/Sites/groddle.localhost/game');
-function mysql() {
-  const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
-  if (env) {
-    const [host, user, ...pass] = env.split(/\s+/);
-    return { host, user, pass: pass.join(' ') };
-  }
-  const cfg = join(homedir(), 'Cove/Sites/groddle.localhost/public/wp-config.php');
-  if (!existsSync(cfg)) return null;
-  const text = readFileSync(cfg, 'utf8');
-  const def = (k) => text.match(new RegExp(`define\\(\\s*'${k}',\\s*'([^']*)'`))?.[1];
-  const host = def('DB_HOST');
-  const user = def('DB_USER');
-  return host && user ? { host, user, pass: def('DB_PASSWORD') || '' } : null;
-}
-const db = mysql();
-const reachable = db && HAS_PHP && spawnSync(PHP, ['-r', 'mysqli_report(MYSQLI_REPORT_OFF); $m = @new mysqli($argv[1], $argv[2], $argv[3]); exit($m->connect_errno ? 1 : 0);', db.host, db.user, db.pass]).status === 0;
-const skipDb = skipWithoutSite
-  || phpSkip('mysqli')
-  || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
-  || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 // The item icons come from a built game (Cove's copy); without one the icon checks are skipped.
 const hasIcons = existsSync(join(staticRoot, 'assets/sprites/icons/cherry@3x.webp'));
 
 describe('the Mailbox and its read and deleted marks on a throwaway database', { skip: skipDb }, () => {
   let r;
   before(() => {
-    r = JSON.parse(execFileSync(PHP, [join(import.meta.dirname, 'fixtures/mail-inbox/mail-inbox.php'), engineDir, SITE_DIR, db.host, db.user, db.pass, hasIcons ? staticRoot : ''], { timeout: 120000 }).toString());
+    r = runMailFixture(hasIcons ? staticRoot : '');
   });
 
   it('ran on its own database and dropped it', () => {
@@ -281,6 +259,23 @@ describe('the Mailbox and its read and deleted marks on a throwaway database', {
     assert.equal(r.sent.to, true);
     assert.equal(r.sent.current, true);
     assert.deepEqual(r.sentOpen, { status: 200, to: true, noForms: true, readBea: true });
+  });
+
+  it('deletes a whole mailbox in one call (#1884): never a letter with something in it, one on its way, or another player\'s', () => {
+    const s = r.sweep;
+    const id = (i) => `5e${(i + 1).toString(16).padStart(14, '0')}`;
+    assert.equal(s.status, 200, s.error);
+    assert.equal(s.max, 250);
+    assert.equal(s.deleted, 246);
+    assert.deepEqual(s.refused, [0, 1].map((i) => ({ id: id(i), why: 'attached', text: 'You still have attachments!' })), 'an item, or currants');
+    assert.deepEqual(s.kept, [true, true, true, true, false]);
+    assert.equal(s.marked, 246);
+    assert.deepEqual(s.left.sort(), [id(0), id(1)]);
+    assert.ok(s.toldGone >= 240, 'another device hears of them (GET lists the last 250 deleted)');
+    assert.equal(s.again, 246, 'asked twice, the same answer');
+    assert.equal(s.overMax, 400);
+    assert.equal(s.parcel, 'collected', 'what was in it is still the player\'s');
+    assert.deepEqual(s.thenGoes, [id(0)]);
   });
 
   it('ends on an empty Inbox in the game\'s words, the count at nought', () => {

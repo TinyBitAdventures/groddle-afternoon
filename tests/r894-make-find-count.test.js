@@ -9,11 +9,11 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=ad2a20d3';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=3e5f48d5';
+import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=1aa8f48d';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=fa8dae95';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
-import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=7234f03b';
+import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=229e3d8c';
 import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=e007760f';
 
 const PUB = new URL('../public/', import.meta.url);

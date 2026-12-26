@@ -21,9 +21,9 @@
  */
 
 import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=857be7a0';
-import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=ffcdf923';
+import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=4d3ac590';
 import { addedYouOnly, normalizeList } from '../buddies.js?v=cb26ad03';
-import { letterRow, normalizePlayerMailSlice } from '../player-mail.js?v=f2e05547';
+import { letterRow, letterWaits, normalizePlayerMailSlice } from '../player-mail.js?v=7bd91ab6';
 
 /** The player mail feature's save slice (js/features/player-mail-feature.js PLAYER_MAIL_FEATURE_ID). */
 const PLAYER_MAIL_SLICE = 'player-mail';
@@ -182,12 +182,15 @@ export function mailboxFromSave(save) {
  * the mailbox's rows (read, archived or deleted alike) and the player mail
  * feature's seen list (js/features/player-mail-feature.js take: a letter put
  * in the mailbox once is never put there again, even after it is gone).
+ * #1884: but for one the save has lost and the site (`answer`) still has
+ * waiting (js/player-mail.js letterWaits): the game takes that in again.
  */
-export function takenMailIds(save) {
+export function takenMailIds(save, answer = null) {
   const state = playerStateOf(save);
+  const waits = new Set((Array.isArray(answer?.letters) ? answer.letters : []).filter(letterWaits).map((l) => letterRow(l)?.id));
   const ids = new Set();
   for (const m of mailboxFromSave(save)?.messages || []) ids.add(m.id);
-  for (const id of normalizePlayerMailSlice(state?.systems?.features?.[PLAYER_MAIL_SLICE]).seen) ids.add(id);
+  for (const id of normalizePlayerMailSlice(state?.systems?.features?.[PLAYER_MAIL_SLICE]).seen) if (!waits.has(id)) ids.add(id);
   return ids;
 }
 

@@ -21,7 +21,7 @@ import {
   qurazyHistoryChance,
   qurazyIsChance,
   rollQurazy,
-} from '../public/js/qurazy.js?v=8b536102';
+} from '../public/js/qurazy.js?v=1ef69691';
 import { planStreetQuoins } from '../public/js/quoins.js?v=436447bc';
 import {
   QURAZY_ZONE,
@@ -37,8 +37,8 @@ import {
   qurazyFeatureState,
   qurazyStreetEligible,
   resetQurazyFeatureForTests,
-} from '../public/js/features/qurazy-feature.js?v=c1b1f901';
-import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=c1b1f901';
+} from '../public/js/features/qurazy-feature.js?v=e97e49d3';
+import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=e97e49d3';
 import { GENTLE_ISLAND } from '../public/js/newxp.js?v=bd423d58';
 
 const here = dirname(fileURLToPath(import.meta.url));

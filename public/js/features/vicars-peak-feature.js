@@ -25,7 +25,7 @@ import { itemName } from '../item-names.js?v=02574403';
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
 import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
-import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a3d1452a';
+import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=a1b0f089';
 import {
   TIERS,
   VICARS_PEAK_BOUNDS,

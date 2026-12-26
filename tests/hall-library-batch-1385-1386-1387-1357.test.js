@@ -3,12 +3,12 @@
  * 1. #1386: Library Lamp tabletop placement + front-plat rider holder inheritance + Library exit door clearing (no phantom Bay 2 door).
  * 2. #1387: Full 12-piece Hall & Library furniture foot sweep (zero floor hoverers, starter sink adjusted 18->3).
  * 3. #1357: Group Hall Decorating ergonomics (tabletop on Hall tables, placed-piece Change Style, optimistic drag/rider ghost, Machine Room Hopper hint, Member Notes on Hall Bulletin Board).
- * 4. #1385: Local Group Library Card Catalog behind Testing Lab feature flag (Testers' Lab card + searchable modal indexing all shelved books).
+ * 4. #1385: the Group Library's Card Catalog, for everyone since 2026-12-26 (a searchable window indexing all shelved books).
  *
  * Run: node --test tests/hall-library-batch-1385-1386-1387-1357.test.js
  */
 import assert from 'node:assert/strict';
-import { after, before, beforeEach, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -21,13 +21,13 @@ import {
   LIBRARY_STARTER,
   libraryDoorClearX,
   libraryRoomDecor,
-} from '../public/js/group-hall-library.js?v=20bebcd8';
+} from '../public/js/group-hall-library.js?v=88f35f78';
 import {
   HALL_TEXT,
   hallDragSnap,
   hallPiecesAt,
   hallRoomDecor,
-} from '../public/js/group-hall-social.js?v=709660cf';
+} from '../public/js/group-hall-social.js?v=d7bd01bd';
 import {
   INTERIOR,
   PLACED_NORMALLY,
@@ -41,7 +41,7 @@ import {
   restLines,
   restY,
   snapPlacement,
-} from '../public/js/home-decor.js?v=c29cbabd';
+} from '../public/js/home-decor.js?v=3b05f44a';
 import { EXTRAS_TEXT } from '../public/js/hall-extras.js?v=41088610';
 import {
   HALL_BOARD_NOTES_MAX,
@@ -54,24 +54,19 @@ import {
 } from '../public/js/hall-goals.js?v=839dbf8e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=cdc96cbd';
+import { hallGoalsFeature, openBoard } from '../public/js/features/hall-goals-feature.js?v=aac2031d';
 import {
-  CARD_CATALOG_FEATURE_ID,
-  CARD_CATALOG_FLAG_KEY,
   CARD_CATALOG_TEXT,
   bookBlurb,
   buildCardCatalogIndex,
-  cardCatalogEnabled,
-  cardCatalogFlagOn,
   matchSnippet,
   searchCardCatalog,
-  setCardCatalogFlag,
   shelfRowForIndex,
-} from '../public/js/library-card-catalog.js?v=53c54173';
+} from '../public/js/library-card-catalog.js?v=2bd39457';
 import { libraryRows } from '../public/js/group-hall-books.js?v=2781a574';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=01482d9d';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f2475e77';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=ea032d9d';
+import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=ba8e4edc';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=f5f9da0c';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=855ee2be';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 
@@ -335,61 +330,18 @@ describe('#1357: Hall tabletop items, Hopper hint, and Member Notes on Bulletin 
   });
 });
 
-describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature flag', () => {
-  const store = new Map();
-  let savedStorage;
-  let savedBoot;
-
-  before(() => {
-    savedStorage = globalThis.localStorage;
-    savedBoot = globalThis.GRODDLE_MP_BOOT;
-    globalThis.localStorage = {
-      getItem: (k) => (store.has(k) ? store.get(k) : null),
-      setItem: (k, v) => { store.set(k, String(v)); },
-      removeItem: (k) => { store.delete(k); },
-    };
-  });
-
-  after(() => {
-    if (savedStorage === undefined) delete globalThis.localStorage;
-    else globalThis.localStorage = savedStorage;
-    if (savedBoot === undefined) delete globalThis.GRODDLE_MP_BOOT;
-    else globalThis.GRODDLE_MP_BOOT = savedBoot;
-  });
-
-  beforeEach(() => {
-    store.clear();
-    globalThis.GRODDLE_MP_BOOT = { testerLab: false, testerPoints: 0, admin: false };
-  });
-
-  it('is listed in TESTER_LAB_PROTOTYPES and gated by Testers\' Lab eligibility + feature flag', () => {
-    const proto = TESTER_LAB_PROTOTYPES.find((p) => p.id === CARD_CATALOG_FEATURE_ID);
-    assert.ok(proto, 'Card Catalog prototype listed in TESTER_LAB_PROTOTYPES');
-    assert.equal(proto.action, 'library-card-catalog');
-    assert.doesNotMatch(proto.desc, /[—–]/);
-
-    // Off by default even for eligible testers until toggled ON.
-    globalThis.GRODDLE_MP_BOOT = { testerLab: true, testerPoints: 100, admin: false };
-    const mpEng = { mode: 'multiplayer', param: () => '' };
-    assert.equal(cardCatalogFlagOn(), false);
-    assert.equal(cardCatalogEnabled(mpEng), false);
-
-    // Toggle flag ON -> enabled for eligible tester!
-    setCardCatalogFlag(true);
-    assert.equal(store.get(CARD_CATALOG_FLAG_KEY), '1');
-    assert.equal(cardCatalogEnabled(mpEng), true);
-
-    // Ineligible player online stays OFF even if flag key is set in localStorage.
-    globalThis.GRODDLE_MP_BOOT = { testerLab: false, testerPoints: 5, admin: false };
-    assert.equal(cardCatalogEnabled(mpEng), false);
-
-    // Solo QA ?cardcatalog=1 enables for QA previews.
-    assert.equal(cardCatalogEnabled({ mode: 'solo', param: (k) => (k === 'cardcatalog' ? '1' : '') }), true);
-
-    // Copy has zero em/en-dashes.
+describe('#1385: the Group Library\'s Card Catalog', () => {
+  it('left the Testers\' Lab: no card, no switch, no flag, and no word of a beta', async () => {
+    assert.equal(TESTER_LAB_PROTOTYPES.some((p) => /catalog/i.test(`${p.id} ${p.name}`)), false);
+    assert.doesNotMatch(JSON.stringify(TESTER_LAB_GUIDE), /Card Catalog/);
+    const rules = await import('../public/js/library-card-catalog.js?v=2bd39457');
+    for (const name of Object.keys(rules)) assert.doesNotMatch(name, /flag|enabled/i);
+    for (const f of ['public/js/library-card-catalog.js', 'public/js/features/hall-library-feature.js', 'public/js/features/tester-lab-feature.js']) {
+      assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /cardCatalogEnabled|cardCatalogFlag|cardCatalogToggle|groddle_lab_card/, f);
+    }
     for (const v of Object.values(CARD_CATALOG_TEXT)) {
       const sample = typeof v === 'function' ? v('History', 2, 5) : String(v);
-      assert.doesNotMatch(sample, /[—–]/, `no em/en dash in CARD_CATALOG_TEXT: ${sample}`);
+      assert.doesNotMatch(sample, /[\u2013\u2014]|beta/i, sample);
     }
   });
 
@@ -424,7 +376,7 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
     assert.equal(searchCardCatalog(index, 'nonexistent').length, 0);
   });
 
-  it('registers Card Catalog click target ONLY when Lab flag is ON, and opens searchable modal when clicked', async () => {
+  it('answers a click for a plain member, from the piece and from the hall bar, but not while the room is decorated', async () => {
     const savedDoc = globalThis.document;
     const savedPixi = globalThis.PIXI;
     const made = [];
@@ -444,7 +396,6 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
       removeEventListener() {},
     };
     try {
-      globalThis.GRODDLE_MP_BOOT = { testerLab: true, testerPoints: 150, admin: false };
       const acc = demoAccount({ groupName: 'Doon-Doon-Doon', library: true });
       const registered = [];
       const engine = {
@@ -465,22 +416,19 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
       const catalogBox = new Display();
       const pieces = [{ item: { id: 2, classTsid: 'library_furniture_card_catalog' }, box: catalogBox }];
 
-      // 1. Flag OFF -> zero Card Catalog targets registered, openCardCatalog refused!
+      let decorating = false;
       hallLibraryFeature._reset();
       hallLibraryFeature.hallLibraryShown({ job: '692', group: 9, name: 'Doon-Doon-Doon', background: null }, engine);
-      hallLibraryFeature.hallRoomShown({ library: true, pieces, decorating: () => false }, engine);
-      assert.equal(registered.some((t) => t.classId === 'hall_library_card_catalog'), false, 'flag off: decorative only');
-      assert.equal(await hallLibraryFeature._api(engine).openCardCatalog(), false);
-
-      // 2. Toggle flag ON -> Card Catalog target registers live!
-      setCardCatalogFlag(true);
-      hallLibraryFeature.cardCatalogToggle(true, engine);
+      hallLibraryFeature.hallRoomShown({ library: true, pieces, decorating: () => decorating }, engine);
       const target = registered.find((t) => t.classId === 'hall_library_card_catalog');
-      assert.ok(target, 'flag on: Card Catalog target registered');
+      assert.ok(target, 'the piece takes a click');
+      decorating = true;
+      assert.equal(hallLibraryFeature.verbsFor(target, engine), null);
+      decorating = false;
       const verbs = hallLibraryFeature.verbsFor(target, engine);
       assert.equal(verbs?.[0]?.id, 'hall_library_catalog');
 
-      // 3. Clicking it opens the searchable modal indexing all shelved books.
+      // Clicking it opens the searchable modal indexing all shelved books.
       hallLibraryFeature.runVerb(target, 'hall_library_catalog', engine);
       await new Promise((r) => setTimeout(r, 25));
       const modal = made.find((n) => n.attrs['data-hall-card-catalog'] === '692');
@@ -496,10 +444,19 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
       const filtered = modal.all().filter((n) => n.attrs['data-catalog-book']);
       assert.equal(filtered.length, 1, 'Search narrowed to Field Notes on Moss');
 
-      // Toggle flag OFF -> target unregisters cleanly.
-      setCardCatalogFlag(false);
-      hallLibraryFeature.cardCatalogToggle(false, engine);
-      assert.equal(registered.some((t) => t.classId === 'hall_library_card_catalog'), false, 'flag disabled: target removed');
+      // The bar's button opens it too, with the search empty again.
+      made.length = 0;
+      assert.equal(hallLibraryFeature.hallLibraryCatalog(engine), true);
+      await new Promise((r) => setTimeout(r, 25));
+      assert.equal(made.filter((n) => n.attrs['data-catalog-book']).length, 2);
+
+      // A shelf the site refuses (someone who left the group with the room open): no window, its words said.
+      made.length = 0;
+      const said = [];
+      const out = { ...engine, toast: (t) => said.push(t), query: (hook) => (hook === 'hallBooksAccount' ? { hallLibrary: async () => { throw new Error('Only its members can use what is in this hall.'); } } : null) };
+      assert.equal(await hallLibraryFeature._api(out).openCardCatalog(), false);
+      assert.equal(made.length, 0);
+      assert.deepEqual(said, ['Only its members can use what is in this hall.']);
 
       closeNoteView({ silent: true });
       hallLibraryFeature._reset();
@@ -507,6 +464,18 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
       globalThis.document = savedDoc;
       globalThis.PIXI = savedPixi;
     }
+  });
+
+  it('a full Library, 180 Books of ten long pages, is searched quickly at every key pressed', () => {
+    const words = 'the moss giant pig cloud rook piggy of old Groddle walks along Forest and sings'.split(' ');
+    const page = (n) => ({ title: `Chapter ${n}`, body: Array.from({ length: 250 }, (_, k) => words[(n * 3 + k * 5) % words.length]).join(' ') });
+    const books = Array.from({ length: 180 }, (_, i) => ({ key: String(i).padStart(16, '0'), title: `Volume ${i + 1}`, by: 'Ada', pageTexts: Array.from({ length: 10 }, (_, p) => page(i + p)), bay: 1 + Math.floor(i / 60) }));
+    const index = buildCardCatalogIndex({ books });
+    assert.equal(searchCardCatalog(index, 'moss giant').length, 180);
+    const t = performance.now();
+    for (const q of ['m', 'mo', 'moss', 'volume 180', 'zzz']) searchCardCatalog(index, q);
+    assert.ok(performance.now() - t < 1500, `${Math.round(performance.now() - t)} ms for five keys`);
+    assert.equal(searchCardCatalog(index, 'volume 180')[0].title, 'Volume 180');
   });
 
   it('#1422: indexes and searches all book page headings and body text, ranking headings above body and returning snippets + page numbers', () => {
@@ -634,8 +603,6 @@ describe('#1385: Local Group Library Card Catalog behind Testers\' Lab feature f
       removeEventListener() {},
     };
     try {
-      globalThis.GRODDLE_MP_BOOT = { testerLab: true, testerPoints: 150, admin: false };
-      setCardCatalogFlag(true);
       const author = { id: 2, name: 'Mabbie Grendel' };
       const constitutionPages = [
         { title: 'Preamble', body: 'We the members of the Greater Groddle Historical Society gather to preserve Ur.', author },

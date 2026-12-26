@@ -22,8 +22,8 @@ import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
 import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=658fe984';
 import { RUBE_TEXT } from '../public/js/rube.js?v=a09bd964';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
-import { rockTicketBeats } from '../public/js/home-ticket.js?v=b0d70226';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=146eb86c';
+import { rockTicketBeats } from '../public/js/home-ticket.js?v=d9ecccbe';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=cf81edba';
 import { questTextPlain } from '../public/js/quest-text.js?v=3e50b508';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

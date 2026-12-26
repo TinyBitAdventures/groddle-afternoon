@@ -11,7 +11,7 @@ import {
   enterHomeInterior,
   leaveHomeInterior,
   imagineHome,
-} from '../public/js/homes.js?v=0f92c1fb';
+} from '../public/js/homes.js?v=42f864ac';
 import {
   MAIL_BASE_COST,
   archiveMail,
@@ -24,7 +24,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from '../public/js/mailbox.js?v=ffcdf923';
+} from '../public/js/mailbox.js?v=4d3ac590';
 
 describe('source-backed home ownership', () => {
   it('imagines one of the three homestreet ticket styles once, free (inc_houses.js houses_go_to_new_house)', () => {

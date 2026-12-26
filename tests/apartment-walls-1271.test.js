@@ -33,16 +33,16 @@ const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 
-const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=30744251');
+const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=4f5422f5');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');
 const { QUARTERS } = await import('../public/js/quarter.js?v=16fc30c2');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b7fa9577');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b757a89c');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=d2ec8002');
 const { barriersScreen } = await import('../public/js/street-model.js?v=4ded635c');
-const { TREEHOUSE } = await import('../public/js/treehouse.js?v=d4067928');
+const { TREEHOUSE } = await import('../public/js/treehouse.js?v=2073ab2a');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=3ace8bc7');
-const jump = await import('../public/js/balcony-jump.js?v=26adc566');
-const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=36eee178');
+const jump = await import('../public/js/balcony-jump.js?v=4ecb1d6e');
+const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=53c7db6a');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

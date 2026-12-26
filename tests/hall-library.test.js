@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=20bebcd8';
+} from '../public/js/group-hall-library.js?v=88f35f78';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=c29cbabd';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=3b05f44a';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=ea032d9d';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f2475e77';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=3758d524';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=855ee2be';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=f5f9da0c';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=56bf2446';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).
@@ -128,6 +128,15 @@ describe('the site keeps the Library\'s bays (HallLibrary.php, a throwaway datab
     assert.deepEqual([r.bay3.status, r.bay3.body.book.bay], [200, 3]);
     // Everyone in the Library and on the hall street is told (hall_note kind library).
     assert.ok(r.bay3.asked.some((o) => /[?&]call=hall_note\b/.test(o.url) && o.body.kind === 'library' && o.body.job === '692'), JSON.stringify(r.bay3.asked));
+  });
+
+  it('the Card Catalog\'s words go to members only: not to a visitor while the hall is open to everyone, nor to who left the group', () => {
+    const books = r.catalogMember.body.books;
+    assert.equal(r.catalogMember.status, 200);
+    assert.equal(books.length, 121);
+    for (const b of books) assert.deepEqual(b.pageTexts.map((p) => Object.keys(p).sort()), [['body', 'title']], 'a page\'s title and words, nothing else');
+    assert.equal(r.full.body.books.some((b) => 'pageTexts' in b), false, 'only when the catalog asks');
+    for (const k of ['catalogCy', 'readCy', 'catalogLeft']) assert.deepEqual([r[k].status, r[k].code, r[k].body], [403, 'groddle_hall_not_member', undefined], k);
   });
 
   it('a Book taken out goes back into the bay it is shelved in', () => {

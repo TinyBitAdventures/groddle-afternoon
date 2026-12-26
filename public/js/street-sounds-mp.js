@@ -16,7 +16,7 @@
  * puzzle. Pure: location-events-feature sends and plays.
  */
 
-import { sharedSoundEvents, streetOwner } from './location-events.js?v=fac54a7b';
+import { sharedSoundEvents, streetOwner } from './location-events.js?v=bb50fc58';
 import { streetToysFor } from './street-toys.js?v=4a9fbed2';
 
 export const STREET_SOUND = 'street_sound';

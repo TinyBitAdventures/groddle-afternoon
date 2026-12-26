@@ -39,7 +39,7 @@ import { createMinnAccountCore } from '../minn-account-core.js?v=9c06cda2';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=9c510949';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
 import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=857be7a0';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=c04bfc97';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=32c98171';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -815,7 +815,7 @@ async function loadMail({ draw = true } = {}) {
   const box = mailboxFromSave(save);
   // G478: letters from other players the site holds that the save has not taken in yet.
   // #282: one the save took in and archived or deleted is not new again.
-  letters = mergePlayerMail(mailRows(box), playerMail, Date.now(), takenMailIds(save));
+  letters = mergePlayerMail(mailRows(box), playerMail, Date.now(), takenMailIds(save, playerMail));
   badge('mail', unreadLetters(letters), (n) => (n === 1 ? '1 new letter' : `${n} new letters`));
   if (!draw || panel.dataset.view !== 'list') return;
   await namesFor(letters);

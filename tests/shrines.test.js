@@ -18,7 +18,7 @@ import {
   quoteShrineDonation,
   resetShrineDay,
   shrineFillQty,
-} from '../public/js/shrines.js?v=2b32252f';
+} from '../public/js/shrines.js?v=6efd0c3e';
 import { GIANT_NAMES, giantDisplayName } from '../public/js/giant-names.js?v=0e295891';
 import { setMakingItemMeta } from '../public/js/making.js?v=e007760f';
 
@@ -157,7 +157,7 @@ describe('shrine official art and client wiring', () => {
   });
 
   it('follows the source donation rules: level cap, capped bonus, favor accounting, emblem iMG', async () => {
-    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=2b32252f');
+    const { donationXpLimit, EMBLEM_XP } = await import('../public/js/shrines.js?v=6efd0c3e');
     const { XP_FOR_LEVEL } = await import('../public/js/progression.js?v=03407362');
     // stats_donation_xp_limit: 250 to level 5, 500 to 10, then a share of the level's interval.
     assert.equal(donationXpLimit(0), 250);
@@ -240,7 +240,7 @@ describe('Giant names players read (report #102)', () => {
     const { capitalizeGiant } = await import('../public/js/secret-spots.js?v=59a37384');
     const { dieOutcome } = await import('../public/js/item-verbs-more.js?v=7d65b653');
     const { graveRecognitionText } = await import('../public/js/hell.js?v=28a3c81f');
-    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=844f37f1');
+    const { emblemVerbCheck } = await import('../public/js/giant-icons.js?v=4d1e5f5c');
     assert.equal(capitalizeGiant('ti'), 'Tii');
     assert.equal(dieOutcome({ mood: 100, energy: 100 }, 'ti').line, 'rolled "Tii"');
     assert.match(graveRecognitionText('mourn', 'Someone', 'ti', 5), /favor with Tii, who is pleased/);

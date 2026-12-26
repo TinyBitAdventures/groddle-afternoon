@@ -23,7 +23,7 @@
  */
 
 import { JAR_BOXES, JAR_DECOS, JAR_FLIES, countArrival, isKoulatoCluster, litJars, normalizeJarSave } from '../koulato-jars.js?v=384a33e3';
-import { locationEventsApi } from './location-events-feature.js?v=4bacb86b';
+import { locationEventsApi } from './location-events-feature.js?v=8ff8356a';
 import { catchUpKoulato, createToyTracker, ownJars, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=50385a5e';
 
 export const KOULATO_JARS_FEATURE_ID = 'koulato-jars';

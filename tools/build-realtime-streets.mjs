@@ -33,7 +33,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
-import { OWNED_STREETS } from '../public/js/location-events.js?v=fac54a7b';
+import { OWNED_STREETS } from '../public/js/location-events.js?v=bb50fc58';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { LAB_HOMES } from '../public/js/model-home.js?v=a64e8dce';
 import { isZoneRow } from '../public/js/zone-streets.js?v=b40010d5';

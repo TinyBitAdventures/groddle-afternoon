@@ -2871,9 +2871,44 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7681,
+  "commits": 7689,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "The Large Alakol Model Home is furnished"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "A Qurazy Quoin in the light on the way to uutiif"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "Note Poles show each choice as you make it; looks history skips what you saved"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Every seed in the Seed-Dibber, every rock for an element, bottles stand on tables"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "Water all with a mouse, food by number, doors without a wait"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "More room on the Music slider, and the Card Catalog for every Group Library"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "A mailbox past 250 letters keeps its mail, and all read mail can be deleted at once"
+   },
    {
     "date": "2026-12-26",
     "kind": "fix",
@@ -2958,44 +2993,9 @@
     "date": "2026-12-26",
     "kind": "new",
     "text": "Allow storing Glitchmas String of Lights in home cabinets (#1874, I848)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Keep loft apartment butterflies and milkers on their saved floor (#1882)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Spawn Spinning Wheel in negative-X yards and keep disabled Use visible on Gameshow Tickets (#1883)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Lab coats hang by the door of the Testers' Lab, for any tester to wear"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Keep start card \"See the project\" action alive on slow or resumed-visit boots (#1873)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Sort apartment tower elevator floors naturally (#1877)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Re-register home restoration token after Wine of the Dead cancel (#1872)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Allow full-charge potions in Group Hall Shop Boxes (#1864)"
    }
   ]
  },
- "tests": 2951,
+ "tests": 2961,
  "generatedAt": "2026-12-26"
 }

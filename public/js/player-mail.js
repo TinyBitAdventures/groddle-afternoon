@@ -61,7 +61,7 @@
  *   that comes back from the Post waits the same way.
  */
 
-import { MAIL_POST_SENDER } from './mailbox.js?v=ffcdf923';
+import { MAIL_POST_SENDER } from './mailbox.js?v=4d3ac590';
 
 export const PLAYER_MAIL_RULES = Object.freeze({
   textMax: 300,
@@ -247,6 +247,11 @@ export function sentRow(letter) {
     outgoing: true,
     playerMail: letter.id,
   };
+}
+
+/** Whether a letter to you, as the site lists it, still waits: something in it not taken, or not read yet. A deleted one is never listed. */
+export function letterWaits(letter) {
+  return Boolean(letter) && letter.box !== 'sent' && (letter.read !== true || (letter.collected !== true && Boolean(itemOf(letter.item) || n0(letter.currants))));
 }
 
 /** The save slice: the site letters already put in the mailbox (so a deleted one stays deleted). */

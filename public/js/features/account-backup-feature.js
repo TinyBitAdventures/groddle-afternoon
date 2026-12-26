@@ -42,7 +42,7 @@ import { formatGameDayLabel } from '../game-day.js?v=7985047b';
 import { multiplayerEntryUrl } from '../game-mode.js?v=3c344dd8';
 import { markContinued, quietSession } from '../online-boot.js?v=3254812c';
 import { showGrownTree } from '../boot-scene.js?v=ab8a0d88';
-import { installCharacterSwitcher } from '../character-switcher.js?v=265c72be';
+import { installCharacterSwitcher } from '../character-switcher.js?v=069005b7';
 import { mountChangeName } from '../change-name.js?v=76d5d800';
 
 /** Which slot a new backup goes to: the first empty one, else the oldest (which then needs a yes). */

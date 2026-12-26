@@ -41,9 +41,9 @@ import {
   questAwardPayload,
   routeQuestEvent,
   turnInQuest,
-} from '../quest-offers.js?v=f0cbc36a';
+} from '../quest-offers.js?v=cb46749e';
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
-import { getQuestCatalog } from '../content-catalogs.js?v=5d9c47c8';
+import { getQuestCatalog } from '../content-catalogs.js?v=a2436346';
 import {
   MEDITATE_TOGETHER,
   MP_FACTS,

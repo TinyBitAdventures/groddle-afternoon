@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ITEM_CATALOG, ensureItem, listPackSlots } from '../public/js/inventory.js?v=f2b875a0';
-import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=ffcdf923';
+import { MAIL_REFUSED, mailAttachSlots } from '../public/js/mailbox.js?v=4d3ac590';
 import { SCRIPT_CLASS, SCRIPT_IMBUED_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=b12c1319';
 import { mailTable } from '../tools/build-mail.mjs';
 

@@ -23,7 +23,7 @@
  * Give a cubimal to is left off somebody else's visitor (ours): nothing of yours changes hands with it.
  */
 
-import { COURIER, COURIER_TEXT } from './mail-courier.js?v=7c89de1f';
+import { COURIER, COURIER_TEXT } from './mail-courier.js?v=ff73cd6d';
 import { DUST_TRAP_LOOT, JUJU_BANDANAS, JUJU_BANDIT, JUJU_SHEETS, JUJU_TEXT, JUJU_VARIANTS, jujuLine } from './juju-bandits.js?v=c350ebba';
 import { RUBE_FADE_MS, RUBE_TEXT } from './rube.js?v=a09bd964';
 

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TABLET_CONTROLS_STORAGE_KEY, createTabletControls, hasTouchControls, touchWords } from '../public/js/touch-controls.js?v=f92dbb0c';
-import { bedAtHand } from '../public/js/ui/water-all-button.js?v=c67dafce';
+import { bedAtHand } from '../public/js/ui/water-all-button.js?v=4f082f4c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const store = (v = null) => ({ v, getItem() { return this.v; }, setItem(k, x) { assert.equal(k, TABLET_CONTROLS_STORAGE_KEY); this.v = x; } });

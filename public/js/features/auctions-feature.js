@@ -99,7 +99,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=a6fae2a5';
+import { readNoteWords } from './street-furniture-feature.js?v=43e59511';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
 import { copyIcon } from '../books.js?v=a5500ec0';
 
@@ -1078,6 +1078,7 @@ function createSession(engine) {
 
   /** `quiet` (the red frog's hand-over): the frog says what came ("Mail time!"), so no toast or line here. */
   async function receive(message, { quiet = false } = {}) {
+    if (message.attachmentsClaimed) return false; // taken already: a receipt older than the applied list is never read again
     const id = String(message.ledger || '').slice(4, 20);
     const r = await call(() => account.collectAuction(id));
     if (!r.ok || !['collected', 'done'].includes(r.data?.status)) {

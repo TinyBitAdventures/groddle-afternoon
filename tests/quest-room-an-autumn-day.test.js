@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=96de7ca1';
-import { arrivalMusicFile } from '../public/js/ambient-music.js?v=202a47bc';
+import { arrivalMusicFile } from '../public/js/ambient-music.js?v=b22467eb';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=f074548e';
 import {
@@ -49,7 +49,7 @@ import {
   resolveAmbientTheme,
   tracksForTheme,
   ambientPlaylist,
-} from '../public/js/ambient-music.js?v=202a47bc';
+} from '../public/js/ambient-music.js?v=b22467eb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

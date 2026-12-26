@@ -8,9 +8,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play-jump.js?v=a55134ee';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=4f732f80';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=652e83e2';
-import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=a8a58c8f';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=d2694cb1';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=edf4fe51';
+import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=135e7df0';
 import { startDraftPlay } from '../public/js/builder/draft-play.js?v=7fc9bada';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';

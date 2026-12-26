@@ -204,7 +204,7 @@ describe('#1694 in Chrome: one Close in sight without scrolling', { skip: !chrom
   });
 
   it('the Library\'s Card Catalog, searched too; a bay keeps the one Close it had', { timeout: 120_000 }, async () => {
-    const { ctx, tab } = await open('&halllib=built&hallstart=library&cardcatalog=1');
+    const { ctx, tab } = await open('&halllib=built&hallstart=library');
     try {
       await tab.waitForFunction(() => globalThis.groddleHallLibrary, null, { timeout: 60_000 });
       await tab.evaluate(() => globalThis.groddleHallLibrary.openCardCatalog());

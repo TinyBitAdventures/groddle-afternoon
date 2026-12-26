@@ -14,12 +14,12 @@ import { APT_DOOR, APT_LEFT_WALL_CLIP, apartmentRoom } from '../public/js/apartm
 import { GRINDER_TOOLS, HOE_TOOLS, WATERING_CAN_TOOLS, createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { WOOD_TOOLS } from '../public/js/woodcutting.js?v=8bd71c3d';
 import { STS_TOOLS } from '../public/js/smuggling.js?v=0c9a3870';
-import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=e520c151';
+import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=fdec5b5a';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { recipeToolChosen } from '../public/js/making.js?v=e007760f';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=8a3b37cb';
 import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=bd7cf41b';
-import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=709660cf';
+import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=d7bd01bd';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

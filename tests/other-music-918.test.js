@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL, applyAudioSession, streetMusicWanted } from '../public/js/other-music.js?v=f58af5e6';
-import { OTHER_MUSIC_KEY, loadOtherMusic, saveOtherMusic } from '../public/js/audio-pref.js?v=c507bfb5';
-import { otherMusicToggle } from '../public/js/ui/topbar.js?v=6851b6b3';
+import { OTHER_MUSIC_KEY, loadOtherMusic, saveOtherMusic } from '../public/js/audio-pref.js?v=90cc4e84';
+import { otherMusicToggle } from '../public/js/ui/topbar.js?v=c4f4c02d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
@@ -63,7 +63,7 @@ describe('G918 street music only when it is wanted', () => {
     assert.ok(start.indexOf('if (!streetMusicAllowed() || audio.cueHolds.held()) {') < start.indexOf('streetMusicVoice(url, loop)'));
     assert.match(game, /const streetMusicAllowed = \(\) => streetMusicWanted\(\{ muted: state\.muted, music: audioLevels\.music, otherMusic \}\);/);
     // The setting turns the game's own music off on the bus too (music cues).
-    assert.match(game, /const musicLevel = \(\) => \(otherMusic \? 0 : audioLevels\.music \/ 100\);/);
+    assert.match(game, /const musicLevel = \(\) => \(otherMusic \? 0 : musicBusGain\(audioLevels\.music\)\);/);
     const apply = game.slice(game.indexOf('function applyMute('), game.indexOf('// —— Textures ——'));
     assert.match(apply, /\n  syncStreetMusic\(\);\n\}/);
     const sync = game.slice(game.indexOf('function syncStreetMusic('), game.indexOf('function syncMuteButton('));

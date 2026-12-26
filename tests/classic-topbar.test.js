@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { shareFromDash, rampStop, moodState, volumeFrame, dateLines, energyText, faceName } from '../public/js/classic/classic-topbar.js?v=6c59c2e3';
+import { shareFromDash, rampStop, moodState, volumeFrame, dateLines, energyText, faceName } from '../public/js/classic/classic-topbar.js?v=5687299d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -36,7 +36,7 @@ describe('Classic top bar', () => {
 
   it('the volume icon: the louder channel, 65 / 33 / 1, muted is silent (AudioControl.as 214-229)', () => {
     assert.equal(volumeFrame(100, 0, false), 0);
-    assert.equal(volumeFrame(40, 64, false), 1);
+    assert.equal(volumeFrame(40, 40, false), 1); // Music 40 is 64% of the usual level (js/music-scale.js)
     assert.equal(volumeFrame(10, 0, false), 2);
     assert.equal(volumeFrame(0, 0, false), 3);
     assert.equal(volumeFrame(100, 100, true), 3);
