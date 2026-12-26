@@ -51,7 +51,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=e6152926';
+import { pushOutOfSolids, spawnQuoins, takeQuoins, BODY_H } from './puzzle-kit.js?v=cca086ed';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { deco } from './kit.js?v=96de7ca1';
 import { isPhoneDevice } from '../touch-controls.js?v=f92dbb0c';

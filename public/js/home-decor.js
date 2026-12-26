@@ -59,8 +59,8 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=5d32d738';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=2639927d';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=a70f30ee';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=43b179fc';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';

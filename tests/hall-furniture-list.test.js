@@ -35,7 +35,7 @@ const skip = (!HAS_SITE && skipWithoutSite) || (!HAS_PHP && phpSkip()) || phpSki
   || (!db && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
 const { hallFurniture, hallFurnitureJson, OUT } = await import('../tools/build-hall-furniture.mjs');
-const up = await import('../public/js/furniture-upgrades.js?v=5d32d738');
+const up = await import('../public/js/furniture-upgrades.js?v=a70f30ee');
 
 describe('the list is the game\'s own', { skip: !HAS_SITE && skipWithoutSite }, () => {
   it('data/hall-furniture.json is up to date', async () => {

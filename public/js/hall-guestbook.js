@@ -5,8 +5,8 @@
  * js/features/hall-guestbook-feature.js. Styles: .hgb-* in style.css and classic.css.
  */
 
-import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=dc20eff8';
-import { furnitureSize } from './home-decor.js?v=2dc34e8d';
+import { DOOR_KEEP_CLEAR, hallBackWall, hallFixtureHalf, hallFixtureSpots, hallRoomDoors } from './group-hall-social.js?v=4b9cbdd6';
+import { furnitureSize } from './home-decor.js?v=befb6ceb';
 
 /** The most letters in a line (the site's HallGuestbook::MAX). */
 export const GUEST_MAX = 140;

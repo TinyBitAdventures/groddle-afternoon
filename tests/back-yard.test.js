@@ -49,10 +49,10 @@ import {
 } from '../public/js/home-styles.js?v=7a8a172f';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=a8b5d165';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { BACK_YARD_GROUND_Y, clampRowsX, homesFeature, shiftHusbandryRows, shiftInteriorRows, towerDropTsid } from '../public/js/features/homes-feature.js?v=525d29bd';
+import { BACK_YARD_GROUND_Y, clampRowsX, homesFeature, shiftHusbandryRows, shiftInteriorRows, towerDropTsid } from '../public/js/features/homes-feature.js?v=3ba29e57';
 import { getGameDayKey } from '../public/js/game-day.js?v=7985047b';
-import { towerApi } from '../public/js/features/home-tower-feature.js?v=cb7a93bc';
-import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=207727ea';
+import { towerApi } from '../public/js/features/home-tower-feature.js?v=6cbb7221';
+import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=b4e1d2e4';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=e3349f87';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=fadb993b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a2436346';

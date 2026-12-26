@@ -14,7 +14,7 @@ import { newStreet, newStreetOps } from '../public/js/builder/templates.js?v=dde
 import {
   PLAYER_HUB_ID, PLAYER_IDLE_MS, PLAYER_REFUSED_OPS, createIdleSaver, draftFromQuery, isPlayerMode, mapPlayUrl,
   mirrorHubName, notAllowedWords, playerRefusal, quotaFull, quotaWords, shippedStreetRows, titleRefusal,
-} from '../public/js/builder/player-mode.js?v=b69550ba';
+} from '../public/js/builder/player-mode.js?v=003f93e0';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

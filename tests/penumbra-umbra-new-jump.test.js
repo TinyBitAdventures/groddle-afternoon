@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=135e7df0';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=5e7a6083';
 import { UMBRA_TSID, GIMBAP_BOP_TSID, collisionTeleportersOn } from '../public/js/collision-teleporters.js?v=bc9c3d63';
 import { FLOORS, UMBRA_HALF_STEPS } from '../public/js/penumbra.js?v=e1992949';
 

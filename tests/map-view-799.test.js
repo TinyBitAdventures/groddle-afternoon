@@ -33,7 +33,7 @@ import {
   setMapViewWeather,
 } from '../public/js/map-view-panel.js?v=ef8a5769';
 import { WEATHER_NAMES, WEATHER_PRESETS } from '../public/js/weather.js?v=55ad13f5';
-import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=6cc0d8d6';
+import { startPanels, PHONE_PANELS_MAX } from '../public/js/builder/editor.js?v=c7dcb4ed';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

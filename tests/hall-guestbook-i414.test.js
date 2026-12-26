@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { before, describe, it } from 'node:test';
 
-import { DOOR_KEEP_CLEAR, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=dc20eff8';
-import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=0b9211d8';
-import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=2dc34e8d';
+import { DOOR_KEEP_CLEAR, hallFixtureHalf, hallFixtureSpots, hallRoomDecor, hallRoomDoors } from '../public/js/group-hall-social.js?v=4b9cbdd6';
+import { GUEST_MAX, GUEST_STAND, guestDay, hallBookSpot, normalizeGuestbook } from '../public/js/hall-guestbook.js?v=eb300bbd';
+import { furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=befb6ceb';
 import { runGuests, skip } from './fixtures/hall-guests/run.mjs';
 
 const clearOfAll = (decor) => {

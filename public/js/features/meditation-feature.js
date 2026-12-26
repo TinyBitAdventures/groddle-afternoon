@@ -98,10 +98,10 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=4dfacb91';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { MEDITATE_TOGETHER_QUEST, MP_QUEST_COUNTERS, meditateTogetherSign } from '../quests-mp.js?v=8b71bb8c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { readVisitScene } from '../neighbours-mp.js?v=1cf8d17f';
+import { readVisitScene } from '../neighbours-mp.js?v=cfb5d10c';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

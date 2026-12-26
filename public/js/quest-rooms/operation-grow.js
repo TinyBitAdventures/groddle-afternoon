@@ -32,11 +32,11 @@
  * end beside the painted EXIT (or Leave). js/operation-grow-scene.js builds it.
  */
 
-import { JUMP_GAP, JUMP_RISE } from './puzzle-kit.js?v=e6152926';
+import { JUMP_GAP, JUMP_RISE } from './puzzle-kit.js?v=cca086ed';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { buildGrowBackground, makeStalk } from '../operation-grow-scene.js?v=533a9cdb';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
 export const W = 2500;
 export const H = 960;

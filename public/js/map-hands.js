@@ -3,7 +3,7 @@
  * one in your hands (beside you, and named on the visit's banner with the way to put it down). A thing
  * is this visit's only: nothing here reaches the pack.
  */
-import { anchorBottomCentre } from './sprite-feet.js?v=6a218264';
+import { anchorBottomCentre } from './sprite-feet.js?v=c6e48011';
 import { frameTexture, holdTexture, isLoaded, onLoaded, releaseTexture } from './textures.js?v=fd83a729';
 import { ROUTINE_COPY } from './map-routines.js?v=6804c889';
 

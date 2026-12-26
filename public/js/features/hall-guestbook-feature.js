@@ -18,9 +18,9 @@
 
 import { openBookReport } from '../book-view.js?v=a4d79097';
 import { LOT_CLASS } from '../group-hall-lot.js?v=69600f67';
-import { hallCabinetFeetY } from '../group-hall-social.js?v=dc20eff8';
-import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, hallBookSpot, normalizeGuestbook } from '../hall-guestbook.js?v=0b9211d8';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { hallCabinetFeetY } from '../group-hall-social.js?v=4b9cbdd6';
+import { GUEST_ICON, GUEST_MAX, GUEST_STAND, GUEST_TEXT as T, guestDay, hallBookSpot, normalizeGuestbook } from '../hall-guestbook.js?v=eb300bbd';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { openListDialog } from '../ui/storage-windows.js?v=522a06cf';
 

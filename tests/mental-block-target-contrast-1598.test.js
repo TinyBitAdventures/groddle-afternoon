@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeRoomCtx, testPixi } from './room-autoplay-harness.js';
 import { Display } from './fake-scene.js';
-import { MAP_STOP_LIT, room } from '../public/js/quest-rooms/mental-block.js?v=019e5910';
+import { MAP_STOP_LIT, room } from '../public/js/quest-rooms/mental-block.js?v=63c11c27';
 
 class RecGraphics extends Display {
   constructor() { super(); this.ops = []; this.pending = []; }

@@ -1237,7 +1237,7 @@
       "assets/sprites/furniture/lab/lab_crest_mab@3x.webp": "d879e395",
       "assets/sprites/furniture/lab/lab_crest_pot@3x.webp": "ee581f37",
       "assets/sprites/furniture/lab/lab_crest_spriggan@3x.webp": "198f8266",
-      "assets/sprites/furniture/lab/lab_crest_tii@3x.webp": "44ac2213",
+      "assets/sprites/furniture/lab/lab_crest_tii@3x.webp": "405f30fe",
       "assets/sprites/furniture/lab/lab_crest_zille@3x.webp": "419d207e",
       "assets/sprites/furniture/lab/lab_deco_fire_egg@3x.webp": "064e43d4",
       "assets/sprites/furniture/lab/lab_lamp_mangosteen@3x.webp": "bb972eef",

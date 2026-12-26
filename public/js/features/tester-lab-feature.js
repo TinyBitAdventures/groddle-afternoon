@@ -29,11 +29,11 @@ import { isLabHome, modelHome } from '../model-home.js?v=a64e8dce';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6a218264';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { sceneAnim } from '../deco-anim.js?v=add08906';
 import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=5d32d738';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=a70f30ee';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
@@ -41,10 +41,10 @@ import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-st
 import { labQuarterHouseChoices } from '../home-house.js?v=389e2c38';
 import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
 import { ownStaffPlaque } from '../staff-plaque.js?v=ed3aeb9d';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=134d748d';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=c6b8fef2';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=dc20eff8';
-import { libraryJob } from '../group-hall-library.js?v=6575e179';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=4b9cbdd6';
+import { libraryJob } from '../group-hall-library.js?v=52ab828e';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

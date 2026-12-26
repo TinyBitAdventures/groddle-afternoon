@@ -93,7 +93,7 @@ import {
 } from '../machine-rooms.js?v=2f304dc9';
 import { FUEL_CELL, FUEL_PER_CELL, FRESH_FUEL, refuelMachine, MAX_FUEL } from '../machines.js?v=2ad896f7';
 import { setToolRemaining } from '../tools.js?v=0ee68ad3';
-import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=6baa8f6a';
+import { isMachineOp, jobFuel, jobLimit } from '../home-machines.js?v=6b8ef89a';
 import { RECIPE_CATALOG } from '../making.js?v=e007760f';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { saveStore } from '../save-store.js?v=73050a51';
@@ -118,9 +118,9 @@ import {
   roomMachineState,
 } from '../machine-art.js?v=c65d7f33';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=6a218264';
+import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { hallRoomJob } from '../group-hall-room.js?v=bd836a40';
-import { markStreetEntity } from '../street-render.js?v=840fa2f9';
+import { markStreetEntity } from '../street-render.js?v=d3379cff';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

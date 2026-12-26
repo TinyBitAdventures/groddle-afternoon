@@ -21,7 +21,7 @@
 
 import { playOverlay } from '../overlays.js?v=e44e759a';
 import { makeWorldLabel, markWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { CRACKER_ART_H, CRACKER_HELP_TEXT, CRACKER_HELP_TEXT_DY, CRACKER_LIFT, CRACKER_MINE_TEXT, crackerMineLine, crackerOwnerId, crackerRole, crackerWho } from '../cracker-mp.js?v=84a149d1';
 

@@ -11,7 +11,7 @@
  * with the game's own code. Every change is an op (emitter.set, street.set { rumble }), so undo,
  * autosave and an agent's edits work as for everything else. DOM only through ctx.el.
  */
-import { whenChips } from './editor-quests.js?v=722938f4';
+import { whenChips } from './editor-quests.js?v=c904c31e';
 import { EFFECT_KINDS, EFFECT_WORDS, EFFECT_DEFAULTS, EFFECT_RANGES, EFFECT_LIMITS, RUMBLE_DEFAULTS, RUMBLE_RANGES, effectsCost, normaliseEmitter, rumbleShare } from '../street-effects.js?v=0a16680e';
 
 const round2 = (n) => Math.round(Number(n) * 100) / 100;

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   CELL, CLIMB_OUT_TEXT, LEVELS, POCKET_OFFER_MS, SHELF_Y, canClimb, columnsAfter, levelGeometry, pocketAt, room, stationStart,
-} from '../public/js/quest-rooms/mental-block.js?v=019e5910';
+} from '../public/js/quest-rooms/mental-block.js?v=63c11c27';
 
 /** Every pocket of the solved stations, scanning the shelf and the heights a block stacks to. */
 function solvedPockets(stage) {

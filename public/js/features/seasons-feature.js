@@ -71,7 +71,7 @@ import {
 } from '../glitchmas-cards.js?v=79becf4a';
 import { setCopyWait } from '../kept-with-you.js?v=62cbfd95';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -116,7 +116,7 @@ import { emblemCostFor } from '../shrines.js?v=6efd0c3e';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
 import { payDrop } from './drops-feature.js?v=1f005937';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=a5c5c957';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=81838649';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

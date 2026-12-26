@@ -12,7 +12,7 @@
  *
  * Canvas data: quoinFocus (the ignored kinds, "" for none), quoinFocusGrey (how many are drawn grey).
  */
-import { flashColorMatrixFilter } from '../street-render.js?v=840fa2f9';
+import { flashColorMatrixFilter } from '../street-render.js?v=d3379cff';
 import { QUOIN_TOUCH } from '../quoins.js?v=436447bc';
 import { isPartyStreet } from '../party-spaces.js?v=e922a008';
 import {

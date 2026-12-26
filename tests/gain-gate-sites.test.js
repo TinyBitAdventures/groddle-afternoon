@@ -26,7 +26,7 @@ import { runVerb } from '../public/content.js?v=2024102e';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=8a3b37cb';
 import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=fd372114';
-import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=391b1d2e';
+import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=12d1657c';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

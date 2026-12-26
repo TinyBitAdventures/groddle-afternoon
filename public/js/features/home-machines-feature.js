@@ -114,7 +114,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=6baa8f6a';
+} from '../home-machines.js?v=6b8ef89a';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=2f304dc9';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=c65d7f33';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=2ad896f7';
@@ -124,17 +124,17 @@ import { markLeaving, takeCopies } from '../copy-picks.js?v=af198feb';
 import { RECIPE_CATALOG } from '../making.js?v=e007760f';
 import { getSkillCatalog } from '../content-catalogs.js?v=a2436346';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=a7633b03';
-import { lookOf, poseOf } from './realtime-feature.js?v=ad00b657';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=1cf8d17f';
+import { lookOf, poseOf } from './realtime-feature.js?v=716ce7c2';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=cfb5d10c';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=73050a51';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { createSheetLoader } from '../sprite-sheets.js?v=c04c67dd';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=525d29bd';
-import { payAltarBonus } from './machine-rooms-feature.js?v=8254187e';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=3ba29e57';
+import { payAltarBonus } from './machine-rooms-feature.js?v=a3f529e8';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { standOnFeet } from '../sprite-feet.js?v=6a218264';
+import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { DRAG_DIST } from '../ui/home-builder.js?v=51e69495';
 import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=5de18621';

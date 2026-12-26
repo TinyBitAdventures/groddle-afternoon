@@ -7,7 +7,7 @@
  *   itemRows(ctx, opts)   a list of items with how many of each (and a chance, or a price), and "Add an item"
  *   itemWords(zone, id)   PURE: what an item is called
  */
-import { ANY, REAL_RANGES, isGameItem, worthOf } from '../map-real.js?v=0d10ba6f';
+import { ANY, REAL_RANGES, isGameItem, worthOf } from '../map-real.js?v=32b49ea1';
 import { ITEM_NAMES } from '../item-names-data.js?v=0553cee9';
 
 const SHOWN = 60;

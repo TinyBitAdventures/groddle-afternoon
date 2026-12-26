@@ -11,9 +11,9 @@
  * Seats: any chair, stool, armchair, bench, sofa, loveseat or bed, and the pieces SEATS names, can be sat on, unless the
  * layout says "seat": false. A bench, sofa, loveseat or bed holds several side by side and one may lie on it.
  */
-import { furnitureSize, isFurniture, pieceArt, piecePlatRows, pieceScale } from '../../public/js/home-decor.js?v=2dc34e8d';
+import { furnitureSize, isFurniture, pieceArt, piecePlatRows, pieceScale } from '../../public/js/home-decor.js?v=befb6ceb';
 import { hasLitFrame } from '../../public/js/lamp-lit.js?v=d926d844';
-import { SEAT_CLASSES, seatRun } from '../../public/js/sit-lie.js?v=97f114d1';
+import { SEAT_CLASSES, seatRun } from '../../public/js/sit-lie.js?v=52b3ba79';
 
 /** The drawn size of the Alakol house's own pieces, for one placed again (their SWF's stage, world px). */
 export const HOUSE_PIECES = Object.freeze({

@@ -14,7 +14,7 @@ import { CRAFTYBOT, buildSequence, canMake, canMakeText, craftybotSpec, createBo
 import { COMMANDS_WITH_WORDS, firstMark, matchCommands, stepMark } from '../public/js/ui/command-list.js?v=83caa43c';
 import { commandHelp } from '../public/js/slash-commands.js?v=1c51f55a';
 import { ROUTE_TEXT, addRouteStop, createRouteState, setRouteStops } from '../public/js/map-routes.js?v=a25b5d7a';
-import { pickStopLine } from '../public/js/features/map-routes-feature.js?v=efc36600';
+import { pickStopLine } from '../public/js/features/map-routes-feature.js?v=a8ac486c';
 import { NOTICE_TIME_CHOICES, createNoticeTime, noticeTiming, parseNoticeTime } from '../public/js/notice-time.js?v=1bc80271';
 import { NOTICE_KEEP_MS, createNotifier } from '../public/js/notify.js?v=75337d31';
 import { GROWL_HOLD_MS, GROWL_KEPT_MS, growlStayMs } from '../public/js/classic/classic-growl.js?v=5696ddb3';

@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { GAME_DIR } from '../tools/repos.mjs';
-import { DEMO_WORDS } from '../public/js/builder/maker-demo-api.js?v=0a6b44ef';
+import { DEMO_WORDS } from '../public/js/builder/maker-demo-api.js?v=b7b86f2e';
 
 let chromium = null;
 try { chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }

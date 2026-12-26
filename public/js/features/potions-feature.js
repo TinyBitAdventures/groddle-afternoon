@@ -86,8 +86,8 @@ import { emblemCostFor } from '../shrines.js?v=6efd0c3e';
 import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=78225675';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=9e1f2bcf';
 import { isPoisoned } from '../tree-poison.js?v=cdad07b2';
-import { furnitureSize } from '../home-decor.js?v=2dc34e8d';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=bc349b2c';
+import { furnitureSize } from '../home-decor.js?v=befb6ceb';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=a17bc8a2';
 import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=fd83a729';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
@@ -147,15 +147,15 @@ import {
   usePotion,
 } from '../potions.js?v=67a0c80a';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
-import { patchesFeature } from './patches-feature.js?v=33c1a18e';
-import { homesFeature } from './homes-feature.js?v=525d29bd';
-import { streetTreeIndex } from './tree-death-feature.js?v=2bbdf316';
-import { questRoomConverse } from './quest-instances-feature.js?v=3e9ae1b0';
+import { patchesFeature } from './patches-feature.js?v=fe0d0c38';
+import { homesFeature } from './homes-feature.js?v=3ba29e57';
+import { streetTreeIndex } from './tree-death-feature.js?v=e90ef090';
+import { questRoomConverse } from './quest-instances-feature.js?v=db10e2e4';
 import { doorKeyOpensShort } from '../door-key-opens.js?v=96829f78';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=23f44d45';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=0ee68ad3';
-import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { sharedStreet } from '../shared-street.js?v=576f48a9';
 
