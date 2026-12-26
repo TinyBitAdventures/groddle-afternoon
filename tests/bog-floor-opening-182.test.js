@@ -3,7 +3,8 @@
  * each Bog apartment pod the walk floor ran on to the pod's inner wall, past the frame's opening, so walking to
  * the end of a room hid the avatar's legs (and more) behind the frame. bogStyleSpec now serves each level pod
  * floor's open ends stopped where an avatar there is still wholly inside the opening (bogFloorsInView), with
- * the wall at that end moved in too. A ladder past that point keeps the floor running to the ladder's middle.
+ * the wall at that end moved in too. #1894: past that end the walk goes on up the frame's own curve (bogPodRim,
+ * tests/bog-rim-walk-1894.test.js); the furniture's bounds stay at the level floor's end. A ladder past that point keeps the floor running to the ladder's middle.
  * Furniture already placed past a new end is nudged back inside on load (bogAllPodBounds narrows with the
  * floor; home-decor.js fitBogApartmentFurniture runs on every load), and nothing is lost or copied.
  *
@@ -23,15 +24,18 @@ import {
   bogPodFrameRow,
   bogPodViewSpan,
   bogStyleSpec,
-} from '../public/js/bog-apartment.js?v=0be8c568';
-import { furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=befb6ceb';
+} from '../public/js/bog-apartment.js?v=475afd5a';
+import { furnitureSize, normalizeHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=b84cc3fa';
 
 const joinedAt = (floors, f, x, y) => floors.some((g) => g !== f && [[g.x1, g.y1], [g.x2, g.y2]].some(([gx, gy]) => Math.abs(gx - x) <= 1 && Math.abs(gy - y) <= 1));
 const podAt = (spec, x, y) => spec.pods.find((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h);
 const ladderAt = (spec, f, x) => spec.ladders.some((l) => l.x === x && f.y1 >= l.yTop - 4 && f.y1 <= l.yBot);
 
-/** The level pod floors' open ends (no other floor joins them) in `floors`: { f, x, side, pod }. */
-function openEnds(spec, floors) {
+const isRim = (f) => /-rim-(?:left|right)-\d+$/.test(f.id);
+
+/** The level pod floors' open ends (no other floor joins them; #1894's rims aside) in `floors`: { f, x, side, pod }. */
+function openEnds(spec, lines) {
+  const floors = lines.filter((f) => !isRim(f));
   const out = [];
   for (const f of floors) {
     if (f.y1 !== f.y2) continue;
@@ -99,13 +103,13 @@ describe('call 182: Bog apartment floors stop where each pod frame\'s opening en
       const walls = bogApartmentWalls(style);
       for (const e of spec.walkEnds) {
         const f = floors.find((g) => g.id === e.floorId);
-        const wall = walls.find((w) => Math.abs(w.x - e.x) <= 2 && f.y1 >= w.y && f.y1 <= w.y + w.h);
-        assert.ok(wall, `${style} ${e.floorId} ${e.side}: a wall stops the avatar at ${e.x}`);
-        assert.ok(e.side === 'left' ? wall.x <= e.x : wall.x >= e.x, `${style}: the wall stands past the floor's end`);
+        const wall = walls.find((w) => Math.abs(w.x - e.top) <= 2 && f.y1 >= w.y && f.y1 <= w.y + w.h);
+        assert.ok(wall, `${style} ${e.floorId} ${e.side}: a wall stops the avatar at ${e.top}`);
+        assert.ok(e.side === 'left' ? wall.x <= e.top : wall.x >= e.top, `${style}: the wall stands past the walk's end`);
       }
       const cellar = floors.find((f) => f.id === 'bog-apt-cellar');
       assert.deepEqual([cellar.x1, cellar.x2], [BOG_APARTMENT.cellar.left, BOG_APARTMENT.cellar.right], `${style}: the root cellar is unchanged`);
-      for (const f of floors.filter((g) => g.y1 !== g.y2)) {
+      for (const f of floors.filter((g) => g.y1 !== g.y2 && !isRim(g))) {
         assert.ok(joinedAt(floors, f, f.x1, f.y1) && joinedAt(floors, f, f.x2, f.y2), `${style} ${f.id}: the steps between pods still join both floors`);
       }
       const on = (x, y) => floors.some((f) => f.y1 === f.y2 && Math.abs(f.y1 - y) <= 4 && x >= f.x1 && x <= f.x2);

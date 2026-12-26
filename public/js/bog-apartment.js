@@ -1128,6 +1128,46 @@ export function bogPodViewSpan(pod, floorY, boxes = BOG_AVATAR_BOXES) {
   return { lo, hi };
 }
 
+/** #1894: a rim is walked in pieces of about this many px, up to this steep (rise over run), with a shoe's outer edge this far over it. */
+const RIM_STEP = 12;
+const RIM_MAX_SLOPE = 1;
+const RIM_SHOE = 9;
+
+/**
+ * #1894 (The Catface): the way on past a floor's end, up the curve of the pod's own frame. Call 182 stopped the
+ * floor where an avatar's shoes met the frame's rounded corner, so the corner's whole width was lost (139 px of
+ * the den's downstairs, its shelf with it). The feet now follow the rim the frame draws, so they stay in sight,
+ * until it is too steep to walk or the body or head would pass behind the frame's side. From `x` on `floorY`
+ * toward `side`, never past `limit`; returns the points [x, y] from the floor's end out, the first [x, floorY],
+ * or [] where the rim gives no room. PURE.
+ */
+export function bogPodRim(pod, floorY, side, x, limit, boxes = BOG_AVATAR_BOXES) {
+  const dir = side === 'left' ? -1 : 1;
+  const inside = (px, py) => {
+    const room = bogPodFrameRow(pod, py)?.opening;
+    return Boolean(room) && px >= room[0] && px <= room[1];
+  };
+  /** The lowest row in sight at px, no lower than the floor. */
+  const rim = (px) => {
+    for (let y = floorY; y > pod.y + pod.h / 2; y -= 1) if (inside(px, y - 1)) return y;
+    return null;
+  };
+  // The shoes may touch the rim; the body and the head stay clear of the frame.
+  const clear = (px, py) => boxes.slice(1).every((b) => {
+    const edge = px + dir * (side === 'left' ? b.left : b.right);
+    for (let y = Math.ceil(py - b.top); y <= py + b.bottom; y += 2) if (!inside(edge, y)) return false;
+    return true;
+  });
+  const points = [[x, floorY]];
+  for (let px = x + dir * RIM_STEP; dir * (limit - px) >= 0; px += dir * RIM_STEP) {
+    const y = rim(px + dir * RIM_SHOE);
+    const [lx, ly] = points[points.length - 1];
+    if (y == null || (ly - y) > RIM_MAX_SLOPE * Math.abs(px - lx) || !clear(px, y)) break;
+    points.push([px, y]);
+  }
+  return points.length > 1 ? points : [];
+}
+
 /** The pod whose frame holds point (x, y), or null. PURE. */
 function podHolding(spec, x, y) {
   return spec.pods.find((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) || null;
@@ -1138,12 +1178,24 @@ function podHolding(spec, x, y) {
  * thresholds between pods stay) stopped where an avatar there is still wholly inside its pod frame's
  * opening (bogPodViewSpan), so walking to the end of a room never hides the legs behind the frame. The
  * wall at each such end moves in with it. A ladder standing on the floor past that point keeps the floor
- * running to the ladder's middle, so it can still be climbed onto and stepped off. `walkEnds` lists the
- * ends that moved ({ floorId, podId, side, from, x }) for the furniture bounds (bogAllPodBounds). PURE.
+ * running to the ladder's middle, so it can still be climbed onto and stepped off. #1894: from any other such
+ * end the walk goes on up the frame's curve (bogPodRim, floors `<floorId>-rim-<side>-<n>`), and the wall stands
+ * at the top of that. `walkEnds` lists the ends that moved ({ floorId, podId, side, from, x, top }: x the level
+ * floor's end, which bounds the furniture in bogAllPodBounds, top the walk's own). PURE.
  */
 export function bogFloorsInView(spec) {
   const joined = (f, x, y) => spec.floors.some((g) => g !== f && [[g.x1, g.y1], [g.x2, g.y2]].some(([gx, gy]) => Math.abs(gx - x) <= 1 && Math.abs(gy - y) <= 1));
   const walkEnds = [];
+  const rims = [];
+  /** The rim past level floor `f`'s new end `x`, as floor lines; returns where the walk ends. */
+  const rimFrom = (f, pod, side, x, limit) => {
+    const points = bogPodRim(pod, f.y1, side, x, limit);
+    for (let i = 1; i < points.length; i += 1) {
+      const [a, b] = side === 'left' ? [points[i], points[i - 1]] : [points[i - 1], points[i]];
+      rims.push(Object.freeze({ ...f, id: `${f.id}-rim-${side}-${i}`, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }));
+    }
+    return points.length ? points[points.length - 1][0] : x;
+  };
   const floors = spec.floors.map((f) => {
     if (f.y1 !== f.y2) return f;
     let { x1, x2 } = f;
@@ -1157,13 +1209,15 @@ export function bogFloorsInView(spec) {
         const to = Math.min(Math.ceil(span.lo), ...ladders.map((l) => l.x));
         if (to > x1) {
           x1 = to;
-          walkEnds.push(Object.freeze({ floorId: f.id, podId: pod.id, side, from: f.x1, x: to }));
+          const top = ladders.some((l) => l.x === to) ? to : rimFrom(f, pod, side, to, f.x1);
+          walkEnds.push(Object.freeze({ floorId: f.id, podId: pod.id, side, from: f.x1, x: to, top }));
         }
       } else {
         const to = Math.max(Math.floor(span.hi), ...ladders.map((l) => l.x));
         if (to < x2) {
           x2 = to;
-          walkEnds.push(Object.freeze({ floorId: f.id, podId: pod.id, side, from: f.x2, x: to }));
+          const top = ladders.some((l) => l.x === to) ? to : rimFrom(f, pod, side, to, f.x2);
+          walkEnds.push(Object.freeze({ floorId: f.id, podId: pod.id, side, from: f.x2, x: to, top }));
         }
       }
     }
@@ -1175,9 +1229,9 @@ export function bogFloorsInView(spec) {
       const f = spec.floors.find((g) => g.id === e.floorId);
       return Math.abs(w.x - e.from) <= 4 && f.y1 >= w.y && f.y1 <= w.y + w.h;
     });
-    return end ? Object.freeze({ ...w, x: w.x + end.x - end.from }) : w;
+    return end ? Object.freeze({ ...w, x: w.x + end.top - end.from }) : w;
   });
-  return Object.freeze({ ...spec, floors: Object.freeze(floors), walls: Object.freeze(walls), walkEnds: Object.freeze(walkEnds) });
+  return Object.freeze({ ...spec, floors: Object.freeze([...floors, ...rims]), walls: Object.freeze(walls), walkEnds: Object.freeze(walkEnds) });
 }
 
 /** Call 190: the sky behind a greenhouse ceiling's glass in the pods, as #rrggbb (bogApartmentBackground). */
