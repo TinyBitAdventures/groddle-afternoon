@@ -140,6 +140,10 @@ export function createContextMenu({ doc, host, id = '', className = '', headClas
       }
       if (verbMenuKey(el, e)) e.preventDefault();
     });
+    // A press on its title or edge keeps the focus on the lit row: with it on the page, 1 to 9 and the arrows went to the street (#1888).
+    el.addEventListener('mousedown', (e) => {
+      if (!e.target?.closest?.('.vm-row')) e.preventDefault();
+    });
     // The Menu key's own contextmenu event lands on a row in here: never the browser's menu over it.
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     // A press anywhere else closes it (the surface's own right-click then opens it again there).

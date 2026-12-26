@@ -4,7 +4,8 @@
  * sent the verb as its row was picked. The rows are read from the source (tests/world-verb-scan.js).
  *
  * A new verb failing here: give its row a durationMs (a real action's time), or put its id in
- * INSTANT_VERBS (it only opens, asks, shows or says something) or DEFAULT_VERBS (it does something).
+ * INSTANT_VERBS (it only opens, asks, shows or says something), WAY_VERBS (a door, a lift, a signpost's arm)
+ * or DEFAULT_VERBS (it does something).
  *
  * Run: node --test tests/world-verb-kinds.test.js
  */
@@ -12,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, actionDurationFor } from '../public/js/action-timing.js?v=25985db2';
+import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=c1e1b341';
 import { worldVerbs } from './world-verb-scan.js';
 
 const PUB = join(import.meta.dirname, '../public');
@@ -39,7 +40,7 @@ const COPIED = new Set(['content.js', 'js/features/patches-feature.js', 'js/feat
 const STORAGE = new Set(['js/home-storage.js', 'js/features/home-storage-feature.js']);
 const listed = (id) => {
   const base = id.split(':')[0];
-  return INSTANT_VERBS.has(base) || DEFAULT_VERBS.has(base) || Object.hasOwn(ACTION_DURATION_MS, base);
+  return INSTANT_VERBS.has(base) || WAY_VERBS.has(base) || DEFAULT_VERBS.has(base) || Object.hasOwn(ACTION_DURATION_MS, base);
 };
 
 describe('world verbs and their time', () => {
@@ -56,6 +57,7 @@ describe('world verbs and their time', () => {
 
   it('no verb is on two lists, and none stays on one after its row is gone', () => {
     const ids = new Set(rows.map((r) => r.id.split(':')[0]));
+    for (const id of WAY_VERBS) assert.ok(!DEFAULT_VERBS.has(id) && !INSTANT_VERBS.has(id) && !Object.hasOwn(ACTION_DURATION_MS, id) && ids.has(id), id);
     for (const id of INSTANT_VERBS) assert.ok(!DEFAULT_VERBS.has(id) && !Object.hasOwn(ACTION_DURATION_MS, id), id);
     for (const id of DEFAULT_VERBS) assert.ok(ids.has(id), `${id} is no row's`);
     for (const id of INSTANT_VERBS) assert.ok(ids.has(id) || ['buy', 'sell'].includes(id), `${id} is no row's`);
@@ -67,6 +69,24 @@ describe('world verbs and their time', () => {
     for (const id of DEFAULT_VERBS) assert.equal(actionDurationFor('any_thing', id), DEFAULT_ACTION_MS, id);
     assert.equal(DEFAULT_ACTION_MS, 800);
     for (const [key, ms] of Object.entries(ACTION_DURATION_MS)) assert.ok(ms > 0, key);
+  });
+
+  it('a door, a lift and a signpost\'s arm go at once (Austin 2026-12-26)', () => {
+    for (const id of WAY_VERBS) assert.equal(actionDurationFor('any_thing', id.replace('*', '3')), 0, id);
+    assert.equal(actionDurationFor('mp_home_tower_elevator', 'ride:2'), 0);
+    for (const id of ['pick_up', 'pickup', 'pet', 'creature_0', 'sign_edit', 'sign_go_', '']) assert.equal(isWayVerb(id), false, id);
+    assert.equal(actionDurationFor('item', 'pick_up'), DEFAULT_ACTION_MS);
+  });
+
+  it('a double click or a held key takes one of them, not two', () => {
+    assert.equal(wayMustWait(), false, 'the first');
+    assert.equal(wayMustWait({ sinceMs: 200 }), true, 'a double click');
+    assert.equal(wayMustWait({ sinceMs: WAY_AGAIN_MS }), false);
+    assert.equal(wayMustWait({ sinceMs: 5000, moving: true }), true, 'on the loading card');
+    const game = readFileSync(join(PUB, 'game.js'), 'utf8');
+    const begin = game.slice(game.indexOf('\nfunction beginVerbAction('), game.indexOf('\n}\n', game.indexOf('\nfunction beginVerbAction(')));
+    assert.match(begin, /if \(isWayVerb\(verb\.id\)\) \{\s*if \(wayMustWait\(\{ sinceMs: performance\.now\(\) - wayTakenAt, moving: streetMoving\(\) \}\)\) return true;\s*wayTakenAt = performance\.now\(\);/);
+    assert.ok(begin.indexOf('isWayVerb(') < begin.indexOf('executeVerb('), 'asked before the verb runs');
   });
 
   const ITEMS = join(import.meta.dirname, '../../glitch-GameServerJS/items');

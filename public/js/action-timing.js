@@ -9,7 +9,7 @@ import { MINING_COSTS } from './mining.js?v=537631a3';
  * Verbs that only open a window, ask a question or show or say something: no wait, as in Glitch (the
  * client sent the verb as its row was picked, InteractionMenuController.as 976-982, and none of these
  * GameServerJS handlers runs a skill package or a timer first). Every world verb without a durationMs of
- * its own is here, in ACTION_DURATION_MS or in DEFAULT_VERBS (tests/world-verb-kinds.test.js holds it so).
+ * its own is here, in ACTION_DURATION_MS, in WAY_VERBS or in DEFAULT_VERBS (tests/world-verb-kinds.test.js holds it so).
  */
 export const INSTANT_VERBS = new Set([
   'browse', 'talk_to', 'inspect', 'open', 'buy', 'sell',
@@ -27,18 +27,42 @@ export const INSTANT_VERBS = new Set([
 
 /**
  * Verbs that do something at once in Glitch and keep the remake's short bar here (DEFAULT_ACTION_MS): a
- * thing taken, turned, given or gone through. A new world verb goes in one of the two lists, or says its durationMs.
+ * thing taken, turned or given. A new world verb goes in this list, INSTANT_VERBS or WAY_VERBS, or says its durationMs.
  */
 export const DEFAULT_VERBS = new Set([
   'butter_up', 'capture', 'celebrate', 'copy', 'cubimal_battle_pickup', 'deliver', 'disperse', 'dragon_pet', 'enjoy', 'flip',
   'furn_dont_sell', 'incubate', 'map_thing_pickup', 'mourn', 'notice', 'party_space_kick', 'pick_up', 'pile_collect',
   'pole_pickup', 'pull_string', 'questverb_give_cubimal', 'questverb_slather', 'spin',
-  // `*`: one a number (a community map's own verbs, a signpost's arms).
-  'creature_*', 'sign_go_*',
-  // Ways in, out and on.
+  // `*`: one a number (a community map's own verbs).
+  'creature_*',
+]);
+
+/**
+ * Ways in, out and on (a door, a lift's floor, a signpost's arm, a hatch): no wait (Austin 2026-12-26), as in
+ * Glitch: a door and a signpost started the move as they were used (TSFrontController.as startInteractionWith
+ * 3586-3607, startLocationMove), and doors and lifts whose rows say durationMs 0 already went at once. The bar had also
+ * kept a second press from going through twice: wayMustWait does that now (game.js beginVerbAction).
+ */
+export const WAY_VERBS = new Set([
   'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside', 'house_roof', 'knock',
   'leave', 'leave_house', 'leave_tower', 'return_to_world', 'ride', 'sign_quarter', 'tower_roof', 'travel', 'visit_home_street',
+  // `*`: one a number, a signpost's arms.
+  'sign_go_*',
 ]);
+
+/** After a way was taken, the next waits this long: the second press of a double click, or a key's repeat, is no second door. */
+export const WAY_AGAIN_MS = 700;
+
+/** PURE: is this verb a way in, out or on? */
+export function isWayVerb(verbId) {
+  const base = String(verbId || '').split(':')[0];
+  return WAY_VERBS.has(base) || (base.startsWith('sign_go_') && base.length > 8);
+}
+
+/** PURE: must a way asked for `sinceMs` after the last one was taken be left alone? `moving`: a street change is under way. */
+export function wayMustWait({ sinceMs = Infinity, moving = false } = {}) {
+  return moving || (sinceMs >= 0 && sinceMs < WAY_AGAIN_MS);
+}
 
 export const DEFAULT_ACTION_MS = 800;
 
@@ -94,7 +118,7 @@ const ACTION_GERUNDS = Object.freeze({
  */
 export function actionDurationFor(classId, verbId) {
   const baseVerb = String(verbId || '').split(':')[0];
-  if (!baseVerb || INSTANT_VERBS.has(baseVerb) || INSTANT_CLASSES.has(classId)) return 0;
+  if (!baseVerb || INSTANT_VERBS.has(baseVerb) || isWayVerb(baseVerb) || INSTANT_CLASSES.has(classId)) return 0;
   const exact = ACTION_DURATION_MS[`${classId}:${baseVerb}`];
   if (Number.isFinite(exact)) return Math.max(0, exact);
   const generic = ACTION_DURATION_MS[baseVerb];
