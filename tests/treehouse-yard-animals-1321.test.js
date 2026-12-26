@@ -431,3 +431,115 @@ describe('#1321 / R34: negative-worldLeft siblings in game.js, chicken-scare, ne
     assert.match(src, /const left = Number\(engine\.worldLeft\) \|\| 0;\s*const plopX = Math\.max\(left \+ 30, Math\.min\(\(engine\.worldW \|\| Infinity\) - 30, x \+ PIGGY_DEATH_DROPS\.plopDx\)\);/);
   });
 });
+
+describe('#1882: loft apartment butterflies and milkers stay on their saved floor when player climbs stairs or jumps', () => {
+  function loftEngine({ animals = [], machines = [], player = { x: 900, y: 575 } } = {}) {
+    const interactables = [];
+    const slot = { animals, machines, sticks: [], batterflies: [], guano: [], plops: [], starved: [], seq: animals.length };
+    const platforms = [
+      { id: 'upper', x1: 200, y1: 575, x2: 1400, y2: 575, pcPerm: 1, itemPerm: 1 },
+      { id: 'lower', x1: 200, y1: 855, x2: 1400, y2: 855, pcPerm: 1, itemPerm: 1 },
+    ];
+    const AnimatedSprite = class extends Display {
+      constructor(frames) {
+        super();
+        this.textures = frames;
+        this.loop = true;
+        this.playing = false;
+        this.anchor = { set(x, y = x) { this.x = x; this.y = y; } };
+      }
+      play() { this.playing = true; }
+      gotoAndStop() { this.playing = false; }
+    };
+    const engine = {
+      PIXI: { ...fakePixi, AnimatedSprite },
+      mode: 'solo',
+      started: true,
+      streetTsid: APARTMENT_TSID,
+      street: { tsid: APARTMENT_TSID, hubId: 0 },
+      worldLeft: 0,
+      worldW: 1600,
+      groundY: 855,
+      platforms,
+      player: { ...player },
+      pc: { energy: 80, mood: 80, xp: 0, imaginationUpgrades: [] },
+      inv: { butterfly_milker: 1 },
+      learnedSkills: ['herdkeeping_1'],
+      entityLayer: new Display(),
+      fxLayer: new Display(),
+      interactables,
+      textures: { butterfly: { frames: [fakePixi.Texture.EMPTY] } },
+      slot,
+      homeContext: () => ({ inHome: true, owned: true, room: 'interior', place: 'apartment' }),
+      transientInstance: () => false,
+      inScene: () => false,
+      param: () => null,
+      actingOn: () => false,
+      streetSlot: () => slot,
+      placement: () => [],
+      register(t) { interactables.push(t); return t; },
+      unregister(t) {
+        const i = interactables.indexOf(t);
+        if (i >= 0) interactables.splice(i, 1);
+      },
+      query() { return null; },
+      say() {},
+      toast() {},
+      pushActivity() {},
+      playSound() {},
+      achievement() {},
+      updateHud() {},
+      save() {},
+      setData() {},
+    };
+    setLazySheets(true);
+    animalHusbandryFeature.init(engine);
+    return engine;
+  }
+
+  it('a bottom-floor butterfly stays on y=855 when the player enters upstairs, climbs stairs, or jumps', () => {
+    const engine = loftEngine({
+      animals: [{ id: 'a1', classId: 'npc_butterfly', x: 800, homeX: 800, homeY: 855, state: { careDay: '126-03-30' } }],
+      player: { x: 800, y: 575 },
+    });
+    animalHusbandryFeature.onStreetClear();
+    animalHusbandryFeature.onStreetEnter(engine.street, engine);
+    animalHusbandryFeature.onTick(16, Date.now(), engine);
+
+    const bf = engine.interactables.find((t) => t.classId === 'npc_butterfly');
+    assert.ok(bf);
+    assert.ok(bf.sprite.y > 680, `spawned over bottom floor, got y=${bf.sprite.y}`);
+
+    const start = Date.now();
+    // Walk upstairs, jump in place, walk downstairs, jump again — butterfly must stay near bottom floor (y ~ 725..805).
+    const playerYs = [575, 430, 575, 855, 690, 575];
+    for (let i = 0; i < 180; i++) {
+      engine.player.y = playerYs[Math.floor(i / 30) % playerYs.length];
+      animalHusbandryFeature.onTick(16, start + i * 50, engine);
+      assert.ok(bf.sprite.y > 660 && bf.sprite.y < 855, `frame ${i} playerY=${engine.player.y}: butterfly stayed on bottom floor, got y=${bf.sprite.y}`);
+    }
+  });
+
+  it('a Butterfly Milker placed on the bottom floor saves y=855 and re-spawns on the bottom floor even when re-entering upstairs', () => {
+    const engine = loftEngine({ player: { x: 750, y: 855 } });
+    animalHusbandryFeature.onStreetClear();
+    animalHusbandryFeature.onStreetEnter(engine.street, engine);
+    const res = animalHusbandryFeature.packDrop('butterfly_milker', null, engine);
+    assert.equal(res?.ok, true);
+    assert.equal(engine.slot.machines.length, 1);
+    assert.equal(engine.slot.machines[0].y, 855);
+
+    // Leave and re-enter on the upper floor (player.y = 575): milker must still draw on bottom floor (y = 857).
+    engine.player.y = 575;
+    animalHusbandryFeature.onStreetClear();
+    animalHusbandryFeature.onStreetEnter(engine.street, engine);
+    const milker = engine.interactables.find((t) => t.classId === 'butterfly_milker');
+    assert.ok(milker);
+    assert.equal(milker.sprite.y, 857);
+  });
+
+  it('yard-verbs-mp-feature passes homeY for visited loft butterflies instead of defaulting to visitor player.y', () => {
+    const src = read('public/js/features/yard-verbs-mp-feature.js');
+    assert.match(src, /a\.classId === 'npc_butterfly'\s*\?\s*surfaceAt\(x, Number\.isFinite\(a\.homeY\) \? a\.homeY : y\)/);
+  });
+});

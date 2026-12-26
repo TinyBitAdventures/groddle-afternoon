@@ -896,7 +896,8 @@ function buildExtraAnimal(engine, row) {
   if (resolved.yardSide && resolved.wall != null && row.x >= resolved.wall) {
     row.x = Math.round(resolved.wall - YARD_WALL_GAP);
   }
-  const ground = surfaceAt(engine, row.x, resolved.spawnRefY);
+  const refY = resolved.spawnRefY ?? (Number.isFinite(Number(row.homeY)) ? Number(row.homeY) : undefined);
+  const ground = surfaceAt(engine, row.x, refY);
   spr.x = row.x;
   spr.y = row.classId === 'npc_butterfly' ? ground - 90 : ground;
   engine.entityLayer.addChild(spr);
@@ -1027,7 +1028,9 @@ function stepExtra(engine, entity, dtMs) {
     nowMs: now(),
     dtMs,
     held,
-    groundAt: (x, y) => (entity.row.classId === 'npc_butterfly' ? surfaceAt(engine, x) : animalFloorY(engine.platforms, x, y) ?? y),
+    groundAt: (x, y) => (entity.row.classId === 'npc_butterfly'
+      ? surfaceAt(engine, x, Number.isFinite(Number(entity.row.homeY)) ? Number(entity.row.homeY) : y)
+      : animalFloorY(engine.platforms, x, y) ?? y),
   });
   if (chicken) {
     // Standing, it plays the original's idle states, looks at a player at it and sits on an egg
@@ -1244,7 +1247,7 @@ function buildPlaced(engine, kind, row) {
   const scale = kind === 'stick' ? STICK_SCALE : 1;
   const spr = makeSprite(engine, ART[row.classTsid], { scale, z: itemZ(row.classTsid, { background: 7, normal: 3 }) });
   spr.x = row.x;
-  spr.y = surfaceAt(engine, row.x) + 2;
+  spr.y = surfaceAt(engine, row.x, Number.isFinite(Number(row.y)) ? Number(row.y) : undefined) + 2;
   spr._worldHitW = kind === 'stick' ? 50 : 70;
   spr._worldHitH = kind === 'stick' ? 90 : 80;
   const target = engine.register({
@@ -2390,9 +2393,10 @@ function pickupPlaced(engine, entity) {
  * Sets one stick or machine down at `atX` (Decoration Mode's drop point) or beside you, in the home
  * location you stand in. Returns false (with the refusal shown) where it cannot go.
  */
-function placeHere(engine, classTsid, atX = null) {
+function placeHere(engine, classTsid, atX = null, atY = null) {
   const s = slot(engine);
   const x = Math.round(Number.isFinite(atX) ? atX : (engine.player?.x || 200) + 30);
+  const y = Math.round(surfaceAt(engine, x, Number.isFinite(atY) ? atY : engine.player?.y));
   if (MAGIC_STICKS[classTsid]) {
     const gate = stickPlaceState(classTsid, { learned: engine.learnedSkills, ownYard: atHerdHome(engine), placed: s.sticks });
     if (!gate.enabled) {
@@ -2400,7 +2404,7 @@ function placeHere(engine, classTsid, atX = null) {
       return false;
     }
     engine.inv[classTsid] -= 1;
-    const row = { classTsid, x, distance: STICK_DISTANCE, ...floorTag(engine) };
+    const row = { classTsid, x, y, distance: STICK_DISTANCE, ...floorTag(engine) };
     s.sticks.push(row);
     buildPlaced(engine, 'stick', row);
     engine.playSound('ANIMAL_STICK', { volume: 0.6 });
@@ -2411,7 +2415,7 @@ function placeHere(engine, classTsid, atX = null) {
       return false;
     }
     engine.inv[classTsid] -= 1;
-    const row = { ...createMachine(classTsid, x, now()), ...floorTag(engine) };
+    const row = { ...createMachine(classTsid, x, now()), y, ...floorTag(engine) };
     s.machines.push(row);
     buildPlaced(engine, 'machine', row);
     // butterfly_milker.js 80-83 says milkers, meat_collector.js 80-83 collectors; piggy_feeder.js never warns.
@@ -3147,7 +3151,8 @@ export const animalHusbandryFeature = {
     }
     if (MAGIC_STICKS[classTsid] && !stickPlaceState(classTsid, { learned: engine.learnedSkills, ownYard: true, placed: slot(engine).sticks }).enabled) return null;
     const atX = at?.pointer && Number.isFinite(at?.x) ? at.x : null;
-    if (!placeHere(engine, classTsid, atX)) return { ok: false, reason: 'blocked', msg: '' };
+    const atY = at?.pointer && Number.isFinite(at?.y) ? at.y : null;
+    if (!placeHere(engine, classTsid, atX, atY)) return { ok: false, reason: 'blocked', msg: '' };
     return { ok: true, classTsid, count: 1, own: true };
   },
 

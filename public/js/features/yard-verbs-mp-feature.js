@@ -524,7 +524,8 @@ function createSession(engine, client) {
       x = Math.round(resolved.wall - YARD_WALL_GAP);
     }
     sprite.x = x;
-    const ground = visit.place === 'street' ? groundY() : surfaceAt(x, resolved.spawnRefY);
+    const refY = resolved.spawnRefY ?? (Number.isFinite(Number(row.homeY)) ? Number(row.homeY) : undefined);
+    const ground = visit.place === 'street' ? groundY() : surfaceAt(x, refY);
     sprite.y = row.classId === 'npc_butterfly' ? ground - 90 : ground;
     engine.entityLayer.addChild(sprite);
     const target = engine.register({
@@ -546,7 +547,8 @@ function createSession(engine, client) {
       worldW: engine.worldW,
       wall: resolved.wall,
     };
-    visit.animals.set(row.id, { id: row.id, classId: row.classId, state, sprite, target, walk, drive: { holdUntil: 0 }, snap: animalUses(row.classId, state) });
+    const homeY = Number.isFinite(Number(row.homeY)) ? Number(row.homeY) : ground;
+    visit.animals.set(row.id, { id: row.id, classId: row.classId, homeY, state, sprite, target, walk, drive: { holdUntil: 0 }, snap: animalUses(row.classId, state) });
   }
 
   function draw(view, tsid, name) {
@@ -1500,7 +1502,9 @@ function createSession(engine, client) {
         // #1258 / #1321: away from the street, the place's floors as the owner's page finds them, capped for walking animals.
         groundAt: visit.place === 'street'
           ? () => groundY()
-          : (x, y) => (a.classId === 'npc_butterfly' ? surfaceAt(x) : animalFloorY(engine.platforms, x, y) ?? y),
+          : (x, y) => (a.classId === 'npc_butterfly'
+            ? surfaceAt(x, Number.isFinite(a.homeY) ? a.homeY : y)
+            : animalFloorY(engine.platforms, x, y) ?? y),
       });
       if (chicken) {
         // The owner's page draws the same walk, so both see the same idle state at the same frame.
