@@ -227,7 +227,8 @@ async function seedSave(pl) {
   const save = { kind: 'groddle-multiplayer', format: 1, entries: { playerState: JSON.stringify(playerState), location: JSON.stringify({ tsid: START_STREET }) } };
   for (let i = 0; i < 4; i++) {
     const cur = await (await pl.ctx.request.get(`${SITE}/wp-json/groddle/v1/save`, { headers: { 'X-WP-Nonce': nonce } })).json().catch(() => ({}));
-    const r = await pl.ctx.request.put(`${SITE}/wp-json/groddle/v1/save`, { headers: { 'X-WP-Nonce': nonce }, data: { version: cur.version || 0, data: save } });
+    const payload = cur.data?.build ? { ...save, build: cur.data.build } : save;
+    const r = await pl.ctx.request.put(`${SITE}/wp-json/groddle/v1/save`, { headers: { 'X-WP-Nonce': nonce }, data: { version: cur.version || 0, data: payload } });
     if (r.status() === 200) return;
     note('seed', pl.key, r.status(), (await r.text()).slice(0, 200));
     await wait(1500);
