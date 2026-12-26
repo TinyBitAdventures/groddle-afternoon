@@ -26,6 +26,7 @@ import {
   hallChoices,
   hallHere,
   hallStore,
+  isShopBoxPotion,
   hallRoomDecor,
   hallRoomJob,
   hallRoomTsid,
@@ -41,7 +42,9 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
+  shopStockMax,
 } from '../public/js/group-hall-social.js?v=2a280eb1';
+import { bindToolInventory, createToolConditionState, syncToolCopies, takeFullChargeCopies, toolCopies } from '../public/js/tools.js?v=0bf4588a';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=c6077b58';
@@ -330,5 +333,64 @@ describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\"
     assert.match(scene, /const d = hallEndDoorAt\(side, width, ends\[side\]\);/);
     const lot = F.verbsFor({ classId: 'group_hall_lot_door', state: { job: '692' } }, {});
     assert.deepEqual(lot.map((v) => [v.id, v.label, v.tooltip]), [['hall_room_lot', 'Leave', 'Back out to Archimedes Acres']]);
+  });
+});
+
+describe('#1864: full-charge potions in Group Hall Shop Boxes', () => {
+  it('allows untagged multi-use potions while keeping tools, powders, and tagged items out', () => {
+    assert.equal(isShopBoxPotion('potion_amorous_philtre'), true);
+    assert.equal(isShopBoxPotion('potion_rook_balm'), true);
+    assert.equal(isShopBoxPotion('potion_garden_water'), true);
+    assert.equal(isShopBoxPotion('potion_animal_youth'), true);
+    // Tagged potion (Draught of Giant Amicability), regular tools, powders, cubimals, and notes stay out.
+    assert.equal(isShopBoxPotion('potion_favor'), false);
+    assert.equal(isShopBoxPotion('pick'), false);
+    assert.equal(isShopBoxPotion('hoe'), false);
+    assert.equal(isShopBoxPotion('sneezing_powder'), false);
+    assert.equal(isShopBoxPotion('npc_cubimal_chick'), false);
+    assert.equal(isShopBoxPotion('note'), false);
+    assert.doesNotMatch(HALL_TEXT.shopUsedPotion, /[—–]/);
+  });
+
+  it('counts only untouched full-charge bottles and removes full bottles without refilling partially-used ones', () => {
+    const inv = {
+      potion_amorous_philtre: 3,
+      potion_rainbow_juice: 2,
+      potion_favor: 1,
+      pick: 2,
+      apple: 5,
+    };
+    const toolState = createToolConditionState({
+      condition: {
+        potion_amorous_philtre: { copies: [5, 2, 5], remaining: 2, broken: false, uses: 3, repairs: 0 },
+      },
+    });
+    bindToolInventory(toolState, inv);
+
+    assert.equal(shopStockMax('apple', inv, toolState), 5);
+    assert.equal(shopStockMax('potion_rainbow_juice', inv, toolState), 2, '1-use potions stay stockable');
+    assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 2, 'only the 2 full 5/5 bottles count');
+    assert.equal(shopStockMax('potion_favor', inv, toolState), 0, 'tagged potion stays out');
+    assert.equal(shopStockMax('pick', inv, toolState), 0, 'regular tools stay out');
+
+    // Stock both full bottles: the partially-used 2/5 bottle must remain untouched in the player pack.
+    assert.equal(takeFullChargeCopies(toolState, 'potion_amorous_philtre', 2), 2);
+    inv.potion_amorous_philtre -= 2;
+    syncToolCopies(toolState, 'potion_amorous_philtre');
+    assert.deepEqual(toolCopies(toolState, 'potion_amorous_philtre').map((c) => c.remaining), [2]);
+    assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 0, 'only used bottle left');
+
+    // Buying or taking back a bottle from the shop box grants a fresh full-charge bottle alongside the used one.
+    inv.potion_amorous_philtre += 1;
+    syncToolCopies(toolState, 'potion_amorous_philtre');
+    assert.deepEqual(toolCopies(toolState, 'potion_amorous_philtre').map((c) => c.remaining), [2, 5]);
+    assert.equal(shopStockMax('potion_amorous_philtre', inv, toolState), 1);
+  });
+
+  it('wires shopStockMax, takeFullChargeCopies, and shopUsedPotion into group-hall-social-feature.js', () => {
+    const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    assert.match(feature, /shopStockMax\(cls, engine\.inv, engine\.toolState\)/);
+    assert.match(feature, /takeFullChargeCopies\(engine\.toolState, cls, moved\)/);
+    assert.match(feature, /HALL_TEXT\.shopUsedPotion/);
   });
 });

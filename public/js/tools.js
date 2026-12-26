@@ -668,6 +668,32 @@ export function takeToolCopy(state, classTsid, { copy, take = true } = {}) {
 }
 
 /**
+ * #1864: move up to `n` untouched (full-charge) copies to the end of `row.copies` so the next
+ * inventory removal drops full bottles instead of partially-used ones (preventing a free refill
+ * when stocking full potions in a Group Hall Shop Box while holding a partially-used bottle).
+ * Returns how many full copies were queued to leave.
+ */
+export function takeFullChargeCopies(state, classTsid, n = 1) {
+  const def = TOOL_CONDITION_CATALOG[classTsid];
+  if (!def || !def.charges || def.tags || !state) return 0;
+  const row = ensureToolCondition(state, classTsid);
+  const want = Math.max(0, Math.floor(Number(n) || 0));
+  if (!row || !row.copies.length || want <= 0) return 0;
+  const kept = [];
+  const leaving = [];
+  for (let i = row.copies.length - 1; i >= 0; i -= 1) {
+    if (leaving.length < want && row.copies[i] >= def.capacity) leaving.push(row.copies[i]);
+    else kept.push(row.copies[i]);
+  }
+  if (!leaving.length) return 0;
+  kept.reverse();
+  leaving.reverse();
+  row.copies = [...kept, ...leaving];
+  settleRow(row, def);
+  return leaving.length;
+}
+
+/**
  * The wear a hand-over of `n` tools carries (a gift, a trade, an auction: one
  * value per class on the wire): the most worn of the `n` that will leave (the
  * last ones), so a tool passed between characters is never mended by it.

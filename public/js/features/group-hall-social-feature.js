@@ -55,7 +55,7 @@ import { textureFromUrl } from '../textures.js?v=b452b019';
 import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=2ce6fadc';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=0bf4588a';
+import { TOOL_CONDITION_CATALOG, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=0bf4588a';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=e347572d';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=40132fad';
@@ -113,6 +113,7 @@ import {
   hallRoomTsid,
   hallSocialJob,
   hallStore,
+  isShopBoxPotion,
   lotStreetJob,
   mayDecorate,
   mayEnterHall,
@@ -126,6 +127,7 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
+  shopStockMax,
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
@@ -350,10 +352,14 @@ function ownerOf(engine, job) {
 /** Bring a scene's ledger receipt in once: what you gave leaves the pack, what you got comes in. */
 function applyReceipt(engine, op, gave = {}, got = {}, currants = 0) {
   if (engine.query?.('ledgerReceipt', String(op || ''), engine) === false) return false;
-  for (const [cls, n] of Object.entries(gave || {})) removeItem(engine.inv, cls, Math.min(Number(n) || 0, countItem(engine.inv, cls)));
+  for (const [cls, n] of Object.entries(gave || {})) {
+    removeItem(engine.inv, cls, Math.min(Number(n) || 0, countItem(engine.inv, cls)));
+    if (engine.toolState && TOOL_CONDITION_CATALOG[cls]) syncToolCopies(engine.toolState, cls);
+  }
   for (const [cls, n] of Object.entries(got || {})) {
     ensureItem(cls);
     addItem(engine.inv, cls, Number(n) || 0);
+    if (engine.toolState && TOOL_CONDITION_CATALOG[cls]) syncToolCopies(engine.toolState, cls);
   }
   if (currants) {
     engine.pc.currants = Math.max(0, (Number(engine.pc.currants) || 0) + currants);
@@ -3016,22 +3022,28 @@ async function shopAct(engine, uid, verb) {
   if (verb === 'hall_free') return takeFree(engine, uid);
   if (verb === 'hall_stock') {
     const items = Object.entries(engine.inv || {})
-      .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !isTool(cls) && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls))
-      .map(([cls, n]) => ({ cls, label: labelOf(cls), icon: iconOf(cls), count: n }))
+      .map(([cls]) => ({ cls, count: shopStockMax(cls, engine.inv, engine.toolState) }))
+      .filter(({ cls, count }) => count > 0 && ITEM_CATALOG[cls] && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls))
+      .map(({ cls, count }) => ({ cls, label: labelOf(cls), icon: iconOf(cls), count }))
       .sort((p, q) => p.label.localeCompare(q.label));
     if (!items.length) {
-      say(engine, HALL_TEXT.shopNothing);
+      const hasUsedPotion = Object.entries(engine.inv || {}).some(
+        ([cls, n]) => n > 0 && ITEM_CATALOG[cls] && isShopBoxPotion(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls),
+      );
+      say(engine, hasUsedPotion ? HALL_TEXT.shopUsedPotion : HALL_TEXT.shopNothing);
       return false;
     }
     const beforeBox = { cls: b.cls, stock: b.stock, price: b.price };
     const stock = (cls) => openCountDialog({
-      title: `How many ${pluralOf(cls)}?`, icon: iconOf(cls), label: labelOf(cls), max: countItem(engine.inv, cls), kind: 'storageDeposit', verb: HALL_TEXT.stock,
+      title: `How many ${pluralOf(cls)}?`, icon: iconOf(cls), label: labelOf(cls), max: shopStockMax(cls, engine.inv, engine.toolState), kind: 'storageDeposit', verb: HALL_TEXT.stock,
       onOk: async (n) => {
         const op = newOpId('hb');
         let stocked = false;
         try {
           const a = await siteApi().stock(gid, uid, { op, class: cls, n });
-          applyReceipt(engine, op, { [cls]: Number(a?.n) || n }, {});
+          const moved = Number(a?.n) || n;
+          if (isShopBoxPotion(cls) && engine.toolState) takeFullChargeCopies(engine.toolState, cls, moved);
+          applyReceipt(engine, op, { [cls]: moved }, {});
           last = `stock:${uid}:${cls}:${a?.n}`;
           stocked = true;
           // Hall Monitor (ours, Austin 2026-12-19, Explainer dec-19-quests-for-finished-features call 2): features/hall-tour-feature.js.

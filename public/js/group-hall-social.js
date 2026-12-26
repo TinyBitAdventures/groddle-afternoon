@@ -43,6 +43,7 @@ import { INTERIOR, PLAT_DEPTH, createHomeDecorState, furnitureDef, furnitureDraw
 import { applyUpgrade, cleanHistory, cleanUpgradeId } from './furniture-upgrades.js?v=f37be910';
 import { footOf } from './sprite-feet.js?v=701da8fd';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=0f856000';
+import { TOOL_CONDITION_CATALOG, toolCopies } from './tools.js?v=0bf4588a';
 import { freeOf, freeVerb } from './hall-free-box.js?v=311d32ab';
 import { isTrophyDecor } from './home-trophies.js?v=32b2753f';
 
@@ -1067,6 +1068,33 @@ export function shopRefuses(cls) {
 }
 
 /**
+ * #1864 (Austin 2026-12-26): untagged multi-use potions (Amorous Philtre, Rook Balm,
+ * Garden potions, etc.) may be stocked in Group Hall Shop Boxes when full-charge; tagged
+ * potions (Draught of Giant Amicability / potion_favor), powders, and regular tools stay out.
+ */
+export function isShopBoxPotion(cls) {
+  const c = String(cls || '');
+  if (!c.startsWith('potion_')) return false;
+  const def = TOOL_CONDITION_CATALOG[c];
+  return Boolean(def && def.charges && !def.tags);
+}
+
+/**
+ * #1864: how many copies of `cls` may be stocked in a Group Hall Shop Box.
+ * Normal stackable items (and 1-use potions): full pack count.
+ * Untagged multi-use potions: only untouched (full-charge) bottles.
+ * Regular tools, powders, and tagged items (potion_favor, Cubimals, Notes): 0.
+ */
+export function shopStockMax(cls, inv, toolState = null) {
+  const n = Math.max(0, Math.floor(Number(inv?.[cls]) || 0));
+  if (n <= 0) return 0;
+  if (!TOOL_CONDITION_CATALOG[cls]) return n;
+  if (!isShopBoxPotion(cls)) return 0;
+  if (!toolState) return n;
+  return Math.min(n, toolCopies(toolState, cls).filter((c) => c.remaining >= c.capacity).length);
+}
+
+/**
  * The box's line under its name: what it sells and whose it is. #1256: a box emptied with its takings
  * not collected is still its stocker's: to them it says the currants waiting, to others whose box it
  * is; a stocked box with no price says it isn't priced yet.
@@ -1248,6 +1276,7 @@ export const HALL_TEXT = Object.freeze({
   shopNoTrophy: "Trophies can't be sold, so they stay out of the shop.",
   shopNoSale: "That can't be sold, so it stays out of the shop.",
   shopNothing: 'Nothing in your pack can go in this box. Tools, furniture, trophies and things that can\'t be sold stay out.',
+  shopUsedPotion: "Only full, unused potions can go in a hall's shop boxes.",
   // hallux: the sign by the shop boxes, tying them to the hall.
   shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,
   // #1223 (Austin 2026-12-12): who stocks them is who decorates.
