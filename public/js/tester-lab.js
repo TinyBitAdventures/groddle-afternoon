@@ -14,7 +14,7 @@
 
 import { INTERROGATION_FLOOR_Y } from './interrogation-room.js?v=f621c3b9';
 import { LAB_HOMES } from './model-home.js?v=a64e8dce';
-import { physicsMultipliers } from './location-events.js?v=fac54a7b';
+import { physicsMultipliers } from './location-events.js?v=bb50fc58';
 
 export const TESTER_LAB_TSID = 'GIFTESTERSLAB01';
 export const TESTER_LAB_SOURCE_TSID = 'LIFTESTERSLAB01';
@@ -314,17 +314,6 @@ export const TESTER_LAB_PROTOTYPES = Object.freeze([
     tag: 'Lab Beta',
   }),
   Object.freeze({
-    id: 'library-card-catalog',
-    name: 'Group Library Card Catalog',
-    desc: 'Click any Group Library Card Catalog to search every book shelved in that Library by title, author, page headings, text, or bay, and jump straight to reading it.',
-    href: '/play/online/',
-    action: 'library-card-catalog',
-    flag: true,
-    icon: 'book',
-    how: 'Click the Card Catalog in any Group Library.',
-    tag: 'Lab Beta',
-  }),
-  Object.freeze({
     id: 'key-ring',
     name: 'Key Ring',
     desc: 'One place for your door keys, house keys, papers and tickets. Keys and tickets hang on it and take no pack slots. Turn it off any time and everything goes back in your pack.',
@@ -614,7 +603,7 @@ export const TESTER_LAB_GUIDE = Object.freeze({
     Object.freeze({
       id: 'lab-features',
       heading: 'Lab Features',
-      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Made for You, Group Library Card Catalog) on or off. They work everywhere in the game.',
+      body: 'Press Features at the top of the Lab to turn features still being tested (Key Ring, Currants Ledger, Made for You) on or off. They work everywhere in the game.',
     }),
     Object.freeze({
       id: 'keepsakes-buttons',

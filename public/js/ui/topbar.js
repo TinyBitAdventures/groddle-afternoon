@@ -22,18 +22,18 @@
  * The pure helpers below are tested without a DOM (tests/topbar.test.js).
  */
 import { energyGaugeStep, moodGauge, vitalLevel, vitalTitle } from '../vitals.js?v=5efac5f3';
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f1cb3c55';
-import { loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=c507bfb5';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=1f6e5900';
+import { AUDIO_DEFAULTS, loadAudioRestore, saveAudioRestore } from '../audio-pref.js?v=90cc4e84';
 import { OTHER_MUSIC_HINT, OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
-import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=dba41a88';
+import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=4a3abaf9';
 import { PHONE_ZOOM_HINT, ZOOM_FIXED_NOTE, ZOOM_KEYS_HINT, ZOOM_KEYS_LABEL, ZOOM_KEYS_SWITCH_HINT, clampZoom, phoneSideways, phoneZoomEnds, phoneZoomLabel, phoneZoomValueText, zoomKeysHint, zoomLabel, zoomValueText } from '../world-zoom.js?v=eb181164';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL } from '../night-tint.js?v=f9f7e5f2';
-import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=38e4e6dd';
+import { STREET_MAP_HINT, STREET_MAP_LABEL } from './street-minimap.js?v=0131a217';
 import { focusBack } from './focus-return.js?v=da190597';
 import { applyStatColors, paintStatIcons } from '../stat-icons.js?v=bda12122';
-import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=ad2a20d3';
-import { createSettingsWindow } from './settings-window.js?v=578dfde4';
+import { VENDOR_FINDER_TEXT } from '../vendor-finder.js?v=1aa8f48d';
+import { createSettingsWindow } from './settings-window.js?v=2ac6478c';
 
 /** The Menu's groups, in the mock's order; Social shows only when something is in it. */
 export const MENU_GROUPS = Object.freeze([
@@ -410,14 +410,14 @@ export function volumeLevel(v, fallback = 100) {
 
 /**
  * PURE: clicking a channel's name (Effects, Music). A channel that plays goes to 0 and remembers
- * its level; a silent one goes back to the level it remembered (100 if none).
+ * its level; a silent one goes back to the level it remembered (`usual`, the game's own mix, if none).
  * Returns { level, restore } (restore: what to remember next).
  */
-export function soundChannelToggle(level, restore) {
+export function soundChannelToggle(level, restore, usual = 100) {
   const now = volumeLevel(level, 0);
   if (now > 0) return { level: 0, restore: now };
-  const back = volumeLevel(restore, 100);
-  return { level: back > 0 ? back : 100, restore: back > 0 ? back : 100 };
+  const back = volumeLevel(restore, usual) || usual;
+  return { level: back, restore: back };
 }
 
 // --------------------------------------------------------------------- DOM
@@ -1533,6 +1533,8 @@ function installSound(doc, audio) {
     worldRow.title = SOUND_GROUP_TEXT.effects.hint;
     worldRow.after(row);
   }
+  const musicRow = doc.getElementById('music-volume')?.parentElement;
+  if (musicRow) musicRow.title = SOUND_GROUP_TEXT.music.hint;
   const rows = [['effects', doc.getElementById('sfx-volume')], ['interface', doc.getElementById('interface-volume')], ['music', doc.getElementById('music-volume')]];
   // G918 (#447): "Let other apps' music keep playing" sits under Music; while it is on, Music is off.
   const other = audio?.otherMusic ? otherMusicToggle(doc, audio.otherMusic, { id: 'sound-other-music' }) : null;
@@ -1587,7 +1589,7 @@ function installSound(doc, audio) {
     });
     pop.querySelector(`[data-sound-toggle="${kind}"]`)?.addEventListener('click', (e) => {
       e.preventDefault();
-      const next = soundChannelToggle(audio?.levels?.()?.[kind], restore[kind]);
+      const next = soundChannelToggle(audio?.levels?.()?.[kind], restore[kind], AUDIO_DEFAULTS[kind]);
       restore[kind] = next.restore;
       keep();
       audio?.setLevel?.(kind, next.level);

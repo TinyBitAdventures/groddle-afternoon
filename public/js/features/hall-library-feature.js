@@ -35,10 +35,9 @@ import { mountNoteView } from '../note-view.js?v=309ed2ae';
 import {
   CARD_CATALOG_TEXT,
   buildCardCatalogIndex,
-  cardCatalogEnabled,
   searchCardCatalog,
-} from '../library-card-catalog.js?v=53c54173';
-import { hallLive } from '../hall-demo.js?v=011fee86';
+} from '../library-card-catalog.js?v=2bd39457';
+import { hallLive } from '../hall-demo.js?v=7930fd08';
 import { hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
 import {
   LIBRARY_BAY_CAPACITY,
@@ -63,8 +62,8 @@ import {
   librarySkyAt,
   mayNameBays,
   shelfBookUrl,
-} from '../group-hall-library.js?v=20bebcd8';
-import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=ea032d9d';
+} from '../group-hall-library.js?v=88f35f78';
+import { giveBook, packBooks, readBook, takePackBook } from './hall-books-feature.js?v=855ee2be';
 
 export const HALL_LIBRARY_FEATURE_ID = 'hall-library';
 const CLASS_ANNEX_DOOR = 'hall_library_annex_door';
@@ -275,13 +274,11 @@ function clearCatalogTargets(engine) {
 }
 
 /**
- * #1385 (Testers' Lab Beta): register click targets on placed Card Catalog pieces when the
- * Card Catalog Lab feature flag is active; when off, leave Card Catalogs purely decorative.
+ * #1385: the placed Card Catalog pieces answer a click, as the bays do.
  */
 function syncCardCatalogTargets(engine) {
   if (!lib) return;
   clearCatalogTargets(engine);
-  if (!cardCatalogEnabled(engine)) return;
   for (const p of lib.pieces || []) {
     if (p?.item?.classTsid !== CARD_CATALOG_PIECE || !p.box || p.box.destroyed) continue;
     const t = engine?.register?.({
@@ -510,11 +507,11 @@ function domEl(tag, attrs = {}, text = '') {
 }
 
 /**
- * #1385 (Testers' Lab Beta): open the searchable Card Catalog modal indexing every book currently
+ * #1385: open the searchable Card Catalog modal indexing every book currently
  * shelved across all bays of this Group Library.
  */
 async function openCardCatalog(engine) {
-  if (!lib || !cardCatalogEnabled(engine) || typeof document === 'undefined') return false;
+  if (!lib || typeof document === 'undefined') return false;
   const data = await readShelves(engine, { catalog: true });
   if (!data || !lib) return false;
   ensureCatalogStyle();
@@ -841,7 +838,7 @@ export const hallLibraryFeature = {
     return true;
   },
 
-  /** #1385: bind placed Card Catalog pieces in the Library reading room when the Lab flag is on. */
+  /** #1385: bind placed Card Catalog pieces in the Library reading room. */
   hallRoomShown({ library = false, pieces = [], decorating = null } = {}, engine) {
     if (!library || !lib) return null;
     lib.pieces = Array.isArray(pieces) ? pieces : [];
@@ -850,18 +847,18 @@ export const hallLibraryFeature = {
     return null;
   },
 
-  /** #1385: Testers' Lab toggle updates Card Catalog targets immediately. */
-  cardCatalogToggle(_next, engine) {
-    syncCardCatalogTargets(engine);
-    return null;
+  /** The hall bar's Card Catalog button (group-hall-social-feature.js renderBar): the way in from anywhere in the room. */
+  hallLibraryCatalog(engine) {
+    openCardCatalog(engine);
+    return true;
   },
 
-  verbsFor(target, engine) {
+  verbsFor(target, _engine) {
     if (target?.featureId !== HALL_LIBRARY_FEATURE_ID) return null;
     if (target.classId === CLASS_ANNEX_DOOR) return [{ id: 'hall_library_enter', label: LIBRARY_TEXT.enterVerb, tooltip: LIBRARY_TEXT.enterTip, enabled: true, durationMs: 0, primary: true }];
     if (target.classId === CLASS_BAY) return [{ id: 'hall_library_browse', label: LIBRARY_TEXT.browse, tooltip: LIBRARY_TEXT.browseTip, enabled: true, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CARD_CATALOG) {
-      if (!cardCatalogEnabled(engine) || lib?.decorating?.()) return null;
+      if (lib?.decorating?.()) return null;
       return [{ id: 'hall_library_catalog', label: CARD_CATALOG_TEXT.verb, tooltip: CARD_CATALOG_TEXT.verbTip, enabled: true, durationMs: 0, primary: true }];
     }
     return null;

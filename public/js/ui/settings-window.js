@@ -14,7 +14,7 @@
  * Built on first open. Keys pressed in it stay in it (the game's movement keys never fire under it);
  * Esc, `,` and Done close it and focus goes back where it was. Its look is style.css's SETTINGS block.
  */
-import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=f1cb3c55';
+import { SOUND_GROUP_TEXT } from '../sound-groups.js?v=1f6e5900';
 import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/ui-mode.js?v=a72c8712';
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=77822aee';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=e593a487';
@@ -23,7 +23,7 @@ import { SIDE_PANELS_HINT, SIDE_PANELS_LABEL, sidePanels } from '../side-panels.
 import { KEEP_AWAKE_LABEL, KEEP_AWAKE_UNSUPPORTED, screenWake } from '../screen-wake.js?v=3fc6397e';
 import { SKY_ORB_LABEL, skyOrbSetting } from '../sky-orb-setting.js?v=85bf37d6';
 import { NOTICE_TIME_CHOICES, NOTICE_TIME_LABEL, noticeTime } from '../notice-time.js?v=1bc80271';
-import { STREET_MAP_LABEL } from './street-minimap.js?v=38e4e6dd';
+import { STREET_MAP_LABEL } from './street-minimap.js?v=0131a217';
 import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=5d26e8bc';
 import {
   SAFE_GRAPHICS_LABEL,
@@ -43,12 +43,12 @@ import {
 } from '../simple-graphics.js?v=e9076e8c';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_LABEL, routePref } from '../route-pref.js?v=3db01881';
-import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=dba41a88';
+import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=4a3abaf9';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=f92dbb0c';
 import { focusBack } from './focus-return.js?v=da190597';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
-import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=4c1cd614';
+import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=9211fff0';
 
 export const SETTINGS_TITLE = 'Settings';
 
@@ -381,7 +381,7 @@ export function createSettingsWindow(doc, opts = {}) {
   const buildSound = (box) => {
     const audio = opts.audio;
     if (audio?.levels) {
-      for (const [kind, title] of [['effects', SOUND_GROUP_TEXT.effects.title], ['interface', SOUND_GROUP_TEXT.interface.title], ['music', 'Music']]) {
+      for (const [kind, title] of [['effects', SOUND_GROUP_TEXT.effects.title], ['interface', SOUND_GROUP_TEXT.interface.title], ['music', SOUND_GROUP_TEXT.music.title]]) {
         const id = `settings-${kind}`;
         const wrap = el(doc, 'span', { class: 'set-range' });
         const input = el(doc, 'input', { type: 'range', id, min: '0', max: '100', step: '5', 'aria-label': title });

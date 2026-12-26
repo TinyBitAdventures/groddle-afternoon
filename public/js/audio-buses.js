@@ -17,6 +17,8 @@
  * does, and the old street crossfade's 0.001 floor was the leak.
  */
 
+import { MUSIC_TOP } from './music-scale.js?v=57ff56b0';
+
 /** Holds a gain at exactly `value` from now on, cancelling every ramp scheduled on it. */
 export function holdGain(param, value, ctx) {
   const v = Number.isFinite(value) ? Math.max(0, value) : 0;
@@ -47,12 +49,13 @@ export function fadeGain(param, value, seconds, ctx) {
   }
 }
 
-/** 0..1 from a level that may be missing or out of range. */
-const unit = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(1, Number(v))) : 1);
+/** 0..top from a level that may be missing or out of range. */
+const unit = (v, top = 1) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(top, Number(v))) : 1);
 
 /**
  * Builds the master, music, effects and interface buses on `ctx`.
- * `set({ muted, music, effects, interface })` applies the player's settings (each level 0..1).
+ * `set({ muted, music, effects, interface })` applies the player's settings (each level 0..1,
+ * music 0..MUSIC_TOP: js/music-scale.js musicBusGain, whose voices keep their own peaks in bounds, musicRoom).
  */
 export function createAudioBuses(ctx, settings = {}) {
   const master = ctx.createGain();
@@ -75,7 +78,7 @@ export function createAudioBuses(ctx, settings = {}) {
     },
     set({ muted = now.muted, music: m = now.music, effects = now.effects, interface: face = now.interface } = {}) {
       now.muted = Boolean(muted);
-      now.music = unit(m);
+      now.music = unit(m, MUSIC_TOP);
       now.effects = unit(effects);
       now.interface = unit(face);
       holdGain(master.gain, now.muted ? 0 : 1, ctx);

@@ -16,36 +16,35 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=073a97c9';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=a0adaffb';
 import { madeChoice } from '../made-for-you.js?v=bd7868b8';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
-import { MADE_TEXT } from './made-for-you-feature.js?v=9319adc7';
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=fe77166b';
+import { MADE_TEXT } from './made-for-you-feature.js?v=4bcf4ecd';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f6a2494e';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=0fe29b97';
+import { offMapStreet } from '../map-graph.js?v=c92721e0';
 import { isLabHome, modelHome } from '../model-home.js?v=a64e8dce';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { sceneAnim } from '../deco-anim.js?v=add08906';
-import { getAmbientMusicConfig } from '../ambient-music.js?v=202a47bc';
+import { getAmbientMusicConfig } from '../ambient-music.js?v=b22467eb';
 import { radioPlaylist } from '../vine-radio.js?v=73986513';
-import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=d92f6a27';
+import { FURNITURE_UPGRADES, TESTER_LAB_EXTRA_UPGRADES } from '../furniture-upgrades.js?v=5d32d738';
 import { INTERROGATION_FALLBACK } from '../interrogation-room.js?v=f621c3b9';
 import { mayTune, normalizeRadio, partyPick, radioSeekSec } from '../birthday-party.js?v=2505079e';
 import { APT_TEXTURES, aptSwatchUrl } from '../apartment-style.js?v=6ccc40d5';
 import { HALL_TEXTURES, LIBRARY_TEXTURES, hallSwatchUrl } from '../group-hall-style.js?v=d0fdbcb9';
 import { labQuarterHouseChoices } from '../home-house.js?v=389e2c38';
 import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
-import { ownStaffPlaque } from '../staff-plaque.js?v=a0315699';
-import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=7b122f42';
-import { CARD_CATALOG_TEXT, cardCatalogFlagOn, setCardCatalogFlag } from '../library-card-catalog.js?v=53c54173';
+import { ownStaffPlaque } from '../staff-plaque.js?v=ed3aeb9d';
+import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=134d748d';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=709660cf';
-import { libraryJob } from '../group-hall-library.js?v=20bebcd8';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=d7bd01bd';
+import { libraryJob } from '../group-hall-library.js?v=88f35f78';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,
@@ -89,7 +88,7 @@ import {
   testerLabTierInfo,
   testerLabUnlockedTier,
   weirdRoomByTsid,
-} from '../tester-lab.js?v=01482d9d';
+} from '../tester-lab.js?v=ba8e4edc';
 
 export const TESTER_LAB_FEATURE_ID = 'tester-lab';
 const HOLD = 'tester_lab';
@@ -879,11 +878,6 @@ export function openTeleporterModal(engine) {
 
 /** Each Lab feature's own switch, by its id in TESTER_LAB_FLAGS. */
 const LAB_FLAGS = {
-  'library-card-catalog': {
-    on: () => cardCatalogFlagOn(),
-    set: (next, engine) => { setCardCatalogFlag(next); engine.query?.('cardCatalogToggle', next, engine); },
-    text: CARD_CATALOG_TEXT,
-  },
   'key-ring': { on: () => keyRingChoice().on, set: (next, engine) => engine.query?.('keyRingFlag', next, engine), text: KEY_RING_TEXT },
   'currants-ledger': { on: () => currantsLedgerChoice().on, set: (next, engine) => engine.query?.('currantsLedgerFlag', next, engine), text: LEDGER_TEXT },
   encumbered: { on: () => encumberedChoice().on, set: (next, engine) => engine.query?.('encumberedFlag', next, engine), text: ENCUMBERED_TEXT },

@@ -72,7 +72,7 @@ export default {
     {
       id: 'sound',
       h: 'Sound',
-      p: ['**World** is everything that pops and moos. **Buttons and fanfares** is the clicks and the award cards. **Music** is the music. Set them apart, or silence the lot with **Mute everything**.', '**Keep playing sound in the background** lets the music go on while you are in another tab.'],
+      p: ['**World** is everything that pops and moos. **Buttons and fanfares** is the clicks and the award cards. **Music** is the music. Set them apart, or silence the lot with **Mute everything**.', 'The middle of the **Music** slider is the usual level. Move it right if the music is too quiet for you: a loud tune stops getting louder before a quiet one does.', '**Keep playing sound in the background** lets the music go on while you are in another tab.'],
       demo: {
         q: STREET,
         alt: 'The Settings window on its Sound tab, with sliders for World, Buttons and fanfares, and Music.',
@@ -82,7 +82,7 @@ export default {
           { say: 'And off again.', point: '#settings-mute', done: { see: '#sound-btn[data-muted="false"]' } },
         ],
       },
-      tip: 'The speaker on the top bar opens the same two sliders, with Zoom under them.',
+      tip: 'The speaker on the top bar opens the same sliders, with Zoom under them.',
     },
     {
       id: 'controls',

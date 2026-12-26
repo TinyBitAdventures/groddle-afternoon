@@ -10,10 +10,11 @@ import { SOUND_CATEGORIES } from './sound-keys.js?v=c5e48df6';
 export const WORLD_SOUNDS = 'effects';
 export const INTERFACE_SOUNDS = 'interface';
 
-/** The names on the sliders; short is the Sound popover's. */
+/** The names on the sliders; short is the Sound popover's. music has its hint here only: it is no group of effects (js/music-scale.js). */
 export const SOUND_GROUP_TEXT = Object.freeze({
   effects: Object.freeze({ title: 'World', short: 'World', hint: 'Animals, trees, tools and quest clues.' }),
   interface: Object.freeze({ title: 'Buttons and fanfares', short: 'Buttons', hint: 'Clicks, award cards and the Daily Game Card.' }),
+  music: Object.freeze({ title: 'Music', short: 'Music', hint: 'The middle is the usual level. Further right is louder.' }),
 });
 
 /** Catalogued as ui, but heard from something in the world. */

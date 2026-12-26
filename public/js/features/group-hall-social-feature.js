@@ -47,10 +47,11 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
+import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=2bd39457';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=c29cbabd';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=d92f6a27';
-import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=f803a938';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=3b05f44a';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=5d32d738';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=f2f32db3';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
@@ -60,7 +61,7 @@ import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=e05fa516';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=d6c7b2bf';
 import { stackMaxOf } from '../pack-slots.js?v=6fbee0de';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=05ff8f7a';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=522a06cf';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
 import { HALL_MASCOT, LOT_SHOP_SIGN, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS, shopSignX } from '../group-hall-lot.js?v=69600f67';
@@ -131,25 +132,25 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=709660cf';
+} from '../group-hall-social.js?v=d7bd01bd';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=011fee86';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=b7fa9577';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=7930fd08';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=b757a89c';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=8473d2cf';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=8279c2b8';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=20bebcd8';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=88f35f78';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=2781a574';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=230ee4e2';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=0f4d9261';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=60214c88';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=72afa4ce';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=50f81283';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=ad4951a0';
-import { isHomePlaceTsid } from '../homes.js?v=0f92c1fb';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=01482d9d';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=fa5ba9dc';
+import { isHomePlaceTsid } from '../homes.js?v=42f864ac';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=ba8e4edc';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=553addd8';
-import { createContextMenu } from '../ui/context-menu.js?v=e8cd632d';
+import { createContextMenu } from '../ui/context-menu.js?v=5de18621';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -493,6 +494,8 @@ function renderBar(engine) {
   // Nudgery III, Steward (ours): a member who may not decorate, but has learned it, arranges the room.
   else if (inRoom && a?.member && a?.arrange) nodes.push(button(HALL_TEXT.arrange, { 'data-hall-decorate': 'arrange', title: HALL_TEXT.arrangeTip }, () => openDecorate(engine)));
   else if (inRoom && a?.member) nodes.push(el('span', { class: 'hall-open', 'data-hall-decorate-not': '', title: HALL_TEXT.decorateNot }, HALL_TEXT.decorateNotShort));
+  // In the Library, its Card Catalog (features/hall-library-feature.js), which stands past the first view of the room.
+  if (inRoom && room?.lib) nodes.push(button(CARD_CATALOG_TEXT.label, { 'data-hall-catalog': '', title: CARD_CATALOG_TEXT.verbTip }, () => engine.query?.('hallLibraryCatalog', engine)));
   // Lane libfind (Austin 2026-12-12): the hall's next project, one button away. A project not started is
   // the founder's or an officer's to start, so only they see it; once started, every member can put
   // things in, so every member sees it. Gone when nothing is left to build.

@@ -1,19 +1,16 @@
 /**
- * Local Group Library Card Catalog (#1385 / I509 / I470, Testers' Lab Beta):
- * Pure rules: Lab-only feature flag, local Group Library book index builder (title, author,
- * short blurb / first line, bay & shelf location), and multi-token search + bay filtering.
- * No Pixi, no DOM.
+ * A Group Library's Card Catalog (#1385 / I509 / I470; ours; out of the Testers' Lab for everyone 2026-12-26).
+ * Pure rules: the book index (title, author, short blurb / first line, bay & shelf location), and
+ * multi-token search + bay filtering. No Pixi, no DOM. Who may read it is the site's to say: the shelves
+ * go to the group's members only (groddle-afternoon-site HallLibrary.php memberHall), and so does the room.
  */
 
-import { testerLabAllowed } from './tester-lab.js?v=01482d9d';
-import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=20bebcd8';
+import { LIBRARY_ROW_SHARES, LIBRARY_TEXT, bookBay } from './group-hall-library.js?v=88f35f78';
 
-export const CARD_CATALOG_FEATURE_ID = 'library-card-catalog';
-export const CARD_CATALOG_FLAG_KEY = 'groddle_lab_card_catalog_flag';
 export const CARD_CATALOG_BLURB_MAX = 120;
 
 export const CARD_CATALOG_TEXT = Object.freeze({
-  kicker: 'Group Library · Lab Beta',
+  kicker: 'Group Library',
   title: (group) => (group ? `${group}'s Card Catalog` : 'Library Card Catalog'),
   label: 'Card Catalog',
   subtitle: 'Search every book shelved in this Library',
@@ -30,42 +27,7 @@ export const CARD_CATALOG_TEXT = Object.freeze({
   shelfAt: (bayLabel, shelf) => `${bayLabel} · Shelf ${shelf}`,
   countAll: (total) => `${total} ${total === 1 ? 'book' : 'books'} indexed in this Library`,
   countShown: (shown, total) => `Showing ${shown} of ${total} ${total === 1 ? 'book' : 'books'}`,
-  enabledToast: 'Group Library Card Catalog enabled! Visit any Group Library and click its Card Catalog.',
-  disabledToast: 'Group Library Card Catalog disabled.',
 });
-
-/* ------------------------------------------------------------------ */
-/* Lab-only Feature Flag (mirrors finder.js)                          */
-/* ------------------------------------------------------------------ */
-
-export function cardCatalogFlagOn() {
-  try {
-    return globalThis.localStorage?.getItem(CARD_CATALOG_FLAG_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function setCardCatalogFlag(on) {
-  try {
-    if (on) globalThis.localStorage?.setItem(CARD_CATALOG_FLAG_KEY, '1');
-    else globalThis.localStorage?.removeItem(CARD_CATALOG_FLAG_KEY);
-  } catch { /* ignore storage errors */ }
-  return Boolean(on);
-}
-
-/**
- * Group Library Card Catalog is strictly gated behind its Lab feature flag AND Testers' Lab
- * eligibility (>25 report points or admin online; or ?qa=testerlab / ?cardcatalog=1 in solo QA).
- */
-export function cardCatalogEnabled(engine) {
-  if (!engine) return false;
-  if (engine.mode !== 'multiplayer' && String(engine.param?.('cardcatalog') || '') === '1') {
-    return true;
-  }
-  if (!testerLabAllowed(engine)) return false;
-  return cardCatalogFlagOn();
-}
 
 /* ------------------------------------------------------------------ */
 /* Book blurb, shelf slot, index & search (pure)                      */
@@ -221,6 +183,22 @@ function trimSnippet(raw, tokens, maxChars = CARD_CATALOG_BLURB_MAX) {
   return `${prefix}${chars.slice(start, start + remain - 3).join('').trim()}...`;
 }
 
+/** An entry's pages with their words made ready to search, once an entry: a full Library is 180 Books of ten pages, read again at every key pressed. */
+const PAGES = new WeakMap();
+function searchPages(entry) {
+  const kept = entry && PAGES.get(entry);
+  if (kept) return kept;
+  const raw = Array.isArray(entry?.pageTexts) ? entry.pageTexts : Array.isArray(entry?.pages) ? entry.pages : [];
+  const pages = raw.map((p, i) => {
+    const title = cleanLine(p?.title || '');
+    const lines = String(p?.body || '').replace(/\r\n?/g, '\n').split('\n').map(cleanLine).filter(Boolean);
+    const body = lines.join(' ');
+    return { page: Math.max(1, Math.floor(Number(p?.page) || (i + 1))), title, titleN: norm(title), lines, linesN: lines.map(norm), body, bodyN: norm(body) };
+  });
+  if (entry) PAGES.set(entry, pages);
+  return pages;
+}
+
 /**
  * PURE (#1422): find the best matching page heading or body snippet for `query` in `entry`.
  * Checks page headings first, then page bodies (exact normalized phrase, then all tokens,
@@ -231,28 +209,8 @@ export function matchSnippet(entry, query, maxChars = CARD_CATALOG_BLURB_MAX) {
   if (!q) return null;
   const tokens = q.split(' ').filter(Boolean);
   if (!tokens.length) return null;
-  const rawPages = Array.isArray(entry?.pageTexts)
-    ? entry.pageTexts
-    : Array.isArray(entry?.pages)
-      ? entry.pages
-      : [];
-  if (!rawPages.length) return null;
-  const pages = rawPages.map((p, i) => {
-    const page = Math.max(1, Math.floor(Number(p?.page) || (i + 1)));
-    const title = cleanLine(p?.title || '');
-    const bodyRaw = String(p?.body || '');
-    const lines = bodyRaw.replace(/\r\n?/g, '\n').split('\n').map(cleanLine).filter(Boolean);
-    const body = lines.join(' ');
-    return {
-      page,
-      title,
-      titleN: norm(title),
-      lines,
-      linesN: lines.map(norm),
-      body,
-      bodyN: norm(body),
-    };
-  });
+  const pages = searchPages(entry);
+  if (!pages.length) return null;
 
   const hit = (raw, page) => ({ text: trimSnippet(raw, tokens, maxChars), page });
 
@@ -315,15 +273,7 @@ export function searchCardCatalog(entries = [], query = '', bayFilter = 0) {
     const blurbN = norm(entry.blurb);
     const bayN = norm(entry.bayLabel);
     const shelvedN = norm(entry.shelvedBy);
-    const rawPages = Array.isArray(entry.pageTexts)
-      ? entry.pageTexts
-      : Array.isArray(entry.pages)
-        ? entry.pages
-        : [];
-    const pageNorms = rawPages.map((p) => ({
-      titleN: norm(p?.title),
-      bodyN: norm(p?.body),
-    }));
+    const pageNorms = searchPages(entry);
     const pagesHay = pageNorms.map((p) => `${p.titleN} ${p.bodyN}`).join(' ');
     const hay = `${titleN} ${byN} ${blurbN} ${pagesHay} ${bayN} shelf ${entry.shelf} bay ${entry.bay} ${shelvedN}`;
     if (!tokens.every((t) => hay.includes(t))) continue;

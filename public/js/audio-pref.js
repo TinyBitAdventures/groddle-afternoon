@@ -1,3 +1,5 @@
+import { MUSIC_DEFAULT, musicLevelFromOld, sliderLevel } from './music-scale.js?v=57ff56b0';
+
 /**
  * The player's mute choice, kept in this browser. Sound is on unless they
  * turned it off; storage can be missing or throw (private windows), which
@@ -24,22 +26,29 @@ export function saveMutedPreference(muted, storage = globalThis.localStorage) {
 /**
  * The Sound popover's levels (the top bar, js/ui/topbar.js), 0 to 100 each, kept in this browser beside
  * the mute choice: effects scales the world's sounds, interface the buttons and fanfares (I784,
- * js/sound-groups.js), music the street music. 100 (the default) is the game's own mix. interface starts
+ * js/sound-groups.js), music the street music. AUDIO_DEFAULTS is the game's own mix. interface starts
  * where the one Effects slider was, so nothing changed for anyone until they moved one.
+ *
+ * Music has a longer scale since 2026-12-26 (js/music-scale.js) and a key of its own for it. The old key
+ * is only ever read, and only while the new one is empty: a level can't be converted twice, and an older
+ * open tab, which writes the old key, can't undo a level set here.
  */
-export const AUDIO_LEVEL_KEYS = Object.freeze({ effects: 'groddle.audio.effects', interface: 'groddle.audio.interface', music: 'groddle.audio.music' });
+export const AUDIO_LEVEL_KEYS = Object.freeze({ effects: 'groddle.audio.effects', interface: 'groddle.audio.interface', music: 'groddle.audio.music2' });
+/** The music level on the old scale (100 was the game's own mix, and the top). */
+export const OLD_MUSIC_KEY = 'groddle.audio.music';
+export const AUDIO_DEFAULTS = Object.freeze({ effects: 100, interface: 100, music: MUSIC_DEFAULT });
 
-const level = (v) => {
-  const n = Number(v);
-  return v !== null && v !== '' && Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 100;
-};
+/** A kept level of `kind`; anything odd is the game's own mix. */
+const level = (v, kind) => sliderLevel(v, AUDIO_DEFAULTS[kind], kind === 'music' ? 10 : 1);
 
 export function loadAudioLevels(storage = globalThis.localStorage) {
-  const out = { effects: 100, interface: 100, music: 100 };
+  const out = { ...AUDIO_DEFAULTS };
   for (const [kind, key] of Object.entries(AUDIO_LEVEL_KEYS)) {
     try {
       const kept = storage?.getItem(key) ?? null;
-      out[kind] = kind === 'interface' && kept === null ? out.effects : level(kept);
+      if (kind === 'interface' && kept === null) out[kind] = out.effects;
+      else if (kind === 'music' && kept === null) out[kind] = musicLevelFromOld(storage?.getItem(OLD_MUSIC_KEY));
+      else out[kind] = level(kept, kind);
     } catch {
       /* storage blocked: the game's own mix */
     }
@@ -53,7 +62,7 @@ export function saveAudioLevel(kind, value, storage = globalThis.localStorage) {
   try {
     // The world's slider moves for the first time: the fanfares stay where the two were together.
     if (kind === 'effects' && (storage?.getItem(AUDIO_LEVEL_KEYS.interface) ?? null) === null) storage?.setItem(AUDIO_LEVEL_KEYS.interface, String(loadAudioLevels(storage).interface));
-    storage?.setItem(key, String(level(value)));
+    storage?.setItem(key, String(level(value, kind)));
   } catch {
     /* the level just won't be remembered */
   }
@@ -61,15 +70,20 @@ export function saveAudioLevel(kind, value, storage = globalThis.localStorage) {
 
 /**
  * The level each channel goes back to when its name (Effects, Music) is clicked again after
- * turning it off (js/ui/topbar.js soundChannelToggle), kept in this browser.
+ * turning it off (js/ui/topbar.js soundChannelToggle), kept in this browser. The old key held Music on
+ * the old scale; it is read the same way as OLD_MUSIC_KEY.
  */
-export const AUDIO_RESTORE_KEY = 'groddle.audio.restore';
+export const AUDIO_RESTORE_KEY = 'groddle.audio.restore2';
+export const OLD_RESTORE_KEY = 'groddle.audio.restore';
 
 export function loadAudioRestore(storage = globalThis.localStorage) {
   try {
-    const row = JSON.parse(storage?.getItem(AUDIO_RESTORE_KEY) || '{}') || {};
+    const kept = storage?.getItem(AUDIO_RESTORE_KEY) ?? null;
+    const row = JSON.parse(kept ?? storage?.getItem(OLD_RESTORE_KEY) ?? '{}') || {};
     const out = {};
-    for (const kind of Object.keys(AUDIO_LEVEL_KEYS)) if (row[kind] != null) out[kind] = level(row[kind]);
+    for (const kind of Object.keys(AUDIO_LEVEL_KEYS)) {
+      if (row[kind] != null) out[kind] = kind === 'music' && kept === null ? musicLevelFromOld(row[kind]) : level(row[kind], kind);
+    }
     return out;
   } catch {
     return {};

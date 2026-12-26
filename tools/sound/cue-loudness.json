@@ -1,0 +1,62 @@
+{
+ "assets/audio/ambient/elevator_music_1344997334.mp3": {
+  "lufs": -13.9,
+  "peak": -0.7,
+  "bytes": 411428
+ },
+ "assets/audio/ambient/meditation1_1344997850.mp3": {
+  "lufs": -14.7,
+  "peak": -1.1,
+  "bytes": 318949
+ },
+ "assets/audio/ambient/meditation2_1344997844.mp3": {
+  "lufs": -20,
+  "peak": -2.4,
+  "bytes": 643281
+ },
+ "assets/audio/ambient/meditation3_1344997842.mp3": {
+  "lufs": -17.2,
+  "peak": -2.8,
+  "bytes": 513026
+ },
+ "assets/audio/sfx/AMBIENT_WATERFALL.mp3": {
+  "lufs": -29.1,
+  "peak": -13.5,
+  "bytes": 2204475
+ },
+ "assets/audio/sfx/AMBIENT_WATERFALL_LEVEL3.mp3": {
+  "lufs": -29.5,
+  "peak": -14.3,
+  "bytes": 2218026
+ },
+ "assets/audio/sfx/CONCH.mp3": {
+  "lufs": -16.2,
+  "peak": -2.3,
+  "bytes": 996335
+ },
+ "assets/audio/sfx/MEDITATIVE_ARTS_01.mp3": {
+  "lufs": -11.7,
+  "peak": -0.4,
+  "bytes": 479863
+ },
+ "assets/audio/sfx/ROOK_FLOCK.mp3": {
+  "lufs": -17.8,
+  "peak": -6,
+  "bytes": 310367
+ },
+ "assets/audio/sfx/RUBE_APPEARS.mp3": {
+  "lufs": -18.3,
+  "peak": -0.5,
+  "bytes": 1046332
+ },
+ "assets/audio/sfx/TRANSCENDENTAL_MEDITATION_01.mp3": {
+  "lufs": -14.7,
+  "peak": 0,
+  "bytes": 1007198
+ },
+ "assets/audio/sfx/TRANSCENDENTAL_MEDITATION_02.mp3": {
+  "lufs": -13.9,
+  "peak": -0.3,
+  "bytes": 1007198
+ }
+}

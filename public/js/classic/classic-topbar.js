@@ -21,6 +21,7 @@
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=a72c8712';
 import { classicArtUrl } from './classic-art.js?v=37201593';
+import { musicBusGain } from '../music-scale.js?v=57ff56b0';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */
 export function shareFromDash(dash) {
@@ -43,13 +44,16 @@ export function moodState(share) {
   return 'low';
 }
 
-/** PURE: the volume icon's frame (AudioControl.as 214-229): 0 loud .. 3 silent, by the louder channel. */
+/**
+ * PURE: the volume icon's frame (AudioControl.as 214-229): 0 loud .. 3 silent, by the louder channel. Music's
+ * slider goes past the game's own mix (js/music-scale.js); the icon is full from that mix up.
+ */
 export function volumeFrame(effects, music, muted) {
   if (muted) return 3;
-  const v = Math.max(Number(effects) || 0, Number(music) || 0);
+  const v = Math.max(Number(effects) || 0, 100 * musicBusGain(Number(music) || 0));
   if (v >= 65) return 0;
   if (v >= 33) return 1;
-  if (v >= 1) return 2;
+  if (v > 0) return 2;
   return 3;
 }
 

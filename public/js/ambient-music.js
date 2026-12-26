@@ -13,12 +13,13 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { MUSIC_GAINS } from './music-gains-data.js?v=6dd3e1d2';
+import { MUSIC_GAINS } from './music-gains-data.js?v=fba2a565';
 
 /**
  * How much a street track is turned up (1: played as it is). Ours: the client played every file at the
  * slider's level, and the recordings themselves differ by up to 40 LU, so the quiet ones come up
  * towards the middle, never a loud one and never past full scale (tools/sound/build-music-gains.mjs).
+ * The slider above its middle: js/music-scale.js musicRoom.
  */
 export function musicTrackGain(url) {
   return MUSIC_GAINS[url] || 1;
