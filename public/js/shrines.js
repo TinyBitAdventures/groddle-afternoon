@@ -26,9 +26,9 @@ import {
 } from './spinning-wheel.js?v=786fc6f5';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { getSkillCatalog } from './content-catalogs.js?v=5d9c47c8';
-import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=1decc50b';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=7b1bcb19';
+import { getSkillCatalog } from './content-catalogs.js?v=a2436346';
+import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=7e8737de';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=6a55d0a9';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };
@@ -436,6 +436,25 @@ export function shrineStock(inv = {}, home = null) {
     if (plain) out[cls] = whole(out[cls]) + plain;
   }
   return out;
+}
+
+/**
+ * The question before a gift that takes pieces out of home storage (ours, 2026-12-26: a piece given is gone, and
+ * it was not in your hands), or null when the pack holds them all (its own go first, donateToShrine).
+ * `fromHome`: how many would leave storage, the most the gift may take there.
+ */
+export function homeGiftAsk(inv, classTsid, qty) {
+  const fromPack = Math.min(whole(qty), whole(inv?.[classTsid]));
+  const fromHome = whole(qty) - fromPack;
+  if (!classTsid || fromHome < 1) return null;
+  const what = fromHome === 1 ? `the ${itemName(classTsid)}` : `${fromHome} ${itemName(classTsid, fromHome)}`;
+  return {
+    fromHome,
+    title: 'From your home storage',
+    text: `Give ${what} from your home storage${fromPack ? `, with the ${fromPack} from your pack` : ''}?`,
+    yes: 'Give',
+    no: 'Keep it',
+  };
 }
 
 export function listShrineDonationOptions(state, giantId, inv = {}, opts = {}) {

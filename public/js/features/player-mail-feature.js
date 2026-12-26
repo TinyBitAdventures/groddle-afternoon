@@ -41,6 +41,9 @@
  *   minutes, when the mailbox opens, and when the game's tab comes back into
  *   view). Something received on the website arrives the same way: its
  *   receipt is applied once.
+ * - Delete all read mail (#1884, js/mail-delete-read.js): the letters from players in it go to the site in
+ *   one POST mail/delete (deleteRead); it deletes those with nothing left in them, and only its answer
+ *   takes them out of the mailbox here.
  *
  * QA: canvas data playerMail (letters in, waiting to be collected),
  * playerMailLast (the last thing said), playerMailSent (the last letter id
@@ -62,14 +65,16 @@ import {
   composeRefusal,
   goodsWords,
   letterRow,
+  letterWaits,
   mailReceiptEffects,
   newLetterId,
   normalizeMailReceipt,
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../player-mail.js?v=f2e05547';
-import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=e3fb859d';
+} from '../player-mail.js?v=7bd91ab6';
+import { MAIL_SWEEP_MAX, MAIL_SWEEP_TEXT } from '../mail-delete-read.js?v=5bedb9a6';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=0819b194';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;
@@ -100,6 +105,8 @@ function createSession(engine) {
   // mail1206: the site's read and deleted marks as of the last sync, and ids it refused (never asked again).
   let marks = { listed: new Set(), read: new Set(), deleted: new Set() };
   const refusedMarks = new Set();
+  /** #1884: letters the save had lost and the site gave again this session. */
+  const broughtBack = new Set();
   let marking = null;
   let marksAt = 0;
 
@@ -184,7 +191,12 @@ function createSession(engine) {
         seen.add(row.id);
         continue;
       }
-      if (seen.has(row.id)) continue;
+      if (seen.has(row.id)) {
+        // #1884: taken in once, but the save has lost it (a full mailbox dropped each new letter, js/mailbox.js
+        // keepLetters) and the site still has it waiting: it comes back, once a session at most.
+        if (!letterWaits(letter) || broughtBack.has(row.id)) continue;
+        broughtBack.add(row.id);
+      }
       engine.deliverMail?.(row);
       seen.add(row.id);
       fresh.push({ row, letter });
@@ -274,6 +286,29 @@ function createSession(engine) {
     return marking;
   }
 
+  /**
+   * #1884: letters from players the player said to delete (mailbox rows, all read), in one request. The site
+   * says which go; one it keeps (something still in it) is in `kept`. One it does not know is this save's
+   * alone. { ok, kept: [row id], text }.
+   */
+  async function deleteRead(rows) {
+    const ids = [...new Set(rows.map((m) => String(m.playerMail)))].slice(0, MAIL_SWEEP_MAX);
+    let d;
+    try {
+      d = await account.deleteMail(ids);
+    } catch {
+      d = null;
+    }
+    if (d?.status !== 'deleted') return { ok: false, kept: [], text: MAIL_SWEEP_TEXT.offline };
+    const held = new Set((Array.isArray(d.refused) ? d.refused : []).map((r) => String(r?.id || '')));
+    const gone = new Set(ids.filter((id) => !held.has(id)));
+    for (const id of gone) {
+      marks.deleted.add(id);
+      marks.listed.delete(id);
+    }
+    return { ok: true, kept: rows.filter((m) => !gone.has(String(m.playerMail))).map((m) => m.id), text: '' };
+  }
+
   function hookClient() {
     if (client) return;
     client = engine.query?.('realtimeClient') || null;
@@ -351,6 +386,7 @@ function createSession(engine) {
   // —— Receiving ——
 
   async function receive(message, { quiet = false } = {}) {
+    if (message.attachmentsClaimed) return false; // taken already: a receipt older than the applied list is never read again
     const id = String(message.ledger || '').slice(5, 21);
     // HOMES2: things in a player's letter are collected only at a mailbox (js/player-mail.js).
     if (!engine.atMailbox?.()) {
@@ -408,6 +444,7 @@ function createSession(engine) {
     sync,
     send,
     receive,
+    deleteRead,
     buddies: () => engine.query?.('buddyNames') || [],
     tick(now) {
       hookClient();
@@ -486,6 +523,12 @@ export const playerMailFeature = {
   mailReceive(message, engine, opts = {}) {
     if (!multiplayer || !session || !/^mail-[0-9a-f]{16}-c$/.test(String(message?.ledger || ''))) return null;
     return session.receive(message, opts);
+  },
+
+  /** #1884: Delete all read mail's letters from players (game.js askDeleteReadMail), settled by the site; null with no session. */
+  mailDeleteRead(rows, engine) {
+    const s = ensure(engine);
+    return s ? s.deleteRead(rows) : null;
   },
 
   save() {

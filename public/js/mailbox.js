@@ -131,10 +131,36 @@ function normalizeMessage(seed = {}, index = 0) {
   };
 }
 
+/** Whether a letter to you still holds an item or currants not taken (MailReadUI.as 540-541). */
+export function mailHolds(message) {
+  return Boolean(message) && !message.outgoing && !message.attachmentsClaimed && Boolean(message.attachment || message.currants);
+}
+
+/**
+ * How many letters a save keeps. A deleted letter stays in the save as a mark, and the list was cut at its
+ * end, so after 250 letters ever (deleted and sent ones counted) each new one was lost as it came, with
+ * whatever was in it. Past that many, the oldest go in this order: deleted, sent, read; then archived, then
+ * unread ones. A letter that holds something never goes.
+ */
+export const MAILBOX_KEEP = 250;
+function keepLetters(messages) {
+  let over = messages.length - MAILBOX_KEEP;
+  if (over <= 0) return messages;
+  const rank = (m) => (mailHolds(m) ? 9 : m.deleted ? 0 : m.outgoing ? 1 : m.archived ? 3 : m.read ? 2 : 4);
+  const gone = new Set();
+  for (let r = 0; r <= 4 && over > 0; r += 1) {
+    for (const m of messages) {
+      if (over <= 0) break;
+      if (rank(m) !== r) continue;
+      gone.add(m);
+      over -= 1;
+    }
+  }
+  return messages.filter((m) => !gone.has(m));
+}
+
 export function normalizeMailboxState(seed = {}) {
-  const messages = (Array.isArray(seed?.messages) ? seed.messages : [])
-    .slice(0, 250)
-    .map(normalizeMessage);
+  const messages = keepLetters((Array.isArray(seed?.messages) ? seed.messages : []).map(normalizeMessage));
   const ids = new Set();
   for (const message of messages) {
     if (ids.has(message.id)) message.id = `${message.id}-${ids.size + 1}`;
@@ -437,9 +463,8 @@ export function listMailboxMessages(state, { now = Date.now(), archived = false,
  */
 export function unreadMailCount(state, now = Date.now()) {
   const list = Array.isArray(state?.messages) ? state.messages : [];
-  const n = Math.min(list.length, 250);
   let count = 0;
-  for (let i = 0; i < n; i += 1) {
+  for (let i = 0; i < list.length; i += 1) {
     const seed = list[i];
     if (seed?.deleted === true || seed?.archived === true || seed?.outgoing === true) continue;
     if (seed?.read === true || seed?.is_read === true) continue;

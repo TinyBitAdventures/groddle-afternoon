@@ -31,6 +31,7 @@ use Groddle\Minn\Characters;
 use Groddle\Minn\CommunityPages;
 use Groddle\Minn\GardenPayout;
 use Groddle\Minn\Ledger;
+use Groddle\Minn\LedgerAuction;
 use Groddle\Minn\LedgerMail;
 use Groddle\Minn\MailPages;
 use Minn\Auth\Capabilities;
@@ -349,6 +350,91 @@ try {
     $delete(ADA, [$ids['system'], $ids['digits'], $ids['returned']]);
     $e = $list(ADA);
     $out['empty'] = ['shown' => $shown((string) ($e['body'] ?? '')), 'words' => str_contains((string) ($e['body'] ?? ''), 'This folder is pleasingly empty.'), 'badge' => $badge((string) ($e['body'] ?? '')), 'count' => (new LedgerMail($seams(ADA, $request(Method::Get, '/x'))))->unreadCount(ADA)];
+
+    // == Delete all read mail (#1884): a whole mailbox in one call; what holds something, is on its way or is Bea's stays ==
+    $many = array_map(static fn (int $i): string => sprintf('5e%014x', $i), range(1, LedgerMail::DELETE_MAX));
+    foreach ($many as $i => $id) {
+        $letter($id, BEA, $i === 3 ? BEA : ADA, "Letter {$i}", $i === 2 ? $now + 900 : $now - 100 - $i, $i === 0 ? 'cherry' : '', $i === 0 ? 2 : 0, $i === 1 ? 7 : 0);
+    }
+    $sweep = $delete(ADA, $many);
+    $g3 = $getMail(ADA);
+    $out['sweep'] = [
+        'max' => LedgerMail::DELETE_MAX,
+        'status' => $sweep['status'], 'error' => $sweep['error'] ?? null,
+        'deleted' => count($sweep['body']['deleted'] ?? []),
+        'refused' => $sweep['body']['refused'] ?? null,
+        'kept' => array_map(static fn (int $i): bool => $row($many[$i])['deleted_at'] === null, range(0, 4)),
+        'marked' => (int) $db->value("SELECT COUNT(*) FROM {$t} WHERE id LIKE '5e%' AND deleted_at IS NOT NULL AND read_at IS NOT NULL"),
+        'left' => array_map(static fn (array $x): string => $x['id'], $g3['body']['letters'] ?? []),
+        'toldGone' => count(array_intersect($many, $g3['body']['deleted'] ?? [])),
+        'again' => count($delete(ADA, $many)['body']['deleted'] ?? []),
+        'overMax' => $delete(ADA, [...$many, '5f00000000000001'])['status'],
+        'parcel' => $collect(ADA, $many[0])['body']['status'] ?? null,
+        'thenGoes' => $delete(ADA, [$many[0]])['body']['deleted'] ?? null,
+    ];
+
+    // == The way back for letters a full save lost (#1884, tests/mail-full-recovery-1884.test.js) ==
+    $cal = 920; // 33 letters nobody took, up to four days old, and three auction deliveries as old
+    $eve = 921; // five old parcels under 120 newer letters, all read
+    $fay = 922; // took a letter and a delivery on the website, and played again three days later
+    $person($cal, 'Cal');
+    $person($eve, 'Eve');
+    $person($fay, 'Fay');
+    $day = 86400;
+    for ($i = 0; $i < 33; $i++) {
+        $kind = $i % 3; // a stack sent back by nobody, currants and a stack from a player, words from a player
+        $letter(sprintf('ca%014x', $i), $kind === 0 ? 0 : ($i % 2 ? BEA : ADA), $cal, $kind === 0 ? LedgerMail::HALL_LEFT_TEXT : "Words {$i}", $now - 4 * $day + $i * 9000, $kind === 2 ? '' : ['cherry', 'apple'][$i % 2], $kind === 2 ? 0 : 1 + $i, $kind === 1 ? 10 + $i : 0);
+    }
+    $at0 = $at;
+    $auctions = $db->table(LedgerAuction::TABLE);
+    $auction = static function (string $id, int $to, string $status, int $n, int $at) use ($db, $auctions, $at0): void {
+        $db->execute("INSERT INTO {$auctions} (id, seller_id, class_tsid, count, cost, fee, status, buyer_id, created_at, expires_at, ended_at, deliver_to, deliver_at) VALUES (?, ?, 'cherry', ?, 5, 1, ?, ?, ?, ?, ?, ?, ?)", [$id, $status === 'bought' ? BEA : $to, $n, $status, $status === 'bought' ? $to : null, $at0($at - 300000), $at0($at), $at0($at), $to, $at0($at)]);
+    };
+    foreach (['bought', 'cancelled', 'expired'] as $i => $status) {
+        $auction(sprintf('ab%014x', $i), $cal, $status, 40 + $i, $now - 4 * $day + $i * 9000);
+    }
+    $mine = static fn (int $as): array => $api($as, $request(Method::Get, '/groddle/v1/auctions/mine'), static fn (LedgerMail $m, Request $r) => (new LedgerAuction($seams($as, $r)))->mine($r));
+    $collectAuction = static fn (int $as, string $id): array => $api($as, $request(Method::Post, "/groddle/v1/auctions/{$id}/collect"), static fn (LedgerMail $m, Request $r) => (new LedgerAuction($seams($as, $r)))->collect($r, $id));
+    $get = $getMail($cal);
+    $cals = $get['body']['letters'] ?? [];
+    $out['stranded'] = ['get' => $get['body'] ?? $get, 'auctions' => ($mineCal = $mine($cal))['body'] ?? $mineCal, 'collect' => [], 'again' => [], 'collectAuction' => []];
+    foreach ($cals as $x) {
+        if ($x['item'] !== null || $x['currants'] > 0) {
+            $out['stranded']['collect'][$x['id']] = $collect($cal, $x['id'])['body'];
+            $out['stranded']['again'][$x['id']] = $collect($cal, $x['id'])['body']['status'] ?? null;
+        }
+    }
+    foreach (range(0, 2) as $i) {
+        $out['stranded']['collectAuction'][sprintf('ab%014x', $i)] = $collectAuction($cal, sprintf('ab%014x', $i))['body'] ?? null;
+    }
+    $out['stranded']['ledger'] = $ledger($cal);
+
+    for ($i = 0; $i < 120; $i++) {
+        $letter(sprintf('eb%014x', $i), BEA, $eve, 'New', $now - 100 - $i, '', 0, 0, ['read_at' => $at($now)]);
+    }
+    for ($i = 0; $i < 5; $i++) {
+        $letter(sprintf('ea%014x', $i), $i ? BEA : 0, $eve, 'Old', $now - 90 * $day - $i, 'cherry', 1);
+    }
+    $page = $getMail($eve)['body']['letters'] ?? [];
+    $out['page'] = ['n' => count($page), 'old' => count(array_filter($page, static fn (array $x): bool => str_starts_with($x['id'], 'ea'))), 'sorted' => array_column($page, 'at') === (static function (array $a): array { sort($a); return $a; })(array_column($page, 'at'))];
+
+    $letter('fa00000000000001', BEA, $fay, 'For later', $now - 5 * $day, 'cherry', 3, 25);
+    $auction('fb00000000000001', $fay, 'bought', 4, $now - 5 * $day);
+    $post($fay, 'fa00000000000001', 'receive');
+    $collectAuction($fay, 'fb00000000000001');
+    $old = $at($now - 3 * $day);
+    $db->execute('UPDATE ' . $db->table(Ledger::TRADES) . ' SET created_at = ? WHERE a_id = ?', [$old, $fay]);
+    $listed = static fn (array $a): array => array_column($a['body']['receipts'] ?? [], 'op');
+    $stored = ['playerState' => (string) json_encode(['inventory' => ['cherry' => 1], 'player' => ['currants' => 100], 'systems' => ['features' => ['trade' => ['applied' => []]]]])];
+    $out['late'] = ['receipts' => [...$listed($getMail($fay)), ...$listed($mine($fay))]];
+    $load = static function (array $entries) use ($db, $seams, $request, $fay, $now): array {
+        return Ledger::atomically($db, static fn () => Ledger::fromSeams($seams($fay, $request(Method::Get, '/x')))->catchUp($fay, $entries, $now))['entries'];
+    };
+    foreach (['first', 'second'] as $k) {
+        $stored = $load($stored);
+        $s = json_decode($stored['playerState'], true);
+        $out['late'][$k] = [$s['inventory']['cherry'], $s['player']['currants']];
+    }
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
 } finally {

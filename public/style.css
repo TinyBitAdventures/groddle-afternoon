@@ -6572,6 +6572,8 @@ body.buff-purple-pulse::after {
   font-size: var(--fs-xs);
 }
 /* #565: an earned emblem in the chip row is the Emblem's own icon (emblem_<giant>). */
+/* #1855: a Giant with an emblem waiting, in words, as the top bar's favor list marks it. */
+.shrine-chip-ready { margin-left: var(--sp-1); padding: 1px var(--sp-3); border-radius: var(--radius-pill); background: var(--good); color: var(--c-white); font-weight: var(--fw-heavy); }
 .shrine-chip-emblem { width: 16px; height: 16px; object-fit: contain; vertical-align: -3px; margin-right: 1px; }
 .shrine-desc .shrine-ency { margin: 0; font-size: var(--fs-sm); white-space: nowrap; }
 .shrine-favor-chip.active {
@@ -6996,6 +6998,12 @@ body.buff-purple-pulse::after {
 .make-ing-make:hover { border-color: var(--border-strong); }
 .make-ing-make:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .make-ing-tool { flex: none; width: 26px; height: 26px; object-fit: contain; }
+/* #1889 (ours): an ingredient more than one thing makes: a button for each, with how many of what it uses you hold. */
+.make-ing-sources { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text-muted); }
+.make-ing-source { display: inline-flex; align-items: center; gap: var(--sp-2); padding-inline: var(--sp-3); }
+.make-ing-source img { flex: none; object-fit: contain; }
+.make-ing-source.is-out img { opacity: .45; }
+.make-ing-source.is-out b { color: var(--text-danger); }
 /* #894 (I329, ours): Find beside an ingredient you are short of, and the vendor finder's line under the row. */
 .make-ing-near { flex: 1 0 100%; margin: 0; font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); color: var(--text); }
 .qty-row {
@@ -10947,6 +10955,24 @@ header.top-bar + .sub { display: none; }
   .mail-row:hover { background: var(--surface-card); }
 }
 
+/* #1884: Delete all read mail stays at the foot of the letters; a focused row scrolls clear of it. */
+.mail-list:has(> .mail-sweep) { scroll-padding-bottom: 52px; }
+.mail-sweep { position: sticky; bottom: 0; padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--border); background: inherit; }
+.mail-sweep button {
+  width: 100%;
+  min-height: 32px;
+  padding: var(--sp-2) var(--sp-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+}
+.mail-sweep button:disabled { color: var(--text-muted); cursor: default; }
+@media (hover: hover) { .mail-sweep button:hover:not(:disabled) { background: var(--surface-hover); } }
 .mail-row-dot {
   width: 9px;
   height: 9px;
@@ -17390,6 +17416,24 @@ body.is-booting .touch-controls { display: none; }
 }
 .touch-water:active { background: var(--surface-moss); transform: scale(0.94); }
 .touch-water:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* #1890 (js/ui/water-all-button.js mountWaterAllChip): the same button with a mouse, over the name of the bed you stand by or point at. */
+.water-all-chip {
+  position: absolute; left: 0; top: 0; z-index: var(--z-world-tip);
+  display: flex; align-items: center; gap: var(--sp-2); box-sizing: border-box; height: 34px; padding: 0 var(--sp-2) 0 var(--sp-3);
+  border: 0; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-card) 94%, transparent); color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow-2);
+  font: var(--fw-heavy) var(--fs-sm)/var(--lh-none) var(--font-ui); white-space: nowrap; cursor: pointer; user-select: none;
+}
+.water-all-chip[hidden] { display: none; }
+.water-all-chip img { width: 24px; height: 22px; object-fit: contain; pointer-events: none; }
+.water-all-chip b {
+  min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--accent-text); font: var(--fw-heavy) var(--fs-xs)/20px var(--font-ui); text-align: center;
+}
+.water-all-chip:hover, .water-all-chip:active { background: var(--surface-moss); }
+.water-all-chip.is-busy { opacity: 0.6; }
+.water-all-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* #1786: a tablet (html.touch-tablet) keeps the computer's screen. Its stick, Act and Jump stand in the bottom corners
    and step in from a sheet or the Social drawer only where one reaches down to them (js/ui/pack-row.js mountPackClearance). */
 .touch-controls[hidden] { display: none; }

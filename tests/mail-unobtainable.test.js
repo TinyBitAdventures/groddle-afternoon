@@ -74,7 +74,7 @@ print(json.dumps({c: (db.execute("select status from entities where id = ? and k
   });
 
   it('nothing in the game names a refused class outside the item tables', () => {
-    const tables = /\/(item-bands-data|pack-slots-data|page-art-list|sprite-feet-data|store-catalog|untradeable-data|world-art-list|sprite-hires|packed-sheets-data|item-plurals-data|item-names-data|item-floats-data|verb-sort-data|shrine-no-donate-data|data-versions|bag-names|buff-triggers|mailbox)\.js$|\/(sound-keys|recipes-skipped|craftybot-specs|buffs|trade-items)\.json$|\/items?[-.][^/]*\.json$|icon/;
+    const tables = /\/(item-bands-data|pack-slots-data|page-art-list|sprite-feet-data|store-catalog|untradeable-data|world-art-list|stack-depth-data|sprite-hires|packed-sheets-data|item-plurals-data|item-names-data|item-floats-data|verb-sort-data|shrine-no-donate-data|data-versions|bag-names|buff-triggers|mailbox)\.js$|\/(sound-keys|recipes-skipped|craftybot-specs|buffs|trade-items)\.json$|\/items?[-.][^/]*\.json$|icon/;
     const files = execFileSync('git', ['ls-files', 'public/js', 'public/assets/content'], { cwd: root, encoding: 'utf8' })
       .split('\n').filter((f) => /\.(js|json)$/.test(f) && !tables.test('/' + f));
     const words = MAIL_UNOBTAINABLE.filter((c) => c !== 'padding'); // also a CSS word
