@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { isCabinetClass, movesLoose } from '../public/js/home-storage.js?v=6a0f88d2';
+import { isCabinetClass, movesLoose } from '../public/js/home-storage.js?v=3228dfcb';
 
 const pub = join(import.meta.dirname, '../public');
 const homes = readFileSync(join(pub, 'js/features/homes-feature.js'), 'utf8');
@@ -99,7 +99,7 @@ describe('G369 the locks stay', () => {
   it('the style is off while the piece is for sale', () => {
     const row = fn(homes, '\nfunction pieceStyleRow(');
     assert.match(row, /engine\.query\?\.\('furnitureSaleLock', decor, item\.id, engine\)/);
-    assert.match(row, /disabled: Boolean\(locked\), reason: locked \? UPGRADE_TEXT\.forSale : ''/);
+    assert.match(row, /disabled: Boolean\(locked\), reason: held \|\| \(locked \? UPGRADE_TEXT\.forSale : ''\)/);
   });
 
   it('nothing here picks a piece up: storagePickupLock and the rest stay on Decorate\'s Pick up', () => {

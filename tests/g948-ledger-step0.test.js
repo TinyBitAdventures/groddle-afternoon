@@ -11,14 +11,14 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { gameFiles, gameText } from '../tools/build-economy.mjs';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=1b87daa2';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=6a057dec';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=f0bb869c';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=6b6ed85c';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=9a7156c8';
-import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=71044832';
-import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=4f374deb';
-import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=c558c0f2';
+import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=07d4f1fd';
+import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=4263092f';
+import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=03529d81';
 import { FUNPICKLE } from '../public/js/funpickle.js?v=95796317';
 import { funpickleFeature } from '../public/js/features/funpickle-feature.js?v=411f7437';
 import { HAS_PHP, PHP } from './php.js';
@@ -162,6 +162,16 @@ describe('G948 A11: things set down (gnome, Giant Icons, Note Poles, pumpkins) a
     const down = save({ inv: { ...inv }, features: { 'giant-icons': JSON.parse(JSON.stringify({ version: 2, ...state })) } });
     assert.ok(pickUpIcon(state, inv, 'LA5101HF7F429V5', put.row.id).ok);
     roundTrip(counts({ icon_alph: 1 }), down, save({ inv: { ...inv }, features: { 'giant-icons': { version: 2, ...state } } }));
+  });
+
+  it('Ti\'s Icon is the class icon_tii: placed, or in a Wall Crest (#1881), it comes back whole', () => {
+    const state = createIconState();
+    const inv = { icon_tii: 1 };
+    const put = placeIcon(state, inv, 'ti', 'home:tower:1', 1111, 400, { crest: 11 });
+    assert.equal(put.row.in, 11);
+    const down = save({ inv: { ...inv }, features: { 'giant-icons': JSON.parse(JSON.stringify({ version: 2, ...state })) } });
+    assert.ok(pickUpIcon(state, inv, 'home:tower:1', put.row.id).ok);
+    roundTrip(counts({ icon_tii: 1 }), down, save({ inv: { ...inv }, features: { 'giant-icons': { version: 2, ...state } } }));
   });
 
   it('Note Poles at home and Zilloween pumpkins placed in the house', () => {

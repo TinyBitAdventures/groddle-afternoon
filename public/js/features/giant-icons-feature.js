@@ -36,6 +36,9 @@
  *    (include/icon.js 565-575, G214); Talk to then tells it (G202: the shared record,
  *    js/conversations.js, and features/conversations-feature.js, which owns
  *    the verb). Pick it back up any time.
+ *  - #1881 (ours, js/giant-crests.js): in your own home a Giant's Wall Crest takes that Giant's Icon (Put
+ *    in Icon, in the crest's own menu) and gives it back (Take out Icon). In it, it is a placed Icon like any
+ *    other (row.in: the crest), drawn by the crest, which glows and answers for it.
  *  - The first Icon completes "Loyalty's Rich Reward" (icons_created, offered
  *    by the Magic Rock once a Giant has given you four emblems); Icons of
  *    all eleven Giants grant Giant Lover.
@@ -64,7 +67,7 @@ import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
 import { XP_FOR_LEVEL } from '../progression.js?v=03407362';
-import { emblemCostFor } from '../shrines.js?v=5a8fcc29';
+import { emblemCostFor } from '../shrines.js?v=8643c32c';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=a5f17b4c';
 import {
@@ -99,7 +102,10 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=71044832';
+} from '../giant-icons.js?v=07d4f1fd';
+import { furnitureSize } from '../home-decor.js?v=11e29278';
+import { pieceLabel } from '../furniture-upgrades.js?v=69976eef';
+import { CREST_TEXT, crestGiant } from '../giant-crests.js?v=072c504d';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=b452b019';
 import { playSheetOverlay } from '../overlay-art.js?v=107c3f12';
@@ -109,14 +115,14 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { publicStreet } from '../shared-street.js?v=576f48a9';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=3c2acbfe';
-import { isHousePlace } from '../home-floors.js?v=68aeed39';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
+import { isHousePlace } from '../home-floors.js?v=dd04e265';
 import { createMinnAccount } from '../minn-account.js?v=4a6f134d';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=428eeafd';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=4f374deb';
-import { homesFeature } from './homes-feature.js?v=7070982e';
-import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=4263092f';
+import { homesFeature } from './homes-feature.js?v=d4ce7002';
+import { standOnFeet } from '../sprite-feet.js?v=f667e029';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;
@@ -143,7 +149,7 @@ let drawnHome = null;
 let homePollAt = 0;
 /** #1074: where the Icons drawn on a visit stood when drawn (visitRowsPrint), '' otherwise. */
 let drawnVisitPrint = '';
-const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}${r.float ? ':f' : ''}${r.flip ? ':m' : ''}`).join(';');
+const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}${r.in ? `:c${r.in}` : ''}${r.float ? ':f' : ''}${r.flip ? ':m' : ''}`).join(';');
 let groundPollAt = 0;
 /** Shared Icon stacks already asked for (claimSharedStack), by id: each is asked once a load. */
 let groundClaimed = new Set();
@@ -551,6 +557,7 @@ function faceIcon(spr, row) {
  * visit: { owner, name } for someone else's Icon on a visit (#697), kept in their save.
  */
 function spawnIcon(engine, row, { key = engine.streetTsid, visit = null } = {}) {
+  if (row.in != null) return spawnCrestIcon(engine, row, { key, visit });
   const { PIXI } = engine;
   const def = GIANT_ICON_DATA[row.giant];
   const spr = new PIXI.Sprite(textureFromUrl(WORLD_ART(def.iconClass)));
@@ -576,6 +583,149 @@ function spawnIcon(engine, row, { key = engine.streetTsid, visit = null } = {}) 
   publish(engine);
 }
 
+/* ----------------------------------------------- in a Giant's Wall Crest (#1881) */
+
+/** How far under a crest its Icon still reaches you: a crest hangs higher than an Icon stands. */
+const CREST_REACH_H = 420;
+/** How long (ms) a crest has to be gone from its room before its Icon stands on the floor there. */
+const CREST_GONE_MS = 2500;
+let crestGoneAt = 0;
+
+/** The room you are visiting and its drawn furniture (snapFrameVisit): { tsid, pieces } or null. */
+let crestVisit = null;
+
+/** The Giants' crests on show here: your own room's (homes-feature homeCrests), or the ones in the room you are visiting. */
+function crestsHere(engine) {
+  if (crestVisit?.tsid !== engine.streetTsid || !readVisitScene(engine.streetTsid)) return engine.query?.('homeCrests', engine) || null;
+  return crestVisit.pieces.filter((p) => crestGiant(p?.item) && p.box && !p.box.destroyed).map(({ item, box }) => ({
+    id: item.id,
+    giant: crestGiant(item),
+    label: pieceLabel(item, 'Wall Crest'),
+    imbued: item.imbued === true,
+    x: (box.parent?.x || 0) + box.x,
+    y: (box.parent?.y || 0) + box.y,
+    ...furnitureSize(item.classTsid, item.upgradeId, item),
+    art: () => (box.destroyed ? null : box.art || null),
+  }));
+}
+
+/** An Icon in a crest: the crest draws it, so here is only its hit box and its target. None while decorating (the piece is picked then). */
+function spawnCrestIcon(engine, row, { key, visit }) {
+  const crest = (crestsHere(engine) || []).find((c) => c.id === row.in && c.giant === row.giant);
+  if (!crest || engine.query?.('homeEditMode', engine)) return;
+  const def = GIANT_ICON_DATA[row.giant];
+  const box = crestBox(engine, crest);
+  const target = engine.register({
+    classId: def.iconClass,
+    featureId: ICONS_FEATURE_ID,
+    label: crest.label,
+    subtitle: subtitleFor(row, visit),
+    sprite: box,
+    iconId: row.id,
+    reachAnywhere: true,
+    // The piece it is, so a drag still moves it outside Decorate (homes-feature targetIsPiece).
+    ...(visit ? {} : { state: { uid: crest.id } }),
+  });
+  views.push({ row, sprite: box, target, baseY: box.y, t: 0, key, home: true, visit, hungOn: null, crest: crest.id });
+  publish(engine);
+}
+
+/** A crest's hit box, its outline the crest's own picture. */
+function crestBox(engine, crest) {
+  const { PIXI } = engine;
+  const box = new PIXI.Container();
+  box.addChild(new PIXI.Graphics().rect(-crest.w / 2, -crest.h, crest.w, crest.h).fill({ color: 0xffffff, alpha: 0.001 }));
+  box.x = crest.x;
+  box.y = crest.y;
+  box.zIndex = 12;
+  box._worldHitW = crest.w;
+  box._worldHitH = crest.h;
+  box.rimArt = crest.art;
+  engine.entityLayer.addChild(box);
+  return box;
+}
+
+/** Your own empty crests whose Giant's Icon is in your pack: a click offers to put it in (without one, their right-click menu says what it takes). */
+let emptyCrests = [];
+let crestPack = '';
+const crestPackPrint = (engine) => GIANT_ICON_IDS.filter((g) => countItem(engine.inv, GIANT_ICON_DATA[g].iconClass) > 0).join();
+
+function spawnEmptyCrests(engine, crests, own) {
+  for (const t of emptyCrests) {
+    engine.unregister?.(t);
+    if (t.sprite && !t.sprite.destroyed) t.sprite.destroy({ children: true });
+  }
+  emptyCrests = [];
+  crestPack = crestPackPrint(engine);
+  if (!own || !crestPack || engine.query?.('homeEditMode', engine)) return;
+  for (const crest of crests) {
+    if (crest.imbued || countItem(engine.inv, GIANT_ICON_DATA[crest.giant].iconClass) < 1) continue;
+    emptyCrests.push(engine.register({ classId: 'giant_crest', featureId: ICONS_FEATURE_ID, label: crest.label, subtitle: '', sprite: crestBox(engine, crest), reachAnywhere: true, state: { uid: crest.id, giant: crest.giant } }));
+  }
+}
+
+/**
+ * The room's furniture was drawn again: its crests' Icons go where the crests hang now, the marks on your own crests
+ * follow what your save holds, and each crest's target is made again on its new picture.
+ */
+function syncCrests(engine) {
+  const crests = crestsHere(engine);
+  const here = homeShown(engine);
+  if (!crests || !here || here.key !== drawnHome) return;
+  for (const v of views.filter((x) => x.crest != null)) dropView(engine, v);
+  if (here.own) {
+    for (const crest of crests) {
+      const row = here.rows.find((r) => r.in === crest.id && r.giant === crest.giant);
+      if (row) {
+        row.x = Math.round(crest.x);
+        row.y = Math.round(crest.y);
+      }
+      // Marked by hand, or bought with the mark: only an Icon of yours makes it so. The draw this asks for comes back here.
+      if (crest.imbued !== Boolean(row)) return void engine.query?.('homeCrestImbued', crest.id, Boolean(row), engine);
+    }
+  }
+  spawnEmptyCrests(engine, crests, here.own);
+  for (const row of here.rows) if (row.in != null) spawnCrestIcon(engine, row, { key: here.key, visit: here.own ? null : { owner: here.owner, name: here.name } });
+}
+
+/** An Icon whose crest is no longer in the room (sold, or the room was cleared) stands on the floor under where it hung. */
+function freeLostIcons(engine, now) {
+  const crests = engine.query?.('homeCrests', engine);
+  const here = homeShown(engine);
+  const lost = crests && here?.own && here.key === drawnHome ? here.rows.filter((r) => r.in != null && !crests.some((c) => c.id === r.in && c.giant === r.giant)) : [];
+  if (!lost.length) {
+    crestGoneAt = 0;
+    return;
+  }
+  if (!crestGoneAt) crestGoneAt = now;
+  if (now - crestGoneAt < CREST_GONE_MS) return;
+  crestGoneAt = 0;
+  for (const row of lost) {
+    delete row.in;
+    const rest = engine.query?.('homeRestSpot', row.x, engine.player?.y ?? engine.groundY, engine);
+    if (rest) {
+      row.x = rest.x;
+      row.y = rest.y;
+      if (rest.on != null) row.on = rest.on;
+    }
+    spawnIcon(engine, row, { key: here.key });
+  }
+  engine.save?.();
+}
+
+function putInCrest(engine, id) {
+  const crest = (engine.query?.('homeCrests', engine) || []).find((c) => c.id === id);
+  const place = homePlace(engine);
+  if (!crest || !place || crest.imbued) return false;
+  const res = placeIcon(state, engine.inv, crest.giant, homePlaceKey(place), crest.x, crest.y, { me: meId(engine), crest: crest.id });
+  if (!res.ok) return say(engine, CREST_TEXT.need(giantDisplayName(crest.giant)), false), true;
+  engine.query?.('homeCrestImbued', crest.id, true, engine);
+  engine.playSound?.('DONATION_RECIEVE_EMBLEM', { volume: 0.6 });
+  say(engine, CREST_TEXT.imbued(giantDisplayName(crest.giant)));
+  engine.save?.();
+  return true;
+}
+
 function viewFor(target) {
   if (!target) return null;
   return views.find((v) => v.target === target) || views.find((v) => !v.visit && v.row.id === target.iconId) || null;
@@ -583,7 +733,7 @@ function viewFor(target) {
 
 function dropView(engine, v) {
   engine.unregister?.(v.target);
-  if (v.sprite && !v.sprite.destroyed) v.sprite.destroy();
+  if (v.sprite && !v.sprite.destroyed) v.sprite.destroy({ children: true });
   views = views.filter((x) => x !== v);
 }
 
@@ -680,6 +830,10 @@ function pickUpView(engine, v) {
   if (packPickupRefused(engine, GIANT_ICON_DATA[v.row.giant]?.iconClass)) return true;
   const res = pickUpIcon(state, engine.inv, v.key, v.row.id, { me: meId(engine) });
   if (res.ok) dropView(engine, v);
+  if (res.ok && v.crest != null) {
+    engine.query?.('homeCrestImbued', v.crest, false, engine);
+    res.msg = CREST_TEXT.removed(giantDisplayName(v.row.giant));
+  }
   say(engine, res.msg, res.ok);
   engine.save?.();
   return true;
@@ -951,6 +1105,8 @@ export const giantIconsFeature = {
 
   onStreetClear() {
     views = [];
+    emptyCrests = [];
+    crestVisit = null;
     drawnHome = null;
     // Each way into a home room reads its Icons' count again (syncOwn).
     if (net) net.synced = '';
@@ -981,6 +1137,9 @@ export const giantIconsFeature = {
       groundPollAt = now;
       settleGroundIcons(engine);
     }
+    freeLostIcons(engine, now);
+    // An Icon came into the pack or left it: which empty crests take one now.
+    if (drawnHome && crestPack !== crestPackPrint(engine)) syncCrests(engine);
     if (autoplayAt && now >= autoplayAt) autoplay(engine, now);
     const p = engine.player;
     for (const v of views) {
@@ -1005,7 +1164,7 @@ export const giantIconsFeature = {
         offerCollisions += 1;
         engine.setData?.('iconOfferCollisions', String(offerCollisions));
       }
-      const inside = Math.abs(p.x - v.sprite.x) <= COLLIDE_W && Math.abs((p.y || 0) - v.baseY) <= COLLIDE_H;
+      const inside = Math.abs(p.x - v.sprite.x) <= COLLIDE_W && Math.abs((p.y || 0) - v.baseY) <= (v.crest != null ? CREST_REACH_H : COLLIDE_H);
       // Leaving ends the collision; the next walk-in may bestow again.
       if (!inside) v.offered = false;
       if (!inside || v.offered || engine.busy?.()) continue;
@@ -1046,6 +1205,11 @@ export const giantIconsFeature = {
   },
 
   verbsFor(target, engine) {
+    if (target?.classId === 'giant_crest') {
+      const name = giantDisplayName(target.state.giant);
+      const style = homesFeature.pieceStyleVerb?.(target.state.uid, engine);
+      return [{ id: 'crest_imbue', label: CREST_TEXT.imbue, enabled: true, tooltip: CREST_TEXT.imbueTip(name), durationMs: 0 }, ...(style ? [style] : [])];
+    }
     const v = viewFor(target);
     if (!v) return [];
     const ctx = ctxFor(engine, v.home);
@@ -1066,7 +1230,7 @@ export const giantIconsFeature = {
       }
     }
     // Optional Float / Settle toggle for the owner (Austin 2026-12-18; grounded by default like Glitch).
-    if (!v.visit) {
+    if (!v.visit && v.crest == null) {
       const floating = v.row?.float === true;
       rows.push({
         id: 'toggle_float',
@@ -1077,11 +1241,13 @@ export const giantIconsFeature = {
       });
     }
     // canPickup (icon.js 1-12): in a POL only its owner picks it up.
-    if (!v.visit) rows.push(packPickupVerb(engine, GIANT_ICON_DATA[v.row.giant]?.iconClass, { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0 }));
+    const crest = v.crest != null;
+    if (!v.visit) rows.push(packPickupVerb(engine, GIANT_ICON_DATA[v.row.giant]?.iconClass, { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Put it in your pack', durationMs: 0, ...(crest ? { label: CREST_TEXT.remove, tooltip: CREST_TEXT.removeTip } : {}) }));
     return rows;
   },
 
   runVerb(target, verbId, engine) {
+    if (target?.classId === 'giant_crest') return verbId === 'crest_imbue' ? putInCrest(engine, target.state.uid) : Boolean(homesFeature.openPieceStyle?.(target.state.uid, engine));
     const v = viewFor(target);
     if (!v) return false;
     if (verbId === 'pickup') {
@@ -1133,7 +1299,7 @@ export const giantIconsFeature = {
    */
   homePlacedThings(engine) {
     if (!drawnHome || !isHomePlaceKey(drawnHome) || drawnHome !== homeShown(engine)?.key) return null;
-    return views.filter((v) => !v.visit && v.key === drawnHome && v.sprite && !v.sprite.destroyed).map((v) => {
+    return views.filter((v) => !v.visit && v.crest == null && v.key === drawnHome && v.sprite && !v.sprite.destroyed).map((v) => {
       const def = GIANT_ICON_DATA[v.row.giant];
       return {
         featureId: ICONS_FEATURE_ID,
@@ -1173,6 +1339,33 @@ export const giantIconsFeature = {
     if (moved.length && engine) publish(engine);
     return null;
   },
+
+  /** homes-feature drew the room's furniture again (moved, restyled, put away, or Decorate opened or closed). */
+  homeFurnitureDrawn(engine) {
+    syncCrests(engine);
+    return null;
+  },
+
+  /**
+   * neighbours-mp-feature drew a room of the home you visit (the query every feature hears: snap-frame-feature
+   * snapFrameVisit): its furniture, so the Icons in its crests can be used.
+   */
+  snapFrameVisit(info, engine) {
+    const pieces = info?.spots?.pieces;
+    crestVisit = Array.isArray(pieces) && engine ? { tsid: engine.streetTsid, pieces } : null;
+    if (crestVisit) syncCrests(engine);
+    return null;
+  },
+
+  /** #1881: the row a Giant's Wall Crest's own menu gains in your home (homes-feature openPieceMenu), or null. */
+  crestMenuRows(item, engine) {
+    const giant = crestGiant(item);
+    if (!giant || item.imbued === true || !homePlace(engine)) return null;
+    const name = giantDisplayName(giant);
+    const have = countItem(engine.inv, GIANT_ICON_DATA[giant].iconClass) > 0;
+    return [{ id: 'crest_imbue', label: CREST_TEXT.imbue, tip: CREST_TEXT.imbueTip(name), disabled: !have, reason: have ? '' : CREST_TEXT.need(name) }];
+  },
+  crestMenuPick: (item, id, engine) => (id === 'crest_imbue' ? putInCrest(engine, item.id) : null),
 
   /** version 2: the conversations told live in the shared record (G202), not here. */
   save() {
@@ -1216,6 +1409,10 @@ export const giantIconsFeature = {
     drawnHome = null;
     drawnVisitPrint = '';
     homePollAt = 0;
+    emptyCrests = [];
+    crestPack = '';
+    crestGoneAt = 0;
+    crestVisit = null;
     net = null;
   },
   /** Tests: the realtime client and the site account the online path uses. */

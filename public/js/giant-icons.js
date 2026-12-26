@@ -46,7 +46,7 @@
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { isHousePlace } from './home-floors.js?v=68aeed39';
+import { isHousePlace } from './home-floors.js?v=dd04e265';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 // The Icon conversations' one copy, with every other teller's (G214); the key every importer uses.
 import { TELLERS } from './conversations-data.js?v=f11b7e02';
@@ -80,6 +80,8 @@ const ICON_TO_GIANT = Object.fromEntries(GIANT_IDS.map((g) => [GIANT_ICON_DATA[g
 const whole = (v, max = 1e9) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
 const capitalize = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const asSet = (v) => (v instanceof Set ? v : new Set(Array.isArray(v) ? v : []));
+/** #1881 (ours, js/giant-crests.js): `in`, the Giant's Wall Crest (its furniture id) this Icon is in. */
+const crestOf = (r) => (Number.isInteger(r?.in) && r.in > 0 ? { in: r.in } : {});
 /** A shared Icon's last tither: a player's id (0: you, solo), or null. */
 const tidyTither = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
 
@@ -124,7 +126,7 @@ export function createIconState(seed = {}) {
       .filter((r) => r && GIANT_ICON_DATA[r.giant])
       // #1074: `on`, the piece of furniture it rests on (a stack's), so it moves with the piece.
       // Austin 2026-12-18: optional per-Icon `float` (default grounded like original Glitch).
-      .map((r) => ({ id: String(r.id || ''), giant: r.giant, x: Number(r.x) || 0, y: Number(r.y) || 0, actions: whole(r.actions, 10_000), ...(tidyTither(r.tither) != null ? { tither: tidyTither(r.tither) } : {}), ...(Number.isInteger(r.on) ? { on: r.on } : {}), ...(r.float === true ? { float: true } : {}), ...(r.flip === true ? { flip: true } : {}) }))
+      .map((r) => ({ id: String(r.id || ''), giant: r.giant, x: Number(r.x) || 0, y: Number(r.y) || 0, actions: whole(r.actions, 10_000), ...(tidyTither(r.tither) != null ? { tither: tidyTither(r.tither) } : {}), ...(Number.isInteger(r.on) ? { on: r.on } : {}), ...crestOf(r), ...(r.float === true ? { float: true } : {}), ...(r.flip === true ? { flip: true } : {}) }))
       .filter((r) => r.id);
     if (list.length) placed[tsid] = list;
   }
@@ -480,14 +482,15 @@ export function normalizeVisitIcons(list) {
   return (Array.isArray(list) ? list : [])
     .slice(0, ICON_VISIT_MAX * 4)
     .filter((r) => r && typeof r === 'object' && GIANT_ICON_DATA[r.giant] && Number.isFinite(Number(r.x)) && Number.isFinite(Number(r.y)))
-    .map((r) => ({ id: String(r.id || ''), giant: r.giant, place: String(r.place || ''), x: Math.round(Number(r.x)), y: Math.round(Number(r.y)), actions: whole(r.actions, 10_000), tither: Number.isInteger(r.tither) && r.tither > 0 ? r.tither : null, ...(r.float === true ? { float: true } : {}), ...(r.flip === true ? { flip: true } : {}) }))
+    .map((r) => ({ id: String(r.id || ''), giant: r.giant, place: String(r.place || ''), x: Math.round(Number(r.x)), y: Math.round(Number(r.y)), actions: whole(r.actions, 10_000), tither: Number.isInteger(r.tither) && r.tither > 0 ? r.tither : null, ...crestOf(r), ...(r.float === true ? { float: true } : {}), ...(r.flip === true ? { flip: true } : {}) }))
     .filter((r) => /^icon\d{1,9}$/.test(r.id) && (/^(street|tower:\d)$/.test(r.place) || isHousePlace(r.place)))
     .slice(0, ICON_VISIT_MAX);
 }
 
 /** Move one pack Icon onto a street (keeps its action counter). */
 /** me: who you are (a player's id online, 0 solo): an Icon set down in a home keeps its tither on itself. on: the piece of furniture it was set on (#1074). */
-export function placeIcon(state, inv, giant, tsid, x, y, { me = 0, on = null } = {}) {
+/** crest: the Wall Crest it goes into (#1881). */
+export function placeIcon(state, inv, giant, tsid, x, y, { me = 0, on = null, crest = null } = {}) {
   const def = GIANT_ICON_DATA[giant];
   if (!def || whole(inv?.[def.iconClass]) < 1) return { ok: false, msg: 'You have no Icon of that Giant.' };
   syncPackIcons(state, inv);
@@ -497,7 +500,7 @@ export function placeIcon(state, inv, giant, tsid, x, y, { me = 0, on = null } =
   inv[def.iconClass] -= 1;
   if (inv[def.iconClass] <= 0) delete inv[def.iconClass];
   const id = `icon${state.nextId++}`;
-  const row = { id, giant, x: Math.round(x), y: Math.round(y), actions, ...(Number.isInteger(on) ? { on } : {}) };
+  const row = { id, giant, x: Math.round(x), y: Math.round(y), actions, ...(Number.isInteger(on) ? { on } : {}), ...crestOf({ in: crest }) };
   (state.placed[tsid] ||= []).push(row);
   if (state.tither === `pack:${giant}:${index}`) {
     if (isHomePlaceKey(tsid)) {

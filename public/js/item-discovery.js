@@ -27,7 +27,7 @@
  * places the site's ledger counts (groddle-afternoon-site src/LedgerMath.php holdings), so nobody
  * gets a burst of cards. A new character holds nothing and starts empty.
  */
-import { qrazyRewardForLevel } from './quoins.js?v=b62bc1e6';
+import { qrazyRewardForLevel } from './quoins.js?v=436447bc';
 
 /** GetInfoDialog.as 279: the new item's line. */
 export const DISCOVERY_TEXT = Object.freeze({
@@ -164,7 +164,7 @@ export function heldItemClasses({ playerState = null, droppedItems = null } = {}
   }
   if (list(obj(features['garden-gnome']).placed).length) add('npc_garden_gnome');
   for (const rows of Object.values(obj(obj(features['giant-icons']).placed))) {
-    for (const row of list(rows)) if (typeof row?.giant === 'string') add(`icon_${row.giant}`);
+    for (const row of list(rows)) if (typeof row?.giant === 'string') add(row.giant === 'ti' ? 'icon_tii' : `icon_${row.giant}`);
   }
   for (const row of list(obj(features['home-street-mp']).poles)) {
     if (!row || typeof row !== 'object') continue;

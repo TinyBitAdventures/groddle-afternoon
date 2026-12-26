@@ -60,10 +60,11 @@ import {
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=69976eef';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=072c504d';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=6a0f88d2';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=3228dfcb';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=db30273a';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=10a64f78';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=40132fad';
@@ -379,6 +380,8 @@ export function furnitureSize(classTsid, upgradeId = '', opts = null) {
     const s = furnitureScale(classTsid);
     base = { w: Math.round(def.art.w * s), h: Math.round(def.art.h * s) };
   }
+  // #1881: over the Tower's door a Giant's crest is drawn slanted with that wall.
+  if (opts?.side && crestGiant({ classTsid, upgradeId })) return { w: Math.round(base.w * DOOR_CREST.w), h: Math.round(base.h * DOOR_CREST.h) };
   if (opts && cleanScreenAngle(opts.angle) !== 0 && isRoomDividerScreen(classTsid, upgradeId)) {
     return { w: Math.max(16, Math.round(base.w * SCREEN_ANGLE_SCALE_X)), h: base.h };
   }
@@ -1770,6 +1773,8 @@ function normalizePlaced(row) {
   // G1375: a Glitchmas Tree keepsake's lights (js/glitchmas-keepsake.js), kept with the house.
   if (classTsid === KEEPSAKE_CLASS && row?.lit === true) out.lit = true;
   if (classTsid === KEEPSAKE_CLASS && row?.strung === true) out.strung = true;
+  // #1881 (ours, js/giant-crests.js): a Giant's crest that holds that Giant's Icon.
+  if (row?.imbued === true && crestGiant(out)) out.imbued = true;
   // #1152 (ours, js/home-lights.js): a light's dimmer level and a shelf's under-shelf light, kept with the house.
   copyLightSettings(row, out);
   // #1539 (ours, js/home-light-switch.js): a Light Switch's wires (the lamps' ids it works), kept with the house.
@@ -2030,9 +2035,9 @@ function fitPlacements(state, legacy) {
     if (row.slot === 'floor' && row.on && !byId.has(row.on)) row.on = null;
     if (row.slot === 'floor' && set) row.plat = set;
     else delete row.plat;
-    // I644: a Light Switch saved on a side wall stays there while the room still has that wall.
-    if (row.classTsid === LIGHT_SWITCH_CLASS) {
-      const snap = snapPlacement(state, row.classTsid, { x: mapX(row.x), y: row.y }, row.id);
+    // I644: a Light Switch saved on a side wall stays there while the room still has that wall; #1881: so does a Giant's crest.
+    if (row.classTsid === LIGHT_SWITCH_CLASS || crestGiant(row)) {
+      const snap = snapPlacement(state, row.classTsid, { x: mapX(row.x), y: row.y }, row.id, row.upgradeId);
       row.x = snap.x;
       row.y = snap.y;
       if (snap.side) row.side = snap.side;
@@ -2232,11 +2237,28 @@ function switchSideAt(state, x) {
   return wall ? { ...wall, x: Math.round(Math.max(wall.x1, Math.min(wall.x2, px))) } : null;
 }
 
-/** I644: each Light Switch's `side` set from where it stands now (an undo or a saved layout puts back x and y only). */
+/** #1881 (ours): where a Giant's crest hangs over a Tower's door, a spot on the switches' right side wall: { side, corner, x }, or null. */
+export function doorCrestWall(state) {
+  if (state?.layout !== 'tower') return null;
+  const wall = switchSideWalls(state).find((w) => w.side === 'right');
+  return wall ? { side: wall.side, corner: wall.corner, x: wall.corner + DOOR_WALL.mid } : null;
+}
+
+/** The back wall's foot in a room (room y): what the side wall's lines start from. */
+export const WALL_FOOT_Y = INTERIOR.floorY + PLAT_DEPTH.bookshelf;
+
+/** The side wall a piece at x hangs on: a Light Switch's, or a Giant's crest's over the Tower's door. Null on the flat wall. */
+function sideAt(state, piece, x) {
+  if (piece?.classTsid === LIGHT_SWITCH_CLASS) return switchSideAt(state, x);
+  const wall = crestGiant(piece) ? doorCrestWall(state) : null;
+  return wall && Number(x) > wall.corner ? wall : null;
+}
+
+/** I644: each Light Switch's (and #1881 each Giant crest's) `side` set from where it stands now (an undo or a saved layout puts back x and y only). */
 export function syncSwitchSides(state) {
   for (const row of state?.placed || []) {
-    if (!isLightSwitch(row)) continue;
-    const wall = switchSideAt(state, row.x);
+    if (!isLightSwitch(row) && !crestGiant(row)) continue;
+    const wall = sideAt(state, row, row.x);
     if (wall) row.side = wall.side;
     else delete row.side;
   }
@@ -2247,7 +2269,15 @@ export function syncSwitchSides(state) {
  * wall, or back onto the flat one, `dir` -1 or 1. Null when there is no wall that way.
  */
 export function switchRoundCorner(state, row, dir) {
-  if (!isLightSwitch(row) || !dir) return null;
+  if (!dir) return null;
+  // #1881: a Giant's crest has the one spot, over the Tower's door.
+  const door = crestGiant(row) ? doorCrestWall(state) : null;
+  if (door) {
+    const flat = door.corner - PLACEMENT_INSET.wall - Math.ceil(furnitureSize(row.classTsid, row.upgradeId).w / 2);
+    if (row.side) return dir < 0 ? flat : null;
+    return dir > 0 && row.x === flat ? door.x : null;
+  }
+  if (!isLightSwitch(row)) return null;
   const half = Math.ceil(furnitureSize(row.classTsid).w / 2);
   for (const w of switchSideWalls(state)) {
     const out = w.side === 'left' ? -1 : 1;
@@ -2661,6 +2691,12 @@ export function snapPlacement(state, classTsid, at = {}, excludeId = null, upgra
   const { w, h } = furnitureSize(classTsid, upgradeId, sizeOpts);
   const half = Math.ceil(w / 2);
   if (def.slot === 'wall') {
+    // #1881: past the corner of a Tower floor a Giant's crest goes over the door.
+    const door = !bogPod && classTsid !== LIGHT_SWITCH_CLASS ? sideAt(state, { classTsid, upgradeId }, at.x) : null;
+    if (door) {
+      const { low, high } = doorCrestSpan(h, WALL_FOOT_Y);
+      return { x: door.x, y: Math.round(Math.max(high, Math.min(low, finite(at.y, (low + high) / 2)))), slot: 'wall', on: null, side: door.side };
+    }
     // I644: past the corner a Light Switch goes on the narrow side wall (`side`), clear of the doorway.
     const sideWall = classTsid === LIGHT_SWITCH_CLASS && !bogPod ? switchSideAt(state, at.x) : null;
     if (sideWall) {
@@ -3019,6 +3055,7 @@ export function moveFurniture(state, id, at = {}) {
 
 /** PURE: may this placed piece turn round? Its class's say, but a Light Switch by the plate it wears (#1755), and never on a side wall (I644). */
 export function canFlipPiece(item) {
+  if (item?.side && crestGiant(item)) return false; // #1881: nor a crest over the Tower's door
   return isLightSwitch(item) ? !item.side && switchPlateOf(item).flips : furnitureDef(item?.classTsid)?.canFlip === true;
 }
 
@@ -3094,7 +3131,8 @@ export function pickUpFurniture(state, id) {
   if (!item) return { ok: false, reason: 'missing' };
   const lifted = [item, ...riders(state, item.id)];
   // canPickup (bag_furniture_cabinet.js 446-450, bag_furniture_sdb.js 878-883): storage must be empty first.
-  const full = lifted.map((row) => storagePickupLock(row)).find(Boolean);
+  // #1881: and a Giant's crest without its Icon.
+  const full = lifted.map((row) => storagePickupLock(row) || crestLock(row)).find(Boolean);
   if (full) {
     return { ok: false, reason: 'not_empty', msg: full };
   }

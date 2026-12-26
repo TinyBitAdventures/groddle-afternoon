@@ -906,6 +906,7 @@ export function storagePickupLock(row, { income = 0 } = {}) {
 
 /** canSell: a cabinet or box with things in it can't go up for sale (LedgerFurniture TEXT_EMPTY). */
 export function storageHasContents(row) {
+  if (row?.imbued === true) return true; // #1881 (ours): a Giant's Wall Crest with its Icon in it
   if (isCabinetClass(row?.classTsid)) return !cabinetEmpty(row);
   if (isSdbClass(row?.classTsid)) return Boolean(row.display?.count > 0);
   return false;
