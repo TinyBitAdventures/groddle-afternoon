@@ -13,6 +13,9 @@
     "ground": [[0, 860], [700, 857], [810, 860], [1380, 868], [1860, 872], [1935, 838], [1995, 815], [2400, 812]]
   },
   "drawn": {"ground": [0, 2400]},
+  "ledges": {
+    "door_roof": [[2222, 507], [2272, 518], [2400, 522]]
+  },
   "slabs": [
     {"id": "ceiling", "x1": 1230, "x2": 2400, "y": 360}
   ],
@@ -39,7 +42,7 @@
     "bounds": "The archived picture (main_1316132003, 720 x 300) is 2400 x 1000: the cave's pieces lie on it, and on players' full size Snaps of the same cave, at their own size. Where 0,0 stood is unknown.",
     "floors": "Feet in players' Snaps: 857 and 860 on the path by the garden, 815 up on the ledge by the door. It runs from end to end of the street.",
     "wayOut": "The wood door on the right, to Kongu Hop, which has the subway and is open to everyone (ours). This picture shows its arch empty; the Large Aranna house, the same cave, has the door in it.",
-    "guessed": "The walk line between those spots, and the slope up to the ledge; the small rocks behind the flowers and the ground strips, near pieces of the right shape. The ceiling, the cliff and the mesas are Tiny Speck's own pieces found on the picture. The furniture is ours, a show house's. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."
+    "guessed": "The walk line between those spots, and the slope up to the ledge; that the stone roof over the door bears you (drawn flat, a triple jump up); the small rocks behind the flowers and the ground strips, near pieces of the right shape. The ceiling, the cliff and the mesas are Tiny Speck's own pieces found on the picture. The furniture is ours, a show house's. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."
   },
   "decos": [
     {"n": "cloud_fluffy_2", "g": "L2", "x": 560, "b": 305, "w": 514.5, "h": 141.8},

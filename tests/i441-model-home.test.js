@@ -254,7 +254,23 @@ for (const home of EVERY_HOME) {
       });
     }
 
-    for (const [name, pts] of Object.entries(layout.ledges || {})) {
+    /** A ledge no floor starts beside is a low roof, over the floor this gives: a triple jump reaches it, where a balcony's rim takes a plain one. */
+    const lowRoof = (pts) => !Object.values(layout.floors).some((f) => f[0][0] > pts[0][0] && f[0][0] < pts.at(-1)[0]) && Object.values(layout.floors).find((f) => f[0][0] <= pts[0][0] && f.at(-1)[0] >= pts.at(-1)[0] && f[0][1] > pts[0][1]);
+    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([, q]) => lowRoof(q))) {
+      it(`the ${name}, a low roof: a triple jump up onto it, along it both ways, and off its end to the floor under it (Austin 2026-12-25)`, () => {
+        const id = `ledge ${name}`;
+        const floor = lowRoof(pts);
+        const [x1, x2] = [pts[0][0], Math.min(pts.at(-1)[0], W - 24)];
+        const x = (x1 + x2) / 2;
+        const on = drive(x, floorAt(floor, x), (_, i) => ({ dir: 0, jump: i === 0, high: HIGH_JUMPS[0] }), 900, (b) => b.onGround);
+        assert.equal(floorOf(on), id, `came down at ${on.x}, ${on.y}`);
+        const far = walk(on.x, on.y, 1);
+        assert.ok(floorOf(far) === id && far.x > x2 - 12, `walked it only to ${far.x}`);
+        const off = drive(on.x, on.y, () => ({ dir: -1 }), 900, (b) => Boolean(layout.floors[floorOf(b)]));
+        assert.ok(off.done && off.x < x1 + 12, `came down at ${off.x}, ${off.y}`);
+      });
+    }
+    for (const [name, pts] of Object.entries(layout.ledges || {}).filter(([, q]) => !lowRoof(q))) {
       it(`the ${name} ledge, as the apartment's: a plain jump up onto it, along it both ways, and off its end (Austin 2026-12-25)`, () => {
         const id = `ledge ${name}`;
         const [x1, x2] = [pts[0][0], pts.at(-1)[0]];
@@ -276,7 +292,7 @@ for (const home of EVERY_HOME) {
       });
     }
 
-    if (layout.ledges) {
+    if (layout.ledges?.balcony) {
       it('a triple jump takes you up a level: from the yard onto the ledge, from beside the house or under it, and on up to the roof (Austin 2026-12-25)', () => {
         const triple = HIGH_JUMPS[0];
         const levels = Object.entries(layout.floors).sort((a, c) => c[1][0][1] - a[1][0][1]);

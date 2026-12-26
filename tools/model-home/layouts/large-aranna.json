@@ -13,6 +13,9 @@
     "ground": [[0, 735], [860, 742], [1080, 830], [1250, 857], [1500, 857], [1610, 860], [2180, 868], [2660, 872], [2735, 838], [2795, 815], [3200, 812]]
   },
   "drawn": {"ground": [0, 3200]},
+  "ledges": {
+    "door_roof": [[3022, 507], [3072, 518], [3200, 522]]
+  },
   "slabs": [
     {"id": "ceiling", "x1": 2030, "x2": 3200, "y": 360}
   ],
@@ -39,7 +42,7 @@
     "bounds": "The archived picture (main_1315880074, 720 x 225) is 3200 x 1000: the cave is the Small Andra one's to the px, 800 further right, with a pen in front. Where 0,0 stood is unknown.",
     "floors": "From x 1500 on the Small Andra cave's, where players' feet were seen. It runs from end to end of the street.",
     "wayOut": "The wood door on the right, to Vaaka Kala (ours). Aranna has no subway and all its roads are street projects', so this door opens with Vaaka Kala's road: on the live server all of Aranna is done.",
-    "guessed": "The walk line in the pen and the way down from it to the garden; the far peaks, snowfields and the big mountain, which are the right shape and place from near pieces (one px of the picture is over four of the street's). The furniture is ours, a show house's. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."
+    "guessed": "The walk line in the pen and the way down from it to the garden; that the stone roof over the door bears you (drawn flat, a triple jump up); the far peaks, snowfields and the big mountain, which are the right shape and place from near pieces (one px of the picture is over four of the street's). The furniture is ours, a show house's. Empty of plots, trees, animals and quoins on purpose (Austin, I441)."
   },
   "decos": [
     {"n": "cloud_fluffy_1", "g": "L2", "x": 640, "b": 340, "w": 1000, "h": 240},
