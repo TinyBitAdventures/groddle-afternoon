@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
-import { buildSignDecoView, DECO_TWINS, signDecoDrawn, signpostBoardAt } from '../public/js/street-render.js?v=7b983d51';
+import { buildSignDecoView, DECO_TWINS, signDecoDrawn, signpostBoardAt, sortLiftConnects } from '../public/js/street-render.js?v=7b983d51';
 import { TOWER_LIFT_PLATE, TOWERS } from '../public/js/tower-floors.js?v=8126f02d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,5 +100,35 @@ describe('G1153: a signpost drawn as its deco', () => {
     assert.match(src, /postAtHand\?\.view\?\.signDeco \? 'Choose a floor' : postAtHand\?\.view\?\.signQuarter \? 'Choose a block' : 'Choose a road'/);
     const render = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
     assert.match(render, /s\.deco\?\.sprite \? buildSignDecoView\(/);
+  });
+
+  it('#1877: every apartment tower lift lists Lobby then floors in ascending order', () => {
+    for (const t of TOWERS) {
+      const expected = [t.label, ...t.floors.map((f) => f.label)];
+      for (const tsid of [t.lobby, ...t.floors.map((f) => f.tsid)]) {
+        const lift = liftOf(street(tsid));
+        const g = buildSignDecoView(PIXI, lift, { x: 775, y: 515 }, { art: loaded, plate: 'L' });
+        assert.deepEqual(
+          g.signBoards.map((b) => b.connection.label),
+          expected,
+          `${t.label} (${tsid})`,
+        );
+        assert.deepEqual(
+          g.signBoards.map((b) => b.key),
+          expected.map((_, i) => String(i + 1)),
+        );
+      }
+    }
+    assert.deepEqual(
+      sortLiftConnects([
+        { label: 'Tower, floor 3' },
+        { label: 'Tower, roof' },
+        { label: 'Tower' },
+        { label: 'Tower, basement' },
+        { label: 'Tower, floor 1' },
+        { label: 'Tower, floor 2' },
+      ]).map((c) => c.label),
+      ['Tower, basement', 'Tower', 'Tower, floor 1', 'Tower, floor 2', 'Tower, floor 3', 'Tower, roof'],
+    );
   });
 });

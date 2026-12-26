@@ -623,7 +623,8 @@ export function buildSignDecoView(PIXI, signpost, pos, { art = null, plate = '' 
     t.label = 'sign-deco-plate';
     g.addChild(t);
   }
-  const connects = (signpost.connects || []).filter((c) => c && (c.label || c.tsid)).slice(0, SIGN_MAX_ARMS);
+  const filtered = (signpost.connects || []).filter((c) => c && (c.label || c.tsid));
+  const connects = (/elevator/i.test(String(signpost?.deco?.sprite || '')) ? sortLiftConnects(filtered) : filtered).slice(0, SIGN_MAX_ARMS);
   connects.forEach((conn, i) => {
     g.signBoards.push({
       index: i,
@@ -651,6 +652,32 @@ export function buildSignDecoView(PIXI, signpost, pos, { art = null, plate = '' 
  */
 const SIGN_DECO_PLATE = Object.freeze({ dx: -114, dy: 108 });
 const SIGN_DECO_PLATE_FILL = 0xe9cf86;
+
+/**
+ * #1877: natural floor rank for an apartment tower lift's connections: Basement (-1), Lobby / bare
+ * building name (0), floor 1 (1), floor 2 (2), ..., Roof/Penthouse (999). Glitch's location XML
+ * stores lift connects in arbitrary object-key order (e.g. floor 1, lobby, floor 3, floor 2).
+ */
+export function liftFloorRank(conn) {
+  const label = String(conn?.label || '').trim();
+  if (!label) return Number.MAX_SAFE_INTEGER;
+  const floorMatch = label.match(/\bfloor\s+(\d+)\b/i);
+  if (floorMatch) return Number(floorMatch[1]);
+  if (/\bbasement\b/i.test(label)) return -1;
+  if (/\b(?:roof|penthouse)\b/i.test(label)) return 999;
+  return 0;
+}
+
+/**
+ * #1877: sort an elevator signpost's connects Lobby -> floor 1 -> floor 2 -> ..., preserving
+ * original relative order for ties.
+ */
+export function sortLiftConnects(connects) {
+  return (connects || [])
+    .map((conn, i) => ({ conn, i, rank: liftFloorRank(conn) }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map((entry) => entry.conn);
+}
 
 /**
  * G1153: whether the street's middleground already draws a signpost's deco art at the post (within
