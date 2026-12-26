@@ -377,18 +377,22 @@ export function slotsUsed(slots) {
  * greeter_twig IS takeable in Glitch so cabinets allow it, and giveTwigBack checks storedCount).
  */
 const CABINET_LOCKED_CLASSES = new Set(['bag_greeter_badge']);
+/** #1874 (I848): seasonal keepsakes that stay no_drop/no_trade in the pack but may be stored away in a home cabinet. */
+const CABINET_NO_DROP_ALLOWED = new Set(['string_of_lights']);
 
 /**
  * canContain 437-444 (bag_furniture_cabinet.js; the same in every bag_cabinet_*): why a class can't go
  * in a cabinet, or null. `meta` says what the remake knows of the class: element, noSlot (furniture and
- * trophies, js/pack-slots.js takesNoSlot), blocked (no_drop: the House Radio, the Glitchmas keepsakes and hall pieces),
+ * trophies, js/pack-slots.js takesNoSlot), blocked (no_drop: the House Radio, the Glitchmas keepsakes and hall pieces;
+ * #1874 allows string_of_lights in personal cabinets while keeping it no_drop/no_trade),
  * noBag, noCabinet (soulbound/untakeable items such as Greeter Badge and Greeter Twig).
  * Glitch's quest items go in (its canContain has no quest-item test); `held` is the line for one a quest
  * of it may still want from the pack (js/keepsakes.js questHoldReason).
  */
 export function cabinetRefusal(cls, meta = {}, cabinetCls = '') {
   const c = cleanKey(cls);
-  if (!c || c === 'contraband' || CABINET_LOCKED_CLASSES.has(c) || meta.element || meta.noSlot || meta.trophy || meta.blocked || meta.noBag || meta.noCabinet) {
+  const blocked = Boolean(meta.blocked) && !CABINET_NO_DROP_ALLOWED.has(c);
+  if (!c || c === 'contraband' || CABINET_LOCKED_CLASSES.has(c) || meta.element || meta.noSlot || meta.trophy || blocked || meta.noBag || meta.noCabinet) {
     return { reason: 'cant', msg: STORAGE_TEXT.cantGoIn };
   }
   if (isFoodOnlyCabinet(cabinetCls) && !isFridgeFood(c)) {

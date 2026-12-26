@@ -391,4 +391,11 @@ describe('#108: a bag goes into a cabinet whole and comes back whole (CabinetDia
     assert.match(boxes, /if \(\$kind === 'take' && self::holdsBag\(\$row, \$class, \$slot\)\) \{\n\s+return \$refuse\('bag', self::TEXT_BAGS\);/);
     assert.match(boxes, /\$out->contents = json_decode\(\(string\) json_encode\(\$was\['contents'\]\), false\);/);
   });
+
+  it('#1874 (I848): Glitchmas String of Lights can be stored in ordinary cabinets while staying refused in fridges and no_drop for other keepsakes', () => {
+    assert.equal(cabinetRefusal('string_of_lights', { blocked: true }, 'bag_furniture_cabinet'), null);
+    assert.equal(cabinetRefusal('string_of_lights', { blocked: true }, 'bag_furniture_largecabinet'), null);
+    assert.equal(cabinetRefusal('string_of_lights', { blocked: true }, 'bag_furniture_refrigerator')?.reason, 'food_only');
+    assert.equal(cabinetRefusal('house_radio', { blocked: true }, 'bag_furniture_cabinet')?.reason, 'cant');
+  });
 });
