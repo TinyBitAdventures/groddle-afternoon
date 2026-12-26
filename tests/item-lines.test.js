@@ -260,8 +260,10 @@ describe('the other lines the rule changes', () => {
       soft += n;
       if (n) softStreets += 1;
     }
-    assert.equal(soft, 2380); // + 29 each in Amerran, Oulanka and Coci Villas (2026-12-21), + 29 soft lines in Froughtful Villa Apartments (GQF0100000001); hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
-    assert.equal(softStreets, 300);
+    // + the ceilings of the model homes (I441, tools/model-home/street.mjs `slabs`): a head stops there, an item does not rest.
+    const ceilings = [...MODEL_HOMES, ...LAB_HOMES].map((h) => allStreets().find((s) => s.tsid === h.tsid).platforms.filter((q) => /_under_/.test(q.id)).length);
+    assert.equal(soft, 2380 + ceilings.reduce((n, q) => n + q, 0)); // + 29 each in Amerran, Oulanka and Coci Villas (2026-12-21), + 29 soft lines in Froughtful Villa Apartments (GQF0100000001); hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
+    assert.equal(softStreets, 300 + ceilings.filter(Boolean).length);
     // G682: + EZ Cookin's four table tops (item shelves: items rest, the avatar walks through).
     assert.equal(disagree, 74);
     assert.equal(disagreeStreets.size, 33);
