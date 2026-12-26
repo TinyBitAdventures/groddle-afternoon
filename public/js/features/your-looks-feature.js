@@ -12,6 +12,8 @@
  *   runs, onTick, on the look worn on the street: engine.wornLook, not the
  *   builder's draft). A save from before Your looks starts with the look it
  *   wears on file ("All we have on file is your current look").
+ * - #1892 (ours): one entry per look as worn (wornKey), and none for a look the
+ *   saved outfits and saved looks already hold (clothing-sets-feature lookIsSaved).
  * - The pictures are the game's own: the look standing still, drawn by the
  *   avatar compositor (engine.lookPortrait, the home card's portrait path)
  *   at the client's 100x144 (AvatarLookUI.as 26-27), one after another when
@@ -27,9 +29,10 @@
  * &yourlooksdemo=N puts N sample looks on file (the builder's presets).
  */
 import {
-  YOUR_LOOKS_KEEP_MS, YOUR_LOOKS_TEXT, cleanLook, createYourLooks, normalizeYourLooks, noteWear, pastLooks,
-  recordLook, removeLook, totalLine, wearLook,
-} from '../your-looks.js?v=2cb30481';
+  YOUR_LOOKS_KEEP_MS, YOUR_LOOKS_TEXT, cleanLook, createYourLooks, mergeDoubles, normalizeYourLooks, noteWear, pastLooks,
+  recordLook, removeLook, totalLine, wearLook, wornKey,
+} from '../your-looks.js?v=c91b9ed9';
+import { loadCatalog } from '../avatar-compositor.js?v=bf0d5537';
 import { APPEARANCE_PRESETS } from '../character-builder.js?v=77928030';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 
@@ -43,6 +46,29 @@ let ui = null;
 let engineRef = null;
 let last = '';
 let publishedAt = 0;
+/** #1892: the avatar catalog, asked for once the game runs (the boot has it by then), and each look's key by its saved fields. */
+let catalog = null;
+let catalogAsked = false;
+let keys = new Map();
+
+const keyOf = (vector) => {
+  const id = JSON.stringify(vector || {});
+  let key = keys.get(id);
+  if (key === undefined) {
+    if (keys.size > 400) keys.clear();
+    key = wornKey(vector, catalog);
+    keys.set(id, key);
+  }
+  return key;
+};
+const rules = (engine) => ({ keyOf, isSaved: (look) => engine?.query?.('lookIsSaved', look, keyOf) === true });
+
+function useCatalog(got, engine) {
+  catalog = got;
+  keys = new Map();
+  if (mergeDoubles(state, keyOf) && panelOpen()) render(engine);
+  publish(engine);
+}
 
 const STYLE = `
 .your-looks { margin: var(--sp-6) 0 0; padding: var(--sp-5) 0 0; border-top: 1px solid var(--border-strong); }
@@ -83,7 +109,7 @@ function setData(engine, key, value) {
 }
 
 function publish(engine) {
-  const past = pastLooks(state, engine?.wornLook || {});
+  const past = pastLooks(state, engine?.wornLook || {}, keyOf);
   setData(engine, 'yourLooks', state.list.length);
   setData(engine, 'yourLooksPast', past.length);
   setData(engine, 'yourLooksWearing', Math.round(state.wearing.ms));
@@ -131,7 +157,7 @@ function mount(engine) {
   const row = el('ul', 'your-looks-row');
   row.dataset.yourLooksRow = '';
   row.setAttribute('aria-label', YOUR_LOOKS_TEXT.title);
-  const note = el('p', 'your-looks-note', `${YOUR_LOOKS_TEXT.auto} ${YOUR_LOOKS_TEXT.removeNote}`);
+  const note = el('p', 'your-looks-note', `${YOUR_LOOKS_TEXT.auto} ${YOUR_LOOKS_TEXT.savedNote} ${YOUR_LOOKS_TEXT.removeNote}`);
   const confirm = el('div', 'your-looks-confirm');
   confirm.hidden = true;
   confirm.setAttribute('role', 'alertdialog');
@@ -184,7 +210,7 @@ function drawInto(engine, img, button, look) {
 
 function render(engine) {
   if (!mount(engine)) return;
-  const past = pastLooks(state, engine.wornLook || {});
+  const past = pastLooks(state, engine.wornLook || {}, keyOf);
   ui.total.textContent = totalLine(past.length);
   ui.row.replaceChildren();
   ui.row.hidden = past.length === 0;
@@ -222,11 +248,11 @@ function render(engine) {
 }
 
 function wearAt(engine, i) {
-  const entry = pastLooks(state, engine.wornLook || {})[i];
+  const entry = pastLooks(state, engine.wornLook || {}, keyOf)[i];
   if (!entry) return false;
   const look = cleanLook(entry.look);
   // The look you leave goes on file if you kept it five minutes (noteWear already did), else not.
-  wearLook(state, look, Date.now());
+  wearLook(state, look, Date.now(), rules(engine));
   engine.wearLook?.(look);
   last = `wear:${i}`;
   engine.toast?.(YOUR_LOOKS_TEXT.switching, 2200);
@@ -237,7 +263,7 @@ function wearAt(engine, i) {
 }
 
 function askRemove(engine, i, picture = '') {
-  const entry = pastLooks(state, engine.wornLook || {})[i];
+  const entry = pastLooks(state, engine.wornLook || {}, keyOf)[i];
   if (!entry || !ui) return false;
   ui.pending = JSON.stringify(entry.look);
   const c = ui.confirm;
@@ -284,7 +310,7 @@ function closeConfirm(focusBack) {
   ui.confirm.hidden = true;
   setData(engineRef, 'yourLooksConfirm', 'closed');
   if (focusBack && was) {
-    const past = pastLooks(state, engineRef?.wornLook || {});
+    const past = pastLooks(state, engineRef?.wornLook || {}, keyOf);
     const i = past.findIndex((e) => JSON.stringify(e.look) === was);
     (ui.row.querySelector(`[data-your-look-remove="${i}"]`) || ui.toggle).focus({ preventScroll: true });
   }
@@ -311,7 +337,7 @@ export const yourLooksFeature = {
       // G738: a QA lever (js/qa-gate.js): solo, or online on a local host only.
       exposeQA('groddleYourLooks', {
         state: () => JSON.parse(JSON.stringify(state)),
-        keepNow: () => { const r = noteWear(state, engine.wornLook || {}, YOUR_LOOKS_KEEP_MS, Date.now()); engine.save?.(); if (panelOpen()) render(engine); return r; },
+        keepNow: () => { const r = noteWear(state, engine.wornLook || {}, YOUR_LOOKS_KEEP_MS, Date.now(), rules(engine)); engine.save?.(); if (panelOpen()) render(engine); return r; },
         wear: (i) => wearAt(engine, i),
         remove: (i) => askRemove(engine, i),
       });
@@ -326,6 +352,7 @@ export const yourLooksFeature = {
   restore(slice, engine) {
     if (slice && typeof slice === 'object') {
       state = normalizeYourLooks(slice);
+      if (catalog) mergeDoubles(state, keyOf);
     } else {
       // A save from before Your looks (or a new game): its look is the one on file.
       state = createYourLooks();
@@ -344,7 +371,11 @@ export const yourLooksFeature = {
 
   onTick(dtMs, now, engine) {
     if (!engine?.started) return;
-    const kept = noteWear(state, engine.wornLook || {}, dtMs, now);
+    if (!catalogAsked) {
+      catalogAsked = true;
+      loadCatalog().then((got) => useCatalog(got, engine)).catch(() => { /* the saved fields tell looks apart, as before */ });
+    }
+    const kept = noteWear(state, engine.wornLook || {}, dtMs, now, rules(engine));
     if (kept) {
       last = 'kept';
       engine.save?.();

@@ -22,7 +22,7 @@
 import { asWritten } from './html-text.js?v=4835aba1';
 import { packPickupRow } from './pickup-room.js?v=ad95c0da';
 import { priceText } from './price.js?v=35cd2331';
-import { possessive } from './neighbours-mp.js?v=53e34a24';
+import { possessive } from './neighbours-mp.js?v=76d52665';
 import { COPY_TAG_RULES, cleanCopyTagOf } from './copy-tags.js?v=4037894c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 
@@ -238,6 +238,30 @@ export function poleConfig(cfg = {}) {
   const sign = Math.max(1, Math.min(POLE_SIGNS, whole(cfg?.sign, 1)));
   // #1861: turned around (note_pole.js flip: dir left). Kept only while it is.
   return { size, pole: String(pole), sign: String(sign), ...(cfg?.flip === true ? { flip: true } : {}) };
+}
+
+/**
+ * I841: where the Customize window goes so the pole it changes stays in sight. Glitch's stood to the right of the
+ * item (ItemstackConfigDialog.as _place 253-271); the other places are ours, for a small screen. `pole`: its box on the page
+ * ({ left, top, right, bottom }); `side` and `row`: the window's size as a column beside it and as a wide row over
+ * or under it; `view`: the room there is, the safe area left out. Beside when a side has the room, else under or
+ * over, whichever has more. { left, top, row }.
+ */
+export function besidePole(pole, side, row, view, gap = 16) {
+  const within = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+  const midY = (pole.top + pole.bottom) / 2;
+  const roomR = view.right - pole.right - gap;
+  const roomL = pole.left - gap - view.left;
+  if (Math.max(roomR, roomL) >= side.w) {
+    const left = roomR >= side.w ? pole.right + gap : pole.left - gap - side.w;
+    return { left: Math.round(left), top: within(midY - side.h / 2, view.top, view.bottom - side.h), row: false };
+  }
+  const under = view.bottom - pole.bottom > pole.top - view.top;
+  return {
+    left: within((pole.left + pole.right - row.w) / 2, view.left, view.right - row.w),
+    top: within(under ? pole.bottom + gap : pole.top - gap - row.h, view.top, view.bottom - row.h),
+    row: true,
+  };
 }
 
 /** #1861: a pole's look as its copy keeps it in the pack (js/copy-tags.js `pole`): null for a plain one. */

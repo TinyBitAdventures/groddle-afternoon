@@ -20,7 +20,7 @@
  * the top bar, the tutorial pill, the sound button and a phone's stick and Jump, its tooltip on
  * hover, the popover above it with the save state on top, by mouse and keyboard, Switch (save
  * first, then play, then in as the other), Start a fresh character (the card's form open) and
- * Manage characters (the card); on a 402 px phone the cloud is a 44 px target and the popover fits.
+ * Character screen (the card); on a 402 px phone the cloud is a 44 px target and the popover fits.
  * Shots in Modern and Classic, and a phone. One Chrome at a time (tools/qa/browser.mjs openBrowser takes the lock).
  */
 import { mkdirSync } from 'node:fs';
@@ -374,7 +374,7 @@ try {
       await page.goto(CARD);
       await page.waitForSelector('.boot-who.is-picked');
       await page.waitForFunction(() => document.querySelectorAll('.boot-who.is-here').length === 3, null, { timeout: 20000 });
-      ok(!(await page.$('[data-online-manage]')), `${ui} select: no Manage characters`);
+      ok(!(await page.$('[data-online-manage]')), `${ui} select: no Character screen`);
       ok((await lit()) === 77, `${ui} select: the one played last starts lit (${await lit()})`);
       const walk = [];
       for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowRight']) { await page.keyboard.press(key); walk.push(await lit()); }
@@ -486,7 +486,7 @@ try {
         const popRows = await page.$$eval('[data-character-switcher-row]', (ls) => ls.map((l) => l.innerText.replace(/\s+/g, ' ').trim()));
         ok(popRows.join('|') === 'Ada Level 12 Playing|Bo Level 3 Switch', `${ui} cloud ${where}: rows ${popRows.join(', ')}`);
         const extras = await page.$$eval('[data-character-switcher-fresh], [data-character-switcher-manage]', (bs) => bs.map((b) => b.textContent));
-        ok(extras.join('|') === 'Start a fresh character|Manage characters', `${ui} cloud ${where}: ${extras.join(', ')}`);
+        ok(extras.join('|') === 'Start a fresh character|Character screen', `${ui} cloud ${where}: ${extras.join(', ')}`);
         const placed = await popPlace(page);
         ok(placed.above && placed.inside, `${ui} cloud ${where}: the popover above the cloud, inside the window (${JSON.stringify(placed)})`);
         const tipGone = await page.$eval('#save-pill', (e) => getComputedStyle(e, '::after').display);
@@ -498,7 +498,7 @@ try {
         const closed = await page.evaluate((sel0) => [document.querySelector('[data-character-switcher-pop]').hidden, document.activeElement === document.querySelector(sel0), document.querySelector(sel0).getAttribute('aria-expanded')], CLOUD);
         ok(closed[0] && closed[1] && closed[2] === 'false', `${ui} cloud ${where}: Escape closes it, focus back on the cloud (${closed})`);
         if (seeded) {
-          // Keyboard: Enter on the cloud, then Manage characters.
+          // Keyboard: Enter on the cloud, then Character screen.
           await page.keyboard.press('Enter');
           await page.waitForSelector('[data-character-switcher-manage]');
           await page.focus('[data-character-switcher-manage]');

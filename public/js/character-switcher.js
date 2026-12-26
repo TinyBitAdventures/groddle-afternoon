@@ -4,7 +4,7 @@
  * save cloud (js/online-boot.js mountSavePill, the pack row's last button) opens a small popover
  * above it: the save state the cloud's dot shows ("Saved", "Saving…", a problem) at the top, then
  * the login's characters (groddle/v1/characters; the one playing marked, each with its level),
- * Switch on the others, Start a fresh character (the start card's own form) and Manage characters
+ * Switch on the others, Start a fresh character (the start card's own form) and Character screen
  * (the start card, where extras are retired and restored). It shows for every multiplayer player,
  * one character or three: the popover is also where a second character starts. Solo has no
  * cloud and no switcher.
@@ -31,14 +31,14 @@ export const SWITCHER_COPY = Object.freeze({
   saving: 'Saving…',
   switching: (name) => `Switching to ${name}…`,
   fresh: CHARACTER_COPY.fresh,
-  manage: 'Manage characters',
+  manage: 'Character screen',
   loading: 'Loading your characters…',
-  failed: "Your characters didn't load. Manage characters shows them all.",
+  failed: "Your characters didn't load. The Character screen shows them all.",
 });
 
 /**
  * The popover's rows for a groddle/v1/characters answer (pure): the one playing first and marked,
- * then the others (retired ones are left to Manage characters), and the fresh character's offer
+ * then the others (retired ones are left to the Character screen), and the fresh character's offer
  * or the plain reason it cannot be made now (null with no list).
  * @returns {{ rows: Array<{ id: number, name: string, level: number|null, current: boolean }>, fresh: null | { can: boolean, note: string } }}
  */

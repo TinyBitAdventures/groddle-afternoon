@@ -16,6 +16,9 @@
  * - Note Poles (items/note_pole.js): recipe 303 joins the Construction Tool
  *   in multiplayer only; place one on your home street or in your house,
  *   post a note on it, customize its pole, sign and size, pick it up.
+ *   I841: the pole itself wears each choice at once, on this page only, until Save, and any
+ *   other way out puts the saved look back, as Glitch's dialog did (ItemstackConfigDialog.as
+ *   changeConfigOnLocalItemstack 220-234, closeAndDiscard 334-341): poleDraft.
  *   Visitors read it (one click) and see who wrote it. Kept in this
  *   feature's slice of the save; the site sends visitors the poles as the
  *   stored save has them (src/HomeStreet.php).
@@ -63,25 +66,25 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=e007760f';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=c29cbabd';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=3b05f44a';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=e05fa516';
-import { pieceLabel } from '../furniture-upgrades.js?v=d92f6a27';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=169208bb';
+import { pieceLabel } from '../furniture-upgrades.js?v=5d32d738';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=a7633b03';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=840fa2f9';
-import { addQuarterArm } from './quarter-feature.js?v=d1849de4';
+import { addQuarterArm } from './quarter-feature.js?v=e8b739a2';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=16fc30c2';
 import { towerMark } from '../apartment-tower-look.js?v=4c83c7d6';
 import { openNotePicker, openNoteView } from '../note-view.js?v=309ed2ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=53e34a24';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=b7fa9577';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=0bd3a02e';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=76d52665';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=b757a89c';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=cb7a93bc';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=05a12416';
-import { projectApi } from './street-jobs-feature.js?v=157fefb4';
-import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a6fae2a5';
+import { projectApi } from './street-jobs-feature.js?v=7d32a252';
+import { giveCarriedNote, noteWriteWhy, readNoteWords, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=43e59511';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -96,6 +99,7 @@ import {
   POLES_MAX,
   POLE_SIGNS,
   POLE_SIZES,
+  besidePole,
   POLE_STYLES,
   canSellClass,
   normalizeHomeStreetSlice,
@@ -125,7 +129,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=2f7dab34';
+} from '../home-street-mp.js?v=ee91bfa8';
 import { standOnFeet } from '../sprite-feet.js?v=6a218264';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=c0ad0a82';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -212,6 +216,10 @@ export function signpostEditButton(PIXI) {
 }
 const PILE_ART = 'assets/sprites/street-jobs/pile_of_currants.webp';
 const POLE_ART_DIR = 'assets/sprites/note-pole/';
+/** I841: walking this far (world px) from where you began customizing a pole closes the window, unsaved. */
+const POLE_LEAVE = 120;
+/** The widest pole and sign together, either way round (world px; tests/note-pole-owner-1861.test.js measures them). */
+export const POLE_ART_W = 86;
 const TOKENS_FRESH_MS = 10 * 60 * 1000;
 const BIG_SPENDERS = [[1009, 'big_spender'], [2003, 'el_big_spenderino'], [5003, 'moneybags_magoo']];
 
@@ -220,6 +228,10 @@ const STYLE = `
 .hs-shade[hidden] { display: none; }
 .hs-panel { width: min(26rem, 100%); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto; overscroll-behavior: contain; border-radius: var(--radius-2xl); padding: var(--sp-8) var(--sp-9) var(--sp-9);
   background: var(--surface-card); color: var(--c-sand-28); box-shadow: var(--shadow-3); font: var(--fs-base)/var(--lh-loose) var(--font-system); }
+.hs-shade.is-beside { background: none; }
+.hs-shade.is-beside .hs-panel { position: fixed; width: 15rem; }
+.hs-shade.is-beside.is-row .hs-panel { width: min(26rem, calc(100vw - 2 * var(--sp-4))); padding: var(--sp-5) var(--sp-7); }
+.hs-shade.is-beside.is-row .hs-parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
 .hs-panel h2 { margin: 0 0 var(--sp-5); font-size: var(--fs-xl); }
 .hs-panel p { margin: var(--sp-3) 0; }
 .hs-panel .hs-close { float: right; border: 0; padding: 0.2rem 0.55rem; color: var(--c-sand-28); background: transparent; font-size: var(--fs-2xl); line-height: var(--lh-none); cursor: pointer; }
@@ -330,6 +342,8 @@ function createSession(engine, client) {
   let drawn = { where: '', signpost: null, aptMark: null, poles: new Map(), sales: new Map(), piles: new Map(), protos: new Map() };
   /** The homes-feature scene my own home's things were drawn in (a new one means draw again). */
   let drawnScene = null;
+  /** I841: the look being tried in the Customize window: { id, cfg, x (where I stood) }. Drawn, never saved or sent. */
+  let poleDraft = null;
   let last = '';
   let busy = false;
   let lastSceneKey = '';
@@ -606,13 +620,15 @@ function createSession(engine, client) {
         x = geo.house.roomX + pole.rx;
         y = geo.house.floorY;
       }
-      const box = poleSprite(pole);
+      const trying = poleDraft?.id === pole.id && w !== 'visit';
+      const box = poleSprite(trying ? { ...pole, cfg: poleDraft.cfg } : pole);
       // The profile's diorama (js/home-layout.js): a pole and whether a note is up, never its words.
       box.homeLayout = { k: 'note_pole', i: 'note_pole', n: pole.note ? 1 : 0 };
       box.x = Math.round(x);
       // #523: the item's x,y is the walk line; poleLayout stands the stage's bottom centre on it.
       box.y = y;
-      box.zIndex = 17;
+      // I841: in front of you while you change it (ItemstackConfigDialog.as 154 "on top!").
+      box.zIndex = trying ? 60 : 17;
       engine.entityLayer.addChild(box);
       const owner = w !== 'visit';
       const title = pole.note?.title || '';
@@ -1251,11 +1267,20 @@ function createSession(engine, client) {
 
   function closePanel() {
     shade.hidden = true;
+    shade.classList.remove('is-beside', 'is-row');
+    panel.style.left = '';
+    panel.style.top = '';
     panelKind = '';
     engine.setData?.('hsPanel', '');
+    // I841: every way out but Save (Cancel, Escape, a click outside, another window) puts the saved look back.
+    if (poleDraft) {
+      poleDraft = null;
+      drawPoles();
+    }
   }
 
   function openPanel(kind, title, build) {
+    if (poleDraft) closePanel();
     panel.replaceChildren();
     const x = el('button', { type: 'button', class: 'hs-close', 'aria-label': 'Close' }, '×');
     x.addEventListener('click', closePanel);
@@ -1472,6 +1497,32 @@ function createSession(engine, client) {
     return undefined;
   }
 
+  /** I841: the Customize window beside its pole, as Glitch's (ItemstackConfigDialog.as _place 253-271); over or under it on a phone (ours). */
+  function placeByPole() {
+    const spr = poleDraft && drawn.poles.get(poleDraft.id)?.target?.sprite;
+    const page = engine.canvas?.getBoundingClientRect?.();
+    const screenW = engine.renderer?.screen?.width;
+    if (!spr || spr.destroyed || !page || !screenW) return;
+    // The hit box, the last child, is the same whatever look is tried; the widest art is POLE_ART_W across it.
+    const b = spr.children[spr.children.length - 1].getBounds();
+    const k = page.width / screenW;
+    const half = (b.width * k * POLE_ART_W) / 52 / 2;
+    const midX = page.left + (b.x + b.width / 2) * k;
+    const at = { left: midX - half, top: page.top + b.y * k, right: midX + half, bottom: page.top + (b.y + b.height) * k };
+    const pad = getComputedStyle(shade);
+    const view = { left: 8, top: Math.max(8, parseFloat(pad.paddingTop) - 8), right: globalThis.innerWidth - 8, bottom: globalThis.innerHeight - Math.max(8, parseFloat(pad.paddingBottom) - 8) };
+    shade.classList.add('is-beside');
+    const size = (row) => {
+      shade.classList.toggle('is-row', row);
+      return { w: panel.offsetWidth, h: panel.offsetHeight };
+    };
+    const to = besidePole(at, size(false), size(true), view);
+    shade.classList.toggle('is-row', to.row);
+    panel.style.left = `${to.left}px`;
+    panel.style.top = `${to.top}px`;
+  }
+  globalThis.addEventListener?.('resize', placeByPole);
+
   function customizePole(pole) {
     openPanel('customize', T.customizeTitle, (p) => {
       const pick = (label, name, values, current) => {
@@ -1483,9 +1534,18 @@ function createSession(engine, client) {
           s.append(o);
         }
         l.append(s);
-        p.append(l);
+        parts.append(l);
+        s.addEventListener('change', tryOn);
         return s;
       };
+      const parts = el('div', { class: 'hs-parts' });
+      const picked = () => poleConfig({ ...(myPole(pole.id) || pole).cfg, pole: poleSel.value, sign: signSel.value, size: sizeSel.value });
+      const tryOn = () => {
+        if (!poleDraft) return;
+        poleDraft.cfg = picked();
+        drawPoles();
+      };
+      p.append(parts);
       const poleSel = pick(T.poleLabel, 'pole', Array.from({ length: POLE_STYLES }, (_, i) => String(i + 1)), pole.cfg.pole);
       const signSel = pick(T.signLabel, 'sign', Array.from({ length: POLE_SIGNS }, (_, i) => String(i + 1)), pole.cfg.sign);
       const sizeSel = pick(T.sizeLabel, 'size', POLE_SIZES, pole.cfg.size);
@@ -1494,14 +1554,18 @@ function createSession(engine, client) {
       cancel.addEventListener('click', closePanel);
       const save = el('button', { type: 'button', class: 'hs-act', 'data-hs-save': '' }, T.save);
       save.addEventListener('click', () => {
-        pole.cfg = poleConfig({ ...pole.cfg, pole: poleSel.value, sign: signSel.value, size: sizeSel.value });
+        const mine = myPole(pole.id);
+        if (mine) mine.cfg = picked();
         closePanel();
-        saved('poles');
+        if (mine) saved('poles');
         drawPoles();
       });
       actions.append(cancel, save);
       p.append(actions);
     });
+    poleDraft = { id: pole.id, cfg: pole.cfg, x: engine.player?.x || 0 };
+    drawPoles();
+    placeByPole();
   }
 
   /**
@@ -1833,6 +1897,11 @@ function createSession(engine, client) {
     placePole,
     loadOwn,
     left() {
+      // I841: the street the pole stood on is gone, and the look being tried with it.
+      if (poleDraft) {
+        poleDraft = null;
+        closePanel();
+      }
       if (visit && !readVisitScene(engine.streetTsid)) visit = null;
     },
     restoreWire(item, yard) {
@@ -1910,6 +1979,7 @@ function createSession(engine, client) {
       if (saleRoom && salePlacementKey(saleRoom.decor.placed, saleRoom.roomX) !== salesKey) drawOwnSales();
       if (now - tickAt < 250) return;
       tickAt = now;
+      if (poleDraft && Math.abs((engine.player?.x || 0) - poleDraft.x) > POLE_LEAVE) closePanel();
       // pile_of_currants.js onPlayerCollision: the pile speaks up to its owner.
       const p = engine.player;
       for (const e of drawn.piles.values()) {

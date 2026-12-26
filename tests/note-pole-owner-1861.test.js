@@ -14,11 +14,12 @@ import { execFileSync } from 'node:child_process';
 import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=f2b875a0';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=0ee68ad3';
 import { PACK_CAPACITY } from '../public/js/pack-slots.js?v=6fbee0de';
-import { carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=2f7dab34';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a6fae2a5';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2024f5e9';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=b7fa9577';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=53e34a24';
+import { NOTE_POLE_STAGE, POLE_SIGNS, POLE_SIZES, POLE_STYLES, besidePole, carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleLayout, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=ee91bfa8';
+import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=43e59511';
+import { POLE_ART_W, homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=01a79b85';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b757a89c';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=76d52665';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -322,6 +323,118 @@ describe('on the pole at home (features/home-street-mp-feature.js)', () => {
     run('pole_flip');
     assert.equal('flip' in pole().cfg, false);
     assert.equal(sprite().scale.x, 1);
+  });
+
+  // —— I841 (#1858): the pole wears each choice while the window is open (ItemstackConfigDialog.as) ——
+  describe('customizing shows on the pole at once, and nothing is saved until Save', () => {
+    const sprite = () => engine.interactables.find((t) => t.classId === 'mp_note_pole').sprite;
+    const sizeOf = () => sprite().children[0].height;
+    const button = (text) => shade.all().findLast((e) => e.tagName === 'BUTTON' && e.textContent === text);
+    const PLAIN = { size: 'Tall', pole: '1', sign: '1' };
+    const quiet = () => ({ saves: engine.saves, sent: engine.client.sent.length });
+    let was;
+
+    /** Opens Customize and tries the Short pole 4, sign 7. */
+    function tryOn() {
+      was = quiet();
+      run('pole_customize');
+      const [style, sign, size] = shade.all().filter((e) => e.tagName === 'SELECT').slice(-3);
+      style.value = '4';
+      style.fire('change');
+      sign.value = '7';
+      sign.fire('change');
+      size.value = 'Short';
+      size.fire('change');
+    }
+    function untouched(why) {
+      assert.deepEqual(pole().cfg, PLAIN, why);
+      assert.deepEqual(homeStreetMpFeature.save().poles[0].cfg, PLAIN, why);
+      assert.deepEqual(quiet(), was, why);
+    }
+
+    it('the pole changes, the save and the others do not', () => {
+      const tall = sizeOf();
+      tryOn();
+      assert.ok(sizeOf() < tall, 'the pole drawn is the Short one');
+      untouched('while trying');
+      // The site's answer draws the poles again under the window: still the look being tried.
+      run('pole_flip');
+      assert.ok(sizeOf() < tall);
+      assert.equal(sprite().scale.x, 1, 'the draft is what is drawn');
+      button('Cancel').fire('click');
+      assert.equal(sizeOf(), tall);
+    });
+
+    it('Cancel, Escape, the X, a click outside and walking away put the saved look back', () => {
+      const tall = sizeOf();
+      let now = 10_000;
+      const ways = {
+        cancel: () => button('Cancel').fire('click'),
+        x: () => button('\u00d7').fire('click'),
+        escape: () => shade.fire('keydown', { key: 'Escape', stopPropagation() {} }),
+        outside: () => shade.fire('pointerdown', { target: shade }),
+        walk: () => {
+          engine.player.x += 30;
+          homeStreetMpFeature.onTick(16, now += 1000, engine);
+          assert.equal(session.panel, 'customize', 'a step is not leaving');
+          engine.player.x += 100;
+          homeStreetMpFeature.onTick(16, now += 1000, engine);
+          engine.player.x -= 130;
+        },
+      };
+      for (const [name, leave] of Object.entries(ways)) {
+        tryOn();
+        assert.ok(sizeOf() < tall, name);
+        leave();
+        assert.equal(session.panel, '', name);
+        assert.equal(sizeOf(), tall, name);
+        untouched(name);
+      }
+    });
+
+    it('Save keeps it, and tells the others', async () => {
+      tryOn();
+      button('Save').fire('click');
+      await wait(5);
+      assert.deepEqual(engine.client.sent.at(-1), ['home_refresh', { what: 'poles' }]);
+      assert.deepEqual(pole().cfg, { size: 'Short', pole: '4', sign: '7' });
+      assert.ok(engine.saves > was.saves);
+      assert.equal(session.panel, '');
+    });
+
+    it('changing street drops it, and the pole comes back as saved', () => {
+      const tall = sizeOf();
+      tryOn();
+      homeStreetMpFeature.onStreetClear(engine);
+      assert.equal(session.panel, '');
+      untouched('left');
+      run('pole_flip');
+      run('pole_flip');
+      assert.equal(sizeOf(), tall);
+    });
+
+    it('no pole or sign reaches past the width the window keeps clear', () => {
+      const art = { parts: NOTE_POLE_PARTS, containers: NOTE_POLE_CONTAINERS, signY: NOTE_POLE_SIGN_Y, stage: NOTE_POLE_STAGE };
+      for (const size of POLE_SIZES) for (let p = 1; p <= POLE_STYLES; p += 1) for (let n = 1; n <= POLE_SIGNS; n += 1) {
+        for (const part of poleLayout({ size, pole: p, sign: n }, true, art)) assert.ok(Math.max(-part.x, part.x + part.w) <= POLE_ART_W / 2, `${size} ${p} ${n} ${part.name}`);
+      }
+    });
+
+    it('the window stands beside the pole, or over or under it on a phone, never on it', () => {
+      const side = { w: 240, h: 260 };
+      const row = { w: 386, h: 170 };
+      const clear = (at, box, p) => at.left >= p.right || at.left + box.w <= p.left || at.top >= p.bottom || at.top + box.h <= p.top;
+      for (const [w, h] of [[1440, 900], [1024, 768], [402, 812], [812, 402]]) {
+        const view = { left: 8, top: 8, right: w - 8, bottom: h - 8 };
+        for (let x = 40; x < w - 40; x += 20) {
+          const p = { left: x - 26, right: x + 26, top: h * 0.72 - 190, bottom: h * 0.72 };
+          const at = besidePole(p, side, row, view);
+          const box = at.row ? row : side;
+          assert.ok(clear(at, box, p), `${w}x${h} at ${x}: ${JSON.stringify(at)}`);
+          assert.ok(at.left >= 8 && at.left + box.w <= w - 8 && at.top >= 8 && at.top + box.h <= h - 8, `${w}x${h} at ${x} on the page`);
+        }
+      }
+    });
   });
 
   it('#1581: a menu open on the pole keeps its target when the pole is drawn again', () => {

@@ -18,7 +18,7 @@ import {
   towerOrigin,
   towerSignFoot,
 } from '../public/js/home-tower.js?v=05a12416';
-import { NOTE_POLE_STAGE } from '../public/js/home-street-mp.js?v=2f7dab34';
+import { NOTE_POLE_STAGE } from '../public/js/home-street-mp.js?v=ee91bfa8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = join(root, '../glitch-client');
@@ -146,7 +146,7 @@ describe('Tower art on Glitch registration (#523)', () => {
     const visit = src('public/js/features/neighbours-mp-feature.js');
     assert.match(visit, /Number\.isFinite\(visit\.towerX\)\) x = visit\.towerX;/);
     const pole = src('public/js/features/home-street-mp-feature.js');
-    assert.match(pole, /box\.y = y;\n\s*box\.zIndex = 17;/);
+    assert.match(pole, /box\.y = y;\n(?:\s*\/\/[^\n]*\n)?\s*box\.zIndex = (?:trying \? 60 : )?17;/);
   });
 
   it('Glitch leaves a Tower onto the chassis x,y', { skip: !existsSync(GS) }, () => {

@@ -38,6 +38,7 @@ import {
   faceLookDisplayName,
   faceLookKey,
   findClothingSet,
+  isLookSaved,
   moveClothingSet,
   moveFaceLook,
   normalizeClothingSets,
@@ -51,7 +52,7 @@ import {
   renameFaceLook,
   saveClothingSet,
   saveFaceLook,
-} from '../clothing-sets.js?v=ecdc8794';
+} from '../clothing-sets.js?v=91d1c1da';
 import { APPEARANCE_PRESETS } from '../character-builder.js?v=77928030';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { markOff } from '../ui/why-off.js?v=98613a13';
@@ -926,6 +927,11 @@ export const clothingSetsFeature = {
       if (panelOpen()) render(engine);
       publish(engine);
     }
+  },
+
+  /** #1892, features/your-looks-feature.js: whether a saved look in a saved outfit is this very look (keyOf: what is worn). */
+  lookIsSaved(vector, keyOf) {
+    return isLookSaved(state, vector, keyOf);
   },
 
   /** features/slash-commands-feature.js: answer /clothing and /outfit. */

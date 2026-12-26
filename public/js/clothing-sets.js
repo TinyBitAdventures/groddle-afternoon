@@ -362,6 +362,18 @@ export function normalizeClothingSets(seed) {
   return out;
 }
 
+/**
+ * PURE (#1892): whether the saved outfits and saved looks already hold `vector`: a saved look (its face, hair and
+ * skin) in a saved outfit's clothes is what it has on. `keyOf`: js/your-looks.js wornKey, what is worn as one string.
+ */
+export function isLookSaved(state, vector, keyOf) {
+  const looks = state?.looks || [];
+  if (!looks.length || !state?.sets?.length) return false;
+  const key = keyOf(vector);
+  return state.sets.some((set) => keyOf(applyClothing(vector, set.clothes)) === key
+    && looks.some((l) => keyOf(applyOutfit(applyFaceLook(vector, l.look), set)) === key));
+}
+
 /** PURE (I706): the saved look shown on the outfits, or null for your current look. */
 export function shownLook(state) {
   const id = state?.show?.look || '';

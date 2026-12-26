@@ -18,12 +18,12 @@ import { CHARACTER_CHANGED, CHARACTER_CHANGED_EVENT, CHARACTER_HEADER, character
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=9c06cda2';
 import { createSaveSync } from '../public/js/save-store.js?v=73050a51';
 import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=29e11115';
-import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=abee5772';
+import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=17160567';
 import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=3254812c';
-import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=265c72be';
+import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=069005b7';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=393445d8';
 import { offlineLine, sharedOffline } from '../public/js/online-request.js?v=5fa7a635';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=6851b6b3';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=c4f4c02d';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -453,7 +453,7 @@ describe('Your characters on the save cloud (js/character-switcher.js)', () => {
     assert.match(sw, /pop\.addEventListener\('keydown', \(e\) => \{\n\s*e\.stopPropagation\(\);\n\s*if \(e\.key === 'Escape'\) close\(\);/);
     assert.equal(SWITCHER_COPY.label('Playing as Bo · Saved'), 'Playing as Bo · Saved. Your characters');
     assert.equal(SWITCHER_COPY.fresh, CHARACTER_COPY.fresh);
-    assert.equal(SWITCHER_COPY.manage, 'Manage characters');
+    assert.equal(SWITCHER_COPY.manage, 'Character screen');
     assert.doesNotMatch(JSON.stringify(SWITCHER_COPY, (k, v) => (typeof v === 'function' ? v('Ada') : v)), /—/);
     assert.doesNotMatch(read('public/js/character-switcher.js'), /—/);
   });
