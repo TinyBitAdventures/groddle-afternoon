@@ -67,6 +67,16 @@ describe('alternate characters on a throwaway database', { skip: skipDb }, () =>
     assert.equal(r.distinct, 2);
   });
 
+  it('a window still open as a deleted character stops saving and gets no ticket', () => {
+    assert.equal(r.refuseRetired.gone.message, 'This character was deleted in another window. This window has stopped saving.');
+    assert.equal(r.refuseRetired.extra, null);
+    assert.equal(r.refuseRetired.first, null);
+    const save = readFileSync(sitePath('src/MultiplayerSave.php'), 'utf8');
+    assert.match(save.slice(save.indexOf('public function write(')), /^[^\n]*\n[^\n]*\n[\s\S]{0,400}refuseRetired/);
+    assert.match(readFileSync(sitePath('src/RealtimeTicket.php'), 'utf8'), /->refuseRetired\(\$user->id\);/);
+    assert.match(readFileSync(sitePath('src/Logins.php'), 'utf8'), /RestError\('character_changed', 'This character was deleted/, 'the answer every game page already knows');
+  });
+
   it('a user outside the login can never be switched into: 404 as for nobody; retired 409; banned 403', () => {
     assert.equal(r.playRefusal.ownExtra, null);
     assert.equal(r.playRefusal.backToFirst, null);

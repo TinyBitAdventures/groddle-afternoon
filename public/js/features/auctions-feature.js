@@ -96,10 +96,11 @@ import {
   suggestedPrice,
   unitPrice,
 } from '../auctions.js?v=25c2ab78';
+import { receiptCopy } from '../player-mail.js?v=8b152ad6';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { GROUND_NOTE_TEXT } from '../ground-notes.js?v=1393e1f7';
 import { openReportView } from '../note-view.js?v=309ed2ae';
-import { readNoteWords } from './street-furniture-feature.js?v=43e59511';
+import { readNoteWords } from './street-furniture-feature.js?v=e0d0423a';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
 import { copyIcon } from '../books.js?v=a5500ec0';
 
@@ -257,13 +258,15 @@ function createSession(engine) {
       return false;
     }
     const fx = receiptEffects(receipt);
+    const came = receiptCopy(raw);
     const inv = engine.inv;
     for (const [c, d] of Object.entries(fx.pack)) {
       if (d > 0) {
         addItem(inv, c, d);
         // The tools that came keep the listing's wear; yours keep their own (js/tools.js copies).
         // ... and their own words (one copy: a Cubimal's name ...).
-        if ((r != null || t != null) && TOOL_CONDITION_CATALOG[c] && engine.toolState) receiveToolCopy(engine.toolState, c, r, d, t);
+        const own = came?.c === c ? came : { r, t };
+        if ((own.r != null || own.t != null) && TOOL_CONDITION_CATALOG[c] && engine.toolState) receiveToolCopy(engine.toolState, c, own.r, d, own.t);
       } else {
         // The copies posted are the ones that leave (js/copy-picks.js), not the last of the class.
         if (chosen?.c === c && engine.toolState) takeCopies(engine.toolState, c, chosen, -d);

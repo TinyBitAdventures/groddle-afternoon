@@ -98,7 +98,7 @@ describe('calls1203: Take down a reported Auction House listing from the console
     assert.deepEqual(r.sellerDelivery.item, { c: 'note', n: 1, t: { title: 'Rude', body: 'Mean words', author: { id: 7, name: 'Ada' } } });
     assert.equal(r.early.why, 'early', 'after the delivery time, as any cancelled listing');
     assert.equal(r.collect.status, 'collected');
-    assert.deepEqual(r.collect.receipt.got.items, [{ c: 'note', n: 1 }]);
+    assert.deepEqual(r.collect.receipt.got.items, [r.sellerDelivery.item], 'the receipt carries the words too');
   });
 
   it('administrators only (manage_options), like the console\'s other writes', () => {

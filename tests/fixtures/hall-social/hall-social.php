@@ -492,6 +492,9 @@ try {
     };
     $out['cabOutsider'] = $cab(DI, 'put', 'apple', 1);
     $out['cabTool'] = $cab(ADA, 'put', 'pick', 1);
+    // Uses and wear: the cabinet keeps a count alone, so a used bottle would come back out full.
+    $out['cabUses'] = $cab(ADA, 'put', 'potion_rook_balm', 1);
+    $out['cabPole'] = $cab(ADA, 'put', 'note_pole', 1);
     $out['cabShort'] = $cab(BEA, 'put', 'apple', 99);
     $putOp = 'hcab-' . bin2hex(random_bytes(8));
     $out['cabPut'] = $cab(BEA, 'put', 'apple', 3, 2, $putOp);

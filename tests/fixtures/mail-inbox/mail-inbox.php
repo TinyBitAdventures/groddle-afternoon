@@ -435,6 +435,55 @@ try {
         $s = json_decode($stored['playerState'], true);
         $out['late'][$k] = [$s['inventory']['cherry'], $s['player']['currants']];
     }
+
+    // == A copy's own wear and words, whichever way it is taken (tests/mail-copy-state.test.js) ==
+    // Gil takes them on the website (or in the game: the same collect), Hal has the auctions; a parcel back from
+    // the Post and an unsold listing come back to Gil. One tag is stored dirty, one row has neither (an old letter).
+    $gil = 923;
+    $hal = 924;
+    $person($gil, 'Gil');
+    $person($hal, 'Hal');
+    $kept = [
+        ['pick', 7, null], ['note_pole', null, '{"size":"Short","pole":"3","sign":"5","flip":true,"x":"<b>"}'], ['npc_cubimal_chick', null, '"Bis<cuit"'],
+        ['note', null, json_encode(['title' => 'Hello', 'body' => 'From the hall', 'author' => BEA])], ['pick', null, null],
+    ];
+    foreach ($kept as $i => [$class, $r, $tag]) {
+        $letter(sprintf('c0%014x', $i), $hal, $gil, "Copy {$i}", $now - 3000 + $i, $class, 1, 5);
+        $db->execute("UPDATE {$t} SET r = ?, tag = ? WHERE id = ?", [$r, $tag, sprintf('c0%014x', $i)]);
+        $auction(sprintf('d0%014x', $i), $hal, 'bought', 1, $now - 3000 + $i);
+        $db->execute("UPDATE {$auctions} SET class_tsid = ?, r = ?, tag = ? WHERE id = ?", [$class, $r, $tag, sprintf('d0%014x', $i)]);
+    }
+    $letter('c100000000000000', $gil, GONE, 'Come back', $now - 5000, 'pick', 2);
+    $db->execute("UPDATE {$t} SET r = 9 WHERE id = 'c100000000000000'");
+    $auction('d100000000000000', $gil, 'expired', 1, $now - 5000);
+    $db->execute("UPDATE {$auctions} SET class_tsid = 'npc_cubimal_chick', tag = '\"Crumb\"' WHERE id = 'd100000000000000'");
+    $getMail($gil);
+    $copies = ['collect' => [], 'collectAuction' => []];
+    foreach (range(0, 4) as $i) {
+        $post($gil, sprintf('c0%014x', $i), 'receive');
+        $copies['collect'][] = $collect($gil, sprintf('c0%014x', $i))['body'];
+        $copies['collectAuction'][] = $collectAuction($hal, sprintf('d0%014x', $i))['body'] ?? null;
+    }
+    $copies['returned'] = $collect($gil, 'c100000000000000')['body'];
+    $copies['unsold'] = $collectAuction($gil, 'd100000000000000')['body'] ?? null;
+    $copies['receipts'] = $getMail($gil)['body']['receipts'] ?? null;
+    $copies['auctionReceipts'] = $mine($hal)['body']['receipts'] ?? null;
+    // Loaded with nothing of it applied, twice; and a kept copy over the stored one (reapply) after that.
+    $before = ['playerState' => (string) json_encode(['inventory' => ['pick' => 1, 'npc_cubimal_chick' => 1], 'player' => ['currants' => 100], 'systems' => ['tools' => ['condition' => ['pick' => ['copies' => [55]], 'npc_cubimal_chick' => ['copies' => [1], 'tags' => ['Old']]]], 'features' => ['trade' => ['applied' => []]]]])];
+    $read = static function (array $e): array {
+        $s = json_decode($e['playerState'], true);
+        return ['pack' => $s['inventory'], 'currants' => $s['player']['currants'], 'tools' => array_map(static fn (array $x): array => ['copies' => $x['copies'], 'tags' => $x['tags'] ?? null], $s['systems']['tools']['condition'])];
+    };
+    foreach (['mail' => $gil, 'auctions' => $hal] as $k => $who) {
+        $l = static fn (string $how, array $e): array => Ledger::atomically($db, static function () use ($how, $e, $who, $now, $seams, $request): array {
+            $x = Ledger::fromSeams($seams($who, $request(Method::Get, '/x')));
+            return $how === 'load' ? $x->catchUp($who, $e, $now)['entries'] : $x->reapply($who, $e, $now - 3600, $now);
+        });
+        $one = $l('load', $before);
+        $copies['load'][$k] = ['first' => $read($one), 'second' => $read($l('load', $one)), 'kept' => $read($l('reapply', $before)), 'keptTwice' => $read($l('reapply', $one))];
+    }
+    $copies['stored'] = $one['playerState'];
+    $out['copies'] = $copies;
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
 } finally {

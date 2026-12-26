@@ -71,10 +71,11 @@ import {
   normalizeMailReceipt,
   normalizePlayerMailSlice,
   playerMailCost,
+  receiptCopy,
   sentRow,
-} from '../player-mail.js?v=7bd91ab6';
+} from '../player-mail.js?v=8b152ad6';
 import { MAIL_SWEEP_MAX, MAIL_SWEEP_TEXT } from '../mail-delete-read.js?v=5bedb9a6';
-import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=0819b194';
+import { applySiteMarks, marksToSend, siteMarks } from '../mail-marks.js?v=36566cfa';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;
@@ -142,11 +143,14 @@ function createSession(engine) {
     if (!receipt) return false;
     if (engine.query?.('ledgerReceipt', receipt.op, engine) !== true) return false;
     const fx = mailReceiptEffects(receipt);
+    const came = receiptCopy(raw);
     const inv = engine.inv;
     for (const [c, d] of Object.entries(fx.pack)) {
       if (d > 0) {
         addItem(inv, c, d);
-        if ((r != null || t != null) && TOOL_CONDITION_CATALOG[c] && engine.toolState) receiveToolCopy(engine.toolState, c, r, d, t);
+        // The receipt says its wear and words however it was taken (here, on the website); the letter's own for an older one.
+        const own = came?.c === c ? came : { r, t };
+        if ((own.r != null || own.t != null) && TOOL_CONDITION_CATALOG[c] && engine.toolState) receiveToolCopy(engine.toolState, c, own.r, d, own.t);
       } else {
         if (pick?.c === c && engine.toolState) takeCopies(engine.toolState, c, pick, -d);
         removeItem(inv, c, Math.min(countItem(inv, c), -d));

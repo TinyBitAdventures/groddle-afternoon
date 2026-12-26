@@ -50,19 +50,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=3b05f44a';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=2dc34e8d';
 import { copyNote } from '../copy-picks.js?v=af198feb';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=9f70d0f1';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=672138a6';
 import { pieceLabel } from '../furniture-upgrades.js?v=5d32d738';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=6fbee0de';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=10a64f78';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=414a3aac';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=76d52665';
-import { homesFeature } from './homes-feature.js?v=b757a89c';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=1cf8d17f';
+import { homesFeature } from './homes-feature.js?v=525d29bd';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   SDB_PRICE_MAX,
@@ -100,7 +100,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=e05fa516';
+} from '../home-storage.js?v=63f4b787';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -640,6 +640,7 @@ function applyOwnerOps(engine, ops) {
     const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null, ...(Array.isArray(raw.tags) ? { tags: raw.tags } : {}) }, { max: stackmax });
     // #1055: a sold copy I took back out of the box meanwhile leaves the pack itself, words and all.
     if (left.takeTags) soldCopiesLeaveLast(engine, cls, left.takeTags);
+    else if (left.take) plainCopiesLast(engine.toolState, cls, left.take);
     if (left.take) removeItem(engine.inv, cls, Math.min(left.take, countItem(engine.inv, cls)));
     if (left.give) {
       ensureItem(cls);
@@ -667,6 +668,8 @@ function accepts(cls) {
   if (refused) return refused.msg;
   // #1094: what is inside a wrapped Gift Box is its owner's save's, not the site's counts.
   if (win?.owner && cls === GIFT_WRAPPED) return T.ownerBags;
+  // #1861: a plain Note Pole goes by count as any item does; one with a look would lose it.
+  if (win?.owner && keepsOnlyLook(cls)) return plainCopies(engineRef?.toolState, cls) ? null : T.ownerLook;
   if (win?.owner && isTool(cls)) return T.ownerTools;
   return null;
 }
@@ -949,6 +952,11 @@ function cabinetPutFromPack(engine, cls, count, { slot = null, copy = null, bag 
     win.handle.note('That stack is no longer in your pack.', true);
     return 0;
   }
+  // The pole dragged is the one meant: one with a look stays, not a plain one in its place.
+  if (win.owner && keepsOnlyLook(cls) && Number.isInteger(copy) && copyTag(engine.toolState, cls, copy) != null) {
+    win.handle.note(T.ownerLook, true);
+    return 0;
+  }
   if (win.owner) return keyHolderMove(engine, 'put', cls, n, slot);
   const row = ownRow(win.uid);
   if (!row) return 0;
@@ -1079,8 +1087,13 @@ function keyHolderMove(engine, kind, cls, n, slot) {
     win?.handle.note(T.offline, true);
     return 0;
   }
-  if (isTool(cls)) {
+  if (isTool(cls) && !keepsOnlyLook(cls)) {
     win?.handle.note(T.ownerTools, true);
+    return 0;
+  }
+  // #1861: only plain poles go in. Which ones in the cabinet have a look only the site knows: it refuses their take.
+  if (kind === 'put' && keepsOnlyLook(cls) && plainCopies(engine.toolState, cls) < n) {
+    win?.handle.note(T.ownerLook, true);
     return 0;
   }
   const frame = { owner: win.owner, uid: visitUid(win.uid), op: newOpId('cab'), kind, class: cls, n };
@@ -1443,7 +1456,10 @@ function cabinetMoved(engine, msg) {
     if (kind === 'take') {
       ensureItem(cls);
       addItem(engine.inv, cls, n);
-    } else if (kind === 'put') removeItem(engine.inv, cls, Math.min(n, countItem(engine.inv, cls)));
+    } else if (kind === 'put') {
+      plainCopiesLast(engine.toolState, cls, n);
+      removeItem(engine.inv, cls, Math.min(n, countItem(engine.inv, cls)));
+    }
     engine.refreshPack?.();
     flush(engine);
   }

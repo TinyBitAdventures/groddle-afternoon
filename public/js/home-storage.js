@@ -173,6 +173,7 @@ export const STORAGE_TEXT = Object.freeze({
   soloNobody: 'Visitors to your house can buy what you sell here when you play online.', // ours
   keyOnly: 'Only the owner and their key-holders can open this.', // ours: the source shows no verb
   ownerTools: 'Only the owner can move tools in and out of a cabinet.', // ours (the ledger moves counts)
+  ownerLook: 'This Note Pole has its own look. Only the owner can move it in or out of a cabinet.', // ours (#1861: the ledger moves counts)
   ownerBags: 'Only the owner can move a bag with things in it in or out of a cabinet.', // ours (#108: the ledger moves counts)
   offline: 'You are not connected to the game server right now.', // ours
   failed: 'That did not work. Try again in a moment.', // ours
@@ -980,6 +981,32 @@ export function boxPlaceOf(uid) {
 }
 
 /**
+ * #1861: a key-holder takes copies with no words of their own (the site's cabinetMove refuses the others), so
+ * those are the ones that leave the owner's cabinet: from the slot named first, then the last stacks.
+ * Mutates `slots`; returns how many it took.
+ */
+function takePlainCopies(slots, cls, n, slot) {
+  let got = 0;
+  const order = slots.map((_, i) => i).reverse();
+  if (slot != null) order.unshift(slot);
+  for (const i of order) {
+    const s = slots[i];
+    if (got >= n || !s || s.classTsid !== cls || slotHoldsBag(s)) continue;
+    const copies = Array.from({ length: s.count }, (_, k) => ({ r: s.points?.[k] ?? null, t: s.tags?.[k] ?? null }));
+    const plain = copies.filter((c) => c.t == null);
+    if (!plain.length) continue;
+    if (plain.length < copies.length) {
+      // The plain ones move last: cabinetTake takes the last ones.
+      const all = [...copies.filter((c) => c.t != null), ...plain];
+      if (Array.isArray(s.points)) s.points = all.map((c) => c.r);
+      s.tags = all.map((c) => c.t);
+    }
+    got += cabinetTake(slots, cls, Math.min(plain.length, n - got), { slot: i }).taken;
+  }
+  return got;
+}
+
+/**
  * The owner's side of an op someone else made on their house (the site's
  * groddle/v1/homes/boxes `ops`, or the realtime server's word): a purchase
  * from a box (kind buy) or a key-holder's take or put on a cabinet. Applied
@@ -1021,7 +1048,7 @@ export function applyOwnerOp(decor, op, { max = () => Infinity } = {}) {
   row.contents = normalizeContents(row.classTsid, row.contents);
   const slot = Number.isInteger(op.slot) ? op.slot : null;
   if (op.kind === 'take') {
-    let got = cabinetTake(row.contents, cls, n, { slot }).taken;
+    let got = takePlainCopies(row.contents, cls, n, slot);
     if (got < n) got += cabinetTake(row.contents, cls, n - got).taken;
     return { take: n - got, give: 0 };
   }

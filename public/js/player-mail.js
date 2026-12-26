@@ -160,6 +160,15 @@ export function composeRefusal({ to = '', text = '', item = null, currants = 0, 
   return null;
 }
 
+/**
+ * The wear ("r") and words ("t") of the one stack a receipt brings, { c, r, t }, or null with neither (the
+ * site's LedgerMail::withCopy; a receipt from before has none). js/tools.js receiveToolCopy checks both again.
+ */
+export function receiptCopy(raw) {
+  const it = (Array.isArray(raw?.got?.items) ? raw.got.items : []).find((x) => x?.r != null || x?.t != null);
+  return it ? { c: String(it.c || ''), r: Number.isFinite(it.r) ? it.r : null, t: it.t ?? null } : null;
+}
+
 /** A site receipt for a mail move ({ op, gave, got }), checked: null when it is not one. */
 export function normalizeMailReceipt(raw) {
   const op = String(raw?.op || '');

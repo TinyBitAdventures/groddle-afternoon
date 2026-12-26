@@ -407,6 +407,8 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.cabOutsider.body.why, 'member');
     assert.equal(r.cabTool.body.why, 'tool');
     assert.equal(r.cabShort.body.why, 'short');
+    assert.deepEqual([r.cabUses.body.why, r.cabUses.body.text], ['uses', "Things with uses can't go in the group cabinet."]);
+    assert.equal(r.cabPole.body.why, 'short', 'a plain Note Pole may go in (they hold none)');
     assert.equal(r.cabPut.body.note, 'Zz Bea put 3 Apples in the group cabinet.');
     assert.deepEqual(r.cabPut.body.contents[2], { classTsid: 'apple', count: 3 });
     assert.equal(r.cabPutAgain.body.again, true);

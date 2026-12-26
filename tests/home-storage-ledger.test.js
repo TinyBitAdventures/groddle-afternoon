@@ -172,4 +172,46 @@ describe('a Storage Display Box sells through the ledger (LedgerBoxes)', { skip 
     assert.equal(r.afterCabinet[7].items.cherry, 4);
     assert.deepEqual(r.cabinetCaughtUp.filter(Boolean), [{ classTsid: 'cherry', count: 4 }], 'the owner\'s load moved the very stacks');
   });
+
+  it('#1861: a copy with words of its own stays for the owner; the plain ones go, and the owner keeps the very copies', () => {
+    const LOOK = { size: 'Short', pole: '4', sign: '7', flip: true };
+    const w = r.words;
+    for (const k of ['look', 'name', 'books', 'anyTwo']) assert.equal(w[k].why, 'words', `${k}: ${JSON.stringify(w[k])}`);
+    assert.equal(w.look.text, 'This Note Pole has its own look. Only the owner can move it in or out of a cabinet.');
+    assert.equal(w.name.text, 'This has its own name or words. Only the owner can take it out of a cabinet.');
+    assert.equal(r.wordsNothingMoved, true);
+    const p = r.wordsPlain;
+    assert.equal(p.book.status, 'settled', 'a plain copy in the same slot can still go');
+    assert.equal(p.book.contents[4].count, 2);
+    assert.equal(p.bookAgain.why, 'words', 'and no more than the plain ones, before the owner has loaded');
+    assert.equal(p.any.status, 'settled');
+    assert.deepEqual([p.any.contents[0]?.count, p.any.contents[1], p.any.contents[5]?.count], [1, null, 1], 'no slot named: the plain one, not the last');
+    assert.equal(p.anyAgain.why, 'words');
+    assert.equal(p.cubimal.status, 'settled');
+    assert.equal(p.back.status, 'settled');
+    assert.deepEqual([r.wordsHeld.owner.note_pole, r.wordsHeld.owner.book, r.wordsHeld.owner.npc_cubimal_chick], [3, 2, 1]);
+    assert.deepEqual([r.wordsHeld.friend.note_pole || 0, r.wordsHeld.friend.book, r.wordsHeld.friend.npc_cubimal_chick], [0, 1, 1]);
+    const kept = r.wordsCaughtUp;
+    assert.deepEqual(kept.slice(0, 6).map((s) => s && [s.classTsid, s.count, s.tags ?? null]), [
+      ['note_pole', 1, [LOOK]],
+      ['note_pole', 1, null],
+      ['npc_cubimal_chick', 1, ['Rufus']],
+      null,
+      ['book', 2, [{ key: 'a'.repeat(16) }, { key: 'b'.repeat(16) }]],
+      ['note_pole', 1, [{ size: 'Medium', pole: '1', sign: '1' }]],
+    ]);
+  });
+
+  it('a key-holder cannot fill a used bottle: nothing with uses or wear moves by count, either way, and plain goods still do', () => {
+    const f = r.refill;
+    for (const k of ['put', 'back', 'take']) assert.equal(f[k].status, 'refused', `${k}: ${JSON.stringify(f[k])}`);
+    for (const k of ['put', 'take']) {
+      assert.equal(f[k].why, 'uses');
+      assert.equal(f[k].text, 'Only the owner can move something with uses in and out of a cabinet.');
+    }
+    assert.equal(f.held, 1, 'the bottle never left, with its one use');
+    assert.equal(f.plain.status, 'settled');
+    assert.ok(r.wears.n > 50, `${r.wears.n}`);
+    assert.deepEqual(r.wears.through, []);
+  });
 });

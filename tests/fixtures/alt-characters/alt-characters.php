@@ -136,6 +136,12 @@ try {
         'retired' => $logins->playRefusal(10, 12),
         'signedOut' => $logins->playRefusal(0, 10),
     ];
+    // A page still open as a character deleted in another window: refused as a switch is.
+    $refused = static function (int $id) use ($logins): ?array {
+        try { $logins->refuseRetired($id); } catch (\Throwable $e) { return ['code' => $e->code ?? ($e->error ?? ''), 'message' => $e->getMessage(), 'status' => $e->status ?? 0]; }
+        return null;
+    };
+    $out['refuseRetired'] = ['gone' => $refused(12), 'extra' => $refused(11), 'first' => $refused(10)];
     $routes = static fn (int $as, ?Request $r = null): CharacterRoutes => new CharacterRoutes($seams($as, $r));
     $out['playRoute'] = [
         'otherLogin' => $answer(static fn (): Response => $routes(10)->play($request(Method::Post, '/'), '21')),

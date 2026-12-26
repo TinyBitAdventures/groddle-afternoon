@@ -39,6 +39,8 @@ const BUYER = 9;
 const RICH = 10;
 const KEYHOLDER = 11;
 const BLOCKED = 12;
+const COLLECTOR = 13;
+const SIPPER = 14;
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -245,6 +247,79 @@ try {
     foreach ($state['systems']['features']['homes']['decor']['placed'] as $row) {
         if ($row['id'] === 5) {
             $out['cabinetCaughtUp'] = $row['contents'];
+        }
+    }
+
+    // —— #1861: a key-holder at a cabinet with copies that keep words: only the plain ones go ——
+    $look = ['size' => 'Short', 'pole' => '4', 'sign' => '7', 'flip' => true];
+    $book = static fn (string $k): array => ['key' => str_repeat($k, 16)];
+    $contents = [
+        ['classTsid' => 'note_pole', 'count' => 1, 'points' => [0], 'tags' => [$look]],
+        ['classTsid' => 'note_pole', 'count' => 1, 'points' => [0]],
+        ['classTsid' => 'npc_cubimal_chick', 'count' => 1, 'points' => [0], 'tags' => ['Rufus']],
+        ['classTsid' => 'npc_cubimal_chick', 'count' => 1, 'points' => [0]],
+        ['classTsid' => 'book', 'count' => 3, 'points' => [0, 0, 0], 'tags' => [$book('a'), null, $book('b')]],
+        ['classTsid' => 'note_pole', 'count' => 1, 'points' => [0], 'tags' => [['size' => 'Medium', 'pole' => '1', 'sign' => '1']]],
+    ];
+    $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [COLLECTOR, $saveOf($house([['id' => 5, 'classTsid' => 'bag_furniture_cabinet', 'x' => 300, 'y' => 620, 'contents' => $contents]])), gmdate('Y-m-d H:i:s')]);
+    $db->execute('INSERT INTO ' . $db->table('groddle_house_keys') . ' (owner_id, holder_id, granted_at) VALUES (?, ?, ?)', [COLLECTOR, KEYHOLDER, gmdate('Y-m-d H:i:s')]);
+    $run(fn () => $ledger->lock(COLLECTOR, $now));
+    $held = static fn (int $id): array => (array) $ledger->peek($id)['items'];
+    $words = static fn (string $kind, ?int $slot, string $class, int $n) => $run(fn () => LedgerBoxes::cabinetMove($db, $ledger, $eco, $pack, op('cab'), KEYHOLDER, COLLECTOR, 5, $kind, $slot, $class, $n, $now));
+    $before = [$held(COLLECTOR), $held(KEYHOLDER)];
+    $out['words'] = [
+        'look' => $words('take', 0, 'note_pole', 1),
+        'name' => $words('take', 2, 'npc_cubimal_chick', 1),
+        'books' => $words('take', 4, 'book', 2),
+        'anyTwo' => $words('take', null, 'note_pole', 2),
+    ];
+    $out['wordsNothingMoved'] = [$held(COLLECTOR), $held(KEYHOLDER)] === $before;
+    $out['wordsPlain'] = [
+        'book' => $words('take', 4, 'book', 1),
+        'bookAgain' => $words('take', 4, 'book', 1),
+        'any' => $words('take', null, 'note_pole', 1),
+        'anyAgain' => $words('take', null, 'note_pole', 1),
+        'cubimal' => $words('take', 3, 'npc_cubimal_chick', 1),
+        'back' => $words('put', 1, 'note_pole', 1),
+    ];
+    $out['wordsHeld'] = ['owner' => $held(COLLECTOR), 'friend' => $held(KEYHOLDER)];
+    $stored = json_decode((string) $db->value('SELECT data FROM ' . $db->table('groddle_mp_saves') . ' WHERE user_id = ?', [COLLECTOR]), true)['entries'];
+    $caught = $run(fn () => $ledger->catchUp(COLLECTOR, $stored, $now));
+    $out['wordsCaughtUp'] = json_decode($caught['entries']['playerState'], true)['systems']['features']['homes']['decor']['placed'][0]['contents'];
+
+    // —— A used bottle put in a friend's cabinet and taken back: only a count moves, so it came back full ——
+    $bottle = 'potion_rook_balm';
+    $sips = $house([['id' => 5, 'classTsid' => 'bag_furniture_cabinet', 'x' => 300, 'y' => 620, 'contents' => []]], 0, [$bottle => 1, 'cherry' => 2]);
+    $sips['systems']['tools'] = ['condition' => [$bottle => ['copies' => [1]]]];
+    $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)', [SIPPER, $saveOf($sips), gmdate('Y-m-d H:i:s')]);
+    $db->execute('INSERT INTO ' . $db->table('groddle_house_keys') . ' (owner_id, holder_id, granted_at) VALUES (?, ?, ?)', [COLLECTOR, SIPPER, gmdate('Y-m-d H:i:s')]);
+    // The friend's own cabinet holds one of the owner's, for the other way round.
+    $db->execute('INSERT INTO ' . $db->table('groddle_house_keys') . ' (owner_id, holder_id, granted_at) VALUES (?, ?, ?)', [SIPPER, COLLECTOR, gmdate('Y-m-d H:i:s')]);
+    $run(fn () => $ledger->lock(SIPPER, $now));
+    $sip = static fn (string $kind, ?int $slot, string $class, int $n, int $actor = SIPPER, int $owner = COLLECTOR) => $run(fn () => LedgerBoxes::cabinetMove($db, $ledger, $eco, $pack, op('cab'), $actor, $owner, 5, $kind, $slot, $class, $n, $now));
+    $out['refill'] = [
+        'put' => $sip('put', 7, $bottle, 1),
+        'back' => $sip('take', 7, $bottle, 1),
+        'held' => $held(SIPPER)[$bottle] ?? 0,
+    ];
+    // One the owner stored, half used: a friend's take would fill it.
+    $stored = json_decode((string) $db->value('SELECT data FROM ' . $db->table('groddle_mp_saves') . ' WHERE user_id = ?', [SIPPER]), true)['entries'];
+    $state = json_decode($stored['playerState'], true);
+    $state['inventory'] = ['cherry' => 2];
+    $state['systems']['features']['homes']['decor']['placed'][0]['contents'] = [['classTsid' => $bottle, 'count' => 1, 'points' => [2]]];
+    $db->execute('UPDATE ' . $db->table('groddle_mp_saves') . ' SET data = ? WHERE user_id = ?', [$saveOf($state), SIPPER]);
+    $out['refill']['take'] = $sip('take', 0, $bottle, 1, COLLECTOR, SIPPER);
+    $out['refill']['plain'] = $sip('put', 8, 'cherry', 2);
+    // Every class whose copies the economy table gives points, both ways, before anything else is looked at.
+    $items = json_decode((string) file_get_contents($extension . '/data/economy.json'), true)['items'];
+    $wears = array_keys(array_filter($items, static fn (array $i): bool => ($i['pts'] ?? 0) > 0));
+    $out['wears'] = ['n' => count($wears), 'through' => []];
+    foreach ($wears as $c) {
+        foreach (['put', 'take'] as $kind) {
+            $why = $sip($kind, null, $c, 1)['why'] ?? 'settled';
+            if (!in_array($why, ['tool', 'uses', 'cant'], true)) {
+                $out['wears']['through'][] = "{$kind} {$c}: {$why}";
+            }
         }
     }
 } catch (Throwable $e) {
