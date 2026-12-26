@@ -78,7 +78,7 @@ const {
   TESTER_LAB_TEXT,
   TESTER_LAB_TSID,
 } = await import('../public/js/tester-lab.js?v=d7b07149');
-const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=2ed4c1e2');
+const { enterWeirdRoom, leaveTesterLab, testerLabFeature } = await import('../public/js/features/tester-lab-feature.js?v=e982887f');
 const { itemVerbsMoreFeature, runMoreVerb } = await import('../public/js/features/item-verbs-more-feature.js?v=85d31628');
 const {
   FURNITURE_UPGRADES,

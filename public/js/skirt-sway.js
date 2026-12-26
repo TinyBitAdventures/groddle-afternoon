@@ -3,12 +3,14 @@
  * dress and skirt for each step, jump and climb, 20 to 50 drawings each; a piece from the Clothing maker is one
  * drawing, so it went stiffly with the hips. With `data-sway` on its <g data-piece>, its cloth below the waist follows
  * how the outline of one of theirs moves in the same frame (js/skirt-sway-data.js, tools/skirt-sway/build.mjs):
- *   slim   a slim one to the knee
+ *   fitted one cut close: it follows the player's own hips and legs instead, so it stays on them (Austin 2026-12-26:
+ *          "this slim fit clothing needs to be more attached [to] the player [than] on top of it")
+ *   slim   a straight one to the knee
  *   full   a loose or wide one to the knee
  *   long   one to the feet
  * Only the points move: colours, clips and the order of the shapes stay. Rules only: no DOM.
  */
-import { SWAY, SWAY_LEVELS } from './skirt-sway-data.js?v=ded5e368';
+import { SWAY, SWAY_LEVELS } from './skirt-sway-data.js?v=6e751ab9';
 
 export const SWAY_KINDS = Object.freeze(Object.keys(SWAY));
 /** The parts that hang from the waist, and which of the two views moves each. */
@@ -49,6 +51,7 @@ export function swayParts(parts, shapes, kind) {
     let hem = -Infinity; let left = Infinity; let right = -Infinity;
     for (const op of base) for (const id of op.clip ? op.clip.map((c) => c.s) : [op.s]) { const b = shapes[id]?.b; if (!b) continue; hem = Math.max(hem, b[3]); left = Math.min(left, b[0]); right = Math.max(right, b[2]); }
     if (!(hem > T.waist + 2)) continue;
+    if (T.fixed) hem = T.hem;
     const move = (row) => (x, y) => {
       const t = Math.max(0, Math.min(1.08, (y - T.waist) / (hem - T.waist)));
       if (!t) return [x, y];

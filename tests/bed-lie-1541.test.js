@@ -10,7 +10,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SEAT_CLASSES, SIT_HALF, SIT_LIE_TEXT, pillowFor, seatCommand, seatFor, seatSpan, seatTaken, seatVerbs, spanClear, turnedLie, verbForPose } from '../public/js/sit-lie.js?v=d5104f76';
-import { poseOf } from '../public/js/features/realtime-feature.js?v=bd77414a';
+import { poseOf } from '../public/js/features/realtime-feature.js?v=ed217f8e';
 
 const { seatsFeature } = await import('../public/js/features/seats-feature.js?v=5a6c3c1c');
 

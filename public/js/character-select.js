@@ -203,7 +203,7 @@ export function showCharacterSelect({ rows, canCreate = false, play, onFresh, on
         let look = patchHoodieLook(resolveLook(normalizeVectorFields(row ? vectorOf(row.look) : {}, catalog), catalog), row?.hood === true);
         // A piece made for this character and nobody else (js/made-for-you.js); its code comes only when somebody wears one.
         if (row?.made && loadMade) {
-          const m = await import('./made-for-you.js?v=2aa7d2b5');
+          const m = await import('./made-for-you.js?v=bd7868b8');
           m.bindMade({ fetchPiece: loadMade });
           await m.askMade(row.made);
           look = m.madeLook(look, m.madeFor(row.made, row.id));

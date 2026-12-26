@@ -17,7 +17,7 @@
  *
  * Pure, no DOM: the sandbox, tools and tests, and clothing-maker/check.mjs in Node all run it.
  */
-import { SWAY_KINDS, swayParts } from './skirt-sway.js?v=0b12661b';
+import { SWAY_KINDS, swayParts } from './skirt-sway.js?v=12e5e530';
 import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from './outfit-guide-data.js?v=6ece1f48';
 
 export const OUTFIT_FORMAT = 1;

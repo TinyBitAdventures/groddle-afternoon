@@ -6,9 +6,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=3b68e7cd';
-import { movePath, SWAY_KINDS, swayParts } from '../public/js/skirt-sway.js?v=0b12661b';
-import { SWAY } from '../public/js/skirt-sway-data.js?v=ded5e368';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d3925df4';
+import { movePath, SWAY_KINDS, swayParts } from '../public/js/skirt-sway.js?v=12e5e530';
+import { SWAY } from '../public/js/skirt-sway-data.js?v=6e751ab9';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
@@ -21,7 +21,7 @@ const points = (d) => d.match(/-?\d+(\.\d+)?/g).map(Number);
 describe('Skirts that sway (skirt-sway.js)', () => {
   it('the motion is what the builder reads from Tiny Speck\'s own dresses', () => {
     execFileSync(process.execPath, [fileURLToPath(new URL('tools/skirt-sway/build.mjs', root)), '--check']);
-    assert.deepEqual(SWAY_KINDS, ['slim', 'full', 'long']);
+    assert.deepEqual(SWAY_KINDS, ['fitted', 'slim', 'full', 'long']);
     for (const kind of SWAY_KINDS) for (const view of ['side', 'back']) {
       const t = SWAY[kind][view];
       assert.equal(t.frames.length, FRAMES.length, 'a row, or standing still, for every frame of the avatar');
@@ -44,6 +44,15 @@ describe('Skirts that sway (skirt-sway.js)', () => {
     assert.equal(art.data.shapes, art.source.shapes, 'the painter reads the same shapes');
   });
 
+  it('a fitted one goes where the player\'s own legs go, at the height they are, whatever its length', () => {
+    assert.ok(SWAY.fitted.side.fixed && SWAY.fitted.back.fixed);
+    const hems = [1200, 1346].map((y) => { const p = readOutfit(dress('data-sway="fitted"').replaceAll('1200', String(y))).pieces[0]; const out = swayParts(p.parts, p.shapes, p.sway); return out.parts.dress.frames.map((v) => Math.min(...points(out.shapes[out.parts.dress.variants[v][0].s].p[0].d).filter((_, i) => i % 2 === 0))); });
+    const [short, long] = hems; const still = FRAMES.indexOf(801);
+    const reach = (h) => h[still] - Math.min(...h);
+    assert.ok(reach(short) > 1 && reach(short) < 7 && reach(long) > 1 && reach(long) < 7, 'the back leg takes the hem with it, a little');
+    assert.notDeepEqual(short.map((x) => x - short[still]), long.map((x) => x - long[still]), 'a knee is not an ankle');
+  });
+
   it('a skirt sways too, clips and their contents together', () => {
     const clip = '<clipPath id="k"><path d="M350 1000L540 1000L560 1200L300 1200Z"/></clipPath>';
     const s = dress('data-sway="full"', 'skirt').replace('<g data-piece', `<defs>${clip}</defs><g data-piece`).replace('<g data-part="skirt"><path', '<g data-part="skirt"><g clip-path="url(#k)"><path').replace('/></g><g data-part="skirt-back"', '/></g></g><g data-part="skirt-back"');
@@ -57,7 +66,7 @@ describe('Skirts that sway (skirt-sway.js)', () => {
     for (const attrs of ['', 'data-sway="disco"', 'data-sway="__proto__"', 'data-sway="constructor"']) {
       const { rec, art } = worn(attrs); assert.equal(rec.sway, undefined); assert.equal(art.data.parts, rec.parts); assert.equal(art.data.shapes, rec.shapes);
     }
-    assert.match(readOutfit(dress('data-sway="disco"')).notes.join(), /data-sway is one of slim, full, long/);
+    assert.match(readOutfit(dress('data-sway="disco"')).notes.join(), /data-sway is one of fitted, slim, full, long/);
     assert.equal(normalizeDrawnRecord({ ...readOutfit(dress('')).pieces[0], sway: 'disco' }).sway, undefined);
     assert.equal(normalizeDrawnRecord(JSON.parse(JSON.stringify(worn('data-sway="long"').rec))).sway, 'long', 'kept in a design pack');
   });

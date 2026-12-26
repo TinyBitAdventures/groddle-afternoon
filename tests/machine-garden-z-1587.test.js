@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { homeShotMachineSprite, machineZ } from '../public/js/features/home-machines-feature.js?v=5f10d54e';
+import { homeShotMachineSprite, machineZ } from '../public/js/features/home-machines-feature.js?v=5e7b4c7d';
 import { gardenPartZ } from '../public/js/garden-view.js?v=3b210982';
 import { BAND_Z, itemZ } from '../public/js/item-bands.js?v=ef8603a4';
 

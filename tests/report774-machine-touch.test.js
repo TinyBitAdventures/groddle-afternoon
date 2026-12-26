@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=5f10d54e';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=5e7b4c7d';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=d4ce7002';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

@@ -11,9 +11,9 @@ import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=46061
 import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=5efe27b2';
 import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=77928030';
 import { cleanLook } from '../public/js/your-looks.js?v=2cb30481';
-import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=f09ed477';
+import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=2864f780';
 import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=a8b707a0';
-import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=3b68e7cd';
+import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=d3925df4';
 import { withBracelets } from '../tools/bracelets/build.mjs';
 
 const text = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');

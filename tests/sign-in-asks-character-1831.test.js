@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { characterChoices, signInAsks } from '../public/js/online-boot.js?v=e21e6243';
+import { characterChoices, signInAsks } from '../public/js/online-boot.js?v=3f4917dd';
 
 const src = readFileSync(join(import.meta.dirname, '../public/js/online-boot.js'), 'utf8');
 

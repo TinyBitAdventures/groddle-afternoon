@@ -7,9 +7,9 @@
 
 import { ANIMS } from '../js/avatar-anims.js?v=88190182';
 import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=bf0d5537';
-import { createClaudePanel } from './claude-panel.js?v=7b21c844';
-import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=3b68e7cd';
-import { createReskinPanel } from './reskin-panel.js?v=3d355e98';
+import { createClaudePanel } from './claude-panel.js?v=e95fafc1';
+import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d3925df4';
+import { createReskinPanel } from './reskin-panel.js?v=32c2ccfe';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=d38f03e5';
 import { drawListBounds, sleeveHidesBracelet } from '../js/avatar-rig.js?v=c3559f28';
 import { createMinnAccountCore } from '../js/minn-account-core.js?v=8080cbc2';
@@ -29,7 +29,7 @@ import {
   sandboxSlot,
   sanitizePastedSvg,
   serializeDesignPack,
-} from '../js/clothing-sandbox.js?v=f09ed477';
+} from '../js/clothing-sandbox.js?v=2864f780';
 
 const AVATAR_DIR = '../assets/avatar/';
 const SOLO_APPEARANCE_KEY = 'groddle.avatar.appearance.v1';

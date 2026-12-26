@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7673,
+  "commits": 7674,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "Drawn skirts and dresses sway with each step, jump and climb"
+   },
    {
     "date": "2026-12-26",
     "kind": "improve",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-25",
     "kind": "improve",
     "text": "Stand on the stone roof over the caves' doors, a triple jump up (I441)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Triple jump up the levels of the glass model homes, and walk the rim of the balcony (I441)"
    }
   ]
  },
