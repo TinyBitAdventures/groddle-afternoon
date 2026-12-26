@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.126.0",
+      "date": "2026-12-26",
+      "lines": [
+        "The character builder has Lines under Face: eight older faces, from Laugh lines to Older than the hills.",
+        "Click the Card Catalog in any Group Library to search every book on its shelves and open it at the page.",
+        "Note Poles: edit or take back the note, flip the pole, and see each look on the street as you choose it.",
+        "When the Rube, a Juju Bandit or a mail Frog visits someone, everybody on the street sees them.",
+        "Delete all your read mail at once, and turn the Music slider past the middle if you want it louder."
+      ]
+    },
+    {
       "version": "v0.125.0",
       "date": "2026-12-26",
       "lines": [
@@ -209,13 +220,6 @@
         "Sit on street chairs, stools and stumps. Simple graphics in Settings plays without the graphics card.",
         "A sun and moon cross the sky (Settings can hide them), snow comes in spells, a buttered-up Chicken says more.",
         "Fixes: Camera Mode works in Party Spaces, Water all works on yard gardens, Snaps skip names over things."
-      ]
-    },
-    {
-      "version": "v0.106.1",
-      "date": "2026-12-12",
-      "lines": [
-        "Chickens and butterflies at home no longer run off after you come home from a party."
       ]
     }
   ]
