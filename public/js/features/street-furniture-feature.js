@@ -40,9 +40,9 @@
  */
 
 import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
-import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=40ffbf96';
+import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=db76ccf5';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=d0f63c78';
+import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=b7f49e83';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=db30273a';
 import { noteArrivedWords } from '../copy-tags.js?v=0824b483';
@@ -129,19 +129,19 @@ import {
   recordVisit,
   visitorLetter,
 } from '../neighbours.js?v=13f35acd';
-import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=308480f9';
+import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=ed25591c';
 import { homeMusicFile } from '../homes.js?v=428eeafd';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=309ed2ae';
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=31cc7d63';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=f60f8069';
 import { textureFromUrl } from '../textures.js?v=b452b019';
-import { butlerApi } from './butler-feature.js?v=dec0d045';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=dceda733';
+import { butlerApi } from './butler-feature.js?v=a090bea5';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=7dfc691b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=ffcdf923';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
-import { markStreetEntity } from '../street-render.js?v=9ec6534d';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
+import { markStreetEntity } from '../street-render.js?v=1963a241';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';
@@ -572,15 +572,26 @@ export function writtenCarriedNotes(engine) {
     }));
 }
 
-/** Add one carried note with its text (QA seeding for other features). */
+/**
+ * #1861: why a note kept somewhere else (a Note Pole's) can't be written on by me now, '' when it can:
+ * somebody else's words, no Penpersonship, no working Quill (noteWriteVerb).
+ */
+export function noteWriteWhy(engine, words) {
+  const gate = noteWriteVerb(noteFromWords(words, 'read'), penCtx(engine));
+  return gate ? gate.reason : NOTE_TEXT.notYours;
+}
+
 /**
  * notes2: read a note's words that lie somewhere else (a listing at the Auction House), as a note is
  * read anywhere: its title, words and who wrote it, no Write on; `extra` adds buttons (Report).
+ * #1861: with `save(next)` the note there can be written on by its writer (a Note Pole's, by its owner),
+ * at once with `startEdit`; `check(title, body)` answers why such words can't stay there, or ''.
  */
-export function readNoteWords(engine, words, { kicker = 'Note', extra = [] } = {}) {
-  showNote(engine, noteFromWords(words, 'read'), { kicker, extra });
+export function readNoteWords(engine, words, { kicker = 'Note', extra = [], save = null, startEdit = false, check = null } = {}) {
+  showNote(engine, noteFromWords(words, 'read'), { kicker, extra, save, startEdit, check });
 }
 
+/** Add one carried note with its text (QA seeding for other features). */
 export function giveCarriedNote(engine, note) {
   addCarried(engine, note);
 }
@@ -612,7 +623,7 @@ function bylineFor(note) {
 }
 
 /** Open a note in the note_view window. `save(next)` stores an edited note. */
-function showNote(engine, note, { kicker = 'Note', startEdit = false, save = null, extra = [] } = {}) {
+function showNote(engine, note, { kicker = 'Note', startEdit = false, save = null, extra = [], check = null } = {}) {
   const view = noteView(note, penCtx(engine));
   const editable = Boolean(save) && (startEdit || view.canEdit);
   openNoteView({
@@ -628,6 +639,8 @@ function showNote(engine, note, { kicker = 'Note', startEdit = false, save = nul
     maxBody: NOTE_LIMITS.body,
     extra,
     onSave: (title, body) => {
+      const why = check?.(title, body);
+      if (why) return why;
       const out = editNote(note, { title, body }, penCtx(engine));
       if (!out.ok) return out.error || 'You cannot write on this.';
       if (!out.unchanged) {

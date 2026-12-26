@@ -50,9 +50,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=e05ab4b8';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=11e29278';
 import { copyNote } from '../copy-picks.js?v=4f1430c5';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=c57200ef';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=bea5d1af';
 import { pieceLabel } from '../furniture-upgrades.js?v=69976eef';
 import { animateStyleImg } from '../furniture-anim-img.js?v=56c314c2';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=b452b019';
@@ -61,8 +61,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=db30273a';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=d572d7d9';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=284857ac';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=3c2acbfe';
-import { homesFeature } from './homes-feature.js?v=7070982e';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
+import { homesFeature } from './homes-feature.js?v=d4ce7002';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   SDB_PRICE_MAX,
@@ -100,7 +100,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=6a0f88d2';
+} from '../home-storage.js?v=3228dfcb';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -126,13 +126,14 @@ import {
 } from '../ui/storage-windows.js?v=dd7e9b05';
 import { sdbHoverLabel } from '../enter-chooser.js?v=8c0305a1';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
+import { anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=9787e0a0';
 import { copyIcon } from '../books.js?v=86e602b5';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=1b87daa2';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=6a057dec';
+import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -384,6 +385,9 @@ function sceneKey(engine) {
 }
 
 function draw(engine) {
+  // #1581: the site's answer (loadOwn, every 30 s and after a sale) draws the boxes again, often under
+  // an open menu: each piece keeps its target, so the row picked next still runs.
+  const was = new Map([...drawn].map(([id, e]) => [id, e.target]));
   clearDrawn(engine);
   const { PIXI } = engine;
   if (!PIXI || !engine.entityLayer) return;
@@ -441,7 +445,7 @@ function draw(engine) {
       const hoverLabel = isSdbClass(row.classTsid) ? () => boxHover(engine, row, owner, name) : '';
       // Call 9 (OMG, Bacon!, js/snap-subjects.js displayedHogtied): what a display box shows, for the Snap.
       const display = isSdbClass(row.classTsid) ? (row.display?.count > 0 ? { classTsid: row.display.classTsid, count: row.display.count } : shown?.class && shown.stock > 0 ? { classTsid: shown.class, count: shown.stock } : null) : null;
-      e.target = engine.register({ featureId: HOME_STORAGE_ID, classId: CLASS_STORAGE, label: name, subtitle, hoverLabel, sprite: box, chooserIcon, state: { uid: row.id, owner, itemClass: row.classTsid, ...(display ? { display } : {}) } });
+      e.target = engine.register(redrawnTarget(was.get(row.id), { featureId: HOME_STORAGE_ID, classId: CLASS_STORAGE, label: name, subtitle, hoverLabel, sprite: box, chooserIcon, state: { uid: row.id, owner, itemClass: row.classTsid, ...(display ? { display } : {}) } }));
     }
     if (shown?.selling) {
       // sdb_cost (getExtraConfig 944-957): the sale price over the box, 55 px up.
