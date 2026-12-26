@@ -38,22 +38,22 @@
  *   packVerbNet, packVerbDefect.
  */
 
-import { displayTopOf } from '../overlay-art.js?v=107c3f12';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=7cd41581';
+import { displayTopOf } from '../overlay-art.js?v=e9563822';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e44e759a';
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=03407362';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=d503a7dd';
 import { hasPouch, POUCH_CLASS } from '../elemental-pouch.js?v=7634f49a';
-import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=9a7156c8';
+import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=bd423d58';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
-import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=db30273a';
-import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=553ad5a3';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=6718ff8d';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=3fade929';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=b452b019';
+import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=0ee68ad3';
+import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=23f44d45';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=72bbbbf0';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=fd83a729';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=510e6701';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=2e9a1d22';
 import {
   BUNDLE_OF_JOY,
   BUTTERFLY_NET,
@@ -116,11 +116,11 @@ import {
   trophySmash,
   vvSniffButton,
   JUJU_POWDER,
-} from '../item-verbs-more.js?v=4c29489a';
+} from '../item-verbs-more.js?v=7d65b653';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=f667e029';
-import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=d7b07149';
+import { standOnFeet } from '../sprite-feet.js?v=6a218264';
+import { TESTER_LAB_BUTTON_GAGS, TESTER_LAB_REBOOT_LINE, TESTER_LAB_TEXT, isTesterLabTsid } from '../tester-lab.js?v=01482d9d';
 
 export const ITEM_VERBS_MORE_FEATURE_ID = 'item-verbs-more';
 
@@ -337,7 +337,7 @@ function buttonsFor(classTsid, engine) {
     case 'depression_button':
       return [{ id: 'press', label: 'Press', tooltip: 'Seriously, do not press this button', enabled: true, reason: '', primary: true }];
     default:
-      if (ELEMENT_CLASSES.includes(classTsid)) return [disperseButton()];
+      if (ELEMENT_CLASSES.includes(classTsid)) return [disperseButton(classTsid, chosenStackCount(engine, classTsid))];
       if (trophySmash(classTsid)) return [smashButton(classTsid, { hasPouch: hasPouch(engine.inv) })];
       return [];
   }
@@ -423,7 +423,8 @@ export function runMoreVerb(engine, classTsid, verbId, opts = {}) {
     }
     default:
       if (ELEMENT_CLASSES.includes(classTsid)) {
-        const count = countItem(engine.inv, classTsid);
+        const stack = chosenStackCount(engine, classTsid);
+        const count = opts.count == null ? stack : Math.max(1, Math.min(stack, Math.floor(Number(opts.count)) || 1));
         return finish(engine, classTsid, verbId, disperseElements(pc, classTsid, count), { count });
       }
       if (trophySmash(classTsid)) {
@@ -433,6 +434,19 @@ export function runMoreVerb(engine, classTsid, verbId, opts = {}) {
       }
       return null;
   }
+}
+
+/**
+ * The most a verb on a whole stack may take: the stack its menu is about (bags-feature
+ * packFocused), never the class across every bag. main.js doVerb 2946-2992 found the one itemstack
+ * by msg.itemstack_tsid and 3229-3242 capped the count at it.count, so of two Elemental Pouches
+ * Disperse emptied the one clicked (report #1886: 120 and 260 Red Elements, 380 went). The slot that
+ * empties is marked by the press itself (bags-feature packVerbOn).
+ */
+function chosenStackCount(engine, classTsid) {
+  const held = countItem(engine.inv, classTsid);
+  const stack = Math.floor(Number(engine.query?.('packFocused', classTsid, engine)?.count) || 0);
+  return stack > 0 ? Math.min(held, stack) : held;
 }
 
 /* ---- #139 Elements on the ground: Disperse (element_red.js 93-141, ok_states in_location) ---- */
@@ -1013,8 +1027,11 @@ export const itemVerbsMoreFeature = {
 
   runPackVerb(classTsid, verbId, engine, opts = {}) {
     if (opts?.copy != null && picked == null) return withCopy(opts.copy, () => itemVerbsMoreFeature.runPackVerb(classTsid, verbId, engine));
-    if (!buttonsFor(classTsid, engine).some((b) => b.id === verbId)) return false;
-    runMoreVerb(engine, classTsid, verbId);
+    // The How many chooser's answer: `disperse:<n>` (game.js runCount).
+    const asked = /^(disperse):([1-9]\d*)$/.exec(String(verbId || ''));
+    const id = asked ? asked[1] : verbId;
+    if (!buttonsFor(classTsid, engine).some((b) => b.id === id)) return false;
+    runMoreVerb(engine, classTsid, id, asked ? { count: Number(asked[2]) } : {});
     return true;
   },
 

@@ -23,7 +23,7 @@
  * read) and its click is stopped here. A row's explanation is data-vm-tip, its reason
  * data-vm-reason; the back row has data-vm-back.
  */
-import { htmlToText } from '../html-text.js?v=6bbf4d1f';
+import { htmlToText } from '../html-text.js?v=4835aba1';
 
 const SVG = (body, cls) => `<svg class="${cls}" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 /** The energy bolt beside a cost. */
@@ -708,26 +708,88 @@ export function menuFitCaps({ card, rows, detail = 0, room, min = MIN_ROWS_BOX, 
 }
 
 /**
+ * PURE: the least a card can take once its footer and rows have given way (menuFitCaps). Over the room
+ * even then, the whole card scrolls (capMenuCard).
+ */
+export function menuLeast({ card, rows, detail = 0, min = MIN_ROWS_BOX, minDetail = MIN_DETAIL_BOX }) {
+  const c = Number(card) || 0;
+  const r = Math.max(0, Number(rows) || 0);
+  const d = Math.max(0, Number(detail) || 0);
+  return c - (r - Math.min(r, min)) - (d - Math.min(d, minDetail));
+}
+
+/**
+ * PURE (a phone held sideways, Austin 2026-12-26): where the foot of a menu goes that stands over what it
+ * was opened from, a pack slot's row or the open bag's tray (its top, `hang`). There as long as the card
+ * fits under the `ceiling`, shrunk if need be; else as far down as it takes, over the row and the tray,
+ * and never under `low`. Over a bag's tray on an 844 x 390 screen 115 px were left, less than any item's
+ * menu, and it ran off the top. All in one frame's px, down the screen.
+ */
+export function hungMenuFloor({ card, least = card, hang, ceiling, low }) {
+  if (least <= hang - ceiling) return hang;
+  return Math.max(hang, Math.min(low, ceiling + card));
+}
+
+/**
+ * PURE: the left edge of a menu that had to come down over the tray (hungMenuFloor), so its stack stays in
+ * sight: past the tray's right edge, else beside the slot (`anchor`), on its right, then its left; `x`
+ * where none has room between `min` and `max`.
+ */
+export function besideMenuX({ x, w, anchor, tray = null, min, max, gap = 8 }) {
+  const ways = [tray && tray.right + gap, anchor.right + gap, anchor.left - gap - w];
+  const at = ways.find((v) => Number.isFinite(v) && v >= min && v <= max);
+  return at ?? x;
+}
+
+/**
+ * The last word on a menu's height: a card still taller than its `room` px scrolls as a whole (a count
+ * step or a short menu has no rows to give up). Clears an earlier cap when it fits. Returns whether it is capped.
+ */
+export function capMenuCard(card, room) {
+  if (!card?.style) return false;
+  card.style.maxHeight = '';
+  card.style.overflowY = '';
+  const over = Number(room) > 0 && card.offsetHeight > room;
+  if (over) {
+    card.style.overflowY = 'auto';
+    card.style.maxHeight = `${Math.floor(room)}px`;
+    // A skin whose max-height leaves the padding out (Classic's): that much less.
+    const more = card.offsetHeight - Math.floor(room);
+    if (more > 0) card.style.maxHeight = `${Math.max(0, Math.floor(room) - more)}px`;
+  }
+  card.classList?.toggle('vm-scroll', over);
+  return over;
+}
+
+/**
  * Fit a menu in `room` px of height (ticket 87: Very Stinky Cheese's menu, many verbs and a long
  * description, ran off the top): its footer (.vm-detail) and then its rows box (`rowsEl`) get a
  * max-height and scroll when the card is too tall (menuFitCaps: the verbs keep their room first,
- * #728), and lose both when it fits again. Returns the rows' cap, or null.
+ * #728), and lose both when it fits again; a card too tall even so scrolls as a whole (capMenuCard).
+ * What was scrolled stays where it was across a redraw. Returns the rows' cap, or null.
  * @param {HTMLElement} card the card that is placed
- * @param {HTMLElement} rowsEl the rows box inside it
- * @param {number} room the height it may take
+ * @param {HTMLElement|null} rowsEl the rows box inside it
+ * @param {number|((size: { card: number, least: number }) => number)} room the height it may take, or
+ *   what says so once the card's own height is known (hungMenuFloor)
  */
 export function fitVerbMenuRows(card, rowsEl, room) {
-  if (!card || !rowsEl) return null;
-  rowsEl.style.maxHeight = '';
-  rowsEl.style.overflowY = '';
+  if (!card) return null;
   const detail = card.querySelector?.('.vm-detail') || null;
+  const kept = [card, rowsEl, detail].map((el) => [el, Number(el?.scrollTop) || 0]);
+  capMenuCard(card, 0);
+  if (rowsEl) {
+    rowsEl.style.maxHeight = '';
+    rowsEl.style.overflowY = '';
+  }
   if (detail) {
     // Back to the height lockVerbMenuSize gave it (the tallest line), uncapped.
     detail.style.minHeight = detail.dataset?.vmLockH ? `${detail.dataset.vmLockH}px` : '';
     detail.style.maxHeight = '';
     detail.style.overflowY = '';
   }
-  const caps = menuFitCaps({ card: card.offsetHeight, rows: rowsEl.offsetHeight, detail: detail && !detail.hidden ? detail.offsetHeight : 0, room });
+  const size = { card: card.offsetHeight, rows: rowsEl?.offsetHeight || 0, detail: detail && !detail.hidden ? detail.offsetHeight : 0 };
+  const space = typeof room === 'function' ? room({ card: size.card, least: menuLeast(size) }) : room;
+  const caps = menuFitCaps({ ...size, room: space });
   if (detail) {
     if (caps.detail != null) {
       detail.style.minHeight = `${caps.detail}px`;
@@ -736,11 +798,15 @@ export function fitVerbMenuRows(card, rowsEl, room) {
     }
     detail.classList.toggle('vm-scroll', caps.detail != null);
   }
-  if (caps.rows != null) {
-    rowsEl.style.maxHeight = `${caps.rows}px`;
-    rowsEl.style.overflowY = 'auto';
+  if (rowsEl) {
+    if (caps.rows != null) {
+      rowsEl.style.maxHeight = `${caps.rows}px`;
+      rowsEl.style.overflowY = 'auto';
+    }
+    rowsEl.classList.toggle('vm-scroll', caps.rows != null);
   }
-  rowsEl.classList.toggle('vm-scroll', caps.rows != null);
+  capMenuCard(card, space);
+  for (const [el, top] of kept) if (el && top) el.scrollTop = top;
   return caps.rows;
 }
 

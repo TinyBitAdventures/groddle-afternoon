@@ -3,9 +3,52 @@
  * Pure state helpers keep timing deterministic for tests and the Pixi ticker.
  */
 
-import { MINING_COSTS } from './mining.js?v=88a1369f';
+import { MINING_COSTS } from './mining.js?v=537631a3';
 
-const INSTANT_VERBS = new Set(['browse', 'talk_to', 'inspect', 'open', 'buy', 'sell']);
+/**
+ * Verbs that only open a window, ask a question or show or say something: no wait, as in Glitch (the
+ * client sent the verb as its row was picked, InteractionMenuController.as 976-982, and none of these
+ * GameServerJS handlers runs a skill package or a timer first). Every world verb without a durationMs of
+ * its own is here, in ACTION_DURATION_MS or in DEFAULT_VERBS (tests/world-verb-kinds.test.js holds it so).
+ */
+export const INSTANT_VERBS = new Set([
+  'browse', 'talk_to', 'inspect', 'open', 'buy', 'sell',
+  // Read or look: notes, a Notice Board, the mail, a Note Pole.
+  'read', 'write_on', 'view', 'view_inbox', 'pole_read',
+  // Which note? (one note held goes straight on), and the board opens after.
+  'add_note', 'post_note', 'pole_post',
+  // A window or a question of its own; what it does comes after your answer.
+  'admire', 'check_favor', 'construct', 'customize_house', 'donate_to', 'extend', 'furn_buy', 'furn_edit_price', 'furn_set_price',
+  'get_visitors', 'house_keys', 'name', 'pole_customize', 'purchase', 'rename', 'report', 'restore', 'set_free', 'sign_edit',
+  'stop_random_visitors', 'teach', 'visit',
+  // Something said.
+  'creature_hello', 'play', 'reminisce', 'talk',
+]);
+
+/**
+ * Verbs that do something at once in Glitch and keep the remake's short bar here (DEFAULT_ACTION_MS): a
+ * thing taken, turned, given or gone through. A new world verb goes in one of the two lists, or says its durationMs.
+ */
+export const DEFAULT_VERBS = new Set([
+  'butter_up', 'capture', 'celebrate', 'copy', 'cubimal_battle_pickup', 'deliver', 'disperse', 'dragon_pet', 'enjoy', 'flip',
+  'furn_dont_sell', 'incubate', 'map_thing_pickup', 'mourn', 'notice', 'party_space_kick', 'pick_up', 'pile_collect',
+  'pole_pickup', 'pull_string', 'questverb_give_cubimal', 'questverb_slather', 'spin',
+  // `*`: one a number (a community map's own verbs, a signpost's arms).
+  'creature_*', 'sign_go_*',
+  // Ways in, out and on.
+  'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside', 'house_roof', 'knock',
+  'leave', 'leave_house', 'leave_tower', 'return_to_world', 'ride', 'sign_quarter', 'tower_roof', 'travel', 'visit_home_street',
+]);
+
+export const DEFAULT_ACTION_MS = 800;
+
+/**
+ * Things whose every menu row opens a window or answers at once: a cabinet, a Storage Display Box, a
+ * trophy case (features/home-storage-feature.js; their sale rows come from another feature). Glitch
+ * sent the verb as the row was picked (InteractionMenuController.as, TSFrontController.as doVerb
+ * 674-689) and bag_furniture_sdb.js / bag_furniture_cabinet.js play nothing first, so no 800 ms bar.
+ */
+const INSTANT_CLASSES = new Set(['home_storage']);
 
 export const ACTION_DURATION_MS = Object.freeze({
   pickup: 420,
@@ -51,11 +94,11 @@ const ACTION_GERUNDS = Object.freeze({
  */
 export function actionDurationFor(classId, verbId) {
   const baseVerb = String(verbId || '').split(':')[0];
-  if (!baseVerb || INSTANT_VERBS.has(baseVerb)) return 0;
+  if (!baseVerb || INSTANT_VERBS.has(baseVerb) || INSTANT_CLASSES.has(classId)) return 0;
   const exact = ACTION_DURATION_MS[`${classId}:${baseVerb}`];
   if (Number.isFinite(exact)) return Math.max(0, exact);
   const generic = ACTION_DURATION_MS[baseVerb];
-  return Number.isFinite(generic) ? Math.max(0, generic) : 800;
+  return Number.isFinite(generic) ? Math.max(0, generic) : DEFAULT_ACTION_MS;
 }
 
 /**

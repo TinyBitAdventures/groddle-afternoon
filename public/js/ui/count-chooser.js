@@ -24,7 +24,7 @@
  * InteractionMenuController.as getCountChoices 1757-1761: All first unless default_to_one).
  * - all: Feed a Piggy or a Batterfly, Deposit into the Piggy Feeder, Distill (the feed picker), a
  *   stack's Pick up (street and home), Take out of a storage window, Storage Remove and Deposit, an
- *   Auction House sale;
+ *   Auction House sale, Disperse on elements (report #1886; its row names the kind: verb.count.kind);
  * - one: a food too plain to fill a Piggy (feedSnack, js/animals.js piggySnackFood), Drop, Eat more,
  *   the pack's other count verbs, a machine's Refuel, Give, the Butler's Give,
  *   the Tower's Add, a vendor's Buy and Sell, a storage shop's Buy;
@@ -41,6 +41,7 @@ export const COUNT_STARTS = Object.freeze({
   drop: 'one',
   eat: 'one',
   packVerb: 'one',
+  disperse: 'all',
   refuel: 'one',
   give: 'one',
   butlerGive: 'one',

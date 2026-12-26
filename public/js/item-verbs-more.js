@@ -359,11 +359,18 @@ export function popBubble(pc, level, count = 1) {
 
 export const ELEMENT_CLASSES = Object.freeze(['element_blue', 'element_green', 'element_red', 'element_shiny']);
 
-export function disperseButton() {
-  return button('disperse', 'Disperse', 'Elements will be destroyed');
+/**
+ * `max` over one asks "Disperse how many Red Elements?" from the whole stack, as the client did for a
+ * verb that is neither is_single nor is_all (InteractionMenuController.as 976-995, itemstack.count;
+ * getCountChoices 1757-1761: All first). OK runs `disperse:<n>`.
+ */
+export function disperseButton(classTsid = '', max = 1) {
+  const b = button('disperse', 'Disperse', 'Elements will be destroyed');
+  if (!(max > 1)) return b;
+  return { ...b, count: { max, verb: 'Disperse', plural: ITEM_NAMES[classTsid]?.plural || 'elements', idPrefix: 'disperse', kind: 'disperse' } };
 }
 
-/** The stack goes; stats_add_xp(count / 20, false) and "(+N iMG)" after the line. */
+/** Those go (main.js doVerb 3237 splits them off the stack); stats_add_xp(count / 20, false) and "(+N iMG)" after the line. */
 export function disperseElements(pc, classTsid, count) {
   const n = Math.max(1, Math.floor(num(count) || 1));
   const xp = grantMoodXp(pc, n / 20);
