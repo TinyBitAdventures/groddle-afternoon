@@ -29,8 +29,8 @@ import { HALL_STREETS, LOT_STAGES, LOT_BUILDINGS, LOT_TEXT, lotStageUrls } from 
 import { HALL_UPGRADES, FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { SOLO_DIVISOR, soloNeed, WORK_UNIT_MS } from '../../public/js/street-jobs.js?v=3b80f664';
 import { GROUPS_MAX } from '../../public/js/groups.js?v=34e3e76a';
-import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=2a280eb1';
-import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=bfc8dc74';
+import { OPEN_HOUSE_MS, ANNOUNCE_EVERY_MS, SHOP_BOXES } from '../../public/js/group-hall-social.js?v=63d95072';
+import { CREST_SHAPES, CREST_SYMBOLS } from '../../public/js/hall-extras.js?v=911c26db';
 import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS } from '../../public/js/group-hall-shrine.js?v=67b64d35';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

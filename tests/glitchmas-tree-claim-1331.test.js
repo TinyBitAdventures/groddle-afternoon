@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 
 import { SEASONAL_ITEMS, SEASONAL_STOCK } from '../public/js/seasons.js?v=f56d18d5';
 import { TREE_TEXT } from '../public/js/glitchmas-tree.js?v=ac718de1';
-import { BAG_SORTS, sortTakes } from '../public/js/pack-slots.js?v=38502498';
+import { BAG_SORTS, sortTakes } from '../public/js/pack-slots.js?v=6fbee0de';
 
 describe('#1331 Glitchmas Tree seasonal access and Toy Vendor stock', () => {
   it('stocks Glitchmas Tree (1,500c) and String of Lights (250c) in the Toy Vendor during Glitchmas', () => {

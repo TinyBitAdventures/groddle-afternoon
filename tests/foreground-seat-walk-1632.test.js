@@ -21,10 +21,10 @@ import { describe, it } from 'node:test';
 import {
   FOREGROUND_OPT_IN_CLASSES, FRONT_STEP_CLEAR, INTERIOR, createHomeDecorState, furniturePlatforms, furnitureSize,
   placeFurniture, standingSets, toggleForegroundFurniture,
-} from '../public/js/home-decor.js?v=18d33cfb';
+} from '../public/js/home-decor.js?v=23d946c5';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=c15fdb7d';
 import { NORMAL_BUFF, WALK_MAX, GROUND_SNAP, JUMP_SPEED, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=91deacc2';
-import { seatFor, seatVerbs } from '../public/js/sit-lie.js?v=67384269';
+import { seatFor, seatVerbs } from '../public/js/sit-lie.js?v=e2310781';
 import { bogAllPodBounds } from '../public/js/bog-apartment.js?v=1f7f2b49';
 
 const FLOOR = INTERIOR.floorY;

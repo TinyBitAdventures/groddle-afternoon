@@ -27,11 +27,11 @@ const pub = join(root, 'public');
 const read = (rel) => (existsSync(join(pub, rel)) ? readFileSync(join(pub, rel), 'utf8') : '');
 
 const { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazetteSpot } = await import('../public/js/gazette.js?v=3697b54a');
-const { gazetteFeature, resetGazetteForTests } = await import('../public/js/features/gazette-feature.js?v=0b0c2cfc');
+const { gazetteFeature, resetGazetteForTests } = await import('../public/js/features/gazette-feature.js?v=53847176');
 const { LISTING_SEEDS } = await import('../public/js/treehouse-listing.js?v=35ee4fe1');
 const { TREEHOUSE_BLOCKS, TREEHOUSE_QUARTERS } = await import('../public/js/treehouse.js?v=86d4ffbc');
 const { addItem } = await import('../public/js/inventory.js?v=f2b875a0');
-const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=0bf4588a');
+const { bindToolInventory, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=db30273a');
 const fx = await import('../public/js/screen-fx.js?v=6d51115a');
 const { createIndex, addFacts, search } = await import('../public/encyclopedia/search-core.js?v=ec214beb');
 

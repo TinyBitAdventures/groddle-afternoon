@@ -7,13 +7,13 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, activateBuffItem, createBuffState, hasBuff, packOwnBuff } from '../public/js/buffs.js?v=cf8a1c42';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b2490427';
+import { BUFF_ITEM_CATALOG, PACK_BUFF_ITEMS, activateBuffItem, createBuffState, hasBuff, packOwnBuff } from '../public/js/buffs.js?v=9b00a28f';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=14830a4a';
 import { itemVerbsFeature } from '../public/js/features/item-verbs-feature.js?fresh=spinach';
 import { consumeTakesCount } from '../public/js/eat-many.js?v=383b30bc';
 import { getItemUseInfo, registerItemUse, useItem } from '../public/js/inventory.js?v=f2b875a0';
-import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=e735bcda';
-import { stockUseVerb } from '../public/js/stock-use.js?v=c370fccd';
+import { ROOK_WOODS_STREET_ID } from '../public/js/rook-woods.js?v=c60bf266';
+import { stockUseVerb } from '../public/js/stock-use.js?v=f037bb4c';
 import { VERB_SORT_CLASS } from '../public/js/verb-sort-data.js?fresh=spinach';
 
 const root = join(import.meta.dirname, '..');

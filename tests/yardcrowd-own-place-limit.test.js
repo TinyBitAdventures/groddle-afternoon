@@ -6,8 +6,8 @@ import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isCrowdSad, streetWidth } from '../public/js/animal-crowding.js?v=4ca31bd6';
-import { createAnimalState } from '../public/js/animals.js?v=c2d1133a';
-import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=8e6de7e7';
+import { createAnimalState } from '../public/js/animals.js?v=d5edaebc';
+import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=78b83d5d';
 
 const HOUR = 60 * 60 * 1000;
 /** Widths that give the brief's numbers: a starter back yard holds 8 Chickens, an expanded one 16. */

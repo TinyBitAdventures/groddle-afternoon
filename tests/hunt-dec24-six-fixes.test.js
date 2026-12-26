@@ -14,7 +14,7 @@ import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=0bf4588a';
+import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToolCondition } from '../public/js/tools.js?v=db30273a';
 import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=28a3c81f';
 import { advanceCraftybot, createBot, createCraftybotState, fetchAnswered, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=f710d0e5';
 import { syncServerClock, serverClockNow, resetServerClock } from '../public/js/server-clock.js?v=ba574e50';

@@ -10,11 +10,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=991fb1ed';
+import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=35fb79f8';
 import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=df1563ef';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=fe769eaa';
-import { FEATURES } from '../public/js/features/index.js?v=4c4c4fc8';
-import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=599122aa';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=1395ad37';
+import { FEATURES } from '../public/js/features/index.js?v=cf0eef44';
+import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=780b98bb';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
 import { HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
@@ -233,8 +233,8 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=74ce319e');
-    const { gardenActionProfile } = await import('../public/js/garden.js?v=991fb1ed');
+    const { getVerbsFor } = await import('../public/content.js?v=16a398e3');
+    const { gardenActionProfile } = await import('../public/js/garden.js?v=35fb79f8');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
     for (const [energy, dry, sentN] of [[500, 0, 0], [500, 1, 1], [500, 5, 5], [3 * cost + 1, 5, 3]]) {
@@ -505,7 +505,7 @@ function rig({ street = COMMUNITY }) {
 
 describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
   it('streetGardenBed gives two herb beds on Herb Gardens streets (herb2, herb) and crop beds everywhere else (#1500)', async () => {
-    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=991fb1ed');
+    const { HERB_GARDEN_STREETS, bedKind, streetGardenBed } = await import('../public/js/garden.js?v=35fb79f8');
     assert.deepEqual([...HERB_GARDEN_STREETS].sort(), ['GA95U14319524O9', 'GA97L62229522GS', 'GA99U5PI39524GN']);
     for (const tsid of HERB_GARDEN_STREETS) {
       assert.deepEqual(streetGardenBed(tsid, 0), { bed: 'herb2', gardenType: 'herb', cols: 4 });
@@ -544,7 +544,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
 
 describe('#1500: Hechey Track has only its starter crop bed; herb beds exist only on the 3 Herb Gardens streets', () => {
   it('Hechey Track plans 1 crop bed (0 herb beds) and solo harvestLostBeds pays out an existing saved herb bed', async () => {
-    const { HERB_GARDEN_STREETS, harvestLostBeds, streetGardenBeds } = await import('../public/js/garden.js?v=991fb1ed');
+    const { HERB_GARDEN_STREETS, harvestLostBeds, streetGardenBeds } = await import('../public/js/garden.js?v=35fb79f8');
     const { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } = await import('../public/js/street-ecology.js?v=c5988860');
     const { platformsScreen, streetWidth } = await import('../public/js/street-model.js?v=4ded635c');
     const { placementRequests } = await import('../tools/build-realtime-objects.mjs');
@@ -602,7 +602,7 @@ describe('#1500: Hechey Track has only its starter crop bed; herb beds exist onl
   });
 
   it('server data/gardens.json gives Hechey Track 0 herb beds and puts herb beds ONLY on the 3 Herb Gardens streets', { skip: skipWithoutServer }, async () => {
-    const { HERB_GARDEN_STREETS, bedKind } = await import('../public/js/garden.js?v=991fb1ed');
+    const { HERB_GARDEN_STREETS, bedKind } = await import('../public/js/garden.js?v=35fb79f8');
     const data = JSON.parse(readFileSync(serverPath('data', 'gardens.json'), 'utf8'));
     const hecheyBeds = data.streets.GLI2V0UN7RD1T2J;
     assert.equal(hecheyBeds.length, 1);

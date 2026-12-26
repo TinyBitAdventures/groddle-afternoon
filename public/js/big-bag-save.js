@@ -9,7 +9,7 @@
  * game drops the mark it does not know and shows them lying by the box: nothing is lost, nothing is there
  * twice, and the site's ledger counts them as it counts any dropped row (LedgerMath::holdings).
  */
-import { bagCapacity } from './pack-slots.js?v=38502498';
+import { bagCapacity } from './pack-slots.js?v=6fbee0de';
 
 /** The stacks of a dropped bag every released game reads. */
 export const PLAIN_BAG_CONTENTS = 16;

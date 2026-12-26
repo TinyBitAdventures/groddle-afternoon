@@ -9,7 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
+import { applyWorld, leadFromServer, rowFromServer, upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=5d796838';
 import { jobDivisor, normalizeStreetJobState, phaseClass } from '../public/js/street-jobs.js?v=3b80f664';
 import { loadingCardDetails } from '../public/js/exploration.js?v=015ad3f3';
 

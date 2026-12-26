@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runVerb, ordinaryItems } from '../public/content.js?v=74ce319e';
-import { createGarden, getPlot } from '../public/js/garden.js?v=991fb1ed';
+import { runVerb, ordinaryItems } from '../public/content.js?v=16a398e3';
+import { createGarden, getPlot } from '../public/js/garden.js?v=35fb79f8';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 import { superHarvestWords } from '../public/js/words.js?v=274023af';
 

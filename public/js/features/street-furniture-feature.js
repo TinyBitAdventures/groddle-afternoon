@@ -39,12 +39,12 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
 import { createMailboxSprite, mailboxLoader, showMailboxClip } from '../mailbox-art.js?v=40ffbf96';
 import { nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=d0f63c78';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=0bf4588a';
+import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=db30273a';
 import { noteArrivedWords } from '../copy-tags.js?v=0824b483';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
 import { runStreetTransition } from '../screen-fx.js?v=6d51115a';
@@ -135,13 +135,13 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=31cc7d63';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=f60f8069';
 import { textureFromUrl } from '../textures.js?v=b452b019';
-import { butlerApi } from './butler-feature.js?v=659db1e0';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=aa4b968c';
+import { butlerApi } from './butler-feature.js?v=23148b69';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=f95a2999';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=ffcdf923';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
-import { markStreetEntity } from '../street-render.js?v=017415cc';
+import { markStreetEntity } from '../street-render.js?v=7b983d51';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';
 const PLAYER_ID = 'player';

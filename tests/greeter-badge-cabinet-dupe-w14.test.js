@@ -20,10 +20,10 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import '../public/js/features/index.js?v=4c4c4fc8';
+import '../public/js/features/index.js?v=cf0eef44';
 import { BADGE, TWIG } from '../public/js/greeters.js?v=4e79254e';
-import { greetersFeature } from '../public/js/features/greeters-feature.js?v=9dfde540';
-import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=5e04ca42';
+import { greetersFeature } from '../public/js/features/greeters-feature.js?v=ba16399f';
+import { depositChoices, metaOf } from '../public/js/features/home-storage-feature.js?v=8ab6b7f4';
 import {
   STORAGE_TEXT,
   cabinetPut,
@@ -31,7 +31,7 @@ import {
   cabinetTake,
   homeHeldCounts,
   normalizeContents,
-} from '../public/js/home-storage.js?v=e347572d';
+} from '../public/js/home-storage.js?v=6a0f88d2';
 
 function fakeClient() {
   const listeners = new Map();

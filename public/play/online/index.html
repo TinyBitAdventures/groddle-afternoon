@@ -152,7 +152,7 @@
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
   <link rel="stylesheet" href="css/classic.css?v=af77be80" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=66ef0e7c"></script>
+  <script src="js/data-versions.js?v=1eb12c85"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <!-- defer: the loading screen shows without waiting for it; it still runs ahead of game.js. -->
   <script defer src="vendor/pixi/pixi-8.23.0.min.js"></script>
@@ -390,12 +390,12 @@
           <b id="boot-loader-bar" class="boot-loader-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" hidden><i></i></b>
         </div>
         <!-- whats-new:start (node tools/release/whats-new.mjs --sync writes this from play/whats-new.json) -->
-        <section class="boot-loader-news" data-news="v0.124.0">
-          <h3>New in v0.124</h3>
+        <section class="boot-loader-news" data-news="v0.125.0">
+          <h3>New in v0.125</h3>
           <ul>
-            <li>The Rook now attacks in three waves. Help friends who are knocked down, and hug animals to keep it stunned.</li>
-            <li>Chimneys smoke while the player who lives there is signed in, and lit windows glow at night.</li>
-            <li>Every group hall has a guestbook to sign, and hall shop boxes can give things away.</li>
+            <li>Your characters stand on the loading screen in what they wear. Click the one you want to play.</li>
+            <li>Walk through 21 furnished model homes: cottages, caves and glass houses. One sign is on Gregarious Grange.</li>
+            <li>Leave a present on a street and whoever finds it first keeps it, still wrapped.</li>
           </ul>
           <button type="button" class="boot-loader-news-more">See all notes</button>
         </section>
@@ -1359,6 +1359,6 @@
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script async type="module" src="js/boot-progress.js?v=0f81a3f0"></script>
   <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->
-  <script type="module" id="online-boot" src="js/online-boot.js?v=aebae3af" data-game="game.js?v=3301dbb6"></script>
+  <script type="module" id="online-boot" src="js/online-boot.js?v=aebae3af" data-game="game.js?v=1d3272fd"></script>
 </body>
 </html>

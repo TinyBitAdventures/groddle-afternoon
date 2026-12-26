@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeHiddenLine, makeListLayout, makeUnknownRowLine } from '../public/js/making.js?v=874bcd69';
+import { makeHiddenLine, makeListLayout, makeUnknownRowLine } from '../public/js/making.js?v=a1bd2472';
 import * as pref from '../public/js/make-filter-pref.js?v=da251319';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

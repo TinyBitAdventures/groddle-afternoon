@@ -29,8 +29,8 @@ import {
   vendorPaceBlock,
 } from '../public/js/street-ecology.js?v=c5988860';
 import { floorRun, paceRange, spiritVariantForHub } from '../public/js/street-spirits.js?v=868f66ba';
-import { floorRun as featureFloorRun } from '../public/js/features/street-spirits-feature.js?v=5f018808';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=52284b5f';
+import { floorRun as featureFloorRun } from '../public/js/features/street-spirits-feature.js?v=b6333f33';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5220c06d';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

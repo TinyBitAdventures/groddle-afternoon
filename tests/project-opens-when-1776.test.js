@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { clockWhen, opensWhen, waitShort } from '../public/js/opens-when.js?v=be99d655';
-import { needEntry, projectEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=5abbdbf5';
-import { needsSummary } from '../public/js/ui/projects-sheet.js?v=2aa10768';
-import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=cf7a5d3e';
-import { mergePersonalRow, rowFromServer } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
+import { needEntry, projectEntry, statusLine, waitLine } from '../public/js/projects-tracker.js?v=5d07fa80';
+import { needsSummary } from '../public/js/ui/projects-sheet.js?v=0e917d7b';
+import { featuredPillText, featuredStatus } from '../public/js/featured-project.js?v=6dc1a41b';
+import { mergePersonalRow, rowFromServer } from '../public/js/street-jobs-mp.js?v=5d796838';
 import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=3b80f664';
 
 const now = new Date(2026, 11, 23, 10, 40).getTime();

@@ -11,9 +11,9 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { planHtml } from '../public/encyclopedia/planner-core.js?v=56b3b2f2';
-import { STARTER_TOOL_IDS } from '../public/js/making.js?v=874bcd69';
-import { starterGardenTools } from '../public/js/garden.js?v=991fb1ed';
-import { starterMiningTools } from '../public/js/mining.js?v=06e6e3d9';
+import { STARTER_TOOL_IDS } from '../public/js/making.js?v=a1bd2472';
+import { starterGardenTools } from '../public/js/garden.js?v=35fb79f8';
+import { starterMiningTools } from '../public/js/mining.js?v=88a1369f';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (rel) => readFileSync(join(pub, rel), 'utf8');

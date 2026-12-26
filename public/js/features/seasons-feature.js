@@ -36,13 +36,13 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=f2b875a0';
 import { gameNow, getGameDayKey } from '../game-day.js?v=7985047b';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=991fb1ed';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=991fb1ed';
-import { setSeasonalRecipeCheck } from '../making.js?v=874bcd69';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=0bf4588a';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=35fb79f8';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=35fb79f8';
+import { setSeasonalRecipeCheck } from '../making.js?v=a1bd2472';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=db30273a';
 import { cardAwaitsWords } from '../copy-tags.js?v=0824b483';
 import {
   CARD_CLASS,
@@ -112,11 +112,11 @@ import { indoorReason } from '../indoors.js?v=30edfd7e';
 import { SNOW_BANDS, SNOW_REDUCED_SPEED, cameraStep, shiftAgainstCamera, snowBandCounts, wrapParticle } from '../world-particles.js?v=fe800e0e';
 import { snowDensity, snowFlag, snowLevelWith, snowSpellAt } from '../snow-spells.js?v=55d2e1b2';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { emblemCostFor } from '../shrines.js?v=2cec2981';
+import { emblemCostFor } from '../shrines.js?v=5a8fcc29';
 import { createDropResult, rollDropTable } from '../drop-tables.js?v=e2bd83de';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=309ed2ae';
-import { payDrop } from './drops-feature.js?v=efb3170e';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=52284b5f';
+import { payDrop } from './drops-feature.js?v=447c8e7e';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=5220c06d';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {

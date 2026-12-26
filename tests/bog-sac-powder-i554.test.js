@@ -29,11 +29,11 @@ import {
   POWDER_TEXT,
   bogSacDustOutcome,
   bogSacMultiplierFor,
-} from '../public/js/powders.js?v=c114be11';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=d3398644';
+} from '../public/js/powders.js?v=3383af51';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=aecbd651';
 import { powderShakerSheet } from '../public/js/powder-shakers.js?v=eb433855';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=0e54e8ce';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=b2490427';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=077539ac';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=14830a4a';
 import { imageSize } from '../tools/image-size.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

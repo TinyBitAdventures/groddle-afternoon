@@ -22,8 +22,8 @@ import {
   recipeToolChosen,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=874bcd69';
-import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=0bf4588a';
+} from '../public/js/making.js?v=a1bd2472';
+import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=db30273a';
 
 const root = join(import.meta.dirname, '..');
 setRecipeCatalog(JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8')));

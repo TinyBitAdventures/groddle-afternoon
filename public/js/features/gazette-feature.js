@@ -21,9 +21,9 @@
  * you), gazetteDay (the day you last picked one up), gazetteCopies (the days of the copies in the pack).
  */
 
-import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=e0863824';
+import { packPickupRefused, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=0bf4588a';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=db30273a';
 import { openNoteView } from '../note-view.js?v=309ed2ae';
 import { textureFromUrl } from '../textures.js?v=b452b019';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';

@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { AUCTION_TEXT, DEFAULT_RULES, auctionSlipReportable, deliveryMail, normalizeListing, normalizeRules, slipWords } from '../public/js/auctions.js?v=c5adfb1d';
+import { AUCTION_TEXT, DEFAULT_RULES, auctionSlipReportable, deliveryMail, normalizeListing, normalizeRules, slipWords } from '../public/js/auctions.js?v=45315f03';
 
 const root = join(import.meta.dirname, '..');
 const engine = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');

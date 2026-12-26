@@ -76,11 +76,11 @@ import {
   WOOD_TREE_MATURITY_MAP,
   maturityGrowChance,
   plantingHub,
-} from '../public/js/patches.js?v=74bebb06';
+} from '../public/js/patches.js?v=16d0daa7';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=b9577da7';
-import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=04476deb';
-import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=75704f4f';
-import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=6f6b30bd';
+import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=24464e79';
+import { WOOD_TREE_HARVEST } from '../public/js/woodcutting.js?v=cad211fe';
+import { soilCountsForStreet, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=99b3e1cb';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 

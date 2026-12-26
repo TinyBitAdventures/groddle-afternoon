@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 
 import { KINDNESS_AMOUNT, PLAYER_VERBS, RANDOM_KINDNESS, VERB_TEXT, kindnessStat, doerSide } from '../public/js/player-verbs-mp.js?v=679277c4';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=7cd41581';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=0bf4588a';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=4acd67f1';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=db30273a';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=ef3519af';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

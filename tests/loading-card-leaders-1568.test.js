@@ -4,7 +4,7 @@
 // upgrade nobody here contributed to (the world-built ones). Glitch: location.js 3201-3229 (top 3).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=afa4c4b8';
+import { upgradeLeadersOf } from '../public/js/street-jobs-mp.js?v=5d796838';
 import { loadingCardDetails } from '../public/js/exploration.js?v=015ad3f3';
 
 const def = { requirements: [{ num: 10, baseCost: 10 }] };

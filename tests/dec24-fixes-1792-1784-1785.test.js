@@ -10,7 +10,7 @@ import { bootDataFrom } from '../public/js/online-boot.js?v=aebae3af';
 import { createMultiplayerSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { joinableStreet, publicStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=2c9d4c42';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=bc8ed3e1';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=0b22c876';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

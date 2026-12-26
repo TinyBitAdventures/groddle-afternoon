@@ -12,10 +12,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PACK_COPY, packFullMessage, roomFor } from '../public/js/pack-slots.js?v=38502498';
-import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
-import { packPickupFull, packPickupRefused, packPickupRoom, packPickupVerb } from '../public/js/pickup-room.js?v=e0863824';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=4e6903b4';
+import { PACK_COPY, packFullMessage, roomFor } from '../public/js/pack-slots.js?v=6fbee0de';
+import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=10a64f78';
+import { packPickupFull, packPickupRefused, packPickupRoom, packPickupVerb } from '../public/js/pickup-room.js?v=ad95c0da';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=3ba0341c';
 
 /** 16 main pack slots occupied by bags that still have empty interior slots. */
 const sixteenBagsWithRoom = () => ({ bag_bigger_pink: 8, bag_bigger_blue: 7, bag_toolbox_red: 1, cherry: 5, pick: 1 });

@@ -19,10 +19,10 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { gameWeek, setHallGoals } from '../public/js/hall-goals.js?v=1cb0ce8b';
+import { gameWeek, setHallGoals } from '../public/js/hall-goals.js?v=0664c72c';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=69600f67';
-import { setHallDemo } from '../public/js/hall-demo.js?v=2df5f735';
-import { hallGoalsFeature as feature } from '../public/js/features/hall-goals-feature.js?v=c57758fc';
+import { setHallDemo } from '../public/js/hall-demo.js?v=2e5aa8b5';
+import { hallGoalsFeature as feature } from '../public/js/features/hall-goals-feature.js?v=7ea89c39';
 import { fakePixi } from './fake-scene.js';
 
 globalThis.PIXI = fakePixi;

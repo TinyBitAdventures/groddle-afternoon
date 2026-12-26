@@ -94,7 +94,7 @@ describe('#1550 online: Change vault style before the bank was ever opened', () 
       querySelectorAll: () => [],
     };
 
-    const { hallExtrasFeature } = await import('../public/js/features/hall-extras-feature.js?v=734bcda2');
+    const { hallExtrasFeature } = await import('../public/js/features/hall-extras-feature.js?v=98022c8a');
     // Online: no hall demo, the server's hello turned stage 3 on, the player may decorate the hall.
     const client = { state: 'online', me: { hallExtras: true }, on() {} };
     const engine = {

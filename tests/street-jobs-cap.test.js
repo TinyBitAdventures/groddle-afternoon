@@ -14,9 +14,9 @@ import {
   reqCapHint,
   reqCapInfo,
   rowFromServer,
-} from '../public/js/street-jobs-mp.js?v=afa4c4b8';
-import { REFRESH_MS, projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=bb97ad76';
-import { createToolConditionState } from '../public/js/tools.js?v=0bf4588a';
+} from '../public/js/street-jobs-mp.js?v=5d796838';
+import { REFRESH_MS, projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=773b91d2';
+import { createToolConditionState } from '../public/js/tools.js?v=db30273a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

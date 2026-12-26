@@ -67,12 +67,12 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { cleanCopyTag } from './tools.js?v=0bf4588a';
-import { pileMaxOf } from './world-items.js?v=09176fcf';
+import { cleanCopyTag } from './tools.js?v=db30273a';
+import { pileMaxOf } from './world-items.js?v=32bc7b87';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=57ce9c0c';
+import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=9787e0a0';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=f60f8069';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */

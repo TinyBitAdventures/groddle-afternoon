@@ -25,9 +25,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
-import { BAG_DEFS, PACK_CAPACITY, isBagClass, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=38502498';
+import { BAG_DEFS, PACK_CAPACITY, isBagClass, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=6fbee0de';
 import { NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
-import { COMPOUND_CLASSES, CUBIMAL_CLASSES, ELEMENT_CLASSES, FRIDGE_FOOD_CLASSES, NO_BAG_CLASSES, SPICE_CLASSES, TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=27047263';
+import { COMPOUND_CLASSES, CUBIMAL_CLASSES, ELEMENT_CLASSES, FRIDGE_FOOD_CLASSES, NO_BAG_CLASSES, SPICE_CLASSES, TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=10a64f78';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'pack-slots.json');
