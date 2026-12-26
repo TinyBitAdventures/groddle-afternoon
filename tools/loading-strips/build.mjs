@@ -85,7 +85,9 @@ export const stripFiles = (street, look = '') => {
 
 const arg = (name, fallback = null) => {
   const i = process.argv.indexOf(name);
-  return i > 0 ? process.argv[i + 1] : fallback;
+  if (i > 0) return process.argv[i + 1];
+  const eq = process.argv.find((a) => a.startsWith(`${name}=`));
+  return eq ? eq.slice(name.length + 1) : fallback;
 };
 /**
  * #543: 2x the card's 840 x 160 (1680 x 320), so the card (980 css px wide) scales it up only
@@ -348,6 +350,10 @@ async function build() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // A word it doesn't know used to be ignored, and every street was drawn again.
+  const VALUED = ['--batch', '--only', '--out', '--port', '--quality', '--scale'];
+  const odd = process.argv.slice(2).filter((a, i, all) => !['--check', '--looks', '--missing', ...VALUED].includes(a.split('=')[0]) && !VALUED.includes(all[i - 1]));
+  if (odd.length) { console.error(`loading-strips: what is ${odd.join(' ')}? To draw some streets: --only <tsid>,<tsid>`); process.exit(2); }
   if (process.argv.includes('--check')) check();
   else await build();
 }

@@ -19,7 +19,7 @@ Public show houses of the old home streets (I441): anybody may walk through one,
 
 ## The registry row
 
-`tsid` and `source` (the same id with G and L; make one up only when Glitch had none, and say so in the layout's `why.street`), `label`, `hubId`, `hubName`, `layout`, `way` (`{ tsid, label, post }`: a street whose road is open to everyone, `js/open-roads.js`, and a signpost of it with an arm free, five at most), `words` (`way` and `here`, the Map card's; no dashes, never the name Glitch), `openAir` (rectangles in picture px where Glitchmas snow falls, never under a roof).
+`tsid` and `source` (the same id with G and L; make one up only when Glitch had none, and say so in the layout's `why.street`), `label`, `hubId`, `hubName`, `layout`, `way` (`{ tsid, label, post }`: a street whose road is open to everyone, `js/open-roads.js`, and a signpost of it with an arm free, five at most), `words` (`way` and `here`, the Map card's; no dashes, never the name Glitch), `openAir` (rectangles in picture px where Glitchmas snow falls, never under a roof), and `night` for a home with a lamp (`rooms`, the outlines its light stays inside, off the drawn walls and floor; `bulbs`, those painted in the art): the lamps glow at night as a player's own do (`js/home-night.js`).
 
 One home in a region is the card's title. Two or more share a card called Model Homes, a line each, so write `way` so it reads well under its own name.
 
@@ -81,6 +81,7 @@ New pieces: name them in `SCENE_DECOS` of `tools/deco-pipeline/recover.py` with 
 
 - Feet (`b`) go between the back wall and a little in front of the walk line, tables just behind it, so people pass in front.
 - Keep a seat's picture more than 100 px from the middle of every door on its floor, and off the ladder: Enter there takes the door, and with a seat in reach it asks which.
+- A lamp is drawn lit where Glitch drew it so, and lights its room at night: give the home's row a `night`. A stove has no fire drawn in it, so it lights nothing.
 - Leave the doors, the stairs and the walk line clear. A room wants four or five pieces, one of them a colour.
 - Seats come by themselves: a furniture chair, stool, armchair, bench, sofa, loveseat or bed is sat on where the game's own furniture lines say, and the house's own seats where `SEATS` in `furniture.mjs` says. `"seat": { .. }` changes a seat, `"seat": false` takes it away. A sofa, bench or bed holds several and is lain on. A bed's line starts at its pillows.
 - A chair drawn from the side seats you the way it faces: `DECO_SEAT_FACES` in `public/js/deco-seats.js`.

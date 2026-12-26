@@ -84,17 +84,18 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=11e29278';
-import { pieceLabel } from '../furniture-upgrades.js?v=69976eef';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=c29cbabd';
+import { pieceLabel } from '../furniture-upgrades.js?v=d92f6a27';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=53e34a24';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=d5104f76';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=c44946c4';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
-import { homesFeature } from './homes-feature.js?v=7369d4e6';
+import { homesFeature } from './homes-feature.js?v=b7fa9577';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
-import { decoSeatLabel, isDecoSeat, mapSeat, streetDecoSeats } from '../deco-seats.js?v=2a25a695';
+import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=04999961';
+import { rimSolidParts } from '../rim-hard.js?v=71380c5f';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';
@@ -208,8 +209,8 @@ function draw(engine) {
   if (!PIXI || !engine.entityLayer) return;
   for (const e of seatsHere(engine)) {
     const bench = e.row.classTsid === SUBWAY_BENCH;
-    const def = bench ? { label: 'Bench', art: null }
-      : e.deco ? { label: decoSeatLabel(e.deco.deco), art: isDecoSeat(e.row.classTsid) ? { path: `assets/decos/groddle/${e.row.classTsid}.webp` } : null }
+    const def = bench ? { label: 'Bench', art: { path: seatClassIcon('Bench') } }
+      : e.deco ? { label: decoSeatLabel(e.deco.deco), art: { path: decoSeatIcon(e.deco.deco) } }
       : furnitureDef(e.row.classTsid);
     if (!def) continue;
     // A bench: from the floor up over its back (the car's wall art has it; no piece of its own). A
@@ -683,6 +684,7 @@ function decoTrace(engine, e, box) {
   if (!t || t.destroyed) {
     t = new engine.PIXI.Sprite(found.spr.texture);
     t.label = 'deco-seat-trace';
+    rimSolidParts(t);
     t.eventMode = 'none';
     if (beside) t.ownCull = true;
     (beside ? found.lc : box).addChild(t);

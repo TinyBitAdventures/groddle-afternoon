@@ -35,7 +35,7 @@
  */
 
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=1d43bfd4';
-import { isLoaded, textureFromUrl } from './textures.js?v=b452b019';
+import { isLoaded, textureFromUrl } from './textures.js?v=fd83a729';
 
 export const HOME_NIGHT_STORAGE_KEY = 'groddle.homeNight';
 /** Off until a release turns it on. */
@@ -173,7 +173,10 @@ export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = nu
   if (!street || street.ownLight) return null;
   const place = typeof street.homePlace === 'string' ? street.homePlace : null;
   if (place === null) {
-    if (inside?.hallway && inside?.area) return { area: homeNightArea(inside.area), edge: -Infinity, ...(inside.bounds ? { bounds: inside.bounds } : {}) };
+    // A street that is a room, or has rooms in it (`polys`: the model homes'), says so itself: a feature's homeNightInside.
+    // `airy` rooms stand open to the street round them: they keep its night, and only their lamps lighten it.
+    const rooms = (inside?.polys || []).filter((p) => Array.isArray(p) && p.length >= 6);
+    if (inside?.hallway && inside?.area) return { area: homeNightArea(inside.area), edge: -Infinity, ...(inside.bounds ? { bounds: inside.bounds } : {}), ...(rooms.length ? { polys: rooms } : {}), ...(inside.airy ? { airy: true } : {}) };
     return String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
   }
   if (place !== 'room' && place !== 'yard' && place !== 'balcony' && place !== 'bog_cellar') return null;
@@ -385,6 +388,18 @@ export const NIGHT_LIGHT_KNEE = 150;
 export function nightLightCeiling(level) {
   const k = Math.max(0, Math.min(1, level));
   return { cap: 255 - (255 - NIGHT_LIGHT_CAP) * k, knee: 255 - (255 - NIGHT_LIGHT_KNEE) * k };
+}
+
+/**
+ * PURE: the ceiling of rooms open to the air (homeNightScope's `airy`): the world's own night is their dark, lighter than a
+ * home's, so the knee stands on it (a room with no lamp near is as light as the yard beside it, with no edge between) and
+ * the cap leaves its lamps room to show.
+ */
+export const AIRY_LIFT = 44;
+export function airyCeiling(ambient, level) {
+  const { cap, knee } = nightLightCeiling(level);
+  const floor = Math.max(...ambient);
+  return { cap: Math.min(255, Math.max(cap, floor + AIRY_LIFT)), knee: Math.max(knee, floor) };
 }
 
 /** PURE: one map value (its brightest channel, 0..255+) after the soft ceiling. */
@@ -700,7 +715,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     return c;
   };
 
-  function paint(list, ambient, outside, level, grid, shapes = null, polys = null) {
+  function paint(list, ambient, outside, level, grid, shapes = null, polys = null, ceiling = nightLightCeiling(level)) {
     const t0 = now();
     const { x: gx, y: gy } = grid;
     const w = gx.count;
@@ -785,7 +800,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       if (bw > 0 && bh > 0) {
         lit.globalCompositeOperation = 'source-over';
         const img = lit.getImageData(x0, y0, bw, bh);
-        balanceLight(img.data, nightLightCeiling(level));
+        balanceLight(img.data, ceiling);
         lit.putImageData(img, x0, y0);
         st.balanced = bw * bh;
       }
@@ -1022,12 +1037,12 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const outdoor = [];
       const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) }, outdoor);
       const hourly = homeNightAmbient(opts.hour);
-      const ambient = scope.deep ? deepenNight(hourly, level, litShare(list)) : hourly;
       const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
+      const ambient = scope.airy ? outside : scope.deep ? deepenNight(hourly, level, litShare(list)) : hourly;
       const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesSig(shapes) : '-', polys ? polys.length : 0, ...list.map((x) => `${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo},${x.span || 0}`), ...outdoor.map((x) => `o${x.x},${x.y},${x.L.color},${x.L.strength},${x.L.halo}`), lite ? 'lite' : ''].join('|');
       if (next !== sig) {
         sig = next;
-        paint(list, ambient, outside, level, grid, shapes, polys);
+        paint(list, ambient, outside, level, grid, shapes, polys, scope.airy ? airyCeiling(ambient, level) : undefined);
         syncHalos(list, level, lite);
         syncPools(outdoor, level, lite);
         st.lights = list.length;

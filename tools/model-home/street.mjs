@@ -58,7 +58,7 @@ function layerOf(def, layout, world) {
         sprite: p.sprite,
         ...(p.src ? { src: p.src } : {}),
         ...(p.frame ? { frame: p.frame } : {}),
-        ...at(d.x, d.b),
+        ...at(d.x + (d.flip ? -1 : 1) * (p.dx || 0), d.b + (p.dy || 0)),
         w: Math.round(p.w * k),
         h: Math.round(p.h),
         z: i + 1,

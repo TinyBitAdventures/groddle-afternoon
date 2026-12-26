@@ -11,8 +11,9 @@
  * Seats: any chair, stool, armchair, bench, sofa, loveseat or bed, and the pieces SEATS names, can be sat on, unless the
  * layout says "seat": false. A bench, sofa, loveseat or bed holds several side by side and one may lie on it.
  */
-import { furnitureSize, isFurniture, pieceArt, piecePlatRows, pieceScale } from '../../public/js/home-decor.js?v=11e29278';
-import { SEAT_CLASSES, seatRun } from '../../public/js/sit-lie.js?v=d5104f76';
+import { furnitureSize, isFurniture, pieceArt, piecePlatRows, pieceScale } from '../../public/js/home-decor.js?v=c29cbabd';
+import { hasLitFrame } from '../../public/js/lamp-lit.js?v=d926d844';
+import { SEAT_CLASSES, seatRun } from '../../public/js/sit-lie.js?v=c44946c4';
 
 /** The drawn size of the Alakol house's own pieces, for one placed again (their SWF's stage, world px). */
 export const HOUSE_PIECES = Object.freeze({
@@ -68,7 +69,17 @@ function furnitureSeat(cls, style) {
   return { kind: ['furniture_chair', 'furniture_armchair', 'furniture_stool'].includes(cls) ? 'chair' : 'couch', x: round((left + right) / 2 / w), y: round(-y / h), w: round((right - left) / w), label: LABELS[cls] };
 }
 
-/** A layout piece as the street draws it: { sprite, src?, w, h, seat? }. */
+/**
+ * A lamp stands lit, as Glitch drew a placed one (js/lamp-lit.js): its lit picture, that picture's own size, and how far
+ * its foot is from the unlit one's (dx toward the art's right, dy down), so the lamp's body stays where the layout put it.
+ */
+function litPiece(art, w, h) {
+  const { path, w: lw, h: lh, x, y } = art.lit;
+  const k = w / art.w;
+  return { src: path, w: lw * k, h: lh * k, dx: (x + lw / 2) * k - w / 2, dy: (y + lh) * k - h };
+}
+
+/** A layout piece as the street draws it: { sprite, src?, w, h, seat?, dx?, dy? } (dx, dy: litPiece). */
 export function pieceDeco(d) {
   const [cls, style = ''] = d.n.split('/');
   const own = cls.startsWith('furniture_') && isFurniture(cls);
@@ -85,6 +96,7 @@ export function pieceDeco(d) {
   const art = pieceArt(cls, style);
   if (!art?.path) throw new Error(`model home: no art for ${d.n}`);
   if (style && !art.path.includes(`/${style}`)) throw new Error(`model home: no style ${d.n}`);
+  if (hasLitFrame(art)) return { sprite: d.n.replace('/', '_'), ...litPiece(art, w, h) };
   // The plain pieces' sharp file, as the styled ones' is (zone.schema.json: a deco's own src names its scale).
   const src = art.path.includes('@') ? art.path : art.path.replace(/\.webp$/, '@3x.webp');
   return { sprite: d.n.replace('/', '_'), src, w, h, ...(seat?.kind ? { seat } : {}) };

@@ -50,6 +50,7 @@ const ALLOW = {
   'js/home-night.js': [1, "homes at night: the room's light map, a canvas the module painted, freed when the room's size changes"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
   'js/features/glitchmas-tree-feature.js': [1, "the Glitchmas Tree's night layer: canvas textures the feature painted (G1375)"],
+  'js/rim-hard.js': [1, "a seat's solid parts for its rim: a RenderTexture the module baked, freed with its sprite or before the next"],
   'js/deco-vector.js': [1, "a vector deco's baked RenderTexture, made by the module (makeTexture) and freed before a new size (hellface1206)"],
   'js/weather-view.js': [3, 'the weather atlas, puff and glow ramp: canvases it painted itself (drawAtlas, drawPuff, drawRamp)'],
   'game.js': [2, "the scene edge mirror's RenderTexture (#875 buildSceneEdgeMirror, dropSceneMirror), made for the strip"],
@@ -150,7 +151,7 @@ before(async () => {
     }
     get src() { return this._src; }
   };
-  T = await import('../public/js/textures.js?v=b452b019');
+  T = await import('../public/js/textures.js?v=fd83a729');
 });
 
 const url = (name) => `assets/test/r30-${name}.webp`;

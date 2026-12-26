@@ -32,10 +32,10 @@
  * doorKeyDrop.
  */
 
-import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=e9a5873b';
+import { KEY_RING_TEXT, ringDoorLine } from '../key-ring.js?v=fe77166b';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { loadDecoManifest } from '../street-render.js?v=1963a241';
+import { loadDecoManifest } from '../street-render.js?v=840fa2f9';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,
@@ -52,8 +52,8 @@ import {
   normalizeDoorState,
   visibleDoors,
 } from '../doors.js?v=c68aff30';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=71f83873';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=2cb134a0';
+import { anchorBottomCentre } from '../sprite-feet.js?v=6a218264';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
@@ -209,7 +209,7 @@ function enterDoor(engine, target) {
 }
 
 async function finishEnter(engine) {
-  const { door, dest, key } = pending;
+  const { door, dest, key, target } = pending;
   pending = null;
   const from = engine.streetTsid;
   const arrive = dest.arrive;
@@ -218,15 +218,26 @@ async function finishEnter(engine) {
     state.lastRandom = dest.street;
     engine.query?.('doorTrip', dest.street, engine);
   }
-  if (dest.street === engine.streetTsid) {
-    if (arrive && engine.player) {
-      engine.player.x = arrive.x;
-      engine.player.y = arrive.y;
-      engine.player.vx = 0;
-      engine.player.vy = 0;
-      engine.snapCamera();
+  let entered = true;
+  try {
+    if (dest.street === engine.streetTsid) {
+      if (arrive && engine.player) {
+        engine.player.x = arrive.x;
+        engine.player.y = arrive.y;
+        engine.player.vx = 0;
+        engine.player.vy = 0;
+        engine.snapCamera();
+      }
+    } else {
+      entered = await engine.enter(dest.street, arrive ? { spawnX: arrive.x, spawnY: arrive.y } : {});
     }
-  } else if ((await engine.enter(dest.street, arrive ? { spawnX: arrive.x, spawnY: arrive.y } : {})) === false) {
+  } finally {
+    // The warm light enterDoor put on the door goes once the move is over: a door to this same street (a house's stairs)
+    // still stands here, and so does one whose street never loaded. A street left behind took its doors with it.
+    const sprite = target?.sprite;
+    if (sprite && !sprite.destroyed) sprite.tint = 0xffffff;
+  }
+  if (entered === false) {
     // R46: the street never loaded (the trip said so): you are still at the door, and a key it
     // took comes back, so the next try opens it again.
     if (key) {

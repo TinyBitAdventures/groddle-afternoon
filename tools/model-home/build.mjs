@@ -9,9 +9,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { arrivalInTarget } from '../../public/js/location-navigation.js?v=e9221d85';
-import { LAB_HOMES, MODEL_HOMES, homeRow, leadsRow, nextHome } from '../../public/js/model-home.js?v=8d827f27';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=d7b07149';
+import { arrivalInTarget } from '../../public/js/location-navigation.js?v=68e6d462';
+import { LAB_HOMES, MODEL_HOMES, homeRow, leadsRow, nextHome } from '../../public/js/model-home.js?v=a64e8dce';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_ARRIVE_SCREEN } from '../../public/js/tester-lab.js?v=01482d9d';
 import { cottageLayout } from './cottages.mjs';
 import { arriveSpot, boundsOf, modelHomeIndexEntry, modelHomeStreet, wayArm } from './street.mjs';
 
