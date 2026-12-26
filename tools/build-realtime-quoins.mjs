@@ -40,7 +40,7 @@ import {
   gardenPlacementRequest,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=c5988860';
+} from '../public/js/street-ecology.js?v=ae5a0d6d';
 import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,
@@ -53,7 +53,7 @@ import {
   planStreetQuoins,
   streetQuoinClass,
   streetQuoinPoints,
-} from '../public/js/quoins.js?v=b62bc1e6';
+} from '../public/js/quoins.js?v=436447bc';
 import { isPartyStreet, partyEcologyEntry, partySpaceForStreet } from '../public/js/party-spaces.js?v=0973232f';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 
@@ -118,11 +118,14 @@ export function streetQuoinLayout(data, { starter = false, ecology = streetEcolo
   const party = isPartyStreet(data.tsid);
   // Region quoins (2026-12-04): Baqala's and the quoin hubs' own classes (game.js naturalQuoinPlan, naturalQuoinClass).
   const hubId = data.hubId ?? STREET_INDEX.streets?.[data.tsid]?.hubId ?? '';
-  return points.map((spot, i) => {
+  const kinds = points.map((spot, i) => {
     const planned = QUOIN_TYPES[spot.type] ? spot.type : regionQuoinType(data.tsid, i, types[i] || 'xp', hubId);
-    const type = party ? partyQuoinType(data.tsid, i, planned) : planned;
+    return party ? partyQuoinType(data.tsid, i, planned) : planned;
+  });
+  return points.map((spot, i) => {
+    const type = kinds[i];
     const y = spot.exactY === true ? spot.y : spot.y - 58 - (i % 3) * 34;
-    return [Math.round(spot.x * 10) / 10, Math.round(y * 10) / 10, type, streetQuoinClass(data.tsid, i, type, { party, hubId })];
+    return [Math.round(spot.x * 10) / 10, Math.round(y * 10) / 10, type, streetQuoinClass(data.tsid, i, type, { party, hubId, types: kinds, points })];
   });
 }
 

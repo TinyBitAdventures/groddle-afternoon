@@ -3,8 +3,8 @@
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { energyMax, gainMetabolic, metabolicGain, moodMax } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=ef83f02b';
-import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
-import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=f4f2b454';
+import { QUOIN_COIN_COUNTS, QUOIN_SPOTS } from './quoin-spots-data.js?v=f23a39a6';
+import { PICTURE_QUOIN_COINS, PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=5f570c49';
 import { footageQuoinRow } from './quoin-footage-spots.js?v=9a678742';
 
 export const DEFAULT_DAILY_QUOIN_LIMIT = 100;
@@ -195,6 +195,12 @@ export const QUOIN_REACH_MOVES = Object.freeze({
   GHF8LE0Q0UC3QEF: Object.freeze([[130, 922.1, 454.5, 832.5]]),
   // Drooping Drift: the same ledge over its west signpost (the two streets share that ledge, line for line).
   GHFK965MT8D3G9E: Object.freeze([[124.3, 892.3, 449.3, 868.3]]),
+  // Haoma (I360): off ledges near the top that neither a jump nor a wall mushroom's bounce gets to, to the nearest
+  // free floor one does. Zelleri Sulbabi, Russula Involutii (two), Scarletto Fuungoo, Chattra Dileera (two).
+  GIF7CEAQOJ339P2: Object.freeze([[82, 155, 176, 411]]),
+  GIFGKHHCIE33LTF: Object.freeze([[2402.5, 145, 2143, 297], [742.5, 114, 735.8, 212.6]]),
+  GIFTFC6OCE33DO7: Object.freeze([[2402.5, 145, 2378, 265]]),
+  GIFTQPDA7H335UQ: Object.freeze([[2402.5, 145, 2057.3, 314.7], [213, 311.5, 461, 647]]),
 });
 
 /** The planned spots with QUOIN_REACH_MOVES applied (a moved one is the coin's own spot, exactY). */
@@ -616,10 +622,11 @@ export function partyQuoinType(streetTsid, index, typeId) {
  * since which street had which class was never saved (G227).
  * - Baqala (hub 86): 'random baqala *' (quoin.js 509-554, "Coins for Baqala, added 6/22 by Mart"): 6 to 17
  *   (favor 1 to 4) every 10 minutes, for every kind and tier there. A mystery spot carries the iMG one.
- * - The June 2012 quoin platforming hubs Roobrik (126) and Balzare (128) (quoin.js 556-573, "Coins for Quoin
- *   Platforming Hubs, added 6/18/2012 by Stewart"): 'quoin hub fast currants' 1 to 3 every 40 s and
- *   'quoin hub fast iMG' every 60 s. Both maps are dated 2012-06-15 (inc_data_maps_prod.js 1071, 1099) and their
- *   streets were built that June with about 31 quoins each, the densest in the archive.
+ * - The four quoin jumping regions (I360): Roobrik (126) and Balzare (128), opened June 2012, and Haoma (131) and
+ *   Kloro (133), opened that September as "two new quoin jumping areas ... like the original ones" (the staff's forum
+ *   post, general/26561). Their two classes are quoin.js 556-573 ("Coins for Quoin Platforming Hubs, added 6/18/2012
+ *   by Stewart"): 'quoin hub fast currants' 1 to 3 every 40 s, 'quoin hub fast iMG' 1 to 3 every 60 s. See
+ *   QUOIN_HUB_CLASSES for the rest of what hung there.
  */
 const BAQALA_QUOIN_CLASSES = Object.freeze({
   xp: 'random baqala xp',
@@ -630,14 +637,69 @@ const BAQALA_QUOIN_CLASSES = Object.freeze({
   time: 'random baqala time',
   mystery: 'random baqala xp',
 });
-const QUOIN_HUB_FAST_CLASSES = Object.freeze({
-  xp: 'quoin hub fast iMG',
-  currants: 'quoin hub fast currants',
+/**
+ * What a quoin jumping region's quoins are, by kind: [ordinary, better]. Which quoin had which class was never saved;
+ * the classes are the ones that fit what the quoins paid on film. Two player videos in the project's reference set
+ * (research/video: o8NAMAuPXmI Haoma, BjgmvaN1EZc Kloro, Dec 2012, a x100 multiplier) show each payout:
+ * - iMG 1, 2 or 3 most times (60 of 71 counted; the hub's own class), a few 5s and 6s (6; 'small random xp', 2 to 6),
+ *   and now and then 25 (5; 'slow medium-large xp', QUOIN_HUB_BIG_IMG);
+ * - currants 1 to 3 every time (the hub's own class);
+ * - energy and mood 1 as a rule ('fast tiny *'), now and then more (4 and 6 seen: 'small random *'), one energy of 25.
+ */
+export const QUOIN_HUB_CLASSES = Object.freeze({
+  xp: Object.freeze(['quoin hub fast iMG', 'small random xp']),
+  currants: Object.freeze(['quoin hub fast currants', 'quoin hub fast currants']),
+  energy: Object.freeze(['fast tiny energy', 'small random energy']),
+  mood: Object.freeze(['fast tiny mood', 'small random mood']),
 });
+/** (ours) How many of a hub's quoins are the better class: an estimate from the payouts counted on those videos. */
+export const QUOIN_HUB_BETTER_CHANCE = 0.15;
+/**
+ * A hub street's big iMG quoins, 25 each every 30 minutes (quoin.js 400): one or two on a street. The number is
+ * players' word from 2012 (general/23970: "generally 1-2 very high-value iMG quoins per street"; the wiki's "a few
+ * 20x"), and the videos show five of them (+3,000 iMG: 25 x 100 x the 1.2 mood bonus) on four of the nine Haoma and
+ * Kloro streets walked: Tre Oofull, Delika Nudha (two), Pholiota Squarros and Laccaria Quadrata. Which spots they were
+ * is known only where QUOIN_HUB_SEEN_CLASSES names one; elsewhere the pick is ours, stable per street.
+ */
+export const QUOIN_HUB_BIG_IMG = 'slow medium-large xp';
+/**
+ * Quoins whose class shows on film: { street tsid: [[measured x, y, class]] } (js/quoin-spots-data.js spots).
+ * Pholiota Squarros' by the foot of the ladder paid 3,000 iMG, Laccaria Quadrata's over the red mushroom 2,500 energy.
+ * (Laccaria's 3,000 iMG one hung under the rock at the top right, about 2266, 90: the player levitated to it, and the
+ * rock hides half of it on the snap, so it has no measured spot and the street's big one is picked like the others.)
+ */
+export const QUOIN_HUB_SEEN_CLASSES = Object.freeze({
+  GIFG0VETDF43E95: Object.freeze([Object.freeze([1405, 2258, 'slow medium-large xp'])]),
+  GIFP24DTLI43SM4: Object.freeze([Object.freeze([939, 983, 'slow medium-large energy'])]),
+});
+/**
+ * The kinds a hub's quoins came in, out of 100: the 1,183 measured on players' Nov-Dec 2012 snaps of Roobrik and Kloro
+ * (js/quoin-spots-data.js: 775 iMG, 249 currants, 99 energy, 58 mood, 2 time; no mystery, no favor). A spot with no
+ * snap (all of Haoma, most of Balzare) takes its kind from this mix.
+ */
+export const QUOIN_HUB_KIND_SHARES = Object.freeze([['xp', 66], ['currants', 21], ['energy', 8], ['mood', 5]]);
+/**
+ * Measured iMG quoins a plain jump (or a wall mushroom's bounce) does not get to: Tiny Speck's own spots, so they stay,
+ * but a big iMG quoin is never picked there. Swept with the reach graph 2026-12-26 (tests/new-player-reach.test.js).
+ */
+const QUOIN_HUB_HARD_SPOTS = Object.freeze({
+  GA5OD66T5B13RKN: Object.freeze([[2240, 109]]), // Insidias Sapienti
+  GDO3CO0RUR0307B: Object.freeze([[93, 876], [2380, 430]]), // Flavus Muss
+  GDO3KC3TUR03MUH: Object.freeze([[839, 1986]]), // Kuben Ruben
+  GDOEP1822S03350: Object.freeze([[1748, 2029]]), // Rhystosto Motto
+  GDOF6PP52S03H66: Object.freeze([[132, 486]]), // Cytron Monn
+  GDOFE9L72S03U5T: Object.freeze([[2572, 206]]), // Tamasco Roko
+  GDOG0IIC2S03H1R: Object.freeze([[893, 303]]), // Insula Silva
+  GDOSBNUH6S03CBT: Object.freeze([[3372, 78]]), // Niten Lytin
+  GIF6RTBE48435HF: Object.freeze([[1014, 892]]), // Morchella Lepiota
+  GIFR1RLV0G43647: Object.freeze([[986, 205]]), // Cinnabar Chibe
+  GIFRS9CDPF43UKR: Object.freeze([[164, 849]]), // Porcini Bolete
+});
+const QUOIN_HUB_IDS = Object.freeze(['126', '128', '131', '133']);
+const QUOIN_HUB_FAST_CLASSES = Object.freeze(Object.fromEntries(Object.entries(QUOIN_HUB_CLASSES).map(([kind, row]) => [kind, row[0]])));
 export const REGION_QUOIN_CLASSES = Object.freeze({
   86: BAQALA_QUOIN_CLASSES,
-  126: QUOIN_HUB_FAST_CLASSES,
-  128: QUOIN_HUB_FAST_CLASSES,
+  ...Object.fromEntries(QUOIN_HUB_IDS.map((id) => [id, QUOIN_HUB_FAST_CLASSES])),
 });
 /** The region classes a mystery spot can carry (build-realtime-quoins.mjs mysteryTable lists them). */
 export const REGION_MYSTERY_CLASSES = Object.freeze([BAQALA_QUOIN_CLASSES.mystery]);
@@ -647,26 +709,61 @@ function regionClasses(hubId) {
   return REGION_QUOIN_CLASSES[String(hubId)] || null;
 }
 
+/** Is this one of the four quoin jumping regions (Roobrik, Balzare, Haoma, Kloro)? */
+export function isQuoinHub(hubId) {
+  return regionClasses(hubId) === QUOIN_HUB_FAST_CLASSES;
+}
+
 /**
- * The kind a street's planned quoin `index` is in its region: a quoin hub has only its two classes' kinds
- * (iMG and currants), so a spot planned as another kind is one of the two, stable per spot (the G869 rule
- * for Party Spaces). Qurazy spots stay. Everywhere else the kind is unchanged.
+ * The kind a street's planned quoin `index` is in its region: a quoin hub's come in the mix its snaps show
+ * (QUOIN_HUB_KIND_SHARES), stable per spot. Qurazy spots stay. Everywhere else the kind is unchanged.
  */
 export function regionQuoinType(streetTsid, index, typeId, hubId) {
-  const region = regionClasses(hubId);
-  if (!region || typeId === 'qurazy' || region[typeId]) return typeId;
-  const kinds = Object.keys(region).filter((k) => k !== 'mystery');
-  return kinds[stableHash(`${streetTsid}#${index}#region`) % kinds.length];
+  if (typeId === 'qurazy' || !isQuoinHub(hubId)) return typeId;
+  let roll = stableHash(`${streetTsid}#${index}#region`) % 100;
+  for (const [kind, share] of QUOIN_HUB_KIND_SHARES) {
+    if (roll < share) return kind;
+    roll -= share;
+  }
+  return 'xp';
+}
+
+/** The class a hub quoin at measured spot (x, y) showed on film, or ''. */
+function seenHubClass(streetTsid, spot, typeId) {
+  const row = spot && QUOIN_HUB_SEEN_CLASSES[streetTsid]?.find(([x, y]) => x === spot.x && y === spot.y);
+  return row && quoinClassType(row[2]) === typeId ? row[2] : '';
+}
+
+/**
+ * Which of a hub street's quoins are its big iMG ones (QUOIN_HUB_BIG_IMG): the one seen on film where there is one,
+ * else one or two of its iMG quoins (`types`: every natural quoin's kind, in order), the same ones every time.
+ */
+export function hubBigQuoins(streetTsid, types = [], points = []) {
+  const img = types.map((type, i) => i).filter((i) => types[i] === 'xp');
+  const seen = img.filter((i) => seenHubClass(streetTsid, points[i], 'xp') === QUOIN_HUB_BIG_IMG);
+  if (seen.length) return seen;
+  const hard = QUOIN_HUB_HARD_SPOTS[streetTsid] || [];
+  const free = img.filter((i) => !hard.some(([x, y]) => points[i]?.x === x && points[i]?.y === y));
+  const rank = (i) => stableHash(`${streetTsid}#${i}#big`);
+  const count = 1 + ((stableHash(`${streetTsid}#bigs`) >>> 12) % 2);
+  return free.sort((a, b) => rank(a) - rank(b) || a - b).slice(0, count).sort((a, b) => a - b);
 }
 
 /**
  * The class a street's natural quoin `index` of `typeId` is ('' for qurazy: it never respawns); stable per spot.
  * On a Party Space's street (`party`) it is the kind's party class; in a region with its own classes
- * (`hubId`, REGION_QUOIN_CLASSES) it is the region's class of that kind.
+ * (`hubId`, REGION_QUOIN_CLASSES) it is the region's class of that kind. A quoin hub also needs the whole street's
+ * kinds and spots (`types`, `points`) to pick its one or two big iMG quoins (hubBigQuoins).
  */
-export function streetQuoinClass(streetTsid, index, typeId, { party = false, hubId = '' } = {}) {
+export function streetQuoinClass(streetTsid, index, typeId, { party = false, hubId = '', types = [], points = [] } = {}) {
   if (party) return PARTY_QUOIN_CLASSES[partyQuoinType(streetTsid, index, typeId)];
   if (typeId === 'qurazy') return '';
+  if (isQuoinHub(hubId) && QUOIN_HUB_CLASSES[typeId]) {
+    const seen = seenHubClass(streetTsid, points[index], typeId);
+    if (seen) return seen;
+    if (typeId === 'xp' && hubBigQuoins(streetTsid, types, points).includes(index)) return QUOIN_HUB_BIG_IMG;
+    return QUOIN_HUB_CLASSES[typeId][(stableHash(`${streetTsid}#${index}`) % 10000) / 10000 < QUOIN_HUB_BETTER_CHANCE ? 1 : 0];
+  }
   const region = regionClasses(hubId);
   if (region?.[typeId]) return region[typeId];
   const [small, big] = STREET_QUOIN_CLASSES[typeId] || STREET_QUOIN_CLASSES.xp;

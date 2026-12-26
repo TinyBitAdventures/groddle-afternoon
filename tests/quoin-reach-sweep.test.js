@@ -24,9 +24,9 @@ import { join } from 'node:path';
 
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=d2ec8002';
 import { isStandable, platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
-import { buildPlatformCandidates, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c5988860';
+import { buildPlatformCandidates, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=ae5a0d6d';
 import { EDGE_MARGIN, JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarFall } from '../public/js/avatar-step.js?v=91deacc2';
-import { QUOIN_TOUCH, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=b62bc1e6';
+import { QUOIN_TOUCH, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=436447bc';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 
@@ -109,8 +109,9 @@ describe('32: every quoin is in the avatar\'s reach', () => {
         if (!touchFrom({ x, y }, lines, w, { hop: HOP }).length) misses.push(`${data.tsid} ${data.label}: ${type} at (${x}, ${y})`);
       }
     }
-    // #885: each street has its 2012 file's count, none where it names none (6,249 planned on 2026-12-01).
-    assert.ok(total > 6000, `${total} quoins`);
+    // #885: each street has its 2012 file's count, none where it names none (6,249 planned on 2026-12-01;
+    // 5,688 since Kloro's 548 are measured, I360).
+    assert.ok(total > 5500, `${total} quoins`);
     assert.deepEqual(misses, []);
   });
 

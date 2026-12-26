@@ -45,6 +45,8 @@ Usage (python3.11 has numpy + Pillow):
   python3.11 -I tools/snap-placements/quoins.py --check         exit 1 when the .js does not match the .json (no snaps needed)
   python3.11 -I tools/snap-placements/quoins.py --crops <dir>   also save a crop sheet of every street's matches
   python3.11 -I tools/snap-placements/quoins.py --only GHFF2N2M36J2MG3 --dry
+  python3.11 -I tools/snap-placements/quoins.py --hub Kloro     measure that region's streets only and put them into the
+                                                files as they are (every other street's rows stay byte for byte)
   --cache <file>  keep every snap's raw matches there and reuse them (to retune ACCEPT without rematching)
   --stats         print the score histogram of every match
 With no research/eleven-snaps beside the repo (a public clone) it says so and writes nothing.
@@ -360,8 +362,9 @@ def merge(snaps, accept):
                 clusters.append({'x': x, 'y': y, 'path': path, 'seen': kind, 'score': score, 'margin': margin, 'snaps': [path], 'kinds': {kind: 1}})
     # One near tie means the street is drawn so a quoin shows its shape and not its colour (Umbra's
     # black silhouettes: a currants, mood and time coin are one black disc there), so no sighting on
-    # it names a kind.
-    hidden = any(c['margin'] < KIND_MARGIN for c in clusters if c['seen'] != 'qurazy')
+    # it names a kind. A coin cut off by the snap's top edge (its propeller is outside the picture:
+    # Ustilago Elata's one at y 17) scores low whatever its colour, so it says nothing about the street.
+    hidden = any(c['margin'] < KIND_MARGIN for c in clusters if c['seen'] != 'qurazy' and c['y'] >= FH / 2)
     for c in clusters:
         c['kind'] = '' if hidden else c['seen']
     clusters.sort(key=lambda c: (-len(c['snaps']), -c['score']))
@@ -449,6 +452,7 @@ def main():
     ap.add_argument('--snaps', default=SNAPS)
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--only', action='append', default=[])
+    ap.add_argument('--hub', default='')
     ap.add_argument('--crops', default='')
     ap.add_argument('--cache', default='')
     ap.add_argument('--dry', action='store_true')
@@ -476,6 +480,8 @@ def main():
     streets = []
     for tsid, meta in sorted(index.items()):
         if not tsid.startswith('G') or tsid.startswith('GZ') or (args.only and tsid not in args.only):
+            continue
+        if args.hub and meta.get('hubName') != args.hub:
             continue
         street = json.load(open(os.path.join(ROOT, 'public', meta['file'])))
         b = street['bounds']
@@ -558,6 +564,14 @@ def main():
           f'{capped} streets capped at their Coin count; {mixed} spots seen as two kinds; qurazy on {len(qurazy)} streets')
     if args.dry or args.only:
         return 0
+    if args.hub:
+        # One region: its rows go into the files as they stand.
+        old = json.load(open(args.out))
+        for new, key in ((out_streets, 'streets'), (seen, 'snaps'), (counts, 'coins'), (qurazy, 'qurazy')):
+            mine = {s['tsid'] for s in streets}
+            merged = {**{t: v for t, v in old[key].items() if t not in mine}, **new}
+            new.clear()
+            new.update(sorted(merged.items()))
     out = {
         'source': 'Quoin spots and kinds measured by tools/snap-placements/quoins.py (register G271, G257) from '
                   'players\' full-street snaps of Nov-Dec 2012 gathered by the Eleven Giants project (collectors zoi, '
