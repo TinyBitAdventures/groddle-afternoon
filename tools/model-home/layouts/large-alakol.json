@@ -16,9 +16,9 @@
   },
   "drawn": {"yard": [0, 4500], "main": [1979, 4484], "top": [2055, 4304]},
   "walls": [
-    {"id": "balcony", "x": 2018, "y": 0, "h": 912},
+    {"id": "balcony", "x": 2018, "y": 872, "h": 40, "jump": "yard"},
     {"id": "main_cliff", "x": 4460, "y": 500, "h": 412},
-    {"id": "roof_garden", "x": 2084, "y": 0, "h": 446},
+    {"id": "roof_garden", "x": 2084, "y": 406, "h": 40, "jump": "yard"},
     {"id": "top_cliff", "x": 4280, "y": 0, "h": 407}
   ],
   "doors": {

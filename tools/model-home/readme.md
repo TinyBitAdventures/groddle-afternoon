@@ -33,7 +33,7 @@ Everything is in picture px: 0, 0 the top left, one px one world px (check that 
 | `layers` | back to front: `g` (the layout's short name, `mg` the middleground, `mp` in front of players), `id`, `name`, `z`, `w` (a far layer's own width), `filters` |
 | `floors` | each walk line, `[[x, y], ..]` left to right |
 | `drawn` | per floor, `[left, right]`: where the picture's floor ends **at the walk line's own depth** (below) |
-| `walls` | `{ id, x, y, h }`: y is the top. One at each end of a floor over a drop or against a cliff |
+| `walls` | `{ id, x, y, h }`: y is the top. One at each end of a floor: low with `jump` (the floor you land on) over a drop, full height against a cliff |
 | `ladders` | `{ id, x, b, w, h }` (b the foot), when there are any |
 | `doors` | `{ x, b, w, h, sprite, floor, to? }`; `to` names the door you come out of; the one without `to` is the front door, where the sign lands you and which leads back to it |
 | `rooms` | boxes to photograph |
@@ -52,7 +52,7 @@ Everything is in picture px: 0, 0 the top left, one px one world px (check that 
 6. **`fit.py show --diff`** until the difference is black.
 7. **Floors**: where feet stand in players' Snaps (`research/eleven-snaps`, `research/community-2026-11-22/flickr`, `research/coverage/snaps-round3-2026-10-31`), then dropped things, then the template's own line. Say which in `why.floors`.
 
-8. **Where each floor ends.** Floors, balconies, roofs and cave ledges are drawn in perspective: the side edge runs back and inward, so at the walk line's depth the floor ends well inside its front corner (1979, not 1861, on the Large Alakol's balcony). Taking the front corner lets people stand on air. Cut the picture at the walk line's y, read off where the floor's own art stops there (inside the glass, on the stones and not the rim, at the foot of the rock or the doorway's sill), and write it in `drawn`. End the line 24 px or more inside it, and put a wall there from the street's top down to the line, so no triple or spinach jump clears it. Never give a handrail, a beam or a slab's rim a line of its own unless a picture of somebody standing there looks right. Do both ends of every floor, then `shots.mjs --ends`.
+8. **Where each floor ends.** Floors, balconies, roofs and cave ledges are drawn in perspective: the side edge runs back and inward, so at the walk line's depth the floor ends well inside its front corner (1979, not 1861, on the Large Alakol's balcony). Taking the front corner lets people stand on air. Cut the picture at the walk line's y, read off where the floor's own art stops there (inside the glass, on the stones and not the rim, at the foot of the rock or the doorway's sill), and write it in `drawn`. End the line 24 px or more inside it, and put a wall there. **Over a drop, make it low** (40 px down to the line, `"jump": "yard"`): it stops a walk, and a jump goes over it and lands on the floor it names (Austin: "I should still be able to jump off"). Against rock or a building's side, from the street's top down, so no triple or spinach jump clears it. Never give a handrail, a beam or a slab's rim a line of its own unless a picture of somebody standing there looks right. Do both ends of every floor, then `shots.mjs --ends`.
 
 A far layer is stored at its own width: a whole-street Snap stretches it to the street, so the picture shows its pieces 1/k wide. A piece's proportions give k (one 1.075 times too wide sits in a layer .93 of the street).
 

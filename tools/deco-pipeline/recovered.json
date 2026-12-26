@@ -2041,6 +2041,26 @@
    ],
    "png_sha": "e5e8501f9465b22c"
   },
+  "door_asset_heights_interior": {
+   "swf": "bundle:groddle1.swf#door_asset_heights_interior",
+   "swf_sha": "29b5a105bfa188cd",
+   "stage": [
+    129.95,
+    208.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the wood door out of the cave homes (js/model-home.js)",
+   "png": [
+    260,
+    417
+   ],
+   "png_sha": "685c3ca23304b9fc"
+  },
   "door_asset_main_entrance": {
    "swf": "bundle:pol_int_alakol.swf#door_asset_main_entrance",
    "swf_sha": "f724d43734b40c73",
@@ -3246,6 +3266,66 @@
     125
    ],
    "png_sha": "bd0c979768c20162"
+  },
+  "heights_house_interior": {
+   "swf": "bundle:pol_int_heights.swf#heights_house_interior",
+   "swf_sha": "48d770fb645859fd",
+   "stage": [
+    1736.8,
+    964.3
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the ladder room of the Groddle Heights and Medium Aranna Model Homes: room, hilltop and ladder (js/model-home.js)",
+   "png": [
+    3474,
+    1929
+   ],
+   "png_sha": "246d94a6f7d9280b"
+  },
+  "heights_house_interior_laddercover": {
+   "swf": "bundle:pol_int_heights.swf#heights_house_interior_laddercover",
+   "swf_sha": "48c78e8105632646",
+   "stage": [
+    194.45,
+    239.8
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the turf in front of that ladder's hole (js/model-home.js)",
+   "png": [
+    389,
+    480
+   ],
+   "png_sha": "6bc898666987c377"
+  },
+  "heights_openhouse_sign": {
+   "swf": "bundle:groddle1.swf#heights_openhouse_sign",
+   "swf_sha": "6e93888a3ebcf645",
+   "stage": [
+    94.35,
+    135.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the Open House sign of the Heights homes, by their doors (js/model-home.js)",
+   "png": [
+    189,
+    270
+   ],
+   "png_sha": "f915eaf47859ee68"
   },
   "hill_distant1": {
    "swf": "bundle:corey3.swf#hill_distant1",

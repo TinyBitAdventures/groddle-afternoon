@@ -203,6 +203,18 @@ for (const home of MODEL_HOMES) {
       });
     }
 
+    for (const w of (layout.walls || []).filter((q) => q.jump)) {
+      it(`${w.id}: stops a walk, and an ordinary jump goes over it and down (Austin 2026-12-25: "I should still be able to jump off")`, () => {
+        const [name, pts] = Object.entries(layout.floors).find(([, q]) => Math.abs(q[0][0] - w.x) < 3 || Math.abs(q.at(-1)[0] - w.x) < 3);
+        const d = Math.abs(pts[0][0] - w.x) < 3 ? -1 : 1;
+        const x = w.x - d * 60;
+        assert.ok((walk(x, floorAt(pts, x), d).far - w.x) * d <= 1, 'a walk stops at it');
+        const off = drive(x, floorAt(pts, x), (_, i) => ({ dir: d, jump: i === 0 }), 400, (b) => b.onGround && (b.x - w.x) * d > 0);
+        assert.ok(off.done, `never got over ${w.id} from ${name}: ${off.x}, ${off.y}`);
+        assert.ok(Math.abs(floorAt(layout.floors[w.jump], off.x) - off.y) < 3, `landed at ${off.x}, ${off.y}, not on the ${w.jump}`);
+      });
+    }
+
     it('no jump, however high, comes to rest off a drawn floor or leaves the world', () => {
       for (const [name, pts] of Object.entries(layout.floors)) {
         const [l, r] = [Math.max(30, pts[0][0] + 2), Math.min(W - 30, pts.at(-1)[0] - 2)];

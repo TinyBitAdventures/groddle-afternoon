@@ -283,6 +283,14 @@ SCENE_DECOS.update({
     'alakol_house_balcony_extension_middle': 'the wider balcony of the Medium Alakol Model Home (js/model-home.js)',
     'alakol_house_base_large_wall_for_door': 'its wall round the glass front doors (js/model-home.js)',
 })
+# The Groddle Heights Model Home (LCR16D52TSL1BSH) and the Medium Aranna one share a single room deco of Tiny Speck's
+# (pol_int_heights.swf); the wood door is also the open caves' (Andra, Aranna).
+SCENE_DECOS.update({
+    'heights_house_interior': 'the ladder room of the Groddle Heights and Medium Aranna Model Homes: room, hilltop and ladder (js/model-home.js)',
+    'heights_house_interior_laddercover': 'the turf in front of that ladder\'s hole (js/model-home.js)',
+    'door_asset_heights_interior': 'the wood door out of the cave homes (js/model-home.js)',
+    'heights_openhouse_sign': 'the Open House sign of the Heights homes, by their doors (js/model-home.js)',
+})
 
 # Shimla Mirch Bottletree Apartments (Austin 2026-12-15, #1324 / #1328): Froughtful Villa Apartments
 # (built from Tiny Speck's archived SM Apartment 01 template GCR18H2DTFS17FB) uses Tiny Speck's
