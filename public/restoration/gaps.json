@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.125.0",
+  "release": "v0.126.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 20,
     "known": 30,
-    "unreleased": 18,
-    "fixed": 1268,
+    "unreleased": 0,
+    "fixed": 1286,
     "lost": 7,
     "purpose": 18,
     "idea": 10
@@ -677,16 +677,6 @@
           "id": "G1379",
           "text": "Six more street ends, such as Puckell Peck and Somewhat Sump, may still show art cut straight past the end while the Social panel is folded to its rail. Their repairs are not checked yet.",
           "state": "known"
-        },
-        {
-          "id": "F1409",
-          "text": "In Organish Chute and Duodenal Browns, a notch in the tube could hold you while you were upside down.",
-          "state": "unreleased"
-        },
-        {
-          "id": "F1410",
-          "text": "There was no working way into uutiif, though The Seams counts it.",
-          "state": "unreleased"
         },
         {
           "id": "G678",
@@ -1406,6 +1396,18 @@
           "version": "v0.117.0"
         },
         {
+          "id": "F1409",
+          "text": "In Organish Chute and Duodenal Browns, a notch in the tube could hold you while you were upside down.",
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1410",
+          "text": "There was no working way into uutiif, though The Seams counts it.",
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
           "id": "F525",
           "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
           "state": "lost"
@@ -1419,16 +1421,6 @@
           "id": "G164",
           "text": "The small dark figure on the Hell Bar's counter, and the bar's own music, are still unidentified.",
           "state": "known"
-        },
-        {
-          "id": "F1423",
-          "text": "Only the player they came for saw the Rube, the Juju Bandits and mail Frogs; everybody on the street did in Glitch.",
-          "state": "unreleased"
-        },
-        {
-          "id": "F1424",
-          "text": "Haoma and Kloro were no longer quoin jumping regions.",
-          "state": "unreleased"
         },
         {
           "id": "G680",
@@ -1545,6 +1537,18 @@
           "report": 1398,
           "state": "fixed",
           "version": "v0.112.0"
+        },
+        {
+          "id": "F1423",
+          "text": "Only the player they came for saw the Rube, the Juju Bandits and mail Frogs; everybody on the street did in Glitch.",
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1424",
+          "text": "Haoma and Kloro were no longer quoin jumping regions.",
+          "state": "fixed",
+          "version": "v0.126.0"
         }
       ]
     },
@@ -1958,18 +1962,6 @@
           "state": "known"
         },
         {
-          "id": "F1415",
-          "text": "Disperse emptied every Elemental Pouch you carried, not only the one you picked.",
-          "report": 1886,
-          "state": "unreleased"
-        },
-        {
-          "id": "F1420",
-          "text": "The Seed-Dibber left out the seventh kind of herb seed.",
-          "report": 1887,
-          "state": "unreleased"
-        },
-        {
           "id": "F83",
           "text": "The top line over a picked-up Musicblock vanished too fast to read.",
           "report": 311,
@@ -2211,6 +2203,20 @@
           "version": "v0.117.0"
         },
         {
+          "id": "F1415",
+          "text": "Disperse emptied every Elemental Pouch you carried, not only the one you picked.",
+          "report": 1886,
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1420",
+          "text": "The Seed-Dibber left out the seventh kind of herb seed.",
+          "report": 1887,
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -2265,34 +2271,6 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
-        },
-        {
-          "id": "F1412",
-          "text": "A Note Pole forgot its size, sign and pole when you picked it up.",
-          "report": 1861,
-          "state": "unreleased"
-        },
-        {
-          "id": "F1413",
-          "text": "Notes lost the words around a < or a > for other players.",
-          "state": "unreleased"
-        },
-        {
-          "id": "F1414",
-          "text": "The sun on a profile's home street moved with the front of the street.",
-          "report": 1880,
-          "state": "unreleased"
-        },
-        {
-          "id": "F1422",
-          "text": "The rear bottles of a group set on a table hung in the air.",
-          "report": 1891,
-          "state": "unreleased"
-        },
-        {
-          "id": "F1425",
-          "text": "Doors on the stairs of a model home stayed yellow after you used them, and its lamps stayed dark at night.",
-          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -3588,6 +3566,39 @@
           "report": 1632,
           "state": "fixed",
           "version": "v0.117.0"
+        },
+        {
+          "id": "F1412",
+          "text": "A Note Pole forgot its size, sign and pole when you picked it up.",
+          "report": 1861,
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1413",
+          "text": "Notes lost the words around a < or a > for other players.",
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1414",
+          "text": "The sun on a profile's home street moved with the front of the street.",
+          "report": 1880,
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1422",
+          "text": "The rear bottles of a group set on a table hung in the air.",
+          "report": 1891,
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1425",
+          "text": "Doors on the stairs of a model home stayed yellow after you used them, and its lamps stayed dark at night.",
+          "state": "fixed",
+          "version": "v0.126.0"
         },
         {
           "id": "G48",
@@ -7031,12 +7042,6 @@
       "name": "Making",
       "items": [
         {
-          "id": "F1421",
-          "text": "Make offered only one rock for a missing element, though several give it.",
-          "report": 1889,
-          "state": "unreleased"
-        },
-        {
           "id": "G932",
           "text": "Making said 2 Currys instead of the item's own plural.",
           "state": "fixed",
@@ -7162,6 +7167,13 @@
           "report": 1581,
           "state": "fixed",
           "version": "v0.116.0"
+        },
+        {
+          "id": "F1421",
+          "text": "Make offered only one rock for a missing element, though several give it.",
+          "report": 1889,
+          "state": "fixed",
+          "version": "v0.126.0"
         }
       ]
     },
@@ -7755,17 +7767,6 @@
       "name": "Interface",
       "items": [
         {
-          "id": "F1416",
-          "text": "Mailboxes, notice boards and storage boxes waited most of a second before they opened.",
-          "state": "unreleased"
-        },
-        {
-          "id": "F1417",
-          "text": "The number keys in the energy list did nothing after you opened it with the mouse.",
-          "report": 1888,
-          "state": "unreleased"
-        },
-        {
           "id": "G1071",
           "text": "Stat icons and colours in speech bubbles did not match the top bar.",
           "state": "fixed",
@@ -7921,6 +7922,19 @@
           "text": "On phones, the Menu button's icon moved off centre while a dot or a red pip showed on it.",
           "state": "fixed",
           "version": "v0.116.0"
+        },
+        {
+          "id": "F1416",
+          "text": "Mailboxes, notice boards and storage boxes waited most of a second before they opened.",
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1417",
+          "text": "The number keys in the energy list did nothing after you opened it with the mouse.",
+          "report": 1888,
+          "state": "fixed",
+          "version": "v0.126.0"
         }
       ]
     },
@@ -8228,11 +8242,6 @@
           "state": "fixing"
         },
         {
-          "id": "F1408",
-          "text": "In Simple graphics, streets with a lot of colored art, such as Dasas Terrace, could slow to a stop and then lose their backgrounds.",
-          "state": "unreleased"
-        },
-        {
           "id": "G1166",
           "text": "After a device briefly lost its graphics, some rocks or a Glitch's skin could look wrong until a reload. Partly fixed; still looking.",
           "state": "fixed",
@@ -8332,6 +8341,12 @@
           "report": 1601,
           "state": "fixed",
           "version": "v0.116.0"
+        },
+        {
+          "id": "F1408",
+          "text": "In Simple graphics, streets with a lot of colored art, such as Dasas Terrace, could slow to a stop and then lose their backgrounds.",
+          "state": "fixed",
+          "version": "v0.126.0"
         }
       ]
     },
@@ -8362,17 +8377,6 @@
       "name": "Mail",
       "items": [
         {
-          "id": "F1418",
-          "text": "After 250 letters a mailbox lost each new letter that came.",
-          "report": 1884,
-          "state": "unreleased"
-        },
-        {
-          "id": "F1419",
-          "text": "Things taken out of a letter on the website could be lost if you next played more than a day later.",
-          "state": "unreleased"
-        },
-        {
           "id": "G1197",
           "text": "Teleportation Scripts, tools and many other items could not be attached to mail when the pack held lots of different things.",
           "state": "fixed",
@@ -8390,6 +8394,19 @@
           "text": "An opened letter's unread dot and the unread count changed only after the next redraw.",
           "state": "fixed",
           "version": "v0.108.0"
+        },
+        {
+          "id": "F1418",
+          "text": "After 250 letters a mailbox lost each new letter that came.",
+          "report": 1884,
+          "state": "fixed",
+          "version": "v0.126.0"
+        },
+        {
+          "id": "F1419",
+          "text": "Things taken out of a letter on the website could be lost if you next played more than a day later.",
+          "state": "fixed",
+          "version": "v0.126.0"
         }
       ]
     },
@@ -8583,11 +8600,6 @@
       "name": "Sound",
       "items": [
         {
-          "id": "F1411",
-          "text": "Half of the street music tracks played much quieter than the others.",
-          "state": "unreleased"
-        },
-        {
           "id": "G1266",
           "text": "Music and sounds kept playing while you were in another app or tab.",
           "state": "fixed",
@@ -8610,6 +8622,12 @@
           "text": "On an iPad, sound did not come back after the browser was minimized.",
           "state": "fixed",
           "version": "v0.74.0"
+        },
+        {
+          "id": "F1411",
+          "text": "Half of the street music tracks played much quieter than the others.",
+          "state": "fixed",
+          "version": "v0.126.0"
         }
       ]
     },

@@ -39,7 +39,7 @@ import {
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=befb6ceb';
+} from '../public/js/home-decor.js?v=b84cc3fa';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,

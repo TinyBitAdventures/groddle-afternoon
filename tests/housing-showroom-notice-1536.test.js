@@ -7,8 +7,8 @@
 import assert from 'node:assert/strict';
 import { describe, it, afterEach } from 'node:test';
 
-import { SHOWROOM_TEXT } from '../public/js/housing-showroom.js?v=0e30cd9e';
-import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=c2da8f50';
+import { SHOWROOM_TEXT } from '../public/js/housing-showroom.js?v=07522c50';
+import { _setShowroomTestState, housingShowroomFeature } from '../public/js/features/housing-showroom-feature.js?v=cb39e9e0';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=ba8e4edc';
 
 function fakeDom() {

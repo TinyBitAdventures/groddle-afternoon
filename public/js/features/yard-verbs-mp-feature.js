@@ -118,10 +118,10 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=8
 import { animalStatusLabel } from '../animals.js?v=681f094a';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=72bbbbf0';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=a7633b03';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=cfb5d10c';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=58c6e18c';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=de1c4c90';
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=3ba29e57';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=ad17957f';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=3622c6fb';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=fe0d0c38';
 import {
@@ -150,7 +150,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=878da69b';
+} from '../yard-verbs-mp.js?v=d1cd5a26';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
@@ -175,7 +175,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=c1558c2c';
+} from '../yard-stock-mp.js?v=af1a2cd5';
 import { treehouseYard } from '../treehouse.js?v=2073ab2a';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';

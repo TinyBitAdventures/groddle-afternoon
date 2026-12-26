@@ -28,7 +28,7 @@ import { parseQuestConversation } from '../quests.js?v=cf81edba';
 import { addItem, countItem } from '../inventory.js?v=f2b875a0';
 import { OPEN_HALL_STREETS, hallFeatures } from '../group-hall-lot.js?v=69600f67';
 import { HALL_STREET_JOBS, hallOwnerOf } from '../group-hall-street.js?v=22ed396c';
-import { hallDemo } from '../hall-demo.js?v=c720b3bb';
+import { hallDemo } from '../hall-demo.js?v=4c249113';
 
 export const HALL_TOUR_FEATURE_ID = 'hall-tour';
 

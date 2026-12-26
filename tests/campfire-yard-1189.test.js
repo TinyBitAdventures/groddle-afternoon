@@ -26,7 +26,7 @@ import { OUTDOOR_POOL } from '../public/js/home-night.js?v=73bec679';
 import { OUTDOOR_STYLES, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, overYard, yardSpan, yardStyleFor, yardX } from '../public/js/home-campfire.js?v=a181dd48';
 import {
   fitYardPieces, furnitureSize, moveFurniture, normalizeHomeDecorState, placeFurniture, restLines, snapPlacement, yardRestY,
-} from '../public/js/home-decor.js?v=befb6ceb';
+} from '../public/js/home-decor.js?v=b84cc3fa';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { TREEHOUSE, treehouseBackGate, treehouseYard } from '../public/js/treehouse.js?v=2073ab2a';
 import { SITE_DIR, HAS_SITE } from '../tools/repos.mjs';

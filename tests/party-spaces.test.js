@@ -240,8 +240,8 @@ describe('party lifecycle (groups/party.js, party_atm.js)', () => {
 });
 
 describe('party spaces feature wiring', async () => {
-  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=b9abe460');
-  const { FEATURES } = await import('../public/js/features/index.js?v=ca2d1d96');
+  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=d307598f');
+  const { FEATURES } = await import('../public/js/features/index.js?v=ec6cb6c0');
 
   it('is registered with the feature host', () => {
     assert.ok(FEATURES.some((f) => f.id === partySpacesFeature.id));
