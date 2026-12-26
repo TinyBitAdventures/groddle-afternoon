@@ -659,7 +659,7 @@ export function inferIceBoxes(street, events) {
  * 49 px up at most, 1:07) carries you up slowly (fly, only once the light has been on), and at the top
  * of the sky (1:19) you leave for uutiif (tp). fade_music only stops the street's piano; where its box
  * stood can't be seen, so it is not placed. small and big cover their whole shore, so nobody is left
- * the wrong size. The light's quoin (spawnq's code_location) is not made.
+ * the wrong size. The light's Qurazy (spawnq's code_location) is set down by features/qurazy-feature.js eventQuoin.
  */
 export const INFERRED_EVENT_BOXES = Object.freeze({
   GA9QNMSIV4F3143: Object.freeze([

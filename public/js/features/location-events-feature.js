@@ -62,9 +62,9 @@ import {
   recoverableToggles,
   runLocationEvent,
   streetOwner,
-} from '../location-events.js?v=fac54a7b';
+} from '../location-events.js?v=bb50fc58';
 import { JUMP_SPEED } from '../avatar-step.js?v=3ace8bc7';
-import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=9aee3f21';
+import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=25f32524';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';
 const DATA_MS = 250;
@@ -255,6 +255,10 @@ function applyEffects(engine, effects, now) {
         break;
       case 'teleport':
         teleport(engine, fx);
+        break;
+      case 'quoin':
+        // Distant End's Qurazy in the light (features/qurazy-feature.js eventQuoin: its limits); other scripts' quoins belong to their rooms.
+        engine.query?.('eventQuoin', fx, engine);
         break;
       case 'unsupported':
         unsupported += 1;

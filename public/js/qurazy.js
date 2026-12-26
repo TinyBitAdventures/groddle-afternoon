@@ -23,6 +23,11 @@
  *   (259), on one marker chosen at random (choose_one, 734-736).
  *
  * The first-visit chance skips the day and daily checks, as written.
+ *
+ * A street's own script can set one down too (QURAZY_EVENT_STREETS, eventQurazy): Distant End's
+ * spawnq event (LHVECS766MC3LHP.xml: loc.createItemStack('quoin', 1, 59, -500), type qurazy) puts
+ * one in the light over the hill on the way up to uutiif. There every run of the event made another,
+ * one a visit. Ours: one a game day for each player, and it counts toward the five like the rest.
  * The state here is per player, saved by features/qurazy-feature.js.
  */
 
@@ -42,6 +47,8 @@ export const QURAZY_HISTORY_CHANCES = Object.freeze([
   Object.freeze({ percentile: 0.3, chance: 0.2 }),
   Object.freeze({ percentile: 0.1, chance: 0.1 }),
 ]);
+/** The streets whose own event script sets down a Qurazy that counts here (js/location-events.js; not the rooms that keep their own). */
+export const QURAZY_EVENT_STREETS = Object.freeze(['GHVECS766MC3LHP']);
 /** location.js 747: sendActivity when it spawns (not on newbie_island). */
 export const QURAZY_SPAWN_LINE = "OMG! There's a Qurazy Quoin on this street for you!";
 
@@ -193,4 +200,24 @@ export function rollQurazy(state, {
     reason: hit ? odds.reason : 'max_luck',
     markerIndex,
   };
+}
+
+/**
+ * The street's script sets down its Qurazy for this player (QURAZY_EVENT_STREETS): { spawn, reason }.
+ * No chance to it, but the limits hold (ours): once a game day on a street and never past
+ * QURAZY_DAILY_MAX, a first visit too. It counts when it is set down, as a marker's does
+ * (location.js 744-745), so one left behind is gone for the day. `lastFound` also holds a day the
+ * clock was turned back to.
+ */
+export function eventQurazy(state, { tsid, now = Date.now() } = {}) {
+  if (!QURAZY_EVENT_STREETS.includes(tsid)) return { spawn: false, reason: 'not_here' };
+  const day = qurazyDayIndex(now);
+  const last = state.lastFound?.[tsid];
+  if (Number.isFinite(last) && last >= day) return { spawn: false, reason: 'found_today' };
+  rollQurazyDay(state, day);
+  if (qurazyFoundToday(state) >= QURAZY_DAILY_MAX) return { spawn: false, reason: 'daily_max' };
+  state.foundToday[tsid] = (state.foundToday[tsid] || 0) + 1;
+  state.lastFound[tsid] = day;
+  state.totalSpawned += 1;
+  return { spawn: true, reason: 'event' };
 }

@@ -14,6 +14,8 @@
  *   daily quoin limit (js/quoins.js collectQuoin).
  * - Leaving the street drops one you did not grab (onPlayerExit 1008-1014).
  *   A reload is a reconnect: the same Qurazy is still where it was.
+ * - Distant End's own script sets one in its light (eventQuoin, asked by location-events-feature):
+ *   once a game day and within the five, no banner (the source has none there).
  * - Not on Gentle Island (newxp-feature places its scripted Qurazies,
  *   newbie_island.js) or in races, rooms and other transient instances.
  *
@@ -28,16 +30,21 @@ import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=bd423d58';
 import { qurazyMarkersFor } from '../qurazy-markers.js?v=f7a8124b';
 import { OVERLAY_FADE, loadOverlayManifest, overlayPlacement, playVectorOverlay } from '../overlay-art.js?v=e9563822';
 import {
+  QURAZY_EVENT_STREETS,
   QURAZY_SPAWN_LINE,
   createQurazyState,
+  eventQurazy,
   qurazyDayIndex,
   qurazyFoundToday,
   rollQurazy,
   rollQurazyDay,
-} from '../qurazy.js?v=8b536102';
+} from '../qurazy.js?v=1ef69691';
 
 export const QURAZY_FEATURE_ID = 'qurazy';
 export const QURAZY_PLACEMENT_GROUP = 'qurazy';
+
+/** How far a small coin's middle is over its item's foot on Distant End (half its 45 px tile at item_scale .393). */
+const EVENT_COIN_UP = 9;
 
 let st = createQurazyState();
 /** The Qurazy sprite placed this session (null when none is out). */
@@ -93,6 +100,12 @@ function placeQurazy(engine, spot) {
   const q = engine.spawnQuoin?.(spot, 'qurazy', { phaseIndex: 0 });
   if (!q) return null;
   q.qurazyMarker = true;
+  // Distant End draws its items small (its G*.xml physics item_scale .393), its Qurazy too in a 2012 film.
+  const small = QURAZY_EVENT_STREETS.includes(engine.streetTsid) ? Number(engine.street?.physics?.setting?.item_scale) : 0;
+  if (small > 0) {
+    q.baseScale = small;
+    q.scale?.set?.(small);
+  }
   liveQuoin = q;
   return q;
 }
@@ -368,6 +381,30 @@ export const qurazyFeature = {
     demo = demoMode && liveQuoin ? { mode: demoMode, at: now + 600 } : null;
     engine.save?.();
     publish(engine);
+  },
+
+  /**
+   * A street's event script sets down a quoin ({ x, y, props }, world px; location-events-feature.js):
+   * true when it is now out. Only the Qurazies of QURAZY_EVENT_STREETS; it hangs in the middle of the
+   * street's light (a 2012 film, lyplj2QqWQg 1:01), as `y` is an item's foot. Kept as `live`, so a
+   * reload finds it where it was and leaving drops it, like any other.
+   */
+  eventQuoin(fx, engine) {
+    const tsid = engine.streetTsid;
+    if (fx?.props?.type !== 'qurazy' || liveQuoin || !engine.street?.bounds) return false;
+    if (engine.transientInstance?.() || String(params().get('qurazy') || '').toLowerCase() === 'off') return false;
+    const now = Date.now();
+    const res = eventQurazy(st, { tsid, now });
+    lastRoll = `${res.spawn ? 'spawn' : 'skip'}:${res.reason}:${res.spawn ? 1 : 0}`;
+    if (res.spawn) {
+      // spawnQuoin hangs a coin 58 px over its spot.
+      const spot = { x: fx.x - engine.street.bounds.l, y: fx.y - engine.street.bounds.t - EVENT_COIN_UP + 58 };
+      st.live = { tsid, day: qurazyDayIndex(now), x: spot.x, y: spot.y };
+      placeQurazy(engine, spot);
+      engine.save?.();
+    }
+    publish(engine);
+    return res.spawn;
   },
 
   onStreetClear(engine) {
