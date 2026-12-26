@@ -62,13 +62,15 @@ import {
   recoverableToggles,
   runLocationEvent,
   streetOwner,
-} from '../location-events.js?v=dda5848f';
-import { JUMP_SPEED } from '../avatar-step.js?v=91deacc2';
-import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=40a6bcd4';
+} from '../location-events.js?v=fac54a7b';
+import { JUMP_SPEED } from '../avatar-step.js?v=3ace8bc7';
+import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=9aee3f21';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';
 const DATA_MS = 250;
 
+/** Boxes wait for the arrival scripts' chains due within this long (ours; Glitch's boxes fired a round trip later). */
+const ARRIVAL_SETTLE_MS = 50;
 let current = null; // { tsid, street, setting, events, boxes, runtime, inside, owner }
 let fades = [];
 let stash = new Map(); // disabled platform id -> platform
@@ -332,7 +334,9 @@ function stepFades(now) {
 
 function stepBoxes(engine, now) {
   const p = engine.player;
+  // The arrival scripts' short chains (Distant End's make_big, 10 ms) finish before a box you arrived in fires.
   if (!current.boxes.length || !p) return;
+  if (now - current.since < ARRIVAL_SETTLE_MS && current.runtime.timers.some((t) => t.at <= current.since + ARRIVAL_SETTLE_MS)) return;
   for (const box of current.boxes) {
     const inside = inEventBox(box, p.x, p.y);
     const was = current.inside.has(box.id);
@@ -631,6 +635,7 @@ export const locationEventsFeature = {
         boxes: street.eventBoxes || [],
         runtime: createEventRuntime(),
         inside: new Set(),
+        since: clock,
         instanced,
         // #715: the events shared with the street online (none inside an instance), and the runtime
         // other players' echoes run on.

@@ -14,7 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { NO_WAY_IN, NO_WAY_IN_HUBS, availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=015ad3f3';
+import { NO_WAY_IN, NO_WAY_IN_HUBS, availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=cf3bf47f';
+import { ARRIVAL_EVENTS, reachableEvents } from '../public/js/location-events.js?v=fac54a7b';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 
 const root = join(import.meta.dirname, '..');
@@ -35,7 +36,7 @@ const WAYS_IN = Object.freeze([
   ['GA9QUBPI49J2MOB', 'public/js/hidden-floors.js', 'the lost floor: Goorsh Gam\'s teleporter'],
   ['GDOOSA8V29J24I3', 'public/js/hidden-floors.js', 'the forgotten floor: Odena Odes\' teleporter'],
   ['GUV1CSSE49J2P2C', 'public/js/hidden-floors.js', 'the missing floor: Ilmenskie\'s teleporter'],
-  ['GDOU1UON87E3K2T', 'public/assets/streets/GHVECS766MC3LHP.json', 'uutiif: Distant End\'s teleport event'],
+  ['GDOU1UON87E3K2T', 'public/assets/streets/GHVECS766MC3LHP.json', 'uutiif: Distant End\'s teleport event, fired from the boxes in its sky'],
   ['GTJ101M7R9O1HTT', 'public/js/subway.js', 'the Subway Train: the subway'],
   ['GIFH2AKJ5I735SV', 'public/js/winter-walk.js', 'Winter Walk: its quest'],
   ['GIFNNTRK1073PQ6', 'public/js/winter-walk.js', 'Winter Haven: its quest'],
@@ -71,6 +72,16 @@ describe('every street a Completist counts has a way in', () => {
     for (const [tsid, file, why] of WAYS_IN) {
       const text = readFileSync(join(root, file), 'utf8');
       assert.ok(text.includes(tsid.slice(1)), `${why}: ${file} names ${tsid}`);
+    }
+  });
+
+  it('a way in that is a street\'s own event has something that fires it', () => {
+    for (const [tsid, file, why] of WAYS_IN) {
+      if (!/assets\/streets\//.test(file)) continue;
+      const street = JSON.parse(readFileSync(join(root, file), 'utf8'));
+      const fired = reachableEvents(street.events, [...ARRIVAL_EVENTS, ...(street.eventBoxes || []).flatMap((b) => [...(b.onEnter || []), ...(b.onExit || [])])]);
+      const goes = [...fired].some((n) => (street.events[n] || []).some((a) => JSON.stringify(a.code || null).includes(tsid)));
+      assert.ok(goes, `${why}: no box or arrival event of ${street.label} leads to it`);
     }
   });
 

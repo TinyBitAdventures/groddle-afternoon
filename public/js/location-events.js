@@ -25,7 +25,7 @@
  * 4.4), so source settings become multipliers against the normal preset
  * rather than raw px/s values.
  */
-import { decodeEntities } from './html-text.js?v=6bbf4d1f';
+import { decodeEntities } from './html-text.js?v=4835aba1';
 
 /** config_base.js physics_configs.normal. */
 export const NORMAL_PHYSICS = Object.freeze({
@@ -278,8 +278,9 @@ export function parseEventCode(code) {
       steps.push({ type: 'teleport', tsid: m[1], x: Number(m[2]), y: Number(m[3]) });
       continue;
     }
-    if ((m = stmt.match(/^pc\.sendActivity\(\s*(['"])((?:(?!\1).)*)\1/))) {
-      steps.push({ type: 'activity', text: m[2].replace(/<[^>]+>/g, '') });
+    // A quote escaped inside the string does not end it ('<font color=\'#000000\'>Regular ...').
+    if ((m = stmt.match(/^pc\.sendActivity\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/))) {
+      steps.push({ type: 'activity', text: m[2].replace(/\\(.)/g, '$1').replace(/<[^>]+>/g, '') });
       continue;
     }
     if ((m = stmt.match(/^pc\.quests_set_flag\(\s*['"]([\w:]+)['"]\s*\)$/))) {
@@ -649,6 +650,16 @@ export function inferIceBoxes(street, events) {
  * floor (`h: 60`, top at the foreground orange lava lip, 84 px below the left bank and 130 px
  * below the right bank) fires `bounce` on enter (inventions entry volcano-villa-lava-box),
  * throwing a player who drops into the lava cleanly back over both rims as in 2012 Glitch snaps.
+ *
+ * Distant End (GHVECS766MC3LHP / LHVECS766MC3LHP.xml), the only way into uutiif: six box objrefs and
+ * six events that nothing else fires (small, big, spawnq, fly, tp, fade_music), places never archived.
+ * Read off a 2012 film of the whole walk (lyplj2QqWQg 0:44 to 1:18, the light spot and the shelter as
+ * the ruler): the near shore's shelter leads to the far shore, where you are tiny; at the far end of
+ * the hill (world x 325, 0:59) the light comes on over it (spawnq); a jump under the light (x 80, feet
+ * 49 px up at most, 1:07) carries you up slowly (fly, only once the light has been on), and at the top
+ * of the sky (1:19) you leave for uutiif (tp). fade_music only stops the street's piano; where its box
+ * stood can't be seen, so it is not placed. small and big cover their whole shore, so nobody is left
+ * the wrong size. The light's quoin (spawnq's code_location) is not made.
  */
 export const INFERRED_EVENT_BOXES = Object.freeze({
   GA9QNMSIV4F3143: Object.freeze([
@@ -662,6 +673,14 @@ export const INFERRED_EVENT_BOXES = Object.freeze({
       onExit: Object.freeze([]),
       source: 'lava-pit',
     }),
+  ]),
+  GHVECS766MC3LHP: Object.freeze([
+    // The near shore (floor y -41 to -25) and the far one (y -274 to -226).
+    Object.freeze({ id: 'big_1', x1: -500, x2: 500, y: 0, h: 200, onEnter: Object.freeze(['big']), onExit: Object.freeze([]), source: 'near-shore' }),
+    Object.freeze({ id: 'small_1', x1: -500, x2: 500, y: -222, h: 478, onEnter: Object.freeze(['small']), onExit: Object.freeze([]), source: 'far-shore' }),
+    Object.freeze({ id: 'spawnq_1', x1: 290, x2: 360, y: -250, h: 80, onEnter: Object.freeze(['spawnq']), onExit: Object.freeze([]), source: 'hill-end' }),
+    Object.freeze({ id: 'fly_1', x1: 9, x2: 109, y: -290, h: 210, onEnter: Object.freeze(['fly']), onExit: Object.freeze([]), source: 'light' }),
+    Object.freeze({ id: 'tp_1', x1: -500, x2: 500, y: -600, h: 100, onEnter: Object.freeze(['tp']), onExit: Object.freeze([]), source: 'sky-top' }),
   ]),
 });
 

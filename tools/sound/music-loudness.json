@@ -1,0 +1,587 @@
+{
+ "assets/audio/ambient/Dirge-of-the-Damned_1291886020.mp3": {
+  "lufs": -15.1,
+  "peak": 0,
+  "bytes": 5018230
+ },
+ "assets/audio/ambient/Groddle-Theme-Snappy-Mix_1291876544.mp3": {
+  "lufs": -11.6,
+  "peak": 0.7,
+  "bytes": 1332684
+ },
+ "assets/audio/ambient/Rainbow-Run_1291879159.mp3": {
+  "lufs": -14.7,
+  "peak": -0.4,
+  "bytes": 1223492
+ },
+ "assets/audio/ambient/eesti_life_catalogue_1344997859.mp3": {
+  "lufs": -22.2,
+  "peak": -4.3,
+  "bytes": 2070136
+ },
+ "assets/audio/ambient/enchanted_woods_1344997332.mp3": {
+  "lufs": -17.8,
+  "peak": -2,
+  "bytes": 4936882
+ },
+ "assets/audio/ambient/marching_band_1344997302.mp3": {
+  "lufs": -14.3,
+  "peak": 0.2,
+  "bytes": 754768
+ },
+ "assets/audio/sfx/ABANDONED_APARTMENTS1.mp3": {
+  "lufs": -37.5,
+  "peak": -18.6,
+  "bytes": 7676570
+ },
+ "assets/audio/sfx/ABYSMAL_THRILLS.mp3": {
+  "lufs": -23.9,
+  "peak": -7.8,
+  "bytes": 2584602
+ },
+ "assets/audio/sfx/AMBIENT_CAVERNS1.mp3": {
+  "lufs": -30.5,
+  "peak": -11.5,
+  "bytes": 2293973
+ },
+ "assets/audio/sfx/AMBIENT_CAVERNS2.mp3": {
+  "lufs": -25.1,
+  "peak": -10.8,
+  "bytes": 2751809
+ },
+ "assets/audio/sfx/AMBIENT_CAVERNS3.mp3": {
+  "lufs": -27.6,
+  "peak": -13.4,
+  "bytes": 2480743
+ },
+ "assets/audio/sfx/AMBIENT_CAVERNS4.mp3": {
+  "lufs": -26.3,
+  "peak": -9.6,
+  "bytes": 2305461
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS1.mp3": {
+  "lufs": -28.9,
+  "peak": -8.6,
+  "bytes": 2517527
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS2.mp3": {
+  "lufs": -27.4,
+  "peak": -9.6,
+  "bytes": 2676172
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS3.mp3": {
+  "lufs": -30.7,
+  "peak": -9.6,
+  "bytes": 2628567
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS4.mp3": {
+  "lufs": -30.1,
+  "peak": -12.6,
+  "bytes": 2512197
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS5.mp3": {
+  "lufs": -29.4,
+  "peak": -10.6,
+  "bytes": 2579832
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS6.mp3": {
+  "lufs": -31.2,
+  "peak": -9.7,
+  "bytes": 2148763
+ },
+ "assets/audio/sfx/AMBIENT_FIREBOGS7.mp3": {
+  "lufs": -33.4,
+  "peak": -11.7,
+  "bytes": 2873610
+ },
+ "assets/audio/sfx/AMBIENT_FOREST_SLOW1.mp3": {
+  "lufs": -31.9,
+  "peak": -11.5,
+  "bytes": 3818265
+ },
+ "assets/audio/sfx/AMBIENT_FOREST_SLOW2.mp3": {
+  "lufs": -29.2,
+  "peak": -12.5,
+  "bytes": 3837160
+ },
+ "assets/audio/sfx/AMBIENT_FOREST_SLOW3.mp3": {
+  "lufs": -25.5,
+  "peak": -6.1,
+  "bytes": 3722456
+ },
+ "assets/audio/sfx/AMBIENT_FOREST_SLOW4.mp3": {
+  "lufs": -29.6,
+  "peak": -14.8,
+  "bytes": 3995180
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS1.mp3": {
+  "lufs": -26.2,
+  "peak": -5.4,
+  "bytes": 3072590
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS2.mp3": {
+  "lufs": -23,
+  "peak": -4.6,
+  "bytes": 2701175
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS3.mp3": {
+  "lufs": -22.3,
+  "peak": -6.1,
+  "bytes": 3292969
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS4.mp3": {
+  "lufs": -22.9,
+  "peak": -7.2,
+  "bytes": 3487696
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS5.mp3": {
+  "lufs": -21.7,
+  "peak": -3.2,
+  "bytes": 2768954
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS6.mp3": {
+  "lufs": -23.7,
+  "peak": -6.2,
+  "bytes": 2870756
+ },
+ "assets/audio/sfx/AMBIENT_HIGHLANDS7.mp3": {
+  "lufs": -26.7,
+  "peak": -7.4,
+  "bytes": 3552654
+ },
+ "assets/audio/sfx/AMBIENT_IX_1.mp3": {
+  "lufs": -26.1,
+  "peak": -7.6,
+  "bytes": 2589971
+ },
+ "assets/audio/sfx/AMBIENT_IX_10.mp3": {
+  "lufs": -27.2,
+  "peak": -9.3,
+  "bytes": 1322717
+ },
+ "assets/audio/sfx/AMBIENT_IX_11.mp3": {
+  "lufs": -25.6,
+  "peak": -9.1,
+  "bytes": 1776034
+ },
+ "assets/audio/sfx/AMBIENT_IX_12.mp3": {
+  "lufs": -24.9,
+  "peak": -6.4,
+  "bytes": 1633768
+ },
+ "assets/audio/sfx/AMBIENT_IX_13.mp3": {
+  "lufs": -26.6,
+  "peak": -7.9,
+  "bytes": 1211971
+ },
+ "assets/audio/sfx/AMBIENT_IX_14.mp3": {
+  "lufs": -26.3,
+  "peak": -7.1,
+  "bytes": 3171197
+ },
+ "assets/audio/sfx/AMBIENT_IX_15.mp3": {
+  "lufs": -27.1,
+  "peak": -8.4,
+  "bytes": 744234
+ },
+ "assets/audio/sfx/AMBIENT_IX_16.mp3": {
+  "lufs": -28.4,
+  "peak": -9.9,
+  "bytes": 1843446
+ },
+ "assets/audio/sfx/AMBIENT_IX_17.mp3": {
+  "lufs": -29.9,
+  "peak": -10.2,
+  "bytes": 1083302
+ },
+ "assets/audio/sfx/AMBIENT_IX_18.mp3": {
+  "lufs": -26.5,
+  "peak": -9.3,
+  "bytes": 2117858
+ },
+ "assets/audio/sfx/AMBIENT_IX_2.mp3": {
+  "lufs": -25.1,
+  "peak": -8.7,
+  "bytes": 2387281
+ },
+ "assets/audio/sfx/AMBIENT_IX_3.mp3": {
+  "lufs": -24,
+  "peak": -7.3,
+  "bytes": 1256405
+ },
+ "assets/audio/sfx/AMBIENT_IX_4.mp3": {
+  "lufs": -24.6,
+  "peak": -8,
+  "bytes": 2872276
+ },
+ "assets/audio/sfx/AMBIENT_IX_5.mp3": {
+  "lufs": -27.1,
+  "peak": -9.4,
+  "bytes": 1336457
+ },
+ "assets/audio/sfx/AMBIENT_IX_6.mp3": {
+  "lufs": -26,
+  "peak": -6.2,
+  "bytes": 1673956
+ },
+ "assets/audio/sfx/AMBIENT_IX_7.mp3": {
+  "lufs": -25.3,
+  "peak": -7.3,
+  "bytes": 1403453
+ },
+ "assets/audio/sfx/AMBIENT_IX_8.mp3": {
+  "lufs": -25.3,
+  "peak": -10.1,
+  "bytes": 2238113
+ },
+ "assets/audio/sfx/AMBIENT_IX_9.mp3": {
+  "lufs": -25.8,
+  "peak": -9.4,
+  "bytes": 1628755
+ },
+ "assets/audio/sfx/AMBIENT_KLORO_HAOMA1.mp3": {
+  "lufs": -21.5,
+  "peak": -4.5,
+  "bytes": 4495829
+ },
+ "assets/audio/sfx/AMBIENT_SAVANNA1.mp3": {
+  "lufs": -28.4,
+  "peak": -8.1,
+  "bytes": 2603224
+ },
+ "assets/audio/sfx/AMBIENT_SAVANNA2.mp3": {
+  "lufs": -25.8,
+  "peak": -8.2,
+  "bytes": 2535401
+ },
+ "assets/audio/sfx/AMBIENT_SAVANNA3.mp3": {
+  "lufs": -24.5,
+  "peak": -5.1,
+  "bytes": 2748325
+ },
+ "assets/audio/sfx/AMBIENT_SAVANNA4.mp3": {
+  "lufs": -27,
+  "peak": -9.3,
+  "bytes": 2816602
+ },
+ "assets/audio/sfx/AMBIENT_SAVANNA5.mp3": {
+  "lufs": -25.9,
+  "peak": -4.2,
+  "bytes": 2860847
+ },
+ "assets/audio/sfx/AMBIENT_SAVANNA6.mp3": {
+  "lufs": -22.8,
+  "peak": -6.3,
+  "bytes": 3011876
+ },
+ "assets/audio/sfx/AMBIENT_URALIA1.mp3": {
+  "lufs": -27.9,
+  "peak": -12.2,
+  "bytes": 2160146
+ },
+ "assets/audio/sfx/AMBIENT_URALIA2.mp3": {
+  "lufs": -26.7,
+  "peak": -8,
+  "bytes": 2158318
+ },
+ "assets/audio/sfx/AMBIENT_URALIA3.mp3": {
+  "lufs": -27.4,
+  "peak": -10,
+  "bytes": 2067088
+ },
+ "assets/audio/sfx/AMBIENT_URALIA4.mp3": {
+  "lufs": -27.7,
+  "peak": -10.4,
+  "bytes": 2315418
+ },
+ "assets/audio/sfx/AMBIENT_URWOK1.mp3": {
+  "lufs": -29.2,
+  "peak": -11.7,
+  "bytes": 3275393
+ },
+ "assets/audio/sfx/AMBIENT_URWOK2.mp3": {
+  "lufs": -28.8,
+  "peak": -11.6,
+  "bytes": 3097747
+ },
+ "assets/audio/sfx/AMBIENT_URWOK3.mp3": {
+  "lufs": -25.6,
+  "peak": -9.6,
+  "bytes": 4123836
+ },
+ "assets/audio/sfx/AMBIENT_URWOK4.mp3": {
+  "lufs": -25.6,
+  "peak": -11.6,
+  "bytes": 3651270
+ },
+ "assets/audio/sfx/AMBIENT_URWOK5.mp3": {
+  "lufs": -21.8,
+  "peak": -6.8,
+  "bytes": 3892656
+ },
+ "assets/audio/sfx/AMBIENT_URWOK6.mp3": {
+  "lufs": -29.3,
+  "peak": -11.2,
+  "bytes": 2956586
+ },
+ "assets/audio/sfx/AMBIENT_URWOK7.mp3": {
+  "lufs": -25.9,
+  "peak": -11.5,
+  "bytes": 2979781
+ },
+ "assets/audio/sfx/AMBIENT_URWOK8.mp3": {
+  "lufs": -26.7,
+  "peak": -11.1,
+  "bytes": 2967495
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_1.mp3": {
+  "lufs": -24.4,
+  "peak": -9.8,
+  "bytes": 2347315
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_11.mp3": {
+  "lufs": -33.6,
+  "peak": -16.8,
+  "bytes": 792934
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_12.mp3": {
+  "lufs": -22.3,
+  "peak": -6.7,
+  "bytes": 2519634
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_13.mp3": {
+  "lufs": -21.5,
+  "peak": -6,
+  "bytes": 2700870
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_14.mp3": {
+  "lufs": -27.4,
+  "peak": -10.2,
+  "bytes": 2355056
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_15.mp3": {
+  "lufs": -29.4,
+  "peak": -13.3,
+  "bytes": 953185
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_2.mp3": {
+  "lufs": -21.6,
+  "peak": -6.8,
+  "bytes": 2582782
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_3.mp3": {
+  "lufs": -20.9,
+  "peak": -7.4,
+  "bytes": 2528725
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_4.mp3": {
+  "lufs": -23.9,
+  "peak": -7,
+  "bytes": 2266343
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_5.mp3": {
+  "lufs": -23.1,
+  "peak": -7.1,
+  "bytes": 2344854
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_6.mp3": {
+  "lufs": -21.7,
+  "peak": -6,
+  "bytes": 2622356
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_7.mp3": {
+  "lufs": -26.7,
+  "peak": -9.8,
+  "bytes": 2341202
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_8.mp3": {
+  "lufs": -21,
+  "peak": -6.9,
+  "bytes": 3013517
+ },
+ "assets/audio/sfx/ANDRA_KAJUU_9.mp3": {
+  "lufs": -31.2,
+  "peak": -11.6,
+  "bytes": 3134563
+ },
+ "assets/audio/sfx/ASSLANDIA.mp3": {
+  "lufs": -22.6,
+  "peak": -8.2,
+  "bytes": 1905214
+ },
+ "assets/audio/sfx/AUTUMN_DAY.mp3": {
+  "lufs": -46.3,
+  "peak": -21.6,
+  "bytes": 1345090
+ },
+ "assets/audio/sfx/BLUE__WHITE.mp3": {
+  "lufs": -49.7,
+  "peak": -25.9,
+  "bytes": 1408530
+ },
+ "assets/audio/sfx/CAVE_MUSIC1.mp3": {
+  "lufs": -23.7,
+  "peak": -8,
+  "bytes": 2765492
+ },
+ "assets/audio/sfx/CAVE_MUSIC2.mp3": {
+  "lufs": -25.1,
+  "peak": -9.1,
+  "bytes": 2688140
+ },
+ "assets/audio/sfx/CAVE_MUSIC3.mp3": {
+  "lufs": -24.9,
+  "peak": -10,
+  "bytes": 2892710
+ },
+ "assets/audio/sfx/CAVE_MUSIC4.mp3": {
+  "lufs": -27.6,
+  "peak": -11.6,
+  "bytes": 2782915
+ },
+ "assets/audio/sfx/CAVE_MUSIC5.mp3": {
+  "lufs": -27.8,
+  "peak": -6.9,
+  "bytes": 2615033
+ },
+ "assets/audio/sfx/CLOUD_DROP_2.mp3": {
+  "lufs": -15.2,
+  "peak": -2.8,
+  "bytes": 184381
+ },
+ "assets/audio/sfx/DE_EMBIGGENIFY.mp3": {
+  "lufs": -34.7,
+  "peak": -16.4,
+  "bytes": 1736634
+ },
+ "assets/audio/sfx/DINOSAUR_INTESTINES.mp3": {
+  "lufs": -26.3,
+  "peak": -5.3,
+  "bytes": 2320268
+ },
+ "assets/audio/sfx/FOREST_AMBIENT1.mp3": {
+  "lufs": -30.9,
+  "peak": -11.3,
+  "bytes": 2373128
+ },
+ "assets/audio/sfx/FOREST_AMBIENT2.mp3": {
+  "lufs": -27.8,
+  "peak": -11.2,
+  "bytes": 2368971
+ },
+ "assets/audio/sfx/FOREST_AMBIENT3.mp3": {
+  "lufs": -23.8,
+  "peak": -4.4,
+  "bytes": 2306508
+ },
+ "assets/audio/sfx/FOREST_AMBIENT4.mp3": {
+  "lufs": -27.3,
+  "peak": -13.3,
+  "bytes": 2821066
+ },
+ "assets/audio/sfx/GLITCHMAS_PARTY_LOCATION.mp3": {
+  "lufs": -27.1,
+  "peak": -8,
+  "bytes": 3093660
+ },
+ "assets/audio/sfx/HOME_STREET_FIREBOGS.mp3": {
+  "lufs": -26.3,
+  "peak": -6.1,
+  "bytes": 3245022
+ },
+ "assets/audio/sfx/HOME_STREET_URALIA.mp3": {
+  "lufs": -25.2,
+  "peak": -9.3,
+  "bytes": 2330770
+ },
+ "assets/audio/sfx/ICE_CREAM_TRUCK.mp3": {
+  "lufs": -30.5,
+  "peak": -16.3,
+  "bytes": 1316361
+ },
+ "assets/audio/sfx/JAL1.mp3": {
+  "lufs": -28.8,
+  "peak": -13.4,
+  "bytes": 4497783
+ },
+ "assets/audio/sfx/JAL2.mp3": {
+  "lufs": -31,
+  "peak": -14.7,
+  "bytes": 3672362
+ },
+ "assets/audio/sfx/NEW_XP_TRAINING1.mp3": {
+  "lufs": -22.1,
+  "peak": -3.2,
+  "bytes": 3241261
+ },
+ "assets/audio/sfx/PARALAXING_STREETS.mp3": {
+  "lufs": -32.6,
+  "peak": -8.8,
+  "bytes": 1936150
+ },
+ "assets/audio/sfx/PIANO_THEME1.mp3": {
+  "lufs": -24.2,
+  "peak": -8.3,
+  "bytes": 2532953
+ },
+ "assets/audio/sfx/PURPLE_LOCATION.mp3": {
+  "lufs": -12,
+  "peak": 0.5,
+  "bytes": 2021023
+ },
+ "assets/audio/sfx/PUZZLES1.mp3": {
+  "lufs": -22.5,
+  "peak": -4.5,
+  "bytes": 3865560
+ },
+ "assets/audio/sfx/SNAPPY_LOOP.mp3": {
+  "lufs": -18.8,
+  "peak": -1.2,
+  "bytes": 2370969
+ },
+ "assets/audio/sfx/SPIRAL_STARS.mp3": {
+  "lufs": -28.7,
+  "peak": -8.3,
+  "bytes": 2697277
+ },
+ "assets/audio/sfx/TOXIC_MOON.mp3": {
+  "lufs": -13.9,
+  "peak": 0.2,
+  "bytes": 6751147
+ },
+ "assets/audio/sfx/UNDERGROUND_PUZZLES.mp3": {
+  "lufs": -25.1,
+  "peak": -9.7,
+  "bytes": 2258122
+ },
+ "assets/audio/sfx/WINTER_HUB1.mp3": {
+  "lufs": -32.8,
+  "peak": -11.4,
+  "bytes": 3397635
+ },
+ "assets/audio/sfx/WINTER_HUB2.mp3": {
+  "lufs": -33.6,
+  "peak": -12.4,
+  "bytes": 3323924
+ },
+ "assets/audio/sfx/WINTER_HUB3.mp3": {
+  "lufs": -31.7,
+  "peak": -9.8,
+  "bytes": 3547253
+ },
+ "assets/audio/sfx/WINTER_HUB4.mp3": {
+  "lufs": -37.9,
+  "peak": -16,
+  "bytes": 1226371
+ },
+ "assets/audio/sfx/WINTER_HUB5.mp3": {
+  "lufs": -41.6,
+  "peak": -19.5,
+  "bytes": 2158440
+ },
+ "assets/audio/sfx/XAVIER_CARNIVOROUS_PLANTS.mp3": {
+  "lufs": -16.7,
+  "peak": -1.6,
+  "bytes": 3167277
+ }
+}
