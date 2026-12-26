@@ -1,0 +1,243 @@
+{
+  "small-1": {
+    "deco": "house_small_05",
+    "glass": [{"x": 969, "b": 428, "w": 116, "h": 154}],
+    "furniture": [
+      {"n": "bag_cabinet_crap_2_3", "x": 384, "b": 505},
+      {"n": "bag_trophycase_crap", "x": 774, "b": 432},
+      {"n": "furniture_chair/27", "x": 292, "b": 562}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 907, "y": 482, "b": 517, "w": 40, "label": "Bistro Chair", "face": 1},
+      {"kind": "chair", "x": 1034, "y": 482, "b": 517, "w": 40, "label": "Bistro Chair", "face": -1}
+    ],
+    "why": {
+      "street": "LLI1219QFT7184O, Glitch's small meadow cottage template of 3,500 to 5,000 currants: marble hall with a tree trunk fireplace; wood panelled room, bistro table for two. The house and its furniture are one deco of Tiny Speck's, house_small_05 (corey3.swf). Seen in the whole-street picture LLI1219QFT7184O.",
+      "guessed": "The loose chair is ours, so the room has somewhere to sit."
+    }
+  },
+  "small-2": {
+    "deco": "house_small_01",
+    "glass": [{"x": 532, "b": 410, "w": 130, "h": 105}],
+    "furniture": [
+      {"n": "bag_cabinet_crap_2_3", "x": 400, "b": 500},
+      {"n": "bag_trophycase_crap", "x": 796, "b": 434},
+      {"n": "furniture_chair", "x": 300, "b": 560}
+    ],
+    "seats": [
+      {"kind": "couch", "x": 920, "y": 499, "b": 537, "w": 166, "label": "Couch"}
+    ],
+    "why": {
+      "street": "LLI1221RFT71H7G, Glitch's small meadow cottage template of 3,500 to 5,000 currants: cardboard box house: FRAGILE sign, orange couch, tin can candle. The house and its furniture are one deco of Tiny Speck's, house_small_01 (corey3.swf). Seen in the whole-street picture LLI1221RFT71H7G.",
+      "guessed": "The loose chair is ours, so the room has somewhere to sit."
+    }
+  },
+  "small-3": {
+    "deco": "house_small_03",
+    "glass": [],
+    "furniture": [
+      {"n": "bag_cabinet_crap_2_3", "x": 408, "b": 506},
+      {"n": "bag_trophycase_crap", "x": 784, "b": 447},
+      {"n": "furniture_chair/14", "x": 312, "b": 556}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 1000, "y": 498, "b": 528, "w": 60, "label": "Bear Chair"}
+    ],
+    "why": {
+      "street": "LLI123VRFT714DD, Glitch's small meadow cottage template of 3,500 to 5,000 currants: snow house: moon lamp, bear chair, bunny table, yeti rug. The house and its furniture are one deco of Tiny Speck's, house_small_03 (corey3.swf). Seen in the whole-street picture LLI123VRFT714DD.",
+      "guessed": "The loose chair is ours, so the room has somewhere to sit."
+    }
+  },
+  "small-4": {
+    "deco": "house_small_02",
+    "glass": [{"x": 981, "b": 440, "w": 90, "h": 132}],
+    "furniture": [
+      {"n": "bag_cabinet_crap_3_3", "x": 376, "b": 534},
+      {"n": "bag_trophycase_crap", "x": 776, "b": 448},
+      {"n": "furniture_chair/12", "x": 740, "b": 540}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 525, "y": 492, "b": 532, "w": 80, "label": "Armchair"}
+    ],
+    "why": {
+      "street": "LLI124LSFT71NI9, Glitch's small meadow cottage template of 3,500 to 5,000 currants: green hall with a leather armchair; rook room with a rook rug. The house and its furniture are one deco of Tiny Speck's, house_small_02 (corey3.swf). Seen in the whole-street picture LLI124LSFT71NI9.",
+      "guessed": "The loose chair is ours, so the room has somewhere to sit."
+    }
+  },
+  "small-5": {
+    "deco": "house_small_04",
+    "glass": [{"x": 994, "b": 424, "w": 104, "h": 166}],
+    "furniture": [
+      {"n": "bag_cabinet_ok_3_3", "x": 405, "b": 539},
+      {"n": "bag_trophycase_crap", "x": 786, "b": 447},
+      {"n": "furniture_stool/419", "x": 286, "b": 572}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 840, "y": 489, "b": 530, "w": 56, "label": "Watermelon Stool"},
+      {"kind": "chair", "x": 1032, "y": 489, "b": 530, "w": 56, "label": "Watermelon Stool"}
+    ],
+    "why": {
+      "street": "LLI125HTFT71C3R, Glitch's small meadow cottage template of 3,500 to 5,000 currants: vegetable house: orange table, watermelon stools, corn rug, cloud wallpaper. The house and its furniture are one deco of Tiny Speck's, house_small_04 (corey3.swf). Seen in the whole-street picture LLI125HTFT71C3R.",
+      "guessed": "The loose stool is ours, so the room has somewhere to sit."
+    }
+  },
+  "medium-1": {
+    "deco": "house_medium_05",
+    "glass": [],
+    "furniture": [
+      {"n": "bag_cabinet_crap_2_3", "x": 603, "b": 495},
+      {"n": "bag_trophycase_ok", "x": 1153, "b": 405}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 710, "y": 491, "b": 530, "w": 48, "label": "Diner Stool"},
+      {"kind": "chair", "x": 896, "y": 491, "b": 530, "w": 48, "label": "Diner Stool"},
+      {"kind": "couch", "x": 1488, "y": 500, "b": 540, "w": 226, "label": "Couch"}
+    ],
+    "why": {
+      "street": "LLI10LH3CT71MLR, Glitch's medium meadow cottage template of 10,000 currants: fifties diner: jukebox, check floor, records on striped wallpaper, polka dot couch. The house and its furniture are one deco of Tiny Speck's, house_medium_05 (corey3.swf). Seen in the whole-street picture LLI10LH3CT71MLR."
+    }
+  },
+  "medium-2": {
+    "deco": "house_medium_03",
+    "glass": [{"x": 755, "b": 432, "w": 250, "h": 226}],
+    "furniture": [
+      {"n": "furniture_chair/13", "x": 1180, "b": 545}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 736, "y": 484, "b": 521, "w": 54, "label": "Bowl Chair"},
+      {"kind": "chair", "x": 833, "y": 486, "b": 521, "w": 50, "label": "Egg Chair"}
+    ],
+    "why": {
+      "street": "LLI10MC4CT712I1, Glitch's medium meadow cottage template of 10,000 currants: sixties flat: globe lamps, bowl and egg chairs, fridge and stove. The house and its furniture are one deco of Tiny Speck's, house_medium_03 (corey3.swf). No picture of this one is known; its outside (door_asset_house_medium_02) carries the same motif.",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). No storage or shelf is shown: every old house had them, but nobody pictured this one's. The loose chair is ours, so the room has somewhere to sit."
+    }
+  },
+  "medium-3": {
+    "deco": "house_medium_04",
+    "glass": [],
+    "furniture": [],
+    "seats": [
+      {"kind": "chair", "x": 678, "y": 457, "b": 518, "w": 92, "label": "Block Seat"},
+      {"kind": "chair", "x": 861, "y": 457, "b": 518, "w": 92, "label": "Block Seat"},
+      {"kind": "chair", "x": 1444, "y": 446, "b": 522, "w": 60, "label": "Mushroom"}
+    ],
+    "why": {
+      "street": "LLI10NU4CT71617, Glitch's medium meadow cottage template of 10,000 currants: video game house: space invaders wall, ghost lamp, mushroom stool. The house and its furniture are one deco of Tiny Speck's, house_medium_04 (corey3.swf). No picture of this one is known; its outside (door_asset_house_medium_03) carries the same motif.",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). No storage or shelf is shown: every old house had them, but nobody pictured this one's."
+    }
+  },
+  "medium-4": {
+    "deco": "house_medium_01",
+    "glass": [{"x": 670, "b": 412, "w": 100, "h": 180}, {"x": 795, "b": 412, "w": 100, "h": 180}],
+    "furniture": [
+      {"n": "bag_cabinet_nice_3_4", "x": 498, "b": 539},
+      {"n": "bag_trophycase_ok", "x": 1126, "b": 402},
+      {"n": "furniture_armchair/516", "x": 1120, "b": 545}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 676, "y": 512, "b": 540, "w": 50, "label": "Coconut Chair"},
+      {"kind": "couch", "x": 800, "y": 480, "b": 540, "w": 126, "label": "Hammock"}
+    ],
+    "why": {
+      "street": "LLI10OJ5CT71TGA, Glitch's medium meadow cottage template of 10,000 currants: beach house: palms and a hammock, coconut chair, stone fireplace, ship's wheel table. The house and its furniture are one deco of Tiny Speck's, house_medium_01 (corey3.swf). Seen in the whole-street picture LLI10OJ5CT71TGA.",
+      "guessed": "The loose armchair is ours, so the room has somewhere to sit."
+    }
+  },
+  "medium-5": {
+    "deco": "house_medium_02",
+    "glass": [],
+    "furniture": [
+      {"n": "bag_cabinet_fancy_4_4", "x": 505, "b": 530},
+      {"n": "bag_trophycase_fancy", "x": 1120, "b": 390}
+    ],
+    "seats": [
+      {"kind": "couch", "x": 702, "y": 492, "b": 528, "w": 120, "label": "Tombstone"},
+      {"kind": "couch", "x": 1411, "y": 468, "b": 527, "w": 180, "label": "Red Chaise"}
+    ],
+    "why": {
+      "street": "LLI10P29CT71GV6, Glitch's medium meadow cottage template of 10,000 currants: haunted house: tombstone seat, skull candle, red chaise in a marble room. The house and its furniture are one deco of Tiny Speck's, house_medium_02 (corey3.swf). Seen in player Snap eyewonderone/6149077499.",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). Where the shelf and storage hang: near where a player's Snap shows them."
+    }
+  },
+  "large-1": {
+    "deco": "house_large_04",
+    "glass": [{"x": 1396, "b": 446, "w": 120, "h": 246}, {"x": 1634, "b": 446, "w": 120, "h": 246}],
+    "furniture": [
+      {"n": "bag_cabinet_ok_3_4", "x": 547, "b": 528},
+      {"n": "bag_trophycase_nice", "x": 1270, "b": 431}
+    ],
+    "seats": [
+      {"kind": "couch", "x": 905, "y": 475, "b": 524, "w": 210, "label": "Marble Bench"},
+      {"kind": "chair", "x": 1719, "y": 468, "b": 520, "w": 80, "label": "Ottoman"}
+    ],
+    "why": {
+      "street": "LLI11ATJDT71DR9, Glitch's large meadow cottage template of 15,000 currants: art gallery: portraits and a bust, wood panelled studio with an easel. The house and its furniture are one deco of Tiny Speck's, house_large_04 (corey3.swf). Seen in the whole-street picture LLI11ATJDT71DR9."
+    }
+  },
+  "large-2": {
+    "deco": "house_large_02",
+    "glass": [],
+    "furniture": [
+      {"n": "bag_trophycase_nice", "x": 1266, "b": 400}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 793, "y": 488, "b": 533, "w": 76, "label": "Armchair"},
+      {"kind": "couch", "x": 1498, "y": 476, "b": 558, "w": 200, "label": "Black Bench"}
+    ],
+    "why": {
+      "street": "LLI11BIKDT71LGG, Glitch's large meadow cottage template of 15,000 currants: green sitting room with a rock fountain; red room with a folding screen. The house and its furniture are one deco of Tiny Speck's, house_large_02 (corey3.swf). Seen in player Snap novakitty/6323305635.",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). Where the shelf hangs, near where a player's Snap shows it; the storage is in no picture of this one, so it is left out."
+    }
+  },
+  "large-3": {
+    "deco": "house_large_03",
+    "glass": [{"x": 660, "b": 424, "w": 190, "h": 140}, {"x": 934, "b": 424, "w": 190, "h": 140}],
+    "furniture": [
+      {"n": "bag_trophycase_fancy", "x": 1290, "b": 410},
+      {"n": "furniture_armchair/9", "x": 1330, "b": 540}
+    ],
+    "seats": [
+      {"kind": "couch", "x": 722, "y": 486, "b": 530, "w": 200, "label": "Zebra Chaise"}
+    ],
+    "why": {
+      "street": "LLI11C5LDT71NA1, Glitch's large meadow cottage template of 15,000 currants: pink parlour with a zebra chaise; red dining room with a skull clock. The house and its furniture are one deco of Tiny Speck's, house_large_03 (corey3.swf). Seen in player Snaps barb-ar/6283303346, 6283303150 (with its outside).",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). Where the shelf hangs, near where a player's Snap shows it; the storage is in no picture of this one, so it is left out. The loose armchair is ours, so the room has somewhere to sit."
+    }
+  },
+  "large-4": {
+    "deco": "house_large_05",
+    "glass": [],
+    "furniture": [
+      {"n": "bag_cabinet_fancy_4_4", "x": 428, "b": 530},
+      {"n": "bag_trophycase_ok", "x": 1290, "b": 400}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 712, "y": 479, "b": 523, "w": 70, "label": "Chomper Chair", "face": 1},
+      {"kind": "chair", "x": 885, "y": 479, "b": 523, "w": 70, "label": "Chomper Chair", "face": -1},
+      {"kind": "chair", "x": 1477, "y": 478, "b": 532, "w": 50, "label": "Mushroom"},
+      {"kind": "chair", "x": 1680, "y": 474, "b": 528, "w": 50, "label": "Mushroom"}
+    ],
+    "why": {
+      "street": "LLI11DPLDT71MD4, Glitch's large meadow cottage template of 15,000 currants: arcade house: maze wall, two chomper chairs, mushroom stools round a treasure block. The house and its furniture are one deco of Tiny Speck's, house_large_05 (corey3.swf). Seen in player Snaps dizzysparrow/6293862714, natalia-vs/6251691021.",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). Where the shelf and storage hang: near where a player's Snap shows them."
+    }
+  },
+  "large-5": {
+    "deco": "house_large_01",
+    "glass": [{"x": 1634, "b": 424, "w": 390, "h": 190}],
+    "furniture": [
+      {"n": "bag_cabinet_fancy_4_4", "x": 480, "b": 530},
+      {"n": "bag_trophycase_ok", "x": 1290, "b": 400}
+    ],
+    "seats": [
+      {"kind": "chair", "x": 713, "y": 486, "b": 533, "w": 60, "label": "Lime Stool"},
+      {"kind": "chair", "x": 978, "y": 486, "b": 533, "w": 60, "label": "Orange Stool"},
+      {"kind": "chair", "x": 1484, "y": 488, "b": 529, "w": 54, "label": "Watermelon Stool"},
+      {"kind": "chair", "x": 1675, "y": 488, "b": 529, "w": 54, "label": "Watermelon Stool"}
+    ],
+    "why": {
+      "street": "LLI11E9ODT71B11, Glitch's large meadow cottage template of 15,000 currants: garden house: melon table, carrot and corn rugs. The house and its furniture are one deco of Tiny Speck's, house_large_01 (corey3.swf). Seen in player panorama callo-dinzel/6485987793.",
+      "guessed": "The yard: no whole-street picture of this style is known, so it has the yard of the same size in another style (pictures of one size differ in a tree or a fence). Where the shelf and storage hang: near where a player's Snap shows them."
+    }
+  }
+}

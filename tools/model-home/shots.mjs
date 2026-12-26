@@ -3,7 +3,7 @@
  * Pictures of a model home to look at (readme.md, "Look at it"): the whole street and each room of its layout as the
  * game's own renderer draws them, and in the running game your Glitch on every seat. Takes the browser lock.
  *
- *   node tools/model-home/shots.mjs <tsid|layout> --out <folder> [--rooms] [--ends] [--seats] [--play] [--ref <picture.png>] [--only <seat words>]
+ *   node tools/model-home/shots.mjs <tsid|layout|style> --out <folder> [--rooms] [--ends] [--seats] [--play] [--ref <picture.png>] [--only <seat words>]
  *
  * --rooms   whole.png, <room>.png (2x), and with --ref whole-vs-ref.png: the home over the saved picture (reference only)
  * --ends    end-<floor>-left.png and -right.png: walked to where each floor stops: are the feet on it?
@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODEL_HOMES } from '../../public/js/model-home.js?v=3a7baf94';
+import { LAB_HOMES, MODEL_HOMES } from '../../public/js/model-home.js?v=3a7baf94';
 import { streetDecoSeats } from '../../public/js/deco-seats.js?v=6672a847';
 import { openBrowser } from '../qa/browser.mjs';
 import { startServer } from '../qa/serve.mjs';
@@ -26,9 +26,12 @@ const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : '');
 const every = !['--rooms', '--ends', '--seats', '--play'].some((a) => args.includes(a));
 const want = (a) => every || args.includes(a);
-const home = MODEL_HOMES.find((h) => h.tsid === args[0] || h.layout === args[0]);
+const HOMES = [...MODEL_HOMES, ...LAB_HOMES];
+/** What a home is called here: its layout, or in a row its style (small-1). */
+const nameOf = (h) => h.style || h.layout;
+const home = HOMES.find((h) => h.tsid === args[0] || nameOf(h) === args[0]);
 if (!home || !opt('--out')) {
-  console.log(`usage: shots.mjs <${MODEL_HOMES.map((h) => h.layout).join('|')}> --out <folder> [--rooms] [--ends] [--seats] [--play] [--ref <picture>]`);
+  console.log(`usage: shots.mjs <${HOMES.map(nameOf).join('|')}> --out <folder> [--rooms] [--ends] [--seats] [--play] [--ref <picture>]`);
   process.exit(2);
 }
 const out = resolve(opt('--out'));
@@ -40,7 +43,7 @@ const H = layout.size[1];
 const floorUnder = (x, y) => Math.min(...Object.values(layout.floors).filter((p) => x >= p[0][0] && x <= p.at(-1)[0]).map((p) => floorAt(p, x)).filter((fy) => fy >= y - 4), H);
 
 const server = await startServer({ root, port: 0 });
-const chrome = await openBrowser({ label: `model home ${home.layout}`, waitMs: 60 * 60_000 });
+const chrome = await openBrowser({ label: `model home ${nameOf(home)}`, waitMs: 60 * 60_000 });
 const errors = new Set();
 try {
   if (want('--rooms')) {
@@ -61,9 +64,20 @@ try {
     await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* private window */ } });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.add(String(e)));
-    await page.goto(`http://127.0.0.1:${server.port}/public/play/?autostart=1&fresh=1&questoffer=off&hstip=0&streetdemo=${home.tsid}&timedemo=day`);
-    await page.waitForFunction((t) => globalThis.groddleQA?.snapshot?.()?.street?.tsid === t || document.querySelector('canvas')?.dataset.modelHome === '1', home.tsid, { timeout: 90_000 });
-    await page.waitForTimeout(6000);
+    const inside = () => page.waitForFunction((t) => globalThis.groddleQA?.snapshot?.()?.street?.tsid === t && document.querySelector('canvas')?.dataset.modelHome === '1', home.tsid, { timeout: 90_000 });
+    /** The home, as a page opens on it; one for the Testers' Lab only is entered from the Lab, by its Teleporter. */
+    const open = async () => {
+      await page.goto(`http://127.0.0.1:${server.port}/public/play/?autostart=1&fresh=1&questoffer=off&hstip=0&timedemo=day${home.lab ? '&qa=testerlab' : `&streetdemo=${home.tsid}`}`);
+      if (home.lab) {
+        await page.waitForFunction(() => document.querySelector('canvas')?.dataset.testerLab === '1', null, { timeout: 90_000 });
+        await page.waitForTimeout(4000);
+        await page.evaluate(() => document.querySelector('[data-tlab-prototypes]').click());
+        await page.click(`[data-tlab-home-go="${home.tsid}"]`);
+      }
+      await inside();
+      await page.waitForTimeout(6000);
+    };
+    await open();
     const put = async (x, y) => {
       await page.evaluate(([a, b]) => globalThis.groddleQA.placeAvatar(a, b), [x, y - 2]);
       await page.waitForTimeout(1600);
@@ -109,9 +123,7 @@ try {
           await page.evaluate(() => globalThis.groddleSeats.beside('seat_sit'));
           await page.waitForTimeout(1500);
           await shot(`${name}-two`);
-          await page.reload();
-          await page.waitForFunction(() => document.querySelector('canvas')?.dataset.modelHome === '1', null, { timeout: 90_000 });
-          await page.waitForTimeout(5000);
+          await open();
           await put(Math.max(30, x1 + 20), floorUnder(x1 + 20, y));
           await run('seat_lie');
           await page.waitForTimeout(1800);

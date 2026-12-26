@@ -26,7 +26,14 @@
  *   way            the street its sign stands on: { tsid, label, post }. A road open to everyone, a post with an arm free
  *   words          the Map card's: `way` (how to get there) and `here` (while you stand in it)
  *   openAir        where Glitchmas snow falls, [x1, y1, x2, y2] in the picture's px (0, 0 the top left): never under a roof
+ *   row            only where several homes stand in a row (js/cottages.js): the row's name. The post has one arm for the row,
+ *                  to its first home; each front door leads on to the next, the last one's back out; each yard has a sign to
+ *                  the rest; and the row is one line of the Map card
+ *   style          the shell's style, in a row (tools/model-home/cottage-styles.json)
+ *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
+import { COTTAGES, LAB_COTTAGES } from './cottages.js';
+
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
 const PITIKA = { tsid: 'GHVE9CULH652BV2', label: 'Pitika Parse', post: 'signpost_2' };
@@ -160,10 +167,26 @@ export const MODEL_HOMES = Object.freeze([
     },
     openAir: [[-750, -1600, 2450, 545]], // the yard and the terrace: everything under them is indoors
   }),
+  ...COTTAGES.map(home), // the Groddle Meadow cottages (js/cottages.js)
 ]);
 
-const BY_TSID = new Map(MODEL_HOMES.map((h) => [h.tsid, h]));
+/**
+ * The homes only the Testers' Lab leads to (Austin, 2026-12-25). Kept out of MODEL_HOMES so that nothing made from it can
+ * name one; everything that lists streets asks isLabHome too (js/map-graph.js unlistedStreetWhy).
+ */
+export const LAB_HOMES = Object.freeze(LAB_COTTAGES.map(home));
+
+const BY_TSID = new Map([...MODEL_HOMES, ...LAB_HOMES].map((h) => [h.tsid, h]));
 const g = (tsid) => String(tsid || '').replace(/^L/, 'G');
+export const isLabHome = (tsid) => Boolean(BY_TSID.get(g(tsid))?.lab);
+
+/** The homes a home stands in a row with, itself included, in the order you walk them. */
+export const homeRow = (home) => (home.row ? MODEL_HOMES.filter((h) => h.row === home.row) : [home]);
+/** The one the row's arm on the post leads to. */
+export const leadsRow = (home) => homeRow(home)[0] === home;
+/** The next home its front door leads on to, or null: back out to its `way`. */
+export const nextHome = (home) => homeRow(home)[homeRow(home).indexOf(home) + 1] || null;
+
 /** The home's row for a street id (either letter), or null. */
 export const modelHome = (tsid) => BY_TSID.get(g(tsid)) || null;
 export const isModelHome = (tsid) => BY_TSID.has(g(tsid));
@@ -180,22 +203,23 @@ export function modelHomeSnow(street) {
   return h && { rects: h.openAir.map(([x1, y1, x2, y2]) => [x1, y1, x2 - x1, y2 - y1]) };
 }
 
-/** The Map card's own words (ours: Glitch's map never named the places). */
+/** The Map card's own words (ours: Glitch's map never named the places, or put homes in a row). */
 export const MODEL_HOME_TEXT = Object.freeze({ several: 'Model Homes', go: 'Show the way' });
 
 /**
  * PURE: the Map card for the region on show, or null where it has no model home: { title, homes: [{ tsid, name, text, go }] }.
- * One home is the card's title and has no `name`; several each have theirs. `go` is false while you stand in it.
+ * One home is the card's title and has no `name`; several each have theirs, and a row of them has one line, for its first.
+ * `go` is false while you stand in it.
  */
 export function modelHomeCard({ hubId, streetTsid } = {}) {
-  const here = MODEL_HOMES.filter((h) => h.hubId === String(hubId ?? ''));
+  const here = MODEL_HOMES.filter((h) => h.hubId === String(hubId ?? '') && leadsRow(h));
   if (!here.length) return null;
   const one = here.length === 1;
   return {
     title: one ? here[0].label : MODEL_HOME_TEXT.several,
     homes: here.map((h) => {
-      const inside = h.tsid === g(streetTsid);
-      return { tsid: h.tsid, name: one ? '' : h.label, text: inside ? h.words.here : h.words.way, go: !inside };
+      const inside = homeRow(h).find((r) => r.tsid === g(streetTsid));
+      return { tsid: h.tsid, name: one ? '' : h.row || h.label, text: inside ? inside.words.here : h.words.way, go: !inside };
     }),
   };
 }

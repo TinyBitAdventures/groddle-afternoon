@@ -582,6 +582,10 @@
     "made-up: (R63), and no player's game can hand another made-up words. Here a Book with a key leaves as": "hall-books",
     "ours: * - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js)": "hall-books"
   },
+  "public/js/cottages.js": {
+    "glitch-had-none: * of corey3.swf. Glitch never had them as model homes; the ids are its own": "model-home-cottages",
+    "ours: * Ours: how you go round them. Each size is a row of": "model-home-cottages"
+  },
   "public/js/crabs.js": {
     "ours: * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays": "crab-bubble-closes-out-of-reach",
     "ours: Ours (Austin 2026-12-24, #1672 and #1821): the crab's": "crab-broke-card"
@@ -2316,7 +2320,7 @@
   },
   "public/js/model-home.js": {
     "ours: * - Ours: the way in is an arm on Torpan Cleft's east": "model-home-way",
-    "ours: The Map card's own words (ours: Glitch's map never named the places).": "model-home-way",
+    "ours: The Map card's own words (ours: Glitch's map never named the places, or put": "model-home-way",
     "ours: and Glitch's own (the same with an L); an id of ours says so in its layout's": "model-home-way"
   },
   "public/js/moon-wallpaper.js": {
@@ -3931,6 +3935,9 @@
   },
   "tools/map-places/build.mjs": {
     "ours: * it on the Map). Ours: Glitch's map had no such list. Nothing here is": "map-places"
+  },
+  "tools/model-home/cottages.mjs": {
+    "guess: * why what it was and what is guessed, added to the": "model-home-cottages"
   },
   "tools/old-house-storage/build.mjs": {
     "glitch-had-none: * Glitch never put one on a 2012 house's bookshelf line, where": "old-cabinet-foot",

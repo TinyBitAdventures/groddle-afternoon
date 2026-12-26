@@ -18134,6 +18134,30 @@
    "rows": []
   },
   {
+   "id": "model-home-cottages",
+   "title": "The Groddle Meadow cottages stand in rows you walk through, and two of them only in the Testers' Lab",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/cottages.js",
+     "symbol": "COTTAGES"
+    },
+    {
+     "file": "tools/model-home/cottages.mjs",
+     "symbol": "cottageLayout"
+    },
+    {
+     "file": "public/js/deco-seats.js",
+     "symbol": "paintedDeco"
+    }
+   ],
+   "why": "Glitch had fifteen meadow cottages as home templates, never as model homes. One arm a size on Gregarious Grange, a door on from each to the next, and a sign in each yard keep thirteen of them easy to see. The arcade two draw other companies' characters, so only testers visit them. Seats are where Tiny Speck painted chairs into the houses.",
+   "ruling": "Austin 2026-12-25 (\"Can we restore all of these\"; \"Let's wire in the arcade cottages for the testing lab only\").",
+   "noCompare": "An addition of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
    "id": "kfc-any-capitals",
    "title": "KFC scares chickens in any capitals",
    "kind": "behaviour",

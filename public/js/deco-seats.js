@@ -82,6 +82,21 @@ export function mapSeat(deco) {
   return { classTsid: MAP_SEATS[s.kind], label: label || SEAT_WORDS[s.kind], seat: { x: s.x ?? 0, y: s.y, w: s.w } };
 }
 
+/**
+ * A seat painted into a bigger piece of art (the Groddle Meadow cottages, js/cottages.js: Glitch drew each house and its
+ * furniture as one deco): a street's `seats` rows have no picture of their own, { kind, x, y, w, b, label?, face?, byDoor? } in the
+ * street's screen px: x the seat's middle, y its height, w how wide it is, b the floor under it, and face the way a chair
+ * drawn from the side seats you (1 right, -1 left); one with byDoor is only clicked, so Enter beside it takes the door. As the see-through deco (mapSeat's) the rest of this file reads, its
+ * clickable box a little higher than the seat; null for a row that makes no sense.
+ */
+export const PAINTED_BACK = 36;
+export function paintedDeco(s) {
+  if (!s || ![s.x, s.y, s.w, s.b].every((v) => typeof v === 'number' && Number.isFinite(v)) || s.w <= 0 || s.y >= s.b) return null;
+  const h = s.b - s.y + PAINTED_BACK;
+  const deco = { painted: true, x: s.x, y: s.b, w: s.w, h, seat: { kind: s.kind, x: 0, y: (s.b - s.y) / h, w: 1, label: s.label }, ...(s.face === 1 || s.face === -1 ? { face: s.face } : {}), ...(s.byDoor === true ? { byDoor: true } : {}) };
+  return mapSeat(deco) ? deco : null;
+}
+
 /** What a deco is called when it is a seat, or ''. */
 export function decoSeatLabel(deco) {
   return mapSeat(deco)?.label || (isDecoSeat(deco?.sprite) ? DECO_SEATS[deco.sprite].label : '');
@@ -115,6 +130,7 @@ export function decoSeatRow(deco, pos) {
   if (!w || !h) return null;
   const dir = deco.flip ? -1 : 1;
   const cx = pos.x + dir * def.seat.x * w;
+  const face = deco.face || dir * seatFace(deco.sprite);
   const y = Math.round(pos.y - def.seat.y * h);
   const half = (def.seat.w * w) / 2;
   return {
@@ -125,7 +141,7 @@ export function decoSeatRow(deco, pos) {
     w: Math.round(w),
     h: Math.round(h),
     flip: Boolean(deco.flip),
-    ...(seatFace(deco.sprite) ? { facing: dir * seatFace(deco.sprite) } : {}),
+    ...(face ? { facing: face } : {}),
     lines: [[Math.round(cx - half), y, Math.round(cx + half), y]],
   };
 }
@@ -142,6 +158,7 @@ function movesWithGround(layer, street) {
  * The street's seat decos: [{ key, row (decoSeatRow), deco, layerId, front }]. front: drawn in a
  * layer over the avatars (js/street-render.js layerDrawsInFront), whose sitter must be drawn over it.
  * Hidden or turned decos, hidden layers, and layers that slide against the ground (parallax), seat no one.
+ * The seats painted into its art (paintedDeco) come after them, on the middleground.
  */
 export function streetDecoSeats(street) {
   const layers = Array.isArray(street?.layers) ? street.layers : [];
@@ -163,5 +180,11 @@ export function streetDecoSeats(street) {
       found.push({ key: row.id, row, deco, layerId: String(layer.id || ''), front: midZ !== null && layer.id !== 'middleground' && (layer.z ?? li) > midZ });
     }
   });
+  for (const deco of (Array.isArray(street?.seats) ? street.seats : []).map(paintedDeco)) {
+    const row = deco && decoSeatRow(deco, deco);
+    if (!row || seen.has(row.id)) continue;
+    seen.add(row.id);
+    found.push({ key: row.id, row, deco, layerId: 'middleground', front: false });
+  }
   return found;
 }

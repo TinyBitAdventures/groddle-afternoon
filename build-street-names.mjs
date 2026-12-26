@@ -37,7 +37,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { files, listZones, mergeZoneIndex } from './tools/builder/zones.mjs';
-import { MODEL_HOMES } from './public/js/model-home.js?v=008ba9cc';
+import { LAB_HOMES, MODEL_HOMES } from './public/js/model-home.js?v=008ba9cc';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const gsjs = process.env.GSJS_ROOT || decodeURIComponent(new URL('../glitch-GameServerJS', import.meta.url).pathname);
@@ -116,6 +116,8 @@ for (const hubs of Object.values(maps.streets || {})) {
 
 // A model home goes by its own row's label (the map data spells one "Medium  Alakol Model Home").
 for (const home of MODEL_HOMES) names.set(home.tsid.slice(1), { name: home.label, hubId: home.hubId });
+// One for the Testers' Lab only keeps the name its builder gave it (js/cottages.js), not its template's.
+for (const home of LAB_HOMES) names.delete(home.tsid.slice(1));
 
 const indexText = await readFile(indexPath, 'utf8');
 const index = JSON.parse(indexText);

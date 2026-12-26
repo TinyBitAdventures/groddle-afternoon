@@ -28,6 +28,12 @@ export function doorSpot(layout, key) {
 }
 /** The door that leads out to the street the sign is on (the one with no `to`). */
 export const frontDoor = (layout) => Object.keys(layout.doors).find((key) => !layout.doors[key].to);
+/** What Enter reaches from where you stand, px (game.js interactReach). */
+export const ENTER_REACH = 100;
+/** A painted seat Enter would reach from a door is sat on by a click, so Enter there takes the door at once. */
+export const byDoor = (layout, seat) => Object.values(layout.doors).some((d) => Math.abs(d.x - seat.x) - seat.w / 2 <= ENTER_REACH);
+/** Where you come in: inside the front door, or where the layout says (`arrive`: a row's cottage, by its yard's sign). */
+export const arriveSpot = (layout) => layout.arrive || doorSpot(layout, frontDoor(layout));
 
 function layerOf(def, layout, world) {
   const W = layout.size[0];
@@ -51,6 +57,7 @@ function layerOf(def, layout, world) {
       return {
         sprite: p.sprite,
         ...(p.src ? { src: p.src } : {}),
+        ...(p.frame ? { frame: p.frame } : {}),
         ...at(d.x, d.b),
         w: Math.round(p.w * k),
         h: Math.round(p.h),
@@ -67,9 +74,10 @@ function layerOf(def, layout, world) {
 /**
  * @param {object} home its row in js/model-home.js MODEL_HOMES
  * @param {object} layout its layouts/<layout>.json
- * @param {{ wayOut?: { x:number, y:number, arrive:{x:number,y:number} } | null }} ctx where the front door lets you out
+ * @param {{ wayOut?: object | null, sign?: object[] }} ctx where the front door lets you out ({ x, y, arrive }, and in a
+ *   row the next home's tsid, label and street), and the arms of its own signpost (a layout's `sign`)
  */
-export function modelHomeStreet(home, layout, { wayOut = null } = {}) {
+export function modelHomeStreet(home, layout, { wayOut = null, sign = [] } = {}) {
   const bounds = boundsOf(layout);
   const world = { x: (px) => Math.round(px + bounds.l) + 0, y: (py) => Math.round(py + bounds.t) + 0 }; // + 0: never -0
   const platforms = Object.entries(layout.floors).flatMap(([name, pts]) => pts.slice(1).map(([x2, y2], i) => ({
@@ -100,6 +108,8 @@ export function modelHomeStreet(home, layout, { wayOut = null } = {}) {
   barriers.push(...(layout.slabs || []).filter((q) => q.side).map((q) => ({ id: `wall_model_home_${q.id}_side`, x: world.x(q.x1), y: world.y(0), h: q.y, pc_perm: -q.side })));
   const ladders = (layout.ladders || []).map((l) => ({ id: `ladder_model_home_${l.id}`, x: world.x(l.x), y: world.y(l.b), w: l.w, h: l.h }));
   const layers = layout.layers.map((def) => layerOf(def, layout, world));
+  const s = layout.sign;
+  const signposts = s && sign.length ? [{ id: 'signpost_model_home', x: world.x(s.x), y: world.y(s.b), w: s.w, h: s.h, connects: sign }] : [];
   return {
     source: layout.source,
     reconstructed: true,
@@ -111,21 +121,24 @@ export function modelHomeStreet(home, layout, { wayOut = null } = {}) {
     bounds,
     platforms,
     layers,
-    signposts: [],
+    signposts,
     doors,
+    ...(layout.seats?.length ? { seats: layout.seats.map((q) => (byDoor(layout, q) ? { ...q, byDoor: true } : q)) } : {}),
     barriers,
-    stats: { platformCount: platforms.length, layerCount: layers.length, decoCount: layers.reduce((n, l) => n + l.decos.length, 0), signpostCount: 0, doorCount: doors.length, ladderCount: ladders.length, barrierCount: barriers.length },
+    stats: { platformCount: platforms.length, layerCount: layers.length, decoCount: layers.reduce((n, l) => n + l.decos.length, 0), signpostCount: signposts.length, doorCount: doors.length, ladderCount: ladders.length, barrierCount: barriers.length },
     gradient: { ...layout.sky },
+    ...(layout.endShade ? { endShade: layout.endShade } : {}),
     ladders,
     why: { ...layout.why },
   };
 }
 
-export function modelHomeIndexEntry(street) {
-  return { label: street.label, file: `assets/streets/${street.tsid}.json`, hubId: street.hubId, hubName: street.hubName, platforms: street.platforms.length, decos: street.stats.decoCount, reconstructed: true };
+/** Its row in the street index. One for the Testers' Lab only goes by the Lab's name there, and is `unlisted`. */
+export function modelHomeIndexEntry(home, street) {
+  return { ...(home.lab ? { unlisted: true } : {}), label: home.lab ? home.way.label : street.label, file: `assets/streets/${street.tsid}.json`, hubId: street.hubId, hubName: street.hubName, platforms: street.platforms.length, decos: street.stats.decoCount, reconstructed: true };
 }
 
-/** The arm its way-in signpost gains: it lands you inside its front door. */
-export function wayArm(home, layout) {
-  return { tsid: home.source, label: home.label, hub_id: home.hubId, arrive: doorSpot(layout, frontDoor(layout)) };
+/** A signpost's arm to it: a row's first home has the row's name on its way-in sign (`label`). */
+export function wayArm(home, layout, label = home.label) {
+  return { tsid: home.source, label, hub_id: home.hubId, arrive: arriveSpot(layout) };
 }

@@ -11,6 +11,7 @@ Public show houses of the old home streets (I441): anybody may walk through one,
 | --- | --- |
 | `layouts/*.json` | one measured layout per home |
 | `street.mjs` | layout to street JSON (pure) |
+| `cottages.mjs`, `cottage-styles.json` | the Groddle Meadow cottages: a size's shell with one style in it (below) |
 | `furniture.mjs` | what a furniture piece is, and where each seat is sat on (pure) |
 | `build.mjs` | writes the files; `--check` |
 | `fit.py` | measures a layout against a saved picture |
@@ -21,6 +22,14 @@ Public show houses of the old home streets (I441): anybody may walk through one,
 `tsid` and `source` (the same id with G and L; make one up only when Glitch had none, and say so in the layout's `why.street`), `label`, `hubId`, `hubName`, `layout`, `way` (`{ tsid, label, post }`: a street whose road is open to everyone, `js/open-roads.js`, and a signpost of it with an arm free, five at most), `words` (`way` and `here`, the Map card's; no dashes, never the name Glitch), `openAir` (rectangles in picture px where Glitchmas snow falls, never under a roof).
 
 One home in a region is the card's title. Two or more share a card called Model Homes, a line each, so write `way` so it reads well under its own name.
+
+`row` puts homes in a row, for a region with many (`js/cottages.js`): the post has one arm for the row, the front door of each leads on to the next one's yard and the last one's back out, a sign in every yard (`sign` in the layout, `arrive` where you come in beside it) goes to the others and out, and the row is one line of the Map card. A row holds five at most.
+
+`LAB_HOMES` are for the Testers' Lab only, and never in `MODEL_HOMES`. Their front door leads back to the Lab, `TESTER_LAB_PROTOTYPES` has the card that goes in, `features/tester-lab-feature.js` turns everyone else back, and the realtime server lets in testers alone (class `lab_home`). Anything new that lists streets must leave out an index row with `unlisted`, or ask `isLabHome`; `tests/i441-lab-cottages.test.js` holds all of it.
+
+## The cottages
+
+Glitch drew each meadow cottage, furniture and all, as one deco, so the fifteen are three shells (`layouts/cottage-<size>.json`: yard, sky, floor, door, with `HOUSE` where the house goes) and a row each in `cottage-styles.json` (`deco`, `glass`, `furniture`, `seats`, `why`, x in the house's own px). To change a yard, edit its shell; to change a room, its row. `shots.mjs` takes a style's name (`small-3`).
 
 ## The layout
 
@@ -40,6 +49,8 @@ Everything is in picture px: 0, 0 the top left, one px one world px (check that 
 | `rooms` | boxes to photograph |
 | `furniture` | the staging (below) |
 | `indoors`, `outdoors` | points the tests hold dry, and snowed on |
+| `seats` | seats painted into the house's own art, `{ kind, x, y the seat, b its foot, w, label, face? }`: sat on like the rest, with no picture of their own (`js/deco-seats.js` `paintedDeco`). The builder marks one within Enter's reach of a door `byDoor`: a click sits, Enter takes the door |
+| `endShade` | the shade past the street's ends, for a house cut off flush with one |
 | `why` | `street`, `bounds`, `floors`, `guessed` at least: what is measured, off what, and what is not |
 | `decos` | `{ n, g, x, b, w, h, r?, flip?, seat? }`: x the centre, b the foot, sizes as the picture shows them |
 

@@ -8,6 +8,8 @@
  * - Stairs lead to each other, the front door and the signpost's arm lead both ways, and the post is on an open road.
  * - The furniture is scenery: seats you can reach and sit on, nothing in front of a door, nothing of anybody's.
  * - Nothing spawns, no snow falls indoors, and no Completist counts it (Glitch's maps never listed one).
+ * - A row of cottages (js/cottages.js) leads on from door to door and back out, with a sign in each yard. The two for the
+ *   Testers' Lab only are checked here as homes, and tests/i441-lab-cottages.test.js holds who gets in.
  *
  * Run: node --test tests/i441-model-home.test.js
  */
@@ -24,14 +26,15 @@ import { populationForStreet } from '../public/js/street-ecology.js?v=c5988860';
 import { isNonCountingStreet } from '../public/js/exploration.js?v=e2d4aad1';
 import { DECO_SEAT_FACES, decoSeatLabel, streetDecoSeats } from '../public/js/deco-seats.js?v=6672a847';
 import { hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=e7759aaf';
-import { MODEL_HOMES, MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow } from '../public/js/model-home.js?v=3a7baf94';
+import { LAB_HOMES, MODEL_HOMES, MODEL_HOME_TEXT, homeRow, isModelHome, leadsRow, modelHome, modelHomeCard, modelHomeEcology, modelHomeSnow, nextHome } from '../public/js/model-home.js?v=3a7baf94';
 import { buildModelHomes, readLayout } from '../tools/model-home/build.mjs';
-import { doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
+import { ENTER_REACH, arriveSpot, doorId, doorSpot, floorAt, frontDoor } from '../tools/model-home/street.mjs';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public/assets/streets');
 const read = (tsid) => JSON.parse(readFileSync(join(dir, `${tsid}.json`), 'utf8'));
 const built = buildModelHomes();
+const EVERY_HOME = [...MODEL_HOMES, ...LAB_HOMES];
 
 /** The game's own walking on one home: drive a body, settle, name the floor the feet are on. */
 function walker(street, layout) {
@@ -107,11 +110,13 @@ const HIGH_JUMPS = [500, 720].map(jumpFor);
 
 describe('I441: the registry', () => {
   it('names each home once, with an id of its own and a layout, and leaves no layout over', () => {
-    assert.equal(new Set(MODEL_HOMES.map((h) => h.tsid)).size, MODEL_HOMES.length);
-    assert.equal(new Set(MODEL_HOMES.map((h) => h.label)).size, MODEL_HOMES.length);
+    assert.equal(new Set(EVERY_HOME.map((h) => h.tsid)).size, EVERY_HOME.length);
+    assert.equal(new Set(EVERY_HOME.map((h) => h.label)).size, EVERY_HOME.length);
     const layouts = readdirSync(join(root, 'tools/model-home/layouts')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
-    assert.deepEqual(layouts, MODEL_HOMES.map((h) => h.layout).sort());
-    for (const h of MODEL_HOMES) {
+    assert.deepEqual(layouts, [...new Set(EVERY_HOME.map((h) => h.layout))].sort()); // a size of cottage is one shell
+    const styles = Object.keys(JSON.parse(readFileSync(join(root, 'tools/model-home/cottage-styles.json'), 'utf8')));
+    assert.deepEqual(styles.sort(), EVERY_HOME.filter((h) => h.style).map((h) => h.style).sort());
+    for (const h of EVERY_HOME) {
       assert.match(h.tsid, /^G[A-Z0-9]{12,15}$/);
       assert.equal(h.source.slice(1), h.tsid.slice(1));
       assert.equal(modelHome(h.source), h);
@@ -125,13 +130,22 @@ describe('I441: the registry', () => {
   it('the Map card names every home of the region on show, and drops the button of the one you are in', () => {
     assert.equal(modelHomeCard({ hubId: 'none' }), null);
     for (const hubId of new Set(MODEL_HOMES.map((h) => h.hubId))) {
-      const here = MODEL_HOMES.filter((h) => h.hubId === hubId);
+      const here = MODEL_HOMES.filter((h) => h.hubId === hubId && leadsRow(h)); // a row of cottages is one line
       const card = modelHomeCard({ hubId: Number(hubId), streetTsid: here[0].way.tsid });
       assert.equal(card.title, here.length === 1 ? here[0].label : MODEL_HOME_TEXT.several);
       assert.deepEqual(card.homes.map((r) => [r.tsid, r.text, r.go]), here.map((h) => [h.tsid, h.words.way, true]));
-      if (here.length > 1) assert.deepEqual(card.homes.map((r) => r.name), here.map((h) => h.label));
+      if (here.length > 1) assert.deepEqual(card.homes.map((r) => r.name), here.map((h) => h.row || h.label));
       for (const h of here) assert.deepEqual(modelHomeCard({ hubId, streetTsid: h.tsid }).homes.filter((r) => !r.go).map((r) => [r.tsid, r.text]), [[h.tsid, h.words.here]]);
     }
+  });
+
+  it('the thirteen cottages are three short lines of Groddle Meadow\'s card, and stay so wherever in a row you are', () => {
+    const names = ['Small', 'Medium', 'Large'].map((z) => `${z} Cottage Model Homes`);
+    assert.deepEqual(modelHomeCard({ hubId: '58' }).homes.map((r) => r.name), names);
+    const second = MODEL_HOMES.filter((h) => h.row)[1];
+    const card = modelHomeCard({ hubId: '58', streetTsid: second.tsid });
+    assert.deepEqual(card.homes.map((r) => [r.name, r.go]), names.map((n, i) => [n, i > 0]));
+    assert.equal(card.homes[0].text, second.words.here);
   });
 
   it('Alakol has both of the ones Glitch named, the Large and the Medium', () => {
@@ -139,11 +153,11 @@ describe('I441: the registry', () => {
   });
 });
 
-for (const home of MODEL_HOMES) {
+for (const home of EVERY_HOME) {
   const street = read(home.tsid);
   const layout = readLayout(home);
   const way = read(home.way.tsid);
-  const post = way.signposts.find((s) => s.id === home.way.post);
+  const post = home.lab ? null : way.signposts.find((s) => s.id === home.way.post);
   const { W, H, drive, floorOf, walk, settle } = walker(street, layout);
   const doorOf = (key) => street.doors.find((d) => d.id === doorId(key));
   const front = frontDoor(layout);
@@ -151,12 +165,12 @@ for (const home of MODEL_HOMES) {
   describe(`I441: ${home.label}, the street file`, () => {
     it('is what the builder writes, marked as a rebuild, with its evidence and what is guessed', () => {
       assert.deepEqual(street, built.homes.find((h) => h.home === home).street);
-      assert.deepEqual(way, JSON.parse(built.files[`${home.way.tsid}.json`]));
+      if (!home.lab) assert.deepEqual(way, JSON.parse(built.files[`${home.way.tsid}.json`]));
       assert.deepEqual(JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8')).streets[home.tsid], built.homes.find((h) => h.home === home).row);
       assert.equal(street.reconstructed, true);
       for (const k of ['street', 'bounds', 'floors', 'guessed']) assert.ok(street.why[k], k);
       assert.doesNotThrow(() => assertStreetGeometry(street));
-      assert.deepEqual(street.signposts, []);
+      assert.equal(street.signposts.length, home.row ? 1 : 0);
       assert.equal(street.layers.flatMap((l) => l.decos).length, street.stats.decoCount);
     });
 
@@ -302,19 +316,51 @@ for (const home of MODEL_HOMES) {
       }
     });
 
+    if (home.lab) {
+      it('its only way out is back to the Lab, and nothing in the game\'s streets leads in', () => {
+        assert.deepEqual(street.doors.map((d) => doorDestination(d).street), [home.way.tsid]);
+        assert.deepEqual(doorDestination(street.doors[0]).arrive, arrivalInTarget(way, street.doors[0].connect.x, street.doors[0].connect.y) && street.doors[0].connect.arrive);
+        assert.equal(floorOf(settle(home.arrive.x, home.arrive.y)), layout.doors[front].floor);
+        assert.deepEqual(home.arrive, layout.arrive);
+      });
+      return;
+    }
+
+    if (home.row) {
+      it('stands in its row: the door leads on to the next yard, the last one\'s out, and its sign to every other and out', () => {
+        const row = homeRow(home);
+        const next = nextHome(home);
+        const out = doorDestination(doorOf(front));
+        assert.equal(out.street, next ? row[row.indexOf(home) + 1].tsid : home.way.tsid);
+        const [sign] = street.signposts;
+        assert.ok(sign.connects.length <= 5, 'a post holds five arms');
+        assert.deepEqual(sign.connects.map((c) => `G${c.tsid.slice(1)}`), [home.way.tsid, ...row.filter((h) => h !== home).map((h) => h.tsid)]);
+        for (const { street: to, arrive } of [out, ...sign.connects.map((c) => ({ street: `G${c.tsid.slice(1)}`, arrive: c.arrive }))]) {
+          if (to === home.way.tsid) assert.deepEqual(arrive, (({ x, y }) => ({ x, y }))(arrivalInTarget(way, post.x, post.y)));
+          else assert.deepEqual(arrive, arriveSpot(readLayout(modelHome(to))));
+        }
+        const at = arriveSpot(layout);
+        assert.equal(floorOf(settle(at.x, at.y)), layout.doors[front].floor);
+        assert.ok(Math.abs(at.x - layout.sign.x) < 40, 'you come in beside the sign');
+        assert.equal(doorAt(street.doors, at.x, at.y), null);
+        assert.equal(post.connects.filter((c) => c.tsid === home.source).length, leadsRow(home) ? 1 : 0);
+      });
+      if (!leadsRow(home)) return;
+    }
+
     it(`${home.way.label}'s post leads in by the front door, and it leads back beside the post${WAY_OPENS_WITH_ITS_ROAD.has(home.tsid) ? '' : ', on a road open to everyone'}`, () => {
       const arm = post.connects.filter((c) => c.tsid === home.source);
       assert.equal(arm.length, 1);
-      assert.equal(arm[0].label, home.label);
+      assert.equal(arm[0].label, home.row || home.label);
       assert.ok(post.connects.length <= 5, 'a post holds five arms');
       assert.equal(floorOf(settle(arm[0].arrive.x, arm[0].arrive.y)), layout.doors[front].floor);
-      assert.equal(doorAt(street.doors, arm[0].arrive.x, arm[0].arrive.y, DOOR_PAD)?.id, doorId(front));
+      if (!home.row) assert.equal(doorAt(street.doors, arm[0].arrive.x, arm[0].arrive.y, DOOR_PAD)?.id, doorId(front));
       // Its road is open to everyone from the start, so nobody is shut in or out.
       const jobs = JSON.parse(readFileSync(join(dir, '../content/street-jobs.json'), 'utf8')).jobs;
       // Aranna has no street like that: every one is a project's (WAY_OPENS_WITH_ITS_ROAD).
       if (WAY_OPENS_WITH_ITS_ROAD.has(home.tsid)) assert.equal(read(home.way.tsid).hubId, home.hubId);
       else for (const job of Object.values(jobs).filter((j) => j.kind === 'street' && j.street === home.way.tsid)) assert.ok(exemptForEveryone(job));
-      const out = doorDestination(doorOf(front));
+      const out = doorDestination(read(homeRow(home).at(-1).tsid).doors.find((d) => d.id === doorId(front)));
       assert.equal(out.street, home.way.tsid);
       const at = arrivalInTarget(way, post.x, post.y);
       assert.ok(at.snapped);
@@ -331,7 +377,7 @@ for (const home of MODEL_HOMES) {
       const couch = seats.find((s) => s.row.classTsid === 'map_couch');
       assert.deepEqual(seatVerbs(couch.row.classTsid).map((v) => v.id), ['seat_sit', 'seat_lie']);
       // Every seat the layout asks for is one (mapSeat drops a seat whose numbers make no sense).
-      assert.equal(seats.filter((s) => s.deco.seat).length, staged.filter((d) => d.seat).length);
+      assert.equal(seats.filter((s) => s.deco.seat).length, staged.filter((d) => d.seat).length + (street.seats || []).length);
     });
 
     it('every seat is over a floor you can stand on, near enough to get onto and back off', () => {
@@ -355,9 +401,19 @@ for (const home of MODEL_HOMES) {
       }
     });
 
+    it('Enter at a door takes the door: no seat is in its reach there, but one that is only clicked', () => {
+      const spots = [...Object.values(layout.doors), ...(layout.sign ? [{ x: layout.sign.x, floor: layout.doors[front].floor }] : [])];
+      for (const { x, floor } of spots) {
+        const y = floorAt(layout.floors[floor], x);
+        const here = seats.filter((s) => Math.abs(s.row.y - y) < 150); // on this floor, not the one over or under it
+        for (const { row, deco } of here) assert.ok(deco.byDoor || Math.abs(row.x - x) - row.w / 2 > ENTER_REACH, `${decoSeatLabel(deco)} is in reach at ${x}`);
+      }
+      assert.ok(seats.filter((s) => !s.deco.byDoor).length >= 2);
+    });
+
     it('a chair drawn from the side seats you the way it faces', () => {
       for (const { row, deco } of seats) {
-        const face = Object.keys(DECO_SEAT_FACES).find((k) => deco.sprite === k || deco.sprite.startsWith(`${k}_`));
+        const face = Object.keys(DECO_SEAT_FACES).find((k) => deco.sprite === k || deco.sprite?.startsWith(`${k}_`));
         if (!face) continue;
         const want = DECO_SEAT_FACES[face] * (deco.flip ? -1 : 1);
         assert.equal(seatFor(row, 'seat_sit', { fromX: row.x, fromY: row.y, facing: -want }).facing, want, deco.sprite);

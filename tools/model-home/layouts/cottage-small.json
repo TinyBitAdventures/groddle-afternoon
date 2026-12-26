@@ -1,0 +1,58 @@
+{
+  "size": [2200, 700],
+  "source": "reconstruction: Small Cottage Model Home (tools/model-home/cottages.mjs), measured on the whole-street pictures of its template and its size's",
+  "swfs": "groddle1.swf,groddle_arid.swf,corey3.swf",
+  "sky": {"top": "60FDF4", "bottom": "C8FFFA"},
+  "layers": [
+    {"g": "L2", "id": "T_model_home_far", "name": "bg_2", "z": -2, "w": 1760, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}},
+    {"g": "L1", "id": "T_model_home_near", "name": "bg_1", "z": -1, "w": 1980, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}},
+    {"g": "mg", "id": "middleground", "name": "middleground", "z": 0, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}},
+    {"g": "mp", "id": "middleplus", "name": "middleplus", "z": 1, "filters": {"brightness": 0, "contrast": 0, "saturation": 0}}
+  ],
+  "floors": {"ground": [[0, 607], [1065, 607], [1105, 593], [2147, 593]]},
+  "drawn": {"ground": [0, 2173]},
+  "walls": [{"id": "front_outside", "x": 1188, "y": 0, "h": 322}, {"id": "front_inside", "x": 1260, "y": 0, "h": 322}, {"id": "between_left", "x": 1596, "y": 0, "h": 322}, {"id": "between_right", "x": 1660, "y": 0, "h": 322}, {"id": "right", "x": 2148, "y": 0, "h": 593}],
+  "slabs": [{"id": "ceiling", "x1": 1260, "x2": 2200, "y": 131}, {"id": "front_door", "x1": 1188, "x2": 1260, "y": 322}, {"id": "doorway", "x1": 1596, "x2": 1660, "y": 322}],
+  "doors": {"front": {"x": 2136, "b": 588, "w": 72, "h": 246, "sprite": "door_asset_house01", "floor": "ground"}},
+  "sign": {"x": 300, "b": 600, "w": 150, "h": 200},
+  "arrive": {"x": 300, "y": 607},
+  "house": 1026,
+  "front": [[172, 0, 60, 118], [172, 118, 25, 204], [581, 118, 25, 204]],
+  "endShade": {"inside": 0, "ramp": 0},
+  "rooms": {"yard": [0, 200, 1226, 700], "hall": [1026, 90, 1626, 700], "room": [1586, 90, 2200, 700]},
+  "furniture": [
+    {"n": "furniture_bench", "x": 640, "b": 592}
+  ],
+  "indoors": [[1420, 400], [1900, 400]],
+  "outdoors": [[300, 100], [600, 560]],
+  "why": {
+    "bounds": "The whole-street pictures of this size are 2200 x 700, the house flush with the right end at its own size (scale 1.000, matched piece by piece on Small 2, Small 4 and Medium 4). 0, 0 in the middle of the street's foot is ours.",
+    "floors": "In the house: players' feet in full size Snaps of three cottages (yellowduckiee 5649488879 and 5650053894, barb-ar 6283303346, eyewonderone 6149077499) stand 24 px over the floor's front edge. It ends where the right wall's foot crosses that line, 27 px short of the street's end, and the wall goes up to the street's top. The front wall and the one between the rooms stand where they cross that line, shut but at their doorways (a shoulder's width kept on each side, so nobody shows through); the ceiling and the doorways' tops are read off the art at the same depth.",
+    "guessed": "The yard's walk line and the step up to the door. Where the yard's bench stands: the pictures have garden plots there, left out because nothing grows in a model home. The far layers' widths (.8 and .9 of the street)."
+  },
+  "decos": [
+    {"n": "groddle_mountain_cut3", "g": "L2", "x": 622, "b": 470, "w": 598.0, "h": 139.0, "r": -5.5},
+    {"n": "groddle_mountain_cut1", "g": "L2", "x": 683.5, "b": 470, "w": 464.5, "h": 133.0, "r": 12.0},
+    {"n": "corey3_mountain_cut2", "g": "L2", "x": 499.5, "b": 460, "w": 808.0, "h": 114.0, "r": 2.0, "flip": 1},
+    {"n": "tree_coniferous2", "g": "L1", "x": 1194, "b": 483, "w": 101.0, "h": 194.3, "r": 0.5},
+    {"n": "tree_coniferous2", "g": "L1", "x": 1138.0, "b": 497.5, "w": 88.0, "h": 178.2, "r": 1},
+    {"n": "corey3_hills_tinyPiny_n1", "g": "L1", "x": 878.5, "b": 650, "w": 1035.6, "h": 293.2},
+    {"n": "corey3_hills_tinyPiny_n1", "g": "L1", "x": 240, "b": 627.5, "w": 798.5, "h": 268.5, "r": 2.0},
+    {"n": "corey3_hills_tinyPiny_n2", "g": "L1", "x": 890.0, "b": 906.5, "w": 1208.5, "h": 484.0, "r": 1.0},
+    {"n": "tree_coniferous2", "g": "L1", "x": 226, "b": 459, "w": 74.3, "h": 123.1, "r": -2.5, "flip": 1},
+    {"n": "tree_coniferous2", "g": "L1", "x": 200, "b": 462, "w": 125.9, "h": 140.4, "r": 1},
+    {"n": "tree_coniferous2", "g": "L1", "x": 173.5, "b": 468, "w": 148.0, "h": 120.2, "r": 4.0, "flip": 1},
+    {"n": "tree_coniferous2", "g": "L1", "x": 114.5, "b": 476.5, "w": 99.3, "h": 205.2},
+    {"n": "tree_coniferous2", "g": "L1", "x": 60.5, "b": 476.5, "w": 113.9, "h": 179.0},
+    {"n": "tree_deciduous1", "g": "mg", "x": 683, "b": 457.0, "w": 101.4, "h": 100.8, "r": -3.0},
+    {"n": "patch_rough8", "g": "mg", "x": 568, "b": 701.5, "w": 1568.0, "h": 250.7},
+    {"n": "grassSlice_extended", "g": "mg", "x": 568, "b": 717.5, "w": 1157.7, "h": 75.9},
+    {"n": "patch_rough7", "g": "mg", "x": 580, "b": 631, "w": 1361.0, "h": 182.5, "r": 2},
+    {"n": "corey3_bush_lightPuff2", "g": "mg", "x": 37.5, "b": 466.5, "w": 111.5, "h": 44.0, "r": 0.5, "flip": 1},
+    {"n": "corey_cover_clover1", "g": "mg", "x": 153.0, "b": 478, "w": 93.3, "h": 21.9, "r": 0.5},
+    {"n": "tree_deciduous1", "g": "mg", "x": 884.5, "b": 499, "w": 214.5, "h": 216.5, "r": -2},
+    {"n": "tree_deciduous2", "g": "mg", "x": 882, "b": 493, "w": 215.0, "h": 207.9, "r": -1.5},
+    {"n": "HOUSE", "g": "mg", "x": 1613.0, "b": 700, "w": 1174, "h": 700},
+    {"n": "house_step_plant", "g": "mp", "x": 1061.0, "b": 699.5, "w": 23.5, "h": 108.5, "r": 2}
+  ]
+}

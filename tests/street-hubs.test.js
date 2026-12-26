@@ -17,7 +17,7 @@ import vm from 'node:vm';
 
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
-import { MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=3a7baf94';
+import { LAB_HOMES, MODEL_HOMES, modelHome } from '../public/js/model-home.js?v=3a7baf94';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = join(ROOT, '../streets/mnt/stos/location_data');
@@ -71,7 +71,7 @@ test('every street on the map lists has its own location hub, which the map data
 
 test('rebuilt rooms (no location XML) keep a hub the map data lists them under', () => {
   const rebuilt = rows.filter((r) => !r.own);
-  assert.equal(rebuilt.length, 104 + MODEL_HOMES.length); // + the model homes (I441), + Tii Street Treehouses' 1200 and 1300 blocks (2026-12-23), + Amerran, Oulanka and Coci Villa Apartments and Vuos Bosca Treehouses' block (2026-12-21), + The Testers' Lab (GIFTESTERSLAB01, hub 67), Host an Event Party Hall & Event Room (GIEVENTHALL0001, GIEVENTSTAFF001, hub 67), Froughtful Villa Apartments (GQF0100000001, hub 63), + Apt Tree Lobby, Floor 1, Floor 2 and Basement (apttree1203 2026-12-12, hub 143, on its map list), + Isalan Interval Quarter's 1300 block (2026-12-08, hub 76), + the other three treehouse quarters' blocks (lane treeq, 2026-12-08, hub 56), + Isalan Interval Quarter's 1200 block (2026-12-07, hub 76), + the eight template halls' streets and their machine rooms (G1312, lane hallstreets: their lot street's hub), + the birthday party room (GIFBDAYPARTY001, hub 67), + Doon Way Treehouses' 1200 and 1300 blocks (treemore, hub 56), + Doon Way Treehouses' block (GTRDW1100BLOCK1, Doon Way's hub), + Isalan Interval Quarter's block (G1186, hub 76), + the two Group Halls' machine rooms (GHALLROOM00692/697, their hall's hub), Doon Way's Group Hall (G1312, hub 56), Archimedes Acres's Group Hall (G1312, hub 58), Marylpole Mount Quarter's two blocks (G1186, hub 58), Mien Evoke Quarter's block (G1186, hub 75), the two practice streets (G682, hub 132 Skill Quests), the Interrogation room (G352), Louise Pasture Villa (G371), Snowed In, Ethereal Endeavour, Martleby Hare, Growing Stuff (G157-G159), Winter Walk, Winter Haven, the 15 abandoned-tower floors (G144)
+  assert.equal(rebuilt.length, 104 + MODEL_HOMES.length + LAB_HOMES.length); // + the model homes (I441), + Tii Street Treehouses' 1200 and 1300 blocks (2026-12-23), + Amerran, Oulanka and Coci Villa Apartments and Vuos Bosca Treehouses' block (2026-12-21), + The Testers' Lab (GIFTESTERSLAB01, hub 67), Host an Event Party Hall & Event Room (GIEVENTHALL0001, GIEVENTSTAFF001, hub 67), Froughtful Villa Apartments (GQF0100000001, hub 63), + Apt Tree Lobby, Floor 1, Floor 2 and Basement (apttree1203 2026-12-12, hub 143, on its map list), + Isalan Interval Quarter's 1300 block (2026-12-08, hub 76), + the other three treehouse quarters' blocks (lane treeq, 2026-12-08, hub 56), + Isalan Interval Quarter's 1200 block (2026-12-07, hub 76), + the eight template halls' streets and their machine rooms (G1312, lane hallstreets: their lot street's hub), + the birthday party room (GIFBDAYPARTY001, hub 67), + Doon Way Treehouses' 1200 and 1300 blocks (treemore, hub 56), + Doon Way Treehouses' block (GTRDW1100BLOCK1, Doon Way's hub), + Isalan Interval Quarter's block (G1186, hub 76), + the two Group Halls' machine rooms (GHALLROOM00692/697, their hall's hub), Doon Way's Group Hall (G1312, hub 56), Archimedes Acres's Group Hall (G1312, hub 58), Marylpole Mount Quarter's two blocks (G1186, hub 58), Mien Evoke Quarter's block (G1186, hub 75), the two practice streets (G682, hub 132 Skill Quests), the Interrogation room (G352), Louise Pasture Villa (G371), Snowed In, Ethereal Endeavour, Martleby Hare, Growing Stuff (G157-G159), Winter Walk, Winter Haven, the 15 abandoned-tower floors (G144)
   // The abandoned towers' floors were quarter streets, never on a map list: they keep their lobby's hub.
   const floors = rebuilt.filter((r) => r.meta.internalLabel === `Abandoned ${r.meta.label}` && /, floor \d$/.test(r.meta.label));
   assert.equal(floors.length, 15);
@@ -98,9 +98,9 @@ test('rebuilt rooms (no location XML) keep a hub the map data lists them under',
   assert.equal(bogApt.length, 4);
   for (const r of bogApt) assert.deepEqual([r.maps, r.meta.hubId], [[], { GQF0100000001: '63', GQF0200000001: '72', GQF0300000001: '71', GQF0400000001: '99' }[r.tsid]], `${r.tsid} ${r.meta.label}`);
   // I441: Glitch listed its home templates apart from its regions (hubs 55, 87, 94 and 103 of inc_data_maps_prod.js), but for
-  // Alakol's two model homes. A model home stands in the region whose Map shows its card.
+  // Alakol's two model homes. A model home stands in the region whose Map shows its card, or in the Lab's hub.
   const homes = rebuilt.filter((r) => modelHome(r.tsid));
-  assert.equal(homes.length, MODEL_HOMES.length);
+  assert.equal(homes.length, MODEL_HOMES.length + LAB_HOMES.length);
   for (const r of homes) {
     assert.equal(r.meta.hubId, modelHome(r.tsid).hubId, `${r.tsid} ${r.meta.label}`);
     assert.ok(r.maps.length === 1 && [r.meta.hubId, '55', '87', '94', '103'].includes(r.maps[0]), `${r.tsid} ${r.meta.label}: ${r.maps}`);

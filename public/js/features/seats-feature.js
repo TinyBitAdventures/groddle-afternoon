@@ -248,6 +248,7 @@ function draw(engine) {
       subtitle: bench ? SUBWAY_LINE.car.label : e.deco ? String(engine.street?.label || '') : e.owner ? 'Yours' : possessive((e.hall ? hall?.name : visit?.name) || 'Someone'),
       sprite: box,
       foregroundSeat: Boolean(e.deco?.front),
+      ...(e.deco?.deco.byDoor ? { clickOnly: true } : {}),
       chooserIcon: (piece ? pieceArt(e.row.classTsid, e.row.upgradeId)?.path : def.art?.path) || '',
       state: { key: e.key, itemClass: e.row.classTsid, ...(piece ? { uid: Number(e.row.id) } : {}) },
     });
@@ -645,6 +646,7 @@ const decoSprites = new Map();
 function decoSprite(engine, d) {
   const had = decoSprites.get(d.key);
   if (had && !had.spr.destroyed) return had;
+  if (d.deco.painted) return null; // painted into a bigger deco: no picture of its own to trace or copy
   const root = engine?.streetView;
   if (!root || root.destroyed) return null;
   for (const holder of [root, root.frontView]) {
