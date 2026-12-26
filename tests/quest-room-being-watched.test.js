@@ -11,8 +11,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=5269f640';
-import { JUMP_RISE, JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=7fea917e';
+import * as kit from '../public/js/quest-rooms/kit.js?v=47440889';
+import { JUMP_RISE, JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=63ab9679';
 import {
   DAIS,
   DRINK_TEXT,
@@ -33,7 +33,7 @@ import {
   napPlatforms,
   room,
   watching,
-} from '../public/js/quest-rooms/being-watched.js?v=b7ca4bbc';
+} from '../public/js/quest-rooms/being-watched.js?v=2a4858f6';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

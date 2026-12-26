@@ -10,11 +10,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { colourOf, drawnArticle, normalizeDrawnRecord, OUTFIT_SLOTS, readOutfit, readPath } from '../public/js/outfit-svg.js?v=e56e86aa';
 import { GUIDE_BODY, GUIDE_PARTS, GUIDE_VIEW } from '../public/js/outfit-guide-data.js?v=6ece1f48';
-import { slotAssignments, SLOT_PARTS } from '../public/js/avatar-rig.js?v=e0a74256';
-import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a0254305';
-import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=8be3999a';
+import { slotAssignments, SLOT_PARTS } from '../public/js/avatar-rig.js?v=c3559f28';
+import { parseDesignPack, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=423408ae';
+import { mapOutfit, outfitLook, setMapWardrobe, wearOutfit, wornOutfit } from '../public/js/map-wardrobe.js?v=144720c4';
 import { outfitId, outfitRefusal } from '../public/js/outfit-rules.js?v=4cd223b2';
-import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=fb515b36';
+import { creatureAnswer, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=9895999e';
 import { keptDrawings, wardrobeOp } from '../public/js/builder/editor-wardrobe.js?v=3f5101c2';
 import { claudeLine, OUTFIT_EXAMPLES, outfitRecords } from '../public/clothing-maker/claude-panel.js?v=792cea1d';
 

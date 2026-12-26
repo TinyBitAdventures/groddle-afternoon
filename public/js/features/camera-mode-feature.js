@@ -73,7 +73,7 @@ import { textureFromUrl } from '../textures.js?v=b452b019';
 import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=7cd41581';
 import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=f92dbb0c';
-import { anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
+import { anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
 import { HOME_SHOT_COPY } from '../home-shot.js?v=06e8d0a9';
 import { holdAllowsCamera } from '../instance-holds.js?v=42271e32';
 

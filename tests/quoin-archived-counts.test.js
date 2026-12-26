@@ -29,8 +29,8 @@ import {
   quoinSlotCount,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=c5988860';
-import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=7c343cbc';
+} from '../public/js/street-ecology.js?v=ae5a0d6d';
+import { QUOIN_SPOTS } from '../public/js/quoin-spots-data.js?v=f23a39a6';
 import { placementRequests, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 
 const root = join(import.meta.dirname, '..');

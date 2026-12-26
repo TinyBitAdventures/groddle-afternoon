@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { pickerMaxCount, piggySnackFood } from '../public/js/animals.js?v=d5edaebc';
+import { pickerMaxCount, piggySnackFood } from '../public/js/animals.js?v=1527eb7b';
 import { countStart } from '../public/js/ui/count-chooser.js?v=64423b0e';
 
 const start = (cls, food, have) => countStart(piggySnackFood(cls, food) ? 'feedSnack' : 'feed', pickerMaxCount(cls, food, { [food]: have }));

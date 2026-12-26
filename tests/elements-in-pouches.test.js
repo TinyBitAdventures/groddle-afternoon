@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=6fbee0de';
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=4c29489a';
 import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=a1bd2472';
-import { getVerbsFor } from '../public/content.js?v=16a398e3';
+import { getVerbsFor } from '../public/content.js?v=e860a64b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=14830a4a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

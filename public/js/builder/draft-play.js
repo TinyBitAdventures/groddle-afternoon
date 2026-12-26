@@ -52,21 +52,21 @@
  */
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { streetWithEdits, editsOn } from './zone.js?v=bb61c8d6';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=c5988860';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=ae5a0d6d';
 import { createBuilderApi } from './api.js?v=d7bd464f';
 import { installNewArt } from './new-art.js?v=3e6eb835';
-import { loadDecoManifest } from '../street-render.js?v=9ec6534d';
+import { loadDecoManifest } from '../street-render.js?v=1963a241';
 import * as textureUrls from '../textures.js?v=b452b019';
 import { foldForPhone } from '../map-banner-phone.js?v=4ca4efb6';
 import { setCommunityMap, setMapGuide, setMapStory, setPlayRegion } from '../community-map.js?v=d452f4a4';
 import { playRegion } from '../map-region.js?v=1493576a';
 import { addVisitRoads } from '../street-graph.js?v=f8e1e050';
-import { fieldGuide } from '../map-creatures.js?v=fb515b36';
-import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=0f2bf7cf';
+import { fieldGuide } from '../map-creatures.js?v=9895999e';
+import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=16fa06b6';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=011767af';
-import { setMapWardrobe } from '../map-wardrobe.js?v=8be3999a';
+import { setMapWardrobe } from '../map-wardrobe.js?v=144720c4';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
 import { voteButton, voteOffer } from '../map-vote.js?v=95d0ee17';
 import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=98a098c9';

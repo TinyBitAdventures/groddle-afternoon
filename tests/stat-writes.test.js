@@ -28,7 +28,7 @@ import { createInventory, useItem } from '../public/js/inventory.js?v=f2b875a0';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=14830a4a';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { butterUpChicken } from '../public/js/animal-flattery.js?v=00eec4db';
-import { creditQuoinStat } from '../public/js/quoins.js?v=b62bc1e6';
+import { creditQuoinStat } from '../public/js/quoins.js?v=436447bc';
 import { ITEM_VERBS, runItemVerb } from '../public/js/item-verbs.js?v=d503a7dd';
 import { reconcilePlayerProgression } from '../public/js/progression.js?v=03407362';
 

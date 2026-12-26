@@ -275,8 +275,10 @@
   "public/js/avatar-rig.js": {
     "glitch-had-none: // Ours (#1741, I738): Glitch had no eyewear, so its rig has no containers for it": "avatar-glasses",
     "glitch-had-none: do, one that stops above it does not. Ours: Glitch never": "bracelet-slot",
+    "ours: * I767 (ours): the lines of an older face lie on the skin,": "avatar-face-lines",
     "ours: * Where glasses hang (#1741, I738, ours): right after a container the rig has in every": "avatar-glasses",
     "ours: // Ours (#1741, I738): Glitch had no eyewear, so its rig": "avatar-glasses",
+    "ours: // Ours (I767): the lines an older face wears, on the": "avatar-face-lines",
     "ours: and coats do, one that stops above it does not. Ours: Glitch": "bracelet-slot"
   },
   "public/js/avatar-step.js": {
@@ -931,6 +933,7 @@
   },
   "public/js/features/giant-icons-feature.js": {
     "ours: #1777 (ours): a flipped Icon is drawn mirrored.": "decorate-click-through",
+    "ours: * - #1881 (ours, js/giant-crests.js): in your own home a Giant's": "giant-wall-crests",
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
@@ -1057,12 +1060,14 @@
     "ours: * Ours (Austin 2026-11-27): when the owner holds a lot": "home-quarter-arm",
     "ours: * Ours (Austin 2026-12-05): my floor under construction": "tower-floor-cancel",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
+    "ours: /** #1861 (ours): the note off the pole and into the pack; a": "note-pole-owner",
     "ours: /** Ours (Austin 2026-12-05): home-tower-feature's": "tower-floor-cancel",
     "ours: /** Ours: the Cancel's confirm and the cancel of my": "tower-floor-cancel",
     "ours: /** Ours: the confirmed Cancel of my shared floor (true": "tower-floor-cancel",
     "ours: // Ours (Austin 2026-12-05): the owner's Cancel in the": "tower-floor-cancel",
     "ours: // Ours (Austin 2026-12-05): the server cancelled my": "tower-floor-cancel",
     "ours: // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm,": "home-quarter-arm",
+    "ours: `startEdit` opens it at the writing (Edit note, ours).": "note-pole-owner",
     "ours: home). The posted note comes back to the pack (ours: a pack item keeps no note).": "ours-home-street"
   },
   "public/js/features/home-tower-feature.js": {
@@ -1119,6 +1124,7 @@
     "ours: // #1173 (ours, js/home-fireplace.js): a Fireplace is lit or": "fireplace-light",
     "ours: // #1329 / I489: the Refrigerator (ours, js/refrigerator.js): crafted food-only home": "refrigerator",
     "ours: // #1539: the Light Switch (ours, js/home-light-switch.js): comes with the home,": "light-switch",
+    "ours: // #1881 (ours, js/giant-crest-view.js): over the Tower's door": "giant-wall-crests",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -1456,6 +1462,7 @@
     "reimagined: * when you stand on it, with a bounce (reimagined motion). Solo: your own ball, kept where": "ball-hit-arc"
   },
   "public/js/features/smuggling-feature.js": {
+    "ours: * I829 (ours): the Smuggler who came to you, for the others": "smuggler-seen-by-all",
     "remake-own: false); the give Smuggler then stays hidden. The remake's own rule (Glitch had every": "smuggler-hidden-no-walkable-run"
   },
   "public/js/features/snap-frame-feature.js": {
@@ -1638,6 +1645,15 @@
     "stand-in: (OFFICIAL_PHANTOM_HAUNTS), plus the stand-ins": "ours-ghost-quest",
     "stand-in: * already chosen, else a reachable stand-in (opts.info); with none left it stays (the": "ours-ghost-quest",
     "stand-in: * to be built): reachable stand-ins from the haunts' own regions (opts.info,": "ours-ghost-quest"
+  },
+  "public/js/giant-crest-view.js": {
+    "ours: and with its Giant's Icon in it (#1881, I850; ours;": "giant-wall-crests"
+  },
+  "public/js/giant-crests.js": {
+    "ours: * Giant Wall Crests (#1881, I850; ours): two things Glitch's plain wall pieces never": "giant-wall-crests"
+  },
+  "public/js/giant-icons.js": {
+    "ours: #1881 (ours, js/giant-crests.js): `in`, the Giant's Wall": "giant-wall-crests"
   },
   "public/js/gifts.js": {
     "ours: \"That can't be given to another player.\", // ours: the ledger does not carry": "remake-copy",
@@ -1902,6 +1918,7 @@
     "invented: * it doesn't cover up the shelf name?\"; ours, inventions library-starter-names-clear): a piece on the": "library-starter-names-clear",
     "invented: own Apt Suite ones too (js/apartment-style.js; inventions:": "apartment-room-styles",
     "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
+    "ours: #1881 (ours): where a Giant's crest hangs over a Tower's": "giant-wall-crests",
     "ours: * #1533 (ours, Austin 2026-12-18 pick B): the yard-door end of": "yard-door-reach",
     "ours: * #1625 (ours, inventions hidden-rest-lines): the piece that": "hidden-rest-lines",
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
@@ -1919,6 +1936,7 @@
     "ours: // #1189 (ours, js/home-campfire.js): a piece let go over the": "campfire-yard",
     "ours: // #1189 (ours, js/home-campfire.js): a piece out in the yard": "campfire-yard",
     "ours: // #1539 (ours, js/home-light-switch.js): a Light Switch's": "light-switch",
+    "ours: // #1881 (ours, js/giant-crests.js): a Giant's crest that holds": "giant-wall-crests",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
     "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
@@ -2036,6 +2054,7 @@
     "ours: food and drinks can go in a refrigerator.', // ours (#1329 /": "refrigerator",
     "ours: fridgeSub: 'Food and drinks only', // ours (#1329 /": "refrigerator",
     "ours: has ${n} slots for food and drinks.`, // ours (#1329 /": "refrigerator",
+    "ours: if (row?.imbued === true) return true; // #1881 (ours): a Giant's Wall Crest with its Icon in": "giant-wall-crests",
     "ours: not connected to the game server right now.', // ours": "remake-copy",
     "ours: of 1 currant or more. 0 stops the selling.', // ours": "remake-copy",
     "ours: owner and their key-holders can open this.', // ours: the source shows no": "remake-copy",
@@ -2049,11 +2068,13 @@
     "reimagined: * moved it. Reimagined: it stands just outside the signpost, past its": "ours-home-street-fixtures"
   },
   "public/js/home-street-mp.js": {
+    "ours: // #1861 (ours): Edit and Take, only while a note is": "note-pole-owner",
     "ours: // G795 (ours): the Workbench while the floor's shared project": "ours-home-street",
     "ours: // Ours (Austin 2026-12-05): cancelling a shared floor": "tower-floor-cancel",
     "ours: // Ours: the verbs and the dialog's plain": "ours-home-street",
     "ours: Ours: poles one home keeps (the site reads at most": "ours-home-street",
-    "ours: a missing restoration asks the site again (ours).": "ours-home-street"
+    "ours: a missing restoration asks the site again (ours).": "ours-home-street",
+    "ours: flip (dev builds only there). Edit and take are ours: Glitch's owner wrote on the": "note-pole-owner"
   },
   "public/js/home-styles.js": {
     "ours: // #1046 (ours): Change Style is the street's look; the house": "lot-change-house"
@@ -2814,7 +2835,9 @@
   "public/js/quoins.js": {
     "glitch-had-none: * once a minute (Glitch had no line here, only the prompt when the limit is": "quoin-limit-touch-notice",
     "guess: * then given Eleven Giants' guess of a 60 x 60 box over the quoin's": "not-an-invention",
+    "ours: (ours) How many of a hub's quoins are the better": "region-quoin-classes",
     "ours: // GSJS stats are whole numbers; ours drift by fractions, so report": "ours-quoins",
+    "ours: names one; elsewhere the pick is ours, stable per": "region-quoin-classes",
     "reimagined: * Mystery quoins, reimagined (Austin 2026-10-29). The source never": "mystery-quoins",
     "reimagined: // Reimagined (Austin 2026-10-29): items/quoin.js has no": "ours-quoins",
     "remake-own: and players took the quiet for a bug. The remake's own line says why, at": "quoin-limit-touch-notice"
@@ -3261,6 +3284,10 @@
     "invented: /** Ours (inventions street-reward-unnu-dragon-mouth): the box,": "street-reward-unnu-dragon-mouth",
     "ours: /** Ours (inventions street-reward-unnu-dragon-mouth):": "street-reward-unnu-dragon-mouth"
   },
+  "public/js/street-visitors.js": {
+    "ours: * That everybody sees him is ours (Austin, I829). His Talk to has the greyed words": "smuggler-seen-by-all",
+    "ours: cubimal to is left off somebody else's visitor (ours): nothing of yours changes hands with": "smuggler-seen-by-all"
+  },
   "public/js/strip-prefetch.js": {
     "ours: STREETS' LOADING PICTURES (lane cardimg1203, ours; Austin 2026-12-03: the first visit": "loading-picture-prefetch"
   },
@@ -3477,6 +3504,10 @@
   "public/js/ui/quest-sheet.js": {
     "ours: // RIGHTCLICK: the card has a menu of ours (js/ui/context-guard.js stops the browser's over": "right-click-menus"
   },
+  "public/js/ui/quick-buff.js": {
+    "glitch-had-none: one, the window and the tray close with it. Glitch had no phone layout: its buffs never covered the": "phone-quick-buffs",
+    "ours: * #1867 (a phone, 430 x 873; ours): a short buff started from the pack puts away": "phone-quick-buffs"
+  },
   "public/js/ui/recipe-outputs.js": {
     "remake-own: have 4\"), [{ classTsid, name, have, text }]. The remake's own line: the Flash client said \"You have": "remake-copy"
   },
@@ -3664,6 +3695,7 @@
   },
   "public/style.css": {
     "ours: #1026 (ours, Modern): a bag something just went into lights": "pack-arrival-bag-line",
+    "ours: #1879 (ours): the day's quoins and their multiplier stand": "phone-quick-buffs",
     "ours: #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a": "whats-new-fast-boot-link",
     "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
     "ours: #842 (Austin 2026-11-30, ours; js/map-places.js): a region's special places, a": "map-places",
@@ -3860,6 +3892,10 @@
   },
   "tools/ecology/build-unreached-floors.mjs": {
     "ours: * the item list, not the places), so ours have to be reachable too. Level 3": "ours-tools-ecology"
+  },
+  "tools/face-lines/build.mjs": {
+    "invented: * are ours: inventions entry": "avatar-face-lines",
+    "ours: * are ours: inventions entry": "avatar-face-lines"
   },
   "tools/fireplace-fire/build.mjs": {
     "ours: * A lit Fireplace's fire (#1173, ours): writes public/js/fireplace-fire-data.js": "fireplace-light",

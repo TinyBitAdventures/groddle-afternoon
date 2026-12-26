@@ -32,8 +32,8 @@
  * editor. Under prefers-reduced-motion the pictures hold still; the rafts still go, because the way
  * across depends on them.
  */
-import { anchorBottomCentre } from './sprite-feet.js?v=701da8fd';
-import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=fb515b36';
+import { anchorBottomCentre } from './sprite-feet.js?v=f667e029';
+import { COMES, frameBox, sheetFrames } from './map-creatures.js?v=9895999e';
 import { MAP_CONDITION, ROUTINE_LIMITS } from './map-routines.js?v=6804c889';
 import { holdTexture, releaseTexture, frameTexture, isLoaded, onLoaded } from './textures.js?v=b452b019';
 import { prefersReducedMotion } from './street-effects.js?v=1acaa69b';

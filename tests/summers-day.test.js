@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=aeffb979';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=b62bc1e6';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=53ba318d';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=436447bc';
 
 import {
   SUMMERS_DAY_ANNEX_BOWL,
@@ -57,7 +57,7 @@ import {
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from '../public/js/summers-day.js?v=7f4e5783';
+} from '../public/js/summers-day.js?v=39fdedd5';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

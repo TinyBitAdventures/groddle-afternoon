@@ -18,12 +18,12 @@
  * ecology rows, the style profiles and the zone schema (assets/content/zone.schema.json, a copy of
  * docs/level-builder/zone.schema.json that tests/builder-validate.test.js keeps equal).
  */
-import { validateZone } from './validate.js?v=a7b0bf0d';
+import { validateZone } from './validate.js?v=e4d2ac3a';
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { DECO_TWINS } from '../street-render.js?v=9ec6534d';
+import { DECO_TWINS } from '../street-render.js?v=1963a241';
 import { ANIM_DECOS } from '../deco-anim-list.js?v=e5f4d34a';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=c77e5876';
-import { setStreetEcologyCatalog } from '../street-ecology.js?v=c5988860';
+import { setStreetEcologyCatalog } from '../street-ecology.js?v=ae5a0d6d';
 
 /** Where the game's files are, from this module's own URL (js/builder/ -> the game root). */
 const ROOT = new URL('../../', import.meta.url);

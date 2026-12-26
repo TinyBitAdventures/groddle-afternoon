@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deletableChannel, deleteConfirmRows, lineLidOf, mayDelete } from '../public/js/chat-delete.js?v=c13de035';
 import { createMinnAccount } from '../public/js/minn-account.js?v=4a6f134d';
-import { bootDataFrom } from '../public/js/online-boot.js?v=594b9b10';
+import { bootDataFrom } from '../public/js/online-boot.js?v=5f2a3a10';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f002fbba';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';

@@ -47,23 +47,23 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=aeffb979';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=53ba318d';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=4ded635c';
-import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=c5988860';
+import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=ae5a0d6d';
 import { jumpApex } from '../avatar-step.js?v=91deacc2';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
-import { normaliseGadget } from '../map-gadgets.js?v=c654c524';
-import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=0f2bf7cf';
+import { normaliseGadget } from '../map-gadgets.js?v=06fa721b';
+import { REAL_KEYS, mapCan, realProblems, realSprites } from '../map-real.js?v=16fa06b6';
 import { longPictures } from '../map-long.js?v=dbdf1f02';
 import { aftersOf, creatureSprites, routineProblems, thingsOf } from '../map-routines.js?v=6804c889';
-import { normaliseCreature } from '../map-creatures.js?v=fb515b36';
+import { normaliseCreature } from '../map-creatures.js?v=9895999e';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=1acaa69b';
 import { LICENCE_POLICY, provenanceProblems } from './new-art.js?v=3e6eb835';
 import { originalOf } from '../street-changes.js?v=13cfb06f';
 import { rideInsides, rideProblems } from '../map-rides.js?v=8b6caac6';
-import { postOffFloor, offFloorWords } from './posts.js?v=3371c65f';
-import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=40086b27';
+import { postOffFloor, offFloorWords } from './posts.js?v=fef252cb';
+import { floatingLines, FLOAT_REACH, FLOAT_OPEN } from './ground.js?v=9e499412';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
 import { PLAYER_ART_ORIGIN, isPlayerArt, playerArtProblems, mapArtUsage, artQuota, artQuotaWords } from './player-art.js?v=51affbe7';
 import { hasBadWord } from '../word-filter.js?v=bbb92ee0';

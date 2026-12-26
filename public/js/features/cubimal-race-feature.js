@@ -103,8 +103,8 @@ import {
 import { cleanCopyTagOf } from '../copy-tags.js?v=0824b483';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=4679d820';
-import { readVisitScene } from '../neighbours-mp.js?v=3c2acbfe';
-import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+import { readVisitScene } from '../neighbours-mp.js?v=a0aa9a44';
+import { standOnFeet } from '../sprite-feet.js?v=f667e029';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';

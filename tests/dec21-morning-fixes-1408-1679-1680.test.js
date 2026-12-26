@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cameraLeftEdge } from '../public/js/features/camera-mode-feature.js?v=4bcb6c88';
+import { cameraLeftEdge } from '../public/js/features/camera-mode-feature.js?v=b786a3c2';
 import { capturePicture } from '../public/js/features/bug-report-feature.js?v=c11ec451';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

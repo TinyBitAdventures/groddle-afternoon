@@ -18,7 +18,7 @@ import {
   boxesOverlap,
   layoutProblems,
   phoneRegions,
-} from '../public/js/ui/phone-layout.js?v=060ebf76';
+} from '../public/js/ui/phone-layout.js?v=55d887ba';
 import {
   PHONE_HI_ACTIONS,
   PHONE_HI_SIZE,

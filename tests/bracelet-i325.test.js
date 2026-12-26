@@ -4,15 +4,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
   applyCM, BRACELET_ROW, colorMatrixFor, expandRig, frameDrawList, lookMatrices, mergeIdleRig, rowsWithBracelet, sleeveHidesBracelet, slotAssignments, transformBounds,
-} from '../public/js/avatar-rig.js?v=e0a74256';
-import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
-import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=2e44cc99';
-import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=58d83a5d';
-import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=fb7e4b62';
-import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=d7393e58';
-import { cleanLook } from '../public/js/your-looks.js?v=0a4659f0';
-import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=a0254305';
-import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=15817f24';
+} from '../public/js/avatar-rig.js?v=c3559f28';
+import { catalogItem, defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
+import { applyClothing, applyFaceLook, clothingKey, extractClothing, takeOffClothes } from '../public/js/clothing-sets.js?v=ecdc8794';
+import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
+import { braceletNote, tileFields } from '../public/js/avatar-tiles.js?v=5efe27b2';
+import { appearanceToJson, normalizeAppearance } from '../public/js/character-builder.js?v=77928030';
+import { cleanLook } from '../public/js/your-looks.js?v=2cb30481';
+import { buildAiDesignPrompt, buildCustomArticle, parseDesignPack, sandboxSlot, serializeDesignPack } from '../public/js/clothing-sandbox.js?v=423408ae';
+import { buildReskinArticle, RESKIN_SLOTS } from '../public/js/clothing-reskin.js?v=a8b707a0';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=e56e86aa';
 import { withBracelets } from '../tools/bracelets/build.mjs';
 

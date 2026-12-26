@@ -125,7 +125,7 @@ import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=b64cc
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
 import { getQuestCatalog } from '../content-catalogs.js?v=14830a4a';
-import { ecologyForStreet } from '../street-ecology.js?v=c5988860';
+import { ecologyForStreet } from '../street-ecology.js?v=ae5a0d6d';
 import { isSavannaHub } from '../juju-bandits.js?v=c350ebba';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

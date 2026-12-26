@@ -22,7 +22,7 @@ import {
   planStreetQuoins,
   rollMysteryKind,
   streetQuoinClass,
-} from '../public/js/quoins.js?v=b62bc1e6';
+} from '../public/js/quoins.js?v=436447bc';
 import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { CHECKLIST } from '../tools/restoration/checklist.mjs';
 

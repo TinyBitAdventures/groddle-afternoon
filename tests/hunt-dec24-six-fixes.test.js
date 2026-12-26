@@ -18,7 +18,7 @@ import { createToolConditionState, listenForToolBreaks, setToolRemaining, useToo
 import { croak, normalizeHellState, resurrect } from '../public/js/hell.js?v=28a3c81f';
 import { advanceCraftybot, createBot, createCraftybotState, fetchAnswered, setCraftybotSpecs, setJobTotal } from '../public/js/craftybot.js?v=f710d0e5';
 import { syncServerClock, serverClockNow, resetServerClock } from '../public/js/server-clock.js?v=ba574e50';
-import { bootDataFrom } from '../public/js/online-boot.js?v=594b9b10';
+import { bootDataFrom } from '../public/js/online-boot.js?v=5f2a3a10';
 
 const ROOT = join(import.meta.dirname, '..');
 const readPub = (rel) => readFileSync(join(ROOT, 'public', rel), 'utf8');

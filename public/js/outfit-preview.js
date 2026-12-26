@@ -3,7 +3,7 @@
  * at an outfit drawing (js/outfit-svg.js) in a few poses without a browser. The sandbox page itself paints with
  * js/avatar-compositor.js. Pure; the caller hands in base.json and the articles.
  */
-import { applyCM, drawListBounds, expandRig, frameDrawList, lookMatrices, mulM, slotAssignments } from './avatar-rig.js?v=e0a74256';
+import { applyCM, drawListBounds, expandRig, frameDrawList, lookMatrices, mulM, slotAssignments } from './avatar-rig.js?v=c3559f28';
 import { drawnArticle } from './outfit-svg.js?v=e56e86aa';
 
 /** The poses shown, by rig frame: standing, two steps, a jump, arms up, and climbing seen from behind. */

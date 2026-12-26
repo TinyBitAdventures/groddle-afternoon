@@ -30,7 +30,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COLUMN_W, GAP, STREET_MIN_W, TAP_H, TASK_SHEETS, phoneRegions } from '../public/js/ui/phone-layout.js?v=060ebf76';
+import { COLUMN_W, GAP, STREET_MIN_W, TAP_H, TASK_SHEETS, phoneRegions } from '../public/js/ui/phone-layout.js?v=55d887ba';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

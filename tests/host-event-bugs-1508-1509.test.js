@@ -30,8 +30,8 @@ import {
   homeHostsFor,
   readEventLink,
 } from '../public/js/chat-links.js?v=bb3e768f';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=97af1b15';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=b9e9fe79';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=a2e865dd';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=289dff86';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=7b78d503';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?v=71d78c5e';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=436784eb';

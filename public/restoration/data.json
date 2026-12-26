@@ -2871,9 +2871,29 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7660,
+  "commits": 7664,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "Allow storing Glitchmas String of Lights in home cabinets (#1874, I848)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Keep loft apartment butterflies and milkers on their saved floor (#1882)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Spawn Spinning Wheel in negative-X yards and keep disabled Use visible on Gameshow Tickets (#1883)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "Lab coats hang by the door of the Testers' Lab, for any tester to wear"
+   },
    {
     "date": "2026-12-26",
     "kind": "fix",
@@ -2973,29 +2993,9 @@
     "date": "2026-12-25",
     "kind": "fix",
     "text": "Prevent Firefox canvas decode OOM from caching blank street decos"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Refresh the cache keys"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "new",
-    "text": "Pick your character by sight on the loading screen (I840)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Refresh the cache keys, and the two Paradise tickets' words"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "new",
-    "text": "Made for you: a piece of clothing asked for in words, and sets given to a player (I838)"
    }
   ]
  },
- "tests": 2931,
+ "tests": 2937,
  "generatedAt": "2026-12-26"
 }

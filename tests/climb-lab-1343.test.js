@@ -13,7 +13,7 @@ import vm from 'node:vm';
 import { CLIMB_LAB_TSID, CLIMB_TUNING } from '../public/js/climb-lab.js?v=412b97ee';
 import { startClimbLab } from '../public/js/climb-lab-boot.js?v=d6588b6c';
 import { climbLabStreet } from '../public/js/climb-lab-street.js?v=e43f569f';
-import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=8d6c28a8';
+import { climbLabFeature, climbLabFeatureState } from '../public/js/features/climb-lab-feature.js?v=027822dd';
 import { canUseOnlineReports, reportContext } from '../public/js/features/bug-report-feature.js?v=c11ec451';
 import { bootMapVisit, clearMapVisit, mapVisit, mapVisitParams } from '../public/js/map-visit.js?v=011767af';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=73050a51';

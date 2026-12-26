@@ -28,7 +28,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { ARTICLE_LABELS } from '../avatar-compositor/labels.mjs';
-import { SEARCH_ALIASES } from '../../public/js/avatar-tiles.js?v=fb7e4b62';
+import { SEARCH_ALIASES } from '../../public/js/avatar-tiles.js?v=5efe27b2';
 import { VANITY_TYPES, WARDROBE_TYPES, cellCount, cellCrop, sheetPath } from '../wardrobe-pictures/build.mjs';
 import { andList, cropVars, esc, fmt, sep } from './parts.mjs';
 

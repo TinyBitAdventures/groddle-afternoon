@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ARTICLE_CONTAINERS, expandRig, frameDrawList, GLASSES_ROWS, lookMatrices, mergeIdleRig, rowsWithGlasses, slotAssignments,
-} from '../public/js/avatar-rig.js?v=e0a74256';
-import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=6dbb14ca';
-import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=2e44cc99';
-import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=58d83a5d';
+} from '../public/js/avatar-rig.js?v=c3559f28';
+import { defaultVectorFields, expandCatalog, lookKey, normalizeVectorFields, randomVectorFields, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
+import { applyClothing, applyFaceLook, extractClothing } from '../public/js/clothing-sets.js?v=ecdc8794';
+import { POSE_FRAMES, posedDrawList } from '../public/js/avatar-poses.js?v=4606154a';
 import { drawnArticle, normalizeDrawnRecord, readOutfit } from '../public/js/outfit-svg.js?v=e56e86aa';
 import { GLASSES, glassesArticle } from '../tools/glasses/build.mjs';
 

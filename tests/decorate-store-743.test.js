@@ -18,7 +18,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GAP, boxesOverlap, phoneRegions } from '../public/js/ui/phone-layout.js?v=060ebf76';
+import { GAP, boxesOverlap, phoneRegions } from '../public/js/ui/phone-layout.js?v=55d887ba';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -193,7 +193,7 @@ describe('#743 prices read the number then Glitch\'s ₡ (Austin\'s ruling 2026-
   });
 
   it('the storage store\'s Buy button and its price-changed note end in ₡ (StoreBuyUI.as 250, 580)', async () => {
-    const { STORAGE_TEXT: STORE_BUY_TEXT } = await import('../public/js/home-storage.js?v=6a0f88d2');
+    const { STORAGE_TEXT: STORE_BUY_TEXT } = await import('../public/js/home-storage.js?v=3228dfcb');
     assert.equal(STORE_BUY_TEXT.buyButton(1, 1234), 'Buy: 1 for 1,234₡');
     assert.equal(STORE_BUY_TEXT.priceChanged(400, 450), 'The price for this item has just now changed, from 400₡ to 450₡. I thought you would like to know.');
   });

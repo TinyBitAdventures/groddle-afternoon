@@ -56,7 +56,7 @@ import { getGameDayKey } from '../game-day.js?v=7985047b';
 import { cleanQuestMarkup } from '../quests.js?v=b64cc831';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=9a94714a';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=73986513';
-import { followPath } from '../street-creatures.js?v=de12358c';
+import { followPath } from '../street-creatures.js?v=6f91049d';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { animalStretch, itemWalls, onStretch } from '../item-walls.js?v=30eb9cca';
 import { isStandable } from '../street-model.js?v=4ded635c';
@@ -94,7 +94,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=7cdcd1df';
-import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+import { standOnFeet } from '../sprite-feet.js?v=f667e029';
 import { placeCardBySpeaker, placeCardOverSpeaker } from '../speaker-card.js?v=1b69fa6e';
 import { measureLocationViewport } from '../familiar.js?v=3e8b85a8';
 

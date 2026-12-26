@@ -11,8 +11,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=aeffb979';
-import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=c5988860';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=53ba318d';
+import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=ae5a0d6d';
 import {
   BOTTOM_DOOR,
   LADDER_SPOTS,
@@ -35,8 +35,8 @@ import {
   vicarsPeakSpawnPoint,
   vicarsPeakSpawnPresent,
 } from '../public/js/vicars-peak.js?v=81830d8f';
-import { VICARS_PEAK_SPAWN_CLASS, vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=05ceed2a';
-import { FEATURES } from '../public/js/features/index.js?v=f91469e5';
+import { VICARS_PEAK_SPAWN_CLASS, vicarsPeakFeature } from '../public/js/features/vicars-peak-feature.js?v=ccd3f850';
+import { FEATURES } from '../public/js/features/index.js?v=83ec900a';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

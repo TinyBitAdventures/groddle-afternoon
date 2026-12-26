@@ -15,9 +15,9 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=88190182';
-import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=e0a74256';
-import { expandCatalog } from './avatar-looks.js?v=6dbb14ca';
-import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=58d83a5d';
+import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=c3559f28';
+import { expandCatalog } from './avatar-looks.js?v=d38f03e5';
+import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=4606154a';
 
 export const AVATAR_DATA_DIR = 'assets/avatar/';
 /** Widest sheet row at 3x (px); taller sheets wrap into rows. */

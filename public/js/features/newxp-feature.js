@@ -156,7 +156,7 @@ import {
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=a4ba8d6a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=b62bc1e6';
+import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=436447bc';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
@@ -176,13 +176,13 @@ import {
 } from '../newxp-replay.js?v=001eaf9c';
 import { getQuestCatalog } from '../content-catalogs.js?v=14830a4a';
 import { locationEventsApi } from './location-events-feature.js?v=a50e2412';
-import * as kit from '../quest-rooms/kit.js?v=5269f640';
+import * as kit from '../quest-rooms/kit.js?v=47440889';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=b452b019';
 import { upgradeSource } from '../sprite-hires.js?v=5a6636d4';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=107c3f12';
 import { HOME_MACHINE } from '../home-ticket.js?v=0d9ffdbf';
-import { createAnimalState } from '../animals.js?v=d5edaebc';
+import { createAnimalState } from '../animals.js?v=1527eb7b';
 import {
   AK_ANIMALS,
   AK_BUBBLE,
@@ -202,7 +202,7 @@ import {
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 import { hasTouchControls, isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=f92dbb0c';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=701da8fd';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=f667e029';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 export const NEWXP_FEATURE_ID = 'newxp';

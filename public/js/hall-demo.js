@@ -31,11 +31,11 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=3c344dd8';
-import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=93fd607a';
+import { HALL_MOMENT_LIVE, hallRoomWithout } from './group-hall-social.js?v=9eb3f823';
 import { HALL_LAMP, LIBRARY_KIT } from './group-hall-furniture.js?v=efc6c979';
 import { freeOf } from './hall-free-box.js?v=311d32ab';
 import { demoGuestCall, demoGuestCard } from './hall-guestbook-demo.js?v=6975c26c';
-import { arrangeOnlyChange } from './home-steward.js?v=be50b607';
+import { arrangeOnlyChange } from './home-steward.js?v=a49a04c9';
 import { HALL_STREET_JOBS } from './group-hall-street.js?v=22ed396c';
 import { HALL_SHRINE_SPOTS } from './group-hall-shrine.js?v=67b64d35';
 

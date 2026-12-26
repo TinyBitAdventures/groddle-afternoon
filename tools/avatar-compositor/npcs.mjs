@@ -20,8 +20,8 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=6dbb14ca';
-import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js?v=735e0b55';
+import { expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=d38f03e5';
+import { buildNpcLooks } from '../../public/js/npc-glitch-looks.js?v=497c9418';
 import { execFileSync } from 'node:child_process';
 import { withPage } from './build.mjs';
 

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as tree from '../public/js/quest-rooms/top-of-tree.js?v=fd372114';
-import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=f4d45b20';
+import * as glare from '../public/js/quest-rooms/radiant-glare.js?v=5abf24e7';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, 'public/js/quest-rooms', f), 'utf8');

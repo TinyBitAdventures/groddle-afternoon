@@ -12,7 +12,7 @@
  *   quoins are the point, so all of them are collected there (focusWorksHere).
  * - Qurazy is a kind of its own: Focus on another kind never ignores it.
  */
-import { QUOIN_TYPES } from './quoins.js?v=b62bc1e6';
+import { QUOIN_TYPES } from './quoins.js?v=436447bc';
 
 export const QUOIN_FOCUS_CARD = 'quoin_focus';
 

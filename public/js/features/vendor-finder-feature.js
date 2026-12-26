@@ -18,7 +18,7 @@
  * QA canvas data: vendorFinder (`<key>@<street>`, `<key>@here`, `<key>:<error>`; several keys
  * joined with `+`).
  */
-import { getStreetEcologyCatalog } from '../street-ecology.js?v=c5988860';
+import { getStreetEcologyCatalog } from '../street-ecology.js?v=ae5a0d6d';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { ERRAND_TEXT } from '../map-errand.js?v=c5c2dc50';
 import { storeIconItem } from '../store-icons.js?v=94487095';

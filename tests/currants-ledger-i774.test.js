@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { itemIcon } from '../public/js/inventory.js?v=f2b875a0';
 import { applyRewards } from '../public/js/quests.js?v=b64cc831';
-import { creditQuoinStat } from '../public/js/quoins.js?v=b62bc1e6';
+import { creditQuoinStat } from '../public/js/quoins.js?v=436447bc';
 import { SUBWAY_RIDE, payFare } from '../public/js/subway.js?v=a5efa28d';
 
 // The game's own copy of the ledger (its cache key makes it another module), so what the rules note lands in it.

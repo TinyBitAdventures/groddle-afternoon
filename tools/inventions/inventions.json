@@ -303,6 +303,33 @@
    "rows": []
   },
   {
+   "id": "note-pole-owner",
+   "title": "Note Pole: take the note off, an Edit note row, and Flip for its owner",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-street-mp.js",
+     "symbol": "HOME_STREET_TEXT"
+    },
+    {
+     "file": "public/js/home-street-mp.js",
+     "symbol": "poleVerbs"
+    },
+    {
+     "file": "public/js/features/home-street-mp-feature.js",
+     "symbol": "takePoleNote"
+    },
+    {
+     "file": "public/js/features/home-street-mp-feature.js",
+     "symbol": "writeOnPole"
+    }
+   ],
+   "why": "In Glitch the owner wrote on a posted note from Read (items/note_pole.js readHelper, onInputBoxResponse: Penpersonship, a working Quill, their own words), got a note back only by posting another, and Flip was for dev builds (config.is_dev). Report #1861 asked for all three. Read is writable again as it was; Edit note is a row for the same window, Take note puts the very note back in the pack (a full pack refuses), Flip is Glitch's own, offered to every owner.",
+   "ruling": "Austin 2026-12-26: I842 approved.",
+   "rows": []
+  },
+  {
    "id": "home-look-inside",
    "title": "Look inside a home for sale",
    "kind": "feature",
@@ -12020,7 +12047,7 @@
   },
   {
    "id": "region-quoin-classes",
-   "title": "Baqala's and the quoin hubs' (Roobrik, Balzare) own quoin classes, laid by whole region",
+   "title": "Baqala's and the quoin jumping regions' (Roobrik, Balzare, Haoma, Kloro) own quoin classes, laid by whole region",
    "kind": "placement",
    "status": "kept",
    "where": [
@@ -12031,11 +12058,27 @@
     {
      "file": "public/js/quoins.js",
      "symbol": "regionQuoinType"
+    },
+    {
+     "file": "public/js/quoins.js",
+     "symbol": "QUOIN_HUB_CLASSES"
+    },
+    {
+     "file": "public/js/quoins.js",
+     "symbol": "QUOIN_HUB_BETTER_CHANCE"
+    },
+    {
+     "file": "public/js/quoins.js",
+     "symbol": "QUOIN_HUB_BIG_IMG"
+    },
+    {
+     "file": "public/js/quoins.js",
+     "symbol": "hubBigQuoins"
     }
    ],
-   "why": "items/quoin.js defines 'random baqala *' (509-554, added 6/22 by Mart) and 'quoin hub fast *' (556-573, \"Coins for Quoin Platforming Hubs\", added 6/18/2012 by Stewart), but which placed quoin had which class was never saved (G227). Ours: every Baqala (hub 86) quoin is its kind's Baqala class; in Roobrik (126) and Balzare (128), whose maps are dated 2012-06-15 and whose streets were built that June with about 31 quoins each (the densest in the archive, mostly iMG and currants in players' snaps), every iMG and currants quoin is the quoin hub class and a planned spot of another kind becomes iMG or currants, stable per spot (as Party Spaces, G869). Haoma, Kloro, Jal and Samudra (Aug to Nov 2012, as dense) are left as they were.",
+   "why": "items/quoin.js defines 'random baqala *' (509-554, added 6/22 by Mart) and 'quoin hub fast *' (556-573, \"Coins for Quoin Platforming Hubs\", added 6/18/2012 by Stewart), but which placed quoin had which class was never saved (G227). Ours: every Baqala (hub 86) quoin is its kind's Baqala class; the four quoin jumping regions (Roobrik 126, Balzare 128, Haoma 131, Kloro 133; the staff's forum post general/26561 calls the last two \"like the original ones\") have the quoin hub classes. Fitted to what quoins paid in two Dec 2012 videos (Haoma o8NAMAuPXmI, Kloro BjgmvaN1EZc): iMG and currants 1 to 3, energy and mood 1 ('fast tiny *'), about 15 in 100 of the iMG, energy and mood ones 2 to 6 ('small random *', our estimate from 71 iMG payouts), and one or two iMG quoins a street worth 25 every 30 minutes ('slow medium-large xp'; the number is players' word from 2012, general/23970, and the videos show five on nine streets). Two Kloro quoins are the class their payout showed; which spots the others were is our pick, stable per street. A spot with no 2012 snap takes its kind from the mix of the 1,183 measured in Roobrik and Kloro. Jal and Samudra (Nov 2012, as dense) are left as they were.",
    "noCompare": "A rule for amounts and timers, not a picture.",
-   "ruling": "Austin 2026-12-04 (decision page 12-04, region quoins \"both\")",
+   "ruling": "Austin 2026-12-04 (decision page 12-04, region quoins \"both\"); Haoma, Kloro and the big iMG quoins: idea I360, planned by Austin",
    "rows": [
     "G227"
    ]
@@ -18549,6 +18592,86 @@
    ],
    "why": "The original never brought a street animal back (npc_chicken.js 1641-1672, npc_butterfly.js 1533-1562); only the last of its kind on a street never wore out. A new one, without a name, comes at the next game day, as captured street Piggies do here (G605), so streets keep their animals.",
    "ruling": "Austin 2026-12-25 (explainer call 405): ascend as in Glitch",
+   "rows": []
+  },
+  {
+   "id": "avatar-face-lines",
+   "title": "Lines: an older face, eight sets of folds, lids and sun spots in the character builder, each soft, medium or deep",
+   "kind": "visual",
+   "status": "kept",
+   "ruling": "Austin 2026-12-26 (I767): \"Some concepts were created ... however I think they need more refinement. Can you go ahead and build that out in local so I can try it out?\"",
+   "where": [
+    {
+     "file": "public/js/avatar-rig.js",
+     "symbol": "LINES_SLOTS, rowsWithLines"
+    },
+    {
+     "file": "tools/face-lines/build.mjs",
+     "symbol": "LINES"
+    }
+   ],
+   "why": "Players joked that no Glitch has aged a day (chat 2026-12-24). Glitch had grey hair and one Old mouth; its face slots were eyes, nose, mouth and ears. Ours: one more choice on the Face tab. Each fold is a crease, the shade it lies in and the light under it, in grey that takes the skin's own colour as the ears do. They lie on the head under everything else and follow the face sliders. Free; seeded and random looks never have them.",
+   "noCompare": "Glitch had no lines to compare with.",
+   "rows": []
+  },
+  {
+   "id": "giant-wall-crests",
+   "title": "A Giant's Wall Crest over the Tower's door, and that Giant's Icon in a crest",
+   "kind": "feature",
+   "status": "kept",
+   "ruling": "Austin 2026-12-26 (Explainer dec-26-check-calls, call 4 B): \"Plan both over-door placement and Icon imbuing\", with a mockup he asked for",
+   "where": [
+    {
+     "file": "public/js/giant-crests.js",
+     "symbol": "crestGiant, doorCrestSpan, crestWarp"
+    },
+    {
+     "file": "public/js/giant-crest-view.js",
+     "symbol": "slantCrest, drawImbued"
+    },
+    {
+     "file": "public/js/features/giant-icons-feature.js",
+     "symbol": "syncCrests, putInCrest"
+    }
+   ],
+   "why": "Report #1881: a Tower floor's five wall sections take ten crests and there are eleven Giants. The crests are Tiny Speck's own unused Wall Decoration styles; Glitch hung nothing on a side wall and its Icons only stood on the ground (items/include/icon.js). Ours: one spot above the Tower's door, drawn slanted with that wall, and Put in Icon and Take out Icon on a crest in your own home. In a crest the Icon keeps all of Glitch's rules for a placed Icon. A crest that holds one can't be picked up, restyled or sold.",
+   "noCompare": "Glitch had neither to compare with.",
+   "rows": []
+  },
+  {
+   "id": "phone-quick-buffs",
+   "title": "On a phone, a short buff clears the street, and the day's quoins stand by the street's name",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-26 (Explainer dec-25-late-calls 434 B and dec-26-check-calls 438 A): I846 and I849 planned",
+   "where": [
+    {
+     "file": "public/js/ui/quick-buff.js",
+     "symbol": "runQuickBuff"
+    },
+    {
+     "file": "public/js/ui/phone-layout.js",
+     "symbol": "seatStats, fitCaption"
+    }
+   ],
+   "why": "Reports #1867 and #1879. Glitch had no phone layout. The Buffs window and an open bag stayed over the street while a 7 second buff ran, and a phone had no count of the day's quoins.",
+   "noCompare": "Glitch was never on a phone.",
+   "rows": []
+  },
+  {
+   "id": "smuggler-seen-by-all",
+   "title": "The Smuggler who comes to one player is seen by everyone on the street",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-24 (Explainer dec-24-hunt, call 8; I829)",
+   "where": [
+    {
+     "file": "public/js/street-visitors.js",
+     "symbol": "VISITORS"
+    }
+   ],
+   "why": "Glitch showed the Rube, the Juju Bandit and the mail Frog to everybody, and hid the Smuggler from all but his player (items/npc_smuggler.js buildState 248-260). The idea named all four, so he shows too. Give a cubimal is left off somebody else's visitor.",
+   "noCompare": "A rule, not a picture.",
    "rows": []
   }
  ]

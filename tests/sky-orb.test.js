@@ -39,12 +39,12 @@ import {
 } from '../public/js/sky-orb.js?v=e576c424';
 import { EXTERIOR_STYLES, INTERIOR_STYLES } from '../public/js/home-styles-data.js?v=3059a358';
 import { yardLook } from '../public/js/home-styles.js?v=7a8a172f';
-import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=308480f9';
+import { SCENE_STYLES } from '../public/js/features/neighbour-scene.js?v=ed25591c';
 import { indoorReason } from '../public/js/indoors.js?v=30edfd7e';
 import { skyFollowsClock } from '../public/js/sky-clock.js?v=1cff67cf';
 import { SKY_ORB_LABEL, createSkyOrbSetting, parseSkyOrb } from '../public/js/sky-orb-setting.js?v=85bf37d6';
 import { clockSkyView, farOrbLayer, homeSkyHorizon } from '../public/js/sky-clock-view.js?v=a5c36cc2';
-import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=9ec6534d';
+import { parallaxLayerOffset, skyGradientLayerIndex } from '../public/js/street-render.js?v=1963a241';
 import {
   CLEAR_SUN_ATMOSPHERE,
   HUB_SUN_ATMOSPHERE,

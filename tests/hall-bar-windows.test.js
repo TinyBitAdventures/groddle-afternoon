@@ -7,7 +7,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GAP, PLAY_PIECES, boxesOverlap, layoutProblems, phoneRegions } from '../public/js/ui/phone-layout.js?v=060ebf76';
+import { GAP, PLAY_PIECES, boxesOverlap, layoutProblems, phoneRegions } from '../public/js/ui/phone-layout.js?v=55d887ba';
 
 const read = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');
 const styleCss = () => readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');

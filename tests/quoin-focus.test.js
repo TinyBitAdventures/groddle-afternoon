@@ -11,11 +11,11 @@ import { join } from 'node:path';
 import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=0ac9a0f1';
 import { IMAGINATION_UPGRADES as SOURCE } from '../public/js/imagination-data.js?v=97e742bd';
 import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=f255632a';
-import { QUOIN_TYPES } from '../public/js/quoins.js?v=b62bc1e6';
-import * as QF from '../public/js/quoin-focus.js?v=918205c0';
+import { QUOIN_TYPES } from '../public/js/quoins.js?v=436447bc';
+import * as QF from '../public/js/quoin-focus.js?v=64781e2d';
 import { MODERN_MENU_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=efe70b11';
 import { WINDOW_BUTTONS } from '../public/js/window-gate.js?v=a4ba8d6a';
-import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=a61abf11';
+import { QUOIN_FOCUS_MENU_ID, quoinFocusFeature as feature } from '../public/js/features/quoin-focus-feature.js?v=1b64f0d8';
 
 const root = join(import.meta.dirname, '..');
 const none = QF.normalizeQuoinFocus();
