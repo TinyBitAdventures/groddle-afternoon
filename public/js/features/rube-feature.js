@@ -25,7 +25,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=f2b875a0';
 import { saveStore } from '../save-store.js?v=73050a51';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { hellFeature } from './hell-feature.js?v=2c9d4c42';
+import { hellFeature } from './hell-feature.js?v=30dd15f0';
 import { RUBE_OFFER_RANGE_PX, RUBE_PACE, rubeBeside, rubeNav, rubePath, rubeSpawnSpot } from '../rube-path.js?v=160eab31';
 import { navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { wallsScreen } from '../street-model.js?v=4ded635c';
@@ -52,7 +52,7 @@ import {
 } from '../rube.js?v=a09bd964';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=b452b019';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+import { standOnFeet } from '../sprite-feet.js?v=f667e029';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { SOUND_FILES } from '../sound-keys.js?v=c5e48df6';
 import { ENTER_CHOICE, ENTER_PRIMARY, armEnterCard, resetEnterHighlight } from '../ui/enter-primary.js?v=b2611162';
@@ -131,6 +131,9 @@ function frames(engine, clip) {
   frameCache.set(clip, list);
   return list;
 }
+
+/** I829: the art of somebody else's Rube (features/street-visitors-feature.js), the same sheets. */
+export const rubeVisitorArt = (engine, _look, clip) => ({ frames: frames(engine, clip), loop: CLIPS[clip].loop, fps: CLIPS[clip].fps, z: itemZ(RUBE_CLASS, 0), faces: 1, stand: standOnFeet });
 
 function setClip(engine, clip, onComplete = null) {
   if (!rube?.sprite || rube.sprite.destroyed) return;
@@ -355,6 +358,7 @@ function arrive(engine) {
   setClip(engine, 'walk_end', () => rube?.phase === 'waiting' && setClip(engine, 'talk'));
   if (!rube.called) {
     rube.called = true;
+    rube.said = { n: 1, say: 'hello' }; // makeOffer's sendBubble names no player: the street hears it (I829)
     engine.say?.(rube.target, RUBE_TEXT.hello(pcLabel(engine)), 20000);
   }
 }
@@ -691,6 +695,13 @@ function autoplay(engine, now) {
 
 export const rubeFeature = {
   id: RUBE_FEATURE_ID,
+
+  /** I829: your Rube, for the others on the street (features/street-visitors-feature.js). */
+  streetVisitors() {
+    const spr = rube?.sprite;
+    if (!spr || spr.destroyed || !spr.visible || !rube.clip) return null;
+    return [{ kind: 'rube', look: '', clip: rube.clip, x: spr.x, y: spr.y, dir: rube.facing, said: rube.said }];
+  },
 
   /** MINIMAP (G370): the street map tracks npc_rube (MiniMapView.as ITEMS_TO_TRACK) as an orange dot. */
   minimapItems() {

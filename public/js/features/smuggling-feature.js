@@ -45,8 +45,8 @@ import { getQuestCatalog } from '../content-catalogs.js?v=14830a4a';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=d2ec8002';
 import { isStandable, worldToScreen } from '../street-model.js?v=4ded635c';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
-import { hellFeature } from './hell-feature.js?v=2c9d4c42';
-import { questRoomConverse } from './quest-instances-feature.js?v=ab2cc6fe';
+import { hellFeature } from './hell-feature.js?v=30dd15f0';
+import { questRoomConverse } from './quest-instances-feature.js?v=e1524e37';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,
@@ -86,7 +86,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=b452b019';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=f8e1e050';
-import { standOnFeet } from '../sprite-feet.js?v=701da8fd';
+import { standOnFeet } from '../sprite-feet.js?v=f667e029';
 import { SUMMONED_Z, itemZ } from '../item-bands.js?v=ef8603a4';
 
 export const SMUGGLING_FEATURE_ID = 'smuggling';
@@ -261,6 +261,11 @@ function frames(engine, prefix, clip, defs) {
   }
   sheetCache.set(key, list);
   return list;
+}
+
+/** I829: the art of somebody else's Smuggler (features/street-visitors-feature.js), the same sheets. */
+export function smugglerVisitorArt(engine, look, clip) {
+  return { frames: frames(engine, `smuggler_${look}_`, clip, SMUGGLER_CLIPS), loop: SMUGGLER_CLIPS[clip][2], fps: FPS, z: SUMMONED_Z, faces: -1, anchor: SMUGGLER_ANCHOR };
 }
 
 function setClip(engine, npc, clip, onComplete = null) {
@@ -1228,6 +1233,16 @@ export const smugglingFeature = {
     if (state.run && !talking && countItem(engine.inv, CONTRABAND) < 1 && !receiver?.received && deim?.state !== 'caught') {
       failRun(engine, TEXT.lostFail);
     }
+  },
+
+  /**
+   * I829 (ours): the Smuggler who came to you, for the others on the street (features/street-visitors-feature.js).
+   * Glitch hid him from them (npc_smuggler.js buildState 248-260). Never the Deimaginator, which is yours alone.
+   */
+  streetVisitors() {
+    const npc = [giver, receiver].find((n) => n?.sprite && !n.sprite.destroyed && n.sprite.visible && n.clip);
+    if (!npc) return null;
+    return [{ kind: 'smuggler', look: npc.prefix.slice('smuggler_'.length, -1), clip: npc.clip, x: npc.x, y: npc.y, dir: npc.facing }];
   },
 
   /** No teleporting or Map travel with the package; signposts and doors are fine. */

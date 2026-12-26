@@ -72,7 +72,7 @@
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
-import { STREET_ENTITY_KINDS } from '../street-render.js?v=9ec6534d';
+import { STREET_ENTITY_KINDS } from '../street-render.js?v=1963a241';
 import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=84033769';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
 import { onUiModeChange } from '../classic/ui-mode.js?v=a72c8712';
@@ -134,7 +134,8 @@ export function minimapRows(engine) {
     if (!s || s.destroyed || s.visible === false) continue;
     rows.push({ kind: 'player', id: `local-${c.name}`, label: c.label || c.name, x: s.x, y: s.y });
   }
-  for (const it of engine.query?.('minimapItems', engine) || []) rows.push({ kind: 'item', ...it });
+  // Every feature's: your own Rube and, online, somebody else's (I829).
+  for (const it of engine.collect?.('minimapItems', engine) || engine.query?.('minimapItems', engine) || []) rows.push({ kind: 'item', ...it });
   return rows;
 }
 

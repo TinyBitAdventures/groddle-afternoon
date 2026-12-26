@@ -55,7 +55,7 @@
 import { addItem, removeItem, countItem } from '../inventory.js?v=f2b875a0';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=9a94714a';
 import { groundBeneath, isItemSolid, platformYAt, platformsScreen } from '../street-model.js?v=4ded635c';
-import { sheetFrames } from '../quest-rooms/kit.js?v=5269f640';
+import { sheetFrames } from '../quest-rooms/kit.js?v=47440889';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import {
   JUJU_BANDIT,
@@ -481,6 +481,16 @@ function leaveForHome(engine, now) {
 /* View                                                                 */
 /* ------------------------------------------------------------------ */
 
+const visitorSheets = new Map();
+/** I829: the art of somebody else's Juju Bandit (features/street-visitors-feature.js), the same sheets. */
+export function jujuVisitorArt(engine, look, clip) {
+  const def = JUJU_SHEETS[clip];
+  const [variant, bandana] = look.split('_');
+  const url = jujuSheetUrl(variant, bandana, clip);
+  if (!visitorSheets.has(url)) visitorSheets.set(url, sheetFrames(engine.PIXI, url, JUJU_SHEET_COLS, Math.ceil(def.frames / JUJU_SHEET_COLS), def.frames));
+  return { frames: visitorSheets.get(url).frames, loop: def.loop, fps: 60 * FPS_SPEED, loopFrom: def.loopFrom || 0, z: Z, faces: 1, anchor: jujuAnchor(clip) };
+}
+
 function setState(engine, name) {
   if (!bandit) return;
   bandit.state = name;
@@ -521,8 +531,11 @@ function dropView() {
 /* Behaviour (npc_juju_bandit.js)                                       */
 /* ------------------------------------------------------------------ */
 
-function say(engine, text, ms = 4000) {
-  if (bandit?.hit) engine.say(bandit.talker, text, ms);
+function say(engine, text, ms = 4000, word = '', item = '') {
+  if (!bandit?.hit) return;
+  engine.say(bandit.talker, text, ms);
+  // npc_juju_bandit.js sendBubble names no player: the whole street hears it (I829).
+  if (word) bandit.said = { n: (bandit.said?.n || 0) + 1, say: word, item };
 }
 
 function spawn(engine, { mode, itemClass, now = Date.now() }) {
@@ -622,7 +635,7 @@ function escape(engine, now) {
 
 function rageQuit(engine, now, reason = 'declined') {
   if (!bandit) return;
-  say(engine, JUJU_TEXT.rageQuit, 3500);
+  say(engine, JUJU_TEXT.rageQuit, 3500, 'quit');
   bandit.done = true;
   bandit.walkTo = null;
   bandit.at = { alert: 0, declare: 0, follow: 0, escape: now + JUJU_BANDIT.rageQuitMs, gone: 0 };
@@ -706,7 +719,7 @@ function stealItem(engine, now) {
   bandit.at = { alert: 0, declare: 0, follow: 0, escape: now + JUJU_BANDIT.stealEscapeMs, gone: 0 };
   engine.pushActivity(jujuLine(JUJU_TEXT.stolen, pcLabel(engine), bandit.itemClass));
   setState(engine, 'swipe');
-  say(engine, JUJU_TEXT.gotIt, 3000);
+  say(engine, JUJU_TEXT.gotIt, 3000, 'got');
   last = `stole:${bandit.itemClass}`;
   engine.save();
 }
@@ -725,7 +738,8 @@ function makeDeclaration(engine, now) {
     return;
   }
   const pool = bandit.mode === 'offer' ? JUJU_TEXT.offerLines : JUJU_TEXT.stealLines;
-  say(engine, jujuLine(pool[Math.floor(Math.random() * pool.length)], pcLabel(engine), bandit.itemClass));
+  const pick = Math.floor(Math.random() * pool.length);
+  say(engine, jujuLine(pool[pick], pcLabel(engine), bandit.itemClass), 4000, `${bandit.mode === 'offer' ? 'offer' : 'steal'}${pick}`, bandit.itemClass || '');
   bandit.at.follow = now + JUJU_BANDIT.followAfterDeclareMs;
   bandit.at.declare = now + redeclareDelay();
 }
@@ -921,6 +935,12 @@ export const jujuBanditsFeature = {
 
   init(engine) {
     watchHidden(engine);
+  },
+
+  /** I829: your Juju Bandit, for the others on the street (features/street-visitors-feature.js). */
+  streetVisitors() {
+    if (!bandit?.state) return null;
+    return [{ kind: 'juju', look: `${bandit.variant}_${bandit.bandana}`, clip: bandit.state, x: bandit.x, y: bandit.y, dir: bandit.dir, said: bandit.said }];
   },
 
   /** Report #700: what the hidden tab's timer runs (QA / tests). */

@@ -66,8 +66,8 @@
  * Departures: MOVE_FROG / IDLE_FROG play once per change (the source loops
  * them 999 times; their stand-ins are synth ribbits); one-shot clips
  * (moveStart, poses in and out) play through before the source's next timer
- * step; the frog is your own (the source's stood on the street for everyone
- * and told others "On delivery for <name>! No time to talk, brah."); the
+ * step; online the others on the street see your frog as in the source
+ * (I829, features/street-visitors-feature.js: "On delivery for <name>! No time to talk, brah."); the
  * frog's 'to-mailbox' says only the growl (the source also said "...arrived
  * while you were out", send_unsent_auctions_to_inbox 800-807, though you
  * were there); Give a cubimal to is attached via questVerbsFeature.extraVerbs
@@ -94,8 +94,8 @@ import { itemName } from '../item-names.js?v=02574403';
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=b452b019';
-import { questRoomConverse } from './quest-instances-feature.js?v=ab2cc6fe';
-import { hellFeature } from './hell-feature.js?v=2c9d4c42';
+import { questRoomConverse } from './quest-instances-feature.js?v=e1524e37';
+import { hellFeature } from './hell-feature.js?v=30dd15f0';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=db14c1f3';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=ffcdf923';
@@ -204,6 +204,16 @@ function dispatcherFrames(engine, label) {
   }
   sheetCache.set(key, list);
   return list;
+}
+
+/** I829: the art of somebody else's AFLC Frog (features/street-visitors-feature.js), the same sheets. */
+export function frogVisitorArt(engine, look, clip) {
+  const [colour, box] = look.split('_');
+  return {
+    frames: frogFrames(engine, colour === 'red' ? 'frogRed' : 'frogBlue', box === 'box', clip),
+    loop: FROG_LOOPERS.has(clip), fps: FPS, z: FROG_Z, faces: -1,
+    anchor: { x: FROG_ART.origin.x / FROG_ART.cell.w, y: FROG_ART.origin.y / FROG_ART.cell.h },
+  };
 }
 
 function setFrogClip(engine, f, clip, onDone = null) {
@@ -1118,6 +1128,13 @@ function publish(engine, force = false) {
 
 export const mailCourierFeature = {
   id: MAIL_COURIER_FEATURE_ID,
+
+  /** I829: your courier frog, for the others on the street (features/street-visitors-feature.js); the station's own frog comes only at home. */
+  streetVisitors() {
+    const spr = frog?.sprite;
+    if (!spr || spr.destroyed || !frog.clip) return null;
+    return [{ kind: 'frog', look: `${frog.variant === 'frogRed' ? 'red' : 'blue'}_${frog.box ? 'box' : 'none'}`, clip: frog.clip, x: frog.x, y: frog.y, dir: spr.scale.x < 0 ? 1 : -1 }];
+  },
 
   onStreetClear(engine) {
     // onPlayerExit 538-546: our player left, so the frog leaves; the letter waits for the next call.
