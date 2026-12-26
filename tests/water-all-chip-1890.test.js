@@ -85,6 +85,8 @@ describe('#1890 in Chrome, a herb garden street at 1528x900', { skip: !chromium 
       const energy = () => page.evaluate(() => window.groddleQA.snapshot().player.energy);
       const at = await page.evaluate(() => { const p = window.groddleQA.snapshot().player; const k = document.querySelector('#game-root > canvas').getBoundingClientRect().height / 457; return { x: p.page.x + (722 - p.x) * k, y: p.page.y + (441 - p.y) * k }; });
       const e0 = await energy();
+      // Without Herbalism, herb_water succeeds 75% of the time per plot; fix the rolls so every dry plot waters.
+      await page.evaluate(() => { Math.random = () => 0.1; });
       await page.mouse.click(at.x, at.y);
       await page.waitForFunction((e) => window.groddleQA.snapshot().player.energy < e, e0, { timeout: 6000 });
       const e1 = await energy();
