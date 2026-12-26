@@ -73,8 +73,8 @@ const FRIDGE_FOOD_EXCLUDED = new Set([
   'egghunt_egg_5',
 ]);
 
-/** Custom Groddle food/drink items without a GSJS file (pot-luck-feast.js, new-ur-party.js). */
-const FRIDGE_FOOD_EXTRA = ['harvest_stuffing', 'bubbly'];
+/** Custom Groddle food/drink items without a GSJS file (pot-luck-feast.js, new-ur-party.js), plus #1860 grain_bushel (bundled grain whose GSJS parent_classes omitted 'food'). */
+const FRIDGE_FOOD_EXTRA = ['harvest_stuffing', 'bubbly', 'grain_bushel'];
 
 const flag = (text, name) => new RegExp(`^\\s*this\\.${name}\\s*=\\s*(1|true)\\s*;`, 'm').test(text);
 

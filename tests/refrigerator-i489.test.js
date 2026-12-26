@@ -96,6 +96,7 @@ describe('Refrigerator (I489 / #1329)', () => {
     const accepted = [
       'milk_butterfly', 'butterfly_butter', 'cheese', 'cheese_stinky', 'cheese_very_stinky',
       'meat', 'bacon', 'egg_plain', 'apple', 'cherry', 'broccoli', 'carrot', 'pumpkin',
+      'grain', 'grain_bushel',
       'sammich', 'fried_egg', 'waffles', 'harvest_stuffing',
       'beer', 'coffee', 'cup_of_water', 'wine_of_the_dead', 'bubbly',
       'black_pepper', 'garlic', 'all_spice', 'gandlevery', 'fortune_cookie', 'birch_candy', 'ice',
