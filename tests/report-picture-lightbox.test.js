@@ -7,9 +7,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LIGHTBOX_FIT, LIGHTBOX_PAN_STEP, LIGHTBOX_TEXT, fitPicture, lightboxFocusTarget, lightboxLink, openLightbox, plainClick, zoomScroll } from '../public/js/ui/picture-lightbox.js?v=c9853078';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=905fb885';
-import { REPORT_TEXT } from '../public/js/reports.js?v=84a0ad2d';
+import { LIGHTBOX_FIT, LIGHTBOX_PAN_STEP, LIGHTBOX_TEXT, fitPicture, lightboxFocusTarget, lightboxLink, openLightbox, plainClick, zoomScroll } from '../public/js/ui/picture-lightbox.js?v=daf88f43';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=14d7a78a';
+import { REPORT_TEXT } from '../public/js/reports.js?v=857be7a0';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

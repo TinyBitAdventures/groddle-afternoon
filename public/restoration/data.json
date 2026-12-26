@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7674,
+  "commits": 7675,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "A fitted drawn dress follows the player's own hips and legs"
+   },
    {
     "date": "2026-12-26",
     "kind": "new",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-25",
     "kind": "improve",
     "text": "Walk along the top of the balcony's glass wall in the glass model homes (I441)"
-   },
-   {
-    "date": "2026-12-25",
-    "kind": "improve",
-    "text": "Stand on the stone roof over the caves' doors, a triple jump up (I441)"
    }
   ]
  },

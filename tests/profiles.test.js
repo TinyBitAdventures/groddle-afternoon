@@ -19,8 +19,8 @@ import {
   PROFILE_ABOUT_MAX, PROFILE_COPY, RETRY_MS,
   aboutCounter, aboutLength, avatarKeyOf, base64Bytes, cleanAbout, homeKeyOf, homeSizes, imageBase64, pngBase64, profileSlug, shortHash, shouldUpload, stillTransform,
 } from '../public/js/profiles.js?v=de7bfb6f';
-import { createMinnAccount } from '../public/js/minn-account.js?v=4a6f134d';
-import { FEATURES } from '../public/js/features/index.js?v=00588f96';
+import { createMinnAccount } from '../public/js/minn-account.js?v=5f13a358';
+import { FEATURES } from '../public/js/features/index.js?v=08335f58';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { loadContentCatalogsFromDir, getSkillCatalog } from '../public/js/content-catalogs.js?v=14830a4a';
 import { skillTitle } from '../public/js/skill-tree.js?v=9c6c8f64';

@@ -26,7 +26,7 @@ import {
   visitorRock,
 } from '../public/js/yard-stock-mp.js?v=0f6e68f5';
 import { normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=1987a471';
-import { nodeKeyMap, rockItems } from '../public/js/features/homes-feature.js?v=d4ce7002';
+import { nodeKeyMap, rockItems } from '../public/js/features/homes-feature.js?v=7369d4e6';
 import { homeStreetFor, readVisitScene, sharedHomeStreet, visitSceneTsid } from '../public/js/neighbours-mp.js?v=a0aa9a44';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=c78ccf00';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';

@@ -70,8 +70,8 @@ import {
 } from '../public/js/library-card-catalog.js?v=6dbd7739';
 import { libraryRows } from '../public/js/group-hall-books.js?v=f91e741a';
 import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=d7b07149';
-import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=cbdb4fa9';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=4c7c2528';
+import { hallLibraryFeature } from '../public/js/features/hall-library-feature.js?v=bdecebd5';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=8a6d3ceb';
 import { closeNoteView } from '../public/js/note-view.js?v=309ed2ae';
 import { SITE_DIR } from '../tools/repos.mjs';
 

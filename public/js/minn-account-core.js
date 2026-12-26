@@ -342,9 +342,9 @@ export function accountParts({ baseUri, fetch: fetchFn = globalThis.fetch?.bind(
       return r.ok ? { ok: true } : refusal(r);
     },
 
-    /** Brings a retired character back: { ok } or a refusal. */
-    async restoreCharacter(id) {
-      const r = await post(`characters/${Number(id)}/restore`, {});
+    /** Brings a retired character back: { ok } or a refusal (fields.name when their name went to somebody: `name` is a new one). */
+    async restoreCharacter(id, name = '') {
+      const r = await post(`characters/${Number(id)}/restore`, name ? { name } : {});
       return r.ok ? { ok: true } : refusal(r);
     },
 

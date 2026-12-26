@@ -474,6 +474,9 @@
     "reimagined: { installReimaginedTags } from './avatar-reimagined.js';": "avatar-reimagined-wardrobe",
     "remake-own: * groups: the remake's own looks, Tiny Speck's four new-player": "avatar-reimagined-wardrobe"
   },
+  "public/js/character-manage.js": {
+    "ours: * type in their name to remove\"). Ours: the menu, the window that asks for the name,": "character-select-scene"
+  },
   "public/js/character-select.js": {
     "ours: * selecting\"). Ours. Everyone stands on the hill beside the day's": "character-select-scene"
   },

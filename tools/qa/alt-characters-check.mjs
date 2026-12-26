@@ -13,8 +13,8 @@
  * played; switching to another character (the play call, then every write naming it); the
  * save's 409 character_changed (the playing-elsewhere card, no more writes); the realtime close
  * 4012 (the words, no reconnect); the Account panel's Switch character and Menu > Switch
- * character back to the card; Retire on an extra character (never the first or the one signed
- * in), its in-card confirmation, Cancel, a refusal in the site's words, retired then restored;
+ * character back to the card; the loading screen's own choosing (--only=delete): the arrow keys and Enter, the menu of
+ * a right click, the dots or a long press, Delete once the name is typed (never the first), a refusal, brought back;
  * Your characters on the save cloud (js/character-switcher.js) in the tutorial and past it: the
  * cloud always on screen (alone where the pack row sits while the tutorial hides the row), clear of
  * the top bar, the tutorial pill, the sound button and a phone's stick and Jump, its tooltip on
@@ -32,8 +32,8 @@ const ROOT = join(import.meta.dirname, '..', '..');
 const arg = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const PORT = Number(arg('port', 8847));
 const SHOTS = arg('shots', '');
-/** --only=cards,fresh,switch,write,realtime,retire,cloud,phone runs those parts alone; --ui=modern|classic one skin. */
-const ONLY = new Set(arg('only', 'cards,fresh,switch,write,realtime,retire,cloud,phone').split(','));
+/** --only=cards,fresh,switch,write,realtime,delete,cloud,phone runs those parts alone; --ui=modern|classic one skin. */
+const ONLY = new Set(arg('only', 'cards,fresh,switch,write,realtime,delete,cloud,phone').split(','));
 const UIS = arg('ui', 'modern,classic').split(',');
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
@@ -184,8 +184,6 @@ const shot = async (page, name) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
 };
 const rows = (page) => page.$$eval('[data-online-characters] button.online-character', (bs) => bs.map((b) => b.textContent.replace(/\s+/g, ' ').trim()));
-/** The ids with a visible Retire link on the card. */
-const retireLinks = (page) => page.$$eval('[data-online-retire-open]', (bs) => bs.filter((b) => !b.hidden).map((b) => Number(b.dataset.onlineRetireOpen)));
 
 /** Waits until the game is past the gate and its start card (Start exploring, past the tutorial's card). */
 async function intoGame(page) {
@@ -218,7 +216,6 @@ try {
       await page.goto(CARD);
       await page.waitForSelector('[data-online-characters] button');
       const r = await rows(page);
-      ok((await retireLinks(page)).join() === list.filter((c) => !c.first).map((c) => c.id).join(), `${ui} ${n}: Retire on the extra characters only (${await retireLinks(page)})`);
       ok(r[0] === 'Play as Ada Level 12' && r.length === n, `${ui} ${n}: rows ${JSON.stringify(r)}`);
       const fresh = await page.$('[data-online-new-character]');
       const note = await page.$eval('[data-online-fresh-note]', (e) => e.textContent).catch(() => '');
@@ -362,49 +359,103 @@ try {
       await ctx.close();
     }
 
-    // Retire: the extras only, a plain confirmation in the card, Cancel, a refusal, then retired and restored.
-    if (ONLY.has('retire')) {
+    // The loading screen (js/character-select.js): the keys, a right click, Delete with the name typed, a refusal, the one
+    // signed in deleted from the first character, brought back, and why there is no new one today.
+    if (ONLY.has('delete')) {
       const ctx = await newContext(browser, { ui });
+      const looks = [ADA, BO, CY].map((c) => ({ ...c, look: '' }));
       const state = {
-        current: 77, characters: [{ ...ADA }, { ...BO }, { ...CY }], canCreate: false, createAnswers: [], puts: 0,
-        retireAnswers: [{ status: 409, body: { code: 'groddle_character_current', message: 'Switch to another character before retiring this one.' } }],
+        current: 77, characters: looks, canCreate: false, createAnswers: [], puts: 0,
+        retireAnswers: [{ status: 503, body: { code: 'groddle_busy', message: 'The site is busy.' } }],
       };
       const log = await stubSite(ctx, state);
       const page = await ctx.newPage();
+      const lit = () => page.$eval('.boot-who.is-picked', (b) => Number(b.dataset.onlineCharacter) || 0).catch(() => null);
       await page.goto(CARD);
-      await page.waitForSelector('[data-online-characters] button');
-      ok((await retireLinks(page)).join() === '80', `${ui} retire: signed in as Bo, only Cy has Retire (${await retireLinks(page)})`);
-      await shot(page, `retire-card-${ui}`);
-      await page.click('[data-online-retire-open="80"]');
-      const ask = await page.$eval('[data-online-retire-confirm="80"]', (e) => (e.hidden ? '' : e.querySelector('.online-retire-ask').textContent));
-      ok(ask === "Retire Cy? They'll be hidden from this list. You can bring them back from Retired characters. For 30 days their name stays theirs and they still count toward your 3 characters.", `${ui} retire: the question (${ask})`);
-      const focused = await page.evaluate(() => document.activeElement?.textContent);
-      ok(focused === 'Cancel', `${ui} retire: focus on Cancel (${focused})`);
-      await shot(page, `retire-confirm-${ui}`);
-      await page.click('[data-online-retire-confirm="80"] .online-retire-no');
-      const shut = await page.$eval('[data-online-retire-confirm="80"]', (e) => e.hidden);
-      ok(shut && !log.some((l) => l.path.endsWith('/retire')), `${ui} retire: Cancel closes it and sends nothing`);
-      // The site refuses (as it would for the one signed in): said in its words, in the confirmation.
-      await page.click('[data-online-retire-open="80"]');
-      await page.click('[data-online-retire="80"]');
-      await page.waitForFunction(() => document.querySelector('[data-online-retire-confirm="80"] [data-online-retire-note]')?.dataset.tone === 'bad');
-      const said = await page.$eval('[data-online-retire-confirm="80"] [data-online-retire-note]', (e) => e.textContent);
-      ok(said === 'Switch to another character before retiring this one.', `${ui} retire: refusal "${said}"`);
-      ok(!(await page.$eval('[data-online-retire="80"]', (b) => b.disabled)), `${ui} retire: buttons back after the refusal`);
-      await shot(page, `retire-refused-${ui}`);
-      // Now it goes through: the card again, Cy under Retired characters.
-      await page.click('[data-online-retire="80"]');
-      await page.waitForSelector('[data-online-restore="80"]', { state: 'attached', timeout: 20000 });
-      const after = await rows(page);
-      ok(after.join('|') === 'Play as Bo Level 3|Play as Ada Level 12', `${ui} retire: Cy gone from the list (${after.join(', ')})`);
-      const call = log.filter((l) => l.path === 'characters/80/retire');
-      ok(call.length === 2 && call.every((l) => l.method === 'POST' && l.header === '77'), `${ui} retire: POST characters/80/retire naming Bo`);
-      await page.click('[data-online-retired] summary');
-      await shot(page, `retire-done-${ui}`);
-      await page.click('[data-online-restore="80"]');
-      await page.waitForSelector('[data-online-character="80"]', { timeout: 20000 });
-      ok((await rows(page)).length === 3 && !(await page.$('[data-online-retired]')), `${ui} retire: Restore Cy brings Cy back`);
+      await page.waitForSelector('.boot-who.is-picked');
+      await page.waitForFunction(() => document.querySelectorAll('.boot-who.is-here').length === 3, null, { timeout: 20000 });
+      ok(!(await page.$('[data-online-manage]')), `${ui} select: no Manage characters`);
+      ok((await lit()) === 77, `${ui} select: the one played last starts lit (${await lit()})`);
+      const walk = [];
+      for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowRight']) { await page.keyboard.press(key); walk.push(await lit()); }
+      ok(walk.join() === '54,54,77,80,80', `${ui} select: the arrows walk and stop at the ends (${walk})`);
+      await shot(page, `select-keys-${ui}`);
+      await page.keyboard.press('ArrowDown');
+      ok(await page.evaluate(() => document.activeElement?.closest('.boot-people-links') !== null), `${ui} select: down to the links`);
+      await page.keyboard.press('ArrowUp');
+      ok((await page.evaluate(() => Number(document.activeElement?.dataset.onlineCharacter))) === 80, `${ui} select: and back up`);
+      // The first one can't go.
+      await page.click('[data-online-character="54"]', { button: 'right' });
+      ok(!(await page.$('[data-character-menu-delete]')) && /first character/.test(await page.textContent('[data-character-menu]')), `${ui} delete: never the first character`);
+      await page.keyboard.press('Escape');
+      ok(!(await page.$('[data-character-menu]')) && (await lit()) === 54, `${ui} delete: Escape closes the menu`);
+      // Bo, whom this browser is signed in as.
+      await page.click('[data-online-character="77"]', { button: 'right' });
+      await shot(page, `select-menu-${ui}`);
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      const off = () => page.$eval('[data-character-delete-yes]', (b) => b.disabled);
+      ok(await off(), `${ui} delete: nothing typed, nothing to press`);
+      await page.keyboard.type('bo');
+      ok(await off(), `${ui} delete: "bo" is not Bo`);
+      await page.keyboard.press('Enter');
+      ok(!log.some((l) => /\/(retire|play)$/.test(l.path)), `${ui} delete: Enter sends nothing before the name is right`);
+      await page.fill('[data-character-delete-name]', 'Bo');
+      ok(!(await off()), `${ui} delete: Bo is`);
+      await shot(page, `select-delete-${ui}`);
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('.boot-ask-note.is-bad');
+      ok((await page.textContent('.boot-ask-note')) === 'The site is busy.' && !(await off()), `${ui} delete: a refusal in the site's words, and the button back`);
+      ok(log.filter((l) => l.path === 'characters/54/play').length === 1, `${ui} delete: signed in as Ada first`);
+      await page.click('[data-character-delete-yes]');
+      await page.waitForSelector('[data-online-deleted]', { timeout: 20000 });
+      const left = await page.$$eval('[data-online-character]', (bs) => bs.map((b) => Number(b.dataset.onlineCharacter)));
+      ok(left.join() === '54,80', `${ui} delete: Bo is gone (${left})`);
+      const call = log.filter((l) => l.path === 'characters/77/retire');
+      ok(call.length === 2 && call.every((l) => l.method === 'POST' && l.header === '54'), `${ui} delete: POST characters/77/retire, as Ada`);
+      ok(log.filter((l) => /\/play$/.test(l.path)).length === 1, `${ui} delete: signed in once`);
+      // A new one: not today, and it says so.
+      await page.click('.boot-who.is-new');
+      ok(/one new character a day|keeps its place/.test(await page.textContent('#boot-loader-copy')), `${ui} select: why there is no new one (${await page.textContent('#boot-loader-copy')})`);
+      await page.click('[data-online-deleted]');
+      await shot(page, `select-deleted-${ui}`);
+      await page.click('[data-character-back="77"] button');
+      await page.waitForSelector('[data-online-character="77"]', { timeout: 20000 });
+      ok(!(await page.$('[data-online-deleted]')), `${ui} delete: Bring back Bo brings Bo back`);
+      // The dots, for who can't right click; then Enter plays the one lit.
+      await page.hover('[data-online-character="80"]');
+      await page.click('[data-character-more="80"]');
+      ok(Boolean(await page.$('[data-character-menu="80"] [data-character-menu-delete]')), `${ui} select: the dots open the same menu`);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.getElementById('boot-loader').classList.contains('is-chosen') || document.getElementById('online-gate')?.hidden);
+      await page.waitForTimeout(600);
+      ok(state.current === 80, `${ui} select: Enter plays Cy (${state.current})`);
       await ctx.close();
+      if (ui === 'modern') {
+        const phone = await newContext(browser, { ui, phone: true });
+        const st = { current: 54, characters: [ADA, BO].map((c) => ({ ...c, look: '' })), canCreate: true, createAnswers: [], puts: 0 };
+        await stubSite(phone, st);
+        const pg = await phone.newPage();
+        await pg.goto(CARD);
+        await pg.waitForFunction(() => document.querySelectorAll('.boot-who.is-here').length === 3, null, { timeout: 20000 });
+        ok(!(await pg.$('.boot-who.is-picked')), 'phone select: nobody lit under a thumb');
+        await shot(pg, 'select-phone');
+        const box = await pg.locator('[data-online-character="77"]').boundingBox();
+        const cdp = await phone.newCDPSession(pg);
+        const at = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at });
+        await pg.waitForSelector('[data-character-menu="77"]', { timeout: 3000 });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await pg.waitForTimeout(300);
+        ok(Boolean(await pg.$('[data-character-menu="77"]')) && st.current === 54, 'phone select: a long press opens the menu and plays nobody');
+        await shot(pg, 'select-phone-menu');
+        await pg.tap('[data-character-menu-delete]');
+        await shot(pg, 'select-phone-delete');
+        await pg.tap('.boot-ask-actions button[type="button"]');
+        ok(await pg.waitForSelector('.boot-ask', { state: 'detached', timeout: 3000 }).then(() => true, () => false), 'phone select: Keep them closes it');
+        await phone.close();
+      }
     }
 
     // Your characters on the save cloud: in the tutorial (the pack row and the Menu hidden) and past it, then

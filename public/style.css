@@ -1393,12 +1393,46 @@ body.is-booting:not(.online-gated) #wrap ~ * { visibility: hidden; }
 .boot-who.is-new.is-here canvas { opacity: 0.32; }
 :root[data-boot-look="dark"] .boot-who canvas { filter: brightness(0.9); }
 .boot-who-shadow { position: absolute; left: 50%; bottom: calc(var(--who) * -0.015); width: calc(var(--who) * 0.5); height: calc(var(--who) * 0.075); border-radius: 50%; background: color-mix(in srgb, var(--c-black) 30%, transparent); transform: translateX(-50%); transition: width 0.2s ease, height 0.2s ease; }
-.boot-who:is(:hover, :focus-visible) canvas { scale: 1.07; }
-.boot-who:is(:hover, :focus-visible) .boot-who-shadow { width: calc(var(--who) * 0.66); height: calc(var(--who) * 0.1); background: color-mix(in srgb, var(--boot-link) 85%, transparent); }
+.boot-who.is-picked canvas { scale: 1.07; }
+.boot-who.is-picked .boot-who-shadow { width: calc(var(--who) * 0.66); height: calc(var(--who) * 0.1); background: color-mix(in srgb, var(--boot-link) 85%, transparent); }
 .boot-who:focus-visible { outline: 0; }
+.boot-who { -webkit-touch-callout: none; user-select: none; touch-action: manipulation; }
+.boot-who.is-new.is-not-yet.is-here canvas { opacity: 0.16; }
+.boot-who.is-not-yet .boot-who-plus, .boot-who.is-not-yet:not(.is-picked) .boot-who-tag { opacity: 0.6; }
+/* The three dots by an extra character: the menu a right click opens, for who can't or wouldn't right click. */
+.boot-who-more { position: absolute; left: calc(var(--x) + var(--who) * 0.24); bottom: calc(var(--boot-ground) + var(--y) + var(--who) * 0.86); display: grid; place-items: center; width: 34px; height: 34px; padding: 0 0 8px; border: 0; border-radius: 50%; background: var(--surface-bright); color: var(--text); font: var(--fw-heavy) var(--fs-xl)/1 var(--font-ui); cursor: pointer; opacity: 0; transition: opacity 0.15s ease; }
+.boot-who.is-picked + .boot-who-more, .boot-who-more:is(:hover, :focus-visible) { opacity: 1; }
+.boot-who-more:focus-visible { outline: 3px solid var(--boot-link); outline-offset: 2px; }
+/* On a touch screen always there: a small dot on a finger's 44px. */
+@media (hover: none) { .boot-who-more { width: 44px; height: 44px; margin-left: -4px; border: 8px solid transparent; background-clip: padding-box; font-size: var(--fs-base); opacity: 0.85; } }
+.boot-menu { position: absolute; display: grid; min-width: 190px; max-width: 260px; padding: var(--sp-3); border-radius: var(--radius-lg); background: var(--surface-card); color: var(--text); box-shadow: 0 8px 28px var(--shadow), 0 0 0 1px var(--border); }
+.boot-menu button { min-height: 40px; padding: var(--sp-3) var(--sp-5); border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; font-weight: var(--fw-bold); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.boot-menu button:is(:hover, :focus) { background: var(--surface-moss); outline: 0; }
+.boot-menu button:focus-visible { box-shadow: inset 0 0 0 2px var(--text-moss); }
+.boot-menu .is-danger { color: var(--text-danger); }
+.boot-menu p { margin: 0; padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-moss); }
+/* Deleting one, and bringing one back. */
+.boot-ask { box-sizing: border-box; width: min(460px, 100vw - 32px); max-height: calc(100dvh - 32px); padding: 24px 26px; overflow: auto; border: 0; border-radius: var(--radius-xl); background: var(--surface-card); color: var(--text); font: inherit; box-shadow: 0 18px 60px var(--shadow); }
+.boot-ask::backdrop { background: color-mix(in srgb, var(--c-black) 55%, transparent); }
+.boot-ask h2 { margin: 0 0 var(--sp-5); font-size: var(--fs-2xl); overflow-wrap: anywhere; }
+.boot-ask p { margin: 0 0 var(--sp-5); line-height: var(--lh-snug); }
+.boot-ask label { display: block; margin: var(--sp-7) 0 var(--sp-3); font-weight: var(--fw-heavy); overflow-wrap: anywhere; user-select: none; }
+.boot-ask input { box-sizing: border-box; width: 100%; min-height: 44px; padding: var(--sp-3) var(--sp-5); border: 2px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-bright); color: var(--text); font: inherit; font-size: var(--fs-lg); }
+.boot-ask input:focus-visible { outline: 3px solid var(--text-moss); outline-offset: 1px; }
+.boot-ask button { min-height: 44px; padding: var(--sp-3) var(--sp-8); border: 0; border-radius: var(--radius-lg); background: var(--surface-moss); color: var(--text-moss); font: inherit; font-weight: var(--fw-heavy); overflow-wrap: anywhere; cursor: pointer; }
+.boot-ask button:focus-visible { outline: 3px solid var(--text-moss); outline-offset: 2px; }
+.boot-ask .boot-ask-danger { background: var(--status-danger); color: var(--text-on-dark); }
+.boot-ask button:disabled { opacity: 0.4; cursor: default; }
+.boot-ask-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-4); margin-top: var(--sp-7); }
+.boot-ask form + form { margin-top: var(--sp-4); }
+.boot-ask-again[hidden] { display: none; }
+.boot-ask-again { margin-bottom: var(--sp-4); }
+.boot-ask p.boot-ask-note { margin: var(--sp-5) 0 0; font-weight: var(--fw-bold); color: var(--text-moss); }
+.boot-ask p.boot-ask-note:empty { display: none; }
+.boot-ask p.boot-ask-note.is-bad { color: var(--text-danger); }
 .boot-who-tag { position: absolute; left: 50%; top: calc(100% + 12px); display: grid; justify-items: center; width: max-content; max-width: var(--who-gap); transform: translateX(-50%); font-size: var(--fs-base); font-weight: var(--fw-bold); line-height: var(--lh-snug); text-align: center; }
 .boot-who-tag b { max-width: 100%; padding: 2px 12px; border-radius: var(--radius-pill); font-size: var(--fs-xl); font-weight: var(--fw-heavy); line-height: 1.2; overflow-wrap: anywhere; }
-.boot-who:is(:hover, :focus-visible) .boot-who-tag b { background: var(--surface-bright); color: var(--text); }
+.boot-who.is-picked .boot-who-tag b { background: var(--surface-bright); color: var(--text); }
 .boot-who-tag small { font-size: var(--fs-md); font-weight: var(--fw-heavy); color: var(--boot-link); }
 .boot-who-plus { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font: var(--fw-heavy) calc(var(--who) * 0.28)/1 var(--font-ui); }
 .boot-people-links { position: absolute; right: max(64px, var(--safe-r)); bottom: calc(26px + var(--safe-b)); display: flex; flex-wrap: wrap; gap: 0 22px; }

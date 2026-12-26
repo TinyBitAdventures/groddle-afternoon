@@ -35,7 +35,7 @@
  */
 
 import { focusBackTarget, lastInput, pressedBy } from './focus-return.js?v=da190597';
-import { createMarker } from './picture-marks.js?v=b22862d5';
+import { createMarker } from './picture-marks.js?v=bfcbfb8c';
 import { opensOverGame } from '../site-pages.js?v=639cc988';
 
 export const LIGHTBOX_TEXT = Object.freeze({

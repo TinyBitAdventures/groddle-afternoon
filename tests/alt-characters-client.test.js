@@ -15,12 +15,12 @@ import { join } from 'node:path';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 
 import { CHARACTER_CHANGED, CHARACTER_CHANGED_EVENT, CHARACTER_HEADER, characterHeaders, characterOf, isCharacterChanged } from '../public/js/character-guard.js?v=510034a7';
-import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=8080cbc2';
+import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=9c06cda2';
 import { createSaveSync } from '../public/js/save-store.js?v=73050a51';
 import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=fd0f7a47';
-import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=ed217f8e';
-import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=3f4917dd';
-import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=d9af40ee';
+import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=d5525b94';
+import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=3254812c';
+import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=265c72be';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=393445d8';
 import { offlineLine, sharedOffline } from '../public/js/online-request.js?v=5fa7a635';
 import { menuRowFor } from '../public/js/ui/topbar.js?v=efe70b11';
@@ -145,7 +145,7 @@ describe('the account: characters and the header on every call', () => {
     const name = await account.createCharacter('Ada');
     assert.equal(name.ok, false);
     assert.equal(createRefusalText(name), 'Someone already has that name. Try another.');
-    assert.equal(createRefusalText(await account.createCharacter('Bo')), 'You can have 3 characters, and a retired one keeps its place for 30 days after you retire it.');
+    assert.equal(createRefusalText(await account.createCharacter('Bo')), 'You can have 3 characters, and a deleted one keeps its place for 30 days.');
     assert.equal(createRefusalText(await account.createCharacter('Cy')), 'You can make one new character a day. Try again tomorrow.');
   });
 });
@@ -176,12 +176,12 @@ describe('the start card\'s choices (online-boot characterChoices)', () => {
     const r = characterChoices({ current: 54, limit: 3, canCreate: false, characters: [ada, { ...bo, retired: true }, cy] }, session(54, 'Ada'));
     assert.deepEqual(r.rows.map((x) => x.name), ['Ada', 'Cy']);
     assert.deepEqual(r.retired.map((x) => x.name), ['Bo']);
-    assert.equal(r.create.note, 'You can have 3 characters, and a retired one keeps its place for 30 days after you retire it.', 'a retired character still holds its place, said so');
+    assert.equal(r.create.note, 'You can have 3 characters, and a deleted one keeps its place for 30 days.', 'a retired character still holds its place, said so');
   });
 
   it('the site\'s refusal picks the line: a held place, or the one a day (messages audit, Characters)', () => {
     const held = characterChoices({ current: 54, limit: 3, canCreate: false, nextCreateAt: 1_900_000_000, refusal: 'character_limit', characters: [ada, { ...bo, retired: true }, cy] }, session(54, 'Ada'));
-    assert.equal(held.create.note, 'You can have 3 characters, and a retired one keeps its place for 30 days after you retire it.');
+    assert.equal(held.create.note, 'You can have 3 characters, and a deleted one keeps its place for 30 days.');
     // Three rows, one retired long ago (no longer counted), a character made today: the day rule.
     const daily = characterChoices({ current: 54, limit: 3, canCreate: false, nextCreateAt: 1_900_000_000, refusal: 'character_daily', characters: [ada, { ...bo, retired: true }, cy] }, session(54, 'Ada'));
     assert.equal(daily.create.note, 'You can make one new character a day. Try again tomorrow.');
@@ -192,7 +192,7 @@ describe('the start card\'s choices (online-boot characterChoices)', () => {
   it('the site\'s characters list says why it refuses', { skip: skipWithoutSite }, () => {
     const site = readFileSync(join(SITE_DIR, 'src', 'CharacterRoutes.php'), 'utf8');
     assert.match(site, /'refusal' => \$banned \? 'groddle_suspended' : \(\$refusal\['code'\] \?\? null\),/);
-    assert.match(site, /A retired character keeps its place for 30 days\./);
+    assert.match(site, /A deleted character keeps its place for 30 days\./);
   });
 
   it('no list (an older site, or it failed): the signed-in character alone, no fresh one', () => {
@@ -201,29 +201,24 @@ describe('the start card\'s choices (online-boot characterChoices)', () => {
     assert.equal(c.create, null);
   });
 
-  it('Retire is offered on an extra character that is not signed in, never the first or the one playing', () => {
+  it('Delete is offered on an extra character, signed in as them or not, never on the first', () => {
     const asAda = characterChoices({ current: 54, limit: 3, canCreate: false, characters: [ada, bo, cy] }, session(54, 'Ada'));
     assert.deepEqual(asAda.rows.map((r) => [r.name, r.retirable]), [['Ada', false], ['Bo', true], ['Cy', true]]);
     const asBo = characterChoices({ current: 77, limit: 3, canCreate: false, characters: [ada, bo, cy] }, session(77, 'Bo'));
-    assert.deepEqual(asBo.rows.map((r) => [r.name, r.retirable]), [['Bo', false], ['Ada', false], ['Cy', true]], 'the first never, the one playing never');
+    assert.deepEqual(asBo.rows.map((r) => [r.name, r.retirable]), [['Bo', true], ['Ada', false], ['Cy', true]]);
     const unsure = characterChoices({ current: 54, limit: 3, canCreate: false, characters: [ada, { ...cy, first: undefined }] }, session(54, 'Ada'));
     assert.equal(unsure.rows[1].retirable, false, 'only when the site says it is an extra one');
     const gone = characterChoices({ current: 54, limit: 3, canCreate: false, characters: [ada, { ...bo, retired: true }] }, session(54, 'Ada'));
-    assert.equal(gone.retired[0].retirable, false, 'a retired one is restored, not retired again');
+    assert.equal(gone.retired[0].retirable, false, 'a deleted one is brought back, not deleted again');
   });
 
-  it('the retire question says plainly what happens, in the card (never window.confirm)', () => {
-    assert.equal(CHARACTER_COPY.retire, 'Retire');
-    assert.equal(CHARACTER_COPY.retireLabel('Bo'), 'Retire Bo');
-    assert.equal(CHARACTER_COPY.retireAsk('Bo'), "Retire Bo? They'll be hidden from this list. You can bring them back from Retired characters. For 30 days their name stays theirs and they still count toward your 3 characters.");
+  it('the one this browser is signed in as is deleted from the first character, as the site asks', () => {
     const src = code('public/js/online-boot.js');
-    assert.doesNotMatch(src, /\bconfirm\(/);
-    const body = src.slice(src.indexOf('function appendRetire('), src.indexOf('function appendCharacters('));
-    assert.match(body, /const r = await account\.retireCharacter\(c\.id\);\n\s*if \(r\.ok\) \{\n\s*onRetired\?\.\(c\.id\);/, 'retired, then the card again');
-    assert.match(body, /note\.textContent = r\.message \|\| CHARACTER_COPY\.failed;\n\s*note\.dataset\.tone = 'bad';/, 'a refusal in the site\'s own words');
-    assert.match(src, /if \(c\.retirable\) appendRetire\(li, c, \{ account, busy, onRetired \}\);/);
-    assert.match(src, /appendCharacters\(card, \{ account, session, characters, onPlay, onSwitched, onRetired: onRefresh, fresh \}\)/);
-    assert.match(src, /onRefresh: \(\) => \{ boot\(\{ account \}\); \}/, 'the refreshed card reads the list again');
+    const body = src.slice(src.indexOf('      remove: async (c) => {'), src.indexOf('      restore: async (c, name)'));
+    assert.ok(body.indexOf('account.playCharacter(first)') > 0 && body.indexOf('account.playCharacter(first)') < body.indexOf('account.retireCharacter(c.id)'));
+    assert.match(body, /if \(!r\?\.ok\) return r\?\.message \|\| CHARACTER_COPY\.failed;\n\s*c\.current = false;/);
+    assert.match(src, /onRefresh: \(\) => \{ boot\(\{ account \}\); \}/, 'then the screen reads the list again');
+    assert.doesNotMatch(src, /\bconfirm\(|appendRetire/);
   });
 
   it('the words are plain, no em-dashes', () => {

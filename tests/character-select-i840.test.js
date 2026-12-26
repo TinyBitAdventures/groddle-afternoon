@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { SELECT_COPY, hillAt, spotsFor, vectorOf } from '../public/js/character-select.js?v=ccbe7c7f';
-import { characterChoices } from '../public/js/online-boot.js?v=3f4917dd';
+import { SELECT_COPY, hillAt, spotsFor, stepTo, vectorOf } from '../public/js/character-select.js?v=439f2503';
+import { MANAGE_COPY, menuPlace, namesThem } from '../public/js/character-manage.js?v=0aac12ec';
+import { characterChoices } from '../public/js/online-boot.js?v=3254812c';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -65,7 +66,7 @@ test('the loading screen stands behind the gate from the start, and its words wa
   assert.match(page, /body\.online-gated #wrap > :not\(#boot-loader\) \{ display: none; \}/);
   assert.match(page, /<noscript><style>body\.online-scene \.online-gate \{ display: grid; \}<\/style><\/noscript>/);
   assert.match(read('public/js/boot-progress.js'), /if \(doc\.body\?\.classList\?\.contains\('online-gated'\)\) return;/);
-  for (const v of Object.values(SELECT_COPY)) assert.doesNotMatch(typeof v === 'function' ? v('Ada', 2) : v, /[–—]/);
+  for (const v of [...Object.values(SELECT_COPY), ...Object.values(MANAGE_COPY)]) assert.doesNotMatch(typeof v === 'function' ? v('Ada', 2) : v, /[–—]/);
 });
 
 test('the site sends looks only when asked, for characters still played, and only a piece that is theirs', { skip: skipWithoutSite }, () => {
@@ -75,4 +76,23 @@ test('the site sends looks only when asked, for characters still played, and onl
   assert.match(routes, /strlen\(\$look\) <= PlayerMaps::LOOK_MAX/);
   assert.match(readFileSync(sitePath('src/MadeForYou.php'), 'utf8'), /l\.kind = 'piece' AND r\.user_id = \? AND r\.state <> 'cancelled'/);
   assert.ok(existsSync(join(root, 'public/js/character-select.js')));
+});
+
+test('the arrow keys go along the hill and stop at its ends; the first press lights whoever played last', () => {
+  assert.equal(stepTo(-1, 'ArrowRight', 3, 1), 1);
+  assert.deepEqual([stepTo(0, 'ArrowRight', 3), stepTo(2, 'ArrowRight', 3), stepTo(0, 'ArrowLeft', 3), stepTo(1, 'ArrowLeft', 3)], [1, 2, 0, 0]);
+  assert.equal(stepTo(0, 'ArrowRight', 0), -1);
+});
+
+test('only their whole name, letter for letter, deletes them', () => {
+  assert.ok(namesThem('Old Bo', 'Old Bo') && namesThem('  Old  Bo ', 'Old Bo') && namesThem('Zoe\u0301', 'Zo\u00e9'));
+  for (const no of ['', 'old bo', 'Old B', 'Old Bob', null, undefined]) assert.equal(namesThem(no, 'Old Bo'), false);
+  assert.equal(namesThem('', ''), false);
+});
+
+test('the menu stays in the window', () => {
+  const at = { width: 200, height: 100, viewW: 400, viewH: 300 };
+  assert.deepEqual(menuPlace(50, 60, at), { left: 50, top: 60 });
+  assert.deepEqual(menuPlace(390, 290, at), { left: 192, top: 190 });
+  assert.deepEqual(menuPlace(-5, -5, at), { left: 8, top: 8 });
 });

@@ -152,7 +152,7 @@ describe('street visitors: the feature on a street', () => {
   const PIXI = { Container: Node, Graphics, AnimatedSprite: Node, Texture: { EMPTY: {} }, Rectangle: class {} };
 
   it('sends yours, draws theirs with no way to gain from it, and clears up', async () => {
-    const { streetVisitorsFeature: f } = await import('../public/js/features/street-visitors-feature.js?v=fe958487');
+    const { streetVisitorsFeature: f } = await import('../public/js/features/street-visitors-feature.js?v=9d63c08a');
     for (const kind of Object.keys(f._art)) f._art[kind] = () => ({ frames: [] });
     const on = {};
     const sent = [];

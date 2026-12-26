@@ -22,8 +22,8 @@ import {
 } from '../public/js/chat-threads.js?v=aabb3252';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=f002fbba';
 import { createNotifier } from '../public/js/notify.js?v=52bcead0';
-import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=1520097c';
-import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=23f657d0';
+import { chatThreadsFeature, replyLine } from '../public/js/features/chat-threads-feature.js?v=cbbc09c6';
+import { ACTIVE_EVERY_MS, activeDue, presenceMpFeature } from '../public/js/features/presence-mp-feature.js?v=7a2c1f10';
 import { channelOpts, normalLine } from '../public/js/player-im.js?v=e6c4a4ed';
 import { SETTINGS_COPY, mountPresenceSetting } from '../public/js/account-forms.js?v=9c510949';
 import { memoryStore, page } from './social-fake-dom.js';

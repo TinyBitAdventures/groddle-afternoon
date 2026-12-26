@@ -17357,9 +17357,13 @@
     {
      "file": "public/js/character-select.js",
      "symbol": "showCharacterSelect"
+    },
+    {
+     "file": "public/js/character-manage.js",
+     "symbol": "askDelete"
     }
    ],
-   "why": "Glitch had one character to an account and no such screen. Ours lists up to three (alternate characters, 2026-11-12) and did so as rows of buttons on a card; the card stays for retiring, bringing back and naming a new one.",
+   "why": "Glitch had one character to an account and no such screen. Ours lists up to three (alternate characters, 2026-11-12) and did so as rows of buttons on a card; the card stays for naming a new one. The arrow keys and Enter choose; a right click, the dots or a long press has Delete, which wants the name typed, and Deleted characters brings one back (Austin 2026-12-26: \"a strong and annoying confirm. Like one that makes you type in their name to remove\").",
    "ruling": "Austin 2026-12-25, of three concepts: Under the tree, \"but I don't want them walking in [...] we just start them at the [beginning] of the loading and fade them out after selecting.\"",
    "noCompare": "A window of ours.",
    "rows": []

@@ -353,6 +353,8 @@
 
   /** [method, path under groddle/v1/, (match, body, params) -> body or [status, body]] */
   const ROUTES = [
+    // No count of the day's trees: Find on the Map keeps the ones it was built with (js/finder-day.js).
+    ['GET', /^streets\/today$/, () => ({ day: null })],
     ['GET', /^me$/, () => ({ signedIn: true, player: me })],
     ['PUT', /^save$/, () => ({ version: (saved += 1), updatedAt: iso(Date.now()) })],
     ['GET', /^save$/, () => ({ version: saved, updatedAt: iso(start), data: null })],

@@ -15,9 +15,9 @@ import { ITEM_CATALOG, addItem, countItem } from '../public/js/inventory.js?v=f2
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=db30273a';
 import { PACK_CAPACITY } from '../public/js/pack-slots.js?v=6fbee0de';
 import { carriedFromPole, normalizeHomeStreetSlice, normalizePole, poleConfig, poleNoteFrom, poleVerbs } from '../public/js/home-street-mp.js?v=03529d81';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=36247c48';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=8705e631';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d4ce7002';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=a5691011';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=4b646fa5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=7369d4e6';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=a0aa9a44';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
