@@ -138,6 +138,12 @@ export const APARTMENT = Object.freeze({
   bog: Object.freeze({
     skyTop: 0x858200,
     skyBottom: 0xc2bc5e,
+    /**
+     * #1895: the sky a greenhouse ceiling's glass shows in the pods, from the Bog's own streets' gradients (Froughtful
+     * Fen's top 858200, Soggy Bottoms' bottom 9EAD63): yellow green by day, the clock's sunset over it, and at night the
+     * same green gone dark (`night`: top, middle, bottom) with cool blue stars.
+     */
+    glassSky: Object.freeze({ top: 0x858200, bottom: 0x9ead63, night: Object.freeze([0x1f2605, 0x313d10, 0x4b5c26]), wash: 0xeef2c8, star: 0x9fcbff }),
     wall: 0x4d341c,
     wallDark: 0x3a2512,
     forestDeep: 0x2e2e06,

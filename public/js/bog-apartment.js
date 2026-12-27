@@ -21,7 +21,7 @@ import {
   APARTMENT,
   APARTMENT_ROOM_TEXT,
   APARTMENT_TSID,
-} from './apartment.js?v=4f5422f5';
+} from './apartment.js?v=1f3c9d6c';
 import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=79cd0bdf';
 import { bulbLevel, dimmedArtAlpha } from './home-lights.js?v=8134734e';
 import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=a7728a7d';
@@ -1235,9 +1235,9 @@ export function bogFloorsInView(spec) {
   return Object.freeze({ ...spec, floors: Object.freeze([...floors, ...rims]), walls: Object.freeze(walls), walkEnds: Object.freeze(walkEnds) });
 }
 
-/** Call 190: the sky behind a greenhouse ceiling's glass in the pods, as #rrggbb (bogApartmentBackground). */
+/** Call 190: the sky behind a greenhouse ceiling's glass in the pods, as #rrggbb (bogApartmentBackground); #1895: the Bog's own. */
 const hexColour = (n) => `#${Number(n).toString(16).padStart(6, '0')}`;
-export const BOG_GLASS_SKY = Object.freeze({ top: hexColour(APARTMENT.sky.top), bottom: hexColour(APARTMENT.sky.bottom) });
+export const BOG_GLASS_SKY = Object.freeze({ top: hexColour(APARTMENT.bog.glassSky.top), bottom: hexColour(APARTMENT.bog.glassSky.bottom) });
 
 const layoutPreviews = new Map();
 
@@ -1885,7 +1885,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
       const sky = new PIXI.Graphics();
       sky.label = `bog-greenhouse-sky-${pod.id}`;
       sky.eventMode = 'none';
-      paintGreenhouseCeilingSky(sky, rect, root.skyLookNow?.() ?? null);
+      paintGreenhouseCeilingSky(sky, rect, root.skyLookNow?.() ?? null, APARTMENT.bog.glassSky);
       top.addChild(sky);
       skies.push({ podId: pod.id, graphics: sky, rect });
     }
@@ -2802,8 +2802,8 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
     deep: true,
   };
   // No sky of its own underground; #1619: a greenhouse ceiling's glass still follows the clock's look.
-  // Call 190 (Austin 2026-12-20: "follow the clock, like the house"): the sky the glass shows, Froughtful
-  // Villa's own (the Tower apartments' balcony sky, js/apartment.js APARTMENT.sky). game.js applySkyClock
+  // Call 190 (Austin 2026-12-20: "follow the clock, like the house"): the sky the glass shows, the Bog's own
+  // yellow green (#1895: js/apartment.js APARTMENT.bog.glassSky). game.js applySkyClock
   // works its look out from the clock for a scene with no sky of its own but this, as it does the house's
   // yard sky, and hands it to setSkyLook: night through the glass at night. The scene stays indoors (no
   // world tint share, stars or meteors of the street's).
@@ -2811,7 +2811,7 @@ export function bogApartmentBackground(engine, state, deps, style = null) {
   let skyLook = null;
   root.setSkyLook = (look) => {
     skyLook = look || null;
-    for (const s of shell.greenhouseSkies || []) deps.paintGreenhouseCeilingSky?.(s.graphics, s.rect, skyLook);
+    for (const s of shell.greenhouseSkies || []) deps.paintGreenhouseCeilingSky?.(s.graphics, s.rect, skyLook, APARTMENT.bog.glassSky);
     return false;
   };
   root.skyLookNow = () => skyLook;
