@@ -32,12 +32,12 @@ import {
   keepsakeDue,
   listNames,
   popperColour,
-} from '../public/js/new-ur-party.js?v=05952cd9';
-import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=2dc4140d';
-import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=f56d18d5';
+} from '../public/js/new-ur-party.js?v=7a936cb6';
+import { bigMidnight, firstUrDay, hatsOn, sparklyBatterflies } from '../public/js/new-ur.js?v=f5842eb7';
+import { SEASONAL_STOCK, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=5792a38e';
 import { COSTUME_SHEETS, SHEET_COSTUMES, CHICKEN_SHEETS, costumeFrame } from '../public/js/pot-luck.js?v=e704c060';
 import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=e007760f';
-import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=6ba1557b';
+import { newUrPartyFeature, PARTY_HAT } from '../public/js/features/new-ur-party-feature.js?v=60d0b444';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,15 +45,19 @@ const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const BIG = bigMidnight(2026).at;
 
 describe('the items, the stock and the recipes', () => {
-  it('has the keepsake, five poppers and Bubbly, all out of trades, the keepsake never sold', () => {
+  it('has the keepsake and Bubbly, out of trades, the keepsake never sold, and five poppers that trade like any item (#1920)', () => {
     assert.deepEqual(Object.keys(NEW_UR_ITEMS).sort(), [BUBBLY, ...POPPERS, KEEPSAKE].sort());
     for (const [id, meta] of Object.entries(NEW_UR_ITEMS)) {
-      assert.ok(meta.tags.includes('no_trade'), id);
+      assert.equal(meta.tags.includes('no_trade'), !POPPERS.includes(id), id);
       assert.doesNotMatch(`${meta.label} ${meta.desc}`, /\u2014/, id);
     }
     assert.equal(NEW_UR_ITEMS[KEEPSAKE].sellable, false);
     const trade = JSON.parse(read('public/assets/content/trade-items.json'));
-    for (const id of Object.keys(NEW_UR_ITEMS)) assert.equal(trade.untradeable[id], 'no_trade', id);
+    for (const id of [KEEPSAKE, BUBBLY]) assert.equal(trade.untradeable[id], 'no_trade', id);
+    for (const id of POPPERS) {
+      assert.deepEqual(trade.items[id], { max: 20, name: NEW_UR_ITEMS[id].label, plural: NEW_UR_ITEMS[id].namePlural }, id);
+      assert.equal(trade.untradeable[id], undefined, id);
+    }
   });
 
   it('the Toy Vendor sells the mixed popper for the season (as Glitchmas Crackers)', () => {

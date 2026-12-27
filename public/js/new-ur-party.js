@@ -79,7 +79,7 @@ export const NEW_UR_ITEMS = Object.freeze({
     desc: 'A paper tube packed with every colour of confetti and one very loud bang. Pop it and everyone near you jumps. Happy New Ur!',
     baseCost: 20,
     stackMax: 20,
-    tags: Object.freeze(['no_trade']),
+    tags: Object.freeze([]),
   }),
   ...Object.fromEntries(POPPER_COLOURS.map((c) => [`${POPPER}_${c}`, Object.freeze({
     label: `${ELEMENT_LABEL[c]} Confetti Popper`,
@@ -87,7 +87,7 @@ export const NEW_UR_ITEMS = Object.freeze({
     desc: `A Confetti Popper you rolled yourself, stuffed with ${ELEMENT_LABEL[c].toLowerCase()} confetti and a pinch of Sparkly for the bang. Pop it and everyone near you jumps.`,
     baseCost: 20,
     stackMax: 20,
-    tags: Object.freeze(['no_trade']),
+    tags: Object.freeze([]),
   })])),
   [BUBBLY]: Object.freeze({
     label: 'Bubbly',

@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { BAG_DEFS, PACK_CAPACITY, isBagClass, stackMaxOf, takesNoSlot } from '../public/js/pack-slots.js?v=1e02af52';
+import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=7a936cb6';
 import { NO_VENDOR_ITEMS } from '../public/js/store-catalog.js?v=0f856000';
 import { COMPOUND_CLASSES, CUBIMAL_CLASSES, ELEMENT_CLASSES, FRIDGE_FOOD_CLASSES, NO_BAG_CLASSES, SPICE_CLASSES, TOOL_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
 
@@ -39,7 +40,8 @@ export function sitePackSlotsJson() {
   const at = new Map(order.map((c, i) => [c, i]));
   const classes = {};
   for (const cls of Object.keys(trade.items || {}).sort()) {
-    const max = stackMaxOf(cls, ITEM_CATALOG);
+    // The Confetti Poppers join the catalog when their feature starts (js/features/new-ur-party-feature.js), so not here.
+    const max = stackMaxOf(cls, NEW_UR_ITEMS[cls] ? NEW_UR_ITEMS : ITEM_CATALOG);
     let flags = '';
     if (TOOL_CLASSES.has(cls) || isToolItem(cls)) flags += 't';
     if (takesNoSlot(cls)) flags += 'x';

@@ -3855,12 +3855,14 @@
   "tools/build-economy.mjs": {
     "ours: * CAPPED_ROLLS a day (ours) times the most one roll of any table": "ours-tools-build-economy",
     "ours: * takes FALLBACK_VALUE (ours): rare, and never free to": "ours-tools-build-economy",
+    "ours: // #1920 (ours): the Confetti Poppers' season recipes": "new-ur-party",
     "ours: // #960: the made Trophy Case (ours, js/trophy-case-styles.js) the same": "trophy-case-recipe",
     "ours: // A Book (ours, js/books.js; Austin 2026-12-12) has no price: a": "hall-books",
     "ours: // Bog Sac Powder (ours, I554): craft-only Beaker": "bog-sac-powder",
     "ours: // Books (ours, js/books.js): Bind makes one from written notes": "hall-books",
     "ours: // I699 (ours): the vendors sell the Big Toolbox to whoever": "big-toolbox",
     "ours: // The Big Toolbox (ours, I699): the Tool and Hardware Vendors, once its": "big-toolbox",
+    "ours: // The Confetti Poppers (ours, #1920): the Toy Vendor's season stock and the": "new-ur-party",
     "ours: A Book's base cost to the ledger (ours): a Note's (items/note.js base_cost), the least": "hall-books",
     "ours: Ours (G905): the least unit value of a rare find that": "ours-tools-build-economy",
     "ours: Ours: the rolls a day a capped class's cap allows": "ours-tools-build-economy",
@@ -3926,7 +3928,7 @@
     "ours: // #1329 / I489 (ours): the Refrigerator trades like any furniture": "refrigerator",
     "ours: // #960 (ours): a made Trophy Case trades like any furniture;": "trophy-case-recipe",
     "ours: // (ours, js/books.js) trades, drops, mails and auctions": "hall-books",
-    "ours: // G1195: Happy New Ur's pieces (ours) stay out of trades: the keepsake is a keepsake;": "new-ur-party",
+    "ours: // G1195: Happy New Ur's pieces (ours): the keepsake is a keepsake, and Bubbly stays": "new-ur-party",
     "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing",
     "ours: // I554 (ours): Bog Sac Powder trades like any stackable": "bog-sac-powder",
     "ours: // I699 (ours): the Big Toolbox trades like Glitch's three": "big-toolbox"
