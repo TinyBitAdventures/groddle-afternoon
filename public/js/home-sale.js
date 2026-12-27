@@ -22,7 +22,7 @@
  *   bold, which a danger card draws red (style.css .quest-dialogue[data-danger] .quest-dialogue-copy b).
  */
 import { GAME_DAY_MS } from './game-day.js?v=7985047b';
-import { homeKindRow } from './home-kinds.js?v=e545624e';
+import { homeKindRow } from './home-kinds.js?v=1a3ec7d4';
 
 /** #1123 part 2 (js/home-buyback.js HOME_BUYBACK_MS, one game day): a rebuy within four real hours puts the home back. */
 const HOME_BUYBACK_HOURS = GAME_DAY_MS / 3_600_000;

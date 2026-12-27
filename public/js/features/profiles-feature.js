@@ -79,7 +79,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { createMinnAccount } from '../minn-account.js?v=5f13a358';
+import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
 import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=bf0d5537';
 import { drawListBounds } from '../avatar-rig.js?v=c3559f28';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=d38f03e5';
@@ -92,7 +92,7 @@ import {
 } from '../profiles.js?v=de7bfb6f';
 import { homeLayoutJson, homeLayoutKeyOf, HOME_LAYOUT_LIMITS, HOME_STREET_LIMITS, HOME_STREET_VERSION } from '../home-layout.js?v=1a95bd6d';
 import { collectHomeLayout, homeFrameFor } from '../home-layout-scene.js?v=627d73a7';
-import { renderHomeLocation } from '../home-shot-render.js?v=e3baeb1e';
+import { renderHomeLocation } from '../home-shot-render.js?v=29c77e56';
 import { withPublicView } from '../public-picture.js?v=1a0b03fa';
 import { openSitePage } from '../site-pages.js?v=639cc988';
 

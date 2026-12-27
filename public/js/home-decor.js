@@ -51,8 +51,8 @@
 
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=32b2753f';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=4c6863fa';
-import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=79cd0bdf';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=188f7d9f';
+import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_DECOR, SIDE_WALL_KEEP, SIDE_WALL_SLOPE, copyWires, isLightSwitch, switchPlateOf, switchesReady } from './home-light-switch.js?v=8aed2009';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=d540a171';
 import { HALL_FURNITURE_DECOR, LIBRARY_FURNITURE_DECOR } from './group-hall-furniture.js?v=efc6c979';
 import { HALL_STYLE, HALL_TEXTURES, LIBRARY_STYLE, LIBRARY_TEXTURES, isHallTexture, isLibraryTexture } from './group-hall-style.js?v=d0fdbcb9';
@@ -62,12 +62,12 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=7e3ea12d';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=44e64bde';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=971cc3e7';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=3ebbf8e7';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=63f4b787';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=64d14238';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=0ee68ad3';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=10a64f78';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=d6c7b2bf';
@@ -77,13 +77,13 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
-import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=8134734e';
+import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=3211e8ea';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
-import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a181dd48';
+import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a66888d7';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
-import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=1793b281';
-import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=00000000';
-import { cleanModelLayout } from './model-home-rooms.js?v=00000000';
+import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=345bba7d';
+import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=adafcbf2';
+import { cleanModelLayout } from './model-home-rooms.js?v=a8755ffc';
 import { decoBase, spotNearest, spotUnder, standOn, topDrop, topFaces, wallShelfFace } from './table-tops.js?v=fb1f3f88';
 
 export const SEGMENT_W = 150;

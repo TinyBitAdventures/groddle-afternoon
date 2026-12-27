@@ -22,8 +22,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GLITCH_ONE_CLICK, GLITCH_ONE_CLICK_ABSENT, ONE_CLICK_ITEM_OF, isOneClick, oneClickChoice, oneClickItem, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=d0650ab9';
-import { cabinetVerbs } from '../public/js/home-storage.js?v=63f4b787';
-import { poleVerbs } from '../public/js/home-street-mp.js?v=6b04b7a4';
+import { cabinetVerbs } from '../public/js/home-storage.js?v=64d14238';
+import { poleVerbs } from '../public/js/home-street-mp.js?v=ca1b29a3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

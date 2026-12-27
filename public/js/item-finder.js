@@ -18,7 +18,7 @@
  *   the stack's id in the save), x (where in the room) }
  */
 
-import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=1a3ec7d4';
 
 /** The search's letters before it answers (the client's: SuperSearch.as 972-979, WorldModel.as 470). */
 export const FINDER_MIN_CHARS = 2;

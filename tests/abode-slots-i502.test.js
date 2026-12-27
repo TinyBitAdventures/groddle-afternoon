@@ -34,14 +34,14 @@ import {
   judgeClaim,
   normalizeLots,
   QUARTER_TSID,
-} from '../public/js/quarter.js?v=16fc30c2';
+} from '../public/js/quarter.js?v=72591866';
 import {
   ABODE_DEED_TIERS,
   REAL_ESTATE_DEED_1,
   REAL_ESTATE_DEED_2,
   withAbodeDeedQuests,
 } from '../public/js/abode-deed-quests.js?v=868c8370';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=0142cad4';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=fb96d954';
 import {
   quarterFeature,
   getAbodeHoldings,
@@ -49,7 +49,7 @@ import {
   unlockAbodeSlot,
   _quarterState,
   _resetQuarter,
-} from '../public/js/features/quarter-feature.js?v=2b16b477';
+} from '../public/js/features/quarter-feature.js?v=f8fe57ce';
 
 const root = join(import.meta.dirname, '..');
 const skipSite = (!HAS_SITE && 'no groddle-afternoon-site checkout') || phpSkip();

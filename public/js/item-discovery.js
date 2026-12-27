@@ -27,7 +27,7 @@
  * places the site's ledger counts (groddle-afternoon-site src/LedgerMath.php holdings), so nobody
  * gets a burst of cards. A new character holds nothing and starts empty.
  */
-import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=1a3ec7d4';
 import { qrazyRewardForLevel } from './quoins.js?v=436447bc';
 
 /** GetInfoDialog.as 279: the new item's line. */

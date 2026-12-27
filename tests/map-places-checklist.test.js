@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as places from '../public/js/map-places.js?v=aceb338a';
-import { applyStreetVisit, streetVisitCounters, MACHINE_ROOMS } from '../public/js/exploration.js?v=cf3bf47f';
+import { applyStreetVisit, streetVisitCounters, MACHINE_ROOMS } from '../public/js/exploration.js?v=aed0f5ba';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(root, 'public');

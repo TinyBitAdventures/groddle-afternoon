@@ -26,11 +26,11 @@ import {
 } from '../street-visitors.js?v=bef395a8';
 import { COURIER } from '../mail-courier.js?v=ff73cd6d';
 import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=29e11115';
-import { sharedStreet } from '../shared-street.js?v=576f48a9';
+import { sharedStreet } from '../shared-street.js?v=290c4480';
 import { isLoaded } from '../textures.js?v=fd83a729';
-import { rubeVisitorArt } from './rube-feature.js?v=7bb24547';
-import { jujuVisitorArt } from './juju-bandits-feature.js?v=c5a9748f';
-import { frogVisitorArt } from './mail-courier-feature.js?v=9a20a400';
+import { rubeVisitorArt } from './rube-feature.js?v=b2eb11a9';
+import { jujuVisitorArt } from './juju-bandits-feature.js?v=842e668e';
+import { frogVisitorArt } from './mail-courier-feature.js?v=0d54fb74';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

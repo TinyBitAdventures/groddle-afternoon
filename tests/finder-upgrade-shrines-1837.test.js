@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { finderCatalogWithOverrides, rankFinderStreets } from '../public/js/finder.js?v=9744e1cc';
+import { finderCatalogWithOverrides, rankFinderStreets } from '../public/js/finder.js?v=d133d73b';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=a45bfb57';
 
 const root = join(import.meta.dirname, '..');

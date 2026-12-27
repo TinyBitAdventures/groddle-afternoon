@@ -30,7 +30,7 @@ import { OPEN_HALL_STREETS, hallUnlisted, setHallFeatures } from '../public/js/g
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=0ca1646d';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=a45bfb57';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { joinableStreet } from '../public/js/shared-street.js?v=576f48a9';
+import { joinableStreet } from '../public/js/shared-street.js?v=290c4480';
 import { HALL_BOOK_PLACES, libraryRows } from '../public/js/group-hall-books.js?v=2781a574';
 import { bindBook } from '../public/js/books.js?v=a5500ec0';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
@@ -58,13 +58,13 @@ import {
   librarySkyAt,
   libraryTsid,
   mayNameBays,
-} from '../public/js/group-hall-library.js?v=639588b9';
+} from '../public/js/group-hall-library.js?v=4031f71f';
 import { LIBRARY_FURNITURE_CLASSES, LIBRARY_KIT, hallFurnitureItem } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=220b8ed3';
+import { listTextures, setHomeTexture } from '../public/js/home-decor.js?v=63e1860e';
 import { hallPieceUrl, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=d0fdbcb9';
-import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=61f40b1e';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=8213ec46';
-import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=c99a76a6';
+import { demoAccount, giveBook, hallBooksFeature, packBooks } from '../public/js/features/hall-books-feature.js?v=835ae961';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=e2dabe9a';
+import { groupHallSocialFeature as S } from '../public/js/features/group-hall-social-feature.js?v=f3648023';
 
 setHallFeatures(true);
 // The drawing code makes its textures through the page's Pixi (js/textures.js).

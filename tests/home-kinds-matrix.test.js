@@ -11,20 +11,20 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=e545624e';
-import * as R from '../public/js/home-rooms.js?v=ad14001e';
-import * as K from '../public/js/home-keys.js?v=e252b858';
-import * as N from '../public/js/neighbours-mp.js?v=c35b5c41';
-import * as Y from '../public/js/yard-verbs-mp.js?v=61b1adba';
-import * as L from '../public/js/home-live.js?v=733b0237';
-import * as S from '../public/js/home-storage.js?v=63f4b787';
-import * as H from '../public/js/homes.js?v=42f864ac';
-import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=576f48a9';
-import { indoorReason } from '../public/js/indoors.js?v=30edfd7e';
-import { arrivalInside } from '../public/js/arrival-line.js?v=953a1798';
-import { NUDGERY_FLOAT_ROOMS, isOwnedHomeFloatStreet } from '../public/js/nudgery.js?v=50f81283';
-import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-finder.js?v=1f1e64d4';
-import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=8ead6553';
+import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=1a3ec7d4';
+import * as R from '../public/js/home-rooms.js?v=b236908d';
+import * as K from '../public/js/home-keys.js?v=f68d3677';
+import * as N from '../public/js/neighbours-mp.js?v=dce874e8';
+import * as Y from '../public/js/yard-verbs-mp.js?v=29db9d84';
+import * as L from '../public/js/home-live.js?v=78c00896';
+import * as S from '../public/js/home-storage.js?v=64d14238';
+import * as H from '../public/js/homes.js?v=7c0f7d18';
+import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=290c4480';
+import { indoorReason } from '../public/js/indoors.js?v=efba18c3';
+import { arrivalInside } from '../public/js/arrival-line.js?v=67b07200';
+import { NUDGERY_FLOAT_ROOMS, isOwnedHomeFloatStreet } from '../public/js/nudgery.js?v=e2d15ea3';
+import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-finder.js?v=68f31f23';
+import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=9bfddc30';
 
 const ME = 7;
 /** Every home there is to test: { kind, room, place }. */

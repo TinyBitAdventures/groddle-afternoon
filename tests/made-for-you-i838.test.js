@@ -10,7 +10,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import test, { before, describe, it } from 'node:test';
 import { askMade, bindMade, madeChoice, madeFor, madeLook, madeVersion, normalizeMade, ownMade, readMade, setMadeChoice } from '../public/js/made-for-you.js?v=bd7868b8';
-import { MADE_TEXT, slotState, versionsOf, wearable } from '../public/js/features/made-for-you-feature.js?v=4bcf4ecd';
+import { MADE_TEXT, slotState, versionsOf, wearable } from '../public/js/features/made-for-you-feature.js?v=3654fc6a';
 import { LAB_COATS, LAB_COATS_FROM } from '../public/js/lab-coats.js?v=96930e6d';
 import { PHP, HAS_PHP, phpSkip } from './php.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -232,7 +232,7 @@ describe('the site: one slot a tester', { skip }, () => {
 });
 
 test('a player who was given a set is told so when they sign in, tester or not', async () => {
-  const { createMinnAccount } = await import('../public/js/minn-account.js?v=5f13a358');
+  const { createMinnAccount } = await import('../public/js/minn-account.js?v=efc6e1e6');
   const { bootDataFrom } = await import('../public/js/online-boot.js?v=3254812c');
   const answers = (madeForYou) => async (url) => {
     const u = String(url);

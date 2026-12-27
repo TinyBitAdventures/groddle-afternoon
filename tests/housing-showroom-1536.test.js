@@ -35,21 +35,21 @@ import {
   showroomFurnitureClasses,
   showroomParams,
   showroomTreeStyleFor,
-} from '../public/js/housing-showroom.js?v=b99a837e';
+} from '../public/js/housing-showroom.js?v=2c05b320';
 import {
   _setShowroomTestState,
   housingShowroomFeature,
-} from '../public/js/features/housing-showroom-feature.js?v=5cc3f2dc';
-import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=a95a2c85';
-import { FEATURES } from '../public/js/features/index.js?v=f9dac198';
+} from '../public/js/features/housing-showroom-feature.js?v=f3891d96';
+import { homesFeature, showroomEnterPlace, showroomResetRoom } from '../public/js/features/homes-feature.js?v=d0be7af9';
+import { FEATURES } from '../public/js/features/index.js?v=790e337e';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=4c14cf75';
 import { SNAPSHOTTERY } from '../public/js/snaps.js?v=6b6ed85c';
 import { bootMapVisit, clearMapVisit, mapVisitParams } from '../public/js/map-visit.js?v=011767af';
 import { createBrowserSaveStore } from '../public/js/save-store.js?v=73050a51';
-import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=ba8e4edc';
-import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=9950d097';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=347f1b76';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=42f864ac';
+import { TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=9775f3e0';
+import { openTeleporterModal, openWorkbenchModal, closeModal } from '../public/js/features/tester-lab-feature.js?v=5cb3c7ee';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=708c315b';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=7c0f7d18';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const practiceSrc = readFileSync(join(root, 'public/js/practice-mode.js'), 'utf8');

@@ -10,9 +10,9 @@ import {
   normalizeHomeDecorState,
   placementRoom,
   snapPlacement,
-} from '../public/js/home-decor.js?v=220b8ed3';
-import { finderData } from '../public/js/features/item-finder-feature.js?v=3db5e1a6';
-import { finderHomeItems, finderItems, finderPlaces } from '../public/js/item-finder.js?v=1f1e64d4';
+} from '../public/js/home-decor.js?v=63e1860e';
+import { finderData } from '../public/js/features/item-finder-feature.js?v=8f1b57bd';
+import { finderHomeItems, finderItems, finderPlaces } from '../public/js/item-finder.js?v=68f31f23';
 import { fallCheck, holeUnder } from '../public/js/home-floor-holes.js?v=8091c12f';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));

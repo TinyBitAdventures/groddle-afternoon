@@ -19,9 +19,9 @@ import {
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=e1207cf2';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0142cad4';
-import { applyStreetVisit, availableHubStreets } from '../public/js/exploration.js?v=cf3bf47f';
+} from '../public/js/achievements.js?v=fcb67965';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=fb96d954';
+import { applyStreetVisit, availableHubStreets } from '../public/js/exploration.js?v=aed0f5ba';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { NARAKA_STREETS } from '../public/js/hell.js?v=28a3c81f';
 

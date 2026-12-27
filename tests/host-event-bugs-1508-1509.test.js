@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { joinableStreet, sharedStreet } from '../public/js/shared-street.js?v=576f48a9';
+import { joinableStreet, sharedStreet } from '../public/js/shared-street.js?v=290c4480';
 import {
   EVENT_LINK_EVENT,
   HOME_HOSTS,
@@ -30,11 +30,11 @@ import {
   homeHostsFor,
   readEventLink,
 } from '../public/js/chat-links.js?v=bb3e768f';
-import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=c6b8fef2';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=ce47a15a';
+import { hostEventFeature } from '../public/js/features/host-event-feature.js?v=48592092';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=41a2245d';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=e12625a7';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=8d1af8ca';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=e2b491f0';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=77a248f4';
 import { EVENT_HALL_TSID, EVENT_STAFF_TSID } from '../public/js/host-event.js?v=08202c6b';
 import { FakeEl, page } from './social-fake-dom.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

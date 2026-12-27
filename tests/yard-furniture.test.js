@@ -22,15 +22,15 @@ import { YARD_FURNITURE } from '../public/js/yard-furniture-data.js?v=ab3ef8f2';
 import {
   OUTDOOR_STYLES, YARD_FIREPLACE, YARD_MAX_PIECES, YARD_PIECE_GAP, YARD_PIECE_TEXT, goesOutdoors, isYardPiece, outdoorStyle,
   YARD_FIXED_CLASSES, wearIndoorStyle, wearYardStyle, yardFixedSpans, yardPieceCount, yardPlaceText, yardRefusal, yardRefusalText, yardSpan, yardStyleFor,
-} from '../public/js/home-campfire.js?v=a181dd48';
+} from '../public/js/home-campfire.js?v=a66888d7';
 import {
   fitYardPieces, furnitureDef, furnitureSize, listPlaceable, moveFurniture, normalizeHomeDecorState, pickUpFurniture, placeFurniture,
   snapPlacement, yardAround, yardRestY,
-} from '../public/js/home-decor.js?v=220b8ed3';
+} from '../public/js/home-decor.js?v=63e1860e';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
-import { isStorageClass } from '../public/js/home-storage.js?v=63f4b787';
+import { isStorageClass } from '../public/js/home-storage.js?v=64d14238';
 import { isTrophyCaseClass } from '../public/js/old-house-storage.js?v=d6c7b2bf';
-import { lightFor } from '../public/js/home-night.js?v=73bec679';
+import { lightFor } from '../public/js/home-night.js?v=5122cdd8';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

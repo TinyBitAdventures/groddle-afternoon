@@ -19,16 +19,16 @@
  *
  * Run: node --test tests/r728-floor-moves.test.js
  */
-import { readRoomVisit } from '../public/js/home-rooms.js?v=ad14001e';
+import { readRoomVisit } from '../public/js/home-rooms.js?v=b236908d';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as walk from '../public/js/walk-surface.js?v=a5f17b4c';
-import * as homes from '../public/js/features/homes-feature.js?v=a95a2c85';
-import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=220b8ed3';
+import * as homes from '../public/js/features/homes-feature.js?v=d0be7af9';
+import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=63e1860e';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=c35b5c41';
+import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=dce874e8';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

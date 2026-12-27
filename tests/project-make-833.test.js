@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=44d0eae3';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1ed8edc3';
 import { backToLabel } from '../public/js/make-ingredients.js?v=bcbf4899';
 import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

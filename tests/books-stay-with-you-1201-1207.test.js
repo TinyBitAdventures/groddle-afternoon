@@ -21,7 +21,7 @@ import { mailAttachSlots, mailKeptLines } from '../public/js/mailbox.js?v=4d3ac5
 import { giveReason } from '../public/js/gifts.js?v=d7288bd3';
 import { untradeableReason } from '../public/js/trade.js?v=eccf9fc7';
 import { auctionable } from '../public/js/auctions.js?v=b66946d6';
-import { shareReason } from '../public/js/drops-mp.js?v=4f7f6ee6';
+import { shareReason } from '../public/js/drops-mp.js?v=bbd850b5';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 import { skipWithoutSite, sitePath } from '../tools/repos.mjs';
 

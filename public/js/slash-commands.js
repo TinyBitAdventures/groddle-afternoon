@@ -47,7 +47,7 @@
  * on that street, so it skips nothing the street gates.
  */
 
-import { ROOM_KINDS } from './home-kinds.js?v=e545624e';
+import { ROOM_KINDS } from './home-kinds.js?v=1a3ec7d4';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
 /*
  * /sit, /lie, /nap and /stand are the remake's own (Austin 2026-12-10: "we should add commands like

@@ -48,8 +48,8 @@
  * Pure: no DOM, no engine. features/home-live-feature.js runs it.
  */
 
-import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
-import { homeRoomKey, homeRoomOfKey, placeName, readRoomYard } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=1a3ec7d4';
+import { homeRoomKey, homeRoomOfKey, placeName, readRoomYard } from './home-rooms.js?v=b236908d';
 
 export const HOME_LIVE_STREET = 'RH_HOME_EXT';
 export const HOME_LIVE_KINDS = Object.freeze(['yard', 'home', 'boxes']);

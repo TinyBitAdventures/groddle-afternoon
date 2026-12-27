@@ -1118,6 +1118,7 @@
     "ours: * #669 / #1364 (ours): each frame in the house or Tower, walking onto": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * #808 (Austin 2026-12-11, ours): the Decorate / Cultivate / Change Style row": "home-modes-fade-in-air",
+    "ours: * E7 (ours): online the site settles a sale first and the": "own-a-model-home",
     "ours: * I440 (ours, Austin 2026-12-11): a Firebog House's flames": "firebog-house-flames",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
@@ -1152,6 +1153,7 @@
     "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: ARRANGE (ours, Austin 2026-12-12: the simplified Nudgery plan;": "nudgery-2-fine-touch",
+    "ours: Cultivate's words in a model home (ours).": "own-a-model-home",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: Explainer dec-19-afternoon-check call 8, ours): in a Bog apartment, whether a": "bog-den-and-pod-styles",
     "ours: Make It Yours (ours: Austin 2026-12-19, Explainer": "make-it-yours-quest",
@@ -1287,6 +1289,8 @@
     "ours: // Ours: a gift from before that the site could not take": "ours-neighbours",
     "ours: // Place doors (ours): an open house's inside came with the visit;": "place-doors",
     "ours: // one home (ours: Glitch's keyring gave the one location's": "home-keys-each",
+    "ours: words a visit needs that the scene has none for (ours).": "own-a-model-home",
+    "ours: —— A model home's front door (own-a-model-home, ours; features/quarter-feature.js)": "own-a-model-home",
     "reimagined: * give_bag_butler (reimagined: GSJS never counts": "ours-neighbours",
     "stand-in: // a hidden door is asked for by its stand-in; the knock is at its": "home-keys-each"
   },
@@ -1364,11 +1368,13 @@
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): an arm": "home-quarter-arm",
     "ours: * #807: a claimed lot's name sign (ours, inventions quarter-lot-name-sign): Tiny Speck's": "quarter-lot-name-sign",
     "ours: * #854: an owned apartment door's name plaque (ours, inventions apartment-door-name-plate): a small": "apartment-door-name-plate",
+    "ours: * - a model home (ours, Austin 2026-12-26, own-a-model-home; a street": "own-a-model-home",
     "ours: * Ours (Austin 2026-11-30, inventions": "apartment-shortcut",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature), and the apartment": "home-quarter-arm",
     "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
     "ours: // Ours (js/door-access.js): who may come into this": "door-access-row",
+    "ours: A model home's door (ours).": "own-a-model-home",
     "ours: a lot says while its owners are not known yet (ours).": "quarter-owners-pending",
     "remake-own: lots (register G1186; rules, sources and the remake's choices": "shared-quarter-lots"
   },
@@ -1924,8 +1930,11 @@
   "public/js/home-cultivation.js": {
     "guess: * Speck's apartment_2 bed. Guessed: the spots' places on the art's": "apartment-balcony",
     "invented: * Ours (inventions: apartment-balcony): the bed has two fixed spots": "apartment-balcony",
+    "invented: * Ours (inventions: own-a-model-home): Glitch's model homes had no": "own-a-model-home",
     "ours: * G1245: the Vine Radio (ours, js/vine-radio.js) once its owner has it: out": "ours-vine-radio",
     "ours: * Ours (inventions: apartment-balcony): the bed has two": "apartment-balcony",
+    "ours: * Ours (inventions: own-a-model-home): Glitch's model": "own-a-model-home",
+    "ours: A model home's garden words (ours).": "own-a-model-home",
     "ours: The balcony's words (ours).": "apartment-balcony",
     "ours: The treehouse yard's words (ours).": "treehouse-yard",
     "ours: features/home-machines-feature homeYardMachines; ours: Glitch kept": "machine-back-yard-clearances"
@@ -1958,6 +1967,7 @@
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
     "ours: // Nudgery III (ours, js/home-steward.js): a small decoration's": "nudgery-3-steward",
     "ours: // Nudgery III (ours, js/home-steward.js): the room's saved": "nudgery-3-steward",
+    "ours: A model home's words (ours): its look and size are its own.": "own-a-model-home",
     "ours: Explainer dec-19-afternoon-check call 8, ours:": "bog-den-and-pod-styles",
     "ours: Explainer dec-19-evening-check call 11 A, ours): the built-in lights of one": "bog-den-and-pod-styles",
     "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
@@ -2119,6 +2129,9 @@
     "invented: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "ours: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
+  },
+  "public/js/homes.js": {
+    "ours: /** Ours (own-a-model-home): a model home of yours, left": "own-a-model-home"
   },
   "public/js/host-event.js": {
     "stand-in: practice run: uses solo currants and invites stand-in guests (Amp, Bumbishfish, Lily Linguistic, Juju": "host-event"
@@ -2372,6 +2385,15 @@
   "public/js/mining.js": {
     "ours: it at 1.8 s x that, v0.41.0 gave it Glitch's). Ours": "remake-pace"
   },
+  "public/js/model-home-rooms.js": {
+    "invented: * Ours (inventions: own-a-model-home): Glitch's model homes were": "own-a-model-home",
+    "ours: * Ours (inventions: own-a-model-home): Glitch's model": "own-a-model-home"
+  },
+  "public/js/model-home-scene.js": {
+    "glitch-had-none: Ours: a home of a kind Glitch never let anyone into.": "own-a-model-home",
+    "ours: Ours: a home of a kind Glitch never let anyone into.": "own-a-model-home",
+    "ours: a player owns (own-a-model-home, 2026-12-26; ours: Glitch's model homes were never lived": "own-a-model-home"
+  },
   "public/js/model-home.js": {
     "ours: * - Ours: the way in is an arm on Torpan Cleft's east": "model-home-way",
     "ours: The Map card's own words (ours: Glitch's map never named the places, or put": "model-home-way",
@@ -2414,12 +2436,13 @@
     "ours: \"apartment\". The place choice and its labels are ours (one keyring, two": "apartment-keys",
     "ours: * both are shown, locked to the owner. Ours: the second were not locked in the original": "ours-neighbours",
     "ours: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
+    "ours: /** Ours (own-a-model-home): the same two at a model": "own-a-model-home",
     "ours: /** Ours (place doors, 2026-12-13): an apartment's own": "place-doors",
     "ours: /** Ours: let in at a treehouse door (the realtime": "treehouse-online",
     "ours: // Ours (place doors): the owner locked the place you": "place-doors",
     "ours: // Ours, plain words: the door, the way back, being": "ours-neighbours",
     "ours: // Ours: no friends to give a key to, nothing": "ours-neighbours",
-    "ours: // Ours: the owner gave the apartment up (inc_pols.js": "apartment-keys",
+    "ours: // Ours: the owner gave the apartment, treehouse or": "own-a-model-home",
     "ours: // Ours: the owner hears at once (the source's Butler": "ours-neighbours",
     "ours: // Ours: the picker, the box, nothing to": "ours-neighbours",
     "ours: // Ours: the save's gift from before waits until the": "ours-neighbours",
@@ -2734,6 +2757,7 @@
   },
   "public/js/quarter.js": {
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",
+    "glitch-had-none: street: `Ours. Glitch had no street of model homes for sale: its Alakol": "own-a-model-home",
     "invented: * (inventions:": "alakol-quarter-block",
     "invented: * Evoke's own art made flat (composeBlockBase; inventions:": "bortola-quarter-block",
     "invented: * The remake's own (inventions:": "shared-quarter-lots",
@@ -2747,6 +2771,7 @@
     "ours: (name, label) => `${name}'s lot, ${label}`, // ours": "home-quarter-arm",
     "ours: (whose) => `Go to ${whose} apartment`, // ours": "friend-apartment-door",
     "ours: * #1024 (ours, Austin 2026-12-05: \"visiting someone's house": "friend-apartment-door",
+    "ours: * Alakol Model Homes (ours; Austin 2026-12-26: \"Let's do 4X the price of": "own-a-model-home",
     "ours: * An apartment's words where a lot's differ (ours; Glitch's own were \"Purchase location for": "tower-apartments",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27): for the owner's lot ({": "home-quarter-arm",
     "ours: * takes (ours: no Bortola quarter template": "bortola-quarter-block",
@@ -2755,6 +2780,7 @@
     "ours: : ''} Its front leads to your home street.`, // ours": "housing-prices",
     "ours: => (paid > 0 ? 'Sell it' : 'Give it up'), // ours": "housing-prices",
     "ours: The lift's note on a floor (ours): \"3 for sale\", \"none for sale\", \"coming soon\"": "tower-apartments",
+    "ours: The signposts that lead on from block to block (ours; Austin 2026-12-26: \"streets lead on to each": "own-a-model-home",
     "ours: `soon`; Austin 2026-12-12): its words (ours).": "apartment-floor-coming-soon",
     "ours: a moment, the Quarter is still answering.', // ours": "shared-quarter-lots",
     "ours: armVerb: (label) => `Go to ${label}`, // ours": "home-quarter-arm",
@@ -2777,14 +2803,17 @@
     "ours: none: \"You don't have a lot in the Quarter.\", // ours": "shared-quarter-lots",
     "ours: none: \"You don't have an apartment here.\", // ours": "tower-apartments",
     "ours: not for sale. Something new is coming soon.', // ours": "apartment-floor-coming-soon",
+    "ours: sales stop, and whoever lives there stays. Ours.": "own-a-model-home",
     "ours: sellNo: 'Keep it', // ours": "housing-prices",
     "ours: sellVerb: 'Sell this apartment', // ours": "housing-prices",
     "ours: sellVerb: 'Sell this lot', // ours (Glitch's word,": "housing-prices",
     "ours: shows on this lot and on your home street.', // ours": "lot-change-house",
     "ours: subtitle: 'Coming soon', // ours": "apartment-floor-coming-soon",
     "ours: the familiar's choice, inc_houses.js 333-356): ours, and its two": "housing-prices",
+    "ours: to sell it before you can buy this one.\", // ours": "own-a-model-home",
     "ours: verb: 'Coming soon', // ours": "apartment-floor-coming-soon",
     "ours: way to Customize your house from their lot (ours): one house style, here and at": "lot-change-house",
+    "ours: words where a lot's differ (own-a-model-home; ours). It is the home itself, bought empty, and gives": "own-a-model-home",
     "remake-own: * The remake's own (inventions:": "shared-quarter-lots",
     "remake-own: * The remake's own (inventions: tower-apartments): an apartment's": "tower-apartments"
   },
@@ -2986,7 +3015,8 @@
   },
   "public/js/screen-fx.js": {
     "invented: * been up its reading time (invention loading-card-min-hold, Austin 2026-11-18, cut": "loading-card-min-hold",
-    "ours: * \"(Your Home Street)\" (ours: the door leads to the owner's home": "tower-apartments"
+    "ours: * \"(Your Home Street)\" (ours: the door leads to the owner's home": "tower-apartments",
+    "ours: * `place` (ours): the kind of home within, where it is no house": "own-a-model-home"
   },
   "public/js/screen-queue.js": {
     "remake-own: * The remake's own gates, after the client's (UI audit 2026-10-29,": "ours-screen-queue"
@@ -3322,7 +3352,8 @@
     "ours: // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are,": "meteor-shower",
     "ours: at the very end is in it, as in a basement). Ours": "tower-floor-end-shade",
     "ours: frame instead, empty, its plaque blank (CUTS, ours).": "stoot-shrine-empty-frame",
-    "ours: gradient; never a tree, rock or cloud (#1601). Ours (inventions:": "edge-reach-backing"
+    "ours: gradient; never a tree, rock or cloud (#1601). Ours (inventions:": "edge-reach-backing",
+    "ours: lot's house (js/quarter.js withEndSigns `front`; ours) stands in front of it: houses are on the": "quarter-end-signs"
   },
   "public/js/street-rewards.js": {
     "invented: /** Ours (inventions street-reward-unnu-dragon-mouth): the box,": "street-reward-unnu-dragon-mouth",

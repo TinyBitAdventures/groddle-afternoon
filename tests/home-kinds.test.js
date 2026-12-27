@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { HOME_KINDS, HOME_KIND_NAMES, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX, homeKindRow, isRoomOf, placeOf, readPlace } from '../public/js/home-kinds.js';
+import { HOME_KINDS, HOME_KIND_NAMES, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX, homeKindRow, isRoomOf, placeOf, readPlace } from '../public/js/home-kinds.js?v=1a3ec7d4';
 import { skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 describe('the kinds of home', () => {

@@ -64,7 +64,7 @@ it('every fixture is carried as a copy of itself (homes-feature makeGhost)', () 
 
 describe('carriedRow: a piece is carried as it is placed', () => {
   let carriedRow;
-  before(async () => { ({ carriedRow } = await import('../public/js/features/homes-feature.js?v=a95a2c85')); });
+  before(async () => { ({ carriedRow } = await import('../public/js/features/homes-feature.js?v=d0be7af9')); });
   const moved = { id: 9, classTsid: 'furniture_chair', slot: 'floor', x: 400, y: 620, facingRight: false, upgradeId: '12' };
 
   it('facing left stays facing left, in the style it shows', () => {

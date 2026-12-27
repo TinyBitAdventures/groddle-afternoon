@@ -8,11 +8,11 @@ import { join } from 'node:path';
 import { after, before, describe, it, test } from 'node:test';
 import {
   DROP_AT_ONCE, ENCUMBERED_TEXT, dropPlan, encumberedEnabled, encumberedPhysics, rockRows, setEncumberedChoice, weighsDown,
-} from '../public/js/encumbered.js?v=d6b34e20';
-import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=cf40167e';
-import { bagsFeature, rockDropped } from '../public/js/features/bags-feature.js?v=e0c97621';
+} from '../public/js/encumbered.js?v=b2d2c547';
+import { encumberedFeature } from '../public/js/features/encumbered-feature.js?v=86e4ad7b';
+import { bagsFeature, rockDropped } from '../public/js/features/bags-feature.js?v=f3629b40';
 import { addItem } from '../public/js/inventory.js?v=f2b875a0';
-import { DROP_QUEUE_MAX } from '../public/js/drops-mp.js?v=4f7f6ee6';
+import { DROP_QUEUE_MAX } from '../public/js/drops-mp.js?v=bbd850b5';
 import { ROCK_PLACE, layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=45e094a9';
 
 const FILL = ['apple', 'cherry', 'grain', 'meat', 'orange', 'lemon', 'spinach', 'plain_bubble', 'general_vapour', 'all_spice', 'seed_spinach', 'seed_onion', 'seed_carrot', 'fuel_cell', 'pinch_of_salt', 'plum'];

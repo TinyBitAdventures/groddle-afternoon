@@ -40,7 +40,7 @@ import {
   newClassesIn,
   normalizeDiscoveryState,
   normalizeSeen,
-} from '../item-discovery.js?v=08946965';
+} from '../item-discovery.js?v=e7662a54';
 
 export const ITEM_DISCOVERY_FEATURE_ID = 'item-discovery';
 

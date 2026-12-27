@@ -19,7 +19,7 @@
  *   night      { rooms }: the outlines the lamps' light keeps inside (js/model-home.js `night`)
  *   openAir    where snow falls, [[x1, y1, x2, y2], ..] (js/model-home.js `openAir`)
  */
-import { HOME_KINDS } from '../../public/js/home-kinds.js?v=e545624e';
+import { HOME_KINDS } from '../../public/js/home-kinds.js?v=1a3ec7d4';
 import { doorId, doorSpot, floorAt, frontDoor, modelHomeStreet } from './street.mjs';
 
 /** Each layout for sale and the model home it is (js/model-home.js, by its layout file). */

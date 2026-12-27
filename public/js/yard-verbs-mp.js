@@ -37,11 +37,11 @@
  * an animal or tree carries the visitor's uses today, never the owner's.
  */
 
-import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
-import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
+import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=b236908d';
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=1a3ec7d4';
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=681f094a';
-import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=72bbbbf0';
+import { createAnimalState } from './animals.js?v=d510355f';
+import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=5d7adacf';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
 import { trantFruitCycle } from './trant-care.js?v=f55d7f0f';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=b9577da7';
@@ -49,11 +49,11 @@ import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=8bd71c3d';
 import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=78225675';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from './game-day.js?v=7985047b';
 import { SING_TO, singUsesToday } from './animal-flattery.js?v=00eec4db';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=9b028968';
-import { STICK_ANIMAL } from './yard-wander.js?v=4d72ef53';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=15a57825';
+import { STICK_ANIMAL } from './yard-wander.js?v=36bfb0b9';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=4ca31bd6';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=9d50f009';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=903baafd';
 import { HOME_LIMITS } from './homes-catalog.js?v=4c14cf75';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';

@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=1a7e2242';
+import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=fc5b1a87';
 import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
-import { abodeSlotSummary } from '../public/js/quarter.js?v=16fc30c2';
-import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=6ab4c1f7';
+import { abodeSlotSummary } from '../public/js/quarter.js?v=72591866';
+import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=f16a8561';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

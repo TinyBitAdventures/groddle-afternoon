@@ -34,7 +34,7 @@
  *   (rolled with the shared js/drop-tables.js runDropTable).
  */
 
-import { homeRoomOfKey } from './home-rooms.js?v=ad14001e';
+import { homeRoomOfKey } from './home-rooms.js?v=b236908d';
 import { itemName } from './item-names.js?v=02574403';
 import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=f2b875a0';
 import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=e2bd83de';

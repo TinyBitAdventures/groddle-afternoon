@@ -24,10 +24,10 @@
  * the rooms' `placed` rows, never this.
  */
 import { GAME_DAY_MS } from './game-day.js?v=7985047b';
-import { homeKindRow } from './home-kinds.js?v=e545624e';
-import { cleanBogFixtures } from './bog-apartment.js?v=1793b281';
-import { placeFurniture, storedStyles } from './home-decor.js?v=220b8ed3';
-import { copyLightSettings } from './home-lights.js?v=8134734e';
+import { homeKindRow } from './home-kinds.js?v=1a3ec7d4';
+import { cleanBogFixtures } from './bog-apartment.js?v=345bba7d';
+import { placeFurniture, storedStyles } from './home-decor.js?v=63e1860e';
+import { copyLightSettings } from './home-lights.js?v=3211e8ea';
 import { copyFireSetting } from './home-fireplace.js?v=d9ea6272';
 
 /** How long after a sale a rebuy puts the home back: one game day (four real hours). */

@@ -35,3 +35,8 @@ export const skipDb = skipWithoutSite
 export function runMailFixture(staticRoot = '') {
   return JSON.parse(execFileSync(PHP, [join(import.meta.dirname, 'mail-inbox.php'), engineDir, SITE_DIR, db.host, db.user, db.pass, staticRoot], { timeout: 120000, maxBuffer: 16 * 1024 * 1024 }).toString());
 }
+
+/** Another fixture that takes the same arguments (engine, site, host, user, password), on a throwaway database of its own. */
+export function runDbFixture(file, ...more) {
+  return JSON.parse(execFileSync(PHP, [file, engineDir, SITE_DIR, db.host, db.user, db.pass, ...more], { timeout: 120000, maxBuffer: 16 * 1024 * 1024 }).toString());
+}

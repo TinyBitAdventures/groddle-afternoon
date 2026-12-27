@@ -17,9 +17,9 @@ import {
   homeRefreshFrames,
   visitGardenPlots,
   visitSceneKey,
-} from '../public/js/home-live.js?v=733b0237';
-import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=ceed1f80';
-import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=4d72ef53';
+} from '../public/js/home-live.js?v=78c00896';
+import { createHomeLive, homeLiveFeature } from '../public/js/features/home-live-feature.js?v=7dbea92f';
+import { YARD_ACT_HOLD_MS, YARD_LINGER_MS, followYardPath, holdYardWalk } from '../public/js/yard-wander.js?v=36bfb0b9';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

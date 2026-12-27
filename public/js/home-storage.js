@@ -51,8 +51,8 @@
  *   empty bags (site LedgerBoxes::cabinetMove).
  */
 
-import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
-import { HOME_KINDS, HOME_KIND_ROOM_BOXES, ROOM_KINDS, isRoomOf } from './home-kinds.js?v=e545624e';
+import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=b236908d';
+import { HOME_KINDS, HOME_KIND_ROOM_BOXES, ROOM_KINDS, isRoomOf } from './home-kinds.js?v=1a3ec7d4';
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=4037894c';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=d6c7b2bf';

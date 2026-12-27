@@ -18,11 +18,11 @@
  * their home (`owned` is read as before).
  */
 
-import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=ad14001e';
-import { HOME_KINDS } from './home-kinds.js?v=e545624e';
+import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=b236908d';
+import { HOME_KINDS } from './home-kinds.js?v=1a3ec7d4';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=389e2c38';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
-import { blockOf, lotHouseOf } from './quarter.js?v=16fc30c2';
+import { blockOf, lotHouseOf } from './quarter.js?v=72591866';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=b22467eb';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';

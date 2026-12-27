@@ -918,6 +918,8 @@
       "assets/encyclopedia/wardrobe/skirt/sweet_heart_skirt.webp": "0763a888",
       "assets/encyclopedia/wardrobe/skirt/three_layer_skirt.webp": "543c6cfa",
       "assets/encyclopedia/wardrobe/skirt/vintage_polkadot_skirt.webp": "d4003cb7",
+      "assets/home-interiors/alakol-large.json": "f38cbac6",
+      "assets/home-interiors/alakol-medium.json": "c2640c45",
       "assets/homes/apartment/apt_light_fixture@2x.webp": "14199a54",
       "assets/homes/apartment/apt_light_fixture@3x.webp": "a810a59d",
       "assets/homes/apartment/apt_light_patch@2x.webp": "fc02f10b",

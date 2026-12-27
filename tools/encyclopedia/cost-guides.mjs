@@ -24,11 +24,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_CONFIG, TOWER_EXPANDER, TOWER_IMG_COST, TOWER_JOB, TOWER_JOBS, TOWER_MIN_LEVEL, floorJobFor, projectRequirements } from '../../public/js/home-tower.js?v=05a12416';
 import { HOME_LIMITS, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
-import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=26e9921a';
-import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=9d50f009';
-import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=16fc30c2';
-import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=6ab4c1f7';
-import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=2073ab2a';
+import { floorBuildCost, wallExpandItems } from '../../public/js/home-floors.js?v=e624530b';
+import { BACK_YARD, quoteYardExpansion } from '../../public/js/home-cultivation.js?v=903baafd';
+import { QUARTERS, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=72591866';
+import { HOME_SALE_KINDS } from '../../public/js/home-sale.js?v=f16a8561';
+import { TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=9d4f4d35';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=69600f67';
 import { HALL_LIBRARY, HALL_UPGRADES } from '../../public/js/group-hall-upgrades.js?v=39c307d6';
 import { soloNeed } from '../../public/js/street-jobs.js?v=a45bfb57';
@@ -131,7 +131,10 @@ export function hallUpgradeCosts() {
   return [...HALL_UPGRADES, HALL_LIBRARY].map((u) => ({ key: u.key, title: u.title, classTsid: u.classTsid, side: Boolean(u.side), ...hallPhase(u.classTsid) }));
 }
 
-const lotQuarters = QUARTERS.filter((q) => q.style !== 'apartment');
+/** Once a street of model homes is open, the guides' facts below fail until they tell of its price and its half back. */
+const modelHomesOpen = QUARTERS.some((q) => q.kind === 'model');
+// A quarter of model homes (kind 'model') has its own price and rules: no lots to put a house on.
+const lotQuarters = QUARTERS.filter((q) => q.style !== 'apartment' && q.kind !== 'model');
 const aptQuarters = QUARTERS.filter((q) => q.style === 'apartment');
 export const LOT_PRICE = one(lotQuarters.map((q) => q.pol.price));
 export const APT_PRICE = one(aptQuarters.map((q) => q.pol.price));
@@ -478,7 +481,7 @@ export function homeCostsGuide() {
       { say: 'The price goes by how many you have bought there already, on either side', ok: () => quoteYardExpansion({ yardLeft: 2, yardRight: 1 }, { imagination: 1e9 }, 'left').cost === quoteYardExpansion({ yardLeft: 0, yardRight: 3 }, { imagination: 1e9 }, 'left').cost },
       { say: 'A treehouse yard and an apartment balcony stay the size they are', ok: () => says('js/home-cultivation.js', "reason: 'balcony'", "reason: 'treehouse'") && says('js/features/homes-feature.js', 'The balcony, treehouse yard, and bog root cellar have no Expand') },
       { say: `brings ${Math.round(SELL_BACK * 100)}% of what you paid`, ok: () => SELL_BACK === 0.8 && sellBack(LOT_PRICE) === LOT_PRICE * 0.8 },
-      { say: 'Your home street and your Tower are yours for good', ok: () => HOME_SALE_KINDS.join() === 'apartment,treehouse,lot' && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
+      { say: 'Your home street and your Tower are yours for good', ok: () => HOME_SALE_KINDS.filter((k) => k !== 'model').join() === 'apartment,treehouse,lot' && !modelHomesOpen && (says('js/home-cultivation.js', 'Your Tower is built; it stays.') || says('js/features/homes-feature.js', 'Your Tower is built; it stays.')) },
       { say: `for ${n0(hallClaim)} currants`, ok: () => hallClaim === soloNeed(10_000) },
       { say: "The amounts are the remake's, a fiftieth of Glitch's, online", ok: () => soloNeed(500) === 10 && says('js/street-jobs.js', 'export const SOLO_DIVISOR = 50;') },
       { say: "the group's founder or an officer can start its upgrades: the Community Garden first, then the Mining Area. The Library can be built at any time.", ok: () => HALL_UPGRADES.map((u) => u.key).join() === 'garden,mining' && HALL_LIBRARY.side === true },

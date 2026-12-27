@@ -16,8 +16,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { populationForStreet } from '../public/js/street-ecology.js?v=fe499c55';
-import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=83735a4e';
-import { getVerbsFor } from '../public/content.js?v=0efe211c';
+import { normalizeWorldSnapshot } from '../public/js/player-save.js?v=a3cc1e0a';
+import { getVerbsFor } from '../public/content.js?v=c521db10';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
 
 const root = join(import.meta.dirname, '..');

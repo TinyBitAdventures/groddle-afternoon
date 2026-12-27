@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { HOME_KINDS, HOME_KIND_NAMES, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX, ROOM_KINDS, homeKindRow, isRoomOf, placeOf } from '../public/js/home-kinds.js';
+import { HOME_KINDS, HOME_KIND_NAMES, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX, ROOM_KINDS, homeKindRow, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=1a3ec7d4';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

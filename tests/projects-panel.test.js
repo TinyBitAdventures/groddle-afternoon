@@ -29,9 +29,9 @@ import {
   statusLine,
 } from '../public/js/projects-tracker.js?v=3475891c';
 import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=d2aa7685';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=a2bbee3e';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=e8bad84a';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=a44aa122';
-import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=be3fa2cc';
+import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=f526173a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

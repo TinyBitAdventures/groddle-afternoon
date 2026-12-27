@@ -18931,6 +18931,69 @@
    ],
    "why": "Report #1906. Glitch's client had no such list, so a player could not tell whether a re-deal could bring anything. Secret cards and cards not offered are never named; cards that never run out are one line.",
    "ruling": "Austin 2026-12-26 (#1906): add the list"
+  },
+  {
+   "id": "own-a-model-home",
+   "title": "Alakol Model Homes: the old model homes as homes to buy, empty, on streets of their own",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "WAITING_QUARTERS"
+    },
+    {
+     "file": "public/js/model-home-scene.js",
+     "symbol": "loadModelHome"
+    },
+    {
+     "file": "public/js/model-home-rooms.js"
+    }
+   ],
+   "why": "Glitch sold houses of its Alakol templates in quarters (inc_data_pols_prod.js al_l1 to al_m3, 50,000 and 30,000) and retired them in 2012; it never sold a model home, and those houses had no Decorate, Cultivate, keys or doors as homes have here. Ours: 1100 with four large homes and 2100 with seven medium ones, four times Glitch's price, the look locked, every home with its own key, door, storage and gardens.",
+   "ruling": "Austin 2026-12-26 (own-a-model-home): same rooms and yard, empty; four times the price; Alakol first; the style locked"
+  },
+  {
+   "id": "home-kinds-table",
+   "title": "One table names every kind of home, and an unknown kind is refused",
+   "kind": "data",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-kinds.js",
+     "symbol": "HOME_KINDS"
+    }
+   ],
+   "why": "Glitch had one location object per house and no such table. Room names, prefixes, save slices and cabinet numbers were spread over the game, the site and the server, and a kind nobody had listed was read as another home.",
+   "ruling": "Austin 2026-12-26: \"Every house needs a unique key and spaces. Doing something in one house shouldn't affect the other house.\""
+  },
+  {
+   "id": "quarter-end-signs",
+   "title": "A signpost at each end of a quarter's street leads on to the next one",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "QUARTER_ENDS_OPEN"
+    }
+   ],
+   "why": "Glitch's blocks had quarter signposts that opened the grid of blocks (locations/quarter.js set_quarter_signposts 58-87), not an order to walk them in.",
+   "ruling": "Austin 2026-12-26 (own-a-model-home): the same signs on every quarter, the day the new homes open"
+  },
+  {
+   "id": "model-houses-row",
+   "title": "The two Alakol model homes stand in a row behind the quarter's sign, and the last one's door leads on to the first street",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/model-home.js",
+     "symbol": "modelHomeRows"
+    }
+   ],
+   "why": "Glitch had them as streets of their own, reached from Navran Dissent.",
+   "ruling": "Austin 2026-12-26 (own-a-model-home): \"move the model house off of the sign post onto the quarter house sign as a Model Houses\""
   }
  ]
 }

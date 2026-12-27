@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_KINDS, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX } from '../public/js/home-kinds.js';
+import { HOME_KINDS, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX } from '../public/js/home-kinds.js?v=1a3ec7d4';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from './repos.mjs';
 
 const doc = {
