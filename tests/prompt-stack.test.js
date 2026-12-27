@@ -20,7 +20,7 @@ import {
   promptChoices,
   promptStackHasRoom,
   usesIconButtons,
-} from '../public/js/prompt-stack.js?v=2019bdd4';
+} from '../public/js/prompt-stack.js?v=bda5c778';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

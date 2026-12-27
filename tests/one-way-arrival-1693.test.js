@@ -12,9 +12,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as arrival from '../public/js/street-arrival.js?v=70822219';
 import { tripStartSpot } from '../public/js/trip-save.js?v=ac2589f1';
-import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=a25b5d7a';
+import { oneWayRoads, startCut } from '../public/js/map-routes.js?v=eab08cb5';
 import { platformYAt, platformsScreen, isStandable, screenToWorld, streetWidth, stuckWay } from '../public/js/street-model.js?v=4ded635c';
-import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=b12c1319';
+import { mapTeleport, normalizeTeleportState } from '../public/js/teleportation.js?v=d900b5cc';
 
 const { arrivalsFor, defaultArrival, groundAt } = arrival;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

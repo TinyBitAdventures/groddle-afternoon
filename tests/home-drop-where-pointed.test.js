@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=droppointed';
-import { packToSharedFloor } from '../public/js/home-floor-share.js?v=e99f7382';
+import { packToSharedFloor } from '../public/js/home-floor-share.js?v=0d600c00';
 import { createToolConditionState, getToolCondition, toolCopies } from '../public/js/tools.js?v=0ee68ad3';
-import { draggedStack } from '../public/js/drag-stack.js?v=29f714a0';
-import { pickRanks } from '../public/js/copy-picks.js?v=af198feb';
+import { draggedStack } from '../public/js/drag-stack.js?v=97a79c89';
+import { pickRanks } from '../public/js/copy-picks.js?v=d5424868';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

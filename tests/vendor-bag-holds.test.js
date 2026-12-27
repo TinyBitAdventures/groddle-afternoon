@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=45e094a9';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=9f6ac3ab';
+import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=1e02af52';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=c3032d4c';
 
 const root = join(import.meta.dirname, '..');
 

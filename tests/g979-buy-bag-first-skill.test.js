@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c7749fba';
-import { createQuestState, assignQuest } from '../public/js/quests.js?v=468b50d5';
-import { FIRST_SKILL_QUEST_ID, claimFirstSkillQuest, markOffered, declineOffer, pendingQuestOffers, questStatus } from '../public/js/quest-offers.js?v=0b507cbc';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
+import { createQuestState, assignQuest } from '../public/js/quests.js?v=51c57f12';
+import { FIRST_SKILL_QUEST_ID, claimFirstSkillQuest, markOffered, declineOffer, pendingQuestOffers, questStatus } from '../public/js/quest-offers.js?v=1015ccaa';
 import { GATE_DEVIATIONS, SPECIAL_TRIGGERS, STAND_INS } from '../tools/quest-gates/table.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

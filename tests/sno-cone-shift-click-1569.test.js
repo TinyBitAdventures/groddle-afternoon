@@ -14,11 +14,11 @@
 import { before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c7749fba';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
 import { SNO_CONES, SNO_CONE_TEXT } from '../public/js/sno-cones.js?v=926481c9';
-import { snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=ab79667d';
+import { snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=3ec68340';
 import { getItemUseInfo } from '../public/js/inventory.js?v=f2b875a0';
-import { FEATURES } from '../public/js/features/index.js?v=35f696b8';
+import { FEATURES } from '../public/js/features/index.js?v=d3edf5ed';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { packRows } from './pack-rows-harness.js';
 

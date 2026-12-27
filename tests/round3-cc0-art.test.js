@@ -20,9 +20,9 @@ import { fileURLToPath } from 'node:url';
 
 import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=93a537c2';
 import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=175e76ca';
-import { glitchLayerMatrix } from '../public/js/street-render.js?v=f93e890e';
+import { glitchLayerMatrix } from '../public/js/street-render.js?v=b9143c09';
 import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=0aa113ce';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=135eabeb';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=34fc2a47';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

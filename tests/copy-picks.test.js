@@ -23,9 +23,9 @@ import {
   setToolRemaining,
   toolCopies,
 } from '../public/js/tools.js?v=0ee68ad3';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=af198feb';
-import { scriptTag } from '../public/js/teleportation.js?v=b12c1319';
-import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=9c9ed470';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, pickRanks, takeCopies } from '../public/js/copy-picks.js?v=d5424868';
+import { scriptTag } from '../public/js/teleportation.js?v=d900b5cc';
+import { playerMailFeature } from '../public/js/features/player-mail-feature.js?v=03004f29';
 import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=4d3ac590';
 
 const root = join(import.meta.dirname, '..');

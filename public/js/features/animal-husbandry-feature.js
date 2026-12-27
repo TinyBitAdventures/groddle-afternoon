@@ -76,7 +76,7 @@
  */
 
 import { homeRoomOfKey, placeKey } from '../home-rooms.js?v=f1178dbc';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=6b1eee28';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=e44d1df8';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=c04c67dd';
 import { animalFloorY, nearestSurfaceY, stackRestY, underFloorRestY } from '../walk-surface.js?v=a5f17b4c';
@@ -160,7 +160,7 @@ import { flightGroundFor } from '../street-ecology.js?v=fe499c55';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=6df6fc0f';
+import { animalAscends, animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=34ffa8f7';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { animalStretch, itemWalls } from '../item-walls.js?v=30eb9cca';

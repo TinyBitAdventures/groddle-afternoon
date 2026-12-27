@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=45e094a9';
+import { layoutPack, moveStack, packAccepts, packKeeps, roomFor, stackUp, isElementClass } from '../public/js/pack-slots.js?v=1e02af52';
 import { smashTrophy } from '../public/js/item-verbs-more.js?v=7d65b653';
 import { canCraft, grindsElements, grinderResultLine, NEED_POUCH_LINE, recipeBlockedLine, isGrinderRecipe } from '../public/js/making.js?v=e007760f';
-import { getVerbsFor } from '../public/content.js?v=b3d4db46';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c7749fba';
+import { getVerbsFor } from '../public/content.js?v=77dd677a';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8f4252f5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GS = join(root, '../glitch-GameServerJS');

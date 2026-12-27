@@ -19,15 +19,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { page } from './social-fake-dom.js';
-import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=d7288bd3';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=922c1ad8';
-import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=8e27e665';
+import { GIFT_WRAPPED, giftTag, giftTagId } from '../public/js/gifts.js?v=f673ef8e';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=49f8aea9';
+import { DISPLAY_TEXT, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, isDisplayBag, placeFurniture } from '../public/js/home-decor.js?v=67847eba';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../public/js/inventory.js?v=f2b875a0';
-import { isBagClass } from '../public/js/pack-slots.js?v=45e094a9';
-import { boxLoses } from '../public/js/box-copies.js?v=10eaa0c6';
-import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=75546f30';
+import { isBagClass } from '../public/js/pack-slots.js?v=1e02af52';
+import { boxLoses } from '../public/js/box-copies.js?v=7fed0d6f';
+import { cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=4813826d';
 import { bindToolInventory, copyTagKind, copyTags, createToolConditionState, normalizeToolConditionState, receiveToolCopy, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=0ee68ad3';
-import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=716605dd';
+import { createDroppedItemState, parseDroppedItemState, placeWholeStack, serializeDroppedItemState, takeDroppedRecord } from '../public/js/world-items.js?v=39908513';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

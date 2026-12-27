@@ -5,7 +5,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { slotFitHtml, stackMaxOf } from '../public/js/pack-slots.js?v=45e094a9';
+import { slotFitHtml, stackMaxOf } from '../public/js/pack-slots.js?v=1e02af52';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

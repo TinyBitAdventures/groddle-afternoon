@@ -13,11 +13,11 @@
  * (.item-info), Classic restyles the same elements in css/classic.css. role=dialog with
  * aria-modal, so js/window-stack.js puts it over the window it opened from.
  */
-import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=c36c6071';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT } from '../item-info.js?v=24a3f6f8';
 import { DISCOVERY_TEXT } from '../item-discovery.js?v=f6bdaa26';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { armEnterCard, isEnterCardArming } from './enter-primary.js?v=b2611162';
-import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=d4ec86b2';
+import { vendorLinkKey, vendorLinkTip } from '../vendor-links.js?v=3fd2f1c2';
 import { artFit, sharpestArtUrl } from '../sharp-art.js?v=2d85474d';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

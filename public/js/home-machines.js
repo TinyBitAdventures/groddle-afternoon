@@ -97,7 +97,7 @@
  * Each row's place names its room ("mr:meadow", "mr:besara", "mr:forest").
  */
 
-import { packPickupRow } from './pickup-room.js?v=6b1eee28';
+import { packPickupRow } from './pickup-room.js?v=e44d1df8';
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import {
   COLLECT_TOOLTIPS,
@@ -113,13 +113,13 @@ import {
   roomMachineVerbs,
   secondsToString,
   tankFuel,
-} from './machine-rooms.js?v=f20f7773';
+} from './machine-rooms.js?v=15d45d62';
 import { ASSEMBLY_SKILL, FUEL_PER_CELL, MACHINE_ASSEMBLIES, MACHINE_PART_ITEMS, MACHINE_PART_SOUNDS, MACHINE_STAND, MAX_FUEL, isMachine, FRESH_FUEL } from './machines.js?v=2ad896f7';
 import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './imagination-effects.js?v=97efb054';
-import { INTERIOR, interiorBounds } from './home-decor.js?v=8e27e665';
-import { machineRoomLayout } from './machine-rooms.js?v=f20f7773';
-import { housePlace, isHousePlace } from './home-floors.js?v=dbf6a882';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=ff9356e0';
+import { INTERIOR, interiorBounds } from './home-decor.js?v=67847eba';
+import { machineRoomLayout } from './machine-rooms.js?v=15d45d62';
+import { housePlace, isHousePlace } from './home-floors.js?v=ff343155';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=d725757a';
 
 export const HOME_MACHINES_ID = 'home-machines';
 

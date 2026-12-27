@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import * as S from '../public/js/shrines.js?v=894bef2b';
+import * as S from '../public/js/shrines.js?v=059a1b64';
 
 const pc = { xp: 500000, imagination: 0, mood: 100, maxMood: 1000 };
 

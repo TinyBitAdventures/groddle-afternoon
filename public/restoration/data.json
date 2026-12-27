@@ -2871,9 +2871,29 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7750,
+  "commits": 7755,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Label first abode slot tile as Home (Home, Apartment, Treehouse)"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "Harden weak-connection quoin pickup (#1910) and add Potions bag sort"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Simplify abode slots UI and math to 3 kinds (House, Apartment, Treehouse)"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "fix",
+    "text": "Seven Dec 27 bugs (#1851 #1881 #1907 #1909 #1912 #1914 #1915)"
+   },
    {
     "date": "2026-12-27",
     "kind": "improve",
@@ -2973,29 +2993,9 @@
     "date": "2026-12-26",
     "kind": "new",
     "text": "Brightness on an apartment's wall switch, and lanterns in place of two unseen lights (#1896)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "Fires flicker slowly in Simple graphics (#1898)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "A tool keeps its own wear, and a Cubimal its name, however the pack is moved"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "A garden you tended stays tended when you come back out of the house (#1899)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "The Señor Funpickle and a Cubimal come back to the slot they left (#1885)"
    }
   ]
  },
- "tests": 3001,
+ "tests": 3003,
  "generatedAt": "2026-12-27"
 }

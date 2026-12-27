@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=b3d4db46';
+import { getVerbsFor, runVerb } from '../public/content.js?v=77dd677a';
 import { createTrantState, setTrantTables, fruitCapacityAt } from '../public/js/trants.js?v=b9577da7';
 import { quoteTrantCare } from '../public/js/trant-care.js?v=f55d7f0f';
 import { harvestWoodTree, noteWoodCare, quoteWoodTreeHarvest, WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=8bd71c3d';

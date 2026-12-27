@@ -50,20 +50,20 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=8e27e665';
-import { copyNote } from '../copy-picks.js?v=af198feb';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=10eaa0c6';
-import { pieceLabel } from '../furniture-upgrades.js?v=d65923a3';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=67847eba';
+import { copyNote } from '../copy-picks.js?v=d5424868';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=7fed0d6f';
+import { pieceLabel } from '../furniture-upgrades.js?v=238f4c2b';
 import { animateStyleImg } from '../furniture-anim-img.js?v=d8734b79';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=45e094a9';
-import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=10a64f78';
+import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=1e02af52';
+import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=2ea13a50';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=29f714a0';
-import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=97a79c89';
+import { scriptFromTag, scriptLabel } from '../teleportation.js?v=d900b5cc';
 import { placeName } from '../home-rooms.js?v=f1178dbc';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=dce83778';
-import { homesFeature } from './homes-feature.js?v=4ceb315d';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=34e52d25';
+import { homesFeature } from './homes-feature.js?v=5a5a1908';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   SDB_PRICE_MAX,
@@ -102,7 +102,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=75546f30';
+} from '../home-storage.js?v=4813826d';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -132,9 +132,9 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=d7288bd3';
+import { GIFT_WRAPPED } from '../gifts.js?v=f673ef8e';
 import { copyIcon } from '../books.js?v=a5500ec0';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=9474cd3f';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=676910da';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';

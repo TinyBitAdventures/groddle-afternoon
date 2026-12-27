@@ -10,9 +10,9 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MODEL_TEXT } from '../public/js/quarter.js?v=29649af1';
-import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dc05bf37';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=4ceb315d';
+import { MODEL_TEXT } from '../public/js/quarter.js?v=b654d708';
+import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1a36ce9f';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=5a5a1908';
 import { buildWaiting } from '../tools/waiting-streets.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 

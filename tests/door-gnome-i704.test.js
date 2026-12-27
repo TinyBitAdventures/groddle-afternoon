@@ -20,9 +20,9 @@ import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { DOOR_GNOME, DOOR_GNOME_TEXT as D, DOOR_REACH, doorGnomeSpot, doorPlace, doorPlaceState, gnomesComingHome, hallDoorsOf, nearestGnome, readDoorPlace } from '../public/js/door-gnome.js?v=4bfe9961';
-import { GNOME_CLASS, GNOME_TEXT, normalizeGnomeSlice, normalizePlaced } from '../public/js/garden-gnome.js?v=27f32be6';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=808e8f2e';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dc05bf37';
+import { GNOME_CLASS, GNOME_TEXT, normalizeGnomeSlice, normalizePlaced } from '../public/js/garden-gnome.js?v=afe0ddf1';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=7d43fcd2';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1a36ce9f';
 
 const root = join(import.meta.dirname, '..');
 const dir = join(root, 'public/assets/streets');

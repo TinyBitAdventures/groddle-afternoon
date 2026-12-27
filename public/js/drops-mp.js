@@ -76,11 +76,11 @@
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
 import { cleanCopyTag } from './tools.js?v=0ee68ad3';
-import { pileMaxOf } from './world-items.js?v=716605dd';
+import { pileMaxOf } from './world-items.js?v=39908513';
 import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
-import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=d7288bd3';
+import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=f673ef8e';
 import { HOME_KINDS } from './home-kinds.js?v=42b72604';
 import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=f1178dbc';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';

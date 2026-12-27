@@ -16,7 +16,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { DROP_THROUGH, dropPoint, dropTargetIds, registerDropTarget, resolveDrop, currentDrag, beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
 import { dropPage, fakeSlot, touchDrop, mouseDrop } from './drop-fake.js';
-import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=fb8a8c9e';
+import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=27c999b3';
 import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=3a562607';
 import { createGarden } from '../public/js/garden.js?v=02b4116a';
 

@@ -32,7 +32,7 @@ import {
   KEEPSAKE_CLASS as GLITCHMAS_TREE, KEEPSAKE_ITEM as GLITCHMAS_TREE_ITEM,
   STRING_CLASS as GLITCHMAS_STRING, STRING_ITEM as GLITCHMAS_STRING_ITEM,
 } from '../../public/js/glitchmas-keepsake.js?v=d540a171';
-import { VENDOR_PROFILES } from '../../public/js/vendor.js?v=9f6ac3ab';
+import { VENDOR_PROFILES } from '../../public/js/vendor.js?v=c3032d4c';
 import { esc } from './parts.mjs';
 
 const ACHIEVEMENTS_JSON = join(import.meta.dirname, '..', '..', 'public', 'assets', 'content', 'achievements.json');

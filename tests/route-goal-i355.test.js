@@ -6,8 +6,8 @@
 import { describe, it, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ERRAND_TEXT, GOAL_NEAR_X, besideGoal, findGoal, goalOf, vendorKindOf } from '../public/js/map-errand.js?v=c5c2dc50';
-import { hopInReach, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a1756334';
+import { ERRAND_TEXT, GOAL_NEAR_X, besideGoal, findGoal, goalOf, vendorKindOf } from '../public/js/map-errand.js?v=cc62870c';
+import { hopInReach, mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=4e79a36a';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 
 const PUB = new URL('../public/', import.meta.url);

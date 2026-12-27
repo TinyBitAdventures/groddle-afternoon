@@ -32,14 +32,14 @@ import {
   isStorageClass,
   normalizeContents,
   storagePickupLock,
-} from '../public/js/home-storage.js?v=75546f30';
+} from '../public/js/home-storage.js?v=4813826d';
 import {
   createHomeDecorState,
   furnitureDef,
   listPlaceable,
   placeFurniture,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=8e27e665';
+} from '../public/js/home-decor.js?v=67847eba';
 import {
   BONUS_CARDS,
   FURNITURE_UPGRADES,
@@ -48,9 +48,9 @@ import {
   pieceLabel,
   rollBonusUpgrade,
   upgradeArt,
-} from '../public/js/furniture-upgrades.js?v=d65923a3';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=45e094a9';
-import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=10a64f78';
+} from '../public/js/furniture-upgrades.js?v=238f4c2b';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=1e02af52';
+import { FRIDGE_FOOD_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
 import { OWN_ONE_CLICK } from '../public/js/world-context-menu.js?v=d0650ab9';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=f658ae16';
 
@@ -216,15 +216,15 @@ describe('Refrigerator (I489 / #1329)', () => {
       REFRIGERATOR_QUEST_ID,
       REFRIGERATOR_QUEST,
     } = await import('../public/js/refrigerator.js?v=80989f10');
-    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=c7749fba');
-    const { createQuestState } = await import('../public/js/quests.js?v=468b50d5');
+    const { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } = await import('../public/js/content-catalogs.js?v=8f4252f5');
+    const { createQuestState } = await import('../public/js/quests.js?v=51c57f12');
     const {
       acceptOffer,
       pendingQuestOffers,
       routeQuestEvent,
       syncItemRequirements,
       turnInQuest,
-    } = await import('../public/js/quest-offers.js?v=0b507cbc');
+    } = await import('../public/js/quest-offers.js?v=1015ccaa');
 
     resetContentCatalogs();
     await loadContentCatalogsFromDir(join(PUB, 'assets/content'));

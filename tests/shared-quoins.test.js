@@ -23,8 +23,8 @@ import {
   normalizeSync,
   shardFor,
   statusOf,
-} from '../public/js/shared-quoins.js?v=393445d8';
-import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=175fbdf0';
+} from '../public/js/shared-quoins.js?v=8c82ddbf';
+import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature.js?v=cf2a3474';
 import {
   QUOIN_SHARD_FLOOR,
   QUOIN_SHARD_NEAR,

@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BAG_SORTS, bagSort, bagSortText, layoutPack, magicSort, sortTakes, specializeBag } from '../public/js/pack-slots.js?v=45e094a9';
-import { FRIDGE_FOOD_CLASSES, SORT_TAG_CLASSES, SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=10a64f78';
+import { BAG_SORTS, bagSort, bagSortText, layoutPack, magicSort, sortTakes, specializeBag } from '../public/js/pack-slots.js?v=1e02af52';
+import { FRIDGE_FOOD_CLASSES, SORT_TAG_CLASSES, SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=2ea13a50';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { GSJS, kitchenInputs } from '../tools/build-pack-slots.mjs';
 

@@ -24,7 +24,7 @@
  * so the picker never shows it; Give still sends the Plop's seeds along as a drop does (G605).
  */
 import { TOOL_CONDITION_CATALOG, cleanCopyTag, copyTags, leavingCopyTag, leavingToolWear, pickToolCopies, receiveToolCopy, takeToolCopy, toolCopies } from './tools.js?v=0ee68ad3';
-import { scriptFromTag, scriptLabel } from './teleportation.js?v=b12c1319';
+import { scriptFromTag, scriptLabel } from './teleportation.js?v=d900b5cc';
 import { favorGiantName } from './potions.js?v=67a0c80a';
 import { noteTitleOf, poleLookText } from './copy-tags.js?v=4037894c';
 import { copyIcon } from './books.js?v=a5500ec0';

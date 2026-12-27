@@ -9,7 +9,7 @@ import { it } from 'node:test';
 import { streetObjectsFeature as F } from '../public/js/features/street-objects-feature.js?v=3997a07a';
 import { createAnimalState } from '../public/js/animals.js?v=eb12100f';
 import { applyKinshipUses, performAnimalKinship, quoteAnimalKinship } from '../public/js/animal-kinship.js?v=f3c1b67b';
-import { createPlayerSave } from '../public/js/player-save.js?v=c3e561b2';
+import { createPlayerSave } from '../public/js/player-save.js?v=7462f3ef';
 import { createStreetCopy, gameDayIndex, noteAnswerUses, takeObjs, usedToday } from '../public/js/street-objects.js?v=b32654a3';
 
 const SKILLS = [1, 2, 3, 4, 5, 6, 7].map((n) => `animalkinship_${n}`);

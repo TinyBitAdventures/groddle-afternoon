@@ -59,7 +59,7 @@ import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } fr
 import { canBeTraded } from './tradeable.js?v=8d4b8b64';
 import { ITEM_CATALOG } from './inventory.js?v=f2b875a0';
 import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
-import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=10a64f78';
+import { FRIDGE_FOOD_CLASSES } from './pack-slots-data.js?v=2ea13a50';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_SLOTS } from './refrigerator.js?v=80989f10';
 
 /**

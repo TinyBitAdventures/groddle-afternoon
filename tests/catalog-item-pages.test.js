@@ -23,9 +23,9 @@ const inRemake = data.items.filter((i) => i.status === 'source');
 const recipes = JSON.parse(readFileSync(join(pub, 'assets/content/recipes.json'), 'utf8'));
 const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=e007760f');
-const vendor = await import('../public/js/vendor.js?v=9f6ac3ab');
-const pack = await import('../public/js/pack-slots.js?v=45e094a9');
-const storage = await import('../public/js/home-storage.js?v=75546f30');
+const vendor = await import('../public/js/vendor.js?v=c3032d4c');
+const pack = await import('../public/js/pack-slots.js?v=1e02af52');
+const storage = await import('../public/js/home-storage.js?v=4813826d');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
 const forLines = (html) => {
@@ -79,7 +79,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=f2b875a0');
-    const { FEATURES } = await import('../public/js/features/index.js?v=35f696b8');
+    const { FEATURES } = await import('../public/js/features/index.js?v=d3edf5ed');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {

@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=presents';
 import { giftsFeature } from '../public/js/features/gifts-feature.js?fresh=presents';
-import { DROP_TEXT, normalizeGroundStack, shareReason } from '../public/js/drops-mp.js?v=669f46e2';
+import { DROP_TEXT, normalizeGroundStack, shareReason } from '../public/js/drops-mp.js?v=10721120';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { page } from './social-fake-dom.js';

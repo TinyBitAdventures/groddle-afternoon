@@ -23,12 +23,12 @@ import {
   maxSummons,
   paySummon,
   rollTeleportDay,
-} from '../public/js/teleportation.js?v=b12c1319';
+} from '../public/js/teleportation.js?v=d900b5cc';
 import { SUMMON_TEXT, SUMMON_VERB, askedText, summonRefusal, summonVerb } from '../public/js/summon-mp.js?v=7f607935';
-import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=dce83778';
-import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=b0828c50';
-import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=f4ce2b0e';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=b8460157';
+import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=34e52d25';
+import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=6b4ca64b';
+import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=9bb05537';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=2aca0aaa';
 
 const ROOT = join(import.meta.dirname, '..');
 const V = ['teleportation_1', 'teleportation_2', 'teleportation_3', 'teleportation_4', 'teleportation_5'];

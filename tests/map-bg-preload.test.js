@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { HUB_MAP_BACKGROUNDS } from '../public/js/hub-map-backgrounds.js?v=43529795';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
 import { bindWorldMap, worldCardFile, worldCardFiles } from '../public/js/map-views.js?v=89fd335c';
-import { MAP_THUMB_SOFT, buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=ebae06d4';
+import { MAP_THUMB_SOFT, buildHubMapView, renderHubMapSvg } from '../public/js/map-graph.js?v=a016d703';
 import {
   MAP_BG_FADE_MS,
   MAP_BG_GIVE_UP_MS,
