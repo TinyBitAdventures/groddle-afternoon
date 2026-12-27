@@ -204,7 +204,7 @@ describe('the ledger on a throwaway database (ContributeLedger, AdminContribute,
   });
 
   it('the page drawn from the database shows the new gift, and the ended and later costs in words', () => {
-    assert.ok(r.page.includes(`<td><time datetime="${r.today}">`), 'the gift row');
+    assert.ok(r.page.includes(`<td class="ct-date"><time datetime="${r.today}">`), 'the gift row');
     assert.match(r.page, /<td>GitHub Sponsors \(one time\)<\/td><td class="ct-num">\$20<\/td>/);
     assert.match(r.page, /Every month, on the 1st, until /, 'the server runs until its end');
     assert.match(r.page, /Every month, on the 1st, from /, 'backups start next month');
