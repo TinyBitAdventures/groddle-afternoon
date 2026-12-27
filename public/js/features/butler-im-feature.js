@@ -21,6 +21,8 @@
  * - Your Butler gets "Tell me what visitors say" / "Stop telling me things
  *   visitors say" (bag_butler.js eavesdrop / stop_eavesdropping), shown while
  *   its notifications are on, as in the source.
+ * - #1916 (ours, Austin 2026-12-27): "Stop telling me about visitors" / "Tell me about visitors" on the
+ *   Butler and a switch in Settings (Account) do what quit and resume do. "You have mail." comes either way.
  * - A player you block (or who blocks you) is never reported or spoken to
  *   (the server's rule; this feature also drops a report about a hidden one).
  *
@@ -30,9 +32,9 @@
  */
 
 import { asWritten } from '../html-text.js?v=4835aba1';
-import { butlerApi } from './butler-feature.js?v=a30f79a2';
+import { butlerApi } from './butler-feature.js?v=211d4351';
 import { BUTLER_STRINGS } from '../butler.js?v=7a7c1834';
-import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, imDelayMs, imLine, normalizeImPrefs, parseButlerIm } from '../butler-im.js?v=44783638';
+import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, BUTLER_VISITOR_VERBS, HELP_AGAIN_MS, imDelayMs, imLine, normalizeImPrefs, parseButlerIm } from '../butler-im.js?v=10b453f2';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
 
 export const BUTLER_IM_FEATURE_ID = 'butler-im';
@@ -163,6 +165,16 @@ function createSession(engine, client) {
     publish();
   });
 
+  /** quit and resume, however they are asked (typed, the Butler's verb, the Settings switch). */
+  const prefListeners = new Set();
+  function setVisitorIms(on) {
+    if (prefs.notify === Boolean(on)) return;
+    prefs = { ...prefs, notify: Boolean(on) };
+    engine.save?.();
+    watch();
+    for (const fn of prefListeners) fn();
+  }
+
   /** An IM to the Butler ("/butler …", or a line typed in its chat). */
   function command(rest) {
     const text = String(rest || '').replace(/\s+/g, ' ').trim();
@@ -181,9 +193,7 @@ function createSession(engine, client) {
     switch (p.kind) {
       case 'quit':
       case 'resume':
-        prefs = { ...prefs, notify: p.kind === 'resume' };
-        engine.save?.();
-        watch();
+        setVisitorIms(p.kind === 'resume');
         butlerIm(p.text);
         break;
       case 'who':
@@ -202,11 +212,19 @@ function createSession(engine, client) {
   // The Butler's own verbs that only multiplayer has.
   butlerApi.setMpVerbs?.({
     list(eng) {
-      if (eng?.mode !== 'multiplayer' || !prefs.notify) return [];
-      const v = prefs.listen ? BUTLER_IM_VERBS.stop : BUTLER_IM_VERBS.eavesdrop;
-      return [{ id: v.id, label: v.label, tooltip: v.tooltip, enabled: true }];
+      if (eng?.mode !== 'multiplayer') return [];
+      const row = (v) => ({ id: v.id, label: v.label, tooltip: v.tooltip, enabled: true });
+      if (!prefs.notify) return [row(BUTLER_VISITOR_VERBS.on)];
+      return [row(BUTLER_VISITOR_VERBS.off), row(prefs.listen ? BUTLER_IM_VERBS.stop : BUTLER_IM_VERBS.eavesdrop)];
     },
     run(eng, id) {
+      if (id === BUTLER_VISITOR_VERBS.off.id || id === BUTLER_VISITOR_VERBS.on.id) {
+        const on = id === BUTLER_VISITOR_VERBS.on.id;
+        setVisitorIms(on);
+        const said = on ? BUTLER_IM_TEXT.notificationsOn : BUTLER_IM_TEXT.notificationsOff;
+        if (!butlerApi.streetSay?.(eng, said)) eng.pushActivity?.(`${name()}: ${said}`);
+        return true;
+      }
       if (id !== BUTLER_IM_VERBS.eavesdrop.id && id !== BUTLER_IM_VERBS.stop.id) return null;
       prefs = { ...prefs, listen: id === BUTLER_IM_VERBS.eavesdrop.id };
       eng.save?.();
@@ -223,9 +241,9 @@ function createSession(engine, client) {
     client,
     command,
     watch,
-    /** G478: a line of the Butler's own (mail came: butler_data.js ownerMail), when its IMs are on. */
+    /** G478: a line of the Butler's own (mail came: butler_data.js ownerMail), whether or not it tells you about visitors (#1916). */
     notice(text) {
-      if (butlerApi.owned?.() !== true || !prefs.notify) return false;
+      if (butlerApi.owned?.() !== true) return false;
       butlerIm(text);
       return true;
     },
@@ -235,6 +253,13 @@ function createSession(engine, client) {
       watch();
     },
     get prefs() { return { ...prefs }; },
+    /** #1916: the Settings switch (js/ui/settings-window.js); `owned` false without a Butler, so no row. */
+    visitorIms: {
+      owned: () => butlerApi.owned?.() === true,
+      get: () => prefs.notify,
+      set: setVisitorIms,
+      onChange: (fn) => { prefListeners.add(fn); },
+    },
   };
 }
 

@@ -12,11 +12,11 @@ import { join } from 'node:path';
 import { readZip } from '../tools/avatar-compositor/xfl.mjs';
 
 import { createRealtimeClient, CORE_KINDS } from '../public/js/realtime-client.js?v=29e11115';
-import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=c735a90e';
-import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=44783638';
-import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=9c194148';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=b902c79c';
-import { FEATURES } from '../public/js/features/index.js?v=35f696b8';
+import { TYPING_EVERY_MS, TYPING_MS, TYPING_OVERLAY, typingCounts } from '../public/js/features/realtime-feature.js?v=8423ac44';
+import { BUTLER_IM_TEXT, BUTLER_IM_VERBS, HELP_AGAIN_MS, commandHelp, imDelayMs, imLine, imText, normalizeImPrefs, parseButlerIm } from '../public/js/butler-im.js?v=10b453f2';
+import { butlerImFeature, BUTLER_TAB } from '../public/js/features/butler-im-feature.js?v=012258a0';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=94b80e47';
+import { FEATURES } from '../public/js/features/index.js?v=d3edf5ed';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -199,10 +199,12 @@ describe('G367 the Butler IM: the feature', () => {
     // tick(1000) this used to take on the real clock, and one Jeeves line was missing.
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
     t.mock.method(Math, 'random', () => 0.999);
-    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=a30f79a2');
+    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=211d4351');
     t.mock.method(butlerApi, 'owned', () => true);
     t.mock.method(butlerApi, 'label', () => 'Jeeves');
     const streetSaid = [];
+    let mpVerbs = null;
+    t.mock.method(butlerApi, 'setMpVerbs', (hook) => { mpVerbs = hook; });
     t.mock.method(butlerApi, 'streetSay', (eng, text) => { streetSaid.push(text); return true; });
     const { engine, client, sent, tabs, chat } = mpEngine();
     butlerImFeature.restore(undefined, engine);
@@ -242,6 +244,25 @@ describe('G367 the Butler IM: the feature', () => {
     butlerImFeature.butlerImCommand('r', engine);
     assert.equal(sent.at(-1).notify, true);
 
+    // #1916: the same from the Butler's own verbs and the Settings switch; the mail is told either way.
+    const verbs = () => mpVerbs.list(engine).map((v) => v.label);
+    const im = globalThis.groddleButlerIm;
+    let told = 0;
+    im.visitorIms.onChange(() => { told += 1; });
+    assert.deepEqual(verbs(), ['Stop telling me about visitors', 'Stop telling me things visitors say']);
+    assert.equal(mpVerbs.run(engine, 'visitor_ims_off'), true);
+    assert.deepEqual(sent.at(-1), { t: 'butler_watch', on: true, notify: false, listen: true });
+    assert.deepEqual(verbs(), ['Tell me about visitors']);
+    assert.equal(im.visitorIms.get(), false);
+    assert.equal(told, 1, 'an open Settings window follows');
+    assert.match(streetSaid.pop(), /stop IMing you when visitors arrive/);
+    assert.equal(butlerImFeature.butlerImNotice('You have mail.', engine), true);
+    t.mock.timers.tick(1100);
+    assert.equal(lines().at(-1), 'Jeeves: You have mail.');
+    im.visitorIms.set(true);
+    assert.equal(sent.at(-1).notify, true);
+    assert.equal(butlerImFeature.save().notify, true);
+
     // The Butler says it on the street: yours over your own, a visited owner's through neighbours-mp.
     client.emit('msg:butler_said', { t: 'butler_said', owner: 7, text: 'Back in five' });
     client.emit('msg:butler_said', { t: 'butler_said', owner: 9, text: 'Welcome!' });
@@ -254,7 +275,7 @@ describe('G367 the Butler IM: the feature', () => {
     // The delays are spaced by Date.now while the timers keep their own clock: under load the two
     // drift apart, and a slow first IM once showed after a quick second one (full suite 2026-11-04).
     t.mock.timers.enable({ apis: ['setTimeout'] });
-    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=a30f79a2');
+    const { butlerApi } = await import('../public/js/features/butler-feature.js?v=211d4351');
     t.mock.method(butlerApi, 'owned', () => true);
     t.mock.method(butlerApi, 'label', () => 'Jeeves');
     let clock = 1_000_000;

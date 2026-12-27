@@ -47,6 +47,7 @@ import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=4a3abaf9';
 import { OTHER_MUSIC_LABEL } from '../other-music.js?v=f58af5e6';
 import { TABLET_CONTROLS_LABEL } from '../touch-controls.js?v=c7f6f301';
 import { focusBack } from './focus-return.js?v=da190597';
+import { BUTLER_VISITOR_SETTING } from '../butler-im.js?v=10b453f2';
 import { APPEAR_OFFLINE_TEXT, appearOfflineSwitch } from '../appear-offline.js?v=0da37e0c';
 import { FOCUS_FOLLOWS_MOUSE_LABEL, FOCUS_FOLLOWS_MOUSE_SHORT_HINT, focusFollowsMouse } from './social-drawer.js?v=a2ff9c31';
 
@@ -224,6 +225,17 @@ export function createSettingsWindow(doc, opts = {}) {
         parts.offline.append(said);
       }
       box.append(parts.offline);
+    }
+    // #1916 (Austin 2026-12-27): the Butler's messages about visitors, for a player online who has one.
+    const visitorIms = opts.visitorIms?.() || globalThis.groddleButlerIm?.visitorIms || null;
+    if (rows.length && visitorIms?.owned?.()) {
+      if (parts.visitorImsFor !== visitorIms) {
+        parts.visitorImsFor = visitorIms;
+        parts.visitorSwitch = switchInput(doc, 'settings-butler-visitors', BUTLER_VISITOR_SETTING.label, visitorIms);
+        parts.visitorIms = settingRow(doc, { title: BUTLER_VISITOR_SETTING.label, hint: BUTLER_VISITOR_SETTING.hint, control: parts.visitorSwitch.input, data: { butlerVisitorsControl: 'settings' } });
+      }
+      parts.visitorSwitch.draw();
+      box.append(parts.visitorIms);
     }
     for (const r of rows) {
       const b = el(doc, 'button', { type: 'button', class: 'set-link', 'data-press': r.press, id: `settings-${r.press}` });

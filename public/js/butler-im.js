@@ -61,6 +61,16 @@ export const BUTLER_IM_VERBS = Object.freeze({
   stop: Object.freeze({ id: 'stop_eavesdropping', label: 'Stop telling me things visitors say', tooltip: 'Ask the Butler to stop telling you what your visitors are saying' }),
 });
 
+/**
+ * #1916 (ours, Austin 2026-12-27): the quit and resume commands as verbs on the Butler, and as a switch in
+ * Settings. Glitch had only the typed commands. Mail is told either way: quit only ever spoke of visitors.
+ */
+export const BUTLER_VISITOR_VERBS = Object.freeze({
+  off: Object.freeze({ id: 'visitor_ims_off', label: 'Stop telling me about visitors', tooltip: 'Your Butler stops messaging you when someone comes onto your home street' }),
+  on: Object.freeze({ id: 'visitor_ims_on', label: 'Tell me about visitors', tooltip: 'Your Butler messages you when someone comes onto your home street' }),
+});
+export const BUTLER_VISITOR_SETTING = Object.freeze({ label: 'Butler messages about visitors', hint: 'When someone comes onto your home street. Mail is still announced.' });
+
 /** sendIM's delay (bag_butler.js:5402 randInt(500, 1000)). */
 export function imDelayMs(rand = Math.random) {
   return 500 + Math.floor(rand() * 501);
