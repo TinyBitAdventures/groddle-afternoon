@@ -16,9 +16,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
-import { SITE_DIR } from '../tools/repos.mjs';
+import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { skipDb } from './fixtures/mail-inbox/run.mjs';
-import { PHP } from './php.js';
+import { PHP, phpSkip } from './php.js';
 import { bindToolInventory, copyTags, normalizeToolConditionState, toolCopies } from '../public/js/tools.js?v=0ee68ad3';
 
 function database() {
@@ -134,5 +134,31 @@ describe('W168 the copy the player chose is the one that leaves', { skip: skipDb
       assert.equal(c.after.applied.length, k === 'mailBoth' ? 2 : 1, k);
       assert.deepEqual(c.kept, c.after, k);
     }
+  });
+});
+
+describe('W168 choosing the copies is cheap, whatever the save says', { skip: skipWithoutSite || phpSkip() }, () => {
+  let r;
+  before(() => {
+    r = JSON.parse(execFileSync(PHP, [join(import.meta.dirname, 'fixtures/leaving-copies/choose.php'), SITE_DIR, '168', '20000'], { timeout: 60000 }).toString());
+  });
+
+  it('chooses as comparing every copy with every other did, on random small packs', () => {
+    assert.equal(r.cases, 20000);
+    assert.ok(r.named > 2000, 'often not just the last ones');
+    assert.deepEqual(r.wrong, []);
+  });
+
+  it('takes well under 100 ms for 9,999 of 50,000, named or not, and of two thousand million claimed', () => {
+    for (const [k, t] of Object.entries(r.time)) {
+      assert.ok(t.ms < 100, `${k}: ${t.ms} ms`);
+      assert.ok(t.mb < 64, `${k}: ${t.mb} MB`);
+    }
+    assert.ok(r.time.claimed.listed < 10, 'a claimed count is not written out');
+  });
+
+  it('a hold that claims as much gives back what it lists', () => {
+    assert.deepEqual([r.hold.back[0], r.hold.left], [80, []]);
+    assert.ok(r.hold.back.length < 10 && r.hold.ms < 100);
   });
 });
