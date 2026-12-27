@@ -171,6 +171,17 @@ describe('#865 the Home window inside your apartment (phone 402x812)', { skip: !
     assert.match(home.tip, /At home/);
 
     // Return to Ur: back into the apartment, not its hall.
+    // The first home's badge card (Homesteader) may have come up over the window, and nothing goes anywhere under it: closed as a player does.
+    for (let i = 0; i < 20; i += 1) {
+      const up = await page.evaluate(() => {
+        const card = document.getElementById('award-screen') || document.querySelector('.award-screen');
+        if (!card || card.hidden || !card.getClientRects().length) return false;
+        (card.querySelector('button:not([hidden])') || card).click();
+        return true;
+      });
+      if (!up && i >= 6) break;
+      await page.waitForTimeout(250);
+    }
     await page.evaluate(() => document.querySelector('#home-body [data-home-action="return"]').click());
     await page.waitForFunction(() => document.querySelector('canvas')?.dataset.homePlace === 'apartment', null, { timeout: 20_000 });
     const d = await data();
