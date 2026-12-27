@@ -29,8 +29,8 @@ import { createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=29
 import { sharedStreet } from '../shared-street.js?v=290c4480';
 import { isLoaded } from '../textures.js?v=fd83a729';
 import { rubeVisitorArt } from './rube-feature.js?v=b2eb11a9';
-import { jujuVisitorArt } from './juju-bandits-feature.js?v=e2e83019';
-import { frogVisitorArt } from './mail-courier-feature.js?v=f3440ab8';
+import { jujuVisitorArt } from './juju-bandits-feature.js?v=28cd63b6';
+import { frogVisitorArt } from './mail-courier-feature.js?v=44dd9681';
 
 export const STREET_VISITORS_FEATURE_ID = 'street-visitors';
 const ART = { rube: rubeVisitorArt, juju: jujuVisitorArt, frog: frogVisitorArt };

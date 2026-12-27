@@ -25,10 +25,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=4d32bb3e';
-import { createQuestState } from '../public/js/quests.js?v=a616a44a';
-import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=020acf42';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=71f81e6c';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=eb907e8e';
+import { createQuestState } from '../public/js/quests.js?v=34ab7a7d';
+import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=c424dd40';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=c92653bc';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=161df41b';
 import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=37501504';
 import { MP_ACTS, MP_ORDER, MP_PACE, mpGoals, reportFor } from '../public/js/feats-mp.js?v=95831364';

@@ -24,11 +24,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { createHomeState, homeHouseTry, setHomeHouse } from '../public/js/homes.js?v=76904a22';
+import { createHomeState, homeHouseTry, setHomeHouse } from '../public/js/homes.js?v=44734fe8';
 import { houseLines, lotHouse } from '../public/js/home-house.js?v=389e2c38';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { settleStackY } from '../public/js/walk-surface.js?v=a5f17b4c';
-import { homeStreetLayout, createCultivationState } from '../public/js/home-cultivation.js?v=cc598e70';
+import { homeStreetLayout, createCultivationState } from '../public/js/home-cultivation.js?v=4ed5abc3';
 import { carryStacks, topLineAt } from '../public/js/house-carry.js?v=599e55c7';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -78,7 +78,7 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const homes = await import('../public/js/features/homes-feature.js?v=efac740f');
+const homes = await import('../public/js/features/homes-feature.js?v=ec436eab');
 const { closeHousePicker } = await import('../public/js/ui/house-picker.js?v=12ac3ed2');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {

@@ -16,9 +16,9 @@ import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 
 import { VERB_TEXT } from '../public/js/player-verbs-mp.js?v=679277c4';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=039c11ff';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4d32bb3e';
-import { createQuestState } from '../public/js/quests.js?v=a616a44a';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=2b8127d0';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb907e8e';
+import { createQuestState } from '../public/js/quests.js?v=34ab7a7d';
 
 const ROOT = join(import.meta.dirname, '..');
 const bear = readFileSync(join(ROOT, '../glitch-GameServerJS/items/emotional_bear.js'), 'utf8');

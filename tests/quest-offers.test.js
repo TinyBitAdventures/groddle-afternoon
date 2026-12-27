@@ -13,7 +13,7 @@ import {
   resetContentCatalogs,
   getQuestCatalog,
   getContentMeta,
-} from '../public/js/content-catalogs.js?v=4d32bb3e';
+} from '../public/js/content-catalogs.js?v=eb907e8e';
 import {
   createQuestState,
   assignQuest,
@@ -23,7 +23,7 @@ import {
   applyQuestRewards,
   questRewardSummary,
   listQuestLog,
-} from '../public/js/quests.js?v=a616a44a';
+} from '../public/js/quests.js?v=34ab7a7d';
 import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import {
   OFFER_INTERVAL_MS,
@@ -53,7 +53,7 @@ import {
   tickQuestTimers,
   restartTimedQuest,
   questTimerStatus,
-} from '../public/js/quest-offers.js?v=020acf42';
+} from '../public/js/quest-offers.js?v=c424dd40';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=03407362';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../public/assets/content');

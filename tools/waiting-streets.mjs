@@ -13,7 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=e5e3caed';
+import { QUARTERS, WAITING_QUARTERS, quarterIndexEntry } from '../public/js/quarter.js?v=53587f21';
 import { buildModelHomes } from './model-home/build.mjs';
 import { buildQuarter } from './quarter-streets.mjs';
 import { quartersData } from './build-realtime-quarters.mjs';

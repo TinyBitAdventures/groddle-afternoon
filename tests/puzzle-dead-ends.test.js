@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=f074548e';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=7a6034de';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=f81703bf';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=4e94a151';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=32b7f64b';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=74ff62cf';
 

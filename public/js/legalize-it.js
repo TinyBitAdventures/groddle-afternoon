@@ -8,8 +8,8 @@
  * - items/catalog_stores.js (store 17)
  */
 
-import { applyQuestProgress } from './quests.js?v=a616a44a';
-import { unlockAchievement } from './achievements.js?v=5d1fd514';
+import { applyQuestProgress } from './quests.js?v=34ab7a7d';
+import { unlockAchievement } from './achievements.js?v=da37ee59';
 import { countItem, removeItem } from './inventory.js?v=f2b875a0';
 
 export const LEGALIZE_QUEST_ID = 'card_carrying_qualification';

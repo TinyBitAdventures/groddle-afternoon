@@ -22,7 +22,7 @@ import { join } from 'node:path';
 
 import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=45e094a9';
 import * as packing from '../public/js/bag-packing.js?v=96fcfb56';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=72361d5b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=3ed3fd40';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

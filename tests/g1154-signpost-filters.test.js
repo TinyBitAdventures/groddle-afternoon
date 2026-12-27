@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSignDecoView, colourSignpost, glitchLayerMatrix, signpostGlowFilters } from '../public/js/street-render.js?v=fc499a0e';
+import { buildSignDecoView, colourSignpost, glitchLayerMatrix, signpostGlowFilters } from '../public/js/street-render.js?v=97d55062';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

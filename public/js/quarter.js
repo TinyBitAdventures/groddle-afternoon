@@ -504,10 +504,8 @@ export const WAITING_QUARTERS = Object.freeze([
     hubName: 'Alakol',
     had: 'Glitch sold the houses of its Alakol home templates in Alakol\'s quarters (inc_data_pols_prod.js al_l1 to al_m3)',
     homes: 'Model Houses',
-    // On Torpan Cleft's lower floor where it is flat (y -124 to -127 from 2180 to 2440), clear of signpost_1 at 2850.
-    parentSignX: 2300,
-    // While it waits its sign is drawn, not in the street's file, so nothing keeps clear of it: off the Wood Tree that stands at 2285 today.
-    soonSignX: 2475,
+    // On Torpan Cleft's lower floor (y -126), between the Wood Tree at 2285 and signpost_1 at 2850 (Austin 2026-12-27: at 2300 the tree stood in front of it).
+    parentSignX: 2475,
     blocks: Object.freeze([
       Object.freeze({
         tsid: 'GQRAM1100BLOCK1',
@@ -541,14 +539,14 @@ const WAITING_BLOCKS = Object.freeze(WAITING_QUARTERS.flatMap((q) => q.blocks));
 
 /**
  * The sign that says a waiting quarter is on its way (Austin 2026-12-27: "ship them closed. Maybe says 'coming soon'"):
- * on its parent street, by where its QUARTER signpost will stand, with its name and no way in. `at`: the parent, as built
+ * on its parent street, where its QUARTER signpost will stand, with its name and no way in. `at`: the parent, as built
  * (its file holds none of this). Null on every other street, and once the quarter is open.
  */
 export function soonSignAt(at) {
   const tsid = String(at?.tsid || '').slice(1);
   const q = tsid ? WAITING_QUARTERS.find((w) => w.parent.slice(1) === tsid) : null;
-  const y = q ? groundYAt(at.platforms, q.soonSignX) : null;
-  return y == null ? null : { name: q.name, x: q.soonSignX, y };
+  const y = q ? groundYAt(at.platforms, q.parentSignX) : null;
+  return y == null ? null : { name: q.name, x: q.parentSignX, y };
 }
 
 /** A quarter by its id, or null (one that waits too). */

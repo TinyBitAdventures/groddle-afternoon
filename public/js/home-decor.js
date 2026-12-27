@@ -62,8 +62,8 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=4c14cf75';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=89db05c6';
-import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=5e7a5986';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=84d1f7b3';
+import { DOOR_CREST, DOOR_WALL, crestGiant, crestLock, doorCrestSpan } from './giant-crests.js?v=a3d14406';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SHELF_LINES } from './shelf-lines-data.js?v=2300f440';
@@ -81,8 +81,8 @@ import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } 
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a66888d7';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
-import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=b48707f7';
-import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=f6dbe9af';
+import { bogBuiltInShelves, bogHiddenLightPods, bogLanternPods, bogNearestPod, bogPodAt, bogPodFrameRow, bogPodLook, bogStyleSpec, cleanBogFixtures } from './bog-apartment.js?v=5f1baff8';
+import { MODEL_PLACE, bogStyleOf, isModelDecor, modelPodX, roomPodsFor } from './room-pods.js?v=8746b942';
 import { cleanModelLayout } from './model-home-rooms.js?v=a8755ffc';
 import { decoBase, spotNearest, spotUnder, standOn, topDrop, topFaces, wallShelfFace } from './table-tops.js?v=fb1f3f88';
 

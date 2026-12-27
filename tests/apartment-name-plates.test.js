@@ -18,10 +18,10 @@ import { join } from 'node:path';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
-import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=e5e3caed';
+import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=53587f21';
 import { DOOR_PLATES } from '../public/js/door-plate-art.js?v=65132bed';
 import { LOT_MAILBOX, mailboxLine } from '../public/js/quarter-lot-look.js?v=1563b278';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=96e7e7cc';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c346259f';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

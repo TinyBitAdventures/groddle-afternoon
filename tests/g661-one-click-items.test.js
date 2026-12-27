@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GLITCH_ONE_CLICK, GLITCH_ONE_CLICK_ABSENT, ONE_CLICK_ITEM_OF, isOneClick, oneClickChoice, oneClickItem, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=d0650ab9';
 import { cabinetVerbs } from '../public/js/home-storage.js?v=aa9c05b9';
-import { poleVerbs } from '../public/js/home-street-mp.js?v=e7be3f8f';
+import { poleVerbs } from '../public/js/home-street-mp.js?v=dcc8ca9e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

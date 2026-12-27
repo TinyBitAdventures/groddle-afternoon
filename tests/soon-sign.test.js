@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTERS, WAITING_QUARTERS, groundYAt, soonSignAt } from '../public/js/quarter.js?v=e5e3caed';
+import { QUARTERS, WAITING_QUARTERS, groundYAt, soonSignAt } from '../public/js/quarter.js?v=53587f21';
 import { signpostSpan } from '../public/js/street-furniture.js?v=dd98b77c';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -19,7 +19,7 @@ describe('the Coming soon sign', () => {
     for (const q of WAITING_QUARTERS) {
       const s = street(q.parent);
       const at = soonSignAt(s);
-      assert.deepEqual(at, { name: q.name, x: q.soonSignX, y: groundYAt(s.platforms, q.soonSignX) });
+      assert.deepEqual(at, { name: q.name, x: q.parentSignX, y: groundYAt(s.platforms, q.parentSignX) });
       assert.deepEqual(soonSignAt({ ...s, tsid: `L${q.parent.slice(1)}` }), at);
       const mine = signpostSpan({ x: at.x, w: 150, quarter: { label: q.name }, connects: [] }, at.x);
       for (const post of s.signposts) {

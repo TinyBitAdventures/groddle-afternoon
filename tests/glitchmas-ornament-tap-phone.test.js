@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { glitchmasTreeFeature } from '../public/js/features/glitchmas-tree-feature.js?v=94bdc271';
+import { glitchmasTreeFeature } from '../public/js/features/glitchmas-tree-feature.js?v=0ed5146d';
 
 const root = join(import.meta.dirname, '..');
 let pw = null;

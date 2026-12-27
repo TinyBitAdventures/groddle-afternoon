@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { before, describe, it } from 'node:test';
 import { runDbFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { plotGivenBack } from '../public/js/garden.js?v=02b4116a';
-import { TENDED_KEEP } from '../public/js/neighbours-mp.js?v=035b8845';
+import { TENDED_KEEP } from '../public/js/neighbours-mp.js?v=3d2e1d8e';
 
 describe('a crop picked by a key holder and a home sold', { skip: skipDb }, () => {
   let r;

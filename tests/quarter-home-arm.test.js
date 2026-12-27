@@ -15,12 +15,12 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=a38e5b32';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=efac740f';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=96e7e7cc';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=035b8845';
-import { SIGN_FIRST_ARM_Y } from '../public/js/street-render.js?v=fc499a0e';
-import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=e5e3caed';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=875cf563';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=ec436eab';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=c346259f';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=3d2e1d8e';
+import { SIGN_FIRST_ARM_Y } from '../public/js/street-render.js?v=97d55062';
+import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=53587f21';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

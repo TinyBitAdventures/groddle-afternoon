@@ -32,7 +32,7 @@ import { createAnimalState } from '../public/js/animals.js?v=d510355f';
 import { GAME_DAY_MS, getGameDayStartMs } from '../public/js/game-day.js?v=7985047b';
 import { advanceYard, capturePiggy, createMachine, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=5d7adacf';
 import { getVerbsFor } from '../public/content.js?v=c521db10';
-import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=13a2d782';
+import { animalCrowdChanged, animalMoodFeature, crowdLimit } from '../public/js/features/animal-mood-feature.js?v=485ccffd';
 
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');
 const fixed = (v) => () => v;

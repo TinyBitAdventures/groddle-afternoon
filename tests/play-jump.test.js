@@ -8,10 +8,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play-jump.js?v=a55134ee';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=79bf2d17';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=d3b49add';
 import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=fad8f4af';
 import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=5e7a6083';
-import { startDraftPlay } from '../public/js/builder/draft-play.js?v=3a50e055';
+import { startDraftPlay } from '../public/js/builder/draft-play.js?v=903fa6ea';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
