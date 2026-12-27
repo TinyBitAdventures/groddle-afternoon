@@ -201,14 +201,11 @@ describe('#217 a letter\'s unpriced receipt waits for the save (review: no 24 h 
     assert.deepEqual(out, [true, true, false, false, false, false, true, false, false]);
   });
 
-  it('Ledger::pending never stamps it by age, and receipts keeps listing it past PENDING_FOR', () => {
-    const ledger = readFileSync(sitePath('src/Ledger.php'), 'utf8');
-    assert.match(ledger, /\$old = !AdminConsole::isGive\(\$id\) && !LedgerMail::isCollect\(\$id\) && !LedgerMail::waitsForSave\(\$id, \$gaveA, \$gaveB, \$this->economy\) && strtotime/);
+  it('Ledger::pending never stamps it by age (no trade is: tests/ledger-owed-waits.test.js), and receipts lists it however old', () => {
     const mail = readFileSync(sitePath('src/LedgerMail.php'), 'utf8');
     const receipts = mail.slice(mail.indexOf('private function receipts('), mail.indexOf('public static function waitsForSave('));
-    assert.match(receipts, /AND created_at < \? ORDER BY created_at, trade_id LIMIT 1000/);
-    assert.match(receipts, /self::waitsForSave\(/);
-    assert.match(receipts, /array_slice\(\[\.\.\.\$old, \.\.\.\$rows\], 0, 60\)/, 'the waiting ones first');
+    assert.match(receipts, /a_applied_at IS NULL AND trade_id LIKE 'mail-%' ORDER BY created_at, trade_id LIMIT 60"/, 'the oldest first');
+    assert.doesNotMatch(receipts, /PENDING_FOR|time\(\)/);
   });
 
   it('a save write applies a waiting send receipt to the stored copy, which a load then skips', () => {

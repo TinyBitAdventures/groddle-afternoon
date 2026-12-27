@@ -355,10 +355,9 @@ describe('the site routes (groddle-afternoon-site AdminConsole, AdminConsolePage
     assert.match(readFileSync(sitePath('src/Player.php'), 'utf8'), /'suspended' => AdminConsole::banned/);
   });
 
-  it('a give is a settled trade from nobody, and never counted applied by age', () => {
+  it('a give is a settled trade from nobody (none is counted applied by age: tests/ledger-owed-waits.test.js)', () => {
     const src = readFileSync(sitePath('src/AdminConsole.php'), 'utf8');
     assert.match(src, /INSERT INTO ' \. \$db->table\(Ledger::TRADES\) \. " \(trade_id, status, a_id, b_id, a_gave, b_gave, b_applied_at, created_at\) VALUES \(\?, 'settled', \?, 0,/);
-    assert.match(readFileSync(sitePath('src/Ledger.php'), 'utf8'), /\$old = !AdminConsole::isGive\(\$id\) &&/);
   });
 
   it('logs every action in one table, the teleport too', () => {
