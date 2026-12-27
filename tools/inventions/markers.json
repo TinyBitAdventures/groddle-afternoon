@@ -446,6 +446,7 @@
     "ours: (a wrapped Gift Box goes, bag_butler.js 1013); ours also keeps": "ours-butler-drop"
   },
   "public/js/butler-im.js": {
+    "ours: * #1916 (ours, Austin 2026-12-27): the quit and resume": "butler-visitor-switch",
     "ours: * Ours: the IM window is a chat tab named after the": "ours-butler-im",
     "ours: // Ours: a tell or an announce with its message is done": "ours-butler-im"
   },
@@ -766,7 +767,6 @@
     "ours: * does (ours for a stick: Glitch's stick drop was a plain": "magic-stick-drop-places"
   },
   "public/js/features/animal-mood-feature.js": {
-    "ours: // (ours: their owner's page keeps their mood), so a": "quarter-pets-visitor-limits",
     "ours: checks reach from where it keeps them; a walk of our own across the street": "ours-animal-mood"
   },
   "public/js/features/auctions-feature.js": {
@@ -831,6 +831,7 @@
     "stand-in: Start loading the rig; respawn the stand-in Butler on the rig when it arrives.": "not-an-invention"
   },
   "public/js/features/butler-im-feature.js": {
+    "ours: * - #1916 (ours, Austin 2026-12-27): \"Stop telling me about": "butler-visitor-switch",
     "ours: * sendIM: the Butler's IM, 0.5 to 1 s later (ours: never before an earlier one). Each timer": "ours-butler-im",
     "remake-own: own line shows through the word filter (the remake's own addition); the server filters what the Butler": "word-filter"
   },
@@ -1254,6 +1255,7 @@
   },
   "public/js/features/map-routes-feature.js": {
     "ours: * #1190 (ours, Austin 2026-12-11): Routes in Settings": "route-pref-setting",
+    "ours: * #1911 (ours, Austin 2026-12-27: \"offers to update to": "route-nearer-offer",
     "ours: * - #1190 (ours, Austin 2026-12-11; Glitch offered no choice):": "route-pref-setting",
     "ours: * - I355 (ours): a route set for a vendor or a Shrine": "map-route-errand",
     "ours: * - I407 (ours; map-errand.js): the card says what the route is": "map-route-errand",
@@ -2327,7 +2329,8 @@
     "ours: * I343 (ours): \"Also here:\" on the arrival card's Home to:": "map-also-here"
   },
   "public/js/map-errand.js": {
-    "ours: * Ours: Glitch's route card named the destination and": "map-route-errand"
+    "ours: * Ours: Glitch's route card named the destination and": "map-route-errand",
+    "ours: /** #1911 (ours, Austin 2026-12-27): a teleport put you closer": "route-nearer-offer"
   },
   "public/js/map-gates.js": {
     "glitch-had-none: enter the zoo through the entrance\"). Ours: Glitch had no player": "map-entrance-in-ur",
@@ -2581,6 +2584,7 @@
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
     "ours: // Ours (I699; Glitch's three toolboxes all held 16):": "big-toolbox",
     "ours: // Ours (I728; Glitch had none): what the kitchen tools'": "bag-sort-ingredients",
+    "ours: // Ours (dec-27-check-calls Call #496, Femke): potions": "bag-sort-potions",
     "ours: button says it (\"fills 10 slots\"; the words are ours,": "vendor-buy-fills-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
     "ours: is its own itemstack (items/bag*.js stackmax 1); ours has no GSJS file to say": "big-toolbox",
@@ -3879,7 +3883,8 @@
   "tools/build-pack-slots.mjs": {
     "ours: * - Ours (I728): `ingredient`, what the kitchen tools'": "bag-sort-ingredients",
     "ours: // I554 (ours): Bog Sac Powder stacks to 50 and sorts with": "bog-sac-powder",
-    "ours: // I728 (ours): cooking ingredients, only what no category": "bag-sort-ingredients"
+    "ours: // I728 (ours): cooking ingredients, only what no category": "bag-sort-ingredients",
+    "ours: // Ours (dec-27-check-calls Call #496, Femke): potions": "bag-sort-potions"
   },
   "tools/build-realtime-balls.mjs": {
     "ours: * Plexus and ours on Nandu Pitha, each one ball the whole street": "nandu-pitha-ball"

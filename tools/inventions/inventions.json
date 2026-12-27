@@ -19002,6 +19002,70 @@
    ],
    "why": "Glitch had them as streets of their own, reached from Navran Dissent.",
    "ruling": "Austin 2026-12-26 (own-a-model-home): \"move the model house off of the sign post onto the quarter house sign as a Model Houses\""
+  },
+  {
+   "id": "route-nearer-offer",
+   "title": "The route card offers a nearer vendor or Shrine after a teleport",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/map-routes-feature.js",
+     "symbol": "findNearer takeNearer"
+    },
+    {
+     "file": "public/js/map-errand.js",
+     "symbol": "goalElsewhere nearer"
+    }
+   ],
+   "why": "Report #1911: a route to the nearest Shrine or vendor kept leading back to the old one after a teleport. The route stays; the card says when another one is fewer streets away, with Go there instead.",
+   "ruling": "Austin 2026-12-27 (Explainer dec-27-check-calls call 492): offer it, never change the route by itself.",
+   "noCompare": "A line on a card of ours, not a change to something Glitch drew.",
+   "rows": []
+  },
+  {
+   "id": "butler-visitor-switch",
+   "title": "The Butler's messages about visitors turned off and on by a verb and in Settings",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/butler-im.js",
+     "symbol": "BUTLER_VISITOR_VERBS BUTLER_VISITOR_SETTING"
+    },
+    {
+     "file": "public/js/features/butler-im-feature.js",
+     "symbol": "setVisitorIms visitorIms"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "settings-butler-visitors"
+    }
+   ],
+   "why": "Report #1916: Glitch had only the typed quit and resume, which nobody finds. Mail is announced either way.",
+   "ruling": "Austin 2026-12-27 (Explainer dec-27-check-calls call 491).",
+   "noCompare": "Menu words and a switch, nothing drawn.",
+   "rows": []
+  },
+  {
+   "id": "bag-sort-potions",
+   "title": "Sort: Potions, a bag sort for every potion you can carry",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "BAG_SORTS sort_potions"
+    },
+    {
+     "file": "tools/build-pack-slots.mjs",
+     "symbol": "potion_base"
+    }
+   ],
+   "why": "A request in Global chat: no sort of Glitch's took potions. The list is the 25 takeable potion_base items.",
+   "ruling": "Austin 2026-12-27 (Explainer dec-27-check-calls call 496): build the sort now.",
+   "noCompare": "One more row in a menu; its icon is the item's own.",
+   "rows": []
   }
  ]
 }
