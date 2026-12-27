@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { BOG_APARTMENT_BUILDINGS, bogBoardWords } from '../public/js/bog-apartments.js?v=6451e660';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=e96c033c';
-import { floorYAt } from '../public/js/treehouse-quarter.js?v=37535429';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=e0e7d932';
+import { floorYAt } from '../public/js/treehouse-quarter.js?v=62cb2ee9';
 
 const street = (tsid) => JSON.parse(readFileSync(join(import.meta.dirname, '../public/assets/streets', `${tsid}.json`), 'utf8'));
 const VB = TREEHOUSE_QUARTERS.find((q) => q.id === 'VB');

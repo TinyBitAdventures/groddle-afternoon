@@ -18943,6 +18943,14 @@
      "symbol": "WAITING_QUARTERS"
     },
     {
+     "file": "public/js/quarter.js",
+     "symbol": "soonSignAt"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "soonSign"
+    },
+    {
      "file": "public/js/model-home-scene.js",
      "symbol": "loadModelHome"
     },
@@ -18950,8 +18958,8 @@
      "file": "public/js/model-home-rooms.js"
     }
    ],
-   "why": "Glitch sold houses of its Alakol templates in quarters (inc_data_pols_prod.js al_l1 to al_m3, 50,000 and 30,000) and retired them in 2012; it never sold a model home, and those houses had no Decorate, Cultivate, keys or doors as homes have here. Ours: 1100 with four large homes and 2100 with seven medium ones, four times Glitch's price, the look locked, every home with its own key, door, storage and gardens.",
-   "ruling": "Austin 2026-12-26 (own-a-model-home): same rooms and yard, empty; four times the price; Alakol first; the style locked"
+   "why": "Glitch sold houses of its Alakol templates in quarters (inc_data_pols_prod.js al_l1 to al_m3, 50,000 and 30,000) and retired them in 2012; it never sold a model home, and those houses had no Decorate, Cultivate, keys or doors as homes have here. Ours: 1100 with four large homes and 2100 with seven medium ones, four times Glitch's price, the look locked, every home with its own key, door, storage and gardens. Until they open, a sign on Torpan Cleft names them with Tiny Speck's taped Coming Soon note (jethimadh_tower_sign_comingsoon, CC0) and leads nowhere.",
+   "ruling": "Austin 2026-12-26 (own-a-model-home): same rooms and yard, empty; four times the price; Alakol first; the style locked; 2026-12-27: \"ship them closed. Maybe says 'coming soon'\""
   },
   {
    "id": "home-kinds-table",

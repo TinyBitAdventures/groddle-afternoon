@@ -9,7 +9,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=bc63d705';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=13a2d782';
 
 /** The yard hold test (animal-husbandry-feature.js stepExtra, yard-verbs-mp-feature.js stepAnimals). */
 const yardHeld = (spr, acting) => {

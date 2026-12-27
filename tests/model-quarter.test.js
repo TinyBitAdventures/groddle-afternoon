@@ -18,14 +18,14 @@ import {
   ABODE_ALL_KINDS, MODEL_TEXT, QUARTERS, QUARTER_ALL_LOTS, QUARTER_BLOCKS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTER_TEXT, WAITING_QUARTERS,
   abodeSlotSummary, blockChoice, blockLots, blockOf, blockOfLot, blockOrder, composeBlockBase, endPostXs, homeArm, homeKind, homeSlot, isModelStreet, judgeClaim, lotHouseOf, lotName, lotPrice,
   modelLayoutOf, normalizeHoldings, normalizeQuarterSlice, quarterById, quarterEnds, quarterSliceSave, quarterStreet, quarterTextFor, refusalText, sellBack, sellBackWords,
-} from '../public/js/quarter.js?v=72591866';
-import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=25cd8233';
+} from '../public/js/quarter.js?v=e5e3caed';
+import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=8a6b3f58';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=f16a8561';
 import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=fc5b1a87';
-import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=36f9161f';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=4041e234';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=5ede446f';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=5f5d4be6';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=1a3ec7d4';
-import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=2b31dbe1';
+import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=c9d69b6a';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { buildQuarter } from '../tools/quarter-streets.mjs';

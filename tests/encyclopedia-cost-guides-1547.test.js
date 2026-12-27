@@ -17,8 +17,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWER_JOBS } from '../public/js/home-tower.js?v=05a12416';
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=4c14cf75';
-import { floorBuildCost, wallExpandItems } from '../public/js/home-floors.js?v=6d680962';
-import { quoteYardExpansion } from '../public/js/home-cultivation.js?v=e354c659';
+import { floorBuildCost, wallExpandItems } from '../public/js/home-floors.js?v=8ae53266';
+import { quoteYardExpansion } from '../public/js/home-cultivation.js?v=cc598e70';
 import { HOUSE_MAX, HOUSE_START, hallCosts, hallUpgradeCosts, houseWidenings, towerSteps, yardExpansions } from '../tools/encyclopedia/cost-guides.mjs';
 import { GUIDES, checkGuides } from '../tools/encyclopedia/guides.mjs';
 

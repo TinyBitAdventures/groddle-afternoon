@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { drawHudCount } from '../public/js/ui/topbar.js?v=f03cce05';
+import { drawHudCount } from '../public/js/ui/topbar.js?v=1fb9e441';
 import { statAmount } from '../public/js/stat-icons.js?v=bda12122';
 
 const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');

@@ -11,7 +11,7 @@
  */
 import { IMAGINATION_UPGRADES } from './imagination-data.js?v=97e742bd';
 import { DEALT_SECRET_CARDS, upgradeStatus } from './imagination.js?v=ae8fe7ed';
-import { getAchievementCatalog, getQuestCatalog, getSkillCatalog } from './content-catalogs.js?v=3c7bb895';
+import { getAchievementCatalog, getQuestCatalog, getSkillCatalog } from './content-catalogs.js?v=4d32bb3e';
 
 const asSet = (v) => (v instanceof Set ? v : new Set(Array.isArray(v) ? v : []));
 

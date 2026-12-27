@@ -66,27 +66,27 @@ import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
 import { hallDoorsOf } from '../door-gnome.js?v=4bfe9961';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=5497014a';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=b0493f50';
 import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=1a3ec7d4';
 import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=b236908d';
-import { doorAccessVerb } from '../door-access.js?v=b591373a';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=cf9ea4ab';
+import { doorAccessVerb } from '../door-access.js?v=3b308dd2';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=76904a22';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=0aaf9d68';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=9a2e3e87';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=4809fce9';
-import { homeStreetLayout } from '../home-cultivation.js?v=e354c659';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=efac740f';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=fc499a0e';
+import { homeStreetLayout } from '../home-cultivation.js?v=cc598e70';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=d6c7b2bf';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=1818c7fd';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=97fda2d0';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
 import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=bbb276ae';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=001ca258';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=783ecd73';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=196d29ef';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { refreshHousePicker } from '../ui/house-picker.js?v=12ac3ed2';
 import {
@@ -119,6 +119,7 @@ import {
   isApartmentStreet,
   liftFloorNote,
   isSoonFloor,
+  soonSignAt,
   SOON_TEXT,
   isQuarterTsid,
   quarterOfStreet,
@@ -145,7 +146,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=72591866';
+} from '../quarter.js?v=e5e3caed';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -154,14 +155,14 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=d0b6e18b';
-import { parseQuestConversation } from '../quests.js?v=fd81347a';
-import { towerApi } from './home-tower-feature.js?v=4faffe74';
-import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=e96c033c';
+import { acceptOffer } from '../quest-offers.js?v=020acf42';
+import { parseQuestConversation } from '../quests.js?v=a616a44a';
+import { towerApi } from './home-tower-feature.js?v=1a1f1795';
+import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=e0e7d932';
 import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=fc5b1a87';
 import { homeSaleDialog } from '../home-sale.js?v=f16a8561';
-import { buybackLine } from '../home-buyback.js?v=36f9161f';
-import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=25cd8233';
+import { buybackLine } from '../home-buyback.js?v=5ede446f';
+import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=8a6b3f58';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -811,6 +812,43 @@ function boardWords(engine, street) {
   text.zIndex = PLATE_Z;
   engine.entityLayer.addChild(text);
   views.push({ sign: text });
+}
+
+/**
+ * A quarter that waits to open, on its parent street (js/quarter.js soonSignAt): the QUARTER signpost it will have
+ * (street-render addQuarterBoard), with no block to go to, and Tiny Speck's Coming Soon note taped to the post.
+ * Only to read: a target would put it in the chooser beside the Wood Tree next to it.
+ */
+function soonSign(engine, street) {
+  const at = soonSignAt(street);
+  const PIXI = engine.PIXI || globalThis.PIXI;
+  if (!at || !PIXI?.Sprite || !engine.entityLayer) return;
+  const box = new PIXI.Container();
+  const holder = new PIXI.Container();
+  holder.scale.set(0.8);
+  box.addChild(holder);
+  const piece = (url, y, size = null) => {
+    const tex = textureFromUrl(url);
+    const spr = new PIXI.Sprite(tex);
+    anchorBottomCentre(spr, 'deco');
+    spr.y = y;
+    const fit = () => { if (size && !spr.destroyed) Object.assign(spr, { width: size.w, height: size.h }); };
+    fit();
+    if (size && tex.source && !isLoaded(tex.source)) onLoaded(tex.source, fit);
+    holder.addChild(spr);
+    return spr;
+  };
+  piece('assets/ui/signpost/signpost_shadow.webp', 6).alpha = 0.75;
+  piece('assets/ui/signpost/signpost_post.webp', 0);
+  box.signHoverParts = { arms: [], labels: [], baseLabelFills: [] };
+  box.signBoards = [];
+  addQuarterBoard(PIXI, box, holder, { quarter: { label: at.name }, connects: [] }, SIGN_POST_H, { quarterArm: textureFromUrl('assets/ui/quarter/signpost_quarter_arm.webp') });
+  piece(`${DECO_BASE}jethimadh_tower_sign_comingsoon.png`, -72, { w: 112, h: 70 });
+  box.x = at.x - (street.bounds?.l || 0);
+  box.y = at.y - (street.bounds?.t || 0);
+  box.zIndex = HOUSE_Z;
+  engine.entityLayer.addChild(box);
+  views.push({ sign: box });
 }
 
 /** QA: the apartment doors as drawn, "<lot>:sale|owned|soon" (canvas data quarterDoors; soon: a floor kept for something new, no plaque). */
@@ -2716,6 +2754,7 @@ export const quarterFeature = {
     const had = QUARTER_KINDS.map((k) => slice[k]).find((h) => h?.lot && h.street);
     if (!multiplayer(engine) && had) settleHomestead(engine, had.street);
     boardWords(engine, street);
+    soonSign(engine, street);
     if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
     // QA (solo): &quartercurrants=<n> sets the purse, once a page.
     const purseQA = engine.param?.('quartercurrants');

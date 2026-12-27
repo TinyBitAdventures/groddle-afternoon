@@ -90,7 +90,7 @@ import { canvasTransparent } from '../render-probe.js?v=a3ce655a';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=fd83a729';
 import { mapVisit } from '../map-visit.js?v=011767af';
-import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=9775f3e0';
+import { TESTER_LAB_LABEL, isTesterLabTsid, testerLabAllowed, testerLabPlaceSubtitle } from '../tester-lab.js?v=8c095d6c';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 

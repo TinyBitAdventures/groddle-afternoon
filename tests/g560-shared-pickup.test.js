@@ -26,7 +26,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isTakeOp, normalizeGroundStack, normalizeMine, pickupAsk, stackLeft } from '../public/js/drops-mp.js?v=bbd850b5';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=ec0a3266';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=cbac857a';
 import { pickupCountToAsk } from '../public/js/world-items.js?v=716605dd';
 import { HAS_SERVER, SITE_DIR, serverPath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

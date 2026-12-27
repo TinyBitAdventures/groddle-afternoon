@@ -8,13 +8,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c7bb895';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=4d32bb3e';
 import {
   BRAIN_CAPACITY_LIMIT, buildDeck, DEALT_SECRET_CARDS, IMAGINATION_UPGRADES, MISSING_CARD_GROUPS, missingUpgrades,
   QUOIN_MULTIPLIER_LIMIT, repeatableUpgrades, STARTER_UPGRADES,
 } from '../public/js/imagination.js?v=ae8fe7ed';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=da30679f';
-import { lockedBadgeCards, lockedQuestCards } from '../public/js/upgrade-badge-locks.js?v=0ef7f97e';
+import { lockedBadgeCards, lockedQuestCards } from '../public/js/upgrade-badge-locks.js?v=a406ca29';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const ids = (list) => list.map((c) => c.id);
