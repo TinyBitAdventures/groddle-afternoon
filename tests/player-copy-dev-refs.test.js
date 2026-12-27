@@ -23,10 +23,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=d5eda565';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=9f6ac3ab';
 import { ensureMakingItems } from '../public/js/making.js?v=e007760f';
 import { ensureMiningItems } from '../public/js/mining.js?v=537631a3';
-import { ensureGardenItems } from '../public/js/garden.js?v=cea5e99e';
+import { ensureGardenItems } from '../public/js/garden.js?v=02b4116a';
 import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=fcc5c313';
 import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=786fc6f5';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=82649e36';
@@ -36,7 +36,7 @@ import { STORE_CATALOG } from '../public/js/store-catalog.js?v=0f856000';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=97e742bd';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=be3fa2cc';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=5c47bbf6';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=c9b0c836';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

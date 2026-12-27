@@ -55,7 +55,7 @@ import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePicke
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
-import { pickFront } from '../pick.js?v=7bd9233d';
+import { pickFront } from '../pick.js?v=a8175a4f';
 import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, plainCopiesLast, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=0ee68ad3';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
 import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=63f4b787';
@@ -136,7 +136,7 @@ import {
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=8cb5a947';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=d97093ba';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=a95a2c85';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
 import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=be4c9886';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';

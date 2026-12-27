@@ -35,9 +35,9 @@ import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDest
 import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=4c14cf75';
 import { createHomeDecorState, interiorWidth, placeFurniture, restY, standSetAt } from '../../public/js/home-decor.js?v=220b8ed3';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=97efb054';
-import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=2ddbd589';
+import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=ae8fe7ed';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=47d613ba';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=7a4bc86f';
 import { esc } from './parts.mjs';
 import { APARTMENT_SLOTS, APARTMENT_TEXT, HOME_KINDS, blockLabel, QUARTERS, QUARTER_TEXT, SELL_BACK, sellBack } from '../../public/js/quarter.js?v=16fc30c2';
 import { HOME_STYLES } from '../../public/js/homes.js?v=42f864ac';

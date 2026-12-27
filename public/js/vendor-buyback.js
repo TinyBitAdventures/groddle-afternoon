@@ -23,7 +23,7 @@
 import { addItem, countItem, itemCount, itemName } from './inventory.js?v=f2b875a0';
 import { brokenToolCopies, copyTags, lastCopyPoints, placeToolCopies } from './tools.js?v=0ee68ad3';
 import { PACK_COPY, isBagClass } from './pack-slots.js?v=45e094a9';
-import { VENDOR_LIMIT_COPY } from './vendor.js?v=d5eda565';
+import { VENDOR_LIMIT_COPY } from './vendor.js?v=9f6ac3ab';
 import { noteCurrants } from './currants-note.js?v=413baa0a';
 import { currantCount, priceText } from './price.js?v=35cd2331';
 import { tradeRefusal } from './tradeable.js?v=8d4b8b64';

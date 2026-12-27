@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { machineNeeds } from '../public/js/make-ingredients.js?v=8b7cef5e';
+import { machineNeeds } from '../public/js/make-ingredients.js?v=bcbf4899';
 
 const root = join(import.meta.dirname, '..');
 let hasPlaywright = true;

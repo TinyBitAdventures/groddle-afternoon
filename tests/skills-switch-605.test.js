@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=0142cad4';
 import { createSkillState, getStudyStatus, listStudyQueue, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=0705ef3d';
-import { skillTitle } from '../public/js/skill-tree.js?v=5c47bbf6';
-import { patchChildren, studyQueueCards } from '../public/js/skills-panel.js?v=14466f20';
+import { skillTitle } from '../public/js/skill-tree.js?v=c9b0c836';
+import { patchChildren, studyQueueCards } from '../public/js/skills-panel.js?v=b53fed03';
 
 const root = join(import.meta.dirname, '..', 'public');
 

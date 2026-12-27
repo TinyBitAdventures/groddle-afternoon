@@ -26,7 +26,7 @@ import {
   startSkillStudy,
   tickSkillStudy,
 } from '../public/js/skills.js?v=0705ef3d';
-import { switchStudyNote } from '../public/js/skills-panel.js?v=14466f20';
+import { switchStudyNote } from '../public/js/skills-panel.js?v=b53fed03';
 import { createUnlearnState, startUnlearning } from '../public/js/unlearning.js?v=54d76934';
 
 const root = join(import.meta.dirname, '..', 'public');

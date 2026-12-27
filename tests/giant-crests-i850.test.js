@@ -6,7 +6,7 @@ import { TESTER_LAB_EXTRA_UPGRADES } from '../public/js/furniture-upgrades.js?v=
 import { INTERIOR, WALL_FOOT_Y, canFlipPiece, createHomeDecorState, furnitureSize, moveFurniture, normalizeHomeDecorState, pickUpFurniture, snapPlacement, switchRoundCorner, syncSwitchSides } from '../public/js/home-decor.js?v=220b8ed3';
 import { GIANT_ICON_IDS, createIconState, normalizeVisitIcons, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=d8383055';
 import { storageHasContents } from '../public/js/home-storage.js?v=63f4b787';
-import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=d423da3b';
+import { giantIconsFeature } from '../public/js/features/giant-icons-feature.js?v=55e31a70';
 
 const DECO = 'furniture_walldeco';
 const crests = TESTER_LAB_EXTRA_UPGRADES.filter((u) => /^lab_crest_/.test(u.id));

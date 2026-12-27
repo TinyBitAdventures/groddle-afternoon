@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brainCapacityLine } from '../public/js/skills-panel.js?v=14466f20';
+import { brainCapacityLine } from '../public/js/skills-panel.js?v=b53fed03';
 import { learningTimeModifier } from '../public/js/imagination-effects.js?v=97efb054';
-import { BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../public/js/imagination.js?v=0ac9a0f1';
+import { BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../public/js/imagination.js?v=ae8fe7ed';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

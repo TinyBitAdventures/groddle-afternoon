@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 
 import { getSkillCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0142cad4';
 import { canLearnSkill, createSkillState, grantSkill, studySecondsForSkill } from '../public/js/skills.js?v=0705ef3d';
-import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=5c47bbf6';
+import { skillRemakeNote, skillTitle, unlocksAfter } from '../public/js/skill-tree.js?v=c9b0c836';
 import { skillArtFor } from '../public/js/familiar.js?v=3e8b85a8';
 import { FINE_TOUCH_LEARNED, FINE_TOUCH_RULING, NUDGERY_2, NUDGERY_2_SKILL, hasFineTouch, withNudgery } from '../public/js/nudgery.js?v=50f81283';
 import {

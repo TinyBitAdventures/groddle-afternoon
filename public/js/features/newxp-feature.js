@@ -159,7 +159,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=436447bc';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
-import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
+import { IMAGINATION_UPGRADES } from '../imagination.js?v=ae8fe7ed';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
 import { assignQuest, completeQuest } from '../quests.js?v=b71d3faf';
 import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f26efde7';

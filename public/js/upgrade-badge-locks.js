@@ -10,7 +10,7 @@
  * gates are read from the card data (js/imagination-data.js), never typed by hand.
  */
 import { IMAGINATION_UPGRADES } from './imagination-data.js?v=97e742bd';
-import { DEALT_SECRET_CARDS, upgradeStatus } from './imagination.js?v=0ac9a0f1';
+import { DEALT_SECRET_CARDS, upgradeStatus } from './imagination.js?v=ae8fe7ed';
 import { getAchievementCatalog, getQuestCatalog, getSkillCatalog } from './content-catalogs.js?v=0142cad4';
 
 const asSet = (v) => (v instanceof Set ? v : new Set(Array.isArray(v) ? v : []));

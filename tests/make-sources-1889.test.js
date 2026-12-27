@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ingredientRecipes, ingredientSources, pickIngredientRecipe, sourceName } from '../public/js/make-ingredients.js?v=229e3d8c';
+import { ingredientRecipes, ingredientSources, pickIngredientRecipe, sourceName } from '../public/js/make-ingredients.js?v=bcbf4899';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const recipes = JSON.parse(read('public/assets/content/recipes.json'));

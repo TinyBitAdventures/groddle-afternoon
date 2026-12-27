@@ -26,7 +26,7 @@ import { STREET_FIXES, applyStreetFixes, streetFixPlatforms } from '../public/js
 import { barriersScreen, platformsScreen, streetWidth } from '../public/js/street-model.js?v=4ded635c';
 import { NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=fe499c55';
-import { streetGardenBeds } from '../public/js/garden.js?v=cea5e99e';
+import { streetGardenBeds } from '../public/js/garden.js?v=02b4116a';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 

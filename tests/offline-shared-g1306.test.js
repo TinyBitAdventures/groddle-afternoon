@@ -23,7 +23,7 @@ import { sharedQuoinsFeature } from '../public/js/features/shared-quoins-feature
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?fresh=g1306';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=g1306';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?fresh=g1306';
-import { createGarden } from '../public/js/garden.js?v=cea5e99e';
+import { createGarden } from '../public/js/garden.js?v=02b4116a';
 import { createTrantState } from '../public/js/trants.js?v=b9577da7';
 
 const root = join(import.meta.dirname, '..');

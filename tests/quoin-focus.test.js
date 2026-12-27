@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=0ac9a0f1';
+import { CARD_ART_LAYERS, IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
 import { IMAGINATION_UPGRADES as SOURCE } from '../public/js/imagination-data.js?v=97e742bd';
 import { REMAKE_CARDS } from '../public/js/imagination-remake-cards.js?v=f255632a';
 import { QUOIN_TYPES } from '../public/js/quoins.js?v=436447bc';

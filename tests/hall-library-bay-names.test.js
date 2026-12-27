@@ -24,8 +24,8 @@ import {
   libraryRoomDecor,
 } from '../public/js/group-hall-library.js?v=639588b9';
 import { FRONT_SINK_MAX, INTERIOR, createHomeDecorState, frontSink, furnitureSize, moveFurniture, platLineY, restY } from '../public/js/home-decor.js?v=220b8ed3';
-import { demoAccount } from '../public/js/features/hall-books-feature.js?v=4c66e1f6';
-import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=b6f18c49';
+import { demoAccount } from '../public/js/features/hall-books-feature.js?v=61f40b1e';
+import { hallLibraryFeature as L } from '../public/js/features/hall-library-feature.js?v=8213ec46';
 
 globalThis.PIXI = fakePixi;
 

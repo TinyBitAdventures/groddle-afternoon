@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { readImage } from '../tools/builder/art-image.mjs';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=220b8ed3';
-import { pickFront } from '../public/js/pick.js?v=7bd9233d';
+import { pickFront } from '../public/js/pick.js?v=a8175a4f';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const PUBLIC = join(ROOT, 'public');

@@ -29,9 +29,9 @@ import {
   purchaseCard,
   remakeMovementMultipliers,
   upgradeStatus,
-} from '../public/js/imagination.js?v=0ac9a0f1';
+} from '../public/js/imagination.js?v=ae8fe7ed';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=da30679f';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=fe259269';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=d16e343a';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=5e7a6083';
 import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=bd12ea10';

@@ -99,10 +99,10 @@ const {
   bogStyleSpec,
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=1793b281');
-const { spriteWorldHitBox, pointInHitBox } = await import('../public/js/pick.js?v=7bd9233d');
+const { spriteWorldHitBox, pointInHitBox } = await import('../public/js/pick.js?v=a8175a4f');
 const { avatarHitBox, boxesTouch } = await import('../public/js/reach.js?v=1cb48301');
 const { WORLD_LABEL_FLAG, shownWorldLabels, withoutWorldLabels } = await import('../public/js/world-text.js?v=965e337a');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d97093ba');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=a95a2c85');
 
 const ROOT = join(import.meta.dirname, '..');
 

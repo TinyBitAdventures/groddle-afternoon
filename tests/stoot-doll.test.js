@@ -31,12 +31,12 @@ import {
   createShrineState,
   listShrineDonationOptions,
   quoteShrineDonation,
-} from '../public/js/shrines.js?v=739a066f';
+} from '../public/js/shrines.js?v=7a4bc86f';
 import {
   createVendorSellQuote,
   listSellOffers,
   vendorSell,
-} from '../public/js/vendor.js?v=d5eda565';
+} from '../public/js/vendor.js?v=9f6ac3ab';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

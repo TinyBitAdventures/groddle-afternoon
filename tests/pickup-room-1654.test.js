@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { PACK_COPY, packFullMessage, roomFor } from '../public/js/pack-slots.js?v=45e094a9';
 import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=10a64f78';
 import { packPickupFull, packPickupRefused, packPickupRoom, packPickupVerb } from '../public/js/pickup-room.js?v=6b1eee28';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=5b1726cb';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=894a2d6f';
 
 /** 16 main pack slots occupied by bags that still have empty interior slots. */
 const sixteenBagsWithRoom = () => ({ bag_bigger_pink: 8, bag_bigger_blue: 7, bag_toolbox_red: 1, cherry: 5, pick: 1 });

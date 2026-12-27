@@ -12,10 +12,10 @@ import {
   periodicMoodLoss,
 } from '../public/js/mood-decay.js?v=49175993';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=0ac9a0f1';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
 // The feature imports these with their browser cache tags; load the same module instances.
-import { moodDecayContext, moodDecayFeature, runMoodDecayMinute } from '../public/js/features/mood-decay-feature.js?v=0181adb1';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=a64fe1de';
+import { moodDecayContext, moodDecayFeature, runMoodDecayMinute } from '../public/js/features/mood-decay-feature.js?v=a75397f4';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=5f2899ca';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=bd423d58';
 
 const CARD = (n) => `periodic_mood_loss_reduced_${n}`;

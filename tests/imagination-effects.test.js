@@ -17,7 +17,7 @@ import {
   skillTimeFactor,
   toolWearMultiplier,
 } from '../public/js/imagination-effects.js?v=97efb054';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=0ac9a0f1';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=ae8fe7ed';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=da30679f';
 import { applyRewards } from '../public/js/quests.js?v=b71d3faf';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=f2b875a0';
@@ -26,9 +26,9 @@ import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=e0
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=0ee68ad3';
 import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=8bd71c3d';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=f3c1b67b';
-import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=cea5e99e';
-import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=d5eda565';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=10437171';
+import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=02b4116a';
+import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=9f6ac3ab';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=83735a4e';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=0142cad4';
 import { createSkillState, getStudyStatus, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=0705ef3d';
 

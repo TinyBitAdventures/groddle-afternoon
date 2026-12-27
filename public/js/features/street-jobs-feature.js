@@ -65,9 +65,9 @@ import { signArmWidth } from '../street-render.js?v=d3379cff';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { getSkillCatalog } from '../content-catalogs.js?v=0142cad4';
 import { listRecipesProducing } from '../making.js?v=e007760f';
-import { GIANTS } from '../shrines.js?v=739a066f';
+import { GIANTS } from '../shrines.js?v=7a4bc86f';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=06939f77';
+import { teleportationFeature } from './teleportation-feature.js?v=88905418';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -206,7 +206,7 @@ import { sitePageWhere } from '../site-pages.js?v=639cc988';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 import { mergeTowerRestores, onTowerProjects, restoreForJob, setTowerProjects, towerBoardSpot } from '../apartment-tower-restore.js?v=f0ef2589';
 import { isUpkeepJob, mergeUpkeep, onUpkeep, setUpkeepRunning, UPKEEP_CLASSES, UPKEEP_JOBS, upkeepJob, upkeepRunning } from '../upkeep.js?v=0bee8d4e';
-import { readWireId } from '../home-street-mp.js?v=ea378ccc';
+import { readWireId } from '../home-street-mp.js?v=6b04b7a4';
 import { readTowerFloorWire, towerFloorClass, towerFloorProject } from '../home-tower.js?v=05a12416';
 
 export const STREET_JOBS_FEATURE_ID = 'street-jobs';

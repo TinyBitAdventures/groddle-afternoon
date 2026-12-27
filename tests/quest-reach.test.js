@@ -28,7 +28,7 @@ import { TELEPORTERS } from '../public/js/hidden-floors.js?v=934688a5';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=2568e3ac';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=5ea6b3ac';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=44d0eae3';
 import { MODEL_HOMES } from '../public/js/model-home.js?v=a64e8dce';
 
 const root = join(import.meta.dirname, '..');
