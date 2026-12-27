@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, basename } from 'node:path';
-import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=003f93e0';
+import { playerRefusal, mapPlayUrl, communityValidation } from '../../public/js/builder/player-mode.js?v=9f93f9da';
 import { partName, partRefusal, maxUploadBytes } from '../../public/js/builder/player-art.js?v=51affbe7';
 import { PLAYER_LIMITS } from '../../public/js/builder/limits.js?v=05ead113';
 

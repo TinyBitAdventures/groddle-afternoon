@@ -14,9 +14,9 @@
  * Pure but for the fetches it is given (fetchJson), so tests run it in Node.
  */
 import { applyOps } from './ops.js?v=55c686c3';
-import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=003f93e0';
+import { playerRefusal, PLAYER_HUB_ID, TITLE_MAX } from './player-mode.js?v=9f93f9da';
 import { PLAYER_LIMITS } from './limits.js?v=05ead113';
-import { streetRows } from './api.js?v=d7bd464f';
+import { streetRows } from './api.js?v=86da755c';
 import { forkStreet, newTsid, playerPopulation, streetKeyFrom } from './zone.js?v=bb61c8d6';
 
 /** The maps one player may have (site PlayerMaps::MAX_DRAFTS). */
@@ -208,7 +208,7 @@ export function createDemoMapsApi({ fetchJson, streetIndex = null, twins = {}, m
     async gates() { return { gates: [] }; },
     async setGate() { throw demoRefusal('share'); },
     /** No account here: Walk wears this browser's solo look, else the default (walk-look.js). */
-    async look() { return { signedIn: false, appearance: null, patchHoodie: false }; },
+    async look() { return { signedIn: false, appearance: null }; },
     async shared() { return []; },
     async streets() { return streetRows(await index()); },
     /**

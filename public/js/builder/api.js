@@ -77,7 +77,7 @@ export function createBuilderApi({ fetchImpl = (...a) => globalThis.fetch(...a) 
     intake: (body) => call('admin/builder/assets', { method: 'POST', body }),
     /** The shipped street index as the console has it: [{tsid, label, hub}]. */
     streets: () => call('admin/streets').then((r) => r.streets || []),
-    /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance, patchHoodie}. */
+    /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance}. */
     look: () => call('me/look'),
   };
 }
@@ -173,7 +173,7 @@ export function createMapsApi({ fetchImpl = (...a) => globalThis.fetch(...a), st
      * {state: proposed|accepted|declined|null, proposedAt, decidedAt}}. A shared map of the player's own only.
      */
     propose: (id, on) => call(`${draftPath(id)}/${on ? 'propose' : 'withdraw'}`, { method: 'POST' }),
-    /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance, patchHoodie}. */
+    /** The signed-in character's look only (site PlayerMaps me/look, #1551): {signedIn, appearance}. */
     look: () => call('me/look'),
     /** Entrances on Ur's streets, an administrator's (site MapGates): { gates: [{map, tsid, x, y, scale, flip, title, shared, picture}] }. */
     gates: () => call('admin/maps/gates'),

@@ -59,8 +59,8 @@
  */
 
 import { chatBubbleText, putSlash } from '../ui/chat-input.js?v=f82496ab';
-import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=d9c0e4f6';
+import { createMinnAccount } from '../minn-account.js?v=e31371e2';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=1789821e';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=7fe9e3ff';
 import { redrawFrame } from '../avatar-pack.js?v=7216119d';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
@@ -83,8 +83,7 @@ import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=6c322e26';
-import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=d4ccebc2';
-import { remotePatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
+import { madeId, madeVersion, ownMade } from '../made-for-you.js?v=02fce29e';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };
@@ -534,9 +533,7 @@ function createSession(engine) {
   // —— Other players' Glitches ——
   function makeRemote(p) {
     const PIXI = engine.PIXI;
-    // Lane devlook: `hood`, the team's Patch Hoodie (js/patch-hoodie.js remotePatchHoodie), the server's word.
-    const hood = remotePatchHoodie(p);
-    const pack = engine.glitchPack(p.look, { hood, player: p.id });
+    const pack = engine.glitchPack(p.look, { player: p.id });
     const root = new PIXI.Container();
     const body = new PIXI.AnimatedSprite(pack.anims?.idle0?.length ? pack.anims.idle0 : [pack.idleFrame]);
     body.updateAnchor = true;
@@ -560,7 +557,6 @@ function createSession(engine) {
       id: p.id,
       name: p.name,
       look: p.look,
-      hood,
       pack,
       root,
       body,
@@ -673,7 +669,7 @@ function createSession(engine) {
       // I838: a piece made for them came since they were drawn (js/made-for-you.js).
       if ((r.pack.pending || (madeId(r.look?.made) && r.madeAt !== madeVersion())) && t >= r.packCheckAt) {
         r.packCheckAt = t + 400;
-        const next = engine.glitchPack(r.look, { hood: r.hood, player: r.id });
+        const next = engine.glitchPack(r.look, { player: r.id });
         if (!next.pending) {
           r.madeAt = madeVersion();
           r.pack = next;
@@ -816,8 +812,7 @@ function createSession(engine) {
     const r = remotes.get(p.id);
     if (!r) return;
     r.look = p.look;
-    r.hood = remotePatchHoodie(p);
-    r.pack = engine.glitchPack(p.look, { hood: r.hood, player: p.id });
+    r.pack = engine.glitchPack(p.look, { player: p.id });
     r.madeAt = -1;
     r.packCheckAt = 0;
     r.st = null;

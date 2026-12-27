@@ -6,13 +6,13 @@
  */
 
 import { ANIMS } from '../js/avatar-anims.js?v=7fe9e3ff';
-import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=222cf0f9';
-import { createClaudePanel } from './claude-panel.js?v=e95fafc1';
+import { drawListFor, loadCatalog, paintItems, paintPreview, prepareIdle, prepareLook } from '../js/avatar-compositor.js?v=b53b2c84';
+import { createClaudePanel } from './claude-panel.js?v=013853da';
 import { OUTFIT_SLOTS } from '../js/outfit-svg.js?v=d3925df4';
-import { createReskinPanel } from './reskin-panel.js?v=c8a85524';
+import { createReskinPanel } from './reskin-panel.js?v=09df37a7';
 import { defaultVectorFields, randomVectorFields, resolveLook } from '../js/avatar-looks.js?v=d38f03e5';
 import { drawListBounds, sleeveHidesBracelet } from '../js/avatar-rig.js?v=c3559f28';
-import { createMinnAccountCore } from '../js/minn-account-core.js?v=9c06cda2';
+import { createMinnAccountCore } from '../js/minn-account-core.js?v=0a69b715';
 import {
   DEFAULT_CLEAN,
   DEFAULT_FIT,

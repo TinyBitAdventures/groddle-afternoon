@@ -15,8 +15,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lookFields, pickWalkLook, readWalkLook, SOLO_LOOK_KEY, WALK_SHEETS } from '../public/js/builder/walk-look.js?v=4e150bab';
-import { urButton } from '../public/js/builder/editor-player.js?v=7949ae1b';
+import { lookFields, pickWalkLook, readWalkLook, SOLO_LOOK_KEY, WALK_SHEETS } from '../public/js/builder/walk-look.js?v=1f7dd326';
+import { urButton } from '../public/js/builder/editor-player.js?v=a11ec5b6';
 import { SAVE_KEYS } from '../public/js/save-store.js?v=73050a51';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,10 +38,9 @@ describe('#1551 Walk in your own look: which look walks', () => {
     assert.equal(lookFields(null), null);
   });
 
-  it('signed in: the online look (with the hoodie when the site says so); no saved look is the default, never the solo one', () => {
-    assert.deepEqual(pickWalkLook({ online: { signedIn: true, appearance: LOOK, patchHoodie: false }, solo: LOOK }).from, 'online');
-    assert.deepEqual(pickWalkLook({ online: { signedIn: true, appearance: null, patchHoodie: false }, solo: LOOK }), { from: 'default', fields: null, patchHoodie: false });
-    assert.deepEqual(pickWalkLook({ online: { signedIn: true, appearance: null, patchHoodie: true } }), { from: 'online', fields: {}, patchHoodie: true });
+  it('signed in: the online look; no saved look is the default, never the solo one', () => {
+    assert.deepEqual(pickWalkLook({ online: { signedIn: true, appearance: LOOK }, solo: LOOK }).from, 'online');
+    assert.deepEqual(pickWalkLook({ online: { signedIn: true, appearance: null }, solo: LOOK }), { from: 'default', fields: null });
   });
 
   it('signed out (or no route): the solo look, else the default', () => {

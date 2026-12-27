@@ -21,7 +21,7 @@ import { createFieldGuide } from '../public/js/map-field-guide.js?v=882a5eec';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=c5e48df6';
 import { conditionWords, flagOf, parseConditions, parseSettings, settingWords, zoneThings } from '../public/js/builder/editor-routine.js?v=ac741da7';
 import { packZone } from '../tools/maps/export-draft.mjs';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=003f93e0';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=9f93f9da';
 import { compileSchema } from '../public/js/builder/schema-check.js?v=cc9d1af4';
 import { HAS_PHP, PHP } from './php.js';
 

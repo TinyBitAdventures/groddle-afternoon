@@ -22,8 +22,8 @@ import {
   normalState,
   refusalText,
 } from '../public/js/player-im.js?v=e6c4a4ed';
-import { playerImFeature } from '../public/js/features/player-im-feature.js?v=00d85573';
-import { FEATURES } from '../public/js/features/index.js?v=2e1fa9f5';
+import { playerImFeature } from '../public/js/features/player-im-feature.js?v=ece346f4';
+import { FEATURES } from '../public/js/features/index.js?v=d62afec1';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a2ff9c31';
 import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { memoryStore, page } from './social-fake-dom.js';

@@ -2626,11 +2626,6 @@
     "ours: // #1241, ours (Austin 2026-12-12): the line under Glitch's": "party-try-again-hint",
     "ours: 505 pointed at the Party Chat pane's join; ours is the Map's Join party": "ours-party-spaces"
   },
-  "public/js/patch-hoodie.js": {
-    "glitch-had-none: * ours, inventions patch-hoodie). Glitch had no staff clothing. An administrator's Glitch wears": "patch-hoodie",
-    "invented: * ours, inventions patch-hoodie). Glitch had no staff clothing. An": "patch-hoodie",
-    "ours: * ours, inventions patch-hoodie). Glitch had no staff": "patch-hoodie"
-  },
   "public/js/patches.js": {
     "ours: Beans (patch_dark.js canPlant; that line is ours).": "dark-patch-bean-line"
   },
@@ -4090,9 +4085,6 @@
   },
   "tools/overlay-art/build.mjs": {
     "stand-in: // G251: the hand-drawn stand-ins swapped for the real": "hand-drawn-overlays"
-  },
-  "tools/patch-hoodie/build.mjs": {
-    "invented: * inventions patch-hoodie). Tiny Speck's plain hoodie": "patch-hoodie"
   },
   "tools/phantom-spots/build.py": {
     "invented: the player walks in. The inventions register lists that choice": "phantom-spot-chosen",

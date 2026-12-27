@@ -124,6 +124,20 @@ export const WALKTHROUGHS = {
       { say: 'so age it once more for the next poke', ok: () => SEEKER_SHINY_HINT.includes('so Age it once more for the next poke') },
     ],
   },
+  // js/quest-rooms/juju-camp.js (#1947: spoiler-free explanation of reading Secret Juju Hint and digging with Juju Trowel from pack).
+  help_juju_bandits: {
+    steps: [
+      'Talk to [[people:npc_juju_grandma]] in the Juju Hideout to receive your [[item:juju_trowel]] and first [[item:note_hint]].',
+      'Click the [[item:note_hint]] in your pack and choose Read to see a riddle pointing to a street in Ur.',
+      'Walk onto the clue street until you see "Seems like this might be a good place to dig...". There is no dirt pile to click on the ground, and a regular Shovel will not work here.',
+      'While standing in that spot, click the [[item:juju_trowel]] in your pack and choose Dig. Each dig turns up the next [[item:note_hint]], and the final dig uncovers the [[item:juju_paperweight]].',
+    ],
+    facts: [
+      { say: 'receive your [[item:juju_trowel]] and first [[item:note_hint]]', ok: () => says('js/quest-rooms/juju-camp.js', "'juju_trowel'", "'note_hint'") },
+      { say: 'click the [[item:juju_trowel]] in your pack and choose Dig', ok: () => says('js/quest-rooms/juju-camp.js', "cls === 'juju_trowel' && verb === 'dig'") },
+      { say: 'uncovers the [[item:juju_paperweight]]', ok: () => says('js/quest-rooms/juju-camp.js', "'juju_paperweight'") },
+    ],
+  },
 };
 
 /**

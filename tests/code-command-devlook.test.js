@@ -17,11 +17,11 @@ import { join } from 'node:path';
 
 import { Display, fakePixi } from './fake-scene.js';
 import { COMMAND_HELP, SLASH_TEXT, TEAM_COMMANDS, commandHelpLines, slashPlan, unknownLine } from '../public/js/slash-commands.js?v=3457a401';
-import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=1df856cf';
+import { CODE_ART, CODE_FX, CODE_SEAT_ID, codeAllowed, codeFxAt, codeFxStep, codeGlowAlpha, codePlan, codeSeat, isCodeSeat } from '../public/js/code-mode.js?v=16cd687b';
 import { GROUND_POSE, SIT_LIE_TEXT } from '../public/js/sit-lie.js?v=618719b4';
-import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=7933ffd1';
-import { seatsFeature } from '../public/js/features/seats-feature.js?v=f32e0750';
-import { slashContext } from '../public/js/features/slash-commands-feature.js?v=3a12ecc0';
+import { codeModeFeature, _resetCodeMode, _setCodeArt } from '../public/js/features/code-mode-feature.js?v=95d6b5fd';
+import { seatsFeature } from '../public/js/features/seats-feature.js?v=06edea82';
+import { slashContext } from '../public/js/features/slash-commands-feature.js?v=f5c62736';
 import { ADMIN_ONLY, guideCommands } from '../tools/encyclopedia/commands.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -133,7 +133,7 @@ describe('team only: the site decides, everyone else gets Unknown command', () =
     const { SERVER_DIR, SITE_DIR } = await import('../tools/repos.mjs');
     const { existsSync } = await import('node:fs');
     if (SERVER_DIR && existsSync(join(SERVER_DIR, 'seats.go'))) assert.match(readFileSync(join(SERVER_DIR, 'seats.go'), 'utf8'), /in\.F == codeSeat && (!cl\.team|!\(cl\.team \|\| cl\.lab \|\| cl\.adm\))/);
-    if (SITE_DIR && existsSync(join(SITE_DIR, 'src/RealtimeTicket.php'))) assert.match(readFileSync(join(SITE_DIR, 'src/RealtimeTicket.php'), 'utf8'), /PatchHoodie::team\(\$this->minn->db, \$user->id\)\) \{\s*\$payload\['team'\] = true;/);
+    if (SITE_DIR && existsSync(join(SITE_DIR, 'src/RealtimeTicket.php'))) assert.match(readFileSync(join(SITE_DIR, 'src/RealtimeTicket.php'), 'utf8'), /Team::is\(\$this->minn->db, \$user->id\)\) \{\s*\$payload\['team'\] = true;/);
   });
 });
 

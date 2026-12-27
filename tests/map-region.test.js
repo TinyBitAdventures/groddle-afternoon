@@ -10,7 +10,7 @@ import { renderWorldMapSvg, worldRegionList } from '../public/js/map-views.js?v=
 import { _useStreetGraph, addVisitRoads, findRoute, loadStreetGraph, worldRoads } from '../public/js/street-graph.js?v=f8e1e050';
 import { communityMapFeature } from '../public/js/features/community-map-feature.js?v=49f38a11';
 import { setCommunityMap } from '../public/js/community-map.js?v=d452f4a4';
-import { playerRefusal } from '../public/js/builder/player-mode.js?v=003f93e0';
+import { playerRefusal } from '../public/js/builder/player-mode.js?v=9f93f9da';
 
 const A = 'GZAAAAAAAAAAAA1';
 const B = 'GZBBBBBBBBBBBB2';

@@ -4,12 +4,12 @@
  * what the command does, where the laptop sits on a seated Glitch and when the little coding effects come.
  * features/code-mode-feature.js draws it; js/slash-commands.js answers the line.
  *
- * - Who: the team only, the site's word (groddle-afternoon-site src/PatchHoodie.php team, as the Staff plaque
+ * - Who: the team only, the site's word (groddle-afternoon-site src/Team.php is, as the Staff plaque
  *   decides who is staff): groddle/v1/me `team` in the boot data for your own command, and the realtime
  *   ticket's `team` claim, without which the server refuses the laptop sit (groddle-afternoon-server seats.go
  *   codeSeat). For anyone else /code is an unknown command, as the staff commands are (slash-commands.js
  *   STAFF_COMMANDS: "Unknown command: /code"), so players never learn it is there. Solo it is unknown too,
- *   but on a developer's own machine with ?teamlook=1 (js/patch-hoodie.js teamPreview).
+ *   but on a developer's own machine with ?teamlook=1 (teamPreview below).
  * - What: the ground sit (js/sit-lie.js groundSeat, the sit_ground pose, the same refusals: not on a ladder,
  *   in the air, in water, moving or in the middle of something) with its seat id CODE_SEAT_ID, so online the
  *   seat message (features/seats-feature.js sendSeat, f "code") tells the street, and everyone there draws the
@@ -22,8 +22,20 @@
  *   (alpha-trimmed, Lanczos); swapping it is a file drop (same names and sizes).
  */
 import { GROUND_POSE, groundSeat, groundSitBlock } from './sit-lie.js?v=618719b4';
-import { teamPreview } from './patch-hoodie.js?v=1e60a1e9';
+import { isLocalHost } from './qa-gate.js?v=49b01be4';
 import { testerLabPreview } from './tester-lab.js?v=50547d39';
+
+/** The QA switch (solo, this machine only): ?teamlook=1. */
+export const TEAM_LOOK_PARAM = 'teamlook';
+
+/**
+ * PURE: whether this page may preview /code solo: a solo game on a developer's own machine
+ * (127.0.0.1, *.localhost) with ?teamlook=1. Never online, never on the hosted game.
+ */
+export function teamPreview(engine, { hostname = globalThis.location?.hostname } = {}) {
+  if (!engine || engine.mode === 'multiplayer') return false;
+  return isLocalHost(hostname) && String(engine.param?.(TEAM_LOOK_PARAM) || '') === '1';
+}
 
 /** The laptop sit's seat id (online, the seat message's f; groddle-afternoon-server seats.go codeSeat). */
 export const CODE_SEAT_ID = 'code';

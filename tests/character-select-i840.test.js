@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { SELECT_COPY, hillAt, spotsFor, stepTo, vectorOf } from '../public/js/character-select.js?v=aa93df45';
+import { SELECT_COPY, hillAt, spotsFor, stepTo, vectorOf } from '../public/js/character-select.js?v=47fcecce';
 import { MANAGE_COPY, menuPlace, namesThem } from '../public/js/character-manage.js?v=0aac12ec';
-import { characterChoices } from '../public/js/online-boot.js?v=8964332b';
+import { characterChoices } from '../public/js/online-boot.js?v=70a220cc';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -38,9 +38,9 @@ test('a look that is no look is the starting clothes', () => {
 });
 
 test('what each wears goes with their row, and an older site leaves the card in charge', () => {
-  const list = { current: 7, limit: 3, canCreate: false, characters: [{ id: 5, name: 'Ada', level: 9, look: '{}', hood: true, made: 12, first: true }, { id: 7, name: 'Bo', level: 2, look: '', made: 0 }] };
+  const list = { current: 7, limit: 3, canCreate: false, characters: [{ id: 5, name: 'Ada', level: 9, look: '{}', made: 12, first: true }, { id: 7, name: 'Bo', level: 2, look: '', made: 0 }] };
   const { rows } = characterChoices(list, { player: { id: 7, name: 'Bo' } });
-  assert.deepEqual(rows.map((r) => [r.id, r.look, r.hood, r.made]), [[7, '', undefined, undefined], [5, '{}', true, 12]]);
+  assert.deepEqual(rows.map((r) => [r.id, r.look, r.made]), [[7, '', undefined], [5, '{}', 12]]);
   assert.equal('look' in characterChoices({ ...list, characters: [{ id: 7, name: 'Bo' }] }, null).rows[0], false);
   const boot = read('public/js/online-boot.js');
   assert.match(boot, /if \(!\(await chooseOnScene\(gate, opts, loading\)\)\) showGate\(gate, 'choose', opts\);/);

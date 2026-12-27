@@ -189,13 +189,13 @@ describe('#1551 Propose for Ur and the look on a throwaway database', { skip: sk
     const [status, body, cache] = r.look.cy;
     assert.equal(status, 200);
     assert.equal(cache, 'no-store');
-    assert.deepEqual(Object.keys(body).sort(), ['appearance', 'patchHoodie', 'signedIn']);
+    assert.deepEqual(Object.keys(body).sort(), ['appearance', 'signedIn']);
     assert.deepEqual(JSON.parse(body.appearance), { bodyStyle: 'vector', vector: { outfit: { hat: 'viking' } } });
     assert.doesNotMatch(r.look.raw, /currants|apple|playerState/);
-    assert.deepEqual(r.look.guest, { signedIn: false, appearance: null, patchHoodie: false });
-    assert.deepEqual(r.look.empty, { signedIn: true, appearance: null, patchHoodie: false }, 'a save with no look');
-    assert.deepEqual(r.look.nobody, { signedIn: true, appearance: null, patchHoodie: false });
-    assert.deepEqual(r.look.sam, { signedIn: true, appearance: null, patchHoodie: false });
+    assert.deepEqual(r.look.guest, { signedIn: false, appearance: null });
+    assert.deepEqual(r.look.empty, { signedIn: true, appearance: null }, 'a save with no look');
+    assert.deepEqual(r.look.nobody, { signedIn: true, appearance: null });
+    assert.deepEqual(r.look.sam, { signedIn: true, appearance: null });
     assert.equal(r.look.unchanged, true);
     assert.equal(r.look.off, 200, 'not behind the maps switch: the console builder walks too');
   });

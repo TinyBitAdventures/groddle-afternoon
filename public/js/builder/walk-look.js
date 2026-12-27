@@ -3,8 +3,7 @@
  * route, not the whole save"). The map maker's Walk draws the walker in the player's own look:
  *
  * - Signed in: the site's groddle/v1/me/look (site src/PlayerMaps.php look), which answers the
- *   character's appearance entry and nothing else (no bags, no currants, no other entry), and
- *   whether their Glitch wears the Patch Hoodie (js/patch-hoodie.js, the site's word only). A
+ *   character's appearance entry and nothing else (no bags, no currants, no other entry). A
  *   signed-in character with no saved look walks in the default look.
  * - Signed out, or the route not there (the map maker demo, a page with no site): this browser's
  *   solo look (the solo save's appearance entry, localStorage SOLO_LOOK_KEY), else the default.
@@ -14,12 +13,11 @@
  * the three sheets a walk draws (base, jump, climb), the same pixels the game paints for a look that
  * is not the default; the default look keeps its prebaked sheets (js/avatar-vector-sheets.js).
  *
- *   readWalkLook({ look, storage }) -> { from: 'online' | 'solo' | 'default', fields, patchHoodie }
+ *   readWalkLook({ look, storage }) -> { from: 'online' | 'solo' | 'default', fields }
  *   bakeWalkLook(PIXI, pick, { scale }) -> { from, textures: { base, jump, climb }, defs } | null (the default)
  */
-import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=222cf0f9';
+import { avatarBakeScaleFor, bakeLook, loadCatalog, prepareLook } from '../avatar-compositor.js?v=b53b2c84';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=d38f03e5';
-import { withPatchHoodie } from '../patch-hoodie.js?v=1e60a1e9';
 
 /** The solo save's look (js/save-store.js SAVE_KEYS.appearance; that module loads only when a walk reads it). */
 export const SOLO_LOOK_KEY = 'groddle.avatar.appearance.v1';
@@ -47,11 +45,10 @@ export function lookFields(text) {
 export function pickWalkLook({ online = null, solo = null } = {}) {
   if (online && online.signedIn === true) {
     const fields = lookFields(online.appearance);
-    const patchHoodie = online.patchHoodie === true;
-    return fields || patchHoodie ? { from: 'online', fields: fields || {}, patchHoodie } : { from: 'default', fields: null, patchHoodie: false };
+    return fields ? { from: 'online', fields } : { from: 'default', fields: null };
   }
   const fields = lookFields(solo);
-  return fields ? { from: 'solo', fields, patchHoodie: false } : { from: 'default', fields: null, patchHoodie: false };
+  return fields ? { from: 'solo', fields } : { from: 'default', fields: null };
 }
 
 /**
@@ -81,9 +78,8 @@ export async function readWalkLook({ look = null, storage = null } = {}) {
 export async function bakeWalkLook(PIXI, pick, { scale = avatarBakeScaleFor(globalThis.devicePixelRatio || 1) } = {}) {
   if (!pick || pick.from === 'default' || !pick.fields) return null;
   const catalog = await loadCatalog();
-  let look = resolveLook(pick.fields, catalog);
-  if (!pick.patchHoodie && lookKey(look) === lookKey(resolveLook({}, catalog))) return null;
-  if (pick.patchHoodie) look = withPatchHoodie(look);
+  const look = resolveLook(pick.fields, catalog);
+  if (lookKey(look) === lookKey(resolveLook({}, catalog))) return null;
   const prep = await prepareLook(look);
   const { sheets } = await bakeLook(prep, scale, { sheets: WALK_SHEETS, budgetMs: 6 });
   const textures = {};

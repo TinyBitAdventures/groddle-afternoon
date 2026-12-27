@@ -103,7 +103,7 @@ describe('#1551: Walk in your own look and Propose for Ur, in the map maker', { 
       const chrome = await openBrowser({ label: 'walk own look 1551', waitMs: 600_000 });
       try {
         // —— Signed in: the online look, and Propose for Ur ——
-        const site = makeSite({ look: { signedIn: true, appearance: LOOK, patchHoodie: false } });
+        const site = makeSite({ look: { signedIn: true, appearance: LOOK } });
         const a = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 } });
         await siteFor(a, site);
         const page = await a.newPage();
@@ -135,7 +135,7 @@ describe('#1551: Walk in your own look and Propose for Ur, in the map maker', { 
 
         // —— Signed out with a solo look in this browser ——
         const b = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 } });
-        await siteFor(b, makeSite({ look: { signedIn: false, appearance: null, patchHoodie: false } }));
+        await siteFor(b, makeSite({ look: { signedIn: false, appearance: null } }));
         const soloPage = await b.newPage();
         soloPage.on('pageerror', (e) => errors.push(`${e}`));
         const solo = await walkIn(soloPage, base, { solo: SOLO, shot: 'walk-solo-look.png' });
@@ -145,7 +145,7 @@ describe('#1551: Walk in your own look and Propose for Ur, in the map maker', { 
 
         // —— Neither: the default look's own sheets ——
         const c = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 } });
-        await siteFor(c, makeSite({ look: { signedIn: false, appearance: null, patchHoodie: false } }));
+        await siteFor(c, makeSite({ look: { signedIn: false, appearance: null } }));
         const plain = await c.newPage();
         plain.on('pageerror', (e) => errors.push(`${e}`));
         const none = await walkIn(plain, base, { shot: 'walk-default-look.png' });

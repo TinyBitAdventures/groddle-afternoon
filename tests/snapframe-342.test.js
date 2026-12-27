@@ -39,9 +39,9 @@ import {
 } from '../public/js/snap-frame.js?v=c0ad0a82';
 import { FURNITURE_UPGRADES, listUpgrades, pieceLabel, upgradeVerb } from '../public/js/furniture-upgrades.js?v=127cbab7';
 import { furnitureSize, normalizeHomeDecorState, pieceArt } from '../public/js/home-decor.js?v=2d828121';
-import { snapsFeature } from '../public/js/features/snaps-feature.js?v=d94aab2f';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=aecc75b8';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=7ec7b94d';
+import { snapsFeature } from '../public/js/features/snaps-feature.js?v=1ba03045';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=cfa6190d';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=e5178ce7';
 import { imageSize } from '../tools/image-size.mjs';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

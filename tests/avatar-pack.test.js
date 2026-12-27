@@ -20,7 +20,7 @@ import {
   createRetireQueue,
 } from '../public/js/avatar-pack.js?v=7216119d';
 import { ANIMS, CORE_SHEETS, FALL_LOOP, SHEET_FRAMES, animForState, frameRef } from '../public/js/avatar-anims.js?v=7fe9e3ff';
-import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=222cf0f9';
+import { SHEET_ORDER, bakeLook, bakeSheet } from '../public/js/avatar-compositor.js?v=b53b2c84';
 import { expandRig, lookMatrices, slotAssignments } from '../public/js/avatar-rig.js?v=c3559f28';
 import { expandCatalog, resolveLook } from '../public/js/avatar-looks.js?v=d38f03e5';
 
@@ -386,8 +386,8 @@ describe('game wiring (G614)', () => {
   });
 
   it('the player\'s own look goes on only with every sheet painted (no held frame on your own jump)', () => {
-    assert.match(fnBody(game, 'makePlayer'), /getAppearanceTextures\(playerAppearance, \{ full: true(, hood: ownWearsPatchHoodie\(\), made: ownMade\(\))? \}\)/);
-    assert.match(fnBody(game, 'applyPlayerAppearance'), /swapPlayerPack\(ownPackFor\(getAppearanceTextures\(playerAppearance, \{ full: true(, hood: ownWearsPatchHoodie\(\), made: ownMade\(\))? \}\), player\.pack\)\)/);
+    assert.match(fnBody(game, 'makePlayer'), /getAppearanceTextures\(playerAppearance, \{ full: true(, made: ownMade\(\))? \}\)/);
+    assert.match(fnBody(game, 'applyPlayerAppearance'), /swapPlayerPack\(ownPackFor\(getAppearanceTextures\(playerAppearance, \{ full: true(, made: ownMade\(\))? \}\), player\.pack\)\)/);
     assert.equal(game.match(/getAppearanceTextures\(playerAppearance\b[^)]*\)/g).every((m) => /full: true/.test(m)), true, 'no other way onto the player');
     const get = fnBody(game, 'getAppearanceTextures');
     assert.match(get, /if \(cached && \(!full \|\| packComplete\(cached\)\)\) return cached;/);
@@ -400,7 +400,7 @@ describe('game wiring (G614)', () => {
   });
 
   it('other players\' looks come back with the base sheet alone (engine.glitchPack asks for no more)', () => {
-    assert.match(game, /glitchPack\(look(, \{ hood = false, player: of = 0 \} = \{\})?\) \{\s*(\/\/[^\n]*\n\s*)?return getAppearanceTextures\(normalizeAppearance\(\{ vector: [^}]*\} \}\)(, \{ hood: hood === true, made: madeFor\(look\?\.made, of\) \})?\);/);
+    assert.match(game, /glitchPack\(look(, \{ player: of = 0 \} = \{\})?\) \{\s*(\/\/[^\n]*\n\s*)?return getAppearanceTextures\(normalizeAppearance\(\{ vector: [^}]*\} \}\)(, \{ made: madeFor\(look\?\.made, of\) \})?\);/);
     assert.match(game, /needGlitchAnim\(pack, anim\) \{\s*ensureAnimSheets\(pack, anim, LATE_SHEET_OPTS\);/);
     assert.match(fnBody(game, 'lateSheetReady'), /features\.collect\('glitchFramesReady', pack\.anims, engine\)/);
   });

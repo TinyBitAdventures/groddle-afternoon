@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=99bcfa75';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=2e1fa9f5';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d62afec1';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -849,12 +849,12 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=d2ec8002';
 import { loadStreetExt } from './js/street-ext.js?v=fcaea409';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=79e0d7fc';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=53f35c8f';
 import { versionGone } from './js/map-versions.js?v=98a098c9';
 import { startClimbLab } from './js/climb-lab-boot.js?v=c02d625f';
 import { communityMap, playRegionNow } from './js/community-map.js?v=d452f4a4';
-import { madeFor, madeLook, ownMade } from './js/made-for-you.js?v=d4ccebc2';
-import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=2076bc2b';
+import { madeFor, madeLook, ownMade } from './js/made-for-you.js?v=02fce29e';
+import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=7ce97709';
 import { takeGateReturn } from './js/map-gates.js?v=729cdf1c';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
@@ -1053,10 +1053,9 @@ import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=eb
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=79e10294';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
 import { createNpcGlitchKit } from './js/npc-glitch.js?v=0f5b762b';
-import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=222cf0f9';
+import { avatarBakeScaleFor, bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook, repaintSheet } from './js/avatar-compositor.js?v=b53b2c84';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=7216119d';
 import { HAIR_AGE_ROWS, catalogItem, colourwaySwatches, hairSwatchBackground, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=d38f03e5';
-import { ownPatchHoodie, patchHoodieLook } from './js/patch-hoodie.js?v=1e60a1e9';
 import { TESTER_LAB_LABEL, isTesterLabTsid, normalizeTesterLabState, testerLabAllowed, testerLabPlaceSubtitle } from './js/tester-lab.js?v=50547d39';
 import {
   createDefaultAppearance,
@@ -1066,9 +1065,10 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=1abf3913';
+} from './js/character-builder.js?v=e6d09a3d';
 import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=e736fae9';
-import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=72041135';
+import { applyClothing } from './js/clothing-sets.js?v=91d1c1da';
+import { NONE_TYPES, TILE_CACHE_MAX, TILE_CACHE_MAX_LITE, braceletNote, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=382ecb1c';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1364,7 +1364,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=b745ddf9';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=d6766cf5';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=65685168';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1404,7 +1404,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=893ce8d6';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=3e409c7f';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -15421,7 +15421,7 @@ function updateSpinningWheel() {
 
 function makePlayer() {
   // The vector Glitch in the character builder's look (every sheet in: your own jump never holds a frame).
-  const pack = getAppearanceTextures(playerAppearance, { full: true, hood: ownWearsPatchHoodie(), made: ownMade() });
+  const pack = getAppearanceTextures(playerAppearance, { full: true, made: ownMade() });
   const walkFrames = pack.walkFrames;
   const idleFrame = pack.idleFrame;
   const body = new PIXI.AnimatedSprite(walkFrames);
@@ -16010,12 +16010,11 @@ function finishOwnBake(bake) {
  * animation first needs them (engine.needGlitchAnim), so a visitor who only walks holds one
  * sheet. `full` (the player's own look) hands the pack out only with every sheet in.
  */
-function vectorAnimPack(key, app, { full = false, hood = false, made = 0 } = {}) {
+function vectorAnimPack(key, app, { full = false, made = 0 } = {}) {
   if (!avatarCatalog) return vectorPlaceholderPack(`${key}#pending`);
-  // Lane devlook: the team's Patch Hoodie goes on over the look, from the site's word only (js/patch-hoodie.js).
   // On a community map your own Glitch may be wearing one of its outfits (js/map-wardrobe.js).
   // I838: a piece made for this player and nobody else (js/made-for-you.js).
-  const look = madeLook(patchHoodieLook(resolveLook(app.vector, avatarCatalog), hood), made);
+  const look = madeLook(resolveLook(app.vector, avatarCatalog), made);
   const worn = full ? outfitLook(look) : look;
   const lk = lookKey(worn);
   if (lk === defaultVectorLookKey()) return vectorDefaultPack(key);
@@ -16161,12 +16160,12 @@ function trimVectorBakes(keep) {
  * The animation pack for a look. `full`: only a pack with every sheet in (the player's own
  * look); without it a painted look comes back as soon as its base sheet is in (other players).
  */
-function getAppearanceTextures(appearance, { full = false, hood = false, made = 0 } = {}) {
+function getAppearanceTextures(appearance, { full = false, made = 0 } = {}) {
   const app = normalizeAppearance(appearance);
-  const key = `${appearanceKeyOf(app, hood, made)}${full && wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
+  const key = `${appearanceKeyOf(app, made)}${full && wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
   const cached = appearanceTexCache.get(key);
   if (cached && (!full || packComplete(cached))) return cached;
-  const pack = vectorAnimPack(key, app, { full, hood, made });
+  const pack = vectorAnimPack(key, app, { full, made });
   if (pack) {
     if (!pack.pending) appearanceTexCache.set(key, pack);
     return pack;
@@ -16175,18 +16174,13 @@ function getAppearanceTextures(appearance, { full = false, hood = false, made = 
   return { key: `${key}#blank`, idleFrame: PIXI.Texture.WHITE, walkFrames: [PIXI.Texture.WHITE] };
 }
 
-/** A look's pack key: the appearance's, and whether the team's Patch Hoodie goes on over it (js/patch-hoodie.js). */
-function appearanceKeyOf(app, hood = false, made = 0) {
-  return `${appearanceCacheKey(app)}${hood ? '|patch-hoodie' : ''}${made ? `|made-${made}` : ''}`;
-}
-
-/** Lane devlook: your own Glitch wears the Patch Hoodie when the site says so (or the solo QA preview). */
-function ownWearsPatchHoodie() {
-  return ownPatchHoodie(engine);
+/** A look's pack key: the appearance's, plus any Made-for-you piece id. */
+function appearanceKeyOf(app, made = 0) {
+  return `${appearanceCacheKey(app)}${made ? `|made-${made}` : ''}`;
 }
 
 function ownAppearanceKey() {
-  return `${appearanceKeyOf(normalizeAppearance(playerAppearance), ownWearsPatchHoodie(), ownMade())}${wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
+  return `${appearanceKeyOf(normalizeAppearance(playerAppearance), ownMade())}${wornOutfit() ? `#outfit=${wornOutfit().id}` : ''}`;
 }
 onOutfitChange(() => applyPlayerAppearance());
 
@@ -16195,7 +16189,7 @@ function applyPlayerAppearance() {
   if (!player) return;
   // Your own look goes on only with every sheet painted (G614). R33 (#537): until then the look
   // you wear stays on (js/avatar-placeholder.js ownPackFor); the stand-in only with none yet.
-  swapPlayerPack(ownPackFor(getAppearanceTextures(playerAppearance, { full: true, hood: ownWearsPatchHoodie(), made: ownMade() }), player.pack));
+  swapPlayerPack(ownPackFor(getAppearanceTextures(playerAppearance, { full: true, made: ownMade() }), player.pack));
 }
 
 /** R33 (#537): your own look is on, not a stand-in (the first loading card waits for it). */
@@ -16371,8 +16365,19 @@ function renderAvatarBuilder() {
   if (presetsEl && !presetsEl.dataset.ready) {
     presetsEl.dataset.ready = '1';
     // Grouped chips (Looks / Starter / Costumes), js/avatar-builder-ui.js.
+    // #1946 (Austin pick A, 2026-12-27): Looks (except Default) and Costumes dress your Glitch in those
+    // clothes while preserving your own face, hair, and skin; Starter presets and Default replace the full look.
     renderPresetGroups(presetsEl, { presets: Object.values(APPEARANCE_PRESETS), groups: PRESET_GROUPS, onPick: (p) => {
-      playerAppearance = normalizeAppearance(p.appearance);
+      const keepFace = p.group === 'costumes' || ((!p.group || p.group === 'looks') && p.id !== 'vector');
+      if (keepFace && p.appearance?.vector && playerAppearance?.vector) {
+        playerAppearance = normalizeAppearance({
+          ...playerAppearance,
+          bodyStyle: 'vector',
+          vector: applyClothing(playerAppearance.vector, p.appearance.vector),
+        });
+      } else {
+        playerAppearance = normalizeAppearance(p.appearance);
+      }
       renderAvatarBuilder();
       paintAvatarPreview();
     } });
@@ -18321,9 +18326,8 @@ const engine = {
    * look bakes first: the placeholder Glitch comes back with pending: true
    * until it is ready (R33), so ask again. Hold the packs in use with holdGlitchPacks.
    */
-  glitchPack(look, { hood = false, player: of = 0 } = {}) {
-    // Lane devlook: `hood`, the realtime server's word that this player wears the team's Patch Hoodie.
-    return getAppearanceTextures(normalizeAppearance({ vector: look?.vector && typeof look.vector === 'object' ? look.vector : {} }), { hood: hood === true, made: madeFor(look?.made, of) });
+  glitchPack(look, { player: of = 0 } = {}) {
+    return getAppearanceTextures(normalizeAppearance({ vector: look?.vector && typeof look.vector === 'object' ? look.vector : {} }), { made: madeFor(look?.made, of) });
   },
   /**
    * A Glitch drawn from this pack is about to play this animation (pack.anims name): a painted

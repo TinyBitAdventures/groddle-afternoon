@@ -30,7 +30,7 @@
  * too (characters/{id}/retire, its name typed first) and brought back (characters/{id}/restore): js/character-manage.js.
  */
 
-import { createMinnAccountCore } from './minn-account-core.js?v=9c06cda2';
+import { createMinnAccountCore } from './minn-account-core.js?v=0a69b715';
 import { reportSaveErrorViaAccount } from './save-error-report.js?v=0e45040e';
 import { EMAIL_LINK_COPY, FORM_COPY, characterNameProblem, emailLinkFrom, emailLinkOutcome, mountAccountForms, resetLinkFrom, verifyLinkFrom } from './account-forms.js?v=9c510949';
 import { claimCharacter, newWriterId, takeHandoff } from './save-claim.js?v=079df520';
@@ -336,7 +336,7 @@ export function characterChoices(list, session) {
   const row = (c) => {
     const level = Math.floor(Number(c.level));
     const mine = positiveId(c.id) === current;
-    return { id: positiveId(c.id), name: c.name, level: level > 0 ? level : null, current: mine, retirable: c.first === false && c.retired !== true, ...(typeof c.look === 'string' ? { look: c.look } : {}), ...(c.hood === true ? { hood: true } : {}), ...(positiveId(c.made) ? { made: positiveId(c.made) } : {}) };
+    return { id: positiveId(c.id), name: c.name, level: level > 0 ? level : null, current: mine, retirable: c.first === false && c.retired !== true, ...(typeof c.look === 'string' ? { look: c.look } : {}), ...(positiveId(c.made) ? { made: positiveId(c.made) } : {}) };
   };
   const live = all.filter((c) => c.retired !== true).map(row);
   const limit = Number.isInteger(list.limit) && list.limit > 0 ? list.limit : CHARACTER_LIMIT;
@@ -403,8 +403,7 @@ export function bootDataFrom({ account, session, save, writer = '' }) {
     // G567: an administrator's game draws Delete line on channel lines (groups-feature); the site's route checks again.
     ...(session.admin === true ? { admin: true } : {}),
     ...(session.staffPlaque === true ? { staffPlaque: true } : {}),
-    // Lane devlook: the site's word on the team's Patch Hoodie (js/patch-hoodie.js) and the team's /code (js/code-mode.js).
-    ...(session.patchHoodie === true ? { patchHoodie: true } : {}),
+    // Lane devlook: the site's word on the team's /code (js/code-mode.js).
     ...(session.team === true ? { team: true } : {}),
     // I838: clothes were given to this character (js/features/made-for-you-feature.js), so the tab shows without the Lab.
     ...(session.madeForYou === true ? { madeForYou: true } : {}),
@@ -894,7 +893,7 @@ async function boot({ account = createMinnAccountCore({ baseUri: document.baseUR
   // Signed in already: a character to play, a fresh one or Play solo, once a tab (and again when another tab switched).
   if (!continuedHere(session.player?.id)) {
     // Its code comes while the site is asked who there is to choose from.
-    const loading = import('./character-select.js?v=aa93df45');
+    const loading = import('./character-select.js?v=47fcecce');
     loading.catch(() => {});
     const characters = await account.characters({ looks: true }).catch(() => null);
     if (justSignedIn && characterChoices(characters, session).rows.length < 2) {

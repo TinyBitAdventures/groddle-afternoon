@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=a464d24e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
-import { FEATURES } from '../public/js/features/index.js?v=2e1fa9f5';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=187ae9ee';
+import { FEATURES } from '../public/js/features/index.js?v=d62afec1';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=e35ef5ea';
 import {
   BADGE,
   GREETER_TEXT,

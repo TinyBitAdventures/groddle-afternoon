@@ -16,10 +16,10 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=72041135';
-import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=beba11e1';
+import { NONE_TYPES } from '../public/js/avatar-tiles.js?v=382ecb1c';
+import { madeForYouFeature } from '../public/js/features/made-for-you-feature.js?v=2121fa41';
 import { puzzlesFeature } from '../public/js/features/puzzles-feature.js?v=8ad83436';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=893ce8d6';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=3e409c7f';
 import { COLOUR_LEVEL_STREETS } from '../public/js/puzzle-triggers.js?v=7a6034de';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -95,6 +95,16 @@ describe('#1944: Make panel live maxMake and mobile input/blur handling', () => 
     assert.match(body, /qtyInput\?\.addEventListener\('input'/);
     assert.match(body, /qtyInput\?\.addEventListener\('blur'/);
     assert.match(body, /makeCountFits\(makeQty, calcMaxMake\(\)\.max\)/);
+  });
+});
+
+describe('#1946: Looks (except Default) and Costumes apply clothing only, preserving face, hair, and skin', () => {
+  it('renderAvatarBuilder routes non-Default Looks and Costumes through applyClothing', () => {
+    const game = read('public/game.js');
+    const idx = game.indexOf('function renderAvatarBuilder()');
+    const slice = game.slice(idx, idx + 1100);
+    assert.match(slice, /const keepFace = p\.group === 'costumes' \|\| \(\(!p\.group \|\| p\.group === 'looks'\) && p\.id !== 'vector'\);/);
+    assert.match(slice, /applyClothing\(playerAppearance\.vector, p\.appearance\.vector\)/);
   });
 });
 

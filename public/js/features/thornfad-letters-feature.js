@@ -18,7 +18,7 @@
  */
 
 import { LETTER_BOX, LETTER_INDICATOR, inLetterBox, isThornfadLayers, letterOverlayKey, parseForcedLetter, rollStreetLetter } from '../thornfad-letters.js?v=86f29153';
-import { letterFromWord, letterWord, LETTER_WORD_OFF } from '../realtime-client.js?v=d9c0e4f6';
+import { letterFromWord, letterWord, LETTER_WORD_OFF } from '../realtime-client.js?v=1789821e';
 import { playOverlay } from '../overlays.js?v=e44e759a';
 
 export const THORNFAD_LETTERS_FEATURE_ID = 'thornfad-letters';

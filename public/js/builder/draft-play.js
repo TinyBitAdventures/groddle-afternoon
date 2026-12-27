@@ -53,7 +53,7 @@
 import { registerDraftStreets, loadStreetData, resolveIndexTsid, STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { streetWithEdits, editsOn } from './zone.js?v=bb61c8d6';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../street-ecology.js?v=9843e357';
-import { createBuilderApi } from './api.js?v=d7bd464f';
+import { createBuilderApi } from './api.js?v=86da755c';
 import { installNewArt } from './new-art.js?v=3e6eb835';
 import { loadDecoManifest } from '../street-render.js?v=ebeca84a';
 import * as textureUrls from '../textures.js?v=fd83a729';
@@ -66,9 +66,9 @@ import { REAL_KEYS, mapPlan, withShrine } from '../map-real.js?v=32b49ea1';
 import { isPlayerArtName, playerArtUrl } from './player-art.js?v=51affbe7';
 import { setPlayJump } from './play-jump.js?v=a55134ee';
 import { cameFromMaps, mapVisit, VISIT_COPY } from '../map-visit.js?v=011767af';
-import { setMapWardrobe } from '../map-wardrobe.js?v=2076bc2b';
+import { setMapWardrobe } from '../map-wardrobe.js?v=7ce97709';
 import { gateWayBack, markGateReturn, wayOutsFrom } from '../map-gates.js?v=729cdf1c';
-import { voteButton, voteOffer } from '../map-vote.js?v=95d0ee17';
+import { voteButton, voteOffer } from '../map-vote.js?v=5969c0ea';
 import { VERSION_COPY, versionParam, versionSwitch, versionsFrom } from '../map-versions.js?v=98a098c9';
 
 export const DRAFT_REFUSED = 'That draft is not available.';
