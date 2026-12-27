@@ -372,10 +372,27 @@ describe('#1715 the switch and the lanterns', () => {
     assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x);
   });
 
+  it('#1896: the lantern by the door in Grand and the Den moves and switches as the others do', () => {
+    for (const [layout, id] of [['grand', 'upperRight'], ['den', 'mainRight']]) {
+      const d = apt({ bogLayout: layout });
+      assert.ok(box(layout, d, `light:${id}`), `${layout}: something to take hold of`);
+      assert.equal(moveBogFixture(d, layout, `light:${id}`, 850, 90).ok, true);
+      const lamp = bogStyleSpec(layout, rt(d).bogFixtures).lanterns.find((l) => l.id === id);
+      const own = bogStyleSpec(layout).lanterns.find((l) => l.id === id);
+      assert.deepEqual([lamp.x, lamp.bulbY - lamp.y], [850, own.bulbY - own.y], `${layout}: hung there, and there after a reload`);
+      assert.equal(resetBogFixtures(d, layout, `light:${id}`).ok, true);
+      // The other lantern, dragged into this pod, is never set down on it.
+      const other = layout === 'den' ? 'downstairs' : 'lowerLeft';
+      moveBogFixture(d, layout, `light:${other}`, own.x, 90);
+      const [a, b] = [id, other].map((k) => box(layout, d, `light:${k}`));
+      assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x, `${layout}: ${a.x} and ${b.x}`);
+    }
+  });
+
   it('there is nothing else to take hold of, and an unknown key does nothing', () => {
     const d = apt({ bogLayout: 'grand' });
-    assert.deepEqual(fixtureBoxes(bogStyleSpec('grand')).map((b) => b.key).sort(), ['door', 'light:lowerLeft', 'shelf:bog-wall-shelf', 'switch']);
-    for (const key of ['light:upperRight', 'light:x', 'ladder', '', 'light:__proto__']) assert.equal(moveBogFixture(d, 'grand', key, 300, 400).ok, false, key);
+    assert.deepEqual(fixtureBoxes(bogStyleSpec('grand')).map((b) => b.key).sort(), ['door', 'light:lowerLeft', 'light:upperRight', 'shelf:bog-wall-shelf', 'switch']);
+    for (const key of ['light:x', 'ladder', '', 'light:__proto__']) assert.equal(moveBogFixture(d, 'grand', key, 300, 400).ok, false, key);
     assert.equal(dropFixture(bogStyleSpec('loft'), null, 'door', 900, 400, bogPodFrameRow), null, 'no door while the ladder is the way out');
     assert.equal('bogFixtures' in d, false);
   });

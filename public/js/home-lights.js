@@ -12,6 +12,9 @@
  *   (a dimmed one keeps its level).
  * - Only this one (#1539, Austin 2026-12-18): every other switchable light in the room off, this one on (at
  *   its own level, Full if it was off). Fireplaces are left alone, as by the room's switch.
+ * - The lights an apartment comes with (#1896, Austin 2026-12-26): one Brightness for all of them together, the
+ *   same steps, from the wall switch's menu. Kept on the room as `bulb`: true Full, false Off (as every save
+ *   before had it), else the level (0.75, 0.5, 0.25), which a page from before reads as on.
  * - Under-shelf lights (I413): a Shelf or a Storage Display Box (any style) may have a strip light under it,
  *   free, `underLight: true` on its row, dimmed with the same `light`. At night a soft warm strip lights the
  *   space under it (home-night.js LIGHT_KINDS.strip); by day a thin fixture shows under the piece.
@@ -70,6 +73,23 @@ export function cleanLightLevel(v) {
 /** PURE: a placed piece's light level, 0 (Off) to 1 (Full, also a row with none). */
 export function pieceLightLevel(row) {
   return cleanLightLevel(row?.light);
+}
+
+/** PURE (#1896): an apartment's saved `bulb` as a level: false Off, true Full, a step's number itself; anything else Full. */
+export function bulbLevel(bulb) {
+  if (bulb === false) return 0;
+  return typeof bulb === 'number' ? cleanLightLevel(bulb) : 1;
+}
+
+/** PURE (#1896): a level as an apartment's `bulb` keeps it: true Full, false Off, else the step's number. */
+export function bulbSetting(level) {
+  const n = cleanLightLevel(level);
+  return n >= 1 ? true : n <= 0 ? false : n;
+}
+
+/** PURE: how much of a lamp's lit art shows at this level (Low is mostly the unlit lamp). */
+export function dimmedArtAlpha(level) {
+  return level >= 1 ? 1 : 0.3 + 0.7 * level;
 }
 
 /** PURE: the step a level is (Full for anything unknown). */
@@ -198,10 +218,14 @@ export function mayTendLights(ctx) {
   return Boolean(ctx?.inHome && ctx.owned && !ctx.visiting);
 }
 
+/** PURE: the five steps as a choice, the one at `level` picked. */
+export function lightStepRows(level) {
+  return LIGHT_STEPS.map((s) => ({ id: `light:${s.id}`, label: s.label, current: s.level === level }));
+}
+
 /** PURE: the picker's rows (context-menu rows: the five steps as a choice, then Only this one and the room's switch). */
 export function lightPickerRows(row, roomRows, builtIn = null) {
-  const now = pieceLightLevel(row);
-  const rows = LIGHT_STEPS.map((s) => ({ id: `light:${s.id}`, label: s.label, current: s.level === now }));
+  const rows = lightStepRows(pieceLightLevel(row));
   // #1539: Only this one, first of the room's rows (the one flask asked for).
   if (onlyThisWouldChange(roomRows, row, builtIn)) rows.push({ id: 'room:only', label: LIGHT_TEXT.onlyThis });
   const room = roomLightState(roomRows, builtIn);

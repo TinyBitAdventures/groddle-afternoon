@@ -74,7 +74,7 @@ import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=7b298e6d';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=e005f10d';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=6ccc40d5';
 import { SNAP_FRAME_CLASS, cleanFit, cleanFrameOrientation, cleanSnapId, frameOrientation, snapFrameGeometry } from './snap-frame.js?v=c0ad0a82';
-import { copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=553addd8';
+import { bulbLevel, bulbSetting, copyLightSettings, hasUnderLight, ownLightOf } from './home-lights.js?v=553addd8';
 import { copyFireSetting, isFireplace } from './home-fireplace.js?v=d9ea6272';
 import { YARD_PIECE_DEPTH, YARD_PIECE_TEXT, indoorStyleOf, isYardPiece, outdoorStyle, overYard, wearIndoorStyle, wearYardStyle, yardRefusal, yardRefusalText, yardStyleFor, yardX } from './home-campfire.js?v=a181dd48';
 import { FIXTURE_EXITS, FIXTURE_TEXT, cleanLayoutFixtures, doorSpots, dropFixture, exitOf, fixtureName, putBackBlocker } from './apartment-fixtures.js?v=a7728a7d';
@@ -1944,8 +1944,8 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
   if (seed?.yardDoor === true && out.layout === 'house' && !place) out.yardDoor = true;
   if (place === 'apartment') {
     out.look = APT_LOOK;
-    // #1315 (I484): apartment ceiling bulb wired to the wall switch (default on).
-    out.bulb = seed?.bulb === false ? false : true;
+    // #1315 (I484), #1896: the apartment's own lights as the wall switch left them: on (the default), off or a dimmer step.
+    out.bulb = bulbSetting(bulbLevel(seed?.bulb));
     // #1342 (I495): one-time electrical work contractor upgrade to conceal the bare ceiling lightbulb & wire.
     if (seed?.electricalWorkOwned === true) {
       out.electricalWorkOwned = true;

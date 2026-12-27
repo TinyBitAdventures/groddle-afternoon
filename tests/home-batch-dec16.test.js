@@ -316,7 +316,7 @@ describe('2. #1342 (I495) Apartment Bare Dangling Lightbulb Contractor Electrica
     // Initially bare dangling bulb & wire are mounted.
     assert.ok(collectLabels(built.background.shell).includes('apartment-light-fixture'));
     assert.ok(collectLabels(built.background.shell).includes('apartment-bulb-light'));
-    assert.ok(homesFeature.verbsFor(targets.lightSwitch, eng).length === 1);
+    assert.deepEqual(homesFeature.verbsFor(targets.lightSwitch, eng).map((v) => v.id), ['apartment_light_toggle', 'home_light'], 'the flip, and Brightness (#1896)');
 
     // Buy contractor electrical work -> 500c deducted, fixture & bulb removed, switch disabled.
     const res = homesFeature.buyElectricalWork(eng);
@@ -342,7 +342,7 @@ describe('2. #1342 (I495) Apartment Bare Dangling Lightbulb Contractor Electrica
     assert.equal(show.ok, true);
     assert.equal(eng.pc.currants, 400);
     assert.ok(collectLabels(built.background.shell).includes('apartment-light-fixture'));
-    assert.ok(homesFeature.verbsFor(targets.lightSwitch, eng).length === 1);
+    assert.deepEqual(homesFeature.verbsFor(targets.lightSwitch, eng).map((v) => v.id), ['apartment_light_toggle', 'home_light'], 'the flip, and Brightness (#1896)');
   });
 });
 

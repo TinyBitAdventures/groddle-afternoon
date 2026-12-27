@@ -43,6 +43,7 @@ const { FROUGHTFUL_VILLA_TSID } = await import('../public/js/bog-apartments.js?v
 const {
   BOG_APARTMENT,
   bogApartmentHoleForeground,
+  BOG_APARTMENT_STYLES,
   bogStyleSpec,
   setActiveBogStyle,
 } = await import('../public/js/bog-apartment.js?v=475afd5a');
@@ -115,6 +116,7 @@ describe('#1414 (a): Bog Apartment hanging lanterns tuck cleanly into pod ceilin
       { style: 'stacked', id: 'upper', podId: 'upper', rimY: 43.7, y: 79, h: 78, bulbY: 102 },
       { style: 'stacked', id: 'lower', podId: 'lower', rimY: 340.4, y: 375, h: 78, bulbY: 398 },
       { style: 'grand', id: 'lowerLeft', podId: 'lowerLeft', rimY: 334.7, y: 369, h: 78, bulbY: 392 },
+      { style: 'grand', id: 'upperRight', podId: 'upperRight', rimY: 47.7, y: 83, h: 78, bulbY: 106 },
     ];
 
     for (const exp of expected) {
@@ -153,9 +155,8 @@ describe('#1414 (a): Bog Apartment hanging lanterns tuck cleanly into pod ceilin
       assert.equal(lightBox.y, lan.bulbY - spec.y0, `${exp.style}/${exp.id}: light box aligned with bulbY`);
     }
 
-    // Grand upperRight ambient glow (no sprite) stays intact.
-    const grandAmbient = bogStyleSpec('grand').lanterns.find((l) => l.id === 'upperRight');
-    assert.ok(grandAmbient && grandAmbient.sprite === null);
+    // #1896: no built-in light without a lantern to see, in any layout.
+    for (const style of BOG_APARTMENT_STYLES) for (const l of bogStyleSpec(style).lanterns) assert.equal(l.sprite, 'lantern', `${style}/${l.id}`);
   });
 });
 

@@ -23,6 +23,7 @@ import {
   APARTMENT_TSID,
 } from './apartment.js?v=4f5422f5';
 import { LIGHT_SWITCH_PLATES } from './home-light-switch.js?v=466cf8ec';
+import { bulbLevel, dimmedArtAlpha } from './home-lights.js?v=553addd8';
 import { cleanLayoutFixtures, fixtureSpec, lampPod } from './apartment-fixtures.js?v=a7728a7d';
 import {
   makeWorldLabel,
@@ -496,8 +497,8 @@ const SOURCE_STYLES = Object.freeze({
     ]),
     lanterns: Object.freeze([
       Object.freeze({ id: 'lowerLeft', sprite: 'lantern', x: 540, y: 369, w: 38, h: 78, bulbY: 392 }),
-      // Subtle ambient ceiling glow in upper-right entrance pod tied to the same wall switch (no extra sprite needed).
-      Object.freeze({ id: 'upperRight', sprite: null, x: 1005, y: 122, w: 0, h: 0, bulbY: 122 }),
+      // #1896: a lantern you see, clear of the door's top (it was a glow with nothing to see or move).
+      Object.freeze({ id: 'upperRight', sprite: 'lantern', x: 1100, y: 83, w: 38, h: 78, bulbY: 106 }),
     ]),
     ladders: Object.freeze([
       Object.freeze({
@@ -785,7 +786,7 @@ const SOURCE_STYLES = Object.freeze({
     ]),
     lanterns: Object.freeze([
       Object.freeze({ id: 'mainLeft', sprite: 'lantern', x: 610, y: 79, w: 38, h: 78, bulbY: 102 }),
-      Object.freeze({ id: 'mainRight', sprite: null, x: 1020, y: 122, w: 0, h: 0, bulbY: 122 }),
+      Object.freeze({ id: 'mainRight', sprite: 'lantern', x: 1100, y: 79, w: 38, h: 78, bulbY: 102 }), // #1896
       Object.freeze({ id: 'downstairs', sprite: 'lantern', x: 1060, y: 385, w: 38, h: 78, bulbY: 408 }),
     ]),
     ladders: Object.freeze([
@@ -1900,7 +1901,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
   }
 
   // #1572: the pods whose built-in lights are hidden (all of them while bogHideLights).
-  mountBogLights(engine, root, shell, state?.bulb !== false, { markHomeLight, textureFromUrl, hiddenPods: bogHiddenLightPods(state, spec.id) }, spec);
+  mountBogLights(engine, root, shell, state?.bulb, { markHomeLight, textureFromUrl, hiddenPods: bogHiddenLightPods(state, spec.id) }, spec);
   root.aptRoom = aroom;
   shell.greenhouseSkies = skies;
   engine.setData?.('homeAptStyle', aroom.summary);
@@ -1924,7 +1925,7 @@ function drawBogPodStyles(engine, root, shell, state, deps, spec) {
 }
 
 /** Mount switchable warm pod lanterns, wooden wall switch plate, and soft root-cellar bioluminescence. */
-function mountBogLights(engine, root, shell, initialOn, { markHomeLight, textureFromUrl, hiddenPods = [] }, spec) {
+function mountBogLights(engine, root, shell, initial, { markHomeLight, textureFromUrl, hiddenPods = [] }, spec) {
   const { PIXI } = engine;
   const bulbBoxes = [];
   const offOverlays = [];
@@ -1949,6 +1950,7 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, texture
   if (!lanterns.length) {
     root.bulbBox = null;
     root.bulbOn = false;
+    root.bulbLevel = 0;
     root.syncBulb = () => {
       root.bulbOn = false;
       engine.setData?.('homeAptBulb', 'hidden');
@@ -1985,24 +1987,31 @@ function mountBogLights(engine, root, shell, initialOn, { markHomeLight, texture
   swPlate.y = spec.wallSwitch.y - spec.y0;
   shell.addChild(swPlate);
 
-  const syncBulb = (on) => {
-    const lit = on !== false;
+  // #1896: `bulb` is the room's saved setting (js/home-lights.js bulbLevel): every lantern at that level.
+  const syncBulb = (bulb) => {
+    const level = bulbLevel(bulb);
+    const lit = level > 0;
     for (let i = 0; i < bulbBoxes.length; i += 1) {
       const { box, halo, id } = bulbBoxes[i];
       halo.visible = lit;
-      offOverlays[i].visible = !lit;
+      halo.alpha = dimmedArtAlpha(level);
+      // Dimmed, the glass is part-dark, as a placed lamp's lit frame is part-clear.
+      offOverlays[i].visible = level < 1;
+      offOverlays[i].alpha = lit ? 1 - dimmedArtAlpha(level) : 1;
       box.homeLight = null;
-      if (lit) markHomeLight(PIXI, box, halo, `bog_lantern_${id}`, '', { level: 1, light: BOG_BULB_LIGHT });
+      if (lit) markHomeLight(PIXI, box, halo, `bog_lantern_${id}`, '', { level, light: BOG_BULB_LIGHT });
     }
     leverOn.visible = lit;
     leverOff.visible = !lit;
     root.bulbOn = lit;
+    root.bulbLevel = level;
     engine.setData?.('homeAptBulb', lit ? 'on' : 'off');
+    engine.setData?.('homeAptBulbLevel', String(level));
   };
 
   root.bulbBox = bulbBoxes[0]?.box || null;
   root.syncBulb = syncBulb;
-  syncBulb(initialOn);
+  syncBulb(initial);
 }
 
 /**
@@ -2931,7 +2940,7 @@ export function bogApartmentScene(engine, deps) {
       if (!bogAllLightsHidden(decor, bogStyle)) {
         const sw = bogApartmentSwitchSprite(engine, bogStyle, fixtures);
         engine.entityLayer.addChild(sw);
-        const bulbOn = decor?.bulb !== false;
+        const bulbOn = bulbLevel(decor?.bulb) > 0;
         switchTarget = engine.register({
           classId: 'apartment_switch',
           featureId: HOMES_FEATURE_ID,

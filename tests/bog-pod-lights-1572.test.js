@@ -279,7 +279,7 @@ describe('#1572 in the owner\'s apartment (homes-feature)', () => {
     assert.equal(lanternShown(bg, 'left'), false);
     assert.equal(lanternShown(bg, 'right'), true);
     assert.ok(stockSwitch(eng), 'switch kept while the right lantern shows');
-    assert.equal(homesFeature.verbsFor(stockSwitch(eng), eng).length, 1);
+    assert.deepEqual(homesFeature.verbsFor(stockSwitch(eng), eng).map((v) => v.id), ['apartment_light_toggle', 'home_light'], 'the flip, and Brightness (#1896)');
     homesFeature.toggleBogPodLights('right', eng);
     assert.equal(stockSwitch(eng), undefined, 'switch gone with the last lantern');
     assert.deepEqual(homesFeature.verbsFor(sw, eng), []);

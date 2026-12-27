@@ -421,7 +421,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, verify
 import { rimSolidParts } from '../rim-hard.js?v=71380c5f';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=d926d844';
 import { markHomeLight } from '../home-night.js?v=73bec679';
-import { LIGHT_TEXT, canUnderLight, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=553addd8';
+import { LIGHT_TEXT, bulbLevel, bulbSetting, canUnderLight, dimmedArtAlpha, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, lightStepRows, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=553addd8';
 import { crestGiant, crestLock } from '../giant-crests.js?v=43b179fc';
 import { drawImbued, slantCrest } from '../giant-crest-view.js?v=bf868c41';
 import { LIGHT_SWITCH_CLASS, LIGHT_SWITCH_ITEM, LIGHT_SWITCH_TEXT, canWire, flipSwitch, isLightSwitch, setSwitchPlate, shownPlateOf, switchFacesRight, switchIsOn, switchPlateOf, switchWorks, toggleWire, wiredLights } from '../home-light-switch.js?v=466cf8ec';
@@ -10115,7 +10115,7 @@ function syncApartmentSwitchTarget(engine) {
   }
   const sw = apartmentSwitchSprite(engine);
   engine.entityLayer?.addChild(sw);
-  const bulbOn = decor?.bulb !== false;
+  const bulbOn = bulbLevel(decor?.bulb) > 0;
   scene.aptSwitchTarget = engine.register({
     classId: 'apartment_switch',
     featureId: HOMES_FEATURE_ID,
@@ -10194,7 +10194,7 @@ function syncBogSwitchTarget(engine) {
   const bogStyle = scene?.bogStyle || activeBogStyleNow();
   const sw = bogApartmentSwitchSprite(engine, bogStyle, d?.bogFixtures);
   engine.entityLayer?.addChild(sw);
-  const bulbOn = d?.bulb !== false;
+  const bulbOn = bulbLevel(d?.bulb) > 0;
   scene.aptSwitchTarget = engine.register({
     classId: 'apartment_switch',
     featureId: HOMES_FEATURE_ID,
@@ -10271,7 +10271,7 @@ function bogBuiltInLights() {
   if (!inBogApartment()) return null;
   const d = apartmentDecor();
   if (!d || bogAllLightsHidden(d, bogLayoutHere())) return null;
-  return { on: d.bulb !== false };
+  return { on: bulbLevel(d.bulb) > 0 };
 }
 
 /**
@@ -10292,10 +10292,60 @@ function switchBuiltIn(sw, rows) {
 function setBogBuiltInLights(on) {
   const now = bogBuiltInLights();
   if (!now || now.on === on) return 0;
-  apartmentDecor().bulb = on;
-  scene?.background?.syncBulb?.(on);
-  if (scene?.aptSwitchTarget) scene.aptSwitchTarget.subtitle = on ? BOG_APARTMENT_TEXT.switchOffTip : BOG_APARTMENT_TEXT.switchOnTip;
+  setBulb(on ? 1 : 0);
   return 1;
+}
+
+/** #1896: your apartment's own lights (the Tower's bulb, the Bog's lanterns) at `level`, 0 Off to 1 Full: kept, drawn, and the switch's tip as they are. */
+function setBulb(level) {
+  const d = apartmentDecor();
+  d.bulb = bulbSetting(level);
+  scene?.background?.syncBulb?.(d.bulb);
+  const text = inBogApartment() ? BOG_APARTMENT_TEXT : APARTMENT_ROOM_TEXT;
+  if (scene?.aptSwitchTarget) scene.aptSwitchTarget.subtitle = bulbLevel(d.bulb) > 0 ? text.switchOffTip : text.switchOnTip;
+}
+
+/** #1896: may this player set the lights of the apartment they stand in: their own, with any of them shown? */
+function mayDimBuiltIn(engine) {
+  if (!inApartment() || !mayTendLightsHere(engine)) return false;
+  return inBogApartment() ? !bogAllLightsHidden(aptDecor, bogLayoutHere()) : aptDecor?.bareBulbHidden !== true;
+}
+
+/** #1896: the brightness of all the lights an apartment came with (0 Off to 1 Full). Owner only. */
+function setBuiltInLightFor(engine, level) {
+  if (!mayDimBuiltIn(engine)) return { ok: false, reason: 'owner', msg: LIGHT_TEXT.ownerOnly };
+  setBulb(level);
+  const now = bulbLevel(apartmentDecor().bulb);
+  lightsChanged(engine, `builtin:${now}`);
+  return { ok: true, level: now };
+}
+
+/** #1896: the wall switch's Brightness: a placed light's picker (Full, Bright, Soft, Low, Off), for all the built-in lights together. */
+function openBuiltInLightPicker(engine, target) {
+  if (typeof document === 'undefined') return false;
+  if (!mayDimBuiltIn(engine)) {
+    engine.toast?.(LIGHT_TEXT.ownerOnly);
+    return false;
+  }
+  const f = canvasFrame(engine);
+  const b = target?.sprite?.getBounds?.();
+  if (!f || !b) return false;
+  const at = (x, y) => ({ x: f.rect.left + x / f.k, y: f.rect.top + y / f.k });
+  const a = at(b.x, b.y);
+  const z = at(b.x + b.width, b.y + b.height);
+  pieceMenuEcho = Date.now() + ECHO_MS;
+  return homePieceMenu(engine).open({
+    title: `${LIGHT_TEXT.pickerTitle}: ${target.label || APARTMENT_ROOM_TEXT.switchLabel}`,
+    rows: lightStepRows(bulbLevel(apartmentDecor().bulb)),
+    anchor: { left: a.x, top: a.y, right: z.x, bottom: z.y },
+    owner: 'home-light:builtin',
+    data: { homeLightPicker: 'builtin' },
+    onPick: (rowId) => {
+      const level = pickedLevel(rowId);
+      if (level != null) setBuiltInLightFor(engine, level);
+      return true;
+    },
+  });
 }
 
 /** Free hide/show toggle for Froughtful Villa Bog Apartment stock fixtures (BOG_STOCK_FIXTURES). */
@@ -16703,6 +16753,7 @@ function drawApartmentRoom(engine, root, shell, state) {
       shell.addChild(patch, patchMask);
     }
     root.bulbOn = false;
+    root.bulbLevel = 0;
     root.bulbBox = null;
     root.switchOffSpr = null;
     root.syncBulb = () => {};
@@ -16722,7 +16773,7 @@ function drawApartmentRoom(engine, root, shell, state) {
     fitFixture();
     if (fixture.texture?.source && !isLoaded(fixture.texture.source)) onLoaded(fixture.texture.source, fitFixture);
     shell.addChild(fixture);
-    mountApartmentBulb(engine, root, shell, state?.bulb !== false, hires);
+    mountApartmentBulb(engine, root, shell, state?.bulb, hires);
   }
   if (root.edge) root.edge.visible = !aroom.rightClosed;
   root.aptRoom = aroom;
@@ -16744,7 +16795,7 @@ function drawApartmentRoom(engine, root, shell, state) {
  * at (APARTMENT.bulb.x - APT_ROOM.x0, APARTMENT.bulb.y) so both owner and visitor scenes show the
  * same warm ceiling light when switched on and dark/off when flipped off.
  */
-function mountApartmentBulb(engine, root, shell, initialOn = true, hires = false) {
+function mountApartmentBulb(engine, root, shell, initial = true, hires = false) {
   const { PIXI } = engine;
   const A = APARTMENT;
   const bx = A.bulb.x - APT_ROOM.x0;
@@ -16776,20 +16827,26 @@ function mountApartmentBulb(engine, root, shell, initialOn = true, hires = false
   fitSwOff();
   if (switchOffSpr.texture?.source && !isLoaded(switchOffSpr.texture.source)) onLoaded(switchOffSpr.texture.source, fitSwOff);
   shell.addChild(switchOffSpr, box);
-  const syncBulb = (on) => {
-    const lit = on !== false;
+  // #1896: `bulb` is the room's saved setting (js/home-lights.js bulbLevel), dimmed as a placed lamp is.
+  const syncBulb = (bulb) => {
+    const level = bulbLevel(bulb);
+    const lit = level > 0;
     halo.visible = lit;
-    offGlass.visible = !lit;
+    halo.alpha = dimmedArtAlpha(level);
+    offGlass.visible = level < 1;
+    offGlass.alpha = lit ? 1 - dimmedArtAlpha(level) : 1;
     switchOffSpr.visible = !lit;
     box.homeLight = null;
-    if (lit) markHomeLight(PIXI, box, halo, 'apartment_bulb', '', { level: 1, light: APARTMENT_BULB_LIGHT });
+    if (lit) markHomeLight(PIXI, box, halo, 'apartment_bulb', '', { level, light: APARTMENT_BULB_LIGHT });
     root.bulbOn = lit;
+    root.bulbLevel = level;
     engine.setData?.('homeAptBulb', lit ? 'on' : 'off');
+    engine.setData?.('homeAptBulbLevel', String(level));
   };
   root.bulbBox = box;
   root.switchOffSpr = switchOffSpr;
   root.syncBulb = syncBulb;
-  syncBulb(initialOn);
+  syncBulb(initial);
   return box;
 }
 
@@ -19556,6 +19613,11 @@ export const homesFeature = {
     return buyApartmentElectricalWorkFor(engine);
   },
 
+  /** #1896: the brightness (0 Off to 1 Full) of the lights your apartment came with, as the wall switch's Brightness sets it. */
+  setBuiltInLight(engine, level) {
+    return setBuiltInLightFor(engine, level);
+  },
+
   /** #1342 (I495): free hide/show toggle for the apartment's bare ceiling lightbulb once electrical work is owned. */
   toggleBareBulb(engine, hidden = null) {
     return toggleApartmentBareBulbFor(engine, hidden);
@@ -19663,7 +19725,7 @@ export const homesFeature = {
 
   onTick(dtMs, now, engine) {
     tickPourOverlay();
-    // I394: animated furniture styles on the one clock (lite graphics and reduced motion keep the still).
+    // I394: animated furniture styles on the one clock (reduced motion keeps the still, and lite graphics for all but a fire, #1898).
     setFurnitureAnimLite(engine.canvas?.dataset?.liteMemory === '1');
     tickFurnitureAnims(now, { screen: engine.renderer?.screen || null, resolution: engine.resolution || 1 });
     // I440: the Firebog House's flames on the same clock (reduced motion and lite graphics keep them still).
@@ -19735,7 +19797,7 @@ export const homesFeature = {
     if (target?.classId === 'apartment_switch') {
       if (!inBogApartment() && aptDecor?.bareBulbHidden === true) return [];
       if (inBogApartment() && bogAllLightsHidden(aptDecor, bogLayoutHere())) return [];
-      const on = aptDecor?.bulb !== false;
+      const on = bulbLevel(aptDecor?.bulb) > 0;
       const bog = inBogApartment();
       return [{
         id: 'apartment_light_toggle',
@@ -19747,7 +19809,8 @@ export const homesFeature = {
         reason: '',
         primary: true,
         durationMs: 0,
-      }];
+        // #1896: a click still flips it (OWN_ONE_CLICK); its menu has a placed lamp's Brightness too.
+      }, ...(mayDimBuiltIn(engine) ? [{ id: LIGHT_VERB, label: LIGHT_TEXT.verb, tooltip: LIGHT_TEXT.verbTip, enabled: true, reason: '', energy: 0, durationMs: 0 }] : [])];
     }
     if (target?.classId === 'home_light_switch') {
       // #1539: Flip (Turn on / Turn off what it works), owner only as every light.
@@ -19815,20 +19878,14 @@ export const homesFeature = {
       if (!inBogApartment() && apartmentDecor()?.bareBulbHidden === true) return false;
       if (inBogApartment() && bogAllLightsHidden(apartmentDecor(), bogLayoutHere())) return false;
       // #1315 (I484): flip the apartment's ceiling bulb / pod lanterns on/off and save (syncs live via #1314).
-      const d = apartmentDecor();
-      const next = d.bulb === false;
-      d.bulb = next;
-      scene?.background?.syncBulb?.(next);
-      const bog = inBogApartment();
-      target.subtitle = next
-        ? (bog ? BOG_APARTMENT_TEXT.switchOffTip : APARTMENT_ROOM_TEXT.switchOffTip)
-        : (bog ? BOG_APARTMENT_TEXT.switchOnTip : APARTMENT_ROOM_TEXT.switchOnTip);
+      setBulb(bulbLevel(apartmentDecor().bulb) > 0 ? 0 : 1);
       engine.playSound?.('CLICK_SUCCESS', { volume: 0.45 });
       // #1572: a placed Light Switch that works the lanterns shows its lever as they are.
-      if (bog) renderFurniture(engine);
+      if (inBogApartment()) renderFurniture(engine);
       engine.save?.();
       return true;
     }
+    if (target?.classId === 'apartment_switch' && verbId === LIGHT_VERB) return openBuiltInLightPicker(engine, target);
     if (target?.classId === 'home_light_switch' && verbId === SWITCH_FLIP_VERB) {
       return Boolean(flipSwitchFor(engine, target?.state?.uid)?.ok);
     }
