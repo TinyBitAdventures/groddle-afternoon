@@ -1,10 +1,10 @@
 /** The Key Ring (I740, a Testers' Lab opt-in): what hangs on it, and that no key or ticket is ever lost or made. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=6fbee0de';
+import { layoutPack, normalizePrefs, ringPutOn, ringTakeOut, roomFor, slotsFilled, takeBag, giveBag, moveStack } from '../public/js/pack-slots.js?v=45e094a9';
 import { PARADISE_COURSES } from '../public/js/paradise-flight.js?v=b74f64ce';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=f2b875a0';
-import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=f6a2494e';
+import { KEY_RING_TEXT, badgeRow, isRingClass, keyDoorRows, keyRingEnabled, keyRingPack, paperRows, ringDoorLine, setKeyRingChoice, ticketRows, cleanKeyRingSave, doorKeyRows, heldLine } from '../public/js/key-ring.js?v=fb0c30a0';
 
 const ring = (auto = true) => ({ takes: isRingClass, auto });
 const O = (extra = {}) => ({ capacity: 16, catalog: ITEM_CATALOG, packing: 'tight', ...extra });

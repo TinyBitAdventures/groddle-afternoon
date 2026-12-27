@@ -7,7 +7,7 @@ import { it } from 'node:test';
 import {
   DEEP_NIGHT, LIT_ROOM, deepenNight, dimmedLight, homeNightAmbient, homeNightLevel, homeNightScope, lightFor, litShare, nightLightCeiling, softLight,
 } from '../public/js/home-night.js?v=73bec679';
-import { LIGHT_STEPS } from '../public/js/home-lights.js?v=553addd8';
+import { LIGHT_STEPS } from '../public/js/home-lights.js?v=8134734e';
 
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const night = homeNightAmbient(23.5);

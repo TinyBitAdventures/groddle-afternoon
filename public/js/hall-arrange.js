@@ -13,9 +13,9 @@
  * The pure parts take the decor; createHallArrange holds the list and the target and asks the feature
  * to save through `edit`.
  */
-import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=46edad68';
-import { moveFurniture, placedItem } from './home-decor.js?v=b84cc3fa';
-import { HALL_FIXTURE_IDS, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=5d1a813e';
+import { ARRANGE_HISTORY_LIMIT, ARRANGE_TEXT, FURNITURE_FIELDS, createArrangeHistory, diffSnapshots, nudgeDistance, nudgeFurniture, snapshotRows } from './home-arrange.js?v=572eeaaf';
+import { moveFurniture, placedItem } from './home-decor.js?v=dba01b33';
+import { HALL_FIXTURE_IDS, hallFixturePlat, hallFixtureSpots, moveHallFixture } from './group-hall-social.js?v=38042c36';
 import { hasFineTouch } from './nudgery.js?v=50f81283';
 
 export const HALL_ARRANGE_TEXT = Object.freeze({

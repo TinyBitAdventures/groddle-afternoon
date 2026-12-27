@@ -77,7 +77,7 @@ import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../public/js/refrigerator.js?v=80989f10';
 import { BOOK_CLASS, BOOK_ITEM } from '../public/js/books.js?v=a5500ec0';
 import { BOG_SAC_POWDER, BOG_SAC_ITEM } from '../public/js/powders.js?v=18442e38';
-import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=c076584a';
+import { BIG_TOOLBOX, BIG_TOOLBOX_ITEM } from '../public/js/big-toolbox.js?v=ebd371d9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const GSJS = join(root, '..', 'glitch-GameServerJS');

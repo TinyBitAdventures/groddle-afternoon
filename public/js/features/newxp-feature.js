@@ -55,7 +55,7 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=ad95c0da';
+import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=6b1eee28';
 import { itemName } from '../item-names.js?v=02574403';
 import {
   BAGS_NEEDED,
@@ -161,8 +161,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=0ac9a0f1';
 import { EZ_COOKIN_TSID, EZ_FOOD, ezCookinHint, practiceScreen } from '../practice-streets.js?v=35465121';
-import { assignQuest, completeQuest } from '../quests.js?v=cf81edba';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=cb46749e';
+import { assignQuest, completeQuest } from '../quests.js?v=b71d3faf';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f26efde7';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -174,7 +174,7 @@ import {
   replaySkill,
   replayStage,
 } from '../newxp-replay.js?v=87eae042';
-import { getQuestCatalog } from '../content-catalogs.js?v=a2436346';
+import { getQuestCatalog } from '../content-catalogs.js?v=0142cad4';
 import { locationEventsApi } from './location-events-feature.js?v=8ff8356a';
 import * as kit from '../quest-rooms/kit.js?v=96de7ca1';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';

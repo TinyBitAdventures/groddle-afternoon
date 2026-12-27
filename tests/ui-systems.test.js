@@ -28,8 +28,8 @@ import {
   getQuestProgress,
   listQuestTracker,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=cf81edba';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a2436346';
+} from '../public/js/quests.js?v=b71d3faf';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0142cad4';
 
 const __dirnameUi = dirname(fileURLToPath(import.meta.url));
 before(async () => {
@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=c05ad0b4';
+} from '../public/js/vendor.js?v=d5eda565';
 import {
   buildMapGraph,
   buildHubMapView,

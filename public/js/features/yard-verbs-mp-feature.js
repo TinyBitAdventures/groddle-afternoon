@@ -118,11 +118,11 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=8
 import { animalStatusLabel } from '../animals.js?v=681f094a';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=72bbbbf0';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=58c6e18c';
-import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=de1c4c90';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=3b5ce541';
+import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=d35cb0cd';
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=ad17957f';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=3622c6fb';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=df2332d3';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=ab68d3d2';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=fe0d0c38';
 import {
   BACK_YARD_STREET,
@@ -150,7 +150,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=d1cd5a26';
+} from '../yard-verbs-mp.js?v=6576d057';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { depthZ } from '../item-bands.js?v=ef8603a4';
@@ -166,7 +166,7 @@ import { quoteTrantCare } from '../trant-care.js?v=f55d7f0f';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=f3c1b67b';
 import { singToVerbState } from '../animal-flattery.js?v=00eec4db';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=81838649';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=1d80e8ca';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -175,7 +175,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=af1a2cd5';
+} from '../yard-stock-mp.js?v=fa0d5a2b';
 import { treehouseYard } from '../treehouse.js?v=2073ab2a';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { animalFloorY, nearestSurfaceY } from '../walk-surface.js?v=a5f17b4c';

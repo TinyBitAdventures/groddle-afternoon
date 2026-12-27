@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DECO_SEATS, decoSeatLabel, mapSeat, streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
-import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=545ceddb';
+import { SEAT_CLASSES, hasSeat, seatFor, seatVerbs } from '../public/js/sit-lie.js?v=5e62a1db';
 import { DECO_FIELDS } from '../public/js/builder/ops.js?v=55c686c3';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 

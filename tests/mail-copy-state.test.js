@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { page as fakePage } from './social-fake-dom.js';
 import { runMailFixture, skipDb } from './fixtures/mail-inbox/run.mjs';
 import { mailReceiptEffects, normalizeMailReceipt, receiptCopy } from '../public/js/player-mail.js?v=8b152ad6';
-import { normalizeReceipt, receiptEffects } from '../public/js/auctions.js?v=25c2ab78';
+import { normalizeReceipt, receiptEffects } from '../public/js/auctions.js?v=b66946d6';
 
 const features = join(import.meta.dirname, '../public/js/features');
 const source = readFileSync(join(features, 'player-mail-feature.js'), 'utf8');

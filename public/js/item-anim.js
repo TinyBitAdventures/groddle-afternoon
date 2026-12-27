@@ -14,7 +14,7 @@
  * stays the body for the pointer (js/pick.js `drawnBy`), so hit areas do not change.
  */
 
-import { animCell, animFrameAt, animSheetUrl, furnitureAnimAllowed, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
+import { animCell, animFrameAt, animSheetUrl, furnitureAnimAllowed, stillAroundBand } from './furniture-anim-core.js?v=45b69bc4';
 import { ITEM_ANIM } from './item-anim-data.js?v=3e298536';
 import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=fd83a729';
 

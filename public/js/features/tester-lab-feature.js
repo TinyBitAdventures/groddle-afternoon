@@ -16,11 +16,11 @@
  */
 
 import { LEDGER_TEXT, currantsLedgerChoice } from '../currants-ledger.js?v=e2f78e52';
-import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=a0adaffb';
+import { ENCUMBERED_TEXT, encumberedChoice } from '../encumbered.js?v=d6b34e20';
 import { madeChoice } from '../made-for-you.js?v=bd7868b8';
 import { LAB_COATS, LAB_COAT_RAIL } from '../lab-coats.js?v=96930e6d';
 import { MADE_TEXT } from './made-for-you-feature.js?v=4bcf4ecd';
-import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=f6a2494e';
+import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=fb0c30a0';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
@@ -43,8 +43,8 @@ import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
 import { ownStaffPlaque } from '../staff-plaque.js?v=ed3aeb9d';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=c6b8fef2';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=5d1a813e';
-import { libraryJob } from '../group-hall-library.js?v=f3daee45';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=38042c36';
+import { libraryJob } from '../group-hall-library.js?v=1ded29d6';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

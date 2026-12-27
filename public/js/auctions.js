@@ -28,7 +28,7 @@
  */
 
 import { itemName as nameOfItem } from './item-names.js?v=02574403';
-import { formatStack } from './gifts.js?v=5e1297bd';
+import { formatStack } from './gifts.js?v=d7288bd3';
 import { cleanCopyTag } from './tools.js?v=0ee68ad3';
 import { noteArrivedWords } from './copy-tags.js?v=4037894c';
 import { groundNoteReportable } from './ground-notes.js?v=1393e1f7';

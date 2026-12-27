@@ -25,11 +25,11 @@
  * preview, a cabinet's window, the encyclopedia) are js/furniture-anim-img.js.
  */
 
-import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, fireAnimAllowed, furnitureAnim, furnitureAnimAllowed, furnitureAnimClock, furnitureAnimLite, isFireAnim, reducedMotion, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
+import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, fireAnimAllowed, furnitureAnim, furnitureAnimAllowed, furnitureAnimClock, furnitureAnimLite, isFireAnim, reducedMotion, stillAroundBand } from './furniture-anim-core.js?v=45b69bc4';
 import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=fd83a729';
 
-export * from './furniture-anim-core.js?v=45e692ad';
-export { animateStyleImg, animateStyleImgs } from './furniture-anim-img.js?v=56c314c2';
+export * from './furniture-anim-core.js?v=45b69bc4';
+export { animateStyleImg, animateStyleImgs } from './furniture-anim-img.js?v=d8734b79';
 
 /** How often (ms) a piece looks again at whether it is on screen. */
 export const ON_SCREEN_CHECK_MS = 250;

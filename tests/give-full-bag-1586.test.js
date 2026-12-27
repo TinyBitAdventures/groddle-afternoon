@@ -30,10 +30,10 @@ globalThis.fetch = async (url) => {
 };
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
-const { bagsFeature } = await import('../public/js/features/bags-feature.js?v=676fff06');
-const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=09d1fb10');
+const { bagsFeature } = await import('../public/js/features/bags-feature.js?v=e0c97621');
+const { giftsFeature } = await import('../public/js/features/gifts-feature.js?v=8b08efde');
 const { addItem, countItem, removeItem } = await import('../public/js/inventory.js?v=f2b875a0');
-const { GIFT_TEXT, bagGiveReason, giftEffects, normalizeGift } = await import('../public/js/gifts.js?v=5e1297bd');
+const { GIFT_TEXT, bagGiveReason, giftEffects, normalizeGift } = await import('../public/js/gifts.js?v=d7288bd3');
 
 const GREEN = 'bag_bigger_green';
 const NEWBIE = { id: 9, name: 'Newbie' };

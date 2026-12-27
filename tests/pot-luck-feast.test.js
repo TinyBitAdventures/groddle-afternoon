@@ -44,10 +44,10 @@ import {
 import { SEED_CATALOG } from '../public/js/garden.js?v=cea5e99e';
 import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=e007760f';
 import { TROPHY_DECOR, isTrophyDecor, trophyOfBadge } from '../public/js/home-trophies.js?v=32b2753f';
-import { takesNoSlot } from '../public/js/pack-slots.js?v=6fbee0de';
+import { takesNoSlot } from '../public/js/pack-slots.js?v=45e094a9';
 import { dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
-import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=fadb993b';
-import { setContentCatalogs } from '../public/js/content-catalogs.js?v=a2436346';
+import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=e1207cf2';
+import { setContentCatalogs } from '../public/js/content-catalogs.js?v=0142cad4';
 import { harvestTableData } from '../tools/build-realtime-harvest-table.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

@@ -20,17 +20,17 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=5e1297bd';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=09d1fb10';
-import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=e3349f87';
+import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=d7288bd3';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=8b08efde';
+import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=716605dd';
 import { wholeStack } from '../public/js/whole-stack.js?v=021af262';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { page } from './social-fake-dom.js';
 import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
-import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=b84cc3fa';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=676fff06';
-import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=ad95c0da';
+import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=dba01b33';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=e0c97621';
+import { packPickupFull, packPickupRoom } from '../public/js/pickup-room.js?v=6b1eee28';
 
 // #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of
 // it tests nothing.

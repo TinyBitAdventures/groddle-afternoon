@@ -2871,9 +2871,44 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7700,
+  "commits": 7708,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "new",
+    "text": "Brightness on an apartment's wall switch, and lanterns in place of two unseen lights (#1896)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "Fires flicker slowly in Simple graphics (#1898)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "A tool keeps its own wear, and a Cubimal its name, however the pack is moved"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "A garden you tended stays tended when you come back out of the house (#1899)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "The Señor Funpickle and a Cubimal come back to the slot they left (#1885)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "Softer lines on an older face, and a Faint setting (#1897)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Walk to the very ends of a Bog apartment's rooms"
+   },
    {
     "date": "2026-12-26",
     "kind": "fix",
@@ -2958,44 +2993,9 @@
     "date": "2026-12-26",
     "kind": "new",
     "text": "Drawn skirts and dresses sway with each step, jump and climb"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "Only the player he came for sees the Smuggler, as in Glitch (I829)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "Haoma and Kloro are quoin jumping regions again, each street with a big iMG quoin or two (I360)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Everybody on the street sees the Rube, Juju Bandits, the mail Frog and the Smuggler (I829)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "A storage box's open menu still works after the boxes are drawn again (#1581)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Edit or take back the note on your Note Pole, and flip the pole (#1861, I842)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "On a phone the day's quoins show by the street's name, and a short buff clears the street (#1879, #1867)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Lines for an older face, in the character builder (I767)"
    }
   ]
  },
- "tests": 2964,
+ "tests": 2968,
  "generatedAt": "2026-12-26"
 }

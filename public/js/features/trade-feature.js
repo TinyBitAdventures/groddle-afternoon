@@ -82,7 +82,7 @@ import {
 } from '../trade.js?v=eccf9fc7';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=414a3aac';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=29f714a0';
 import { copyIcon } from '../books.js?v=a5500ec0';
 
 export const TRADE_FEATURE_ID = 'trade';
