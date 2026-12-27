@@ -46,6 +46,14 @@
  * upper floor (HOUSE_<owner>_<floor>, G153) is shared as the ground floor is,
  * its x its own.
  *
+ * The homes with a room number (Austin 2026-12-26: "Every house needs a unique key and spaces"): an apartment's, a
+ * treehouse's or a model home's floor is shared as the house's is, each room's its own (js/home-rooms.js readRoomStreet:
+ * APT_<owner>_<n>), with its own x. Before, a drop there stayed in the dropper's own save, a friend's under the room's
+ * number: nobody else saw it, a key taken back left it out of reach, and it turned up in the next home given that
+ * number. In a friend's room nothing is kept the visitor's own now: what the shared floor can't take stays in the pack
+ * (DROP_TEXT.friendsRoom), and what older saves left there comes home in a Moving Box (strandedRooms). A home given up
+ * sends its floor back to whoever dropped it (drops.go homeGone).
+ *
  * Notes (#891, Austin 2026-12-02: "as Glitch"): a note dropped on a shared
  * street or at someone's home lies there for everyone, its title, words and
  * writer riding as its "t" (js/ground-notes.js; the server's drops_notes.go),
@@ -73,6 +81,8 @@ import { houseRadioRefusal } from './house-radio-rule.js?v=94bae63a';
 import { keptLine } from './kept-with-you.js?v=62cbfd95';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { GIFT_WRAPPED, cleanBoxItems } from './gifts.js?v=d7288bd3';
+import { HOME_KINDS } from './home-kinds.js?v=e545624e';
+import { readRoomStreet, readRoomVisit } from './home-rooms.js?v=ad14001e';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=1393e1f7';
 
 /** Where the site and server ids come from (drops.go dropOpRe). */
@@ -88,6 +98,12 @@ export const DROP_TEXT = Object.freeze({
   dropped: (n, label) => `You dropped ${n}× ${label}.`, // the game's own drop line (game.js dropPackItem)
   picked: (n, label) => `You picked up ${n}× ${label}.`, // the game's own pickup line
   back: (n, label) => `Nobody picked up your ${n}× ${label}, so it came back to your pack.`, // ours
+  // 2026-12-26: a stack from the floor of an apartment, a treehouse or a model home that was given up.
+  homeGone: (n, label) => `The home you left ${n}× ${label} in was given up, so it came back to your pack.`,
+  // In a friend's apartment, treehouse or model home, what the shared floor can't take.
+  friendsRoom: "You can't leave that at a friend's place, so it stays in your pack.",
+  friendsRoomBag: "You can't leave a bag with things in it at a friend's place. Empty it first.",
+  strandedHome: "What you left on the floor at a friend's place is back, in a Moving Box in your house.",
   // R50: Decoration Mode set a stack dropped here for everyone down as the owner's own (game.js dropPackStackAt's line).
   claimed: (n, label) => `You set down ${n}× ${label}.`,
   notHome: 'Only the owner can set that down here.', // ours: Decoration Mode is the owner's
@@ -259,9 +275,28 @@ export function ledgerFloorOf(street) {
   return { owner: Number(m[1]), room: 'interior', floor: Number(m[2] || 0) };
 }
 
-/** A street whose drops are everyone's: a public street, or a player's home street, house or Tower floor (drops.go dropShared). */
+/** Whose home a realtime street is, a home with a room number too: homePlaceOf's answer, or { owner, room: its kind, floor: its room }; null for no home. */
+export function homeFloorOf(street) {
+  const home = homePlaceOf(street);
+  if (home) return home;
+  const at = readRoomStreet(street);
+  return at ? { owner: at.owner, room: at.kind, floor: at.room } : null;
+}
+
+/** A street whose drops are everyone's: a public street, or a player's home street, house, Tower floor or room (drops.go dropShared). */
 export function isSharedStreet(street) {
-  return isPublicStreet(street) || homePlaceOf(street) != null;
+  return isPublicStreet(street) || homeFloorOf(street) != null;
+}
+
+/**
+ * The stacks of a save's `streets` left on the floor of a friend's apartment, treehouse or model home (its visit
+ * scene, js/home-rooms.js roomVisitScene): [{ key, where, rows }], where as a Moving Box says it. PURE.
+ */
+export function strandedRooms(streets) {
+  return Object.entries(streets && typeof streets === 'object' ? streets : {})
+    .map(([key, rows]) => ({ key, at: readRoomVisit(key), rows: (Array.isArray(rows) ? rows : []).filter((r) => r && Number(r.count) > 0) }))
+    .filter((s) => s.at && s.rows.length)
+    .map(({ key, at, rows }) => ({ key, where: `a friend's ${HOME_KINDS[at.kind].noun}`, rows }));
 }
 
 /**
@@ -313,10 +348,10 @@ export function shareReason(classTsid, table, { street = '', ownHome = false, he
   return '';
 }
 
-/** A house (with its back yard) or a Tower floor (drops.go dropIndoors): where like stacks join. */
+/** A house (with its back yard), a Tower floor or a home's room (drops.go dropIndoors): where like stacks join. */
 export function isFloorPlace(street) {
-  const room = homePlaceOf(street)?.room;
-  return room === 'interior' || room === 'tower';
+  const room = homeFloorOf(street)?.room;
+  return Boolean(room) && room !== 'street';
 }
 
 /**
@@ -495,13 +530,13 @@ export function normalizeItem(raw) {
  * side 'dropped' (the stack left the pack), 'took' (picked up) or 'back'
  * (it came home). label(c, n) names a class.
  */
-export function dropEffect(side, item, label = nameOfItem) {
+export function dropEffect(side, item, label = nameOfItem, why = '') {
   const it = normalizeItem(item);
   if (!it) return null;
   const name = label(it.c, it.n);
   if (side === 'dropped') return { pack: { [it.c]: -it.n }, tool: null, line: DROP_TEXT.dropped(it.n, name), sound: 'ITEM_DROP' };
   const tool = it.r != null || it.t != null ? { c: it.c, r: it.r ?? null, ...(it.t != null ? { t: it.t } : {}) } : null;
-  if (side === 'back') return { pack: { [it.c]: it.n }, tool, line: DROP_TEXT.back(it.n, name), sound: 'ITEM_PICKUP' };
+  if (side === 'back') return { pack: { [it.c]: it.n }, tool, line: (why === 'home' ? DROP_TEXT.homeGone : DROP_TEXT.back)(it.n, name), sound: 'ITEM_PICKUP' };
   return { pack: { [it.c]: it.n }, tool, line: DROP_TEXT.picked(it.n, name), sound: 'ITEM_PICKUP' };
 }
 

@@ -84,10 +84,13 @@ import { GIFT_WRAPPED } from '../gifts.js?v=d7288bd3';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
-import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { ownGroundPlaces, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
+import { HOME_KINDS } from '../home-kinds.js?v=e545624e';
+import { homeRoomNo, readRoomStreet, readRoomVisit } from '../home-rooms.js?v=ad14001e';
+import { stackUnits } from '../whole-stack.js?v=021af262';
 import { pileMaxOf } from '../world-items.js?v=716605dd';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf } from '../drops-mp.js?v=4f7f6ee6';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, atticPickupRule, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homeFloorOf, homePlaceOf, isFloorPlace, isHouseAtticStack, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue, ledgerFloorOf, strandedRooms } from '../drops-mp.js?v=4f7f6ee6';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=e894e9ad';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -113,6 +116,8 @@ export const SEEN_FLOORS = 12;
 export { PLAY_HERE_STATES };
 
 let multiplayer = false;
+/** What older saves left in friends' rooms was looked for since the save was read (bringStranded). */
+let strandedLooked = false;
 /** #831: the owner was told once that visitors can pick up what is left on their Tower floor (kept in the save). */
 let towerHintShown = false;
 
@@ -488,6 +493,14 @@ function createSession(engine, client) {
     const scene = String(engine.streetTsid || '');
     if (!s || !scene) return null;
     if (isPublicStreet(s)) return s === scene ? { street: s, key: s, ox: 0, ownHome: false } : null;
+    // An apartment, a treehouse or a model home (js/home-rooms.js): that very room, its owner's own scene or a visit's.
+    const room = readRoomStreet(s);
+    if (room) {
+      const visit = readRoomVisit(scene);
+      const own = !visit && scene === HOME_KINDS[room.kind].scene && homeRoomNo(room.kind) === room.room && room.owner === me().id;
+      if (!own && !(visit && visit.owner === room.owner && visit.kind === room.kind && visit.room === room.room)) return null;
+      return { street: s, key: String(engine.dropTsid || scene), ox: 0, ownHome: own };
+    }
     const place = homePlaceOf(s);
     if (!place) return null;
     const o = engine.query?.('homeDropOrigin', engine);
@@ -563,7 +576,7 @@ function createSession(engine, client) {
    * One settled op: true when it was applied now (`copy`: the tool chosen for a drop; `claim`: where
    * Decoration Mode sets a stack taken whole, R50; when it can't go there it comes to the pack).
    */
-  function apply(op, side, item, at = null, copy = null, claim = null, { sounded = false, bot = null, bag = '' } = {}) {
+  function apply(op, side, item, at = null, copy = null, claim = null, { sounded = false, bot = null, bag = '', why = '' } = {}) {
     if (!op || engine.query?.('ledgerReceipt', op, engine) !== true) return false;
     if (side === 'took' && claim && setDownClaim(claim, item, sounded)) return true;
     // G1316: the Crafty Bot's take goes into its job (and is saved there); one it stopped waiting for, to the pack.
@@ -575,7 +588,7 @@ function createSession(engine, client) {
         return true;
       }
     }
-    const fx = dropEffect(side, item, itemLabel);
+    const fx = dropEffect(side, item, itemLabel, why);
     if (!fx) return false;
     const inv = engine.inv;
     // A wrapped Gift Box moves with what is inside: out of (or into) the gifts slice and the pack (gifts-feature).
@@ -621,8 +634,52 @@ function createSession(engine, client) {
     return true;
   }
 
+  /** In a friend's apartment, treehouse or model home, where nothing is left as the visitor's own (js/drops-mp.js). */
+  function atFriends() {
+    return readRoomVisit(engine.streetTsid) != null;
+  }
+
+  /** Whether a class can not go down in the friend's room stood in: DROP_TEXT.friendsRoom's reason (null: it can, or this is no such room). */
+  function keptAtFriends(c) {
+    if (!atFriends() || !table) return false;
+    const p = here();
+    return Boolean(p && reasonAt(p, c));
+  }
+
+  /**
+   * What an older save left on the floors of friends' rooms comes home: each room's stacks whole into a Moving Box
+   * in your house, out of their old place in the same save, so once. With no house, or no room for the box, they
+   * wait where they are. True when it is done for this load.
+   */
+  function bringStranded() {
+    const rooms = strandedRooms(ownGroundPlaces(engine));
+    if (!rooms.length) return true;
+    if (engine.homeOwned?.() !== true) return false;
+    const units = (list) => JSON.stringify(Object.entries(list.reduce((all, s) => stackUnits(s, all), {})).sort());
+    let brought = false;
+    for (const { key, where, rows } of rooms) {
+      const spec = { where, stacks: rows };
+      const fits = engine.query?.('movingBoxPack', { ...spec, dryRun: true }, engine);
+      if (!Array.isArray(fits) || units(fits.flatMap((b) => b.items || [])) !== units(rows)) continue;
+      engine.query('movingBoxPack', { ...spec, stacks: rows.map((r) => JSON.parse(JSON.stringify(r))) }, engine);
+      for (const r of rows) r.count = 0;
+      pruneOwnGround(engine, key);
+      brought = true;
+    }
+    if (brought) {
+      engine.droppedItemsChanged?.();
+      tell(DROP_TEXT.strandedHome, 6000);
+    }
+    return true;
+  }
+
   /** The own-drop fallback (the class can't be shared after all, or no server): as the game drops it in solo. */
   function dropOwn(d) {
+    if (atFriends()) {
+      if (d.bag) engine.query?.('packBagStays', d.bag, engine);
+      tell(DROP_TEXT.friendsRoom);
+      return;
+    }
     // A present the street would not share goes down whole, the player's own (game.js dropWholeStack says so).
     if (d.gift) {
       engine.dropWholePackStack?.(d.c, d.x, d.y);
@@ -870,7 +927,7 @@ function createSession(engine, client) {
   });
 
   client.on('msg:ground_back', (msg) => {
-    apply(String(msg.op || ''), 'back', msg.box ? { ...msg.item, box: normalizeItem({ ...msg.item, box: msg.box })?.box } : msg.item);
+    apply(String(msg.op || ''), 'back', msg.box ? { ...msg.item, box: normalizeItem({ ...msg.item, box: msg.box })?.box } : msg.item, null, null, null, { why: String(msg.why || '') });
   });
 
   client.on('state', ({ state } = {}) => {
@@ -1048,12 +1105,19 @@ function createSession(engine, client) {
   function drop({ classTsid, count, x, y, copy = null, into = null, merge = true, bag = '', float = false }) {
     const p = here();
     const c = String(classTsid || '');
-    if (!p) return offlineDrop(c);
+    // In a friend's room it is shared or it stays in the pack, whatever is not ready yet.
+    const friends = (line) => {
+      if (!atFriends()) return null;
+      if (bag) engine.query?.('packBagStays', String(bag), engine);
+      tell(line);
+      return true;
+    };
+    if (!p) return offlineDrop(c) || friends(DROP_TEXT.busy);
     if (!table) {
       loadTable();
-      return null;
+      return friends(DROP_TEXT.busy);
     }
-    if (reasonAt(p, c)) return null;
+    if (reasonAt(p, c)) return friends(DROP_TEXT.friendsRoom);
     if (dropping && Date.now() - dropping.at >= WAIT_MS) giveUp(); // no answer came: let the next go
     if (countItem(engine.inv, c) < 1) return null;
     // R76: a bag's drop that goes nowhere leaves the bag where it is (no longer marked to leave).
@@ -1287,7 +1351,7 @@ function createSession(engine, client) {
     if (!DROP_OP.test(sid)) return null;
     // #733: a floor drawn while the window waits on Play here is not the owner's to move.
     if (frozen && client.state !== 'online') return { ok: false, reason: 'offline', msg: offlineLine(client) };
-    if (!p?.ownHome || !homePlaceOf(p.street)) return { ok: false, reason: 'place', msg: DROP_TEXT.notHome };
+    if (!p?.ownHome || !homeFloorOf(p.street)) return { ok: false, reason: 'place', msg: DROP_TEXT.notHome };
     const s = stacks.get(sid);
     if (!s) {
       redraw();
@@ -1397,8 +1461,7 @@ function createSession(engine, client) {
     if (/^pend-/.test(sid)) return { ok: false, reason: 'busy', msg: DROP_TEXT.busy };
     if (!DROP_OP.test(sid)) return null;
     if (frozen && client.state !== 'online') return { ok: false, reason: 'offline', msg: offlineLine(client) };
-    const place = p ? homePlaceOf(p.street) : null;
-    if (!p?.ownHome || !place || (place.room !== 'interior' && place.room !== 'tower')) return { ok: false, reason: 'place', msg: DROP_TEXT.notHome };
+    if (!p?.ownHome || !isFloorPlace(p.street)) return { ok: false, reason: 'place', msg: DROP_TEXT.notHome };
     if (!stacks.has(sid)) {
       redraw();
       return { ok: false, reason: 'gone', msg: DROP_TEXT.gone };
@@ -1687,6 +1750,9 @@ function createSession(engine, client) {
     botWear,
     wouldShare,
     fits,
+    atFriends,
+    keptAtFriends,
+    bringStranded,
     here,
     sync,
     shift,
@@ -1786,11 +1852,14 @@ export const dropsMpFeature = {
   restore(slice, engine) {
     multiplayer = engine?.mode === 'multiplayer';
     towerHintShown = multiplayer && slice?.towerHint === 1;
+    strandedLooked = false;
   },
 
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;
-    ensure(engine)?.tick(Date.now());
+    const s = ensure(engine);
+    if (s && !strandedLooked) strandedLooked = s.bringStranded();
+    s?.tick(Date.now());
   },
 
   /**
@@ -1868,6 +1937,18 @@ export const dropsMpFeature = {
     return rareRefusal(target, engine) || atticRefusal(target, engine) || null;
   },
 
+  /** game.js packDropBlockReason: in a friend's apartment, treehouse or model home, what the shared floor can't take stays in the pack. */
+  packDropBlockReason(classTsid, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.keptAtFriends(String(classTsid || '')) ? DROP_TEXT.friendsRoom : null;
+  },
+
+  /** game.js packBagDropBlockReason: a bag with things in it can't lie on a shared floor, so not there either. */
+  packBagContentBlockReason(classTsid, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.atFriends() ? DROP_TEXT.friendsRoomBag : null;
+  },
+
   /** R50 (homes-feature Decoration Mode): the owner moved a shared stack; it is set down in their save when the site says it moved. */
   claimSharedStack(id, to, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
@@ -1925,7 +2006,7 @@ export const dropsMpFeature = {
   homeStackMarks(engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     const p = session.here();
-    return p?.ownHome === true && homePlaceOf(p.street) != null ? true : null;
+    return p?.ownHome === true && homeFloorOf(p.street) != null ? true : null;
   },
 
   /** G1316 (craftybot-feature locationRows): the shared stacks at `tsid` the owner's Crafty Bot may take, or null. */

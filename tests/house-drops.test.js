@@ -281,8 +281,7 @@ describe('solo', () => {
 describe('the server and the site', () => {
   it('drops.go shares the house and the Tower floors and names them for the site', { skip: HAS_SERVER ? false : 'no server checkout' }, () => {
     const go = readFileSync(serverPath('drops.go'), 'utf8');
-    assert.match(go, /dropTowerSiteRe = regexp\.MustCompile\(`\^TOWER-\(\[1-9\]\[0-9\]\{0,17\}\)-\(\[0-9\]\)\$`\)/);
-    assert.match(go, /func dropHomeOwner\(street string\) int64 \{\n\tif id, _ := homeOwner\(street\); id > 0 \{\n\t\treturn id\n\t\}\n\treturn towerOwner\(street\)\n\}/);
+    assert.match(go, /func dropHomeOwner\(street string\) int64 \{\n\tif id, _ := homeOwner\(street\); id > 0 \{\n\t\treturn id\n\t\}\n\tif id, _, _ := homeRoomOf\(street\); id > 0 \{\n\t\treturn id\n\t\}\n\treturn towerOwner\(street\)\n\}/);
     assert.doesNotMatch(go, /The house, its back yard and the Tower's floors stay each player's own/);
   });
 

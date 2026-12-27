@@ -242,7 +242,8 @@ describe('solo', () => {
 describe('the server and the site', () => {
   it('drops.go shares HOME_<owner> and keeps the rest private', { skip: HAS_SERVER ? false : 'no server checkout' }, () => {
     const go = readFileSync(serverPath('drops.go'), 'utf8');
-    assert.match(go, /dropHomeSiteRe\s+= regexp\.MustCompile\(`\^\(HOME\|HOUSE\)-\(\[1-9\]\[0-9\]\{0,17\}\)\$`\)/);
+    assert.match(go, /func dropSiteStreet\(street string\) string \{\n\tif dropHomeOwner\(street\) > 0 \{\n\t\treturn strings\.ReplaceAll\(street, "_", "-"\)/);
+    assert.match(go, /if home := strings\.ReplaceAll\(street, "-", "_"\); home != street && dropHomeOwner\(home\) > 0 \{\n\t\treturn home/);
     assert.match(go, /func dropShared\(street string\) bool \{ return !followPrivate\(street\) \|\| dropHomeOwner\(street\) > 0 \}/);
     assert.match(go, /dropHomeOwner\(s\.Street\) != s\.By/, 'the owner\'s own stacks stay on their home street');
   });
