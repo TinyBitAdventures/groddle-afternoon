@@ -18,7 +18,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_PAGE_TEXT, openSitePage, plainLinkClick, setSitePageViewer, siteLinkTip, sitePageHref, sitePageTip, sitePageWhere } from '../public/js/site-pages.js?v=639cc988';
 import { createEncyclopedia, encyclopediaTip } from '../public/js/encyclopedia-links.js?v=dd527830';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=f526173a';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=c49dddb9';
 import { JOB_ASK_TEXT } from '../public/js/street-job-asks.js?v=f57a918e';
 import { PROFILE_PAGE_COPY, profilePageVerb } from '../public/js/profiles.js?v=de7bfb6f';
 
@@ -163,7 +163,7 @@ const ALLOWED = [
   ['public/js/character-switcher.js', /win\.location\.href = to\.href/, 'another character: a play page'],
   ['public/js/classic/classic-panes.js', /win\.location\.assign\('play\/online\/'\)/, 'the online game'],
   ['public/js/features/account-backup-feature.js', /location\.href = (?:multiplayerEntryUrl\(document\.baseURI\)|account\.urls\.online)/, 'the online game'],
-  ['public/js/features/housing-showroom-feature.js', /globalThis\.open\?\.\(lookInsideHref\(/, 'Look inside opens a separate play page for a model home'],
+  ['public/js/features/housing-showroom-feature.js', /globalThis\.open\?\.\(lookInsideHref\(/, 'Look inside opens a separate play page for an estate'],
   ['public/js/features/map-gate-feature.js', /globalThis\.location\.assign\((?:gateHref\(|communityMap\(\)\?\.back)/, 'community map gate moves between play pages'],
 ];
 
@@ -336,7 +336,9 @@ describe('#741 an iPhone Home Screen app, 402x812 (WebKit)', { skip: !wk && 'no 
     }, LIGHTBOX_URL);
     assert.deepEqual(words, { support: 'Support the game, opens in a new tab', ency: 'Encyclopedia (I), opens in a new tab', tab: 'Open in a new tab' }, 'a browser tab keeps its words');
     const r = await press(tab, '#support-btn');
-    await tab.waitForTimeout(500);
+    // A busy computer takes longer than half a second to open it.
+    for (let i = 0; i < 100 && !popups.length; i += 1) await tab.waitForTimeout(100);
+    await tab.waitForTimeout(200);
     await ctx.close();
     assert.equal(r.open, false);
     assert.equal(popups.length, 1, 'a new tab, as before');
