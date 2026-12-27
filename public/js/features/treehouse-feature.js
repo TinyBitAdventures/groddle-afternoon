@@ -774,7 +774,7 @@ function askSell(engine, targetLot = 0) {
   const label = treehouseLotName(h.lot, h.street);
   // #1123: the question names what goes with it; its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
   if (typeof engine.scriptedDialogue !== 'function') return sell(engine, targetLot);
-  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine, targetLot) }));
+  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), left: engine.query?.('homeSaleLeft', engine, { kind: 'treehouse', room: h.room || 0 }) || [], title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine, targetLot) }));
   return true;
 }
 

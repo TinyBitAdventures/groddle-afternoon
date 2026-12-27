@@ -1271,7 +1271,7 @@ function askSell(engine, targetLot = 0) {
   if (typeof engine.scriptedDialogue !== 'function') return release(engine, lot);
   const label = lotName(lot, engine.street?.tsid);
   const kind = kindHere(engine);
-  engine.scriptedDialogue(homeSaleDialog({ kind, label, back: sellBack(paid, kind), paid, title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine, lot) }));
+  engine.scriptedDialogue(homeSaleDialog({ kind, label, back: sellBack(paid, kind), paid, left: ROOMS_OF_THEIR_OWN.includes(kind) ? homesFeature.homeSaleLeft?.(engine, { kind, room: roomAt(engine, engine.street?.tsid, lot) }) || [] : [], title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine, lot) }));
   return true;
 }
 

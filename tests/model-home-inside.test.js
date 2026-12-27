@@ -128,11 +128,22 @@ describe('kept in the save', () => {
     assert.equal(homesFeature.homeSceneReady('interior', engineOf()), null, 'and no home waits for a file');
   });
 
+  it('the last one given up is saved as none left, never left out (the site puts a missing name\'s rooms back, twice the furniture)', () => {
+    const e = engineOf({ query: (h, spec) => (h === 'movingBoxPack' ? [{ items: spec.stacks }] : null) });
+    homesFeature.restore({ modelRooms: { 1: slice().modelRooms[1] } }, e);
+    assert.equal(homesFeature.homeModelGiveBack(e, { room: 1 }).ok, true);
+    const saved = JSON.parse(JSON.stringify(homesFeature.save()));
+    assert.deepEqual(saved.modelRooms, {});
+    homesFeature.restore(saved, e);
+    assert.deepEqual(homesFeature.save().modelRooms, {}, 'and after a reload');
+    assert.equal(homesFeature._state().houseDecor.storage.furniture_chair, 1, 'one chair');
+  });
+
   it('bought again within the day, its furniture goes back where it was, from the Furniture tab', async () => {
     const e = engineOf({ query: (h, spec) => (h === 'movingBoxPack' ? [{ items: spec.stacks }] : null) });
+    await S.loadModelHome('alakol-large');
     homesFeature.restore(slice(), e);
     const spot = { street: AT.street, lot: AT.lot };
-    await S.loadModelHome('alakol-large');
     const was = homesFeature._state().roomParts('model', 1).decor.placed.map(({ x, y, classTsid }) => ({ x, y, classTsid }));
     assert.equal(homesFeature.homeModelGiveBack(e, { room: 1, keep: { ...spot, settings: { showName: false } } }).ok, true);
     assert.equal(homesFeature._state().houseDecor.storage.furniture_chair, 1);
@@ -140,7 +151,7 @@ describe('kept in the save', () => {
     homesFeature.restore(slice(), e);
     homesFeature.homeModelGiveBack(e, { room: 1, keep: { ...spot, settings: { showName: false } } });
     assert.deepEqual(homesFeature.homeBuybackRestore(e, { kind: 'model', ...spot, room: 1 }).settings, { showName: false });
-    await new Promise((r) => setTimeout(r, 20));
+    for (let i = 0; i < 100 && !homesFeature._state().roomParts('model', 1)?.decor.placed.length; i += 1) await new Promise((r) => setTimeout(r, 10));
     assert.deepEqual(homesFeature._state().roomParts('model', 1).decor.placed.map(({ x, y, classTsid }) => ({ x, y, classTsid })), was);
     assert.ok(!homesFeature._state().houseDecor.storage.furniture_chair, 'taken from the tab, none made');
   });

@@ -313,6 +313,27 @@ describe('a garden numbered as the Tower on the home street', () => {
 });
 
 describe('small rules of a home of one\'s own', () => {
+  it('food in a Piggy Feeder can\'t come back (it keeps how much, never which): the question before the sale says so, for that home alone', async () => {
+    const { HOME_SALE_FEEDER, homeSaleText } = await import(`../public/js/${keyed('features/quarter-feature.js', 'home-sale.js')}`);
+    for (const kind of KINDS) {
+      const e = page();
+      furnish(e);
+      const n = FIRST[kind] + 1;
+      const { machines } = e.world[keyOf(kind, n)]['animal-husbandry'];
+      machines.push({ classTsid: 'piggy_feeder', x: 1, inside: 0 });
+      assert.deepEqual(homesFeature.homeSaleLeft(e, { kind, room: n }), [], 'an empty one says nothing');
+      machines[1].inside = 12;
+      assert.deepEqual(homesFeature.homeSaleLeft(e, { kind, room: n }), [HOME_SALE_FEEDER]);
+      assert.deepEqual(homesFeature.homeSaleLeft(e, { kind, room: FIRST[kind] }), [], 'not for the other');
+      const text = homeSaleText({ kind, label: 'x', back: 5, paid: 10, left: [HOME_SALE_FEEDER] });
+      assert.equal(text.split(HOME_SALE_FEEDER).length, 2);
+      if (kind === 'model') assert.ok(text.indexOf(HOME_SALE_FEEDER) < text.indexOf('What you keep:'), 'with what is lost');
+      assert.equal(sell(e, kind, n).ok, true, 'and the feeder itself comes home');
+      assert.equal(box._movingBoxState().boxes.flatMap((b) => b.items).filter((q) => q.classTsid === 'piggy_feeder').length, 1);
+      box._resetMovingBox();
+    }
+  });
+
   it('each home counts its own visits; the first of a kind already lived in keeps the old shared count, once', () => {
     const first = {};
     assert.equal(countHomeVisit(first, { now: 1, shared: 40 }).visitCount, 40);

@@ -134,7 +134,7 @@ import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=4c6863fa
 import { homeMusicFile } from '../homes.js?v=42f864ac';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=1f3c9d6c';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=2073ab2a';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseLotName } from '../treehouse.js?v=2073ab2a';
 import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=00000000';
 import { modelLayoutOf } from '../quarter.js?v=16fc30c2';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
@@ -643,13 +643,14 @@ function createSession(engine, client) {
         return;
       }
     }
+    const model = room === 'model' ? { layout, modelRoom: visit.roomNo, modelStreet: modelStreetOf() } : {};
     const built = visitorHomeScene(engine, visit.view, room, {
       returnLabel: wayOutOf(visit.returnTo).label,
       floor,
       via,
       doorX,
       ...(room === 'apartment' && visit.returnTo?.tsid ? { apartmentStreet: visit.returnTo.tsid, ...(aptLotMatch ? { lot: Number(aptLotMatch[1]) } : {}) } : {}),
-      ...(room === 'model' ? { layout, modelRoom: visit.roomNo, modelStreet: modelStreetOf() } : {}),
+      ...model,
     });
     const tower = room === 'tower' ? visitorHomeState(visit.view).tower : null;
     const stop = tower ? elevatorStops(tower).find((row) => row.index === built.floor) : null;
@@ -675,7 +676,7 @@ function createSession(engine, client) {
       platforms: built.platforms,
       // Lane treeyard: a treehouse's steps down to its yard (the built scene's climb walls), else none.
       walls: Array.isArray(built.walls) ? built.walls : [],
-      spawn: { x, y: onRoof ? onRoof.y : spawnYOf(built, x, room === 'model' ? atY : null) },
+      spawn: { x, y: onRoof ? onRoof.y : (Number.isFinite(built.spawnYFor?.(x)) ? built.spawnYFor(x) : built.groundY) },
       returnTo: visit.returnTo,
       // #474: the visited home's own music, as at your own. #661: its street style now (the owner's
       // Change Style rebuilds this scene in place, G944), not the look it was bought in.
@@ -690,6 +691,8 @@ function createSession(engine, client) {
       // G944: rebuilt in place for the owner's change: the windows open here stay.
       keepWindows: quiet,
     };
+    // A model home has floors over each other: built again round you, you stay on yours.
+    if (room === 'model' && atY != null) scene.spawn.y = built.spawnYFor(x, atY);
     const from = { label: engine.street?.label || '', hub: engine.street?.hubName || '' };
     // G1227 (#644): this home's own room remembers its last visit (a rebuild in place is no visit).
     const seen = quiet ? null : homeVisitSeen(slice, homeVisitKey(visit.owner, room, sceneFloor));
@@ -758,7 +761,7 @@ function createSession(engine, client) {
         toLabel: label,
         toHub: 'Homes',
         // `through`: a Quarter lot's front or an apartment door the visit came by (features/quarter-feature.js).
-        pol: { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}), ...(through ? { door: through } : {}) },
+        pol: Object.assign(cardDoor(room, through), { type: polType, ownerName: visit.name, ...(customName ? { customName } : {}), ...(seen ? { visit: seen } : {}) }),
         onMid: async () => {
           setup();
           if (scene?.background) {
@@ -774,15 +777,16 @@ function createSession(engine, client) {
     }
   }
 
-  /** Where the scene stands you at x; `y` (a model home has floors over each other) the height you were at. */
-  function spawnYOf(built, x, y) {
-    const at = y == null ? built.spawnYFor?.(x) : built.spawnYFor?.(x, y);
-    return Number.isFinite(at) ? at : built.groundY;
-  }
-
   /** The street of the model home visited, and its layout: its address's (js/quarter.js), never its saved row's word. */
   const modelStreetOf = () => visit?.view?.model?.street || visit?.returnTo?.tsid || '';
   const visitLayout = () => modelLayoutOf(modelStreetOf()) || visit?.layout || '';
+
+  /** What the loading card says of the door gone through: its address, the kind of home, and no owner where they hide their name. */
+  function cardDoor(room, through) {
+    const tree = room === 'treehouse' ? visit.view.treehouse : null;
+    const door = through || (tree?.lot ? treehouseLotName(tree.lot, tree.street) : '');
+    return { ...(door ? { door } : {}), ...(homeKindRow(room)?.rooms ? { place: room } : {}), ...(visit.hideName ? { hidden: true } : {}) };
+  }
 
   function registerTargets(room, spots) {
     const t = {};
@@ -1924,6 +1928,37 @@ function createSession(engine, client) {
     show('street', { arrive: 'door' });
   }
 
+  /** Asks waiting for the realtime server's answer to a pass (home_pass_ok): { owner, done }. */
+  let passAsks = [];
+  /** No answer by then is no let-in: the door is knocked at. */
+  const LET_IN_WAIT_MS = 2500;
+
+  /**
+   * Whether a let-in the site shows me a home of theirs by still stands. Its proof is good for ten minutes (homes.go
+   * homeInLife), but the let-in ends sooner: the owner locks that door, goes out, gives the home up. Only the realtime server
+   * knows, and its answer to the pass has a fresh proof for each let-in that stands. So a home shown by nothing but an
+   * old proof is never drawn before that; a key needs no asking, nor an open door I hold no proof for.
+   */
+  async function stillLetIn(view, { owner, roomNo }, kind) {
+    const place = placeName(kind, roomNo);
+    if (!insideProof(owner, Date.now(), place) || holdsKeyFrom(keys, owner, place) || (kind === 'apartment' ? view.aptKey : view.key) === true) return true;
+    forgetInside(owner);
+    if (!view.pass || client.state !== 'online') return false;
+    busy = true;
+    try {
+      await new Promise((resolve) => {
+        const ask = { owner, done: resolve };
+        passAsks.push(ask);
+        setTimeout(resolve, LET_IN_WAIT_MS);
+        client.send('home_pass', { token: view.pass });
+      });
+    } finally {
+      passAsks = passAsks.filter((a) => a.owner !== owner);
+      busy = false;
+    }
+    return Boolean(insideProof(owner, Date.now(), place));
+  }
+
   // —— An apartment's door (js/apartment.js, features/quarter-feature.js) ——
   /** A knock at an apartment door waiting for its owner: { owner, name, through, returnTo }, or null. */
   let aptKnock = null;
@@ -1972,10 +2007,10 @@ function createSession(engine, client) {
     // Austin 2026-12-01: an owner who hides their name on the door comes from the site with none: never named by it, nor inside.
     const hideName = view.owner.hidden === true;
     owner = view.owner.id; // a hidden door is asked for by its stand-in; the knock is at its owner's
-    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: String(via || ''), through: String(through || ''), returnTo, roomNo: cleanRoomNo(roomNo) };
+    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: String(via || ''), through: String(through || ''), returnTo, roomNo: cleanRoomNo(roomNo), lot: Number(lot) || 0 };
     // In with the apartment's key ("Go inside": apartment keys, 2026-11-30) or let in at this door already
     // (the apartment's own proof); a house key is the house's, so it is no way in here.
-    if (view.insideApartment) return enterApartmentVisit(view, spot);
+    if (view.insideApartment && await stillLetIn(view, spot, 'apartment')) return enterApartmentVisit(view, spot);
     // No key: knock (the site's pass first, so the server knows whose door this is).
     if (knocking === owner) {
       notice(T.asked(sayName(spot)), 3000);
@@ -1991,10 +2026,10 @@ function createSession(engine, client) {
     return true;
   }
 
-  async function enterApartmentVisit(view, { name, through, returnTo, hideName = false, via = '', roomNo = 0 }) {
+  async function enterApartmentVisit(view, { name, through, returnTo, hideName = false, via = '', roomNo = 0, lot = 0 }) {
     aptKnock = null;
     knocking = 0;
-    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, via, view, room: 'apartment', roomNo, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, via, view, room: 'apartment', roomNo, lot, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
@@ -2071,8 +2106,8 @@ function createSession(engine, client) {
     const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
     const hideName = view.owner.hidden === true;
     owner = view.owner.id; // as at an apartment's door
-    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: place, through: String(through || ''), returnTo, roomNo: cleanRoomNo(roomNo) };
-    if (view.insideTreehouse) return enterTreehouseVisit(view, spot);
+    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: place, through: String(through || ''), returnTo, roomNo: cleanRoomNo(roomNo), lot: Number(lot) || 0 };
+    if (view.insideTreehouse && await stillLetIn(view, spot, 'treehouse')) return enterTreehouseVisit(view, spot);
     if (knocking === owner) {
       notice(T.asked(sayName(spot)), 3000);
       return false;
@@ -2087,10 +2122,10 @@ function createSession(engine, client) {
     return true;
   }
 
-  async function enterTreehouseVisit(view, { name, through, returnTo, hideName = false, roomNo = 0 }) {
+  async function enterTreehouseVisit(view, { name, through, returnTo, hideName = false, roomNo = 0, lot = 0 }) {
     treeKnock = null;
     knocking = 0;
-    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, via: placeName('treehouse', roomNo), view, room: 'treehouse', roomNo, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id, placeName('treehouse', roomNo)), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, via: placeName('treehouse', roomNo), view, room: 'treehouse', roomNo, lot, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id, placeName('treehouse', roomNo)), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
     passes.start(visit.owner, view);
     sendPass();
     engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
@@ -2168,7 +2203,7 @@ function createSession(engine, client) {
     const hideName = view.owner.hidden === true;
     owner = view.owner.id; // as at an apartment's door
     const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: place, through: String(through || ''), returnTo, roomNo: cleanRoomNo(roomNo), layout: String(layout || ''), lot: Number(lot) || 0 };
-    if (view.insideModel) return enterModelVisit(view, spot);
+    if (view.insideModel && await stillLetIn(view, spot, 'model')) return enterModelVisit(view, spot);
     if (knocking === owner && modelKnock?.roomNo === spot.roomNo) {
       notice(T.asked(sayName(spot)), 3000);
       return false;
@@ -2196,17 +2231,18 @@ function createSession(engine, client) {
   }
 
   /**
-   * The realtime server has the door of the model home shut to me, though the site showed it: a let-in from before its
-   * owner locked it or went out, whose proof is good for a few minutes more. The proof goes, I am back on the street, and
-   * the door I clicked is knocked at (once: with no proof left the site decides as for anybody).
+   * The realtime server has the door of the home I went into shut to me, though the site showed it: a let-in that ended
+   * as I came in. The proof goes, I am back outside, and the door I clicked is knocked at (once: with no proof left the
+   * site decides as for anybody).
    */
   async function shutOut() {
-    const { owner, name, through, lot, roomNo, layout } = visit;
-    const wasLetIn = Boolean(insideProof(owner, Date.now(), placeName('model', roomNo)));
+    const { owner, name, through, lot, roomNo, layout, room } = visit;
+    const wasLetIn = Boolean(insideProof(owner, Date.now(), placeName(room, roomNo)));
     forgetInside(owner);
-    if (!wasLetIn) notice(T.modelLocked, 3200);
+    if (!wasLetIn) notice(placeLockedText(placeName(room, roomNo)), 3200);
     await goBack();
-    if (wasLetIn) await visitModelHome(owner, { name, through, lot, roomNo, layout });
+    const again = { apartment: visitApartment, treehouse: visitTreehouse, model: visitModelHome }[room];
+    if (wasLetIn) await again(owner, { name, through, lot, roomNo, layout });
   }
 
   /** Let in after a knock at a model home's door (home_open, home_let_in): that home read again with the proof, then in. */
@@ -2611,6 +2647,7 @@ function createSession(engine, client) {
     // R99: and one for each other apartment or treehouse let into (its own name is in the proof).
     const more = Object.values(msg.insideRooms && typeof msg.insideRooms === 'object' ? msg.insideRooms : {});
     for (const proof of more) rememberInside(msg.owner, proof);
+    for (const a of passAsks) if (a.owner === Number(msg.owner)) a.done();
     if (!visit || Number(msg.owner) !== visit.owner) return;
     passes.accepted();
     // #934: the read refreshHome held back goes again with the fresh proof.
@@ -2639,7 +2676,7 @@ function createSession(engine, client) {
       goBack();
     } else if (code === 'home_locked' && visit.room === 'interior') {
       goOutside();
-    } else if (code === 'home_locked' && visit.room === 'model') {
+    } else if (code === 'home_locked' && homeKindRow(visit.room)?.rooms) {
       shutOut();
     }
   });

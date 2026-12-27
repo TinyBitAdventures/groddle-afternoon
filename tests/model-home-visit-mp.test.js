@@ -61,7 +61,7 @@ let may;
 let tended;
 let asked;
 let hidden = false;
-const at = (place) => ({ 'model:1': { at: 'model:1', kind: 'model', room: 1, street: LARGE, lot: 1116, layout: 'alakol-large', showName: true }, 'model:2': { at: 'model:2', kind: 'model', room: 2, street: MEDIUM, lot: 2125, layout: 'alakol-medium', showName: true }, 'apartment:1': { at: 'apartment:1', kind: 'apartment', room: 1, street: 'GDOBRNDMU2V2Q34', lot: 240, showName: true } })[place];
+const at = (place) => ({ 'model:1': { at: 'model:1', kind: 'model', room: 1, street: LARGE, lot: 1116, layout: 'alakol-large', showName: true }, 'model:2': { at: 'model:2', kind: 'model', room: 2, street: MEDIUM, lot: 2125, layout: 'alakol-medium', showName: true }, 'apartment:1': { at: 'apartment:1', kind: 'apartment', room: 1, street: 'GDOBRNDMU2V2Q34', lot: 240, showName: true }, 'treehouse:1': { at: 'treehouse:1', kind: 'treehouse', room: 1, street: 'GTRDW1100BLOCK1', lot: 1125, style: 'gf02', showName: true } })[place];
 let saved;
 const answer = () => {
   const rooms = [...may.in].filter((p) => at(p)).map(at);
@@ -157,6 +157,7 @@ beforeEach(async () => {
   await settle(5);
   may = { in: new Set(), keys: new Set() };
   saved = { 'model:1': modelRoom(1), 'model:2': modelRoom(2, 'alakol-medium'), 'apartment:1': plain({ placed: [], balcony: createBalconyState({ items: [{ id: 1, protoClass: 'proto_crop_garden_small', rx: 200, placedAt: 0, wear: 0 }], nextId: 2, gardens: { 1: dry() } }) }) };
+  saved['treehouse:1'] = plain({ placed: [] });
   hidden = false;
   tended = [];
   asked = [];
@@ -246,28 +247,57 @@ describe('at the door of someone\'s model home', () => {
     assert.equal(toasts.at(-1), 'That model home is locked.');
   });
 
-  it('let in before, and the door shut since: put back outside, and it is knocked at as for anybody', async () => {
-    // The site still shows it for the let-in's few minutes; the realtime server does not.
-    const kept = globalThis.groddleNeighbours;
-    client.msg({ t: 'home_pass_ok', owner: 12, insideRooms: { 'model:1': proof('model:1') } });
-    may.in.add('model:1');
-    await goIn(1);
-    assert.equal(kept.visit.room, 'model');
-    may.in.clear();
-    for (const fn of listeners.get('error')) fn({ code: 'home_locked', message: 'That model home is locked.' });
-    await settle(60);
-    assert.equal(kept.visit, null);
-    assert.equal(entered.at(-1)[0], LARGE);
-    assert.doesNotMatch(asked.at(-1), /in=/, 'the old let-in is not used again');
-    assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 12, lot: 1116 }]);
-    // With no let-in to blame (a key, an open door) it says locked, and does not go round again.
-    may.in.add('model:1');
-    await goIn(1);
-    for (const fn of listeners.get('error')) fn({ code: 'home_locked', message: 'That model home is locked.' });
-    await settle(60);
-    assert.equal(toasts.at(-1), 'That model home is locked.');
-    assert.equal(take('home_knock').length, 0);
-  });
+  // One let in who left; their proof is good for ten minutes (homes.go homeInLife), the let-in may not be.
+  const KINDS = [
+    { kind: 'model', at: LARGE, lot: 1116, scene: 'MPH_12_MODEL1', go: () => door(1, 1116, 'alakol-large') },
+    { kind: 'apartment', at: 'GDOBRNDMU2V2Q34', lot: 240, scene: 'MPH_12_APT1', go: () => neighboursMpFeature.visitApartment(12, 'Di', engine, { door: '240 Gregarious Towers', lot: 240, roomNo: 1 }) },
+    { kind: 'treehouse', at: 'GTRDW1100BLOCK1', lot: 1125, scene: 'MPH_12_TREE1', go: () => neighboursMpFeature.visitTreehouse({ owner: { id: 12, name: 'Di' }, lot: 1125, roomNo: 1 }, engine) },
+  ];
+  const errors = (m) => { for (const fn of listeners.get('error')) fn(m); };
+  for (const { kind, at: street, lot, scene, go } of KINDS) {
+    const place = `${kind}:1`;
+    it(`${kind}: an old let-in shows nothing of a home shut since; its door is knocked at`, async () => {
+      engine.streetTsid = street;
+      client.msg({ t: 'home_pass_ok', owner: 12, insideRooms: { [place]: proof(place) } });
+      may.in.add(place); // the site goes by the proof
+      sent.length = 0;
+      go();
+      await settle(30);
+      assert.equal(sent.filter((m) => m.t === 'home_pass').length, 1, 'the realtime server is asked');
+      assert.equal(scenes.length, 0, 'and nothing is drawn before it answers');
+      client.msg({ t: 'home_pass_ok', owner: 12 });
+      await settle(30);
+      assert.equal(scenes.length, 0);
+      assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 12, lot }]);
+    });
+
+    it(`${kind}: a let-in that stands walks in, a key without asking`, async () => {
+      engine.streetTsid = street;
+      client.msg({ t: 'home_pass_ok', owner: 12, insideRooms: { [place]: proof(place) } });
+      may.in.add(place);
+      go();
+      await settle(30);
+      client.msg({ t: 'home_pass_ok', owner: 12, insideRooms: { [place]: proof(place) } });
+      await settle(50);
+      assert.equal(scenes.at(-1)?.tsid, scene);
+      assert.equal(take('home_knock').length, 0);
+      // Shut as I come in: back outside, and knocked at as for anybody.
+      may.in.clear();
+      errors({ code: 'home_locked' });
+      await settle(60);
+      assert.deepEqual([globalThis.groddleNeighbours.visit, entered.at(-1)[0]], [null, street]);
+      assert.deepEqual(take('home_knock'), [{ t: 'home_knock', owner: 12, lot }]);
+      client.msg({ t: 'home_answered', owner: 12, allow: false });
+      // An open door has no let-in to blame: locked, said once.
+      may.in.add(place);
+      go();
+      await settle(50);
+      errors({ code: 'home_locked' });
+      await settle(60);
+      assert.match(toasts.at(-1), new RegExp(`^That ${kind === 'model' ? 'model home' : kind} is locked`));
+      assert.equal(take('home_knock').length, 0);
+    });
+  }
 
   it('refused, or nobody answers: said once, and the next knock goes out', async () => {
     await goIn(1);

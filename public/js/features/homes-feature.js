@@ -531,6 +531,7 @@ import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { HOME_ROOM_MAX, cleanRoomNo, homeRoomKey, homeRoomNo, homeRoomOfKey, placeKey, placeName, readPlaceName, setHomeRoomNo } from '../home-rooms.js?v=ad14001e';
+import { HOME_SALE_FEEDER } from '../home-sale.js?v=6ab4c1f7';
 import { HOME_KINDS, isRoomOf } from '../home-kinds.js?v=e545624e';
 import { modelLayoutOf } from '../quarter.js?v=16fc30c2';
 import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=00000000';
@@ -972,6 +973,8 @@ let treeLive = false;
 const modelRooms = new Map();
 /** Rows of the save this game can't read (a layout it does not know): kept as they came and saved again. */
 const modelRowsKept = new Map();
+/** This save has, or has had, a model home's room: from then on it always names `modelRooms`, an empty one too. The site takes a save without the name for an older tab's and puts the stored rooms back (HomeRooms.php carry), so a last home sold would come back full. */
+let modelRoomsKnown = false;
 /** Where you are in a model home, or going into it (js/model-home-scene.js normalizeModelAt), else null. */
 let modelAt = null;
 /** Last model home entered (prepareHomePlace returns there after a refused join). */
@@ -1029,6 +1032,7 @@ function modelRoomFor(n, layout = '') {
   if (!row) {
     row = { decor: createModelHomeDecorState(layout), cult: createModelYardState({}, { layout, room }) };
     modelRooms.set(room, row);
+    modelRoomsKnown = true;
   }
   row.decor ||= createModelHomeDecorState(layout);
   row.cult ||= createModelYardState({}, { layout, room });
@@ -1051,6 +1055,7 @@ function restoreModelRooms(slice) {
   modelRooms.clear();
   modelRowsKept.clear();
   const rows = slice?.modelRooms;
+  modelRoomsKnown = Boolean(rows && typeof rows === 'object');
   for (const [k, row] of Object.entries(rows && typeof rows === 'object' && !Array.isArray(rows) ? rows : {})) {
     const room = cleanRoomNo(k);
     if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
@@ -19758,7 +19763,7 @@ export const homesFeature = {
       ...(treehouseSets > 1 ? { treehouseSets } : {}),
       ...(treeAt ? { treehouseAt: treeAt } : {}),
       // Your model homes (own-a-model-home), each by its number with its layout, and where you are in one.
-      ...(modelRooms.size || modelRowsKept.size ? { modelRooms: modelRoomsSaved() } : {}),
+      ...(modelRoomsKnown ? { modelRooms: modelRoomsSaved() } : {}),
       ...(modelAt ? { modelAt: modelAtSaved() } : {}),
       // #1123 part 2: the last sale of each kind, for a rebuy within a game day (a stale one is not saved).
       ...((() => {
@@ -20004,6 +20009,14 @@ export const homesFeature = {
   modelHomeLamp(room) {
     const d = modelRooms.get(cleanRoomNo(room))?.decor;
     return d ? anyLampOn([d]) : null;
+  },
+
+  /** The sale question (js/home-sale.js `left`): what in your home of `kind`, room `room`, can't be packed, a line each; [] when all of it can. */
+  homeSaleLeft(engine, { kind, room = 0 } = {}) {
+    const key = homeRoomKey(kind, room);
+    if (!key || !(engine.visitedStreets?.() || []).some((k) => k === key || k === `${key}_0`)) return [];
+    const { machines } = engine.streetSlot?.('animal-husbandry', cleanRoomNo(room) ? key : `${key}_0`) || {};
+    return (Array.isArray(machines) ? machines : []).some((m) => m?.classTsid === 'piggy_feeder' && Number(m.inside) > 0) ? [HOME_SALE_FEEDER] : [];
   },
 
   /** features/quarter-feature.js: model home `room` is no longer yours: everything in it comes home (modelGiveBack). */

@@ -565,6 +565,9 @@ const POL_DOORS = Object.freeze({
   tower: Object.freeze({ src: 'assets/sprites/loading/enter_tower_door.webp', x: -105, y: -10, w: 409, h: 370 }),
 });
 
+/** A home that is no house, on the card's last line. */
+const POL_KINDS = Object.freeze({ apartment: 'Apartment', treehouse: 'Treehouse', model: 'Model Home' });
+
 export function isPolType(type) {
   return POL_TYPES.includes(type);
 }
@@ -582,14 +585,16 @@ export function nameApostrophe(name) {
  * the house it entered ("Entering 5244 Jolkan Jank Quarter in Kajuu", video
  * QyR8fJZ0Zm4, reference only), the home under it: "240 Gregarious Towers",
  * "(Your Home Street)" (ours: the door leads to the owner's home street).
- * @param {{ type: string, ownerName?: string, customName?: string, door?: string }} pol
+ * `place` (ours): the kind of home within, where it is no house (js/home-kinds.js): "(Ada’s Treehouse)", "(Your Model Home)".
+ * `hidden`: its owner hides their name there, so the card says no more than the door.
+ * @param {{ type: string, ownerName?: string, customName?: string, door?: string, place?: string, hidden?: boolean }} pol
  */
-export function polCardTitle({ type, ownerName = '', customName = '', door = '' } = {}) {
+export function polCardTitle({ type, ownerName = '', customName = '', door = '', place = '', hidden = false } = {}) {
   if (!isPolType(type)) return null;
   let name = ownerName ? nameApostrophe(ownerName) : 'Your';
-  let street = type === 'interior' ? 'House' : 'Home Street';
+  let street = type === 'interior' ? POL_KINDS[place] || 'House' : 'Home Street';
   if (type === 'tower') street = 'Tower';
-  if (door && type !== 'tower') return { entering: 'Entering', name: String(door), street: `(${name} ${street})` };
+  if (door && type !== 'tower') return { entering: 'Entering', name: String(door), street: hidden ? '' : `(${name} ${street})` };
   if (customName) {
     if (type === 'tower') street = `(${name} Tower)`;
     name = customName;

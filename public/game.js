@@ -659,6 +659,7 @@ import {
   setHomeLotHouse,
 } from './js/homes.js?v=42f864ac';
 import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=00000000';
+import { moveKind } from './js/home-move.js?v=66db4144';
 import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=ad14001e';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=d9ecccbe';
 import { houseLabel, shownHouse } from './js/home-house.js?v=389e2c38';
@@ -33308,7 +33309,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
     fromLabel: source.label,
     fromHub: source.hubName,
     toLabel: homeRoomLabel(homeState.room),
-    pol: tripPol || { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
+    pol: tripPol || { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}), ...(throughDoor ? { place: moveKind(source.tsid) } : {}) },
     toHub: (homeState.room === 'interior' && features.query('modelHomeHere', engine, { going: true })?.hall) || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
@@ -33372,7 +33373,7 @@ async function backToApartmentTrip() {
     fromHub: currentStreet?.hubName || '',
     toLabel: res.apartment.label,
     toHub: res.apartment.hall,
-    pol: { type: 'interior', door: res.apartment.label },
+    pol: { type: 'interior', door: res.apartment.label, place: 'apartment' },
     load: () => renderHomeScene('interior', at),
   });
   pushActivity(`You went back to ${res.apartment.label}.`);
