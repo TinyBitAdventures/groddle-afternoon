@@ -9,21 +9,26 @@
  * Run: node --test tests/home-kinds-matrix.test.js
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=1a3ec7d4';
 import * as R from '../public/js/home-rooms.js?v=b236908d';
-import * as K from '../public/js/home-keys.js?v=f68d3677';
-import * as N from '../public/js/neighbours-mp.js?v=dce874e8';
-import * as Y from '../public/js/yard-verbs-mp.js?v=29db9d84';
+import * as K from '../public/js/home-keys.js?v=c8fed75f';
+import * as N from '../public/js/neighbours-mp.js?v=cb1ee0ca';
+import * as Y from '../public/js/yard-verbs-mp.js?v=cb19ea2d';
 import * as L from '../public/js/home-live.js?v=78c00896';
-import * as S from '../public/js/home-storage.js?v=64d14238';
-import * as H from '../public/js/homes.js?v=7c0f7d18';
+import * as S from '../public/js/home-storage.js?v=aa9c05b9';
+import * as H from '../public/js/homes.js?v=cf9ea4ab';
 import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=290c4480';
 import { indoorReason } from '../public/js/indoors.js?v=efba18c3';
-import { arrivalInside } from '../public/js/arrival-line.js?v=67b07200';
+import { arrivalInside } from '../public/js/arrival-line.js?v=39f1d9fc';
 import { NUDGERY_FLOAT_ROOMS, isOwnedHomeFloatStreet } from '../public/js/nudgery.js?v=e2d15ea3';
 import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-finder.js?v=68f31f23';
+import { homeShotState } from '../public/js/home-shot.js?v=fd7e7ecf';
+import { visitHouseRadio } from '../public/js/house-radio.js?v=933d4d81';
+import { HOUSE_RADIO_CLASS } from '../public/js/house-radio-rule.js?v=94bae63a';
+import { polCardTitle } from '../public/js/screen-fx.js?v=d97187c8';
 import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=9bfddc30';
 
 const ME = 7;
@@ -341,6 +346,36 @@ describe('every home has names of its own, in the game', () => {
     }
     assert.equal(new Set(FINDER_ZONES.map((z) => z.label)).size, FINDER_ZONES.length);
     assert.deepEqual([finderWhere({ zone: 'shed' }), finderGoLabel({ zone: 'shed' }), HOME_INTERIOR_PLACES.includes('shed')], ['', '', false]);
+  });
+
+  it('34: the whole-home picture is of the home you stand in, and of none where that is no home', () => {
+    const own = { inHome: true, owned: true, room: 'interior' };
+    for (const kind of HOME_KIND_NAMES) assert.equal(homeShotState({ ctx: own, place: kind })?.kind, kind);
+    assert.equal(homeShotState({ ctx: own }).kind, 'house', 'none named: the house, as before');
+    for (const kind of ['shed', 'constructor', 'street']) assert.equal(homeShotState({ ctx: own, place: kind }), null, kind);
+  });
+
+  it('19: a House Radio heard on a visit is that home\'s own', () => {
+    const radio = (pick) => ({ placed: [{ classTsid: HOUSE_RADIO_CLASS }], houseRadio: { owned: true, on: true, pick } });
+    const v = { decor: radio('track:1'), apartment: radio('track:2'), treehouse: radio('track:3'), model: radio('track:4') };
+    assert.deepEqual(['interior', 'apartment', 'treehouse', 'model'].map((room) => visitHouseRadio(v, { room }).house.pick), ['track:1', 'track:2', 'track:3', 'track:4']);
+    for (const room of ['shed', 'constructor', 'street', 'tower']) assert.equal(visitHouseRadio(v, { room }), null, room);
+  });
+
+  it('10: the house\'s key opens the cabinets of the house, and of no other home', () => {
+    assert.equal(S.houseKeyOpens({}, { key: true }), true);
+    assert.equal(S.houseKeyOpens({}, { key: false }), false);
+    for (const kind of ROOM_KINDS) assert.equal(S.houseKeyOpens({ [kind]: true }, { key: true }), false, kind);
+  });
+
+  it('32: the loading card and the Map\'s home card name the home you are in', () => {
+    const card = (place) => polCardTitle({ type: 'interior', door: 'X', place }).street;
+    assert.deepEqual(['', 'house', 'apartment', 'treehouse', 'model', 'shed', 'constructor'].map(card), ['(Your House)', '(Your House)', '(Your Apartment)', '(Your Treehouse)', '(Your Model Home)', '(Your Home)', '(Your Home)']);
+    assert.deepEqual(['apartment', 'treehouse', 'model'].map(H.inRoomTitle), ['You are in your apartment', 'You are in your treehouse', 'You are in your model home']);
+    for (const place of ['house', 'street', 'tower', 'shed', 'constructor', null]) assert.equal(H.inRoomTitle(place), '', String(place));
+    const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
+    assert.match(game, /const inRoom = homeState\.owned \? inRoomTitle\(place\) : '';/);
+    assert.match(game, /\} else if \(inRoom\) \{\n {4}if \(shortcutWay\) box\.classList\.add\('map-home-return'\);\n {4}title\.textContent = inRoom;/);
   });
 
   it('the words name the home: never the kind\'s id, never another kind', () => {

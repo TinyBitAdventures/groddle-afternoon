@@ -11,10 +11,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOME_CREW_ID, homeCrewId, homeCrewOwner, normalizeHomeCrews } from '../public/js/home-crew-mp.js?v=43659f55';
-import { homeCrewMpFeature } from '../public/js/features/home-crew-mp-feature.js?v=f93c7de0';
+import { HOME_CREW_ID, homeCrewId, homeCrewOwner, normalizeHomeCrews } from '../public/js/home-crew-mp.js?v=b71ffbe4';
+import { homeCrewMpFeature } from '../public/js/features/home-crew-mp-feature.js?v=e575ff07';
 import { createMineRock } from '../public/js/mining.js?v=537631a3';
-import { createQuestState } from '../public/js/quests.js?v=ad012983';
+import { createQuestState } from '../public/js/quests.js?v=fd81347a';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -20,11 +20,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=188f7d9f';
+import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=933d4d81';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=63e1860e';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=d0be7af9';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=41a2245d';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=4dcc480b';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=9a2e3e87';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=d85aedd5';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

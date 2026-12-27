@@ -22,8 +22,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GLITCH_ONE_CLICK, GLITCH_ONE_CLICK_ABSENT, ONE_CLICK_ITEM_OF, isOneClick, oneClickChoice, oneClickItem, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=d0650ab9';
-import { cabinetVerbs } from '../public/js/home-storage.js?v=64d14238';
-import { poleVerbs } from '../public/js/home-street-mp.js?v=ca1b29a3';
+import { cabinetVerbs } from '../public/js/home-storage.js?v=aa9c05b9';
+import { poleVerbs } from '../public/js/home-street-mp.js?v=6f4cbddf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -134,6 +134,6 @@ describe('G661: Glitch\'s one-click items', () => {
     assert.doesNotMatch(enter, /oneClick/);
     assert.match(enter, /if \(t\) openMenuOrDoor\(t\);/);
     const helper = game.slice(game.indexOf('\nfunction openMenuOrDoor('), game.indexOf('\n}\n', game.indexOf('\nfunction openMenuOrDoor(')));
-    assert.match(helper, /if \(isOneClickDoor\(target\) && !currentAction\) \{/);
+    assert.match(helper, /if \(\(isOneClickDoor\(target\) \|\| isModelHomeDoor\(target\)\) && !currentAction\) \{/);
   });
 });

@@ -50,9 +50,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=63e1860e';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=4dcc480b';
 import { copyNote } from '../copy-picks.js?v=af198feb';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=ee1c7571';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=e1ab4fe1';
 import { pieceLabel } from '../furniture-upgrades.js?v=971cc3e7';
 import { animateStyleImg } from '../furniture-anim-img.js?v=d8734b79';
 import { isLoaded, onArrives, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -62,8 +62,8 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, 
 import { draggedStack, takeDragged } from '../drag-stack.js?v=29f714a0';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
 import { placeName } from '../home-rooms.js?v=b236908d';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=dce874e8';
-import { homesFeature } from './homes-feature.js?v=d0be7af9';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=cb1ee0ca';
+import { homesFeature } from './homes-feature.js?v=9a2e3e87';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import {
   SDB_PRICE_MAX,
@@ -71,6 +71,7 @@ import {
   applyOwnerOp,
   boxPlaceOf,
   boxSiteUid,
+  houseKeyOpens,
   cabinetDef,
   cabinetMove,
   cabinetPut,
@@ -101,7 +102,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=64d14238';
+} from '../home-storage.js?v=aa9c05b9';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -133,7 +134,7 @@ import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=d7288bd3';
 import { copyIcon } from '../books.js?v=a5500ec0';
-import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=7fc04ef3';
+import { RARE_ICONS, ensureRareItems } from '../quest-rooms/penalty.js?v=adb1af8e';
 import { redrawnTarget } from '../redrawn-target.js?v=73ac5b9f';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -1487,8 +1488,8 @@ async function refreshVisit(engine) {
     const data = await siteApi().street(owner);
     if (visit?.owner !== owner) return;
     visit.data = data;
-    // The site's street answer names the house's key: in the apartment the key is the apartment's alone.
-    if (!visit.apartment && !visit.model) visit.key = visit.key || data?.key === true;
+    // The site's street answer names the house's key: in an apartment, a treehouse or a model home the key is that home's alone.
+    visit.key = visit.key || houseKeyOpens(visit, data);
     for (const b of data?.boxes || []) setVisitCount(engine, visitLocal(b.uid), Number(b.stock) || 0);
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);

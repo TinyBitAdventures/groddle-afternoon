@@ -24,7 +24,7 @@ import { KEY_RING_TEXT, keyRingChoice } from '../key-ring.js?v=999e4398';
 import { addItem, ensureItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { offMapStreet } from '../map-graph.js?v=75f95faa';
+import { offMapStreet } from '../map-graph.js?v=337a91a9';
 import { isLabHome, modelHome } from '../model-home.js?v=2b31dbe1';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
@@ -43,8 +43,8 @@ import { lotHouseArt } from '../lot-houses.js?v=7c8e1d0e';
 import { ownStaffPlaque } from '../staff-plaque.js?v=001ca258';
 import { enterEventRoom, openGuestInviteCard, openHostEventPlan } from './host-event-feature.js?v=48592092';
 import { hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=e06044e0';
-import { libraryJob } from '../group-hall-library.js?v=4031f71f';
+import { hallRoomJob as hallClubJob } from '../group-hall-social.js?v=72d2c57e';
+import { libraryJob } from '../group-hall-library.js?v=1c3fb34a';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bd836a40';
 import {
   TESTER_LAB_ARRIVE_SCREEN,

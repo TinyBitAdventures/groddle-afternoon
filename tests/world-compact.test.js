@@ -8,7 +8,7 @@ import {
   parsePlayerSave,
   serializePlayerSave,
   stringifyCreatedSave,
-} from '../public/js/player-save.js?v=a3cc1e0a';
+} from '../public/js/player-save.js?v=e6cfe451';
 import { resetStreetQuoinsForNewDay } from '../public/js/quoins.js?v=436447bc';
 
 describe('world-compact: lossless playerState.world compaction', () => {

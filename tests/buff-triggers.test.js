@@ -24,12 +24,12 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=161df41b';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=2d656fee';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=2c410800';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=421fb99e';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=2a774a82';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=54523c5d';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=92812fe4';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=a22d0873';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=2424116e';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=b2eb11a9';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=7bd27eaa';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=0dfd9874';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=5d7adacf';
 import {
   BUFF_ITEM_CATALOG,
@@ -41,14 +41,14 @@ import {
   hasBuff,
   removeBuff,
   tickBuffs,
-} from '../public/js/buffs.js?v=b82a7d6f';
+} from '../public/js/buffs.js?v=55125a5c';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=537631a3';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=f3c1b67b';
 import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=e007760f';
 import { sessionPackage } from '../public/js/meditation.js?v=424ebee6';
-import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=f0bd05c1';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=fb96d954';
+import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=fef8340f';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c7bb895';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const T0 = 1_800_000_000_000;

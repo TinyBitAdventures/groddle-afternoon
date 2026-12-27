@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=c1e1b341';
+import { ACTION_DURATION_MS, DEFAULT_ACTION_MS, DEFAULT_VERBS, INSTANT_VERBS, WAY_AGAIN_MS, WAY_VERBS, actionDurationFor, isWayVerb, wayMustWait } from '../public/js/action-timing.js?v=f6b6a7a4';
 import { worldVerbs } from './world-verb-scan.js';
 
 const PUB = join(import.meta.dirname, '../public');
@@ -35,7 +35,8 @@ const ELSEWHERE = new Map(Object.entries({
   neighbour_noop: '',
 }));
 /** Rows whose id is another row's (`id: verb.id`): that row is in the scan by its own name. */
-const COPIED = new Set(['content.js', 'js/features/patches-feature.js', 'js/features/feast-day-feature.js']);
+// js/model-home-rooms.js: a room's id and label, no verb.
+const COPIED = new Set(['content.js', 'js/model-home-rooms.js', 'js/features/patches-feature.js', 'js/features/feast-day-feature.js']);
 
 const STORAGE = new Set(['js/home-storage.js', 'js/features/home-storage-feature.js']);
 const listed = (id) => {

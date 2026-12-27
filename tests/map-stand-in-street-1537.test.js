@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildHubMapView, findCurrentStreet, homeDoorMapSpot } from '../public/js/map-graph.js?v=75f95faa';
-import { HOME_STREET_TSID } from '../public/js/homes.js?v=7c0f7d18';
+import { buildHubMapView, findCurrentStreet, homeDoorMapSpot } from '../public/js/map-graph.js?v=337a91a9';
+import { HOME_STREET_TSID } from '../public/js/homes.js?v=cf9ea4ab';
 
 const root = join(import.meta.dirname, '..');
 const PUBLIC = join(root, 'public');

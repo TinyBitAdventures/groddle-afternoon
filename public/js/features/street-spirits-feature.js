@@ -126,11 +126,11 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=0f19c805';
-import { getQuestCatalog } from '../content-catalogs.js?v=fb96d954';
-import { questRoomConverse } from './quest-instances-feature.js?v=2f33a63c';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=1556930c';
-import { questDoneAt } from '../quests.js?v=ad012983';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=d0b6e18b';
+import { getQuestCatalog } from '../content-catalogs.js?v=3c7bb895';
+import { questRoomConverse } from './quest-instances-feature.js?v=613035ff';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=e7c5b168';
+import { questDoneAt } from '../quests.js?v=fd81347a';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';
 const TALK_MS = 5000; // the remake's talk bubble; the source talks until the conversation ends

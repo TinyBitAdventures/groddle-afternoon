@@ -13,9 +13,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { mapGeometry, mapPictureHeight, snapshotStreetView, toMap } from '../public/js/ui/street-minimap.js?v=0131a217';
-import { APARTMENT } from '../public/js/apartment.js?v=494894cf';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=9d4f4d35';
-import { INTERIOR } from '../public/js/home-decor.js?v=63e1860e';
+import { APARTMENT } from '../public/js/apartment.js?v=1818c7fd';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=e96c033c';
+import { INTERIOR } from '../public/js/home-decor.js?v=4dcc480b';
 
 const root = join(import.meta.dirname, '..');
 

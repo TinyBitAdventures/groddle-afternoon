@@ -243,7 +243,9 @@ export const HOUSE_RADIO_DECOR = Object.freeze({
  */
 export function visitHouseRadio(v, { owner = '', ownerId = '', room = 'interior' } = {}) {
   // #995: each place keeps its own choice; the apartment's is with the apartment (lane treehome1206: the treehouse's with the treehouse).
-  const own = room === 'apartment' ? v?.apartment || {} : room === 'treehouse' ? v?.treehouse || {} : room === 'model' ? v?.model || {} : null;
+  // `interior` the house; a room none stands in (the street, a Tower floor) or that is no home has none, never the house's.
+  if (!['interior', 'apartment', 'treehouse', 'model'].includes(room)) return null;
+  const own = room === 'interior' ? null : v?.[room] || {};
   const house = normalizeHouseRadio(own ? own.houseRadio : v?.decor?.houseRadio);
   const placed = houseRadioPlaced(own ? [own] : [v?.decor, ...(v?.floors?.upper || [])]);
   if (!house.owned || !placed) return null;

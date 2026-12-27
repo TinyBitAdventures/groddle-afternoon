@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FINDER_TEXT, finderHomeItems } from '../public/js/item-finder.js?v=68f31f23';
-import { finderData, finderPointAt, homeRoomKey } from '../public/js/features/item-finder-feature.js?v=8f1b57bd';
+import { finderData, finderPointAt, homeRoomKey } from '../public/js/features/item-finder-feature.js?v=921e95fc';
 import { FINDER_HOME_KEY, loadFinderHomeOpen, saveFinderHomeOpen } from '../public/js/ui/finder-window.js?v=3e73cbd5';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');

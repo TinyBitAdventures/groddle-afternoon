@@ -9,12 +9,12 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=fb96d954';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=d72e1f90';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d0be7af9';
-import { APARTMENT } from '../public/js/apartment.js?v=494894cf';
-import { furnitureSize } from '../public/js/home-decor.js?v=63e1860e';
-import { TREEHOUSE } from '../public/js/treehouse.js?v=9d4f4d35';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=3c7bb895';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=f26ad059';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9a2e3e87';
+import { APARTMENT } from '../public/js/apartment.js?v=1818c7fd';
+import { furnitureSize } from '../public/js/home-decor.js?v=4dcc480b';
+import { TREEHOUSE } from '../public/js/treehouse.js?v=e96c033c';
 import { pickTarget } from '../public/js/pick.js?v=a8175a4f';
 
 const publicRoot = join(dirname(fileURLToPath(import.meta.url)), '../public');

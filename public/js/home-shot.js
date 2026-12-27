@@ -69,7 +69,9 @@ export function homeShotState({ ctx = null, tower = false, visiting = false, pla
   if (!ctx.owned) return { refused: HOME_SHOT_COPY.refusedVisit };
   if (ctx.room === 'street') return { kind: 'street', label: HOME_SHOT_COPY.street };
   if (ctx.room !== 'interior') return null;
-  const kind = tower ? 'tower' : place === 'tower' || HOME_SHOT_FRAME_KINDS.includes(place) && place !== 'street' ? place : 'house';
+  const kind = tower ? 'tower' : place ?? 'house';
+  // A home there is no picture of is not offered the house's.
+  if (kind === 'street' || !HOME_SHOT_KINDS.includes(kind)) return null;
   return { kind, label: HOME_SHOT_COPY[kind] };
 }
 

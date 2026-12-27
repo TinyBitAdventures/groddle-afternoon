@@ -32,7 +32,7 @@ import { BAG_DEFS, PACK_CAPACITY, giveBag, layoutPack, moveStack, normalizePrefs
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=f2b875a0';
 import { createDroppedItemState, dropInventoryStack, parseDroppedItemState, placeDroppedBag, serializeDroppedItemState } from '../public/js/world-items.js?v=716605dd';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=f3629b40';
-import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=b2513875';
+import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=96160842';
 import { POUCH_CLASS } from '../public/js/elemental-pouch.js?v=7634f49a';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

@@ -24,7 +24,7 @@ import {
 } from '../public/js/trophy-case-styles.js?v=e411193a';
 import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=971cc3e7';
 import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=d6c7b2bf';
-import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=63e1860e';
+import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=4dcc480b';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -224,11 +224,11 @@ describe('#960 the made Trophy Case', () => {
     assert.doesNotMatch(CASE_CAP_TEXT, /—/);
     const homes = readFileSync(pub('js/features/homes-feature.js'), 'utf8');
     assert.match(homes, /const capMsg = caseCapRefusal\(homeRooms\(\), placing\.classTsid, \{ moving: Boolean\(placing\.moveId\) \}\);/);
-    assert.match(homes, /function homeRooms\(\) \{\n {2}return \[houseDecor, \.\.\.\(floors\.upper \|\| \[\]\), \.\.\.towerDecor, \.\.\.\(aptDecor \? \[aptDecor\] : \[\]\), \.\.\.\(treeDecor \? \[treeDecor\] : \[\]\), \.\.\.otherRoomDecors\(\)\];/);
+    assert.match(homes, /function homeRooms\(\) \{\n {2}return \[houseDecor, \.\.\.\(floors\.upper \|\| \[\]\), \.\.\.towerDecor, \.\.\.\(aptDecor \? \[aptDecor\] : \[\]\), \.\.\.\(treeDecor \? \[treeDecor\] : \[\]\), \.\.\.otherRoomDecors\(\), \.\.\.modelDecors\(\)\];/);
   });
 
   it('a house file sets down four cases at most, across its floors (debug import)', async () => {
-    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=4da5904c');
+    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=ee95a8a6');
     const raw = { format: 'groddle-house', version: 1, segments: 20, floors: [
       { pieces: [300, 700, 1100].map((x) => ({ class: MADE_CASE, x, y: 300 })) },
       { pieces: [400, 900].map((x) => ({ class: 'bag_trophycase_crap', x, y: 300 })) },

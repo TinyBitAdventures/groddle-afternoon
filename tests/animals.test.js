@@ -13,7 +13,7 @@ import {
   animalStatusLabel,
 } from '../public/js/animals.js?v=d510355f';
 import { getVerbsFor, runVerb } from '../public/content.js?v=c521db10';
-import { actionDurationFor, actionLabelFor, ACTION_DURATION_MS } from '../public/js/action-timing.js?v=c1e1b341';
+import { actionDurationFor, actionLabelFor, ACTION_DURATION_MS } from '../public/js/action-timing.js?v=f6b6a7a4';
 
 const here = dirname(fileURLToPath(import.meta.url));
 

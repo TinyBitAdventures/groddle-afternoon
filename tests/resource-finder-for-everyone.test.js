@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { _useStreetGraph } from '../public/js/street-graph.js?v=f8e1e050';
-import * as finder from '../public/js/finder.js?v=d133d73b';
-import { finderFeature, finderTeleportCheck } from '../public/js/features/finder-feature.js?v=9d27fa46';
+import * as finder from '../public/js/finder.js?v=8db12d8b';
+import { finderFeature, finderTeleportCheck } from '../public/js/features/finder-feature.js?v=b3ad5fa2';
 import { TESTER_LAB_GUIDE, TESTER_LAB_PROTOTYPES } from '../public/js/tester-lab.js?v=9775f3e0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

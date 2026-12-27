@@ -45,7 +45,7 @@ export const DEFAULT_VERBS = new Set([
  */
 export const WAY_VERBS = new Set([
   'enter', 'enter_house', 'enter_tower', 'exit', 'floor_go', 'go_apartment', 'go_back', 'go_outside', 'house_roof', 'knock',
-  'leave', 'leave_house', 'leave_tower', 'return_to_world', 'ride', 'sign_quarter', 'tower_roof', 'travel', 'visit_home_street',
+  'leave', 'leave_house', 'leave_tower', 'model_stairs', 'return_to_world', 'ride', 'sign_quarter', 'tower_roof', 'travel', 'visit_home_street',
   // `*`: one a number, a signpost's arms.
   'sign_go_*',
 ]);

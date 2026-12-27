@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { itemIcon } from '../public/js/inventory.js?v=f2b875a0';
-import { applyRewards } from '../public/js/quests.js?v=ad012983';
+import { applyRewards } from '../public/js/quests.js?v=fd81347a';
 import { creditQuoinStat } from '../public/js/quoins.js?v=436447bc';
 import { SUBWAY_RIDE, payFare } from '../public/js/subway.js?v=a5efa28d';
 

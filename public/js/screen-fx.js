@@ -592,7 +592,8 @@ export function nameApostrophe(name) {
 export function polCardTitle({ type, ownerName = '', customName = '', door = '', place = '', hidden = false } = {}) {
   if (!isPolType(type)) return null;
   let name = ownerName ? nameApostrophe(ownerName) : 'Your';
-  let street = type === 'interior' ? POL_KINDS[place] || 'House' : 'Home Street';
+  const kind = !place || place === 'house' ? 'House' : Object.hasOwn(POL_KINDS, place) ? POL_KINDS[place] : 'Home';
+  let street = type === 'interior' ? kind : 'Home Street';
   if (type === 'tower') street = 'Tower';
   if (door && type !== 'tower') return { entering: 'Entering', name: String(door), street: hidden ? '' : `(${name} ${street})` };
   if (customName) {

@@ -19,7 +19,7 @@
  */
 
 import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=b236908d';
-import { HOME_KINDS } from './home-kinds.js?v=1a3ec7d4';
+import { HOME_KINDS, homeKindRow } from './home-kinds.js?v=1a3ec7d4';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=389e2c38';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { blockOf, lotHouseOf } from './quarter.js?v=72591866';
@@ -318,6 +318,9 @@ export function homePlaceOf(state, { tsid = '', towerFloor = false } = {}) {
 export function atHomeProper(place) {
   return place === 'street' || place === 'house' || place === 'tower';
 }
+
+/** The Map card's title in a further home of yours: "You are in your model home"; '' anywhere else. PURE. */
+export const inRoomTitle = (place) => (homeKindRow(place)?.rooms ? `You are in your ${homeKindRow(place).noun}` : '');
 
 /** #865: the words for each place (the Home window, the Map card, the Home button, refusals). */
 export const HOME_PLACE_TEXT = Object.freeze({

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { guanoRestY } from '../public/js/features/animal-husbandry-feature.js?v=c71a39bf';
+import { guanoRestY } from '../public/js/features/animal-husbandry-feature.js?v=3fe54406';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { stackRestY } from '../public/js/walk-surface.js?v=a5f17b4c';
 

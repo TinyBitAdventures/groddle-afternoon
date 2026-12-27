@@ -997,6 +997,11 @@ export function boxPlaceOf(uid) {
   return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, apartment: false, treehouse: false, id: n % TOWER_BOX_UID_BASE };
 }
 
+/** Whether the house's key (the site's street answer `data`) opens the boxes of the home a visit is in: the house's and its Tower's, never a further home's, which has keys of its own (I772). */
+export function houseKeyOpens(visit, data) {
+  return data?.key === true && !ROOM_KINDS.some((kind) => visit?.[kind] === true);
+}
+
 /** The home a site uid is in, by its place name: 'house' (a Tower floor's too), 'apartment:1', 'model:1'; '' for none. */
 export function boxHomeName(uid) {
   const p = boxPlaceOf(uid);

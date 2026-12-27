@@ -22,7 +22,7 @@ import {
   owedSave,
   retryDelay,
 } from '../public/js/feat-owed.js?v=4c7cda2a';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=d6d2a210';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=818743c7';
 
 const root = join(import.meta.dirname, '..');
 const RUN = 5400;

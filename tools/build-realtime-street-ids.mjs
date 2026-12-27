@@ -33,21 +33,21 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=7c0f7d18';
-import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=4da5904c';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=cf9ea4ab';
+import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=ee95a8a6';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=78c00896';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=5d7adacf';
 import { HOME_ROOM_MAX, homeRoomKey } from '../public/js/home-rooms.js?v=b236908d';
 import { HOME_KINDS, ROOM_KINDS, isRoomOf } from '../public/js/home-kinds.js?v=1a3ec7d4';
-import { homeStreetFor } from '../public/js/neighbours-mp.js?v=dce874e8';
-import { hallRoomTsid } from '../public/js/group-hall-social.js?v=e06044e0';
-import { libraryTsid } from '../public/js/group-hall-library.js?v=4031f71f';
+import { homeStreetFor } from '../public/js/neighbours-mp.js?v=cb1ee0ca';
+import { hallRoomTsid } from '../public/js/group-hall-social.js?v=72d2c57e';
+import { libraryTsid } from '../public/js/group-hall-library.js?v=1c3fb34a';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_TSIDS } from '../public/js/group-hall-room.js?v=bd836a40';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=313a413a';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=6dd4e12a';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=bb50fc58';
 import { QUARTERS } from '../public/js/quarter.js?v=72591866';
-import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=9d4f4d35';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=e96c033c';
 
 const outPath = serverPath('testdata', 'game-street-ids.json');
 

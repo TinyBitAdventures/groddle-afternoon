@@ -12,11 +12,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMusicVoice } from '../public/js/music-voice.js?v=a3056ed3';
 import { fadeGain } from '../public/js/audio-buses.js?v=c3aee8c2';
-import { HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=7c0f7d18';
-import { SAME_AS_STREET } from '../public/js/house-radio.js?v=188f7d9f';
+import { HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=cf9ea4ab';
+import { SAME_AS_STREET } from '../public/js/house-radio.js?v=933d4d81';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=41a2245d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=adc4a467';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=d85aedd5';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=7b3732a0';
 import { RECIPE_CATALOG, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=e007760f';
 import { platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 

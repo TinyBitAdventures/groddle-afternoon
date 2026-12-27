@@ -89,8 +89,8 @@ import {
   useScript,
 } from '../teleportation.js?v=b12c1319';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { HOME_STREET_TSID } from '../homes.js?v=7c0f7d18';
-import { readVisitScene } from '../neighbours-mp.js?v=dce874e8';
+import { HOME_STREET_TSID } from '../homes.js?v=cf9ea4ab';
+import { readVisitScene } from '../neighbours-mp.js?v=cb1ee0ca';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const TELEPORT_FEATURE_ID = 'teleportation';

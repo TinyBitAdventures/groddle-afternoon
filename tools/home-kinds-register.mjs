@@ -56,7 +56,7 @@ const NAMES = Object.freeze({
   apartment: named('apartment', 'APT'),
   yards: /(['"`])(?:balcony|bog_cellar)(?::\d{1,2})?\1/g,
   treehouse: named('treehouse', 'TREE'),
-  model: named('model', 'MODEL'),
+  model: new RegExp(`${named('model', 'MODEL').source}|\\bMODEL_PLACE\\b|\\bis(?:Model(?:Decor|Yard|Street|Home\\w*)|HomeModel)\\b`, 'g'),
 });
 const READS_TABLE = Object.freeze({
   game: /\/home-(?:kinds|rooms)\.js/,
