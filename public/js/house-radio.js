@@ -63,9 +63,9 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   name: 'House Radio',
   examine: 'A cutting from your Vine Radio. It took root indoors.',
   visitorExamine: 'A cutting from a Vine Radio. It took root indoors.',
-  desc: 'A cutting from your Vine Radio. It plays your music where it stands: every floor of your house and the back yard, or your apartment.',
+  desc: 'A cutting from your Vine Radio. It plays your music where it stands: every floor of your house and the back yard, your Tower, your apartment, your treehouse, or your estate.',
   rowNew: 'New',
-  rowLead: 'Plays your music in your house too: every floor and the back yard, or in your apartment. One per place.',
+  rowLead: 'Plays your music indoors too: every floor of your house and the back yard, your Tower, or any other home. One per place.',
   buy: 'Buy',
   youHave: 'You have',
   short: (price) => `You need ${price.toLocaleString('en-US')} currants`,
@@ -74,6 +74,9 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   boughtLine: (price) => `You paid ${price.toLocaleString('en-US')} currants for a House Radio. It waits in your furniture: place it in Decorate.`,
   sheetLead: 'Plays in your house for you and the visitors you let in.',
   chips: Object.freeze(['Every house floor', 'Back yard', 'Not the Tower']),
+  /** #1923: standing in your Tower. */
+  sheetLeadTower: 'Plays in your Tower for you and the visitors you let in.',
+  chipsTower: Object.freeze(['Every Tower floor', 'Visitors hear it', 'Not the house']),
   /** #995: standing in your apartment. */
   sheetLeadApartment: 'Plays in your apartment for you and the visitors you let in.',
   chipsApartment: Object.freeze(['Your apartment', 'Its balcony', 'Not the house']),
@@ -85,6 +88,7 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   chipsModel: Object.freeze(['Every floor', 'Its yard', 'Not the house']),
   on: 'Radio on',
   offSub: 'Off: your house plays its own music',
+  offSubTower: 'Off: your Tower plays its own music',
   offSubApartment: 'Off: your apartment plays its own music',
   offSubTreehouse: 'Off: your treehouse plays its own music',
   offSubModel: 'Off: your estate plays its own music',
@@ -98,10 +102,12 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   playingSame: (label) => `Playing ${label}, same as your street`,
   playing: (label) => `Playing ${label}`,
   houseMusic: 'Your house plays its own music',
+  towerMusic: 'Your Tower plays its own music',
   apartmentMusic: 'Your apartment plays its own music',
   treehouseMusic: 'Your treehouse plays its own music',
   modelMusic: 'Your estate plays its own music',
   stopLine: 'You stopped your House Radio. Your house plays its own music.',
+  stopLineTower: 'You stopped your House Radio. Your Tower plays its own music.',
   stopLineApartment: 'You stopped your House Radio. Your apartment plays its own music.',
   stopLineTreehouse: 'You stopped your House Radio. Your treehouse plays its own music.',
   stopLineModel: 'You stopped your House Radio. Your estate plays its own music.',
@@ -143,11 +149,11 @@ export function normalizeHouseRadio(seed = {}) {
 }
 
 /**
- * Where the House Radio plays (pure): a scene of the house. `room` 'interior' (any house floor, the
- * back yard is the ground floor's scene, and your apartment: #995), `tower` true on a Tower floor.
+ * Where the House Radio plays (pure): any indoor home scene (`room === 'interior'`), including house floors,
+ * the back yard, Tower floors (#1923), apartments (#995), treehouses and estates.
  */
-export function houseRadioPlaysHere({ room = '', tower = false } = {}) {
-  return room === 'interior' && !tower;
+export function houseRadioPlaysHere({ room = '' } = {}) {
+  return room === 'interior';
 }
 
 /**
@@ -209,12 +215,11 @@ export function houseRadioWaiting({ owned = false, placed = false, stored = null
 }
 
 /**
- * #995: why a House Radio cannot be placed in this room, or '' (pure): never on a Tower floor, and one
- * stands in each place at most (`standingHere`: one stands in this place already, the house's floors
- * counting as one place).
+ * #995 / #1923: why a House Radio cannot be placed in this room, or '' (pure): one stands in each
+ * place at most (`standingHere`: one stands in this place already, the house's floors counting as
+ * one place and the Tower's floors counting as one place).
  */
-export function houseRadioPlaceRefusal({ tower = false, standingHere = false } = {}) {
-  if (tower) return HOUSE_RADIO_TEXT.towerNo;
+export function houseRadioPlaceRefusal({ standingHere = false } = {}) {
   if (standingHere) return HOUSE_RADIO_TEXT.oneHere;
   return '';
 }
@@ -242,12 +247,13 @@ export const HOUSE_RADIO_DECOR = Object.freeze({
  * there, its state from the apartment's copy (all a visitor let into the apartment only is sent).
  */
 export function visitHouseRadio(v, { owner = '', ownerId = '', room = 'interior' } = {}) {
-  // #995: each place keeps its own choice; the apartment's is with the apartment (lane treehome1206: the treehouse's with the treehouse).
-  // `interior` the house; a room none stands in (the street, a Tower floor) or that is no home has none, never the house's.
-  if (!['interior', 'apartment', 'treehouse', 'model'].includes(room)) return null;
-  const own = room === 'interior' ? null : v?.[room] || {};
-  const house = normalizeHouseRadio(own ? own.houseRadio : v?.decor?.houseRadio);
-  const placed = houseRadioPlaced(own ? [own] : [v?.decor, ...(v?.floors?.upper || [])]);
+  // #995 / #1923: each place keeps its own choice (house on v.decor, Tower on v.towerDecor[0], apartment/treehouse/model on its own room).
+  // A street or unknown room has none, never the house's.
+  if (!['interior', 'tower', 'apartment', 'treehouse', 'model'].includes(room)) return null;
+  const isTower = room === 'tower';
+  const own = room === 'interior' || isTower ? null : v?.[room] || {};
+  const house = normalizeHouseRadio(isTower ? v?.towerDecor?.[0]?.houseRadio : own ? own.houseRadio : v?.decor?.houseRadio);
+  const placed = houseRadioPlaced(isTower ? (v?.towerDecor || []) : own ? [own] : [v?.decor, ...(v?.floors?.upper || [])]);
   if (!house.owned || !placed) return null;
   return {
     owner: String(owner || ''),

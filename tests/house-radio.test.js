@@ -145,10 +145,10 @@ function fakeEngine({ tsid = 'RH_HOME_INT', house = null, street = null, houseSc
 
 const ownHouse = (over = {}) => ({ state: { ...owned }, owned: true, placed: true, here: true, tower: false, street: playing, streetOut: true, piece: null, ...over });
 
-describe('2. every house floor and the back yard, never the Tower', () => {
-  it('plays in the house\'s scenes only', () => {
+describe('2. every house floor, the back yard, and the Tower (#1923)', () => {
+  it('plays in indoor home scenes (house, Tower, apartment, treehouse, estate)', () => {
     assert.equal(houseRadioPlaysHere({ room: 'interior' }), true);
-    assert.equal(houseRadioPlaysHere({ room: 'interior', tower: true }), false);
+    assert.equal(houseRadioPlaysHere({ room: 'interior', tower: true }), true);
     assert.equal(houseRadioPlaysHere({ room: 'street' }), false);
   });
 
@@ -158,8 +158,10 @@ describe('2. every house floor and the back yard, never the Tower', () => {
     assert.equal(out.tracks.length, 7);
   });
 
-  it('a Tower floor, a radio in storage, or one switched off leave the house its own music', () => {
-    assert.equal(radioFeature.streetMusicOverride({ tsid: 'RH_HOME_INT' }, fakeEngine({ house: ownHouse({ here: false, tower: true }) })), null);
+  it('in your Tower it plays the Tower radio\'s music (#1923); a radio in storage or switched off leaves default music', () => {
+    const towerOut = radioFeature.streetMusicOverride({ tsid: 'RH_HOME_INT' }, fakeEngine({ house: ownHouse({ here: true, tower: true }) }));
+    assert.equal(towerOut.key, 'region:76');
+    assert.equal(radioFeature.streetMusicOverride({ tsid: 'RH_HOME_INT' }, fakeEngine({ house: ownHouse({ here: true, tower: true, placed: false }) })), null);
     assert.equal(radioFeature.streetMusicOverride({ tsid: 'RH_HOME_INT' }, fakeEngine({ house: ownHouse({ placed: false }) })), null);
     assert.equal(radioFeature.streetMusicOverride({ tsid: 'RH_HOME_INT' }, fakeEngine({ house: ownHouse({ state: { ...owned, on: false } }) })), null);
     assert.equal(radioFeature.streetMusicOverride({ tsid: 'RH_HOME_INT' }, fakeEngine({ house: null })), null, 'no House Radio bought');
@@ -167,7 +169,7 @@ describe('2. every house floor and the back yard, never the Tower', () => {
 
   it('homes-feature tells a house floor from a Tower floor by the room being entered (asked mid-build)', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const model = modelRoomOfTsid\(engine\.streetTsid\);\n\s+const here = \(engine\.streetTsid === HOME_INTERIOR_TSID && !tower\) \|\| apartment \|\| treehouse \|\| Boolean\(model\);/);
+    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const model = modelRoomOfTsid\(engine\.streetTsid\);\n\s+const here = engine\.streetTsid === HOME_INTERIOR_TSID \|\| apartment \|\| treehouse \|\| Boolean\(model\);/);
   });
 
   it('its owner\'s menu is Stop (Play when off), Choose music, Examine; Stop and Play keep the switch', () => {
@@ -251,7 +253,7 @@ describe('4. placing it in Decorate', () => {
     assert.ok(trayFilters(rows).some((f) => f.id === 'radios' && f.label === '1 radio'));
   });
 
-  it('stands on the floor and comes off it like other furniture; its state keeps with the ground floor only', () => {
+  it('stands on the floor and comes off it like other furniture; its state keeps on house and Tower floors (#1923)', () => {
     const state = createHomeDecorState({ storage: { [HOUSE_RADIO_CLASS]: 1 }, houseRadio: { owned: true, pick: 'region:27' } });
     const out = placeFurniture(state, {}, HOUSE_RADIO_CLASS, { x: 500 });
     assert.equal(out.ok, true);
@@ -259,16 +261,16 @@ describe('4. placing it in Decorate', () => {
     assert.ok(houseRadioPlaced([state]));
     assert.equal(state.storage[HOUSE_RADIO_CLASS], undefined);
     assert.deepEqual(state.houseRadio, { owned: true, on: true, pick: 'region:27' });
-    assert.equal(createHomeDecorState({ layout: 'tower', houseRadio: { owned: true } }).houseRadio, undefined);
+    assert.deepEqual(createHomeDecorState({ layout: 'tower', houseRadio: { owned: true, pick: 'region:76' } }).houseRadio, { owned: true, on: true, pick: 'region:76' });
   });
 
-  it('is never placed on a Tower floor, and a Tower floor\'s tray leaves it out', () => {
+  it('may be placed on a Tower floor (#1923), and refuses a second radio in the same place', () => {
     const src = read('public/js/features/homes-feature.js');
-    // #995: one rule for both (houseRadioPlaceRefusal: a Tower floor, or one standing in this place already).
-    assert.equal(houseRadioPlaceRefusal({ tower: true }), HOUSE_RADIO_TEXT.towerNo);
+    assert.equal(houseRadioPlaceRefusal({ tower: true }), '');
+    assert.equal(houseRadioPlaceRefusal({ standingHere: true }), HOUSE_RADIO_TEXT.oneHere);
     assert.match(src, /const radioNo = classTsid === HOUSE_RADIO_CLASS \? houseRadioRefusalHere\(\) : '';\n\s+if \(radioNo\) \{\n\s+engine\.toast\?\.\(radioNo, 2600\);\n\s+return;/);
     assert.match(src, /filter\(\(row\) => !\(row\.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere\(\)\)/);
-    assert.match(src, /return houseRadioPlaceRefusal\(\{ tower: inTower\(\), standingHere:/);
+    assert.match(src, /return houseRadioPlaceRefusal\(\{ standingHere:/);
   });
 
   it('a house file cannot make one', () => {
@@ -303,11 +305,11 @@ describe('5. visitors let in hear it on every floor; their switch covers the who
     // ... and the owner's: the treehouse is a place of its own in houseRadioPlaces (one each), its choice kept with it.
     const hf = read('public/js/features/homes-feature.js');
     assert.match(hf, /\{ place: 'treehouse', here: inTreehouse\(\), standing: houseRadioInTreehouse\(\) \}/);
-    assert.match(hf, /\{ place: 'house', here: !builtToSize\(\), standing: houseRadioInHouse\(\) \}/);
+    assert.match(hf, /\{ place: 'house', here: !builtToSize\(\) && !inTower\(\), standing: houseRadioInHouse\(\) \}/);
     assert.match(hf, /function builtToSize\(\) \{\n\s+return inApartment\(\) \|\| inTreehouse\(\) \|\| inModelHome\(\);/);
     assert.match(hf, /if \(engine\?\.streetTsid === TREEHOUSE_TSID\) \{\n\s+const tree = treehouseDecor\(\);/);
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'tower' \|\| room === 'apartment' \|\| room === 'treehouse' \|\| room === 'model' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
     assert.match(read('public/game.js'), /houseRadio: scene\.houseRadio \|\| null,/);
   });
 

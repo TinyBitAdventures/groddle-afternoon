@@ -19503,15 +19503,19 @@ const aptRadioState = () => roomRadioState(aptDecor);
 /** Lane treehome1206: your treehouse's House Radio choice. */
 const treeRadioState = () => roomRadioState(treeDecor);
 
+/** #1923: your Tower's House Radio choice (kept on the Tower's ground floor, shared across Tower floors). */
+const towerRadioState = () => roomRadioState(towerDecor[0]);
+
 /**
- * #995: the places a House Radio may stand, one in each (no cap on how many are owned): each place's
+ * #995 / #1923: the places a House Radio may stand, one in each (no cap on how many are owned): each place's
  * name, whether the room shown now is in it, and whether one stands there. A new home adds its row.
  */
 function houseRadioPlaces() {
   return [
     { place: 'apartment', here: inApartment(), standing: houseRadioInApartment() },
     { place: 'treehouse', here: inTreehouse(), standing: houseRadioInTreehouse() },
-    { place: 'house', here: !builtToSize(), standing: houseRadioInHouse() },
+    { place: 'tower', here: inTower(), standing: houseRadioInTower() },
+    { place: 'house', here: !builtToSize() && !inTower(), standing: houseRadioInHouse() },
     // Each model home of yours is a place of its own.
     ...[...modelRooms].map(([n, m]) => ({ place: 'model', here: inModelHome() && scene.modelRoom === n, standing: houseRadioPlaced([m.decor]) })),
     // R99: each of your other apartments and treehouses is a place of its own.
@@ -19519,10 +19523,10 @@ function houseRadioPlaces() {
   ];
 }
 
-/** #995: why the House Radio can't be placed in the room shown now (a Tower floor; one stands in this place already), or ''. */
+/** #995 / #1923: why the House Radio can't be placed in the room shown now (one stands in this place already), or ''. */
 function houseRadioRefusalHere() {
   const here = houseRadioPlaces().find((p) => p.here);
-  return houseRadioPlaceRefusal({ tower: inTower(), standingHere: Boolean(here?.standing) });
+  return houseRadioPlaceRefusal({ standingHere: Boolean(here?.standing) });
 }
 
 /** #995: how many are owned, how many stand (one a place at most), and how many wait in furniture storage. */
@@ -19536,6 +19540,11 @@ function houseRadioInHouse() {
   return houseRadioPlaced([houseDecor, ...(floors.upper || [])]);
 }
 
+/** #1923: does the House Radio stand on any Tower floor? */
+function houseRadioInTower() {
+  return houseRadioPlaced(towerDecor);
+}
+
 /** #995: does it stand in your apartment? */
 function houseRadioInApartment() {
   return Boolean(aptDecor) && houseRadioPlaced([aptDecor]);
@@ -19546,14 +19555,14 @@ function houseRadioInTreehouse() {
   return Boolean(treeDecor) && houseRadioPlaced([treeDecor]);
 }
 
-/** Does it stand anywhere it plays (the house, your apartment or your treehouse), not in storage? */
+/** Does it stand anywhere it plays (house, Tower, apartment, treehouse, or estate), not in storage? */
 function houseRadioStands() {
-  return houseRadioInHouse() || houseRadioInApartment() || houseRadioInTreehouse() || houseRadioPlaced([...otherRoomDecors(), ...modelDecors()]);
+  return houseRadioInHouse() || houseRadioInTower() || houseRadioInApartment() || houseRadioInTreehouse() || houseRadioPlaced([...otherRoomDecors(), ...modelDecors()]);
 }
 
 /** The House Radio standing on the floor shown now: { item, view, x (world), y }, or null. */
 function houseRadioPieceHere() {
-  if (!scene || scene.room !== 'interior' || inTower()) return null;
+  if (!scene || scene.room !== 'interior') return null;
   const item = decor.placed.find((row) => row.classTsid === HOUSE_RADIO_CLASS);
   if (!item) return null;
   const view = scene.furnitureViews?.get(item.id) || null;
@@ -19592,13 +19601,13 @@ function buyHouseRadio(engine) {
 async function decorateHouseRadio(engine) {
   const home = engine.homeContext?.() || {};
   if (!home.owned) return false;
-  if (!(scene?.room === 'interior' && !inTower())) {
+  if (scene?.room !== 'interior') {
     floors.at = 0;
     floorArrivalX = null;
     const went = await engine.enter?.(HOME_INTERIOR_TSID, {});
     if (went === false) return false;
   }
-  if (!scene || scene.room !== 'interior' || inTower()) return false;
+  if (!scene || scene.room !== 'interior') return false;
   trayFilter = 'radios';
   tab = 'furniture';
   setMode(engine, 'decorate');
@@ -20817,16 +20826,16 @@ export const homesFeature = {
     const apartment = engine.streetTsid === APARTMENT_TSID;
     const treehouse = engine.streetTsid === TREEHOUSE_TSID;
     const model = modelRoomOfTsid(engine.streetTsid);
-    const here = (engine.streetTsid === HOME_INTERIOR_TSID && !tower) || apartment || treehouse || Boolean(model);
-    const placed = model ? houseRadioPlaced([model.decor]) : apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
-    // #995: each place's own choice (the apartment's kept with the apartment, the treehouse's with the treehouse).
-    const state = model ? roomRadioState(model.decor) : apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
+    const here = engine.streetTsid === HOME_INTERIOR_TSID || apartment || treehouse || Boolean(model);
+    const placed = tower ? houseRadioInTower() : model ? houseRadioPlaced([model.decor]) : apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
+    // #995 / #1923: each place's own choice (the Tower's on towerDecor[0], apartment's with apartment, treehouse's with treehouse).
+    const state = tower ? towerRadioState() : model ? roomRadioState(model.decor) : apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
     return { state, owned: state.owned, placed, here, tower, apartment, treehouse, ...(model ? { model: true } : {}), street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
   },
 
   /**
    * I375 (Play where I am, js/play-where.js): true while any radio of yours that visitors can hear is
-   * on it (the Vine Radio out on your street, a House Radio standing in the house or the apartment,
+   * on it (the Vine Radio out on your street, a House Radio standing in the house, Tower, or another home,
    * itself on it or on Same as my street radio while the Vine Radio is); null otherwise.
    */
   homeRadioWhereOn() {
@@ -20834,23 +20843,32 @@ export const homesFeature = {
     const vine = radioOut(cult) && street.on && street.pick === WHERE_PICK;
     const follows = (st) => st.owned && st.on && (st.pick === WHERE_PICK || (st.pick === HOUSE_RADIO_SAME && vine));
     const house = houseRadioInHouse() && follows(houseRadioState());
+    const towerRadio = houseRadioInTower() && follows(towerRadioState());
     // Every home of yours, whichever was shown last: each keeps its own choice.
     const further = [aptDecor, treeDecor, ...otherRoomDecors(), ...modelDecors()].some((d) => d && houseRadioPlaced([d]) && follows(roomRadioState(d)));
-    return vine || house || further ? true : null;
+    return vine || house || towerRadio || further ? true : null;
   },
 
-  /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995 `where` it stands. */
+  /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995/#1923 `where` it stands. */
   homeHouseRadioState() {
-    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInApartment() ? 'apartment' : houseRadioInTreehouse() ? 'treehouse' : modelDecors().some((d) => houseRadioPlaced([d])) ? 'model' : '', ...houseRadioCounts() };
+    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInTower() ? 'tower' : houseRadioInApartment() ? 'apartment' : houseRadioInTreehouse() ? 'treehouse' : modelDecors().some((d) => houseRadioPlaced([d])) ? 'model' : '', ...houseRadioCounts() };
   },
 
   /**
    * #782: keep a new House Radio choice ({ on, pick, blocks }) with the house; the new state, or null.
-   * #995: in your apartment, with the apartment (each place its own choice).
+   * #995 / #1923: in your Tower, apartment, treehouse, or estate, saved with that place (each keeps its own choice).
    */
   homeHouseRadioSet(next, engine) {
     const st = houseRadioState();
     if (!st.owned) return null;
+    if (towerApi.currentFloor() != null) {
+      const base = towerFloorDecor(0);
+      const { count, ...own } = normalizeHouseRadio({ ...towerRadioState(), ...next, owned: true });
+      base.houseRadio = own;
+      engine?.save?.();
+      publish(engine);
+      return towerRadioState();
+    }
     if (engine?.streetTsid === APARTMENT_TSID) {
       const apt = apartmentDecor();
       const { count, ...own } = normalizeHouseRadio({ ...aptRadioState(), ...next, owned: true });

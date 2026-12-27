@@ -1998,8 +1998,8 @@ export function normalizeHomeDecorState(seed = {}, opts = null) {
     nextId: Math.max(maxId + 1, Math.floor(finite(seed?.nextId, 1))),
     wallSegments,
   };
-  // #782: the House Radio's state, kept with the house's ground floor (homes-feature).
-  if (seed?.houseRadio && (out.layout === 'house' || seed?.place === MODEL_PLACE)) out.houseRadio = normalizeHouseRadio(seed.houseRadio);
+  // #782 / #1923: the House Radio's state, kept with the house's ground floor, Tower ground floor, or model home.
+  if (seed?.houseRadio && (out.layout === 'house' || out.layout === 'tower' || seed?.place === MODEL_PLACE)) out.houseRadio = normalizeHouseRadio(seed.houseRadio);
   const paid = normalizePaid(seed?.paid, wallSegments);
   if (Object.keys(paid).length) out.paid = paid;
   const styles = normalizeStyles(seed?.styles, storage);

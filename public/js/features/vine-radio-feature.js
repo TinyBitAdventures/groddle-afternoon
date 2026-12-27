@@ -250,7 +250,7 @@ function houseHere(engine) {
   const h = engine?.query?.('homeHouseRadio', engine);
   if (!h || !h.owned || !h.here) return null;
   const res = houseRadioPick({ house: h.state, placed: h.placed, street: h.street, streetOut: h.streetOut });
-  return { mode: 'house', house: h.state, placed: h.placed, apartment: h.apartment === true, treehouse: h.treehouse === true, model: h.model === true, res, state: houseState(res), piece: h.piece, street: h.street, streetOut: h.streetOut, streetQuiet: !houseRadioPick({ house: { ...h.state, on: true, pick: SAME_AS_STREET }, placed: true, street: h.street, streetOut: h.streetOut }) };
+  return { mode: 'house', house: h.state, placed: h.placed, tower: h.tower === true, apartment: h.apartment === true, treehouse: h.treehouse === true, model: h.model === true, res, state: houseState(res), piece: h.piece, street: h.street, streetOut: h.streetOut, streetQuiet: !houseRadioPick({ house: { ...h.state, on: true, pick: SAME_AS_STREET }, placed: true, street: h.street, streetOut: h.streetOut }) };
 }
 
 /** #782: a visited house's House Radio (the scene carries it, js/house-radio.js visitHouseRadio), or null. */
@@ -442,7 +442,7 @@ function houseSubtitle(here, list, index) {
   // I375: the owner's House Radio on Play where I am says so; a visitor's reads "Playing where <owner> is".
   if (here.mode === 'house' && here.house.on && here.house.pick === WHERE_PICK && !(preview && preview.until > now())) return WHERE_TEXT.ownerSub;
   if (list?.where) return list.label;
-  if (!list) return here.mode === 'house' && !here.house.on ? HOUSE_RADIO_TEXT.stopped : here.apartment ? HOUSE_RADIO_TEXT.apartmentMusic : here.treehouse ? HOUSE_RADIO_TEXT.treehouseMusic : here.model ? HOUSE_RADIO_TEXT.modelMusic : HOUSE_RADIO_TEXT.houseMusic;
+  if (!list) return here.mode === 'house' && !here.house.on ? HOUSE_RADIO_TEXT.stopped : here.tower ? HOUSE_RADIO_TEXT.towerMusic : here.apartment ? HOUSE_RADIO_TEXT.apartmentMusic : here.treehouse ? HOUSE_RADIO_TEXT.treehouseMusic : here.model ? HOUSE_RADIO_TEXT.modelMusic : HOUSE_RADIO_TEXT.houseMusic;
   const where = list.tracks.length > 1 ? `, track ${index + 1} of ${list.tracks.length}` : '';
   if (here.mode === 'house' && here.res?.same && !(preview && preview.until > now())) return HOUSE_RADIO_TEXT.playingSame(list.label);
   return HOUSE_RADIO_TEXT.playing(`${list.label}${where}`);
@@ -765,7 +765,7 @@ function houseOwnerVerbs(engine) {
   const here = radioHere(engine);
   const on = here?.mode === 'house' && here.house.on;
   // #995: in your apartment, the apartment's words.
-  const place = here?.apartment ? 'apartment' : here?.treehouse ? 'treehouse' : here?.model ? 'estate' : 'house';
+  const place = here?.tower ? 'Tower' : here?.apartment ? 'apartment' : here?.treehouse ? 'treehouse' : here?.model ? 'estate' : 'house';
   return [
     on
       ? { id: 'radio_stop', label: RADIO_TEXT.stop, enabled: true, reason: '', tooltip: `Your ${place} plays its own music again`, durationMs: 0 }
@@ -802,7 +802,7 @@ function runHouseVerb(engine, here, verbId) {
     }
     engine.refreshStreetMusic?.();
   } else if (verbId === 'radio_stop') {
-    setHouse(engine, { on: false }, here.apartment ? HOUSE_RADIO_TEXT.stopLineApartment : here.treehouse ? HOUSE_RADIO_TEXT.stopLineTreehouse : here.model ? HOUSE_RADIO_TEXT.stopLineModel : HOUSE_RADIO_TEXT.stopLine);
+    setHouse(engine, { on: false }, here.tower ? HOUSE_RADIO_TEXT.stopLineTower : here.apartment ? HOUSE_RADIO_TEXT.stopLineApartment : here.treehouse ? HOUSE_RADIO_TEXT.stopLineTreehouse : here.model ? HOUSE_RADIO_TEXT.stopLineModel : HOUSE_RADIO_TEXT.stopLine);
     last = 'house:stop';
   } else if (verbId === 'radio_play') {
     setHouse(engine, { on: true }, HOUSE_RADIO_TEXT.playLine);
@@ -1082,18 +1082,18 @@ function renderHouse(engine, here) {
   box.textContent = '';
   if (sheetMode !== 'house' || here?.mode !== 'house') return;
   const chips = el('div', { class: 'vr-chips', dataset: { vrChips: '' } });
-  // #995: in your apartment, where it plays there.
-  (here.apartment ? HOUSE_RADIO_TEXT.chipsApartment : here.treehouse ? HOUSE_RADIO_TEXT.chipsTreehouse : here.model ? HOUSE_RADIO_TEXT.chipsModel : HOUSE_RADIO_TEXT.chips).forEach((words, i) => chips.append(el('span', { class: `vr-chip${i === 2 ? ' vr-chip-no' : ''}` }, words)));
+  // #995 / #1923: in your Tower, apartment, treehouse, or estate, where it plays there.
+  (here.tower ? HOUSE_RADIO_TEXT.chipsTower : here.apartment ? HOUSE_RADIO_TEXT.chipsApartment : here.treehouse ? HOUSE_RADIO_TEXT.chipsTreehouse : here.model ? HOUSE_RADIO_TEXT.chipsModel : HOUSE_RADIO_TEXT.chips).forEach((words, i) => chips.append(el('span', { class: `vr-chip${i === 2 ? ' vr-chip-no' : ''}` }, words)));
   const list = radioList(engine, here);
   const on = here.house.on;
   const sw = el('div', { class: 'vr-switch-row' });
   const label = el('div', { class: 'vr-switch-text' });
-  label.append(el('strong', { id: 'vr-house-on-label' }, HOUSE_RADIO_TEXT.on), el('span', {}, on ? HOUSE_RADIO_TEXT.onSub(here.house.pick === WHERE_PICK ? WHERE_TEXT.name : list?.label || '') : here.apartment ? HOUSE_RADIO_TEXT.offSubApartment : here.treehouse ? HOUSE_RADIO_TEXT.offSubTreehouse : here.model ? HOUSE_RADIO_TEXT.offSubModel : HOUSE_RADIO_TEXT.offSub));
+  label.append(el('strong', { id: 'vr-house-on-label' }, HOUSE_RADIO_TEXT.on), el('span', {}, on ? HOUSE_RADIO_TEXT.onSub(here.house.pick === WHERE_PICK ? WHERE_TEXT.name : list?.label || '') : here.tower ? HOUSE_RADIO_TEXT.offSubTower : here.apartment ? HOUSE_RADIO_TEXT.offSubApartment : here.treehouse ? HOUSE_RADIO_TEXT.offSubTreehouse : here.model ? HOUSE_RADIO_TEXT.offSubModel : HOUSE_RADIO_TEXT.offSub));
   const toggle = el('button', { type: 'button', role: 'switch', class: 'vr-switch', 'aria-checked': on ? 'true' : 'false', 'aria-labelledby': 'vr-house-on-label', dataset: { vrHouseOn: '' } });
   toggle.append(el('span', { class: 'vr-switch-knob', 'aria-hidden': 'true' }));
   toggle.addEventListener('click', () => {
     const next = !radioHere(engine)?.house?.on;
-    setHouse(engine, { on: next }, next ? HOUSE_RADIO_TEXT.playLine : here.apartment ? HOUSE_RADIO_TEXT.stopLineApartment : here.treehouse ? HOUSE_RADIO_TEXT.stopLineTreehouse : here.model ? HOUSE_RADIO_TEXT.stopLineModel : HOUSE_RADIO_TEXT.stopLine);
+    setHouse(engine, { on: next }, next ? HOUSE_RADIO_TEXT.playLine : here.tower ? HOUSE_RADIO_TEXT.stopLineTower : here.apartment ? HOUSE_RADIO_TEXT.stopLineApartment : here.treehouse ? HOUSE_RADIO_TEXT.stopLineTreehouse : here.model ? HOUSE_RADIO_TEXT.stopLineModel : HOUSE_RADIO_TEXT.stopLine);
     last = next ? 'house:on' : 'house:off';
     publish(engine);
   });
@@ -1133,7 +1133,7 @@ function renderSheet(engine) {
   sheet.querySelector('#vine-radio-close')?.setAttribute('aria-label', `Close ${house || party ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose} (Esc)`);
   sheet.querySelector('[data-vr-lead]').textContent = party
     ? here?.may === false ? PARTY_TEXT.lockedLead(here.radio?.lockedBy || here.name || 'The host') : PARTY_TEXT.lead
-    : house ? (here?.apartment ? HOUSE_RADIO_TEXT.sheetLeadApartment : here?.treehouse ? HOUSE_RADIO_TEXT.sheetLeadTreehouse : here?.model ? HOUSE_RADIO_TEXT.sheetLeadModel : HOUSE_RADIO_TEXT.sheetLead) : RADIO_TEXT.sheetLead;
+    : house ? (here?.tower ? HOUSE_RADIO_TEXT.sheetLeadTower : here?.apartment ? HOUSE_RADIO_TEXT.sheetLeadApartment : here?.treehouse ? HOUSE_RADIO_TEXT.sheetLeadTreehouse : here?.model ? HOUSE_RADIO_TEXT.sheetLeadModel : HOUSE_RADIO_TEXT.sheetLead) : RADIO_TEXT.sheetLead;
   sheet.dataset.mode = sheetMode;
   const nowBox = sheet.querySelector('[data-vr-now]');
   const list = radioList(engine, here);

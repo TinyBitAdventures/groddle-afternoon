@@ -683,11 +683,8 @@ function createSession(engine, client) {
       musicFile: homeMusicFile(streetStyleFor(visitorHomeState(visit.view).streetStyle, visitorHomeState(visit.view).style)),
       // G1245: the owner's Vine Radio, out on their street: its music plays here instead (street only).
       homeRadio: room === 'street' ? visitRadio(visitorHomeState(visit.view).cult, { owner: visit.name, ownerId: visit.owner }) : null,
-      // #782: the owner's House Radio, on every floor of the house (and its back yard), never the Tower;
-      // #995 or in their apartment, when it stands there (the apartment's copy of its state).
-      houseRadio: room === 'interior' || room === 'apartment' || room === 'treehouse' ? visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner, room }) : null,
-      // A model home's own, never the house's.
-      ...(room === 'model' ? { houseRadio: visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner, room }) } : {}),
+      // #782 / #995 / #1923: the owner's House Radio on every floor of the house, the Tower, apartment, treehouse, or estate.
+      houseRadio: room === 'interior' || room === 'tower' || room === 'apartment' || room === 'treehouse' || room === 'model' ? visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner, room }) : null,
       // G944: rebuilt in place for the owner's change: the windows open here stay.
       keepWindows: quiet,
     };
@@ -741,7 +738,7 @@ function createSession(engine, client) {
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
       const standing = () => (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null;
-      const housePiece = room === 'interior' || room === 'apartment' || room === 'treehouse' ? standing() : room === 'model' ? standing() : null;
+      const housePiece = room === 'interior' || room === 'tower' || room === 'apartment' || room === 'treehouse' || room === 'model' ? standing() : null;
       engine.query?.('homeRadioVisit', { owner: visit.owner, name: visit.name, room, radio: room === 'street' ? spots?.radio || null : null, housePiece: housePiece ? { box: housePiece.box, x: housePiece.box.x + (Number(spots?.roomX) || 0), y: housePiece.box.y } : null, quiet: quiet === true }, engine);
       if (room === 'street') {
         spawnVisitorButler(built.groundY);

@@ -205,11 +205,31 @@ describe('2. the Buy row offers Another House Radio to every owner', () => {
 });
 
 describe('3. one in each place, each with its own music', () => {
-  it('a place with one standing refuses another (two in one room would fight over the music); a Tower floor refuses it', () => {
+  it('a place with one standing refuses another (two in one room would fight over the music); a Tower floor allows one (#1923)', () => {
     assert.equal(houseRadioPlaceRefusal({ standingHere: true }), HOUSE_RADIO_TEXT.oneHere);
     assert.equal(HOUSE_RADIO_TEXT.oneHere, 'One House Radio stands here already.');
-    assert.equal(houseRadioPlaceRefusal({ tower: true }), HOUSE_RADIO_TEXT.towerNo);
+    assert.equal(houseRadioPlaceRefusal({ tower: true }), '');
     assert.equal(houseRadioPlaceRefusal({}), '');
+  });
+
+  it('#1923: visitors to a Tower hear the Tower\'s own House Radio across its floors', () => {
+    const towerView = {
+      decor: { placed: [], houseRadio: { owned: true, on: true, pick: 'region:27' } },
+      towerDecor: [
+        { layout: 'tower', placed: [], houseRadio: { owned: true, on: true, pick: 'region:76' } },
+        { layout: 'tower', placed: [{ id: 2, classTsid: HOUSE_RADIO_CLASS, slot: 'floor', x: 400, y: 590 }] },
+      ],
+      cult: { radioOut: false },
+    };
+    const out = visitHouseRadio(towerView, { owner: 'Sporkbender', ownerId: 595, room: 'tower' });
+    assert.deepEqual(out, {
+      owner: 'Sporkbender',
+      ownerId: '595',
+      house: { owned: true, on: true, pick: 'region:76' },
+      street: { on: false, pick: '' },
+      streetOut: false,
+    });
+    assert.equal(visitHouseRadio({ ...towerView, towerDecor: [{ layout: 'tower', placed: [], houseRadio: { owned: true, on: true, pick: 'region:76' } }] }, { owner: 'Sporkbender', ownerId: 595, room: 'tower' }), null);
   });
 
   it('both play at once: the house the same as the street radio, the apartment its own pick', () => {
