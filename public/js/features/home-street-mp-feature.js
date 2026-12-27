@@ -380,9 +380,9 @@ function createSession(engine, client) {
   /** 'visit' (someone's home), 'street' / 'house' / 'tower' (my own home street, my house's ground floor, a built Tower floor), or ''. */
   function where() {
     // #851: an apartment (js/apartment.js), yours or a friend's, is a place of its own (Glitch's apt01,
-    // template LCR13BOJ0PK1E46): none of the house's poles, sale hit boxes or piles are in it.
+    // template LCR13BOJ0PK1E46): none of the house's poles, sale hit boxes or piles are in it. A model home is one too.
     const seen = readVisitScene(engine.streetTsid);
-    if (seen?.room === 'apartment') return '';
+    if (seen?.room === 'apartment' || seen?.room === 'model') return '';
     if (visit && seen?.owner === visit.owner) return 'visit';
     const home = engine.homeContext?.() || {};
     if (!home.inHome) return '';

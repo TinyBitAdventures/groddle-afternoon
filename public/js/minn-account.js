@@ -6,6 +6,10 @@
  */
 import { accountParts, minnUrls } from './minn-account-core.js?v=9c06cda2';
 import { askHome } from './home-route.js?v=c847a705';
+import { HOME_KINDS, readPlace } from './home-kinds.js?v=e545624e';
+
+/** A door on a street a visit can come through: a Quarter lot's front, or the door of a home of a kind with rooms (never the house's own). */
+const visitDoor = (via) => via === 'lot' || HOME_KINDS[readPlace(via)?.kind]?.rooms === true;
 
 export { minnUrls };
 
@@ -215,11 +219,11 @@ export function createMinnAccount(opts = {}) {
      */
     /**
      * G1018: `inside` is the realtime server's let-in proof (neighbours-mp insideQuery), if any. `via`
-     * ('lot', 'apartment' or 'treehouse'): the visit came through that door, so an owner who hides their name there
+     * ('lot', or a home with a number, js/home-kinds.js: 'apartment', 'treehouse:1', 'model:1'): the visit came through that door, so an owner who hides their name there
      * comes back as { id, name: null, hidden: true } (Austin 2026-12-01).
      */
     async home(id, inside = '', via = '') {
-      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', /^(?:lot|(?:apartment|treehouse)(?::[1-9]\d?)?)$/.test(via) ? `via=${via}` : ''].filter(Boolean).join('&');
+      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', visitDoor(via) ? `via=${via}` : ''].filter(Boolean).join('&');
       return askHome(id, (owner) => buddyCall('Finding their home', `homes/${owner}${q ? `?${q}` : ''}`));
     },
 

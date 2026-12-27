@@ -509,6 +509,7 @@ import {
   topUpCompletists,
   hubStreetTotal,
   STREET_VISITS_SLOT,
+  countHomeVisit,
   homeToFeatures,
   homeToFromPopulation,
   loadingCardDetails,
@@ -634,10 +635,8 @@ import {
   restorePlayerSave,
 } from './js/player-save.js?v=83735a4e';
 import {
-  HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
-  HOME_TREEHOUSE_TSID,
   HOME_PLACE_TEXT,
   HOME_STYLES,
   apartmentReturn,
@@ -659,7 +658,8 @@ import {
   homeHouseTry,
   setHomeLotHouse,
 } from './js/homes.js?v=42f864ac';
-import { homeRoomNo, placeKey, placeName } from './js/home-rooms.js?v=ad14001e';
+import { isModelHomeDoor, underOpenAir } from './js/model-home-scene.js?v=00000000';
+import { homeRoomNo, homeRoomOfKey, placeKey, placeName, readRoomVisit } from './js/home-rooms.js?v=ad14001e';
 import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=d9ecccbe';
 import { houseLabel, shownHouse } from './js/home-house.js?v=389e2c38';
 import { houseThumb } from './js/ui/house-picker.js?v=12ac3ed2';
@@ -14564,7 +14564,7 @@ function enterHeldBy() {
  * anything else opens its menu. A door whose Enter is off (already going) opens the menu.
  */
 function openMenuOrDoor(target) {
-  if (isOneClickDoor(target) && !currentAction) {
+  if ((isOneClickDoor(target) || isModelHomeDoor(target)) && !currentAction) {
     const one = oneClickChoice(target, () => menuVerbsFor(target));
     if (one?.kind === 'run') {
       setCanvasData('oneClick', `${target.classId || ''}:${one.verb.id}`);
@@ -18184,6 +18184,8 @@ const engine = {
   refreshDametime: () => updateDametimeChrome(),
   /** #1311: outdoor snow clip region on split home scenes (balcony/yard/roof), or null on plain streets/rooms. */
   outdoorSnowClip: () => {
+    // own-a-model-home: a model home's open air (js/model-home-scene.js), the same on a visit.
+    if (bgLayer?.snowOutdoors) return bgLayer.snowOutdoors;
     const place = currentStreet?.homePlace;
     if (place !== 'balcony' && place !== 'yard') return null;
     const edge = Number.isFinite(bgLayer?.outsideX) ? bgLayer.outsideX : bgLayer?.houseX;
@@ -18989,6 +18991,12 @@ const engine = {
     street.features[featureId] ||= {};
     return street.features[featureId];
   },
+  /** own-a-model-home: a home of yours is no longer yours: what the world kept for its key (RH_HOME_MODEL_1: Patches, trees, nodes, animals) is gone. Nothing of a street, nor of the home you stand in. */
+  forgetHomeRoom(key) {
+    if (!homeRoomOfKey(key) || placeKey(key) !== key || (homeIsInstanced() && placeKey(currentStreetTsid) === key)) return false;
+    delete persistentWorldState.streets[key];
+    return true;
+  },
   floatText: (x, y, text, color, opts) => floatText(x, y, text, color, opts),
   /** #498: an item given from `source` (a street display object or a point) flies into its pack slot; after refreshPack. */
   flyToPack: (classTsid, count, source) => flyToPackFrom(classTsid, count, source),
@@ -19322,7 +19330,8 @@ const engine = {
   indoorReason: () => indoorReason({
     street: currentStreet,
     interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
-    place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, roofY: bgLayer?.room?.roofY, x: player?.x, y: player?.y }),
+    // own-a-model-home: under a model home's roof you are in a room, in its yard or on its roof out of doors.
+    place: bgLayer?.snowOutdoors && player && !underOpenAir(bgLayer.snowOutdoors, player.x, player.y - 20) ? 'room' : homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, roofY: bgLayer?.room?.roofY, x: player?.x, y: player?.y }),
   }),
   /** #1160: a feature's trip out of its instance, the instance held until it lands (quest-instances-feature leaveInstance). */
   holdInstanceUntilHome: (trip) => holdInstanceUntilHome(trip),
@@ -19983,6 +19992,8 @@ const engine = {
    */
   /** #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs (used by visit/scene callers too). */
   confirmIncubationLeave: (tsid, opts = {}) => confirmIncubationLeave(tsid, opts),
+  /** A street's picture for a home scene (js/model-home-scene.js): drawn as the streets are, with no street load. */
+  buildStreetScene: (data, { available }) => buildStreetView(data, PIXI, streetViewOpts(data, { available })),
   enterScene(scene) {
     // G944: a visited home rebuilt in place (the owner changed it) keeps its windows, as decorating does.
     clearWorldEntities({ keepWindows: scene.keepWindows === true });
@@ -21101,7 +21112,9 @@ function homeStackPlace() {
   const tsid = String(currentStreetTsid || '');
   if (homeIsInstanced()) return tsid === HOME_STREET_TSID ? 'home-street' : 'room';
   // An apartment or treehouse visited (MPH_<id>_APT / _TREE) is a room too.
-  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_(?:APT|TREE)\d*)?$/.exec(tsid);
+  // (and a model home, _MODEL<n>: js/home-rooms.js readRoomVisit).
+  if (readRoomVisit(tsid)) return 'room';
+  const visit = /^MPH_\d+(_IN[12]?|_T\d+)?$/.exec(tsid);
   if (!visit) return '';
   return visit[1] ? 'room' : 'home-street';
 }
@@ -21249,7 +21262,7 @@ function packDropPoint(classTsid) {
 
 /** Whether the avatar is inside one of their own home interiors (house/tower, apartment, treehouse). */
 function ownHomeRoom() {
-  return currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID;
+  return currentStreetTsid !== HOME_STREET_TSID && isHomePlaceTsid(currentStreetTsid);
 }
 
 /** I357 (Austin Option B): Nudgery III mid-air placement allowed only in owned home street/rooms. */
@@ -31861,10 +31874,8 @@ function releasePackedIlmenskieJones() {
   return true;
 }
 
-const HOME_INSTANCED_TSIDS = new Set([HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID]);
-
 function homeIsInstanced() {
-  return homeState.inHome === true && HOME_INSTANCED_TSIDS.has(currentStreetTsid);
+  return homeState.inHome === true && isHomePlaceTsid(currentStreetTsid);
 }
 
 /**
@@ -31905,7 +31916,7 @@ function atHomeHere() {
 /** #865: a map trip or signpost refused while at home or in your apartment: the way out of where you are. */
 function homeLeaveHint() {
   const place = homePlaceHere();
-  return place === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : place === 'treehouse' ? HOME_PLACE_TEXT.leaveTreehouse : HOME_PLACE_TEXT.leaveHome;
+  return { apartment: HOME_PLACE_TEXT.leaveApartment, treehouse: HOME_PLACE_TEXT.leaveTreehouse, model: HOME_PLACE_TEXT.leaveModel }[place] || HOME_PLACE_TEXT.leaveHome;
 }
 
 /** #1276: the HAS_MAIL repeat at your own home street's Mailbox (js/mailbox-art.js homeMailSoundWanted), or null. */
@@ -32012,7 +32023,8 @@ function renderHomePanel() {
   const atHome = atHomeProper(place);
   const inApartment = place === 'apartment';
   const inTreehouse = place === 'treehouse';
-  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : inTreehouse ? HOME_PLACE_TEXT.yourTreehouse : 'One thought away';
+  const inModel = place === 'model' ? features.query('modelHomeHere', engine) : null;
+  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : inTreehouse ? HOME_PLACE_TEXT.yourTreehouse : inModel ? 'Your model home' : 'One thought away';
   const unread = unreadMailCount(mailboxState, Date.now());
   // Ours (apartment-shortcut, Austin 2026-11-30; home-places-and-apartment-command): your apartment's floor at its door (features/quarter-feature.js),
   // only while you hold one, from anywhere (at home too).
@@ -32043,12 +32055,16 @@ function renderHomePanel() {
       here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse?.tip || '',
     });
   }
+  // A model home of yours has its row among the abodes from the first; the one you stand in has one whatever they say.
+  if (inModel && !abodes.some((r) => r.here)) {
+    places.push({ id: placeName('model', inModel.room), pic: 'model', name: inModel.label, sub: inModel.hall, here: true, action: '', go: '', tip: '' });
+  }
   abodes.forEach((r, i) => {
     // R99: each apartment's and treehouse's door (Open, Knock, Locked) is its own.
     const door = r.kind === 'lot' ? '' : placeName(r.kind, r.room);
     places.push({
       id: `abode-${i}`, abode: r.id, kind: r.kind, door, tower: r.tower || '', sprite: r.sprite || '',
-      pic: r.kind === 'apartment' ? 'tower' : r.kind === 'treehouse' ? 'treehouse' : 'house',
+      pic: { apartment: 'tower', treehouse: 'treehouse', model: 'model' }[r.kind] || 'house',
       name: r.label, sub: r.sub, here: r.here, action: 'abode', go: 'Teleport', tip: ABODE_TEXT.goTip(r.label), sell: ABODE_TEXT.sellTip(r.label),
     });
   });
@@ -32094,10 +32110,11 @@ function renderHomePanel() {
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
            <button type="button" data-home-action="return"${islandWay ? ` title="${escapeHtml(islandWay.tip)}"` : ''}>${islandWay ? islandWay.label : 'Return to Ur'}</button>`
     : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>${shortcutReturnBtn}`
-      : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>${shortcutReturnBtn}` : '';
+      : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>${shortcutReturnBtn}`
+        : inModel ? `<button type="button" data-home-action="return" title="Out by its front door, to ${escapeHtml(inModel.hall || 'the street')}">Leave home</button>${shortcutReturnBtn}` : '';
   // The home's visits and unread mail, by the home's actions (its mailbox); none in your apartment,
   // which has no mailbox (an old leftover of #865: "2 unread" beside Leave apartment).
-  const metaLine = inApartment || inTreehouse ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
+  const metaLine = inApartment || inTreehouse || inModel ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
   if (homeMeta && !actions && metaLine) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
   const actionsBox = actions ? `<div class="home-owned-actions">
       ${actions}
@@ -32157,6 +32174,17 @@ function renderHomePanel() {
     if (slot.dataset.homePlacePic === 'treehouse') {
       const img = document.createElement('img');
       img.src = `assets/decos/groddle/${slot.dataset.picSprite || treehouse?.sprite || 'door_asset_treehouse_02'}.webp`;
+      img.alt = '';
+      img.width = 72;
+      img.height = 52;
+      img.style.objectFit = 'contain';
+      slot.append(img);
+      return;
+    }
+    // A model home's row shows its lot's own house, never the house on your home street.
+    if (slot.dataset.homePlacePic === 'model') {
+      const img = document.createElement('img');
+      img.src = `assets/decos/groddle/${slot.dataset.picSprite || 'door_asset_alakol_1'}.webp`;
       img.alt = '';
       img.width = 72;
       img.height = 52;
@@ -32962,9 +32990,47 @@ function spawnHomeSceneTargets(room) {
   }
 }
 
+/** How the game draws a street (js/street-render.js buildStreetView): a street you stand in, and the picture of a model home of your own (engine.buildStreetScene). */
+function streetViewOpts(data, { available, streetExt = null }) {
+  return {
+    renderer: app.renderer,
+    available,
+    // #284: a phone's recoloured deco copies bake at its render cap, not the art's 2x.
+    bakeResolutionCap: STREET_BAKE_CAP,
+    cameraBottomPadding: cameraBottomSlack(LOCATION_VIEW_H),
+    // The canvas runs on under the overlaid pack.
+    skirtBelow: VIEW_H - LOCATION_VIEW_H,
+    // Below the street's bottom the view is ground, never the sky's bottom colour (street-render groundBelow).
+    groundBelow: true,
+    // G582: and past the street's right end, where the camera stops with the end left of the
+    // Social drawer (syncCameraSafeArea reserves at most 0.42 of the view; the view grows with zoom).
+    skirtRight: SKIRT_RIGHT_PAD,
+    // EDGE MIRROR (G582): each layer's art mirrored past the street's ends, where the camera can
+    // show past them (the Social drawer floats over the reserve). Classic covers nothing: narrow streets only.
+    // G875: nothing reserved upright on a phone with the rail folded, so only the ends a narrow street shows.
+    edgeMirror: { insetShare: () => (modernUi() && !cameraRailFloats ? CAMERA_RESERVE_SHARE : 0) },
+    // STREET EXTENSIONS: drawn in place of the right end's mirrored strips, fading out at their far end.
+    streetExt,
+    // NARROW STREETS (Austin 2026-12-03, as Glitch): a street view fills the window with its narrowest layer.
+    streetView: true,
+    // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
+    signWords: !features.query('printsSignWords', data),
+    // #1000 safe & simple graphics: skip sharp SVG copies, vector timelines and GPU blur-tile bakes.
+    safeMode: SAFE_GRAPHICS || CANVAS_CHOSEN,
+    // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
+    ...(LITE_MEMORY ? { liteScale: () => app?.renderer?.resolution || 1 } : {}),
+  };
+}
+
 async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   // G1208: a street load still under way stops; the home's scene is the newest.
-  streetLoads.begin();
+  const load = streetLoads.begin();
+  // own-a-model-home: a model home's picture is a file of its own, here before the scene is built (null for every other home).
+  const ready = features.query('homeSceneReady', room, engine);
+  if (ready) {
+    if (!(await ready)) throw new Error('home scene: its file did not come');
+    if (load?.stale?.()) return currentStreet;
+  }
   clearWorldEntities({ keepWindows: opts.inPlace === true });
   if (bgLayer && world) {
     world.removeChild(bgLayer);
@@ -33092,6 +33158,9 @@ function ownerPortraitUrl() {
 function homeLoadingCard(pol) {
   if (!pol?.type) return null;
   const tower = pol.type === 'tower';
+  // Each further home counts its own visits (features/homes-feature.js homeVisitPlace), never the house's.
+  const place = pol.type === 'interior' ? features.query('homeVisitPlace', engine) : null;
+  if (place) return { ...pol, visit: countHomeVisit(engine.streetSlot(STREET_VISITS_SLOT, place.key), { shared: place.usedFirst ? engine.streetSlot(STREET_VISITS_SLOT, HOME_INTERIOR_TSID).visits : 0 }), ownerImg: ownerPortraitUrl };
   const slot = engine.streetSlot(tower ? `${STREET_VISITS_SLOT}:tower` : STREET_VISITS_SLOT, pol.type === 'exterior' ? HOME_STREET_TSID : HOME_INTERIOR_TSID);
   const known = Math.max(0, Number(pol.knownVisits ?? (pol.type === 'exterior' ? homeState.visits - 1 : tower ? 0 : features.query('houseVisits'))) || 0);
   const visit = streetLoadingVisit(slot, { knownVisits: known });
@@ -33206,7 +33275,9 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
   // Your treehouse (js/treehouse.js, solo test) is a place of its own too, but never a way back: the trip
   // home leaves by its door, the street there its way back (homeState.returnLocation, set going in).
   const fromTreehouse = homePlaceHere() === 'treehouse' && homeState.returnLocation?.tsid;
-  if (!fromTreehouse && !fromApartmentShortcut && homeIsInstanced()) return { ok: false, reason: 'already_home' };
+  // A model home of yours (own-a-model-home) the same: its front door's street is the way back.
+  const fromModel = homePlaceHere() === 'model' && homeState.returnLocation?.tsid;
+  if (!fromTreehouse && !fromModel && !fromApartmentShortcut && homeIsInstanced()) return { ok: false, reason: 'already_home' };
   const blocked = homeTripBlock();
   if (blocked) {
     toast(blocked.msg);
@@ -33219,6 +33290,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
   // when a shortcut brought you there from Ur (#1691's Return to Ur keeps that street by itself).
   if (throughDoor && !engine.inScene() && !homeIsInstanced()) Object.assign(source, streetSpotHere());
   if (fromTreehouse) features.query('leaveTreehouseForHome', engine);
+  if (fromModel) features.query('leaveModelForHome', engine);
   if (fromApartmentShortcut) features.query('leaveApartmentForHome', engine);
   // Ticket 57: a stay at home a scene left behind (it leads back home) is over once you teleport.
   if (homeState.inHome) homeState.inHome = false;
@@ -33237,7 +33309,7 @@ async function teleportHome({ room = 'street', door = '', throughDoor = false, o
     fromHub: source.hubName,
     toLabel: homeRoomLabel(homeState.room),
     pol: tripPol || { type: homeState.room === 'interior' ? 'interior' : 'exterior', ...(door ? { door } : {}) },
-    toHub: `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
+    toHub: (homeState.room === 'interior' && features.query('modelHomeHere', engine, { going: true })?.hall) || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`,
     load: () => renderHomeScene(homeState.room),
   });
   // Your apartment's door (homes-feature): in through it, no trip home and no mailbox there.
@@ -33328,8 +33400,8 @@ function homeTripSource() {
     };
   }
   const back = engine.inScene() ? engine.sceneReturnTo : null;
-  // In your treehouse: the street at its door (homeState.returnLocation, its way back since going in).
-  const tree = homePlaceHere() === 'treehouse' ? homeState.returnLocation : null;
+  // In your treehouse or a model home of yours: the street at its door (homeState.returnLocation, its way back since going in).
+  const tree = ['treehouse', 'model'].includes(homePlaceHere()) ? homeState.returnLocation : null;
   if (tree?.tsid) return { ...tree, label: tree.label || tree.tsid, hubName: tree.hubName || '' };
   if (back?.tsid) {
     const meta = STREET_INDEX.streets?.[back.tsid];
@@ -33358,7 +33430,7 @@ async function switchHomeRoom(room) {
     return (await (placeBack?.tsid ? teleportHome({ room }) : teleportHomeFromApartment({ room })))?.ok === true;
   }
   // Your treehouse likewise (teleportHome leaves by its door's street).
-  if (homePlaceHere() === 'treehouse') return (await teleportHome({ room }))?.ok === true;
+  if (['treehouse', 'model'].includes(homePlaceHere())) return (await teleportHome({ room }))?.ok === true;
   const targetTsid = room === 'interior' ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
   if (!(await confirmIncubationLeave(targetTsid))) return false;
   const result = room === 'interior'
@@ -33437,8 +33509,8 @@ async function returnFromHome() {
 async function returnFromHomeTrip() {
   // #865: home's way back is your apartment (you teleported home from it): back into it.
   if (homePlaceHere() !== 'apartment' && apartmentReturn(homeState)) return backToApartmentTrip();
-  // Out of your apartment (or treehouse) by its door (homes-feature): back into its hall or street, no "Back in Ur".
-  const apartment = currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? currentStreet?.label || '' : '';
+  // Out of your apartment (treehouse, model home) by its door (homes-feature): back into its hall or street, no "Back in Ur".
+  const apartment = ['apartment', 'treehouse', 'model'].includes(homePlaceHere()) ? currentStreet?.label || '' : '';
   const result = endHomeVisit(homeState);
   if (!result.ok) return false;
   const destination = homeReturnDestination(result.returnLocation);
@@ -33761,34 +33833,7 @@ async function enterStreet(tsid, opts = {}) {
   // G663 (lite mode): this street's view asks for its art from here on (freeLeftStreet below);
   // #1045: a computer's too (freeOldStreets).
   const streetAskedIn = textureUrls.nextAskGeneration();
-  bgLayer = buildStreetView(data, PIXI, {
-    renderer: app.renderer,
-    available,
-    // #284: a phone's recoloured deco copies bake at its render cap, not the art's 2x.
-    bakeResolutionCap: STREET_BAKE_CAP,
-    cameraBottomPadding: cameraBottomSlack(LOCATION_VIEW_H),
-    // The canvas runs on under the overlaid pack.
-    skirtBelow: VIEW_H - LOCATION_VIEW_H,
-    // Below the street's bottom the view is ground, never the sky's bottom colour (street-render groundBelow).
-    groundBelow: true,
-    // G582: and past the street's right end, where the camera stops with the end left of the
-    // Social drawer (syncCameraSafeArea reserves at most 0.42 of the view; the view grows with zoom).
-    skirtRight: SKIRT_RIGHT_PAD,
-    // EDGE MIRROR (G582): each layer's art mirrored past the street's ends, where the camera can
-    // show past them (the Social drawer floats over the reserve). Classic covers nothing: narrow streets only.
-    // G875: nothing reserved upright on a phone with the rail folded, so only the ends a narrow street shows.
-    edgeMirror: { insetShare: () => (modernUi() && !cameraRailFloats ? CAMERA_RESERVE_SHARE : 0) },
-    // STREET EXTENSIONS: drawn in place of the right end's mirrored strips, fading out at their far end.
-    streetExt,
-    // NARROW STREETS (Austin 2026-12-03, as Glitch): a street view fills the window with its narrowest layer.
-    streetView: true,
-    // #570: sign decos print their words (js/deco-sign.js), unless a feature prints this street's itself.
-    signWords: !features.query('printsSignWords', data),
-    // #1000 safe & simple graphics: skip sharp SVG copies, vector timelines and GPU blur-tile bakes.
-    safeMode: SAFE_GRAPHICS || CANVAS_CHOSEN,
-    // G663 (lite mode): a deco drawn within its usual file's texels never takes a big sharp copy.
-    ...(LITE_MEMORY ? { liteScale: () => app?.renderer?.resolution || 1 } : {}),
-  });
+  bgLayer = buildStreetView(data, PIXI, streetViewOpts(data, { available, streetExt }));
   if (LITE_MEMORY) freeLeftStreet(streetAskedIn);
   else freeOldStreets(streetAskedIn);
   // #1045: decos this street shares with the one left behind go back to the GPU under the card.
@@ -43428,7 +43473,14 @@ async function main() {
       homeState.room = ['interior', 'decorate'].includes(homeDemo) || (houseFileBoot?.entered && !houseFileBoot.kept)
         ? 'interior'
         : homeDemo === 'cultivate' ? 'street' : homeState.room || 'street';
-      await renderHomeScene(homeState.room, { spawnX: homeState.room === 'interior' ? 1030 : 250 });
+      try {
+        await renderHomeScene(homeState.room, { spawnX: homeState.room === 'interior' ? 1030 : 250 });
+      } catch (err) {
+        // own-a-model-home: a model home's file did not come: out on the street at its door, nothing in it touched.
+        console.warn('home scene', err);
+        homeState.inHome = false;
+        features.query('homeSceneFailed', engine);
+      }
     }
     // QA #865: &homewindow=1 opens the Home window once the world is up (with &homedemo=interior&homeapt=1:
     // in your apartment, a house and an apartment yours).

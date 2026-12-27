@@ -348,6 +348,13 @@ describe('#1189 the game shows it (R85: greyed with the reason)', () => {
     assert.equal(tree.carryOut, YARD_PIECE_TEXT.carryOut);
     assert.match(tree.outToast('Glitchmas Tree', false), /treehouse yard.*walk left/i);
 
+    // A yard of any other home names no home it is not.
+    for (const kind of ['model', 'shed']) {
+      const other = yardPlaceText(kind);
+      assert.deepEqual(Object.keys(other).sort(), Object.keys(back).sort());
+      for (const word of Object.values(other)) assert.doesNotMatch(typeof word === 'function' ? `${word('Tree', false)} ${word('Tree', true)}` : word, /house|cellar|apartment|undefined/i);
+    }
+
     assert.match(src, /engine\.toast\?\.\(out \? copy\.outToast\(name, meInYard\) : copy\.inToast\(name, meInYard\), 4500\);/);
   });
 });

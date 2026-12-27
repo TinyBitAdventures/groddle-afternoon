@@ -35,6 +35,7 @@
 
 /** The scene the game builds for your own apartment (game.js renderHomeScene; js/homes.js). */
 import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS } from './home-kinds.js?v=e545624e';
 import { HOME_APARTMENT_TSID } from './homes.js?v=42f864ac';
 
 export const APARTMENT_TSID = HOME_APARTMENT_TSID;
@@ -396,5 +397,5 @@ export function normalizeApartmentAt(row) {
  * apartment is APT_<owner> on the realtime server, a place of the house's (homes.go apartmentOwner),
  * and MPH_<owner>_APT as the scene a visitor stands in.
  */
-export const APARTMENT_STREET_PREFIX = 'APT_';
-export const APARTMENT_SCENE_SUFFIX = '_APT';
+export const APARTMENT_STREET_PREFIX = HOME_KINDS.apartment.realtime;
+export const APARTMENT_SCENE_SUFFIX = HOME_KINDS.apartment.visit;

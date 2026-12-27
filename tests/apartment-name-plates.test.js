@@ -248,7 +248,7 @@ describe('#854 the site keeps an apartment\'s own show_name (src/Quarter.php)', 
 
   it('the route updates the row of the kind asked, and the block answer names signKinds', () => {
     const src = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
-    assert.deepEqual(php('echo json_encode(Quarter::SIGN_KINDS);'), ['lot', 'apartment', 'treehouse']);
+    assert.deepEqual(php('echo json_encode(Quarter::SIGN_KINDS);'), ['lot', 'apartment', 'treehouse', 'model']);
     assert.match(src, /'signKinds' => self::SIGN_KINDS/);
     // The owner's house style (home_house: the lot's own house) and a treehouse's style (tree_style, lane treestyle)
     // ride along; no look column is written.

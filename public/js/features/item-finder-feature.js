@@ -32,6 +32,7 @@ import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=f2b875a0';
 import { itemName } from '../item-names.js?v=02574403';
 import { bagLookView } from '../bag-look.js?v=933fec04';
 import { pieceArt } from '../home-decor.js?v=220b8ed3';
+import { homeRoomKey as homeRoomStoreKey } from '../home-rooms.js?v=ad14001e';
 import { pieceLabel } from '../furniture-upgrades.js?v=7e3ea12d';
 import { openListDialog } from '../ui/storage-windows.js?v=522a06cf';
 import { FINDER_LOOK_SKILL, FINDER_TEXT as T, finderCanLook, finderGoLabel, finderHitName, finderSlotNow, finderWhere } from '../item-finder.js?v=1f1e64d4';
@@ -115,6 +116,8 @@ export function homeRoomKey(room) {
   // R99: `floor` is which apartment or treehouse it is.
   if (room?.zone === 'apartment') return floor ? `RH_HOME_APT_${floor}` : 'RH_HOME_APT';
   if (room?.zone === 'treehouse') return floor ? `RH_HOME_TREE_${floor}` : 'RH_HOME_TREE';
+  // And which model home, from 1.
+  if (room?.zone === 'model') return homeRoomStoreKey('model', floor);
   return '';
 }
 
@@ -291,7 +294,7 @@ function pickThing(engine, thing, place) {
     return;
   }
   const inHouse = engine.homeContext?.()?.inHome === true && engine.homeContext?.()?.room === 'interior';
-  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : true;
+  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : place.zone === 'model' ? (engine.query?.('modelHomeHeld', engine) || []).some((h) => Number(h?.room) === place.floor) : true;
   const to = { ...place, key: `home:${thing.key}` };
   dialog.showWay({
     icon: thing.icon,
@@ -322,7 +325,7 @@ function pick(engine, { item = null, hit = null, thing = null, place }, { keys }
   if (place.here && showHere(engine, place, cls, slot)) return;
   const canLook = finderCanLook(engine.learnedSkills);
   // A trip the site has not named yet (online, your apartment before its lot is known) is not offered.
-  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : true;
+  const reach = place.zone === 'apartment' ? engine.query?.('apartmentShortcut', engine) : place.zone === 'treehouse' ? engine.query?.('treehouseShortcut', engine) : place.zone === 'model' ? (engine.query?.('modelHomeHeld', engine) || []).some((h) => Number(h?.room) === place.floor) : true;
   const groundThing = place.kind === 'ground_bag' ? { kind: 'stack', ids: [place.stackId], label: place.label } : null;
   dialog.showWay({
     icon: place.icon,

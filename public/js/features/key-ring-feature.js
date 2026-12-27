@@ -25,6 +25,8 @@ import { markOff } from '../ui/why-off.js?v=98613a13';
 /** How often the button and an open window look at the pack again. */
 const LOOK_MS = 400;
 const KEY_ART = 'assets/sprites/key-ring/';
+/** The picture on a friend's key, by the kind of home it opens: a treehouse's and a model home's are drawn as a house's. */
+const KEY_LOOK = Object.freeze({ house: 'house', apartment: 'apartment', treehouse: 'house', model: 'house' });
 const TABS = ['door', 'house', 'papers', 'tickets'];
 
 const RING_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="12" r="9" fill="none" stroke="var(--c-sand-60)" stroke-width="3"/><path d="M9 18 5 28M16 21v9M23 18l4 10" fill="none" stroke="var(--c-gold-79)" stroke-width="3.4" stroke-linecap="round"/></svg>';
@@ -273,7 +275,7 @@ function houseTab(engine) {
     const visit = act(`visit:${k.id}`, T.visit, () => { close(engine); d.visit(k); });
     if (d.visiting === k.id) markOff(visit, d.alreadyHere);
     return el('div', { class: 'kring-friend kring-peg', 'data-friend-key': `${k.id}:${keyPlace(k.place)}` }, el('i', { class: 'kring-loop', 'aria-hidden': 'true' }),
-      el('i', { class: 'kring-art is-up', 'aria-hidden': 'true' }, el('img', { src: `${KEY_ART}${kind === 'apartment' ? 'apartment' : 'house'}-${friendKeyLook(k.id)}.webp`, alt: '', draggable: 'false' })),
+      el('i', { class: 'kring-art is-up', 'aria-hidden': 'true' }, el('img', { src: `${KEY_ART}${KEY_LOOK[kind]}-${friendKeyLook(k.id)}.webp`, alt: '', draggable: 'false' })),
       el('strong', {}, k.name), el('small', {}, opens.label), opens.sub && el('small', {}, opens.sub), kind === 'house' && visit);
   });
   return el('div', { class: 'kring-homes' },

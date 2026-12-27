@@ -167,7 +167,7 @@ describe('2. every house floor and the back yard, never the Tower', () => {
 
   it('homes-feature tells a house floor from a Tower floor by the room being entered (asked mid-build)', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const here = \(engine\.streetTsid === HOME_INTERIOR_TSID && !tower\) \|\| apartment \|\| treehouse;/);
+    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const model = modelRoomOfTsid\(engine\.streetTsid\);\n\s+const here = \(engine\.streetTsid === HOME_INTERIOR_TSID && !tower\) \|\| apartment \|\| treehouse \|\| Boolean\(model\);/);
   });
 
   it('its owner\'s menu is Stop (Play when off), Choose music, Examine; Stop and Play keep the switch', () => {
@@ -303,7 +303,8 @@ describe('5. visitors let in hear it on every floor; their switch covers the who
     // ... and the owner's: the treehouse is a place of its own in houseRadioPlaces (one each), its choice kept with it.
     const hf = read('public/js/features/homes-feature.js');
     assert.match(hf, /\{ place: 'treehouse', here: inTreehouse\(\), standing: houseRadioInTreehouse\(\) \}/);
-    assert.match(hf, /\{ place: 'house', here: !inApartment\(\) && !inTreehouse\(\), standing: houseRadioInHouse\(\) \}/);
+    assert.match(hf, /\{ place: 'house', here: !builtToSize\(\), standing: houseRadioInHouse\(\) \}/);
+    assert.match(hf, /function builtToSize\(\) \{\n\s+return inApartment\(\) \|\| inTreehouse\(\) \|\| inModelHome\(\);/);
     assert.match(hf, /if \(engine\?\.streetTsid === TREEHOUSE_TSID\) \{\n\s+const tree = treehouseDecor\(\);/);
     const nb = read('public/js/features/neighbours-mp-feature.js');
     assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);

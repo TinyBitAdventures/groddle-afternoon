@@ -19,6 +19,7 @@
  *
  * Run: node --test tests/r728-floor-moves.test.js
  */
+import { readRoomVisit } from '../public/js/home-rooms.js?v=ad14001e';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -202,7 +203,10 @@ describe('R57: the game settles on load and draws through the one rule', () => {
     // Your house, Tower floors and your apartment (RH_HOME_APT, js/apartment.js) are rooms; only the home street is not.
     assert.match(body, /if \(homeIsInstanced\(\)\) return tsid === HOME_STREET_TSID \? 'home-street' : 'room';/);
     const re = new RegExp(/\/(\^MPH_[^/]+)\/\.exec/.exec(body)[1]);
-    for (const t of ['MPH_42_IN', 'MPH_42_IN1', 'MPH_42_IN2', 'MPH_42_T0', 'MPH_42_T3', 'MPH_42_APT']) assert.ok(re.exec(t)?.[1], t);
+    for (const t of ['MPH_42_IN', 'MPH_42_IN1', 'MPH_42_IN2', 'MPH_42_T0', 'MPH_42_T3']) assert.ok(re.exec(t)?.[1], t);
+    assert.match(body, /if \(readRoomVisit\(tsid\)\) return 'room';/);
+    for (const t of ['MPH_42_APT', 'MPH_42_APT1', 'MPH_42_TREE', 'MPH_42_MODEL1']) assert.ok(readRoomVisit(t), t);
+    assert.equal(readRoomVisit('MPH_42'), null);
     assert.ok(re.test('MPH_42') && !re.exec('MPH_42')[1], 'a visit\'s home street');
     for (const t of ['MPH_42_IN3', 'RH_HOME_EXT', 'LIF101']) assert.ok(!re.test(t), t);
   });

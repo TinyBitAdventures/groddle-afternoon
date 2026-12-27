@@ -23,7 +23,7 @@
  */
 
 import { FLOOR_DEPTH_BANDS, INTERIOR, furnitureDef, furnitureSize, moveFurniture, placedItem, placementRoom, standingSets } from './home-decor.js?v=220b8ed3';
-import { balconySpotAt, cultivationDef, footprint, isBalcony, placementCheck } from './home-cultivation.js?v=9d50f009';
+import { balconySpotAt, cultivationDef, footprint, isBalcony, isModelYard, modelSpotAt, placementCheck } from './home-cultivation.js?v=9d50f009';
 import { isYardPiece } from './home-campfire.js?v=a181dd48';
 import { NUDGERY_1, NUDGERY_2, hasFineTouch } from './nudgery.js?v=50f81283';
 import { hallClearPiece } from './group-hall-social.js?v=7e850782';
@@ -170,7 +170,7 @@ export function gridFurnitureSpot(state, classTsid, spot, step) {
   const room = placementRoom(state, spot?.bogStyle || null, spot);
   const out = { ...spot, x: snapToGrid(spot.x, step, room.start) };
   if (furnitureDef(classTsid)?.slot === 'wall' && Number.isFinite(Number(spot.y))) {
-    const wallBaseY = room.bog && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;
+    const wallBaseY = room.pod && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;
     out.y = snapToGrid(spot.y, step, wallBaseY);
   }
   return out;
@@ -396,13 +396,18 @@ export function swapCultivations(state, aId, bId, learnedSkills = [], { machines
   return { ok: true, items: [a, b], labels: [cultivationDef(a.protoClass)?.label || '', cultivationDef(b.protoClass)?.label || ''] };
 }
 
-/** The cultivation whose footprint is under rx (other than `excludeId`), or null. */
-export function cultivationUnder(state, rx, excludeId = null) {
+/** The cultivation whose footprint (or fixed spot) is under rx (other than `excludeId`), or null. */
+export function cultivationUnder(state, rx, excludeId = null, y = null) {
   const items = Array.isArray(state?.items) ? state.items : [];
   if (isBalcony(state)) {
     const spot = balconySpotAt(rx);
     if (!spot) return null;
     return items.find((row) => row.id !== excludeId && row.rx === spot.x) || null;
+  }
+  // A model home's spots are fixed too, each with its own ground: `y` tells the roof's beds from the yard under them.
+  if (isModelYard(state)) {
+    const spot = modelSpotAt(state, rx, y);
+    return (spot && items.find((row) => row.id !== excludeId && row.rx === spot.x)) || null;
   }
   let best = null;
   for (const row of items) {
@@ -579,7 +584,7 @@ export function furnitureReadout(state, row, host = null, hostLabel = '', opts =
   if (isYardPiece(row)) return { along, up: 0, text: `${along} px along, out in the yard` };
   if (row.slot === 'ceiling') return { along, up: 0, text: `${along} px along, hanging from the ceiling` };
   if (row.slot === 'wall') {
-    const wallBaseY = room.bog && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;
+    const wallBaseY = room.pod && Number.isFinite(room.floorY) ? room.floorY - INTERIOR.wallMarginBottom : WALL_BASE_Y;
     const up = Math.round(wallBaseY - row.y);
     return { along, up, text: `${along} px along, ${up} px up the wall` };
   }

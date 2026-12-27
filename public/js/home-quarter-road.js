@@ -30,10 +30,10 @@ export function homeQuarterOf(tsid) {
 /** A quarter's name as players read it: "Fairgower Lane Treehouses", "Mien Evoke Quarter". */
 export const homeQuarterLabel = (q) => (q ? q.label || q.name || '' : '');
 
-/** The home quarters closed now, in order; `kind` 'treehouse' or 'quarter' keeps one kind. */
+/** The home quarters closed now, in order; `kind` 'treehouse' or 'quarter' (js/quarter.js QUARTERS: lots, towers, model homes) keeps one list; none for any other. */
 export function closedHomeQuarters(locked, kind = null) {
   if (typeof locked !== 'function') return [];
-  const all = kind === 'treehouse' ? TREEHOUSE_QUARTERS : kind === 'quarter' ? QUARTERS : HOME_QUARTERS;
+  const all = kind === null ? HOME_QUARTERS : { treehouse: TREEHOUSE_QUARTERS, quarter: QUARTERS }[kind] || [];
   return all.filter((q) => locked(q.parent) === true);
 }
 

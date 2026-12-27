@@ -411,7 +411,7 @@ describe('the site\'s rules (src/Quarter.php, php -r)', { skip: !HAS_SITE ? 'no 
       assert.equal(php(`echo json_encode(Quarter::priceOf(json_decode(${json}, true), ${lot}));`), lotPrice(street(tsid), lot), tsid);
     }
     assert.equal(php('echo json_encode(Quarter::priceOf(["quarter" => ["price" => 4000, "lots" => [["lot" => 1105, "price" => 3500]]]], 1105));'), 3500);
-    assert.equal(php('echo json_encode(Quarter::priceOf(["quarter" => ["price" => "4000"]], 1105));'), 0, 'only a whole number');
+    assert.equal(php('echo json_encode(Quarter::priceOf(["quarter" => ["price" => "4000"]], 1105));'), null, 'only a whole number; none is no sale, never 0 (own-a-model-home E1)');
     for (const paid of [0, 1, 1500, 3999, 4000, 50000]) assert.equal(php(`echo json_encode(Quarter::sellBack(${paid}));`), sellBack(paid), paid);
   });
 

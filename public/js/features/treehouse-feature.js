@@ -240,6 +240,7 @@ function ensureOnline(engine) {
     pending = '';
     if ((msg?.t === 'quarter_claimed') !== (was === 'claim')) return;
     if (msg?.status === 'settled') {
+      engine.query?.('homeRoomsChanged', engine);
       const street = engine.street?.tsid;
       if (was === 'claim') {
         const currants = applyReceipt(engine, msg, -1);
@@ -303,10 +304,22 @@ function ensureOnline(engine) {
     if (pending === (released ? 'release' : 'claim')) return answered(msg);
     if (msg?.status !== 'settled' || !treehouseBlockOf(engine.street?.tsid)) return;
     const seen = {};
-    applyReceipt(engine, msg, released ? 1 : -1, seen);
+    const currants = applyReceipt(engine, msg, released ? 1 : -1, seen);
+    if (released) {
+      packSold(engine, msg, currants);
+      askListing(engine);
+      return;
+    }
+    engine.query?.('homeBoughtMissed', msg, currants, seen.fresh === true, engine);
     // A missed settled buy uses up its Gazette once: only when this op's receipt is new (not already applied).
-    if (!released && seen.fresh) engine.query?.('gazetteUseForPurchase', engine);
-    refresh(engine);
+    if (seen.fresh) engine.query?.('gazetteUseForPurchase', engine);
+    refresh(engine).then((ok) => {
+      const h = ok && seen.fresh ? treeHoldings.find((x) => x.lot === Number(msg.lot) && cleanRoomNo(x.room) === cleanRoomNo(msg.room)) : null;
+      if (!h) return;
+      // #1123 part 2, heard late: the same treehouse bought back, or a new one with nothing of the last owner's in it.
+      holdNow(engine, h);
+      boughtBack(engine);
+    });
     askListing(engine);
   };
   for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer), client.owed?.('quarter_moved', moved)]) {
@@ -314,6 +327,21 @@ function ensureOnline(engine) {
   }
   return online;
 }
+
+/**
+ * A treehouse sold whose answer this page missed: once the site has said which you hold, the one with its number that you
+ * no longer do is packed as at its door. The Quarter's feature asks for it too, and for a home of another kind sold
+ * (the message does not say which it was): whichever comes second finds nothing left.
+ */
+async function packSold(engine, msg, currants) {
+  engine.query?.('homeSoldMissed', msg, currants, engine);
+  const room = cleanRoomNo(msg?.room);
+  if (await refresh(engine) !== true || roomsHeld().includes(room)) return;
+  engine.query?.('treehouseGiveBack', engine, { room });
+}
+
+/** The room numbers of the treehouses you hold. */
+const roomsHeld = () => (treeHoldings.length ? treeHoldings : slice.held ? [slice.held] : []).map((h) => cleanRoomNo(h.room));
 
 /** quarter.go / Quarter.php refusals in the treehouse's words where they differ. */
 function refusal(why, text = '', engine = null) {
@@ -404,14 +432,17 @@ function takeAnswer(engine, answer, tsid) {
 async function refresh(engine) {
   const o = ensureOnline(engine);
   const tsid = engine.street?.tsid;
-  if (!o || !treehouseBlockOf(tsid)) return;
+  if (!o || !treehouseBlockOf(tsid)) return false;
+  let asked = false;
   try {
     takeAnswer(engine, await o.account.quarter(`G${body(tsid)}`), tsid);
     heldAt = Date.now();
+    asked = true;
   } catch (err) {
     console.warn('[treehouse]', err?.message || err);
   }
   if (sameStreet(engine.street?.tsid, tsid)) drawLots(engine.street, engine);
+  return asked;
 }
 
 /** Online, away from the quarter: what you hold, from the site (any block answers it), at most every two minutes. */
@@ -654,6 +685,10 @@ function buy(engine, lot) {
   const why = buyWhy(engine, lot);
   if (why) return tell(engine, whyText(why, price, engine));
   const b = treehouseBlockOf(engine.street?.tsid);
+  if (multiplayer(engine) && !ensureOnline(engine)) return tell(engine, QUARTER_TEXT_OFF);
+  if (multiplayer(engine) && pending) return tell(engine, QUARTER_TEXT_BUSY);
+  // What an old treehouse left under the number this one gets is packed first, never found in the new one.
+  if (engine.query?.('treehouseGiveBack', engine, { room: freeRoomNo(roomsHeld()) })?.ok === false) return tell(engine, TREEHOUSE_TEXT.clearRefused);
   if (!multiplayer(engine)) {
     // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
     engine.pc.currants = purse(engine) - price;
@@ -668,10 +703,7 @@ function buy(engine, lot) {
     drawLots(engine.street, engine);
     return true;
   }
-  const o = ensureOnline(engine);
-  if (!o) return tell(engine, QUARTER_TEXT_OFF);
-  if (pending) return tell(engine, QUARTER_TEXT_BUSY);
-  if (o.client.send?.('quarter_claim', { lot }) === false) return tell(engine, QUARTER_TEXT_OFF);
+  if (ensureOnline(engine).client.send?.('quarter_claim', { lot }) === false) return tell(engine, QUARTER_TEXT_OFF);
   pending = 'claim';
   return true;
 }

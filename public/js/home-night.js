@@ -172,12 +172,13 @@ export function homeNightLevel(hour) {
 export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = null, inside = null } = {}) {
   if (!street || street.ownLight) return null;
   const place = typeof street.homePlace === 'string' ? street.homePlace : null;
-  if (place === null) {
+  // own-a-model-home: a model home of yours is drawn as a street is (homePlace 'street') and says its rooms the same way.
+  if (place === null || (place === 'street' && inside?.hallway)) {
     // A street that is a room, or has rooms in it (`polys`: the model homes'), says so itself: a feature's homeNightInside.
     // `airy` rooms stand open to the street round them: they keep its night, and only their lamps lighten it.
     const rooms = (inside?.polys || []).filter((p) => Array.isArray(p) && p.length >= 6);
     if (inside?.hallway && inside?.area) return { area: homeNightArea(inside.area), edge: -Infinity, ...(inside.bounds ? { bounds: inside.bounds } : {}), ...(rooms.length ? { polys: rooms } : {}), ...(inside.airy ? { airy: true } : {}) };
-    return String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
+    return place === null && String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
   }
   if (place !== 'room' && place !== 'yard' && place !== 'balcony' && place !== 'bog_cellar') return null;
   let edge = -Infinity;

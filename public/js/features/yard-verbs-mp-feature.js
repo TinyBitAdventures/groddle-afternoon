@@ -108,7 +108,8 @@
  * yardApplied (acts applied to my home), yardSent (acts the site took).
  */
 
-import { placeKey, placeName } from '../home-rooms.js?v=ad14001e';
+import { placeKey, placeName, readPlaceName } from '../home-rooms.js?v=ad14001e';
+import { homeKindRow } from '../home-kinds.js?v=e545624e';
 import { itemGain } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=78225675';
@@ -118,7 +119,7 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=8
 import { animalStatusLabel } from '../animals.js?v=681f094a';
 import { namedAnimalLabel } from '../animal-husbandry.js?v=72bbbbf0';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, normalizeCultivationState } from '../home-cultivation.js?v=9d50f009';
+import { BOG_CELLAR_BED, balconySpotDepth, balconySpotY, createBackYardState, createModelYardState, createTreeYardState, homeStreetLayout, isBalcony, isBogCellar, isModelYard, modelSpotY, normalizeCultivationState } from '../home-cultivation.js?v=9d50f009';
 import { INSIDE_HOUSE, insideQuery, readVisitScene } from '../neighbours-mp.js?v=c35b5c41';
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=a95a2c85';
@@ -243,13 +244,13 @@ let savedApplied = [];
 /**
  * The place a visit scene shows of the owner's (readVisitScene), or '' for none this feature draws: the
  * home street, the house's ground floor (its back yard: an upper floor has none, homes_get_floor_config),
- * and #1258 the treehouse and the apartment.
+ * and #1258 the treehouse and the apartment, each by its number (R99), and a model home, by its own (own-a-model-home).
  */
 export function visitPlace(scene) {
   if (!scene) return '';
   if (scene.room === 'street') return 'street';
   if (scene.room === 'interior') return scene.floor > 0 ? '' : 'yard';
-  return scene.room === 'treehouse' || scene.room === 'apartment' ? placeName(scene.room, scene.floor) : '';
+  return homeKindRow(scene.room)?.rooms ? placeName(scene.room, scene.floor) : '';
 }
 
 function createSession(engine, client) {
@@ -284,11 +285,12 @@ function createSession(engine, client) {
   };
   /**
    * The ground a Patch at x lies on: the yard's own floor in a treehouse (#1820), under a hanging one's deck; in an
-   * apartment (W148) its root cellar's floor, or its balcony bed's own line.
+   * apartment (W148) its root cellar's floor, or its balcony bed's own line; in a model home its spot's own.
    */
   const patchY = (x) => {
     if (isTreehousePlace(visit?.place)) return treehouseYard().floorY;
     if (!isRoomPlace(visit?.place)) return groundY();
+    if (isModelPlace(visit.place)) return modelSpotY(yardState(visit.view), { rx: x }) ?? groundY();
     return isBogCellar(visit.view.cult) ? BOG_CELLAR_BED.groundY : balconySpotY(x);
   };
   /** W148: a balcony's front bed draws over the one behind it (homes-feature itemDepth). */
@@ -366,9 +368,16 @@ function createSession(engine, client) {
     visit.fixturesKey = yardFixturesKey(rows);
   }
 
+  /** A model home, whose spots are its layout's: its address's word (features/neighbours-mp-feature.js), as the scene's. */
+  const isModelPlace = (place) => readPlaceName(place)?.kind === 'model';
+
   /** The visited yard as the owner's game has it (normalized: settled off the signpost and fixtures). */
   function yardState(view) {
     if (isTreehousePlace(view.place)) return createTreeYardState(view.cult || {});
+    if (isModelPlace(view.place)) {
+      if (!isModelYard(view.yard)) view.yard = createModelYardState(view.cult || {}, { layout: engine.query?.('homeVisitHere', engine)?.layout || view.cult?.layout, room: readPlaceName(view.place).room });
+      return view.yard;
+    }
     // W148: an apartment's by its own word (`yard`): its balcony or its root cellar.
     return view.place === 'yard' ? createBackYardState(view.cult || {}) : normalizeCultivationState(view.cult || {});
   }

@@ -110,7 +110,8 @@
  * multiplayer.
  */
 
-import { cleanRoomNo, homeRoomNo, placeName, readPlaceName } from '../home-rooms.js?v=ad14001e';
+import { cleanRoomNo, homeRoomNo, homeRoomOfKey, placeName, readPlaceName, readRoomYard } from '../home-rooms.js?v=ad14001e';
+import { homeKindRow, isRoomOf } from '../home-kinds.js?v=e545624e';
 import { itemName } from '../item-names.js?v=02574403';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
 import { runStreetTransition } from '../screen-fx.js?v=914105e4';
@@ -134,6 +135,8 @@ import { homeMusicFile } from '../homes.js?v=42f864ac';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID, isBogApartmentHere, setBogApartment } from '../apartment.js?v=1f3c9d6c';
 import { isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=2073ab2a';
+import { MODEL_SCENE_TEXT, loadModelHome, modelHomeFile, takeModelStairs } from '../model-home-scene.js?v=00000000';
+import { modelLayoutOf } from '../quarter.js?v=16fc30c2';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=1563b278';
 import { streetStyleFor } from '../home-styles.js?v=7a8a172f';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=733b0237';
@@ -258,6 +261,9 @@ const CLASS_APT_EXIT = 'mp_home_apartment_door';
 const CLASS_TREE_EXIT = 'mp_home_treehouse_door';
 /** #1060: the treehouse yard's Back Gate (homes-feature treehouseGateSprite): back onto the porch, as its door. */
 const CLASS_TREE_GATE = 'mp_home_treehouse_gate';
+/** A model home's front door, back out to its street (js/model-home-scene.js), and the stairs between its floors. */
+const CLASS_MODEL_EXIT = 'mp_home_model_door';
+const CLASS_MODEL_STAIRS = 'mp_home_model_stairs';
 /** R5 (G1313): a Door between the visited house's floors (furniture_door.js: no verb asks who you are). */
 const CLASS_STAIRS = 'mp_home_floor_door';
 /** G795: the Workbench on the floor under construction (tower_expander). */
@@ -312,6 +318,27 @@ function el(tag, attrs = {}, text = '') {
   }
   if (text) node.textContent = text;
   return node;
+}
+
+/** The model home words a visit needs that the scene has none for (ours). */
+const MODEL_VISIT_TEXT = Object.freeze({
+  label: (name) => `${name ? possessive(name) : "Someone's"} model home`,
+  into: (name) => `Into ${name ? possessive(name) : 'their'} model home`,
+});
+
+/**
+ * PURE: the plots of garden `id` in yard `yard` as `view` keeps them, or null: visitGardenPlots, for a view read at one of
+ * the owner's further homes. There the room stands where the first of its kind would (neighbours-mp.js homeAnswerAt), so
+ * a second apartment's 'balcony:1' is view.homes.apartment and the first one's 'balcony' is in no part of it. Reading them
+ * by the number alone found nothing, so a visitor's watering there was lost from their view (as #1899 was at the first).
+ */
+export function gardenPlotsAt(view, yard, id) {
+  const at = readPlaceName(view?.at);
+  const own = at ? readRoomYard(yard) : null;
+  if (!own || own.kind !== at.kind) return visitGardenPlots(view, yard, id);
+  if (own.room !== at.room) return null;
+  // A kind with no first home has no bare yard name: home-live.js reads the one the view is at.
+  return visitGardenPlots(view, homeKindRow(own.kind).firstRoom === 0 ? own.yard : yard, id);
 }
 
 /** Place doors: the places in the publish line's order. */
@@ -504,9 +531,9 @@ function createSession(engine, client) {
   }
 
   /** The let-in proof a read of owner's home goes with: the apartment's while visiting their apartment, else the house's. */
-  /** The apartment or treehouse of owner's I am in by its place name (R99: 'apartment:1' a second one), else ''. */
+  /** The apartment, treehouse or model home of owner's I am in by its place name (R99: 'apartment:1' a second one), else ''. */
   function visitPlaceName(owner) {
-    return visit?.owner === owner && (visit.room === 'apartment' || visit.room === 'treehouse') ? placeName(visit.room, visit.roomNo) : '';
+    return visit?.owner === owner && homeKindRow(visit.room)?.rooms ? placeName(visit.room, visit.roomNo) : '';
   }
 
   function visitProof(owner) {
@@ -601,18 +628,32 @@ function createSession(engine, client) {
     }
   }
 
-  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '', roofAt = null, fall = null, roofFall = 0 }) {
+  async function showScene(room, { arrive, floor, via, at, atY = null, doorX = null, quiet = false, through = '', roofAt = null, fall = null, roofFall = 0 }) {
     const aptLotMatch = String(through || visit.through || '').match(/^(\d{2,4})\b/);
+    // A model home's rooms are its street's file (js/model-home-scene.js), fetched before it is built: its address says which.
+    const layout = room === 'model' ? visitLayout() : '';
+    if (room === 'model' && !modelHomeFile(layout)) {
+      const here = visit;
+      const came = await loadModelHome(layout).catch(() => null);
+      if (visit !== here) return;
+      if (!came) {
+        notice(MODEL_SCENE_TEXT.visitGone, 3600);
+        if (readVisitScene(engine.streetTsid)) goBack();
+        else endVisit();
+        return;
+      }
+    }
     const built = visitorHomeScene(engine, visit.view, room, {
       returnLabel: wayOutOf(visit.returnTo).label,
       floor,
       via,
       doorX,
       ...(room === 'apartment' && visit.returnTo?.tsid ? { apartmentStreet: visit.returnTo.tsid, ...(aptLotMatch ? { lot: Number(aptLotMatch[1]) } : {}) } : {}),
+      ...(room === 'model' ? { layout, modelRoom: visit.roomNo, modelStreet: modelStreetOf() } : {}),
     });
     const tower = room === 'tower' ? visitorHomeState(visit.view).tower : null;
     const stop = tower ? elevatorStops(tower).find((row) => row.index === built.floor) : null;
-    const label = room === 'interior' ? houseName(visit.name) : room === 'tower' ? visitedTowerName(visit.name, tower) : room === 'apartment' ? (through || visit.through || APARTMENT_ROOM_TEXT.visitLabel(visit.name)) : room === 'treehouse' ? TREEHOUSE_TEXT.visitTip(visit.hideName ? 'Someone' : visit.name) : homeStreetName(visit.name);
+    const label = room === 'interior' ? houseName(visit.name) : room === 'tower' ? visitedTowerName(visit.name, tower) : room === 'apartment' ? (through || visit.through || APARTMENT_ROOM_TEXT.visitLabel(visit.name)) : room === 'treehouse' ? TREEHOUSE_TEXT.visitTip(visit.hideName ? 'Someone' : visit.name) : room === 'model' ? (through || visit.through || MODEL_VISIT_TEXT.label(sayName(visit))) : homeStreetName(visit.name);
     let x = arrive === 'door' && room === 'street' ? built.doorX + 70 : built.spawnX;
     // #523: Glitch's Tower exit is the chassis x,y (inc_homes.js 3097-3112 tower_set_exit).
     if (arrive === 'tower' && room === 'street' && Number.isFinite(visit.towerX)) x = visit.towerX;
@@ -622,8 +663,8 @@ function createSession(engine, client) {
     // #1008 / #1009: out of a roof hatch, standing on the roof from the scene's first frame.
     const onRoof = typeof roofAt === 'function' ? roofAt(built) : null;
     if (onRoof) x = onRoof.x;
-    // R99: which of the owner's apartments or treehouses this is, as a Tower's floor is.
-    const sceneFloor = room === 'apartment' || room === 'treehouse' ? visit.roomNo || 0 : built.floor;
+    // R99: which of the owner's apartments, treehouses or model homes this is, as a Tower's floor is.
+    const sceneFloor = homeKindRow(room)?.rooms ? visit.roomNo || 0 : built.floor;
     const scene = {
       tsid: visitSceneTsid(visit.owner, room, sceneFloor),
       label,
@@ -634,7 +675,7 @@ function createSession(engine, client) {
       platforms: built.platforms,
       // Lane treeyard: a treehouse's steps down to its yard (the built scene's climb walls), else none.
       walls: Array.isArray(built.walls) ? built.walls : [],
-      spawn: { x, y: onRoof ? onRoof.y : (Number.isFinite(built.spawnYFor?.(x)) ? built.spawnYFor(x) : built.groundY) },
+      spawn: { x, y: onRoof ? onRoof.y : spawnYOf(built, x, room === 'model' ? atY : null) },
       returnTo: visit.returnTo,
       // #474: the visited home's own music, as at your own. #661: its street style now (the owner's
       // Change Style rebuilds this scene in place, G944), not the look it was bought in.
@@ -644,6 +685,8 @@ function createSession(engine, client) {
       // #782: the owner's House Radio, on every floor of the house (and its back yard), never the Tower;
       // #995 or in their apartment, when it stands there (the apartment's copy of its state).
       houseRadio: room === 'interior' || room === 'apartment' || room === 'treehouse' ? visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner, room }) : null,
+      // A model home's own, never the house's.
+      ...(room === 'model' ? { houseRadio: visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner, room }) } : {}),
       // G944: rebuilt in place for the owner's change: the windows open here stay.
       keepWindows: quiet,
     };
@@ -688,11 +731,14 @@ function createSession(engine, client) {
       else if (room === 'apartment') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, roomNo: visit.roomNo || 0, key: visit.aptKey === true, spots }, engine);
       // A treehouse's cabinets open to its own key-holders (home_boxes.go TREE_<id>).
       else if (room === 'treehouse') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, roomNo: visit.roomNo || 0, key: visit.key === true, spots }, engine);
+      // A model home's, to a holder of the key to that very one (home_boxes.go MODEL_<id>_<n>).
+      else if (room === 'model') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, roomNo: visit.roomNo, place: placeName('model', visit.roomNo), key: visit.key === true, spots }, engine);
       // I422 (locations/tower.js is_home): a built Tower floor's furniture for sale shows its price tags and Buy verb to visitors.
       if (room === 'tower') engine.query?.('homeStreetVisit', { owner: visit.owner, name: visit.name, room, floor: visit.floor, construction: visit.construction, key: visit.key, view: visit.view, built, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
-      const housePiece = room === 'interior' || room === 'apartment' || room === 'treehouse' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
+      const standing = () => (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null;
+      const housePiece = room === 'interior' || room === 'apartment' || room === 'treehouse' ? standing() : room === 'model' ? standing() : null;
       engine.query?.('homeRadioVisit', { owner: visit.owner, name: visit.name, room, radio: room === 'street' ? spots?.radio || null : null, housePiece: housePiece ? { box: housePiece.box, x: housePiece.box.x + (Number(spots?.roomX) || 0), y: housePiece.box.y } : null, quiet: quiet === true }, engine);
       if (room === 'street') {
         spawnVisitorButler(built.groundY);
@@ -727,6 +773,16 @@ function createSession(engine, client) {
       });
     }
   }
+
+  /** Where the scene stands you at x; `y` (a model home has floors over each other) the height you were at. */
+  function spawnYOf(built, x, y) {
+    const at = y == null ? built.spawnYFor?.(x) : built.spawnYFor?.(x, y);
+    return Number.isFinite(at) ? at : built.groundY;
+  }
+
+  /** The street of the model home visited, and its layout: its address's (js/quarter.js), never its saved row's word. */
+  const modelStreetOf = () => visit?.view?.model?.street || visit?.returnTo?.tsid || '';
+  const visitLayout = () => modelLayoutOf(modelStreetOf()) || visit?.layout || '';
 
   function registerTargets(room, spots) {
     const t = {};
@@ -768,6 +824,10 @@ function createSession(engine, client) {
       // The owner's treehouse (js/treehouse.js): its door back onto the porch the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_TREE_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TREEHOUSE_TEXT.doorLabel, subtitle: TREEHOUSE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
       if (spots.gate) t.gate = engine.register({ classId: CLASS_TREE_GATE, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TREEHOUSE_TEXT.gateLabel, subtitle: TREEHOUSE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.gate, state: { owner: visit.owner } });
+    } else if (room === 'model') {
+      // The owner's model home (js/model-home-scene.js): its front door back out to its street, and the stairs in it.
+      if (spots.exit) t.exit = engine.register({ classId: CLASS_MODEL_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: MODEL_SCENE_TEXT.doorLabel, subtitle: MODEL_SCENE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
+      t.stairs = (spots.stairs || []).map(({ stair, sprite, words }) => engine.register({ classId: CLASS_MODEL_STAIRS, featureId: NEIGHBOURS_MP_FEATURE_ID, label: stair.label, subtitle: words.tip, sprite, state: { owner: visit.owner, stairs: stair.id, verb: words.verb } }));
     } else if (room === 'apartment') {
       // The owner's apartment (js/apartment.js): its door back to the hall the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_APT_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: APARTMENT_ROOM_TEXT.doorLabel, subtitle: APARTMENT_ROOM_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
@@ -857,7 +917,7 @@ function createSession(engine, client) {
     if (!visit || showing) return false;
     showing += 1;
     try {
-      await showScene(visit.room, { arrive: '', floor: visit.floor || 0, via: '', at: Math.round(engine.player?.x || 0), quiet: true });
+      await showScene(visit.room, { arrive: '', floor: visit.floor || 0, via: '', at: Math.round(engine.player?.x || 0), atY: Math.round(engine.player?.y || 0), quiet: true });
     } finally {
       showing -= 1;
     }
@@ -868,7 +928,7 @@ function createSession(engine, client) {
   /** Each garden drawn here takes its plots from the site's view (as revertPlot does for one). */
   function applyGardens(view) {
     for (const [e, bed] of visit.beds) {
-      const plots = visitGardenPlots(view, bed.yard, bed.id);
+      const plots = gardenPlotsAt(view, bed.yard, bed.id);
       const garden = e.state?.garden;
       if (!plots || !garden?.plots) continue;
       for (const [key, plot] of Object.entries(plots)) {
@@ -893,7 +953,7 @@ function createSession(engine, client) {
    * the plot the site holds (a site from before #1899 sends only the plot's key, and nothing is known).
    */
   function keepTended(act, answer) {
-    const plot = visitGardenPlots(visit?.view, act.yard, act.garden)?.[act.plot];
+    const plot = gardenPlotsAt(visit?.view, act.yard, act.garden)?.[act.plot];
     if (!plot || typeof plot !== 'object') return;
     if (answer?.ok) {
       // A view read since the act has it already: Guano is the one act that does more a second time.
@@ -914,9 +974,10 @@ function createSession(engine, client) {
     // R99 / #1851: a second apartment's or treehouse's names its room ('balcony:1', 'bog_cellar:1');
     // Bog apartments' cellar beds live in bogCellar, not balcony.
     const nth = visit.roomNo ? `:${visit.roomNo}` : '';
-    const yard = room === 'apartment' ? `${bogApt ? 'bog_cellar' : 'balcony'}${nth}` : room === 'treehouse' ? `tree${nth}` : room === 'interior' ? 'back' : 'street';
-    const st = room === 'apartment' ? (bogApt ? v.bogCellar : v.aptBalcony) : room === 'treehouse' ? v.treeYard : yard === 'back' ? v.backCult : v.cult;
-    const houseX = room === 'apartment' || room === 'treehouse' ? 0 : homeStreetLayout(st).houseX;
+    // A model home's: yard 'model:1', its own key, rx the world x.
+    const yard = room === 'apartment' ? `${bogApt ? 'bog_cellar' : 'balcony'}${nth}` : room === 'treehouse' ? `tree${nth}` : room === 'model' ? placeName('model', visit.roomNo) : room === 'interior' ? 'back' : 'street';
+    const st = room === 'apartment' ? (bogApt ? v.bogCellar : v.aptBalcony) : room === 'treehouse' ? v.treeYard : room === 'model' ? v.modelYard || { items: [] } : yard === 'back' ? v.backCult : v.cult;
+    const houseX = homeKindRow(room)?.rooms ? 0 : homeStreetLayout(st).houseX;
     const beds = new Map();
     for (const e of entities) {
       const item = (st.items || []).find((it) => cultivationDef(it.protoClass)?.kind === 'garden' && !it.depleted && Math.abs(houseX + it.rx - (e.sprite?.x ?? NaN)) < 2);
@@ -1802,17 +1863,22 @@ function createSession(engine, client) {
     return (s[t] || s[t.replace(/^G/, 'L')] || s[t.replace(/^L/, 'G')])?.label || 'the world';
   }
 
+  /** The visit is over, wherever you stand. */
+  function endVisit() {
+    visit = null;
+    setBogApartment(false);
+    knocking = 0;
+    dropButler();
+    publish();
+  }
+
   /**
    * The visit ends: back where it came from, or (#854, a fall off an apartment's balcony) to `to`
    * ({ tsid, x, y }). True once there.
    */
   async function goBack(to = null) {
     const back = to?.tsid ? to : visit?.returnTo;
-    visit = null;
-    setBogApartment(false);
-    knocking = 0;
-    dropButler();
-    publish();
+    endVisit();
     if (back?.tsid) {
       const opts = { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true };
       if (to?.useTransition === false) opts.useTransition = false;
@@ -1916,6 +1982,7 @@ function createSession(engine, client) {
       return false;
     }
     aptKnock = spot;
+    modelKnock = null;
     if (view.pass && client.state === 'online') client.send('home_pass', { token: view.pass });
     // The server reads the door from where you stand (this hall: homes.go knockPlace) and finds the owner
     // only inside the apartment (inApartment); a yes opens the apartment only.
@@ -2011,6 +2078,7 @@ function createSession(engine, client) {
       return false;
     }
     treeKnock = spot;
+    modelKnock = null;
     if (view.pass && client.state === 'online') client.send('home_pass', { token: view.pass });
     // The server reads the door from where you stand (a treehouse block where the owner holds a lot) and
     // finds the owner only inside their treehouse; a yes opens the treehouse only.
@@ -2052,6 +2120,118 @@ function createSession(engine, client) {
       return true;
     }
     await enterTreehouseVisit(view, k);
+    return true;
+  }
+
+  // —— A model home's front door (own-a-model-home, ours; features/quarter-feature.js) ——
+  /** A knock at a model home's door waiting for its owner: { owner, name, through, returnTo, roomNo, layout }, or null. */
+  let modelKnock = null;
+  /** Whether a door message is about that knock: its owner's, and (when it names a place) that very home's. */
+  const forModelKnock = (msg, owner) => Boolean(modelKnock && owner === modelKnock.owner && (msg.at == null || msg.at === '' || msg.at === placeName('model', modelKnock.roomNo)));
+
+  /**
+   * At someone's model home's door, home `roomNo` of theirs: in with the key to that home, let in at this door already or
+   * its door open to all, else a knock its owner answers from inside it (homes.go, MODEL_<id>_<n>). In, that home as the
+   * site shows it, its door back out to this street. A home with no number is nobody's: refused.
+   */
+  async function visitModelHome(ownerId, { name = '', through = '', lot = 0, roomNo = 0, layout = '' } = {}) {
+    const block = visitBlock();
+    if (block) {
+      notice(block, 2600);
+      return false;
+    }
+    let owner = Number(ownerId) || 0;
+    const place = placeName('model', roomNo);
+    if (busy || !owner || owner === me() || !place) return false;
+    const held = engine.query?.('homeTripGate', engine, { visit: true });
+    if (held && held.ok === false) {
+      notice(held.msg || T.cantFromHere, 2600);
+      return false;
+    }
+    // #1408 (R73): confirm before leaving a street where your Chickens are incubating eggs.
+    if (engine.confirmIncubationLeave && !(await engine.confirmIncubationLeave(visitSceneTsid(owner, 'model', roomNo)))) return false;
+    busy = true;
+    let view;
+    try {
+      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), place), place), place);
+    } catch (err) {
+      notice(err?.code === 'groddle_home_blocked' ? T.blocking(name) : err?.message || T.failed, 3600);
+      return false;
+    } finally {
+      busy = false;
+    }
+    if (!view) {
+      notice(T.failed, 3000);
+      return false;
+    }
+    const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
+    const hideName = view.owner.hidden === true;
+    owner = view.owner.id; // as at an apartment's door
+    const spot = { owner, name: hideName ? HIDDEN_OWNER.name : view.owner.name || name, hideName, via: place, through: String(through || ''), returnTo, roomNo: cleanRoomNo(roomNo), layout: String(layout || ''), lot: Number(lot) || 0 };
+    if (view.insideModel) return enterModelVisit(view, spot);
+    if (knocking === owner && modelKnock?.roomNo === spot.roomNo) {
+      notice(T.asked(sayName(spot)), 3000);
+      return false;
+    }
+    modelKnock = spot;
+    aptKnock = null;
+    treeKnock = null;
+    if (view.pass && client.state === 'online') client.send('home_pass', { token: view.pass });
+    // The server reads the door from where you stand (a street of model homes where the owner holds this lot) and finds
+    // the owner only inside that home; a yes opens that home only.
+    if (client.send('home_knock', { owner, ...(Number(lot) > 0 ? { lot: Number(lot) } : {}) })) knocking = owner;
+    return true;
+  }
+
+  async function enterModelVisit(view, { name, through, returnTo, hideName = false, roomNo, layout = '', lot = 0 }) {
+    modelKnock = null;
+    knocking = 0;
+    const place = placeName('model', roomNo);
+    visit = { owner: view.owner.id, name: hideName ? name : view.owner.name || name, hideName: hideName === true, via: place, view, room: 'model', roomNo, layout, lot, returnTo, through: String(through || ''), key: view.key || holdsKeyFrom(keys, view.owner.id, place), aptKey: view.aptKey === true, letIn: false, targets: {}, gardens: new Set(), beds: new Map(), watered: new Set(), butler: answerButler(view) };
+    passes.start(visit.owner, view);
+    sendPass();
+    engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
+    await show('model', { through });
+    return true;
+  }
+
+  /**
+   * The realtime server has the door of the model home shut to me, though the site showed it: a let-in from before its
+   * owner locked it or went out, whose proof is good for a few minutes more. The proof goes, I am back on the street, and
+   * the door I clicked is knocked at (once: with no proof left the site decides as for anybody).
+   */
+  async function shutOut() {
+    const { owner, name, through, lot, roomNo, layout } = visit;
+    const wasLetIn = Boolean(insideProof(owner, Date.now(), placeName('model', roomNo)));
+    forgetInside(owner);
+    if (!wasLetIn) notice(T.modelLocked, 3200);
+    await goBack();
+    if (wasLetIn) await visitModelHome(owner, { name, through, lot, roomNo, layout });
+  }
+
+  /** Let in after a knock at a model home's door (home_open, home_let_in): that home read again with the proof, then in. */
+  async function openModelKnock(owner) {
+    const k = modelKnock;
+    if (!k || k.owner !== owner) return false;
+    knocking = 0;
+    const place = placeName('model', k.roomNo);
+    let view = null;
+    try {
+      view = normalizeHomeView(await account.home(owner, insideProof(owner, Date.now(), place), place), place);
+    } catch (err) {
+      console.warn('[neighbours]', err?.message || err);
+    }
+    if (modelKnock !== k) return true;
+    if (engine.streetTsid !== k.returnTo.tsid) {
+      modelKnock = null;
+      return true;
+    }
+    if (!view?.insideModel) {
+      modelKnock = null;
+      notice(T.modelLocked, 3200);
+      return true;
+    }
+    await enterModelVisit(view, k);
     return true;
   }
 
@@ -2459,6 +2639,8 @@ function createSession(engine, client) {
       goBack();
     } else if (code === 'home_locked' && visit.room === 'interior') {
       goOutside();
+    } else if (code === 'home_locked' && visit.room === 'model') {
+      shutOut();
     }
   });
   client.on('msg:home_knock_sent', (msg) => {
@@ -2467,8 +2649,12 @@ function createSession(engine, client) {
   });
   client.on('msg:home_refused', (msg) => {
     // Austin 2026-12-01: at the door of an owner who hides their name, the refusal never names them.
-    const hidden = [visit, aptKnock, treeKnock].some((v) => v?.hideName && Number(msg.owner) === v.owner);
+    const hidden = [visit, aptKnock, treeKnock, modelKnock].some((v) => v?.hideName && Number(msg.owner) === v.owner);
     if (visit && Number(msg.owner) === visit.owner) knocking = 0;
+    if (modelKnock && Number(msg.owner) === modelKnock.owner) {
+      knocking = 0;
+      modelKnock = null;
+    }
     if (aptKnock && Number(msg.owner) === aptKnock.owner) {
       knocking = 0;
       aptKnock = null;
@@ -2485,6 +2671,11 @@ function createSession(engine, client) {
   });
   client.on('msg:home_open', (msg) => {
     if (msg.inside) rememberInside(msg.owner, msg.inside);
+    // A model home's door's knock: that home's own.
+    if (forModelKnock(msg, Number(msg.owner))) {
+      openModelKnock(modelKnock.owner);
+      return;
+    }
     // An apartment door's knock: the door is open, so in (js/apartment.js).
     if (aptKnock && Number(msg.owner) === aptKnock.owner) {
       openApartmentKnock(aptKnock.owner);
@@ -2502,6 +2693,15 @@ function createSession(engine, client) {
   client.on('msg:home_let_in', (msg) => {
     const owner = Number(msg.owner?.id) || 0;
     if (msg.inside) rememberInside(owner, msg.inside);
+    if (forModelKnock(msg, owner)) {
+      const text = modelKnock.hideName ? T.letYouInModel('') : String(msg.text || T.letYouInModel(modelKnock.name));
+      last = text;
+      engine.pushActivity?.(text);
+      if (engine.prompt) engine.prompt({ text, choices: [{ label: T.veryWell, value: 'ok' }], timeout: 20, onChoice: () => openModelKnock(owner) });
+      else openModelKnock(owner);
+      publish();
+      return;
+    }
     if (aptKnock && owner === aptKnock.owner) {
       // house_set_auth 77-96: "<owner> has let you into their house." with Very well, then the door.
       const text = aptKnock.hideName ? T.letYouIn('') : String(msg.text || T.letYouIn(aptKnock.name));
@@ -2532,6 +2732,12 @@ function createSession(engine, client) {
     publish();
   });
   client.on('msg:home_answered', (msg) => {
+    if (modelKnock && Number(msg.owner) === modelKnock.owner && !msg.allow) {
+      knocking = 0;
+      notice(T.noAnswer(sayName(modelKnock)), 3200);
+      modelKnock = null;
+      return;
+    }
     if (aptKnock && Number(msg.owner) === aptKnock.owner && !msg.allow) {
       knocking = 0;
       notice(T.noAnswer(sayName(aptKnock)), 3200);
@@ -2554,8 +2760,20 @@ function createSession(engine, client) {
     const at = readPlaceName(msg.at);
     // R99: out of another of their apartments or treehouses than the one I am in: nothing here changes.
     if (at && visit.room === at.kind && at.room !== (visit.roomNo || 0)) return;
+    // A model home is no part of any other home of theirs: out of one changes nothing anywhere else, and out of another nothing in it.
+    if ((at?.kind === 'model') !== (visit.room === 'model')) return;
     visit.letIn = false;
     const place = at?.kind || 'house';
+    // Out of the model home (its key taken back, locked, sold): it leaves this copy, back out to its street.
+    if (place === 'model') {
+      const homes = { ...(visit.view.homes || {}) };
+      delete homes.model;
+      visit.view = { ...visit.view, homes, insideModel: false };
+      visit.key = false;
+      notice(outText(msg.why, sayName(visit), msg.at), 4200);
+      goBack();
+      return;
+    }
     // Out of the treehouse (the owner left, or gave it up): the treehouse leaves this copy, back onto its porch.
     if (place === 'treehouse') {
       const homes = { ...(visit.view.homes || {}) };
@@ -2799,6 +3017,14 @@ function createSession(engine, client) {
       }));
     },
     visitTreehouse,
+    visitModelHome,
+    /** The layout of the model home visited now (js/quarter.js modelLayoutOf), '' for none. */
+    visitLayout: () => (visit?.room === 'model' ? visitLayout() : ''),
+    /** A model home's door for a visitor: Go inside with the key to that home, else Knock (features/quarter-feature.js). */
+    modelHomeDoorVerbs(owner, name, roomNo) {
+      if (!isRoomOf('model', roomNo)) return null;
+      return doorVerbs({ key: holdsKeyFrom(keys, Number(owner) || 0, placeName('model', roomNo)), ownerName: name }).map((v) => ({ ...v, tooltip: v.id === 'enter' ? MODEL_VISIT_TEXT.into(name) : v.tooltip }));
+    },
     /** On a visit to someone's treehouse: the visit's lot ({ street, lot }), for a fall off its back ledge. */
     treehouseVisited: () => (visit?.room === 'treehouse' && readVisitScene(engine.streetTsid) ? visit.view?.treehouse || { street: visit.returnTo?.tsid, lot: 0 } : null),
     goBack,
@@ -2899,10 +3125,13 @@ function createSession(engine, client) {
       const apartment = scene?.apartment === true && engine.streetTsid === APARTMENT_TSID;
       // Your treehouse (js/treehouse.js): TREE_<id>, shared with those you let in.
       const treehouse = scene?.treehouse === true && engine.streetTsid === TREEHOUSE_TSID;
+      // Your model home (js/model-home-scene.js): MODEL_<id>_<n>, by its own number.
+      const modelNo = scene?.model === true ? homeRoomOfKey(engine.streetTsid) : null;
+      const place = modelNo?.kind === 'model' && modelNo.room === scene.modelRoom ? placeName('model', modelNo.room) : '';
       // #1116: a room entered from your home (Le Voyage Violet, a Ticket to Paradise) keeps the stay at
       // home for the way back, but you are not in your home while there.
       const away = home.inHome === true && engine.transientInstance?.() === true;
-      return sharedHomeStreet({ visit, me: me(), inHome: home.inHome === true, away, room: home.room, houseFloor, ownTowerFloor, apartment, treehouse, roomNo: apartment ? homeRoomNo('apartment') : treehouse ? homeRoomNo('treehouse') : 0 });
+      return sharedHomeStreet({ visit, me: me(), inHome: home.inHome === true, away, room: home.room, houseFloor, ownTowerFloor, apartment, treehouse, roomNo: apartment ? homeRoomNo('apartment') : treehouse ? homeRoomNo('treehouse') : 0, place });
     },
     /** The scene went away (an ordinary street, a reload): the visit is over. */
     left() {
@@ -2937,6 +3166,8 @@ function createSession(engine, client) {
       if (target.classId === CLASS_TOWER) return [{ id: 'enter_tower', label: 'enter', tooltip: `Go inside ${target.label}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_APT_EXIT) return [{ id: 'go_back', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TREE_EXIT || target.classId === CLASS_TREE_GATE) return [{ id: 'go_back', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_MODEL_EXIT) return [{ id: 'go_back', label: MODEL_SCENE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_MODEL_STAIRS) return [{ id: 'model_stairs', label: target.state?.verb || MODEL_SCENE_TEXT.goUp, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_HATCH) return [{ id: 'tower_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.tower, enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_HOUSE_HATCH) return [{ id: 'house_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_EXIT) return [{ id: 'leave_tower', label: 'leave tower', tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
@@ -2966,6 +3197,7 @@ function createSession(engine, client) {
       else if (verbId === 'knock') knock();
       else if (verbId === 'go_back') goBack();
       else if (verbId === 'go_outside') goOutside();
+      else if (verbId === 'model_stairs' && target.classId === CLASS_MODEL_STAIRS) takeModelStairs(engine, visitLayout(), target.state?.stairs);
       else if (verbId === 'floor_go' && target.classId === CLASS_STAIRS) goFloor(target.state?.dest);
       else return false;
       return true;
@@ -3220,7 +3452,7 @@ export const neighboursMpFeature = {
     const scene = readVisitScene(engine.streetTsid);
     if (!scene || scene.owner !== v.owner) return null;
     // roomX (#1258): the house's left end as drawn here, where the back yard's wall stands (yard-verbs-mp-feature).
-    return { owner: v.owner, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo), roomX: Number(v.roomX) || 0 };
+    return { owner: v.owner, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo), roomX: Number(v.roomX) || 0, ...(scene.room === 'model' ? { layout: session.visitLayout() } : {}) };
   },
 
   /**
@@ -3407,6 +3639,19 @@ export const neighboursMpFeature = {
   apartmentDoorVerbs(id, name, engine, roomNo = 0) {
     if (!session || engine?.mode !== 'multiplayer') return null;
     return session.apartmentDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
+  },
+
+  /** features/quarter-feature.js: at someone's model home's door (home `roomNo` of theirs): in, or a knock; true once asked. */
+  visitModelHome(id, name, engine, { door = '', lot = 0, roomNo = 0, layout = '' } = {}) {
+    if (!session || engine?.mode !== 'multiplayer' || !isRoomOf('model', roomNo)) return null;
+    session.visitModelHome(id, { name: String(name || ''), through: String(door || ''), lot, roomNo, layout });
+    return true;
+  },
+
+  /** features/quarter-feature.js: a visitor's verbs at that door, or null outside multiplayer. */
+  modelHomeDoorVerbs(id, name, engine, roomNo = 0) {
+    if (!session || engine?.mode !== 'multiplayer') return null;
+    return session.modelHomeDoorVerbs(id, String(name || ''), cleanRoomNo(roomNo));
   },
 
   visitHome(id, name, engine, { door = '', tower = null, via = '' } = {}) {

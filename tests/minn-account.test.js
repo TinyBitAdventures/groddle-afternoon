@@ -580,3 +580,20 @@ describe('createMinnAccount: the core and the game\'s calls', () => {
     assert.deepEqual(seen, ['abcdef0123', 'fedcba9876'], 'game and core calls share one nonce');
   });
 });
+
+describe('the door a visit came through (home `via`), as the site is told it', () => {
+  const askedWith = async (via) => {
+    const calls = [];
+    const fetch = async (url) => { calls.push(String(url)); return { status: 200, ok: true, headers: { get: () => null }, json: async () => ({}), text: async () => '{}' }; };
+    await createMinnAccount({ baseUri: 'https://groddle.localhost/', fetch, nonce: 'abc' }).home(7, '', via).catch(() => null);
+    return new URL(calls.find((u) => u.includes('homes/7'))).searchParams.get('via');
+  };
+
+  it('a Quarter lot, an apartment, a treehouse and a model home, each by its number', async () => {
+    for (const via of ['lot', 'apartment', 'apartment:1', 'treehouse', 'treehouse:12', 'model:1', 'model:99']) assert.equal(await askedWith(via), via);
+  });
+
+  it('a model home is never asked for without its number, nor anything that is no door on a street', async () => {
+    for (const via of ['model', 'model:0', 'model:100', 'house', 'apartment:0', 'apartment:x', 'castle:1', 'lot:1', 'model:1&key=1', '', null, undefined]) assert.equal(await askedWith(via), null, String(via));
+  });
+});

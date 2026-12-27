@@ -334,6 +334,19 @@ export function recordStreetEntry(slot, now = Date.now(), knownVisits = 0) {
   return slot;
 }
 
+/**
+ * An apartment's, a treehouse's or a model home's loading card: its visits before this one, then counted, in a slot of its
+ * own (`own`). Until 2026-12-27 they shared the house's count, so the first of a kind you had already lived in starts from
+ * that number (`shared`), once.
+ */
+export function countHomeVisit(slot, { now = Date.now(), shared = 0 } = {}) {
+  const known = slot?.own === true ? 0 : Math.max(0, Number(shared) || 0);
+  const visit = streetLoadingVisit(slot, { now, knownVisits: known });
+  recordStreetEntry(slot, now, known);
+  if (slot && typeof slot === 'object') slot.own = true;
+  return visit;
+}
+
 /** StringUtil.formatNumberWithCommas. */
 function withCommas(n) {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

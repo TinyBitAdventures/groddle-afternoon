@@ -105,6 +105,8 @@ describe('#1894 in Chrome: Downstairs Den, walking and jumping left downstairs',
     const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 15_000 });
     // Held until the avatar moves: a page's first key can come before the room takes keys.
     await page.waitForTimeout(2500);
+    // A fresh page's Homesteader card stands over the room for about 4 s and takes the keys: a key pressed under it never walks.
+    await until(() => ![...document.querySelectorAll('.award-screen')].some((e) => e.getClientRects().length));
     await page.mouse.click(640, 600);
     await page.evaluate(() => globalThis.groddleQA.placeAvatar(760, 612));
     await page.waitForTimeout(400);

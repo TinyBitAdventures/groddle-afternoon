@@ -340,6 +340,6 @@ describe('#117: garden beds stand on the field, not over the backdrop', () => {
     // The test's bed geometry is the one the yard uses.
     // itemGroundY: the yard's ground, or on the balcony the bed's own spot (BALCONY_BED spots' y).
     assert.match(feature, /engine\.spawnGarden\(\{\n\s+x: cultivationWorldX\(item, st\),\n\s+y: itemGroundY\(st, item\) \+ 2,/);
-    assert.match(feature, /function itemGroundY\(st, item\) \{\n\s+if \(isBogCellar\(st\)\) return BOG_CELLAR_BED\.groundY;\n\s+if \(isBalcony\(st\)\) return balconySpotY\(item\?\.rx\);\n\s+return yardGroundY\(st\);/);
+    assert.match(feature, /function itemGroundY\(st, item\) \{\n\s+if \(isBogCellar\(st\)\) return BOG_CELLAR_BED\.groundY;\n\s+if \(isBalcony\(st\)\) return balconySpotY\(item\?\.rx\);\n\s+if \(isModelYard\(st\)\) return modelSpotY\(st, item\) \?\? yardGroundY\(st\);\n\s+return yardGroundY\(st\);/);
   });
 });

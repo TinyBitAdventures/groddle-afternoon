@@ -329,8 +329,8 @@ function herdPlaces(engine) {
     const tower = engine.streetSlot(HUSBANDRY_FEATURE_ID, HOUSE_TSID)?.tower;
     if (tower && typeof tower === 'object') out.push(TOWER_HERD);
   }
-  // R99: each apartment and treehouse you have been in, by its own key (js/home-rooms.js); the plain one is the first.
-  const rooms = Array.isArray(known) ? known.filter((k) => /^RH_HOME_(TREE|APT)(_\d{1,2})?$/.test(k)).map((k) => k.replace(/_0$/, '')) : [TREEHOUSE_HERD, APARTMENT_HERD];
+  // R99: each apartment, treehouse and model home you have been in, by its own key (js/home-rooms.js); the plain one is the first.
+  const rooms = Array.isArray(known) ? known.filter((k) => homeRoomOfKey(k) !== null).map((k) => k.replace(/_0$/, '')) : [TREEHOUSE_HERD, APARTMENT_HERD];
   const shownKey = homeRoomOfKey(engine.streetTsid) ? placeKey(engine.streetTsid) : '';
   for (const extra of new Set([...rooms, ...(shownKey ? [shownKey] : [])])) {
     if (shownKey === extra) {

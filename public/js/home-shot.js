@@ -34,6 +34,7 @@ export const HOME_SHOT_COPY = Object.freeze({
   tower: 'Snap the whole Tower',
   treehouse: 'Snap the whole treehouse',
   apartment: 'Snap the whole apartment',
+  model: 'Snap the whole home',
   street: 'Snap the whole street',
   building: 'Snap the whole building',
   keyHint: 'Shift+Enter',
@@ -46,12 +47,13 @@ export const HOME_SHOT_COPY = Object.freeze({
 
 /**
  * The kinds of picture: the house (every floor), the Tower (every floor), the home street, and (#1240) the
- * treehouse (its room, landing, steps and yard) and the apartment (its room and balcony), each one live frame.
+ * treehouse (its room, landing, steps and yard), the apartment (its room and balcony) and a model home of yours
+ * (every room and the yard: one picture already), each one live frame.
  */
-export const HOME_SHOT_KINDS = Object.freeze(['house', 'tower', 'street', 'treehouse', 'apartment']);
+export const HOME_SHOT_KINDS = Object.freeze(['house', 'tower', 'street', 'treehouse', 'apartment', 'model']);
 
 /** #1240: the home places drawn as one frame of the live scene (homeShotSource gives `frame`), not stacked floors. */
-export const HOME_SHOT_FRAME_KINDS = Object.freeze(['street', 'treehouse', 'apartment']);
+export const HOME_SHOT_FRAME_KINDS = Object.freeze(['street', 'treehouse', 'apartment', 'model']);
 
 /**
  * PURE: what the whole-place option does here. `ctx` is engine.homeContext() ({ inHome, owned,
@@ -67,7 +69,7 @@ export function homeShotState({ ctx = null, tower = false, visiting = false, pla
   if (!ctx.owned) return { refused: HOME_SHOT_COPY.refusedVisit };
   if (ctx.room === 'street') return { kind: 'street', label: HOME_SHOT_COPY.street };
   if (ctx.room !== 'interior') return null;
-  const kind = tower ? 'tower' : place === 'tower' || place === 'treehouse' || place === 'apartment' ? place : 'house';
+  const kind = tower ? 'tower' : place === 'tower' || HOME_SHOT_FRAME_KINDS.includes(place) && place !== 'street' ? place : 'house';
   return { kind, label: HOME_SHOT_COPY[kind] };
 }
 

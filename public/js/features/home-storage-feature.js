@@ -61,6 +61,7 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTag, copyTagKind, copyTags, keepsOnlyLook, pickToolCopies, plainCopies, plainCopiesLast, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=0ee68ad3';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=29f714a0';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
+import { placeName } from '../home-rooms.js?v=ad14001e';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=c35b5c41';
 import { homesFeature } from './homes-feature.js?v=a95a2c85';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
@@ -245,6 +246,8 @@ function where(engine) {
   // Apartment keys (2026-11-30): and the owner's apartment, whose cabinets its key-holders open.
   if (visit?.apartment) return vs?.owner === visit.owner && vs.room === 'apartment' ? 'visit' : '';
   // Treehouses online (2026-12-06): and the owner's treehouse, whose cabinets the house's key-holders open.
+  // And a model home of theirs, that one by its number, whose cabinets its own key-holders open.
+  if (visit?.model) return vs?.owner === visit.owner && vs.room === 'model' && vs.floor === visit.roomNo ? 'visit' : '';
   if (visit?.treehouse) return vs?.owner === visit.owner && vs.room === 'treehouse' ? 'visit' : '';
   if (visit && vs?.owner === visit.owner && ((visit.tower == null && vs.room === 'interior' && !vs.floor) || (visit.tower != null && vs.room === 'tower' && vs.floor === visit.tower))) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
@@ -256,6 +259,7 @@ function where(engine) {
 /** A visited room whose storage the visitor reaches: the house's ground floor, or a built Tower floor (not the one going up). */
 function visitPlace(info) {
   if (info?.room === 'apartment' || info?.room === 'treehouse') return true;
+  if (info?.room === 'model') return placeName('model', info.roomNo) !== '';
   if (info?.room === 'interior') return !(Number(info.floor) > 0);
   return info?.room === 'tower' && info.construction !== true && Number.isInteger(Number(info.floor)) && Number(info.floor) >= 0;
 }
@@ -272,10 +276,12 @@ function ownState() {
 /** My box's uid at the site and the server (home-storage.js boxSiteUid). */
 const ownUid = (id) => boxSiteUid(id, ownState().tower);
 /** A visited box's uid at the site and the server, and back from theirs to the piece here (-1: not this room's). */
-const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true, treehouse: visit?.treehouse === true, room: visit?.roomNo || 0 });
+const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true, treehouse: visit?.treehouse === true, room: visit?.roomNo || 0, place: visitHome() });
+/** The visited model home's place name ('model:1'), '' in any other home. */
+const visitHome = () => (visit?.model ? placeName('model', visit.roomNo) : '');
 function visitLocal(uid) {
   const p = boxPlaceOf(uid);
-  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) && (p.room || 0) === (visit?.roomNo || 0) ? p.id : -1;
+  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) && (p.model === true) === (visit?.model === true) && (p.room || 0) === (visit?.roomNo || 0) ? p.id : -1;
 }
 
 function ownRow(uid) {
@@ -404,7 +410,7 @@ function draw(engine) {
     if (isTrophyCaseClass(row.classTsid)) e.trophies = drawCaseTrophies(engine, row, x, y, bw, h);
     // A visitor who holds no key sees a cabinet but can't select it (isSelectable: isOwner).
     // In the apartment its key opens the cabinets (visit.key is the apartment's there); its boxes sell to nobody.
-    const selectable = !editing && (owner || (isSdbClass(row.classTsid) && !visit?.apartment && !visit?.treehouse) || (visit?.key && visit.tower == null));
+    const selectable = !editing && (owner || (isSdbClass(row.classTsid) && !visit?.apartment && !visit?.treehouse && !visit?.model) || (visit?.key && visit.tower == null));
     // G683: a trophy case only its owner arranges (bag_trophycase_base isOwner, no key).
     if (selectable && (owner || !isTrophyCaseClass(row.classTsid))) {
       const box = new PIXI.Container();
@@ -636,7 +642,9 @@ function applyOwnerOps(engine, ops) {
     const place = boxPlaceOf(raw.uid);
     // Apartment keys: a key-holder's move on a cabinet in my apartment (homes-feature aptDecor).
     // And in my treehouse (homes-feature treeDecor), a key-holder of the house's.
-    const room = place.treehouse || place.apartment ? st?.roomParts?.(place.treehouse ? 'treehouse' : 'apartment', place.room || 0)?.decor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
+    // And in a model home of mine, by its number.
+    const kind = place.treehouse ? 'treehouse' : place.apartment ? 'apartment' : place.model ? 'model' : '';
+    const room = kind ? st?.roomParts?.(kind, place.room || 0)?.decor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
     const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null, ...(Array.isArray(raw.tags) ? { tags: raw.tags } : {}) }, { max: stackmax });
     // #1055: a sold copy I took back out of the box meanwhile leaves the pack itself, words and all.
     if (left.takeTags) soldCopiesLeaveLast(engine, cls, left.takeTags);
@@ -692,7 +700,7 @@ function openCabinet(engine, uid, { owner = 0, lit = -1 } = {}) {
   const slots = owner ? normalizeContents(row.classTsid, row.contents, stackmax) : (row.contents = normalizeContents(row.classTsid, row.contents, stackmax));
   win = { kind: 'cabinet', uid: row.id, owner, slots, cls: row.classTsid, handle: null };
   const foodOnly = isFoodOnlyCabinet(row.classTsid);
-  const visitPlace = `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : visit?.treehouse ? 'treehouse' : 'house'}`;
+  const visitPlace = `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : visit?.treehouse ? 'treehouse' : visit?.model ? 'model home' : 'house'}`;
   const sub = owner
     ? (foodOnly ? `${visitPlace} · ${T.fridgeSub}` : visitPlace)
     : (foodOnly ? T.fridgeSlots(d.capacity) : T.slots(d.capacity));
@@ -1480,7 +1488,7 @@ async function refreshVisit(engine) {
     if (visit?.owner !== owner) return;
     visit.data = data;
     // The site's street answer names the house's key: in the apartment the key is the apartment's alone.
-    if (!visit.apartment) visit.key = visit.key || data?.key === true;
+    if (!visit.apartment && !visit.model) visit.key = visit.key || data?.key === true;
     for (const b of data?.boxes || []) setVisitCount(engine, visitLocal(b.uid), Number(b.stock) || 0);
     if (win?.kind === 'store' && win.owner === owner) {
       const b = visitBox(win.uid);
@@ -1759,7 +1767,7 @@ export const homeStorageFeature = {
     }
     const tower = info.room === 'tower';
     // Apartment keys: in the apartment `key` is its key (neighbours-mp-feature passes visit.aptKey).
-    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', roomNo: Number(info.roomNo) || 0, roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [], data: null };
+    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', model: info.room === 'model', roomNo: Number(info.roomNo) || 0, roomX: Number(info.spots?.roomX) || 0, roomY: Number(info.spots?.roomY) || 0, pieces: info.spots?.pieces || [], data: null };
     drawnKey = '';
     refreshVisit(engine);
     return null;

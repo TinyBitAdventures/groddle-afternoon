@@ -38,7 +38,7 @@ describe('the treehouse kind and its words (Quarter.php)', { skip: skipSite }, (
   it('kindOf: quarter.style "treehouse" is a treehouse, "apartment" an apartment, anything else a lot', () => {
     const kinds = quarter(`echo json_encode(array_map([Quarter::class, 'kindOf'], [['quarter' => ['style' => 'treehouse']], ['quarter' => ['style' => 'apartment']], ['quarter' => ['style' => 'quarter']], ['quarter' => []], null, ['quarter' => 'treehouse']]));`);
     assert.deepEqual(kinds, ['treehouse', 'apartment', 'lot', 'lot', 'lot', 'lot']);
-    assert.deepEqual(quarter('echo json_encode([Quarter::KIND_TREEHOUSE, Quarter::KINDS, Quarter::SIGN_KINDS]);'), ['treehouse', ['lot', 'apartment', 'treehouse'], ['lot', 'apartment', 'treehouse']], 'a treehouse hides its owner name apart from the others');
+    assert.deepEqual(quarter('echo json_encode([Quarter::KIND_TREEHOUSE, Quarter::KINDS, Quarter::SIGN_KINDS]);'), ['treehouse', ['lot', 'apartment', 'treehouse', 'model'], ['lot', 'apartment', 'treehouse', 'model']], 'a treehouse hides its owner name apart from the others');
   });
 
   it('the look route takes {"kind":"treehouse","showName":bool}, showName only', () => {
@@ -535,7 +535,7 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.deepEqual(r.block.mine, { street: TREE_BLOCK, lot: 1105, paid: 2000 });
     assert.deepEqual(Object.keys(r.block.held), ['lot', 'apartment', 'treehouse']);
     assert.deepEqual(r.block.held.treehouse, r.block.mine);
-    assert.deepEqual(r.block.signKinds, ['lot', 'apartment', 'treehouse']);
+    assert.deepEqual(r.block.signKinds, ['lot', 'apartment', 'treehouse', 'model']);
   });
 
   it('three held and none named: refused "which", the three named', () => {

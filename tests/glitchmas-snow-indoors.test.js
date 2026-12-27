@@ -190,7 +190,7 @@ describe('Glitchmas snow: open sky only (js/indoors.js)', () => {
     assert.equal((homes.match(/root\.homePlace = 'balcony';/g) || []).length, 2);
     assert.match(homes, /root\.outsideX = T\.back\.wallX;/);
     const game = readFileSync(pub('game.js'), 'utf8');
-    assert.match(game, /indoorReason: \(\) => indoorReason\(\{\n\s+street: currentStreet,\n\s+interior: currentStreet \? streetEcologyEntry\(currentStreet\)\?\.interior === true : false,\n\s+place: homePlaceAt\(/);
+    assert.match(game, /indoorReason: \(\) => indoorReason\(\{\n\s+street: currentStreet,\n\s+interior: currentStreet \? streetEcologyEntry\(currentStreet\)\?\.interior === true : false,\n(?:\s+\/\/.*\n)?\s+place: [^\n]*homePlaceAt\(/);
     const seasons = readFileSync(pub('js/features/seasons-feature.js'), 'utf8');
     assert.doesNotMatch(seasons, /isBatterflyHabitat|function outdoors/, 'snow keeps no deny list of its own');
   });

@@ -80,10 +80,14 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   /** Lane treehome1206: standing in your treehouse. */
   sheetLeadTreehouse: 'Plays in your treehouse for you and the visitors you let in.',
   chipsTreehouse: Object.freeze(['Your treehouse', 'Its back ledge', 'Not the house']),
+  /** Standing in a model home of yours. */
+  sheetLeadModel: 'Plays in this model home for you and the visitors you let in.',
+  chipsModel: Object.freeze(['Every floor', 'Its yard', 'Not the house']),
   on: 'Radio on',
   offSub: 'Off: your house plays its own music',
   offSubApartment: 'Off: your apartment plays its own music',
   offSubTreehouse: 'Off: your treehouse plays its own music',
+  offSubModel: 'Off: your model home plays its own music',
   onSub: (label) => (label ? `Playing ${label}` : 'Your house plays its own music for now'),
   same: 'Same as my street radio',
   sameSub: (label) => (label ? `Now ${label} · follows your Vine Radio` : 'Your Vine Radio is quiet, so your house plays its own music'),
@@ -96,9 +100,11 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   houseMusic: 'Your house plays its own music',
   apartmentMusic: 'Your apartment plays its own music',
   treehouseMusic: 'Your treehouse plays its own music',
+  modelMusic: 'Your model home plays its own music',
   stopLine: 'You stopped your House Radio. Your house plays its own music.',
   stopLineApartment: 'You stopped your House Radio. Your apartment plays its own music.',
   stopLineTreehouse: 'You stopped your House Radio. Your treehouse plays its own music.',
+  stopLineModel: 'You stopped your House Radio. Your model home plays its own music.',
   playLine: 'Your House Radio is on.',
   sameLine: 'Your House Radio plays the same as your street radio.',
   ownLine: (label) => `Your House Radio is playing ${label}.`,
@@ -237,7 +243,7 @@ export const HOUSE_RADIO_DECOR = Object.freeze({
  */
 export function visitHouseRadio(v, { owner = '', ownerId = '', room = 'interior' } = {}) {
   // #995: each place keeps its own choice; the apartment's is with the apartment (lane treehome1206: the treehouse's with the treehouse).
-  const own = room === 'apartment' ? v?.apartment || {} : room === 'treehouse' ? v?.treehouse || {} : null;
+  const own = room === 'apartment' ? v?.apartment || {} : room === 'treehouse' ? v?.treehouse || {} : room === 'model' ? v?.model || {} : null;
   const house = normalizeHouseRadio(own ? own.houseRadio : v?.decor?.houseRadio);
   const placed = houseRadioPlaced(own ? [own] : [v?.decor, ...(v?.floors?.upper || [])]);
   if (!house.owned || !placed) return null;

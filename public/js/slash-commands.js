@@ -47,6 +47,7 @@
  * on that street, so it skips nothing the street gates.
  */
 
+import { ROOM_KINDS } from './home-kinds.js?v=e545624e';
 import { hallFeatures } from './group-hall-lot.js?v=69600f67';
 /*
  * /sit, /lie, /nap and /stand are the remake's own (Austin 2026-12-10: "we should add commands like
@@ -392,10 +393,10 @@ function travelBlock(ctx) {
  *   { command, silent: true }        the source returns without a word
  */
 /**
- * #865 / #1108: your apartment and your treehouse are places of their own, not home (js/homes.js homePlaceOf):
+ * #865 / #1108: your apartment, your treehouse and a model home of yours (js/home-kinds.js ROOM_KINDS) are places of their own, not home (js/homes.js homePlaceOf):
  * from them /home, /house and /tower go home first, as from anywhere out in the world.
  */
-const PLACES_NOT_HOME = new Set(['apartment', 'treehouse']);
+const PLACES_NOT_HOME = new Set(ROOM_KINDS);
 const awayFromHome = (home) => !home.inHome || PLACES_NOT_HOME.has(home.place);
 
 export function slashPlan(text, ctx = {}) {

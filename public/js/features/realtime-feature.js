@@ -69,6 +69,7 @@ import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=42f864ac';
+import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=ad14001e';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
 import { hallRoomJob } from '../group-hall-social.js?v=7e850782';
 import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
@@ -217,12 +218,15 @@ const HALL_SCENE_BACK = Object.freeze({
 });
 
 /**
- * Own realtime home street (HOME_<me>, HOUSE_<me>[_<1|2>], TOWER_<me>_<0-9>, APT_<me>, TREE_<me>)
+ * Own realtime home street (HOME_<me>, HOUSE_<me>[_<1|2>], TOWER_<me>_<0-9>, APT_<me>, TREE_<me>, MODEL_<me>_<n>)
  * -> { tsid, opts } for engine.enter, or null when `street` is not `me`'s own home.
  */
 function ownHomeReturn(street, me) {
   if (!(Number(me) > 0)) return null;
   const s = String(street || '').replace(/^((?:APT|TREE)_[1-9][0-9]{0,17})_[1-9][0-9]?$/, '$1');
+  // A model home is told by its own number, for each has a scene of its own (js/home-rooms.js).
+  const own = readRoomStreet(street);
+  if (own?.kind === 'model') return own.owner === Number(me) ? { tsid: homeRoomKey(own.kind, own.room), opts: {} } : null;
   // R99: a second apartment or treehouse (APT_<me>_1) goes back as the first does: the room last shown.
   const m = /^(HOME|HOUSE|APT|TREE)_([1-9][0-9]{0,17})$|^HOUSE_([1-9][0-9]{0,17})_([12])$|^TOWER_([1-9][0-9]{0,17})_([0-9])$/.exec(s);
   if (!m) return null;

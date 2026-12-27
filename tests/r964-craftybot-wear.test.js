@@ -95,7 +95,7 @@ describe('#964 online: the server and the site wear a tool on the owner\'s share
 
   it('the site keeps the points: only the owner\'s floor, only down, a moved row is stale (LedgerDrop::mayWear)', (t) => {
     if (!repos.HAS_SITE || !phpMod.HAS_PHP) return t.skip('no site checkout or php');
-    const php = (body) => JSON.parse(execFileSync(phpMod.PHP, ['-r', `require ${JSON.stringify(repos.SITE_DIR)} . '/src/LedgerDrop.php'; use Groddle\\Minn\\LedgerDrop; echo json_encode(${body});`]).toString());
+    const php = (body) => JSON.parse(execFileSync(phpMod.PHP, ['-r', `require ${JSON.stringify(repos.SITE_DIR)} . '/src/LedgerDrop.php'; require ${JSON.stringify(repos.SITE_DIR)} . '/src/HomeKinds.php'; use Groddle\\Minn\\LedgerDrop; echo json_encode(${body});`]).toString());
     const row = (street, points) => `['status' => 'ground', 'street' => '${street}', 'points' => ${points}]`;
     assert.equal(php(`LedgerDrop::mayWear(${row('HOUSE-7', 30)}, 7, 30, 20)`), '');
     assert.equal(php(`LedgerDrop::mayWear(${row('HOUSE-7-1', 'null')}, 7, 100, 93)`), '', 'a new tool, from its capacity');

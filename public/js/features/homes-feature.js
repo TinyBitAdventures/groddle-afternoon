@@ -174,7 +174,10 @@ import {
   listTextures,
   textureCategory,
   moveFurniture,
+  MODEL_TEXT,
+  createModelHomeDecorState,
   normalizeHomeDecorState,
+  setModelHomeLayout,
   pickUpFurniture,
   pieceArt,
   pieceScale,
@@ -223,7 +226,7 @@ import {
   UNEXPAND_TEXT,
 } from '../home-decor.js?v=220b8ed3';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=32b2753f';
-import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=d6c7b2bf';
+import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, PACKED_AS, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=d6c7b2bf';
 import { storedGoods, takeStored } from '../home-decor.js?v=220b8ed3';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=e411193a';
 import { REFRIGERATOR_CLASS, REFRIGERATOR_ITEM } from '../refrigerator.js?v=80989f10';
@@ -263,6 +266,15 @@ import {
   createBackYardState,
   createBalconyState,
   createBogCellarState,
+  createModelYardState,
+  isModelYard,
+  modelGardenStyle,
+  modelSpotY,
+  modelSpots,
+  setModelYardLayout,
+  MODEL_YARD_TEXT,
+  freeModelSpots,
+  modelSpotAt,
   createTreeYardState,
   isBogCellar,
   isTreeYard,
@@ -421,6 +433,8 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, verify
 import { rimSolidParts } from '../rim-hard.js?v=71380c5f';
 import { attachLitFrame, hasLitFrame, setLampLit } from '../lamp-lit.js?v=d926d844';
 import { markHomeLight } from '../home-night.js?v=73bec679';
+import { STREET_VISITS_SLOT } from '../exploration.js?v=cf3bf47f';
+import { PIGGY_DEATH_DROPS } from '../animal-mood.js?v=c8cc8797';
 import { LIGHT_TEXT, bulbLevel, bulbSetting, canUnderLight, dimmedArtAlpha, hasUnderLight, isLampFurniture, lightPickerRows, lightStep, lightStepRows, mayTendLights, onlyThisLight, ownLightOf, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, setUnderLight, togglePieceLight } from '../home-lights.js?v=8134734e';
 import { crestGiant, crestLock } from '../giant-crests.js?v=44e64bde';
 import { drawImbued, slantCrest } from '../giant-crest-view.js?v=e23218ec';
@@ -516,7 +530,11 @@ import { clockSkyView, farOrbLayer, multiplyColour } from '../sky-clock-view.js?
 import { lookOwnOrb } from '../sky-orb.js?v=e576c424';
 import { drawStandMark } from '../home-stack-marks.js?v=34aa6132';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { HOME_ROOM_MAX, cleanRoomNo, homeRoomNo, placeKey, setHomeRoomNo } from '../home-rooms.js?v=ad14001e';
+import { HOME_ROOM_MAX, cleanRoomNo, homeRoomKey, homeRoomNo, homeRoomOfKey, placeKey, placeName, readPlaceName, setHomeRoomNo } from '../home-rooms.js?v=ad14001e';
+import { HOME_KINDS, isRoomOf } from '../home-kinds.js?v=e545624e';
+import { modelLayoutOf } from '../quarter.js?v=16fc30c2';
+import { cleanModelLayout, modelHomeOf, modelNearestRoom, modelRoomAt } from '../model-home-rooms.js?v=00000000';
+import { MODEL_DOOR_CLASS, MODEL_SCENE_TEXT, modelShotFrame, modelStand, MODEL_STAIRS_CLASS, loadModelHome, modelHomeFile, modelHomeScene, modelHomeVerbs, normalizeModelAt, takeModelStairs, visitorModelHomeScene } from '../model-home-scene.js?v=00000000';
 import { APARTMENT, APARTMENT_BULB_LIGHT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentInsidePoly, apartmentShotFrame, apartmentFloorLines, apartmentWalls, apartmentLedgeLines, apartmentOutside, isBogApartmentHere, normalizeApartmentAt, setBogApartment, skyBands } from '../apartment.js?v=1f3c9d6c';
 import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { FROUGHTFUL_VILLA_TSID, isBogApartmentStreet } from '../bog-apartments.js?v=6451e660';
@@ -549,7 +567,7 @@ import { APT_DOOR, APT_LEFT_WALL_CLIP, APT_ROOM, APT_STYLE, apartmentRoom, aptPi
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseGroundHere, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightInside, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseShotFrame, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=2073ab2a';
 import { readVisitScene } from '../neighbours-mp.js?v=c35b5c41';
 // #1123 part 2: a home bought back within a game day comes back as it was (js/home-buyback.js).
-import { buybackDue, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=15bf1209';
+import { buybackDue, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback, restoreBuybackRoom } from '../home-buyback.js?v=15bf1209';
 import { copyIcon } from '../books.js?v=a5500ec0';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -939,16 +957,31 @@ let treeDecor = null;
 let treeAt = null;
 /**
  * #1123 part 2 (js/home-buyback.js): what the last sale of each kind of home set aside, for a rebuy within a
- * game day ({ apartment?, treehouse?, lot? }: the home, when, the room's arrangement and looks, its settings).
+ * game day ({ apartment?, treehouse?, lot?, and each model home's by its address }: the home, when, the room's arrangement and looks, its settings).
  */
 let buyback = {};
 /** Last treehouse spot entered (used by prepareHomePlace to return after a refused join). */
 let lastTreeAt = null;
 let treeLive = false;
 
+/**
+ * Your model homes (own-a-model-home; js/model-home-scene.js), each by its number (1 and up): { decor, cult }, its furniture
+ * (storage and styles the house's, as every room's) and its gardens. There is no "room shown last" among them: the scene
+ * on show says which it is (scene.modelRoom), so two can never share one.
+ */
+const modelRooms = new Map();
+/** Rows of the save this game can't read (a layout it does not know): kept as they came and saved again. */
+const modelRowsKept = new Map();
+/** Where you are in a model home, or going into it (js/model-home-scene.js normalizeModelAt), else null. */
+let modelAt = null;
+/** Last model home entered (prepareHomePlace returns there after a refused join). */
+let lastModelAt = null;
+/** It has been on screen since the game loaded (as aptLive). */
+let modelLive = false;
+
 /** Every room of the home: the house's floors, the Tower's, the apartment's and the treehouse's (#960 counts cases across them). */
 function homeRooms() {
-  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : []), ...(treeDecor ? [treeDecor] : []), ...otherRoomDecors()];
+  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : []), ...(treeDecor ? [treeDecor] : []), ...otherRoomDecors(), ...modelDecors()];
 }
 
 // I417: whether a lamp is on in your house, and in a treehouse of yours, for the windows seen from outside.
@@ -973,6 +1006,62 @@ function otherRoomDecors(kind = '') {
     d.styles = houseDecor.styles ||= {};
   }
   return out;
+}
+
+/** The furniture of every model home of yours, sharing the house's furniture storage as each room does. */
+function modelDecors() {
+  const out = [...modelRooms.values()].map((r) => r.decor).filter(Boolean);
+  for (const d of out) {
+    d.storage = houseDecor.storage;
+    d.styles = houseDecor.styles ||= {};
+  }
+  return out;
+}
+
+/** The gardens of every model home of yours. */
+const modelCults = () => [...modelRooms.values()].map((r) => r.cult).filter(Boolean);
+
+/** Model home `n` ({ decor, cult }), made the first time with `layout`; null for no such number. */
+function modelRoomFor(n, layout = '') {
+  const room = cleanRoomNo(n);
+  if (!isRoomOf('model', room)) return null;
+  let row = modelRooms.get(room);
+  if (!row) {
+    row = { decor: createModelHomeDecorState(layout), cult: createModelYardState({}, { layout, room }) };
+    modelRooms.set(room, row);
+  }
+  row.decor ||= createModelHomeDecorState(layout);
+  row.cult ||= createModelYardState({}, { layout, room });
+  modelDecors();
+  return row;
+}
+
+/** Every used model home as the save keeps it, by number: its furniture (storage and styles are the house's), its radio choice, and its gardens as `yard`. */
+function modelRoomsSaved() {
+  const out = Object.fromEntries(modelRowsKept);
+  for (const [n, { decor: d, cult: c }] of [...modelRooms].sort((a, b) => a[0] - b[0])) {
+    const { storage, styles, houseRadio, yard, ...rest } = d;
+    out[n] = { ...rest, ...(houseRadioState().owned ? { houseRadio: roomRadioState(d) } : {}), yard: c };
+  }
+  return out;
+}
+
+/** The model homes of a save. A row whose layout this game can't name is kept whole (modelRowsKept), never dropped or read as another home. */
+function restoreModelRooms(slice) {
+  modelRooms.clear();
+  modelRowsKept.clear();
+  const rows = slice?.modelRooms;
+  for (const [k, row] of Object.entries(rows && typeof rows === 'object' && !Array.isArray(rows) ? rows : {})) {
+    const room = cleanRoomNo(k);
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+    const layout = cleanModelLayout(row.layout);
+    if (!isRoomOf('model', room) || !layout) {
+      modelRowsKept.set(k, row);
+      continue;
+    }
+    const { yard, ...rest } = row;
+    modelRooms.set(room, { decor: createModelHomeDecorState(layout, rest), cult: createModelYardState(yard && typeof yard === 'object' ? yard : {}, { layout, room }) });
+  }
 }
 
 function otherRoomCults() {
@@ -1011,6 +1100,7 @@ export function useHomeRoom(kind, n) {
 
 /** Room `n` of `kind`, shown or not: { decor, cult, bog }, or null for one never used. */
 function homeRoomParts(kind, n) {
+  if (kind === 'model') return modelRooms.get(cleanRoomNo(n)) || null;
   if (cleanRoomNo(n) !== homeRoomNo(kind)) return otherRooms[kind]?.get(cleanRoomNo(n)) || null;
   return kind === 'apartment' ? { decor: aptDecor, cult: aptCult, bog: bogCult } : { decor: treeDecor, cult: treeCult, bog: null };
 }
@@ -1201,7 +1291,30 @@ function inBogApartment() {
   return inApartment() && scene?.background?.bogApartment === true;
 }
 
-/** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment or treehouse, or outside. */
+/** A model home of yours (js/model-home-scene.js), shown now. */
+function inModelHome() {
+  return scene?.room === 'interior' && scene.model === true;
+}
+
+/** A home as big as its art is, its walls and floors the picture's: no Expand, no swatches of its size, no Door to a new floor. Not said of a Tower floor or the house. */
+function builtToSize() {
+  return inApartment() || inTreehouse() || inModelHome();
+}
+
+/** Whether (x, y) of a model home is out in its yard, under or past every room (room px); never for another home. */
+function inModelYard(state, x, y) {
+  const home = state?.place === 'model' ? modelHomeOf(state.layout) : null;
+  if (!home || modelRoomAt(home, x, y)) return false;
+  return y > Math.max(...home.pods.map((r) => r.floorY)) || x < Math.min(...home.pods.map((r) => r.left));
+}
+
+/** The walk line (room px) under (x, y) in `state`'s room: a model home's rooms each have their own, every other home's is INTERIOR.floorY. */
+function roomFloorY(state, x, y) {
+  const home = state?.place === 'model' ? modelHomeOf(state.layout) : null;
+  return home ? modelNearestRoom(home, x, y).floorY : INTERIOR.floorY;
+}
+
+/** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment, treehouse or model home, or outside. */
 function houseFloorHere() {
   if (inHouse()) return 0;
   // #1064: an upper floor of the house names its floor (houseFloorScene); any other interior is not the house.
@@ -1224,9 +1337,9 @@ function yardMachinesFor(engine, state = activeCult()) {
   return Array.isArray(rows) ? rows : [];
 }
 
-/** Where Cultivate works: the home street, the house (its back yard), your apartment (its balcony) or your treehouse (its yard). */
+/** Where Cultivate works: the home street, the house (its back yard), your apartment (its balcony), your treehouse or a model home of yours (its yard, its roof beds). */
 function inYard() {
-  return scene?.room === 'street' || inHouse() || inApartment() || inTreehouse();
+  return scene?.room === 'street' || inHouse() || inApartment() || inTreehouse() || inModelHome();
 }
 
 /** The yard Cultivate works on here: the back yard in the house, the root cellar in Froughtful Villa, the balcony in a tower apartment, else the home street. */
@@ -1234,12 +1347,14 @@ function activeCult() {
   if (inBogApartment()) return bogCellarCult();
   if (inApartment()) return balconyCult();
   if (inTreehouse()) return treeYardCult();
+  if (inModelHome()) return modelRoomFor(scene.modelRoom, scene.layout).cult;
   return inHouse() ? backCult : cult;
 }
 
 function yardTsid(state = activeCult()) {
   if (isBalcony(state) || isBogCellar(state)) return APARTMENT_TSID;
   if (isTreeYard(state)) return TREEHOUSE_TSID;
+  if (isModelYard(state)) return homeRoomKey('model', state.homeRoom);
   return isBackYard(state) ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
 }
 
@@ -1247,6 +1362,7 @@ function yardTsid(state = activeCult()) {
 function itemGroundY(st, item) {
   if (isBogCellar(st)) return BOG_CELLAR_BED.groundY;
   if (isBalcony(st)) return balconySpotY(item?.rx);
+  if (isModelYard(st)) return modelSpotY(st, item) ?? yardGroundY(st);
   return yardGroundY(st);
 }
 
@@ -1264,6 +1380,7 @@ function yardGroundY(state = activeCult()) {
   if (isBogCellar(state)) return BOG_CELLAR_BED.groundY;
   if (isBalcony(state)) return BALCONY_BED.groundY;
   if (isTreeYard(state)) return treehouseYard().floorY;
+  if (isModelYard(state)) return modelSpots(state)[0]?.y ?? GROUND_Y;
   return isBackYard(state) ? BACK_YARD_GROUND_Y : STREET_GROUND_Y;
 }
 
@@ -1476,6 +1593,19 @@ export const BALCONY_CULT_TEXT = Object.freeze({
   fullCost: 'Full',
   placed: (label, cost) => `You imagined a ${label} onto your balcony for ${cost.toLocaleString()} iMG.`,
   removed: (label) => `You removed the ${label} from your balcony.`,
+});
+
+/** Cultivate's words in a model home (ours). */
+export const MODEL_CULT_TEXT = Object.freeze({
+  strip: 'Things to grow at your home',
+  choose: 'Pick a garden or a Patch. Each goes in one of the garden spots: in the yard, or on the roof.',
+  carry: 'Point to a garden spot, then Place it. Esc cancels.',
+  note: 'Only you and anyone with a key to this home can tend what grows here. Each one costs a little more than the last.',
+  fullCost: 'Full',
+  placed: (label, cost) => `You imagined a ${label} into your home's garden for ${cost.toLocaleString()} iMG.`,
+  removed: (label) => `You removed the ${label} from your home's garden.`,
+  kicker: 'Your model home',
+  place: 'at your model home',
 });
 
 /** Your apartment's balcony (BALCONY_BED), made the first time with its 2 x 2 garden. */
@@ -2237,13 +2367,14 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0, y0 
     const x = Number(row.x);
     const y = Number(row.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const floorY = roomFloorY(state, x - x0, y - y0) + y0;
     // Without the room's decor (a visit, a shared stack) a stack's piece is taken to be there.
     if (row.on != null && (!pieces || pieces.has(row.on))) continue;
     // I468 / #1413: a bag, Gift Box, or explicitly banded stack keeps its floor depth band height.
-    if (row.on == null && isFloorBandStack(row, state ? { floorY: INTERIOR.floorY + y0, x0, roomW } : { floorY: INTERIOR.floorY + y0 }) && hasFloorLineAt(platforms, x, INTERIOR.floorY + y0)) {
+    if (row.on == null && isFloorBandStack(row, state ? { floorY, x0, roomW } : { floorY }) && hasFloorLineAt(platforms, x, floorY)) {
       const band = cleanStackBand(row.band);
       if (band && band in PLAT_DEPTH) {
-        const bandY = INTERIOR.floorY + y0 + PLAT_DEPTH[band];
+        const bandY = floorY + PLAT_DEPTH[band];
         if (row.y !== bandY) {
           row.y = bandY;
           moved += 1;
@@ -2264,7 +2395,7 @@ export function settleStacksOntoFloor(rows, platforms, state = null, x0 = 0, y0 
     let on = null;
     // Falling, it lands on a piece's surface on its way down (a table top, a shelf's plank).
     const rx = x - x0;
-    if (state && rest != null && rest - y > STACK_SINK_PX && rx >= 0 && rx <= roomW) {
+    if (state && rest != null && rest - y > STACK_SINK_PX && rx >= 0 && rx <= roomW && !inModelYard(state, rx, y - y0)) {
       const hit = stackSurfaceAt(state, rx, y - y0, { give: STACK_SINK_PX });
       // #1140: furniture lines now hold items too, so `rest` may already be the piece's plat; snap onto `hit` and keep `on`.
       if (hit.on != null && hit.y + y0 <= rest + STACK_SINK_PX) {
@@ -5206,7 +5337,7 @@ function syncDynamicFurnitureDepth(engine) {
   for (const item of items) {
     const view = scene.furnitureViews?.get(item.id);
     if (!view || view.destroyed) continue;
-    const floorY = bogStyle ? bogNearestPod(bogStyle, item.x, item.y).floorY : baseFloorY;
+    const floorY = bogStyle ? bogNearestPod(bogStyle, item.x, item.y).floorY : inModelHome() ? roomFloorY(decor, item.x, item.y) : baseFloorY;
     const front = mode === 'decorate'
       ? furnitureDrawsInFront(item)
       : (furnitureDepthFront(item, px, py, x0, floorY) ?? furnitureDrawsInFront(item));
@@ -5689,6 +5820,8 @@ function spawnCultivations(engine, st = activeCult()) {
       detached: true,
       // The balcony's gardens sit in Tiny Speck's apartment bed (garden_new.js style apartment_2).
       ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
+      // A model home's roof beds are drawn in its own art: bare plots in them (home-cultivation.js modelGardenStyle).
+      ...(isModelYard(st) && modelGardenStyle(st, item) ? { style: modelGardenStyle(st, item) } : {}),
       // Lane treeyard: the treehouse yard's garden is the render's, 4 x 3 bare plots (style none).
       ...(treeYardGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(treeYardGarden(st, item)) : {}),
       // Froughtful Villa root cellar: starter garden sits bare in underground earth (style none).
@@ -5727,7 +5860,7 @@ function spawnCultivations(engine, st = activeCult()) {
   if (pendingPoofs.length) playPendingPoofs(engine, st, poofBefore);
   if (mode === 'cultivate') drawCultivationMarkers(engine);
   // The back yard, the balcony, the treehouse yard, and the bog root cellar have no Tower (cultivation_get_available: street only) and no street rock.
-  if (isBackYard(st) || isBalcony(st) || isTreeYard(st) || isBogCellar(st)) return;
+  if (isBackYard(st) || isBalcony(st) || isTreeYard(st) || isBogCellar(st) || isModelYard(st)) return;
   // The street's Magic Rock (G231), then the Tower (proto or built); the
   // Tower's quest talk goes through that rock (towerBridge.rock).
   syncStreetRock(engine);
@@ -5791,8 +5924,13 @@ function drawCultivationMarkers(engine) {
   scene.markers = g;
 }
 
-function cultivationAt(x) {
+function cultivationAt(x, y = null) {
   const st = activeCult();
+  // A model home's roof beds lie over its yard's spots: which one is meant is the pointer's height too.
+  if (isModelYard(st)) {
+    const spot = modelSpotAt(st, x, y);
+    return (spot && st.items.find((item) => item.rx === spot.x)) || null;
+  }
   if (isBalcony(st)) {
     const spot = balconySpotAt(x - homeStreetLayout(st).houseX);
     if (spot) {
@@ -5838,7 +5976,7 @@ function uncultivate(engine, id) {
   if (!result?.ok) return result;
   if (gone?.depleted) projectApi.unregister(restoreJobId(gone, st), { dropRow: true });
   if (selected?.kind === 'cultivation' && selected.id === Number(id)) selected = null;
-  engine.pushActivity(isBogCellar(st) ? BOG_APARTMENT_TEXT.cult.removed(result.label) : isBalcony(st) ? BALCONY_CULT_TEXT.removed(result.label) : `You removed the ${result.label} from your yard.`);
+  engine.pushActivity(isBogCellar(st) ? BOG_APARTMENT_TEXT.cult.removed(result.label) : isBalcony(st) ? BALCONY_CULT_TEXT.removed(result.label) : isModelYard(st) ? MODEL_CULT_TEXT.removed(result.label) : `You removed the ${result.label} from your yard.`);
   // A worn-out one gives back its materials (proto onRemoved: pc.runDropTable('cult_remove_*')), into the
   // pack as any drop is; online the save write carries them to the ledger like other drops (payDrop).
   const table = removeDropTable(gone);
@@ -5909,11 +6047,12 @@ function registerRestore(engine, item, st = cult) {
   const bog = isBogCellar(st);
   // HOMES3 (multiplayer): the realtime server's id makes the project one everyone at your home shares.
   // The balcony's, bog root cellar's, and treehouse yard's are yours alone.
-  const wire = balcony || tree || bog ? null : engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
+  const model = isModelYard(st);
+  const wire = balcony || tree || bog || model ? null : engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
   if (typeof wire === 'string' && wire) job.wire = wire;
   return projectApi.register(jobId, job, {
-    kicker: bog ? 'Your root cellar' : balcony ? 'Your balcony' : tree ? TREEHOUSE_TEXT.yardKicker : back ? 'Your yard' : 'Your home street',
-    place: bog ? 'in your root cellar' : balcony ? 'on your balcony' : tree ? TREEHOUSE_TEXT.yardPlace : back ? 'in your yard' : 'on your home street',
+    kicker: model ? MODEL_CULT_TEXT.kicker : bog ? 'Your root cellar' : balcony ? 'Your balcony' : tree ? TREEHOUSE_TEXT.yardKicker : back ? 'Your yard' : 'Your home street',
+    place: model ? MODEL_CULT_TEXT.place : bog ? 'in your root cellar' : balcony ? 'on your balcony' : tree ? TREEHOUSE_TEXT.yardPlace : back ? 'in your yard' : 'on your home street',
     iconUrl: protoIcon(item.protoClass),
     note: item.wotd ? 'Wine of the Dead wore this one out, so restoring it will not lengthen its life.' : `Restoring it brings it back with ${Math.round(Math.min(2, lifespanMultiplier(item) + 0.05) * 100)}% of its lifespan.`,
     target: () => protoTargets.get(jobId) || null,
@@ -5924,7 +6063,7 @@ function registerRestore(engine, item, st = cult) {
 /** Register every proto's project, in both yards (the street-jobs catalog loads asynchronously). */
 function registerRestores(engine) {
   return projectApi.ready().then(() => {
-    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : []), ...(bogCult ? [bogCult] : []), ...(treeCult ? [treeCult] : []), ...otherRoomCults()]) {
+    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : []), ...(bogCult ? [bogCult] : []), ...(treeCult ? [treeCult] : []), ...otherRoomCults(), ...modelCults()]) {
       for (const item of st.items) if (item.depleted && !projectApi.registered(restoreJobId(item, st))) registerRestore(engine, item, st);
     }
     if (inYard()) {
@@ -5984,7 +6123,7 @@ function depleteItem(engine, id, { wotd = false } = {}, st = activeCult()) {
 function finishRestore(engine, id, jobId, st = cult, { byMe = true, endClass = '' } = {}) {
   // #860: times_restored is one counter across the yards (the best item), and counts only
   // when this player finished this restore and the one before (quest.js 1897-1904).
-  const timesBest = Math.max(0, ...[cult, backCult, aptCult, bogCult, treeCult, ...otherRoomCults()].map((y) => Number(y?.timesRestored) || 0));
+  const timesBest = Math.max(0, ...[cult, backCult, aptCult, bogCult, treeCult, ...otherRoomCults(), ...modelCults()].map((y) => Number(y?.timesRestored) || 0));
   const result = withRekey(engine, () => restoreCultivation(st, id, { now: Date.now(), byMe, timesBest, endClass }), st);
   if (!result?.ok) return '';
   if (result.timesGain) engine.achievement('cultivation:times_restored', result.timesGain);
@@ -6983,7 +7122,8 @@ function renderModes(engine) {
         // #1572 (Austin 2026-12-19, Explainer dec-19-afternoon-check call 7): a Bog apartment's opens on
         // the Layout tab, so its pod layouts are the first thing seen there.
         // Lane treeyard: your treehouse: Cultivate its yard.
-        ...(inTreehouse() ? [yardButtons[0]] : []),
+        // A model home the same: its yard and roof beds. Its look is its own, so there is no Change Style.
+        ...(inTreehouse() || inModelHome() ? [yardButtons[0]] : []),
         ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: inBogApartment() ? BOG_APARTMENT_TEXT.styleTip : APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = aptStyleTab(); setMode(engine, 'decorate'); } })] : []),
       ]
       : [...yardButtons, ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
@@ -7041,7 +7181,8 @@ export function decorTabsFor() {
 
 function decorTabs(engine = null) {
   // Your treehouse: its walls, floor and ceiling are its art's (no swatches; Glitch's old houses had no Decorate at all).
-  if (inTreehouse()) return decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture');
+  // A model home of yours the same (own-a-model-home): its style is locked.
+  if (inTreehouse() || inModelHome()) return decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture');
   const base = decorTabsFor();
   if (inBogApartment()) return [...base, ['layout', 'Layout']];
   if (!inApartment() && !inTower() && testerLabUnlockedTier(engine) >= 3) {
@@ -7086,7 +7227,7 @@ function decorateBannerActions(engine) {
     }];
   }
   // Your treehouse: no Expand (its size is its art's), no floors.
-  if (inApartment() || inTreehouse()) return [];
+  if (builtToSize()) return [];
   if (inTower()) {
     const state = towerApi.state();
     const costs = towerApi.expandCosts();
@@ -7160,7 +7301,7 @@ function decorateModel(engine) {
     mode: 'decorate',
     title: BUILDER_TEXT.decorateTitle,
     // The Pack tab's hint line says how things go down and come back up (Austin 2026-11-01).
-    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inBogApartment() ? BOG_APARTMENT_TEXT.decorateNote : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : inTreehouse() ? TREEHOUSE_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
+    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inBogApartment() ? BOG_APARTMENT_TEXT.decorateNote : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : inTreehouse() ? TREEHOUSE_TEXT.decorateNote : inModelHome() ? MODEL_SCENE_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
     closeLabel: 'Leave Decoration Mode',
     onClose: () => setMode(engine, null),
     bannerActions: [...decorateBannerActions(engine), ...arrangeBannerActions(engine)],
@@ -7527,7 +7668,7 @@ function furnitureTray(engine) {
   // #782: a Tower floor's tray leaves the House Radio out (it plays in the house, and #995 your apartment and
   // your treehouse), and so does a place where one stands already (#995: one each). Your apartment and your
   // treehouse: no Door (it builds a house floor).
-  const list = listPlaceable(decor, engine.inv).filter((row) => !(row.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere()) && !((inApartment() || inTreehouse()) && row.classTsid === DOOR_CLASS));
+  const list = listPlaceable(decor, engine.inv).filter((row) => !(row.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere()) && !(builtToSize() && row.classTsid === DOOR_CLASS));
   const filters = trayFilters(list);
   if (!filters.some((f) => f.id === trayFilter)) trayFilter = 'all';
   const rows = filterTiles(list, trayFilter);
@@ -8157,9 +8298,12 @@ export function cultivateModel(engine) {
   // Lane treeyard / Froughtful Villa root cellar: private yards with free-form cultivation and no Expand.
   const bog = isBogCellar(st);
   const back = isBackYard(st) || isTreeYard(st) || bog;
-  const balcony = isBalcony(st);
+  // A model home's garden spots are fixed, as the balcony's are.
+  const ours = isModelYard(st);
+  const balcony = isBalcony(st) || ours;
   const choices = cultivationChoices(st, engine.pc);
-  const balconyFull = balcony && !freeBalconySpots(st).length;
+  const balconyFull = balcony && !(ours ? freeModelSpots(st) : freeBalconySpots(st)).length;
+  const spotsText = ours ? { ...MODEL_CULT_TEXT, full: MODEL_YARD_TEXT.full } : BALCONY_CULT_TEXT;
   const model = {
     mode: 'cultivate',
     title: BUILDER_TEXT.cultivateTitle,
@@ -8173,25 +8317,25 @@ export function cultivateModel(engine) {
     bannerNote: arrangeNote(engine),
     bannerNoteClass: 'hb-arrange-note',
     trayLabel: 'Cultivation tray',
-    stripLabel: bog ? BOG_APARTMENT_TEXT.cult.strip : balcony ? BALCONY_CULT_TEXT.strip : back ? 'Things to grow in your yard' : 'Things to grow on your street',
-    stripKey: `cult:${bog ? 'bog_cellar' : balcony ? 'balcony' : back ? 'yard' : 'street'}`,
+    stripLabel: bog ? BOG_APARTMENT_TEXT.cult.strip : balcony ? spotsText.strip : back ? 'Things to grow in your yard' : 'Things to grow on your street',
+    stripKey: `cult:${bog ? 'bog_cellar' : ours ? 'model' : balcony ? 'balcony' : back ? 'yard' : 'street'}`,
     // magic_rock.js howto_cultivate: "anything you cultivate on your home street will be usable by visitors; anything in your yard is private."
     aside: {
-      text: placing?.kind === 'cultivation' ? (bog ? BOG_APARTMENT_TEXT.cult.carry : balcony ? BALCONY_CULT_TEXT.carry : 'Walk or point to where it goes, then Place it. Esc cancels.') : bog ? BOG_APARTMENT_TEXT.cult.choose : balcony ? BALCONY_CULT_TEXT.choose : cultChooseText(back),
+      text: placing?.kind === 'cultivation' ? (bog ? BOG_APARTMENT_TEXT.cult.carry : balcony ? spotsText.carry : 'Walk or point to where it goes, then Place it. Esc cancels.') : bog ? BOG_APARTMENT_TEXT.cult.choose : balcony ? spotsText.choose : cultChooseText(back),
       balance: `You have ◉ ${Math.floor(engine.pc.imagination || 0).toLocaleString('en-US')} iMG`,
     },
     note: bog
       ? BOG_APARTMENT_TEXT.cult.note
       : balcony
-        ? balconyFull ? BALCONY_CULT_TEXT.full : BALCONY_CULT_TEXT.note
+        ? balconyFull ? spotsText.full : spotsText.note
         : back
           ? 'Anything in your yard is private. Each one costs a little more than the last.'
           : 'Anything on your street can be used by visitors. Each one costs a little more than the last.',
     tiles: choices.map((row) => {
       const on = placing?.kind === 'cultivation' && !placing.moveId && placing.protoClass === row.protoClass;
       // The balcony's bed full: the card says Full (its hover the reason); short of iMG its price shows.
-      const cost = balconyFull && row.reason === BALCONY_TEXT.full
-        ? BALCONY_CULT_TEXT.fullCost
+      const cost = balconyFull && row.reason === (ours ? MODEL_YARD_TEXT.full : BALCONY_TEXT.full)
+        ? spotsText.fullCost
         : row.canPlace || row.reason.startsWith('Needs') || (balcony && !row.reason.startsWith('Requires')) ? `◉ ${row.cost.toLocaleString('en-US')}` : `Lv ${row.minLevel}`;
       return {
         kind: 'cult',
@@ -8703,9 +8847,10 @@ function boxToFloor(engine, id) {
   const cls = box?.display?.classTsid;
   if (!cls || !engine.dropWorldStack) return { ok: false, reason: 'empty' };
   const b = furnitureBounds(box);
-  const right = stackSurfaceAt(decor, b.x + b.w + 24, INTERIOR.floorY);
+  const floorY = roomFloorY(decor, box.x, box.y);
+  const right = stackSurfaceAt(decor, b.x + b.w + 24, floorY);
   // Against the room's right end the floor spot is under the box: the left side instead.
-  const spot = right.x > b.x + b.w ? right : stackSurfaceAt(decor, b.x - 24, INTERIOR.floorY);
+  const spot = right.x > b.x + b.w ? right : stackSurfaceAt(decor, b.x - 24, floorY);
   const out = {};
   const taken = displayWithdraw(decor, out, id);
   if (!taken.ok) return taken;
@@ -8727,6 +8872,7 @@ function expandHouse(engine) {
   // Your apartment (js/apartment.js) is the size its art is: Glitch's apartments had no expansions. The treehouse neither.
   if (inApartment()) return { ok: false, reason: 'apartment' };
   if (inTreehouse()) return { ok: false, reason: 'treehouse' };
+  if (inModelHome()) return { ok: false, reason: 'model' };
   const result = inTower() ? expandInterior(decor, engine.inv) : expandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || 'You cannot expand right now.');
@@ -8754,7 +8900,7 @@ function expandHouse(engine) {
  */
 function openHouseExpandDialog(engine, kind = 'house') {
   // #789: in a Tower, Classic's Add floor opens the dialog's TYPE_FLOOR (towerFloorView); Expand is the house's.
-  if (!ensureUi(engine) || (kind === 'tower') !== inTower() || inApartment() || inTreehouse()) return false;
+  if (!ensureUi(engine) || (kind === 'tower') !== inTower() || builtToSize()) return false;
   expandKind = kind;
   if (!ui.expand) {
     ui.expand = el('section', { class: 'hb-pop hb-expand', id: 'homes-expand', hidden: true, role: 'dialog', 'aria-labelledby': 'homes-expand-title' });
@@ -8929,6 +9075,7 @@ function shiftUnexpandedStacks(engine, edge) {
 function confirmUnexpand(engine) {
   if (inApartment()) return { ok: false, reason: 'apartment' };
   if (inTreehouse()) return { ok: false, reason: 'treehouse' };
+  if (inModelHome()) return { ok: false, reason: 'model' };
   const quote = inTower() ? quoteInteriorUnexpand(decor) : quoteHouseUnexpand(floors, houseDecor);
   if (!quote.ok) {
     engine.toast(quote.msg, 2400);
@@ -8951,6 +9098,7 @@ function confirmUnexpand(engine) {
 function unexpandHouse(engine) {
   if (inApartment()) return { ok: false, reason: 'apartment' };
   if (inTreehouse()) return { ok: false, reason: 'treehouse' };
+  if (inModelHome()) return { ok: false, reason: 'model' };
   const result = inTower() ? unexpandInterior(decor, engine.inv) : unexpandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || UNEXPAND_TEXT.min);
@@ -9036,7 +9184,8 @@ function confirmRemove(engine, id = selected?.kind === 'cultivation' ? selected.
 
 function removeSelected(engine) {
   if (selected?.kind !== 'cultivation') return null;
-  if (!inHouse() && towerItem(cult)?.id === selected.id) return towerBridge.removeTower(engine);
+  // The Tower stands on the home street alone: a garden of the same number in the back yard, an apartment, a treehouse or a model home is a garden.
+  if (scene?.room === 'street' && towerItem(cult)?.id === selected.id) return towerBridge.removeTower(engine);
   const result = uncultivate(engine, selected.id);
   engine.refreshHomeScene?.();
   return result;
@@ -9052,7 +9201,7 @@ function placeAtPointer(engine, at) {
     const arranged = arrangeFurnitureSpot(engine, at);
     at = arranged.spot;
     const arrangeStart = !isDoor ? captureArrange(engine, 'furniture') : null;
-    const doorCheck = isDoor && !placing.moveId ? doorPlaceCheck(floors, { floor: houseFloorHere() ?? 0, tower: inTower() }) : { ok: true };
+    const doorCheck = isDoor && inModelHome() ? { ok: false, reason: 'model', msg: MODEL_TEXT.size } : isDoor && !placing.moveId ? doorPlaceCheck(floors, { floor: houseFloorHere() ?? 0, tower: inTower() }) : { ok: true };
     // #960: at most four trophy cases stand in one home (js/trophy-case-styles.js MAX_CASES_PER_HOME).
     const capMsg = caseCapRefusal(homeRooms(), placing.classTsid, { moving: Boolean(placing.moveId) });
     // #1017 (#919 before it): a trophy let go on a trophy case goes in its next open slot (fillCase);
@@ -9138,8 +9287,9 @@ function placeAtPointer(engine, at) {
   }
   const st = activeCult();
   // ARRANGE: the grid and guides (Nudgery II) move it; a nudged one let go over another swaps with it.
+  const aimY = at.y;
   const rawRx = Math.round(at.x - homeStreetLayout(st).houseX);
-  const arranged = arrangeCultivationRx(engine, st, rawRx);
+  const arranged = arrangeCultivationRx(engine, st, rawRx, isModelYard(st) ? aimY : null);
   const rx = arranged.rx;
   const arrangeStart = placing.moveId ? captureArrange(engine, 'cultivation') : null;
   let result;
@@ -9148,13 +9298,13 @@ function placeAtPointer(engine, at) {
     if (result.ok) engine.pushActivity(ARRANGE_TEXT.swapped(result.labels[0], result.labels[1]));
     arrangeLast = `swap:${result.ok ? 'ok' : result.reason || 'no'}`;
   } else if (placing.moveId) {
-    result = nudgeCultivation(st, placing.moveId, rx, engine.learnedSkills, { machines: yardMachinesFor(engine, st) });
+    result = nudgeCultivation(st, placing.moveId, rx, engine.learnedSkills, { machines: yardMachinesFor(engine, st), y: aimY });
   } else {
-    result = cultivate(st, engine.pc, placing.protoClass, rx, { machines: yardMachinesFor(engine, st) });
+    result = cultivate(st, engine.pc, placing.protoClass, rx, { machines: yardMachinesFor(engine, st), y: aimY });
     if (result.ok) {
-      engine.pushActivity(isBogCellar(st) ? BOG_APARTMENT_TEXT.cult.placed(result.label, result.cost) : isBalcony(st) ? BALCONY_CULT_TEXT.placed(result.label, result.cost) : `You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
+      engine.pushActivity(isBogCellar(st) ? BOG_APARTMENT_TEXT.cult.placed(result.label, result.cost) : isBalcony(st) ? BALCONY_CULT_TEXT.placed(result.label, result.cost) : isModelYard(st) ? MODEL_CULT_TEXT.placed(result.label, result.cost) : `You imagined a ${result.label} into your yard for ${result.cost.toLocaleString()} iMG.`);
       if (cultivationDef(result.item.protoClass)?.kind === 'tower') towerApi.onCultivated(engine, result.item);
-      engine.floatText?.(at.x, yardGroundY(st) - 120, `-${result.cost} iMG`, 0xb38cff);
+      engine.floatText?.(at.x, itemGroundY(st, result.item) - 120, `-${result.cost} iMG`, 0xb38cff);
     }
   }
   if (!result.ok) {
@@ -9329,7 +9479,7 @@ function carryAt(engine) {
   if (carryBy === 'keys' && keyCarry) return keyCarry;
   if (carryBy !== 'avatar' && pointer.inside) return grabbed(pointer);
   const moved = placing?.kind === 'furniture' && placing.moveId ? placedItem(decor, placing.moveId) : null;
-  return { x: engine.player?.x ?? 400, y: moved?.slot === 'floor' ? moved.y + roomY0() : (inBogApartment() ? (engine.player?.y ?? GROUND_Y) : GROUND_Y - 120) };
+  return { x: engine.player?.x ?? 400, y: moved?.slot === 'floor' ? moved.y + roomY0() : (inBogApartment() || inModelHome() ? (engine.player?.y ?? GROUND_Y) : GROUND_Y - 120) };
 }
 
 /** #1189: the refusal words while the ghost is over the yard and can't go there ('' otherwise). */
@@ -9463,11 +9613,12 @@ function updateGhost(engine) {
   }
   const st = activeCult();
   // ARRANGE: the grid and guides (Nudgery II); a nudged one over another shows the swap, red where it won't fit.
+  const aimY = at.y;
   const rawRx = Math.round(at.x - homeStreetLayout(st).houseX);
-  const arranged = arrangeCultivationRx(engine, st, rawRx);
+  const arranged = arrangeCultivationRx(engine, st, rawRx, isModelYard(st) ? aimY : null);
   const rx = arranged.swap ? arranged.swap.rx : arranged.rx;
   arrangeLive = { lines: [], swapId: arranged.swap?.id ?? null, swapBox: null, cultLine: arranged.line };
-  const fit = arranged.swap ? cultivationSwapFits(engine, st, arranged.swap) : placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) });
+  const fit = arranged.swap ? cultivationSwapFits(engine, st, arranged.swap) : placementCheck(st, placing.protoClass, rx, placing.moveId || null, { machines: yardMachinesFor(engine, st), y: aimY });
   if (arranged.swap) {
     const half = isBalcony(st) ? BALCONY_BED.spots[0].half : footprint(arranged.swap.protoClass);
     arrangeLive.swapBox = { x: cultivationWorldX(arranged.swap, st) - half, y: itemGroundY(st, arranged.swap) - 120, w: half * 2, h: 132 };
@@ -9477,7 +9628,7 @@ function updateGhost(engine) {
   g.ok = ok;
   // The balcony: what you carry shows in the middle of the free spot it would go in (or the spot it would swap with).
   g.x = Number.isFinite(fit.spotX) ? fit.spotX + homeStreetLayout(st).houseX : rx + homeStreetLayout(st).houseX;
-  g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : arranged.swap ? itemGroundY(st, arranged.swap) : yardGroundY(st);
+  g.y = Number.isFinite(fit.spotX) ? itemGroundY(st, { rx: fit.spotX }) : arranged.swap ? itemGroundY(st, arranged.swap) : isModelYard(st) ? at.y : yardGroundY(st);
   const edge = trayEdgeY(engine);
   const pin = cultivationPin(g.art?.height || 0, edge == null ? 0 : g.y - edge);
   // The pack marker's pale gold where it fits (drawPackMarker), red where not; a dark rim for the grass.
@@ -9585,10 +9736,16 @@ function carryWithKeys(engine, item = null) {
   const view = engine.camera;
   keyCarry = item
     ? { x: item.x + roomX0(), y: item.slot === 'ceiling' || item.slot === 'floor' ? item.y : item.y - 40 }
-    : { x: Math.round((view?.x || 0) + (view?.w || 960) / 2), y: furnitureDef(placing.classTsid)?.slot === 'wall' ? INTERIOR.wallTop + 160 : INTERIOR.floorY - 40 };
+    : { x: Math.round((view?.x || 0) + (view?.w || 960) / 2), y: inModelHome() ? modelCarryY(engine) - (furnitureDef(placing.classTsid)?.slot === 'wall' ? 160 : 40) : furnitureDef(placing.classTsid)?.slot === 'wall' ? INTERIOR.wallTop + 160 : INTERIOR.floorY - 40 };
   updateGhost(engine);
   syncFloating(engine, true);
   ui?.builder?.place?.focus?.({ preventScroll: true });
+}
+
+/** The floor of the model home's room in the middle of the view: where a piece carried by the keys starts. */
+function modelCarryY(engine) {
+  const v = engine.camera;
+  return roomFloorY(decor, (v?.x || 0) + (v?.w || 960) / 2, (v?.y || 0) + (v?.h || 408) / 2);
 }
 
 /** A tray tile dragged out: start carrying it with the pointer. */
@@ -9635,11 +9792,12 @@ function dragFitTip(e, engine) {
   if (drag && e && placing?.kind === 'furniture' && drag.over === 'room') return showWorldDropTip(yardGhost, true, e.clientX, e.clientY);
   if (!drag || !e || placing?.kind !== 'cultivation' || drag.over !== 'room') return showWorldDropTip('');
   const st = activeCult();
+  const aimY = pointer.y;
   const rawRx = Math.round(pointer.x - homeStreetLayout(st).houseX);
-  const arranged = arrangeCultivationRx(engine, st, rawRx);
+  const arranged = arrangeCultivationRx(engine, st, rawRx, isModelYard(st) ? aimY : null);
   const fit = arranged.swap
     ? cultivationSwapFits(engine, st, arranged.swap)
-    : placementCheck(st, placing.protoClass, arranged.rx, placing.moveId || null, { machines: yardMachinesFor(engine, st) });
+    : placementCheck(st, placing.protoClass, arranged.rx, placing.moveId || null, { machines: yardMachinesFor(engine, st), y: aimY });
   showWorldDropTip(arranged.swap && fit.ok ? '' : fit.ok ? '' : fit.msg || '', true, e.clientX, e.clientY);
 }
 
@@ -10694,11 +10852,12 @@ function drawArrangeGridNow(engine) {
     const room = placementRoom(decor, bogStyle);
     const x0 = roomX0();
     const y0 = bogStyle ? roomY0() : 0;
-    if (bogStyle) {
-      const pods = bogAllPodBounds(bogStyle, decor.bogFixtures);
+    const modelRoomsHere = inModelHome() ? modelHomeOf(scene.layout)?.pods : null;
+    if (bogStyle || modelRoomsHere) {
+      const pods = modelRoomsHere || bogAllPodBounds(bogStyle, decor.bogFixtures);
       const regions = pods.map((pod) => {
         const pxs = [];
-        for (let x = pod.left; x <= pod.right; x += step) pxs.push(x + x0);
+        for (let x = pod.left; x <= pod.right; x += step) if (!modelRoomsHere || (x >= pod.standLeft && x <= pod.standRight)) pxs.push(x + x0);
         const pys = [];
         const wallBase = pod.floorY - INTERIOR.wallMarginBottom;
         for (let y = wallBase; y >= pod.ceilingY; y -= step) pys.push(y + y0);
@@ -10708,8 +10867,8 @@ function drawArrangeGridNow(engine) {
           ys: pys,
           top: pod.ceilingY + y0,
           bottom: pod.floorY + y0,
-          left: pod.left + x0,
-          right: pod.right + x0,
+          left: (modelRoomsHere ? pod.standLeft : pod.left) + x0,
+          right: (modelRoomsHere ? pod.standRight : pod.right) + x0,
         };
       });
       scene.arrangeGrid = drawArrangeGrid(engine.PIXI, layer, scene.arrangeGrid, { regions });
@@ -10722,7 +10881,8 @@ function drawArrangeGridNow(engine) {
     }
     return;
   }
-  if (mode === 'cultivate') {
+  // A model home's garden spots are fixed: no grid runs through them.
+  if (mode === 'cultivate' && !inModelHome()) {
     const st = activeCult();
     const layout = homeStreetLayout(st);
     const xs = [];
@@ -10815,12 +10975,12 @@ function arrangeFurnitureSpot(engine, spot) {
  * drop would swap with (a nudged one let go over another; #1359: on apartment balconies, 2-slot swapping
  * is free for everyone while still skipping grid/guides). Returns { rx, line, swap }.
  */
-function arrangeCultivationRx(engine, st, rx) {
+function arrangeCultivationRx(engine, st, rx, y = null) {
   const out = { rx, line: null, swap: null };
   if (!placing || placing.kind !== 'cultivation') return out;
-  if (isBalcony(st)) {
+  if (isBalcony(st) || isModelYard(st)) {
     if (placing.moveId) {
-      const other = cultivationUnder(st, rx, placing.moveId);
+      const other = cultivationUnder(st, rx, placing.moveId, y);
       if (other) out.swap = other;
     }
     return out;
@@ -11000,7 +11160,9 @@ function nudgeSelected(engine, dir, fast = false) {
     if (item) {
       const start = captureArrange(engine, 'cultivation');
       const was = item.rx;
-      res = nudgeCultivation(st, item.id, item.rx + dir[0] * dist, engine.learnedSkills, { machines: yardMachinesFor(engine, st) });
+      // A model home's spots are fixed: a nudge goes to the next free one that way.
+      const next = isModelYard(st) ? freeModelSpots(st, item.id, item.protoClass).filter((sp) => (sp.x - was) * dir[0] > 0).sort((a, b) => Math.abs(a.x - was) - Math.abs(b.x - was))[0] || { x: was } : null;
+      res = nudgeCultivation(st, item.id, next ? next.x : item.rx + dir[0] * dist, engine.learnedSkills, { machines: yardMachinesFor(engine, st), y: next?.y ?? null });
       if (res.ok && item.rx === was) res = { ok: false, reason: 'edge' };
       if (res.ok) {
         commitArrange(engine, start, { key: `nudge:c:${item.id}` });
@@ -11806,9 +11968,11 @@ function moveKeyCarry(engine, [dx, dy], fast) {
   const step = fast ? 60 : 15;
   keyCarry = { x: keyCarry.x + dx * step, y: keyCarry.y + dy * step };
   const span = panSpan();
-  const maxY = inTreehouse() ? Math.max(INTERIOR.floorY, treehouseYard().floorY) : INTERIOR.floorY;
+  const rooms = inModelHome() ? modelHomeOf(scene.layout)?.pods : null;
+  const maxY = rooms ? Math.max(...rooms.map((m) => m.floorY)) : inTreehouse() ? Math.max(INTERIOR.floorY, treehouseYard().floorY) : INTERIOR.floorY;
+  const minY = rooms ? Math.min(...rooms.map((m) => m.ceilingY)) : INTERIOR.ceilingTop;
   keyCarry.x = Math.max(span.left, Math.min(span.right, keyCarry.x));
-  keyCarry.y = Math.max(INTERIOR.ceilingTop, Math.min(maxY, keyCarry.y));
+  keyCarry.y = Math.max(minY, Math.min(maxY, keyCarry.y));
   const w = engine.camera?.w || 960;
   const cx = decorCamX ?? engine.player?.x ?? 0;
   if (keyCarry.x < cx - w / 2 + 140) decorCamX = keyCarry.x + w / 2 - 140;
@@ -12110,6 +12274,8 @@ function packDropTarget(engine, e, what = packDrag || placeDrag) {
   // G1303 (#669): a machine stands on the floor, at the pointer's x (HandOfDecorator.as 1673-1690 sent the
   // floor point under the pointer; features/home-machines-feature.js packDrop sets it down there).
   // Over the back yard that is the yard's ground (home-machines.js machineGroundY).
+  // A model home: on the floor of the room under the pointer (home-machines-feature refuses it there today, as in an apartment).
+  if (what?.machine && inModelHome()) return { x: p.x, y: roomFloorY(decor, p.x, p.y), on: null };
   if (what?.machine && inHouse() && p.x < 0) return { x: p.x, y: BACK_YARD_GROUND_Y, on: null };
   if (what?.machine) return { x: p.x, y: INTERIOR.floorY, on: null };
   // A thing that stands itself up at the pointer's x (standsItself) is drawn on the ground it will stand on.
@@ -12154,7 +12320,7 @@ function landsHow(engine, st) {
 function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
   const floorBands = mode === 'decorate' && isFloorDepthBag(classTsid);
   const bogStyle = inBogApartment() ? (scene?.bogStyle || activeBogStyleNow()) : null;
-  const spot = (inHouse() ? yardDropSpot(p.x, roomX0()) : null) ||
+  const spot = (inHouse() ? yardDropSpot(p.x, roomX0()) : null) || (inModelHome() ? modelYardSpot(p) : null) ||
     (houseFloorHere() != null ? roofDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) || atticDropSpot(p.x, p.y, scene?.background?.room, interiorWidth(decor)) : null) ||
     stackSurfaceAt(decor, p.x, p.y, { floorBands, ...(bogStyle ? { bogStyle } : {}) });
   const y0 = bogStyle ? roomY0() : 0;
@@ -12164,6 +12330,14 @@ function stackSpotAt(p, { classTsid = '', band = '' } = {}) {
     out = { ...out, y: out.y + PLAT_DEPTH[cleanBand], band: cleanBand };
   }
   return out;
+}
+
+/** Where a stack let go over a model home's yard (under or past its rooms) lands: the yard's ground under it, or null over a room. */
+function modelYardSpot(p) {
+  if (!inModelYard(decor, p.x, p.y)) return null;
+  const file = modelHomeFile(scene.layout);
+  const at = file ? modelStand(file, scene.background.platformsScreen.filter((l) => !isFurnitureLine(l)), p.x) : null;
+  return at && { x: at.x, y: Math.round(at.y), on: null, yard: true };
 }
 
 /** #1151: how far from a walkable roof's left end and right end (or closing feature's face) a stack set on it keeps. */
@@ -12230,8 +12404,8 @@ export function yardDropSpot(roomX, yardW) {
 function drawPackMarker(engine, target, what = packDrag) {
   if (scene?.packMarker && !scene.packMarker.destroyed) scene.packMarker.destroy({ children: true });
   if (scene) scene.packMarker = null;
-  // An apartment or treehouse takes no machine (home-machines-feature where): the drop says so, so nothing is promised.
-  if (what?.machine && (inApartment() || inTreehouse())) target = null;
+  // An apartment, treehouse or model home takes no machine (home-machines-feature where): the drop says so, so nothing is promised.
+  if (what?.machine && builtToSize()) target = null;
   // QA: where the marker stands (world x, y), '' when none.
   engine?.setData?.('homePackMark', target && what && scene ? `${Math.round(target.x + roomX0())},${Math.round(target.y)}` : '');
   if (!target || !what || !scene) return;
@@ -12279,7 +12453,7 @@ function drawPackMarker(engine, target, what = packDrag) {
  */
 function drawStandMarker(engine, show) {
   const p = engine?.player;
-  if (!show || !scene || inApartment() || inTreehouse() || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+  if (!show || !scene || builtToSize() || !p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
     if (scene?.standMarker && !scene.standMarker.destroyed) scene.standMarker.destroy({ children: true });
     if (scene) scene.standMarker = null;
     engine?.setData?.('homeStandMark', '');
@@ -12649,13 +12823,14 @@ function stackFloorY(row) {
     const room = placementRoom(decor, bogStyle, { x: Number(row?.x) - roomX0(), y: Number(row?.y) - roomY0() });
     if (Number.isFinite(room?.floorY)) return room.floorY + roomY0();
   }
-  return INTERIOR.floorY + roomY0();
+  return roomFloorY(decor, Number(row?.x) - roomX0(), Number(row?.y) - roomY0()) + roomY0();
 }
 
 /** #1413 (I333): whether a selected stack sits on the indoor floor and may toggle Back/Walk depth. */
 function canStackDepth(row) {
   if (!row || row.on != null || row.builtInShelf || row.attic) return false;
   if (inHouse() && Number(row.x) < roomX0()) return false;
+  if (inModelHome() && inModelYard(decor, Number(row.x), Number(row.y))) return false;
   const room = scene?.background?.room;
   if (room?.atticFloorY != null && Number(row.y) <= Number(room.atticFloorY) + PLAT_UNDER_ALLOWANCE) return false;
   if (room?.roofY != null && Number(row.y) <= Number(room.roofY) + PLAT_UNDER_ALLOWANCE) return false;
@@ -12676,7 +12851,8 @@ function roomStacks(engine) {
       const fy = Math.round(restingStackYAt(lines, Number(row.x), Number(row.y), { place: 'room', floats: true }));
       return !Number.isFinite(fy) || fy === row.y ? row : { ...row, y: fy };
     }
-    if (isFloorBandStack(row, { floorY: INTERIOR.floorY + y0, x0, roomW }) && hasFloorLineAt(lines, Number(row.x), INTERIOR.floorY + y0)) return row;
+    const floorY = roomFloorY(decor, Number(row.x) - x0, Number(row.y) - y0) + y0;
+    if (isFloorBandStack(row, { floorY, x0, roomW }) && hasFloorLineAt(lines, Number(row.x), floorY)) return row;
     const y = Math.round(restingStackYAt(lines, Number(row.x), Number(row.y), { place: 'room', floats: floatsWhereDropped(row.classTsid) }));
     return !Number.isFinite(y) || y === row.y ? row : { ...row, y };
   });
@@ -12707,13 +12883,12 @@ function topDropAt(at, art) {
 /** The stack under a world point (front-most floor depth band, then last drawn first), or null. */
 function stackAt(engine, p) {
   const rows = roomStacks(engine);
-  const floorY = INTERIOR.floorY + roomY0();
   const rankOf = (row) => {
     if (!row || row.on != null) return 2;
     const explicitBand = cleanStackBand(row.band);
     if (explicitBand) return explicitBand === 'bookshelf' ? 0 : explicitBand === 'chair' ? 1 : explicitBand === 'front' ? 3 : 2;
     if (!isFloorDepthBag(row.classTsid)) return 2;
-    const b = floorBandOfY(row.y, { floorY });
+    const b = floorBandOfY(row.y, { floorY: roomFloorY(decor, Number(row.x) - roomX0(), Number(row.y) - roomY0()) + roomY0() });
     return b === 'bookshelf' ? 0 : b === 'chair' ? 1 : b === 'front' ? 3 : 2;
   };
   let best = null;
@@ -13045,7 +13220,7 @@ function moveStack(engine, id, p) {
   if (!row) return { ok: false, reason: 'gone' };
   closeStackCount(engine);
   // I468 / #1413: an x-only move keeps a floor-band bag, Gift Box, or banded item's chosen depth band (matching #1148).
-  const keepBandY = p?.y == null && isFloorBandStack(row, { floorY: INTERIOR.floorY + roomY0(), x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
+  const keepBandY = p?.y == null && isFloorBandStack(row, { floorY: roomFloorY(decor, Number(row.x) - roomX0(), Number(row.y) - roomY0()) + roomY0(), x0: roomX0(), roomW: interiorWidth(decor) }) ? row.y : p?.y;
   const target = stackSpotAt(keepBandY != null ? { ...p, y: keepBandY } : p, { classTsid: row.classTsid, band: cleanStackBand(row.band) });
   const into = moveJoins(engine, row, target);
   if (row.shared) return claimShared(engine, row, target, into);
@@ -14047,7 +14222,7 @@ function bindPointer(engine) {
       }
     } else {
       const st = activeCult();
-      const item = cultivationAt(p.x);
+      const item = cultivationAt(p.x, p.y);
       selected = item ? { kind: 'cultivation', id: item.id } : null;
       drawCultivationMarkers(engine);
       renderBar(engine);
@@ -14393,6 +14568,7 @@ function decorVerticalRange(engine) {
     if (scene.background) scene.background.cameraTopReach = Math.max(0, Math.ceil(ins.top + 10 - minPodY));
     return decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: minPodY, floorFront: maxPodY, atticTop: minPodY });
   }
+  if (inModelHome()) return modelVerticalRange(engine, { playerY, anchor, view, ins });
   const range = decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: INTERIOR.ceilingTop, floorFront: decorFloorFront(engine), atticTop: decorAtticTop() });
   if (inTreehouse() && !treehouseYard().floorLevel) {
     const yardFront = Math.max(INTERIOR.floorFront, treehouseYard().floorY + 24);
@@ -14407,6 +14583,21 @@ function decorVerticalRange(engine) {
     };
   }
   return range;
+}
+
+/**
+ * Decorate's camera in a model home: it starts on the floor of the room you stand in, and goes from the top room's
+ * ceiling (or the open air over the roof garden) down to the yard's ground, so every floor is in reach.
+ */
+function modelVerticalRange(engine, { playerY, anchor, view, ins }) {
+  const home = modelHomeOf(scene.layout);
+  const x = decorCamX ?? engine.player?.x ?? 0;
+  const here = modelNearestRoom(home, engine.player?.x ?? x, playerY - 1);
+  const at = (room, front) => decorLook({ playerY, anchor, view, top: ins.top, bottom: ins.bottom, ceilingTop: room.ceilingY, floorFront: front, atticTop: room.ceilingY });
+  const mine = at(here, playerY > here.floorY + 64 ? playerY + 12 : here.floorY + INTERIOR.floorFront - INTERIOR.floorY);
+  const top = home.pods.reduce((a, b) => (b.ceilingY < a.ceilingY ? b : a));
+  const worldH = Number(scene.background?.sourceWorldH) || 1400;
+  return { ceiling: mine.ceiling, floor: mine.floor, lo: at(top, top.floorY).lo, hi: Math.max(mine.hi, at(here, worldH - 40).floor) };
 }
 
 /**
@@ -15328,6 +15519,20 @@ export function visitorPlots(raw) {
   return out;
 }
 
+/** A visit's model home as its scene and gardens read it: { model, modelYard, modelPlots, modelLive, modelLayout }; nothing with no layout to draw it in. */
+function visitorModelRoom(row, view, opts) {
+  const saved = row && typeof row === 'object' && !Array.isArray(row) ? row : {};
+  const layout = cleanModelLayout(opts?.layout) || modelLayoutOf(view?.model?.street) || cleanModelLayout(saved.layout);
+  if (!layout) return {};
+  const { yard, plots, yardLive, ...rest } = saved;
+  const decorNow = createModelHomeDecorState(layout, rest);
+  setModelHomeLayout(decorNow, layout);
+  const room = cleanRoomNo(opts?.modelRoom) || readPlaceName(view?.at)?.room || 0;
+  const gardens = createModelYardState(yard && typeof yard === 'object' ? yard : {}, { layout, room });
+  setModelYardLayout(gardens, layout);
+  return { model: decorNow, modelYard: gardens, modelPlots: visitorPlots(plots), modelLive: yardLive === true, modelLayout: layout };
+}
+
 /** G328: the homes slice a visitor is shown, normalized as restore() does (no rock; MPVISIT: the Tower and its floors). */
 export function visitorHomeState(view = {}, opts = {}) {
   const slice = view?.homes && typeof view.homes === 'object' ? view.homes : {};
@@ -15374,13 +15579,15 @@ export function visitorHomeState(view = {}, opts = {}) {
     treeYard: createTreeYardState(slice.treehouse?.yard && typeof slice.treehouse.yard === 'object' ? slice.treehouse.yard : {}),
     // Austin 2026-12-07: what grows in its Patches, as they stand now (Neighbours::homesSlice treehouse.plots).
     treePlots: visitorPlots(slice.treehouse?.plots),
+    // The owner's model home the visit is at (js/neighbours-mp.js homeAnswerAt: homes.model), as its own room: its address names the layout.
+    ...visitorModelRoom(slice.model, view, opts),
     cult: normalizeCultivationState(slice.cult || {}),
     backCult: createBackYardState(slice.backYard || {}),
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
     yardStyle: YARD_STYLE_BY_KEY[slice.yardStyle]?.built ? slice.yardStyle : null,
   };
   // #897: a Snap Frame here shows its owner's Snap (the site checks it is theirs and still public).
-  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, v.treehouse, ...v.towerDecor], view?.owner?.id);
+  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, v.treehouse, ...(v.model ? [v.model] : []), ...v.towerDecor], view?.owner?.id);
   return v;
 }
 
@@ -15464,7 +15671,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
     const { item, def } = p;
     const x = houseX + item.rx;
     // The balcony: each thing on its own spot's ground.
-    const gy = isBalcony(st) ? balconySpotY(item.rx) : groundY;
+    const gy = isBalcony(st) || isModelYard(st) ? itemGroundY(st, item) : groundY;
     const depth = itemDepth(st, item);
     let shown = null;
     if (p.part === 'tower') {
@@ -15498,6 +15705,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
         garden,
         detached: true,
         ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
+        ...(isModelYard(st) && modelGardenStyle(st, item) ? { style: modelGardenStyle(st, item) } : {}),
         ...(treeYardGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(treeYardGarden(st, item)) : {}),
         ...(bogCellarGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(bogCellarGarden(st, item)) : {}),
       });
@@ -15812,6 +16020,15 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
     });
   }
   setBogApartment(false);
+  if (room === 'model') {
+    // The owner's model home (js/model-home-scene.js), as they keep it; its file is here already (loadModelHome).
+    return withOwnersHome({ ...v, decor: v.model }, () => visitorModelHomeScene(shim, {
+      layout: v.modelLayout,
+      room: v.modelYard?.homeRoom || 1,
+      drawn: opts.drawn,
+      parts: { decor: v.model, cult: v.modelYard, plots: v.modelPlots, livePatches: v.modelLive, renderOrder, setBandSlots, addFurnitureLayers, furnitureHolder, furnitureView, drawYard: drawVisitorYard },
+    }));
+  }
   if (room === 'treehouse') {
     // The owner's treehouse (js/treehouse.js, 2026-12-06), as they keep it: display only, its door back to the
     // block's porch, its back ledge open (a fall lands under the lot: features/balcony-jump-feature.js).
@@ -17054,23 +17271,104 @@ const HERD_MACHINE_OUTPUT = Object.freeze({
   butterfly_milker: 'milk_butterfly',
 });
 
+/**
+ * What stands and walks at a home that is given up, as stacks for the Moving Box: its Magic Sticks and collectors with
+ * what they made, its animals (each its egg, as bag_moving_box.js consume took them, insta_count 1:
+ * js/old-house-storage.js PACKED_AS), the egg a Chicken sits on, Piggy Plops with their seeds, Guano, and the Meat and
+ * Plop a starved Piggy left (js/animal-mood.js PIGGY_DEATH_DROPS). Food put in a Piggy Feeder is counted, not kept by
+ * kind (animal-husbandry.js depositFeeder), so it is the Piggies' and stays. `cannot`: animals with no egg to go in as;
+ * the give-up is refused then.
+ */
 function husbandryGiveBackStacks(engine, tsid) {
   const slot = engine.streetSlot?.('animal-husbandry', tsid);
-  if (!slot || typeof slot !== 'object') return [];
+  const list = (k) => (Array.isArray(slot?.[k]) ? slot[k] : []).filter(Boolean);
   const counts = {};
-  const add = (cls, n = 1) => {
+  const cannot = {};
+  const add = (cls, n = 1, to = counts) => {
     const qty = Math.floor(Number(n) || 0);
     if (!cls || qty <= 0) return;
-    counts[cls] = (counts[cls] || 0) + qty;
+    to[cls] = (to[cls] || 0) + qty;
   };
-  for (const s of Array.isArray(slot.sticks) ? slot.sticks : []) add(s?.classTsid, 1);
-  for (const m of Array.isArray(slot.machines) ? slot.machines : []) {
-    if (!m?.classTsid) continue;
-    add(m.classTsid, 1);
-    const outCls = HERD_MACHINE_OUTPUT[m.classTsid];
-    if (outCls && Number(m.inside) > 0) add(outCls, m.inside);
+  for (const s of list('sticks')) add(s.classTsid);
+  for (const m of list('machines')) {
+    add(m.classTsid);
+    add(HERD_MACHINE_OUTPUT[m.classTsid], m.inside);
   }
-  return Object.entries(counts).map(([classTsid, count]) => ({ classTsid, count }));
+  for (const a of list('animals')) {
+    if (PACKED_AS[a.classId]) add(PACKED_AS[a.classId]);
+    else add(String(a.classId || 'animal'), 1, cannot);
+    if (typeof a.state?.incubatingEgg === 'string' && !a.state.incubBy) add(a.state.incubatingEgg);
+  }
+  for (const g of list('guano')) add('guano', g.count);
+  const dead = list('starved').length;
+  add('meat', dead * PIGGY_DEATH_DROPS.meat);
+  add('plop', dead * PIGGY_DEATH_DROPS.plop);
+  return {
+    stacks: [
+      ...Object.entries(counts).map(([classTsid, count]) => ({ classTsid, count })),
+      ...list('plops').map((q) => ({ classTsid: 'plop', count: 1, tags: [{ seed: q.seedClass, n: Math.max(1, Math.min(7, Math.floor(Number(q.seedCount)) || 1)) }] })),
+    ],
+    cannot,
+  };
+}
+
+/**
+ * #873: everything in a home that is given up, tried on a copy: its crops (`cults`, its gardens: an unripe plot its seed, a ripe one a
+ * hand harvest), what stands and walks there, its pieces, what they hold and its floor's stacks (`key` the save's own for
+ * that room). Nothing changes here. Answers { stacks (for the Moving Box), rows (the floor's, live), pieces, plantings,
+ * short }, where `short` is every difference between the census of what leaves and of what would arrive: with any, the
+ * give-up is refused and nothing moves.
+ */
+function homePacking(engine, { key, decor: d = null, cults = [], copy = wholeStacks, where = '' }) {
+  const grown = {};
+  for (const garden of cults.flatMap((c) => Object.values(c?.gardens || {}))) {
+    for (const plot of Object.values(garden?.plots || {})) {
+      const back = plotGivenBack(plot, garden?.gardenType);
+      if (back) grown[back.classTsid] = (grown[back.classTsid] || 0) + back.count;
+    }
+  }
+  const grownStacks = Object.entries(grown).map(([classTsid, count]) => ({ classTsid, count }));
+  const herd = husbandryGiveBackStacks(engine, key);
+  const rows = ownGroundRows(engine, key).filter((g) => g && Number(g.count) > 0);
+  const trial = d ? JSON.parse(JSON.stringify({ placed: d.placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
+  const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
+  const stacks = [...copy(grownStacks), ...copy(herd.stacks), ...lifted.stacks, ...copy(rows)];
+  const storageGot = {};
+  for (const [cls, n] of Object.entries(trial?.storage || {})) {
+    const more = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
+    if (more) storageGot[cls] = more;
+  }
+  const kept = stacks.length ? engine.query?.('movingBoxPack', { where, stacks, dryRun: true }, engine) : [];
+  const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
+  const want = stackCensus([...grownStacks, ...herd.stacks, ...rows], { ...lifted.leaving, ...Object.fromEntries(Object.entries(herd.cannot).map(([k, n]) => [k, n + (lifted.leaving[k] || 0)])) });
+  for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
+  const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((x) => ({ ...x, extra: true }))];
+  return { stacks, rows, pieces: lifted.pieces, plantings: cults.reduce((n, c) => n + (c?.items?.length || 0), 0), short };
+}
+
+/** homePacking's `short` in the QA data: "furniture_chair-1,apple+2". */
+const shortWords = (short) => short.map((x) => `${x.classTsid}${x.extra ? '+' : '-'}${x.missing}`).join(',');
+
+/** After a give-up: its Patches' plots and trees, and any resource node, are the place's: the next home with its number starts bare. */
+function clearHomePatches(engine, key) {
+  for (const id of ['patches', 'resource-nodes']) {
+    const slot = engine.streetSlot?.(id, key);
+    if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
+  }
+}
+
+/** After a give-up: the visits its loading card counted are that home's; the next one with its number starts at none. */
+function clearHomeVisits(engine, key) {
+  const slot = engine.streetSlot?.(STREET_VISITS_SLOT, key);
+  if (slot && typeof slot === 'object') Object.assign(slot, { visits: 0, lastAt: 0, own: true });
+}
+
+/** After a give-up: the floor's own stacks (homePacking `rows`) are in the box, so they leave the floor. */
+function clearHomeFloor(engine, key, rows) {
+  if (!rows.length) return;
+  for (const g of rows) g.count = 0;
+  pruneOwnGround(engine, key);
+  engine.droppedItemsChanged?.();
 }
 
 function clearHusbandrySlot(engine, tsid) {
@@ -17087,68 +17385,34 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
     aptAt = null;
     lastAptAt = null;
   }
-  const bogHere = isBogApartmentStreet(street || aptAt?.street || keep?.street);
-  const cultState = bogHere ? bogCult : aptCult;
-  // What grew on the balcony (or root cellar) comes back as garden.js plotGivenBack says (nothing changes yet).
-  const grownStacks = [];
-  if (cultState) {
-    out.plantings = cultState.items.length;
-    const grown = {};
-    for (const garden of Object.values(cultState.gardens || {})) {
-      for (const plot of Object.values(garden?.plots || {})) {
-        const back = plotGivenBack(plot, garden?.gardenType);
-        if (back) grown[back.classTsid] = (grown[back.classTsid] || 0) + back.count;
-      }
-    }
-    for (const [cls, n] of Object.entries(grown)) grownStacks.push({ classTsid: cls, count: n });
+  // Its balcony and its root cellar: one number may have had both (a tower's apartment sold, a Bottletree's bought).
+  const cults = [aptCult, bogCult].filter(Boolean);
+  // #873 guard: the whole give-up is tried first on a copy of the place (homePacking). Anything missing or extra and
+  // nothing moves: the give-up is refused and everything stays where it was.
+  const key = placeKey(APARTMENT_TSID);
+  const pack = homePacking(engine, { key, decor: aptDecor ? apartmentDecor() : null, cults, copy, where });
+  out.plantings = pack.plantings;
+  if (pack.short.length) {
+    engine.setData?.('homeApartmentGiveBack', `refused:${shortWords(pack.short)}`);
+    return { ...out, ok: false, refused: true, short: pack.short, msg: APARTMENT_ROOM_TEXT.packRefused };
   }
-  // #873 guard: the whole give-up is tried first on a copy of the place, and the census of what leaves
-  // (every stack, what each bag holds, each piece and trophy) is compared with what would arrive (the
-  // Moving Box the house would keep, the furniture storage). Anything missing or extra and nothing
-  // moves: the give-up is refused and everything stays where it was.
-  const herdStacks = husbandryGiveBackStacks(engine, placeKey(APARTMENT_TSID));
-  const rows = ownGroundRows(engine, placeKey(APARTMENT_TSID)).filter((r) => r && Number(r.count) > 0);
-  const trial = aptDecor ? JSON.parse(JSON.stringify({ placed: apartmentDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
-  const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
-  const stacks = [...copy(grownStacks), ...copy(herdStacks), ...lifted.stacks, ...copy(rows)];
-  const storageGot = {};
-  for (const [cls, n] of Object.entries(trial?.storage || {})) {
-    const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
-    if (d) storageGot[cls] = d;
-  }
-  const kept = stacks.length ? engine.query?.('movingBoxPack', { where, stacks, dryRun: true }, engine) : [];
-  const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
-  const want = stackCensus([...grownStacks, ...herdStacks, ...rows], { ...lifted.leaving });
-  for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
-  const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
-  if (short.length) {
-    engine.setData?.('homeApartmentGiveBack', `refused:${short.map((r) => `${r.classTsid}${r.extra ? '+' : '-'}${r.missing}`).join(',')}`);
-    return { ...out, ok: false, refused: true, short, msg: APARTMENT_ROOM_TEXT.packRefused };
-  }
-  if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
+  const { stacks, rows } = pack;
+  if (dryRun) return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
   // #1123 part 2: how it was set out, before anything moves (a rebuy within a game day puts it back).
   if (keep) keepBuyback(engine, 'apartment', keep, aptDecor ? apartmentDecor() : null);
   // It all fits: now for real, the same steps on the place itself.
-  if (cultState) {
-    for (const item of cultState.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, cultState), { dropRow: true });
-    if (bogHere) bogCult = null;
-    else aptCult = null;
-    // Its Patches' plots and trees, and any resource node, are the place's: the next apartment starts bare.
-    for (const id of ['patches', 'resource-nodes']) {
-      const slot = engine.streetSlot?.(id, APARTMENT_TSID);
-      if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
-    }
-  }
-  clearHusbandrySlot(engine, placeKey(APARTMENT_TSID));
+  for (const c of cults) for (const item of c.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, c), { dropRow: true });
+  aptCult = null;
+  bogCult = null;
+  clearHomePatches(engine, key);
+  clearHusbandrySlot(engine, key);
+  clearHomeVisits(engine, key);
   if (aptDecor) {
     out.pieces = liftApartmentDecor(apartmentDecor(), copy).pieces;
     clearBogApartmentFields(aptDecor);
+    clearHomeSettings(aptDecor);
   }
-  if (rows.length) {
-    for (const r of rows) r.count = 0;
-    pruneOwnGround(engine, placeKey(APARTMENT_TSID));
-    engine.droppedItemsChanged?.();
-  }
+  clearHomeFloor(engine, key, rows);
   out.items = stacks.length;
   if (stacks.length) engine.query?.('movingBoxPack', { where, stacks }, engine);
   aptAt = null;
@@ -17156,6 +17420,25 @@ export function apartmentGiveBack(engine, { where = '', dryRun = false, copy = w
   engine.setData?.('homeApartmentGiveBack', `${out.pieces}:${out.items}`);
   if (out.pieces || out.items || out.plantings) engine.save?.();
   return { ...out, ok: true };
+}
+
+/**
+ * What was set in a home is that home's: its built-in lights' brightness, its House Radio's choice, its saved layouts and
+ * Quiet finished decor go with it, so the next home with its number starts without them. Its walls, floor and ceiling
+ * stay, as an apartment's sale says (js/home-sale.js homeSaleLines), and so does electrical work, which was paid for.
+ */
+function clearHomeSettings(d) {
+  if (!d) return;
+  if (d.place === 'apartment') d.bulb = bulbSetting(1);
+  delete d.houseRadio;
+  delete d.layouts;
+  delete d.quietDecor;
+}
+
+/** A home just bought: whatever its number's last home left set (a sale this page never heard of) is cleared, never from one with anything standing in it. */
+function freshHomeSettings(kind, n) {
+  const d = homeRoomParts(kind, cleanRoomNo(n))?.decor;
+  if (d && !(d.placed || []).length) clearHomeSettings(d);
 }
 
 /**
@@ -17790,6 +18073,8 @@ export async function showroomEnterPlace(spec, engine) {
     setBogApartment(false);
     treeAt = null;
     treeLive = false;
+    modelAt = null;
+    modelLive = false;
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
@@ -17806,6 +18091,8 @@ export async function showroomEnterPlace(spec, engine) {
     lastAptAt = aptAt;
     treeAt = null;
     treeLive = false;
+    modelAt = null;
+    modelLive = false;
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
@@ -17826,6 +18113,8 @@ export async function showroomEnterPlace(spec, engine) {
     setBogApartmentLayout(apartmentDecor(), bogStyle);
     treeAt = null;
     treeLive = false;
+    modelAt = null;
+    modelLive = false;
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
@@ -17838,6 +18127,8 @@ export async function showroomEnterPlace(spec, engine) {
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
+    modelAt = null;
+    modelLive = false;
     treeAt = normalizeTreehouseAt({
       street: look ? look.street : 'GDOONWAYTREE001',
       x: 0,
@@ -17852,6 +18143,8 @@ export async function showroomEnterPlace(spec, engine) {
   setBogApartment(false);
   treeAt = null;
   treeLive = false;
+  modelAt = null;
+  modelLive = false;
   towerApi.clearFloor();
   floorArrivalX = null;
   const floorIdx = Math.max(0, Math.min(floorCount(floors) - 1, Math.floor(Number(spec?.floor) || 0)));
@@ -17884,6 +18177,216 @@ export function showroomResetRoom(engine, stockClasses = [], count = 20) {
   publish(engine);
   engine.save?.();
   return true;
+}
+
+/**
+ * own-a-model-home: the model home of yours you are going into (js/model-home-scene.js), its furniture and gardens its own
+ * row's. Its address names its layout, whatever its row says, and what stands in it is fitted to that layout's rooms.
+ */
+function ownModelScene(engine) {
+  const at = modelAt;
+  const row = modelRoomFor(at.room, at.layout);
+  setHomeRoomNo('model', at.room);
+  setModelHomeLayout(row.decor, at.layout);
+  setModelYardLayout(row.cult, at.layout);
+  decor = row.decor;
+  modelEngine = engine;
+  return modelHomeScene(engine, {
+    at,
+    decor,
+    cult: row.cult,
+    featureId: HOMES_FEATURE_ID,
+    homeX,
+    scene: () => scene,
+    setScene: (next) => {
+      scene = next;
+      lastWallX = null;
+      modelLive = true;
+      rockTarget = null;
+    },
+    addFurnitureLayers,
+    renderFurniture,
+    spawnCultivations,
+    afterEnter,
+  });
+}
+
+/** The engine whose player stands in the model home on show, for where a reload comes back to. */
+let modelEngine = null;
+
+/** Where you are in a model home, as the save keeps it: with the spot you stand on. */
+function modelAtSaved() {
+  const p = inModelHome() ? modelEngine?.player : null;
+  return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { ...modelAt, x: Math.round(p.x), y: Math.round(p.y) } : modelAt;
+}
+
+/**
+ * Into a model home of yours through its front door (features/quarter-feature.js): its file first (nothing moves without
+ * it), then the trip home lands inside, the street at its door being the way back. False when it can't start.
+ */
+export async function enterModelHome(engine, at) {
+  // In by the front door, not where you once stood.
+  const { x, y, ...spot } = normalizeModelAt(at) || {};
+  if (!spot.street || typeof engine?.homeTravel !== 'function') return false;
+  if (!(await loadModelHome(spot.layout))) {
+    engine.toast?.(MODEL_SCENE_TEXT.notLoaded, 4000);
+    engine.setData?.('homeModelLast', 'refused:file');
+    return false;
+  }
+  const was = { modelAt, aptAt, treeAt };
+  modelAt = spot;
+  lastModelAt = spot;
+  aptAt = null;
+  treeAt = null;
+  let res = null;
+  try {
+    res = await engine.homeTravel('teleport-inside', { door: spot.label, throughDoor: true });
+  } catch (err) {
+    console.warn('[homes] model home', err?.message || err);
+  }
+  const ok = res === true || res?.ok === true;
+  if (!ok) ({ modelAt, aptAt, treeAt } = was);
+  engine.setData?.('homeModelLast', ok ? `in:${spot.room}` : `refused:${res?.reason || 'no'}`);
+  return ok;
+}
+
+/** QA: the model homes a page can look at on its own (&homemodel=): each a room, an address on its waiting street. */
+const MODEL_PREVIEWS = Object.freeze({
+  'alakol-large': { room: 1, street: 'GQRAM1100BLOCK1', lot: 1116, label: '1116 Alakol Model Homes', layout: 'alakol-large' },
+  'alakol-medium': { room: 2, street: 'GQRAM2100BLOCK1', lot: 2112, label: '2112 Alakol Model Homes', layout: 'alakol-medium' },
+});
+let modelPreviewed = false;
+
+/**
+ * QA &homemodel=alakol-large | alakol-medium (with &homedemo=interior): inside that model home once, empty, on one's own
+ * page (a local host; never online). &homemodel=both holds the two, as rooms 1 and 2, and groddleModelHome(name) goes to
+ * the other. Alone, either is room 1.
+ */
+function modelPreview(engine) {
+  const ask = String(engine?.param?.('homemodel') || '').toLowerCase();
+  if (modelPreviewed || !ask || engine.mode === 'multiplayer' || !qaHandlesAllowed()) return;
+  modelPreviewed = true;
+  const go = ask === 'both' ? MODEL_PREVIEWS['alakol-large'] : MODEL_PREVIEWS[ask];
+  if (!go) return;
+  const at = ask === 'both' ? go : { ...go, room: 1 };
+  // A page reloaded inside one stays where it was.
+  if (!modelAt) modelAt = normalizeModelAt(at);
+  lastModelAt = modelAt;
+  aptAt = null;
+  treeAt = null;
+  if (ask === 'both') for (const p of Object.values(MODEL_PREVIEWS)) modelRoomFor(p.room, p.layout);
+  const visitOther = async (name) => {
+    const next = MODEL_PREVIEWS[name];
+    if (!next || !(await loadModelHome(next.layout))) return false;
+    modelAt = normalizeModelAt(next);
+    lastModelAt = modelAt;
+    return (await engine.enter(homeRoomKey('model', next.room), { useTransition: false })) !== false;
+  };
+  // giveBack(room, opts): as the sale does; saved(): the rows as the save keeps them; engine: this page's own.
+  globalThis.groddleModelHome = Object.assign(visitOther, { giveBack: (room, opts = {}) => modelGiveBack(engine, { ...opts, room }), saved: modelRoomsSaved, feature: homesFeature, engine });
+}
+
+/**
+ * A model home (its number, `room`) is no longer yours: everything in it comes home, as an apartment's does (#873), and
+ * nothing of any other home is touched. Its pieces go back into furniture storage, styles, trophies and all; what its
+ * cabinets and boxes held, what lay on its floors and in its yard, its Magic Sticks and collectors, its crops (an unripe
+ * plot its seed, a ripe one a hand harvest) and its animals (each its egg, as bag_moving_box.js consume took them:
+ * js/old-house-storage.js PACKED_AS) into a Moving Box in your house. Trees and what the gardens cost stay behind.
+ * It is all tried first on a copy, and a census of what leaves is held against what would arrive: on any difference
+ * nothing moves. Then the room's row, its world slots and its floor are gone, so whoever has that number next starts
+ * clean. `where` names the home on the box; `keep` ({ street, lot, settings }) sets it aside first for a rebuy.
+ * Returns { ok, pieces, items, plantings }, or { ok: false, refused, short, msg } with nothing moved.
+ */
+export function modelGiveBack(engine, { room = 0, where = '', dryRun = false, copy = wholeStacks, keep = null } = {}) {
+  const out = { pieces: 0, items: 0, plantings: 0 };
+  const n = cleanRoomNo(room);
+  const key = homeRoomKey('model', n);
+  if (!key) return { ...out, ok: false, refused: true, short: [], msg: MODEL_SCENE_TEXT.packRefused };
+  if (inModelHome() && scene.modelRoom === n) return { ...out, ok: false, refused: true, short: [], msg: MODEL_SCENE_TEXT.notHere };
+  modelDecors();
+  const row = modelRooms.get(n) || null;
+  const label = where || MODEL_SCENE_TEXT.fallbackLabel;
+  const pack = homePacking(engine, { key, decor: row?.decor || null, cults: [row?.cult], copy, where: label });
+  out.plantings = pack.plantings;
+  if (pack.short.length) {
+    engine.setData?.('homeModelGiveBack', `refused:${n}:${shortWords(pack.short)}`);
+    return { ...out, ok: false, refused: true, short: pack.short, msg: MODEL_SCENE_TEXT.packRefused };
+  }
+  const { stacks, rows } = pack;
+  if (dryRun) return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
+  if (keep) keepBuyback(engine, 'model', keep, row?.decor || null);
+  if (row?.cult) for (const item of row.cult.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, row.cult), { dropRow: true });
+  if (row?.decor) out.pieces = liftApartmentDecor(row.decor, copy).pieces;
+  out.items = stacks.length;
+  clearHomeFloor(engine, key, rows);
+  clearHusbandrySlot(engine, key);
+  engine.forgetHomeRoom?.(key);
+  if (stacks.length) engine.query?.('movingBoxPack', { where: label, stacks }, engine);
+  modelRooms.delete(n);
+  if (modelAt?.room === n) modelAt = null;
+  if (lastModelAt?.room === n) lastModelAt = null;
+  engine.setData?.('homeModelGiveBack', `${n}:${out.pieces}:${out.items}`);
+  engine.save?.();
+  return { ...out, ok: true };
+}
+
+/**
+ * E7 (ours): online the site settles a sale first and the page packs after. If the page closed in between (or the home was
+ * sold on another device), what was in it waits in the save under a number no longer held, out of reach. As soon as it is
+ * known which homes you hold (features/quarter-feature.js homeRoomsHeld: null in solo, until the site says, and while a
+ * claim or a sale is on its way), any other room with something in it is packed as its sale would have packed it, once:
+ * a packed room is empty. One that can't be packed whole stays as it is, and is tried again at the next load.
+ */
+const leftRefused = new Set();
+let leftAt = 0;
+function packLeftRooms(engine) {
+  if (modelPreviewed || showroomActive || aptAt || treeAt || modelAt || scene?.room === 'interior') return 0;
+  const rooms = [
+    ...['apartment', 'treehouse'].flatMap((kind) => [homeRoomNo(kind), ...otherRooms[kind].keys()].map((n) => ({ kind, n }))),
+    ...[...modelRooms.keys()].map((n) => ({ kind: 'model', n })),
+  ].filter(({ kind, n }) => !leftRefused.has(placeName(kind, n)) && roomHasThings(engine, kind, n));
+  if (!rooms.length) return 0;
+  const held = engine.query?.('homeRoomsHeld', engine);
+  if (!Array.isArray(held)) return 0;
+  const mine = new Set(held.map((h) => placeName(h?.kind, h?.room)));
+  let packed = 0;
+  for (const { kind, n } of rooms) {
+    const place = placeName(kind, n);
+    if (mine.has(place)) continue;
+    const res = giveBackRoom(engine, kind, n);
+    if (!res.ok) {
+      leftRefused.add(place);
+      continue;
+    }
+    packed += 1;
+    if (res.pieces || res.items) engine.toast?.(MODEL_SCENE_TEXT.leftovers(HOME_KINDS[kind].noun), 6000);
+  }
+  return packed;
+}
+
+/** Whether anything would come home from a room of yours: a piece, a crop, a stack on its floor, an animal or what stands with them. */
+function roomHasThings(engine, kind, n) {
+  const row = homeRoomParts(kind, n);
+  if (row?.decor?.placed?.length) return true;
+  if ([row?.cult, row?.bog].some((c) => Object.values(c?.gardens || {}).some((g) => Object.values(g?.plots || {}).some((q) => plotGivenBack(q, g?.gardenType))))) return true;
+  const key = homeRoomKey(kind, n);
+  if (ownGroundRows(engine, key).some((g) => Number(g?.count) > 0)) return true;
+  // Its world slot is read, never made, for a home that has none.
+  if (!(engine.visitedStreets?.() || []).some((k) => k === key || k === `${key}_0`)) return false;
+  const herd = husbandryGiveBackStacks(engine, n ? key : `${key}_0`);
+  return herd.stacks.length > 0 || Object.keys(herd.cannot).length > 0;
+}
+
+/** One room packed as its sale packs it, the room last shown and the way back into it left as they were. */
+function giveBackRoom(engine, kind, n) {
+  if (kind === 'model') return modelGiveBack(engine, { room: n });
+  const shown = homeRoomNo(kind);
+  const last = [lastAptAt, lastTreeAt];
+  const res = kind === 'apartment' ? apartmentGiveBack(engine, { room: n, where: 'your apartment' }) : treehouseGiveBack(engine, { room: n });
+  useHomeRoom(kind, shown);
+  if (kind === 'apartment' && cleanRoomNo(last[0]?.room) !== n) lastAptAt = last[0];
+  if (kind === 'treehouse' && cleanRoomNo(last[1]?.room) !== n) lastTreeAt = last[1];
+  return res;
 }
 
 export async function enterTreehouse(engine, at) {
@@ -17955,55 +18458,24 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
     treeAt = null;
     lastTreeAt = null;
   }
-  // Lane treeyard: what grows in its yard's garden comes back as the balcony's does (garden.js plotGivenBack).
-  const grownStacks = [];
-  if (treeCult) {
-    const grown = {};
-    for (const garden of Object.values(treeCult.gardens || {})) {
-      for (const plot of Object.values(garden?.plots || {})) {
-        const back = plotGivenBack(plot, garden?.gardenType);
-        if (back) grown[back.classTsid] = (grown[back.classTsid] || 0) + back.count;
-      }
-    }
-    for (const [cls, n] of Object.entries(grown)) grownStacks.push({ classTsid: cls, count: n });
+  // Lane treeyard: what grows in its yard's garden comes back as the balcony's does (homePacking).
+  const key = placeKey(TREEHOUSE_TSID);
+  const pack = homePacking(engine, { key, decor: treeDecor ? treehouseDecor() : null, cults: [treeCult], copy, where: TREEHOUSE_TEXT.label });
+  if (pack.short.length) {
+    engine.setData?.('homeTreehouseGiveBack', `refused:${shortWords(pack.short)}`);
+    return { ...out, ok: false, refused: true, short: pack.short, msg: TREEHOUSE_TEXT.clearRefused };
   }
-  const herdStacks = husbandryGiveBackStacks(engine, placeKey(TREEHOUSE_TSID));
-  const rows = ownGroundRows(engine, placeKey(TREEHOUSE_TSID)).filter((r) => r && Number(r.count) > 0);
-  const trial = treeDecor ? JSON.parse(JSON.stringify({ placed: treehouseDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
-  const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
-  const stacks = [...copy(grownStacks), ...copy(herdStacks), ...lifted.stacks, ...copy(rows)];
-  const storageGot = {};
-  for (const [cls, n] of Object.entries(trial?.storage || {})) {
-    const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
-    if (d) storageGot[cls] = d;
-  }
-  const kept = stacks.length ? engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks, dryRun: true }, engine) : [];
-  const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
-  const want = stackCensus([...grownStacks, ...herdStacks, ...rows], { ...lifted.leaving });
-  for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
-  const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
-  if (short.length) {
-    engine.setData?.('homeTreehouseGiveBack', `refused:${short.map((r) => `${r.classTsid}${r.extra ? '+' : '-'}${r.missing}`).join(',')}`);
-    return { ...out, ok: false, refused: true, short, msg: TREEHOUSE_TEXT.clearRefused };
-  }
-  if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
+  const { stacks, rows } = pack;
+  if (dryRun) return { ...out, ok: true, pieces: pack.pieces, items: stacks.length };
   // #1123 part 2: how it was set out and its walls, floor and ceiling, before anything moves.
   if (keep) keepBuyback(engine, 'treehouse', keep, treeDecor ? treehouseDecor() : null);
   if (treeDecor) out.pieces = liftApartmentDecor(treehouseDecor(), copy).pieces;
-  if (treeCult) {
-    treeCult = null;
-    // Its Patches' plots and trees are the place's: the next treehouse's yard starts bare (as the balcony's).
-    for (const id of ['patches', 'resource-nodes']) {
-      const slot = engine.streetSlot?.(id, TREEHOUSE_TSID);
-      if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
-    }
-  }
-  clearHusbandrySlot(engine, placeKey(TREEHOUSE_TSID));
-  if (rows.length) {
-    for (const r of rows) r.count = 0;
-    pruneOwnGround(engine, placeKey(TREEHOUSE_TSID));
-    engine.droppedItemsChanged?.();
-  }
+  if (treeCult) for (const item of treeCult.items) if (item.depleted) projectApi.unregister?.(restoreJobId(item, treeCult), { dropRow: true });
+  treeCult = null;
+  clearHomePatches(engine, key);
+  clearHusbandrySlot(engine, key);
+  clearHomeVisits(engine, key);
+  clearHomeFloor(engine, key, rows);
   out.items = stacks.length;
   if (stacks.length) engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks }, engine);
   treeDecor = null;
@@ -18017,12 +18489,12 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks, 
 
 /**
  * #1123 part 2 (ours, js/home-buyback.js): a home of `kind` sold: its snapshot set aside, replacing any of
- * that kind (`home` { street, lot, settings }; `room` its decor, none for a Quarter lot). Kept in the save.
+ * that kind, or a model home's own (js/home-buyback.js buybackKey) (`home` { street, lot, settings }; `room` its decor, none for a Quarter lot). Kept in the save.
  */
 function keepBuyback(engine, kind, home, room = null) {
   const snap = homeBuybackSnapshot({ kind, street: home?.street, lot: home?.lot, at: Date.now(), room, settings: home?.settings });
   if (!snap) return null;
-  buyback = { ...buyback, [kind]: snap };
+  buyback = buybackPut(buyback, kind, snap);
   engine?.setData?.('homeBuyback', Object.keys(buyback).join(','));
   return snap;
 }
@@ -18035,12 +18507,16 @@ function keepBuyback(engine, kind, home, room = null) {
  * snapshot) answers null. Either way the snapshot of that kind is used up.
  */
 function restoreBuyback(engine, kind, home) {
-  const snap = buyback[kind];
+  const { snap, rest } = buybackTake(buyback, kind, home);
   if (!snap) return null;
-  const { [kind]: _, ...rest } = buyback;
   buyback = rest;
   engine?.setData?.('homeBuyback', Object.keys(buyback).join(','));
   if (!buybackDue(snap, home, Date.now())) return null;
+  if (kind === 'model') {
+    restoreModelRoom(engine, home, snap.room);
+    engine?.save?.();
+    return { settings: { ...(snap.settings || {}) }, placed: [], skipped: [] };
+  }
   let res = { placed: [], skipped: [] };
   const kept = snap.room;
   if (kept && (kind === 'apartment' || kind === 'treehouse')) {
@@ -18060,6 +18536,19 @@ function restoreBuyback(engine, kind, home) {
   engine?.setData?.('homeBuybackLast', `${kind}:${res.placed.length}:${res.skipped.length}`);
   engine?.save?.();
   return { settings: { ...(snap.settings || {}) }, placed: res.placed, skipped: res.skipped };
+}
+
+/** #1123 part 2, a model home: its pieces set out again once its rooms are known (its file); until then they wait in the Furniture tab, where the sale put them. */
+async function restoreModelRoom(engine, home, kept) {
+  const at = normalizeModelAt({ ...home });
+  if (!at || !kept || !(await loadModelHome(at.layout))) return null;
+  const row = modelRoomFor(at.room, at.layout);
+  setModelHomeLayout(row.decor, at.layout);
+  if (kept.houseRadio) row.decor.houseRadio = normalizeHouseRadio(kept.houseRadio);
+  const res = restoreBuybackRoom(row.decor, kept);
+  engine?.setData?.('homeBuybackLast', `model:${res.placed.length}:${res.skipped.length}`);
+  engine?.save?.();
+  return res;
 }
 
 /** The style a Door draws in: the one the picker previews on it, else its own (G1137). */
@@ -18481,6 +18970,8 @@ function homeScene(room, engine) {
     // Your treehouse (js/treehouse.js) likewise: its door brought you in (enterTreehouse).
     treeAt = null;
     treeLive = false;
+    modelAt = null;
+    modelLive = false;
   }
   // QA &homeapt=1 (with &homedemo=interior): inside an apartment (240 Gregarious Towers) once, its
   // balcony's bed included; &homeapt=balcony (or =herb) also seeds a Patch (an herb garden) in its free
@@ -18538,6 +19029,13 @@ function homeScene(room, engine) {
     floorArrivalX = null;
     useHomeRoom('treehouse', treeAt.room);
     return treehouseScene(engine);
+  }
+  if (room === 'interior' && modelAt) {
+    setBogApartment(false);
+    towerApi.clearFloor();
+    floors.at = 0;
+    floorArrivalX = null;
+    return ownModelScene(engine);
   }
   setBogApartment(false);
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
@@ -18882,7 +19380,7 @@ function floorBand(index, state, opts = {}) {
  * going up while a new one is built); the street: the whole home street.
  */
 export function homeShotSource(engine, kind = null) {
-  const here = !scene ? null : scene.room === 'street' ? 'street' : scene.tower != null ? 'tower' : inTreehouse() ? 'treehouse' : inApartment() ? 'apartment' : 'house';
+  const here = !scene ? null : scene.room === 'street' ? 'street' : scene.tower != null ? 'tower' : inTreehouse() ? 'treehouse' : inApartment() ? 'apartment' : inModelHome() ? 'model' : 'house';
   const want = kind || here;
   if (!want || !engine?.PIXI) return null;
   if (want === 'street') return here === 'street' ? { kind: 'street' } : null;
@@ -18890,6 +19388,7 @@ export function homeShotSource(engine, kind = null) {
   // place drawn live, only from inside it (they were drawn as the house's floors, none of them live).
   if (want === 'treehouse') return here === 'treehouse' ? { kind: 'treehouse', frame: treehouseShotFrame() } : null;
   if (want === 'apartment') return here === 'apartment' ? { kind: 'apartment', frame: inBogApartment() ? bogApartmentShotFrame() : apartmentShotFrame() } : null;
+  if (want === 'model') return here === 'model' ? { kind: 'model', frame: modelShotFrame(modelHomeFile(scene.layout)?.home) } : null;
   if (want === 'tower') {
     const t = towerApi.state?.();
     if (!t?.built) return null;
@@ -18957,6 +19456,12 @@ function roomRadioState(room) {
   return own;
 }
 
+/** Your model home whose scene `tsid` is ({ decor, cult }), or null. */
+function modelRoomOfTsid(tsid) {
+  const at = homeRoomOfKey(tsid);
+  return at?.kind === 'model' ? modelRooms.get(at.room) || null : null;
+}
+
 /** #995: your apartment's House Radio choice. */
 const aptRadioState = () => roomRadioState(aptDecor);
 
@@ -18971,7 +19476,9 @@ function houseRadioPlaces() {
   return [
     { place: 'apartment', here: inApartment(), standing: houseRadioInApartment() },
     { place: 'treehouse', here: inTreehouse(), standing: houseRadioInTreehouse() },
-    { place: 'house', here: !inApartment() && !inTreehouse(), standing: houseRadioInHouse() },
+    { place: 'house', here: !builtToSize(), standing: houseRadioInHouse() },
+    // Each model home of yours is a place of its own.
+    ...[...modelRooms].map(([n, m]) => ({ place: 'model', here: inModelHome() && scene.modelRoom === n, standing: houseRadioPlaced([m.decor]) })),
     // R99: each of your other apartments and treehouses is a place of its own.
     ...otherRoomList().filter((r) => r.decor).map((r) => ({ place: r.kind, here: false, standing: houseRadioPlaced([r.decor]) })),
   ];
@@ -19006,7 +19513,7 @@ function houseRadioInTreehouse() {
 
 /** Does it stand anywhere it plays (the house, your apartment or your treehouse), not in storage? */
 function houseRadioStands() {
-  return houseRadioInHouse() || houseRadioInApartment() || houseRadioInTreehouse() || houseRadioPlaced(otherRoomDecors());
+  return houseRadioInHouse() || houseRadioInApartment() || houseRadioInTreehouse() || houseRadioPlaced([...otherRoomDecors(), ...modelDecors()]);
 }
 
 /** The House Radio standing on the floor shown now: { item, view, x (world), y }, or null. */
@@ -19069,10 +19576,17 @@ async function decorateHouseRadio(engine) {
  * - House ground floor (`RH_HOME_INT` / `MPH_<id>_IN`): back yard 0..x0+8 at y=680.
  * - Treehouse (`RH_HOME_TREE` / `MPH_<id>_TREE`): hanging yard -1860..390 at y=960 (elevated deck roomLeft=150),
  *   Ground treehouse yard -1860..0 at y=620 (floor-level).
+ * - A model home (`RH_HOME_MODEL_<n>` / `MPH_<id>_MODEL<n>`): its drawn pen (`modelLayout` its layout).
  * - Apartment (`RH_HOME_APT` / `MPH_<id>_APT`): balcony 200..608 at y=650 (keeps animals off open air left of 200
  *   and outside the apartment doorway wall).
  */
-export function homeAnimalBoundsFor(tsid, { houseX0 = 0, inHouseGround = false, groundTreehouse = treehouseGroundHere(), bogApartment = isBogApartmentHere() } = {}) {
+export function homeAnimalBoundsFor(tsid, { modelLayout = '', houseX0 = 0, inHouseGround = false, groundTreehouse = treehouseGroundHere(), bogApartment = isBogApartmentHere() } = {}) {
+  const model = homeRoomOfKey(tsid)?.kind === 'model' || readVisitScene(tsid)?.room === 'model';
+  if (model) {
+    // Wherever in the home one is set free, it goes to the pen: the one flat stretch of its yard.
+    const pen = modelHomeOf(modelLayout)?.pen;
+    return pen ? { left: pen.l, wall: pen.r, yardFloorY: pen.y, pen: true } : null;
+  }
   if (tsid === HOME_INTERIOR_TSID) {
     if (!inHouseGround || !(houseX0 > 0)) return null;
     return { left: 0, wall: houseX0 + YARD_WALL_DX, yardFloorY: BACK_YARD_GROUND_Y };
@@ -19125,6 +19639,7 @@ function homeAnimalBoundsFrom(engine) {
     ? roomX0()
     : Number(engine.query?.('homeVisitHere', engine)?.roomX) || 0;
   return homeAnimalBoundsFor(tsid, {
+    modelLayout: inModelHome() ? scene.layout : String(engine.query?.('homeVisitHere', engine)?.layout || ''),
     houseX0,
     inHouseGround: inHouse(),
     groundTreehouse: treehouseGroundHere(),
@@ -19242,6 +19757,9 @@ export const homesFeature = {
       treehouseRooms: treehouses.rest,
       ...(treehouseSets > 1 ? { treehouseSets } : {}),
       ...(treeAt ? { treehouseAt: treeAt } : {}),
+      // Your model homes (own-a-model-home), each by its number with its layout, and where you are in one.
+      ...(modelRooms.size || modelRowsKept.size ? { modelRooms: modelRoomsSaved() } : {}),
+      ...(modelAt ? { modelAt: modelAtSaved() } : {}),
       // #1123 part 2: the last sale of each kind, for a rebuy within a game day (a stale one is not saved).
       ...((() => {
         const live = normalizeBuyback(buyback, Date.now());
@@ -19321,6 +19839,10 @@ export const homesFeature = {
     lastTreeAt = treeAt;
     treehouseSets = Math.min(HOME_ROOM_MAX + 1, Math.max(0, Math.floor(Number(slice?.treehouseSets)) || 0));
     treeLive = false;
+    restoreModelRooms(slice);
+    modelAt = normalizeModelAt(slice?.modelAt);
+    lastModelAt = modelAt;
+    modelLive = false;
     // #1123 part 2: a sale's snapshot, while its game day lasts.
     buyback = normalizeBuyback(slice?.buyback, Date.now());
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
@@ -19352,6 +19874,8 @@ export const homesFeature = {
       useHomeRoom('apartment', spot.room);
       treeAt = null;
       treeLive = false;
+      modelAt = null;
+      modelLive = false;
       towerApi.clearFloor();
       floors.at = 0;
       return true;
@@ -19364,6 +19888,23 @@ export const homesFeature = {
       useHomeRoom('treehouse', spot.room);
       aptAt = null;
       aptLive = false;
+      modelAt = null;
+      modelLive = false;
+      towerApi.clearFloor();
+      floors.at = 0;
+      return true;
+    }
+    const model = homeRoomOfKey(tsid);
+    if (model?.kind === 'model') {
+      // That one, by its number: another model home of yours is no way back into it.
+      const spot = [modelAt, lastModelAt].find((at) => at?.room === model.room);
+      if (!spot) return false;
+      modelAt = spot;
+      aptAt = null;
+      aptLive = false;
+      setBogApartment(false);
+      treeAt = null;
+      treeLive = false;
       towerApi.clearFloor();
       floors.at = 0;
       return true;
@@ -19374,6 +19915,8 @@ export const homesFeature = {
         aptLive = false;
         treeAt = null;
         treeLive = false;
+        modelAt = null;
+        modelLive = false;
         floors.at = 0;
         return towerApi.restoreFloor(opts.towerFloor);
       }
@@ -19382,6 +19925,8 @@ export const homesFeature = {
         aptLive = false;
         treeAt = null;
         treeLive = false;
+        modelAt = null;
+        modelLive = false;
         towerApi.clearFloor();
         floors.at = opts.homeFloor > 0 && houseFloorDecor(opts.homeFloor) ? opts.homeFloor : 0;
         return true;
@@ -19391,6 +19936,8 @@ export const homesFeature = {
         aptLive = false;
         treeAt = null;
         treeLive = false;
+        modelAt = null;
+        modelLive = false;
         towerApi.clearFloor();
         floors.at = 0;
         return true;
@@ -19399,10 +19946,22 @@ export const homesFeature = {
     return true;
   },
 
-  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers") or treehouse, else null. */
+  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), treehouse or model home, else null. */
   homeRoomLabel(room) {
     if (room === 'interior' && aptAt) return aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel;
+    if (room === 'interior' && !treeAt && modelAt) return modelAt.label || MODEL_SCENE_TEXT.fallbackLabel;
     return room === 'interior' && treeAt ? TREEHOUSE_TEXT.label : null;
+  },
+
+  /**
+   * game.js homeLoadingCard: the further home you are going into ({ key: its own in the save, usedFirst: the first of its
+   * kind and lived in before }), or null for the house.
+   */
+  homeVisitPlace() {
+    const [kind, at] = aptAt ? ['apartment', aptAt] : treeAt ? ['treehouse', treeAt] : modelAt ? ['model', modelAt] : ['', null];
+    if (!at) return null;
+    const room = cleanRoomNo(at.room);
+    return { key: room ? homeRoomKey(kind, room) : `${homeRoomKey(kind, 0)}_0`, usedFirst: room === 0 && Boolean(homeRoomParts(kind, 0)?.decor) };
   },
 
   /** features/treehouse-feature.js: through your treehouse's door ({ street, x, label }); resolves true once in. */
@@ -19419,6 +19978,52 @@ export const homesFeature = {
   leaveTreehouseForHome() {
     treeAt = null;
     treeLive = false;
+    return true;
+  },
+
+  /** features/quarter-feature.js: through the front door of a model home of yours ({ street, lot, room, label, hall, layout }); resolves true once in. */
+  enterModelHome(at, engine) {
+    return enterModelHome(engine, at);
+  },
+
+  /** The model home you stand in ({ street, lot, room, layout, label, hall }), or (`going`) are on your way into; else null. */
+  modelHomeHere(engine, { going = false } = {}) {
+    if (!modelAt || !(inModelHome() || going)) return null;
+    const { x, y, ...at } = modelAt;
+    return at;
+  },
+
+  /** game.js teleportHome from a model home of yours: the house's 'interior' is the house again. */
+  leaveModelForHome() {
+    modelAt = null;
+    modelLive = false;
+    return true;
+  },
+
+  /** I417: whether a lamp is on in your model home `room`, for its windows seen from its street; null for one never used. */
+  modelHomeLamp(room) {
+    const d = modelRooms.get(cleanRoomNo(room))?.decor;
+    return d ? anyLampOn([d]) : null;
+  },
+
+  /** features/quarter-feature.js: model home `room` is no longer yours: everything in it comes home (modelGiveBack). */
+  homeModelGiveBack(engine, opts = {}) {
+    return modelGiveBack(engine, opts);
+  },
+
+  /** game.js renderHomeScene: a model home's picture is a file, here before its scene is built: a promise (null: it can't be had). Nothing for any other home. */
+  homeSceneReady(room, engine) {
+    if (room === 'interior') modelPreview(engine);
+    if (room !== 'interior' || aptAt || treeAt || !modelAt) return null;
+    return modelHomeFile(modelAt.layout) ? null : loadModelHome(modelAt.layout);
+  },
+
+  /** game.js boot: that file did not come: you are on the street outside, your things as they were. */
+  homeSceneFailed(engine) {
+    if (!modelAt) return null;
+    modelAt = null;
+    modelLive = false;
+    engine.toast?.(MODEL_SCENE_TEXT.notLoaded, 5000);
     return true;
   },
 
@@ -19482,6 +20087,7 @@ export const homesFeature = {
    * the same one within a game day of its sale comes back as it was ({ settings, placed, skipped }), else null.
    */
   homeBuybackRestore(engine, { kind, street, lot, room = 0 } = {}) {
+    if (kind === 'apartment' || kind === 'treehouse') freshHomeSettings(kind, room);
     return restoreBuyback(engine, kind, { street, lot, room });
   },
 
@@ -19579,6 +20185,12 @@ export const homesFeature = {
         treeAt = null;
         treeLive = false;
         engine.setData?.('homeTreehouse', '');
+      }
+      // Out by a model home's front door: no longer in it.
+      if (modelLive) {
+        modelAt = null;
+        modelLive = false;
+        engine.setData?.('homeModel', '');
       }
       stylePreview = null;
       stylePick = null;
@@ -19745,6 +20357,11 @@ export const homesFeature = {
     // I766, I417: chimney smoke and lit windows, on every street with homes.
     tickHomeFronts(now, engine);
     globalThis.groddleHomeFronts ||= homeFrontsState;
+    // E7: what is left in a home no longer held is packed once the site has said which are.
+    if (engine.mode === 'multiplayer' && now - leftAt > 5000) {
+      leftAt = now;
+      packLeftRooms(engine);
+    }
     if (!scene) return;
     syncModesAir(engine, now);
     rockImgBubble(engine);
@@ -19854,6 +20471,8 @@ export const homesFeature = {
     if (target?.classId === 'treehouse_room_door' || target?.classId === TREEHOUSE_GATE_CLASS) {
       return [{ id: 'treehouse_leave', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
+    const modelVerbs = modelHomeVerbs(target, scene?.layout);
+    if (modelVerbs) return modelVerbs;
     if (target?.classId === 'magic_rock') return magicRockVerbs(target, engine);
     if (target?.classId === DOOR_CLASS) return doorVerbs(target, engine);
     if (target?.classId === HOUSE_HATCH_CLASS) return [{ id: 'roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true, durationMs: 0 }];
@@ -19879,7 +20498,8 @@ export const homesFeature = {
       engine.homeTravel?.('return');
       return true;
     }
-    if (target?.classId === 'apartment_door' && verbId === 'apartment_leave') {
+    if (target?.classId === MODEL_STAIRS_CLASS && verbId === 'model_stairs') return takeModelStairs(engine, scene?.layout, target.state?.stairs);
+    if (target?.classId === 'apartment_door' && verbId === 'apartment_leave' || target?.classId === MODEL_DOOR_CLASS && verbId === 'model_leave') {
       // The home's way back is the hall at your door (teleportHome's source).
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.homeTravel?.('return');
@@ -20008,6 +20628,7 @@ export const homesFeature = {
       const all = [[homeRoomNo(kind), shown], ...[...otherRooms[kind]].map(([n, r]) => [n, r.decor])].filter(([, d]) => d).sort((a, b) => a[0] - b[0]);
       for (const [n, d] of all) add(kind, n, engine.query?.('abodeRoomName', kind, n, engine) || '', d);
     }
+    for (const [n, m] of [...modelRooms].sort((a, b) => a[0] - b[0])) add('model', n, engine.query?.('abodeRoomName', 'model', n, engine) || '', m.decor);
     return { rooms, storage: houseDecor.storage, styles: houseDecor.styles };
   },
 
@@ -20018,6 +20639,7 @@ export const homesFeature = {
    * (the apartment and treehouse: once under way, to their door).
    */
   async homeFinderGo({ zone, floor = 0, x = 0 } = {}, engine) {
+    if (zone === 'model') return (await engine.query?.('abodeRoomGo', zone, floor, engine)) === true;
     if (zone === 'apartment' || zone === 'treehouse') {
       const went = await engine.query?.('abodeRoomGo', zone, floor, engine);
       if (went != null) return went === true;
@@ -20150,11 +20772,12 @@ export const homesFeature = {
     const tower = towerApi.currentFloor() != null;
     const apartment = engine.streetTsid === APARTMENT_TSID;
     const treehouse = engine.streetTsid === TREEHOUSE_TSID;
-    const here = (engine.streetTsid === HOME_INTERIOR_TSID && !tower) || apartment || treehouse;
-    const placed = apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
+    const model = modelRoomOfTsid(engine.streetTsid);
+    const here = (engine.streetTsid === HOME_INTERIOR_TSID && !tower) || apartment || treehouse || Boolean(model);
+    const placed = model ? houseRadioPlaced([model.decor]) : apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
     // #995: each place's own choice (the apartment's kept with the apartment, the treehouse's with the treehouse).
-    const state = apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
-    return { state, owned: state.owned, placed, here, tower, apartment, treehouse, street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
+    const state = model ? roomRadioState(model.decor) : apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
+    return { state, owned: state.owned, placed, here, tower, apartment, treehouse, ...(model ? { model: true } : {}), street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
   },
 
   /**
@@ -20167,14 +20790,14 @@ export const homesFeature = {
     const vine = radioOut(cult) && street.on && street.pick === WHERE_PICK;
     const follows = (st) => st.owned && st.on && (st.pick === WHERE_PICK || (st.pick === HOUSE_RADIO_SAME && vine));
     const house = houseRadioInHouse() && follows(houseRadioState());
-    const apartment = houseRadioInApartment() && follows(aptRadioState());
-    const treehouse = houseRadioInTreehouse() && follows(treeRadioState());
-    return vine || house || apartment || treehouse ? true : null;
+    // Every home of yours, whichever was shown last: each keeps its own choice.
+    const further = [aptDecor, treeDecor, ...otherRoomDecors(), ...modelDecors()].some((d) => d && houseRadioPlaced([d]) && follows(roomRadioState(d)));
+    return vine || house || further ? true : null;
   },
 
   /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995 `where` it stands. */
   homeHouseRadioState() {
-    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInApartment() ? 'apartment' : houseRadioInTreehouse() ? 'treehouse' : '', ...houseRadioCounts() };
+    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInApartment() ? 'apartment' : houseRadioInTreehouse() ? 'treehouse' : modelDecors().some((d) => houseRadioPlaced([d])) ? 'model' : '', ...houseRadioCounts() };
   },
 
   /**
@@ -20199,6 +20822,14 @@ export const homesFeature = {
       engine?.save?.();
       publish(engine);
       return treeRadioState();
+    }
+    const model = modelRoomOfTsid(engine?.streetTsid);
+    if (model) {
+      const { count, ...own } = normalizeHouseRadio({ ...roomRadioState(model.decor), ...next, owned: true });
+      model.decor.houseRadio = own;
+      engine?.save?.();
+      publish(engine);
+      return roomRadioState(model.decor);
     }
     houseDecor.houseRadio = normalizeHouseRadio({ ...st, ...next, owned: true });
     engine?.save?.();
@@ -20384,7 +21015,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { modelRooms, modelAt, rooms: homeRooms(), roomParts: homeRoomParts, buyback, decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, bogCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
   _runFurnitureAction(engine, action, arg) {
     return runFurnitureAction(engine, action, arg);
@@ -20626,6 +21257,8 @@ export const homesFeature = {
       otherRooms[kind].clear();
       setHomeRoomNo(kind, 0);
     }
+    modelRooms.clear();
+    modelRowsKept.clear();
     publish(engine);
     return { ok: true, floors: floorCount(floors) };
   },

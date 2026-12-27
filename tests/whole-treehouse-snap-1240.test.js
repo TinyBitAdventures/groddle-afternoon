@@ -59,10 +59,10 @@ describe('#1240 the whole place, one frame', () => {
   it('homes-feature draws them live, only from inside, never as the house\'s floors', () => {
     const src = read('public/js/features/homes-feature.js');
     const fn = src.slice(src.indexOf('export function homeShotSource('), src.indexOf('const count = floorCount(floors);', src.indexOf('export function homeShotSource(')));
-    assert.match(fn, /inTreehouse\(\) \? 'treehouse' : inApartment\(\) \? 'apartment' : 'house'/);
+    assert.match(fn, /inTreehouse\(\) \? 'treehouse' : inApartment\(\) \? 'apartment' : inModelHome\(\) \? 'model' : 'house'/);
     assert.match(fn, /if \(want === 'treehouse'\) return here === 'treehouse' \? \{ kind: 'treehouse', frame: treehouseShotFrame\(\) \} : null;/);
     assert.match(fn, /if \(want === 'apartment'\) return here === 'apartment' \? \{ kind: 'apartment', frame: inBogApartment\(\) \? bogApartmentShotFrame\(\) : apartmentShotFrame\(\) \} : null;/);
-    assert.deepEqual([...HOME_SHOT_FRAME_KINDS], ['street', 'treehouse', 'apartment']);
+    assert.deepEqual([...HOME_SHOT_FRAME_KINDS], ['street', 'treehouse', 'apartment', 'model']);
   });
 
   for (const [kind, frame] of [['treehouse', treehouseShotFrame(false)], ['apartment', apartmentShotFrame()]]) {

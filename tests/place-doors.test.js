@@ -197,7 +197,7 @@ describe('place doors across the repos', { skip: !HAS_SITE && 'no groddle-aftern
   it('declares its table additively and forgets a given-up place\'s door', () => {
     const tables = JSON.parse(readFileSync(sitePath('minn.json'), 'utf8')).tables;
     assert.deepEqual(tables.groddle_place_access, ['user_id bigint(20) unsigned NOT NULL', 'place varchar(16) NOT NULL', 'access varchar(8) NOT NULL', 'updated_at datetime NOT NULL', 'PRIMARY KEY  (user_id,place)']);
-    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /if \(!\$stillHasKind && in_array\(\$mineKind, \[Neighbours::PLACE_APARTMENT, Neighbours::PLACE_TREEHOUSE\], true\)\) \{\s*PlaceAccess::forget\(\$db, \$id, \$mineKind\);/);
+    assert.match(readFileSync(sitePath('src/Quarter.php'), 'utf8'), /\$this->clearRoom\(\$id, \$mineKind, \(int\) \$mine\['room'\]\);[\s\S]*PlaceAccess::forget\(\$db, \$id, \$place\);/);
     assert.match(readFileSync(sitePath('src/Extension.php'), 'utf8'), /new PlaceAccess\(\$minn\)/);
     assert.ok(existsSync(join(SITE_DIR, 'src/PlaceAccess.php')));
   });

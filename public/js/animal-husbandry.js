@@ -34,6 +34,7 @@
  *   (rolled with the shared js/drop-tables.js runDropTable).
  */
 
+import { homeRoomOfKey } from './home-rooms.js?v=ad14001e';
 import { itemName } from './item-names.js?v=02574403';
 import { ITEM_CATALOG, ensureItem, getItemUseInfo } from './inventory.js?v=f2b875a0';
 import { DROP_TABLES, applyDropResult, rollDropTable } from './drop-tables.js?v=e2bd83de';
@@ -1110,10 +1111,12 @@ export const STICK_PLACE_ONLY = 'You can only place this in a location you own: 
 
 /** A home place's dropped-stack key: home street, house (ground + upper floors), treehouse, apartment, or Tower floor (#1686). */
 // R99: RH_HOME_TREE_1, RH_HOME_APT_1: a second treehouse's or apartment's, a location of its own (js/home-rooms.js).
+// A model home's is its number's: RH_HOME_MODEL_1.
 const HERD_HOME_KEY = /^RH_HOME_(EXT|INT|TREE(_\d{1,2})?|APT(_\d{1,2})?|FLOOR_\d+|TOWER_\d+)$/;
+const modelHerd = (key) => (/_\d{1,2}$/.test(key) && homeRoomOfKey(key)?.kind === 'model' ? key : '');
 
 export function isHerdHomeKey(key) {
-  return HERD_HOME_KEY.test(String(key || ''));
+  return HERD_HOME_KEY.test(String(key || '')) || modelHerd(String(key || '')) !== '';
 }
 
 /** The herds: home street, house (all floors + back yard), treehouse (interior + yard), apartment, and Tower (all floors). */
@@ -1134,7 +1137,7 @@ export function herdPlaceOf(key) {
   if (k === HOUSE_HERD) return { herd: HOUSE_HERD, floor: 0 };
   if (k === TREEHOUSE_HERD) return { herd: TREEHOUSE_HERD, floor: 0 };
   if (k === APARTMENT_HERD) return { herd: APARTMENT_HERD, floor: 0 };
-  if (/^RH_HOME_(TREE|APT)_\d{1,2}$/.test(k)) return { herd: k, floor: 0 };
+  if (/^RH_HOME_(TREE|APT)_\d{1,2}$/.test(k) || modelHerd(k)) return { herd: k, floor: 0 };
   let m = /^RH_HOME_FLOOR_(\d+)$/.exec(k);
   if (m) return { herd: HOUSE_HERD, floor: Number(m[1]) };
   m = /^RH_HOME_TOWER_(\d+)$/.exec(k);

@@ -208,7 +208,7 @@ describe('the site: every floor of the house goes to whoever may enter (Neighbou
   });
 
   it('a drop on an upper floor is the house\'s at the ledger (LedgerDrop::floorOwner), and an Icon there is reached as the ground floor\'s', () => {
-    const owners = php(['LedgerDrop'], `use Groddle\\Minn\\LedgerDrop as D; echo json_encode(array_map([D::class, 'floorOwner'], ['HOUSE-7', 'HOUSE-7-1', 'HOUSE-7-2', 'HOUSE-7-3', 'HOUSE-7-0', 'TOWER-7-1', 'HOME-7']));`);
+    const owners = php(['LedgerDrop', 'HomeKinds'], `use Groddle\\Minn\\LedgerDrop as D; echo json_encode(array_map([D::class, 'floorOwner'], ['HOUSE-7', 'HOUSE-7-1', 'HOUSE-7-2', 'HOUSE-7-3', 'HOUSE-7-0', 'TOWER-7-1', 'HOME-7']));`);
     assert.deepEqual(owners, [7, 7, 7, 0, 0, 7, 0]);
     const icons = readFileSync(sitePath('src/HomeIcons.php'), 'utf8');
     assert.match(icons, /Neighbours::isHousePlace\(\$place\) && !\(new Neighbours\(\$this->minn\)\)->mayEnter\(\$request, \$owner, \$me\)/);
@@ -225,7 +225,7 @@ describe('the realtime server: every floor of the house is the house (homes.go)'
     // homeRoomStreets is every kind with rooms in the table: apartments, treehouses, model homes.
     assert.match(readFileSync(serverPath('home_kinds.go'), 'utf8'), /func homeRoomStreets\(h \*Hub, owner int64\) \[\]string \{\n\tout := \[\]string\{\}\n\tfor _, k := range roomKinds \{/);
     const drops = readFileSync(serverPath('drops.go'), 'utf8');
-    assert.match(drops, /dropFloorSiteRe = regexp\.MustCompile\(`\^HOUSE-\(\[1-9\]\[0-9\]\{0,17\}\)-\(\[12\]\)\$`\)/);
+    assert.match(drops, /if home := strings\.ReplaceAll\(street, "-", "_"\); home != street && dropHomeOwner\(home\) > 0/);
     // The Go tests: TestEveryFloorOfTheHouseIsTheHouse, TestLetInAndSummonedVisitorsGoUpstairs,
     // TestWalkOutsReachEveryFloor, TestAnUpperHouseFloorsDropsAreShared.
     const tests = readFileSync(serverPath('homes_test.go'), 'utf8');

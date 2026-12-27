@@ -79,7 +79,7 @@ describe('home stack marks: the wiring', () => {
   });
 
   it('drops-mp-feature says when you stand at your own home online', () => {
-    assert.match(drops, /homeStackMarks\(engine\) \{\s*if \(!multiplayer \|\| !session \|\| engine\?\.mode !== 'multiplayer'\) return null;\s*const p = session\.here\(\);\s*return p\?\.ownHome === true && homePlaceOf\(p\.street\) != null \? true : null;/);
+    assert.match(drops, /homeStackMarks\(engine\) \{\s*if \(!multiplayer \|\| !session \|\| engine\?\.mode !== 'multiplayer'\) return null;\s*const p = session\.here\(\);\s*return p\?\.ownHome === true && homeFloorOf\(p\.street\) != null \? true : null;/);
   });
 
   it('is registered as an invention', () => {

@@ -225,6 +225,8 @@ export function resolveAnimalBounds(row = {}, { bounds = null, worldLeft = 0, st
   if (!bounds) {
     return { worldLeft: baseLeft, wall: null, yardSide: false, spawnRefY: savedY };
   }
+  // own-a-model-home: a home with a pen of its own (`pen`): every animal is in it, wherever it was set free.
+  if (bounds.pen === true) return { worldLeft: baseLeft, wall: Number(bounds.wall), yardSide: true, spawnRefY: Number(bounds.yardFloorY) };
   const yardSide = animalOnYardSide({ homeX: row?.homeX ?? row?.x, homeY: savedY ?? null, stick }, bounds);
   const onElevatedRoom = !yardSide && bounds.roomLeft != null && Number.isFinite(Number(bounds.roomLeft));
   const effLeft = onElevatedRoom ? Number(bounds.roomLeft) : baseLeft;
