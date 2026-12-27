@@ -24,7 +24,7 @@ import { createPlot, performPlotVerb } from '../public/js/patches.js?v=78225675'
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 import { runVerb } from '../public/content.js?v=861fbc69';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=8a3b37cb';
+import { RESOURCE_SKILL_PACKAGES, createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=c8e39861';
 import { room as topOfTree } from '../public/js/quest-rooms/top-of-tree.js?v=fd372114';
 import { room as esquibeth } from '../public/js/quest-rooms/esquibeth.js?v=34fc2a47';
 

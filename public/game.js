@@ -13,7 +13,7 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=861fbc69';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5f24eebc';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ed7dfefc';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -172,7 +172,7 @@ import {
 } from './js/legalize-it.js?v=3f284f7e';
 import { HALL, HALL_BARRIERS, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=ba77b1c8';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=a5efa28d';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=0e09dec8';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=0b29a8f2';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=bd12ea10';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -248,7 +248,7 @@ import {
   summersDayAnnexAtExit,
   summersDayAnnexStreet,
   summersDayStreetPoint,
-} from './js/summers-day.js?v=39fdedd5';
+} from './js/summers-day.js?v=232a6188';
 import {
   ROOK_AVATAR_HIT,
   ROOK_CRUSHERS,
@@ -452,7 +452,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=596a75d2';
+} from './js/paradise-flight.js?v=d9ddff92';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -633,7 +633,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=9a2c254a';
+} from './js/player-save.js?v=c8b29458';
 import {
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
@@ -1227,7 +1227,7 @@ import {
   creditQuoinStat,
   creditMetabolicReward,
   streetQuoinPoints,
-} from './js/quoins.js?v=436447bc';
+} from './js/quoins.js?v=42ba405b';
 import { isPartyStreet } from './js/party-spaces.js?v=34c0c525'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
@@ -1361,10 +1361,10 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=a4ba8d6a';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=c150ae3a';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=062d4b9e';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=24a3f6f8';
-import { DISCOVERY_SOUND } from './js/item-discovery.js?v=f6bdaa26';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=1cd4a383';
+import { DISCOVERY_SOUND } from './js/item-discovery.js?v=7ffe6596';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=c3283bb2';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1404,7 +1404,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7f48d4de';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=a5cdaf3d';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -23298,6 +23298,8 @@ function avatarMoveOwner() {
 
 function physics(dt) {
   time += dt;
+  const prevPlayerX = player.x;
+  const prevPlayerY = player.y;
   if (paradiseIsInstanced()) {
     if (paradiseCourseRuntime.owns(paradiseCourse())) {
       paradiseCourseRuntime.physics(paradiseCourseHost(), paradiseCourse(), dt);
@@ -23356,6 +23358,9 @@ function physics(dt) {
       player.pivot.y = 0;
     }
   }
+
+  player.prevX = prevPlayerX;
+  player.prevY = prevPlayerY;
 
   noteGrounded(jumpState, player.onGround === true && !climb.active, movementNow());
   player.airFrames = player.onGround || climb.active ? 0 : (player.airFrames || 0) + dt;
@@ -23558,11 +23563,17 @@ function physics(dt) {
   tickQuoinRespawns();
   if (!menuTarget && quoins.length) {
     const bodyScale = features.query('avatarBodyScale', engine) ?? 1;
+    const stepPrevX = Number.isFinite(player.prevX) ? player.prevX : player.x;
+    const stepPrevY = Number.isFinite(player.prevY) ? player.prevY : player.y;
+    const minX = Math.min(stepPrevX, player.x) - 160;
+    const maxX = Math.max(stepPrevX, player.x) + 160;
+    const minY = Math.min(stepPrevY, player.y) - 220;
+    const maxY = Math.max(stepPrevY, player.y) + 220;
     for (let i = quoins.length - 1; i >= 0; i--) {
       const q = quoins[i];
-      if (Math.abs(q.x - player.x) > 160 || Math.abs(q.y - player.y) > 220) continue;
-      // Player reports 32 and 37: the body's box on the drawn coin (js/quoins.js quoinTouches): head height walking, a jump clears one.
-      if (quoinTouches(q, player.x, player.y, { scale: bodyScale, quoinScale: q.scale?.y || 1 })) {
+      if (q.x < minX || q.x > maxX || q.y < minY || q.y > maxY) continue;
+      // Player reports 32, 37, and #1931: swept body box on the drawn coin so Spinach speed bursts never tunnel past.
+      if (quoinTouches(q, player.x, player.y, { scale: bodyScale, quoinScale: q.scale?.y || 1, prevX: stepPrevX, prevY: stepPrevY })) {
         // #1710: a kind the player ignores is left where it is (features/quoin-focus-feature.js), before anything asks for it.
         if (features.query('quoinIgnored', q, engine)) continue;
         // Multiplayer: a street quoin is the realtime server's to give (features/shared-quoins-feature.js).

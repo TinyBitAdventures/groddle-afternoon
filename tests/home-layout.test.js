@@ -22,10 +22,10 @@ import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene
 import { PROFILE_SKY_F } from '../public/js/sky-clock-view.js?v=6dc6a0c8';
 import { trantHomeLayoutUrl, trantLook } from '../public/js/trant-looks.js?v=b066e7f1';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=930c969b';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=4b675cbe';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=78eb3fed';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=de7bfb6f';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=f55ef3b3';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=4b675cbe';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=78eb3fed';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

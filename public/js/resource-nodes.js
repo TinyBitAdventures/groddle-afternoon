@@ -1123,6 +1123,51 @@ function dustTrapResetMs(def, node, now) {
 /** items/dust_trap.js onPlayerEnter (207-212): is_chance(0.2) with no one else on the street. */
 export const DUST_TRAP_EMPTY_CHANCE = 0.2;
 
+const DUST_TRAP_SWEPT_MAX = 350;
+
+/**
+ * #1931: whether the avatar moving from (prevX, prevY) to (x, y) crosses a Dust Trap's hitbox
+ * (GSJS 25 x 200 above the trap's foot: |dx| <= 18, y in [trap.y - 200, trap.y + 10]).
+ * Sweeps the per-frame segment so Spinach speed bursts or low-FPS frames cannot tunnel past
+ * the 36 px-wide trigger box while ignoring teleports (> DUST_TRAP_SWEPT_MAX px).
+ */
+export function dustTrapHit(trap, x, y, prevX = x, prevY = y) {
+  if (!trap || !Number.isFinite(trap.x) || !Number.isFinite(trap.y)) return false;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  const minX = trap.x - 18;
+  const maxX = trap.x + 18;
+  const minY = trap.y - 200;
+  const maxY = trap.y + 10;
+  if (x >= minX && x <= maxX && y >= minY && y <= maxY) return true;
+  if (!Number.isFinite(prevX) || !Number.isFinite(prevY)) return false;
+  const dx = x - prevX;
+  const dy = y - prevY;
+  if ((dx === 0 && dy === 0) || Math.hypot(dx, dy) > DUST_TRAP_SWEPT_MAX) return false;
+  let tEnter = 0;
+  let tExit = 1;
+  if (dx === 0) {
+    if (prevX < minX || prevX > maxX) return false;
+  } else {
+    let tx0 = (minX - prevX) / dx;
+    let tx1 = (maxX - prevX) / dx;
+    if (tx0 > tx1) [tx0, tx1] = [tx1, tx0];
+    tEnter = Math.max(tEnter, tx0);
+    tExit = Math.min(tExit, tx1);
+    if (tEnter > tExit) return false;
+  }
+  if (dy === 0) {
+    if (prevY < minY || prevY > maxY) return false;
+  } else {
+    let ty0 = (minY - prevY) / dy;
+    let ty1 = (maxY - prevY) / dy;
+    if (ty0 > ty1) [ty0, ty1] = [ty1, ty0];
+    tEnter = Math.max(tEnter, ty0);
+    tExit = Math.min(tExit, ty1);
+    if (tEnter > tExit) return false;
+  }
+  return true;
+}
+
 /**
  * A player arriving alone on a street (Austin's ruling 2026-11-26: as Glitch). Each ready Dust
  * Trap's onPlayerEnter (items/dust_trap.js 207-212) sprang it empty 20% of the time when the street

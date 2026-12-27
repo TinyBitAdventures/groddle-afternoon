@@ -16,7 +16,7 @@ import { MEMORY_MAX, MEMORY_PREFIX, forgetVisit, holdsNow, keepVisit, memoryKey,
 import { BOOK_COPY } from '../public/js/map-journal.js?v=461f38ba';
 import { setCommunityMap, setMapStory } from '../public/js/community-map.js?v=d452f4a4';
 import { CREATURE_LIMITS, createCreatureMind, createPathWalk, creatureVerbs, normaliseCreature } from '../public/js/map-creatures.js?v=9683fed2';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=1c6f0153';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=6a2e8f9a';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
 import { applyBuff, buffPhysics, createBuffState, hasBuff, tickBuffs } from '../public/js/buffs.js?v=74a048b4';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=d7fd51b9';

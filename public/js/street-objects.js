@@ -37,7 +37,7 @@ import { MEGA_ROCK_LINE, ROCK_CATALOG, findWorkingPick, miningProfile, miningToo
 import { MINING_EXPERT_UPGRADES } from './imagination-effects.js?v=97efb054';
 import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage } from './trants.js?v=b9577da7';
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=f55d7f0f';
-import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=8a3b37cb';
+import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=c8e39861';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=f3c1b67b';
 import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=6ec7381d';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=7985047b';

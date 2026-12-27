@@ -56,7 +56,7 @@
 import { cultivationDef, hiveFireflySpots } from './home-cultivation.js?v=4be24071';
 import { createMineRock, tickMineRock } from './mining.js?v=537631a3';
 import { ROCK_RESPAWN_MS } from './pace.js?v=c07dfbd8';
-import { createResourceNode, getResourceNodeDef, normalizeResourceNode, regrowDelayMs, tickResourceNode } from './resource-nodes.js?v=8a3b37cb';
+import { createResourceNode, getResourceNodeDef, normalizeResourceNode, regrowDelayMs, tickResourceNode } from './resource-nodes.js?v=c8e39861';
 
 /** The node classes a visitor may use on a home street (HOMES2: the hive's Fireflies too). */
 export const STOCK_NODE_CLASSES = Object.freeze(['peat_1', 'dirt_pile', 'mortar_barnacle', 'jellisac', 'npc_firefly']);

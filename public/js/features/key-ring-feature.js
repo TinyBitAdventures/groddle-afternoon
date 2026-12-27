@@ -19,7 +19,7 @@ import {
 } from '../key-ring.js?v=977dd9f8';
 import { placeDoorControl } from '../neighbours-mp.js?v=f4fa30d6';
 import { byHome, holdsHome, homeKind, homeName, keyPlace, receivedName, yourHome } from '../home-keys.js?v=45b25bce';
-import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=596a75d2';
+import { PARADISE_TICKET_EAT, isParadiseTicket } from '../paradise-flight.js?v=d9ddff92';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 /** How often the button and an open window look at the pack again. */

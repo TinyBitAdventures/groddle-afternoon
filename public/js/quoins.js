@@ -63,22 +63,60 @@ export const FAVOR_GIANT_IDS = Object.freeze(['alph', 'cosma', 'friendly', 'gren
  */
 export const QUOIN_TOUCH = Object.freeze({ playerW: 59, playerH: 112, coinW: 26, coinH: 28, qurazyW: 38, qurazyH: 36 });
 
+const SWEPT_STEP_MAX = 350;
+
 /**
  * Whether the avatar standing (or jumping) with its feet at (x, feetY) touches quoin q (its centre x, y; typeId for the Qurazy quoin).
  * The same test runs everywhere a quoin is (ticket 37 follow-up): items/quoin.js onPlayerCollision 156-159 is one
  * function for streets, games, races, Rainbow Run and the Paradise locations, against the one player box.
  * `coinW`/`coinH` give the drawn size of a pickup that is not on the quoin sheet (the Paradise stars).
+ * #1931: when `prevX`/`prevY` are given for a continuous step (<= SWEPT_STEP_MAX px, ignoring teleports),
+ * sweeps the segment from (prevX, prevY) to (x, feetY) against the combined AABB so Spinach speed bursts
+ * or low-FPS frames never tunnel past a quoin while preserving jump-over clearance.
  */
-export function quoinTouches(q, x, feetY, { scale = 1, quoinScale = 1, coinW: drawnW = 0, coinH: drawnH = 0 } = {}) {
+export function quoinTouches(q, x, feetY, { scale = 1, quoinScale = 1, coinW: drawnW = 0, coinH: drawnH = 0, prevX = null, prevY = null } = {}) {
   if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.y)) return false;
   const s = scale > 0 ? scale : 1;
   const k = quoinScale > 0 ? quoinScale : 1;
   const big = q.typeId === 'qurazy';
   const coinW = drawnW > 0 ? drawnW : (big ? QUOIN_TOUCH.qurazyW : QUOIN_TOUCH.coinW) * k;
   const coinH = drawnH > 0 ? drawnH : (big ? QUOIN_TOUCH.qurazyH : QUOIN_TOUCH.coinH) * k;
-  const xDist = Math.abs(x - q.x);
-  const yDist = Math.abs(feetY - (QUOIN_TOUCH.playerH * s) / 2 - q.y);
-  return xDist < (coinW + QUOIN_TOUCH.playerW * s) / 2 && yDist < (coinH + QUOIN_TOUCH.playerH * s) / 2;
+  const halfPlayerH = (QUOIN_TOUCH.playerH * s) / 2;
+  const hx = (coinW + QUOIN_TOUCH.playerW * s) / 2;
+  const hy = (coinH + QUOIN_TOUCH.playerH * s) / 2;
+  const x1 = x - q.x;
+  const y1 = feetY - halfPlayerH - q.y;
+  if (Math.abs(x1) < hx && Math.abs(y1) < hy) return true;
+  if (!Number.isFinite(prevX) || !Number.isFinite(prevY)) return false;
+  const dx = x - prevX;
+  const dy = feetY - prevY;
+  if ((dx === 0 && dy === 0) || Math.hypot(dx, dy) > SWEPT_STEP_MAX) return false;
+  const x0 = prevX - q.x;
+  const y0 = prevY - halfPlayerH - q.y;
+  let tEnter = 0;
+  let tExit = 1;
+  if (dx === 0) {
+    if (Math.abs(x0) >= hx) return false;
+  } else {
+    let tx0 = (-hx - x0) / dx;
+    let tx1 = (hx - x0) / dx;
+    if (tx0 > tx1) [tx0, tx1] = [tx1, tx0];
+    tEnter = Math.max(tEnter, tx0);
+    tExit = Math.min(tExit, tx1);
+    if (tEnter > tExit) return false;
+  }
+  if (dy === 0) {
+    if (Math.abs(y0) >= hy) return false;
+  } else {
+    let ty0 = (-hy - y0) / dy;
+    let ty1 = (hy - y0) / dy;
+    if (ty0 > ty1) [ty0, ty1] = [ty1, ty0];
+    tEnter = Math.max(tEnter, ty0);
+    tExit = Math.min(tExit, ty1);
+    if (tEnter > tExit) return false;
+  }
+  const tm = (tEnter + tExit) / 2;
+  return Math.abs(x0 + dx * tm) < hx && Math.abs(y0 + dy * tm) < hy;
 }
 
 const STREET_SEQUENCE = Object.freeze(['xp', 'energy', 'mood', 'currants', 'mystery', 'favor', 'xp', 'time']);

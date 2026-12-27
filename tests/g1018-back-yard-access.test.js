@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=67fcb472';
-import { applyStockAct, normalizeStockView } from '../public/js/yard-stock-mp.js?v=9577f9eb';
+import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=1ac49fec';
+import { applyStockAct, normalizeStockView } from '../public/js/yard-stock-mp.js?v=3d2c4f5c';
 import { forgetInside, insideProof, insideQuery, normalizeHomeView, rememberInside, visitSceneTsid } from '../public/js/neighbours-mp.js?v=f4fa30d6';
-import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=8a3b37cb';
+import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=c8e39861';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -281,8 +281,8 @@ describe('in the house, a guest gets the back yard and acts on it as "b:"; the o
     const token = sign({ k: 'house_in', sub: 9, o: 7, exp: now + 600 });
     rememberInside(7, token);
     try {
-      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=7bab2353');
-      const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4b675cbe');
+      const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=55d82820');
+      const { homesFeature } = await import('../public/js/features/homes-feature.js?v=78eb3fed');
       yardVerbsMpFeature.onTick(16, 1, engine);
       for (let i = 0; i < 40 && !globalThis.groddleYard?.visit; i += 1) await new Promise((r) => setTimeout(r, 5));
       const yard = globalThis.groddleYard;

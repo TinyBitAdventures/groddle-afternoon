@@ -21,7 +21,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=36bbb47c';
 import { createAchievementState } from '../public/js/achievements.js?v=c9fd9918';
 import { countItem, createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=9a2c254a';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=c8b29458';
 import { STATION_X, stationScreen, surfaceStation } from '../public/js/subway.js?v=a5efa28d';
 import {
   LEGALIZE_BACK_ALLEY_TSID,
@@ -39,7 +39,7 @@ import {
   legalizeReloadLocation,
   legalizeWayBack,
 } from '../public/js/legalize-it.js?v=3f284f7e';
-import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=7f48d4de';
+import { closeQuestRoomConverse } from '../public/js/features/quest-instances-feature.js?v=a5cdaf3d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const game = fs.readFileSync(path.join(root, 'public/game.js'), 'utf8');

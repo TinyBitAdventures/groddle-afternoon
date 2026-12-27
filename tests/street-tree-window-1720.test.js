@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TRANT_TEND_MINUTES, openTrantTend, performTrantCare, quoteTrantCare, tendAgainLine, trantTendMs } from '../public/js/trant-care.js?v=f55d7f0f';
 import { createTrantState, resetTrantDay, trantStatusLabel } from '../public/js/trants.js?v=b9577da7';
-import { applyTreeState } from '../public/js/street-objects.js?v=b32654a3';
+import { applyTreeState } from '../public/js/street-objects.js?v=9d4538da';
 import { pickTendBubble, tendVerbStates } from '../public/js/tend-status.js?v=2c8dbc38';
 import { brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=0ee68ad3';
 import { verbRowInner } from '../public/js/ui/verb-menu.js?v=c875a6fa';

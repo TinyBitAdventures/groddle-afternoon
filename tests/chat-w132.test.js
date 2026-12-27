@@ -19,7 +19,7 @@ import { GAME_DIR, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, 
 import { DELETE_TEXT, deleteConfirmRows } from '../public/js/chat-delete.js?v=c13de035';
 import { DELETE_OWN_MS, deleteOwnUntil, mayDeleteOwn } from '../public/js/chat-edit.js?v=7deab936';
 import { sayOnLocal } from '../public/js/classic/classic-panes.js?v=20e0df57';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=89755caa';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=e8a0fa30';
 import { createMinnAccount } from '../public/js/minn-account.js?v=e97e2ee1';
 import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { slipCommand } from '../public/js/slash-commands.js?v=3457a401';

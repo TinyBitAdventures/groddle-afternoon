@@ -26,8 +26,8 @@ import {
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
 import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=7985047b';
-import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=b32654a3';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=3997a07a';
+import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=9d4538da';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=dd459a6b';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=d2ec8002';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

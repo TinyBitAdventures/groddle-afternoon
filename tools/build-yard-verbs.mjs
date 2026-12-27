@@ -53,7 +53,7 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'yard-verbs.json');
 
 export async function yardVerbsJson() {
-  const { YARD_POOL, YARD_AK_ITEMS } = await import('../public/js/yard-verbs-mp.js?v=67fcb472');
+  const { YARD_POOL, YARD_AK_ITEMS } = await import('../public/js/yard-verbs-mp.js?v=1ac49fec');
   const { ANIMAL_KINSHIP_PACKAGES } = await import('../public/js/animal-kinship.js?v=f3c1b67b');
   const { ARBOROLOGY_HARVEST, TRANT_META } = await import('../public/js/trants.js?v=b9577da7');
   const { SEASONED_BEANS, SEEDLING_GROW_UPGRADES, SOIL_SKILL_PACKAGES, SOIL_TIMERS } = await import('../public/js/patches.js?v=78225675');
@@ -69,9 +69,9 @@ export async function yardVerbsJson() {
   // regrows fruit on waiting pet+water cycles identically to js/trant-care.js trantFruitCycle.
   const trantsRaw = JSON.parse(readFileSync(new URL('../public/assets/content/trants.json', import.meta.url), 'utf8'));
   const trants = Object.keys(trantsRaw).sort().map((id) => `${JSON.stringify(id)}:{"cap":${JSON.stringify(trantsRaw[id].fruitCapMap)},"prod":${JSON.stringify(trantsRaw[id].fruitProdMap)}}`);
-  const { STOCK_POOL, STOCK_NODE_CLASSES, STOCK_NODE_VERBS, STOCK_NODE_YIELD, ROCK_RESPAWN_MS } = await import('../public/js/yard-stock-mp.js?v=9577f9eb');
+  const { STOCK_POOL, STOCK_NODE_CLASSES, STOCK_NODE_VERBS, STOCK_NODE_YIELD, ROCK_RESPAWN_MS } = await import('../public/js/yard-stock-mp.js?v=3d2c4f5c');
   const { ROCK_CATALOG } = await import('../public/js/mining.js?v=537631a3');
-  const { RESOURCE_NODE_CATALOG } = await import('../public/js/resource-nodes.js?v=8a3b37cb');
+  const { RESOURCE_NODE_CATALOG } = await import('../public/js/resource-nodes.js?v=c8e39861');
   const { CULTIVATION_CLASSES } = await import('../public/js/homes-catalog.js?v=4c14cf75');
   const { LIFESPAN_STEP, MAX_LIFE_STEPS } = await import('../public/js/home-cultivation.js?v=4be24071');
   const allPool = { ...YARD_POOL, ...STOCK_POOL };
@@ -89,7 +89,7 @@ export async function yardVerbsJson() {
     return `${JSON.stringify(id)}:{"verb":${JSON.stringify(STOCK_NODE_VERBS[id])},"min":${st.min},"max":${st.max},"initial":${st.initial},"ready":${st.harvestableAt},"after":${st.afterHarvest ?? 'null'},"consume":${st.consume ?? 1},"regrow":[${regrow.join(',')}],"yield":${JSON.stringify(STOCK_NODE_YIELD[id])},"daily":${lim}}`;
   });
   const { FIREFLY_HIVE } = await import('../public/js/home-cultivation.js?v=4be24071');
-  const { FIREFLY_JAR_FULL } = await import('../public/js/yard-stock-mp.js?v=9577f9eb');
+  const { FIREFLY_JAR_FULL } = await import('../public/js/yard-stock-mp.js?v=3d2c4f5c');
   const cult = Object.keys(CULTIVATION_CLASSES).sort().filter((id) => ['rock', 'node', 'hive'].includes(CULTIVATION_CLASSES[id].kind)).map((id) => {
     const d = CULTIVATION_CLASSES[id];
     const ns = (d.nodes || []).map((n) => [String(n.classTsid).startsWith('peat_') ? 'peat_1' : n.classTsid, n.dx, n.dy]);

@@ -29,7 +29,7 @@ import {
   touchTendMode,
 } from '../public/js/tend-status.js?v=2c8dbc38';
 import { getVerbsFor } from '../public/content.js?v=861fbc69';
-import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=b32654a3';
+import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=9d4538da';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 
 const here = dirname(fileURLToPath(import.meta.url));

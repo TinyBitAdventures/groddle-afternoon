@@ -66,7 +66,7 @@ import { climbLabSession } from '../climb-lab-boot.js?v=d6588b6c';
 import { mapVisit } from '../map-visit.js?v=011767af';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=f2b875a0';
 import { onArrives, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
-import { QUOIN_SHEET } from '../quoins.js?v=436447bc';
+import { QUOIN_SHEET } from '../quoins.js?v=42ba405b';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 
 const ART = 'assets/sprites/made/climb-lab/';

@@ -177,7 +177,7 @@ import {
   treeSkill,
   usedToday,
   waitingIds,
-} from '../street-objects.js?v=b32654a3';
+} from '../street-objects.js?v=9d4538da';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=537631a3';
 import { countItem, removeItem } from '../inventory.js?v=f2b875a0';
@@ -1884,6 +1884,8 @@ export const streetObjectsFeature = {
     if ((trapWait.get(id) || 0) > Date.now()) return true;
     reqSeq += 1;
     const req = reqSeq;
+    // #1931: flush latest throttled move before triggering a Dust Trap so the server has the player's current position under Spinach.
+    if (!engine.query?.('flushMove', engine)) c.flushMove?.();
     if (!sendOut(req, { id, target: null, verbId: 'trigger', trap: go, silent: true }, () => c.send('obj_act', actMessage({ req, id, verb: 'trigger' })))) {
       pending.take(req);
     }

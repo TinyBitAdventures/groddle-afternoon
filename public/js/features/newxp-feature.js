@@ -156,7 +156,7 @@ import {
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=a4ba8d6a';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
-import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=436447bc';
+import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=42ba405b';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=f8e1e050';
 import { soundForQuoin } from '../sound-moments.js?v=b83975f8';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=ae8fe7ed';
@@ -176,7 +176,7 @@ import {
 } from '../newxp-replay.js?v=87eae042';
 import { getQuestCatalog } from '../content-catalogs.js?v=8c4c1a4a';
 import { locationEventsApi } from './location-events-feature.js?v=5649c25c';
-import * as kit from '../quest-rooms/kit.js?v=de0b324b';
+import * as kit from '../quest-rooms/kit.js?v=d4318c17';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=fd83a729';
 import { upgradeSource } from '../sprite-hires.js?v=f55ef3b3';
 import { grantMoodXp } from '../mood-xp.js?v=ef83f02b';

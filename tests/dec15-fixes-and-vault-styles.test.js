@@ -17,7 +17,7 @@ import { STS_TOOLS } from '../public/js/smuggling.js?v=0c9a3870';
 import { TOOLS as PENALTY_TOOLS } from '../public/js/quest-rooms/penalty.js?v=04e4bac5';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
 import { recipeToolChosen } from '../public/js/making.js?v=e007760f';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=8a3b37cb';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=c8e39861';
 import { SKILL_TOOL_PACKAGES } from '../public/js/skill-bubbles.js?v=69442ab8';
 import { HALL_TEXT, HALL_VAULT_STYLES, cleanHallVaultStyle, hallRoomDecor, hallVaultArt, hallVaultStyle, setHallVaultStyle } from '../public/js/group-hall-social.js?v=ec56b50d';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';

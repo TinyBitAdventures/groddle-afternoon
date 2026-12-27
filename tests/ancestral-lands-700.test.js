@@ -19,10 +19,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=5f24eebc';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=3997a07a';
-import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=b32654a3';
-import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=8a3b37cb';
+import { FEATURES } from '../public/js/features/index.js?v=ed7dfefc';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=dd459a6b';
+import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=9d4538da';
+import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=c8e39861';
 import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=74a048b4';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';

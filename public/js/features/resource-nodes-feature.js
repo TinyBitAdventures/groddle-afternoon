@@ -92,7 +92,7 @@ import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { DEMO_SLOTH, SLOTH_GRIP, SLOTH_REACH, slothGeometry } from '../sloth-geometry.js?v=c1b4e6f3';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=1cb48301';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=520fc6ed';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=792d4307';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -125,7 +125,8 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=8a3b37cb';
+  dustTrapHit,
+} from '../resource-nodes.js?v=c8e39861';
 import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=8a91ee6e';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e44e759a';
@@ -2610,8 +2611,8 @@ function checkTraps(engine) {
   if (!player) return;
   for (const entity of entities) {
     if (entity.classTsid !== 'dust_trap' || entity.node.depleted || !entity.view) continue;
-    // GSJS hitbox 25 x 200 above the trap's foot.
-    if (Math.abs(player.x - entity.x) <= 18 && player.y <= entity.y + 10 && player.y >= entity.y - 200) {
+    // #1931: GSJS hitbox 25 x 200 above the trap's foot, swept across the frame so Spinach never tunnels past.
+    if (dustTrapHit(entity, player.x, player.y, player.prevX, player.prevY)) {
       // G946 (#700): online the trap is the street's, and the server says who sprang it first.
       const go = () => { if (entities.includes(entity) && !entity.node.depleted) triggerTrap(engine, entity); };
       if (entity !== demoEntity && engine.query?.('sharedTrapTrigger', entity.key, go, engine) != null) continue;

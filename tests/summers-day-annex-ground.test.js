@@ -20,7 +20,7 @@ import {
   SUMMERS_DAY_ANNEX_SHELVES,
   SUMMERS_DAY_ANNEX_VEIL_Y,
   SUMMERS_DAY_ANNEX_WALLS,
-} from '../public/js/summers-day.js?v=39fdedd5';
+} from '../public/js/summers-day.js?v=232a6188';
 import { glitchLayerMatrix } from '../public/js/street-render.js?v=b36e7022';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

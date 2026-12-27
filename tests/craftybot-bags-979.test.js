@@ -19,8 +19,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');
 
-const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=3de82d07');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=4b675cbe');
+const { craftybotFeature } = await import('../public/js/features/craftybot-feature.js?v=11d8d62b');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=78eb3fed');
 const cbMod = await import('../public/js/craftybot.js?v=f710d0e5');
 
 function fakeEngine(extra = {}) {

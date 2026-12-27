@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 import { indoorReason } from '../public/js/indoors.js?v=43bc9996';
-import { snowFalls } from '../public/js/features/seasons-feature.js?v=1c6f0153';
+import { snowFalls } from '../public/js/features/seasons-feature.js?v=6a2e8f9a';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { INTERIOR } from '../public/js/home-decor.js?v=fbbb82d8';
 import { TREEHOUSE } from '../public/js/treehouse.js?v=bcf4a6c8';

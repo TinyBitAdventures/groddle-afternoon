@@ -527,11 +527,16 @@ function createSession(engine, client) {
   /**
    * The chosen tool (its copy, pack order) moves last just before it leaves, so its own wear is
    * the one that goes (js/tools.js takeToolCopy); null leaves the last one, as before.
+   * #1928: also mark that copy's exact bag/pack slot via packTakeUnit so layoutPack empties the
+   * dragged/chosen slot instead of defaulting to the last copy in another bag.
    */
   function leaveCopy(c, copy) {
     if (!TOOL_CONDITION_CATALOG[c] || !engine.toolState) return;
     if (copy == null) return;
-    if (copy < countItem(engine.inv, c)) takeToolCopy(engine.toolState, c, { copy });
+    if (copy < countItem(engine.inv, c)) {
+      engine.query?.('packTakeUnit', c, copy, 1, engine, { first: true });
+      takeToolCopy(engine.toolState, c, { copy });
+    }
   }
 
   /** #891: the pack note whose words a drop carried (the last such), or null. */
@@ -605,7 +610,13 @@ function createSession(engine, client) {
     // #891: a note dropped with no copy named (an answer that came late, or on the next load) is the one with its words.
     if (side === 'dropped' && copy == null && item?.c === NOTE_CLASS && item.t) copy = noteCopyIndex(item.t);
     for (const [c, d] of Object.entries(fx.pack)) {
-      if (d < 0 && side === 'dropped') leaveCopy(c, copy);
+      if (d < 0 && side === 'dropped') {
+        leaveCopy(c, copy);
+        // #1928: keep queued copy ranks aligned after an earlier copy of the same class leaves.
+        if (Number.isInteger(copy) && TOOL_CONDITION_CATALOG[c]) {
+          for (const w of queue) if (w.classTsid === c && Number.isInteger(w.copy) && w.copy > copy) w.copy -= 1;
+        }
+      }
       if (d > 0) addItem(inv, c, d);
       else removeItem(inv, c, Math.min(countItem(inv, c), -d));
     }
@@ -1149,6 +1160,11 @@ function createSession(engine, client) {
     const b = bag && n === 1 ? String(bag) : '';
     const q = showDrop(p, { c, n, x, y, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat });
     if (b) q.bag = b;
+    // #1928: mark the chosen tool copy's exact slot immediately so optimistic packHeld hides the dragged slot, not another bag's copy.
+    if (n === 1 && Number.isInteger(copy) && copy >= 0 && copy < countItem(engine.inv, c) && TOOL_CONDITION_CATALOG[c]) {
+      const onlyOne = pending.filter((o) => !o.done && o.c === c).length <= 1;
+      engine.query?.('packTakeUnit', c, copy, 1, engine, { wait: 60000, first: onlyOne });
+    }
     queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: !isFloat && into ? String(into) : null, merge: !isFloat && merge !== false, float: isFloat, pend: q, bag: b, gift });
     pendingChanged();
     pump();

@@ -1352,12 +1352,30 @@ export const bagsFeature = {
    * A verb on the focused stack (or the given place) is about to take n of its class: those n
    * come off that stack when they leave the inventory, now or when the server answers.
    */
-  packTakeFrom(cls, n, engine, { place = null, wait = TAKE_SOON_MS } = {}) {
+  packTakeFrom(cls, n, engine, { place = null, wait = TAKE_SOON_MS, first = false } = {}) {
     const at = place || focus;
     const k = Math.floor(Number(n));
     if (!at || at.cls !== String(cls || '') || !(k > 0)) return false;
     const ms = Math.max(0, Math.min(TAKE_WAIT_MS, Number(wait) || TAKE_SOON_MS));
-    takes.push({ cls: at.cls, container: String(at.container), index: Math.floor(Number(at.index)), n: k, until: Date.now() + ms });
+    const container = String(at.container);
+    const index = Math.floor(Number(at.index));
+    const until = Date.now() + ms;
+    // #1928: a single-unit slot (stackmax 1) can only give once; refresh its wait instead of stacking duplicates.
+    if (stackMaxOf(at.cls, ITEM_CATALOG) === 1) {
+      const idx = takes.findIndex((t) => t.cls === at.cls && t.container === container && t.index === index);
+      if (idx >= 0) {
+        const prev = takes[idx];
+        prev.until = Math.max(prev.until, until);
+        if (first && idx > 0) {
+          takes.splice(idx, 1);
+          takes.unshift(prev);
+        }
+        return true;
+      }
+    }
+    const entry = { cls: at.cls, container, index, n: k, until };
+    if (first) takes.unshift(entry);
+    else takes.push(entry);
     return true;
   },
 
@@ -1397,13 +1415,13 @@ export const bagsFeature = {
    * (Austin 2026-11-04: of two Tinkertools, the one in a bag was sold instead of the one picked).
    * Glitch's verbs named the itemstack they were used on (main.js doVerb, inc_stores.js storeSell).
    */
-  packTakeUnit(cls, rank, n, engine, { wait = TAKE_SOON_MS } = {}) {
+  packTakeUnit(cls, rank, n, engine, { wait = TAKE_SOON_MS, first = false } = {}) {
     const c = String(cls || '');
     const r = Math.floor(Number(rank));
     if (!c || !(r >= 0) || !engine?.inv) return false;
     const p = unitPlaces(reconcile(engine), c)[r];
     if (!p) return false;
-    return bagsFeature.packTakeFrom(c, n, engine, { place: { cls: c, container: p.container, index: p.index }, wait });
+    return bagsFeature.packTakeFrom(c, n, engine, { place: { cls: c, container: p.container, index: p.index }, wait, first });
   },
 
   /**

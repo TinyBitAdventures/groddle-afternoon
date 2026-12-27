@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it, afterEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=436447bc';
+import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=42ba405b';
 import { MAX_XP, XP_FOR_LEVEL, reconcilePlayerProgression } from '../public/js/progression.js?v=03407362';
 import { loseMood, setMetabolicGainGate, setMoodLossNotice } from '../public/js/metabolics.js?v=48f784bf';
 import { gameDayIndex } from '../public/js/musicblocks.js?v=fcc5c313';
