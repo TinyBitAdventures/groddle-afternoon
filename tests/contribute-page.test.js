@@ -222,6 +222,36 @@ describe('the site draws the ledger and the shrine (groddle-afternoon-site src/C
     const gifts = runPhp(EDGES, `echo Contribute::ledger($d, '2026-03-10', '');`);
     assert.match(gifts, /<td><time datetime="2026-03-10">10 March 2026<\/time><\/td><td>GitHub Sponsors<\/td><td class="ct-num">\$25\.50<\/td>/);
     assert.match(gifts, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$30\.50<\/div><p class="tile-note">From 2 payments<\/p>/);
+    const edgeGiftsBody = gifts.match(/<table class="ct-table ct-gifts"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] || '';
+    const edgeGiftDates = [...edgeGiftsBody.matchAll(/datetime="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(edgeGiftDates.length, 2);
+    assert.ok(edgeGiftDates[0] >= edgeGiftDates[1], 'Money in is sorted newest date first');
+    assert.doesNotMatch(gifts, /id="ct-gifts-all"/, 'no View more modal when 5 or fewer payments');
+
+    // More than 5 payments: inline table shows only the 5 newest, and a View more button opens all rows in a spreadsheet modal.
+    const many = {
+      ...data,
+      in: [
+        { date: '2026-11-14', source: 'GitHub Sponsors', cents: 500 },
+        { date: '2026-11-15', source: 'GitHub Sponsors', cents: 500 },
+        { date: '2026-11-18', source: 'GitHub Sponsors', cents: 500 },
+        { date: '2026-11-19', source: 'GitHub Sponsors (one time)', cents: 1000 },
+        { date: '2026-11-22', source: 'GitHub Sponsors', cents: 2000 },
+        { date: '2026-11-25', source: 'Stripe', cents: 1500 },
+        { date: '2026-11-30', source: 'Stripe (one time)', cents: 2500 },
+      ],
+    };
+    const paged = runPhp(many, `echo Contribute::ledger($d, '2026-12-01', '');`);
+    const inlineBody = paged.match(/<table class="ct-table ct-gifts"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] || '';
+    const inlineDates = [...inlineBody.matchAll(/datetime="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(inlineDates, ['2026-11-30', '2026-11-25', '2026-11-22', '2026-11-19', '2026-11-18'], 'inline table shows the 5 most recent entries newest-first');
+    assert.match(paged, /popovertarget="ct-gifts-all">View more \(all 7 payments\)<\/button>/);
+    const modalBody = paged.match(/<table class="ct-sheet"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/)?.[1] || '';
+    const modalDates = [...modalBody.matchAll(/datetime="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(modalDates, ['2026-11-30', '2026-11-25', '2026-11-22', '2026-11-19', '2026-11-18', '2026-11-15', '2026-11-14'], 'spreadsheet modal lists all entries newest-first');
+    // Running totals climb chronologically: newest row (row #1) equals grand total ($85), oldest row (#7) equals first payment ($5).
+    assert.match(modalBody, /<td class="ct-sheet-rn">1<\/td><td><time datetime="2026-11-30">30 November 2026<\/time><\/td><td>Stripe \(one time\)<\/td><td class="ct-num">\$25<\/td><td class="ct-num ct-sheet-run">\$85<\/td>/);
+    assert.match(modalBody, /<td class="ct-sheet-rn">7<\/td><td><time datetime="2026-11-14">14 November 2026<\/time><\/td><td>GitHub Sponsors<\/td><td class="ct-num">\$5<\/td><td class="ct-num ct-sheet-run">\$5<\/td>/);
   });
 
   it('draws the shrine as a link to Sponsors that the script turns into the game\'s verb menu', { skip: skipPhp }, () => {
