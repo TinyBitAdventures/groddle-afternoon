@@ -225,6 +225,8 @@ export const BAG_SORTS = Object.freeze([
   sortRow('sort_musicblocks', 'Sort: Musicblocks', 'Specialize this bag for musicblocks', 'Musicblocks', 'musicblock', 'This bag is currently sorted by musicblocks', 58),
   sortRow('sort_emblems', 'Sort: Emblems', 'Specialize this bag for emblems', 'Emblems', 'emblem', 'This bag is currently sorted by emblems', 59),
   sortRow('sort_drinks', 'Sort: Drinks', 'Specialize this bag for drinks', 'Drinks', 'drink', 'This bag is currently sorted by drinks', 60),
+  // Ours (dec-27-check-calls Call #496, Femke): potions (all takeable potion_base items, tools/build-pack-slots.mjs).
+  sortRow('sort_potions', 'Sort: Potions', 'Specialize this bag for potions', 'Potions', 'potion', 'This bag is currently sorted by potions', 60.5),
   sortRow('sort_food', 'Sort: Food', 'Specialize this bag for food', 'Food', 'foodbonus', 'This bag is currently sorted by food', 61),
   // Ours (I728; Glitch had none): what the kitchen tools' recipes use that no other sort takes (tools/build-pack-slots.mjs).
   sortRow('sort_ingredients', 'Sort: Ingredients', 'Specialize this bag for buns, sauces, spices, cheese, fruit and other things you cook with', 'Ingredients', 'ingredient', 'This bag is currently sorted by ingredients', 61.5),
@@ -263,6 +265,7 @@ export const BAG_SORT_ICONS = Object.freeze({
   sort_musicblocks: 'musicblock_d_green_01',
   sort_emblems: 'emblem_friendly',
   sort_drinks: 'beer',
+  sort_potions: 'potion_rainbow_juice',
   sort_food: 'sammich',
   sort_ingredients: 'mushroom',
   sort_staples_ab: 'bean_plain',

@@ -31,8 +31,8 @@ import { NO_REALTIME_STATES } from './online-request.js?v=5fa7a635';
  */
 export const LOCAL_STATES = NO_REALTIME_STATES;
 
-export const CLAIM_WAIT_MS = 3000;
-export const RECLAIM_MS = 1200;
+export const CLAIM_WAIT_MS = 8000;
+export const RECLAIM_MS = 400;
 
 /** items/quoin.js 84 and 162-174: the types that shard and the stat each shows. */
 export const SHARD_STATS = Object.freeze({ xp: 'iMG', mood: 'mood', energy: 'energy', currants: 'currants' });
@@ -138,7 +138,8 @@ export function createSharedQuoinBook() {
       const next = normalizeSync(msg);
       if (!next) return null;
       sync = next;
-      for (const k of [...pending.keys()]) if (!k.startsWith(`${next.street}#`)) pending.delete(k);
+      // #1910: keep in-flight claims from the street just left until answered or expired
+      // so a late quoin_got crossing a signpost still credits its reward.
       return sync;
     },
 

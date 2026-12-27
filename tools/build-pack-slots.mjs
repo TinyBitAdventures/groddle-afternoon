@@ -121,6 +121,8 @@ export function packSlotsSource(gsjs = GSJS) {
   const sorted = new Set(SORT_TAGS.flatMap((t) => sortTags[t]));
   sortTags.ingredient = [...new Set([...kitchenInputs(gsjs), ...INGREDIENTS_EXTRA])]
     .filter((id) => sets.fridgeFood.includes(id) && !sorted.has(id) && !TREAT.test(id));
+  // Ours (dec-27-check-calls Call #496, Femke): potions (all takeable items inheriting potion_base).
+  sortTags.potion = items.filter((it) => it.takeable && (it.parents || []).includes('potion_base')).map((it) => it.id);
   // Group the stackmax table by value so the module stays small.
   const byMax = {};
   for (const [id, max] of Object.entries(stackmax)) (byMax[max] ||= []).push(id);
@@ -154,7 +156,7 @@ export function packSlotsSource(gsjs = GSJS) {
     '',
     '/** Internal Sortitude: the classes each sort category takes (catalog_tags.js; bag.js:803-808 leaves out nobag_<tag>). */',
     'const SORT_TAG_GROUPS = {',
-    ...[...SORT_TAGS, 'ingredient'].map((t) => `  ${t}: ${JSON.stringify(sortTags[t].sort().join(' '))},`),
+    ...[...SORT_TAGS, 'ingredient', 'potion'].map((t) => `  ${t}: ${JSON.stringify(sortTags[t].sort().join(' '))},`),
     '};',
     '/** @type {Map<string, Set<string>>} */',
     "export const SORT_TAG_CLASSES = new Map(Object.entries(SORT_TAG_GROUPS).map(([t, ids]) => [t, new Set(ids ? ids.split(' ') : [])]));",

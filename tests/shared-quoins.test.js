@@ -106,7 +106,9 @@ describe('the book', () => {
     book.synced(SYNC);
     book.claim('GQTEST', 1, 0);
     book.synced({ ...SYNC, street: 'GOTHER' });
-    assert.equal(book.isPending('GQTEST', 1), false, 'a sync for another street drops claims here');
+    assert.equal(book.isPending('GQTEST', 1), true, '#1910: in-flight claim stays booked across street change for late quoin_got');
+    assert.deepEqual(book.expire(CLAIM_WAIT_MS), [{ street: 'GQTEST', i: 1 }]);
+    assert.equal(book.isPending('GQTEST', 1), false);
   });
 
   it('shapes shards for the bolts and the server status', () => {
@@ -329,6 +331,63 @@ describe('a mystery quoin in multiplayer', () => {
     assert.ok(engine.log.includes('grant:2:3:QUOIN_GOT'), engine.log.join('|'));
     assert.ok(engine.log.includes('resolved:2:mood'), engine.log.join('|'));
     assert.equal(engine.data.sharedQuoinLast, 'got:2:3:mood');
+  });
+});
+
+describe('#1910 weak-connection quoin netcode hardening', () => {
+  it('applies quoins pushed on join immediately, flushes move before claim, and credits late quoin_got after leaving', async () => {
+    const { sharedQuoinsFeature } = await import('../public/js/features/shared-quoins-feature.js?fresh=weak-conn-1910');
+    const client = fakeClient();
+    const events = [];
+    const origSend = client.send.bind(client);
+    client.send = (kind, payload) => {
+      events.push(`send:${kind}`);
+      return origSend(kind, payload);
+    };
+    const engine = fakeEngine('multiplayer', client);
+    const origQuery = engine.query;
+    engine.query = (hook, ...args) => {
+      if (hook === 'flushMove') {
+        events.push('flushMove');
+        return true;
+      }
+      return origQuery(hook, ...args);
+    };
+    const origGrant = engine.grantQuoin;
+    engine.grantQuoin = (q, shared) => {
+      if (shared?.late) {
+        engine.log.push(`late-grant:${q.naturalQuoinIndex}:${shared.amount}:${q.typeId}:${shared.resolved || ''}`);
+        return true;
+      }
+      return origGrant(q, shared);
+    };
+
+    sharedQuoinsFeature.onStreetEnter({}, engine);
+    client.street = 'GQTEST';
+    // Server pushes quoins directly on join before client tick runs!
+    client.emit('msg:quoins', SYNC);
+    assert.equal(engine.quoins.filter((q) => q.sharedQuoin).length, 2, 'quoins applied immediately on msg:quoins without waiting for onTick');
+    client.emit('roster', { street: 'GQTEST', players: [] });
+    assert.deepEqual(client.sent.map((m) => m.t), ['quoin_status'], 'no redundant quoin_sync when server already pushed quoins');
+
+    // Touch quoin 0: flushMove runs strictly before quoin_claim.
+    const q0 = quoinAt(engine, 0);
+    events.length = 0;
+    assert.equal(sharedQuoinsFeature.quoinTouched(q0, engine), true);
+    assert.deepEqual(events, ['flushMove', 'send:quoin_claim']);
+
+    // Player leaves GQTEST and enters GOTHER before quoin_got arrives!
+    sharedQuoinsFeature.onStreetClear(engine);
+    engine.streetTsid = 'GOTHER';
+    engine.quoins = [];
+    sharedQuoinsFeature.onStreetEnter({}, engine);
+    client.street = 'GOTHER';
+    client.emit('msg:quoins', { ...SYNC, street: 'GOTHER', quoins: [], shared: false });
+
+    // Late quoin_got arrives from GQTEST -> still credited without spawning a ghost quoin on GOTHER!
+    client.emit('msg:quoin_got', { street: 'GQTEST', i: 0, type: 'currants', amount: 5, x: 100, y: 800, crowd: 1, shards: [] });
+    assert.ok(engine.log.includes('late-grant:0:5:currants:'), engine.log.join('|'));
+    assert.equal(engine.quoins.length, 0, 'no ghost quoin spawned on new street');
   });
 });
 

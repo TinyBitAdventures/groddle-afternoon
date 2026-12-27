@@ -78,7 +78,7 @@ describe('the sort verbs match the source (bag_generic_gray.js 30-473)', { skip:
       return src.slice(at, src.indexOf('\nverbs.', at + 10));
     };
     for (const row of BAG_SORTS) {
-      if (row.id === 'sort_ingredients') continue; // ours (I728, tests/bag-sort-ingredients-i728.test.js)
+      if (row.id === 'sort_ingredients' || row.id === 'sort_potions') continue; // ours (I728 / dec-27-check-calls)
       const block = verb(row.id);
       assert.ok(block.length > 50, row.id);
       assert.match(block, new RegExp(`"name"\\s*: "${row.label.replace(/[.+]/g, '\\$&')}"`), row.id);
@@ -324,7 +324,7 @@ describe('the bag menu (features/bags-feature.js)', () => {
     // The verb ids are the flat list's (bags_sort:<id>), in sort_on order (verbs.sort_all 50 to sort_staples_a 64).
     assert.deepEqual(sub.map((v) => v.id), ['bags_sort:sort_all', ...BAG_SORTS.map((r) => `bags_sort:${r.id}`)]);
     assert.deepEqual(BAG_SORTS.map((r) => r.sortOn), [...BAG_SORTS.map((r) => r.sortOn)].sort((a, b) => a - b));
-    assert.deepEqual(sub.map((v) => v.label), ['All', 'Keys', 'Cards', 'Alchemy', 'Manufacturing', 'Mining, etc.', 'Herbs, etc.', 'Crops, etc.', 'Musicblocks', 'Emblems', 'Drinks', 'Food', 'Ingredients', 'Staples A+B', 'Staples B', 'Staples A']);
+    assert.deepEqual(sub.map((v) => v.label), ['All', 'Keys', 'Cards', 'Alchemy', 'Manufacturing', 'Mining, etc.', 'Herbs, etc.', 'Crops, etc.', 'Musicblocks', 'Emblems', 'Drinks', 'Potions', 'Food', 'Ingredients', 'Staples A+B', 'Staples B', 'Staples A']);
     assert.ok(sub.every((v) => !/^Sort: /.test(v.label)));
     // The source's tooltips stay on each choice.
     assert.equal(sub[0].tooltip, BAG_SORT_COPY.all.tooltip);

@@ -183,8 +183,23 @@ function onGot(engine, msg) {
   const grab = normalizeGrab(msg);
   if (!grab) return;
   const asked = book.taken(grab.street, grab.i);
-  // Off that street already (the answer crossed a signpost): nothing to draw or give.
-  if (grab.street !== entered) return;
+  // #1910: if the player just crossed a signpost while quoin_claim was in flight, the server
+  // already consumed the quoin and sent quoin_got; still credit the reward without spawning here.
+  if (grab.street !== entered) {
+    if (!asked) return;
+    const sound = quoinShardGrabberSound(grab.shards.length);
+    const lateQuoin = {
+      x: Number(engine.player?.x) || 0,
+      y: (Number(engine.player?.y) || 0) - 48,
+      typeId: QUOIN_TYPES[grab.type] ? grab.type : 'xp',
+      naturalQuoinIndex: grab.i,
+      quoinClass: '',
+      sharedQuoin: true,
+    };
+    engine.grantQuoin?.(lateQuoin, { amount: grab.amount, resolved: grab.resolved, share: { sound }, late: true });
+    publish(engine, `got:${grab.i}:${grab.amount}${grab.resolved ? `:${grab.resolved}` : ''}`);
+    return;
+  }
   let q = findQuoin(engine, grab.i);
   if (!asked) {
     if (q) engine.takeQuoin(q);
@@ -261,7 +276,12 @@ function attach(engine, c) {
   book = createSharedQuoinBook();
   unsub = [
     c.on('msg:quoins', (msg) => {
-      if (book.synced(msg)) publish(engine);
+      if (!book.synced(msg)) return;
+      if (msg.street === entered && applied !== entered && entered === sharedStreet(engine)) {
+        applySync(engine);
+        mode = currentMode(engine);
+      }
+      publish(engine);
     }),
     c.on('msg:quoin_got', (msg) => onGot(engine, msg)),
     c.on('msg:quoin_taken', (msg) => onTaken(engine, msg)),
@@ -281,7 +301,8 @@ function attach(engine, c) {
       if (street === asked) return;
       asked = street;
       sendStatus(engine, Date.now(), true);
-      c.send('quoin_sync', { street });
+      // #1910: newer servers push `quoins` on join; still ask `quoin_sync` if not yet received (older servers).
+      if (book.sync?.street !== street) c.send('quoin_sync', { street });
     }),
   ];
 }
@@ -359,6 +380,8 @@ export const sharedQuoinsFeature = {
     const i = q.naturalQuoinIndex;
     if (book.isPending(street, i)) return true;
     if (!book.claim(street, i, Date.now())) return true;
+    // #1910: flush latest throttled move immediately before quoin_claim so the server validates against touch coords.
+    if (!engine.query?.('flushMove', engine)) client.flushMove?.();
     if (!client.send('quoin_claim', { street, i })) {
       book.unsent(street, i);
       return true;

@@ -18435,10 +18435,10 @@ const engine = {
     quoins.push(q);
     return q;
   },
-  /** Multiplayer: the realtime server says this player got quoin q ({ amount, resolved, share: { sound } }); the solo reward path. */
+  /** Multiplayer: the realtime server says this player got quoin q ({ amount, resolved, share: { sound }, late? }); the solo reward path. */
   grantQuoin(q, shared) {
-    if (!q || !quoins.includes(q)) return false;
-    return grabWorldQuoin(q, { amount: Number(shared?.amount) || 0, resolved: shared?.resolved || '', share: shared?.share || null });
+    if (!q || (!shared?.late && !quoins.includes(q))) return false;
+    return grabWorldQuoin(q, { amount: Number(shared?.amount) || 0, resolved: shared?.resolved || '', share: shared?.share || null, late: shared?.late === true });
   },
   /** G260: visits to a street before this entry counts (the loading card's rule, G89). */
   streetVisitsBefore(tsid = currentStreetTsid) {
@@ -22004,10 +22004,10 @@ function grabWorldQuoin(q, shared = null) {
     summerStory.pendingQurazies = Math.max(0, summerStory.pendingQurazies - 1);
     if (!summerStory.pendingQurazies) summerStory.qurazyStreetTsid = '';
   }
-  entityLayer.removeChild(q);
+  if (q.parent) entityLayer.removeChild(q);
   const at = quoins.indexOf(q);
   if (at >= 0) quoins.splice(at, 1);
-  const rewardDef = QUOIN_TYPES[result.resolvedTypeId] || q.def;
+  const rewardDef = QUOIN_TYPES[result.resolvedTypeId] || q.def || QUOIN_TYPES[q.typeId] || QUOIN_TYPES.xp;
   const copy = quoinResultCopy(result);
   // QA (G148): base amount > what landed after the mood bonus.
   app.canvas.dataset.quoinLast = `${result.typeId}:${result.amount}>${result.actual}`;

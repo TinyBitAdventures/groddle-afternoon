@@ -73,6 +73,7 @@ const SORT_TAG_GROUPS = {
   animalproduct: "grain grain_bushel meat milk_butterfly",
   trantproduct: "all_spice bean_plain cherry egg_plain general_vapour plain_bubble",
   ingredient: "apple banana birch_syrup black_pepper bun bunch_of_grapes butterfly_butter camphor cardamom cheese cheese_stinky cheese_very_stinky cheese_very_very_stinky cheezy_sauce cinnamon cloudberry cloudberry_jam creamy_catsup cumin curry flour garlic ginger honey hot_n_fizzy_sauce hot_pepper ice lemon licorice mangosteen mild_sauce mushroom mustard nutmeg oats oily_dressing older_spice olive_oil onion_sauce orange pepitas pickle pinch_of_salt pineapple plain_noodles plum pumpkin saffron salmon secret_sauce sesame_oil strawberry sweet_n_sour_sauce tangy_sauce tortilla turmeric wavy_gravy whortleberry whortleberry_jelly wicked_bolognese_sauce",
+  potion: "potion_alphabet_sauce potion_amorous_philtre potion_ancestral_spirits potion_animal_youth potion_avatar_large potion_avatar_mixup potion_avatar_small potion_charades potion_chris potion_draught_of_giant_amicability potion_elixir_of_avarice potion_favor potion_garden_clear potion_garden_fertilize potion_garden_harvest potion_garden_plant potion_garden_water potion_keycutter_tonic potion_rainbow_juice potion_rocky_regeneration_solution potion_rook_balm potion_trantsformation_fluid potion_tree_poison potion_tree_poison_antidote potion_xp",
 };
 /** @type {Map<string, Set<string>>} */
 export const SORT_TAG_CLASSES = new Map(Object.entries(SORT_TAG_GROUPS).map(([t, ids]) => [t, new Set(ids ? ids.split(' ') : [])]));
