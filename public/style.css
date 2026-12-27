@@ -13904,7 +13904,7 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .quest-plate .qp-timer { background: var(--accent, var(--c-blue-56b)); }
 [data-ui="modern"] .quest-plate .qp-timer.is-low { background: var(--c-red-55); }
 [data-ui="modern"] .quest-plate .qp-stage,
-[data-ui="modern"] .quest-plate .qp-progress { color: var(--text-muted); }
+[data-ui="modern"] .quest-plate .qp-progress { color: inherit; opacity: 0.85; } /* the plate's own ink: dark on a computer, light on a phone (it was brown on the phone's dark plate) */
 @media (max-width: 1100px) {
   [data-ui="modern"] .quest-plate .qp-stage { display: none; }
 }
@@ -15975,7 +15975,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
 [data-ui="modern"] #imagination-panel .img-mini .img-mini-card { box-shadow: var(--shadow-2); }
 [data-ui="modern"] #imagination-panel .img-mini .img-tag { background: var(--surface-sunken); color: var(--text-muted); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 [data-ui="modern"] #imagination-panel .img-foot-bar { gap: var(--space-3); }
-[data-ui="modern"] #imagination-panel .img-foot { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: var(--space-3); flex-wrap: nowrap; }
+[data-ui="modern"] #imagination-panel .img-foot { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: var(--space-1) var(--space-3); flex-wrap: wrap; } /* #1906: two buttons left the note one word a line on a phone */
 [data-ui="modern"] #imagination-panel .img-foot button {
   flex: none;
   height: 32px;
