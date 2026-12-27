@@ -2871,9 +2871,29 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7745,
+  "commits": 7750,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "The homes on their way are called estates"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Your places counts your home street among your homes"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "fix",
+    "text": "Furniture you buy is in the Decorate tray at once, without leaving the tab"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "A Snap linked on the website's boards and in its chat shows its picture"
+   },
    {
     "date": "2026-12-27",
     "kind": "improve",
@@ -2973,26 +2993,6 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "The Señor Funpickle and a Cubimal come back to the slot they left (#1885)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "Softer lines on an older face, and a Faint setting (#1897)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Walk to the very ends of a Bog apartment's rooms"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Scale Lab Tii Wall Crest to match sibling Giant Wall Crests (#1893)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Goods from a letter keep their wear and look, and key-holders move only plain copies"
    }
   ]
  },
