@@ -79,8 +79,8 @@
 import { asWritten } from '../html-text.js?v=4835aba1';
 import { itemName as nameOfItem } from '../item-names.js?v=02574403';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackItemSlots, removeItem } from '../inventory.js?v=f2b875a0';
-import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=3b5ce541';
-import { homesFeature } from './homes-feature.js?v=df2332d3';
+import { homeStreetLayout, towerItem } from '../home-cultivation.js?v=9d50f009';
+import { homesFeature } from './homes-feature.js?v=d97093ba';
 import { towerApi } from './home-tower-feature.js?v=6b744f7e';
 import { levelInfoForXp } from '../progression.js?v=03407362';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=fd83a729';
@@ -158,9 +158,9 @@ import { BIRTHDAY_LINES, BIRTHDAY_REPLIES, buddyOnUrDay, ownerImagined } from '.
 import { itemZ } from '../item-bands.js?v=ef8603a4';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
-import { createItemPicker } from '../ui/item-picker.js?v=aa3ffcf0';
+import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=26293b14';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=007a2ad5';
 import { takeDragged } from '../drag-stack.js?v=29f714a0';
 import { worldPoint } from './world-drop-feature.js?v=e4aebf23';
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
@@ -732,7 +732,8 @@ function openDialog(engine, step) {
       }
     });
   }
-  step.extra?.(extra);
+  // #1900: a step whose own part takes the keyboard (the item picker's How many) returns true.
+  const tookFocus = step.extra?.(extra) === true;
   const box = dialog.querySelector('[data-bd-choices]');
   box.innerHTML = '';
   box.classList.toggle('bd-stack', Boolean(step.stack));
@@ -750,7 +751,7 @@ function openDialog(engine, step) {
   dialog.querySelector('.butler-card')?.classList.toggle('bd-wide', Boolean(step.wide));
   dialog.hidden = false;
   if (input) requestAnimationFrame(() => input.focus());
-  else requestAnimationFrame(() => box.querySelector('button')?.focus());
+  else if (!tookFocus) requestAnimationFrame(() => box.querySelector('button')?.focus());
   if (view?.butler && st.owned) {
     faceX(engine.player?.x ?? rt.x);
     if (step.talk !== false && reactionAllowedLoose()) oneOff(engine, 'talk');
@@ -1844,6 +1845,7 @@ function giveMenu(engine, pre = null) {
     });
     picker.update({ items, selected: pick.key ?? pickKey(chosen), count });
     el.append(picker.el);
+    return picker.open();
   };
   openDialog(engine, {
     key: 'give',

@@ -54,10 +54,10 @@ import { scriptFromTag, scriptLabel } from '../teleportation.js?v=b12c1319';
 import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=af198feb';
 import { isBagClass, unitPlaces, unitRankAt } from '../pack-slots.js?v=45e094a9';
 import { createMinnAccount } from '../minn-account.js?v=5f13a358';
-import { createItemPicker } from '../ui/item-picker.js?v=aa3ffcf0';
+import { createItemPicker } from '../ui/item-picker.js?v=6540e2e8';
 import { countStart } from '../ui/count-chooser.js?v=2c09f704';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=d1844a7c';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=fa4131c7';
 import { noteDropWire } from '../ground-notes.js?v=1393e1f7';
 import {
   BOX_KEEP,
@@ -628,8 +628,7 @@ function createSession(engine, client) {
 
   /** The keyboard starts in the window: at How many for a stack already picked, else the search (not on a phone: no keyboard pops up). */
   function focusPicker() {
-    if (globalThis.matchMedia?.('(pointer: coarse)')?.matches) return;
-    requestAnimationFrame(() => (give?.pick ? picker.focusCount() : picker.focus()));
+    picker.open();
   }
 
   function close() {

@@ -354,6 +354,19 @@ export function createItemPicker(doc, opts) {
       // #666: its number selected, as every count field opens (a phone's picked tile takes the focus instead).
       if (!openCountField(chosen.querySelector('.count-pop-num'), tiles.get(selected))) tiles.get(selected)?.focus({ preventScroll: true });
     },
+    /**
+     * #1900: the keyboard starts in the picker as its window opens: at How many (its number selected) for a
+     * stack already picked, else the search. Not on a phone, so no keyboard pops up. True when it took the focus.
+     */
+    open() {
+      if (globalThis.matchMedia?.('(pointer: coarse)')?.matches) return false;
+      requestAnimationFrame(() => {
+        if (!el.isConnected) return;
+        if (selectedItem()) this.focusCount();
+        else this.focus();
+      });
+      return true;
+    },
     clearSearch() {
       search.value = '';
       query = '';
