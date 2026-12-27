@@ -47,20 +47,20 @@ import { itemName } from '../item-names.js?v=02574403';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=49b01be4';
-import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=a1d88d57';
+import { CARD_CATALOG_TEXT } from '../library-card-catalog.js?v=335ed1e8';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=f2b875a0';
-import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=8e27e665';
-import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=d65923a3';
-import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=1b02a459';
+import { flipFurniture, furnitureDef, furnitureDrawsInFront, furnitureSize, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, restLines, restackFurniture, riders, setHomeTexture, pieceScale } from '../home-decor.js?v=67847eba';
+import { UPGRADE_TEXT, applyUpgrade, currantsText, pieceLabel, upgradeVerb } from '../furniture-upgrades.js?v=238f4c2b';
+import { closeUpgradePicker, openUpgradePicker, placeUpgradePicker, upgradePickerOpen } from '../furniture-upgrade-picker.js?v=7ede2c9c';
 import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { anchorBottomCentre } from '../sprite-feet.js?v=c6e48011';
 import { drawnCopy } from '../drawn-copy.js?v=62b6da09';
 import { pickFront } from '../pick.js?v=a8175a4f';
 import { TOOL_CONDITION_CATALOG, keepsOnlyLook, plainCopies, plainCopiesLast, syncToolCopies, takeFullChargeCopies } from '../tools.js?v=0ee68ad3';
 import { FREE_TEXT, dressPriceDialog } from '../hall-free-box.js?v=311d32ab';
-import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=75546f30';
+import { STORAGE_TEXT, cabinetDef, isStorageClass, newOpId, normalizeContents } from '../home-storage.js?v=4813826d';
 import { isTrophyCaseClass } from '../old-house-storage.js?v=d6c7b2bf';
-import { stackMaxOf } from '../pack-slots.js?v=45e094a9';
+import { stackMaxOf } from '../pack-slots.js?v=1e02af52';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=522a06cf';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { BAND_Z, WORLD_LABEL_Z } from '../item-bands.js?v=ef8603a4';
@@ -132,23 +132,23 @@ import {
   shouldPromptShopPrice,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=103cf4ec';
+} from '../group-hall-social.js?v=aeb558d2';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bd836a40';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=cd17ceea';
-import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=4ceb315d';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=95b970f8';
+import { hallRoomScene, moveGrabOffset } from './homes-feature.js?v=5a5a1908';
 import { HALL_HUT_ART } from '../group-hall-upgrades.js?v=39c307d6';
-import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=a045f368';
+import { enterHall, leaveToLot } from './group-hall-street-feature.js?v=26493aba';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { platformsScreen } from '../street-model.js?v=4ded635c';
-import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=2f07b133';
+import { LIBRARY_ARRIVE_X, LIBRARY_EXIT, LIBRARY_TEXT, libraryAnnexFor, libraryClearOfDoor, libraryFrontSpot, libraryJob, libraryRoomDecor, libraryTsid } from '../group-hall-library.js?v=e525a601';
 import { HALL_BOOK_PLACES } from '../group-hall-books.js?v=2781a574';
-import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=d55d6910';
-import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=ff1bc440';
+import { HALL_ARRANGE_TEXT, createHallArrange, fixtureOfTarget } from '../hall-arrange.js?v=74c1552b';
+import { ARRANGE_TEXT, arrangeStorage, furnitureDepthStep, furnitureDepthTarget, loadArrangePrefs } from '../home-arrange.js?v=b75df5fb';
 import { FINE_TOUCH_TEACHES, hasFineTouch } from '../nudgery.js?v=798062b6';
-import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=5eeecddf';
-import { isHomePlaceTsid } from '../homes.js?v=d3871563';
-import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=0a7e84bc';
+import { arrangeOnlyChange, arrangeOnto } from '../home-steward.js?v=e69cd296';
+import { isHomePlaceTsid } from '../homes.js?v=9f84bca3';
+import { isTesterLabTsid, isWeirdRoomTsid } from '../tester-lab.js?v=a980c390';
 import { LIGHT_TEXT, isLampFurniture, lightPickerRows, lightStep, pickedLevel, pieceLightLevel, setPieceLight, setRoomLights, togglePieceLight } from '../home-lights.js?v=3211e8ea';
 import { createContextMenu } from '../ui/context-menu.js?v=5de18621';
 
@@ -296,7 +296,9 @@ function createSite() {
       try { data = await res.json(); } catch { /* not JSON */ }
       if (res.status === 403 && data?.code === 'rest_cookie_invalid_nonce' && attempt === 0 && (await refresh())) continue;
       if (character && isCharacterChanged(res.status, data)) announceCharacterChanged(globalThis, { character, path });
-      if (!res.ok) throw Object.assign(new Error(typeof data?.message === 'string' ? data.message : HALL_TEXT.offline), { status: res.status, code: data?.code || '', data });
+      // #1920: a refusal (a box, the cabinet: { status: 'refused', why, text }) says why in `text`; without it
+      // every one read as the hall being out of reach.
+      if (!res.ok) throw Object.assign(new Error([data?.message, data?.text].find((t) => typeof t === 'string' && t) || HALL_TEXT.offline), { status: res.status, code: data?.code || '', data });
       return data;
     }
     throw new Error(HALL_TEXT.offline);
