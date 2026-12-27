@@ -81,6 +81,7 @@
  * '' with none), routeLegs (walk:<streets>|ride:<stops>, comma-separated), routeLegsOpen (1 while the
  * card's legs show), routePref (shortest|streets), routeNotOnFoot (1 while a Streets only route is the
  * shortest), routePrefReplan (replanned|kept, after Routes changed), routeErrand (the card's errand line),
+ * routeNearer (<tsid>:<streets away> while the card offers a nearer vendor or Shrine, #1911),
  * routeGoal (<label>@<x> while the arrow leads to it on this street, <label>:met once beside it).
  */
 
@@ -93,7 +94,7 @@ import { countItem, itemIcon } from '../inventory.js?v=f2b875a0';
 import { hellFeature } from './hell-feature.js?v=a11c291e';
 import { postReachY } from '../street-model.js?v=4ded635c';
 import { communityMap, travelAllowed } from '../community-map.js?v=d452f4a4';
-import { offMapStreet } from '../map-graph.js?v=ebae06d4';
+import { offMapStreet } from '../map-graph.js?v=a016d703';
 import {
   ROUTE_COLOR,
   ROUTE_COLOR_CSS,
@@ -141,9 +142,9 @@ import {
   subwayRides,
   tsidAliases,
   upsertSavedRoute,
-} from '../map-routes.js?v=a25b5d7a';
-import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=c5c2dc50';
-import { getQuestCatalog } from '../content-catalogs.js?v=c7749fba';
+} from '../map-routes.js?v=eab08cb5';
+import { ERRAND_MAX, ERRAND_TEXT, GOAL_NEAR_Y, besideGoal, errandOf, findGoal, goalElsewhere, goalOf, normalizeGoal, withErrand } from '../map-errand.js?v=cc62870c';
+import { getQuestCatalog } from '../content-catalogs.js?v=8f4252f5';
 import { ROUTE_PREF_CHOICES, ROUTE_PREF_SHORTEST, ROUTE_PREF_STREETS, parseRoutePref, routePref } from '../route-pref.js?v=3db01881';
 import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=f8e1e050';
 
@@ -300,6 +301,8 @@ let errandEditing = false;
 /** Austin 2026-12-11 (option D): the card's list of legs, opened by a press on its body (until pressed again or a new route). */
 let legsOpen = false;
 let escapeBound = false;
+/** #1911: a nearer vendor or Shrine than the route's, worked out as each street is entered ({ from, was, street, hops }), or null. */
+let nearer = null;
 let auto = { at: 0, key: '' };
 let demoDone = false;
 /** &routedemo with &subwaypapers=1: when to try the gated demo route again (demoSetup), and how often it has. */
@@ -574,6 +577,52 @@ function goalHere(engine, opts = {}) {
   engine.save?.();
   refresh(engine);
   return { ok: true, route };
+}
+
+/** #1911: what would do for a goal: the kinds of vendor (vendor-finder-feature), or the Giant's Shrines (game.js). */
+function goalKinds(engine, goal) {
+  if (goal.kind === 'shrine') return [{ key: goal.keys[0], label: goal.label, streets: engine.shrineStreets?.(goal.keys[0]) || [] }];
+  return engine.query?.('routeGoalKinds', goal, engine) || [];
+}
+
+/**
+ * #1911 (ours, Austin 2026-12-27: "offers to update to shortest new route"): a route to the nearest vendor or
+ * Shrine keeps its street when you teleport; when another one is now fewer streets away than what is left,
+ * the card offers it. Never for a route of several stops, or once you are there.
+ */
+function findNearer(engine) {
+  const r = state.route;
+  const goal = goalOf(r);
+  const graph = roads(engine);
+  if (!goal || goal.met || r.arrivedAt || !graph || routeStops(r).length > 1 || offWorld(engine) || underground(engine)) return null;
+  const from = engine.streetTsid || '';
+  const streets = [...new Set(goalKinds(engine, goal).flatMap((k) => k.streets))].sort();
+  const offer = (street, hops) => ({ from, was: r.destination, street, hops });
+  if (streets.some((t) => sameStreet(t, from))) return offer(from, 0);
+  if (!streets.length) return null;
+  const path = routeOnFoot(graph, routeStreet(engine), streets, { rides: ridesFor(engine, r.source), oneWay, startCut: cutHere(engine) }, onFootFor(engine, effectiveRoutePref(r)));
+  if (!path) return null;
+  const step = currentStep(engine);
+  const left = step.status === 'on' ? step.remaining.length - 1 : Infinity;
+  return path.length - 1 < left ? offer(path[path.length - 1], path.length - 1) : null;
+}
+
+/** The offer while it still holds: the same street and the same route it was worked out for. */
+const nearerNow = (engine) => (nearer && state.route && !state.route.arrivedAt && nearer.was === state.route.destination && nearer.from === engine.streetTsid && routeStops(state.route).length < 2 ? nearer : null);
+
+/** The card's Go there instead. */
+function takeNearer(engine) {
+  const o = nearerNow(engine);
+  const r = state.route;
+  const next = o ? goalElsewhere(goalOf(r), r.findNote, goalKinds(engine, goalOf(r)), o.street) : null;
+  if (!next) return { ok: false };
+  const goalAt = () => next;
+  if (o.hops) return setRoute(engine, { to: o.street, source: r.source, prefer: r.prefer, goalAt });
+  const was = state;
+  state = { ...state, route: null };
+  const res = goalHere(engine, { goalAt });
+  if (!res.ok) state = was;
+  return res;
 }
 
 function replanCurrentLeg(engine, extraOpts = {}) {
@@ -1447,7 +1496,7 @@ html.touch-phone .route-gps-errand-form input{font-size:var(--fs-lg)}
 }
 @media (max-width:700px){.route-gps{top:46px;max-width:calc(100% - 20px)}}
 @media (orientation:portrait){:root.phone-layout .route-gps.is-chip{grid-template-columns:30px;gap:0;padding:3px;border-radius:var(--radius-round)}
-  :root.phone-layout .route-gps.is-chip :is(.route-gps-text,.route-gps-x,.route-gps-errand,.route-gps-errand-form){display:none}
+  :root.phone-layout .route-gps.is-chip :is(.route-gps-text,.route-gps-x,.route-gps-errand,.route-gps-errand-form,.route-gps-nearer){display:none}
   :root.phone-layout .route-gps.is-chip.no-arrow .route-gps-arrow{display:grid}}
 .route-gps-arrow{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--radius-round);background:${ROUTE_COLOR_CSS};box-shadow:inset 0 0 0 2px var(--c-gold-58);cursor:pointer}
 .route-gps-arrow:hover,.route-gps-arrow:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold-58),0 0 0 3px color-mix(in srgb, var(--c-yellow-93) 55%, transparent);outline:none}
@@ -1475,7 +1524,13 @@ html.touch-phone .route-gps-errand-form input{font-size:var(--fs-lg)}
 .route-gps-total b{font:var(--fw-heavy) var(--fs-3xl)/var(--lh-none) var(--font-ui)}
 .route-gps-total small{font:var(--fw-bold) var(--fs-2xs)/var(--lh-snug) var(--font-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
 .route-gps.has-legs{max-width:min(340px,48%)}
-.route-gps-legs{grid-column:1/-1;grid-row:5;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
+.route-gps-nearer{grid-column:1/-1;grid-row:5;display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-2) 0 var(--sp-1);padding:var(--sp-2) var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-bright);color:var(--text);font:400 var(--fs-sm)/var(--lh-snug) var(--font-ui);text-align:left;cursor:pointer}
+.route-gps-nearer[hidden]{display:none}
+.route-gps-nearer span{flex:1;min-width:0;overflow-wrap:anywhere}
+.route-gps-nearer b{flex:none;max-width:45%;padding:var(--sp-1) var(--sp-4);border-radius:var(--radius-pill);background:var(--route-walk-bg);color:var(--route-walk-ink);font-weight:var(--fw-bold)}
+.route-gps-nearer:hover{border-color:var(--border-strong)}
+.route-gps-nearer:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.route-gps-legs{grid-column:1/-1;grid-row:6;min-width:0;margin:var(--sp-2) 0 0;padding:var(--sp-2) 0 0;border-top:1px solid var(--border);font:400 var(--fs-md)/var(--lh-snug) var(--font-ui);color:var(--text)}
 .route-gps-legs[hidden]{display:none}
 .route-gps-mode{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin:0 0 var(--sp-2);padding:2px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-sunken)}
 .route-gps-mode[hidden]{display:none}
@@ -1616,6 +1671,7 @@ function ensureGps(engine) {
     <button type="button" class="route-gps-errand" data-route-errand="" title="${ERRAND_TEXT.edit}" hidden><img alt="" hidden><span class="route-gps-errand-words"></span>${PENCIL_SVG}</button>
     <form class="route-gps-errand-form" data-route-errand-form="" hidden><input type="text" maxlength="${ERRAND_MAX}" autocomplete="off" enterkeyhint="done" aria-label="${ERRAND_TEXT.field}" placeholder="${ERRAND_TEXT.placeholder}"><button type="submit">${ERRAND_TEXT.save}</button></form>
     <button type="button" class="route-gps-x" aria-label="Clear this route" title="Clear this route">×</button>
+    <button type="button" class="route-gps-nearer" data-route-nearer="" hidden><span></span><b>${ERRAND_TEXT.nearerGo}</b></button>
     <div class="route-gps-legs" id="route-gps-legs" aria-live="off" hidden>
       <div class="route-gps-queue" data-route-gps-queue="" hidden>
         <div class="route-gps-queue-head"><span data-route-gps-queue-title=""></span><button type="button" data-route-gps-share="">Share</button></div>
@@ -1700,6 +1756,15 @@ function ensureGps(engine) {
     body.focus();
   });
   bindErrand(engine, el);
+  const nearerBtn = el.querySelector('.route-gps-nearer');
+  nearerBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+  });
+  nearerBtn.addEventListener('click', () => {
+    // It goes with the press: the avatar's keys come back to the game.
+    nearerBtn.blur();
+    takeNearer(engine);
+  });
   el.querySelector('.route-gps-map').addEventListener('click', () => {
     if (state.route) engine.openMap?.(hubOf(state.route.destination) || undefined);
   });
@@ -1713,6 +1778,7 @@ function ensureGps(engine) {
     arrow: el.querySelector('.route-gps-arrow'),
     body,
     stopBadge: el.querySelector('.route-gps-stop'),
+    nearer: nearerBtn,
     to: el.querySelector('.route-gps-to'),
     next: el.querySelector('.route-gps-next'),
     hops: el.querySelector('.route-gps-hops'),
@@ -2009,9 +2075,11 @@ function renderGps(engine, step) {
   const errand = errandNow();
   const errandLine = goalOn && errand === goalName ? '' : errand;
   const noteText = note ? ROUTE_TEXT.notOnFoot : '';
+  const offer = nearerNow(engine);
+  const offerText = offer ? ERRAND_TEXT.nearer(label(offer.street), offer.hops) : '';
   const stops = routeStops(state.route);
   const stopSig = stops.length > 1 ? `${routeStopIndex(state.route)}:${stops.join(',')}:${state.route?.routeName || ''}` : '';
-  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}|${stopSig}|${errandLine}|${state.route?.goal?.item || ''}|${errandEditing}|${Boolean(goalOn)}`;
+  const key = `${text.to}|${text.next}|${text.arrived}|${Boolean(text.noArrow)}|${step?.status}|${(step?.remaining || []).join('>')}|${noteText}|${activePref}|${canToggle}|${stopSig}|${errandLine}|${state.route?.goal?.item || ''}|${errandEditing}|${Boolean(goalOn)}|${offerText}`;
   g.el.hidden = false;
   if (key === lastHudKey) return;
   lastHudKey = key;
@@ -2032,6 +2100,8 @@ function renderGps(engine, step) {
   g.goal.textContent = goalOn ? (isTouchDevice() ? ERRAND_TEXT.walkTap : ERRAND_TEXT.walk) : '';
   g.goal.hidden = !goalOn;
   if (goalOn) g.body.title = ERRAND_TEXT.walkTip(goalName);
+  g.nearer.firstElementChild.textContent = offerText;
+  g.nearer.hidden = !offerText;
   g.note.textContent = noteText;
   g.note.hidden = !noteText;
   g.to.textContent = text.to;
@@ -2275,6 +2345,8 @@ function publish(engine, step = currentStep(engine)) {
   engine.setData('routeAltMode', hasAlternateRoute(engine, step) ? '1' : '0');
   engine.setData('routeNotOnFoot', notOnFoot(engine, step) ? '1' : '0');
   engine.setData('routeErrand', errandNow());
+  const offer = nearerNow(engine);
+  engine.setData('routeNearer', offer ? `${offer.street}:${offer.hops}` : '');
   const goal = goalOf(r);
   engine.setData('routeGoal', !goal ? '' : highlight?.kind === 'goal' ? `${goal.label}@${Math.round(highlight.x)}` : `${goal.label}${goal.met ? ':met' : ''}`);
 }
@@ -3228,6 +3300,7 @@ export const mapRoutesFeature = {
         }
         if (res.events.length) engine.save?.();
       }
+      nearer = findNearer(engine);
       refresh(engine);
     };
     if (streetGraphLoaded()) apply();
@@ -3275,6 +3348,12 @@ export const mapRoutesFeature = {
       aimSign(engine);
       pointArrow(engine);
       syncGpsChip(engine);
+      // #1911: an upright phone shows the route as a chip, so the offer is said there, once a street.
+      const offer = nearerNow(engine);
+      if (offer && !offer.said && gpsIsChip()) {
+        offer.said = true;
+        engine.toast?.(`${ERRAND_TEXT.nearer(label(offer.street), offer.hops)}. Tap the route to change it.`, 5000);
+      }
     }
     autoplay(engine, now);
   },
@@ -3300,8 +3379,10 @@ export const mapRoutesFeature = {
   _state() {
     return state;
   },
+  _takeNearer: (engine) => takeNearer(engine),
   _reset() {
     state = createRouteState();
+    nearer = null;
     savedRoutes = [];
     walk = null;
     clearHighlight();

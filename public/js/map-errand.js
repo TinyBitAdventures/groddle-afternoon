@@ -12,6 +12,8 @@
  * - The goal is what stands on the last street: { street, kind: 'vendor'|'shrine', keys, label, item,
  *   met }. `keys`: the store-catalog kinds that would do, or the Giant. `item`: the errand's icon.
  *   `met`: you have stood beside it, so the card says "You Have Arrived!" until you leave.
+ *   `any` (#1911): every kind asked for when only some stand on this street, so a nearer one can be
+ *   offered after a teleport.
  *
  * Pure: no DOM, no engine.
  */
@@ -34,6 +36,9 @@ export const ERRAND_TEXT = Object.freeze({
   walkTap: 'Tap to walk there',
   walkTip: (label) => `Walk to the ${label}`,
   shrine: (giant) => `Shrine to ${giant}`,
+  /** #1911 (ours, Austin 2026-12-27): a teleport put you closer to another one; the route changes only when asked. */
+  nearer: (street, hops) => (hops ? `There is one nearer: ${street}, ${hops} ${hops === 1 ? 'street' : 'streets'} away` : 'There is one on this street'),
+  nearerGo: 'Go there instead',
   buy: (count, item, vendor) => `Buy ${count} ${item}, ${vendor}`,
 });
 
@@ -60,8 +65,9 @@ export function normalizeGoal(goal, streets = null) {
   const kind = goal.kind === 'vendor' || goal.kind === 'shrine' ? goal.kind : '';
   const keys = (Array.isArray(goal.keys) ? goal.keys : []).map(String).filter((k) => KEY.test(k)).slice(0, 12);
   if (!kind || !keys.length) return null;
+  const any = (Array.isArray(goal.any) ? goal.any : []).map(String).filter((k) => KEY.test(k)).slice(0, 12);
   const item = KEY.test(String(goal.item || '')) ? String(goal.item) : '';
-  return { street, kind, keys, label: cleanErrand(goal.label, ERRAND_KEEP), ...(item ? { item } : {}), ...(goal.met ? { met: true } : {}) };
+  return { street, kind, keys, label: cleanErrand(goal.label, ERRAND_KEEP), ...(any.length ? { any } : {}), ...(item ? { item } : {}), ...(goal.met ? { met: true } : {}) };
 }
 
 /** The goal of the leg the route is on now: only when it stands on the street the leg ends at. */
@@ -102,6 +108,22 @@ export const GOAL_NEAR_Y = 160;
 export function besideGoal(sprite, player) {
   if (!sprite || !player) return false;
   return Math.abs(sprite.x - player.x) <= GOAL_NEAR_X && Math.abs(sprite.y - player.y) <= GOAL_NEAR_Y;
+}
+
+/**
+ * PURE (#1911): what a route to the goal at `from` becomes when it goes to `street` instead. `kinds`:
+ * [{ key, label, streets }], every kind that would do. The note keeps its words with the new vendor's
+ * name in place of the old one's; a note the player wrote is left alone.
+ * @returns {{ findNote: string, goal: object }|null}
+ */
+export function goalElsewhere(goal, note, kinds, street) {
+  const there = (kinds || []).filter((k) => k.streets.some((t) => sameStreet(t, street)));
+  if (!goal || !there.length) return null;
+  const { met, ...rest } = goal;
+  const label = there[0].label;
+  const line = String(note || '');
+  const findNote = goal.label && line.endsWith(goal.label) ? line.slice(0, line.length - goal.label.length) + label : line;
+  return { findNote, goal: { ...rest, street, keys: there.map((k) => k.key), label } };
 }
 
 /**

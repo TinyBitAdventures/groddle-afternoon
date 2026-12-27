@@ -20,9 +20,9 @@
  */
 import { getStreetEcologyCatalog } from '../street-ecology.js?v=fe499c55';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { ERRAND_TEXT } from '../map-errand.js?v=c5c2dc50';
+import { ERRAND_TEXT } from '../map-errand.js?v=cc62870c';
 import { storeIconItem } from '../store-icons.js?v=94487095';
-import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=e5e9bbe9';
+import { VENDOR_FINDER_TEXT, kindsSelling, sameStreet, vendorFinderRows, vendorKinds, vendorRowWhere } from '../vendor-finder.js?v=684a3f46';
 
 export const VENDOR_FINDER_FEATURE_ID = 'vendor-finder';
 
@@ -83,6 +83,7 @@ export const vendorFinderFeature = {
           kind: 'vendor',
           keys: wanted.filter((k) => k.streets.some((s) => sameStreet(s, street))).map((k) => k.key),
           label: kind.label,
+          ...(wanted.length > 1 ? { any: wanted.map((k) => k.key) } : {}),
           item: opts?.item || storeIconItem(kind.key),
         },
       };
@@ -110,6 +111,13 @@ export const vendorFinderFeature = {
     engine.pushActivity?.(line);
     engine.setData?.('vendorFinder', `${tag}@${to || 'pending'}`);
     return { ...res, key: kind.key, line };
+  },
+
+  /** #1911: every kind of vendor a route's goal would do with, { key, label, streets } each (map-routes-feature nearerOffer). */
+  routeGoalKinds(goal) {
+    if (goal?.kind !== 'vendor') return null;
+    const keys = goal.any?.length ? goal.any : goal.keys || [];
+    return kinds().filter((k) => keys.includes(k.key));
   },
 
   /** Tests: forget the kinds worked out from the catalog. */

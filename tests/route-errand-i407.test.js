@@ -7,10 +7,10 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ERRAND_MAX, ERRAND_TEXT, cleanErrand, errandOf, normalizeGoal, withErrand } from '../public/js/map-errand.js?v=c5c2dc50';
-import { addRouteStop, createRouteState, enterStreet, normalizeRouteState, planRoute } from '../public/js/map-routes.js?v=a25b5d7a';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a1756334';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=a84ba5c4';
+import { ERRAND_MAX, ERRAND_TEXT, cleanErrand, errandOf, normalizeGoal, withErrand } from '../public/js/map-errand.js?v=cc62870c';
+import { addRouteStop, createRouteState, enterStreet, normalizeRouteState, planRoute } from '../public/js/map-routes.js?v=eab08cb5';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=4e79a36a';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=6d8397c4';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=fe499c55';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';
 
@@ -133,7 +133,7 @@ describe('who writes it (the features)', () => {
     const src = read('js/features/map-routes-feature.js');
     assert.match(src, /g\.errandWords\.textContent = line;/);
     assert.match(src, /maxlength="\$\{ERRAND_MAX\}"/);
-    assert.match(src, /:is\(\.route-gps-text,\.route-gps-x,\.route-gps-errand,\.route-gps-errand-form\)\{display:none\}/, 'the phone chip hides it');
+    assert.match(src, /:is\(\.route-gps-text,\.route-gps-x,\.route-gps-errand,\.route-gps-errand-form,\.route-gps-nearer\)\{display:none\}/, 'the phone chip hides it');
     for (const line of Object.values(ERRAND_TEXT).filter((t) => typeof t === 'string')) assert.doesNotMatch(line, /[\u2013\u2014]/);
   });
 });
