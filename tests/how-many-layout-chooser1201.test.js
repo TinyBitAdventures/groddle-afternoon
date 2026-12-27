@@ -198,6 +198,8 @@ describe('CHOOSER1201 in the browser: the Fuelmaker\'s Refuel How many and the o
     const fm = (await tab.evaluate(() => window.groddleQA.snapshot().interactables.filter((i) => i.classId === 'fuelmaker')))[0];
     await tab.mouse.click(fm.page.x, fm.page.y);
     await tab.waitForFunction(() => !document.getElementById('verb-menu').hidden && document.querySelector('#verb-menu [data-verb="refuel"]'));
+    // A tap's menu fills its foot about 0.3 s after it opens (the first row's words); a foot that never fills still fails.
+    await tab.waitForFunction(() => document.querySelector('#verb-menu .vm-detail')?.textContent.trim(), null, { timeout: 3000 }).catch(() => {});
     const headFaults = await tab.evaluate(layoutFaults, { sel: '#verb-menu .verb-menu-card', classic: ui === 'classic' });
     await tab.click('#verb-menu [data-verb="refuel"]');
     await tab.waitForSelector('#verb-menu [data-verb-count-panel]');
