@@ -8,7 +8,7 @@
  * data). On those, others never appear, and quoins and objects stay local.
  */
 
-import { readRoomStreet } from './home-rooms.js?v=b236908d';
+import { readRoomStreet } from './home-rooms.js?v=f1178dbc';
 import { isPrivateStreet } from './private-streets.js?v=e0a38930';
 
 // #1784 / #1160: local home scene keys (RH_HOME_EXT, RH_HOME_INT, ...) are never public streets;

@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as C from '../public/js/craftybot.js?v=f710d0e5';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=67687db2';
-import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=ec436eab';
-import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=6a0b2376';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=501dcc2f';
+import { homesFeature, towerDropTsid } from '../public/js/features/homes-feature.js?v=4ceb315d';
+import { homeTowerFeature } from '../public/js/features/home-tower-feature.js?v=bfc2fe60';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=e007760f';
 
 const PUB = join(import.meta.dirname, '..', 'public');

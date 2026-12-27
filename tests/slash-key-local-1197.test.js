@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=c759cd54';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=a2ff9c31';
 import { putSlash } from '../public/js/ui/chat-input.js?v=f82496ab';
 import { createNotifier } from '../public/js/notify.js?v=75337d31';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';

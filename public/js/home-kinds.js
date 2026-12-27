@@ -26,7 +26,7 @@ export const HOME_KINDS = Object.freeze({
   house: row({ rooms: false, firstRoom: 0, slot: '', scene: 'RH_HOME_INT', realtime: 'HOUSE_', visit: '_IN', saved: 'decor', savedRooms: '', yards: { back: 'back' }, things: 'b', boxes: 0, sellBack: null, noun: 'house' }),
   apartment: row({ rooms: true, firstRoom: 0, slot: 'apartment', scene: 'RH_HOME_APT', realtime: 'APT_', visit: '_APT', saved: 'apartment', savedRooms: 'apartmentRooms', yards: { balcony: 'p', bog_cellar: 'c' }, things: 'p', boxes: 100000000, sellBack: [4, 5], noun: 'apartment' }),
   treehouse: row({ rooms: true, firstRoom: 0, slot: 'treehouse', scene: 'RH_HOME_TREE', realtime: 'TREE_', visit: '_TREE', saved: 'treehouse', savedRooms: 'treehouseRooms', yards: { tree: 't' }, things: 't', boxes: 200000000, sellBack: [4, 5], noun: 'treehouse' }),
-  model: row({ rooms: true, firstRoom: 1, slot: 'lot', scene: 'RH_HOME_MODEL', realtime: 'MODEL_', visit: '_MODEL', saved: '', savedRooms: 'modelRooms', yards: { model: 'm' }, things: 'm', boxes: 300000000, sellBack: [1, 2], noun: 'model home' }),
+  model: row({ rooms: true, firstRoom: 1, slot: 'lot', scene: 'RH_HOME_MODEL', realtime: 'MODEL_', visit: '_MODEL', saved: '', savedRooms: 'modelRooms', yards: { model: 'm' }, things: 'm', boxes: 300000000, sellBack: [1, 2], noun: 'estate' }),
 });
 
 /** The highest room number (js/home-rooms.js HOME_ROOM_MAX), and how far one room's cabinets are from the next's. */

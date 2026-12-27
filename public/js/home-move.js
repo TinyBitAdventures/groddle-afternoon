@@ -19,8 +19,8 @@
  *
  * PURE: no Pixi, no DOM. The site judges the same (Quarter::shapeOf, Quarter::move).
  */
-import { homeKind, isSoonFloor, lotHouseOf, sellBack } from './quarter.js?v=53587f21';
-import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=ce5004ca';
+import { homeKind, isSoonFloor, lotHouseOf, sellBack } from './quarter.js?v=29649af1';
+import { isGroundTreehouse, isTreehouseBlock, treehouseLot } from './treehouse.js?v=20a3f030';
 import { isBogApartmentStreet } from './bog-apartments.js?v=6451e660';
 
 /** The kind of the home behind a block street: 'lot' | 'apartment' | 'treehouse' | 'model'. */
@@ -71,7 +71,7 @@ export const MOVE_TEXT = Object.freeze({
   yes: 'Move here',
   no: 'Stay where I am',
   shape: "The rooms there are a different shape, so your things couldn't stay where they are.", // Quarter.php TEXT_SHAPE
-  model: "You can't move into or out of a model home. Sell the one you have and buy the other.",
+  model: "You can't move into or out of an estate. Sell the one you have and buy the other.",
   currants: (cost) => `Moving here costs ${n(cost)} currants (more than you have right now!)`,
   done: (from, to, cost) => `You moved from ${from} to ${to}. Everything is just as you left it.${cost > 0 ? ` It cost ${n(cost)} currants.` : cost < 0 ? ` You got ${n(cost)} currants back.` : ''}`,
 });

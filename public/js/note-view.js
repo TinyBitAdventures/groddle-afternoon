@@ -14,7 +14,7 @@
  */
 
 import { markOff } from './ui/why-off.js?v=98613a13';
-import { SNAP_TEXT, appendSnapRichText, bindSnapCardClicks } from './snap-links.js?v=413ce5e8';
+import { SNAP_TEXT, appendSnapRichText, bindSnapCardClicks } from './snap-links.js?v=c4348ddc';
 
 const STYLE_ID = 'note-view-style';
 const CSS = `

@@ -31,12 +31,12 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=ec436eab');
+const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=4ceb315d');
 const {
   INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, flipFurniture, furniturePlatforms, isFurnitureLine, moveFurniture,
   pickUpFurniture, placeFurniture, surfaceHeight, wallTopY, furnitureSize,
-} = await import('../public/js/home-decor.js?v=358ef71e');
-const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=84d1f7b3');
+} = await import('../public/js/home-decor.js?v=8e27e665');
+const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=d65923a3');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=c15fdb7d');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=3ace8bc7');
 const { avatarHeadReach } = await import('../public/js/street-model.js?v=4ded635c');

@@ -18,11 +18,11 @@
  * their home (`owned` is read as before).
  */
 
-import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=b236908d';
-import { HOME_KINDS, homeKindRow } from './home-kinds.js?v=1a3ec7d4';
+import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=f1178dbc';
+import { HOME_KINDS, homeKindRow } from './home-kinds.js?v=42b72604';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=389e2c38';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
-import { blockOf, lotHouseOf } from './quarter.js?v=53587f21';
+import { blockOf, lotHouseOf } from './quarter.js?v=29649af1';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=b22467eb';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -339,8 +339,8 @@ export const HOME_PLACE_TEXT = Object.freeze({
   treehouse: 'You are in your treehouse.',
   leaveTreehouse: 'Use the door to leave your treehouse, or teleport home.',
   /** Ours (own-a-model-home): a model home of yours, left the same way. */
-  model: 'You are in your model home.',
-  leaveModel: 'Use the door to leave your model home, or teleport home.',
+  model: 'You are in your estate.',
+  leaveModel: 'Use the door to leave your estate, or teleport home.',
   /** Lane treehome1206 (three homes): the Home window in and about your treehouse. */
   yourTreehouse: 'Your treehouse',
   leaveTreehouseVerb: 'Leave treehouse',

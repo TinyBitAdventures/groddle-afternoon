@@ -32,9 +32,9 @@ import {
 import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=4037894c';
 import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=eccf9fc7';
 import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=d7288bd3';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=bbd850b5';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=669f46e2';
 import { normalizeListing } from '../public/js/auctions.js?v=b66946d6';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=aa9c05b9';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=75546f30';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=82649e36';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=67a0c80a';
 import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=2ad896f7';

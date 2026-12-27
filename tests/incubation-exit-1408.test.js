@@ -8,8 +8,8 @@ import {
   activeOwnIncubations,
   incubationLeavePromptText,
   incubationLostNotice,
-} from '../public/js/animal-husbandry.js?v=5d7adacf';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=ab377586';
+} from '../public/js/animal-husbandry.js?v=a0e28bd7';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=2485328c';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

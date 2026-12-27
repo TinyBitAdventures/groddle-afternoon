@@ -1,6 +1,6 @@
 /**
  * own-a-model-home, the streets (js/quarter.js WAITING_QUARTERS and QUARTER_ENDS_OPEN, tools/quarter-streets.mjs,
- * tools/waiting-streets.mjs): Alakol Model Homes is ready and not open.
+ * tools/waiting-streets.mjs): Alakol Estates is ready and not open.
  *
  * - While it waits nothing the game, the site or the server reads names it, and every street file is as it was.
  * - Built beside the game: two streets of homes, their numbers, prices and houses, and signposts that lead on from the
@@ -18,14 +18,14 @@ import {
   ABODE_ALL_KINDS, MODEL_TEXT, QUARTERS, QUARTER_ALL_LOTS, QUARTER_BLOCKS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTER_TEXT, WAITING_QUARTERS,
   abodeSlotSummary, blockChoice, blockLots, blockOf, blockOfLot, blockOrder, composeBlockBase, endPostXs, homeArm, homeKind, homeSlot, isModelStreet, judgeClaim, lotHouseOf, lotName, lotPrice,
   modelLayoutOf, normalizeHoldings, normalizeQuarterSlice, quarterById, quarterEnds, quarterSliceSave, quarterStreet, quarterTextFor, refusalText, sellBack, sellBackWords,
-} from '../public/js/quarter.js?v=53587f21';
-import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=37127da5';
-import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=f16a8561';
-import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=fc5b1a87';
-import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=20ead891';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=61b6c8be';
-import { HOME_KINDS } from '../public/js/home-kinds.js?v=1a3ec7d4';
-import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=71385f1c';
+} from '../public/js/quarter.js?v=29649af1';
+import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=fbede67f';
+import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=5ec1fd95';
+import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=2e0a62f7';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=9329dccd';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=67428eec';
+import { HOME_KINDS } from '../public/js/home-kinds.js?v=42b72604';
+import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=1ef706da';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { buildQuarter } from '../tools/quarter-streets.mjs';
@@ -47,7 +47,7 @@ const g = (tsid) => `G${tsid.slice(1)}`;
 /** Its posts, left to right, as [x, the arms' words]. */
 const posts = (s) => [...s.signposts].sort((a, b) => a.x - b.x).map((p) => p.connects.map((c) => c.label));
 
-describe('while they wait', { skip: waits ? false : 'the Alakol Model Homes are open' }, () => {
+describe('while they wait', { skip: waits ? false : 'the Alakol Estates are open' }, () => {
   it('no list has them: not the quarters, the blocks, the lots, the index or the map\'s model homes', () => {
     assert.equal(QUARTER_ENDS_OPEN, false);
     assert.ok(!QUARTERS.some((q) => q.id === 'AM' || q.kind));
@@ -65,7 +65,7 @@ describe('while they wait', { skip: waits ? false : 'the Alakol Model Homes are 
   });
 
   it('no built file of the game, the site or the server names them', () => {
-    const names = /[GL]QRAM\d|Alakol Model Homes|Model Houses/;
+    const names = /[GL]QRAM\d|Alakol Estates|Model Houses/;
     // Code may speak of them (it is what opens them); what a tool writes may not: every asset and page, and the
     // modules whose head says what generates them.
     const written = (path, rel) => !rel.endsWith('.js') || !/^js\//.test(rel) || /generated|built by|written by tools|do not edit/i.test(readFileSync(path, 'utf8').slice(0, 1200));
@@ -115,7 +115,7 @@ describe('the two streets', () => {
     for (const [b, cost, houses] of [[LARGE, 50000, ['door_asset_alakol_1', 'door_asset_alakol_4']], [MEDIUM, 30000, ['door_asset_alakol_2', 'door_asset_alakol_3', 'door_asset_alakol_5']]]) {
       const s = street(b.tsid);
       assert.deepEqual([b.pol.cost, b.pol.price], [cost, cost * 4]);
-      assert.deepEqual({ ...s.quarter, lots: 0 }, { style: 'normal', label: 'Alakol Model Homes', cols: 2, rows: 1, block: { x: b.x, y: 1 }, parent: AM.parent, kind: 'model', layout: b.layout, price: cost * 4, pol: b.pol.uid, lots: 0 });
+      assert.deepEqual({ ...s.quarter, lots: 0 }, { style: 'normal', label: 'Alakol Estates', cols: 2, rows: 1, block: { x: b.x, y: 1 }, parent: AM.parent, kind: 'model', layout: b.layout, price: cost * 4, pol: b.pol.uid, lots: 0 });
       assert.deepEqual([...new Set(s.quarter.lots.map((l) => l.sprite))].sort(), houses);
       for (const l of s.quarter.lots) {
         assert.equal(lotPrice(s, l.lot), cost * 4);
@@ -127,9 +127,9 @@ describe('the two streets', () => {
       assert.match(s.why.street, /^Ours/);
       assert.doesNotMatch(s.label + lotName(blockLots(b)[0], b.tsid), /[\u2013\u2014]|Glitch/);
     }
-    assert.equal(street(LARGE.tsid).label, 'Alakol Model Homes, 1100 block');
-    assert.equal(street(MEDIUM.tsid).label, 'Alakol Model Homes, 2100 block');
-    assert.equal(lotName(1116, LARGE.tsid), '1116 Alakol Model Homes');
+    assert.equal(street(LARGE.tsid).label, 'Alakol Estates, 1100 block');
+    assert.equal(street(MEDIUM.tsid).label, 'Alakol Estates, 2100 block');
+    assert.equal(lotName(1116, LARGE.tsid), '1116 Alakol Estates');
   });
 
   it('the prices are Glitch\'s own, times four', { skip: !existsSync(join(root, '../eleven-gsjs/inc_data_pols_prod.js')) }, () => {
@@ -141,7 +141,7 @@ describe('the two streets', () => {
   });
 
   it('the realtime server would read them as model homes, and an unknown kind stops the build', () => {
-    assert.deepEqual(built.quarters.streets[LARGE.tsid], { label: 'Alakol Model Homes, 1100 block', kind: 'model', lots: blockLots(LARGE), parent: AM.parent, parentLabel: 'Torpan Cleft', quarterLabel: 'Alakol Model Homes' });
+    assert.deepEqual(built.quarters.streets[LARGE.tsid], { label: 'Alakol Estates, 1100 block', kind: 'model', lots: blockLots(LARGE), parent: AM.parent, parentLabel: 'Torpan Cleft', quarterLabel: 'Alakol Estates' });
     assert.equal(built.quarters.streets.GQRII1100BLOCK1.kind, 'lot');
     const odd = { ...street(LARGE.tsid), quarter: { ...street(LARGE.tsid).quarter, kind: 'castle' } };
     const one = { 'index.json': { streets: { [LARGE.tsid]: { label: 'x', file: `assets/streets/${LARGE.tsid}.json` } } }, [`${LARGE.tsid}.json`]: odd };
@@ -163,7 +163,7 @@ describe('the signs lead on from street to street', () => {
     const sign = torpan.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
     assert.equal(sign.x, 2475);
     assert.ok(sign.y <= -120 && sign.y >= -130, 'on the lower floor');
-    assert.deepEqual(sign.connects.map((c) => c.label), ['Model Houses', 'Alakol Model Homes, 1100 block', 'Alakol Model Homes, 2100 block']);
+    assert.deepEqual(sign.connects.map((c) => c.label), ['Model Houses', 'Alakol Estates, 1100 block', 'Alakol Estates, 2100 block']);
     assert.equal(blockChoice(sign.connects[0]), null, 'the model homes are no block');
     assert.deepEqual(blockChoice(sign.connects[2]), { tsid: MEDIUM.tsid, label: '2100 block', col: 2, row: 1 });
     assert.equal(landsOn(sign.connects[0]).tsid, 'GHV38BSD7G32CMQ');
@@ -179,7 +179,7 @@ describe('the signs lead on from street to street', () => {
     const front = (tsid) => street(tsid).doors.find((d) => d.id === 'door_model_home_front').connect;
     assert.equal(front(large.tsid).street, medium.tsid);
     assert.equal(front(medium.tsid).street, LARGE.tsid);
-    assert.equal(front(medium.tsid).label, 'Alakol Model Homes, 1100 block');
+    assert.equal(front(medium.tsid).label, 'Alakol Estates, 1100 block');
     landsOn(front(medium.tsid));
     assert.deepEqual(posts(street(LARGE.tsid)), [['Torpan Cleft', 'Model Houses'], ['2100 block', 'Torpan Cleft']]);
     assert.deepEqual(posts(street(MEDIUM.tsid)), [['Torpan Cleft', '1100 block'], ['Torpan Cleft']]);
@@ -294,7 +294,7 @@ describe('the rules of a model home', () => {
     assert.match(T.claimTip(120000), /half/);
     assert.equal(T.notEnough, QUARTER_TEXT.notEnough);
     assert.equal(quarterTextFor('GQRMM1100BLOCK1'), QUARTER_TEXT);
-    const said = Object.values(MODEL_TEXT).map((v) => (typeof v === 'function' ? v.length > 1 ? v('1116 Alakol Model Homes', 200000) : v(200000) : v)).join(' ');
+    const said = Object.values(MODEL_TEXT).map((v) => (typeof v === 'function' ? v.length > 1 ? v('1116 Alakol Estates', 200000) : v(200000) : v)).join(' ');
     assert.doesNotMatch(said, /[\u2013\u2014]|Glitch|\bwe\b|80%/);
   });
 
@@ -311,9 +311,9 @@ describe('the rules of a model home', () => {
     assert.equal(buy(MEDIUM.tsid, 2112, lot, { bonusRemaining: 1 }), null);
     assert.equal(buy(L, 1116, 0, { currants: 199999, price: 200000 }), 'currants');
     assert.match(refusalText('have', L, { held: 'lot' }), /your Quarter lot/);
-    assert.match(refusalText('have', L, { held: 'model' }), /already own a model home/);
+    assert.match(refusalText('have', L, { held: 'model' }), /already own an estate/);
     assert.match(refusalText('have', L), /one of the two/);
-    assert.match(refusalText('have', 'GQRMM1100BLOCK1', { held: 'model' }), /Your model home/);
+    assert.match(refusalText('have', 'GQRMM1100BLOCK1', { held: 'model' }), /Your estate/);
     assert.equal(refusalText('have', 'GQRMM1100BLOCK1'), QUARTER_TEXT.hasOther);
     assert.equal(refusalText('have', 'GQRMM1100BLOCK1', { held: 'lot' }), QUARTER_TEXT.hasOther);
   });
@@ -351,7 +351,7 @@ describe('the rules of a model home', () => {
     assert.equal(moveWhy({ from, to: { street: L, lot: 1138, price: 200000 }, currants: 1e9 }), 'model');
     assert.equal(moveWhy({ from, to: { street: 'GQRII1100BLOCK1', lot: 1108, price: 4000 }, currants: 1e9 }), 'model');
     assert.equal(moveWhy({ from: { street: 'GQRII1100BLOCK1', lot: 1108, paid: 0 }, to: { street: L, lot: 1116, price: 200000 }, currants: 1e9 }), 'model');
-    assert.match(MOVE_TEXT.model, /model home/);
+    assert.match(MOVE_TEXT.model, /estate/);
   });
 
   it('`soon` on a block stops its sales with words of its own, and is in its street file', () => {
@@ -374,7 +374,7 @@ describe('selling one', () => {
     for (const line of homeSaleLines('model')) assert.ok(t.includes(line) && !/Nothing|80%|[\u2013\u2014]|\bwe\b/.test(line), line);
     assert.match(homeSaleLines('model').join(' '), /full price/);
     const d = homeSaleDialog({ kind: 'model', label: 'x', back: 100000, paid: 200000, onYes() {} });
-    assert.deepEqual([d.title, d.danger, d.primaryLabel, d.cancelLabel], ['Sell this model home?', true, 'Sell for 100,000 currants', 'Keep it']);
+    assert.deepEqual([d.title, d.danger, d.primaryLabel, d.cancelLabel], ['Sell this estate?', true, 'Sell for 100,000 currants', 'Keep it']);
     assert.match(readFileSync(join(root, 'public/style.css'), 'utf8'), /\.quest-dialogue\[data-danger\] \.quest-dialogue-copy b \{[^}]*color:/, 'the bold of a danger card is red');
   });
 
@@ -396,7 +396,7 @@ describe('selling one', () => {
     const kept = normalizeBuyback({ [key]: snap, castle: snap, model: snap, 'model:QRAM1100BLOCK1:1138': snap }, at + 1000);
     assert.deepEqual(Object.keys(kept), [key]);
     assert.equal(kept[key].room.pieces.length, 1);
-    assert.match(buybackLine('model', { placed: ['a'] }), /your model home is set out as you left it/);
+    assert.match(buybackLine('model', { placed: ['a'] }), /your estate is set out as you left it/);
     assert.match(buybackLine('apartment', { placed: ['a'] }), /your apartment is/);
   });
 
@@ -428,17 +428,17 @@ describe('selling one', () => {
 
 describe('Your places', () => {
   it('a model home has its row from the first; one lot or apartment still has none here', () => {
-    const rows = abodeRows([{ kind: 'model', street: LARGE.tsid, lot: 1116, label: '1116 Alakol Model Homes', paid: 200000, room: 1 }, { kind: 'lot', street: 'GQRII1100BLOCK1', lot: 1108, label: 'a' }, { kind: 'apartment', street: 'x', lot: 240, label: 'b' }]);
-    assert.deepEqual(rows.map((r) => [r.kind, r.label, r.sub, r.room]), [['model', '1116 Alakol Model Homes', 'Model home', 1]]);
+    const rows = abodeRows([{ kind: 'model', street: LARGE.tsid, lot: 1116, label: '1116 Alakol Estates', paid: 200000, room: 1 }, { kind: 'lot', street: 'GQRII1100BLOCK1', lot: 1108, label: 'a' }, { kind: 'apartment', street: 'x', lot: 240, label: 'b' }]);
+    assert.deepEqual(rows.map((r) => [r.kind, r.label, r.sub, r.room]), [['model', '1116 Alakol Estates', 'Estate', 1]]);
     const two = abodeRows([1116, 1138].map((lot, i) => ({ kind: 'model', street: LARGE.tsid, lot, label: String(lot), room: i + 1 })));
-    assert.deepEqual(two.map((r) => r.sub), ['Model home 1 of 2', 'Model home 2 of 2']);
+    assert.deepEqual(two.map((r) => r.sub), ['Estate 1 of 2', 'Estate 2 of 2']);
   });
 
   it('the slots card says the lot\'s slot is a model home\'s too only for who has one', () => {
     const html = (held, models) => abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(held, 0), [], { models }));
     assert.ok(html(['model'], 1).includes(ABODE_TEXT.lotOrModel));
     assert.doesNotMatch(html(['lot'], 0), /model/i);
-    assert.equal((html(['lot'], 0).match(/abode-kind"|abode-kind is-held"/g) || []).length, 3, 'three slots, as today');
+    assert.equal((html(['lot'], 0).match(/abode-kind"|abode-kind is-held"/g) || []).length, 4, 'the home street and three slots');
   });
 });
 

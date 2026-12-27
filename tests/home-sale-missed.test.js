@@ -220,7 +220,7 @@ describe('what a late answer says', () => {
   it('a home bought: its own address in its own kind\'s words, wherever you stand', async () => {
     const MODEL = 'GQRAM1100BLOCK1';
     assert.deepEqual(await hears('quarter_claimed', claimed({ lot: 1116, room: 1, currants: 200000 }), [{ street: MODEL, lot: 1116, kind: 'model', room: 1, paid: 200000 }]),
-      ['1116 Alakol Model Homes is yours! You paid 200,000 currants. Its door leads inside.']);
+      ['1116 Alakol Estates is yours! You paid 200,000 currants. Its door leads inside.']);
     assert.deepEqual(await hears('quarter_claimed', claimed({ lot: 1105, currants: 4000 }), [{ street: 'GQRME1100BLOCK1', lot: 1105, kind: 'lot', room: 0, paid: 4000 }]),
       ['1105 Mien Evoke Quarter is yours! You paid 4,000 currants. Its front leads to your home street.']);
     assert.deepEqual(await hears('quarter_claimed', claimed({ lot: 240, room: 0 }), [apt(0, 240)]), ['240 Gregarious Towers is yours! You paid 1,500 currants. Its door leads to your apartment.']);

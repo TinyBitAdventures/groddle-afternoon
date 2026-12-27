@@ -48,6 +48,6 @@ describe('the site knows a home\'s own floor (LedgerDrop)', { skip }, () => {
   });
 
   it('a note lying there is said to be in that kind of home', () => {
-    assert.deepEqual(run('echo json_encode(array_map(fn ($s) => GroundNotes::placeLabel($s, [], [7 => "Ada"]), $in));', ['APT-7-1', 'TREE-7', 'MODEL-7-2', 'HOUSE-7']), ["Ada's apartment", "Ada's treehouse", "Ada's model home", "Ada's house"]);
+    assert.deepEqual(run('echo json_encode(array_map(fn ($s) => GroundNotes::placeLabel($s, [], [7 => "Ada"]), $in));', ['APT-7-1', 'TREE-7', 'MODEL-7-2', 'HOUSE-7']), ["Ada's apartment", "Ada's treehouse", "Ada's estate", "Ada's house"]);
   });
 });

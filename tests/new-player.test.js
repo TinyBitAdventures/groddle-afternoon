@@ -17,12 +17,12 @@ import {
 } from '../public/js/new-player.js?v=f76dcbaf';
 import { createBrowserSaveStore, createMultiplayerSaveStore, createSaveStore } from '../public/js/save-store.js?v=73050a51';
 import { createInventory } from '../public/js/inventory.js?v=f2b875a0';
-import { normalizePlayerSnapshot, parsePlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=82d29622';
+import { normalizePlayerSnapshot, parsePlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=c3e561b2';
 import { createQuoinState } from '../public/js/quoins.js?v=436447bc';
-import { createShrineState } from '../public/js/shrines.js?v=586af624';
+import { createShrineState } from '../public/js/shrines.js?v=894bef2b';
 import { PARADISE_COURSES, PARADISE_TICKET_IDS } from '../public/js/paradise-flight.js?v=b74f64ce';
-import { imaginationFeature, STARTER_UPGRADES } from '../public/js/features/imagination-feature.js?v=d3b49add';
-import { RESOURCE_FEATURE_ID, resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=f5b1d3f9';
+import { imaginationFeature, STARTER_UPGRADES } from '../public/js/features/imagination-feature.js?v=8c07f854';
+import { RESOURCE_FEATURE_ID, resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=8b111996';
 
 const here = import.meta.dirname;
 const pub = join(here, '..', 'public');

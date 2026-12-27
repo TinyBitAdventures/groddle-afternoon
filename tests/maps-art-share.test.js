@@ -29,7 +29,7 @@ import { playerRefusal } from '../public/js/builder/player-mode.js?v=003f93e0';
 import { validateZone } from '../public/js/builder/validate.js?v=fad8f4af';
 import { newArtRows, thumbUrl } from '../public/js/builder/deco-search.js?v=9b6a7ce7';
 import { newArtUrl, withNewArt, provenanceSection, provenanceRows } from '../public/js/builder/new-art.js?v=3e6eb835';
-import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=903fa6ea';
+import { mapBannerWords, sharedAuthor, startDraftPlay, useMapArt, showDraftBanner } from '../public/js/builder/draft-play.js?v=0af93b50';
 import { sharedMapRows, sharedPlayUrl, sharedByline } from '../public/js/builder/shared-maps.js?v=55c66404';
 import { reportLines, ownerOfDraft } from '../public/js/builder/editor-player-art.js?v=a28bee2b';
 import { packZone, packArt, packProblems, ownerArtName } from '../tools/maps/export-draft.mjs';

@@ -37,9 +37,9 @@ import {
   mountSocialDrawer,
   parseFocusFollowsMouse,
   setFocusFollowsMouse,
-} from '../public/js/ui/social-drawer.js?v=c759cd54';
-import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=c9b13c1a';
-import { createPreferences } from '../public/js/classic/classic-prefs.js?v=86adb211';
+} from '../public/js/ui/social-drawer.js?v=a2ff9c31';
+import { SETTINGS_HINTS, createSettingsWindow } from '../public/js/ui/settings-window.js?v=03072e48';
+import { createPreferences } from '../public/js/classic/classic-prefs.js?v=bd612843';
 import { bindChatInput } from '../public/js/ui/chat-input.js?v=f82496ab';
 import { FakeEl, page } from './social-fake-dom.js';
 

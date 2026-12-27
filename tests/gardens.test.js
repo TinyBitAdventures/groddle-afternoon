@@ -58,7 +58,7 @@ import {
   GARDEN_WATER_ALL_TIRED_LINE,
   waterAllPlan,
 } from '../public/js/garden.js?v=02b4116a';
-import { getVerbsFor, runVerb } from '../public/content.js?v=c521db10';
+import { getVerbsFor, runVerb } from '../public/content.js?v=b3d4db46';
 import { plotPieces } from '../public/js/garden-view.js?v=3b210982';
 import { plotsFor } from '../public/js/master-garden.js?v=63d57b88';
 import {

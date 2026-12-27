@@ -65,7 +65,7 @@
  * buddiesLast (the last notice); window.groddleBuddies.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
+import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
 import { bindContextTrigger } from '../ui/context-menu.js?v=5de18621';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
@@ -94,7 +94,7 @@ import {
 import { AUCTION_TEXT } from '../auctions.js?v=b66946d6';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=ae564271';
-import { openReportView } from '../note-view.js?v=309ed2ae';
+import { openReportView } from '../note-view.js?v=472c0aa4';
 import { createBuddyFaces } from '../ui/buddy-face.js?v=cb11f179';
 import { peopleWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=ea256416';
 

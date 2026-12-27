@@ -74,7 +74,7 @@
 import { openSitePage, sitePageWhere } from '../site-pages.js?v=639cc988';
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
 import { GROUP_MODES, PRIVACY_TEXT, foundAfter, privacyLine, publicAsk } from '../group-privacy.js?v=fadaf5ec';
-import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
+import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
 import { saveStore } from '../save-store.js?v=73050a51';
 import {
   CHANNELS,
@@ -117,7 +117,7 @@ import {
   writeMemory,
 } from '../groups.js?v=34e3e76a';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=69600f67';
-import { appendLinkedText } from '../chat-links.js?v=bb3e768f';
+import { appendLinkedText } from '../chat-links.js?v=f303f66b';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=c13de035';
 import { EDIT_TEXT, applyLineEdit, deleteOwnUntil, editableChannel, mayDeleteOwn, mayEdit } from '../chat-edit.js?v=7deab936';

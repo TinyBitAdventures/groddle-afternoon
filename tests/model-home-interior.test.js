@@ -1,5 +1,5 @@
 /**
- * own-a-model-home: the empty homes behind the doors of Alakol Model Homes (public/assets/home-interiors, written by
+ * own-a-model-home: the empty homes behind the doors of Alakol Estates (public/assets/home-interiors, written by
  * tools/model-home/interior.mjs from the model homes' own layouts).
  *
  * - Each is the model home less its furniture: the same walls, floors, sky and yard to the piece, whatever is changed later.
@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { MODEL_HOMES } from '../public/js/model-home.js?v=71385f1c';
-import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=53587f21';
+import { MODEL_HOMES } from '../public/js/model-home.js?v=1ef706da';
+import { QUARTERS, WAITING_QUARTERS } from '../public/js/quarter.js?v=29649af1';
 import { avatarGround } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';

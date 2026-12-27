@@ -32,12 +32,12 @@
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { packPickupRefused, packPickupRoom, packPickupVerb } from '../pickup-room.js?v=6b1eee28';
-import { readVisitScene } from '../neighbours-mp.js?v=3d2e1d8e';
+import { readVisitScene } from '../neighbours-mp.js?v=dce83778';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=fd83a729';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=bbb92ee0';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=44734fe8';
-import { homesFeature } from './homes-feature.js?v=ec436eab';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=d3871563';
+import { homesFeature } from './homes-feature.js?v=4ceb315d';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -60,7 +60,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=9056ee6e';
+} from '../garden-gnome.js?v=27f32be6';
 import {
   DOOR_GNOME_TEXT as D,
   doorGnomeSpot,
@@ -72,7 +72,7 @@ import {
   nearestGnome,
   readDoorPlace,
 } from '../door-gnome.js?v=4bfe9961';
-import { openReportView } from '../note-view.js?v=309ed2ae';
+import { openReportView } from '../note-view.js?v=472c0aa4';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
 /** #1074: how far over your feet Place lets a gnome down in a room (the Giant Icons' PLACE_HAND_UP). */

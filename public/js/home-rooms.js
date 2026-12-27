@@ -9,7 +9,7 @@
  * 'model:1'), and it has no bare name. A kind that has no row, or a room it does not have, gives '' or null: it is
  * never read as another home.
  */
-import { HOME_KINDS, HOME_KIND_ROOM_MAX, ROOM_KINDS, homeKindRow, isRoomOf, placeOf, readPlace } from './home-kinds.js?v=1a3ec7d4';
+import { HOME_KINDS, HOME_KIND_ROOM_MAX, ROOM_KINDS, homeKindRow, isRoomOf, placeOf, readPlace } from './home-kinds.js?v=42b72604';
 
 export const HOME_ROOM_MAX = HOME_KIND_ROOM_MAX;
 const roomShown = Object.fromEntries(ROOM_KINDS.map((kind) => [kind, HOME_KINDS[kind].firstRoom]));

@@ -19,16 +19,16 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { inSnapFrame, analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=9bfddc30';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=eb907e8e';
-import { createQuestState } from '../public/js/quests.js?v=34ab7a7d';
+import { inSnapFrame, analyzeSnapSubjects } from '../public/js/snap-subjects.js?v=a6f7dcdf';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=c7749fba';
+import { createQuestState } from '../public/js/quests.js?v=468b50d5';
 import {
   acceptOffer,
   offerNeedsMet,
   pendingQuestOffers,
   routeQuestEvent,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=c424dd40';
+} from '../public/js/quest-offers.js?v=0b507cbc';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?fresh=snap1351';
 import { mailCourierFeature } from '../public/js/features/mail-courier-feature.js?fresh=snap1351';
 

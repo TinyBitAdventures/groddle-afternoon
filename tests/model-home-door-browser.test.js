@@ -65,7 +65,7 @@ describe('a model home of your own, from its street (solo)', { skip: !chromium &
 
         await house();
         await shot('model-2-yours');
-        await onScreen('Enter your model home').click();
+        await onScreen('Enter your estate').click();
         await tab.waitForFunction(() => /^RH_HOME_MODEL/.test(window.groddleQA.snapshot().street?.tsid || ''), null, { timeout: 25_000 });
         await tab.waitForTimeout(2500);
         await shot('model-3-inside');
@@ -89,7 +89,7 @@ describe('a model home of your own, from its street (solo)', { skip: !chromium &
         await shot('model-4-sell');
         await tab.locator('.quest-dialogue button').filter({ hasText: 'Sell for 100,000 currants' }).click();
         await tab.waitForFunction(() => !window.groddleQuarter.state.slice.model?.lot, null, { timeout: 8000 });
-        assert.match((await state()).last, /You sold 1116 Alakol Model Homes for 100,000 currants/);
+        assert.match((await state()).last, /You sold 1116 Alakol Estates for 100,000 currants/);
         await tab.waitForTimeout(500);
         await shot('model-5-sold');
         assert.deepEqual(errors, []);

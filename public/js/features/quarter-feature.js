@@ -62,31 +62,31 @@ import { doorSaleArt } from '../door-sign-art.js?v=4d1e9a2f';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=7c8e1d0e';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
+import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
 import { hallDoorsOf } from '../door-gnome.js?v=4bfe9961';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=fb6f1087';
-import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=1a3ec7d4';
-import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=b236908d';
-import { doorAccessVerb } from '../door-access.js?v=f83b3e1f';
-import { HOME_APARTMENT_TSID } from '../homes.js?v=44734fe8';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=5efc1682';
+import { ROOM_KINDS, isRoomOf } from '../home-kinds.js?v=42b72604';
+import { cleanRoomNo, freeRoomNo, homeRoomKey, homeRoomOfKey, placeName } from '../home-rooms.js?v=f1178dbc';
+import { doorAccessVerb } from '../door-access.js?v=f21d8e65';
+import { HOME_APARTMENT_TSID } from '../homes.js?v=d3871563';
 import { abodeReturnStillValid, snapshotAbodeOrigin } from '../abode-return.js?v=a1236db2';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=389e2c38';
 import { dressDeco, dressHouse } from '../home-front.js?v=0aaf9d68';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=ec436eab';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=97d55062';
-import { homeStreetLayout } from '../home-cultivation.js?v=4ed5abc3';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=4ceb315d';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_H, addQuarterBoard, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=f93e890e';
+import { homeStreetLayout } from '../home-cultivation.js?v=ff9356e0';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=d2ec8002';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=d6c7b2bf';
-import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=2b530ba2';
+import { APARTMENT, APARTMENT_ROOM_TEXT } from '../apartment.js?v=6229d1e4';
 import { aptPieceUrl } from '../apartment-style.js?v=6ccc40d5';
 import { wantsHiresDecos } from '../deco-hires.js?v=29d697b6';
 import { isBogApartmentStreet, bogBoardWords } from '../bog-apartments.js?v=6451e660';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=fa0ab381';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=0992b8a3';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=23d5c3c8';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=05d3d70d';
 import { walkFloorAt } from '../group-hall-lot.js?v=69600f67';
 import { refreshHousePicker } from '../ui/house-picker.js?v=12ac3ed2';
 import {
@@ -146,7 +146,7 @@ import {
   abodeSlotSummary,
   normalizeHoldings,
   normalizeSlots,
-} from '../quarter.js?v=53587f21';
+} from '../quarter.js?v=29649af1';
 import {
   ABODE_DEED_EVENTS,
   ABODE_DEED_TIERS,
@@ -155,14 +155,14 @@ import {
   REAL_ESTATE_DEED_2,
   REAL_ESTATE_DEED_2_DEF,
 } from '../abode-deed-quests.js?v=868c8370';
-import { acceptOffer } from '../quest-offers.js?v=c424dd40';
-import { parseQuestConversation } from '../quests.js?v=34ab7a7d';
-import { towerApi } from './home-tower-feature.js?v=6a0b2376';
-import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=ce5004ca';
-import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=fc5b1a87';
-import { homeSaleDialog } from '../home-sale.js?v=f16a8561';
-import { buybackLine } from '../home-buyback.js?v=20ead891';
-import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=37127da5';
+import { acceptOffer } from '../quest-offers.js?v=0b507cbc';
+import { parseQuestConversation } from '../quests.js?v=468b50d5';
+import { towerApi } from './home-tower-feature.js?v=bfc2fe60';
+import { TREEHOUSE_STYLES, TREEHOUSE_TEXT, isTreehouseBlock, treehouseLotName } from '../treehouse.js?v=20a3f030';
+import { abodeDeedHint, abodeDeedModel, abodeRows } from '../ui/abode-slots.js?v=2e0a62f7';
+import { homeSaleDialog } from '../home-sale.js?v=5ec1fd95';
+import { buybackLine } from '../home-buyback.js?v=9329dccd';
+import { MOVE_TEXT, canMove, moveChangesHouse, moveCost, moveKind, moveText, moveWhy } from '../home-move.js?v=fbede67f';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -196,15 +196,15 @@ const ROOMS_OF_THEIR_OWN = Object.freeze(['apartment', 'model']);
 
 /** A model home's door (ours). */
 export const MODEL_DOOR_TEXT = Object.freeze({
-  enterVerb: 'Enter your model home',
+  enterVerb: 'Enter your estate',
   enterTip: (label) => `Into ${label}`,
-  visitTip: (name) => `Into ${name ? `${name}'s` : 'their'} model home`,
+  visitTip: (name) => `Into ${name ? `${name}'s` : 'their'} estate`,
   givenBack: ({ pieces = 0, items = 0 } = {}) => [
     pieces ? 'Its furniture is back in your Furniture tab.' : '',
     items ? 'What it held waits in a Moving Box in your house.' : '',
   ].filter(Boolean).join(' '),
-  packRefused: "Not everything in your model home could be packed safely, so it wasn't sold. Everything is still where it was.",
-  packKept: 'Not everything in your model home could be packed safely, so it all stays in your save. Please send a report so it can be moved home.',
+  packRefused: "Not everything in your estate could be packed safely, so it wasn't sold. Everything is still where it was.",
+  packKept: 'Not everything in your estate could be packed safely, so it all stays in your save. Please send a report so it can be moved home.',
 });
 
 /**

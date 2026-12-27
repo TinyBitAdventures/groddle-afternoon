@@ -29,12 +29,12 @@ after(() => { globalThis.fetch = fetchBefore; });
 const S = await import(`../public/js/${keyed('features/homes-feature.js', 'model-home-scene.js')}`);
 const { homesFeature } = await import(`../public/js/features/${keyed('features/index.js', 'homes-feature.js')}`);
 const { homeNightScope } = await import(`../public/js/${keyed('features/homes-feature.js', 'home-night.js')}`);
-const AT = { street: 'GQRAM1100BLOCK1', lot: 1116, room: 1, label: '1116 Alakol Model Homes' };
+const AT = { street: 'GQRAM1100BLOCK1', lot: 1116, room: 1, label: '1116 Alakol Estates' };
 const engineOf = (more = {}) => ({ setData() {}, save() {}, toast() {}, param: () => null, query: () => null, streetSlot: () => ({}), homeContext: () => ({ owned: true }), droppedItems: { streets: {} }, inv: {}, ...more });
 
 describe('where you are in one', () => {
   it('the address decides the layout, whatever the saved row says; a home with no number or no layout is none', () => {
-    assert.deepEqual(S.normalizeModelAt({ ...AT, layout: 'alakol-medium' }), { street: AT.street, lot: 1116, room: 1, layout: 'alakol-large', label: AT.label, hall: 'Alakol Model Homes, 1100 block' });
+    assert.deepEqual(S.normalizeModelAt({ ...AT, layout: 'alakol-medium' }), { street: AT.street, lot: 1116, room: 1, layout: 'alakol-large', label: AT.label, hall: 'Alakol Estates, 1100 block' });
     assert.equal(S.normalizeModelAt({ ...AT, room: 0 }), null, 'its rooms are numbered from 1');
     assert.equal(S.normalizeModelAt({ ...AT, room: 100 }), null);
     assert.equal(S.normalizeModelAt({ ...AT, street: 'GNOWHERE' }), null);

@@ -38,9 +38,9 @@ import {
   takeObjs,
   treeReady,
   treeSkill,
-} from '../public/js/street-objects.js?v=52ce5053';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ff0baf41';
-import { FEATURES } from '../public/js/features/index.js?v=382b0922';
+} from '../public/js/street-objects.js?v=b32654a3';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=3997a07a';
+import { FEATURES } from '../public/js/features/index.js?v=35f696b8';
 import { createMineRock, mineRock } from '../public/js/mining.js?v=537631a3';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=8a3b37cb';
 import { createTrantState, fruitCapacityAt, setTrantTables } from '../public/js/trants.js?v=b9577da7';

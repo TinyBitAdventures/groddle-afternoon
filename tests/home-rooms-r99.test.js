@@ -25,21 +25,21 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 
-const R = await import('../public/js/home-rooms.js?v=b236908d');
-const { quarterFeature, _resetQuarter, _quarterState, roomsGiven } = await import('../public/js/features/quarter-feature.js?v=c346259f');
-const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=ec436eab');
-const N = await import('../public/js/neighbours-mp.js?v=3d2e1d8e');
-const Y = await import('../public/js/yard-verbs-mp.js?v=fd32d3ed');
-const { boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=aa9c05b9');
-const { restoreJobId } = await import('../public/js/home-cultivation.js?v=4ed5abc3');
-const { homeLiveParts } = await import('../public/js/home-live.js?v=78c00896');
-const { abodeRows } = await import('../public/js/ui/abode-slots.js?v=fc5b1a87');
-const { homeRoomKey: finderKey } = await import('../public/js/features/item-finder-feature.js?v=85605056');
+const R = await import('../public/js/home-rooms.js?v=f1178dbc');
+const { quarterFeature, _resetQuarter, _quarterState, roomsGiven } = await import('../public/js/features/quarter-feature.js?v=dc05bf37');
+const { homesFeature, treehouseGiveBack } = await import('../public/js/features/homes-feature.js?v=4ceb315d');
+const N = await import('../public/js/neighbours-mp.js?v=dce83778');
+const Y = await import('../public/js/yard-verbs-mp.js?v=b74f95ca');
+const { boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=75546f30');
+const { restoreJobId } = await import('../public/js/home-cultivation.js?v=ff9356e0');
+const { homeLiveParts } = await import('../public/js/home-live.js?v=ec152a75');
+const { abodeRows } = await import('../public/js/ui/abode-slots.js?v=2e0a62f7');
+const { homeRoomKey: finderKey } = await import('../public/js/features/item-finder-feature.js?v=c73adb0f');
 
-const { joinableStreet } = await import('../public/js/shared-street.js?v=290c4480');
-const { arrivalInside } = await import('../public/js/arrival-line.js?v=bea2aa75');
-const { indoorReason } = await import('../public/js/indoors.js?v=21c55d1b');
-const { visitHomeKey } = await import('../public/js/features/vine-radio-feature.js?v=7ddd98a3');
+const { joinableStreet } = await import('../public/js/shared-street.js?v=6b2c4ba4');
+const { arrivalInside } = await import('../public/js/arrival-line.js?v=665db001');
+const { indoorReason } = await import('../public/js/indoors.js?v=ff0b98c9');
+const { visitHomeKey } = await import('../public/js/features/vine-radio-feature.js?v=aeae687a');
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

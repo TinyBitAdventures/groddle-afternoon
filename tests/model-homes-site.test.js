@@ -58,9 +58,9 @@ describe('what a block sells and for how much (Quarter.php)', { skip: skipSite }
     assert.deepEqual(slots(['model', 'lot', 'apartment'], 1), [{ lot: 2, apartment: 1, treehouse: 0 }, { lot: false, apartment: false, treehouse: true }, 0, 4]);
     assert.deepEqual(slots(['model', 'lot', 'model'], 3)[2], 1);
     const words = run('echo json_encode([Quarter::text("have", "model", "lot"), Quarter::text("have", "lot", "model"), Quarter::text("have", "model", "model"), Quarter::text("have", "lot", "lot"), Quarter::text("have", "lot"), Quarter::text("none", "model"), Quarter::TEXT_UNPRICED, Quarter::TEXT_NO_MOVE, Quarter::TEXT_WHICH_MODEL]);');
-    assert.match(words[0], /You already own a Quarter lot, and a model home takes the same abode slot/);
-    assert.match(words[1], /You already own a model home, and a Quarter lot takes the same abode slot/);
-    assert.match(words[2], /You already own a model home, which/);
+    assert.match(words[0], /You already own a Quarter lot, and an estate takes the same abode slot/);
+    assert.match(words[1], /You already own an estate, and a Quarter lot takes the same abode slot/);
+    assert.match(words[2], /You already own an estate, which/);
     assert.equal(words[3], words[4], 'a lot for a lot: as it was');
     for (const w of words) assert.doesNotMatch(w, DASH);
   });
@@ -129,8 +129,8 @@ describe('a visit has room for every home (Neighbours.php, row 26)', { skip: ski
 
 describe('the pages (HomesMap.php, HomesPages.php, PlayerHomes.php)', { skip: skipSite }, () => {
   const street = (label, quarter) => ({ label, file: `assets/streets/${label.includes('2100') ? 'GQRAM2100BLOCK1' : 'GQRAM1100BLOCK1'}.json`, quarter });
-  const model = { kind: 'model', style: 'normal', label: 'Test Model Homes', price: 200000, layout: 'alakol-large', block: { x: 1, y: 1 }, lots: [{ lot: 1116, x: 10, sprite: 'model_front' }, { lot: 1138, x: 20, sprite: 'model_front' }] };
-  const page = (quarter, rows = [], show = '') => run(`$p = HomesMap::placesFrom(['GQRAM1100BLOCK1' => $in[0]], fn () => $in[0]); $b = HomesMap::build($p, $in[1], 1766700000); echo json_encode(['kinds' => array_column($p['areas'], 'kind'), 'b' => $b, 'html' => ($b['areas'] ? HomesPages::models($b['areas'][0], true, '/') : '') . HomesPages::summary($b)]);`, [street('Test Model Homes, 1100 block', quarter), rows, show]);
+  const model = { kind: 'model', style: 'normal', label: 'Test Estates', price: 200000, layout: 'alakol-large', block: { x: 1, y: 1 }, lots: [{ lot: 1116, x: 10, sprite: 'model_front' }, { lot: 1138, x: 20, sprite: 'model_front' }] };
+  const page = (quarter, rows = [], show = '') => run(`$p = HomesMap::placesFrom(['GQRAM1100BLOCK1' => $in[0]], fn () => $in[0]); $b = HomesMap::build($p, $in[1], 1766700000); echo json_encode(['kinds' => array_column($p['areas'], 'kind'), 'b' => $b, 'html' => ($b['areas'] ? HomesPages::models($b['areas'][0], true, '/') : '') . HomesPages::summary($b)]);`, [street('Test Estates, 1100 block', quarter), rows, show]);
   const row = { street: 'GQRAM1100BLOCK1', lot: 1116, claimed_at: '2025-12-25 00:00:00', home_house: 0, show_name: 1, lot_name: 'x', name: 'Zz Ada', listed: 1, barred: 0, slug: 'zz-ada', house: { chassis: 'bog' }, style: 'meadow' };
 
   it('a street of model homes is an area of its own, its houses the lots\' own, names by the owner\'s choice', () => {
@@ -139,9 +139,9 @@ describe('the pages (HomesMap.php, HomesPages.php, PlayerHomes.php)', { skip: sk
     assert.deepEqual(r.b.models, { claimed: 1, total: 2 });
     assert.deepEqual(r.b.lots, { claimed: 0, total: 0 }, 'not counted as Quarter lots');
     assert.deepEqual(r.b.areas[0].parts[0].lots[0].claim, { lotHouse: false, name: 'Zz Ada', slug: 'zz-ada', lotName: '', house: null });
-    assert.match(r.html, /1 of 2 model homes claimed/);
+    assert.match(r.html, /1 of 2 estates claimed/);
     assert.match(r.html, /200,000/);
-    assert.match(r.html, /Model homes claimed/);
+    assert.match(r.html, /Estates claimed/);
     assert.doesNotMatch(page(model, [{ ...row, show_name: 0 }]).html, /Zz Ada|zz-ada/);
     assert.doesNotMatch(r.html, DASH);
   });
@@ -156,12 +156,12 @@ describe('the pages (HomesMap.php, HomesPages.php, PlayerHomes.php)', { skip: sk
   });
 
   it('they come first on the page, with their size by the number and one sentence on what they are', () => {
-    const index = { GQRII1100BLOCK1: street('Aardvark Quarter, 1100 block', { style: 'normal', price: 4000, lots: model.lots }), GQRAM1100BLOCK1: street('Test Model Homes, 1100 block', model), GQRAM2100BLOCK1: street('Test Model Homes, 2100 block', { ...model, layout: 'alakol-medium' }) };
+    const index = { GQRII1100BLOCK1: street('Aardvark Quarter, 1100 block', { style: 'normal', price: 4000, lots: model.lots }), GQRAM1100BLOCK1: street('Test Estates, 1100 block', model), GQRAM2100BLOCK1: street('Test Estates, 2100 block', { ...model, layout: 'alakol-medium' }) };
     index.GQRII1100BLOCK1.file = 'assets/streets/GQRII1100BLOCK1.json';
     const r = run('$p = HomesMap::placesFrom($in, fn ($f) => $in[basename($f, ".json")]); $b = HomesMap::build($p, [], 1766700000); echo json_encode([array_column($b["areas"], "kind"), array_column($b["areas"][0]["parts"], "size"), HomesPages::body($b, false), HomesPages::body($b, true)]);', index);
     assert.deepEqual([r[0], r[1]], [['model', 'quarter'], ['Large homes', 'Medium homes']]);
     assert.match(r[2], /1100 block, large homes[\s\S]*2100 block, medium homes/);
-    assert.match(r[2], /Model homes are big houses[^.]*Quarter lot[^.]*abode slot[^.]*half its price\.<\/p>/);
+    assert.match(r[2], /Estates are big houses[^.]*Quarter lot[^.]*abode slot[^.]*half its price\.<\/p>/);
     assert.doesNotMatch(r[2], /Not open yet|homes-waiting/);
     assert.doesNotMatch(r[2] + r[3], DASH);
   });
@@ -177,8 +177,8 @@ describe('the pages (HomesMap.php, HomesPages.php, PlayerHomes.php)', { skip: sk
 
   it('a player\'s page has a card for it, the lot\'s own house', () => {
     const html = existsSync(join(engineDir, 'src/Minn/Html.php')) ? `require ${JSON.stringify(join(engineDir, 'src/Minn/Html.php'))};` : 'eval("namespace Minn; class Html { static function esc($s) { return htmlspecialchars($s); } static function attr($s) { return htmlspecialchars($s); } }");';
-    const r = run(`${html} $p = HomesMap::placesFrom(['GQRAM1100BLOCK1' => $in[0]], fn () => $in[0]); $h = PlayerHomes::found($p, $in[1], false); echo json_encode([$h, PlayerHomes::where($h[0]), PlayerHomes::found($p, [['show_name' => 0] + $in[1][0]], false), PlayerHomes::section(['name' => 'Zz Ada', 'own' => false, 'house' => '', 'houseName' => '', 'tower' => null, 'towerName' => '', 'homes' => $h, 'links' => '', 'root' => '/nowhere'])]);`, [street('Test Model Homes, 1100 block', model), [{ ...row, kind: 'model' }]]);
-    assert.deepEqual([r[0][0].kind, r[0][0].title, r[1], r[2]], ['model', 'Model home', 'Model home 1116, Test Model Homes, 1100 block', []]);
+    const r = run(`${html} $p = HomesMap::placesFrom(['GQRAM1100BLOCK1' => $in[0]], fn () => $in[0]); $h = PlayerHomes::found($p, $in[1], false); echo json_encode([$h, PlayerHomes::where($h[0]), PlayerHomes::found($p, [['show_name' => 0] + $in[1][0]], false), PlayerHomes::section(['name' => 'Zz Ada', 'own' => false, 'house' => '', 'houseName' => '', 'tower' => null, 'towerName' => '', 'homes' => $h, 'links' => '', 'root' => '/nowhere'])]);`, [street('Test Estates, 1100 block', model), [{ ...row, kind: 'model' }]]);
+    assert.deepEqual([r[0][0].kind, r[0][0].title, r[1], r[2]], ['model', 'Estate', 'Estate 1116, Test Estates, 1100 block', []]);
     assert.match(r[3], /model_front\.webp/);
   });
 });
@@ -652,7 +652,7 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
     dir = mkdtempSync(join(tmpdir(), 'groddle-model-'));
     mkdirSync(join(dir, 'public/assets/streets'), { recursive: true });
     for (const [tsid, street] of Object.entries(STREETS)) writeFileSync(join(dir, `public/assets/streets/${tsid}.json`), JSON.stringify({ tsid, label: tsid, ...street }));
-    writeFileSync(join(dir, 'public/assets/streets/index.json'), JSON.stringify({ streets: { [LARGE]: { label: 'Test Model Homes, 1100 block', file: `assets/streets/${LARGE}.json` } } }));
+    writeFileSync(join(dir, 'public/assets/streets/index.json'), JSON.stringify({ streets: { [LARGE]: { label: 'Test Estates, 1100 block', file: `assets/streets/${LARGE}.json` } } }));
     mkdirSync(join(dir, 'preview'));
     const waits = { label: 'Waiting Model Homes, 1100 block', file: 'assets/streets/GTMWAITING1100.json' };
     writeFileSync(join(dir, 'preview/index.json'), JSON.stringify({ streets: { [LARGE]: { label: 'Never read again, 1100 block', file: `assets/streets/${LARGE}.json` }, GTMWAITING1100: waits } }));
@@ -690,7 +690,7 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
 
   it('it takes the Quarter lot\'s slot, refused both ways round in words that name what is held; a deed makes room', () => {
     assert.equal(r.lotWhileModel.why, 'have');
-    assert.match(r.lotWhileModel.text, /already own a model home/);
+    assert.match(r.lotWhileModel.text, /already own an estate/);
     assert.equal(r.modelWhileLot.why, 'have');
     assert.match(r.modelWhileLot.text, /already own a Quarter lot/);
     assert.equal(r.modelWhileModel.why, 'have');
@@ -712,15 +712,15 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
   it('the Homes page shows what is not open on a local site only, tagged, and nothing of it can be bought', () => {
     const p = r.preview;
     assert.deepEqual([p.unset, p.live, p.asked], [true, true, true]);
-    assert.deepEqual(p.areas, [['Waiting Model Homes', true, 2], ['Test Model Homes', false, 4]]);
+    assert.deepEqual(p.areas, [['Waiting Model Homes', true, 2], ['Test Estates', false, 4]]);
     assert.equal(p.html.match(/<p class="homes-waiting">Not open yet<\/p>/g).length, 1);
     assert.match(p.html, /homes-advice"><strong>0% full\.<\/strong> Not open yet\./);
-    assert.deepEqual(p.places, ['Test Model Homes'], 'never in the places a player\'s page reads');
+    assert.deepEqual(p.places, ['Test Estates'], 'never in the places a player\'s page reads');
     assert.deepEqual([p.claim.status, p.claim.why], ['refused', 'lot']);
   });
 
   it('moving house refuses it either way', () => {
-    for (const m of r.moves) assert.deepEqual([m.status, m.why, m.text], ['refused', 'shape', "You can't move house with a model home. Give yours up first, then buy the other one."]);
+    for (const m of r.moves) assert.deepEqual([m.status, m.why, m.text], ['refused', 'shape', "You can't move house with an estate. Give yours up first, then buy the other one."]);
   });
 
   it('a key opens that very home, and no other home\'s key opens it', () => {
@@ -770,7 +770,7 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
 
   it('a door setting of its own, words that say model home, and a hidden name', () => {
     assert.deepEqual([r.setOpen.access['model:2'], r.setOpen.access['model:1'], r.setOpen.access.house], ['open', 'knock', 'knock']);
-    assert.match(r.setOpen.text, /^Your model home is open\./);
+    assert.match(r.setOpen.text, /^Your estate is open\./);
     assert.deepEqual(r.setBad, [400, 404]);
     assert.deepEqual([r.look[0].status, r.look[0].kind, r.look[0].showName, r.look[1], r.look[2]], ['saved', 'model', false, 422, 422], 'shown or hidden; no name or house of its own');
     assert.deepEqual([r.hiddenBlock.name, r.hiddenBlock.hidden], [null, true]);
@@ -780,7 +780,7 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
 
   it('giving one up: half back once, its keys, door and waiting help with it, nothing of any other home', () => {
     assert.equal(r.which.why, 'which');
-    assert.match(r.which.text, /your model home/);
+    assert.match(r.which.text, /your estate/);
     assert.deepEqual(r.release, { http: 200, status: 'settled', street: LARGE, lot: 1116, currants: 100000, room: 1 });
     assert.deepEqual([r.releaseAgain.status, r.releaseAgain.currants, r.releaseTwice.why, r.releaseOther.why], ['settled', 100000, 'none', 'none']);
     assert.equal(r.back, 100000);

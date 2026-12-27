@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { NO_WAY_IN, NO_WAY_IN_HUBS, availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=2dfc707b';
+import { NO_WAY_IN, NO_WAY_IN_HUBS, availableHubStreets, hasNoWayIn } from '../public/js/exploration.js?v=e7b3110a';
 import { ARRIVAL_EVENTS, reachableEvents } from '../public/js/location-events.js?v=bb50fc58';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 

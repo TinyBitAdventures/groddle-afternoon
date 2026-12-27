@@ -4,7 +4,7 @@
 // The card now names leaders only when real leader rows are given, and never the viewer by default.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadingCardDetails } from '../public/js/exploration.js?v=2dfc707b';
+import { loadingCardDetails } from '../public/js/exploration.js?v=e7b3110a';
 
 const now = Date.UTC(2026, 11, 19, 9, 0);
 const upgradedAt = now - (41 * 24 + 7) * 3_600_000;

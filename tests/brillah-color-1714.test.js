@@ -11,8 +11,8 @@ import { join } from 'node:path';
 import {
   BRILLAH_HUB, COLORS_BUFF, COLORS_CONE, COLORS_LINE, COLORS_MS, REMAKE_BUFFS, colorsMs, createColorLift, greyedHere, liftOrder,
 } from '../public/js/brillah-color.js?v=f0af2810';
-import { applyBuff, buffDef, createBuffState, extendBuff, hasBuff, listBuffCatalog, resumeBuffsAfterAway } from '../public/js/buffs.js?v=c92653bc';
-import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb907e8e';
+import { applyBuff, buffDef, createBuffState, extendBuff, hasBuff, listBuffCatalog, resumeBuffsAfterAway } from '../public/js/buffs.js?v=3c61ed21';
+import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c7749fba';
 import { SNO_CONES } from '../public/js/sno-cones.js?v=926481c9';
 import { eatPackedSnoCone, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=ab79667d';
 import { SERVER_DIR, skipWithoutServer } from '../tools/repos.mjs';

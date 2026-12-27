@@ -21,13 +21,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { appendLinkedText, bindChatLinks, HOME_HOSTS } from '../public/js/chat-links.js?v=bb3e768f';
+import { appendLinkedText, bindChatLinks, HOME_HOSTS } from '../public/js/chat-links.js?v=f303f66b';
 import {
   SNAP_BATCH_MAX, SNAP_CARDS_MAX, SNAP_FETCH_MAX, SNAP_OPEN_EVENT, SNAP_TEXT,
   cardsUrl, cleanCard, createSnapCardLoader, fillSnapCard, isSnapPicture, readSnapLink, setSnapCardLoader, snapCardElement, snapHostsFor,
-} from '../public/js/snap-links.js?v=413ce5e8';
+} from '../public/js/snap-links.js?v=c4348ddc';
 import { CHAT_SNAP_TEXT, chatSnapGallery, chatSnapMeta, chatSnapViewer, chatSnapNote, chatSnapStep, openChatSnapViewer } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';
-import { SNAP_LATE_MS, clickChatSnap } from '../public/js/features/chat-snaps-feature.js?v=24a87818';
+import { SNAP_LATE_MS, clickChatSnap } from '../public/js/features/chat-snaps-feature.js?v=0f52f897';
 import { FakeEl, page } from './social-fake-dom.js';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -281,7 +281,7 @@ describe('asking the site', () => {
 
   it('the call: the site\'s cards route from the page\'s base, the nonce, then without it when stale', async () => {
     assert.equal(cardsUrl(['zz-a/1', 'zz-b.9/2'], 'https://groddle.localhost/'), 'https://groddle.localhost/wp-json/groddle/v1/snaps/cards?s=zz-a%2F1%2Czz-b.9%2F2');
-    const { fetchSnapCards } = await import('../public/js/snap-links.js?v=413ce5e8');
+    const { fetchSnapCards } = await import('../public/js/snap-links.js?v=c4348ddc');
     const seen = [];
     const fetchFn = async (url, init) => {
       seen.push(init.headers['X-WP-Nonce'] || '');

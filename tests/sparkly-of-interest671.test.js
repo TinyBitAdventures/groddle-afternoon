@@ -7,10 +7,10 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=eb907e8e';
-import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=34ab7a7d';
-import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=c424dd40';
-import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=82d29622';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=c7749fba';
+import { createQuestState, listQuestLog, listQuestTracker } from '../public/js/quests.js?v=468b50d5';
+import { acceptOffer, routeQuestEvent, makingUnitQuestEvents, COUNTER_ROUTES } from '../public/js/quest-offers.js?v=0b507cbc';
+import { normalizeQuestSnapshot } from '../public/js/player-save.js?v=c3e561b2';
 import { questRequirementText } from '../public/js/quest-text.js?v=3e50b508';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

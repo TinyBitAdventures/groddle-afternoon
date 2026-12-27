@@ -28,11 +28,11 @@ import {
   setSnapCardLoader,
   snapEmbedSegments,
   snapHostsFor,
-} from '../public/js/snap-links.js?v=413ce5e8';
-import { closeNoteView, noteViewOpen, openNoteView } from '../public/js/note-view.js?v=309ed2ae';
-import { openBindView, openBookReader } from '../public/js/book-view.js?v=a4d79097';
+} from '../public/js/snap-links.js?v=c4348ddc';
+import { closeNoteView, noteViewOpen, openNoteView } from '../public/js/note-view.js?v=472c0aa4';
+import { openBindView, openBookReader } from '../public/js/book-view.js?v=5b98712b';
 import { BOOK_TEXT, bindBook, readerLeaves } from '../public/js/books.js?v=a5500ec0';
-import { clickChatSnap, openChatSnap } from '../public/js/features/chat-snaps-feature.js?v=24a87818';
+import { clickChatSnap, openChatSnap } from '../public/js/features/chat-snaps-feature.js?v=0f52f897';
 import { chatSnapGallery, chatSnapViewer } from '../public/js/ui/chat-snap-viewer.js?v=e8ccb48a';
 import { FakeEl, page } from './social-fake-dom.js';
 

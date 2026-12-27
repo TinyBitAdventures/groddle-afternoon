@@ -91,10 +91,10 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=3b210982';
-import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=ce5004ca';
-import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=5f1baff8';
+import { TREEHOUSE, treehouseBackGate, treehouseGroundHere } from './treehouse.js?v=20a3f030';
+import { BOG_APARTMENT, bogCellarLadderX } from './bog-apartment.js?v=b414af0d';
 import { cleanModelLayout, modelHomeOf } from './model-home-rooms.js?v=a8755ffc';
-import { isRoomOf } from './home-kinds.js?v=1a3ec7d4';
+import { isRoomOf } from './home-kinds.js?v=42b72604';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -366,7 +366,7 @@ export const MODEL_YARD_TEXT = Object.freeze({
   tooBig: "That's too big for this spot.",
   noTree: "A tree wouldn't have room to grow here.",
   taken: (label) => `Your ${label} is there.`,
-  expand: 'A model home is the size it was built.',
+  expand: 'An estate is the size it was built.',
   loading: 'Your garden is still opening. Try again in a moment.',
 });
 

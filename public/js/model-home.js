@@ -38,18 +38,18 @@
  *   lab            for the Testers' Lab only: such a home is in LAB_HOMES, never in MODEL_HOMES
  */
 import { COTTAGES, LAB_COTTAGES } from './cottages.js?v=26835ce9';
-import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=53587f21';
+import { QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID } from './quarter.js?v=29649af1';
 
 const home = (row) => Object.freeze({ ...row, way: Object.freeze(row.way), words: Object.freeze(row.words), openAir: Object.freeze(row.openAir), ...(row.night ? { night: Object.freeze(row.night) } : {}) });
 const TORPAN = { tsid: 'GCR241CP4Q129I1', label: 'Torpan Cleft', post: 'signpost_1' };
 /**
- * The two Alakol homes once homes like them are for sale (own-a-model-home): Model Houses, a row, off the Alakol Model Homes
+ * The two Alakol homes once homes like them are for sale (own-a-model-home): Model Houses, a row, off the Alakol Estates
  * sign on Torpan Cleft in place of an arm each; the last front door leads on to the street of large homes for sale.
  */
 const FOR_SALE_ROW = {
   row: 'Model Houses',
   way: Object.freeze({ ...TORPAN, post: QUARTER_PARENT_SIGN_ID }),
-  onward: Object.freeze({ tsid: 'GQRAM1100BLOCK1', label: 'Alakol Model Homes, 1100 block' }),
+  onward: Object.freeze({ tsid: 'GQRAM1100BLOCK1', label: 'Alakol Estates, 1100 block' }),
 };
 const PITIKA = { tsid: 'GHVE9CULH652BV2', label: 'Pitika Parse', post: 'signpost_2' };
 const VAAKA = { tsid: 'GHVFUCU92TA26BJ', label: 'Vaaka Kala', post: 'signpost_4' };
@@ -84,7 +84,7 @@ const HOMES = [
       way: 'A glass house over the sea, open to everyone. Follow the sign on Torpan Cleft.',
       here: 'You are here. Nobody lives in it, so walk right through.',
     },
-    opens: { ...FOR_SALE_ROW, words: Object.freeze({ way: 'Two glass houses, open to everyone, and homes like them for sale. Follow the Alakol Model Homes sign on Torpan Cleft.', here: 'You are here. Homes just like it are for sale on the 1100 block.' }) },
+    opens: { ...FOR_SALE_ROW, words: Object.freeze({ way: 'Two glass houses, open to everyone, and homes like them for sale. Follow the Alakol Estates sign on Torpan Cleft.', here: 'You are here. Homes just like it are for sale on the 1100 block.' }) },
     openAir: [
       [-750, -1600, 1865, 2000], // left of the house
       [1865, -1600, 3077, 495], // the roof garden, up to the top room

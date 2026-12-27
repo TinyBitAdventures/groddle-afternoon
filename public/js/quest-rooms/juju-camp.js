@@ -430,7 +430,7 @@ const noteOpen = () => Boolean(noteMod?.noteViewOpen?.());
 /** readNote: the hint's own words ({ title, text }). */
 async function openHint(engineLike, clue) {
   if (!clue || typeof document === 'undefined') return;
-  noteMod ||= await import('../note-view.js?v=309ed2ae');
+  noteMod ||= await import('../note-view.js?v=472c0aa4');
   noteMod.openNoteView({ kicker: 'Secret Juju Hint', title: clue.title, body: clue.text, reason: TEXT.noteReason });
   engineLike.setData?.('jujuNote', clue.title);
 }

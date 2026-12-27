@@ -28,14 +28,14 @@ globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=a222bfc1');
-const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=4d07cc31');
-const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=e387e727');
-const { visitGardenPlots } = await import('../public/js/home-live.js?v=78c00896');
-const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=3d2e1d8e');
+const { neighboursMpFeature, gardenPlotsAt } = await import('../public/js/features/neighbours-mp-feature.js?v=e60016c5');
+const { visitPlace } = await import('../public/js/features/yard-verbs-mp-feature.js?v=ba5164fa');
+const { refusedBackTarget } = await import('../public/js/features/realtime-feature.js?v=c735a90e');
+const { visitGardenPlots } = await import('../public/js/home-live.js?v=ec152a75');
+const { readVisitScene } = await import('../public/js/neighbours-mp.js?v=dce83778');
 const { platformsScreen } = await import('../public/js/street-model.js?v=4ded635c');
 const { createGarden } = await import('../public/js/garden.js?v=02b4116a');
-const { createBalconyState, createModelYardState } = await import('../public/js/home-cultivation.js?v=4ed5abc3');
+const { createBalconyState, createModelYardState } = await import('../public/js/home-cultivation.js?v=ff9356e0');
 
 after(() => {
   for (const [k, v] of Object.entries(kept)) if (v === undefined) delete globalThis[k]; else globalThis[k] = v;
@@ -110,7 +110,7 @@ const client = {
   send(kind, payload = {}) { sent.push({ t: kind, ...payload }); return true; },
 };
 const engine = new Proxy({
-  mode: 'multiplayer', started: true, streetTsid: LARGE, street: { label: 'Alakol Model Homes, 1100 block', hubName: 'Alakol' }, player: { x: 900, y: -100 },
+  mode: 'multiplayer', started: true, streetTsid: LARGE, street: { label: 'Alakol Estates, 1100 block', hubName: 'Alakol' }, player: { x: 900, y: -100 },
   PIXI: testPixi, entityLayer: new Display(), fxLayer: new Display(), inv: {}, pc: { energy: 500, mood: 50, imaginationUpgrades: [] }, toolState: null, learnedSkills: [],
   query: (hook, ...args) => {
     if (hook === 'realtimeClient') return client;
@@ -144,7 +144,7 @@ const take = (kind) => sent.splice(0).filter((m) => m.t === kind);
 const target = (classId) => registered.filter((t) => t.classId === classId);
 let clock = Date.now() + 60000;
 const tick = () => { clock += 1000; neighboursMpFeature.onTick(16, clock, engine); };
-const door = (roomNo, lot, layout) => neighboursMpFeature.visitModelHome(12, 'Di', engine, { door: `${lot} Alakol Model Homes`, lot, roomNo, layout });
+const door = (roomNo, lot, layout) => neighboursMpFeature.visitModelHome(12, 'Di', engine, { door: `${lot} Alakol Estates`, lot, roomNo, layout });
 async function goIn(roomNo = 1) {
   engine.streetTsid = roomNo === 1 ? LARGE : MEDIUM;
   assert.equal(roomNo === 1 ? door(1, 1116, 'alakol-large') : door(2, 2125, 'alakol-medium'), true);
@@ -190,7 +190,7 @@ describe('at the door of someone\'s model home', () => {
     assert.match(asked.at(-1), /via=model:1/, 'the site knows which door');
     assert.equal(take('home_knock').length, 0);
     assert.equal(scenes.at(-1)?.tsid, 'MPH_12_MODEL1');
-    assert.equal(scenes.at(-1)?.label, '1116 Alakol Model Homes');
+    assert.equal(scenes.at(-1)?.label, '1116 Alakol Estates');
     assert.equal(neighboursMpFeature.realtimeStreet(engine), 'MODEL_12_1');
     assert.equal(visit().key, true);
     assert.equal(target('mp_home_model_stairs').length, 4, 'its stairs');
@@ -231,7 +231,7 @@ describe('at the door of someone\'s model home', () => {
     assert.equal(scenes.length, 0);
     may.in.add('model:1');
     client.msg({ t: 'home_let_in', owner: { id: 12, name: 'Di' }, at: 'model:1', inside: proof('model:1') });
-    assert.equal(prompts.at(-1).text, 'Di has let you into their model home.');
+    assert.equal(prompts.at(-1).text, 'Di has let you into their estate.');
     prompts.at(-1).onChoice('ok');
     await settle(40);
     assert.match(asked.at(-1), /in=/, "asked with that home's proof");
@@ -244,7 +244,7 @@ describe('at the door of someone\'s model home', () => {
     client.msg({ t: 'home_open', owner: 12, at: 'model:1', why: 'open' });
     await settle(40);
     assert.equal(scenes.length, 0);
-    assert.equal(toasts.at(-1), 'That model home is locked.');
+    assert.equal(toasts.at(-1), 'That estate is locked.');
   });
 
   // One let in who left; their proof is good for ten minutes (homes.go homeInLife), the let-in may not be.
@@ -294,7 +294,7 @@ describe('at the door of someone\'s model home', () => {
       await settle(50);
       errors({ code: 'home_locked' });
       await settle(60);
-      assert.match(toasts.at(-1), new RegExp(`^That ${kind === 'model' ? 'model home' : kind} is locked`));
+      assert.match(toasts.at(-1), new RegExp(`^That ${kind === 'model' ? 'estate' : kind} is locked`));
       assert.equal(take('home_knock').length, 0);
     });
   }
@@ -302,8 +302,8 @@ describe('at the door of someone\'s model home', () => {
   it('refused, or nobody answers: said once, and the next knock goes out', async () => {
     await goIn(1);
     assert.equal(take('home_knock').length, 1);
-    client.msg({ t: 'home_refused', owner: 12, why: 'locked', text: 'Di has locked their model home.' });
-    assert.equal(toasts.at(-1), 'Di has locked their model home.');
+    client.msg({ t: 'home_refused', owner: 12, why: 'locked', text: 'Di has locked their estate.' });
+    assert.equal(toasts.at(-1), 'Di has locked their estate.');
     await goIn(1);
     assert.equal(take('home_knock').length, 1);
     client.msg({ t: 'home_answered', owner: 12, allow: false });
@@ -329,12 +329,12 @@ describe('inside, and out again', () => {
     await goIn(1);
     client.msg({ t: 'home_out', owner: 12, at: 'model:1', why: 'gone' });
     await settle();
-    assert.equal(toasts.at(-1), 'Di gave up their model home, so you are outside again.');
+    assert.equal(toasts.at(-1), 'Di gave up their estate, so you are outside again.');
     assert.deepEqual([entered.at(-1)[0], visit()], [LARGE, null]);
   });
 
   it('the key taken back, or the door locked: out the same way', async () => {
-    for (const [why, said] of [['revoked', "Your key to Di's model home was taken back, so you are outside again."], ['locked', 'Di locked their model home, so you are outside again.']]) {
+    for (const [why, said] of [['revoked', "Your key to Di's estate was taken back, so you are outside again."], ['locked', 'Di locked their estate, so you are outside again.']]) {
       may = { in: new Set(['model:1']), keys: new Set(['model:1']) };
       await goIn(1);
       assert.equal(visit().room, 'model');
@@ -402,8 +402,8 @@ describe('inside, and out again', () => {
 
 describe('a further apartment or treehouse of theirs (the same family as #1899)', () => {
   it("a visitor's watering is kept in the home as this page has it, and one in the first is not put there", async () => {
-    const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=3d2e1d8e');
-    const { createTreeYardState } = await import('../public/js/home-cultivation.js?v=4ed5abc3');
+    const { normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=dce83778');
+    const { createTreeYardState } = await import('../public/js/home-cultivation.js?v=ff9356e0');
     const garden = (n) => ({ 1: { plots: { '1-1': { state: 'crop', seed: `s${n}` } } } });
     const raw = {
       owner: { id: 12, name: 'Di' }, home: { owned: true },

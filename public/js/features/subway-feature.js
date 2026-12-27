@@ -40,12 +40,12 @@
  */
 
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
-import { KEY_RING_TEXT } from '../key-ring.js?v=eb70859e';
+import { KEY_RING_TEXT } from '../key-ring.js?v=a6ed2ebf';
 import { countItem } from '../inventory.js?v=f2b875a0';
 import { isEditableTarget } from '../held-keys.js?v=737aa80a';
 import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SELECTOR } from '../window-stack.js?v=27f4d8ca';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=e44e759a';
-import { doorsFeature } from './doors-feature.js?v=5520f5e1';
+import { doorsFeature } from './doors-feature.js?v=40bc6ede';
 import { createMapZoom } from '../map-zoom.js?v=6c8f6b2f';
 import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=89fd335c';
 import { frameTexture, textureFromUrl } from '../textures.js?v=fd83a729';

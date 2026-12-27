@@ -6,9 +6,9 @@
  * <street>", whatever the hour or place. PURE.
  */
 import { dametimeParts } from './game-day.js?v=7985047b';
-import { isApartmentStreet } from './quarter.js?v=53587f21';
-import { HOME_STREET_TSID } from './homes.js?v=44734fe8';
-import { readRoomVisit } from './home-rooms.js?v=b236908d';
+import { isApartmentStreet } from './quarter.js?v=29649af1';
+import { HOME_STREET_TSID } from './homes.js?v=d3871563';
+import { readRoomVisit } from './home-rooms.js?v=f1178dbc';
 
 /**
  * The parts of a Groddle day, by game hour (0..24), with the world light's phases (game-day.js

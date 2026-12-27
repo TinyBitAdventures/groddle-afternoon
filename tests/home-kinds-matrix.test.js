@@ -12,24 +12,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=1a3ec7d4';
-import * as R from '../public/js/home-rooms.js?v=b236908d';
-import * as K from '../public/js/home-keys.js?v=ea1a55e6';
-import * as N from '../public/js/neighbours-mp.js?v=3d2e1d8e';
-import * as Y from '../public/js/yard-verbs-mp.js?v=fd32d3ed';
-import * as L from '../public/js/home-live.js?v=78c00896';
-import * as S from '../public/js/home-storage.js?v=aa9c05b9';
-import * as H from '../public/js/homes.js?v=44734fe8';
-import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=290c4480';
-import { indoorReason } from '../public/js/indoors.js?v=21c55d1b';
-import { arrivalInside } from '../public/js/arrival-line.js?v=bea2aa75';
-import { NUDGERY_FLOAT_ROOMS, isOwnedHomeFloatStreet } from '../public/js/nudgery.js?v=e2d15ea3';
-import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-finder.js?v=68f31f23';
+import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=42b72604';
+import * as R from '../public/js/home-rooms.js?v=f1178dbc';
+import * as K from '../public/js/home-keys.js?v=7efd8b1d';
+import * as N from '../public/js/neighbours-mp.js?v=dce83778';
+import * as Y from '../public/js/yard-verbs-mp.js?v=b74f95ca';
+import * as L from '../public/js/home-live.js?v=ec152a75';
+import * as S from '../public/js/home-storage.js?v=75546f30';
+import * as H from '../public/js/homes.js?v=d3871563';
+import { joinableStreet, publicStreet } from '../public/js/shared-street.js?v=6b2c4ba4';
+import { indoorReason } from '../public/js/indoors.js?v=ff0b98c9';
+import { arrivalInside } from '../public/js/arrival-line.js?v=665db001';
+import { NUDGERY_FLOAT_ROOMS, isOwnedHomeFloatStreet } from '../public/js/nudgery.js?v=798062b6';
+import { FINDER_ZONES, finderGoLabel, finderWhere } from '../public/js/item-finder.js?v=0529b225';
 import { homeShotState } from '../public/js/home-shot.js?v=fd7e7ecf';
-import { visitHouseRadio } from '../public/js/house-radio.js?v=933d4d81';
+import { visitHouseRadio } from '../public/js/house-radio.js?v=4e32bd6e';
 import { HOUSE_RADIO_CLASS } from '../public/js/house-radio-rule.js?v=94bae63a';
-import { polCardTitle } from '../public/js/screen-fx.js?v=32901e1c';
-import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=9bfddc30';
+import { polCardTitle } from '../public/js/screen-fx.js?v=ab935a8a';
+import { HOME_INTERIOR_PLACES } from '../public/js/snap-subjects.js?v=a6f7dcdf';
 
 const ME = 7;
 /** Every home there is to test: { kind, room, place }. */
@@ -370,8 +370,8 @@ describe('every home has names of its own, in the game', () => {
 
   it('32: the loading card and the Map\'s home card name the home you are in', () => {
     const card = (place) => polCardTitle({ type: 'interior', door: 'X', place }).street;
-    assert.deepEqual(['', 'house', 'apartment', 'treehouse', 'model', 'shed', 'constructor'].map(card), ['(Your House)', '(Your House)', '(Your Apartment)', '(Your Treehouse)', '(Your Model Home)', '(Your Home)', '(Your Home)']);
-    assert.deepEqual(['apartment', 'treehouse', 'model'].map(H.inRoomTitle), ['You are in your apartment', 'You are in your treehouse', 'You are in your model home']);
+    assert.deepEqual(['', 'house', 'apartment', 'treehouse', 'model', 'shed', 'constructor'].map(card), ['(Your House)', '(Your House)', '(Your Apartment)', '(Your Treehouse)', '(Your Estate)', '(Your Home)', '(Your Home)']);
+    assert.deepEqual(['apartment', 'treehouse', 'model'].map(H.inRoomTitle), ['You are in your apartment', 'You are in your treehouse', 'You are in your estate']);
     for (const place of ['house', 'street', 'tower', 'shed', 'constructor', null]) assert.equal(H.inRoomTitle(place), '', String(place));
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
     assert.match(game, /const inRoom = homeState\.owned \? inRoomTitle\(place\) : '';/);
@@ -390,7 +390,7 @@ describe('every home has names of its own, in the game', () => {
         assert.doesNotMatch(line, /[–—]/);
       }
     }
-    assert.equal(N.outText('gone', 'Ada', 'model'), 'Ada gave up their model home, so you are outside again.');
-    assert.deepEqual(['model:1', 'model:2', 'apartment', 'apartment:1'].map((p) => K.homeName(null, p).label), ['Model home', 'Model home 2', 'Apartment', 'Apartment 2']);
+    assert.equal(N.outText('gone', 'Ada', 'model'), 'Ada gave up their estate, so you are outside again.');
+    assert.deepEqual(['model:1', 'model:2', 'apartment', 'apartment:1'].map((p) => K.homeName(null, p).label), ['Estate', 'Estate 2', 'Apartment', 'Apartment 2']);
   });
 });

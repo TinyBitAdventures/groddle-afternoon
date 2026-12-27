@@ -10,13 +10,13 @@ import { asWritten } from '../html-text.js?v=4835aba1';
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=fd83a729';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
-import { createMinnAccount } from '../minn-account.js?v=efc6e1e6';
+import { createMinnAccount } from '../minn-account.js?v=e97e2ee1';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { INTERROGATION_FALLBACK, INTERROGATION_FLOOR_Y } from '../interrogation-room.js?v=f621c3b9';
 import { PARTY_SPACES } from '../party-spaces.js?v=e922a008';
 import { normalizeRadio, radioSeekSec } from '../birthday-party.js?v=2505079e';
-import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=a821210c';
-import { EVENT_LINK_EVENT } from '../chat-links.js?v=bb3e768f';
+import { testerLabAllowed, testerLabPreview } from '../tester-lab.js?v=0a7e84bc';
+import { EVENT_LINK_EVENT } from '../chat-links.js?v=f303f66b';
 import {
   EVENT_ATM_OPTIONS,
   EVENT_FILL_OPTIONS,

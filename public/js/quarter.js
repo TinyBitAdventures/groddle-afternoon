@@ -68,8 +68,8 @@
  * - Solo: your own lot and the For Sale houses, no made-up neighbours.
  */
 
-import { cleanRoomNo } from './home-rooms.js?v=b236908d';
-import { homeKindRow, isRoomOf } from './home-kinds.js?v=1a3ec7d4';
+import { cleanRoomNo } from './home-rooms.js?v=f1178dbc';
+import { homeKindRow, isRoomOf } from './home-kinds.js?v=42b72604';
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=8126f02d';
 import { DOOR_PLATES, doorPlateDigits } from './door-plate-art.js?v=65132bed';
 import { doorSaleArt } from './door-sign-art.js?v=4d1e9a2f';
@@ -457,7 +457,7 @@ export const QUARTERS = Object.freeze([
 ]);
 
 /**
- * The one switch for everything that opens on the day the Alakol Model Homes do (Austin 2026-12-26): the signposts at
+ * The one switch for everything that opens on the day the Alakol Estates do (Austin 2026-12-26): the signposts at
  * the ends of the older quarters' blocks (quarterEnds), the two Alakol model homes as a row (js/model-home.js) and
  * their two arms off Torpan Cleft's signpost. While it is false every built street is as it was. To open: set it true,
  * move the entry of WAITING_QUARTERS to the end of QUARTERS' street quarters, and run the builders
@@ -475,7 +475,7 @@ export const QUARTER_ENDS_OPEN = false;
  *           Column 1 holds the large homes and column 2 the medium ones, so a later 1200 is x 1, y 2, and goes between
  *           the 1100 and the 2100 on the signs by itself (blockOrder)
  *
- * Alakol Model Homes (ours; Austin 2026-12-26: "Let's do 4X the price of Glitch"): Glitch's Alakol houses were pol types
+ * Alakol Estates (ours; Austin 2026-12-26: "Let's do 4X the price of Glitch"): Glitch's Alakol houses were pol types
  * of their own (inc_data_pols_prod.js al_l1, al_l2: 50,000, template LIFE3C0NLA32547; al_m1 to al_m3: 30,000, template
  * LIFE42L6PA32MUJ). The streets are composed as Isalan Interval Quarter's blocks are, and a lot's number is its house's
  * place along the block in hundredths, as there. The large street has the two houses Glitch sold as Alakol Large, the
@@ -495,7 +495,7 @@ const ALAKOL_FLAT = Object.freeze({
 export const WAITING_QUARTERS = Object.freeze([
   Object.freeze({
     id: 'AM',
-    name: 'Alakol Model Homes',
+    name: 'Alakol Estates',
     style: 'normal',
     kind: 'model',
     parent: 'GCR241CP4Q129I1',
@@ -605,7 +605,7 @@ export const QUARTER_TEXT = Object.freeze({
   forSale: 'This location is for sale!', // inc_houses.js:336
   // inc_houses.js:344, the kind named: one Quarter lot and one apartment each (Austin 2026-11-30).
   hasOther: "This location is for sale. You already own a Quarter lot, which you'll need to sell before you can buy a new one.",
-  hasModel: "This location is for sale. Your model home takes the place of a Quarter lot, so you'll need to sell it before you can buy this one.", // ours
+  hasModel: "This location is for sale. Your estate takes the place of a Quarter lot, so you'll need to sell it before you can buy this one.", // ours
   noMoney: (price) => `This location is for sale for ${currantsText(price)} currants (more than you have right now!)`, // inc_houses.js:348
   notEnough: 'Not enough currants!', // inc_pols.js:83 (pols_buyHouse; the site's refusal)
   noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours TEXT_NO_HOME)
@@ -661,11 +661,11 @@ export const APARTMENT_TEXT = Object.freeze({
 /** A model home's words where a lot's differ (own-a-model-home; ours). It is the home itself, bought empty, and gives back half. */
 export const MODEL_TEXT = Object.freeze({
   taken: 'Someone else has just claimed that home.',
-  hasOther: "This location is for sale. You already own a model home, which you'll need to sell before you can buy a new one.",
-  hasLot: "This location is for sale. A model home takes the place of your Quarter lot, so you'll need to sell your lot before you can buy this one.",
+  hasOther: "This location is for sale. You already own an estate, which you'll need to sell before you can buy a new one.",
+  hasLot: "This location is for sale. An estate takes the place of your Quarter lot, so you'll need to sell your lot before you can buy this one.",
   // When it is not known which of the two is held.
-  hasEither: "This location is for sale. A model home takes the place of a Quarter lot, and you have one of the two already. You'll need to sell it before you can buy this one.",
-  none: "You don't have a model home here.",
+  hasEither: "This location is for sale. An estate takes the place of a Quarter lot, and you have one of the two already. You'll need to sell it before you can buy this one.",
+  none: "You don't have an estate here.",
   claimed: (label, paid = 0) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} Its door leads inside.`,
   claimVerb: 'Buy this home',
   claimTip: (price) => (price > 0 ? `Purchase location for ${currantsText(price)} currants. Selling it later gives you ${sellBackWords('model')} back.` : 'This location is for sale!'),
@@ -1333,7 +1333,7 @@ function modelStreetWords({ q, block, template, lots, label }) {
   return {
     source: `reconstruction: ${label} (ours; not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed as Isalan Interval Quarter's blocks are, from ${from} on one flat floor, its end cave and rock left out, with ${countWord(houses.length)} Alakol house decos (pol_ext_alakol, CC0) as the lots`,
     why: {
-      street: `Ours. Glitch had no street of model homes for sale: its Alakol houses stood in quarters (${q.had}), whose street templates are lost.`,
+      street: `Ours. Glitch had no street of estates for sale: its Alakol houses stood in quarters (${q.had}), whose street templates are lost.`,
       geometry: `${template.label} (hub ${template.hubId}, ${q.hubName}), as Isalan Interval Quarter's blocks are composed from it, on one flat floor at y ${template.composed.floorY}, ${template.bounds.r - template.bounds.l} px wide as it is.`,
       lots: `The house decos Glitch sold as ${block.layout.endsWith('large') ? 'Alakol Large 01 and 02' : 'Alakol Medium 01 to 03'}, ${countWord(lots.length)} in a row. Numbers ## are a house's place along the block in hundredths, as Isalan Interval Quarter's are.`,
       price: `Four times Glitch's (${block.pol.label}: ${currantsText(block.pol.cost)} currants; Austin 2026-12-26). Giving one up brings back ${sellBackWords(q.kind)}.`,

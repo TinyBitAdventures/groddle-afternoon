@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
-import { HOME_KINDS, HOME_KIND_NAMES, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX, ROOM_KINDS, homeKindRow, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=1a3ec7d4';
+import { HOME_KINDS, HOME_KIND_NAMES, HOME_KIND_ROOM_BOXES, HOME_KIND_ROOM_MAX, ROOM_KINDS, homeKindRow, isRoomOf, placeOf } from '../public/js/home-kinds.js?v=42b72604';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 
@@ -86,7 +86,7 @@ describe('every home has its own names on the site (HomeKinds.php)', { skip }, (
 
   it('the slot it takes, what giving it up brings back, what words call it', () => {
     assert.deepEqual(run('echo json_encode(array_map(fn ($k) => [K::slotOf($k), Quarter::sellBack(200000, $k), K::noun($k)], ["lot", "apartment", "treehouse", "model"]));'),
-      [['lot', 160000, 'Quarter lot'], ['apartment', 160000, 'apartment'], ['treehouse', 160000, 'treehouse'], ['lot', 100000, 'model home']]);
+      [['lot', 160000, 'Quarter lot'], ['apartment', 160000, 'apartment'], ['treehouse', 160000, 'treehouse'], ['lot', 100000, 'estate']]);
   });
 
   it('an unknown kind, a bare "model" and a room there is not are refused, never another home', () => {

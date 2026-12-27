@@ -61,7 +61,7 @@
  * footage shows them (#734, HALL_DECOS).
  */
 import { sentenceLabel } from './pc-label.js?v=d54da634';
-import { STEWARD_FORM, STEWARD_STORE_ROW, STEWARD_TEXT, stewardFormOffered } from './stewards-qualification.js?v=2a9e8f65';
+import { STEWARD_FORM, STEWARD_STORE_ROW, STEWARD_TEXT, stewardFormOffered } from './stewards-qualification.js?v=dab891af';
 
 export const BUREAUCRAT_CLASS = 'npc_bureaucrat';
 export const PLEASE_WAIT_BUFF = 'please_wait';

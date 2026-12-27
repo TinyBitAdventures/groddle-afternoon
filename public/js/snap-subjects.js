@@ -16,7 +16,7 @@
  *   snap:dead_naraka               - Dead Head (dead in Naraka hub 40 with avatar in frame)
  */
 
-import { ROOM_KINDS } from './home-kinds.js?v=1a3ec7d4';
+import { ROOM_KINDS } from './home-kinds.js?v=42b72604';
 
 /** Own-home places that count as a home interior for Where the Heart Is: the house, its Tower and every kind with rooms. */
 export const HOME_INTERIOR_PLACES = Object.freeze(['house', 'tower', ...ROOM_KINDS]);

@@ -32,7 +32,7 @@ import {
   placeDoorControl,
   placeDoorMarkup,
   placeLockedText,
-} from '../public/js/neighbours-mp.js?v=3d2e1d8e';
+} from '../public/js/neighbours-mp.js?v=dce83778';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -88,7 +88,7 @@ describe('what a visitor reads at each door (js/neighbours-mp.js)', () => {
     assert.equal(placeLockedText('apartment'), 'That apartment is locked.');
     assert.equal(placeLockedText('treehouse'), 'That treehouse is locked.');
     assert.equal(outText('locked', 'Ada', 'apartment'), 'Ada locked their apartment, so you are outside again.');
-    assert.deepEqual(['apartment', 'treehouse', 'model'].map((kind) => outText('gone', 'Ada', kind)), ['apartment', 'treehouse', 'model home'].map((home) => `Ada gave up their ${home}, so you are outside again.`));
+    assert.deepEqual(['apartment', 'treehouse', 'model'].map((kind) => outText('gone', 'Ada', kind)), ['apartment', 'treehouse', 'estate'].map((home) => `Ada gave up their ${home}, so you are outside again.`));
     assert.equal(NEIGHBOURS_TEXT.outLocked('', 'house'), 'The owner locked their house, so you are outside again.');
   });
 

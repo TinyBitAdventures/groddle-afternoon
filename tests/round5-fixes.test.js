@@ -33,10 +33,10 @@ import {
 import { groundAt } from '../public/js/street-arrival.js?v=70822219';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
-import { indoorReason } from '../public/js/indoors.js?v=21c55d1b';
+import { indoorReason } from '../public/js/indoors.js?v=ff0b98c9';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=7985047b';
 import { snowRegionKey, snowSpellAt } from '../public/js/snow-spells.js?v=55d2e1b2';
-import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=84e26ff7';
+import { snowFalls, snowForTests, snowHubFor } from '../public/js/features/seasons-feature.js?v=dc31b164';
 import { homePlaceAt } from '../public/js/sky-clock.js?v=1cff67cf';
 
 import { TREE_BADGE, TREE_BADGE_COUNTER } from '../public/js/glitchmas-tree.js?v=ac718de1';
@@ -44,11 +44,11 @@ import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=da37ee59';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=eb907e8e';
+} from '../public/js/achievements.js?v=f63cde7a';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c7749fba';
 import {
   maybeAwardTreeLighter,
-} from '../public/js/features/glitchmas-keepsake-feature.js?v=4fffc7a7';
+} from '../public/js/features/glitchmas-keepsake-feature.js?v=650393a6';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

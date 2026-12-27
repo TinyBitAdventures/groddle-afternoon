@@ -2757,7 +2757,7 @@
   },
   "public/js/quarter.js": {
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",
-    "glitch-had-none: street: `Ours. Glitch had no street of model homes for sale: its Alakol": "own-a-model-home",
+    "glitch-had-none: street: `Ours. Glitch had no street of estates for sale: its Alakol houses": "own-a-model-home",
     "invented: * (inventions:": "alakol-quarter-block",
     "invented: * Evoke's own art made flat (composeBlockBase; inventions:": "bortola-quarter-block",
     "invented: * The remake's own (inventions:": "shared-quarter-lots",
@@ -2771,7 +2771,7 @@
     "ours: (name, label) => `${name}'s lot, ${label}`, // ours": "home-quarter-arm",
     "ours: (whose) => `Go to ${whose} apartment`, // ours": "friend-apartment-door",
     "ours: * #1024 (ours, Austin 2026-12-05: \"visiting someone's house": "friend-apartment-door",
-    "ours: * Alakol Model Homes (ours; Austin 2026-12-26: \"Let's do 4X the price of": "own-a-model-home",
+    "ours: * Alakol Estates (ours; Austin 2026-12-26: \"Let's do 4X the price of": "own-a-model-home",
     "ours: * An apartment's words where a lot's differ (ours; Glitch's own were \"Purchase location for": "tower-apartments",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27): for the owner's lot ({": "home-quarter-arm",
     "ours: * takes (ours: no Bortola quarter template": "bortola-quarter-block",

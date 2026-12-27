@@ -169,7 +169,7 @@ describe('what a friend\'s room already keeps out of reach', () => {
     dropsMpFeature.onTick(16, 0, engine);
     assert.deepEqual(boxes.map((b) => [b.label, b.items.map((i) => [i.classTsid, i.count, i.points, i.name, i.contents?.length])]), [
       ["Moving Box from a friend's apartment", [['plank', 9, undefined, undefined, undefined], ['hoe', 1, [12], undefined, undefined]]],
-      ["Moving Box from a friend's model home", [['bag_bigger_green', 1, undefined, 'Odds', 1]]],
+      ["Moving Box from a friend's estate", [['bag_bigger_green', 1, undefined, 'Odds', 1]]],
     ]);
     assert.deepEqual(Object.keys(engine.droppedItems.streets), ['MPH_7_IN', 'RH_HOME_APT_1'], 'a friend\'s house and your own rooms are left as they are');
     assert.ok(told.some((t) => /Moving Box/.test(t)));

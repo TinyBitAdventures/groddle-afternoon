@@ -10,9 +10,9 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MODEL_TEXT } from '../public/js/quarter.js?v=53587f21';
-import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c346259f';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ec436eab';
+import { MODEL_TEXT } from '../public/js/quarter.js?v=29649af1';
+import { drawnHouse, frontOf, quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dc05bf37';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4ceb315d';
 import { buildWaiting } from '../tools/waiting-streets.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -131,13 +131,13 @@ describe('solo', () => {
     assert.deepEqual(verbs(engine, 1138).map((v) => v.id), ['quarter_model_enter', 'quarter_sign', 'quarter_release']);
     run(engine, 1138, 'quarter_model_enter');
     assert.equal(entered.length, 1);
-    assert.deepEqual({ ...entered[0], hall: '' }, { street: LARGE, lot: 1138, label: '1138 Alakol Model Homes', hall: '', room: 1, layout: 'alakol-large' });
+    assert.deepEqual({ ...entered[0], hall: '' }, { street: LARGE, lot: 1138, label: '1138 Alakol Estates', hall: '', room: 1, layout: 'alakol-large' });
     // Saved and read back, the same home.
     const saved = copy(quarterFeature.save());
     _resetQuarter();
     const again = start(fakeEngine({}), saved);
     assert.deepEqual(copy(quarterFeature.save()), saved);
-    assert.deepEqual(quarterFeature.modelHomeHeld(again), [{ street: LARGE, lot: 1138, room: 1, label: '1138 Alakol Model Homes', layout: 'alakol-large' }]);
+    assert.deepEqual(quarterFeature.modelHomeHeld(again), [{ street: LARGE, lot: 1138, room: 1, label: '1138 Alakol Estates', layout: 'alakol-large' }]);
   });
 
   it('its sign shows your name or not, by itself', () => {
@@ -189,7 +189,7 @@ describe('solo', () => {
     goTo(other, BLOCK);
     const lot = verbs(other, 1115)[0];
     assert.equal(lot.enabled, false);
-    assert.match(lot.reason, /Your model home takes the place of a Quarter lot/);
+    assert.match(lot.reason, /Your estate takes the place of a Quarter lot/);
     // An apartment and a treehouse are no bar, nor barred.
     assert.equal(quarterFeature.abodeSlots(other).counts.lot, 1);
     assert.equal(quarterFeature.abodeSlots(other).counts.apartment, 0);
@@ -252,7 +252,7 @@ describe('solo', () => {
     assert.deepEqual([entered.at(-1).room, entered.at(-1).layout], [2, 'alakol-medium']);
     // The Places window: a row each, with its own door.
     const rows = quarterFeature.abodePlaces(engine).filter((r) => r.kind === 'model');
-    assert.deepEqual(rows.map((r) => [r.label, r.room, r.sprite]), [['1116 Alakol Model Homes', 1, 'door_asset_alakol_1'], ['2137 Alakol Model Homes', 2, 'door_asset_alakol_5']]);
+    assert.deepEqual(rows.map((r) => [r.label, r.room, r.sprite]), [['1116 Alakol Estates', 1, 'door_asset_alakol_1'], ['2137 Alakol Estates', 2, 'door_asset_alakol_5']]);
     const kept = copy(quarterFeature.modelHomeHeld(engine)[1]);
     goTo(engine, LARGE);
     packed.length = 0;
@@ -365,7 +365,7 @@ describe('online', () => {
     assert.deepEqual(verbs(engine, 1138).map((v) => [v.id, v.room]), [['quarter_model_knock', 1]]);
     assert.equal(at(engine, 1162).subtitle, 'Already owned');
     run(engine, 1116, 'quarter_model_in');
-    assert.deepEqual(engine.log.visits.at(-1), [12, 'Di', { door: '1116 Alakol Model Homes', lot: 1116, roomNo: 2, layout: 'alakol-large' }]);
+    assert.deepEqual(engine.log.visits.at(-1), [12, 'Di', { door: '1116 Alakol Estates', lot: 1116, roomNo: 2, layout: 'alakol-large' }]);
     run(engine, 1162, 'quarter_model_knock');
     assert.equal(engine.log.visits.at(-1)[1], '', 'a hidden owner is never named');
     // A home the site sent without its number is nobody's to walk into.

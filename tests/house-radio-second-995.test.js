@@ -35,11 +35,11 @@ import {
   houseRadioWaiting,
   normalizeHouseRadio,
   visitHouseRadio,
-} from '../public/js/house-radio.js?v=933d4d81';
+} from '../public/js/house-radio.js?v=4e32bd6e';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=b22467eb';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=358ef71e';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=ec436eab';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=7ddd98a3';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=8e27e665';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=4ceb315d';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=aeae687a';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=73986513';
 import { page } from './social-fake-dom.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

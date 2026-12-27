@@ -6,7 +6,7 @@
  */
 import { accountParts, minnUrls } from './minn-account-core.js?v=9c06cda2';
 import { askHome } from './home-route.js?v=c847a705';
-import { HOME_KINDS, readPlace } from './home-kinds.js?v=1a3ec7d4';
+import { HOME_KINDS, readPlace } from './home-kinds.js?v=42b72604';
 
 /** A door on a street a visit can come through: a Quarter lot's front, or the door of a home of a kind with rooms (never the house's own). */
 const visitDoor = (via) => via === 'lot' || HOME_KINDS[readPlace(via)?.kind]?.rooms === true;

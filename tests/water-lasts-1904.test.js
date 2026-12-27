@@ -21,7 +21,7 @@ import {
   tickGarden,
   wetPlot,
 } from '../public/js/garden.js?v=02b4116a';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=82d29622';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=c3e561b2';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

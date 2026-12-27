@@ -12,13 +12,13 @@
  * - Every model home is told apart by its number: nothing here keeps "the home shown now".
  * - modelHomeScene is the owner's, visitorModelHomeScene a guest's (features/neighbours-mp-feature.js), over the same parts.
  */
-import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=b236908d';
-import { isRoomOf } from './home-kinds.js?v=1a3ec7d4';
+import { cleanRoomNo, homeRoomKey } from './home-rooms.js?v=f1178dbc';
+import { isRoomOf } from './home-kinds.js?v=42b72604';
 import { cleanModelLayout, keepModelHome, modelHomeOf, modelRoomAt } from './model-home-rooms.js?v=a8755ffc';
 import { buildDoorSprite } from './door-view.js?v=e7a18630';
-import { loadDecoManifest } from './street-render.js?v=97d55062';
+import { loadDecoManifest } from './street-render.js?v=f93e890e';
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { blockLabel, blockOf, modelLayoutOf, quarterOfStreet } from './quarter.js?v=53587f21';
+import { blockLabel, blockOf, modelLayoutOf, quarterOfStreet } from './quarter.js?v=29649af1';
 
 export const MODEL_HOME_DIR = 'assets/home-interiors/';
 export const MODEL_DOOR_CLASS = 'model_home_door';
@@ -28,7 +28,7 @@ const ARRIVE_IN = 70;
 
 /** Ours: a home of a kind Glitch never let anyone into. */
 export const MODEL_SCENE_TEXT = Object.freeze({
-  fallbackLabel: 'Your model home',
+  fallbackLabel: 'Your estate',
   doorLabel: 'Front Door',
   leaveVerb: 'Leave',
   leaveTip: (street) => `Out to ${street || 'the street'}`,
@@ -45,7 +45,7 @@ export const MODEL_SCENE_TEXT = Object.freeze({
   leftovers: (noun) => `What you had in the ${noun} you no longer own is packed: your furniture is in your Furniture tab, the rest in a Moving Box in your house.`,
 });
 
-/** A model street's name ("Alakol Model Homes, 1100 block"), or ''. PURE. */
+/** A model street's name ("Alakol Estates, 1100 block"), or ''. PURE. */
 function streetName(street) {
   const b = modelLayoutOf(street) ? blockOf(street) : null;
   return b ? blockLabel(quarterOfStreet(street)?.name, b.x, b.y) : '';

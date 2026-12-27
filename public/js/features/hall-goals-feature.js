@@ -33,14 +33,14 @@ import { textureFromUrl } from '../textures.js?v=fd83a729';
 import { makeWorldLabel, WORLD_FONT_FAMILY } from '../world-text.js?v=965e337a';
 import { floorYAt } from '../group-hall-lot.js?v=69600f67';
 import { itemZ } from '../item-bands.js?v=ef8603a4';
-import { mountNoteView, closeNoteView } from '../note-view.js?v=309ed2ae';
-import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=413ce5e8';
+import { mountNoteView, closeNoteView } from '../note-view.js?v=472c0aa4';
+import { SNAP_TEXT, appendSnapRichText } from '../snap-links.js?v=c4348ddc';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { greyWaitingVerbs } from '../street-objects.js?v=52ce5053';
+import { greyWaitingVerbs } from '../street-objects.js?v=b32654a3';
 import { answerWaitMs } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=73050a51';
 import { HALL_STREET_JOBS, hallOwnerOf, hallStreetJob } from '../group-hall-street.js?v=22ed396c';
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=367d823c';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, hallDemoLevel } from '../hall-demo.js?v=cd17ceea';
 import {
   GOAL_PLACES_BY_HAND,
   HALL_BOARD_NOTES_MAX,

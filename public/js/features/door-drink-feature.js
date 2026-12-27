@@ -61,7 +61,7 @@ import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '..
 import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=18d1821a';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { sharedStreet } from '../shared-street.js?v=290c4480';
+import { sharedStreet } from '../shared-street.js?v=6b2c4ba4';
 
 export const DOOR_DRINK_FEATURE_ID = 'door-drink';
 const NARAKA_HUB_ID = '40';

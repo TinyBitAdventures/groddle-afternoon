@@ -26,17 +26,17 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=02b4116a';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=7a7c1834';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=9056ee6e';
-import { normalizeVisitIcons } from './giant-icons.js?v=dc0f7310';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=27f32be6';
+import { normalizeVisitIcons } from './giant-icons.js?v=ffca0be7';
 import { GIFT_WRAPPED } from './gifts.js?v=d7288bd3';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=bbd850b5';
-import { housePlace, isHousePlace } from './home-floors.js?v=26b91981';
-import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=b236908d';
-import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=1a3ec7d4';
-import { blockOf, lotHouseOf } from './quarter.js?v=53587f21';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=669f46e2';
+import { housePlace, isHousePlace } from './home-floors.js?v=dbf6a882';
+import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=f1178dbc';
+import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=42b72604';
+import { blockOf, lotHouseOf } from './quarter.js?v=29649af1';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { cleanCopyTag } from './tools.js?v=0ee68ad3';
-import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=ea1a55e6';
+import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=7efd8b1d';
 
 export { keyPlace };
 
@@ -92,7 +92,7 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   // apartment key its "house" says "apartment". The place choice and its labels are ours (one keyring, two places).
   roommateApartment: 'Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet.',
   roommateTreehouse: 'Roommate alert! Your friend will have access to everything in your treehouse, including your crops and cabinet.',
-  roommateModel: 'Roommate alert! Your friend will have access to everything in your model home, including your crops and cabinet.',
+  roommateModel: 'Roommate alert! Your friend will have access to everything in your estate, including your crops and cabinet.',
   keyPlaceLabel: 'Which key?',
   success: 'Success!',
   // ACLKeyGivenElementUI.as 34, 48-49, 64-65; ACLKeyReceivedElementUI.as 40, 69, 78.
@@ -128,8 +128,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   letYouInTree: (name) => `${name || 'The owner'} has let you into their treehouse.`,
   treeLocked: 'That treehouse is locked.',
   /** Ours (own-a-model-home): the same two at a model home's door. */
-  letYouInModel: (name) => `${name || 'The owner'} has let you into their model home.`,
-  modelLocked: 'That model home is locked.',
+  letYouInModel: (name) => `${name || 'The owner'} has let you into their estate.`,
+  modelLocked: 'That estate is locked.',
   // Ours: the source sent the keyring's update alone.
   keyTaken: (name, place = 'house') => `${name} took back the key to their ${homeNoun(place)}.`,
   /** inc_houses.js 452-457: a blocked visitor at the door. */
