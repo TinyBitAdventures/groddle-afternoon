@@ -23,7 +23,7 @@ import { smallItemsFeature } from '../public/js/features/small-items-feature.js?
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=7f5439ee';
 import { BUTLER_STRINGS } from '../public/js/butler.js?v=7a7c1834';
 import { butlerFeature } from '../public/js/features/butler-feature.js?v=d8adaedd';
-import { FEATURES } from '../public/js/features/index.js?v=ed7dfefc';
+import { FEATURES } from '../public/js/features/index.js?v=49ef31a9';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { countItem } from '../public/js/inventory.js?v=f2b875a0';
 

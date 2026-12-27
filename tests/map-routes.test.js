@@ -31,7 +31,7 @@ import {
   signpostToward,
 } from '../public/js/map-routes.js?v=eab08cb5';
 import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=39ee6d6e';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=5eb63e21';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=11288ec0';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=a11c291e';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b970334f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=d2ec8002';

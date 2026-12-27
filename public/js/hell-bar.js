@@ -132,6 +132,22 @@ export const STOOLS = Object.freeze([635, 797, 1175]);
 const STOOL_BOTTOM = FLOOR_Y + 40;
 /** The stool seat (Snap PUVT5APCRO73HA2, video t140: the avatar stands on one). */
 export const STOOL_SEAT_Y = STOOL_BOTTOM - 74;
+/**
+ * #1925 (Femke 2026-12-27): each bar stool is a sittable street seat (js/deco-seats.js paintedDeco).
+ * The stool art is the same firebog bamboo stool as DECO_SEATS.chair (seat middle 85.7% up the 78 px sprite).
+ */
+const [, STOOL_W, STOOL_H] = HELL_BAR_FILES.stool;
+const STOOL_SIT_Y = Math.round(STOOL_BOTTOM - STOOL_H * 0.857);
+export const HELL_BAR_SEATS = Object.freeze(
+  STOOLS.map((x) => Object.freeze({
+    kind: 'chair',
+    x: x - L,
+    y: STOOL_SIT_Y - T,
+    w: Math.round(STOOL_W * 0.85),
+    b: STOOL_BOTTOM - T,
+    label: 'Stool',
+  })),
+);
 
 /** The hanging lantern (firebog jethimadh_int_lantern_1, its glow drawn in): between the sign and the shelves. */
 const LANTERN = Object.freeze({ sprite: 'jethimadh_int_lantern_1', x: 594, y: FLOOR_Y + 50, w: 318, h: 480 });
@@ -290,6 +306,7 @@ export function hellBarStreet({ pankaArrive = null, pankaXY = null } = {}) {
     bounds: { ...HELL_BAR_BOUNDS },
     platforms: plats,
     layers,
+    seats: HELL_BAR_SEATS.map((s) => ({ ...s })),
     signposts: [],
     doors,
     barriers,

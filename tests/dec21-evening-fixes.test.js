@@ -16,7 +16,7 @@ import { HALL, HALL_BARRIERS, HALL_LAYOUT } from '../public/js/bureaucratic-hall
 import { HALL_ENTER_VERB, bureaucraticHallsFeature } from '../public/js/features/bureaucratic-halls-feature.js?v=0bb477cc';
 import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=39c068f7';
 import { ABODE_DEED_EVENTS, REAL_ESTATE_DEED_2 } from '../public/js/abode-deed-quests.js?v=7de118f0';
-import { HELL_BAR_ARRIVE, HELL_BAR_TSID, HELL_BAR_WALK_LEFT, HELL_BAR_WALK_RIGHT, STOOLS, hellBarStreet } from '../public/js/hell-bar.js?v=829c9724';
+import { HELL_BAR_ARRIVE, HELL_BAR_TSID, HELL_BAR_WALK_LEFT, HELL_BAR_WALK_RIGHT, STOOLS, hellBarStreet } from '../public/js/hell-bar.js?v=326bbba4';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=4ded635c';
 import { stepAvatar } from '../public/js/avatar-step.js?v=3ace8bc7';
 import { createMinnAccount } from '../public/js/minn-account.js?v=e97e2ee1';

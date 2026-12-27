@@ -148,14 +148,14 @@ import { crabsFeature } from './crabs-feature.js?v=e196b4e7'; FEATURES.push(crab
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
 import { radioFeature } from './vine-radio-feature.js?v=f5d5e7d0'; FEATURES.push(radioFeature);
 import { fireDragonFeature } from './fire-dragon-feature.js?v=e4e86557'; FEATURES.push(fireDragonFeature);
-import { hellBarFeature } from './hell-bar-feature.js?v=168dedcf'; FEATURES.push(hellBarFeature);
+import { hellBarFeature } from './hell-bar-feature.js?v=aacbe1ec'; FEATURES.push(hellBarFeature);
 import { machineRoomsFeature } from './machine-rooms-feature.js?v=2793c080'; FEATURES.push(machineRoomsFeature);
 import { gardenGuanoFeature } from './garden-guano-feature.js?v=87df1050'; FEATURES.push(gardenGuanoFeature);
 import { worldDropFeature } from './world-drop-feature.js?v=27c999b3'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=c9025d39'; FEATURES.push(gardenNoticesFeature);
 import { soloFeatsFeature } from './solo-feats-feature.js?v=d7fd51b9'; FEATURES.push(soloFeatsFeature);
 import { slashCommandsFeature } from './slash-commands-feature.js?v=e8a0fa30'; FEATURES.push(slashCommandsFeature);
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=5eb63e21'; FEATURES.push(hellTicketsFeature);
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=11288ec0'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
 import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=f919d635'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=f6592d2e'; FEATURES.push(packTreeVerbsFeature);
@@ -193,7 +193,7 @@ import { summonMpFeature } from './summon-mp-feature.js?v=830b3e79'; FEATURES.pu
 import { greetersFeature } from './greeters-feature.js?v=5e15838d'; FEATURES.push(greetersFeature);
 import { hogHaulMpFeature } from './hog-haul-mp-feature.js?v=4cb4370a'; FEATURES.push(hogHaulMpFeature);
 import { dropsMpFeature } from './drops-mp-feature.js?v=f6b528f3'; FEATURES.push(dropsMpFeature);
-import { gravesMpFeature } from './graves-mp-feature.js?v=a612ab01'; FEATURES.push(gravesMpFeature);
+import { gravesMpFeature } from './graves-mp-feature.js?v=d133a5a8'; FEATURES.push(gravesMpFeature);
 import { doorKeysFeature } from './door-keys-feature.js?v=9f50de97'; FEATURES.push(doorKeysFeature);
 import { spiceStacksFeature } from './spice-stacks-feature.js?v=374e0429'; FEATURES.push(spiceStacksFeature);
 import { boardsMpFeature } from './boards-mp-feature.js?v=981cdaa6'; FEATURES.push(boardsMpFeature);

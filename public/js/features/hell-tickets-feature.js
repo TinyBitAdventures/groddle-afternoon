@@ -46,7 +46,7 @@ import { acceptOffer, ensureQuestOfferState, markOffered } from '../quest-offers
 import { getQuestCatalog } from '../content-catalogs.js?v=8c4c1a4a';
 import { parseQuestConversation } from '../quests.js?v=36bbb47c';
 import { HELL_LOCATION, HELL_QUESTS, isInHell, isInHellOne } from '../hell.js?v=28a3c81f';
-import { BARTENDER, PANKA_DOOR, PANKA_TSID, isHellBarTsid } from '../hell-bar.js?v=829c9724';
+import { BARTENDER, PANKA_DOOR, PANKA_TSID, isHellBarTsid } from '../hell-bar.js?v=326bbba4';
 import {
   GRAVE_VISIT,
   HELL_HOLE_ACCEPTED_TEXT,

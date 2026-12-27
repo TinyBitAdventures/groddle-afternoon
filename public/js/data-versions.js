@@ -1647,7 +1647,7 @@
       "assets/streets/GA5CUF0978T2L64.json": "78debf8b",
       "assets/streets/GA5D0U360NB2LJB.json": "801880ea",
       "assets/streets/GA5ELMKFP7T2Q4H.json": "d968ac66",
-      "assets/streets/GA5FPUNAI7P2NVF.json": "b8b45b89",
+      "assets/streets/GA5FPUNAI7P2NVF.json": "85bbd5b3",
       "assets/streets/GA5G8MQD45T2UMH.json": "82b20e5a",
       "assets/streets/GA5KC1SHA8T2AL7.json": "d5e6fe21",
       "assets/streets/GA5LBN35B8T288J.json": "797d87c4",

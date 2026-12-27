@@ -11,6 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
+import { streetDecoSeats } from '../public/js/deco-seats.js?v=04999961';
+import { seatFor } from '../public/js/sit-lie.js?v=8433b3b2';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { canTeleport, createHellState, enforceHellOnEnter, HELL_BAR, HELL_BARTENDER, isInHell, noteNarakaVisit } from '../public/js/hell.js?v=28a3c81f';
 import { HELL_BAR_FILES } from '../public/js/hell-bar-art.js?v=fc723c41';
@@ -21,6 +23,7 @@ import {
   FLOOR_Y,
   HELL_BAR_ARRIVE,
   HELL_BAR_ART_ROOT,
+  HELL_BAR_SEATS,
   HELL_BAR_TSID,
   PANKA_DOOR,
   PANKA_TSID,
@@ -38,10 +41,10 @@ import {
   isHellBarTsid,
   pickBartenderLine,
   talkStateFor,
-} from '../public/js/hell-bar.js?v=829c9724';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=168dedcf';
+} from '../public/js/hell-bar.js?v=326bbba4';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=aacbe1ec';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=a11c291e';
-import { FEATURES } from '../public/js/features/index.js?v=ed7dfefc';
+import { FEATURES } from '../public/js/features/index.js?v=49ef31a9';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
@@ -116,6 +119,21 @@ describe('Hell Bar street', () => {
       assert.ok(FLOOR_Y - STOOL_SEAT_Y < 60, 'a plain jump reaches a seat');
     }
     assert.equal(bar.barriers.length, 2);
+  });
+
+  it('#1925: makes all three bar stools sittable via street.seats (deco-seats paintedDeco)', () => {
+    assert.equal(bar.seats.length, STOOLS.length);
+    assert.deepEqual(bar.seats, HELL_BAR_SEATS);
+    const decoSeats = streetDecoSeats(bar);
+    assert.equal(decoSeats.length, STOOLS.length);
+    for (const [i, x] of STOOLS.entries()) {
+      const s = decoSeats[i];
+      assert.equal(s.row.x, x - bar.bounds.l);
+      assert.equal(s.deco.seat.label, 'Stool');
+      const pose = seatFor(s.row, 'seat_sit', { fromX: s.row.x - 40, fromY: FLOOR_Y - bar.bounds.t, facing: 1 });
+      assert.equal(pose?.pose, 'sit_chair');
+      assert.equal(pose?.x, x - bar.bounds.l);
+    }
   });
 });
 
