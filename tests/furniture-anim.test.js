@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { FURNITURE_ANIM, FURNITURE_ANIM_STILL } from '../public/js/furniture-anim-data.js?v=bdb23c9e';
+import { FIREPLACE_FIRE } from '../public/js/fireplace-fire-data.js?v=5a1c203d';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -282,6 +283,66 @@ describe('I394: the runtime', () => {
       A.setFurnitureAnimReducedMotion(null);
       A.setFurnitureAnimLite(false);
     }
+  });
+
+  it('#1898: in lite graphics a fire flickers, 8 times a second, and the lamp beside it stays still', async () => {
+    assert.equal(A.LITE_FIRE_FPS, 8);
+    A.setFurnitureAnimLite(true);
+    const fire = piece('furniture_tabledeco', '708');
+    // A lit plain Fireplace's fire, as js/fireplace-view.js draws it.
+    const own = FIREPLACE_FIRE[''];
+    const hearth = { stage: new PIXI.Container(), box: new PIXI.Container(), spr: new PIXI.Sprite(T.textureFromUrl(own.path)) };
+    hearth.box.addChild(hearth.spr);
+    hearth.stage.addChild(hearth.box);
+    A.attachFurnitureAnim(PIXI, hearth.box, hearth.spr, 'furniture_fireplace', 'lit', { row: own });
+    const lamp = piece('furniture_tablelamp', '188');
+    A.tickFurnitureAnims(0, { screen: SCREEN });
+    await Promise.all([fire, hearth].map((p) => T.whenLoaded(p.spr.texture)));
+    await wait();
+    const frames = [];
+    for (let t = 1000; t < 2000; t += 16) {
+      A.tickFurnitureAnims(t, { screen: SCREEN });
+      frames.push(A.furnitureAnimState().frames);
+    }
+    for (const i of [0, 1]) {
+      const changes = frames.filter((f, k) => k && f[i] !== frames[k - 1][i]).length;
+      assert.ok(changes >= 7 && changes <= 8, `${frames[0][i]}: ${changes} changes in a second`);
+    }
+    assert.equal(A.furnitureAnimState().playing, 2);
+    assert.ok(frames.every((f) => f[2] === 'furniture_tablelamp/188:-1'), 'the Lava Lamp never plays');
+    assert.equal(lamp.spr.renderable, true);
+    // Reduced motion wins.
+    A.setFurnitureAnimReducedMotion(true);
+    A.tickFurnitureAnims(2100, { screen: SCREEN });
+    assert.deepEqual([A.furnitureAnimState().playing, A.furnitureAnimState().sheets], [0, 0]);
+    assert.equal(fire.spr.renderable, true);
+    A.setFurnitureAnimReducedMotion(null);
+    A.setFurnitureAnimLite(false);
+    // Full graphics: every loop, on the clock as it was.
+    A.tickFurnitureAnims(3000, { screen: SCREEN });
+    await wait();
+    A.tickFurnitureAnims(3300, { screen: SCREEN });
+    assert.equal(A.furnitureAnimState().playing, 3);
+    for (const p of [fire, hearth, lamp]) p.stage.destroy({ children: true });
+    A.tickFurnitureAnims(3400, { screen: SCREEN });
+  });
+
+  it('#1898: in lite graphics a room with no fire measures, loads and draws nothing', () => {
+    A.setFurnitureAnimLite(true);
+    const before = atlasAsks();
+    const p = piece('furniture_ceilinglamp', '424');
+    let measured = 0;
+    p.box.getBounds = () => { measured += 1; return null; };
+    for (let t = 0; t < 2000; t += 16) A.tickFurnitureAnims(t, { screen: SCREEN });
+    assert.deepEqual([measured, atlasAsks() - before, p.box.children.length], [0, 0, 1]);
+    p.stage.destroy({ children: true });
+    A.tickFurnitureAnims(2100, { screen: SCREEN });
+    A.setFurnitureAnimLite(false);
+  });
+
+  it('#1898: fires only: every Fireplace, the Tabletop Fire and the Fire Bowl', () => {
+    for (const id of Object.keys(FIREPLACE_FIRE)) assert.equal(A.isFireAnim(`furniture_fireplace/lit${id}`), true);
+    assert.deepEqual(Object.keys(FURNITURE_ANIM).filter(A.isFireAnim).sort(), ['furniture_fireplace/base', 'furniture_tabledeco/358', 'furniture_tabledeco/708']);
   });
 
   it('turning reduced motion on mid-loop gives the frames back and shows the still', async () => {

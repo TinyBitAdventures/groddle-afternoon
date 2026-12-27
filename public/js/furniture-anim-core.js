@@ -2,7 +2,7 @@
  * Animated furniture styles (idea I394, #1060): the rules every drawer shares (js/furniture-anim.js in
  * a room, js/furniture-anim-img.js on a page): which styles loop, the one clock, the atlas cell of a
  * frame, the density to load, the still round the moving band, and when nothing plays (reduced
- * motion, lite graphics). Pure but for matchMedia; no Pixi, no textures.
+ * motion, lite graphics; #1898: there a fire still flickers, slowly). Pure but for matchMedia; no Pixi, no textures.
  */
 
 import { FURNITURE_ANIM } from './furniture-anim-data.js?v=bdb23c9e';
@@ -67,7 +67,7 @@ export function stillAroundBand(row) {
 // ---------------------------------------------------------------------------
 
 let liteOn = false;
-/** Lite graphics (game.js LITE_MEMORY): the still frame only, nothing loaded. */
+/** Lite graphics (game.js LITE_MEMORY): the still frame only, nothing loaded; but a fire in a room (isFireAnim) flickers slowly. */
 export function setFurnitureAnimLite(on) {
   liteOn = Boolean(on);
 }
@@ -103,5 +103,26 @@ export function reducedMotion() {
 /** Whether pieces play at all now. */
 export function furnitureAnimAllowed() {
   return !liteOn && !reducedMotion();
+}
+
+/** #1898 (Austin 2026-12-26, "fires only"): the fires beside every Fireplace's: the Tabletop Fire (in most hearths too) and the Firebog Fire Bowl. */
+const FIRE_ANIMS = Object.freeze(['furniture_tabledeco/708', 'furniture_tabledeco/358']);
+/** How many times a second a fire changes in lite graphics. */
+export const LITE_FIRE_FPS = 8;
+
+/** PURE (#1898): is the loop keyed `key` ("<class>/<upgradeId>") a fire's? Candles, lamps and fish are not. */
+export function isFireAnim(key) {
+  return String(key).startsWith('furniture_fireplace/') || FIRE_ANIMS.includes(key);
+}
+
+/** #1898: whether a fire in a room plays now: in lite graphics too, never under reduced motion. */
+export function fireAnimAllowed() {
+  return !reducedMotion();
+}
+
+/** #1898: the clock (ms) loops are drawn by: in lite graphics it steps LITE_FIRE_FPS times a second. */
+export function furnitureAnimClock(now) {
+  const step = 1000 / LITE_FIRE_FPS;
+  return liteOn ? Math.floor(now / step) * step : now;
 }
 

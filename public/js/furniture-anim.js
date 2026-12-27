@@ -19,12 +19,13 @@
  *   (leaving the room frees the frames, js/textures.js releaseTexture, R30);
  * - a piece off screen, or every piece while the tab is hidden, stays on its frame;
  * - reduced motion (the system setting) and lite graphics (phones, js/lite-memory.js) keep the still
- *   frame and load nothing.
+ *   frame and load nothing. But a fire (#1898, Austin 2026-12-26: isFireAnim) flickers in lite graphics too,
+ *   on a slow clock (LITE_FIRE_FPS); reduced motion keeps it still as well.
  * The rules are js/furniture-anim-core.js (re-exported here); pictures on a page (the style picker's
  * preview, a cabinet's window, the encyclopedia) are js/furniture-anim-img.js.
  */
 
-import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, furnitureAnim, furnitureAnimAllowed, furnitureAnimLite, reducedMotion, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
+import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, fireAnimAllowed, furnitureAnim, furnitureAnimAllowed, furnitureAnimClock, furnitureAnimLite, isFireAnim, reducedMotion, stillAroundBand } from './furniture-anim-core.js?v=45e692ad';
 import { frameTexture, holdTexture, isLoaded, releaseTexture } from './textures.js?v=fd83a729';
 
 export * from './furniture-anim-core.js?v=45e692ad';
@@ -81,7 +82,8 @@ const views = new Set();
 export function attachFurnitureAnim(PIXI, box, spr, classTsid, upgradeId, { row: own = null } = {}) {
   const row = own || furnitureAnim(classTsid, upgradeId);
   if (!row || !PIXI || !box || !spr) return null;
-  const v = { PIXI, box, spr, row, key: `${classTsid}/${upgradeId || BASE_ANIM_ID}`, layer: null, band: null, cells: [], sheet: null, frame: -1, seen: -Infinity, onScreen: false };
+  const key = `${classTsid}/${upgradeId || BASE_ANIM_ID}`;
+  const v = { PIXI, box, spr, row, key, fire: isFireAnim(key), layer: null, band: null, cells: [], sheet: null, frame: -1, seen: -Infinity, onScreen: false };
   box.furnitureAnim = v;
   views.add(v);
   return v;
@@ -169,13 +171,15 @@ function showFrame(v, i) {
 export function tickFurnitureAnims(now, { screen = null, hidden = Boolean(globalThis.document?.hidden), resolution = 1 } = {}) {
   if (!views.size) return;
   const allowed = furnitureAnimAllowed();
+  const fires = allowed || fireAnimAllowed();
+  const clock = furnitureAnimClock(now);
   for (const v of [...views]) {
     if (v.box.destroyed || v.spr.destroyed || v.box.furnitureAnim !== v) {
       dropView(v);
       continue;
     }
-    if (!allowed) {
-      // Reduced motion or lite graphics: the still, and the frames let go.
+    if (!(v.fire ? fires : allowed)) {
+      // Reduced motion, or lite graphics for all but a fire: the still, and the frames let go.
       if (v.sheet || v.layer) {
         dropView(v);
         views.add(v);
@@ -192,7 +196,7 @@ export function tickFurnitureAnims(now, { screen = null, hidden = Boolean(global
     if (!isLoaded(v.sheet.texture) || !isLoaded(v.spr.texture)) continue;
     if (!v.layer) buildLayer(v);
     placeLayer(v);
-    showFrame(v, animFrameAt(v.row, now));
+    showFrame(v, animFrameAt(v.row, clock));
     v.spr.renderable = false;
     // Still the piece's body for the pointer (js/pick.js shown).
     v.spr.drawnBy = 'furniture-anim';
