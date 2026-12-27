@@ -18,14 +18,14 @@ import {
   ABODE_ALL_KINDS, MODEL_TEXT, QUARTERS, QUARTER_ALL_LOTS, QUARTER_BLOCKS, QUARTER_ENDS_OPEN, QUARTER_PARENT_SIGN_ID, QUARTER_TEXT, WAITING_QUARTERS,
   abodeSlotSummary, blockChoice, blockLots, blockOf, blockOfLot, blockOrder, composeBlockBase, endPostXs, homeArm, homeKind, homeSlot, isModelStreet, judgeClaim, lotHouseOf, lotName, lotPrice,
   modelLayoutOf, normalizeHoldings, normalizeQuarterSlice, quarterById, quarterEnds, quarterSliceSave, quarterStreet, quarterTextFor, refusalText, sellBack, sellBackWords,
-} from '../public/js/quarter.js?v=29649af1';
-import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=fbede67f';
+} from '../public/js/quarter.js?v=ea402fa1';
+import { MOVE_TEXT, canMove, homeShape, moveKind, moveWhy } from '../public/js/home-move.js?v=27ab67cd';
 import { homeSaleDialog, homeSaleLines, homeSaleLost, homeSaleText } from '../public/js/home-sale.js?v=5ec1fd95';
-import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=2e0a62f7';
-import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=9329dccd';
-import { lookInsideHome } from '../public/js/housing-showroom.js?v=67428eec';
+import { ABODE_TEXT, abodeDeedModel, abodeRows, abodeSlotsHtml } from '../public/js/ui/abode-slots.js?v=84e7b944';
+import { buybackKey, buybackLine, buybackPut, buybackTake, homeBuybackSnapshot, normalizeBuyback } from '../public/js/home-buyback.js?v=9593a005';
+import { lookInsideHome } from '../public/js/housing-showroom.js?v=29b40812';
 import { HOME_KINDS } from '../public/js/home-kinds.js?v=42b72604';
-import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=1ef706da';
+import { MODEL_HOMES, homeRow, modelHomeCard, modelHomeRows, nextHome } from '../public/js/model-home.js?v=3972fafd';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=4ded635c';
 import { buildQuarter } from '../tools/quarter-streets.mjs';
@@ -434,11 +434,11 @@ describe('Your places', () => {
     assert.deepEqual(two.map((r) => r.sub), ['Estate 1 of 2', 'Estate 2 of 2']);
   });
 
-  it('the slots card always shows the 3 abode types (House, Apartment, Treehouse)', () => {
+  it('the slots card always shows the 3 abode types (Home, Apartment, Treehouse)', () => {
     const html = (held, bonus = 0) => abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(held, bonus), []));
-    assert.match(html(['model'], 1), /data-abode-kind="lot"><span>House<\/span><b>2\/1 <small>\+1<\/small><\/b>/);
-    assert.match(html(['lot'], 0), /data-abode-kind="lot"><span>House<\/span><b>1\/1<\/b>/);
-    assert.equal((html(['lot'], 0).match(/abode-kind"|abode-kind is-held"/g) || []).length, 3, 'three abode types: House, Apartment, Treehouse');
+    assert.match(html(['model'], 1), /data-abode-kind="lot"><span>Home<\/span><b>2\/1 <small>\+1<\/small><\/b>/);
+    assert.match(html(['lot'], 0), /data-abode-kind="lot"><span>Home<\/span><b>1\/1<\/b>/);
+    assert.equal((html(['lot'], 0).match(/abode-kind"|abode-kind is-held"/g) || []).length, 3, 'three abode types: Home, Apartment, Treehouse');
   });
 });
 

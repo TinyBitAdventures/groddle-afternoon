@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=2e0a62f7';
-import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=868c8370';
-import { abodeSlotSummary } from '../public/js/quarter.js?v=29649af1';
+import { ABODE_TEXT, abodeDeedModel, abodeId, abodeRows, abodeSlotsHtml, multiKinds } from '../public/js/ui/abode-slots.js?v=84e7b944';
+import { ABODE_DEED_TIERS } from '../public/js/abode-deed-quests.js?v=7de118f0';
+import { abodeSlotSummary } from '../public/js/quarter.js?v=ea402fa1';
 import { homeSaleLines, homeSaleText } from '../public/js/home-sale.js?v=5ec1fd95';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,12 +77,12 @@ describe('abodeSlotsHtml', () => {
     assert.doesNotMatch(html, /<b>x<\/b>/);
     assert.match(html, /data-abode-bonus>Extra slots: 1 used, 0 free</);
   });
-  it('shows 3 abode types (House, Apartment, Treehouse): starter house + estate counts as 2 houses using 1 extra slot (Austin 2026-12-27)', () => {
+  it('shows 3 abode types (Home, Apartment, Treehouse): starter home + estate counts as 2 homes using 1 extra slot (Austin 2026-12-27)', () => {
     const html = abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(['model', 'apartment', 'treehouse'], 3), ABODE_DEED_TIERS));
     assert.match(html, /data-abode-held>4 of 6</);
     assert.deepEqual(
       [...html.matchAll(/data-abode-kind="(\w+)"><span>([^<]*)<\/span><b>([\s\S]*?)<\/b>/g)].map((m) => m.slice(1)),
-      [['lot', 'House', '2/1 <small>+1</small>'], ['apartment', 'Apartment', '1/1'], ['treehouse', 'Treehouse', '1/1']]
+      [['lot', 'Home', '2/1 <small>+1</small>'], ['apartment', 'Apartment', '1/1'], ['treehouse', 'Treehouse', '1/1']]
     );
     assert.match(html, /Extra slots: 1 used, 2 free/);
     // Adding a Quarter lot for the starter house still counts as 2 houses (not 3).

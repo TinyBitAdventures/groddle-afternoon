@@ -20,7 +20,7 @@ export const ABODE_SLOT_KINDS = Object.freeze(['lot', 'apartment', 'treehouse'])
 
 export const ABODE_TEXT = Object.freeze({
   kind: Object.freeze({ lot: 'Quarter lot', apartment: 'Apartment', treehouse: 'Treehouse', model: 'Estate' }),
-  slotKind: Object.freeze({ lot: 'House', apartment: 'Apartment', treehouse: 'Treehouse' }),
+  slotKind: Object.freeze({ lot: 'Home', apartment: 'Apartment', treehouse: 'Treehouse' }),
   kinds: Object.freeze({ lot: 'Quarter lots', apartment: 'Apartments', treehouse: 'Treehouses', model: 'Estates' }),
   extraOf: (kind, i, n) => `${ABODE_TEXT.kind[kind] || 'Abode'} ${i} of ${n}`,
   go: 'Teleport',
