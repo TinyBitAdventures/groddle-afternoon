@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LINES, TOUCH_LINES, instructionFor } from '../public/js/newxp.js?v=bd423d58';
-import { touchPrompt } from '../public/js/touch-controls.js?v=f92dbb0c';
+import { touchPrompt } from '../public/js/touch-controls.js?v=c7f6f301';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');
@@ -44,7 +44,7 @@ describe('tutorial instructions on a phone', () => {
 
 describe('the world hint chips on a phone', () => {
   it('Enter and Up are a tap, a ladder climb is the stick and Jump, the rest pass through', () => {
-    assert.deepEqual(touchPrompt({ key: 'Enter', label: 'Fruit Tree', x: 1, y: 2 }), { key: 'Tap', label: 'Fruit Tree', x: 1, y: 2 });
+    assert.deepEqual(touchPrompt({ key: 'Enter', label: 'Fruit Tree', x: 1, y: 2 }), { key: 'Tap', label: 'Fruit Tree', x: 1, y: 2, enter: true }, '#1901: a tap on the chip is Act');
     assert.deepEqual(touchPrompt({ key: '↑', label: 'climb', x: 1, y: 2 }), { key: 'Tap', label: 'climb', x: 1, y: 2 });
     assert.deepEqual(touchPrompt({ key: '↑↓', label: 'climb · Space jump', x: 1, y: 2 }), { key: '', label: 'Stick climbs · Jump', x: 1, y: 2 });
     assert.deepEqual(touchPrompt({ key: '2', label: 'Gregarious Grange', x: 1, y: 2 }), { key: '2', label: 'Gregarious Grange', x: 1, y: 2 });

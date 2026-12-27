@@ -49,6 +49,11 @@ export function worldTipScale({ chipScale, screen, canvas }) {
   return Math.round(k * 1000) / 1000 || 1;
 }
 
+/** #1901: is a finger at (x, y) on the tip's box (rect(), page px), a few px of slack round it? */
+export function tipTapped(rect, x, y, pad = 6) {
+  return Boolean(rect) && x >= rect.left - pad && x <= rect.right + pad && y >= rect.top - pad && y <= rect.bottom + pad;
+}
+
 /**
  * The tip element in `root` (#game-root). update({ key, label, anchor, chipScale, alpha }) or
  * update(null) after each render; the canvas box is read at most every `rectMs` (and after a

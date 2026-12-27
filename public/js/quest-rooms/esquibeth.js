@@ -1611,7 +1611,7 @@ export const room = {
         tooltip: `Or press ${n} by the glyph`,
       }));
     }
-    if (target === d.conchTarget) return [packPickupVerb(ctx.engine, 'conch', { id: 'pickup', label: 'Pick up', enabled: true, tooltip: 'Pickup' })];
+    if (target === d.conchTarget) return [packPickupVerb(ctx.engine, 'conch', { id: 'pickup', label: 'Pick up', enabled: true })];
     return [];
   },
 
@@ -1697,7 +1697,9 @@ export const room = {
       if (d.phase === 'seek' && !d.revealed) text = rem ? 'Go on the Journey.' : 'Find the Conch.';
       else if (d.revealed && !d.exitOpen) text = 'Find the Conch.';
       else if (d.exitOpen) text = rem ? 'Return from the Journey: walk on into the light.' : 'Walk on into the light.';
-      return { text, stats: [['location', '4/4']] };
+      // #1901: the last step stays up until the Conch is taken: it showed once, folded away, and the song's
+      // success sound made the room feel finished with the way out still shut.
+      return { text, hold: !rem && (d.phase === 'seek' || d.revealed), stats: [['location', '4/4']] };
     }
     const n = NOTE_COUNTS[stage] || 0;
     const found = d.found?.length || 0;

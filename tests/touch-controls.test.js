@@ -22,7 +22,7 @@ import {
   knobOffset,
   stickKeys,
   touchTapPlan,
-} from '../public/js/touch-controls.js?v=f92dbb0c';
+} from '../public/js/touch-controls.js?v=c7f6f301';
 import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=c875a6fa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,7 +92,8 @@ describe('Act (#327, G756)', () => {
   });
   it('sits beside Jump, and game.js runs it down the Enter key\'s own path with the chooser', () => {
     assert.match(mod, /<button type="button" class="touch-act" data-touch-act aria-label="Act on what is nearby">Act<\/button>\s*<button type="button" class="touch-jump"/);
-    assert.match(game, /act: \(\) => \{\s*const down = new KeyboardEvent\('keydown', \{ key: 'Enter', bubbles: true, cancelable: true \}\);\s*down\.touchAct = true;\s*window\.dispatchEvent\(down\);/);
+    assert.match(game, /act: \(\) => pressAct\(\),/);
+    assert.match(game, /function pressAct\(\) \{\s*const down = new KeyboardEvent\('keydown', \{ key: 'Enter', bubbles: true, cancelable: true \}\);\s*down\.touchAct = true;\s*window\.dispatchEvent\(down\);/);
     assert.match(game, /tryOpenNearestMenu\(\{ nearestFirst: e\.isTrusted === false && !e\.touchAct \}\);/);
     assert.match(css, /\.touch-act \{\n\s+position: absolute; bottom: calc\(var\(--sp-6\) \+ 44px\);/);
   });

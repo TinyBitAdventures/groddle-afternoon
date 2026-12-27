@@ -423,10 +423,11 @@ export function climbGoalStep(goalY, playerY, { held = false, near = 6 } = {}) {
  * PURE: a world hint chip ({ key, label, x, y }, game.js settlePrompt) in a phone's words: Enter
  * (open the thing) and Up (get on the ladder) are a tap, a ladder climb is the stick and Jump.
  * Any other chip (a signpost's number, G for the map) passes through.
+ * `enter` (#1901): a tap on the chip itself is Act's press (game.js worldPress).
  */
 export function touchPrompt(want) {
   if (!want) return want;
-  if (want.key === 'Enter') return { ...want, key: 'Tap' };
+  if (want.key === 'Enter') return { ...want, key: 'Tap', enter: true };
   if (want.key === '↑') return { ...want, key: 'Tap' };
   if (want.key === '↑↓') return { ...want, key: '', label: 'Stick climbs · Jump' };
   return want;

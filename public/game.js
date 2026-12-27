@@ -13,12 +13,12 @@ import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=545ca484';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ad9fb738';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b2bef262';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=44278f89';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, ladderReach, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=1cb48301';
-import { createVogOverlay } from './js/vog-overlay.js?v=4cd450d8';
+import { createVogOverlay } from './js/vog-overlay.js?v=0d7f5039';
 import { createMovingOverlay } from './js/moving-overlay.js?v=dedb0cc5';
 import { createPromptStack } from './js/prompt-stack.js?v=57d9fe81';
 import { createWindowStack } from './js/window-stack.js?v=27f4d8ca';
@@ -666,7 +666,7 @@ import { houseThumb } from './js/ui/house-picker.js?v=12ac3ed2';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=1a7e2242';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=d35cb0cd';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=6ec34da2';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -773,7 +773,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=e007760f';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1d03e3a6';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=e2246135';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, ingredientSources, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName, sourceName } from './js/make-ingredients.js?v=229e3d8c';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=1aa8f48d';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -856,7 +856,7 @@ import { onOutfitChange, outfitLook, wornOutfit } from './js/map-wardrobe.js?v=4
 import { takeGateReturn } from './js/map-gates.js?v=729cdf1c';
 import { WORLD_MAP } from './js/map-views-data.js?v=07734585';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=ef8a5769';
-import { bootHouseFile } from './js/house-file-loader.js?v=970b9a60';
+import { bootHouseFile } from './js/house-file-loader.js?v=23946938';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -879,7 +879,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=70822219';
 import { tripStartSpot } from './js/trip-save.js?v=ac2589f1';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=69600f67';
-import { hallDemo } from './js/hall-demo.js?v=71528183';
+import { hallDemo } from './js/hall-demo.js?v=8cb5a947';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1033,17 +1033,17 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { turnedSeat } from './js/sit-lie.js?v=5e62a1db';
+import { turnedSeat } from './js/sit-lie.js?v=35e8455f';
 import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor, seatedPoseFor, STAND_ANIM } from './js/avatar-anims.js?v=88190182';
 import { followFloorY, hasFloorLineAt, landingSurface, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=a5f17b4c';
-import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=dba01b33';
+import { FLOOR_DEPTH_BANDS, INTERIOR, PLAT_DEPTH, floorBandOfY, isFloorBandStack, isFloorDepthBag } from './js/home-decor.js?v=220b8ed3';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { NUDGERY_FLOAT_MAX_PER_ROOM, NUDGERY_FLOAT_TEXT, canFloatDrop, countFloatedStacks, hasSteward } from './js/nudgery.js?v=50f81283';
 import { groundStacks } from './js/ground-stacks.js?v=22792362';
 import { holdCloseToFloor } from './js/slope-walk.js?v=d98764cc';
 import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=3ace8bc7';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=80f3aeff';
-import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=f92dbb0c';
+import { TABLET_CONTROLS_KEYS_LINE, TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, createTabletControls, hasTouchControls, installTouchControls, installTouchInput, isPhoneDevice, isTabletDevice, phoneChipShift, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=c7f6f301';
 import { installPinchZoom } from './js/touch-pinch.js?v=344899a2';
 import { FAILED_LINE, besideStandX, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=b560d9bb';
 import { hellBuffDesc, POOPED_SIGN, poopedSign } from './js/hell.js?v=28a3c81f';
@@ -1316,7 +1316,7 @@ import { INTERFACE_SOUNDS } from './js/sound-groups.js?v=1f6e5900';
 import { createAudioBuses, fadeGain, holdGain } from './js/audio-buses.js?v=c3aee8c2';
 import { musicBusGain, musicPeak, musicRoom } from './js/music-scale.js?v=57ff56b0';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=c4f4c02d';
+import { EMBLEM_READY, drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=a2bbee3e';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1354,7 +1354,7 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, besideMenuX, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, hungMenuFloor, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=c875a6fa';
 import { sortPackRows } from './js/pack-verb-order.js?v=69f9afe8';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
-import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
+import { createWorldTip, tipTapped } from './js/world-tip.js?v=211f6aca';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=be3fa2cc';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=a4ba8d6a';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=dd527830';
@@ -1362,7 +1362,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=dc16774b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=c36c6071';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=08946965';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=649dcdea';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=db2ddc6e';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1379,7 +1379,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d0650ab9';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=20e94e1d';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=ee73841d';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
@@ -1402,7 +1402,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=eca533c8';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7d7a7061';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -3941,15 +3941,29 @@ let recentInteractionTarget = null;
 let recentInteractionUntil = 0;
 let recentInspectAttempts = 0;
 let pendingInteractionVerbId = '';
+/** #1902: when each thing's verb was asked of the server (its answer runs the verb again), and when Enter's thing was set. */
+const interactionAskedAt = new WeakMap();
+let recentInteractionAt = 0;
 
 /**
  * Ours (inventions stand-still-target): the target a verb just ran on is the one Enter (the phone's Act)
  * opens for 6 s while you stand in reach, before the chooser of everything in reach (Glitch's Enter
  * always asked when several were in reach: LocationInputHandler.as _beginInteractionAfterEnterKey).
  * #1101: feature verbs remember theirs too (Dirt Piles, Peat, barnacles), as a rock's mine does.
+ * #1902: online a verb is asked first and runs on the answer. It counts from the asking (`asked`), so an Act
+ * pressed meanwhile stays on the Piggy; and an answer that comes after another thing was used changes nothing.
  */
-function rememberInteractionTarget(target) {
+function rememberInteractionTarget(target, { asked = false } = {}) {
   if (!target?.sprite || target.sprite.destroyed) return;
+  const now = Date.now();
+  const askedAt = interactionAskedAt.get(target);
+  if (asked) interactionAskedAt.set(target, now);
+  else interactionAskedAt.delete(target);
+  if (!asked && askedAt && recentInteractionTarget && recentInteractionTarget !== target && recentInteractionAt > askedAt && now < recentInteractionUntil) {
+    pendingInteractionVerbId = '';
+    return;
+  }
+  recentInteractionAt = now;
   const prevTarget = recentInteractionTarget;
   recentInteractionTarget = target;
   recentInteractionUntil = Date.now() + 6000;
@@ -10944,6 +10958,8 @@ function settlePrompt(want, now) {
   prompt.y = want.y;
   prompt._baseX = want.x;
   prompt._baseY = want.y;
+  // #1901: a "Tap …" label that Act would take can itself be tapped (worldPress).
+  prompt.promptEnter = Boolean(want.enter);
   prompt.visible = true;
 }
 
@@ -13838,7 +13854,10 @@ function runVerbFinish(target, verbId) {
     handleLegalizeTarget(legalizeStep, verbId);
     return;
   }
-  if (features.query('runVerbOverride', target, verbId, engine) === true) return;
+  if (features.query('runVerbOverride', target, verbId, engine) === true) {
+    rememberInteractionTarget(target, { asked: true });
+    return;
+  }
   if (features.runVerb(target, verbId, engine)) {
     playFeatureVerbSound(target, verbId);
     // #1101: a feature's target (a Dirt Pile, Peat, a barnacle) is the one Enter / Act opens next too.
@@ -14279,6 +14298,7 @@ function runVerbFinish(target, verbId) {
   }
 
   if (!result.remove) rememberInteractionTarget(target);
+  else if (recentInteractionTarget === target) recentInteractionTarget = null;
 
   // show item gains
   if (result.effects?.items) {
@@ -44871,6 +44891,13 @@ async function main() {
     if (worldPinch?.defer(e)) return;
     worldPress(e);
   });
+  /** Act's press (a phone's button, or a tap on the "Tap …" label): the Enter key's, marked touchAct. */
+  function pressAct() {
+    const down = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    down.touchAct = true;
+    window.dispatchEvent(down);
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+  }
   // hallux #10: the rock's quest card (the familiar look, no shade) is a window, not a modal
   // (Glitch's view/ui/Dialog.as has no modal state): a click on the street round it still acts, so a
   // door, a lot or a box answers while an offer waits. Other quest cards keep the street still.
@@ -44888,6 +44915,13 @@ async function main() {
     // The press that closed a verb menu (VERBS) does nothing else, as the old shade's did; so does
     // the press that closed a signpost's arms menu (RIGHTCLICK R6).
     if (e.timeStamp === verbMenuClosedByPointerAt || e.timeStamp === worldCtxMenu?.closedByPressAt()) return;
+    // #1901: "Tap Conch" read as a button, but a finger on the words walked there instead. The label is
+    // drawn over the world, so a tap on it is Act's press: the thing it names, or the chooser.
+    if (e.pointerType === 'touch' && prompt?.promptEnter && tipTapped(worldTip?.rect(), e.clientX, e.clientY)) {
+      setCanvasData('tipTap', prompt.promptLabel);
+      pressAct();
+      return;
+    }
     const bounds = app.canvas.getBoundingClientRect();
     const sx = (e.clientX - bounds.left) * (VIEW_W / bounds.width) + camTarget;
     const sy = (e.clientY - bounds.top) * (VIEW_H / bounds.height) + (camY || 0);
@@ -45006,12 +45040,7 @@ async function main() {
       },
       // #327 (G756): Act is the Enter key's press, through the same keydown path (open panels and menus
       // first, then the thing in reach or the chooser); touchAct keeps the chooser a scripted press skips.
-      act: () => {
-        const down = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
-        down.touchAct = true;
-        window.dispatchEvent(down);
-        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
-      },
+      act: () => pressAct(),
       // ACTPRESS (Austin 2026-11-15): with the chooser or a verb menu open, Act drives it: a tap chooses
       // the lit row as a click on it would (js/ui/verb-menu.js chooseVerbRow), a drag steps it.
       actMenu: () => {
