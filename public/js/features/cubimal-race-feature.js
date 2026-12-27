@@ -108,6 +108,8 @@ import { standOnFeet } from '../sprite-feet.js?v=c6e48011';
 import { OBJECT_NAME_NEEDS_MSG, strippedNameNotice } from '../object-names.js?v=7bf96d88';
 
 export const CUBIMAL_RACE_FEATURE_ID = 'cubimal-race';
+/** What a figure saying goodbye keeps its slot under (bags-feature packGoesOut), apart from the racers'. */
+const FREE_ID = 'cubimal-free';
 const DEMO_DEFAULT = 'npc_cubimal_chick';
 /**
  * itemDef in_foreground: true puts the figure over other items (FG_ITEM), still under the avatars
@@ -709,7 +711,7 @@ function openNameModal(engine, classTsid, copy = null) {
 
 // —— Set free, with love ——————————————————————————————————————————————————
 
-function startFlight(engine, classTsid, response, { done = null, roll = 0, label = null } = {}) {
+function startFlight(engine, classTsid, response, { done = null, roll = 0, label = null, tag = null, home = null } = {}) {
   const player = engine.player;
   if (!player) return null;
   const x = Math.round(player.x + CUBIMAL_FREE.offsetX);
@@ -726,6 +728,8 @@ function startFlight(engine, classTsid, response, { done = null, roll = 0, label
     phase: 'poof',
     done,
     roll,
+    tag,
+    home,
     paid: !done,
   });
   publish(engine);
@@ -834,6 +838,9 @@ function confirmFree(engine, classTsid, done, copy = null) {
       // The figure picked is the one set free, its name with it (onTrade deletes user_name).
       const at = engine.toolState ? copyForVerb(engine.toolState, classTsid, copy) : -1;
       const name = at >= 0 ? nameOf(classTsid, at) : '';
+      const tag = at >= 0 ? tagOf(classTsid, at) : null;
+      // Refused after all (payFlight), or a reload while it says goodbye: back to the slot it left (#1885).
+      const home = at >= 0 ? engine.query?.('packGoesOut', FREE_ID, classTsid, at, engine) ?? null : null;
       if (at >= 0 && countItem(engine.inv, classTsid) > 0) {
         engine.query?.('packTakeUnit', classTsid, at, 1, engine);
         takeToolCopy(engine.toolState, classTsid, { copy: at });
@@ -845,7 +852,7 @@ function confirmFree(engine, classTsid, done, copy = null) {
       const roll = freeRoll(engine);
       engine.refreshPack?.();
       const label = name || cubimalInfo(classTsid)?.label || 'Cubimal';
-      const spot = startFlight(engine, classTsid, CUBIMAL_FREE_RESPONSES[cubimalFreeResponseIndex(roll)], { done, roll, label });
+      const spot = startFlight(engine, classTsid, CUBIMAL_FREE_RESPONSES[cubimalFreeResponseIndex(roll)], { done, roll, label, tag, home });
       tellFreed(engine, classTsid, name, spot);
       engine.save?.();
     },
@@ -862,11 +869,13 @@ function freeRoll(engine) {
 function payFlight(engine, f) {
   if (f.paid) return;
   f.paid = true;
+  engine.query?.('packComesBack', FREE_ID, f.classTsid, f.home);
   addItem(engine.inv, f.classTsid, 1);
   const result = f.done?.({ responseRoll: f.roll });
   if (!result || result.ok === false) {
     // game.js refused: keep the figure rather than lose it.
     if (countItem(engine.inv, f.classTsid) < 1) addItem(engine.inv, f.classTsid, 1);
+    if (f.tag != null && engine.toolState) setCopyTag(engine.toolState, f.classTsid, countItem(engine.inv, f.classTsid) - 1, f.tag);
     engine.refreshPack?.();
     return;
   }
@@ -1130,10 +1139,11 @@ export const cubimalRaceFeature = {
   save() {
     const out = racers.filter((r) => r.state !== 'returned').map((r) => r.classTsid);
     // A figure saying goodbye has not been paid for yet: a reload keeps it.
-    for (const f of flights) if (!f.paid) out.push(f.classTsid);
+    const leaving = flights.filter((f) => !f.paid);
+    for (const f of leaving) out.push(f.classTsid);
     // Names are each figure's own (js/tools.js row.tags, saved with the pack's tools); a racer's rides with it.
     const live = racers.filter((r) => r.state !== 'returned');
-    return { version: 2, out, outNames: live.map((r) => r.name || ''), outTags: live.map((r) => r.tag ?? null) };
+    return { version: 2, out, outNames: live.map((r) => r.name || ''), outTags: [...live, ...leaving].map((r) => r.tag ?? null) };
   },
 
   restore(slice, engine) {
@@ -1143,7 +1153,8 @@ export const cubimalRaceFeature = {
     const outTags = Array.isArray(slice?.outTags) ? slice.outTags : [];
     (Array.isArray(slice?.out) ? slice.out : []).forEach((classTsid, i) => {
       if (!isCubimal(classTsid) || !engine?.inv) return;
-      engine.query?.('packComesBack', CUBIMAL_RACE_FEATURE_ID, classTsid);
+      // The racers come first (save), each with a row in outNames; the rest were saying goodbye.
+      engine.query?.('packComesBack', i < outNames.length ? CUBIMAL_RACE_FEATURE_ID : FREE_ID, classTsid);
       addItem(engine.inv, classTsid, 1);
       const n = typeof outNames[i] === 'string' ? outNames[i].slice(0, CUBIMAL_NAMING.maxLength) : '';
       // Its whole words (a battle level too) when the save has them, else the name.

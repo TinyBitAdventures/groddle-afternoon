@@ -1963,6 +1963,8 @@ export function magicSort(inv, prefs, key, opts = {}) {
   for (const bag of sortedBags) push(bag);
   const after = layoutPack(inv, next, opts);
   if (overflowOf(after) > overflowOf(layout)) return { ok: true, prefs: layout.prefs, moved: 0, trace: null };
+  // Packed tightly the layout closed up the slots stacks left: each trace closes up the same.
+  if (isTight(opts)) for (const k of Object.keys(ids)) ids[k] = ids[k].filter((_, i) => next.place[k]?.[i]);
   return { ok: true, prefs: after.prefs, moved, trace: ids };
 }
 

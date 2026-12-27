@@ -134,6 +134,7 @@ import {
   stackMaxOf,
   stackUp,
   isBagClass as isBag,
+  isEmptySlot,
   moveStack,
   normalizePrefs,
   packFullMessage,
@@ -148,7 +149,6 @@ import {
   takesNoSlot,
   unitOrder,
   unitPlaces,
-  unitRankAt,
   vendorRockAllowance,
   ringPutOn,
   ringTakeOut,
@@ -811,27 +811,59 @@ function focusedPlaces(layout, cls) {
 }
 
 /**
- * A tool's wear goes with it when it is dragged (js/tools.js keeps one value per tool in pack
- * order, js/pack-slots.js unitPlaces): the moved tool's place in that order before and after.
+ * A tool's wear (and a Cubimal's name) goes with it when something is dragged (js/tools.js keeps one
+ * value per copy in pack order, js/pack-slots.js unitPlaces). `result`: what moveStack answered. Returns
+ * orderOf for keepToolWear: for each place in `after`, the rank its unit had before. The stack moved is
+ * where it landed, the one it swapped with is where it left, and every other keeps its place among its
+ * own container's: a bag dragged along the row takes what it holds with it. Null when it can't tell.
  */
-function movedToolRanks(engine, before, from, to, prefs) {
-  const src = from?.container === 'pack' ? before.pack : before.bags[from?.container];
-  const slot = src?.slots?.[Math.floor(Number(from?.index))];
-  if (slot?.kind !== 'stack' || !TOOL_CONDITION_CATALOG[slot.cls] || (Number(engine.inv?.[slot.cls]) || 0) < 2) return null;
-  const was = unitRankAt(before, slot.cls, from.container, Math.floor(Number(from.index)));
-  const after = layoutPack(engine.inv, prefs, opts());
-  const destKey = to?.bag ? to.bag : to?.container || 'pack';
-  const dest = destKey === 'pack' ? after.pack : after.bags[destKey];
-  if (!dest) return null;
-  // moveStack puts it in the slot it was dropped on (fixed slots, #786: an empty one, or a swap), else
-  // in its container's first empty slot.
-  const last = dest.slots.length - 1;
-  let at = Number.isFinite(Number(to?.index)) ? Math.max(0, Math.min(last, Math.floor(Number(to.index)))) : last;
-  const beforeDest = destKey === 'pack' ? before.pack : before.bags[destKey];
-  if (dest.slots[at]?.cls !== slot.cls) at = dest.slots.findIndex((x, i) => x.cls === slot.cls && beforeDest?.slots?.[i]?.cls !== slot.cls);
-  if (dest.slots[at]?.cls !== slot.cls) at = dest.slots.findLastIndex((x) => x.cls === slot.cls);
-  const now = at >= 0 ? unitRankAt(after, slot.cls, destKey, at) : -1;
-  return was >= 0 && now >= 0 ? { cls: slot.cls, was, now } : null;
+function movedOrder(before, after, from, to, result) {
+  const boxOf = (layout, key) => (key === 'pack' ? layout.pack : layout.bags[key]);
+  const fromKey = String(from?.container);
+  const fromAt = Math.floor(Number(from?.index));
+  const slot = boxOf(before, fromKey)?.slots?.[fromAt];
+  const destKey = to?.bag ? String(to.bag) : to?.container || 'pack';
+  const dest = boxOf(before, destKey);
+  const landed = boxOf(after, destKey);
+  if (!slot || !dest || !landed) return null;
+  const tight = after.packing === 'tight';
+  // The slot moveStack was given, or -1: a bag or a container named alone (its first empty slot, or a stack it joins).
+  const n = to?.bag ? NaN : Math.floor(Number(to?.index));
+  const toAt = n >= 0 && n < dest.capacity ? n : -1;
+  let landAt = -1;
+  if (slot.kind === 'stack') {
+    const last = landed.slots.length - 1;
+    const joins = toAt < 0 && stackMaxOf(slot.cls, ITEM_CATALOG) > 1 ? dest.slots.findIndex((s) => s.cls === slot.cls) : -1;
+    const gap = dest.slots.findIndex(isEmptySlot);
+    if (toAt >= 0) landAt = Math.min(toAt, last);
+    else if (joins >= 0) landAt = joins;
+    else landAt = tight || gap < 0 ? last : gap;
+    // Packed tightly, a stack that joined one further along closes its own slot before it.
+    if (tight && result.merged >= slot.count && fromKey === destKey && fromAt < toAt) landAt = toAt - 1;
+    if (landed.slots[landAt]?.cls !== slot.cls) return null;
+  }
+  const at = (p, key, index) => p.container === key && p.index === index;
+  return (cls) => {
+    const mine = [];
+    const swapped = [];
+    const rest = new Map();
+    unitPlaces(before, cls).forEach((p, r) => {
+      if (slot.kind === 'stack' && at(p, fromKey, fromAt)) mine.push(r);
+      else if (result.swapped && at(p, destKey, toAt)) swapped.push(r);
+      else if (rest.has(p.container)) rest.get(p.container).push(r);
+      else rest.set(p.container, [r]);
+    });
+    const moved = result.merged ? mine.splice(0, result.merged) : mine.splice(0);
+    const places = unitPlaces(after, cls);
+    let room = places.filter((p) => landAt >= 0 && at(p, destKey, landAt)).length - moved.length;
+    const out = places.map((p) => {
+      if (moved.length && at(p, destKey, landAt) && (room -= 1) < 0) return moved.shift();
+      if (swapped.length && at(p, fromKey, fromAt)) return swapped.shift();
+      if (mine.length && at(p, fromKey, fromAt)) return mine.shift();
+      return rest.get(p.container)?.shift();
+    });
+    return out.includes(undefined) ? null : out;
+  };
 }
 
 /** Keep a Key Ring move (counts never change, only where the pack shows them), save and redraw. */
@@ -857,8 +889,7 @@ function doMove(engine, from, to) {
   }
   const result = moveStack(engine.inv, slice.prefs, from, to, opts());
   if (result.ok) {
-    const ranks = engine.toolState ? movedToolRanks(engine, before, from, to, result.prefs) : null;
-    if (ranks && ranks.was !== ranks.now) moveToolCopy(engine.toolState, ranks.cls, ranks.was, ranks.now);
+    if (engine.toolState) keepToolWear(engine, movedOrder(before, layoutPack(engine.inv, result.prefs, opts()), from, to, result));
     slice.prefs = normalizePrefs(result.prefs);
     // The stacks have new places: a menu or a take on one no longer knows where it is.
     focus = null;
@@ -1091,10 +1122,11 @@ function putInMoreRow(sub) {
 }
 
 /** Re-order each tool class's wear after a magic sort moved its units (order[newRank] = oldRank). */
-function keepToolWear(engine, before, after, trace) {
+function keepToolWear(engine, orderOf) {
+  if (!orderOf) return;
   for (const cls of Object.keys(TOOL_CONDITION_CATALOG)) {
     if ((Number(engine.inv?.[cls]) || 0) < 2) continue;
-    const order = unitOrder(before, after, trace, cls);
+    const order = orderOf(cls);
     if (!order || order.every((r, i) => r === i)) continue;
     // Selection by moves: bring the unit that belongs at each place there in turn.
     const at = [...Array(order.length).keys()]; // at[k]: the old rank of the copy now in place k
@@ -1142,7 +1174,10 @@ function runSortVerb(engine, cls, verbId) {
   slice.prefs = normalizePrefs(res.prefs);
   // A tool's wear rides with its unit (a drag keeps the same rule): stack up never moves a tool
   // (a tool stacks one to a slot), magic sort may, so its trace re-orders the wear.
-  if (engine.toolState && res.trace) keepToolWear(engine, layout, layoutPack(engine.inv, slice.prefs, o), res.trace);
+  if (engine.toolState && res.trace) {
+    const after = layoutPack(engine.inv, slice.prefs, o);
+    keepToolWear(engine, (c) => unitOrder(layout, after, res.trace, c));
+  }
   focus = null;
   takes = [];
   engine.setData?.('packLast', last);
@@ -1429,6 +1464,8 @@ export const bagsFeature = {
     if (!res.ok) return res;
     const contents = res.contents.map((c) => ({ ...c }));
     if (engine.toolState) {
+      // Each content's real slot: with Fixed slots an empty one may sit before it (takeBag leaves those out).
+      const slots = layout.bags[String(key)].slots.flatMap((s, i) => (s.kind === 'stack' ? [i] : []));
       for (const cls of new Set(contents.map((c) => c.cls))) {
         if (!TOOL_CONDITION_CATALOG[cls]) continue;
         const places = unitPlaces(layout, cls);
@@ -1437,7 +1474,7 @@ export const bagsFeature = {
         contents.forEach((c, j) => {
           if (c.cls !== cls) return;
           const mine = [];
-          places.forEach((pl, r) => { if (pl.container === String(key) && pl.index === j) mine.push(r); });
+          places.forEach((pl, r) => { if (pl.container === String(key) && pl.index === slots[j]) mine.push(r); });
           ranks.push(...mine);
           per.push([c, mine.length]);
         });
@@ -1562,7 +1599,7 @@ export const bagsFeature = {
   packGiveBag(cls, contents, engine, name = '', keep = {}) {
     if (!engine?.inv) return { ok: false, reason: 'missing' };
     const o = opts();
-    const list = (contents || []).map((c) => ({ cls: c.classTsid || c.cls, count: c.count, points: c.points, tags: c.tags }));
+    const list = (contents || []).map((c) => ({ cls: c.classTsid || c.cls, count: c.count, points: c.points, tags: c.tags })).filter((c) => c.cls && c.count > 0);
     const res = giveBag(engine.inv, slice.prefs, String(cls || ''), list, o, cleanBagName(name), keep || {});
     if (!res.ok) return res;
     addItem(engine.inv, String(cls), 1);

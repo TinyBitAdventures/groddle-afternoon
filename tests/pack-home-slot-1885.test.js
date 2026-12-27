@@ -368,6 +368,53 @@ describe('#1885: online', () => {
   });
 });
 
+describe('#1885: a Cubimal being set free', () => {
+  const layout = { pack: ['@b1', '@b2'], b1: ['meat', [CHICK, 'Zed']], b2: ['apple', [CHICK, 'Ada'], 'cherry', [CHICK, 'Bob']] };
+  /** Yes to the conversation; `done` is game.js's set free: what it answers when the figure flies off. */
+  const free = (g, copy, done) => {
+    g.engine.scriptedDialogue = ({ onComplete }) => onComplete();
+    cubimalRaceFeature.confirmCubimalFree(CHICK, g.engine, done, copy);
+  };
+  for (const packing of ['tight', 'fixed']) {
+    it(`refused: back in its slot with its name (${packing})`, () => {
+      for (const leave of [(g) => g.tick(4000), (g) => cubimalRaceFeature.onStreetClear(g.engine)]) {
+        const g = game(layout, { packing });
+        const before = g.slots();
+        const counts = g.counts();
+        free(g, 1, () => ({ ok: false }));
+        assert.equal(countItem(g.inv, CHICK), 2);
+        leave(g);
+        assert.deepEqual(g.slots(), before);
+        assert.deepEqual(g.counts(), counts);
+        assert.equal(bagsFeature.save().out, undefined);
+      }
+    });
+
+    it(`set free: it is gone, the others keep their slots and names, nothing is kept for it (${packing})`, () => {
+      const g = game(layout, { packing });
+      const others = g.slots();
+      free(g, 1, () => { removeItem(g.inv, CHICK, 1); return { ok: true }; });
+      g.tick(4000);
+      others.b2[1] = '';
+      if (packing === 'tight') others.b2.splice(1, 1);
+      assert.deepEqual(g.slots(), others);
+      assert.equal(countItem(g.inv, CHICK), 2);
+      assert.equal(bagsFeature.save().out, undefined);
+    });
+
+    it(`a reload while it says goodbye, another of its kind racing: both back in their own slots (${packing})`, () => {
+      const g = game(layout, { packing });
+      const before = g.slots();
+      const counts = g.counts();
+      free(g, 1, () => ({ ok: false }));
+      g.race(CHICK, 1);
+      g.reload();
+      assert.deepEqual(g.slots(), before);
+      assert.deepEqual(g.counts(), counts);
+    });
+  }
+});
+
 describe('#1885: a save edited by hand', () => {
   it('odd rows are dropped, and a place it could not have been is refused', () => {
     const g = game({ pack: ['@b1', '@b2'], b1: [], b2: [CHICK] }, { cls: { b1: 'bag_toolbox_red' } });
