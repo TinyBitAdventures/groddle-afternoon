@@ -289,6 +289,8 @@ function startRace(engine, classTsid, copy = null) {
   const at = engine.toolState ? copyForVerb(engine.toolState, classTsid, copy) : -1;
   const raceName = at >= 0 ? nameOf(classTsid, at) : '';
   const raceTag = at >= 0 ? tagOf(classTsid, at) : null;
+  // npc_cubimal_*.js former_slot and former_container: it comes back to the slot it left (#1885).
+  const home = at >= 0 ? engine.query?.('packGoesOut', CUBIMAL_RACE_FEATURE_ID, classTsid, at, engine) ?? null : null;
   if (at >= 0) {
     engine.query?.('packTakeUnit', classTsid, at, 1, engine);
     takeToolCopy(engine.toolState, classTsid, { copy: at });
@@ -308,6 +310,7 @@ function startRace(engine, classTsid, copy = null) {
     classTsid,
     name: raceName,
     tag: raceTag,
+    home,
     sprite,
     target: null,
     state: 'windup',
@@ -394,6 +397,7 @@ function raceEnd(engine, racer) {
 function returnToPack(engine, racer, { quiet = false } = {}) {
   if (racer.state === 'returned') return;
   racer.state = 'returned';
+  engine.query?.('packComesBack', CUBIMAL_RACE_FEATURE_ID, racer.classTsid, racer.home);
   addItem(engine.inv, racer.classTsid, 1);
   // Back in the pack with its own name (the copy that just arrived is the last).
   const back = racer.tag ?? (racer.name || null);
@@ -1139,6 +1143,7 @@ export const cubimalRaceFeature = {
     const outTags = Array.isArray(slice?.outTags) ? slice.outTags : [];
     (Array.isArray(slice?.out) ? slice.out : []).forEach((classTsid, i) => {
       if (!isCubimal(classTsid) || !engine?.inv) return;
+      engine.query?.('packComesBack', CUBIMAL_RACE_FEATURE_ID, classTsid);
       addItem(engine.inv, classTsid, 1);
       const n = typeof outNames[i] === 'string' ? outNames[i].slice(0, CUBIMAL_NAMING.maxLength) : '';
       // Its whole words (a battle level too) when the save has them, else the name.

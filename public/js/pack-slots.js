@@ -1725,6 +1725,37 @@ export function fillBag(inv, prefs, key, list = [], opts = {}) {
 }
 
 /**
+ * #1885 (R76): one unit that was out of the pack for a moment (the Funpickle, a Cubimal racing or
+ * battling) goes back where it left, as in Glitch (special_item_that_only_beta_testers_get.js 353-354
+ * and 589: former_container.addItemStack(this, former_slot), else the first slot that takes it). PURE,
+ * and only places: the caller adds the unit to the inventory. Fixed slots: its own slot when that is
+ * still empty, else its bag's first empty one. Packed tightly, the rest closed up behind it, so it goes
+ * in at its index and they shift back along (`shifted`). Null when the bag is gone, with the magic
+ * rock, full or won't hold it: it is then laid out as anything new is (layoutPack).
+ */
+export function putBack(prefs, cls, home, opts = {}) {
+  const next = normalizePrefs(prefs);
+  const key = String(home?.container || '');
+  const def = BAG_DEFS[next.bags.find((b) => b.key === key)?.cls];
+  if (key !== 'pack' && (!def || !next.place.pack.includes(`@${key}`))) return null;
+  if (key === 'pack' ? !packAccepts(cls) : !bagAccepts(def, cls, opts)) return null;
+  const capacity = key === 'pack' ? Math.max(1, Math.floor(opts.capacity ?? PACK_CAPACITY)) : def.capacity;
+  const list = (next.place[key] ||= []);
+  const nums = (next.n[key] ||= list.map(() => 0));
+  if (entriesUsed(list) >= capacity || (def?.onePerClass && list.includes(cls))) return null;
+  const want = Math.max(0, Math.floor(Number(home.index) || 0));
+  if (isTight(opts) && !list.includes('')) {
+    const at = Math.min(want, list.length);
+    list.splice(at, 0, cls);
+    nums.splice(at, 0, 1);
+    return { prefs: next, container: key, index: at, shifted: at < list.length - 1 };
+  }
+  const at = want < capacity && !list[want] ? want : firstEmptyEntry(list);
+  setEntry(next, key, at, cls, 1);
+  return { prefs: next, container: key, index: at, shifted: false };
+}
+
+/**
  * Rename one bag (verbs.rename, onInputBoxResponse 605-611): a non-empty answer,
  * cleaned, is its new name. An empty one clears the player's name (Austin
  * 2026-11-13, #263; the source kept the old name): the bag shows its sort's

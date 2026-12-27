@@ -257,9 +257,10 @@ function tickFighters(engine, dtMs) {
 
 function giveBack(engine, { quiet = false } = {}) {
   if (!mine) return;
-  const { classTsid, tag } = mine;
+  const { classTsid, tag, home } = mine;
   mine = null;
   if (!engine?.inv) return;
+  engine.query?.('packComesBack', CUBIMAL_BATTLE_FEATURE_ID, classTsid, home);
   addItem(engine.inv, classTsid, 1);
   if (tag != null && engine.toolState) setCopyTag(engine.toolState, classTsid, countItem(engine.inv, classTsid) - 1, tag);
   if (!quiet) {
@@ -306,6 +307,8 @@ function startBattle(engine, classTsid, style, copy = null) {
   // The figure picked fights, with its own words; it leaves the pack from its own slot (as a race does).
   const at = engine.toolState ? copyForVerb(engine.toolState, classTsid, copy) : -1;
   const tag = at >= 0 ? copyTag(engine.toolState, classTsid, at) : null;
+  // npc_combat_cubimal.js 1088: it comes back to the slot it left (#1885).
+  const home = at >= 0 ? engine.query?.('packGoesOut', CUBIMAL_BATTLE_FEATURE_ID, classTsid, at, engine) ?? null : null;
   if (at >= 0) {
     engine.query?.('packTakeUnit', classTsid, at, 1, engine);
     takeToolCopy(engine.toolState, classTsid, { copy: at });
@@ -316,7 +319,7 @@ function startBattle(engine, classTsid, style, copy = null) {
   }
   const { level, xp } = cubimalBattleStats(tag);
   const name = cubimalTagName(tag);
-  mine = { classTsid, tag, style, sentAt: now(), confirmed: false, state: 'pending' };
+  mine = { classTsid, tag, home, style, sentAt: now(), confirmed: false, state: 'pending' };
   engine.playSound?.(CUBIMAL_BATTLE.sounds.windUp, { volume: 0.7 });
   line(engine, cubimalBattleVerbMessage(classTsid));
   engine.refreshPack?.();

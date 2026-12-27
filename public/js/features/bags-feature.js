@@ -131,11 +131,13 @@ import {
   sortName,
   sortWords,
   specializeBag,
+  stackMaxOf,
   stackUp,
   isBagClass as isBag,
   moveStack,
   normalizePrefs,
   packFullMessage,
+  putBack,
   packIntoBags,
   ROCK_PLACE,
   renameBag,
@@ -221,6 +223,19 @@ const leavingNow = () => {
   leaving = leaving.filter((m) => m.until > now);
   return leaving;
 };
+/**
+ * #1885 (R76): where things out of the pack for a moment left it ({ id, by, cls, container, slot }), as
+ * Glitch kept former_container and former_slot on the itemstack: the Funpickle while it hops about, a
+ * Cubimal racing or battling. `by` is the feature that has it. packGoesOut keeps one, packComesBack
+ * ends it. Saved with the pack, so a reload with the thing still out knows its slot (`old`: from the
+ * save, until when it waits to be asked for). `slot` counts the slots of the others still out of the
+ * same bag, so several out at once come back in their order when packed tightly, whichever is first.
+ */
+let homes = [];
+let homeIds = 0;
+const HOME_KEPT_MS = 5 * 60000;
+/** What came back since the pack was last looked at, in the order it was added ({ cls, home }; home null when none is known). */
+let back = [];
 let demoDone = false;
 /** The bag whose menu is open (game.js renderPackPopover: packBagMenu), its prefs key, or ''. */
 let menuBag = '';
@@ -292,6 +307,17 @@ function cleanRock(value) {
     if (/^[a-z0-9_]{1,64}$/.test(cls) && k > 0) out[cls] = k;
   }
   return out;
+}
+
+/** The slots of what was out of the pack when the game was saved (homes), cleaned. */
+function cleanHomes(value) {
+  const old = Date.now() + HOME_KEPT_MS;
+  return (Array.isArray(value) ? value : []).slice(0, 64).flatMap((h) => {
+    const slot = Math.floor(Number(h?.slot));
+    if (![h?.by, h?.cls, h?.container].every((s) => typeof s === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(s)) || !(slot >= 0 && slot < 128)) return [];
+    homeIds += 1;
+    return [{ id: homeIds, by: h.by, cls: h.cls, container: h.container, slot, old }];
+  });
 }
 
 /**
@@ -527,9 +553,10 @@ function hasCopies(cls) {
  * (a Red Toolbox fills before the pack, pack-slots.js routeRank), and then the new tool showed the
  * old one's wear and the old one the new one's ("the new one came pre-broken"). With the layout
  * before and after, the units at places that were not there before are the new ones: the newest
- * copies move to those places in pack order (js/tools.js placeToolCopies, values kept).
+ * copies move to those places in pack order (js/tools.js placeToolCopies, values kept). What went
+ * back to its own slot (`came`, settleBack) takes that place, whichever came back first (#1885).
  */
-function placeArrivals(engine, before, after) {
+function placeArrivals(engine, before, after, came = null) {
   const state = engine?.toolState;
   if (!state || !before || !after) return;
   for (const cls of Object.keys(state.condition || {})) {
@@ -541,20 +568,76 @@ function placeArrivals(engine, before, after) {
     const moved = after.moved || null;
     const old = new Map();
     for (const p of was) {
-      const fromKey = `${p.container}:${p.index}`;
-      const toIndex = moved && moved[fromKey] !== undefined ? moved[fromKey] : p.index;
+      const at = came ? came.shift(p.container, p.index) : p.index;
+      const fromKey = `${p.container}:${at}`;
+      const toIndex = moved && moved[fromKey] !== undefined ? moved[fromKey] : at;
       const key = `${p.container}:${toIndex}`;
       old.set(key, (old.get(key) || 0) + 1);
     }
-    const ranks = [];
+    let ranks = [];
     now.forEach((p, r) => {
       const key = `${p.container}:${p.index}`;
       if (old.get(key) > 0) old.set(key, old.get(key) - 1);
       else ranks.push(r);
     });
+    const mine = came ? came.rows.filter((r) => r.cls === cls) : [];
+    if (mine.length === k && ranks.length === k) {
+      const own = mine.map((m) => {
+        const index = moved?.[`${m.container}:${m.index}`] ?? m.index;
+        return ranks.find((r) => now[r].container === m.container && now[r].index === index) ?? -1;
+      });
+      const rest = ranks.filter((r) => !own.includes(r));
+      ranks = own.map((r) => (r >= 0 ? r : rest.shift()));
+    }
     if (ranks.length !== k || ranks.every((r, i) => r === now.length - k + i)) continue;
     placeToolCopies(state, cls, ranks);
   }
+}
+
+/**
+ * #1885: what came back since the last look goes in the slot it left (pack-slots.js putBack), before the
+ * pack is laid out. Only places change here, never a count: a unit the inventory does not hold, a bag
+ * gone, full or on its way out (its drop waiting for the server, R76), or a slot that would send
+ * something to the magic rock leaves it to layoutPack, as anything new. Returns null, or
+ * { rows: [{ cls, container, index }] (in the order they were added, container '' when not placed),
+ * shift(container, index): where a stack's index went as they went in, before: the pack without them }.
+ */
+function settleBack(engine) {
+  if (!back.length) return null;
+  const list = back;
+  back = [];
+  const less = { ...engine.inv };
+  for (const b of list) less[b.cls] = Math.max(0, (Number(less[b.cls]) || 0) - 1);
+  const before = lastLayout || layoutPack(less, slice.prefs, opts());
+  const rows = [];
+  const shifts = [];
+  for (const { cls, home } of list) {
+    const row = { cls, container: '', index: -1 };
+    rows.push(row);
+    if (!home || !homes.includes(home)) continue;
+    homes = homes.filter((h) => h !== home);
+    if (savedCount(slice.prefs, cls) >= (Number(engine.inv[cls]) || 0)) continue;
+    if (leavingNow().some((m) => m.key === home.container)) continue;
+    const base = layoutPack(engine.inv, slice.prefs, opts());
+    if (home.container !== 'pack' && !base.bags[home.container]) continue;
+    const out = bagPacking.get() === BAG_PACKING_FIXED ? 0 : homes.filter((h) => h.container === home.container && h.slot < home.slot).length;
+    const res = putBack(slice.prefs, cls, { container: home.container, index: home.slot - out }, opts());
+    if (!res || layoutPack(engine.inv, res.prefs, opts()).rockStacks > base.rockStacks) continue;
+    slice.prefs = res.prefs;
+    if (res.shifted) {
+      for (const p of [focus, ...takes, ...rows]) if (p?.container === res.container && p.index >= res.index) p.index += 1;
+      shifts.push(res);
+    }
+    row.container = res.container;
+    row.index = res.index;
+  }
+  const shift = (container, index) => shifts.reduce((i, s) => (s.container === container && i >= s.index ? i + 1 : i), index);
+  return { rows, shift, before };
+}
+
+/** A bag's key is no longer that bag's: nothing out of it goes back to whichever bag has the key next. */
+function forgetHomes(keep) {
+  if (homes.length) homes = homes.filter((h) => h.container === 'pack' || keep(h.container));
 }
 
 function reconcile(engine) {
@@ -651,6 +734,7 @@ function reconcileNow(engine) {
   if (engine?.started) migrate(engine);
   const now = Date.now();
   takes = takes.filter((t) => t.until > now);
+  const came = engine?.started ? settleBack(engine) : null;
   const prefsBefore = takes.length ? slice.prefs : null;
   const layout = layoutPack(inv, slice.prefs, takes.length ? { ...opts(), takeFirst: takes } : opts());
   // A bag chosen to leave that has left (its row gone) is done.
@@ -682,7 +766,12 @@ function reconcileNow(engine) {
       }
     }
     if (slice.open && !layout.bags[slice.open]) slice.open = '';
-    placeArrivals(engine, before, layout);
+    if (homes.length) {
+      const kept = new Set(layout.prefs.bags.map((b) => b.key));
+      forgetHomes((key) => kept.has(key));
+      homes = homes.filter((h) => !h.old || h.old > now);
+    }
+    placeArrivals(engine, before || came?.before, layout, came);
     noteArrivals(engine, before, layout);
     lastLayout = layout;
     // What came off counts against the takes asked for; one fully taken, or whose stack is gone, ends.
@@ -1282,6 +1371,41 @@ export const bagsFeature = {
     return bagsFeature.packTakeFrom(c, n, engine, { place: { cls: c, container: p.container, index: p.index }, wait });
   },
 
+  /**
+   * #1885: one unit of a class is about to leave the pack and come back by itself (a use, a race, a
+   * battle): its bag and slot are kept until then. `rank`: which one, by its place among the class's
+   * units in pack order (as packTakeUnit). `by`: the feature that will have it. Returns the id
+   * packComesBack takes, or null (not in a slot, or not a thing with a slot to itself).
+   */
+  packGoesOut(by, cls, rank, engine) {
+    const c = String(cls || '');
+    if (!c || !engine?.inv || isBagClass(c) || stackMaxOf(c, ITEM_CATALOG) !== 1) return null;
+    const p = unitPlaces(reconcile(engine), c)[Math.floor(Number(rank))];
+    if (!p) return null;
+    homes = homes.filter((h) => !(h.old && h.by === by && h.cls === c));
+    let slot = p.index;
+    if (bagPacking.get() !== BAG_PACKING_FIXED) {
+      const out = homes.filter((h) => h.container === p.container).map((h) => h.slot).sort((a, b) => a - b);
+      for (const s of out) if (s <= slot) slot += 1;
+    }
+    homeIds += 1;
+    homes.push({ id: homeIds, by: String(by), cls: c, container: p.container, slot });
+    return homeIds;
+  },
+
+  /**
+   * #1885: the unit packGoesOut kept a slot for is back: called as the feature adds it to the
+   * inventory (addItem stays the feature's own; this never changes a count), and the next look at
+   * the pack puts it there. `id` null: after a reload, the oldest of that feature's of the class.
+   */
+  packComesBack(by, cls, id = null) {
+    const c = String(cls || '');
+    const taken = new Set(back.map((b) => b.home));
+    const home = homes.find((h) => !taken.has(h) && h.by === by && h.cls === c && (id == null ? h.old : h.id === id)) || null;
+    back.push({ cls: c, home });
+    return Boolean(home);
+  },
+
   /** The stack the last menu of this class was about, with its count now ({ cls, container, index, count }), or null. */
   packFocused(cls, engine) {
     if (!focus || focus.cls !== String(cls || '') || !engine?.inv) return null;
@@ -1331,6 +1455,7 @@ export const bagsFeature = {
     removeItem(engine.inv, res.cls, 1);
     for (const c of contents) removeItem(engine.inv, c.cls, c.count);
     slice.prefs = normalizePrefs(res.prefs);
+    forgetHomes((k) => k !== String(key));
     focus = null;
     takes = [];
     if (slice.open === String(key)) slice.open = '';
@@ -1370,6 +1495,7 @@ export const bagsFeature = {
     const rows = slice.prefs.bags.filter((b) => b.cls === row.cls).length;
     if (rows <= (Number(engine.inv[row.cls]) || 0)) return false;
     slice.prefs = bagGone(slice.prefs, k);
+    forgetHomes((x) => x !== k);
     if (slice.open === k) slice.open = '';
     return true;
   },
@@ -1647,7 +1773,7 @@ export const bagsFeature = {
   },
 
   save() {
-    return { v: 1, prefs: slice.prefs, rock: slice.rock, open: slice.open, migrated: slice.migrated, ...(slice.starter ? { starter: slice.starter } : {}), ...(bagPacking.get() === BAG_PACKING_FIXED ? { packing: BAG_PACKING_FIXED } : {}) };
+    return { v: 1, prefs: slice.prefs, rock: slice.rock, open: slice.open, migrated: slice.migrated, ...(slice.starter ? { starter: slice.starter } : {}), ...(homes.length ? { out: homes.map(({ by, cls, container, slot }) => ({ by, cls, container, slot })) } : {}), ...(bagPacking.get() === BAG_PACKING_FIXED ? { packing: BAG_PACKING_FIXED } : {}) };
   },
 
   restore(saved) {
@@ -1658,6 +1784,8 @@ export const bagsFeature = {
     focus = null;
     takes = [];
     leaving = [];
+    homes = [];
+    back = [];
     menuBag = '';
     starterAsked = false;
     // Bag packing is the player's, kept in this slice: a save without it is Pack tightly (the default).
@@ -1665,6 +1793,7 @@ export const bagsFeature = {
     if (!saved || typeof saved !== 'object') return;
     slice.prefs = normalizePrefs(saved.prefs);
     slice.rock = cleanRock(saved.rock);
+    homes = cleanHomes(saved.out);
     slice.open = typeof saved.open === 'string' ? saved.open.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 40) : '';
     slice.migrated = saved.migrated === true;
     slice.starter = STARTER_DONE.has(saved.starter) ? saved.starter : '';

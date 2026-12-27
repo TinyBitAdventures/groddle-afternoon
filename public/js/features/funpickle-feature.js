@@ -322,13 +322,15 @@ function deploy(engine, verbId) {
     return true;
   }
   if (!owned(engine) || !engine.player) return true;
+  // deployItem 353-354: former_slot and former_container (#1885).
+  const home = engine.query?.('packGoesOut', FUNPICKLE_FEATURE_ID, FUNPICKLE, 0, engine) ?? null;
   removeItem(engine.inv, FUNPICKLE, 1);
   st.out = true;
   engine.applyBuff('beta_item_cooldown');
   const p = engine.player;
   const facing = p.facing === 'left' ? -1 : 1;
   const x = clampX(engine, p.x + facing * DEPLOY_OFFSET);
-  deployment = { tsid: engine.streetTsid, at: now(), x, y: surfaceY(engine, x, p.y), bounced: false, sprite: null, target: null, verb: verbId };
+  deployment = { tsid: engine.streetTsid, at: now(), x, y: surfaceY(engine, x, p.y), bounced: false, sprite: null, target: null, verb: verbId, home };
   spawnDeploySprite(engine);
   engine.pushActivity?.(INVOKE_LINE);
   last = `deploy:${verbId}`;
@@ -338,10 +340,13 @@ function deploy(engine, verbId) {
   return true;
 }
 
-/** tryAddToPack / the end of usePower: back in the pack. */
-function returnToPack(engine) {
+/** tryAddToPack / the end of usePower 589: back in the pack, in the slot it left (`home`; null after a reload). */
+function returnToPack(engine, home = null) {
   st.out = false;
-  if (!owned(engine)) addItem(engine.inv, FUNPICKLE, 1);
+  if (!owned(engine)) {
+    engine.query?.('packComesBack', FUNPICKLE_FEATURE_ID, FUNPICKLE, home);
+    addItem(engine.inv, FUNPICKLE, 1);
+  }
   engine.refreshPack?.();
   engine.save?.();
 }
@@ -358,7 +363,7 @@ function usePower(engine) {
   deployment = null;
   if (!d || engine.streetTsid !== d.tsid) {
     last = 'returned';
-    returnToPack(engine);
+    returnToPack(engine, d?.home);
     publish(engine);
     return;
   }
@@ -372,7 +377,7 @@ function usePower(engine) {
   }
   last = power;
   POWER_RUN[power]?.(engine);
-  returnToPack(engine);
+  returnToPack(engine, d.home);
   publish(engine);
 }
 
