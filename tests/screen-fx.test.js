@@ -240,6 +240,14 @@ describe('home loading card (G249, LoadingLocationPOLView.as)', () => {
     assert.deepEqual(polCardTitle({ type: 'tower', customName: 'The Spire' }), { entering: 'Entering', name: 'The Spire', street: '(Your Tower)' });
     assert.equal(polCardTitle({ type: 'tower', ownerName: 'Bob', customName: 'Bobhenge' }).street, '(Bob’s Tower)');
     assert.equal(polCardTitle({ type: 'street' }), null);
+    // The kind of home behind the door (ours), and nothing of an owner who hides their name there.
+    const card = (pol) => polCardTitle({ type: 'interior', door: '1125 Doon Way Treehouses', ...pol }).street;
+    assert.equal(card({ ownerName: 'Kit', place: 'treehouse' }), '(Kit’s Treehouse)');
+    assert.equal(card({ ownerName: 'Kit', place: 'apartment' }), '(Kit’s Apartment)');
+    assert.equal(card({ place: 'model' }), '(Your Model Home)');
+    assert.equal(card({ ownerName: 'Someone', place: 'model', hidden: true }), '');
+    assert.equal(card({ ownerName: 'Kit' }), '(Kit’s House)');
+    assert.equal(polCardTitle({ type: 'exterior', ownerName: 'Someone', door: '1105 Mien Evoke Quarter', hidden: true }).street, '');
     // StringUtil.nameApostrophe 586: always ’s, even after an s.
     assert.equal(nameApostrophe('Jess'), 'Jess’s');
     assert.equal(nameApostrophe(''), '');

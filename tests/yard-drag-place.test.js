@@ -56,7 +56,7 @@ describe('a stack let go over the back yard lands on its ground (pure)', () => {
   it('the pack drop, a moved stack and their markers all ask the yard first (source)', () => {
     const homes = read('public/js/features/homes-feature.js');
     // The yard first, then the walkable roof (if one-floor), then the attic floor, then the room's surfaces.
-    assert.match(homes, /function stackSpotAt\(p(?:, \{ classTsid = ''(?:, band = '')? \} = \{\})?\) \{[\s\S]{0,220}\n {2}(?:return|const spot =) \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? roofDropSpot\(.*\) \|\| atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y(?:, \{ floorBands(?:, \.\.\.\(bogStyle \? \{ bogStyle \} : \{\}\))? \})?\);/);
+    assert.match(homes, /function stackSpotAt\(p(?:, \{ classTsid = ''(?:, band = '')? \} = \{\})?\) \{[\s\S]{0,220}\n {2}(?:return|const spot =) \(inHouse\(\) \? yardDropSpot\(p\.x, roomX0\(\)\) : null\) \|\| \(inModelHome\(\) \? modelYardSpot\(p\) : null\) \|\|\n\s*\(houseFloorHere\(\) != null \? roofDropSpot\(.*\) \|\| atticDropSpot\(.*\) : null\) \|\|\n\s*stackSurfaceAt\(decor, p\.x, p\.y(?:, \{ floorBands(?:, \.\.\.\(bogStyle \? \{ bogStyle \} : \{\}\))? \})?\);/);
     const pd = homes.slice(homes.indexOf('function packDropTarget('), homes.indexOf('function stackSpotAt('));
     assert.match(pd, /return stackSpotAt\(p(?:, \{ classTsid: what\?\.classTsid \|\| '' \})?\);/);
     const ms = homes.slice(homes.indexOf('function moveStack('), homes.indexOf('function shareOwnStack('));
