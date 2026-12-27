@@ -25,7 +25,8 @@ function world() {
     const Date = { now: () => w.now };
     const { buildEnterChoices, planEnter, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } = C;
     const app = { canvas: { dataset: {} } }; const engine = {}; const ENTER_CHOOSER_OFF = false;
-    let recentInteractionTarget = null, recentInteractionUntil = 0, recentInspectAttempts = 0, pendingInteractionVerbId = '', recentInteractionAt = 0;
+    let recentInteractionTarget = null, recentInteractionUntil = 0, recentInspectAttempts = 0, pendingInteractionVerbId = '', recentInteractionAt = 0, lastInteractionTarget = null;
+    const isGardenThing = (t) => /^garden_/.test(t.classId);
     const interactionAskedAt = new WeakMap();
     let hoverTarget = null, currentAction = null, gardenTend = null;
     const legalizeRealTarget = () => null, handleLegalizeTarget = () => {}, playFeatureVerbSound = () => {};
@@ -43,8 +44,8 @@ function world() {
     const nearestInteractable = () => w.things[0];
     const menuVerbsFor = (t) => [{ id: 'talk_to', enabled: true }, { id: t.classId === 'dirt_pile' ? 'dig' : 'pet', enabled: true }];
     const openVerbMenu = (t) => w.opened.push(t.classId);
-    const enterChooserUi = () => ({ open: (c) => w.opened.push('chooser:' + c.map((x) => x.classId).join(',')) });
-    ${fn('rememberInteractionTarget')} ${finish} ${fn('openEnterChoice')} ${fn('openMenuOrDoor')} ${fn('tryOpenNearestMenu')} ${fn('forgetInteractionFocus')}
+    const enterChooserUi = () => ({ open: (c, o) => { w.opened.push('chooser:' + c.map((x) => x.classId).join(',')); w.lit = c[C.chooserStartIndex(c, [], o)].classId; } });
+    ${fn('recentTargetHere')} ${fn('rememberInteractionTarget')} ${finish} ${fn('openEnterChoice')} ${fn('openMenuOrDoor')} ${fn('tryOpenNearestMenu')} ${fn('forgetInteractionFocus')}
     return {
       act: () => { tryOpenNearestMenu(); return w.opened.at(-1); },
       pick: (t) => openEnterChoice({ kind: 'item', target: t, open: t, classId: t.classId }),
@@ -89,4 +90,25 @@ it('C: a late dig answer does not take Act back from the Piggy used since', () =
 it('D: used, answered, then the other thing used and answered: the last one is kept', () => {
   const w = world(); w.online = true; w.verb(w.pig, 'pet'); w.answer(); w.now += 500; w.verb(w.dirt, 'dig'); w.answer();
   assert.equal(w.act(), 'dirt_pile');
+});
+
+// I863 (Austin 2026-12-26): "Stay until you walk or tap something else. Picking it in the list counts too."
+it('E: picked in the chooser, menu closed with no verb: Act opens the Piggy', () => {
+  const w = world(); w.pick(w.pig); w.now += 500;
+  assert.equal(w.act(), 'npc_piggy');
+});
+it('F: a minute after the verb, still standing in reach: Act opens the Piggy', () => {
+  const w = world(); w.verb(w.pig, 'pet'); w.now += 60_000;
+  assert.equal(w.act(), 'npc_piggy');
+});
+it('G: after a walk it asks again, with the Piggy lit even when the pile is first', () => {
+  const w = world(); w.verb(w.pig, 'pet'); w.walk(); w.things.reverse(); w.pig.sprite.x += 60;
+  assert.match(w.act(), /^chooser:/);
+  assert.equal(w.lit, 'npc_piggy');
+});
+it('H: the Piggy gone from the street, or out of reach, is let go', () => {
+  const w = world(); w.verb(w.pig, 'pet'); w.pig.sprite.parent = null;
+  assert.match(w.act(), /^chooser:/);
+  const v = world(); v.verb(v.pig, 'pet'); v.pig.sprite.x += 400; v.things.reverse();
+  assert.equal(v.act() === 'npc_piggy', false);
 });

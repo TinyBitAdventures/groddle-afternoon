@@ -190,8 +190,13 @@ export function shouldYieldRecentToChooser({ inspectAttempts = 0, verbs = null, 
  * by yielding from an exhausted sticky target (`avoidTarget`), pre-focuses the
  * first other target that has non-inspect work open (or any other target) so
  * pressing Enter right away moves smoothly to the fresh sibling node.
+ * I863: `preferTarget`, the last thing used before a walk, is lit first while it is still a choice.
  */
-export function chooserStartIndex(list, counts = [], { avoidTarget = null } = {}) {
+export function chooserStartIndex(list, counts = [], { avoidTarget = null, preferTarget = null } = {}) {
+  if (preferTarget && !avoidTarget && Array.isArray(list)) {
+    const at = list.findIndex((c) => c && (c.target === preferTarget || c.open === preferTarget));
+    if (at > 0) return at;
+  }
   if (!avoidTarget || !Array.isArray(list) || list.length <= 1) return 0;
   const isAvoid = (c) => c && (c.target === avoidTarget || c.open === avoidTarget);
   for (let i = 0; i < list.length; i++) {

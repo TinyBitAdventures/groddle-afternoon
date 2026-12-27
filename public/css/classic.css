@@ -3667,7 +3667,7 @@
 :root[data-ui="classic"] #game-root #make-panel .make-ing-name { color: var(--c-classic-link); font-family: var(--font-classic-title); }
 :root[data-ui="classic"] #game-root #make-panel .make-ingredient.is-short .make-ing-have { color: var(--text-danger); }
 :root[data-ui="classic"] #game-root #make-panel :is(.make-ing-why, .make-ing-have) { font-family: var(--font-classic-body); }
-:root[data-ui="classic"] #game-root #make-panel .make-ing-near { font: 700 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
+:root[data-ui="classic"] #game-root #make-panel :is(.make-ing-near, .make-ing-feed) { font: 700 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
 /* === end chk4 === */
 
 /* === saves (lane) === */

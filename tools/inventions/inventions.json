@@ -11570,9 +11570,9 @@
   },
   {
    "id": "stand-still-target",
-   "title": "Enter (the phone's Act) opens the thing a verb just ran on for 6 s while you stand in reach, before the chooser of everything in reach",
+   "title": "Enter (the phone's Act) opens the thing you last picked, tapped or used while you stand in reach, before the chooser of everything in reach",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/game.js",
@@ -11583,8 +11583,9 @@
      "symbol": "tryOpenNearestMenu"
     }
    ],
-   "why": "Glitch's Enter started the interaction with the one thing in reach or always opened the chooser when there were several (glitch-client LocationInputHandler.as _beginInteractionAfterEnterKey); it kept no memory of the last target. Ours keeps chains of verbs on one thing (pet then nibble; a rock's mine again) when big hit boxes overlap small ones. #1101 (2026-12-09): only core verbs remembered (rocks, trees, animals); feature verbs (Dirt Piles, Peat, barnacles) asked every time, so both now go through rememberInteractionTarget. Registered by lane fix1210b; no ruling yet.",
-   "rows": []
+   "why": "Glitch's Enter started the interaction with the one thing in reach or always opened the chooser when there were several (glitch-client LocationInputHandler.as _beginInteractionAfterEnterKey); it kept no memory of the last target. Ours keeps chains of verbs on one thing (pet then nibble; a rock's mine again) when big hit boxes overlap small ones. #1101 (2026-12-09): only core verbs remembered (rocks, trees, animals); feature verbs (Dirt Piles, Peat, barnacles) asked every time, so both now go through rememberInteractionTarget. Registered by lane fix1210b. Austin 2026-12-26 (#1902): \"Stay until you walk or tap something else\"; it was 6 s, and the pick in the chooser now counts (a garden and its plots keep the 6 s, so Act tends the garden).",
+   "rows": [],
+   "ruling": "Austin 2026-12-26 (#1902): stay until you walk or tap something else; picking it in the list counts"
   },
   {
    "id": "group-hall-grand-opening",
@@ -18880,6 +18881,38 @@
     }
    ],
    "why": "Glitch played each file as it was; the recordings differ by up to 38 LU (-49.7 to -11.6 LUFS), and with the remake's own street mix the quiet ones could not be heard."
+  },
+  {
+   "id": "garden-watering-84-minutes",
+   "title": "A garden's watering lasts 84 minutes: 14 of the garden's hours, where Glitch's lasted 12",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/garden.js",
+     "symbol": "GARDEN_WATER_HOURS"
+    }
+   ],
+   "why": "Report #1904. In Glitch a watering lasted 12 hours (include/garden.js 3-4 timings.water) and the longest crop, Potatoes, took 11.5, so a gardener had 30 minutes to pick, hoe and plant after watering. With gardens running about 10 times faster (Austin 2026-11-10) that was 3 minutes, and the last Potatoes of a bed of twelve dried before they were ripe. Two more hours of water leave 15 minutes. Growing times, the hour before a wet plot takes water again and Guano's 80% are as they were.",
+   "ruling": "Austin 2026-12-26 (#1904): make it 84 minutes"
+  },
+  {
+   "id": "make-machine-needs",
+   "title": "A missing ingredient a machine makes says what to feed the machine for the ones you are short of, fuel too",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/make-ingredients.js",
+     "symbol": "machineNeeds"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "machineNeedsHtml"
+    }
+   ],
+   "why": "Report #1905. Glitch named the machine alone (MakingComponentUI.as getToolString 222-286), so the materials for it were a trip to its own recipe. One line under the row, only while you are short of it, with what you lack marked.",
+   "ruling": "Austin 2026-12-26 (#1905): add the line"
   }
  ]
 }

@@ -7,7 +7,7 @@ import {
   shouldYieldRecentToChooser,
   chooserStartIndex,
   verbLockCounts,
-} from '../public/js/enter-chooser.js?v=44278f89';
+} from '../public/js/enter-chooser.js?v=c82f2d87';
 
 describe('enter-chooser inspect-only yield (Barnacles & Ice Nubbins)', () => {
   const depletedNubbinVerbs = [
@@ -85,6 +85,6 @@ describe('enter-chooser inspect-only yield (Barnacles & Ice Nubbins)', () => {
   it('wires inspect-yield into game.js tryOpenNearestMenu without breaking existing stand-still contracts', () => {
     const src = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
     assert.match(src, /shouldYieldRecentToChooser\(/);
-    assert.match(src, /enterChooserUi\(\)\.open\(plan\.choices,\s*yieldedTarget \? \{ avoidTarget: yieldedTarget \} : undefined\)/);
+    assert.match(src, /enterChooserUi\(\)\.open\(plan\.choices,\s*yieldedTarget \? \{ avoidTarget: yieldedTarget \} : \{ preferTarget: lastInteractionTarget \}\)/);
   });
 });

@@ -10,12 +10,12 @@ import './js/qa-roofs.js?v=88ff3300';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=ee5132e9';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=545ca484';
+import { ITEM_ICONS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=0efe211c';
 import { itemCount, itemGain, itemName, setItemNameMissHook } from './js/item-names.js?v=02574403';
 import { createErrorOnce, createFeatureHost, createFrameStages, reportPageError } from './js/feature-host.js?v=b970334f';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b2bef262';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3f2e80d9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=868f66ba';
-import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=44278f89';
+import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt, onlyInspectOpen, nextRecentInspectAttempts, shouldYieldRecentToChooser } from './js/enter-chooser.js?v=c82f2d87';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, ladderReach, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=1cb48301';
 import { createVogOverlay } from './js/vog-overlay.js?v=0d7f5039';
@@ -544,9 +544,9 @@ import {
   canLearnSkill,
   listLearnedSkills,
 } from './js/skills.js?v=0705ef3d';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=5c47bbf6';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=976375af';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=97e742bd';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=14466f20';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=a814cc99';
 import {
   createBuffState,
   applyBuff,
@@ -632,7 +632,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=10437171';
+} from './js/player-save.js?v=149e5315';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -666,7 +666,7 @@ import { houseThumb } from './js/ui/house-picker.js?v=12ac3ed2';
 import { towerThumb } from './js/apartment-tower-look.js?v=4c83c7d6';
 import { ABODE_TEXT, abodeSlotsHtml, multiKinds } from './js/ui/abode-slots.js?v=1a7e2242';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
-import { placeDoorMarkup } from './js/neighbours-mp.js?v=6ec34da2';
+import { placeDoorMarkup } from './js/neighbours-mp.js?v=c35b5c41';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
 import {
   MAIL_COMPANIONS,
@@ -773,8 +773,8 @@ import {
   pluralizeItem,
 } from './js/making.js?v=e007760f';
 import { loadMakeCanMakeOnly, loadMakeShowUnknown, saveMakeCanMakeOnly, saveMakeShowUnknown } from './js/make-filter-pref.js?v=da251319';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=e2246135';
-import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, ingredientSources, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName, sourceName } from './js/make-ingredients.js?v=229e3d8c';
+import { MAKE_FUEL_TIP, isHomeMachineClass, jobFuel, makeFuelView } from './js/home-machines.js?v=e2246135';
+import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, ingredientSources, machineNeeds, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName, sourceName } from './js/make-ingredients.js?v=8b7cef5e';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=1aa8f48d';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
@@ -815,12 +815,12 @@ import {
   plantSeedChoices,
   PLANT_PICK_TITLE,
   plotNeedsWater,
-} from './js/garden.js?v=cea5e99e';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=ec57bf57';
+} from './js/garden.js?v=02b4116a';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=c29d5ed3';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenHitBoxes, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=3b210982';
 import { nearestPlotIndex } from './js/garden-view.js?v=3b210982';
 import { wanders, workReady } from './js/pick-work.js?v=32ed1c35';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=7bd9233d';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare, deadArtSpots } from './js/pick.js?v=a8175a4f';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -1106,8 +1106,8 @@ import {
   VENDOR_MAX_BUY,
   vendorBuyMax,
   vendorBuyLimit,
-} from './js/vendor.js?v=d5eda565';
-import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js?v=1f89592c';
+} from './js/vendor.js?v=9f6ac3ab';
+import { buyBack, closeBuyback, drawBuyback, watchSale } from './js/vendor-buyback.js?v=b4d40f0c';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1169,7 +1169,7 @@ import {
   EMBLEM_FIRST_REASON,
   EMBLEM_PACK_FULL_LINE,
   EMBLEM_PACK_FULL_MS,
-} from './js/shrines.js?v=739a066f';
+} from './js/shrines.js?v=47d613ba';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=cd18eefc';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=18442e38';
@@ -1362,7 +1362,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=dc16774b';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=c36c6071';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=08946965';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=db2ddc6e';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b4306098';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=96829f78';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=639cc988';
 import { bootStep } from './js/boot-progress.js?v=0f81a3f0';
@@ -1379,7 +1379,7 @@ import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-key
 import { createKeyTrail, streetPressTakesFocus } from './js/key-trail.js?v=09255be6';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=d0650ab9';
 import { renderDressingRoom } from './js/ui/dressing-room.js?v=ba20018f';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=ee73841d';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=446f6848';
 import * as textureUrls from './js/textures.js?v=fd83a729';
 import { forgetTexture, frameTexture, isFailed, isLoaded, loadKeptTexture, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=fd83a729';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=a1b0f089';
@@ -1402,7 +1402,7 @@ import { freezeSoloSaves, keepUnreadableSave, savedAtOf, saveStore } from './js/
 import { leftHomeSince } from './js/save-claim.js?v=079df520';
 import { createSavePace } from './js/save-pace.js?v=7d154f78';
 import { pickReadOnly, qaHandlesAllowed } from './js/qa-gate.js?v=49b01be4';
-import { questRoomConverse } from './js/features/quest-instances-feature.js?v=7d7a7061';
+import { questRoomConverse } from './js/features/quest-instances-feature.js?v=03dbcf8a';
 import { buildRefuses, pageBuild, saveStampOf } from './js/save-build.js?v=588eae75';
 import { createSaveHealth, mountSaveTrouble } from './js/save-trouble.js?v=bbec104f';
 import { grantSoloStarterItems, isNewMultiplayerPlayer, newPlayerInventory, newPlayerStats } from './js/new-player.js?v=f76dcbaf';
@@ -1418,7 +1418,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=ca198b8c';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=f9053879';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=12fc145e';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=170a8712';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=c6e48011';
@@ -3944,14 +3944,26 @@ let pendingInteractionVerbId = '';
 /** #1902: when each thing's verb was asked of the server (its answer runs the verb again), and when Enter's thing was set. */
 const interactionAskedAt = new WeakMap();
 let recentInteractionAt = 0;
+/** I863: the last thing used, kept through a walk: the chooser's lit tile while it is one of the choices. */
+let lastInteractionTarget = null;
+
+const isGardenThing = (t) => /^garden_/.test(String(t?.classId || ''));
+
+/** The thing Enter / Act stays on: still on the street and in reach, or null. */
+function recentTargetHere() {
+  const t = recentInteractionTarget;
+  return t?.sprite && !t.sprite.destroyed && t.sprite.parent !== null && Date.now() < recentInteractionUntil && withinReach(t, 160) ? t : null;
+}
 
 /**
  * Ours (inventions stand-still-target): the target a verb just ran on is the one Enter (the phone's Act)
- * opens for 6 s while you stand in reach, before the chooser of everything in reach (Glitch's Enter
+ * opens while you stand in reach, before the chooser of everything in reach (Glitch's Enter
  * always asked when several were in reach: LocationInputHandler.as _beginInteractionAfterEnterKey).
  * #1101: feature verbs remember theirs too (Dirt Piles, Peat, barnacles), as a rock's mine does.
  * #1902: online a verb is asked first and runs on the answer. It counts from the asking (`asked`), so an Act
  * pressed meanwhile stays on the Piggy; and an answer that comes after another thing was used changes nothing.
+ * I863 (Austin 2026-12-26, "Stay until you walk or tap something else"; it was 6 s): picking a thing in the chooser or
+ * tapping it counts as using it, it stays as long as you do, and after a walk the chooser opens with it lit.
  */
 function rememberInteractionTarget(target, { asked = false } = {}) {
   if (!target?.sprite || target.sprite.destroyed) return;
@@ -3966,7 +3978,9 @@ function rememberInteractionTarget(target, { asked = false } = {}) {
   recentInteractionAt = now;
   const prevTarget = recentInteractionTarget;
   recentInteractionTarget = target;
-  recentInteractionUntil = Date.now() + 6000;
+  // A garden and its plots let go after 6 s, as before: Act tends the whole garden (js/garden-tend.js).
+  recentInteractionUntil = isGardenThing(target) ? now + 6000 : Infinity;
+  lastInteractionTarget = target;
   recentInspectAttempts = nextRecentInspectAttempts({
     prevTarget,
     target,
@@ -14390,7 +14404,10 @@ function openEnterChoice(choice) {
   // A garden in the chooser is tended, as Enter alone tends it (js/garden-tend.js).
   if (choice.target?.classId === 'garden_new' && startGardenTend(choice.target)) return;
   const t = choice.open || choice.target;
-  if (t?.sprite && !t.sprite.destroyed) openVerbMenu(t);
+  if (!t?.sprite || t.sprite.destroyed) return;
+  // I863: the pick itself is what Act stays on, before any verb.
+  rememberInteractionTarget(t);
+  openVerbMenu(t);
 }
 
 /**
@@ -14581,14 +14598,7 @@ function tryOpenNearestMenu({ nearestFirst = false } = {}) {
   // On a depleted harvestable (Barnacle, Ice Nubbin, etc.) where only Inspect remains open,
   // yield to the selection window on the 2nd attempt instead of looping endlessly on Inspect.
   let yieldedTarget = null;
-  if (
-    !nearestFirst &&
-    !ENTER_CHOOSER_OFF &&
-    recentInteractionTarget?.sprite &&
-    !recentInteractionTarget.sprite.destroyed &&
-    Date.now() < recentInteractionUntil &&
-    withinReach(recentInteractionTarget, 160)
-  ) {
+  if (!nearestFirst && !ENTER_CHOOSER_OFF && recentTargetHere()) {
     const choices = enterChoicesHere();
     if (shouldYieldRecentToChooser({
       inspectAttempts: recentInspectAttempts,
@@ -14604,12 +14614,7 @@ function tryOpenNearestMenu({ nearestFirst = false } = {}) {
   // The original interaction cadence often chains verbs (pet → nibble). Large
   // trant hit boxes can overlap small animals, so keep E on the entity just
   // used until the player moves away or deliberately moves the pointer.
-  if (
-    recentInteractionTarget?.sprite &&
-    !recentInteractionTarget.sprite.destroyed &&
-    Date.now() < recentInteractionUntil &&
-    withinReach(recentInteractionTarget, 160)
-  ) {
+  if (recentTargetHere()) {
     openMenuOrDoor(recentInteractionTarget);
     return;
   }
@@ -14624,7 +14629,7 @@ function tryOpenNearestMenu({ nearestFirst = false } = {}) {
   if (!nearestFirst && !ENTER_CHOOSER_OFF) {
     const plan = planEnter(enterChoicesHere());
     if (plan.mode === 'chooser') {
-      enterChooserUi().open(plan.choices, yieldedTarget ? { avoidTarget: yieldedTarget } : undefined);
+      enterChooserUi().open(plan.choices, yieldedTarget ? { avoidTarget: yieldedTarget } : { preferTarget: lastInteractionTarget });
       return;
     }
     if (plan.mode === 'single' && plan.choice.kind === 'signpost') {
@@ -33561,6 +33566,7 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
     // attached across a RenderGroup boundary, hiding Tower/House price tags and labels at night.
     if (entityLayer.renderGroup && typeof entityLayer.disableRenderGroup === 'function') entityLayer.disableRenderGroup();
   }
+  lastInteractionTarget = null;
   setAvatarTone(null);
   interactables = [];
   piggies = [];
@@ -39052,6 +39058,22 @@ function makeIngredientSourcesHtml(classTsid, act) {
   return `<div class="make-ing-sources" role="group" aria-label="${escapeHtml(`${act.make}: ${itemName(classTsid, 2)}`)}"><span>${escapeHtml(act.make)}:</span>${buttons}</div>`;
 }
 
+/** I858: under a missing ingredient a machine makes, what to feed it ("For 2 more: 4 Copper, 6 Tin, 12 fuel"), what you lack marked. */
+function machineNeedsHtml(offer, classTsid, short) {
+  const recipe = offer?.recipe;
+  if (offer?.make || !recipe?.tool || !isHomeMachineClass(recipe.tool)) return '';
+  const needs = machineNeeds(recipe, classTsid, short);
+  if (!needs) return '';
+  const parts = needs.inputs.map(({ classTsid: c, qty }) => {
+    const have = recipeInputHave(inv, { classTsid: c, qty }, craftOpts(recipe).toolState);
+    const words = escapeHtml(`${qty} ${itemName(c, qty)}`);
+    return have >= qty ? words : `<b class="make-ing-lack">${words}${have > 0 ? ` (you have ${have})` : ''}</b>`;
+  });
+  const per = Number(recipe.toolWear) || 0;
+  if (per > 0 && TOOL_CONDITION_CATALOG[recipe.tool]?.fuel) parts.push(`${jobFuel(recipe.tool, per, needs.times, pc.imaginationUpgrades || [])} fuel`);
+  return `<p class="make-ing-feed" data-make-machine-needs="${escapeHtml(classTsid)}">For ${needs.more} more: ${parts.join(', ')}</p>`;
+}
+
 /**
  * #894 (I329, ours): the line the vendor finder said for an ingredient's Find, shown under its row
  * while that recipe is open and you are still short of it: { recipe, cls, line }.
@@ -39107,6 +39129,7 @@ function makeIngredientRowHtml(recipe, input, recipeOpts, count = 1) {
     <span class="make-ing-have" data-make-have-count="${Math.max(0, Math.floor(have) || 0)}">${larder ? `${escapeHtml(larder.here)}<b class="make-ing-larder">${escapeHtml(larder.there)}</b>` : escapeHtml(hv.text)}</span></span>
     ${side}
     ${offer?.sources.length > 1 ? makeIngredientSourcesHtml(input.classTsid, offer) : ''}
+    ${hv.short ? machineNeedsHtml(offer, input.classTsid, need - Math.max(0, Math.floor(have) || 0)) : ''}
     ${note ? `<p class="make-ing-near" data-make-ingredient-near role="status">${escapeHtml(note)}</p>` : ''}
   </div>`;
 }
@@ -44975,6 +44998,8 @@ async function main() {
     }
     if (best) {
       setHoverTarget(best);
+      // I863: a tap on something else moves Act there.
+      if (!isGardenThing(best)) rememberInteractionTarget(best);
       // Behind a floor (js/reach.js): the menu opens when a walk-over gets there (js/walk-over.js),
       // else the client's line (TSFrontController.as 633); players open from anywhere
       // (LocationInputHandler.as 887-895).
@@ -46071,7 +46096,7 @@ async function main() {
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (qaSearchParams().has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=cbabf594').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: qaSearchParams() }));
+    import('./js/garden-talk-qa.js?v=4eb01897').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: qaSearchParams() }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.
@@ -46385,13 +46410,7 @@ async function main() {
       // #558: no Enter hint (and no arm numbers) under Cultivation or Decoration Mode: Enter is the mode's there.
       if (!menuTarget && !currentAction && !isScreenFxBlocking() && !features.query('homeEditMode', engine)) {
         // Recent keyboard chain wins briefly; otherwise hover, then footprint distance.
-        const recent =
-          recentInteractionTarget?.sprite &&
-          !recentInteractionTarget.sprite.destroyed &&
-          Date.now() < recentInteractionUntil &&
-          withinReach(recentInteractionTarget, 160)
-            ? recentInteractionTarget
-            : null;
+        const recent = recentTargetHere();
         const nearHover =
           hoverTarget?.sprite && !hoverTarget.sprite.destroyed
             ? hoverTarget

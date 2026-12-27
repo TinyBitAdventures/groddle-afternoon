@@ -21,10 +21,10 @@ const body = (name) => {
   return game.slice(at, game.indexOf('\n}\n', at) + 2);
 };
 
-it('one helper remembers a target for 6 s, only while its sprite stands', () => {
+it('one helper remembers a target while you stand by it (I863; a garden 6 s), only while its sprite stands', () => {
   const helper = body('rememberInteractionTarget');
   assert.match(helper, /if \(!target\?\.sprite \|\| target\.sprite\.destroyed\) return;/);
-  assert.match(helper, /recentInteractionTarget = target;\n\s+recentInteractionUntil = Date\.now\(\) \+ 6000;/);
+  assert.match(helper, /recentInteractionUntil = isGardenThing\(target\) \? now \+ 6000 : Infinity;/);
 });
 
 it('#1101: a feature-run verb (a Dirt Pile dig) remembers its target, as a core verb (a rock) does', () => {

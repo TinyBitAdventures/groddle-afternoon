@@ -87,6 +87,18 @@ export function ingredientAction(check, { have = 0, toolLabel = (id) => id, skil
   return { reason: ["You don't know how to make this"] };
 }
 
+/**
+ * I858 (ours, inventions make-machine-needs; Austin 2026-12-26 "Add the line"): what a machine takes for the ones you are still short of, so it can all be
+ * gathered in one go: { more, inputs: [{ classTsid, qty }] } for `short` more of a machine's recipe. Glitch named the machine alone.
+ */
+export function machineNeeds(recipe, classTsid, short) {
+  const n = Math.max(0, Math.floor(Number(short)) || 0);
+  if (!n || !recipe?.inputs?.length) return null;
+  const gives = Math.max(1, Number(recipe.outputs?.find((o) => o.classTsid === classTsid)?.qty) || 1);
+  const times = Math.ceil(n / gives);
+  return { more: n, times, inputs: recipe.inputs.map((i) => ({ classTsid: i.classTsid, qty: ingredientNeed(i.qty, times) })) };
+}
+
 /** An item's plural name (label_plural), as the Make window's subtitle and Done say it. */
 export function pluralName(meta, classTsid) {
   return meta?.namePlural || meta?.label || (classTsid ? nameOfItem(classTsid, 2) : '');
