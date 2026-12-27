@@ -48,7 +48,7 @@ import {
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0142cad4';
 import {
   maybeAwardTreeLighter,
-} from '../public/js/features/glitchmas-keepsake-feature.js?v=94241197';
+} from '../public/js/features/glitchmas-keepsake-feature.js?v=e64724c6';
 
 const root = join(import.meta.dirname, '..');
 const streetsDir = join(root, 'public/assets/streets');

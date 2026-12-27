@@ -16,8 +16,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FURNITURE_UPGRADES } from '../../public/js/furniture-upgrades-data.js?v=2441a970';
-import { pieceArt } from '../../public/js/home-decor.js?v=dba01b33';
+import { FURNITURE_UPGRADES } from '../../public/js/furniture-upgrades-data.js?v=73f8e49c';
+import { pieceArt } from '../../public/js/home-decor.js?v=220b8ed3';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUBLIC = join(ROOT, 'public');

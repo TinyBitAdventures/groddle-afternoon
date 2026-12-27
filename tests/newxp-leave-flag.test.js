@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { GENTLE_ISLAND, LEAVE_FLAG_DELAY_MS, leaveFlagStreet, normalizeNewxpSave } from '../public/js/newxp.js?v=bd423d58';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=bad9b17c';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=a64fe1de';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=0142cad4';
 import { acceptOffer } from '../public/js/quest-offers.js?v=f26efde7';
 import { createQuestState } from '../public/js/quests.js?v=b71d3faf';

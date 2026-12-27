@@ -12,10 +12,10 @@
  * QA: canvas data fireplaces (id:1 lit, id:0 out, ';').
  */
 
-import { furnitureSize } from '../home-decor.js?v=dba01b33';
-import { pieceLabel } from '../furniture-upgrades.js?v=a70f30ee';
+import { furnitureSize } from '../home-decor.js?v=220b8ed3';
+import { pieceLabel } from '../furniture-upgrades.js?v=7e3ea12d';
 import { FIREPLACE_TEXT as T, fireVerb, fireplaceLit, isFireplace, mayTendFire } from '../home-fireplace.js?v=d9ea6272';
-import { homesFeature } from './homes-feature.js?v=df2332d3';
+import { homesFeature } from './homes-feature.js?v=d97093ba';
 
 export const FIREPLACE_ID = 'fireplace';
 export const CLASS_FIREPLACE_TARGET = 'home_fireplace';

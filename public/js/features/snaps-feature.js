@@ -83,7 +83,7 @@ import {
   SNAPSHOTTERY, albumSnaps, base64Bytes, canSnap, cleanCaption, isSnapDownload, isSnapUrl, jpegBase64, savedActions, snapAuthor, snapDate, snapEmptyCopy, snapLocationLabel, snapPlace,
   snapFileName, snapResolution, snapShareUrl, snapStanding, snapSteps, snapStreet, takePictureState, viewerActions, viewerStep, withCamera, WHOLE_SNAP,
 } from '../snaps.js?v=6b6ed85c';
-import { isPhoneDevice } from '../touch-controls.js?v=f92dbb0c';
+import { isPhoneDevice } from '../touch-controls.js?v=c7f6f301';
 import { VINTAGE_TEXT, applyBuzzedBlur, applyFilter, filterComponents, filtersFor, isSnapBuzzed } from '../snap-filters.js?v=5723b041';
 import {
   CROP_KEY_STEP, CROP_SHAPES, CROP_TEXT as CT, DARKROOM_TEXT as D,

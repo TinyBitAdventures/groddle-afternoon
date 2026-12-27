@@ -25,7 +25,7 @@
  *   (its foot -20 is its art's bottom, a faint shadow 2 px under the feet; these have no shadow: -18).
  */
 
-import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=2441a970';
+import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=73f8e49c';
 
 export const BOOKCASE_CLASS = 'furniture_bookcase';
 

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MENU_ROWS, NARROW_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=c4f4c02d';
+import { MENU_ROWS, NARROW_ROWS, menuRowFor } from '../public/js/ui/topbar.js?v=a2bbee3e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'public/style.css'), 'utf8');

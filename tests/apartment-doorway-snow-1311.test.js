@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=4f5422f5';
+import { APARTMENT, apartmentInsidePoly } from '../public/js/apartment.js?v=1f3c9d6c';
 import { apartmentRoom } from '../public/js/apartment-style.js?v=6ccc40d5';
 import { snowOutdoorClip } from '../public/js/features/seasons-feature.js?v=bdad66e8';
 

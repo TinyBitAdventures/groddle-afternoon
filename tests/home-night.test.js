@@ -34,7 +34,7 @@ import {
   glassFor,
 } from '../public/js/home-night.js?v=73bec679';
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=73f8e49c';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

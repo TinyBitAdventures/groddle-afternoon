@@ -47,9 +47,9 @@ const {
   fallDone,
   floorHoles,
 } = await import('../public/js/home-floor-holes.js?v=8091c12f');
-const { INTERIOR, furnitureSize } = await import('../public/js/home-decor.js?v=dba01b33');
+const { INTERIOR, furnitureSize } = await import('../public/js/home-decor.js?v=220b8ed3');
 const { NORMAL_BUFF, avatarGround, stepAvatar } = await import('../public/js/avatar-step.js?v=3ace8bc7');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=df2332d3');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d97093ba');
 const { homeTowerFeature, towerApi } = await import('../public/js/features/home-tower-feature.js?v=6b744f7e');
 
 after(() => {

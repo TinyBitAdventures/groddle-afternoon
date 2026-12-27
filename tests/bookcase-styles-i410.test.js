@@ -11,12 +11,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
-import { BOOKCASE_STYLES, BOOKCASE_STYLE_FOOT, BOOKCASE_STYLE_H, BOOKCASE_UPGRADES } from '../public/js/bookcase-styles.js?v=fadfa8ba';
-import { FURNITURE_UPGRADES, applyUpgrade, listUpgrades, pieceLabel, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=a70f30ee';
+import { BOOKCASE_STYLES, BOOKCASE_STYLE_FOOT, BOOKCASE_STYLE_H, BOOKCASE_UPGRADES } from '../public/js/bookcase-styles.js?v=e30ac293';
+import { FURNITURE_UPGRADES, applyUpgrade, listUpgrades, pieceLabel, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=7e3ea12d';
 import {
   extraSurfaceLines, furnitureDef, furnitureSize, normalizeHomeDecorState, pieceArt, placeFurniture, restY, snapPlacement,
   stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=dba01b33';
+} from '../public/js/home-decor.js?v=220b8ed3';
 import { REST_BELOW, REST_ON, hasMagick, readAlpha, restOn, visibleTop } from '../tools/furniture-upgrades/tops.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

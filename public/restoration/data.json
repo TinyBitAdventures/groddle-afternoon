@@ -2871,9 +2871,34 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7708,
+  "commits": 7719,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "The Upgrade window's re-deal note has its own line on a phone (#1906)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "A tap on a thing's label acts on it, and Act stays on the thing you just used (#1901, #1902)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Giving your Butler something opens on How many, its number selected (#1900)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "fix",
+    "text": "Eleven floor lamps stand on the floor (#1903)"
+   },
+   {
+    "date": "2026-12-26",
+    "kind": "improve",
+    "text": "The Bog's own yellow green sky behind its apartments (#1895)"
+   },
    {
     "date": "2026-12-26",
     "kind": "new",
@@ -2968,34 +2993,9 @@
     "date": "2026-12-26",
     "kind": "improve",
     "text": "Note Poles keep their look, and players' words keep their < and >"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Quiet street music is easier to hear, and uutiif can be reached"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Simple graphics no longer grinds to a halt on the heaviest streets"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "Choose your character with the arrow keys and Enter, and delete one from the same screen"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "A fitted drawn dress follows the player's own hips and legs"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "Drawn skirts and dresses sway with each step, jump and climb"
    }
   ]
  },
- "tests": 2968,
+ "tests": 2973,
  "generatedAt": "2026-12-26"
 }

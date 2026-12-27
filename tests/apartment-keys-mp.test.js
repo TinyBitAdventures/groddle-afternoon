@@ -29,8 +29,8 @@ const body = new FakeEl('body');
 const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=d35cb0cd');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=0d8f817a');
+const nmp = await import('../public/js/neighbours-mp.js?v=6ec34da2');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=b135934b');
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=63f4b787');
 const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=b66864cb');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=8126f02d');

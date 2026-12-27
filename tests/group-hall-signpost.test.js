@@ -28,8 +28,8 @@ import {
   setHallFeatures,
 } from '../public/js/group-hall-lot.js?v=69600f67';
 import { ARCHIMEDES_HALL } from '../public/js/group-hall-street.js?v=22ed396c';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=29bb5744';
-import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=d475e199';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5ea6b3ac';
+import { resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=be4c9886';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

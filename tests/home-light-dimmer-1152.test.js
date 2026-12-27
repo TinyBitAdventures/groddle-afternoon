@@ -21,8 +21,8 @@ import {
   LIGHT_STEPS, canUnderLight, cleanLightLevel, hasUnderLight, isSwitchable, lightPickerRows, mayTendLights,
   pickedLevel, pieceLightLevel, roomLightState, setPieceLight, setRoomLights, setUnderLight,
 } from '../public/js/home-lights.js?v=8134734e';
-import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=dba01b33';
-import { buybackRoom } from '../public/js/home-buyback.js?v=720706e0';
+import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=220b8ed3';
+import { buybackRoom } from '../public/js/home-buyback.js?v=15bf1209';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

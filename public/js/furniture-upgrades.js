@@ -39,9 +39,9 @@
  *   recovered frame.
  */
 
-import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=2441a970';
+import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=73f8e49c';
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=e411193a';
-import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=fadfa8ba';
+import { BOOKCASE_UPGRADES } from './bookcase-styles.js?v=e30ac293';
 import { SNAP_FRAME_UPGRADES } from './snap-frame.js?v=c0ad0a82';
 import { REFRIGERATOR_UPGRADES } from './refrigerator.js?v=80989f10';
 import { CABINET_STYLES_UPGRADES } from './cabinet-styles.js?v=48f7c71c';

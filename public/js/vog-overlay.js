@@ -28,7 +28,7 @@
  *   cancelAllOverlaysWeCan, so a street change drops it (no done_payload).
  */
 
-import { touchWords } from './touch-controls.js?v=f92dbb0c';
+import { touchWords } from './touch-controls.js?v=c7f6f301';
 
 export const VOG_WIDTH = 500;
 export const VOG_FADE_COLOR = '#000000';
