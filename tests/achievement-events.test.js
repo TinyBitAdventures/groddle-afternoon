@@ -22,15 +22,15 @@ import {
   consumeAchievementCounters,
   resetAchievementCounter,
   purchaseAchievementUpdates,
-} from '../public/js/achievements.js?v=c9fd9918';
+} from '../public/js/achievements.js?v=3b982a88';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=c8e39861';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=78225675';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=8bd71c3d';
-import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=3509f251';
+import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=2efdd421';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=54c84a4b';
 import { createToolConditionState } from '../public/js/tools.js?v=0ee68ad3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=c8b29458';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=db10085d';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=e611dc74';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

@@ -23,17 +23,17 @@ import {
   normalizeTrack,
   stepReady,
   withFindingYourWayQuest,
-} from '../public/js/finding-your-way-quest.js?v=38204560';
+} from '../public/js/finding-your-way-quest.js?v=04e7aad5';
 import {
   findingYourWayFeature as feature,
   findingYourWayTrack,
   resetFindingYourWay,
-} from '../public/js/features/finding-your-way-feature.js?v=ef8a6dbd';
+} from '../public/js/features/finding-your-way-feature.js?v=b9c5b9e3';
 import { QUEST_SCHEDULE, questOpensAt } from '../public/js/quest-schedule.js?v=91b002a5';
 // The hashed URL quest-offers.js reads its catalog through (as tests/make-it-yours-quest.test.js).
-import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
-import { createQuestState } from '../public/js/quests.js?v=36bbb47c';
-import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=8a91ee6e';
+import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=db10085d';
+import { createQuestState } from '../public/js/quests.js?v=28404ee4';
+import { acceptOffer, classifyQuests, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=61becdd7';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

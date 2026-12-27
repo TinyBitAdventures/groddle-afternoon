@@ -152,7 +152,7 @@
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
   <link rel="stylesheet" href="css/classic.css?v=2f01786e" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
-  <script src="js/data-versions.js?v=d3278fc5"></script>
+  <script src="js/data-versions.js?v=9749e880"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <!-- defer: the loading screen shows without waiting for it; it still runs ahead of game.js. -->
   <script defer src="vendor/pixi/pixi-8.23.0.min.js"></script>
@@ -375,12 +375,12 @@
           <b id="boot-loader-bar" class="boot-loader-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" hidden><i></i></b>
         </div>
         <!-- whats-new:start (node tools/release/whats-new.mjs --sync writes this from play/whats-new.json) -->
-        <section class="boot-loader-news" data-news="v0.126.0">
-          <h3>New in v0.126</h3>
+        <section class="boot-loader-news" data-news="v0.127.0">
+          <h3>New in v0.127</h3>
           <ul>
-            <li>The character builder has Lines under Face: eight older faces, from Laugh lines to Older than the hills.</li>
-            <li>Click the Card Catalog in any Group Library to search every book on its shelves and open it at the page.</li>
-            <li>Note Poles: edit or take back the note, flip the pole, and see each look on the street as you choose it.</li>
+            <li>Alakol Estates streets are open to explore (coming soon), and every quarter block now links from both ends.</li>
+            <li>Water a whole garden first: a watering lasts 84 minutes now, so Potatoes ripen in time.</li>
+            <li>Put a House Radio in your Tower, sit on the Hell Bar stools, or relax on the Long Sofa.</li>
           </ul>
           <button type="button" class="boot-loader-news-more">See all notes</button>
         </section>
@@ -1344,6 +1344,6 @@
   <!-- G1117: ahead of game.js, so the loading card counts the game's code as it downloads. -->
   <script async type="module" src="js/boot-progress.js?v=0f81a3f0"></script>
   <!-- game.js loads once the multiplayer save is in memory (js/online-boot.js). -->
-  <script type="module" id="online-boot" src="js/online-boot.js?v=3254812c" data-game="game.js?v=dce30bf7"></script>
+  <script type="module" id="online-boot" src="js/online-boot.js?v=3254812c" data-game="game.js?v=e4490aed"></script>
 </body>
 </html>

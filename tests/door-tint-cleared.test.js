@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=7f70e75c';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=1dbddca3';
 
 const HOME = 'GHV38BSD7G32CMQ';
 const street = JSON.parse(readFileSync(join(import.meta.dirname, `../public/assets/streets/${HOME}.json`), 'utf8'));

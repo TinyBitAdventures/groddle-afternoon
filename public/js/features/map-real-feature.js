@@ -24,11 +24,11 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { ownGroundRows, ownGroundState } from '../ground-stacks.js?v=22792362';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemName, registerItemUse, removeItem, setItemIcon } from '../inventory.js?v=f2b875a0';
-import { getAchievementCatalog, getBuffCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=8c4c1a4a';
+import { getAchievementCatalog, getBuffCatalog, getQuestCatalog, isContentReady } from '../content-catalogs.js?v=db10085d';
 import { RECIPE_CATALOG, TOOL_CATALOG } from '../making.js?v=e007760f';
-import { assignQuest } from '../quests.js?v=36bbb47c';
-import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=8a91ee6e';
-import { acceptCard } from './quest-offers-feature.js?v=a63d6aa6';
+import { assignQuest } from '../quests.js?v=28404ee4';
+import { acceptOffer, declineOffer, ensureQuestOfferState, questOfferCard } from '../quest-offers.js?v=61becdd7';
+import { acceptCard } from './quest-offers-feature.js?v=cd796e80';
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1';
 import { withQuestMarkup } from '../quest-text.js?v=3e50b508';
 import { daylightState, getGameDayKey, msUntilNewDay } from '../game-day.js?v=7985047b';

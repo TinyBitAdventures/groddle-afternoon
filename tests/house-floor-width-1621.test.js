@@ -17,9 +17,9 @@ class FakeTexture extends Display { constructor(o = {}) { super(); this.source =
 FakeTexture.EMPTY = new Display(); FakeTexture.from = (s) => new FakeTexture({ source: s });
 const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display, Text: Display, TilingSprite: Display, ImageSource: Display, Texture: FakeTexture }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
 globalThis.PIXI = pixi; globalThis.Image ??= class { set src(_) {} };
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=78eb3fed');
-const { createHomeDecorState, floorRestY, interiorWidth } = await import('../public/js/home-decor.js?v=fbbb82d8');
-const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=cb51ff67');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=9269877a');
+const { createHomeDecorState, floorRestY, interiorWidth } = await import('../public/js/home-decor.js?v=d7890953');
+const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=e6b238e1');
 const { stageFor, sceneBottomLine, sceneViewCap, sceneViewWidthCap, reachableFloorY } = await import('../public/js/location-view.js?v=930c969b');
 
 function house(n, segs) {

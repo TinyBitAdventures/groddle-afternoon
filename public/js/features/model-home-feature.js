@@ -7,7 +7,7 @@
  * - QA data while in one: modelHome ('1', '' elsewhere). QA: ?streetdemo=<tsid>&timedemo=day.
  */
 import { lightFor, markHomeLight } from '../home-night.js?v=5122cdd8';
-import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=910e52f6';
+import { MODEL_HOME_TEXT, isModelHome, modelHome, modelHomeCard, modelHomeEcology, modelHomeNight } from '../model-home.js?v=b78e19cc';
 import { worldToScreen } from '../street-model.js?v=4ded635c';
 
 export const MODEL_HOME_FEATURE_ID = 'model-home';

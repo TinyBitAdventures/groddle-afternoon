@@ -434,7 +434,7 @@ export const QUARTERS = Object.freeze([
       }),
     ]),
   }),
-  // Alakol Estates (ours; Austin 2026-12-27: live with Coming soon on both blocks so players can walk the streets
+  // Alakol Estates (Austin 2026-12-27: live with Coming soon on both blocks so players can walk the streets
   // and see them on /homes/ before sales open).
   Object.freeze({
     id: 'AM',

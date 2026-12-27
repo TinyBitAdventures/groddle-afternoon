@@ -84,14 +84,14 @@
  * 'deco_stool_wooden_ghtest') and groddleSeats.command('sit').
  */
 import { exposeQA } from '../qa-gate.js?v=49b01be4';
-import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=fbbb82d8';
-import { pieceLabel } from '../furniture-upgrades.js?v=ade42ebc';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=f4fa30d6';
+import { furnitureDef, furnitureDrawsInFront, furnitureSize, pieceArt, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=d7890953';
+import { pieceLabel } from '../furniture-upgrades.js?v=6614e060';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=58836543';
 import { energyMax, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=7985047b';
-import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=8433b3b2';
+import { GROUND_POSE, REST_ENERGY_TEXT, SEAT_VERBS, SIT_LIE_TEXT, groundSeat, groundSitBlock, hasSeat, lyingPose, napStep, normalizeNapState, pillowFor, poseFor, restEnergyStep, sameSeatPiece, seatCommand, seatFor, seatMoved, seatTaken, seatVerbs, seatedAvatarZ, sittingPose, tablesInFrontOfSeat, turnedLie, verbForPose } from '../sit-lie.js?v=7ac262ee';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=88190182';
-import { homesFeature } from './homes-feature.js?v=78eb3fed';
+import { homesFeature } from './homes-feature.js?v=9269877a';
 import { STAT_PAINTS } from '../stat-icons.js?v=bda12122';
 import { CAR_BOUNDS, CAR_FLOOR, SUBWAY_LINE, carBenches, isCarTsid } from '../subway.js?v=a5efa28d';
 import { decoSeatIcon, decoSeatLabel, mapSeat, seatClassIcon, streetDecoSeats } from '../deco-seats.js?v=04999961';

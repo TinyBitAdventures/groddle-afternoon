@@ -68,10 +68,10 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { savedThrough, saveStore } from '../save-store.js?v=73050a51';
 import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=d2ec8002';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=712569a4';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID, isHomePlaceTsid } from '../homes.js?v=5d9c4365';
 import { homeRoomKey, readRoomStreet } from '../home-rooms.js?v=f1178dbc';
 import { HALL_STREET_JOBS } from '../group-hall-street.js?v=22ed396c';
-import { hallRoomJob } from '../group-hall-social.js?v=ec56b50d';
+import { hallRoomJob } from '../group-hall-social.js?v=ebf35fef';
 import { appendLinkedText } from '../chat-links.js?v=f303f66b';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice, isTabletDevice } from '../touch-controls.js?v=c7f6f301';

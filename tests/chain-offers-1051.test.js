@@ -10,14 +10,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=a5cdaf3d';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
-import { acceptOffer, normalizeQuestOfferState, questStatus, waitingOffers } from '../public/js/quest-offers.js?v=8a91ee6e';
-import { createQuestState } from '../public/js/quests.js?v=36bbb47c';
-import { ROOM_CHAIN_OFFERS, holdChainOffer, repairLostChainOffers } from '../public/js/chain-offers.js?v=9fbd460d';
+import { offerInRoom } from '../public/js/features/quest-instances-feature.js?v=4f99443d';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=db10085d';
+import { acceptOffer, normalizeQuestOfferState, questStatus, waitingOffers } from '../public/js/quest-offers.js?v=61becdd7';
+import { createQuestState } from '../public/js/quests.js?v=28404ee4';
+import { ROOM_CHAIN_OFFERS, holdChainOffer, repairLostChainOffers } from '../public/js/chain-offers.js?v=424a554a';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=fa1f02e2';
-import { cellStep } from '../public/js/quest-rooms/penalty.js?v=04e4bac5';
+import { stageForQuest } from '../public/js/quest-rooms/gwendolyn.js?v=5512a236';
+import { cellStep } from '../public/js/quest-rooms/penalty.js?v=5fccd4d1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -30,8 +30,8 @@ import {
   placementSpan,
   stackSurfaceAt,
   restLines,
-} from '../public/js/home-decor.js?v=fbbb82d8';
-import { addFloor, createFloorsState, DOOR_CLASS } from '../public/js/home-floors.js?v=cb51ff67';
+} from '../public/js/home-decor.js?v=d7890953';
+import { addFloor, createFloorsState, DOOR_CLASS } from '../public/js/home-floors.js?v=e6b238e1';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
 import { overYard } from '../public/js/home-campfire.js?v=a66888d7';
 

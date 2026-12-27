@@ -30,7 +30,7 @@ try { await import('../tools/qa/playwright-env.mjs?v=00000000'); chromium = (awa
 
 import { homeNightAmbient, homeNightGrid, homeNightScope, outsideInk } from '../public/js/home-night.js?v=5122cdd8';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=060cf920';
-import { INTERIOR } from '../public/js/home-decor.js?v=fbbb82d8';
+import { INTERIOR } from '../public/js/home-decor.js?v=d7890953';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

@@ -25,7 +25,7 @@
  */
 
 import { addItem, countItem, ensureItem, removeItem } from './inventory.js?v=f2b875a0';
-import { HOME_STYLES, imagineHome, normalizeHomeState } from './homes.js?v=712569a4';
+import { HOME_STYLES, imagineHome, normalizeHomeState } from './homes.js?v=5d9c4365';
 import { LINES, talkPages } from './newxp.js?v=bd423d58';
 import { SOLO_PC_LABEL, sentenceLabel } from './pc-label.js?v=d54da634';
 

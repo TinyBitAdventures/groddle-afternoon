@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=4dbcb04d';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=5643688f';
 import { sharedStreet } from '../public/js/shared-street.js?v=6b2c4ba4';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=8c4c1a4a';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=db10085d';
 
 const root = join(import.meta.dirname, '..');
 const jsDir = join(root, 'public/js');

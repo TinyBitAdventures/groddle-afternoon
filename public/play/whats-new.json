@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.127.0",
+      "date": "2026-12-27",
+      "lines": [
+        "Alakol Estates streets are open to explore (coming soon), and every quarter block now links from both ends.",
+        "Water a whole garden first: a watering lasts 84 minutes now, so Potatoes ripen in time.",
+        "Put a House Radio in your Tower, sit on the Hell Bar stools, or relax on the Long Sofa.",
+        "The Upgrade window lists the cards you don't have yet, and Make says what a machine needs.",
+        "Apartments have wall switch Brightness, Bog apartments get their sky, and Act stays on what you picked."
+      ]
+    },
+    {
       "version": "v0.126.0",
       "date": "2026-12-26",
       "lines": [
@@ -209,17 +220,6 @@
         "Hall shop boxes pay their takings into your purse, and officers can free a member's box.",
         "Marble Floor is white again, the Roof Hatch sits in the ceiling, and mailboxes wobble when mail waits.",
         "Fixes: no snow in caves, mail keeps your place after a delete, roof things stay up when a house changes."
-      ]
-    },
-    {
-      "version": "v0.107.0",
-      "date": "2026-12-13",
-      "lines": [
-        "Books travel like other items: trade, drop, give or mail them.",
-        "Your house, apartment and treehouse each get a door: Open, Knock or Locked. Back yards take 6 outdoor pieces.",
-        "Sit on street chairs, stools and stumps. Simple graphics in Settings plays without the graphics card.",
-        "A sun and moon cross the sky (Settings can hide them), snow comes in spells, a buttered-up Chicken says more.",
-        "Fixes: Camera Mode works in Party Spaces, Water all works on yard gardens, Snaps skip names over things."
       ]
     }
   ]

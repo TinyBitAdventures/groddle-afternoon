@@ -11,8 +11,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { redrawnTarget } from '../public/js/redrawn-target.js?v=73ac5b9f';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=f2aaa48c';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=78eb3fed';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=f4905ef9';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=9269877a';
 import { Display, FakeEl, chain, fakePixi } from './fake-scene.js';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }

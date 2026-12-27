@@ -13,8 +13,8 @@ import { before, describe, it } from 'node:test';
 
 import { SITE_DIR } from '../tools/repos.mjs';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_KIT, HALL_LAMP } from '../public/js/group-hall-furniture.js?v=efc6c979';
-import { HALL_TEXT, hallRoomDecor, hallStore } from '../public/js/group-hall-social.js?v=ec56b50d';
-import { furnitureDef } from '../public/js/home-decor.js?v=fbbb82d8';
+import { HALL_TEXT, hallRoomDecor, hallStore } from '../public/js/group-hall-social.js?v=ebf35fef';
+import { furnitureDef } from '../public/js/home-decor.js?v=d7890953';
 import { runBoth, skip } from './fixtures/hall-both-rooms/run.mjs';
 
 describe('I703: the lamp in the game', () => {

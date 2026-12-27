@@ -2871,9 +2871,24 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7771,
+  "commits": 7774,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "Make the three Hell Bar stools sittable (#1925)"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "fix",
+    "text": "Drop dragged tool from its exact bag slot (#1928) and sweep Spinach quoin/trap hits (#1931)"
+   },
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "Open Alakol Estates streets as Coming Soon with end-of-street quarter signs"
+   },
    {
     "date": "2026-12-27",
     "kind": "new",
@@ -2978,24 +2993,9 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "A friend's dropped stack in your apartment or treehouse is a real one, and stranded ones come back once in a Moving Box"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "improve",
-    "text": "Every name a home goes by comes from one table, and an unknown kind is refused (I862)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "One table of home kinds, for the game, the site and the server (I862)"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "The Upgrade window lists the cards you don't have yet (#1906)"
    }
   ]
  },
- "tests": 3005,
+ "tests": 3007,
  "generatedAt": "2026-12-27"
 }

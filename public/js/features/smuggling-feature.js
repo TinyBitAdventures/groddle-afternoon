@@ -39,14 +39,14 @@
 import { noteCurrants } from '../currants-note.js?v=413baa0a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=f2b875a0';
 import { canUseTool } from '../tools.js?v=0ee68ad3';
-import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=8a91ee6e';
-import { parseQuestConversation } from '../quests.js?v=36bbb47c';
-import { getQuestCatalog } from '../content-catalogs.js?v=8c4c1a4a';
+import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=61becdd7';
+import { parseQuestConversation } from '../quests.js?v=28404ee4';
+import { getQuestCatalog } from '../content-catalogs.js?v=db10085d';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=d2ec8002';
 import { isStandable, worldToScreen } from '../street-model.js?v=4ded635c';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=a5f17b4c';
 import { hellFeature } from './hell-feature.js?v=a11c291e';
-import { questRoomConverse } from './quest-instances-feature.js?v=a5cdaf3d';
+import { questRoomConverse } from './quest-instances-feature.js?v=4f99443d';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,

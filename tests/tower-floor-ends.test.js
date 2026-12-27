@@ -22,7 +22,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as tf from '../public/js/tower-floors.js?v=8126f02d';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=337dcce1';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=ac898876';
 import { stageFor } from '../public/js/location-view.js?v=930c969b';
 import { barriersScreen, blockBarrierCrossing, worldToScreen } from '../public/js/street-model.js?v=4ded635c';
 import { hallEndWalls } from '../public/js/rebuilt-rooms.js?v=b4dafbff';

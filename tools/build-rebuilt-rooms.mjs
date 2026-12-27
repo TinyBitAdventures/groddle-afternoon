@@ -115,7 +115,7 @@ import {
   bogVillaStreet,
   froughtfulVillaIndexEntry,
 } from '../public/js/bog-apartments.js?v=6451e660';
-import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=0902433a';
+import { TESTER_LAB_ARRIVE, TESTER_LAB_TSID, testerLabIndexEntry, testerLabStreet } from '../public/js/tester-lab.js?v=af4cced5';
 import {
   EVENT_HALL_ARRIVE,
   EVENT_HALL_TSID,
@@ -142,7 +142,7 @@ import {
   apartmentQuarterField,
   quarterIndexEntry,
   quarterLotHousesFrom,
-} from '../public/js/quarter.js?v=337dcce1';
+} from '../public/js/quarter.js?v=ac898876';
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=22ed396c';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=bd836a40';
 import { composeTemplateStreet, walkY } from '../public/js/group-hall-template.js?v=b27cd498';
