@@ -321,7 +321,7 @@ describe('#786 in Chrome at 1669x953', { skip: !chromium && 'no playwright' }, (
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       try {
-        await page.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0&fresh=1&resetgame=1&ui=${ui}`);
+        await page.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0&discovery=off&fresh=1&resetgame=1&ui=${ui}`);
         await page.waitForFunction(() => window.groddlePack?.grant && document.querySelectorAll('#pack-items .pack-slot').length >= 16, null, { timeout: 60_000 });
         await page.waitForTimeout(1200);
         await page.evaluate(() => { for (const b of document.querySelectorAll('button')) if (/^(Got it|OK|Close)$/.test(b.textContent.trim()) && b.offsetParent) b.click(); });
