@@ -275,8 +275,9 @@ export const QUARTERS = Object.freeze([
     // On Marylpole Mount's flat left end, clear of signpost_2 at -2865.
     parentSignX: -2300,
     blocks: Object.freeze([
-      Object.freeze({ tsid: 'GQRMM1100BLOCK1', quarter: 'MM', x: 1, y: 1, template: 'GLI11TJJ7871GF3', lotX0: -2400, signX: -2750 }),
-      Object.freeze({ tsid: 'GQRMM1200BLOCK1', quarter: 'MM', x: 1, y: 2, template: 'GLI12LNGM871KU0', lotX0: -2970, signX: -3680 }),
+      // Each block's signpost has an arm to the other (#1917), as the Isalan blocks' do (set_quarter_signposts).
+      Object.freeze({ tsid: 'GQRMM1100BLOCK1', quarter: 'MM', x: 1, y: 1, template: 'GLI11TJJ7871GF3', lotX0: -2400, signX: -2750, links: Object.freeze(['GQRMM1200BLOCK1']) }),
+      Object.freeze({ tsid: 'GQRMM1200BLOCK1', quarter: 'MM', x: 1, y: 2, template: 'GLI12LNGM871KU0', lotX0: -2970, signX: -3680, links: Object.freeze(['GQRMM1100BLOCK1']) }),
     ]),
   }),
   Object.freeze({

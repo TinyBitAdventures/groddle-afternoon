@@ -35,13 +35,13 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=29649af1';
+} from '../public/js/quarter.js?v=b654d708';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { addQuarterBoard } from '../public/js/street-render.js?v=f93e890e';
+import { addQuarterBoard } from '../public/js/street-render.js?v=b9143c09';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=d0650ab9';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dc05bf37';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1a36ce9f';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -81,7 +81,7 @@ describe('two blocks, each its own street, lots and label', () => {
     const template = street(B1200.template);
     assert.equal(template.label, 'Herring Bone Hatch');
     assert.equal(template.hubId, '28', 'one of the archived Old Groddle Forest lot streets');
-    assert.deepEqual(quarterStreet(template, { parentArrive: block.signposts[0].connects[0].arrive, block: B1200 }), block);
+    assert.deepEqual(quarterStreet(template, { parentArrive: block.signposts[0].connects[0].arrive, block: B1200, linkArrives: { GQRMM1100BLOCK1: block.signposts[0].connects[1].arrive } }), block);
     assert.deepEqual(block.layers, template.layers, 'its own decos (CC0)');
     assert.deepEqual(block.platforms, template.platforms);
     assert.equal(block.doors, undefined);
@@ -139,7 +139,12 @@ describe('the QUARTER signpost on Marylpole Mount offers both blocks', () => {
       assert.ok(arrivalInTarget(block, c.arrive.x + block.bounds.l, c.arrive.y + block.bounds.t - 4)?.snapped, `${block.label}: the arrival is on its floor`);
       assert.ok(Math.abs(c.arrive.x + block.bounds.l - block.signposts[0].x) < 120, 'beside the block\'s own signpost');
       const back = block.signposts[0].connects;
-      assert.equal(back.length, 1, 'one way out: Marylpole Mount (get_exit_position)');
+      assert.equal(back.length, 2, 'the way out, Marylpole Mount (get_exit_position), and the other block (#1917, set_quarter_signposts)');
+      const other = street(QUARTER_BLOCKS[1 - i].tsid);
+      assert.equal(back[1].tsid.slice(1), other.tsid.slice(1));
+      assert.equal(back[1].label, other.label);
+      assert.ok(arrivalInTarget(other, back[1].arrive.x + other.bounds.l, back[1].arrive.y + other.bounds.t - 4)?.snapped, 'and lands on its floor');
+      assert.ok(Math.abs(back[1].arrive.x + other.bounds.l - other.signposts[0].x) < 120, 'beside its signpost');
       assert.equal(back[0].tsid.slice(1), QUARTER_PARENT_TSID.slice(1));
       assert.ok(Math.abs(back[0].arrive.x + parent.bounds.l - QUARTER_PARENT_SIGN_X) < 120, 'lands beside the QUARTER signpost');
     });

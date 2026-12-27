@@ -29,11 +29,11 @@ import {
   normalizeLots,
   quarterStreet,
   refusalText,
-} from '../public/js/quarter.js?v=29649af1';
+} from '../public/js/quarter.js?v=b654d708';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=389e2c38';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=4d1e9a2f';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=68e6d462';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dc05bf37';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1a36ce9f';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -94,7 +94,7 @@ describe('the block street (tools/build-rebuilt-rooms.mjs)', () => {
     const template = street(QUARTER_TEMPLATE_TSID);
     const signArrive = parent.signposts.find((p) => p.id === QUARTER_PARENT_SIGN_ID);
     assert.ok(signArrive, 'Marylpole Mount has the QUARTER signpost');
-    const built = quarterStreet(template, { parentArrive: block.signposts[0].connects[0].arrive });
+    const built = quarterStreet(template, { parentArrive: block.signposts[0].connects[0].arrive, linkArrives: { GQRMM1200BLOCK1: block.signposts[0].connects[1].arrive } });
     assert.deepEqual(built, block);
     assert.deepEqual(block.layers, template.layers, 'the archived street\'s own decos (CC0)');
     assert.equal(block.doors, undefined, 'the lots are the feature\'s, not doors');
