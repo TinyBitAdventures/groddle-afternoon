@@ -77,6 +77,7 @@ import { getBuffCatalog, getQuestCatalog } from './content-catalogs.js?v=0142cad
 import { levelInfoForXp } from './progression.js?v=03407362';
 import { brokenToolCopies } from './tools.js?v=0ee68ad3';
 import { offerableMultiplayerQuest } from './quests-mp.js?v=8b71bb8c';
+import { ROOM_KINDS } from './home-kinds.js?v=e545624e';
 import { armedKey } from './quest-armed.js?v=08dee976';
 import { questScheduledOpen, questScheduleNow } from './quest-schedule.js?v=91b002a5';
 import {
@@ -1698,12 +1699,12 @@ export const HOME_TREE_GROWN_TEXT = 'One of your trees is now fully grown!';
 export const OWN_YARD_PLACES = Object.freeze(['street', 'house']);
 
 /**
- * #1138: the places whose trees count for Seed to Scythe: the yards above, the treehouse yard and the
- * apartment balcony. Glitch counted a tree reaching full growth in any yard its owner had
+ * #1138: the places whose trees count for Seed to Scythe: the yards above, and every kind of home with
+ * rooms (js/home-kinds.js): the treehouse yard, the apartment balcony, a model home's yard. Glitch counted a tree reaching full growth in any yard its owner had
  * (include/trants.js 793-799, items/wood_tree.js 1097-1104), once per tree (homeTreeId keeps the
  * place in each tree's id, so the same plot in two places is two trees).
  */
-export const HOME_TREE_PLACES = Object.freeze([...OWN_YARD_PLACES, 'treehouse', 'apartment']);
+export const HOME_TREE_PLACES = Object.freeze([...OWN_YARD_PLACES, ...ROOM_KINDS]);
 
 /** A grown tree's maturity at full growth: a Wood Tree's 6 (wood_tree.js 1097), a trant's 10 (trants.js 792). */
 export function treeFullMaturity(classId) {

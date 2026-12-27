@@ -51,7 +51,8 @@
  *   empty bags (site LedgerBoxes::cabinetMove).
  */
 
-import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
+import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS, HOME_KIND_ROOM_BOXES, ROOM_KINDS, isRoomOf } from './home-kinds.js?v=e545624e';
 import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=4037894c';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=d6c7b2bf';
@@ -948,36 +949,60 @@ export const TOWER_BOX_FLOORS = 9; // locations/tower.js MAX_FLOORS
  * APARTMENT_BOX_UID_BASE + its piece id, past every Tower floor's numbers (the site's LedgerBoxes::place,
  * the realtime server's home_boxes.go cabinetStreet); its key-holders open it.
  */
-export const APARTMENT_BOX_UID_BASE = 100000000;
+export const APARTMENT_BOX_UID_BASE = HOME_KINDS.apartment.boxes;
 /**
  * Treehouses online (2026-12-06): a cabinet in the owner's treehouse (js/treehouse.js) is keyed
  * TREEHOUSE_BOX_UID_BASE + its piece id (the site's LedgerBoxes::place, the realtime server's home_boxes.go
  * treehouseBoxUIDBase, TREE_<id>); the house's key-holders open it.
  */
-export const TREEHOUSE_BOX_UID_BASE = 200000000;
+export const TREEHOUSE_BOX_UID_BASE = HOME_KINDS.treehouse.boxes;
 
-/** The uid the site and the server know a box by: its id in the house, on Tower floor `tower`, or in the apartment or treehouse. */
-export function boxSiteUid(id, tower = null, { apartment = false, treehouse = false, room = 0 } = {}) {
+/**
+ * The uid the site and the server know a box by: its id in the house, on Tower floor `tower`, or in one of the
+ * owner's further homes (js/home-kinds.js boxes). That home is `place`, its name ('model:1'), or the older
+ * `apartment` / `treehouse` with `room`. 0 for no box, and for a home there is not.
+ */
+export function boxSiteUid(id, tower = null, { apartment = false, treehouse = false, room = 0, place = '' } = {}) {
   const n = whole(id);
   if (!(n > 0) || n >= TOWER_BOX_UID_BASE) return 0;
-  // R99: a second apartment's or treehouse's (`room` 1) are a million on, as the next Tower floor's.
-  const nth = cleanRoomNo(room) * TOWER_BOX_UID_BASE;
-  if (treehouse) return TREEHOUSE_BOX_UID_BASE + nth + n;
-  if (apartment) return APARTMENT_BOX_UID_BASE + nth + n;
+  const named = place || (treehouse ? placeName('treehouse', room) : apartment ? placeName('apartment', room) : '');
+  if (named && named !== 'house') {
+    const at = readPlaceName(named);
+    // R99: a second apartment's or treehouse's (room 1) are a million on, as the next Tower floor's.
+    return at ? HOME_KINDS[at.kind].boxes + at.room * HOME_KIND_ROOM_BOXES + n : 0;
+  }
   if (tower == null) return n;
   const f = Math.floor(Number(tower));
   return f >= 0 && f < TOWER_BOX_FLOORS ? TOWER_BOX_UID_BASE * (f + 1) + n : 0;
 }
 
-const nthRoom = (rest) => ({ id: rest % TOWER_BOX_UID_BASE, ...(rest >= TOWER_BOX_UID_BASE ? { room: Math.floor(rest / TOWER_BOX_UID_BASE) } : {}) });
+/** The kinds with rooms, the highest numbers first. */
+const KINDS_BY_BOX = Object.freeze([...ROOM_KINDS].sort((a, b) => HOME_KINDS[b].boxes - HOME_KINDS[a].boxes));
 
-/** Where a site uid stands (`room`: which of the apartments or treehouses, left out for the first): { tower: floor or null, apartment / treehouse: true in that room, id: the room's own piece id }. */
+/**
+ * Where a site uid stands: { tower: floor or null, apartment / treehouse: true in that room, id: the room's own piece
+ * id }, with `room` which of them (left out for the first), and `model: true` in a model home. A number past the last
+ * room of its kind is in no home: id -1, no piece anywhere.
+ */
 export function boxPlaceOf(uid) {
   const n = whole(uid);
-  if (n >= TREEHOUSE_BOX_UID_BASE) return { tower: null, apartment: false, treehouse: true, ...nthRoom(n - TREEHOUSE_BOX_UID_BASE) };
-  if (n >= APARTMENT_BOX_UID_BASE) return { tower: null, apartment: true, treehouse: false, ...nthRoom(n - APARTMENT_BOX_UID_BASE) };
+  const kind = KINDS_BY_BOX.find((k) => n >= HOME_KINDS[k].boxes);
+  if (kind) {
+    const rest = n - HOME_KINDS[kind].boxes;
+    const room = Math.floor(rest / HOME_KIND_ROOM_BOXES);
+    if (!isRoomOf(kind, room)) return { tower: null, apartment: false, treehouse: false, id: -1 };
+    return { tower: null, apartment: kind === 'apartment', treehouse: kind === 'treehouse', ...(kind === 'model' ? { model: true } : {}), id: rest % HOME_KIND_ROOM_BOXES, ...(room ? { room } : {}) };
+  }
   if (n < TOWER_BOX_UID_BASE) return { tower: null, apartment: false, treehouse: false, id: n };
   return { tower: Math.floor(n / TOWER_BOX_UID_BASE) - 1, apartment: false, treehouse: false, id: n % TOWER_BOX_UID_BASE };
+}
+
+/** The home a site uid is in, by its place name: 'house' (a Tower floor's too), 'apartment:1', 'model:1'; '' for none. */
+export function boxHomeName(uid) {
+  const p = boxPlaceOf(uid);
+  if (!(p.id > 0)) return '';
+  const kind = ROOM_KINDS.find((k) => p[k] === true);
+  return kind ? placeName(kind, p.room || 0) : 'house';
 }
 
 /**

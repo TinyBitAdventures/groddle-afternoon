@@ -8,6 +8,7 @@
  * data). On those, others never appear, and quoins and objects stay local.
  */
 
+import { readRoomStreet } from './home-rooms.js?v=ad14001e';
 import { isPrivateStreet } from './private-streets.js?v=e0a38930';
 
 // #1784 / #1160: local home scene keys (RH_HOME_EXT, RH_HOME_INT, ...) are never public streets;
@@ -42,10 +43,10 @@ export function sharedStreet(engine) {
 /*
  * #1160 (root R78): the ids the realtime server can know (groddle-afternoon-server streetgate.go
  * moduleInstance, and tools/build-realtime-street-ids.mjs, which lists every id a join carries):
- * a home scene key, a home (homes.go HOME_/HOUSE_/TOWER_/APT_/TREE_), an instance the server mints
+ * a home scene key, a home (homes.go HOME_/HOUSE_/TOWER_, and APT_/TREE_/MODEL_ by js/home-rooms.js), an instance the server mints
  * (PARTY_, PARTY_EV_, RACE_, CROWNS_, MAYHEM_, TRAIN_), a hall's club room and a Bureaucratic Hall's scene.
  */
-const HOME_RE = /^(?:HOME|HOUSE|APT|TREE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$|^(?:APT|TREE)_[1-9][0-9]{0,18}_[1-9][0-9]?$/;
+const HOME_RE = /^(?:HOME|HOUSE)_[1-9][0-9]{0,18}$|^(?:HOUSE|TOWER)_[1-9][0-9]{0,18}_[0-9]$/;
 const SERVER_INSTANCE_RE = /^(?:PARTY_EV|PARTY|RACE|CROWNS|MAYHEM|TRAIN|LAB)_[0-9A-Z]{1,24}$/;
 // Lane library408: the Library's reading room (HALLLIB_<job>) too.
 const HALL_CLUB_RE = /^HALL(?:CLUB|LIB)_[0-9]{1,12}$/;
@@ -64,7 +65,7 @@ const HALL_SCENE_RE = /^HALL_[GL][0-9A-Z]{6,24}$/;
 export function joinableStreet(street, engine) {
   const s = String(street || '');
   if (!s) return false;
-  if (HOME_SCENE_RE.test(s) || HOME_RE.test(s) || SERVER_INSTANCE_RE.test(s) || HALL_CLUB_RE.test(s) || HALL_SCENE_RE.test(s)) return true;
+  if (HOME_SCENE_RE.test(s) || HOME_RE.test(s) || readRoomStreet(s) || SERVER_INSTANCE_RE.test(s) || HALL_CLUB_RE.test(s) || HALL_SCENE_RE.test(s)) return true;
   if (typeof engine?.streetExists !== 'function') return true;
   return Boolean(engine.streetExists(s));
 }

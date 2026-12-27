@@ -11,9 +11,11 @@
  */
 import { lotName } from './quarter.js?v=16fc30c2';
 import { treehouseLotName } from './treehouse.js?v=2073ab2a';
-import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
+import { placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS, HOME_KIND_NAMES, homeKindRow } from './home-kinds.js?v=e545624e';
 
-const KIND = Object.freeze({ house: 'House', apartment: 'Apartment', treehouse: 'Treehouse' });
+/** What a home of each kind is called, as a label: 'House', 'Apartment', 'Treehouse', 'Model home'. */
+const KIND = Object.freeze(Object.fromEntries(HOME_KIND_NAMES.map((k) => [k, HOME_KINDS[k].noun[0].toUpperCase() + HOME_KINDS[k].noun.slice(1)])));
 
 export const HOME_KEYS_TEXT = Object.freeze({
   yourHouse: 'Your house',
@@ -21,13 +23,19 @@ export const HOME_KEYS_TEXT = Object.freeze({
   hidden: 'They keep its address private.',
 });
 
-/** What a place is: 'house', 'apartment' or 'treehouse', whichever room. PURE. */
-export const homeKind = (place) => readPlaceName(place)?.kind || 'house';
+/** A place's home: { kind, room }; the house where none is named (a site from before keys had places), null for no home there is. PURE. */
+const homeAt = (place) => (place == null || place === '' || place === 'house' ? { kind: 'house', room: 0 } : readPlaceName(place));
 
-/** A key's place as the site names it ('house', 'apartment:1'), 'house' for anything else. PURE. */
+/** What a place is: 'house', 'apartment', 'treehouse' or 'model', whichever room; '' for no home. PURE. */
+export const homeKind = (place) => homeAt(place)?.kind || '';
+
+/** The same in a sentence, of a place or of a kind: 'house', 'apartment', 'model home'; 'home' for none we know. PURE. */
+export const homeNoun = (place) => homeKindRow(homeKind(place) || place)?.noun || 'home';
+
+/** A key's place as the site names it ('house', 'apartment:1'), 'house' where none is named, '' for no home: it opens none. PURE. */
 export function keyPlace(place) {
-  const at = readPlaceName(place);
-  return at ? placeName(at.kind, at.room) : 'house';
+  const at = homeAt(place);
+  return at ? placeName(at.kind, at.room) : '';
 }
 
 /** A home as the site sends it, checked: { place, street, lot, hidden }; no street or lot where it says none. PURE. */
@@ -44,11 +52,11 @@ export function homeAddress(home) {
   return homeKind(home.place) === 'treehouse' ? treehouseLotName(home.lot, home.street) : lotName(home.lot, home.street);
 }
 
-const ORDER = ['house', 'apartment', 'treehouse'];
-/** The house, then the apartments, then the treehouses, each by its room number. PURE. */
+/** The house, then the apartments, the treehouses and the model homes, each by its room number. PURE. */
 export function byHome(a, b) {
-  const [x, y] = [a, b].map((p) => readPlaceName(p) || { kind: 'house', room: 0 });
-  return ORDER.indexOf(x.kind) - ORDER.indexOf(y.kind) || cleanRoomNo(x.room) - cleanRoomNo(y.room);
+  const [x, y] = [a, b].map((p) => homeAt(p) || { kind: '', room: 0 });
+  const nth = (kind) => (kind ? HOME_KIND_NAMES.indexOf(kind) : HOME_KIND_NAMES.length);
+  return nth(x.kind) - nth(y.kind) || x.room - y.room;
 }
 
 /**
@@ -61,22 +69,24 @@ export function keyHomes(keys) {
   const homes = keys.exact
     ? keys.homes
     : [keys.hasHouse && { place: 'house' }, keys.hasApartment && { place: 'apartment' }].filter(Boolean);
-  return [...homes].sort((a, b) => byHome(a.place, b.place)).map((h) => ({ place: h.place, kind: homeKind(h.place), ...homeName(keys, h.place) }));
+  return homes.filter((h) => homeKind(h.place)).sort((a, b) => byHome(a.place, b.place)).map((h) => ({ place: h.place, kind: homeKind(h.place), ...homeName(keys, h.place) }));
 }
 
-/** One of your homes by its place: { label, sub }: its address and kind; with none known "Your house", "Apartment 2". PURE. */
+/** One of your homes by its place: { label, sub }: its address and kind; with none known "Your house", "Apartment 2"; '' for no home. PURE. */
 export function homeName(keys, place) {
-  const at = readPlaceName(place) || { kind: 'house', room: 0 };
+  const at = homeAt(place);
+  if (!at) return { label: '', sub: '' };
   const address = homeAddress((keys?.homes || []).find((h) => h.place === keyPlace(place)));
   if (address) return { label: address, sub: KIND[at.kind] };
   if (at.kind === 'house') return { label: HOME_KEYS_TEXT.yourHouse, sub: '' };
-  return { label: at.room ? `${KIND[at.kind]} ${at.room + 1}` : KIND[at.kind], sub: '' };
+  const nth = at.room - HOME_KINDS[at.kind].firstRoom;
+  return { label: nth ? `${KIND[at.kind]} ${nth + 1}` : KIND[at.kind], sub: '' };
 }
 
 /** One of your homes inside a sentence: "your apartment at 240 Gregarious Towers", "your house". PURE. */
 export function yourHome(keys, place) {
   const address = homeAddress((keys?.homes || []).find((h) => h.place === keyPlace(place)));
-  return `your ${homeKind(place)}${address ? ` at ${address}` : ''}`;
+  return `your ${homeNoun(place)}${address ? ` at ${address}` : ''}`;
 }
 
 /** The home the keyring shows: the one picked while you hold it, else your first, 'house' with none. PURE. */
@@ -90,7 +100,7 @@ export const holdsHome = (keys, place) => keyHomes(keys).some((h) => h.place ===
 
 /** A key a friend gave you, on its card: { label, sub }: the address and what it is; hidden or on no lot, the kind alone. PURE. */
 export function receivedName(key) {
-  const kind = KIND[homeKind(key?.place)];
+  const kind = KIND[homeKind(key?.place)] || '';
   const address = homeAddress(key);
   return address ? { label: address, sub: kind } : { label: kind, sub: key?.hidden ? HOME_KEYS_TEXT.hidden : '' };
 }
@@ -98,5 +108,5 @@ export function receivedName(key) {
 /** The same in the keyring window's one line: "A key to their apartment, 240 Gregarious Towers." PURE. */
 export function receivedWords(key) {
   const address = homeAddress(key);
-  return `${HOME_KEYS_TEXT.keyTo(homeKind(key?.place))}${address ? `, ${address}` : ''}.${key?.hidden ? ` ${HOME_KEYS_TEXT.hidden}` : ''}`;
+  return `${HOME_KEYS_TEXT.keyTo(homeNoun(key?.place))}${address ? `, ${address}` : ''}.${key?.hidden ? ` ${HOME_KEYS_TEXT.hidden}` : ''}`;
 }

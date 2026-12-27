@@ -318,7 +318,10 @@ describe('the server keeps the back yard to those in the house (home_yard.go, ho
   it('back-yard ids from HOUSE_ only; a let-in proof for the site', () => {
     const yard = readFileSync(serverPath('home_yard.go'), 'utf8');
     assert.match(yard, /yardBackPrefix = "b:"/);
-    assert.match(yard, /return houseStreetPrefix \+ strconv\.FormatInt\(owner, 10\), yardTextAwayHouse/);
+    // A "b:" id is the house's, and only one standing on HOUSE_<owner> (the table's street for it) may use it.
+    const { house } = JSON.parse(readFileSync(serverPath('data', 'home-kinds.json'), 'utf8')).kinds;
+    assert.deepEqual([house.things, house.realtime, house.firstRoom], ['b', 'HOUSE_', 0]);
+    assert.match(yard, /kind, room := homeThing\(id\)[\s\S]{0,160}case placeHouse:\n\t\taway = yardTextAwayHouse\n[\s\S]{0,400}return homeRoomStreet\(kind, owner, room\), away/);
     assert.doesNotMatch(yard, /\|pour\|/, 'Wine of the Dead is no visitor verb');
     assert.match(readFileSync(serverPath('homes.go'), 'utf8'), /"k": "house_in"/);
   });

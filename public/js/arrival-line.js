@@ -8,6 +8,7 @@
 import { dametimeParts } from './game-day.js?v=7985047b';
 import { isApartmentStreet } from './quarter.js?v=16fc30c2';
 import { HOME_STREET_TSID } from './homes.js?v=42f864ac';
+import { readRoomVisit } from './home-rooms.js?v=ad14001e';
 
 /**
  * The parts of a Groddle day, by game hour (0..24), with the world light's phases (game-day.js
@@ -31,15 +32,16 @@ export function partOfDay(hour24) {
 
 /**
  * Inside a place ("in") rather than on a street ("on"): your house or Tower floor or apartment
- * (`homeInstanced`, any tsid but your home street), a visit's house floors, Tower floors, apartments and
- * treehouses (MPH_<id>_IN, _IN<n>, _T<n>, _APT<n>, _TREE<n>; game.js homeStackPlace), an apartment tower's lobby or floor
+ * (`homeInstanced`, any tsid but your home street), a visit's house floors, Tower floors, apartments,
+ * treehouses and model homes (MPH_<id>_IN, _IN<n>, _T<n>, _APT<n>, _TREE<n>, _MODEL<n>; game.js homeStackPlace), an apartment tower's lobby or floor
  * (quarter.js isApartmentStreet), a street the ecology marks an interior, or a house location
  * (locations.js isHouse). Streets, your home street and a visit's (MPH_<id>) included, are "on".
  */
 export function arrivalInside({ tsid = '', homeInstanced = false, interior = false, isHouse = false } = {}) {
   const t = String(tsid || '');
   if (homeInstanced) return t !== HOME_STREET_TSID;
-  const visit = /^MPH_\d+(_IN[12]?|_T\d+|_(?:APT|TREE)\d*)?$/.exec(t);
+  if (readRoomVisit(t)) return true;
+  const visit = /^MPH_\d+(_IN[12]?|_T\d+)?$/.exec(t);
   if (visit) return Boolean(visit[1]);
   return interior === true || isHouse === true || isApartmentStreet(t);
 }

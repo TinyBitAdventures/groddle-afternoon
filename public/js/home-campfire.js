@@ -61,6 +61,7 @@ export const YARD_PIECE_TEXT = Object.freeze({
  * Place-aware labels and feedback for carrying furniture between a room and its yard/cellar:
  * distinguishes a house's back yard (to the left, not the Home Street) and a Bog Apartment's
  * root cellar so pieces never appear to vanish off-screen without explanation.
+ * A yard of any other home (a model home's) has the plain words, never the house's.
  */
 export function yardPlaceText(kind = 'back') {
   if (kind === 'cellar') {
@@ -85,6 +86,18 @@ export function yardPlaceText(kind = 'back') {
       inLine: (name) => `You bring the ${name} back inside your treehouse.`,
       outToast: (name, inYard) => (inYard ? `Set ${name} in your treehouse yard.` : `Moved ${name} out to your treehouse yard (walk left to see it).`),
       inToast: (name, inYard) => (inYard ? `Moved ${name} back inside your treehouse.` : `Brought ${name} inside.`),
+    };
+  }
+  if (kind !== 'back') {
+    return {
+      carryOut: YARD_PIECE_TEXT.carryOut,
+      carryOutTip: YARD_PIECE_TEXT.carryOutTip,
+      bringIn: YARD_PIECE_TEXT.bringIn,
+      bringInTip: YARD_PIECE_TEXT.bringInTip,
+      outLine: YARD_PIECE_TEXT.outLine,
+      inLine: YARD_PIECE_TEXT.inLine,
+      outToast: (name, inYard) => (inYard ? `Set ${name} in the yard.` : `Moved ${name} out to the yard.`),
+      inToast: (name) => `Brought ${name} inside.`,
     };
   }
   return {

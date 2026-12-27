@@ -88,6 +88,7 @@ describe('what a visitor reads at each door (js/neighbours-mp.js)', () => {
     assert.equal(placeLockedText('apartment'), 'That apartment is locked.');
     assert.equal(placeLockedText('treehouse'), 'That treehouse is locked.');
     assert.equal(outText('locked', 'Ada', 'apartment'), 'Ada locked their apartment, so you are outside again.');
+    assert.deepEqual(['apartment', 'treehouse', 'model'].map((kind) => outText('gone', 'Ada', kind)), ['apartment', 'treehouse', 'model home'].map((home) => `Ada gave up their ${home}, so you are outside again.`));
     assert.equal(NEIGHBOURS_TEXT.outLocked('', 'house'), 'The owner locked their house, so you are outside again.');
   });
 
@@ -99,7 +100,13 @@ describe('what a visitor reads at each door (js/neighbours-mp.js)', () => {
 
   it('says the same locked lines as the realtime server', { skip: !HAS_SERVER && 'no groddle-afternoon-server checkout' }, () => {
     const go = readFileSync(serverPath('homes.go'), 'utf8');
-    for (const place of PLACE_ACCESS_PLACES) assert.ok(go.includes(`"${placeLockedText(place)}"`), place);
+    // homeLockedText: the house's line with the table's noun for the kind in its place (homeNounText).
+    const line = /homeTextLocked\s+= "([^"]+)"/.exec(go)[1];
+    assert.match(go, /func homeLockedText\(place string\) string \{ return homeNounText\(homeTextLocked, place\) \}/);
+    assert.match(go, /return strings\.Replace\(text, "house", k\.Noun, 1\)/);
+    const { kinds } = JSON.parse(readFileSync(serverPath('data', 'home-kinds.json'), 'utf8'));
+    for (const [kind, k] of Object.entries(kinds)) assert.equal(placeLockedText(k.firstRoom ? `${kind}:${k.firstRoom}` : kind), line.replace('house', k.noun), kind);
+    assert.deepEqual(Object.keys(kinds).filter((kind) => !kinds[kind].firstRoom), [...PLACE_ACCESS_PLACES]);
   });
 });
 

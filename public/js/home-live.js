@@ -23,7 +23,8 @@
  *   back yard (the house's ground floor), the treehouse and the apartment
  *   too, which HomeYard shows whoever stands there. #1820: and the Patches
  *   and trees of each treehouse's yard, W148: and of each apartment's balcony
- *   or root cellar, which a visitor there may tend.
+ *   or root cellar, which a visitor there may tend. A model home's too: every
+ *   kind with rooms in js/home-kinds.js goes the same way.
  * - home: the house and street look as Neighbours reads it (systems.home
  *   style and house, G796, the homes feature's decor, upper house floors,
  *   apartment, treehouse, cultivations, back yard and styles, and the
@@ -47,10 +48,15 @@
  * Pure: no DOM, no engine. features/home-live-feature.js runs it.
  */
 
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
+import { homeRoomKey, homeRoomOfKey, placeName, readRoomYard } from './home-rooms.js?v=ad14001e';
+
 export const HOME_LIVE_STREET = 'RH_HOME_EXT';
 export const HOME_LIVE_KINDS = Object.freeze(['yard', 'home', 'boxes']);
+/** The scenes of the first treehouse and apartment; every other home of a kind with rooms has a number (furtherRooms). */
+const FIRST_ROOMS = Object.freeze(ROOM_KINDS.filter((kind) => HOME_KINDS[kind].firstRoom === 0).map((kind) => HOME_KINDS[kind].scene).reverse());
 /** #1258: the other places whose animals visitors see (HomeYard PLACE_TSID): the house (its ground floor's), the treehouse, the apartment. */
-export const HOME_LIVE_HERD_PLACES = Object.freeze(['RH_HOME_INT', 'RH_HOME_TREE', 'RH_HOME_APT']);
+export const HOME_LIVE_HERD_PLACES = Object.freeze([HOME_KINDS.house.scene, ...FIRST_ROOMS]);
 /** Coalesce: a run of acts goes out as one refresh (the server allows 6, then one per 2 s: homes_street.go). */
 export const HOME_LIVE_WAIT_MS = 2500;
 
@@ -79,10 +85,18 @@ function decorLook(decor) {
   return rest;
 }
 
-/** R99: the rooms of the owner's other apartments and treehouses, each by `read`; {} with none. */
+/** R99: the keys of a save's world slots that are a further home's own: RH_HOME_APT_1, RH_HOME_MODEL_1, in order. */
+function furtherRooms(streets) {
+  return Object.keys(obj(streets) || {}).filter((k) => {
+    const at = homeRoomOfKey(k);
+    return at !== null && at.room > 0 && homeRoomKey(at.kind, at.room) === k;
+  }).sort();
+}
+
+/** R99: the rooms of the owner's other apartments and treehouses and their model homes, each by `read`; {} with none. */
 function otherRooms(homes, read) {
   const out = {};
-  for (const key of ['apartmentRooms', 'treehouseRooms']) {
+  for (const key of ROOM_KINDS.map((kind) => HOME_KINDS[kind].savedRooms)) {
     const rooms = Object.entries(obj(homes[key]) || {});
     if (rooms.length) out[key] = Object.fromEntries(rooms.map(([n, row]) => [n, read(row)]));
   }
@@ -167,8 +181,8 @@ export function homeLiveParts(save, stacks = null) {
     return rest;
   });
   const places = {};
-  // R99: and each other apartment's and treehouse's (js/home-rooms.js homeRoomKey).
-  const more = Object.keys(obj(save?.world?.streets) || {}).filter((k) => /^RH_HOME_(APT|TREE)_[1-9]\d?$/.test(k)).sort();
+  // R99: and each other apartment's, treehouse's and model home's (js/home-rooms.js homeRoomKey).
+  const more = furtherRooms(save?.world?.streets);
   for (const tsid of [...HOME_LIVE_HERD_PLACES, ...more]) {
     let rows = obj(obj(obj(save?.world?.streets?.[tsid])?.features)?.['animal-husbandry'])?.animals;
     // The house's upper floors are the owner's own (G153): its ground floor's herd only.
@@ -176,7 +190,7 @@ export function homeLiveParts(save, stacks = null) {
     if (Array.isArray(rows) && rows.length) places[tsid] = herdLook(rows);
   }
   const trees = {};
-  for (const tsid of ['RH_HOME_TREE', 'RH_HOME_APT', ...more]) {
+  for (const tsid of [...FIRST_ROOMS, ...more]) {
     const plots = obj(obj(obj(obj(save?.world?.streets?.[tsid])?.features)?.patches)?.plots);
     if (plots && Object.keys(plots).length) trees[tsid] = plots;
   }
@@ -278,6 +292,7 @@ export function visitSceneKey(view) {
     return rest;
   };
   const stripApt = (a) => (obj(a) ? { ...a, balcony: strip(a.balcony), ...(obj(a.bogCellar) ? { bogCellar: strip(a.bogCellar) } : {}), ...(obj(a.plots) ? { plots: a.yardLive === true ? null : plotLooks(a.plots) } : {}) } : a);
+  // A model home's garden and Patches are kept as a treehouse's are (`yard`, `plots`).
   const stripTree = (t) => (obj(t) ? { ...t, yard: strip(t.yard), plots: t.yardLive === true ? null : plotLooks(t.plots) } : t);
   const stripRooms = (rooms, fn) => {
     const r = obj(rooms);
@@ -293,6 +308,8 @@ export function visitSceneKey(view) {
       ...(obj(homes.apartmentRooms) ? { apartmentRooms: stripRooms(homes.apartmentRooms, stripApt) } : {}),
       ...(obj(homes.treehouse) ? { treehouse: stripTree(homes.treehouse) } : {}),
       ...(obj(homes.treehouseRooms) ? { treehouseRooms: stripRooms(homes.treehouseRooms, stripTree) } : {}),
+      ...(obj(homes.model) ? { model: stripTree(homes.model) } : {}),
+      ...(obj(homes.modelRooms) ? { modelRooms: stripRooms(homes.modelRooms, stripTree) } : {}),
     },
     butler: view?.butler || null,
     gnomes: view?.gnomes || null,
@@ -300,25 +317,25 @@ export function visitSceneKey(view) {
   });
 }
 
-/** The plots of a garden in a home view: yard 'street' (cult), 'back' (backYard), 'balcony' / 'bog_cellar' (apartment, or apartmentRooms[n]) or 'tree' (treehouse, or treehouseRooms[n]), by its id. */
+/** Where a room's row keeps the garden of each yard: homes.apartment.balcony, .bogCellar, homes.treehouse.yard, modelRooms[n].yard. */
+const YARD_FIELD = Object.freeze({ balcony: 'balcony', bog_cellar: 'bogCellar', tree: 'yard', model: 'yard' });
+
+/**
+ * The plots of a garden in a home view, by its id: yard 'street' (cult), 'back' (backYard), 'balcony' / 'bog_cellar'
+ * (apartment, or apartmentRooms[n]), 'tree' (treehouse, or treehouseRooms[n]) or 'model:n' (modelRooms[n], or the view's
+ * `model` when it is of that home: neighbours-mp.js homeAnswerAt); null for a yard there is not.
+ */
 export function visitGardenPlots(view, yard, id) {
   const homes = obj(view?.homes) || {};
-  const room = /^(balcony|bog_cellar|tree):([1-9]\d?)$/.exec(String(yard || ''));
+  const at = readRoomYard(yard);
   let st = null;
-  if (room) {
-    const [, kind, n] = room;
-    st = kind === 'tree'
-      ? obj(obj(obj(homes.treehouseRooms)?.[n])?.yard)
-      : obj(obj(obj(homes.apartmentRooms)?.[n])?.[kind === 'bog_cellar' ? 'bogCellar' : 'balcony']);
-  } else if (yard === 'balcony') {
-    st = obj(obj(homes.apartment)?.balcony);
-  } else if (yard === 'bog_cellar') {
-    st = obj(obj(homes.apartment)?.bogCellar);
-  } else if (yard === 'tree') {
-    st = obj(obj(homes.treehouse)?.yard);
+  if (at) {
+    const { saved, savedRooms } = HOME_KINDS[at.kind];
+    const shown = at.kind === 'model' && view?.at === placeName(at.kind, at.room) ? homes.model : null;
+    st = obj(obj(at.room ? obj(homes[savedRooms])?.[at.room] ?? shown : homes[saved])?.[YARD_FIELD[at.yard]]);
   } else if (yard === 'back') {
     st = obj(homes.backYard);
-  } else {
+  } else if (yard === 'street') {
     st = obj(homes.cult);
   }
   return obj(obj(st?.gardens)?.[id]?.plots);

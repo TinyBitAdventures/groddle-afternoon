@@ -6,7 +6,7 @@
  *
  * Events emitted:
  *   snap:self                      - Say Cheese (avatar in frame, or whole-home snap in own home)
- *   snap:home_interior             - Where the Heart Is (own house/tower/apartment/treehouse interior, not visiting)
+ *   snap:home_interior             - Where the Heart Is (own house/tower/apartment/treehouse/model home interior, not visiting)
  *   snap_hub:aranna|cauda|uralia   - Snappy Explorer (public street in hub 101 / 120 / 51)
  *   snap:animal_qrazy              - Animal Q-razy (exact 2 chickens, 3 piggies, 2 butterflies in frame)
  *   snap:omg_bacon                 - OMG, Bacon! (1+ piggy, 1+ piglet, 1+ hogtied piggy in one frame;
@@ -16,8 +16,10 @@
  *   snap:dead_naraka               - Dead Head (dead in Naraka hub 40 with avatar in frame)
  */
 
-/** Own-home places that count as a home interior for Where the Heart Is. */
-export const HOME_INTERIOR_PLACES = Object.freeze(['house', 'tower', 'apartment', 'treehouse']);
+import { ROOM_KINDS } from './home-kinds.js?v=e545624e';
+
+/** Own-home places that count as a home interior for Where the Heart Is: the house, its Tower and every kind with rooms. */
+export const HOME_INTERIOR_PLACES = Object.freeze(['house', 'tower', ...ROOM_KINDS]);
 
 /** Snappy Explorer hub IDs -> event slug. */
 export const SNAP_EXPLORER_HUBS = Object.freeze({

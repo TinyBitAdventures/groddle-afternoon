@@ -38,6 +38,7 @@
  */
 
 import { homeRoomKey, homeRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
 import { withArticle } from './words.js?v=274023af';
 import { createAnimalState } from './animals.js?v=681f094a';
 import { ANIMAL_LIFE_COST, ensureAnimalLife } from './animal-husbandry.js?v=72bbbbf0';
@@ -64,9 +65,9 @@ export const YARD_STREET = 'RH_HOME_EXT';
  * rocks, nodes and Patches are named with this prefix on the wire and at the site ("b:rock:0",
  * "b:node:dirt_pile:0", "b:patch:0"); the visitor's copies and the owner's own slots use them bare.
  */
-export const BACK_YARD_PREFIX = 'b:';
+export const BACK_YARD_PREFIX = `${HOME_KINDS.house.things}:`;
 /** js/features/homes-feature.js HOME_INTERIOR_TSID: where an owner's save keeps the house and its back yard. */
-export const BACK_YARD_STREET = 'RH_HOME_INT';
+export const BACK_YARD_STREET = HOME_KINDS.house.scene;
 /**
  * #1258 (Austin 2026-12-13: visitors see a player's animals wherever the owner keeps them): the
  * owner's animals in the back yard (the house's ground floor herd, which keeps to the yard), in the
@@ -75,32 +76,35 @@ export const BACK_YARD_STREET = 'RH_HOME_INT';
  * #1820 (Austin 2026-12-24: any visitor allowed inside a treehouse may tend its trees, by the home
  * street's rules): so do the trees in a treehouse yard's Patches ("t:patch:0"), and a Seedling's pet.
  * W148 (Austin 2026-12-25): an apartment's the same ("p:patch:0"), on a balcony or in a root cellar.
+ * A model home's by its number ("m1:a3", "m1:patch:0"; js/home-kinds.js `things`): it has no first one.
  */
-export const PLACE_PREFIX = Object.freeze({ yard: BACK_YARD_PREFIX, treehouse: 't:', apartment: 'p:' });
-export const PLACE_STREET = Object.freeze({ street: YARD_STREET, yard: BACK_YARD_STREET, treehouse: 'RH_HOME_TREE', apartment: 'RH_HOME_APT' });
+const FIRST_ROOMS = Object.freeze(ROOM_KINDS.filter((kind) => HOME_KINDS[kind].firstRoom === 0));
+export const PLACE_PREFIX = Object.freeze({ yard: BACK_YARD_PREFIX, ...Object.fromEntries(FIRST_ROOMS.map((kind) => [kind, `${HOME_KINDS[kind].things}:`])) });
+export const PLACE_STREET = Object.freeze({ street: YARD_STREET, yard: BACK_YARD_STREET, ...Object.fromEntries(FIRST_ROOMS.map((kind) => [kind, HOME_KINDS[kind].scene])) });
+const KIND_BY_THING = Object.freeze(Object.fromEntries(ROOM_KINDS.map((kind) => [HOME_KINDS[kind].things, kind])));
 
-/** R99: a second apartment's or treehouse's is its own ('treehouse:1' -> 't1:'); null for a place with none. */
+/** R99: a second apartment's or treehouse's is its own ('treehouse:1' -> 't1:'), a model home's always; null for a place with none. */
 export function placePrefix(place) {
   if (Object.hasOwn(PLACE_PREFIX, place)) return PLACE_PREFIX[place];
   const at = readPlaceName(place);
-  return at ? `${PLACE_PREFIX[at.kind].slice(0, 1)}${at.room}:` : null;
+  return at ? `${HOME_KINDS[at.kind].things}${at.room}:` : null;
 }
 
-/** Where the owner's save keeps a place's herd (js/home-rooms.js: a room shown now or not, its own key). */
+/** Where the owner's save keeps a place's herd (js/home-rooms.js: a room shown now or not, its own key); '' for no place of theirs. */
 export function placeStreet(place) {
   const at = readPlaceName(place);
-  if (!at) return PLACE_STREET[place] || YARD_STREET;
+  if (!at) return Object.hasOwn(PLACE_STREET, place ?? 'street') ? PLACE_STREET[place ?? 'street'] : '';
   return at.room ? homeRoomKey(at.kind, at.room) : homeRoomNo(at.kind) ? `${homeRoomKey(at.kind, 0)}_0` : homeRoomKey(at.kind, 0);
 }
 
-/** A wire id's place and its bare id ({ place: 'street', id } without a prefix). */
+/** A wire id's place and its bare id ({ place: 'street', id } without a prefix). An id with a prefix no home has ("m:a3", "x1:a3") keeps it, so it names nothing on the street either. */
 export function placeOfId(id) {
   const s = String(id ?? '');
   for (const [place, prefix] of Object.entries(PLACE_PREFIX)) {
     if (s.startsWith(prefix)) return { place, id: s.slice(prefix.length) };
   }
-  const m = /^([tp])([1-9]\d?):(.*)$/.exec(s);
-  if (m) return { place: placeName(m[1] === 't' ? 'treehouse' : 'apartment', m[2]), id: m[3] };
+  const m = /^([a-z])([1-9]\d?):(.*)$/.exec(s);
+  if (m && Object.hasOwn(KIND_BY_THING, m[1])) return { place: placeName(KIND_BY_THING[m[1]], m[2]), id: m[3] };
   return { place: 'street', id: s };
 }
 export const YARD_APPLIED_KEEP = 200;
@@ -150,7 +154,7 @@ export const LOCAL_ANIMAL_VERBS = Object.freeze({
   npc_chicken: Object.freeze(['butter_up']),
 });
 export const PLOT_VERBS = Object.freeze(['tend', 'dig', 'pet', 'plant']);
-/** #1820, W148: a visitor's verbs on a Patch in a treehouse's yard or an apartment: a Seedling's pet; digging, tending and planting it are the owner's. */
+/** #1820, W148: a visitor's verbs on a Patch in a treehouse's yard, an apartment or a model home: a Seedling's pet; digging, tending and planting it are the owner's. */
 export const ROOM_PLOT_VERBS = Object.freeze(['pet']);
 export const TREE_VERBS = Object.freeze(['pet', 'water', 'harvest']);
 export const WOOD_VERBS = Object.freeze(['pet', 'water', 'harvest']);
@@ -211,7 +215,7 @@ export function isTreehousePlace(place) {
   return readPlaceName(place)?.kind === 'treehouse';
 }
 
-/** W148: a treehouse or an apartment, any of them: a room of its own whose Patches grow trees a visitor may tend. */
+/** W148: a treehouse, an apartment or a model home, any of them: a room of its own whose Patches grow trees a visitor may tend. */
 export function isRoomPlace(place) {
   return Boolean(readPlaceName(place));
 }

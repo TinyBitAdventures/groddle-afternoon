@@ -34,7 +34,7 @@ import { createAnimalState, resetAnimalDay } from './animals.js?v=681f094a';
 import { allowedVerbs } from './yard-verbs-mp.js?v=61b1adba';
 import { rowFloor } from './animal-husbandry.js?v=72bbbbf0';
 import { OBJECT_NAME_MAX, validObjectName } from './object-names.js?v=7bf96d88';
-import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=16fc30c2';
+import { QUARTER_BLOCKS, homeKind, isModelStreet, isQuarterTsid } from './quarter.js?v=16fc30c2';
 import { TREEHOUSE_BLOCKS, treehouseBlockOf } from './treehouse.js?v=2073ab2a';
 
 export const PETS_MP_ID = 'quarter-pets-mp';
@@ -59,13 +59,14 @@ export const PETS_TEXT = Object.freeze({
  * the realtime server keeps animals on, home_pets.go: all but an apartment floor). `blockOf` gives a street's
  * block as a G tsid, else ''. A Quarter lot block (never an apartment floor, which has no lots) and a Treehouse
  * block (round 2's one street, the old Doon Way Treehouses, is its 1100 block). A new kind of block goes here;
- * tests/treehouse-pets-1258.test.js fails on a kind the server's list has that this does not.
+ * tests/treehouse-pets-1258.test.js fails on a kind the server's list has that this does not. A street of model
+ * homes (own-a-model-home) keeps the animals outside its doors as a lot block does, and is no kind until one is open.
  */
 export const PET_BLOCK_KINDS = Object.freeze([
   Object.freeze({
     kind: 'lot',
-    blocks: Object.freeze(QUARTER_BLOCKS.map((b) => b.tsid)),
-    blockOf: (tsid) => (isQuarterTsid(tsid) && quarterOfStreet(tsid)?.style !== 'apartment' ? `G${String(tsid).slice(1)}` : ''),
+    blocks: Object.freeze(QUARTER_BLOCKS.filter((b) => !isModelStreet(b.tsid)).map((b) => b.tsid)),
+    blockOf: (tsid) => (isQuarterTsid(tsid) && homeKind(tsid) === 'lot' ? `G${String(tsid).slice(1)}` : ''),
   }),
   Object.freeze({
     kind: 'treehouse',
@@ -75,7 +76,12 @@ export const PET_BLOCK_KINDS = Object.freeze([
       return b ? `G${String(b.tsid).slice(1)}` : '';
     },
   }),
-]);
+  Object.freeze({
+    kind: 'model',
+    blocks: Object.freeze(QUARTER_BLOCKS.filter((b) => isModelStreet(b.tsid)).map((b) => b.tsid)),
+    blockOf: (tsid) => (isQuarterTsid(tsid) && isModelStreet(tsid) ? `G${String(tsid).slice(1)}` : ''),
+  }),
+].filter((k) => k.blocks.length));
 
 /** A block whose animals are shared (PET_BLOCK_KINDS, either tsid prefix): its G tsid, else ''. */
 export function petBlockOf(tsid) {

@@ -18,22 +18,30 @@
  * their home (`owned` is read as before).
  */
 
-import { cleanRoomNo } from './home-rooms.js?v=ad14001e';
+import { cleanRoomNo, homeRoomOfKey } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS } from './home-kinds.js?v=e545624e';
 import { isLotHouse, normalizeHouse } from './home-house.js?v=389e2c38';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { blockOf, lotHouseOf } from './quarter.js?v=16fc30c2';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=b22467eb';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
-export const HOME_INTERIOR_TSID = 'RH_HOME_INT';
+export const HOME_INTERIOR_TSID = HOME_KINDS.house.scene;
 /** Your apartment (js/apartment.js): a room of your home, as the house is (features/homes-feature.js apartmentScene). */
-export const HOME_APARTMENT_TSID = 'RH_HOME_APT';
+export const HOME_APARTMENT_TSID = HOME_KINDS.apartment.scene;
 /**
  * Your treehouse (js/treehouse.js, solo QA only for now, Austin 2026-12-05): the small home, a place of its own
  * entered by its door on a Groddle Forest street, as the apartment is by its hall's (features/homes-feature.js
  * treehouseScene). Never a way back: a trip home from it leaves by its door's street (game.js teleportHome).
  */
-export const HOME_TREEHOUSE_TSID = 'RH_HOME_TREE';
+export const HOME_TREEHOUSE_TSID = HOME_KINDS.treehouse.scene;
+
+/** The kind of home with rooms whose scene `tsid` is: 'apartment', 'treehouse', or 'model' at any of its numbers (RH_HOME_MODEL_1); '' for none. */
+function homeSceneKind(tsid) {
+  const at = homeRoomOfKey(tsid);
+  // An apartment's or treehouse's scene has no number whichever room is shown: a numbered one is the save's key, not a place to stand.
+  return at && (tsid === HOME_KINDS[at.kind].scene || HOME_KINDS[at.kind].firstRoom > 0) ? at.kind : '';
+}
 
 // The three home styles; no blurbs (Austin, desk STYLECOPY): the Selection Machine had none
 // (homestreet_ticket_dispenser.js description is empty), only "Pick <Style> Style".
@@ -99,7 +107,7 @@ function cleanText(value, fallback = '') {
 
 function normalizeReturn(seed = {}) {
   const tsid = cleanTsid(seed?.tsid);
-  if (!tsid || tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || tsid === HOME_TREEHOUSE_TSID) return null;
+  if (!tsid || tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || !['', 'apartment'].includes(homeSceneKind(tsid))) return null;
   const row = {
     tsid,
     label: cleanText(seed?.label, tsid),
@@ -296,16 +304,14 @@ export function setHomeHouse(state, house) {
  * Tower), 'apartment' (your apartment), or null (out in the world, a Quarter lot included: a lot is
  * your house's place on a real street, and its door takes you home). Your apartment is a place of
  * its own, a travel home, not your home: your home is the house on its street. 'treehouse' (your
- * treehouse, js/treehouse.js) is one too.
+ * treehouse, js/treehouse.js) is one too, and 'model' (a model home of yours, whichever).
  * `tsid` the street you are on, `towerFloor` true on a Tower floor.
  */
 export function homePlaceOf(state, { tsid = '', towerFloor = false } = {}) {
   if (state?.owned !== true || state.inHome !== true) return null;
-  if (tsid === HOME_APARTMENT_TSID) return 'apartment';
-  if (tsid === HOME_TREEHOUSE_TSID) return 'treehouse';
   if (tsid === HOME_STREET_TSID) return 'street';
   if (tsid === HOME_INTERIOR_TSID) return towerFloor ? 'tower' : 'house';
-  return null;
+  return homeSceneKind(tsid) || null;
 }
 
 /** True in your home proper (its street, the house, a Tower floor): not your apartment. */
@@ -329,6 +335,9 @@ export const HOME_PLACE_TEXT = Object.freeze({
   /** Your treehouse (js/treehouse.js): a place of its own, left by its door or a trip home. */
   treehouse: 'You are in your treehouse.',
   leaveTreehouse: 'Use the door to leave your treehouse, or teleport home.',
+  /** Ours (own-a-model-home): a model home of yours, left the same way. */
+  model: 'You are in your model home.',
+  leaveModel: 'Use the door to leave your model home, or teleport home.',
   /** Lane treehome1206 (three homes): the Home window in and about your treehouse. */
   yourTreehouse: 'Your treehouse',
   leaveTreehouseVerb: 'Leave treehouse',
@@ -382,9 +391,9 @@ export function backIntoApartment(state) {
   return { ok: true, tsid: HOME_APARTMENT_TSID, ...back };
 }
 
-/** Ticket 67: your home street or your house (any floor of it), your apartment (js/apartment.js) or your treehouse (js/treehouse.js). */
+/** Ticket 67: your home street or your house (any floor of it), your apartment (js/apartment.js), your treehouse (js/treehouse.js) or a model home of yours. */
 export function isHomePlaceTsid(tsid) {
-  return tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || tsid === HOME_APARTMENT_TSID || tsid === HOME_TREEHOUSE_TSID;
+  return tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || homeSceneKind(tsid) !== '';
 }
 
 /**

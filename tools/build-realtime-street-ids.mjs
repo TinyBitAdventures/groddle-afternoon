@@ -9,7 +9,8 @@
  *    places and the Party Space templates, which only a party with its space running may join);
  *  - home scene: the home places' own tsids (js/homes.js), sent while a home's stay is not under way
  *    (shared-street.js publicStreet: engine.streetTsid);
- *  - home: HOME_<id>, HOUSE_<id>, HOUSE_<id>_<floor>, TOWER_<id>_<floor>, APT_<id>, TREE_<id>, APT_<id>_<room>, TREE_<id>_<room>
+ *  - home: HOME_<id>, HOUSE_<id>, HOUSE_<id>_<floor>, TOWER_<id>_<floor>, and each kind with rooms
+ *    (js/home-kinds.js): APT_<id>, TREE_<id>, APT_<id>_<room>, TREE_<id>_<room>, MODEL_<id>_<room>
  *    (js/neighbours-mp.js homeStreetFor, the owner's and a visitor's alike);
  *  - hall room: HALLCLUB_<job> for each group hall (features/group-hall-social-feature.js realtimeStreet),
  *    and its Library's reading room HALLLIB_<job> (lane library408, js/group-hall-library.js);
@@ -32,11 +33,12 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { streetsData } from './build-realtime-streets.mjs';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID, HOME_TREEHOUSE_TSID } from '../public/js/homes.js?v=42f864ac';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=42f864ac';
 import { HOUSE_FLOOR_KEYS } from '../public/js/house-file.js?v=452378f5';
 import { HOME_LIVE_STACK_PLACES } from '../public/js/home-live.js?v=733b0237';
 import { TOWER_HERD } from '../public/js/animal-husbandry.js?v=72bbbbf0';
-import { HOME_ROOM_MAX } from '../public/js/home-rooms.js?v=ad14001e';
+import { HOME_ROOM_MAX, homeRoomKey } from '../public/js/home-rooms.js?v=ad14001e';
+import { HOME_KINDS, ROOM_KINDS, isRoomOf } from '../public/js/home-kinds.js?v=e545624e';
 import { homeStreetFor } from '../public/js/neighbours-mp.js?v=c35b5c41';
 import { hallRoomTsid } from '../public/js/group-hall-social.js?v=7e850782';
 import { libraryTsid } from '../public/js/group-hall-library.js?v=639588b9';
@@ -63,16 +65,15 @@ export function streetIdsData(streets = streetsData()) {
   };
   const party = new Set(Object.keys(OWNED_STREETS).filter((t) => OWNED_STREETS[t] === 'party'));
   for (const t of streets.streets) if (!streets.refused[t] && !party.has(t)) add(t, 'index');
-  for (const t of [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID, ...HOUSE_FLOOR_KEYS, TOWER_HERD, ...HOME_LIVE_STACK_PLACES]) add(t, 'home scene');
+  // An apartment's and a treehouse's scene has no number whichever is shown; a model home's has its own.
+  const roomScenes = ROOM_KINDS.flatMap((kind) => (HOME_KINDS[kind].firstRoom ? [1, HOME_ROOM_MAX].map((n) => homeRoomKey(kind, n)) : [HOME_KINDS[kind].scene]));
+  for (const t of [HOME_STREET_TSID, HOME_INTERIOR_TSID, ...roomScenes, ...HOUSE_FLOOR_KEYS, TOWER_HERD, ...HOME_LIVE_STACK_PLACES]) add(t, 'home scene');
   for (const o of SAMPLE_OWNERS) {
     add(homeStreetFor(o, 'street'), 'home');
     for (const f of HOUSE_FLOORS) add(homeStreetFor(o, 'interior', f), 'home');
     for (const f of TOWER_FLOORS) add(homeStreetFor(o, 'tower', f), 'home');
     // R99: the first home's room, a further one's, and the highest a player can be given (home-rooms.js).
-    for (const n of [0, 1, HOME_ROOM_MAX]) {
-      add(homeStreetFor(o, 'apartment', n), 'home');
-      add(homeStreetFor(o, 'treehouse', n), 'home');
-    }
+    for (const n of [0, 1, HOME_ROOM_MAX]) for (const kind of ROOM_KINDS) if (isRoomOf(kind, n)) add(homeStreetFor(o, kind, n), 'home');
   }
   for (const job of Object.keys(HALL_STREET_JOBS)) add(hallRoomTsid(job), 'hall room');
   for (const job of Object.keys(HALL_STREET_JOBS)) add(libraryTsid(job), 'hall room');

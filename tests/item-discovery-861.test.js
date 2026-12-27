@@ -20,6 +20,7 @@ import {
   newClassesIn,
   normalizeDiscoveryState,
 } from '../public/js/item-discovery.js?v=08946965';
+import { HOME_KINDS, ROOM_KINDS } from '../public/js/home-kinds.js?v=e545624e';
 import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=299ac89f';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -103,6 +104,21 @@ describe('#861 seeding: what a save holds counts as seen (Austin 2026-12-01)', (
       droppedItems: { streets: { HOME_1: [{ classTsid: 'meat', count: 5 }] } },
     });
     assert.deepEqual(held, ['apple', 'bag_gift_box', 'bun', 'cherry', 'furniture_cabinet', 'furniture_chair', 'meat', 'plank']);
+  });
+
+  it('reads every home a player has: each apartment, treehouse and model home, furniture and cabinets alike', () => {
+    const room = (n) => ({ storage: { [`furniture_stored_${n}`]: 1 }, placed: [{ classTsid: `furniture_placed_${n}`, contents: [{ classTsid: `kept_${n}`, count: 1 }] }] });
+    const homes = { decor: room('house') };
+    const names = ['house'];
+    for (const kind of ROOM_KINDS) {
+      const { saved, savedRooms } = HOME_KINDS[kind];
+      if (saved) { homes[saved] = room(kind); names.push(kind); }
+      homes[savedRooms] = { 1: room(`${kind}_1`), 2: room(`${kind}_2`) };
+      names.push(`${kind}_1`, `${kind}_2`);
+    }
+    const held = heldItemClasses({ playerState: { systems: { features: { homes } } } });
+    assert.deepEqual(held, names.flatMap((n) => [`furniture_stored_${n}`, `furniture_placed_${n}`, `kept_${n}`]).sort());
+    assert.deepEqual(heldItemClasses({ playerState: { systems: { features: { homes: { treehouseRooms: { 1: null, 2: 'x' }, modelRooms: [] } } } } }), [], 'a broken row is no room');
   });
 
   it('a save from before the record gets no card for anything it already holds', () => {

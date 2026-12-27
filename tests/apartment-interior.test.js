@@ -568,8 +568,15 @@ describe('the site keeps the apartment with the house (Neighbours.php, LedgerMat
 describe('the realtime server keeps the apartment\'s door as the house\'s (homes.go)', { skip: !HAS_SERVER && 'no groddle-afternoon-server checkout' }, () => {
   it('APT_<owner> opens to whoever the house opens to', () => {
     const go = readFileSync(serverPath('homes.go'), 'utf8');
-    assert.match(go, /apartmentStreetPrefix\s*=\s*"APT_"/);
-    assert.match(go, /func apartmentOwner\(street string\) int64/);
+    // Its street is the table's, which is the game's (home_kinds.go, data/home-kinds.json): APT_<owner>, read back to its owner.
+    assert.equal(JSON.parse(readFileSync(serverPath('data', 'home-kinds.json'), 'utf8')).kinds.apartment.realtime, 'APT_');
+    assert.equal(homeStreetFor(7, 'apartment'), 'APT_7');
+    const kinds = readFileSync(serverPath('home_kinds.go'), 'utf8');
+    assert.match(kinds, /\/\/go:embed data\/home-kinds\.json/);
+    assert.match(kinds, /func homeRoomOf\(street string\) \(owner int64, kind string, room int\)/);
+    // The gate asks which place a street is, and opens that one to its key, its door setting or a let-in at it.
+    assert.match(go, /place := placeOf\(street\)/);
+    assert.match(go, /if o, kind, room := homeRoomOf\(street\); o > 0 \{/);
     // A knock on the apartment's door finds its owner only inside it, the door read from where the knocker
     // stands, and a yes opens that place only (TestAnApartmentKnockNeedsItsOwnerInside, TestALetInOpensOnlyThePlaceKnockedOn, TestAForgedDoorIsRefused).
     assert.match(go, /case placeApartment:/);

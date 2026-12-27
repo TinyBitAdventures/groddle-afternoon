@@ -23,6 +23,9 @@
  * redo and the position readout are free for everyone. Where things may go never changes.
  */
 
+import { ROOM_KINDS } from './home-kinds.js?v=e545624e';
+import { homeRoomOfKey, readRoomStreet } from './home-rooms.js?v=ad14001e';
+
 /** Nudgery I: Glitch's own (home-cultivation.js NUDGE_SKILL). */
 export const NUDGERY_1 = 'nudgery_1';
 /** Nudgery II, Fine Touch: ours. */
@@ -152,7 +155,7 @@ export const STEWARD_TEACHES = 'Nudgery III teaches moving several pieces, linin
 export const NUDGERY_FLOAT_MAX_PER_ROOM = 40;
 
 /** Allowed owned-home room names for Nudgery III mid-air placement. */
-export const NUDGERY_FLOAT_ROOMS = Object.freeze(['street', 'interior', 'house', 'tower', 'apartment', 'treehouse']);
+export const NUDGERY_FLOAT_ROOMS = Object.freeze(['street', 'interior', 'house', 'tower', ...ROOM_KINDS]);
 
 /** Player-facing labels and refusal messages for Nudgery III mid-air placement (zero em-dashes). */
 export const NUDGERY_FLOAT_TEXT = Object.freeze({
@@ -164,16 +167,17 @@ export const NUDGERY_FLOAT_TEXT = Object.freeze({
   bounds: 'You can only float items inside walkable room bounds and within reach.',
 });
 
-const OWNED_HOME_FLOAT_STREET_RE = /^(?:HOME_[1-9][0-9]{0,17}|HOUSE_[1-9][0-9]{0,17}(?:[_-][12])?|TOWER_[1-9][0-9]{0,17}_[0-9]|(?:APT|TREE)_[1-9][0-9]{0,17}(?:_[1-9][0-9]?)?|RH_HOME_EXT|RH_HOME_INT|RH_HOME_FLOOR_[12]|RH_HOME_TOWER_[0-9]|RH_HOME_(?:APT|TREE)(?:_[1-9][0-9]?)?)$/;
+const OWNED_HOME_FLOAT_STREET_RE = /^(?:HOME_[1-9][0-9]{0,17}|HOUSE_[1-9][0-9]{0,17}(?:[_-][12])?|TOWER_[1-9][0-9]{0,17}_[0-9]|RH_HOME_EXT|RH_HOME_INT|RH_HOME_FLOOR_[12]|RH_HOME_TOWER_[0-9])$/;
 
 /**
  * Pure check for whether `street` is an owned home street or room id eligible for Nudgery III
  * mid-air placement (HOME_<id>, HOUSE_<id>, HOUSE_<id>_1/2 or -1/-2, TOWER_<id>_<f>, APT_<id>,
- * TREE_<id>, and the client's own RH_HOME_* scene/drop keys). Rejects public streets, Group Halls,
+ * TREE_<id>, MODEL_<id>_<n>, and the client's own RH_HOME_* scene/drop keys). Rejects public streets, Group Halls,
  * visited homes (MPH_*), party spaces, and quest rooms.
  */
 export function isOwnedHomeFloatStreet(street) {
-  return OWNED_HOME_FLOAT_STREET_RE.test(String(street || '').trim());
+  const s = String(street || '').trim();
+  return OWNED_HOME_FLOAT_STREET_RE.test(s) || readRoomStreet(s) !== null || (homeRoomOfKey(s) !== null && !/_0\d?$/.test(s));
 }
 
 /**

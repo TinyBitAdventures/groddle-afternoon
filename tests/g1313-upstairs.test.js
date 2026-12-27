@@ -221,7 +221,9 @@ describe('the realtime server: every floor of the house is the house (homes.go)'
     assert.match(homes, /func homeOwner\(street string\) \(owner int64, house bool\) \{\n\tif o, _ := houseFloorOwner\(street\); o > 0 \{\n\t\treturn o, true/);
     assert.doesNotMatch(homes, /An upper house floor is the owner's own room \(G153\): nobody else joins it/);
     // (and the apartment's street, js/apartment.js: the owner's walk-outs reach it too)
-    assert.match(homes, /streets := append\(houseStreets\(id\), homeRoomStreets\(m\.h, apartmentStreetPrefix, id\)\.\.\.\)\n\tstreets = append\(streets, homeRoomStreets\(m\.h, treehouseStreetPrefix, id\)\.\.\.\)\n\tfor _, street := range streets \{/);
+    assert.match(homes, /for _, street := range append\(houseStreets\(id\), homeRoomStreets\(m\.h, id\)\.\.\.\) \{\n\t\tfor _, o := range m\.h\.StreetLocked\(street\) \{[\s\S]{0,500}m\.out\(o, id, "owner_left"\)/);
+    // homeRoomStreets is every kind with rooms in the table: apartments, treehouses, model homes.
+    assert.match(readFileSync(serverPath('home_kinds.go'), 'utf8'), /func homeRoomStreets\(h \*Hub, owner int64\) \[\]string \{\n\tout := \[\]string\{\}\n\tfor _, k := range roomKinds \{/);
     const drops = readFileSync(serverPath('drops.go'), 'utf8');
     assert.match(drops, /dropFloorSiteRe = regexp\.MustCompile\(`\^HOUSE-\(\[1-9\]\[0-9\]\{0,17\}\)-\(\[12\]\)\$`\)/);
     // The Go tests: TestEveryFloorOfTheHouseIsTheHouse, TestLetInAndSummonedVisitorsGoUpstairs,

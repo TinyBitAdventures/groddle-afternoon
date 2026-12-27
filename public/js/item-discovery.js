@@ -27,6 +27,7 @@
  * places the site's ledger counts (groddle-afternoon-site src/LedgerMath.php holdings), so nobody
  * gets a burst of cards. A new character holds nothing and starts empty.
  */
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
 import { qrazyRewardForLevel } from './quoins.js?v=436447bc';
 
 /** GetInfoDialog.as 279: the new item's line. */
@@ -139,7 +140,9 @@ export function heldItemClasses({ playerState = null, droppedItems = null } = {}
     for (const it of list(box.items)) add(it?.c, it?.n);
   }
   const homes = obj(features.homes);
-  const decors = [homes.decor, ...list(homes.towerDecor), ...list(obj(homes.floors).upper), homes.apartment];
+  // Every home there is: the house, its floors, the Tower, and each apartment, treehouse and model home (js/home-kinds.js).
+  const rooms = ROOM_KINDS.flatMap((kind) => [obj(homes[HOME_KINDS[kind].saved]), ...Object.values(obj(homes[HOME_KINDS[kind].savedRooms]))]);
+  const decors = [homes.decor, ...list(homes.towerDecor), ...list(obj(homes.floors).upper), ...rooms];
   for (const decor of decors) {
     if (!decor || typeof decor !== 'object') continue;
     for (const [cls, n] of Object.entries(obj(decor.storage))) add(cls, n);

@@ -14,7 +14,7 @@
  *   interrogation-room.js, group-hall-room.js, rebuilt-rooms.js, louise-pasture-villa.js, tower-floors.js,
  *   winter-walk-streets.js);
  * - a house location (locations.js isHouse), an apartment tower's lobby or floor (quarter.js
- *   apartmentQuarterAt), a visit's house, Tower floor or apartment (MPH_<id>_IN, _T<n>, _APT);
+ *   apartmentQuarterAt), a visit's house, Tower floor or further home (MPH_<id>_IN, _T<n>, _APT, _TREE, _MODEL<n>);
  * - the Enchanted Forest hollows (inside a giant trunk), the subway's stations and its car;
  * - a feature scene with no homePlace (engine.enterScene: a quest room, a group hall's room or Library, a
  *   Bureaucratic Hall, a puzzle room, a race; a scene that is out of doors says so with `outdoors: true`);
@@ -32,6 +32,7 @@
 
 import { CAVE_NAME, HOME_PLACES, NO_SKY_HUBS } from './sky-clock.js?v=1cff67cf';
 import { apartmentQuarterAt } from './quarter.js?v=16fc30c2';
+import { readRoomVisit } from './home-rooms.js?v=ad14001e';
 import { isEnchantedForest } from './enchanted-forests.js?v=f280df86';
 import { isCarTsid, stationByTsid } from './subway.js?v=a5efa28d';
 import { UNDERGROUND_STREETS } from './underground-streets.js?v=cc1ea1de';
@@ -56,7 +57,7 @@ export function indoorReason({ street = null, interior = false, place = null } =
   if (String(street.hubId ?? '') === 'home') return tsid === HOME_STREET ? null : 'a home\'s room';
   if (interior === true) return 'indoors (its ecology row)';
   if (street.isHouse === true) return 'a house';
-  if (/^MPH_\d+_(IN\d*|T\d+|(?:APT|TREE)\d*)$/.test(tsid)) return 'a visited home\'s room';
+  if (/^MPH_\d+_(IN\d*|T\d+)$/.test(tsid) || readRoomVisit(tsid)) return 'a visited home\'s room';
   if (apartmentQuarterAt(tsid)) return 'an apartment tower';
   if (isEnchantedForest(tsid)) return 'inside a giant trunk';
   if (stationByTsid(tsid) || isCarTsid(tsid)) return 'the subway';

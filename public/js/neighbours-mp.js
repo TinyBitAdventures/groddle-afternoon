@@ -31,19 +31,19 @@ import { normalizeVisitIcons } from './giant-icons.js?v=d8383055';
 import { GIFT_WRAPPED } from './gifts.js?v=d7288bd3';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=4f7f6ee6';
 import { housePlace, isHousePlace } from './home-floors.js?v=26e9921a';
-import { cleanRoomNo, placeName, readPlaceName } from './home-rooms.js?v=ad14001e';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=1f3c9d6c';
+import { placeName, readPlaceName, readRoomVisit, readRoomYard, roomStreet, roomVisitScene } from './home-rooms.js?v=ad14001e';
+import { HOME_KINDS, HOME_KIND_NAMES, ROOM_KINDS, placeOf } from './home-kinds.js?v=e545624e';
 import { blockOf, lotHouseOf } from './quarter.js?v=16fc30c2';
 import { isLotHouseSprite } from './lot-houses.js?v=7c8e1d0e';
 import { cleanCopyTag } from './tools.js?v=0ee68ad3';
-import { cleanHome, homeKind, keyPlace } from './home-keys.js?v=e252b858';
+import { cleanHome, homeKind, homeNoun, keyPlace } from './home-keys.js?v=e252b858';
 
 export { keyPlace };
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
 /** The realtime server's street for a player's house. */
-export const HOUSE_STREET_PREFIX = 'HOUSE_';
+export const HOUSE_STREET_PREFIX = HOME_KINDS.house.realtime;
 /**
  * MPVISIT: a floor of a home's Tower, TOWER_<id>_<floor>. The source's Tower
  * is a public home location (locations/tower.js:2-22): anyone the owner has
@@ -52,9 +52,9 @@ export const HOUSE_STREET_PREFIX = 'HOUSE_';
  */
 export const TOWER_STREET_PREFIX = 'TOWER_';
 /** The realtime server's street for a player's treehouse room (homes.go TREE_<id>, 2026-12-06). */
-export const TREEHOUSE_STREET_PREFIX = 'TREE_';
+export const TREEHOUSE_STREET_PREFIX = HOME_KINDS.treehouse.realtime;
 /** A visit scene in someone's treehouse: MPH_<id>_TREE. */
-export const TREEHOUSE_SCENE_SUFFIX = '_TREE';
+export const TREEHOUSE_SCENE_SUFFIX = HOME_KINDS.treehouse.visit;
 /** The scene tsid a visitor stands in on someone's home street or in their house. */
 export const VISIT_SCENE_PREFIX = 'MPH_';
 
@@ -92,6 +92,7 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   // apartment key its "house" says "apartment". The place choice and its labels are ours (one keyring, two places).
   roommateApartment: 'Roommate alert! Your friend will have access to everything in your apartment, including your crops and cabinet.',
   roommateTreehouse: 'Roommate alert! Your friend will have access to everything in your treehouse, including your crops and cabinet.',
+  roommateModel: 'Roommate alert! Your friend will have access to everything in your model home, including your crops and cabinet.',
   keyPlaceLabel: 'Which key?',
   success: 'Success!',
   // ACLKeyGivenElementUI.as 34, 48-49, 64-65; ACLKeyReceivedElementUI.as 40, 69, 78.
@@ -99,7 +100,7 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   yes: 'Yes',
   no: 'No',
   // `where`: which of your homes (home-keys.js yourHome), as you may have several.
-  revokeConfirm: (name, place = 'house', where = `your ${homeKind(place)}`) => `Are you sure you want to revoke ${possessive(name)} access to ${where}? If they're currently in your ${homeKind(place)}, they'll be kicked out.`,
+  revokeConfirm: (name, place = 'house', where = `your ${homeNoun(place)}`) => `Are you sure you want to revoke ${possessive(name)} access to ${where}? If they're currently in your ${homeNoun(place)}, they'll be kicked out.`,
   visit: 'Visit',
   alreadyHere: 'You are already here!',
   // Ours: no friends to give a key to, nothing received.
@@ -122,12 +123,15 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   /** Ours (place doors, 2026-12-13): an apartment's own locked line (homes.go homeTextLockedApt). */
   aptLocked: 'That apartment is locked.',
   veryWell: 'Very well',
-  keyGiven: (name, place = 'house') => `${name} sent you a key to their ${homeKind(place)}! (Keys can be found at your Magic Rock.)`,
+  keyGiven: (name, place = 'house') => `${name} sent you a key to their ${homeNoun(place)}! (Keys can be found at your Magic Rock.)`,
   /** Ours: let in at a treehouse door (the realtime server's words come first). */
   letYouInTree: (name) => `${name || 'The owner'} has let you into their treehouse.`,
   treeLocked: 'That treehouse is locked.',
+  /** Ours (own-a-model-home): the same two at a model home's door. */
+  letYouInModel: (name) => `${name || 'The owner'} has let you into their model home.`,
+  modelLocked: 'That model home is locked.',
   // Ours: the source sent the keyring's update alone.
-  keyTaken: (name, place = 'house') => `${name} took back the key to their ${homeKind(place)}.`,
+  keyTaken: (name, place = 'house') => `${name} took back the key to their ${homeNoun(place)}.`,
   /** inc_houses.js 452-457: a blocked visitor at the door. */
   blocking: (name) => `${name || 'The owner'} is blocking you.`,
   // Ours, plain words: the door, the way back, being walked out.
@@ -137,11 +141,11 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   noAnswer: (name) => `${name || 'The owner'} didn't answer the door.`,
   // inc_houses.js:462.
   asked: (name) => `You've already asked ${name || 'the owner'} if you can enter - be patient!`,
-  outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${homeKind(place)} was taken back, so you are outside again.`,
-  // Ours: the owner gave the apartment up (inc_pols.js 178-191 walked everyone out to the door).
-  outGone: (name) => `${name || 'The owner'} gave up their apartment, so you are outside again.`,
+  outRevoked: (name, place = 'house') => `Your key to ${possessive(name)} ${homeNoun(place)} was taken back, so you are outside again.`,
+  // Ours: the owner gave the apartment, treehouse or model home up (inc_pols.js 178-191 walked everyone out to the door).
+  outGone: (name, noun = 'apartment') => `${name || 'The owner'} gave up their ${noun}, so you are outside again.`,
   // Ours (place doors): the owner locked the place you were in.
-  outLocked: (name, place = 'house') => `${name || 'The owner'} locked their ${place}, so you are outside again.`,
+  outLocked: (name, place = 'house') => `${name || 'The owner'} locked their ${homeNoun(place)}, so you are outside again.`,
   outOwnerLeft: (name) => `${name || 'The owner'} went offline, so you are outside again.`,
   belongs: (name) => `That belongs to ${name || 'the owner'}.`,
   visited: (name) => `You visited ${homeStreetName(name)}.`,
@@ -162,10 +166,10 @@ export function mayTendYard(yard, key, aptKey = false) {
   // The apartment balcony's and Bog cellar's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
   // R99 / #1851: 'balcony:1', 'bog_cellar:1' and 'tree:1' are a second apartment's and treehouse's. `key` and `aptKey` are of the home
   // the visit is at (visitKeyPlaces), as each has keys of its own (I772).
-  if (/^(balcony|bog_cellar)(:|$)/.test(yard)) return aptKey === true;
-  // Lane treeyard: the treehouse yard's (yard "tree"): the treehouse's key, as its own door and cabinets.
-  if (/^tree(:|$)/.test(yard)) return key === true;
-  return key === true || yard === 'street';
+  // Lane treeyard: the treehouse yard's (yard "tree"): the treehouse's key, as its own door and cabinets; a model home's ("model:1") the same.
+  const room = readRoomYard(yard);
+  if (room) return (room.kind === 'apartment' ? aptKey : key) === true;
+  return yard === 'street' || (yard === 'back' && key === true);
 }
 
 /**
@@ -248,6 +252,9 @@ function houseFloorOf(value) {
   return Number.isInteger(n) && n >= 1 && n <= HOUSE_UPPER_FLOORS ? n : 0;
 }
 
+/** A kind of home with room numbers (js/home-kinds.js): apartment, treehouse, model. */
+const isRoomKind = (room) => ROOM_KINDS.includes(room);
+
 /**
  * The realtime server's street for a home: HOME_<id>, HOUSE_<id> (the house's ground floor),
  * HOUSE_<id>_<floor> (an upper floor, G1249), or TOWER_<id>_<floor>. Every floor of the house is the
@@ -257,12 +264,13 @@ export function homeStreetFor(ownerId, room = 'street', floor = 0) {
   const id = positiveId(ownerId);
   if (!id) return '';
   if (room === 'tower') return `${TOWER_STREET_PREFIX}${id}_${towerFloorOf(floor)}`;
-  // The owner's apartment (js/apartment.js): APT_<id>, a place of the house's (homes.go apartmentOwner).
+  // The owner's apartment (js/apartment.js): APT_<id>, a place of the house's (homes.go apartmentOwner); their treehouse
+  // (js/treehouse.js): TREE_<id>, opened by a house key or a knock at its door (homes.go); a model home: MODEL_<id>_<n>.
   // R99: `floor` is which of their apartments (APT_<id>_<n>, js/home-rooms.js; the first has none), as of their treehouses.
-  if (room === 'apartment') return `${APARTMENT_STREET_PREFIX}${id}${cleanRoomNo(floor) ? `_${cleanRoomNo(floor)}` : ''}`;
-  // The owner's treehouse (js/treehouse.js): TREE_<id>, opened by a house key or a knock at its door (homes.go).
-  if (room === 'treehouse') return `${TREEHOUSE_STREET_PREFIX}${id}${cleanRoomNo(floor) ? `_${cleanRoomNo(floor)}` : ''}`;
-  if (room !== 'interior') return `${HOME_STREET_PREFIX}${id}`;
+  if (isRoomKind(room)) return roomStreet(id, room, floor);
+  if ((room ?? 'street') === 'street') return `${HOME_STREET_PREFIX}${id}`;
+  // A room no home has is no street, never the owner's home street.
+  if (room !== 'interior') return '';
   const f = houseFloorOf(floor);
   return f ? `${HOUSE_STREET_PREFIX}${id}_${f}` : `${HOUSE_STREET_PREFIX}${id}`;
 }
@@ -272,7 +280,10 @@ export function houseFloorStreet(ownerId, floor) {
   return houseFloorOf(floor) && Number(floor) === houseFloorOf(floor) ? homeStreetFor(ownerId, 'interior', floor) : '';
 }
 
-/** { owner, room, floor } a realtime home street names (homeStreetFor's inverse), or null: the one parser, drops-mp.js homePlaceOf. */
+/**
+ * { owner, room, floor } a realtime home street names, or null: the one parser of the home street, the house and the
+ * Tower, drops-mp.js homePlaceOf. An apartment, a treehouse or a model home is js/home-rooms.js readRoomStreet's.
+ */
 export function readHomeStreet(street) {
   return homePlaceOf(street);
 }
@@ -295,26 +306,27 @@ export function summonHomePlace({ street = '', me = 0, inHome = false, visiting 
 
 /**
  * The visit scene's tsid (engine.enterScene): MPH_<id> on the street, MPH_<id>_IN on the house's
- * ground floor, MPH_<id>_IN<n> on an upper floor (R5, G1313), MPH_<id>_T<n> on a Tower floor.
+ * ground floor, MPH_<id>_IN<n> on an upper floor (R5, G1313), MPH_<id>_T<n> on a Tower floor, and
+ * MPH_<id>_APT, _TREE or _MODEL with the room's number in a further home; '' for a room no home has.
  */
 export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
   const id = positiveId(ownerId);
   if (!id) return '';
   if (room === 'tower') return `${VISIT_SCENE_PREFIX}${id}_T${towerFloorOf(floor)}`;
-  if (room === 'apartment') return `${VISIT_SCENE_PREFIX}${id}${APARTMENT_SCENE_SUFFIX}${cleanRoomNo(floor) || ''}`;
-  if (room === 'treehouse') return `${VISIT_SCENE_PREFIX}${id}${TREEHOUSE_SCENE_SUFFIX}${cleanRoomNo(floor) || ''}`;
-  if (room !== 'interior') return `${VISIT_SCENE_PREFIX}${id}`;
+  if (isRoomKind(room)) return roomVisitScene(id, room, floor);
+  if ((room ?? 'street') === 'street') return `${VISIT_SCENE_PREFIX}${id}`;
+  if (room !== 'interior') return '';
   const f = houseFloorOf(floor);
   return `${VISIT_SCENE_PREFIX}${id}_IN${f || ''}`;
 }
 
 /** { owner, room, floor } a visit scene tsid names (floor 0 on the street and the house's ground floor), or null. */
 export function readVisitScene(tsid) {
-  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d|_(?:APT|TREE)(?:[1-9]\d?)?)?$/.exec(String(tsid || ''));
+  // R99: `floor` of an apartment, a treehouse or a model home is which of the owner's it is (0 the first).
+  const own = readRoomVisit(tsid);
+  if (own) return { owner: own.owner, room: own.kind, floor: own.room };
+  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d)?$/.exec(String(tsid || ''));
   if (!m) return null;
-  // R99: `floor` of an apartment or a treehouse is which of the owner's it is (0 the first).
-  if (m[2]?.startsWith(APARTMENT_SCENE_SUFFIX)) return { owner: Number(m[1]), room: 'apartment', floor: cleanRoomNo(m[2].slice(APARTMENT_SCENE_SUFFIX.length)) };
-  if (m[2]?.startsWith(TREEHOUSE_SCENE_SUFFIX)) return { owner: Number(m[1]), room: 'treehouse', floor: cleanRoomNo(m[2].slice(TREEHOUSE_SCENE_SUFFIX.length)) };
   if (m[2]?.startsWith('_T')) return { owner: Number(m[1]), room: 'tower', floor: Number(m[2].slice(2)) };
   if (m[2]) return { owner: Number(m[1]), room: 'interior', floor: Number(m[2].slice(3)) || 0 };
   return { owner: Number(m[1]), room: 'street', floor: 0 };
@@ -334,9 +346,9 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
   if (!scene?.owner) return null;
   const at = Number.isFinite(Number(x)) && x !== null ? Math.round(Number(x)) : null;
   if (scene.room === 'interior') return through ? null : { owner: scene.owner, room: 'street', floor: 0, at: null, door: true };
-  // An apartment's outside is its hall, a treehouse's its block: the street the visit came from, nothing asked again.
-  if (scene.room === 'apartment' || scene.room === 'treehouse') return null;
+  // An apartment's outside is its hall, a treehouse's or a model home's its block: the street the visit came from, nothing asked again.
   if (scene.room === 'tower') return { owner: scene.owner, room: 'tower', floor: Number(scene.floor) || 0, at, door: false };
+  if ((scene.room ?? 'street') !== 'street') return null;
   return { owner: scene.owner, room: 'street', floor: 0, at, door: false };
 }
 
@@ -345,11 +357,15 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
  * realtimeStreet query): someone's home they visit, or their own home when
  * they are there. A Tower floor is TOWER_<id>_<floor> for its owner and its
  * visitors alike (MPVISIT), and so is an upper house floor, HOUSE_<id>_<floor> (G1249; R5, G1313).
+ * `place`: the one of your further homes you are in, by its name ('model:1'); `apartment` and `treehouse`
+ * with `roomNo` say the same of those two.
  */
-export function sharedHomeStreet({ visit = null, me = 0, inHome = false, away = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false, roomNo = 0 } = {}) {
+export function sharedHomeStreet({ visit = null, me = 0, inHome = false, away = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false, roomNo = 0, place = '' } = {}) {
   if (visit?.owner) return homeStreetFor(visit.owner, visit.room, visit.floor);
   // #1116: `away`, in a room entered from your home (its way back): no part of the home.
   if (!inHome || away || !positiveId(me)) return '';
+  const at = place ? readPlaceName(place) : null;
+  if (place) return at ? homeStreetFor(me, at.kind, at.room) : '';
   // Your own apartment (js/apartment.js): APT_<id>, shared with those you let in.
   if (apartment) return homeStreetFor(me, 'apartment', roomNo);
   // Your own treehouse (js/treehouse.js): TREE_<id>, shared with those you let in and its key-holders.
@@ -414,9 +430,8 @@ export const INSIDE_HOUSE = 'house';
 export const INSIDE_APARTMENT = 'apartment';
 /** The owner's treehouse (js/treehouse.js; homes.go placeTreehouse, 2026-12-06): a knock at its door lets you in there only. */
 export const INSIDE_TREEHOUSE = 'treehouse';
-const INSIDE_PLACES = [INSIDE_HOUSE, INSIDE_APARTMENT, INSIDE_TREEHOUSE];
-// R99: and a second apartment's or treehouse's own name (apartment:1).
-const insidePlace = (place) => (INSIDE_PLACES.includes(place) || readPlaceName(place) ? place : INSIDE_HOUSE);
+// R99: and a second apartment's, treehouse's or a model home's own name (apartment:1); the house where none is named, '' for no home.
+const insidePlace = (place) => keyPlace(place);
 const proofKeys = (id) => [...insideProofs.keys()].filter((k) => k.startsWith(`${id}:`));
 
 /** Keeps a let-in proof for owner (anything not shaped like one is ignored). */
@@ -431,9 +446,10 @@ export function rememberInside(owner, proof, now = Date.now()) {
     const claims = JSON.parse(atob(body + '='.repeat((4 - (body.length % 4)) % 4)));
     exp = Number(claims?.exp) || 0;
     // The place it lets you into (homes.go insideProof "at"): the house's, the apartment's or the treehouse's. None: the house's.
+    // One this game does not know is dropped: it opens nothing here, least of all the house.
     at = insidePlace(claims?.at);
   } catch { /* not a proof */ }
-  if (exp * 1000 <= now) return false;
+  if (!at || exp * 1000 <= now) return false;
   insideProofs.set(`${id}:${at}`, { token, until: exp * 1000 });
   return true;
 }
@@ -465,13 +481,16 @@ export function forgetInside(owner) {
   for (const k of proofKeys(id)) insideProofs.delete(k);
 }
 
+/** The mark of a visit answer that says you may be in that kind of home: insideApartment, insideTreehouse, insideModel. */
+const insideFlag = (kind) => `inside${kind[0].toUpperCase()}${kind.slice(1)}`;
+
 /**
  * #934 (R31): whether a fresh read of a home (normalizeHomeView) lost a place the shown one had: the house
- * (`inside`) or the apartment (`insideApartment`). Only being walked out (home_out) takes those away; a read
+ * (`inside`) or the further home it is at (`insideApartment`, ..). Only being walked out (home_out) takes those away; a read
  * without a live let-in proof must not.
  */
 export function lostInside(shown, read) {
-  return ['inside', 'insideApartment', 'insideTreehouse'].some((k) => shown?.[k] === true && read?.[k] !== true);
+  return ['inside', ...ROOM_KINDS.map(insideFlag)].some((k) => shown?.[k] === true && read?.[k] !== true);
 }
 
 /** `in=<proof>` for a site query, joined with `sep` ('?' or '&'), or ''; `place` the proof's place (#1258: the treehouse's, the apartment's). */
@@ -620,8 +639,8 @@ export function visitLotHouse(row) {
   return sprite && sprite === row?.sprite ? { street: blockOf(street).tsid, lot, sprite } : null;
 }
 
-/** The owner's treehouse lot in a visit answer ({ street, lot, style }), checked, or null. PURE. */
-function visitTreehouse(row) {
+/** The owner's treehouse or model home lot in a visit answer ({ street, lot, style }), checked, or null. PURE. */
+function visitHomeLot(row) {
   const lot = Number(row?.lot);
   const street = typeof row?.street === 'string' && /^G[A-Z0-9]{8,23}$/.test(row.street) ? row.street : '';
   return street && Number.isInteger(lot) && lot > 0 ? { street, lot, style: typeof row.style === 'string' ? row.style.slice(0, 8) : '' } : null;
@@ -633,20 +652,22 @@ function visitTreehouse(row) {
  */
 /**
  * R99: the site's visit answer as one place's door shows it: of a second apartment or treehouse (`place`
- * 'apartment:1') its room is what the visit's apartment (treehouse) is, and whether you may be inside it. The rooms
- * of the others leave this copy either way. PURE.
+ * 'apartment:1') its room is what the visit's apartment (treehouse) is, and whether you may be inside it; a model
+ * home's (`model:1`) is the visit's `model`. The rooms of the others leave this copy either way. PURE.
  */
 export function homeAnswerAt(answer, place = '') {
   if (!answer || typeof answer !== 'object') return answer;
-  const { apartmentRooms, treehouseRooms, ...homes } = answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {};
+  const all = answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {};
+  const homes = { ...all };
+  for (const kind of ROOM_KINDS) delete homes[HOME_KINDS[kind].savedRooms];
   const at = readPlaceName(place);
   if (!at?.room) return { ...answer, homes };
-  const rooms = at.kind === 'apartment' ? apartmentRooms : treehouseRooms;
+  const rooms = all[HOME_KINDS[at.kind].savedRooms];
   const row = (Array.isArray(answer.rooms) ? answer.rooms : []).find((r) => r?.at === placeName(at.kind, at.room)) || null;
   const room = row && rooms && typeof rooms === 'object' ? rooms[at.room] : null;
   delete homes[at.kind];
   if (room && typeof room === 'object') homes[at.kind] = room;
-  return { ...answer, homes, [at.kind]: row, [at.kind === 'apartment' ? 'insideApartment' : 'insideTreehouse']: Boolean(row) };
+  return { ...answer, homes, [at.kind]: row, [insideFlag(at.kind)]: Boolean(row) };
 }
 
 export function normalizeHomeView(raw, place = '') {
@@ -664,7 +685,7 @@ export function normalizeHomeView(raw, place = '') {
     // owner's region style moved to. Glitch drew the owner's own chassis config (inc_homes.js 2478-2501).
     home: { owned: true, style, house: visitHouse(answer.home.house), lotHouse: visitLotHouse(answer.home.lotHouse) },
     homes: answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {},
-    // I772: a key opens one home: `key` is one to the place the visit is at when that is a treehouse, else to the
+    // I772: a key opens one home: `key` is one to the place the visit is at when that is a treehouse or a model home, else to the
     // house, and `aptKey` one to its apartment (Neighbours::visit keys; a site from before says key and aptKey).
     ...keysHere(answer, readPlaceName(place)),
     // G1018: whether this answer shows the house and back yard (Neighbours::forVisitor): the owner, a
@@ -678,9 +699,14 @@ export function normalizeHomeView(raw, place = '') {
     // The owner's treehouse (js/treehouse.js, 2026-12-06): its room (homes.treehouse) and where it stands, shown
     // only to its owner, a key-holder of the house or one let in at its door (Neighbours::forVisitor).
     insideTreehouse: answer.insideTreehouse === true,
-    treehouse: visitTreehouse(answer.treehouse),
+    treehouse: visitHomeLot(answer.treehouse),
+    // The model home the visit is at (place 'model:1'): its room (homes.model) and where it stands.
+    insideModel: answer.insideModel === true,
+    model: visitHomeLot(answer.model),
+    // Which of the owner's further homes this answer was read for ('model:1'), '' for none.
+    at: placeName(readPlaceName(place)?.kind, readPlaceName(place)?.room),
     // Place doors (ours, 2026-12-13): each place's door setting (PlaceAccess), 'knock' where none came.
-    access: normalizePlaceAccess({ access: answer.access })?.access || { house: 'knock', apartment: 'knock', treehouse: 'knock' },
+    access: normalizePlaceAccess({ access: answer.access })?.access || Object.fromEntries(PLACE_ACCESS_PLACES.map((p) => [p, 'knock'])),
     pass: typeof answer.pass?.token === 'string' && answer.pass.token ? answer.pass.token : '',
     // R31 (#522): how long the site said the pass is good for (Neighbours::PASS_TTL), in seconds.
     passTtl: typeof answer.pass?.token === 'string' && answer.pass.token ? visitPassTtl(answer.pass.expiresIn) : 0,
@@ -813,7 +839,7 @@ export function ownerStacksFor(view, room, { floor = 0, roomX = 0, tsid = '' } =
 export function normalizeKeys(answer) {
   const rows = (list) => (Array.isArray(list) ? list : [])
     .map((r) => ({ id: positiveId(r?.id), name: String(r?.name || '').slice(0, 40), at: typeof r?.at === 'string' ? r.at : '', ...cleanHome(r) }))
-    .filter((r) => r.id && r.name);
+    .filter((r) => r.id && r.name && r.place);
   const exact = Boolean(answer?.homeKeys && typeof answer.homeKeys === 'object' && Array.isArray(answer.homes));
   const from = exact ? answer.homeKeys : answer;
   return {
@@ -829,19 +855,24 @@ export function normalizeKeys(answer) {
   };
 }
 
-/** What a key's place is called where the site or server knows kinds only: the house's key opened every treehouse. */
-const oldKeyPlace = (place) => (homeKind(place) === 'apartment' ? 'apartment' : 'house');
+/** What a key's place is called where the site or server knows kinds only: the house's key opened every treehouse, and none a model home (''). */
+const OLD_KEY_PLACE = Object.freeze({ house: 'house', apartment: 'apartment', treehouse: 'house' });
+const oldKeyPlace = (place) => OLD_KEY_PLACE[homeKind(place)] || '';
 
 /** Whether the keyring says I hold a key to that home of owner's ('house', 'apartment:1'). */
 export function holdsKeyFrom(keys, ownerId, place = 'house') {
   const want = keys?.exact ? keyPlace(place) : oldKeyPlace(place);
-  return Boolean(keys?.received?.some((r) => r.id === positiveId(ownerId) && keyPlace(r.place) === want));
+  return Boolean(want && keys?.received?.some((r) => r.id === positiveId(ownerId) && keyPlace(r.place) === want));
 }
 
-/** The homes whose keys a visit's `key` and `aptKey` are: a treehouse's at a treehouse, else the house's; its apartment's. */
+/** The rooms of a visit that are the house's to open: its street, its floors, the Tower. */
+const HOUSE_ROOMS = Object.freeze(['', 'street', 'interior', 'tower', 'apartment']);
+
+/** The homes whose keys a visit's `key` and `aptKey` are: a treehouse's (a model home's) at one, else the house's, '' where there is no such home; its apartment's. */
 export function visitKeyPlaces(visit) {
-  const { room = '', roomNo = 0 } = visit || {};
-  return { key: room === 'treehouse' ? placeName('treehouse', roomNo) : 'house', aptKey: placeName('apartment', room === 'apartment' ? roomNo : 0) };
+  const { roomNo = 0 } = visit || {};
+  const room = visit?.room ?? '';
+  return { key: HOUSE_ROOMS.includes(room) ? 'house' : placeName(room, roomNo), aptKey: placeName('apartment', room === 'apartment' ? roomNo : 0) };
 }
 
 /** `key` and `aptKey` for the place `at` ({ kind, room } or null) out of an answer: its `keys` (home by home, I772), else its own two. */
@@ -859,17 +890,18 @@ export function visitKeyFlag(msg, visit) {
   const want = visitKeyPlaces(visit);
   // A server from before each home had keys names the kind only.
   const place = typeof msg?.place === 'string' ? msg.place : '';
-  if (!place) return msg?.at === 'apartment' ? 'aptKey' : 'key';
+  const at = msg?.at ?? 'house';
+  if (!place) return at === 'apartment' ? 'aptKey' : ['house', 'treehouse'].includes(at) ? 'key' : '';
   return Object.keys(want).find((k) => want[k] === place) || '';
 }
 
 /** Glitch's roommate warning under a give, by the kind of home. */
-export const roommateText = (place) => ({ apartment: NEIGHBOURS_TEXT.roommateApartment, treehouse: NEIGHBOURS_TEXT.roommateTreehouse }[homeKind(place)] || NEIGHBOURS_TEXT.roommate);
+export const roommateText = (place) => ({ house: NEIGHBOURS_TEXT.roommate, apartment: NEIGHBOURS_TEXT.roommateApartment, treehouse: NEIGHBOURS_TEXT.roommateTreehouse, model: NEIGHBOURS_TEXT.roommateModel }[homeKind(place)] || '');
 
 /** The keys I gave to one home, newest first. */
 export function keysGivenTo(keys, place = 'house') {
   const want = keyPlace(place);
-  return (keys?.given || []).filter((r) => keyPlace(r.place) === want);
+  return want ? (keys?.given || []).filter((r) => keyPlace(r.place) === want) : [];
 }
 
 /**
@@ -890,19 +922,18 @@ export function mayOpenApartment({ me = 0, owner = 0, aptKey = false, letIn = fa
 
 /**
  * The owner's gardens a waiting tend act is on (src/HomeTending.php yard): the back yard, the apartment balcony,
- * the treehouse's yard (yard "tree", lane treeyard: homes.treehouse.yard), else the home street.
+ * the treehouse's yard (yard "tree", lane treeyard: homes.treehouse.yard), a model home's ("model:1"), or the home
+ * street. Null for a yard this game does not know.
  */
 export function tendGardensFor(st, yard) {
   if (yard === 'back') return st?.backCult || null;
   // R99 / #1851: each apartment's (balcony or Bog cellar) and treehouse's own ('balcony:1', 'bog_cellar:1'), whichever is shown (homes-feature homeRoomParts).
-  const own = /^(balcony|bog_cellar|tree)(?::([1-9]\d?))?$/.exec(String(yard || ''));
+  const own = readRoomYard(yard);
   if (own) {
-    const kind = own[1] === 'tree' ? 'treehouse' : 'apartment';
-    const field = own[1] === 'bog_cellar' ? 'bog' : 'cult';
-    if (typeof st?.roomParts === 'function') return st.roomParts(kind, cleanRoomNo(own[2]))?.[field] || null;
-    return cleanRoomNo(own[2]) ? null : (own[1] === 'tree' ? st?.treeCult : own[1] === 'bog_cellar' ? st?.bogCult : st?.aptCult) || null;
+    if (typeof st?.roomParts === 'function') return st.roomParts(own.kind, own.room)?.[own.yard === 'bog_cellar' ? 'bog' : 'cult'] || null;
+    return own.room ? null : { tree: st?.treeCult, bog_cellar: st?.bogCult, balcony: st?.aptCult }[own.yard] || null;
   }
-  return st?.cult || null;
+  return yard === 'street' ? st?.cult || null : null;
 }
 
 /**
@@ -954,7 +985,8 @@ export function hiddenRefusalText(why, text = '') {
 }
 
 export function outText(why, ownerName, place = 'house') {
-  if (why === 'gone') return NEIGHBOURS_TEXT.outGone(ownerName);
+  // A house is never given up: with no home named, it is the apartment.
+  if (why === 'gone') return NEIGHBOURS_TEXT.outGone(ownerName, place === 'house' ? undefined : homeNoun(place));
   if (why === 'locked') return NEIGHBOURS_TEXT.outLocked(ownerName, place);
   return why === 'revoked' ? NEIGHBOURS_TEXT.outRevoked(ownerName, place) : NEIGHBOURS_TEXT.outOwnerLeft(ownerName);
 }
@@ -1217,7 +1249,7 @@ export function applyTendAct(garden, act, tick = null) {
 /** A tended garden's yard (HomeTending.php, `y` in the realtime server's home_tended); none named is the street. Null: a yard this game does not know. */
 function tendYard(a) {
   const yard = String(a?.yard ?? a?.y ?? 'street');
-  return /^(street|back|(balcony|bog_cellar|tree)(:[1-9]\d?)?)$/.test(yard) ? yard : null;
+  return yard === 'street' || yard === 'back' || readRoomYard(yard) ? yard : null;
 }
 
 /**
@@ -1424,7 +1456,7 @@ export function normalizeNeighboursSlice(slice) {
 // ---------------------------------------------------------------------------
 // Place doors (ours, Austin 2026-12-13: "With all of the extra livable spaces, it would be nice if each
 // one could be uniquely managed, whether locked or open"). Each of your places (the house, the apartment,
-// the treehouse) has its own door setting, kept by the site (groddle-afternoon-site src/PlaceAccess.php)
+// the treehouse, each model home) has its own door setting, kept by the site (groddle-afternoon-site src/PlaceAccess.php)
 // and held to by the realtime server (homes.go accessOf): open (anyone you don't block comes in), knock
 // (the default, as every place was: key holders come in, others knock and you choose) or locked (key
 // holders only). Set from the Your places window, on each place's card (game.js renderHomePanel).
@@ -1433,8 +1465,8 @@ export function normalizeNeighboursSlice(slice) {
 /** The settings, in the order the cards show them. */
 export const PLACE_ACCESS_STATES = Object.freeze(['open', 'knock', 'locked']);
 
-/** The places with a door setting, in the Your places window's order. */
-export const PLACE_ACCESS_PLACES = Object.freeze(['house', 'apartment', 'treehouse']);
+/** The first home of each kind, which has a door setting by the kind's own name, in the Your places window's order; a further one's is by its number. */
+export const PLACE_ACCESS_PLACES = Object.freeze(HOME_KIND_NAMES.filter((kind) => placeOf(kind)));
 
 export const PLACE_ACCESS_TEXT = Object.freeze({
   heading: 'Who can come in',
@@ -1461,7 +1493,7 @@ export function normalizePlaceAccess(answer) {
     access[place] = PLACE_ACCESS_STATES.includes(v) ? v : 'knock';
     places[place] = answer.places?.[place] === true;
   }
-  // R99: each of your other apartments and treehouses has a door of its own (apartment:1).
+  // R99: each of your other apartments and treehouses, and every model home, has a door of its own (apartment:1).
   for (const place of Object.keys(answer.places && typeof answer.places === 'object' ? answer.places : {})) {
     if (!readPlaceName(place)?.room || answer.places[place] !== true) continue;
     const v = answer.access?.[place];
@@ -1477,22 +1509,19 @@ export function normalizePlaceAccess(answer) {
  * [{ value, label, tip, on }] }.
  */
 export function placeDoorControl(place, state) {
-  const kind = readPlaceName(place)?.kind || place;
-  if (!state || !PLACE_ACCESS_PLACES.includes(kind) || state.places?.[place] !== true) return null;
+  if (!state || !place || !homeKind(place) || state.places?.[place] !== true) return null;
+  const noun = homeNoun(place);
   const now = PLACE_ACCESS_STATES.includes(state.access?.[place]) ? state.access[place] : 'knock';
   return {
     place,
-    label: PLACE_ACCESS_TEXT.group(kind),
-    options: PLACE_ACCESS_STATES.map((value) => ({ value, label: PLACE_ACCESS_TEXT[value], tip: PLACE_ACCESS_TEXT[`${value}Tip`](kind), on: value === now })),
+    label: PLACE_ACCESS_TEXT.group(noun),
+    options: PLACE_ACCESS_STATES.map((value) => ({ value, label: PLACE_ACCESS_TEXT[value], tip: PLACE_ACCESS_TEXT[`${value}Tip`](noun), on: value === now })),
   };
 }
 
-/** PURE: the locked line a visitor reads at a place's door (homes.go homeLockedText). */
+/** PURE: the locked line a visitor reads at a place's door (homes.go homeLockedText); '' for no home. */
 export function placeLockedText(place) {
-  const kind = readPlaceName(place)?.kind || place;
-  if (kind === 'apartment') return NEIGHBOURS_TEXT.aptLocked;
-  if (kind === 'treehouse') return NEIGHBOURS_TEXT.treeLocked;
-  return NEIGHBOURS_TEXT.houseLocked;
+  return { house: NEIGHBOURS_TEXT.houseLocked, apartment: NEIGHBOURS_TEXT.aptLocked, treehouse: NEIGHBOURS_TEXT.treeLocked, model: NEIGHBOURS_TEXT.modelLocked }[homeKind(place)] || '';
 }
 
 const escapeAttr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

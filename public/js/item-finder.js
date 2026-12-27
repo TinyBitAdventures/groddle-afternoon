@@ -1,7 +1,7 @@
 /**
  * I345 (Austin 2026-12-16; asked for by players, #945): one search over everything you keep, from
  * anywhere: the pack and its bags, and every cabinet, refrigerator, display box and furniture store in
- * your house, Tower, apartment and treehouse. One row an item, its total, and each place that holds some.
+ * your house, Tower, apartment, treehouse and model home. One row an item, its total, and each place that holds some.
  *
  * Glitch's Inventory Search (InventorySearch.as, js/ui/pack-row.js) knew only the pack and its bags, and
  * drew one row a stack. Ours answers "where did I put it?" and "how many have I got?" together. It only
@@ -18,6 +18,8 @@
  *   the stack's id in the save), x (where in the room) }
  */
 
+import { HOME_KINDS, ROOM_KINDS } from './home-kinds.js?v=e545624e';
+
 /** The search's letters before it answers (the client's: SuperSearch.as 972-979, WorldModel.as 470). */
 export const FINDER_MIN_CHARS = 2;
 /** Most item rows drawn (a two-letter search over a full house). */
@@ -31,8 +33,8 @@ export const FINDER_ZONES = Object.freeze([
   Object.freeze({ id: 'you', label: 'On you' }),
   Object.freeze({ id: 'house', label: 'House' }),
   Object.freeze({ id: 'tower', label: 'Tower' }),
-  Object.freeze({ id: 'apartment', label: 'Apartment' }),
-  Object.freeze({ id: 'treehouse', label: 'Treehouse' }),
+  // Each kind of home with rooms (js/home-kinds.js); which one of them it is, is the place's `floor`.
+  ...ROOM_KINDS.map((id) => Object.freeze({ id, label: HOME_KINDS[id].noun[0].toUpperCase() + HOME_KINDS[id].noun.slice(1) })),
 ]);
 const ZONE_LABEL = Object.fromEntries(FINDER_ZONES.map((z) => [z.id, z.label]));
 const ZONE_ORDER = Object.fromEntries(FINDER_ZONES.map((z, i) => [z.id, i]));
@@ -64,7 +66,7 @@ export const FINDER_TEXT = Object.freeze({
   lookNote: "Just a look. You can take things out when you're there.",
   lookSkill: 'With the Eyeballery skill you can look inside from anywhere.',
   noWay: 'There is no way there from here right now.',
-  go: Object.freeze({ house: 'Go to your house', houseUp: (floor) => `Go to the ${floor}`, tower: 'Go to your Tower', apartment: 'Go to your apartment', treehouse: 'Go to your treehouse' }),
+  go: Object.freeze({ house: 'Go to your house', houseUp: (floor) => `Go to the ${floor}`, tower: 'Go to your Tower', ...Object.fromEntries(ROOM_KINDS.map((id) => [id, `Go to your ${HOME_KINDS[id].noun}`])) }),
   shut: 'Close',
 });
 
@@ -85,7 +87,7 @@ export function finderWhere(place) {
   return place?.zone !== 'you' && place?.floorLabel ? `${zone}, ${place.floorLabel}` : zone;
 }
 
-/** PURE: nearest first: on you, the room you stand in, then house, Tower, apartment, treehouse, floor by floor. */
+/** PURE: nearest first: on you, the room you stand in, then house, Tower, apartment, treehouse, model home, floor by floor. */
 export function finderNear(a, b) {
   const step = (p) => (p.zone === 'you' ? 0 : p.here ? 1 : 2);
   return step(a) - step(b) || ZONE_ORDER[a.zone] - ZONE_ORDER[b.zone] || (a.floor || 0) - (b.floor || 0) || (a.order || 0) - (b.order || 0);
