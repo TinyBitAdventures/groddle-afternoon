@@ -798,7 +798,9 @@ export function runLocationEvent(runtime, events, name, ctx = {}) {
         break;
       case 'physics':
         if (!(act.all || target) || !act.param) break;
-        runtime.physics[act.param] = { value: act.value, until: act.duration > 0 ? now + act.duration : Infinity };
+        // #1921: Glitch inc_physics.js:207 clamped expiring physics timers with Math.max(101, ...),
+        // so positive durations never expire on the very next frame (e.g. Purplysa's 4 ms duration).
+        runtime.physics[act.param] = { value: act.value, until: act.duration > 0 ? now + Math.max(101, act.duration) : Infinity };
         effects.push({ type: 'physics', param: act.param, value: act.value, duration: act.duration });
         break;
       case 'physics_reset':

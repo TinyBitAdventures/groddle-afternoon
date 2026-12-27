@@ -574,8 +574,37 @@
     {
      "x": 4300,
      "y": 185
+    },
+    {
+     "x": 4850,
+     "y": 556
     }
    ],
+   "events": {
+    "part3_gravity_on": [
+     {
+      "type": "physics",
+      "param": "gravity",
+      "value": 0.1,
+      "duration": 4000,
+      "all": false
+     },
+     {
+      "type": "physics",
+      "param": "vy_jump",
+      "value": 1,
+      "duration": 4000,
+      "all": false
+     },
+     {
+      "type": "physics",
+      "param": "vx_accel_add_in_air",
+      "value": 2.2,
+      "duration": 4000,
+      "all": false
+     }
+    ]
+   },
    "respawnEvents": [
     "part1_gravity_normal"
    ],
@@ -904,102 +933,102 @@
     },
     {
      "id": "icicles_9",
-     "x": 4826,
-     "y": 445,
-     "w": 72,
-     "h": 67,
-     "body": true,
-     "respawn": true,
-     "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
-    },
-    {
-     "id": "icicles_10",
-     "x": 4840,
-     "y": 277,
-     "w": 86,
-     "h": 54,
-     "body": true,
-     "respawn": true,
-     "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
-    },
-    {
-     "id": "icicles_11",
-     "x": 4836,
-     "y": 112,
-     "w": 72,
-     "h": 55,
-     "body": true,
-     "respawn": true,
-     "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
-    },
-    {
-     "id": "icicles_12",
-     "x": 4970,
-     "y": 349,
-     "w": 76,
-     "h": 54,
-     "body": true,
-     "respawn": true,
-     "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
-    },
-    {
-     "id": "icicles_13",
-     "x": 4973,
-     "y": 209,
-     "w": 66,
-     "h": 54,
-     "body": true,
-     "respawn": true,
-     "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
-    },
-    {
-     "id": "icicles_14",
-     "x": 5110,
-     "y": 356,
-     "w": 71,
-     "h": 57,
-     "body": true,
-     "respawn": true,
-     "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
-    },
-    {
-     "id": "icicles_15",
-     "x": 5110,
-     "y": 202,
-     "w": 69,
+     "x": 4817,
+     "y": 438,
+     "w": 54,
      "h": 52,
      "body": true,
      "respawn": true,
      "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
+    },
+    {
+     "id": "icicles_10",
+     "x": 4829,
+     "y": 271,
+     "w": 64,
+     "h": 42,
+     "body": true,
+     "respawn": true,
+     "onEnter": [],
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
+    },
+    {
+     "id": "icicles_11",
+     "x": 4827,
+     "y": 106,
+     "w": 54,
+     "h": 42,
+     "body": true,
+     "respawn": true,
+     "onEnter": [],
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
+    },
+    {
+     "id": "icicles_12",
+     "x": 4979,
+     "y": 343,
+     "w": 58,
+     "h": 42,
+     "body": true,
+     "respawn": true,
+     "onEnter": [],
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
+    },
+    {
+     "id": "icicles_13",
+     "x": 4981,
+     "y": 203,
+     "w": 50,
+     "h": 42,
+     "body": true,
+     "respawn": true,
+     "onEnter": [],
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
+    },
+    {
+     "id": "icicles_14",
+     "x": 5101,
+     "y": 350,
+     "w": 53,
+     "h": 44,
+     "body": true,
+     "respawn": true,
+     "onEnter": [],
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
+    },
+    {
+     "id": "icicles_15",
+     "x": 5102,
+     "y": 196,
+     "w": 52,
+     "h": 40,
+     "body": true,
+     "respawn": true,
+     "onEnter": [],
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
     },
     {
      "id": "icicles_16",
-     "x": 5251,
-     "y": 412,
-     "w": 76,
-     "h": 58,
+     "x": 5260,
+     "y": 405,
+     "w": 57,
+     "h": 44,
      "body": true,
      "respawn": true,
      "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
     },
     {
      "id": "icicles_17",
-     "x": 5251,
-     "y": 257,
-     "w": 72,
-     "h": 56,
+     "x": 5260,
+     "y": 250,
+     "w": 54,
+     "h": 42,
      "body": true,
      "respawn": true,
      "onEnter": [],
-     "why": "Crystal spike cluster (cave_icicle_1/2 decos, rotated bounds shrunk 15%). The street has 17 Collision-triggered Teleporters and exactly 17 spike clusters: touching one sends the avatar back to the last safe spot."
+     "why": "Crystal spike cluster (cave_icicle_1/2 decos, #1921: trimmed outer airy needle tip <15% opacity while keeping wall base flush)."
     },
     {
      "id": "sections12_back",
