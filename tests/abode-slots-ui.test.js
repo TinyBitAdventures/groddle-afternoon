@@ -77,11 +77,18 @@ describe('abodeSlotsHtml', () => {
     assert.doesNotMatch(html, /<b>x<\/b>/);
     assert.match(html, /data-abode-bonus>Extra slots: 1 used, 0 free</);
   });
-  it('counts every home the window lists: your home street has a tile and is in the total (Austin 2026-12-27)', () => {
-    const html = abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(['model', 'apartment', 'treehouse'], 3), ABODE_DEED_TIERS, { models: 1 }));
-    assert.match(html, /data-abode-held>4 of 7</);
-    assert.deepEqual([...html.matchAll(/data-abode-kind="(\w+)"><span>([^<]*)<\/span><b>([^<]*)</g)].map((m) => m.slice(1)), [['home', 'Home street', '1/1'], ['lot', 'Quarter lot or estate', '1/1'], ['apartment', 'Apartment', '1/1'], ['treehouse', 'Treehouse', '1/1']]);
-    assert.match(html, /Extra slots: 0 used, 3 free/);
+  it('shows 3 abode types (House, Apartment, Treehouse): starter house + estate counts as 2 houses using 1 extra slot (Austin 2026-12-27)', () => {
+    const html = abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(['model', 'apartment', 'treehouse'], 3), ABODE_DEED_TIERS));
+    assert.match(html, /data-abode-held>4 of 6</);
+    assert.deepEqual(
+      [...html.matchAll(/data-abode-kind="(\w+)"><span>([^<]*)<\/span><b>([\s\S]*?)<\/b>/g)].map((m) => m.slice(1)),
+      [['lot', 'House', '2/1 <small>+1</small>'], ['apartment', 'Apartment', '1/1'], ['treehouse', 'Treehouse', '1/1']]
+    );
+    assert.match(html, /Extra slots: 1 used, 2 free/);
+    // Adding a Quarter lot for the starter house still counts as 2 houses (not 3).
+    const withLot = abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(['lot', 'model', 'apartment', 'treehouse'], 3), ABODE_DEED_TIERS));
+    assert.match(withLot, /data-abode-held>4 of 6</);
+    assert.match(withLot, /Extra slots: 1 used, 2 free/);
   });
   it('W143: a deed just bought leaves the fold as the player had it, on its Unlocked card', () => {
     const have = { completed: ['real_estate_deed_1'], level: 26, currants: 94192 };
@@ -91,7 +98,7 @@ describe('abodeSlotsHtml', () => {
     assert.match(abodeSlotsHtml(after), /data-abode-slots>/, 'nothing to buy: shut when the window opens');
     assert.match(abodeSlotsHtml(after, { open: undefined }), /data-abode-slots>/);
     const html = abodeSlotsHtml(after, { open: true });
-    assert.match(html, /data-abode-slots open>[\s\S]*data-abode-held>4 of 5<[\s\S]*data-abode-tier="1" data-abode-state="unlocked"/);
+    assert.match(html, /data-abode-slots open>[\s\S]*data-abode-held>3 of 4<[\s\S]*data-abode-tier="1" data-abode-state="unlocked"/);
     assert.doesNotMatch(html, /data-abode-deed="1"/);
     assert.match(abodeSlotsHtml(before, { open: false }), /data-abode-slots>/, 'one the player shut stays shut');
   });

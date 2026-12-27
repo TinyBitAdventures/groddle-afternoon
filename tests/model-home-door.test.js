@@ -109,7 +109,7 @@ describe('the front is always the lot\'s own house (the style is locked)', () =>
   });
 
   it('for sale it says so with its price, and the question says what half back means before a currant moves', () => {
-    const engine = start(fakeEngine({ currants: 200000, dialogue: true }));
+    const engine = start(fakeEngine({ currants: 200000, dialogue: true }), { bonusUnlocked: 1 });
     const [buy] = verbs(engine, 1116);
     assert.deepEqual([buy.id, buy.label, buy.enabled, buy.tooltip], ['quarter_claim', 'Buy this home', true, 'Purchase location for 200,000 currants. Selling it later gives you half back.']);
     assert.equal(verbs(engine, 1116).some((v) => v.id.startsWith('quarter_move')), false, 'nobody moves house into one');
@@ -118,16 +118,16 @@ describe('the front is always the lot\'s own house (the style is locked)', () =>
     assert.match(ask.beats[0].text, /200,000 currants/);
     assert.match(ask.beats[0].text, /half back: 100,000 currants/);
     assert.equal(engine.pc.currants, 200000);
-    assert.equal(quarterFeature.save(), undefined);
+    assert.deepEqual(quarterFeature.save(), { bonusUnlocked: 1 });
   });
 });
 
 describe('solo', () => {
   it('bought, it is a home with a number of its own: in by its door, never your home street', () => {
-    const engine = start(fakeEngine({ currants: 200000 }));
+    const engine = start(fakeEngine({ currants: 200000 }), { bonusUnlocked: 1 });
     run(engine, 1138, 'quarter_claim');
     assert.equal(engine.pc.currants, 0);
-    assert.deepEqual(quarterFeature.save(), { model: { street: LARGE, lot: 1138, paid: 200000, room: 1 } });
+    assert.deepEqual(quarterFeature.save(), { bonusUnlocked: 1, model: { street: LARGE, lot: 1138, paid: 200000, room: 1 } });
     assert.deepEqual(verbs(engine, 1138).map((v) => v.id), ['quarter_model_enter', 'quarter_sign', 'quarter_release']);
     run(engine, 1138, 'quarter_model_enter');
     assert.equal(entered.length, 1);
@@ -141,7 +141,7 @@ describe('solo', () => {
   });
 
   it('its sign shows your name or not, by itself', () => {
-    const engine = start(fakeEngine({ currants: 200000 }));
+    const engine = start(fakeEngine({ currants: 200000 }), { bonusUnlocked: 1 });
     run(engine, 1138, 'quarter_claim');
     assert.equal(verb(engine, 1138, 'quarter_sign').label, 'Hide my name on the sign');
     run(engine, 1138, 'quarter_sign');
@@ -154,49 +154,49 @@ describe('solo', () => {
   });
 
   it('a purse one currant short buys nothing', () => {
-    const engine = start(fakeEngine({ currants: 199999 }));
+    const engine = start(fakeEngine({ currants: 199999 }), { bonusUnlocked: 1 });
     assert.equal(verbs(engine, 1116)[0].enabled, false);
     run(engine, 1116, 'quarter_claim');
     assert.equal(engine.pc.currants, 199999);
-    assert.equal(quarterFeature.save(), undefined);
+    assert.deepEqual(quarterFeature.save(), { bonusUnlocked: 1 });
   });
 
   it('with no price on its street it is not for sale, never free', () => {
     const engine = fakeEngine({ currants: 500000 });
     engine.street = copy(street(LARGE));
     delete engine.street.quarter.price;
-    start(engine);
+    start(engine, { bonusUnlocked: 1 });
     const [buy] = verbs(engine, 1116);
     assert.equal(buy.enabled, false);
     assert.match(buy.reason, /Nothing on this street is for sale/);
     run(engine, 1116, 'quarter_claim');
-    assert.equal(quarterFeature.save(), undefined);
+    assert.deepEqual(quarterFeature.save(), { bonusUnlocked: 1 });
   });
 
-  it('it has the Quarter lot\'s slot: each refuses the other and names what is held', () => {
+  it('needs an extra abode slot beyond your starter house; owning an estate still allows your 1st Quarter lot', () => {
     const engine = start(fakeEngine({ currants: 900000 }), { street: BLOCK, lot: 1105, paid: 4000 });
     const [buy] = verbs(engine, 1116);
     assert.equal(buy.enabled, false);
-    assert.ok(buy.reason.startsWith(MODEL_TEXT.hasLot), buy.reason);
+    assert.ok(buy.reason.startsWith(MODEL_TEXT.needSlot), buy.reason);
     run(engine, 1116, 'quarter_claim');
     assert.equal(engine.pc.currants, 900000);
-    // The other way round.
+    // With 1 extra slot: 1 estate fits (2 houses total), 2nd estate is refused, 1st Quarter lot still fits!
     _resetQuarter();
-    const other = start(fakeEngine({ currants: 900000 }));
+    const other = start(fakeEngine({ currants: 900000 }), { bonusUnlocked: 1 });
     run(other, 1116, 'quarter_claim');
     const second = verbs(other, 1138)[0];
     assert.ok(second.reason.startsWith(MODEL_TEXT.hasOther), second.reason);
     goTo(other, BLOCK);
     const lot = verbs(other, 1115)[0];
-    assert.equal(lot.enabled, false);
-    assert.match(lot.reason, /Your estate takes the place of a Quarter lot/);
-    // An apartment and a treehouse are no bar, nor barred.
-    assert.equal(quarterFeature.abodeSlots(other).counts.lot, 1);
+    assert.equal(lot.enabled, true, '1st Quarter lot places starter house alongside estate');
+    // Starter house + 1 estate = 2 houses (1 extra slot used); apartment and treehouse stay free.
+    assert.equal(quarterFeature.abodeSlots(other).counts.lot, 2);
+    assert.equal(quarterFeature.abodeSlots(other).bonusUsed, 1);
     assert.equal(quarterFeature.abodeSlots(other).counts.apartment, 0);
   });
 
   it('sold: half back, that home packed on a copy first, by its own number', () => {
-    const engine = start(fakeEngine({ currants: 200000, dialogue: true }));
+    const engine = start(fakeEngine({ currants: 200000, dialogue: true }), { bonusUnlocked: 1 });
     run(engine, 1116, 'quarter_claim');
     engine.log.asks.at(-1).onComplete();
     assert.deepEqual(packed.map((p) => [p.dryRun === true, p.room]), [[false, 1]], 'anything an old home left under its number is packed before it is bought');
@@ -212,14 +212,14 @@ describe('solo', () => {
     assert.equal(packed.length, 0);
     ask.onComplete();
     assert.equal(engine.pc.currants, 100000);
-    assert.equal(quarterFeature.save(), undefined);
+    assert.deepEqual(quarterFeature.save(), { bonusUnlocked: 1 });
     assert.deepEqual(packed.map((p) => [p.dryRun === true, p.room, p.street]), [[true, 1, LARGE], [false, 1, LARGE]]);
     assert.deepEqual(packed[1].keep, { street: LARGE, lot: 1116, settings: { showName: true } });
     assert.match(engine.log.toasts.join('\n'), /Its furniture is back in your Furniture tab/);
   });
 
   it('nothing is sold when one thing in it would be lost, or when this page can\'t pack it', () => {
-    const engine = start(fakeEngine({ currants: 200000 }));
+    const engine = start(fakeEngine({ currants: 200000 }), { bonusUnlocked: 1 });
     run(engine, 1116, 'quarter_claim');
     const held = copy(quarterFeature.save());
     packAnswer = { ok: false, msg: 'Something would be lost.' };
@@ -239,7 +239,7 @@ describe('solo', () => {
   });
 
   it('two at once: each its own number, sign and sale; giving up one leaves the other byte for byte', () => {
-    const engine = start(fakeEngine({ currants: 500000 }), { bonusUnlocked: 1 });
+    const engine = start(fakeEngine({ currants: 500000 }), { bonusUnlocked: 2 });
     run(engine, 1116, 'quarter_claim');
     goTo(engine, MEDIUM);
     run(engine, 2137, 'quarter_claim');
@@ -295,9 +295,11 @@ describe('online', () => {
   });
   const settle = () => new Promise((r) => setTimeout(r, 15));
   const mine = { street: LARGE, lot: 1116, paid: 200000, room: 1 };
-  const answer = (lots, held = {}) => ({
+  const answer = (lots, held = {}, bonusUnlocked = 1) => ({
     street: LARGE, lots, mine: held.model || null, held: { lot: null, apartment: null, ...held },
-    holdings: Object.entries(held).map(([kind, h]) => ({ ...h, kind, showName: true })), signKinds: ['lot', 'apartment', 'treehouse', 'model'], moves: true,
+    holdings: Object.entries(held).map(([kind, h]) => ({ ...h, kind, showName: true })),
+    slots: { bonusUnlocked, counts: { lot: 1 + (held.model ? 1 : 0), apartment: held.apartment ? 1 : 0, treehouse: held.treehouse ? 1 : 0 }, bonusUsed: held.model ? 1 : 0, bonusRemaining: Math.max(0, bonusUnlocked - (held.model ? 1 : 0)) },
+    signKinds: ['lot', 'apartment', 'treehouse', 'model'], moves: true,
   });
   const front = (lot, id, name, room, more = {}) => ({ lot, owner: { id, name }, house: null, style: 'meadow', homeHouse: true, showName: true, room, ...more });
   async function online(first, opts = {}) {

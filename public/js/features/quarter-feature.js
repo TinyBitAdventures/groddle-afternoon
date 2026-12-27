@@ -388,17 +388,6 @@ function holding(engine, kind) {
   return (multiplayer(engine) ? held : slice)[kind] || noHolding();
 }
 
-/**
- * The home of yours that has the slot a home of `kind` takes, { kind, h }: one of its own kind first, else the other a
- * model home and a Quarter lot share it with; null when the slot is free.
- */
-function slotHeldBy(engine, kind) {
-  const own = holding(engine, kind);
-  if (own.lot) return { kind, h: own };
-  const other = QUARTER_KINDS.find((k) => k !== kind && homeSlot(k) === homeSlot(kind) && holding(engine, k).lot);
-  return other ? { kind: other, h: holding(engine, other) } : null;
-}
-
 /** Solo: the sign of your first home of `kind`. */
 const soloLookOf = (kind) => ({ lot: soloLook, apartment: soloAptLook, model: soloModelLook })[kind] || normalizeLotLook(null);
 
@@ -528,8 +517,13 @@ function ownBlock(engine, tsid) {
 
 /** A refusal's words: a closed block's road (closedRoadText), else quarter.js refusalText (a floor kept for something new: its own words). */
 function refusal(why, street, opts) {
-  // #1732, #1738: a home of this kind held already: selling it is one way, a deed the other.
-  if (why === 'have' && opts?.engine) return [refusalText(why, street, { held: slotHeldBy(opts.engine, homeKind(street))?.kind || '' }), abodeDeedHint(abodeSlotCards(opts.engine))].filter(Boolean).join(' ');
+  // #1732, #1738: a home of this kind held already (or starter house for an estate): selling it is one way, a deed the other.
+  if (why === 'have' && opts?.engine) {
+    const kind = homeKind(street);
+    const hasOwn = Boolean(holding(opts.engine, kind).lot);
+    const held = hasOwn ? kind : (kind === 'model' ? 'house' : '');
+    return [refusalText(why, street, { held }), abodeDeedHint(abodeSlotCards(opts.engine), { sellable: hasOwn })].filter(Boolean).join(' ');
+  }
   // A model home with no price on its street is not for sale, never free.
   if (why === 'closed' && isModelStreet(street) && opts?.engine && !closedHere(opts.engine, street)) return SOON_TEXT.street;
   return why === 'closed' && !isSoonFloor(street) ? closedRoadText(closedHomeQuarterOf(street, () => true)) : refusalText(why, street, opts);
@@ -1239,9 +1233,7 @@ function purse(engine) {
 
 function claimWhy(engine, lot) {
   const home = engine.homeContext?.() || {};
-  // The home of yours in this block's slot, anywhere (one of each, plus hard-earned bonus slots I502): a Quarter lot's
-  // and a model home's are one slot.
-  const h = slotHeldBy(engine, kindHere(engine))?.h || noHolding();
+  const h = holding(engine, kindHere(engine));
   const mine = { street: h.street, lot: h.lot };
   // A model home whose street names no price is not for sale (it is never free; the site refuses it too).
   const unpriced = isModelStreet(engine.street?.tsid) && !(lotPrice(engine.street, lot) > 0);
@@ -2253,11 +2245,11 @@ async function abodePlaceSell(engine, id) {
 function abodeSlotCards(engine) {
   if (engine.homeContext?.()?.owned !== true) return null;
   const completed = engine?.questState?.completed || engine?.pc?.quests?.completed || engine?.query?.('completedQuests') || [];
-  return abodeDeedModel(getAbodeSlots(engine), ABODE_DEED_TIERS, { completed, level: engine?.pc?.level, currants: purse(engine), models: holdingsOfKind(engine, 'model').length });
+  return abodeDeedModel(getAbodeSlots(engine), ABODE_DEED_TIERS, { completed, level: engine?.pc?.level, currants: purse(engine) });
 }
 
 const ABODE_DEED_TEXT = Object.freeze({
-  ask: (title, slots, price) => `Buy the ${title} deed for ${price.toLocaleString('en-US')} currants? It adds ${slots === 1 ? 'one more abode' : `${slots} more abodes`} of any kind: a Quarter lot, an apartment or a treehouse.`,
+  ask: (title, slots, price) => `Buy the ${title} deed for ${price.toLocaleString('en-US')} currants? It adds ${slots === 1 ? 'one more abode' : `${slots} more abodes`} of any kind: a house, an apartment or a treehouse.`,
   yes: 'Buy deed',
   no: 'Not now',
   done: (slots) => `Deed bought: you can hold ${slots === 1 ? 'one more abode' : `${slots} more abodes`} now.`,
@@ -2370,20 +2362,21 @@ function syncAbodeDeedQuests(engine, now = Date.now()) {
     askHeld(engine);
   }
   const heldList = holdingsList(engine);
+  const slotInfo = currentSlots(engine);
   const level = Math.max(0, Number(engine.pc?.level) || 0);
   const visited = (engine.visitedStreets?.() || []).length;
   if (qs.active?.[REAL_ESTATE_DEED_1]) {
     const p = qs.active[REAL_ESTATE_DEED_1].progress || {};
     const dLvl = Math.min(25, level) - (Number(p[ABODE_DEED_EVENTS.level25]) || 0);
     if (dLvl > 0) engine.achievement?.(ABODE_DEED_EVENTS.level25, dLvl);
-    const dHomes = Math.min(2, heldList.length) - (Number(p[ABODE_DEED_EVENTS.twoAbodes]) || 0);
+    const dHomes = Math.min(2, slotInfo.totalHeld) - (Number(p[ABODE_DEED_EVENTS.twoAbodes]) || 0);
     if (dHomes > 0) engine.achievement?.(ABODE_DEED_EVENTS.twoAbodes, dHomes);
     const dStreets = Math.min(50, visited) - (Number(p[ABODE_DEED_EVENTS.streets50]) || 0);
     if (dStreets > 0) engine.achievement?.(ABODE_DEED_EVENTS.streets50, dStreets);
   }
   if (qs.active?.[REAL_ESTATE_DEED_2]) {
     const p = qs.active[REAL_ESTATE_DEED_2].progress || {};
-    const kinds = new Set(heldList.map((h) => h.kind)).size;
+    const kinds = Object.values(slotInfo.counts || {}).filter((c) => c > 0).length;
     const tower = towerApi.state?.() || {};
     const multiTower = tower.built === true && (Number(tower.floors) || 0) >= 2 ? 1 : 0;
     const dLvl = Math.min(35, level) - (Number(p[ABODE_DEED_EVENTS.level35]) || 0);
@@ -2762,6 +2755,11 @@ export const quarterFeature = {
       quarterPurseSet = true;
       engine.pc.currants = Math.max(0, Math.floor(Number(purseQA)));
       engine.updateHud?.();
+    }
+    // QA (solo): &quarterbonus=<n> grants extra abode slots for solo testing.
+    const bonusQA = Number(engine.param?.('quarterbonus'));
+    if (!multiplayer(engine) && Number.isInteger(bonusQA) && bonusQA > soloBonusUnlocked) {
+      soloBonusUnlocked = Math.min(3, bonusQA);
     }
     // QA: &quarterlot=<lot> claims that lot (solo) before the block is drawn.
     const want = Number(engine.param?.('quarterlot'));

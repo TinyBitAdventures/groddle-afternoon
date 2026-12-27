@@ -65,19 +65,22 @@ describe('I502 pure rules: slot accounting, unlock validation, and quests', () =
     assert.equal(empty.bonusUnlocked, 0);
     assert.equal(empty.bonusUsed, 0);
     assert.equal(empty.bonusRemaining, 0);
+    assert.equal(empty.totalHeld, 1);
     assert.equal(empty.totalCapacity, 3);
-    assert.deepEqual(empty.canClaim, { lot: true, apartment: true, treehouse: true });
+    assert.deepEqual(empty.counts, { lot: 1, apartment: 0, treehouse: 0 });
+    assert.deepEqual(empty.canClaim, { lot: true, apartment: true, treehouse: true, model: false });
 
-    // 1 apartment + 0 bonus -> cannot claim 2nd apartment, can still claim lot & treehouse
+    // 1 apartment + 0 bonus -> cannot claim 2nd apartment, can still claim 1st Quarter lot & treehouse (not estate without extra slot)
     const oneApt = abodeSlotSummary([{ kind: 'apartment' }], 0);
-    assert.deepEqual(oneApt.canClaim, { lot: true, apartment: false, treehouse: true });
+    assert.deepEqual(oneApt.canClaim, { lot: true, apartment: false, treehouse: true, model: false });
 
-    // Tier 1 (+1 bonus): 2 apartments uses the 1 bonus slot, base lot + treehouse stay free!
+    // Tier 1 (+1 bonus): 2 apartments uses the 1 bonus slot, base 1st Quarter lot + treehouse stay free!
     const twoApts = abodeSlotSummary([{ kind: 'apartment' }, { kind: 'apartment' }], 1);
     assert.equal(twoApts.bonusUsed, 1);
     assert.equal(twoApts.bonusRemaining, 0);
+    assert.equal(twoApts.totalHeld, 3);
     assert.equal(twoApts.totalCapacity, 4);
-    assert.deepEqual(twoApts.canClaim, { lot: true, apartment: false, treehouse: true });
+    assert.deepEqual(twoApts.canClaim, { lot: true, apartment: false, treehouse: true, model: false });
 
     // Tier 1 + Tier 2 (+3 bonus = 6 total): 2 lots + 2 apartments + 2 treehouses uses all 3 bonus slots
     const sixHomes = abodeSlotSummary([
@@ -89,7 +92,18 @@ describe('I502 pure rules: slot accounting, unlock validation, and quests', () =
     assert.equal(sixHomes.totalCapacity, 6);
     assert.equal(sixHomes.bonusUsed, 3);
     assert.equal(sixHomes.bonusRemaining, 0);
-    assert.deepEqual(sixHomes.canClaim, { lot: false, apartment: false, treehouse: false });
+    assert.deepEqual(sixHomes.canClaim, { lot: false, apartment: false, treehouse: false, model: false });
+
+    // Starter house + 1 estate + 1 apartment + 1 treehouse with +3 bonus = 4 of 6 (2 houses, 1 extra slot used, 2 free)
+    const withEstate = abodeSlotSummary([
+      { kind: 'model' }, { kind: 'apartment' }, { kind: 'treehouse' },
+    ], 3);
+    assert.deepEqual(withEstate.counts, { lot: 2, apartment: 1, treehouse: 1 });
+    assert.equal(withEstate.totalHeld, 4);
+    assert.equal(withEstate.totalCapacity, 6);
+    assert.equal(withEstate.bonusUsed, 1);
+    assert.equal(withEstate.bonusRemaining, 2);
+    assert.deepEqual(withEstate.canClaim, { lot: true, apartment: true, treehouse: true, model: true });
   });
 
   it('JS judgeClaim respects bonusRemaining while keeping default single-lot refusal', () => {
@@ -131,15 +145,15 @@ describe('I502 pure rules: slot accounting, unlock validation, and quests', () =
       $lookBad = Quarter::lookRequest(['kind' => 'apartment', 'street' => 'bad', 'lot' => 120, 'showName' => false]);
       echo json_encode(compact('s0', 's1', 's2', 'uOk', 'uBadTier', 'uBadOp', 'lookExact', 'lookBad'));
     `);
-    assert.deepEqual(out.s0.canClaim, { lot: true, apartment: false, treehouse: true });
+    assert.deepEqual(out.s0.canClaim, { lot: true, apartment: false, treehouse: true, model: false });
     assert.equal(out.s1.bonusUsed, 1);
     assert.equal(out.s1.bonusRemaining, 0);
-    assert.deepEqual(out.s1.canClaim, { lot: true, apartment: false, treehouse: true });
+    assert.deepEqual(out.s1.canClaim, { lot: true, apartment: false, treehouse: true, model: false });
     assert.equal(out.s2.bonusUnlocked, 3);
     assert.equal(out.s2.bonusUsed, 1);
     assert.equal(out.s2.bonusRemaining, 2);
     assert.equal(out.s2.totalCapacity, 6);
-    assert.deepEqual(out.s2.canClaim, { lot: true, apartment: true, treehouse: true });
+    assert.deepEqual(out.s2.canClaim, { lot: true, apartment: true, treehouse: true, model: true });
     assert.deepEqual(out.uOk, { tier: 1, op: 'deed-0123456789abcdef' });
     assert.equal(out.uBadTier, null);
     assert.equal(out.uBadOp, null);

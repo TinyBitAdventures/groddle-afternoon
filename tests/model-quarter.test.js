@@ -290,7 +290,7 @@ describe('the rules of a model home', () => {
   it('the question before you buy says half back in currants, and what you get', () => {
     const T = quarterTextFor(L);
     const ask = T.buyAsk(200000);
-    for (const w of ['200,000', 'half', '100,000', 'empty', 'Quarter lot']) assert.ok(ask.includes(w), w);
+    for (const w of ['200,000', 'half', '100,000', 'empty', 'extra abode slot']) assert.ok(ask.includes(w), w);
     assert.match(T.claimTip(120000), /half/);
     assert.equal(T.notEnough, QUARTER_TEXT.notEnough);
     assert.equal(quarterTextFor('GQRMM1100BLOCK1'), QUARTER_TEXT);
@@ -298,31 +298,31 @@ describe('the rules of a model home', () => {
     assert.doesNotMatch(said, /[\u2013\u2014]|Glitch|\bwe\b|80%/);
   });
 
-  it('a full slot refuses in both directions, each naming what is held; an apartment is no bar; a deed is', () => {
+  it('buying an estate requires an extra abode slot (everyone starts with 1 house); owning an estate does not block your 1st Quarter lot', () => {
     const lots = new Map();
     const lot = { street: 'GQRII1100BLOCK1', lot: 1108 };
     const model = { street: L, lot: 1116 };
     const buy = (street, n, mine, more = {}) => judgeClaim({ lots, me: 7, lot: n, mine, street, all: blockLots(blockOf(street)), currants: 1e6, price: 1, ...more });
+    assert.equal(buy(MEDIUM.tsid, 2112, 0), 'have', 'estate needs an extra slot beyond starter house');
     assert.equal(buy(MEDIUM.tsid, 2112, lot), 'have');
     assert.equal(buy(MEDIUM.tsid, 2112, model), 'have');
-    assert.equal(buy('GQRMM1100BLOCK1', 1105, model), 'have');
-    assert.equal(buy('GQRMM1100BLOCK1', 1105, lot), 'have');
-    assert.equal(buy(MEDIUM.tsid, 2112, { street: 'GDOBRNDMU2V2Q34', lot: 240 }), null);
+    assert.equal(buy('GQRMM1100BLOCK1', 1105, model), null, '1st Quarter lot places starter house even with an estate');
+    assert.equal(buy('GQRMM1100BLOCK1', 1105, lot), 'have', '2nd Quarter lot needs an extra slot');
+    assert.equal(buy(MEDIUM.tsid, 2112, { street: 'GDOBRNDMU2V2Q34', lot: 240 }), 'have');
     assert.equal(buy(MEDIUM.tsid, 2112, lot, { bonusRemaining: 1 }), null);
-    assert.equal(buy(L, 1116, 0, { currants: 199999, price: 200000 }), 'currants');
-    assert.match(refusalText('have', L, { held: 'lot' }), /your Quarter lot/);
+    assert.equal(buy(L, 1116, 0, { bonusRemaining: 1, currants: 199999, price: 200000 }), 'currants');
+    assert.match(refusalText('have', L, { held: 'house' }), /extra abode slot/);
     assert.match(refusalText('have', L, { held: 'model' }), /already own an estate/);
-    assert.match(refusalText('have', L), /one of the two/);
-    assert.match(refusalText('have', 'GQRMM1100BLOCK1', { held: 'model' }), /Your estate/);
+    assert.match(refusalText('have', L), /extra abode slot/);
     assert.equal(refusalText('have', 'GQRMM1100BLOCK1'), QUARTER_TEXT.hasOther);
     assert.equal(refusalText('have', 'GQRMM1100BLOCK1', { held: 'lot' }), QUARTER_TEXT.hasOther);
   });
 
-  it('the slots count it as the lot; a kind this page does not know is left out, never read as another', () => {
-    const one = abodeSlotSummary(['model'], 0);
-    assert.deepEqual([one.counts, one.canClaim.lot, one.totalHeld], [{ lot: 1, apartment: 0, treehouse: 0 }, false, 1]);
+  it('the slots count starter house + estates as houses; a kind this page does not know is left out, never read as another', () => {
+    const one = abodeSlotSummary(['model'], 1);
+    assert.deepEqual([one.counts, one.bonusUsed, one.bonusRemaining, one.canClaim.lot, one.canClaim.model, one.totalHeld], [{ lot: 2, apartment: 0, treehouse: 0 }, 1, 0, true, false, 2]);
     const two = abodeSlotSummary(['lot', 'model', 'apartment'], 1);
-    assert.deepEqual([two.bonusUsed, two.bonusRemaining, two.canClaim.lot], [1, 0, false]);
+    assert.deepEqual([two.counts, two.bonusUsed, two.bonusRemaining, two.canClaim.lot, two.canClaim.model], [{ lot: 2, apartment: 1, treehouse: 0 }, 1, 0, false, false]);
     assert.ok(ABODE_ALL_KINDS.includes('model'));
     const rows = normalizeHoldings([
       { street: L, lot: 1116, kind: 'model', room: 1, paid: 200000 },
@@ -434,11 +434,11 @@ describe('Your places', () => {
     assert.deepEqual(two.map((r) => r.sub), ['Estate 1 of 2', 'Estate 2 of 2']);
   });
 
-  it('the slots card says the lot\'s slot is a model home\'s too only for who has one', () => {
-    const html = (held, models) => abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(held, 0), [], { models }));
-    assert.ok(html(['model'], 1).includes(ABODE_TEXT.lotOrModel));
-    assert.doesNotMatch(html(['lot'], 0), /model/i);
-    assert.equal((html(['lot'], 0).match(/abode-kind"|abode-kind is-held"/g) || []).length, 4, 'the home street and three slots');
+  it('the slots card always shows the 3 abode types (House, Apartment, Treehouse)', () => {
+    const html = (held, bonus = 0) => abodeSlotsHtml(abodeDeedModel(abodeSlotSummary(held, bonus), []));
+    assert.match(html(['model'], 1), /data-abode-kind="lot"><span>House<\/span><b>2\/1 <small>\+1<\/small><\/b>/);
+    assert.match(html(['lot'], 0), /data-abode-kind="lot"><span>House<\/span><b>1\/1<\/b>/);
+    assert.equal((html(['lot'], 0).match(/abode-kind"|abode-kind is-held"/g) || []).length, 3, 'three abode types: House, Apartment, Treehouse');
   });
 });
 

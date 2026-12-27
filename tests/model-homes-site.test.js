@@ -52,16 +52,16 @@ describe('what a block sells and for how much (Quarter.php)', { skip: skipSite }
     assert.deepEqual(run('echo json_encode([Quarter::sellBack(200000, "model"), Quarter::sellBack(120000, "model"), Quarter::sellBack(3, "model"), Quarter::sellBack(0, "model"), Quarter::sellBack(4000), Quarter::sellBack(1500, "apartment"), Quarter::sellBack(2000, "treehouse")]);'), [100000, 60000, 1, 0, 3200, 1200, 1600]);
   });
 
-  it('a lot and a model home share the lot slot, and the words name the one held', () => {
+  it('starter house + estates count as houses (3 abode kinds: house, apartment, treehouse), and refusal words fit', () => {
     const slots = (rows, bonus = 0) => { const s = run('echo json_encode(Quarter::slotSummary($in[0], $in[1]));', [rows, bonus]); return [s.counts, s.canClaim, s.bonusRemaining, s.totalCapacity]; };
-    assert.deepEqual(slots([{ kind: 'model' }]), [{ lot: 1, apartment: 0, treehouse: 0 }, { lot: false, apartment: true, treehouse: true }, 0, 3]);
-    assert.deepEqual(slots(['model', 'lot', 'apartment'], 1), [{ lot: 2, apartment: 1, treehouse: 0 }, { lot: false, apartment: false, treehouse: true }, 0, 4]);
+    assert.deepEqual(slots([], 0), [{ lot: 1, apartment: 0, treehouse: 0 }, { lot: true, apartment: true, treehouse: true, model: false }, 0, 3]);
+    assert.deepEqual(slots([{ kind: 'model' }], 1), [{ lot: 2, apartment: 0, treehouse: 0 }, { lot: true, apartment: true, treehouse: true, model: false }, 0, 4]);
+    assert.deepEqual(slots(['model', 'lot', 'apartment'], 1), [{ lot: 2, apartment: 1, treehouse: 0 }, { lot: false, apartment: false, treehouse: true, model: false }, 0, 4]);
     assert.deepEqual(slots(['model', 'lot', 'model'], 3)[2], 1);
-    const words = run('echo json_encode([Quarter::text("have", "model", "lot"), Quarter::text("have", "lot", "model"), Quarter::text("have", "model", "model"), Quarter::text("have", "lot", "lot"), Quarter::text("have", "lot"), Quarter::text("none", "model"), Quarter::TEXT_UNPRICED, Quarter::TEXT_NO_MOVE, Quarter::TEXT_WHICH_MODEL]);');
-    assert.match(words[0], /You already own a Quarter lot, and an estate takes the same abode slot/);
-    assert.match(words[1], /You already own an estate, and a Quarter lot takes the same abode slot/);
-    assert.match(words[2], /You already own an estate, which/);
-    assert.equal(words[3], words[4], 'a lot for a lot: as it was');
+    const words = run('echo json_encode([Quarter::text("have", "model", "house"), Quarter::text("have", "model", "model"), Quarter::text("have", "lot", "lot"), Quarter::text("have", "lot"), Quarter::text("none", "model"), Quarter::TEXT_UNPRICED, Quarter::TEXT_NO_MOVE, Quarter::TEXT_WHICH_MODEL]);');
+    assert.match(words[0], /You already have a house, so you'll need an extra abode slot/);
+    assert.match(words[1], /You already own an estate, which/);
+    assert.equal(words[2], words[3], 'a lot for a lot: as it was');
     for (const w of words) assert.doesNotMatch(w, DASH);
   });
 
@@ -161,7 +161,7 @@ describe('the pages (HomesMap.php, HomesPages.php, PlayerHomes.php)', { skip: sk
     const r = run('$p = HomesMap::placesFrom($in, fn ($f) => $in[basename($f, ".json")]); $b = HomesMap::build($p, [], 1766700000); echo json_encode([array_column($b["areas"], "kind"), array_column($b["areas"][0]["parts"], "size"), HomesPages::body($b, false), HomesPages::body($b, true)]);', index);
     assert.deepEqual([r[0], r[1]], [['model', 'quarter'], ['Large homes', 'Medium homes']]);
     assert.match(r[2], /1100 block, large homes[\s\S]*2100 block, medium homes/);
-    assert.match(r[2], /Estates are big houses[^.]*Quarter lot[^.]*abode slot[^.]*half its price\.<\/p>/);
+    assert.match(r[2], /Estates are big houses[^.]*counts as a house[^.]*extra abode slot[^.]*half its price\.<\/p>/);
     assert.doesNotMatch(r[2], /Not open yet|homes-waiting/);
     assert.doesNotMatch(r[2] + r[3], DASH);
   });
@@ -362,14 +362,16 @@ try {
     $out['bad']['none'] = $claim(8, 'GTMNOSUCHSTREE', 1101);
     $out['badAfter'] = [$rows(8), $purse(8)];
     $out['castle'] = $block(8, 'GTMCASTLE1100B');
+    $deeds(16, 1);
     $out['poor'] = [$claim(16, LARGE, 1116), $purse(16), $rows(16)];
 
-    // Buying: the slot, both ways; then with a deed.
+    // Buying: an estate requires an extra abode slot (starter house fills the base house slot); a 1st Quarter lot still fits alongside it.
+    $out['modelNoSlot'] = $claim(7, LARGE, 1116);
+    $deeds(7, 1);
     $out['buy'] = $claim(7, LARGE, 1116, 'quarter-00000000000a0001');
     $out['buyAgain'] = $claim(7, LARGE, 1116, 'quarter-00000000000a0001');
     $out['buyOwn'] = $claim(7, LARGE, 1116);
     $out['purse'] = $purse(7);
-    $out['lotWhileModel'] = $claim(7, LOTS, 1105);
     $out['modelWhileModel'] = $claim(7, MEDIUM, 2112);
     $out['taken'] = $claim(8, LARGE, 1116);
     $claim(8, LOTS, 1105);
@@ -377,9 +379,9 @@ try {
     $out['boRows'] = [$rows(8), $purse(8)];
     $claim(7, APTS, 110);
     $claim(7, TREES, 1105);
+    $out['lotWhileModel'] = $claim(7, LOTS, 1115); // 1st Quarter lot places starter house: still 2 houses, 1 extra slot used!
     $deeds(7, 3);
     $out['second'] = $claim(7, MEDIUM, 2112);
-    $out['lotToo'] = $claim(7, LOTS, 1115);
     $out['rows'] = $rows(7);
     $out['block'] = $block(8, LARGE);
     $out['blockMine'] = $block(7, LARGE);
@@ -501,6 +503,8 @@ try {
             return json_decode($text, true) ?? ['error' => $text . $err];
         }, $procs);
     };
+    $deeds(12, 1);
+    $deeds(13, 1);
     $o = static fn (string $n): string => 'quarter-' . str_pad($n, 16, 'c', STR_PAD_LEFT);
     for ($i = 0; $i < 3; $i++) {
         $lot = [1138, 1162, 1184][$i];
@@ -515,12 +519,15 @@ try {
             $db->execute('UPDATE ' . $db->table(Ledger::TABLE) . ' SET currants = 1000000 WHERE user_id = ?', [$id]);
         }
     }
-    $two = $race([[12, LARGE, 1138, $o('31')], [12, LARGE, 1162, $o('32')], [12, MEDIUM, 2125, $o('33')], [12, LOTS, 1125, $o('34')]]);
+    $two = $race([[12, LARGE, 1138, $o('31')], [12, LARGE, 1162, $o('32')], [12, MEDIUM, 2125, $o('33')], [12, MEDIUM, 2137, $o('34')]]);
     $out['raceSlot'] = [array_count_values(array_column($two, 'status')), array_values(array_unique(array_column($two, 'why'))), $rows(12), $purse(12), array_filter(array_column($two, 'error'))];
     $two = $race([[13, LARGE, 1184, $o('41')], [13, LARGE, 1184, $o('41')], [13, LARGE, 1184, $o('41')]]);
     $out['raceOp'] = [array_column($two, 'status'), $purse(13), count($rows(13)), array_filter(array_column($two, 'error'))];
 
     // A deleted character.
+    $deeds(14, 1);
+    $deeds(15, 1);
+    $deeds(8, 1);
     $logins = new Logins($db);
     $logins->link(14, 7, $now - 90 * 86400);
     $logins->link(15, 7, $now - 90 * 86400);
@@ -688,16 +695,17 @@ describe('the routes (a throwaway database)', { skip: skipDb }, () => {
     assert.equal(r.taken.why, 'taken');
   });
 
-  it('it takes the Quarter lot\'s slot, refused both ways round in words that name what is held; a deed makes room', () => {
-    assert.equal(r.lotWhileModel.why, 'have');
-    assert.match(r.lotWhileModel.text, /already own an estate/);
+  it('an estate uses an extra abode slot beyond your starter house; your 1st Quarter lot still fits alongside it', () => {
+    assert.equal(r.modelNoSlot.why, 'have');
+    assert.match(r.modelNoSlot.text, /extra abode slot/);
+    assert.equal(r.lotWhileModel.status, 'settled');
     assert.equal(r.modelWhileLot.why, 'have');
-    assert.match(r.modelWhileLot.text, /already own a Quarter lot/);
+    assert.match(r.modelWhileLot.text, /extra abode slot/);
     assert.equal(r.modelWhileModel.why, 'have');
     assert.deepEqual(r.boRows, [[['lot', LOTS, 1105, 0, 4000]], 996000]);
-    assert.deepEqual([r.second.room, r.lotToo.status], [2, 'settled']);
+    assert.equal(r.second.room, 2);
     assert.deepEqual(r.rows, [['apartment', APTS, 110, 0, 1500], ['lot', LOTS, 1115, 0, 4000], ['model', LARGE, 1116, 1, 200000], ['model', MEDIUM, 2112, 2, 120000], ['treehouse', TREES, 1105, 0, 2000]]);
-    assert.deepEqual([r.blockMine.slots.counts, r.blockMine.slots.bonusRemaining], [{ lot: 3, apartment: 1, treehouse: 1 }, 1]);
+    assert.deepEqual([r.blockMine.slots.counts, r.blockMine.slots.bonusUsed, r.blockMine.slots.bonusRemaining], [{ lot: 3, apartment: 1, treehouse: 1 }, 2, 1]);
   });
 
   it('a block shows the lot\'s own house, never its owner\'s; the caller\'s own homes by kind; the server\'s table its room', () => {

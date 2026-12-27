@@ -662,16 +662,14 @@ export const APARTMENT_TEXT = Object.freeze({
 export const MODEL_TEXT = Object.freeze({
   taken: 'Someone else has just claimed that home.',
   hasOther: "This location is for sale. You already own an estate, which you'll need to sell before you can buy a new one.",
-  hasLot: "This location is for sale. An estate takes the place of your Quarter lot, so you'll need to sell your lot before you can buy this one.",
-  // When it is not known which of the two is held.
-  hasEither: "This location is for sale. An estate takes the place of a Quarter lot, and you have one of the two already. You'll need to sell it before you can buy this one.",
+  needSlot: "This location is for sale. You already have a house, so you'll need an extra abode slot before you can buy an estate.",
   none: "You don't have an estate here.",
   claimed: (label, paid = 0) => `${label} is yours!${paid > 0 ? ` You paid ${currantsText(paid)} currants.` : ''} Its door leads inside.`,
   claimVerb: 'Buy this home',
   claimTip: (price) => (price > 0 ? `Purchase location for ${currantsText(price)} currants. Selling it later gives you ${sellBackWords('model')} back.` : 'This location is for sale!'),
   buyAsk: (price) => [
     `Buy this home for ${currantsText(price)} currants?`,
-    "It comes empty: every room and the yard are yours to fill. Its look can't be changed. It takes the place of a Quarter lot.",
+    "It comes empty: every room and the yard are yours to fill. Its look can't be changed. It counts as a house and uses an extra abode slot.",
     `If you sell it, you get only ${sellBackWords('model')} back: ${currantsText(sellBack(price, 'model'))} currants.`,
   ].join('<br><br>'),
   giveUpVerb: 'Give up this home',
@@ -859,29 +857,36 @@ export function myLotsOnBlock(lots, me) {
   return out;
 }
 
-/** Base abode slots per kind (I502: 1 Quarter lot + 1 apartment + 1 treehouse). */
+/** Base abode slots per kind (I502, simplified Austin 2026-12-27: 1 house + 1 apartment + 1 treehouse). */
 export const ABODE_BASE_SLOTS = Object.freeze({ lot: 1, apartment: 1, treehouse: 1 });
 export const ABODE_ALL_KINDS = Object.freeze(['lot', 'apartment', 'treehouse', 'model']);
 
 /**
- * PURE (I502): mirrors src/Quarter.php slotSummary. Base slots are 1 lot + 1 apartment + 1 treehouse;
- * every 2nd+ holding of any kind consumes 1 unlocked bonus slot.
+ * PURE (I502, simplified Austin 2026-12-27): mirrors src/Quarter.php slotSummary.
+ * Three abode kinds: house (`lot` slot), apartment, and treehouse — everyone starts with 1 of each (3 base total).
+ * Everyone already has 1 house (their home street, whether off-Quarter or placed on 1 Quarter lot). Each estate
+ * (`model`) and each additional Quarter lot past the first adds another house and consumes 1 extra abode slot.
  */
 export function abodeSlotSummary(holdings = [], bonusUnlocked = 0, unlockedTiers = null) {
-  // By slot: a model home counts as the lot whose slot it takes (homeSlot).
+  let lotRows = 0;
+  let modelRows = 0;
   const counts = { lot: 0, apartment: 0, treehouse: 0 };
   for (const h of Array.isArray(holdings) ? holdings : []) {
-    const k = homeSlot(typeof h === 'string' ? h : String(h?.kind || 'lot'));
-    if (Object.hasOwn(counts, k)) counts[k] += 1;
+    const kind = typeof h === 'string' ? h : String(h?.kind || 'lot');
+    if (kind === 'lot') lotRows += 1;
+    else if (kind === 'model') modelRows += 1;
+    else if (kind === 'apartment' || kind === 'treehouse') counts[kind] += 1;
   }
+  counts.lot = Math.max(1, lotRows) + modelRows;
   const bonus = Math.max(0, Math.floor(Number(bonusUnlocked) || 0));
   let bonusUsed = 0;
   for (const c of Object.values(counts)) if (c > 1) bonusUsed += c - 1;
   const bonusRemaining = Math.max(0, bonus - bonusUsed);
   const canClaim = {
-    lot: counts.lot === 0 || bonusRemaining > 0,
+    lot: lotRows === 0 || bonusRemaining > 0,
     apartment: counts.apartment === 0 || bonusRemaining > 0,
     treehouse: counts.treehouse === 0 || bonusRemaining > 0,
+    model: bonusRemaining > 0,
   };
   const tierSet = Array.isArray(unlockedTiers) ? new Set(unlockedTiers.map(Number)) : null;
   const tiers = [
@@ -936,13 +941,14 @@ export function normalizeSlots(raw, holdings = []) {
   const computed = abodeSlotSummary(holdings, Number(raw.bonusUnlocked) || 0, tiers);
   if (raw.counts && typeof raw.counts === 'object') {
     const c = {
-      lot: Math.max(0, Math.floor(Number(raw.counts.lot) || 0)),
+      lot: Math.max(1, Math.floor(Number(raw.counts.lot) || 0)),
       apartment: Math.max(0, Math.floor(Number(raw.counts.apartment) || 0)),
       treehouse: Math.max(0, Math.floor(Number(raw.counts.treehouse) || 0)),
     };
     const bonusUnlocked = Math.max(0, Math.floor(Number(raw.bonusUnlocked) || 0));
     const bonusUsed = Math.max(0, Math.floor(Number(raw.bonusUsed) || 0));
     const bonusRemaining = Math.max(0, Math.floor(Number(raw.bonusRemaining) || 0));
+    const rawCan = raw.canClaim && typeof raw.canClaim === 'object' ? raw.canClaim : null;
     return {
       base: { ...ABODE_BASE_SLOTS },
       counts: c,
@@ -952,9 +958,10 @@ export function normalizeSlots(raw, holdings = []) {
       bonusUsed,
       bonusRemaining,
       canClaim: {
-        lot: c.lot === 0 || bonusRemaining > 0,
-        apartment: c.apartment === 0 || bonusRemaining > 0,
-        treehouse: c.treehouse === 0 || bonusRemaining > 0,
+        lot: rawCan && typeof rawCan.lot === 'boolean' ? rawCan.lot : computed.canClaim.lot,
+        apartment: rawCan && typeof rawCan.apartment === 'boolean' ? rawCan.apartment : c.apartment === 0 || bonusRemaining > 0,
+        treehouse: rawCan && typeof rawCan.treehouse === 'boolean' ? rawCan.treehouse : c.treehouse === 0 || bonusRemaining > 0,
+        model: rawCan && typeof rawCan.model === 'boolean' ? rawCan.model : bonusRemaining > 0,
       },
       tiers: computed.tiers,
     };
@@ -991,10 +998,12 @@ export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = t
   const mineLot = Number(mine && typeof mine === 'object' ? mine.lot : mine) || 0;
   // 1105 on Marylpole Mount Quarter is not 1105 on Mien Evoke Quarter.
   const here = !(mine && typeof mine === 'object' && mine.street && street) || sameTsid(mine.street, street);
-  // One of each kind (Austin 2026-11-30): an apartment held never refuses a Quarter lot, nor the other way round. A lot
-  // and a model home take one slot, so each refuses the other.
-  const otherKind = Boolean(mine && typeof mine === 'object' && mine.street && street) && homeSlot(homeKind(mine.street)) !== homeSlot(homeKind(street));
-  if ((lotOf(lots, me) || (mineLot && !otherKind && !(here && mineLot === lot))) && Number(bonusRemaining) <= 0) return 'have';
+  // Simplified abode slots (Austin 2026-12-27): everyone starts with 1 house (their home street), so a 1st Quarter lot
+  // places that house without using an extra slot, while any estate adds another house and requires an extra slot.
+  const streetKind = street ? homeKind(street) : 'lot';
+  const otherKind = Boolean(mine && typeof mine === 'object' && mine.street && street) && homeKind(mine.street) !== streetKind;
+  const needsBonus = streetKind === 'model' || Boolean(lotOf(lots, me)) || (mineLot && !otherKind && !(here && mineLot === lot));
+  if (needsBonus && Number(bonusRemaining) <= 0) return 'have';
   if (Number(currants) < Number(price)) return 'currants';
   if (tutorial) return 'newxp';
   if (!hasHome) return 'no_home';
@@ -1012,8 +1021,8 @@ export function refusalText(why, street = null, { price = 0, held = '' } = {}) {
   // A floor kept for something new refuses with its own words (the server and site say 'closed' there too).
   if ((why === 'closed' || why === 'soon') && isSoonFloor(street)) return isApartmentStreet(street) ? SOON_TEXT.refusal : SOON_TEXT.street;
   const have = homeKind(street) === 'model'
-    ? { model: T.hasOther, lot: T.hasLot }[held] || T.hasEither
-    : homeKind(street) === 'lot' && held === 'model' ? T.hasModel : T.hasOther;
+    ? (held === 'model' ? T.hasOther : T.needSlot)
+    : T.hasOther;
   return {
     taken: T.taken,
     have,

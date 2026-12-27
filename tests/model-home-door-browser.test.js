@@ -42,7 +42,7 @@ describe('a model home of your own, from its street (solo)', { skip: !chromium &
         await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&homedemo=interior`);
         await up();
         await tab.waitForTimeout(2500);
-        await tab.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0&streetdemo=${STREET}&quartercurrants=250000`);
+        await tab.goto(`${base}/play/?autostart=1&questoffer=off&hstip=0&streetdemo=${STREET}&quartercurrants=250000&quarterbonus=1`);
         await up();
         await tab.waitForFunction(() => window.groddleQuarter, null, { timeout: 20_000 });
         await tab.waitForTimeout(1200);
