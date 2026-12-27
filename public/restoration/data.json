@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7741,
+  "commits": 7742,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "new",
+    "text": "A Coming soon sign on Torpan Cleft for the model homes on their way"
+   },
    {
     "date": "2026-12-27",
     "kind": "improve",
@@ -2988,11 +2993,6 @@
     "date": "2026-12-26",
     "kind": "new",
     "text": "The Large Alakol Model Home is furnished"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "new",
-    "text": "A Qurazy Quoin in the light on the way to uutiif"
    }
   ]
  },
