@@ -360,7 +360,7 @@ describe('online: streets, visits and doors', () => {
     assert.deepEqual(['t1:a3', 'p:a3', 'a3', 'b:a3', 't01:a3'].map((id) => Y.placeOfId(id).place), ['treehouse:1', 'apartment', 'street', 'yard', 'street']);
     assert.deepEqual([N.mayTendYard('balcony:1', true, false), N.mayTendYard('balcony:1', false, true), N.mayTendYard('tree:1', true), N.mayTendYard('tree:1', false)], [false, true, true, false]);
     const acts = N.normalizeTendActs([{ id: '1', yard: 'tree:1', garden: '1', plot: '0-0', act: 'water' }, { id: '2', yard: 'tree:x', garden: '1', plot: '0-0', act: 'water' }]);
-    assert.deepEqual(acts.map((a) => a.yard), ['tree:1', 'street']);
+    assert.deepEqual(acts.map((a) => a.yard), ['tree:1'], 'no such yard: no act');
     assert.equal(finderKey({ zone: 'apartment', floor: 1 }), 'RH_HOME_APT_1');
   });
 

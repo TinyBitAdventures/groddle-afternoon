@@ -872,7 +872,7 @@ function createSession(engine, client) {
       const garden = e.state?.garden;
       if (!plots || !garden?.plots) continue;
       for (const [key, plot] of Object.entries(plots)) {
-        if (garden.plots[key] && plot && typeof plot === 'object') Object.assign(garden.plots[key], JSON.parse(JSON.stringify(plot)));
+        if (garden.plots[key] && plot && typeof plot === 'object') takePlot(garden.plots[key], plot);
       }
       bed.snap = plotsSnapshot(garden);
       engine.refreshGarden?.(e);
@@ -880,6 +880,29 @@ function createSession(engine, client) {
   }
 
   // —— Slice 2: the owner's gardens on a visit ——
+
+  /** A plot shown here becomes the plot as the site holds it: a mark the site's has not goes too. */
+  function takePlot(plot, held) {
+    for (const mark of ['planter', 'ripeAt', 'pace', 'wetPace', 'fertilized', 'guanoAt']) if (!(mark in held)) delete plot[mark];
+    Object.assign(plot, JSON.parse(JSON.stringify(held)));
+  }
+
+  /**
+   * #1899: the site's answer to one act, written into the visit's kept view, which every redraw of a room
+   * is drawn from (back from the Tower, another floor): on a yes the act, at the site's time; on a refusal
+   * the plot the site holds (a site from before #1899 sends only the plot's key, and nothing is known).
+   */
+  function keepTended(act, answer) {
+    const plot = visitGardenPlots(visit?.view, act.yard, act.garden)?.[act.plot];
+    if (!plot || typeof plot !== 'object') return;
+    if (answer?.ok) {
+      // A view read since the act has it already: Guano is the one act that does more a second time.
+      if (act.act !== 'guano' || !answer.at || plot.guanoAt !== answer.at) applyTendAct({ plots: { [act.plot]: plot } }, { from: { id: me() }, ...act, at: answer.at }, tickGarden);
+    } else if (answer?.plot && typeof answer.plot === 'object') takePlot(plot, answer.plot);
+    else return;
+    // The home being read right now may be from before this act: read once more.
+    if (homeReading) homeAgain = true;
+  }
 
   /** Each garden bed drawn on the visit, with the owner's cultivation it is (by where it stands). */
   function mapBeds(room, entities) {
@@ -939,6 +962,7 @@ function createSession(engine, client) {
     tendTimer = 0;
     if (!visit || !tendQueue.length) return;
     const owner = visit.owner;
+    const here = visit;
     const batch = tendQueue.splice(0, 8);
     let answer;
     try {
@@ -953,6 +977,7 @@ function createSession(engine, client) {
     (answer?.acts || []).forEach((r, i) => {
       const a = batch[i];
       if (!a) return;
+      if (visit === here) keepTended(a, r);
       if (r?.ok) done.push(a);
       else revertPlot(a, r?.plot || null, r?.text);
     });
@@ -970,7 +995,7 @@ function createSession(engine, client) {
   /** The site said no: the copy shows the plot as the site holds it. */
   function revertPlot(a, plot, text = '') {
     const garden = a.entity?.state?.garden;
-    if (garden?.plots?.[a.plot] && plot && typeof plot === 'object') Object.assign(garden.plots[a.plot], plot);
+    if (garden?.plots?.[a.plot] && plot && typeof plot === 'object') takePlot(garden.plots[a.plot], plot);
     const bed = visit?.beds.get(a.entity);
     if (bed && garden) bed.snap = plotsSnapshot(garden);
     if (a.entity) engine.refreshGarden?.(a.entity);
@@ -1085,6 +1110,7 @@ function createSession(engine, client) {
   }
 
   async function sendTend(ask) {
+    const here = visit;
     const owner = visit.owner;
     const results = [];
     let failed = null;
@@ -1097,13 +1123,19 @@ function createSession(engine, client) {
     } catch (err) {
       failed = err;
     }
-    landTend(ask, owner, results, failed);
+    landTend(ask, here, results, failed);
   }
 
   /** The site's answer: the verb runs here on the plots it said yes to (and on missed rolls), then pays and counts. */
-  function landTend({ e, bed, target, verbId, steps, acts }, owner, results, failed) {
-    // Walked on before the answer: nothing lands here (the site keeps what it said yes to).
-    if (!visit || visit.owner !== owner || visit.beds.get(e) !== bed) return;
+  function landTend({ e, bed, target, verbId, steps, acts }, here, results, failed) {
+    if (!visit || visit !== here) return;
+    acts.forEach((a, i) => keepTended(a, results[i]));
+    // Walked on before the answer: nothing lands here (the site keeps what it said yes to). #1899: a bed
+    // drawn again meanwhile shows it.
+    if (visit.beds.get(e) !== bed) {
+      applyGardens(visit.view);
+      return;
+    }
     const garden = e.state.garden;
     const okKeys = new Set();
     let refusal = '';
@@ -1111,7 +1143,7 @@ function createSession(engine, client) {
       const r = results[i];
       if (r?.ok) okKeys.add(a.plot);
       else {
-        if (r?.plot && typeof r.plot === 'object' && garden.plots[a.plot]) Object.assign(garden.plots[a.plot], r.plot);
+        if (r?.plot && typeof r.plot === 'object' && garden.plots[a.plot]) takePlot(garden.plots[a.plot], r.plot);
         refusal ||= r?.text || '';
       }
     });
@@ -1161,6 +1193,7 @@ function createSession(engine, client) {
   function applyToCopy(acts) {
     if (!visit) return;
     for (const act of acts) {
+      keepTended(act, { ok: true, at: act.at });
       for (const [e, bed] of visit.beds) {
         if (bed.yard !== act.yard || bed.id !== act.garden) continue;
         if (applyTendAct(e.state.garden, act, tickGarden)) {

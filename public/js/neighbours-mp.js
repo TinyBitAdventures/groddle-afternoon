@@ -1214,21 +1214,30 @@ export function applyTendAct(garden, act, tick = null) {
   return true;
 }
 
-/** The site's waiting acts (groddle/v1/homes/tending), checked. */
+/** A tended garden's yard (HomeTending.php, `y` in the realtime server's home_tended); none named is the street. Null: a yard this game does not know. */
+function tendYard(a) {
+  const yard = String(a?.yard ?? a?.y ?? 'street');
+  return /^(street|back|(balcony|bog_cellar|tree)(:[1-9]\d?)?)$/.test(yard) ? yard : null;
+}
+
+/**
+ * The site's waiting acts (groddle/v1/homes/tending), checked. An act in a yard this game does not know is left
+ * out, never put on the street's garden of the same number: its id is not named as applied, so it waits on the site.
+ */
 export function normalizeTendActs(list, from = null) {
   return (Array.isArray(list) ? list : []).map((a) => ({
     id: String(a?.id || ''),
     // The realtime server's home_tended names who tended once for all its acts (homes_help.go).
     from: { id: positiveId(a?.from?.id ?? from?.id), name: String(a?.from?.name || from?.name || 'Someone').slice(0, 40) },
-    // The apartment balcony's gardens too (yard "balcony": apartment keys).
-    // And the treehouse yard's (yard "tree": its own keys, as the treehouse's door).
-    yard: a?.yard === 'back' || /^(balcony|tree)(:[1-9]\d?)?$/.test(String(a?.yard || '')) ? a.yard : 'street',
+    // The apartment's gardens too ("balcony", a Bog apartment's "bog_cellar": apartment keys), and the
+    // treehouse yard's ("tree": its own keys, as the treehouse's door).
+    yard: tendYard(a),
     garden: String(a?.garden || a?.g || ''),
     plot: String(a?.plot || a?.p || ''),
     act: String(a?.act || a?.a || ''),
     seed: String(a?.seed || a?.s || ''),
     at: Math.floor(Number(a?.at) || 0),
-  })).filter((a) => a.garden && /^\d{1,2}-\d{1,2}$/.test(a.plot) && ['water', 'plant', 'clear', 'harvest', 'guano'].includes(a.act));
+  })).filter((a) => a.yard && a.garden && /^\d{1,2}-\d{1,2}$/.test(a.plot) && ['water', 'plant', 'clear', 'harvest', 'guano'].includes(a.act));
 }
 
 /** What the owner reads when a friend tended their gardens (ours). */
