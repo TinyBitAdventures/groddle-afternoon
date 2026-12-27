@@ -9,7 +9,9 @@
  *    a model home has its row here from the first), each with Teleport and Sell (the sale is asked at the abode's door, so its checks are the door's own).
  *  - abodeDeedModel: the base slots, what is held and the two deeds, each unlocked, ready to buy, short of
  *    currants, or locked with what it still needs.
- *  - abodeSlotsHtml: the fold under the places list.
+ *  - abodeSlotsHtml: the fold under the places list. Your home street is counted there too, with a tile of its own
+ *    (Austin 2026-12-27: "The math doesn't make sense here", four homes in the list over "3 of 6"); it takes no
+ *    abode slot, so the rules and the model count without it.
  * Pure: no DOM, no engine.
  */
 
@@ -18,9 +20,9 @@ export const ABODE_KINDS = Object.freeze(['lot', 'apartment', 'treehouse', 'mode
 export const ABODE_SLOT_KINDS = Object.freeze(['lot', 'apartment', 'treehouse']);
 
 export const ABODE_TEXT = Object.freeze({
-  kind: Object.freeze({ lot: 'Quarter lot', apartment: 'Apartment', treehouse: 'Treehouse', model: 'Model home' }),
-  lotOrModel: 'Quarter lot or model home',
-  kinds: Object.freeze({ lot: 'Quarter lots', apartment: 'Apartments', treehouse: 'Treehouses', model: 'Model homes' }),
+  kind: Object.freeze({ lot: 'Quarter lot', apartment: 'Apartment', treehouse: 'Treehouse', model: 'Estate' }),
+  lotOrModel: 'Quarter lot or estate',
+  kinds: Object.freeze({ lot: 'Quarter lots', apartment: 'Apartments', treehouse: 'Treehouses', model: 'Estates' }),
   extraOf: (kind, i, n) => `${ABODE_TEXT.kind[kind] || 'Abode'} ${i} of ${n}`,
   go: 'Teleport',
   goTip: (label) => `Teleport to the door of ${label}`,
@@ -30,6 +32,7 @@ export const ABODE_TEXT = Object.freeze({
   held: (held, cap) => `${held} of ${cap}`,
   base: 'Everyone',
   baseNote: 'One of each kind',
+  home: 'Home street',
   deedSlots: (n) => `+${n} abode${n === 1 ? '' : 's'} of any kind`,
   price: (n) => `${n.toLocaleString('en-US')} currants`,
   level: (n) => `Level ${n}`,
@@ -170,9 +173,9 @@ export function abodeSlotsHtml(m, { open = m?.open } = {}) {
       </li>`;
   };
   return `<details class="abode-slots" data-abode-slots${open ? ' open' : ''}>
-      <summary><span>${esc(ABODE_TEXT.fold)}</span><span class="abode-slots-count" data-abode-held>${esc(ABODE_TEXT.held(m.totalHeld, m.totalCapacity))}</span></summary>
+      <summary><span>${esc(ABODE_TEXT.fold)}</span><span class="abode-slots-count" data-abode-held>${esc(ABODE_TEXT.held(m.totalHeld + 1, m.totalCapacity + 1))}</span></summary>
       <div class="abode-base"><span class="abode-base-head">${esc(ABODE_TEXT.base)} <small>${esc(ABODE_TEXT.baseNote)}</small></span>
-        <ul class="abode-kinds">${ABODE_SLOT_KINDS.map(kindChip).join('')}</ul></div>
+        <ul class="abode-kinds"><li class="abode-kind is-held" data-abode-kind="home"><span>${esc(ABODE_TEXT.home)}</span><b>1/1</b></li>${ABODE_SLOT_KINDS.map(kindChip).join('')}</ul></div>
       <ul class="abode-deeds">${m.cards.map(card).join('')}</ul>
       ${m.bonusUnlocked ? `<p class="abode-bonus" data-abode-bonus>${esc(ABODE_TEXT.bonus(m.bonusUsed, m.bonusRemaining))}</p>` : ''}
     </details>`;
