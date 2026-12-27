@@ -2871,9 +2871,14 @@
   "deployed": "2026-12-26"
  },
  "git": {
-  "commits": 7735,
+  "commits": 7738,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-27",
+    "kind": "improve",
+    "text": "Every place that names a kind of home answers for all of them, and a guest takes the stairs at once (I862)"
+   },
    {
     "date": "2026-12-27",
     "kind": "improve",
@@ -2988,14 +2993,9 @@
     "date": "2026-12-26",
     "kind": "fix",
     "text": "Walk to the very ends of a Bog apartment's rooms"
-   },
-   {
-    "date": "2026-12-26",
-    "kind": "fix",
-    "text": "Scale Lab Tii Wall Crest to match sibling Giant Wall Crests (#1893)"
    }
   ]
  },
- "tests": 2996,
+ "tests": 2998,
  "generatedAt": "2026-12-27"
 }
