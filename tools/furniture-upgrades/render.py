@@ -68,8 +68,12 @@ cropped on its 1x grid. art.json's `lit` {w, h, x, y} gives its size and where i
 the unlit art's top-left (1x px), so a room draws it over the same body: the base stays put and the
 glow grows outward. The Rook Claw Ceiling Lamp's iconic frame draws it at about half its placed size:
 its `lit.scale` (1.92) is how much larger a room draws its unlit art, the body, as Glitch placed it,
-and its offsets are from that scaled art. Size, foot, cx, plats and the
-hit box stay the unlit art's.
+and its offsets are from that scaled art. Size, cx, plats and the
+hit box stay the unlit art's. The foot of a lamp that stands (STANDING: floor and table lamps) is the
+placed frame's, as Glitch stood it: `drop` is how much lower that frame draws the body (#1903: measured
+from the iconic frame, 11 floor lamps hung 9 to 28 px over the floor). To measure only those again:
+
+    python3 -I tools/furniture-upgrades/render.py --drops [--work DIR]
 """
 import hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -274,6 +278,35 @@ def crops(batch, plan, out_dir, names):
     return boxes
 
 
+STANDING = ('furniture_floorlamp', 'furniture_tablelamp')
+
+
+def drops(art, work, keys):
+    """The placed frame's foot for each two-frame lamp of `keys` that stands (#1903): `drop` (1x px) is how much
+    lower it draws the body than the iconic frame, taken off the foot the unlit art measured."""
+    plan = json.load(open(PLAN))
+    rows = [k for k in keys if k.split('/')[0] in STANDING and placed_frame(os.path.expanduser(plan[k]['swf'])) != 1]
+    if not rows:
+        return
+    src_dir, out_dir = os.path.join(work, 'dropsrc'), os.path.join(work, 'dropout')
+    os.makedirs(src_dir, exist_ok=True)
+    for key in rows:
+        swfinfo.rewrite(os.path.expanduser(plan[key]['swf']), os.path.join(src_dir, key.replace('/', '__') + '.swf'), pad_px=(LIT_PAD, LIT_PAD))
+    ffdec.run(['-zoom', '1', '-ignorebackground', '-select', '1-2', '-format', 'frame:png',
+               '-export', 'frame', out_dir, src_dir], capture_output=True, text=True)
+    for key in rows:
+        d = os.path.join(out_dir, key.replace('/', '__') + '.swf')
+        _, dy, score = body_shift(os.path.join(d, '1.png'), os.path.join(d, f"{placed_frame(os.path.expanduser(plan[key]['swf']))}.png"))
+        if score < LIT_MATCH:
+            print(f'  {key}: the placed body matches the iconic only {score:.2f}: its foot stays')
+            continue
+        art[key]['foot'] += art[key].get('drop', 0) - dy
+        art[key]['drop'] = dy
+        print(f"  {key}: stands {dy} px lower, foot {art[key]['foot']}")
+    shutil.rmtree(src_dir, ignore_errors=True)
+    shutil.rmtree(out_dir, ignore_errors=True)
+
+
 def feet(art, work):
     """Render every key at ZOOM, as its art was, to measure its foot (no art is written)."""
     plan = json.load(open(PLAN))
@@ -299,7 +332,7 @@ def feet(art, work):
             if (w + (-w % ZOOM)) // ZOOM != art[key]['w'] or (h + (-h % ZOOM)) // ZOOM != art[key]['h']:
                 print(f'  {key}: renders {w}x{h} at {ZOOM}x, its art is {art[key]["w"]}x{art[key]["h"]}: render it again')
                 continue
-            art[key]['foot'] = foot_of(infos[key], y, h, ZOOM)
+            art[key]['foot'] = foot_of(infos[key], y, h, ZOOM) - art[key].get('drop', 0)
             art[key]['cx'] = cx_of(infos[key], x, w, ZOOM)
         shutil.rmtree(src_dir, ignore_errors=True)
         shutil.rmtree(out_dir, ignore_errors=True)
@@ -470,6 +503,10 @@ def main(args):
     art = json.load(open(ART)) if os.path.exists(ART) else {}
     work = work or tempfile.mkdtemp(prefix='furnup-')
     os.makedirs(work, exist_ok=True)
+    if '--drops' in args:
+        drops(art, work, sorted(art))
+        json.dump(dict(sorted(art.items())), open(ART, 'w'), indent=1)
+        return
     todo = []
     for key, p in sorted(plan.items()):
         if only and key not in only:
@@ -537,6 +574,7 @@ def main(args):
                 # on the left and H - h on top.
                 lamps.append((key, src, dst, png, x - (W - w) // 2, y - (H - h), W, H))
         lit_pass(lamps, art, work, b)
+        drops(art, work, [row[0] for row in lamps])
         json.dump(dict(sorted(art.items())), open(ART, 'w'), indent=1)
         open(ART, 'a').write('\n')
         shutil.rmtree(src_dir, ignore_errors=True)
